@@ -154,12 +154,14 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const css = (typeof sheet.source === "string" ? sheet.source : new TextDecoder().decode(sheet.source)).trim();
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
+      const scriptFiles = new Map<string, string>();
       for (const [name, file] of Object.entries(bundle)) {
         if (file.type === "chunk" && file.code.trim() !== "") {
           const match = HASHED_SCRIPT.exec(name);
           const base = match?.[1];
           if (base !== undefined && allowed.has(base)) {
             keptScripts.set(base, edgeBytes(file.code));
+            scriptFiles.set(base, name);
             continue;
           }
           this.error(`cj-static-site: the public build ships no script, but it emitted ${name}`);
@@ -182,12 +184,17 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         }
       }
+      // Every page carries the inline boot snippet and the controls module; the controls module imports the
+      // listing island itself, and only on the listing.
+      const controls = scriptFiles.get("controls");
+      if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const site = assembleSite({
         pages: sitePages(catalogue, drawings.sets),
         renderBody: render,
         css,
         headers,
         assets: drawings.files,
+        ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
       });
       for (const [fileName, source] of site.files) this.emitFile({ type: "asset", fileName, source });
     },

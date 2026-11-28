@@ -133,6 +133,11 @@ describe("filtering and distinctOptions", () => {
     expect(formatListingStatus(1, 5, "maker-asc")).toBe("Showing 1 of 5 builds, maker A to Z.");
     expect(formatListingStatus(0, 5, "weight-asc")).toBe("No builds match the selected filters.");
   });
+
+  it("counts packs when the cards are one per model (data-model)", () => {
+    expect(formatListingStatus(12, 12, "weight-asc", "packs")).toBe("Showing 12 of 12 packs, lightest first.");
+    expect(formatListingStatus(0, 12, "weight-asc", "packs")).toBe("No packs match the selected filters.");
+  });
 });
 
 describe("table sorting", () => {

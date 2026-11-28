@@ -52,19 +52,9 @@ export function syncPrefControls(doc: Document, theme: ThemeChoice, units: Units
   }
 }
 
-function defaultScheduleIdle(cb: () => void): void {
-  const win = typeof window !== "undefined" ? window : undefined;
-  const ric = win && "requestIdleCallback" in win ? win.requestIdleCallback : undefined;
-  if (typeof ric === "function") {
-    ric(() => cb(), { timeout: 300 });
-  } else {
-    setTimeout(cb, 120);
-  }
-}
-
 /**
- * Reveals preference controls (`[data-controls="prefs"]`), wires theme and units switching, and schedules the lazy
- * listing island (`[data-list="builds"]` / `table[data-sortable]`) on idle or first interaction.
+ * Reveals preference controls (`[data-controls="prefs"]`), wires theme and units switching, and loads the lazy
+ * listing island (`[data-list="builds"]` / `table[data-sortable]`) on first interaction.
  */
 export function initControls(doc: Document, options: ControlsOptions = {}): void {
   if (mountedDocs.has(doc)) return;
@@ -135,7 +125,9 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   }
 
   const loadListing = options.loadListing ?? (() => import("./listing.ts"));
-  const scheduleIdle = options.scheduleIdle ?? defaultScheduleIdle;
+  // The island loads on first interaction with the listing controls or the sortable table (ADR-0017: the listing's
+  // JavaScript before a widget opens is the controls script alone). A caller may also schedule it, as tests do.
+  const scheduleIdle = options.scheduleIdle;
 
   let loaded = false;
   const triggerLoad = (pendingTrigger?: EventTarget | null): void => {
@@ -166,5 +158,5 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   doc.addEventListener("focusin", onInteract, true);
   doc.addEventListener("change", onInteract, true);
   doc.addEventListener("click", onInteract, true);
-  scheduleIdle(() => triggerLoad(null));
+  scheduleIdle?.(() => triggerLoad(null));
 }

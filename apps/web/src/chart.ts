@@ -9,6 +9,8 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
 /** The grams-per-litre lines tried, densest first; one that never crosses the plot is left out. */
 const RATES = [60, 50, 40, 35, 30, 25, 20, 15, 10] as const;
 const X_STEP = 5;
+const GRAMS_PER_POUND = 453.59237;
+const LB_STEP = 0.5;
 const Y_STEP = 200;
 
 export interface Point {
@@ -31,6 +33,8 @@ export interface Ray {
   x2: number;
   y2: number;
   label: string;
+  /** The same line in litres per pound, for the imperial view. */
+  labelImperial: string;
   /** Where the label goes: past the top end of a line that leaves through the top, else inside the right edge. */
   lx: number;
   ly: number;
@@ -43,6 +47,8 @@ export interface ChartGeometry {
   y: (grams: number) => number;
   xTicks: Tick[];
   yTicks: Tick[];
+  /** Pound ticks for the imperial view, every half pound, at their weight in grams. */
+  yTicksLb: Tick[];
   rays: Ray[];
 }
 
@@ -61,6 +67,14 @@ function niceRange(values: readonly number[], step: number, margin: number): Ran
 function ticks([low, high]: Range, step: number, at: (v: number) => number, unit: string): Tick[] {
   const out: Tick[] = [];
   for (let value = low; value <= high; value += step) out.push({ value, at: at(value), label: `${value} ${unit}` });
+  return out;
+}
+
+function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
+  const out: Tick[] = [];
+  for (let lb = Math.ceil(low / GRAMS_PER_POUND / LB_STEP) * LB_STEP; lb * GRAMS_PER_POUND <= high; lb += LB_STEP) {
+    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(1)} lb` });
+  }
   return out;
 }
 
@@ -94,6 +108,7 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
         x2: end.x,
         y2: throughTop ? top : end.y,
         label: `${rate} g/L`,
+        labelImperial: `${(Math.round((GRAMS_PER_POUND / rate) * 10) / 10).toFixed(1)} L/lb`,
         lx: throughTop ? round1(end.x + 3) : round1(width - right - 4),
         ly: throughTop ? top + 11 : round1(end.y - 5),
         anchor: throughTop ? "start" : "end",
@@ -106,6 +121,7 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     y,
     xTicks: ticks(dx, X_STEP, x, "L"),
     yTicks: ticks(dy, Y_STEP, y, "g"),
+    yTicksLb: poundTicks(dy, y),
     rays,
   };
 }

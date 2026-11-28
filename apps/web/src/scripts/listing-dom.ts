@@ -74,17 +74,18 @@ function enhanceTable(doc: Document, table: HTMLTableElement): Map<HTMLTableCell
   for (const { th, index } of sortableHeaders) {
     if (!th.hasAttribute("aria-sort")) th.setAttribute("aria-sort", "none");
     let button = th.querySelector<HTMLButtonElement>("button");
-    const label = (button?.textContent ?? th.textContent ?? "").trim();
+    // `data-sort-label` names a header whose text has a part per unit system (v29's g/L and L/lb).
+    const label = (th.dataset.sortLabel ?? button?.textContent ?? th.textContent ?? "").trim();
     if (!button) {
       button = doc.createElement("button");
       button.type = "button";
       button.className = "sort-btn";
-      button.textContent = label;
+      // Move the header's own content into the button, so markup such as unit spans survives.
+      button.append(...th.childNodes);
       const indicator = doc.createElement("span");
       indicator.className = "sort-ind";
       indicator.setAttribute("aria-hidden", "true");
       button.append(indicator);
-      th.textContent = "";
       th.append(button);
     }
 
@@ -160,6 +161,8 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     populateSelect(fabricSelect, fabrics);
 
     const cardBySlug = new Map(cards.map((c) => [c.build, c]));
+    // v29's cards are one per model (`data-model`, with `data-build` its lightest build): count them as packs.
+    const noun = cards.some((c) => c.el.dataset.model !== undefined) ? "packs" : "builds";
 
     const apply = (): void => {
       const sortKey = parseSortKey(sortSelect?.value);
@@ -168,16 +171,21 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
         fabric: fabricSelect?.value ?? "",
       };
       const { visible, hidden } = filterAndSortBuilds(cards, filter, sortKey);
-      const fragment = doc.createDocumentFragment();
-      for (const item of visible) {
-        item.el.hidden = false;
-        fragment.append(item.el);
+      for (const item of visible) item.el.hidden = false;
+      for (const item of hidden) item.el.hidden = true;
+      // Move cards only when the order changes, and put focus back if a moved card held it: moving a node blurs it,
+      // which would drop a keyboard user back to the top of the page.
+      const order = [...visible, ...hidden].map((item) => item.el);
+      const current = [...list.children].filter((el) => order.includes(el as HTMLElement));
+      if (order.some((el, i) => current[i] !== el)) {
+        const active = doc.activeElement;
+        const fragment = doc.createDocumentFragment();
+        fragment.append(...order);
+        list.append(fragment);
+        if (active instanceof HTMLElement && active !== doc.activeElement && list.contains(active)) {
+          active.focus({ preventScroll: true });
+        }
       }
-      for (const item of hidden) {
-        item.el.hidden = true;
-        fragment.append(item.el);
-      }
-      list.append(fragment);
 
       // Keep comparison table rows in sync when rows carry build, maker or fabric metadata.
       for (const table of tables) {
@@ -199,7 +207,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       }
 
       if (resetBtn) resetBtn.hidden = filter.maker === "" && filter.fabric === "";
-      if (statusEl) statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey);
+      if (statusEl) statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, noun);
     };
 
     sortSelect?.addEventListener("change", apply);

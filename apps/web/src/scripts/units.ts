@@ -12,9 +12,10 @@
  * - `g` at or above 1 lb (`>= 453.59237 g`): pounds rounded to 2 decimal places (`"1.15 lb"`).
  * - `l`: cubic inches rounded to the nearest whole integer, no locale separators (`"1831 cu in"`).
  * - `mm`: inches rounded to 1 decimal place (`"18.9 in"`).
+ * - `gpl` (grams per litre, always positive): litres per pound to 1 decimal place (`"12.5 L/lb"`), as v29 shows it.
  */
 
-export type MeasureUnit = "g" | "l" | "mm";
+export type MeasureUnit = "g" | "l" | "mm" | "gpl";
 
 export const GRAMS_PER_POUND = 453.59237;
 export const GRAMS_PER_OUNCE = 28.349523125;
@@ -23,9 +24,9 @@ export const CUBIC_INCHES_PER_LITRE = 1_000_000 / 25.4 ** 3;
 
 const CANONICAL_NUMBER = /^\d+(?:\.\d+)?$/;
 
-/** Parses a `data-unit` attribute, returning `null` for anything outside `"g" | "l" | "mm"`. */
+/** Parses a `data-unit` attribute, returning `null` for anything outside `"g" | "l" | "mm" | "gpl"`. */
 export function parseUnit(raw: string | null | undefined): MeasureUnit | null {
-  return raw === "g" || raw === "l" || raw === "mm" ? raw : null;
+  return raw === "g" || raw === "l" || raw === "mm" || raw === "gpl" ? raw : null;
 }
 
 /** Parses a non-negative finite canonical `data-v` number string; rejects empty, negative, or non-numeric strings. */
@@ -46,6 +47,8 @@ export function formatImperial(unit: MeasureUnit, value: number): string {
       return `${Math.round(value * CUBIC_INCHES_PER_LITRE)} cu in`;
     case "mm":
       return `${(Math.round((value / MM_PER_INCH) * 10) / 10).toFixed(1)} in`;
+    case "gpl":
+      return `${(Math.round((GRAMS_PER_POUND / value) * 10) / 10).toFixed(1)} L/lb`;
   }
 }
 
@@ -61,5 +64,7 @@ export function formatMetric(unit: MeasureUnit, value: number): string {
       return `${value} L`;
     case "mm":
       return `${value} mm`;
+    case "gpl":
+      return `${value.toFixed(1)} g/L`;
   }
 }

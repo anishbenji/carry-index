@@ -349,8 +349,9 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   expect(requested).toContain(`/assets/${fixture.controlsAsset}`);
   expect(requested).not.toContain(`/assets/${fixture.listingAsset}`);
 
-  // Listing page loads the listing island on idle or first interaction.
+  // Listing page loads the listing island on first interaction.
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
+  await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 builds, lightest first.");
   expect(requested).toContain(`/assets/${fixture.listingAsset}`);
 
@@ -400,6 +401,8 @@ test("controls are keyboard operable, respect reduced motion, fit 320 px, and pa
   const problems = await watchErrors(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
+  // The listing island loads on first interaction.
+  await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-listing-status]")).toContainText("Showing 4 of 4");
 
   // Reduced motion disables control button transitions.

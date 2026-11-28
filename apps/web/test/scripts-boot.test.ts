@@ -27,6 +27,8 @@ describe("BOOT_SCRIPT", () => {
       { unit: "l", v: "30", metric: "30 L" },
       { unit: "mm", v: "254", metric: "254 mm" },
       { unit: "mm", v: "480", metric: "480 mm" },
+      { unit: "gpl", v: "36.4", metric: "36.4 g/L" },
+      { unit: "gpl", v: "17.3", metric: "17.3 g/L" },
     ];
 
     const root = document.documentElement;

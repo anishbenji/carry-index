@@ -722,3 +722,8 @@ th[aria-sort="descending"] .sort-ind::after {
   white-space: nowrap;
   border: 0;
 }
+/* Both unit systems are in the markup where text is not a measurement span (labels, chart ticks); CSS shows one. */
+:root[data-units="imperial"] .u-m,
+:root:not([data-units="imperial"]) .u-i {
+  display: none;
+}

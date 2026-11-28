@@ -8,8 +8,10 @@
  * Behaviour:
  * - Sets `:root[data-theme="light"|"dark"]` synchronously if saved; omits the attribute otherwise so
  *   `prefers-color-scheme` wins.
- * - Sets `:root[data-units="imperial"]` synchronously if saved and converts every `<span data-unit data-v>` on
- *   `DOMContentLoaded` (or immediately if the document is already parsed), storing the original static metric text in
+ * - Sets `:root[data-units="imperial"]` synchronously if saved and converts every `<span data-unit data-v>` (g, l, mm and gpl) on
+ *   every animation frame while the document is still parsing (so no paint shows a metric value the snippet has
+ *   not yet converted: a deferred module can hold `DOMContentLoaded` past the first paint) and once more on
+ *   `DOMContentLoaded`, storing the original static metric text in
  *   `data-m` so switching back to metric restores it without loss. Conversion constants and rounding match `units.ts`.
  */
 
@@ -24,5 +26,6 @@ export const BOOT_SCRIPT =
   'if(a.m==null)a.m=e.textContent||"";' +
   'e.textContent=x==="g"?n<453.59237?(Math.round(n/28.349523125*10)/10).toFixed(1)+" oz":' +
   '(Math.round(n/453.59237*100)/100).toFixed(2)+" lb":x==="l"?Math.round(n*61.02374409473228)+" cu in":' +
-  'x==="mm"?(Math.round(n/25.4*10)/10).toFixed(1)+" in":a.m}};' +
-  'document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r,{once:true}):r()}}catch{}})();';
+  'x==="mm"?(Math.round(n/25.4*10)/10).toFixed(1)+" in":x==="gpl"?(Math.round(453.59237/n*10)/10).toFixed(1)+" L/lb":a.m}};' +
+  'var f=function(){r();document.readyState==="loading"&&requestAnimationFrame(f)};f();' +
+  'document.addEventListener("DOMContentLoaded",r,{once:true})}}catch{}})();';

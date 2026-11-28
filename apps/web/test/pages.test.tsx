@@ -148,7 +148,8 @@ describe("ListingPage", () => {
         "30 L",
         "Weight",
         "812 g – 1 234 g",
-        "Grams / litre",
+        // Both unit labels are in the markup; CSS shows the one for the current units.
+        "Grams / litreLitres / pound",
         "27.1 g/L – 41.1 g/L",
         "Fabric",
         "UHMWPE",

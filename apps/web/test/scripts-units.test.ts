@@ -81,3 +81,20 @@ describe("formatMetric", () => {
     expect(formatMetric("mm", 480)).toBe("480 mm");
   });
 });
+
+describe('grams per litre (data-unit="gpl")', () => {
+  it("is a unit of its own", () => {
+    expect(parseUnit("gpl")).toBe("gpl");
+  });
+
+  it("shows litres per pound in imperial, as v29 does, to one decimal: the higher, the lighter for its size", () => {
+    expect(formatImperial("gpl", 36.4)).toBe("12.5 L/lb");
+    expect(formatImperial("gpl", 17.3)).toBe("26.2 L/lb");
+    expect(formatImperial("gpl", 56.1)).toBe("8.1 L/lb");
+  });
+
+  it("falls back to grams per litre to one decimal in metric", () => {
+    expect(formatMetric("gpl", 36.4)).toBe("36.4 g/L");
+    expect(formatMetric("gpl", 40)).toBe("40.0 g/L");
+  });
+});

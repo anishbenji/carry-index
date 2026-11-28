@@ -100,3 +100,21 @@ describe("fitLabels", () => {
     expect(fitted.map((l) => l.text)).toEqual(["Travel Pack 4 28L", "Pac…", "CT1…"]);
   });
 });
+
+describe("chartGeometry, imperial", () => {
+  const g = chartGeometry([
+    { x: 22, y: 520 },
+    { x: 34, y: 1480 },
+  ]);
+
+  it("gives pound ticks every half pound inside the gram domain, placed at their weight in grams", () => {
+    expect(g.yTicksLb.map((t) => t.label)).toEqual(["1.0 lb", "1.5 lb", "2.0 lb", "2.5 lb", "3.0 lb", "3.5 lb"]);
+    expect(g.yTicksLb[0]?.at).toBe(g.y(453.59237));
+  });
+
+  it("labels each grams-per-litre line in litres per pound too", () => {
+    const sixty = g.rays.find((r) => r.rate === 60);
+    expect(sixty?.labelImperial).toBe("7.6 L/lb");
+    expect(g.rays.find((r) => r.rate === 15)?.labelImperial).toBe("30.2 L/lb");
+  });
+});

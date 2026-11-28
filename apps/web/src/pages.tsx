@@ -1,6 +1,7 @@
 import type { Bag, CatalogueModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
+import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, fitLabels } from "./chart.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
@@ -54,6 +55,7 @@ export function SiteLayout(props: { current?: string | undefined; children: JSX.
               )}
             </For>
           </nav>
+          <PrefsControls />
         </header>
         <main id="main">{props.children}</main>
       </div>
@@ -144,7 +146,10 @@ function Specs(props: { model: CatalogueModel }) {
         </dd>
       </div>
       <div>
-        <dt>Grams / litre</dt>
+        <dt>
+          <span class="u-m">Grams / litre</span>
+          <span class="u-i">Litres / pound</span>
+        </dt>
         <dd>
           <Spread range={s.gramsPerLitre} as={asPerLitre} />
         </dd>
@@ -266,8 +271,18 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
       <For each={g.yTicks}>
         {(t) => (
           <>
-            <line class="grid" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-            <text class="tick" x={left - 8} y={t.at + 4} text-anchor="end">
+            <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+            <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
+              {t.label}
+            </text>
+          </>
+        )}
+      </For>
+      <For each={g.yTicksLb}>
+        {(t) => (
+          <>
+            <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+            <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
               {t.label}
             </text>
           </>
@@ -287,8 +302,11 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
         {(r) => (
           <>
             <line class="ray" x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} />
-            <text class="ray-l" x={r.lx} y={r.ly} text-anchor={r.anchor}>
+            <text class="ray-l u-m" x={r.lx} y={r.ly} text-anchor={r.anchor}>
               {r.label}
+            </text>
+            <text class="ray-l u-i" x={r.lx} y={r.ly} text-anchor={r.anchor}>
+              {r.labelImperial}
             </text>
           </>
         )}
@@ -334,15 +352,16 @@ function ComparisonTable(props: { models: readonly CatalogueModel[] }) {
           <th scope="col" data-sort-key="weight">
             Weight
           </th>
-          <th scope="col" data-sort-key="gpl">
-            g/L
+          <th scope="col" data-sort-key="gpl" data-sort-label="weight per volume">
+            <span class="u-m">g/L</span>
+            <span class="u-i">L/lb</span>
           </th>
         </tr>
       </thead>
       <tbody>
         <For each={tableRows(props.models)}>
           {(row) => (
-            <tr data-build={row.build.slug}>
+            <tr data-build={row.build.slug} data-maker={row.model.brand} data-fabric={formatFabric(row.build.fabric)}>
               <th scope="row" class="sticky" data-sort-value={row.build.name}>
                 <a href={bagPath(row.model.slug)}>{row.build.name}</a>
                 <span class="sub">
@@ -486,6 +505,7 @@ export function ListingPage(props: {
           Each card shows the bag's line-art sketch, front and side, beside its weight, volume and fabric. Lightest
           first.
         </p>
+        <ListingControls />
         {/* role="list": Safari drops the list role from a list styled with list-style: none (G4). */}
         {/* biome-ignore lint/a11y/noRedundantRoles: the role is not redundant in Safari, see above. */}
         <ol class="cards" role="list" data-list="builds">

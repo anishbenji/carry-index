@@ -122,9 +122,14 @@ export function filterAndSortBuilds<T extends BuildCardData>(
 }
 
 /** Polite status announcement describing the active result count and sort order. */
-export function formatListingStatus(shown: number, total: number, sortKey: BuildSortKey): string {
-  if (shown === 0) return "No builds match the selected filters.";
-  return `Showing ${shown} of ${total} builds, ${SORT_LABELS[sortKey]}.`;
+export function formatListingStatus(
+  shown: number,
+  total: number,
+  sortKey: BuildSortKey,
+  noun: "builds" | "packs" = "builds",
+): string {
+  if (shown === 0) return `No ${noun} match the selected filters.`;
+  return `Showing ${shown} of ${total} ${noun}, ${SORT_LABELS[sortKey]}.`;
 }
 
 /**
