@@ -1,10 +1,10 @@
 import type { Bag, CatalogueModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
-import { CHART_SIZE, chartGeometry } from "./chart.ts";
+import { CHART_SIZE, chartGeometry, fitLabels } from "./chart.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
-import { formatCapacity, formatFabric, formatWeight } from "./format.ts";
+import { formatCapacity, formatFabric, formatGrams } from "./format.ts";
 import { bagPath, LISTING_PATH } from "./routes.ts";
 import type { Mark, Range } from "./view.ts";
 import {
@@ -65,7 +65,7 @@ export function SiteLayout(props: { current?: string | undefined; children: JSX.
 
 const Weight = (props: { g: number }) => (
   <span data-unit="g" data-v={String(props.g)}>
-    {formatWeight(props.g)}
+    {formatGrams(props.g)}
   </span>
 );
 const Litres = (props: { l: number }) => (
@@ -126,17 +126,11 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
   );
 }
 
-/** The spec grid: weight, volume, weight per litre and fabric, as ranges across the model's builds. */
+/** The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. */
 function Specs(props: { model: CatalogueModel }) {
   const s = modelSummary(props.model);
   return (
     <dl class="specs">
-      <div>
-        <dt>Weight</dt>
-        <dd>
-          <Spread range={s.weight} as={asWeight} />
-        </dd>
-      </div>
       <div>
         <dt>Volume</dt>
         <dd>
@@ -144,7 +138,13 @@ function Specs(props: { model: CatalogueModel }) {
         </dd>
       </div>
       <div>
-        <dt>Per litre</dt>
+        <dt>Weight</dt>
+        <dd>
+          <Spread range={s.weight} as={asWeight} />
+        </dd>
+      </div>
+      <div>
+        <dt>Grams / litre</dt>
         <dd>
           <Spread range={s.gramsPerLitre} as={asPerLitre} />
         </dd>
@@ -229,6 +229,26 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
   const builds = props.models.flatMap((model) => model.builds.map((build) => ({ model, build })));
   const g = chartGeometry(builds.map(({ build }) => ({ x: build.capacityLitres, y: build.weightGrams })));
   const { width, height, left, right, top, bottom } = CHART_SIZE;
+  const dots = builds.map(({ model, build }) => ({
+    x: g.x(build.capacityLitres),
+    y: g.y(build.weightGrams),
+    r: build === lightest(model) ? 6 : 4,
+  }));
+  const labels = fitLabels(
+    props.models.map((model) => {
+      const first = lightest(model) as Bag;
+      const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
+      return {
+        text: model.name,
+        x: g.x(first.capacityLitres) + at.dx,
+        y: g.y(first.weightGrams) + at.dy,
+        anchor: at.anchor,
+      };
+    }),
+    // As v29: labels keep clear of each model's main dot, not the smaller dots of its other builds.
+    dots.filter((d) => d.r >= 6),
+    { left, right: width - right, top },
+  );
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -277,31 +297,14 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
       <text class="axis" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
         Volume (litres)
       </text>
-      <For each={builds}>
-        {({ model, build }) => (
-          <circle
-            class="dot"
-            cx={g.x(build.capacityLitres)}
-            cy={g.y(build.weightGrams)}
-            r={build === lightest(model) ? 6 : 4}
-          />
+      <For each={dots}>{(d) => <circle class="dot" cx={d.x} cy={d.y} r={d.r} />}</For>
+      <For each={labels}>
+        {(label) => (
+          <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor}>
+            {label.text}
+            {label.text === label.full ? null : <title>{label.full}</title>}
+          </text>
         )}
-      </For>
-      <For each={props.models}>
-        {(model) => {
-          const first = lightest(model) as Bag;
-          const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
-          return (
-            <text
-              class="lbl"
-              x={g.x(first.capacityLitres) + at.dx}
-              y={g.y(first.weightGrams) + at.dy}
-              text-anchor={at.anchor}
-            >
-              {model.name}
-            </text>
-          );
-        }}
       </For>
     </svg>
   );
@@ -500,7 +503,7 @@ export function ListingPage(props: {
           put.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
-        <section class="table-scroll" tabindex="0" aria-label="Full comparison table">
+        <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls sideways">
           <ComparisonTable models={models} />
         </section>
       </section>
@@ -554,7 +557,7 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
           </div>
         </div>
       </section>
-      <section class="builds-sec" aria-labelledby="builds">
+      <div class="builds-sec">
         <h2 class="display" id="builds">
           Builds
         </h2>
@@ -587,7 +590,7 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
             </tbody>
           </table>
         </section>
-      </section>
+      </div>
       <p class="back">
         <a href={LISTING_PATH}>All backpacks</a>
       </p>

@@ -17,6 +17,7 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
   };
 }
 
+/** Text with every run of white space (the narrow no-break space in "1 150 g" included) as one space. */
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 
 describe("SiteLayout", () => {
@@ -95,7 +96,7 @@ describe("ListingPage", () => {
         "2 packs",
         "3 builds",
         "2 brands",
-        "812 g – 1.23 kg",
+        "812 g – 1 234 g",
       ]);
       expect(text(root.querySelector(".pscope h2"))).toBe("What’s on this page");
     } finally {
@@ -143,18 +144,18 @@ describe("ListingPage", () => {
         fabric: "UHMWPE",
       });
       expect([...first.querySelectorAll(".specs dt, .specs dd")].map(text)).toEqual([
-        "Weight",
-        "812 g – 1.23 kg",
         "Volume",
         "30 L",
-        "Per litre",
+        "Weight",
+        "812 g – 1 234 g",
+        "Grams / litre",
         "27.1 g/L – 41.1 g/L",
         "Fabric",
         "UHMWPE",
       ]);
       expect(text(first.querySelector(".builds h4"))).toBe("2 builds");
       expect([...first.querySelectorAll(".bld .bline")].map(text)).toEqual([
-        "1.23 kg · 30 L · 41.1 g/L",
+        "1 234 g · 30 L · 41.1 g/L",
         "812 g · 30 L · 27.1 g/L",
       ]);
       // A single-build model has no builds block.
@@ -171,7 +172,9 @@ describe("ListingPage", () => {
       expect(weight?.getAttribute("data-v")).toBe("812");
       expect(weight?.textContent).toBe("812 g");
       const kg = root.querySelector('.card .specs [data-unit="g"][data-v="1234"]');
-      expect(kg?.textContent).toBe("1.23 kg");
+      expect(kg?.textContent).toBe("1\u202f234 g");
+      // v29 shows whole grams everywhere, never kilograms.
+      expect(root.textContent).not.toMatch(/\bkg\b/);
       expect(root.querySelector('.card .specs [data-unit="l"]')?.getAttribute("data-v")).toBe("30");
     } finally {
       done();
@@ -216,7 +219,7 @@ describe("ListingPage", () => {
       expect(rows.map((tr) => [...tr.children].map(text))).toEqual([
         ["Example Pack 30L LightExample Maker · 2 of 2 builds", "UHMWPE", "30 L", "812 g (best)", "27.1 g/L (best)"],
         ["Test Bag 20LSecond Maker", "X-Pac", "20.5 L", "950 g", "46.3 g/L (weakest)"],
-        ["Example Pack 30L HeavyExample Maker · 1 of 2 builds", "UHMWPE", "30 L", "1.23 kg (weakest)", "41.1 g/L"],
+        ["Example Pack 30L HeavyExample Maker · 1 of 2 builds", "UHMWPE", "30 L", "1 234 g (weakest)", "41.1 g/L"],
       ]);
       expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-value")))).toEqual([
         ["Example Pack 30L Light", "UHMWPE", "30", "812", "27.1"],
@@ -265,7 +268,7 @@ describe("BagPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Example Pack 30L");
       expect(text(root.querySelector(".maker"))).toBe("Example Maker");
-      expect(text(root.querySelector(".hero .lede"))).toBe("2 builds · 812 g – 1.23 kg · 30 L");
+      expect(text(root.querySelector(".hero .lede"))).toBe("2 builds · 812 g – 1 234 g · 30 L");
       expect([...root.querySelectorAll(".draw img")].map((img) => img.getAttribute("src"))).toEqual([
         DRAWING.front.src,
         DRAWING.side.src,
@@ -273,7 +276,7 @@ describe("BagPage", () => {
       expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Builds"]);
       expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Build", "Weight", "Capacity", "Fabric"]);
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
-        ["Example Pack 30L Heavy", "1.23 kg", "30 L", "UHMWPE"],
+        ["Example Pack 30L Heavy", "1 234 g", "30 L", "UHMWPE"],
         ["Example Pack 30L Light", "812 g", "30 L", "UHMWPE"],
       ]);
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");

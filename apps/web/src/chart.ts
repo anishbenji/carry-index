@@ -109,3 +109,64 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     rays,
   };
 }
+
+/** A chart label's width estimate: 7 px a character at the 13 px label size (the build cannot measure text). */
+const CHAR_WIDTH = 7;
+
+export interface LabelSpec {
+  text: string;
+  x: number;
+  y: number;
+  anchor: "start" | "end";
+}
+
+export interface FittedLabel extends LabelSpec {
+  /** The full text, kept for a `<title>` when `text` was cut. */
+  full: string;
+}
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const hit = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * v29's label rule, worked out at build time: a label that would run off the plot or into a dot or a label placed
+ * before it is cut with "…", whole words first, then letters, never below three letters. Labels are placed in order.
+ */
+export function fitLabels(
+  labels: readonly LabelSpec[],
+  dots: readonly { x: number; y: number; r: number }[],
+  bounds: { left: number; right: number; top: number },
+): FittedLabel[] {
+  const dotBoxes = dots.map((d) => ({ x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r }));
+  const placed: Box[] = [];
+  return labels.map((label) => {
+    const box = (text: string): Box => {
+      const w = text.length * CHAR_WIDTH;
+      return { x: label.anchor === "end" ? label.x - w : label.x, y: label.y - 11, w, h: 14 };
+    };
+    const bad = (text: string): boolean => {
+      const b = box(text);
+      return (
+        b.x < bounds.left - 2 ||
+        b.x + b.w > bounds.right + 2 ||
+        b.y < bounds.top - 2 ||
+        placed.some((p) => hit(b, p)) ||
+        dotBoxes.some((d) => hit(b, d))
+      );
+    };
+    const trim = (text: string) => `${text.replace(/[\s·,-]+$/, "")}…`;
+    const full = label.text;
+    let text = full;
+    const words = full.split(" ");
+    for (let k = words.length - 1; bad(text) && k >= 1; k--) text = trim(words.slice(0, k).join(" "));
+    for (let n = text.length - 1; bad(text) && n >= 3; n--) text = trim(full.slice(0, n));
+    placed.push(box(text));
+    return { ...label, text, full };
+  });
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHART_SIZE, chartGeometry } from "../src/chart.ts";
+import { CHART_SIZE, chartGeometry, fitLabels } from "../src/chart.ts";
 
 const points = [
   { x: 22, y: 520 },
@@ -68,5 +68,35 @@ describe("chartGeometry", () => {
 
   it("refuses an empty chart", () => {
     expect(() => chartGeometry([])).toThrow(/no points/);
+  });
+});
+
+describe("fitLabels", () => {
+  const bounds = { left: 0, right: 400, top: 0 };
+  const label = (text: string, x: number, anchor: "start" | "end" = "start") => ({ text, x, y: 100, anchor });
+
+  it("keeps a label that touches nothing", () => {
+    expect(fitLabels([label("CIVIC Travel Bag 26L", 10)], [], bounds).map((l) => l.text)).toEqual([
+      "CIVIC Travel Bag 26L",
+    ]);
+  });
+
+  it("drops whole words from the end, with an ellipsis, until the label clears a dot", () => {
+    // 7 px a character: "CIVIC Travel…" ends at 10 + 13 * 7 = 101, short of the dot's left edge at 104.
+    const [fitted] = fitLabels([label("CIVIC Travel Bag 26L", 10)], [{ x: 110, y: 96, r: 6 }], bounds);
+    expect(fitted?.text).toBe("CIVIC Travel…");
+    expect(fitted?.full).toBe("CIVIC Travel Bag 26L");
+  });
+
+  it("cuts a label that runs past the plot's edge, measuring an end-anchored label leftwards", () => {
+    const [right] = fitLabels([label("Weigh Lighter Hugger 30L", 300)], [], bounds);
+    expect(right?.text).toBe("Weigh Lighter…");
+    const [left] = fitLabels([label("Superlite Backpack 34L", 100, "end")], [], bounds);
+    expect(left?.text).toBe("Superlite…");
+  });
+
+  it("keeps a later label off one already placed, and never cuts below three letters", () => {
+    const fitted = fitLabels([label("Travel Pack 4 28L", 10), label("Pack", 20), label("CT15 Plus", 0)], [], bounds);
+    expect(fitted.map((l) => l.text)).toEqual(["Travel Pack 4 28L", "Pac…", "CT1…"]);
   });
 });

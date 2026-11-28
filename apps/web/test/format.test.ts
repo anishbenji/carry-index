@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCapacity, formatFabric, formatWeight } from "../src/format.ts";
+import { formatCapacity, formatFabric, formatGrams, formatWeight } from "../src/format.ts";
 
 describe("formatWeight", () => {
   it("shows grams below a kilogram", () => {
@@ -33,5 +33,13 @@ describe("formatFabric", () => {
     expect(formatFabric("x-pac")).toBe("X-Pac");
     expect(formatFabric("nylon")).toBe("Nylon");
     expect(formatFabric("polyester")).toBe("Polyester");
+  });
+});
+
+describe("formatGrams", () => {
+  it("shows whole grams, as v29 does, with a narrow no-break space between thousands", () => {
+    expect(formatGrams(520)).toBe("520 g");
+    expect(formatGrams(1150)).toBe("1\u202f150 g");
+    expect(formatGrams(12345)).toBe("12\u202f345 g");
   });
 });
