@@ -259,13 +259,6 @@
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
-.table-scroll,
-.table-wrap {
-  /* Positioned, so the visually hidden mark notes inside are clipped by this box, not the page's. */
-  position: relative;
-  overflow-x: auto;
-  margin-top: 1.25rem;
-}
 .table-scroll table {
   min-width: 640px;
 }

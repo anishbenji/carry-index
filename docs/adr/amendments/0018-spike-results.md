@@ -72,5 +72,5 @@ source file: `apps/web/src/styles.css` (shared) on every page but the listing an
 Point 2 holds: there is still one hash set for the whole site, generated at build time and written into
 `_headers` for every page. `style-src` lists exactly the two emitted stylesheets' hashes. The build check changed from
 "every page gives the same set" to "every inline style and script hash on every page is in the site's set, and the
-set holds no hash no page uses", and the build also fails if a page on the shared sheet uses a class only the listing
-sheet defines. The policy stays hash-only, with no `'unsafe-inline'`.
+set holds no hash no page uses", and the build also fails if a page on the shared sheet has every class of a selector in
+a rule only the listing sheet has. The policy stays hash-only, with no `'unsafe-inline'`.

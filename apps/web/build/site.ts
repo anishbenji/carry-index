@@ -122,28 +122,35 @@ export function documentHtml(options: {
 /** Which inline stylesheet a page takes: the listing and bag pages the full listing sheet, every other the shared one. */
 export const usesListingSheet = (page: StaticPage): boolean => page.kind === "listing" || page.kind === "bag";
 
-const selectorText = (css: string): string =>
+/** A sheet's rules as "selector{declarations}", at-rule preludes dropped, comments removed. */
+const rulesOf = (css: string): string[] =>
   css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .split("}")
-    // A segment is "[at-rule prelude {]selector{declarations"; the selector is the part before its last "{".
-    .map(
-      (rule) =>
-        rule
-          .slice(0, Math.max(rule.lastIndexOf("{"), 0))
-          .split("{")
-          .pop() ?? "",
-    )
-    .filter((head) => head.trim().length > 0 && !head.trimStart().startsWith("@"))
-    .join(" ");
+    .map((segment) => segment.split("{").slice(-2))
+    .filter((parts) => parts.length === 2 && (parts[0] ?? "").trim() !== "" && !(parts[0] ?? "").trim().startsWith("@"))
+    .map(([selector = "", declarations = ""]) => `${selector.trim()}{${declarations.trim()}`);
 
-const classesIn = (css: string): Set<string> =>
-  new Set([...selectorText(css).matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1] ?? ""));
+export interface ListingSelector {
+  selector: string;
+  classes: string[];
+}
 
-/** The classes the listing sheet's selectors name and the shared sheet's do not (declaration values ignored). */
-export function listingOnlyClasses(sharedCss: string, listingCss: string): Set<string> {
-  const shared = classesIn(sharedCss);
-  return new Set([...classesIn(listingCss)].filter((name) => !shared.has(name)));
+/**
+ * Every selector (one per comma-separated part) of the rules the listing sheet has and the shared sheet does not,
+ * with the classes it names. A page on the shared sheet whose classes include all of one such selector's would lose
+ * that rule; selectors that name no class are left out (they cannot be matched to a page's markup).
+ */
+export function listingOnlySelectors(sharedCss: string, listingCss: string): ListingSelector[] {
+  const shared = new Set(rulesOf(sharedCss));
+  return rulesOf(listingCss)
+    .filter((rule) => !shared.has(rule))
+    .flatMap((rule) => rule.slice(0, rule.indexOf("{")).split(","))
+    .map((part) => ({
+      selector: part.trim(),
+      classes: [...new Set([...part.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1] ?? ""))],
+    }))
+    .filter((entry) => entry.classes.length > 0);
 }
 
 const classesUsed = (html: string): Set<string> =>
@@ -157,7 +164,8 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * `src/styles.css`). `_headers` cannot give a page its own policy, and the 404 page is served for every unknown path,
  * so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot snippet. The build
  * fails if a page has an inline style or script whose hash is not in that set, if the set holds a hash no page uses,
- * or if a page on the shared sheet uses a class only the listing sheet defines (it would render unstyled). Writes
+ * or if a page on the shared sheet has every class of a selector in a rule only the listing sheet has (it would
+ * lose that rule). Writes
  * `_headers` with that policy and `_redirects` with the home redirect. Fails if a stylesheet is over the CSS budget
  * (the listing sheet holds every rule, so it is the whole site's CSS).
  */
@@ -185,8 +193,7 @@ export function assembleSite(options: {
     scripts: options.inlineScript === undefined ? [] : [sha256(options.inlineScript)],
   };
   const used = new Set<string>();
-  const listingOnly =
-    options.listingCss === undefined ? new Set<string>() : listingOnlyClasses(options.css, options.listingCss);
+  const listingOnly = options.listingCss === undefined ? [] : listingOnlySelectors(options.css, options.listingCss);
   const files = new Map<string, string>();
   let usesSelfScripts = false;
   for (const spec of options.pages) {
@@ -213,9 +220,11 @@ export function assembleSite(options: {
       }
     }
     if (!listing) {
-      const misplaced = [...classesUsed(body)].filter((name) => listingOnly.has(name));
+      const pageClasses = classesUsed(body);
+      const misplaced = listingOnly.filter((entry) => entry.classes.every((name) => pageClasses.has(name)));
       if (misplaced.length > 0) {
-        throw new Error(`${spec.file} uses classes only the listing stylesheet defines: ${misplaced.join(", ")}`);
+        const selectors = misplaced.map((entry) => entry.selector).join(", ");
+        throw new Error(`${spec.file} matches rules only the listing stylesheet has: ${selectors}`);
       }
     }
     if (hasExternalScripts(html)) usesSelfScripts = true;

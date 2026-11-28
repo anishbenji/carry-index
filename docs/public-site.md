@@ -157,8 +157,9 @@ the listing and bag pages' rules (hero facts, page scope, fabric band, chart, sp
 tables, references, title block, listing controls, unit labels) and is inlined into those. The site keeps one CSP
 hash set, written into `_headers` for every page: `style-src` lists exactly the two emitted stylesheets' hashes.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
-holds a hash no page uses, or if a page on the shared sheet uses a class only `listing.css` defines (it would render
-unstyled). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
+holds a hash no page uses, or if a page on the shared sheet has every class of a selector in a rule only
+`listing.css` has (it would lose that rule; the check found `.table-wrap`'s overflow rule, which the notes' tables
+need, when it first moved). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
 2026-11-28".)
 
 The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, and the two stylesheets' hashes):

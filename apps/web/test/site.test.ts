@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { brotliCompressSync, constants } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { assembleSite, cataloguePath, documentHtml, listingOnlyClasses, sitePages } from "../build/site.ts";
+import { assembleSite, cataloguePath, documentHtml, listingOnlySelectors, sitePages } from "../build/site.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -195,10 +195,34 @@ describe("assembleSite with two stylesheets", () => {
   });
 });
 
-describe("listingOnlyClasses", () => {
-  it("names the classes the listing sheet's selectors use and the shared sheet's do not, ignoring values", () => {
-    const shared = ".hero,.sheet .inner{color:red}@media (min-width:700px){.inner{padding:0}}";
-    const listing = `${shared}.card>.card-head{background:url(a.b)}.chart .dot{stroke-width:.5px}@media (min-width:860px){.draw{x:1}}`;
-    expect(listingOnlyClasses(shared, listing)).toEqual(new Set(["card", "card-head", "chart", "dot", "draw"]));
+describe("listingOnlySelectors", () => {
+  it("lists the class sets of every selector in a rule only the listing sheet has, ignoring values", () => {
+    const shared =
+      ".hero,.sheet .inner{color:red}.article .table-wrap{margin:0}@media (min-width:700px){.inner{padding:0}}";
+    const listing = `${shared}.table-scroll,.table-wrap{overflow-x:auto}.chart .dot{stroke-width:.5px}@media (min-width:860px){.draw{background:url(a.b)}}`;
+    expect(listingOnlySelectors(shared, listing)).toEqual([
+      { selector: ".table-scroll", classes: ["table-scroll"] },
+      { selector: ".table-wrap", classes: ["table-wrap"] },
+      { selector: ".chart .dot", classes: ["chart", "dot"] },
+      { selector: ".draw", classes: ["draw"] },
+    ]);
+  });
+});
+
+describe("assembleSite, a rule only the listing sheet has", () => {
+  it("fails a shared-sheet page whose classes match a listing-only rule, even when the class is in both sheets", () => {
+    const shared = ".article .table-wrap{margin:0}";
+    const listing = `${shared}.table-wrap{overflow-x:auto}`;
+    const render = (page: StaticPage) =>
+      page.kind === "notFound" ? '<main><section class="table-wrap"></section></main>' : "<main></main>";
+    expect(() =>
+      assembleSite({
+        pages: sitePages(CATALOGUE),
+        renderBody: render,
+        css: shared,
+        listingCss: listing,
+        headers: HEADERS,
+      }),
+    ).toThrow(/404\.html.*\.table-wrap/);
   });
 });
