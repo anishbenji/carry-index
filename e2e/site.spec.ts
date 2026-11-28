@@ -339,3 +339,29 @@ test("pages are complete with scripts off", async ({ browser, page }) => {
     await context.close();
   }
 });
+
+test("the listing, a bag page and a fabric note log no error and no CSP violation, Chromium's own log included", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "the browser's own log (header parse errors) is read through Chromium's DevTools protocol",
+  );
+  // Page console errors and CSP violations, as `watch` records them, plus the browser's own log entries, which
+  // Playwright's console event does not carry: a header the browser cannot parse is reported only there.
+  const problems = await watch(page);
+  const cdp = await page.context().newCDPSession(page);
+  cdp.on("Log.entryAdded", ({ entry }) => {
+    if (entry.level === "error" || /content security policy|permissions-policy/i.test(entry.text)) {
+      problems.push(`${entry.source}: ${entry.text}`);
+    }
+  });
+  await cdp.send("Log.enable");
+  const [bag = LISTING] = await bagPaths(page);
+  for (const path of [LISTING, bag, "/fabrics/ultra"]) {
+    const response = await page.goto(path, { waitUntil: "load" });
+    expect(response?.status(), path).toBe(200);
+  }
+  expect(problems).toEqual([]);
+});
