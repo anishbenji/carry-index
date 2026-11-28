@@ -11,13 +11,22 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | Every build the UHMWPE section's rule admits, lightest first: name (linking to its bag page), maker, weight, capacity, fabric |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, and a table of its builds (weight, capacity, fabric) |
+| `/fabrics` | `fabrics.html` | The fabric notes index: a link to each note with its source count, then the hub note (`content/materials/index.md`) |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric note (`ultra`, `graflyte`, `uhmwpe`, `dcf`, `x-pac`, `ecopak`, `nylon`, `polyester`) from `content/materials/<id>.md` |
+| `/fabrics/compare` | `fabrics/compare.html` | The comparison note, `content/materials/compare.md` |
+| `/glossary` | `glossary.html` | The glossary note, `content/materials/glossary.md` |
+| `/about` | `about.html` | What the site is, with the model and maker counts from the export |
+| `/sources` | `sources.html` | Every maker with links to its bag pages, each note with its source count, and the series the hub credits |
+| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
-(`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html` and `bags/<slug>.html` are served at
-`/uhmwpe-backpacks` and `/bags/<slug>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
-gets `404.html` with status 404. These are the only page names the gate's allow-list
-accepts (`packages/deploy/src/allow-list.ts`).
+(`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
+at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
+gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
+accepts top-level pages and pages under `bags/` and `fabrics/`, plus `robots.txt` and `sitemap.xml`.
+
+The fabric notes, glossary, about and sources pages carry a plain page nav until the shared site nav lands.
 
 ## Data
 
@@ -39,6 +48,12 @@ builds.
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `CatalogueExport` and `CatalogueModel` in `packages/schema`).
    `apps/web` reads that file; it imports schema and pipeline types only (the import ban, `bun run lint`).
+
+Fabric note text comes from the tracked Markdown in `content/materials/`, read by name by `apps/web/build/notes.ts`
+(never `factcheck/` or `research/`). Each note's `Page:` line and "Research files" section are left out, as they
+point at files the site does not publish. `apps/web/src/markdown.ts` parses the subset the notes use (headings,
+paragraphs, `-` and `1.` lists, links, code spans, emphasis) into a tree that Solid renders escaped; a link that is
+not `https:` or relative, an ordered list that skips a number, or any other construct stops the build.
 
 ## Build
 
@@ -70,7 +85,7 @@ form-action 'none'; frame-ancestors 'none'
 ## Checks
 
 - `bun run size`: two size-limit targets per built page, one gzip and one Brotli (the listing under 40 kB, each bag
-  page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
+  page, content page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
   built page with no target, and `packages/checks/test/repo.test.ts` fails unless every page has both rows, so a new
   bag needs two rows in the root `package.json`. The JavaScript budgets have no file to measure: the build refuses
   any script chunk (`apps/web/test/static-site.test.ts`) and the e2e test asserts no page has a `<script>`.
@@ -86,8 +101,15 @@ form-action 'none'; frame-ancestors 'none'
   every link in order with a visible focus ring; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
+  `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
+  content pages, each served with 200, and `robots.txt` names it; each content page loads with no script, one `h1`,
+  headings in order and its own title; every same-site link resolves and every other link is `https:`; axe on every
+  content page; keyboard order and focus ring on a note and the sources page; no sideways scroll at 320 px, also at
+  200% text.
 
 ## Not in this slice
 
-The theme and units switches, the sort island, the airline widget, line drawings, the metrics beacon, a home page,
-fabric pages, about, sources, sitemap and robots.txt. Theme follows the system setting only.
+The theme and units switches, the sort island, the airline widget, line drawings, the metrics beacon and a home
+page. Theme follows the system setting only. The fabric notes are the research notes in `content/materials/`, not
+the longer articles of the local mock; `sitemap.xml` has no `lastmod` dates; the about page has no contact address
+yet (ADR-0033's alias is in no public data).
