@@ -45,7 +45,8 @@ builds.
 2. It applies the section rule in `data/sections/uhmwpe-backpacks.yaml` for the listing (G2): a build is listed
    when its model's category is the rule's and every shell material has `in_uhmwpe_section.decision: in`. The rule
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
-   build. The decision only filters; no page shows it, so the public surface is unchanged.
+   build. The decision only filters; no page shows it, so the public surface is unchanged. A section that lists no
+   build still builds: the listing shows an empty state and every bag page is built as usual.
 3. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `CatalogueExport` and `CatalogueModel` in `packages/schema`).
@@ -94,7 +95,9 @@ they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables
 emphasis, source references, backslash escapes) into a tree that Solid renders escaped. The build stops on any
 other construct; on a link that is not `https:` with a host or relative on the site's own origin (no backslash,
 whitespace or control character); on a reference past the last source; and on a same-site link to a page or anchor
-the site does not build.
+the site does not build. Each link is resolved against its article's URL first, as the browser resolves it, so
+`ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
+`https://carryjournal.com/...` link is checked as same-site.
 
 ## Build
 
@@ -146,12 +149,18 @@ contract shared with the v29 page templates:
   changes, putting focus back on a moved card's link) in `[data-list="builds"]`, filters by `data-maker` and `data-fabric`,
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
   so it counts packs), and adds keyboard-accessible column sorting with
-  `aria-sort` to `<table data-sortable>`.
+  `aria-sort` to `<table data-sortable>`. A header clicked while the island loads is sorted once it mounts. A column
+  marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
+  imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
+  import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
+  `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
 
 Every page carries `<PrefsControls />` in its header (the theme switch everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
 boot snippet inline and `controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
-maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). `e2e/scripts.spec.ts` also checks the built scripts against
+maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
+fabric filter and the fabric sort are left out while the cards carry one fabric or none (today every listed build is
+`uhmwpe`), since they would change nothing. `e2e/scripts.spec.ts` also checks the built scripts against
 contract fixture HTML under the same CSP.
 
 ### Stylesheets
