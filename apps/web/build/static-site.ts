@@ -163,11 +163,26 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         this.error("cj-static-site: buildStart did not load the catalogue and renderer");
       if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
-      const [sheet] = sheets;
-      if (sheets.length !== 1 || sheet?.type !== "asset") {
-        this.error(`cj-static-site: expected one stylesheet in the bundle, found ${sheets.length}`);
+      // The shared sheet (`src/styles.css`) and, when built, the listing sheet (`src/listing.css`, entry
+      // `styles-listing`), which imports the shared one and adds the listing and bag pages' rules.
+      const isListingSheet = (file: (typeof sheets)[number]) =>
+        file.type === "asset" &&
+        // Both lists can be absent on an asset another plugin emits; then it is not the listing sheet.
+        ((file.names ?? []).some((name) => name.startsWith("styles-listing")) ||
+          (file.originalFileNames ?? []).some((name) => name.endsWith("/src/listing.css")));
+      const listingSheets = sheets.filter(isListingSheet);
+      const sharedSheets = sheets.filter((file) => !isListingSheet(file));
+      const [sheet] = sharedSheets;
+      const [listingSheet] = listingSheets;
+      if (sharedSheets.length !== 1 || listingSheets.length > 1 || sheet?.type !== "asset") {
+        this.error(
+          `cj-static-site: expected the shared stylesheet and at most one listing stylesheet, found ${sheets.length}`,
+        );
       }
-      const css = (typeof sheet.source === "string" ? sheet.source : new TextDecoder().decode(sheet.source)).trim();
+      const text = (source: string | Uint8Array) =>
+        (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
+      const css = text(sheet.source);
+      const listingCss = listingSheet?.type === "asset" ? text(listingSheet.source) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
@@ -215,6 +230,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         pages,
         renderBody: render,
         css,
+        ...(listingCss === undefined ? {} : { listingCss }),
         headers,
         assets: drawings.files,
         ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),

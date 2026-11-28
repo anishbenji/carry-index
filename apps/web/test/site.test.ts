@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { brotliCompressSync, constants } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { assembleSite, cataloguePath, documentHtml, sitePages } from "../build/site.ts";
+import { assembleSite, cataloguePath, documentHtml, listingOnlyClasses, sitePages } from "../build/site.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -143,5 +143,62 @@ describe("cataloguePath", () => {
   it("puts the catalogue export beside the build's own output folder, wherever that is", () => {
     expect(cataloguePath("/repo/apps/web/dist/client")).toBe("/repo/apps/web/dist/client.catalogue.json");
     expect(cataloguePath("/tmp/cj-web-graph-x/")).toBe("/tmp/cj-web-graph-x.catalogue.json");
+  });
+});
+
+describe("assembleSite with two stylesheets", () => {
+  const sorted = (xs: string[]) => [...xs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  // The listing and bag pages take the listing sheet; the other pages the shared one.
+  const pages = sitePages(CATALOGUE);
+  const render = (page: StaticPage) =>
+    `<main class="${page.kind === "notFound" ? "hero" : "card"}">${page.kind}</main>`;
+
+  it("lists exactly the emitted stylesheets' hashes, one policy for every page", () => {
+    const site = assembleSite({
+      pages,
+      renderBody: render,
+      css: ".hero{}",
+      listingCss: ".hero{}.card{}",
+      headers: HEADERS,
+    });
+    expect(site.policy).toContain(`style-src ${sorted([hash(".hero{}"), hash(".hero{}.card{}")]).join(" ")};`);
+    expect(site.files.get("404.html")).toContain("<style>.hero{}</style>");
+    expect(site.files.get("uhmwpe-backpacks.html")).toContain("<style>.hero{}.card{}</style>");
+    expect(site.files.get("bags/test-bag-20l.html")).toContain("<style>.hero{}.card{}</style>");
+  });
+
+  it("refuses a stray hash: a stylesheet no page uses", () => {
+    const contentOnly = pages.filter((p) => p.page.kind === "notFound");
+    expect(() =>
+      assembleSite({
+        pages: contentOnly,
+        renderBody: render,
+        css: ".hero{}",
+        listingCss: ".hero{}.card{}",
+        headers: HEADERS,
+      }),
+    ).toThrow(/no page uses/);
+  });
+
+  it("refuses a page whose inline stylesheet is not in the site's set", () => {
+    const stray = (page: StaticPage) => `<main class="hero"><style>b{}</style>${page.kind}</main>`;
+    expect(() =>
+      assembleSite({ pages, renderBody: stray, css: ".hero{}", listingCss: ".hero{}.card{}", headers: HEADERS }),
+    ).toThrow(/not in the site's set/);
+  });
+
+  it("refuses a page on the shared sheet that uses a class only the listing sheet defines", () => {
+    const misplaced = (page: StaticPage) => `<main class="${page.kind === "notFound" ? "card" : "hero"}"></main>`;
+    expect(() =>
+      assembleSite({ pages, renderBody: misplaced, css: ".hero{}", listingCss: ".hero{}.card{}", headers: HEADERS }),
+    ).toThrow(/404\.html.*card/);
+  });
+});
+
+describe("listingOnlyClasses", () => {
+  it("names the classes the listing sheet's selectors use and the shared sheet's do not, ignoring values", () => {
+    const shared = ".hero,.sheet .inner{color:red}@media (min-width:700px){.inner{padding:0}}";
+    const listing = `${shared}.card>.card-head{background:url(a.b)}.chart .dot{stroke-width:.5px}@media (min-width:860px){.draw{x:1}}`;
+    expect(listingOnlyClasses(shared, listing)).toEqual(new Set(["card", "card-head", "chart", "dot", "draw"]));
   });
 });

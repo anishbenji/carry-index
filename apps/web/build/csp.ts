@@ -9,7 +9,9 @@ import { createHash } from "node:crypto";
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-const sha256 = (text: string): string => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
+/** The CSP source for an inline element's body. */
+export const sha256 = (text: string): string =>
+  `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
 export interface HashSet {
   scripts: string[];

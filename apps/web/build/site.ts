@@ -3,7 +3,7 @@ import type { CatalogueExport } from "@cj/schema";
 import type { DrawingSet } from "../src/drawings.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
-import { cspPolicy, hasExternalScripts, inlineHashes, withCsp } from "./csp.ts";
+import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -119,46 +119,110 @@ export function documentHtml(options: {
   return `<!DOCTYPE html><html lang="en"><head>${head}</head><body>${options.body}</body></html>`;
 }
 
+/** Which inline stylesheet a page takes: the listing and bag pages the full listing sheet, every other the shared one. */
+export const usesListingSheet = (page: StaticPage): boolean => page.kind === "listing" || page.kind === "bag";
+
+const selectorText = (css: string): string =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("}")
+    // A segment is "[at-rule prelude {]selector{declarations"; the selector is the part before its last "{".
+    .map(
+      (rule) =>
+        rule
+          .slice(0, Math.max(rule.lastIndexOf("{"), 0))
+          .split("{")
+          .pop() ?? "",
+    )
+    .filter((head) => head.trim().length > 0 && !head.trimStart().startsWith("@"))
+    .join(" ");
+
+const classesIn = (css: string): Set<string> =>
+  new Set([...selectorText(css).matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1] ?? ""));
+
+/** The classes the listing sheet's selectors name and the shared sheet's do not (declaration values ignored). */
+export function listingOnlyClasses(sharedCss: string, listingCss: string): Set<string> {
+  const shared = classesIn(sharedCss);
+  return new Set([...classesIn(listingCss)].filter((name) => !shared.has(name)));
+}
+
+const classesUsed = (html: string): Set<string> =>
+  new Set([...html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => (m[1] ?? "").split(/\s+/).filter(Boolean)));
+
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /**
- * Renders every page into its document, checks that one CSP hash set covers them all (the build fails otherwise:
- * `_headers` cannot give a page its own policy, and the 404 page is served for every unknown path), and writes
- * `_headers` with that policy, and `_redirects` with the home redirect. Fails if the stylesheet is over the CSS
- * budget.
+ * Renders every page into its document with its stylesheet: the shared one (`css`), or for the listing and bag pages
+ * `listingCss` when given (the shared sheet plus the listing rules, built from `src/listing.css`, which imports
+ * `src/styles.css`). `_headers` cannot give a page its own policy, and the 404 page is served for every unknown path,
+ * so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot snippet. The build
+ * fails if a page has an inline style or script whose hash is not in that set, if the set holds a hash no page uses,
+ * or if a page on the shared sheet uses a class only the listing sheet defines (it would render unstyled). Writes
+ * `_headers` with that policy and `_redirects` with the home redirect. Fails if a stylesheet is over the CSS budget
+ * (the listing sheet holds every rule, so it is the whole site's CSS).
  */
 export function assembleSite(options: {
   pages: readonly PageSpec[];
   renderBody: (page: StaticPage) => string;
   css: string;
+  /** The listing and bag pages' stylesheet; without it every page takes `css`. */
+  listingCss?: string;
   headers: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
   assets?: ReadonlyMap<string, string>;
   inlineScript?: string;
   scriptSrc?: string;
 }): { files: Map<string, string>; policy: string } {
-  const cssBytes = edgeBytes(options.css);
-  if (cssBytes > CSS_BUDGET_BYTES) {
-    throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
+  const sheets = [options.css, ...(options.listingCss === undefined ? [] : [options.listingCss])];
+  for (const sheet of sheets) {
+    const cssBytes = edgeBytes(sheet);
+    if (cssBytes > CSS_BUDGET_BYTES) {
+      throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
+    }
   }
+  const site = {
+    styles: [...new Set(sheets.map(sha256))].sort(byCodeUnit),
+    scripts: options.inlineScript === undefined ? [] : [sha256(options.inlineScript)],
+  };
+  const used = new Set<string>();
+  const listingOnly =
+    options.listingCss === undefined ? new Set<string>() : listingOnlyClasses(options.css, options.listingCss);
   const files = new Map<string, string>();
-  const sets = new Set<string>();
-  let hashes: { scripts: string[]; styles: string[]; selfScripts?: boolean } = { scripts: [], styles: [] };
   let usesSelfScripts = false;
   for (const spec of options.pages) {
     if (files.has(spec.file)) throw new Error(`two pages write ${spec.file}`);
+    const listing = options.listingCss !== undefined && usesListingSheet(spec.page);
+    const body = options.renderBody(spec.page);
     const docOptions: Parameters<typeof documentHtml>[0] = {
       ...spec,
-      body: options.renderBody(spec.page),
-      css: options.css,
+      body,
+      css: listing && options.listingCss !== undefined ? options.listingCss : options.css,
     };
     if (options.inlineScript !== undefined) docOptions.inlineScript = options.inlineScript;
     if (options.scriptSrc !== undefined) docOptions.scriptSrc = options.scriptSrc;
     const html = documentHtml(docOptions);
     files.set(spec.file, html);
-    hashes = inlineHashes(html);
+    const hashes = inlineHashes(html);
+    for (const [kind, list, allowed] of [
+      ["style", hashes.styles, site.styles],
+      ["script", hashes.scripts, site.scripts],
+    ] as const) {
+      for (const h of list) {
+        if (!allowed.includes(h)) throw new Error(`${spec.file}: inline ${kind} hash ${h} is not in the site's set`);
+        used.add(h);
+      }
+    }
+    if (!listing) {
+      const misplaced = [...classesUsed(body)].filter((name) => listingOnly.has(name));
+      if (misplaced.length > 0) {
+        throw new Error(`${spec.file} uses classes only the listing stylesheet defines: ${misplaced.join(", ")}`);
+      }
+    }
     if (hasExternalScripts(html)) usesSelfScripts = true;
-    sets.add(JSON.stringify(hashes));
   }
-  if (sets.size !== 1) throw new Error(`pages need different CSP hash sets: ${[...sets].join(" | ")}`);
+  const stray = [...site.styles, ...site.scripts].filter((h) => !used.has(h));
+  if (stray.length > 0) throw new Error(`the site's CSP set holds hashes no page uses: ${stray.join(" ")}`);
+  const hashes = { scripts: site.scripts, styles: site.styles };
   for (const [file, text] of options.assets ?? []) {
     if (files.has(file)) throw new Error(`two files write ${file}`);
     files.set(file, text);

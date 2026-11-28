@@ -14,7 +14,10 @@ afterEach(() => {
 });
 
 type Hook = (this: unknown, ...args: unknown[]) => unknown;
-type Bundle = Record<string, { type: "asset"; fileName: string; source: string } | { type: "chunk"; code: string }>;
+type Bundle = Record<
+  string,
+  { type: "asset"; fileName: string; source: string; names?: string[] } | { type: "chunk"; code: string }
+>;
 
 /** The plugin after its build-start step, with a stand-in context that records emitted files. */
 async function started(allowedScripts?: readonly string[]) {
@@ -97,5 +100,22 @@ describe("staticSite", () => {
   it("fails when the controls script is allowed but was not built", async () => {
     const { generate } = await started(["controls"]);
     expect(() => generate({ [sheet.fileName]: sheet })).toThrow(/controls script was not built/);
+  }, 30_000);
+
+  it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
+    const { sources, generate } = await started();
+    const listingSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-listing-AbCdEfGh.css",
+      source: "p{margin:0}.card{margin:1px}",
+      names: ["styles-listing.css"],
+    };
+    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    expect(sources.get("uhmwpe-backpacks.html")).toContain(`<style>${listingSheet.source}</style>`);
+    const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
+    expect(sources.get(bag)).toContain(`<style>${listingSheet.source}</style>`);
+    for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
+      expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
+    }
   }, 30_000);
 });

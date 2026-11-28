@@ -2,7 +2,8 @@
 
 `apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
-step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page.
+step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (two stylesheets, see
+"Stylesheets" below).
 
 ## Pages
 
@@ -147,10 +148,23 @@ Every page carries `<PrefsControls />` in its header, the boot snippet inline an
 listing adds `<ListingControls />` above the cards. `e2e/scripts.spec.ts` also checks the built scripts against
 contract fixture HTML under the same CSP.
 
-The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, one style hash):
+### Stylesheets
+
+Two inline stylesheets, split by source file so a rule lives in one place: `src/styles.css` (the v29 tokens, sheet,
+header and nav, type, sections, generic tables, the theme and units controls, and the fabric notes' `notes.css`) is
+inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css` imports it and adds
+the listing and bag pages' rules (hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds
+tables, references, title block, listing controls, unit labels) and is inlined into those. The site keeps one CSP
+hash set, written into `_headers` for every page: `style-src` lists exactly the two emitted stylesheets' hashes.
+`build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
+holds a hash no page uses, or if a page on the shared sheet uses a class only `listing.css` defines (it would render
+unstyled). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
+2026-11-28".)
+
+The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, and the two stylesheets' hashes):
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…'; img-src 'self'; base-uri 'none';
+default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…'; img-src 'self'; base-uri 'none';
 form-action 'none'; frame-ancestors 'none'
 ```
 

@@ -58,6 +58,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         styles: "src/styles.css",
+        // The listing and bag pages' sheet: the shared one plus their own rules (build/site.ts picks per page).
+        "styles-listing": "src/listing.css",
         controls: "src/scripts/controls.ts",
       },
       output: {
