@@ -14,3 +14,7 @@ Research behind the fabric reference pages in `design/materials/v1/` (written 23
 - `factcheck/`: the independent fact-check of the built pages, with the brief it followed.
 
 The deep-dive posts guided which topics to cover. Nothing was copied from them: no text, no tables, no images.
+
+## On the public site
+
+The site build (`apps/web/build/notes.ts`) renders `index.md`, the eight fabric notes, `compare.md` and `glossary.md` at `/fabrics`, `/fabrics/<id>`, `/fabrics/compare` and `/glossary`. It reads only those files, by name: `factcheck/`, `research/` and this README are never published. Each note's `Page:` line and its "Research files" section are left out, because they point at files the site does not publish. The Markdown subset the build accepts is described in `apps/web/src/markdown.ts`; any other construct (a table, a block quote, raw HTML, a link that is not `https:` or relative) stops the build.

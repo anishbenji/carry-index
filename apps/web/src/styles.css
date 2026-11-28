@@ -1,5 +1,7 @@
 /* The site stylesheet: inlined into every page by the build (ADR-0018), system fonts only (ADR-0019), light and
    dark from the visitor's system setting. Colours meet WCAG 2.2 AA against their backgrounds in both themes. */
+/* Page-specific rules live beside their pages; the build inlines them into this one sheet. */
+@import "./notes.css";
 :root {
   color-scheme: light dark;
   --bg: #fdfcf9;

@@ -22,6 +22,7 @@ export default defineConfig({
       root: app,
       exporter: `${repo}packages/pipeline/src/cli/export.ts`,
       headers: `${app}public/_headers`,
+      notes: `${repo}content/materials`,
     }),
   ],
   // packages/deploy (privacy-wall design v2) copies only allow-listed files from the build into the sealed artifact.

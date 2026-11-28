@@ -24,6 +24,7 @@ async function started() {
     root: app,
     exporter: `${repo}packages/pipeline/src/cli/export.ts`,
     headers: `${app}public/_headers`,
+    notes: `${repo}content/materials`,
   });
   const emitted: string[] = [];
   const context = {
@@ -61,5 +62,11 @@ describe("staticSite", () => {
     expect(emitted.some((file) => /^bags\/[a-z0-9-]+\.html$/.test(file))).toBe(true);
     expect(emitted).toContain("_headers");
     expect(emitted).toContain("_redirects");
+    for (const file of ["fabrics.html", "fabrics/ultra.html", "fabrics/compare.html", "glossary.html", "about.html"]) {
+      expect(emitted).toContain(file);
+    }
+    expect(emitted).toContain("sources.html");
+    expect(emitted).toContain("sitemap.xml");
+    expect(emitted).toContain("robots.txt");
   }, 30_000);
 });

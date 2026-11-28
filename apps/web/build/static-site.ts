@@ -8,6 +8,8 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
 import type { renderBody } from "../src/render.tsx";
+import type { LoadedNotes } from "./notes.ts";
+import { contentPages, crawlerFiles, loadNotes } from "./notes.ts";
 import { assembleSite, cataloguePath, sitePages } from "./site.ts";
 
 export interface StaticSiteOptions {
@@ -17,6 +19,11 @@ export interface StaticSiteOptions {
   exporter: string;
   /** The `_headers` source, `public/_headers`; the build replaces its CSP line. */
   headers: string;
+  /**
+   * `content/materials`, the fabric notes' Markdown (`build/notes.ts` reads only the files it names). Without it the
+   * build has no fabric notes, about or sources pages (the deploy package's temp-repository builds).
+   */
+  notes?: string;
 }
 
 /**
@@ -25,10 +32,11 @@ export interface StaticSiteOptions {
  *
  * - `buildStart` runs the pipeline's catalogue export, then loads `src/render.tsx` through Vite's module runner, compiled by the Solid plugin for the server in
  *   its non-hydratable mode, and passes it and every file it loaded to `addWatchFile`: `moduleGraph` records watched files,
- *   so the build fails if the page code reached anything private, as it does for the bundle's own modules.
+ *   so the build fails if the page code reached anything private, as it does for the bundle's own modules. It also
+ *   reads the fabric notes' Markdown (`build/notes.ts`) and watches those files, so the report lists them too.
  * - The build's only input is the site stylesheet. `generateBundle` takes Vite's processed CSS out of the bundle,
- *   renders every page with it inlined (ADR-0018), and emits the pages, `_redirects`, and `_headers` with the one CSP hash set the
- *   pages share. The site ships no script: a chunk with code fails the build.
+ *   renders every page with it inlined (ADR-0018), and emits the pages, `_redirects`, `sitemap.xml`, `robots.txt`, and
+ *   `_headers` with the one CSP hash set the pages share. The site ships no script: a chunk with code fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with
@@ -96,6 +104,7 @@ export async function loadRenderer(root: string): Promise<{ render: typeof rende
 export function staticSite(options: StaticSiteOptions): Plugin {
   let catalogue: CatalogueExport | undefined;
   let render: typeof renderBody | undefined;
+  let notes: LoadedNotes | undefined;
   let headers = "";
   let exportPath = "";
   return {
@@ -117,11 +126,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      for (const file of [...loaded.files, options.headers]) this.addWatchFile(file);
+      notes = options.notes === undefined ? undefined : loadNotes(options.notes);
+      for (const file of [...loaded.files, ...(notes?.files ?? []), options.headers]) this.addWatchFile(file);
       headers = readFileSync(options.headers, "utf8");
     },
     generateBundle(_output, bundle) {
       if (!catalogue || !render) this.error("cj-static-site: buildStart did not load the catalogue and renderer");
+      if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
       const [sheet] = sheets;
       if (sheets.length !== 1 || sheet?.type !== "asset") {
@@ -135,8 +146,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
       }
-      const site = assembleSite({ pages: sitePages(catalogue), renderBody: render, css, headers });
-      for (const [fileName, source] of site.files) this.emitFile({ type: "asset", fileName, source });
+      const pages = [...sitePages(catalogue), ...(notes ? contentPages(notes, catalogue) : [])];
+      const site = assembleSite({ pages, renderBody: render, css, headers });
+      const crawler = crawlerFiles(pages.map((page) => page.file));
+      for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });
     },
   };
 }

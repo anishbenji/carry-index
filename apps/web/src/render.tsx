@@ -1,11 +1,14 @@
 import type { CatalogueModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
+import type { ContentPage } from "./notes.tsx";
+import { ContentPageView } from "./notes.tsx";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
 
 export type StaticPage =
   | { kind: "listing"; models: readonly CatalogueModel[] }
   | { kind: "bag"; model: CatalogueModel }
-  | { kind: "notFound" };
+  | { kind: "notFound" }
+  | { kind: "content"; content: ContentPage };
 
 /**
  * The server entry of the static build: one page's `<body>` content as HTML. The site plugin
@@ -21,6 +24,8 @@ export function renderBody(page: StaticPage): string {
           <ListingPage models={page.models} />
         ) : page.kind === "bag" ? (
           <BagPage model={page.model} />
+        ) : page.kind === "content" ? (
+          <ContentPageView page={page.content} />
         ) : (
           <NotFoundPage />
         )}
