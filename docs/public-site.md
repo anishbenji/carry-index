@@ -8,9 +8,10 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | Every build the UHMWPE section's rule admits, lightest first: name (linking to its bag page), maker, weight, capacity, fabric |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with counts and "What's on this page", the two fabric families, the weight-against-volume chart, one spec-sheet card per model (sketches, spec grid, builds), the full comparison table of every listed build, and the makers |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, and a table of its builds (weight, capacity, fabric) |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
+| `/drawings/<code>/sketch/<code>-sketch-{front,side}.svg` | same path | The committed line drawings the cards show, cleaned by the build |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
@@ -39,6 +40,37 @@ builds.
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `CatalogueExport` and `CatalogueModel` in `packages/schema`).
    `apps/web` reads that file; it imports schema and pipeline types only (the import ban, `bun run lint`).
+
+## Layout (v29)
+
+The pages follow `design/carry-journal-v29.html`, the local mock the owner approved (never committed: it mixes in
+private records). Its layout, colours, type scale and section order are carried over; its photos, prices, owner
+notes and scripts are not. Everything a page shows comes from the export; fixed copy (headings, short intros, the
+fabric family notes) is in `src/pages.tsx`.
+
+- `src/view.ts` works out the figures: counts and ranges for the hero, each model's ranges (weight, volume, grams per
+  litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
+  listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`.
+  Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
+- `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
+  equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
+  dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
+  character.
+- Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
+  and `data-v`; cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`, `data-fabric` (and
+  `data-model`) inside `data-list="builds"`; the comparison table has `data-sortable`, `data-sort-key` and
+  `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
+- Nav links to pages not built yet use planned ADR-0023 routes (`/fabrics/ultra`, `/fabrics/graflyte`); v29's
+  "Fabric notes", "Compare fabrics" and "Glossary" have no fixed route and are left out.
+
+## Drawings
+
+`src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
+`build/drawings.ts` reads the front and side views, drops the `<metadata>` element (a C2PA manifest in most) and its
+namespace, refuses any file with a script, event handler, foreign content or a reference outside itself, and reads
+the viewBox so each `<img>` has its size (no layout shift). The cleaned files ship at their repository paths, which
+the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
+element, so WebKit applies it).
 
 ## Build
 
@@ -89,5 +121,11 @@ form-action 'none'; frame-ancestors 'none'
 
 ## Not in this slice
 
-The theme and units switches, the sort island, the airline widget, line drawings, the metrics beacon, a home page,
-fabric pages, about, sources, sitemap and robots.txt. Theme follows the system setting only.
+The theme and units switches, sort and filter (slice C, against the markup contract above), the back and
+three-quarter sketch views, the airline widget, the metrics beacon, a home page, fabric pages, about, sources,
+sitemap and robots.txt. Theme follows the system setting only until slice C adds the switch.
+
+v29 shows several things the public surface does not hold, so the pages leave them out: product photos, prices,
+dimensions (and so v29's one-scale drawing sizes), each build's fabric name (such as ULTRA 200X), the structured,
+ultralight and packable classes the chart colours by, laptop size, opening, country of manufacture, source links and
+check dates, reviews and owner posts, launch coverage, and the makers' links.
