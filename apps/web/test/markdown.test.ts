@@ -44,7 +44,7 @@ describe("parseMarkdown", () => {
   it("refuses every block construct it does not render, rather than showing it as text", () => {
     for (const source of [
       "| a | b |",
-      "> quote",
+      ">> nested quote",
       "```",
       "    indented code",
       "<div>x</div>",
@@ -131,5 +131,99 @@ describe("parseInline", () => {
   it("refuses an image or an unclosed link", () => {
     expect(() => parseInline("![a](https://a.example/i.png)")).toThrow(/unsupported/);
     expect(() => parseInline("[a](https://a.example/")).toThrow(/link/);
+  });
+});
+
+describe("parseMarkdown, article constructs", () => {
+  it("reads a heading's {#id} as its anchor and refuses an id that is not lowercase kebab-case", () => {
+    expect(parseMarkdown("## X and TX {#x-tx}")).toEqual([
+      { kind: "heading", level: 2, id: "x-tx", content: [{ kind: "text", text: "X and TX" }] },
+    ]);
+    expect(() => parseMarkdown("## A {#Bad id}")).toThrow(/id/);
+  });
+
+  it("reads a pipe table with its alignment row and inline cells", () => {
+    expect(parseMarkdown("| Style | g/m² |\n| --- | ---: |\n| **200X** | 155 [^3] |\n| a \\| b | 1 |")).toEqual([
+      {
+        kind: "table",
+        align: ["left", "right"],
+        head: [[{ kind: "text", text: "Style" }], [{ kind: "text", text: "g/m²" }]],
+        rows: [
+          [
+            [{ kind: "strong", content: [{ kind: "text", text: "200X" }] }],
+            [
+              { kind: "text", text: "155 " },
+              { kind: "refs", numbers: [3] },
+            ],
+          ],
+          [[{ kind: "text", text: "a | b" }], [{ kind: "text", text: "1" }]],
+        ],
+      },
+    ]);
+  });
+
+  it("refuses a table row with the wrong number of cells, or a table without its alignment row", () => {
+    expect(() => parseMarkdown("| a | b |\n| --- | --- |\n| 1 |")).toThrow(/cells/);
+    expect(() => parseMarkdown("| a | b |\n| 1 | 2 |")).toThrow(/alignment/);
+  });
+
+  it("reads a block quote, joining its lines into one paragraph", () => {
+    expect(parseMarkdown("> **Note** first\n> second")).toEqual([
+      {
+        kind: "quote",
+        content: [
+          { kind: "strong", content: [{ kind: "text", text: "Note" }] },
+          { kind: "text", text: " first second" },
+        ],
+      },
+    ]);
+  });
+});
+
+describe("parseInline, article constructs", () => {
+  it("reads adjacent source references as one group", () => {
+    expect(parseInline("a [^3][^15] b [^2]")).toEqual([
+      { kind: "text", text: "a " },
+      { kind: "refs", numbers: [3, 15] },
+      { kind: "text", text: " b " },
+      { kind: "refs", numbers: [2] },
+    ]);
+  });
+
+  it("refuses a reference that is not a positive number", () => {
+    for (const ref of ["[^0]", "[^x]", "[^]"]) expect(() => parseInline(ref), ref).toThrow(/reference/);
+  });
+
+  it("reads a backslash before punctuation as that character, so escaped markers stay text", () => {
+    expect(parseInline("\\*not em\\* and \\[x\\] and \\_y\\_ and a\\b")).toEqual([
+      { kind: "text", text: "*not em* and [x] and _y_ and a\\b" },
+    ]);
+  });
+});
+
+describe("parseInline, link targets a browser could resolve off the site (security review P2)", () => {
+  it("refuses a backslash, whitespace or control character anywhere in a target", () => {
+    const targets = [
+      "/\\attacker.example",
+      "/\\/attacker.example",
+      "/\r/attacker.example",
+      "/\n/attacker.example",
+      "/x\u0000y",
+      "/x\u001fy",
+      "/x\u007fy",
+      "https://a.example/\\x",
+      "https://a.example/\u000bx",
+    ];
+    for (const href of targets) expect(() => parseInline(`[x](${href})`), JSON.stringify(href)).toThrow(/link/);
+  });
+
+  it("refuses an https: target without a host", () => {
+    for (const href of ["https://", "https:///path"]) expect(() => parseInline(`[x](${href})`), href).toThrow(/link/);
+  });
+
+  it("keeps a relative target on the site's own origin", () => {
+    for (const href of ["/fabrics/ultra#build", "#src-3", "glossary", "../x"]) {
+      expect(parseInline(`[x](${href})`)).toEqual([{ kind: "link", href, content: [{ kind: "text", text: "x" }] }]);
+    }
   });
 });
