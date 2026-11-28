@@ -171,3 +171,7 @@
   margin-left: auto;
   text-align: right;
 }
+/* The v29 stylesheet zeroes margins; the notes' prose blocks get their spacing back. */
+.notes :is(p, ul, ol, table, blockquote) {
+  margin-block: 0.75em;
+}
