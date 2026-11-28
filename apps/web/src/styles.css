@@ -127,10 +127,10 @@ select:focus-visible,
   border-bottom: 2px solid transparent;
 }
 .topnav a:hover,
-.topnav a[aria-current="page"] {
+.topnav a[aria-current] {
   color: var(--ink);
 }
-.topnav a[aria-current="page"] {
+.topnav a[aria-current] {
   border-bottom-color: var(--signal);
 }
 .topnav .wordmark {
@@ -271,6 +271,12 @@ main > section,
 }
 .fab-card p {
   font-size: 0.875rem;
+}
+.fab-link {
+  text-decoration-color: #ff7a47;
+}
+h1 .thin {
+  display: block;
 }
 
 /* The chart. */

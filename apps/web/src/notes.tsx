@@ -1,12 +1,5 @@
 import { For, Show } from "solid-js";
-import {
-  ABOUT_PATH,
-  COMPARE_FABRICS_PATH,
-  FABRICS_PATH,
-  GLOSSARY_PATH,
-  HUB_SOURCES_ID,
-  SOURCES_PATH,
-} from "./content-routes.ts";
+import { FABRICS_PATH, HUB_SOURCES_ID, SOURCES_PATH } from "./content-routes.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { bagPath, LISTING_PATH } from "./routes.ts";
@@ -67,40 +60,6 @@ export type ContentPage =
       thanks: Inline[];
     };
 
-const NAV: readonly { path: string; label: string }[] = [
-  { path: LISTING_PATH, label: "UHMWPE backpacks" },
-  { path: FABRICS_PATH, label: "Fabric notes" },
-  { path: COMPARE_FABRICS_PATH, label: "Compare fabrics" },
-  { path: GLOSSARY_PATH, label: "Glossary" },
-  { path: ABOUT_PATH, label: "About" },
-  { path: SOURCES_PATH, label: "Sources" },
-];
-
-/**
- * A plain site nav for these pages until the shared site nav lands (slice A). The current page is marked "page";
- * on a fabric's own sheet, "Fabric notes" is marked as the current section.
- */
-function PageNav(props: { current: string }) {
-  const section =
-    props.current.startsWith(`${FABRICS_PATH}/`) && props.current !== COMPARE_FABRICS_PATH
-      ? FABRICS_PATH
-      : props.current;
-  return (
-    <nav class="page-nav" aria-label="Site">
-      <For each={NAV}>
-        {(item) => (
-          <a
-            href={item.path}
-            aria-current={item.path === props.current ? "page" : item.path === section ? "true" : undefined}
-          >
-            {item.label}
-          </a>
-        )}
-      </For>
-    </nav>
-  );
-}
-
 function SourceList(props: { sources: readonly Inline[][] }) {
   return (
     <ol class="srclist">
@@ -120,7 +79,6 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
   const ownSources = article.sourcesPath === article.sheet.path;
   return (
     <div class="notes article">
-      <PageNav current={article.sheet.path} />
       <nav class="sheet-nav" aria-label="Fabric notes">
         <For each={props.sheets}>
           {(sheet) => (
@@ -209,7 +167,6 @@ export function ContentPageView(props: { page: ContentPage }) {
     case "about":
       return (
         <div class="notes">
-          <PageNav current={ABOUT_PATH} />
           <h1>About Carry Journal</h1>
           <p class="lede">
             Carry Journal is a catalogue of backpacks: {page.models} bags from {page.makers} makers, with each build's
@@ -225,7 +182,6 @@ export function ContentPageView(props: { page: ContentPage }) {
     case "sources":
       return (
         <div class="notes">
-          <PageNav current={SOURCES_PATH} />
           <h1>Sources and thanks</h1>
           <h2>Makers</h2>
           <ul class="makers">

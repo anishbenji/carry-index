@@ -1,34 +1,12 @@
 /* The fabric notes, glossary, about and sources pages (src/notes.tsx), after the mock's fabric-notes views: a
-   reading measure, ruled section headings and a small accent for the section labels. Shares the site tokens in
-   styles.css; colours meet WCAG 2.2 AA in both themes. */
-:root {
-  --accent: #b3401c;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent: #ff9a6e;
-  }
-}
-.page-nav,
+   reading measure, ruled section headings and a small accent for the section labels. Shares the site tokens (v29's) in
+   styles.css, and the site header and nav; colours meet WCAG 2.2 AA in both themes. */
 .sheet-nav,
 .toc {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 1rem 0 0;
-}
-.page-nav a {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 0.875rem;
-  text-decoration: none;
-}
-.page-nav a[aria-current] {
-  border-color: var(--text);
-  color: var(--text);
-  font-weight: 600;
 }
 .notes h1 {
   font-weight: 800;
@@ -72,7 +50,7 @@
   padding-left: 1.25rem;
 }
 .sources-count {
-  color: var(--muted);
+  color: var(--ink-soft);
   font-size: 0.875rem;
 }
 .notes .lede {
@@ -82,10 +60,10 @@
   margin: 2rem 0;
 }
 .makers li::marker {
-  color: var(--accent);
+  color: var(--signal-text);
 }
 .notes h1 + p:not(.lede) {
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 /* Fabric note sheets: the mock's sheet nav, hero, contents, notes, tables, sources and pager. */
@@ -95,7 +73,7 @@
   font-size: 0.875rem;
 }
 .sheet-nav a[aria-current] {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 700;
   text-decoration: none;
 }
@@ -104,7 +82,7 @@
 }
 .kicker {
   margin: 1.5rem 0 0;
-  color: var(--accent);
+  color: var(--signal-text);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -118,7 +96,7 @@
 .thin {
   display: block;
   margin-top: 0.5rem;
-  color: var(--muted);
+  color: var(--ink-soft);
   font-size: 1.125rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -128,7 +106,7 @@
   max-width: 46rem;
   margin: 1rem 0;
   padding: 0.75rem 1rem;
-  background: var(--surface);
+  background: var(--sheet);
   border: 1px solid var(--line);
 }
 /* A long value ("UHMWPE/polyester") may break anywhere rather than widen the page at 200% text (N12). */
@@ -145,8 +123,8 @@
   max-width: 46rem;
   margin: 1rem 0;
   padding: 0.75rem 1rem;
-  border-left: 3px solid var(--accent);
-  background: var(--surface);
+  border-left: 3px solid var(--signal-text);
+  background: var(--sheet);
 }
 .note > strong:first-child {
   display: block;
@@ -172,10 +150,12 @@
   font-size: 0.875rem;
 }
 .credit {
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 .pager {
   display: flex;
+  /* At 200% text in the v29 sheet's narrower column, "Next" wraps under "Previous" rather than widening the page. */
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
   margin: 2rem 0;
@@ -184,7 +164,7 @@
 }
 .pager span {
   display: block;
-  color: var(--muted);
+  color: var(--ink-soft);
   font-size: 0.75rem;
 }
 .pager .next {

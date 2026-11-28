@@ -1,5 +1,6 @@
 import type { CatalogueModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
+import { ABOUT_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingSet } from "./drawings.ts";
 import type { ContentPage } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
@@ -18,10 +19,18 @@ export type StaticPage =
  * in its non-hydratable mode, so the output has no hydration keys; `noScripts` keeps Solid from adding a script. The
  * plugin wraps the result in the document.
  */
+/** The page's own path, for the nav's current link; undefined for pages the nav does not list (bags, 404). */
+export function currentPath(page: StaticPage): string | undefined {
+  if (page.kind === "listing") return LISTING_PATH;
+  if (page.kind !== "content") return undefined;
+  const content = page.content;
+  return content.kind === "article" ? content.article.sheet.path : content.kind === "about" ? ABOUT_PATH : SOURCES_PATH;
+}
+
 export function renderBody(page: StaticPage): string {
   return renderToString(
     () => (
-      <SiteLayout current={page.kind === "listing" ? LISTING_PATH : undefined}>
+      <SiteLayout current={currentPath(page)}>
         {page.kind === "listing" ? (
           <ListingPage models={page.models} drawings={page.drawings} />
         ) : page.kind === "bag" ? (

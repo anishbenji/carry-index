@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { BagPage, byWeight, ListingPage, NotFoundPage, SiteLayout } from "../src/pages.tsx";
+import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
@@ -36,6 +36,16 @@ describe("SiteLayout", () => {
     } finally {
       done();
     }
+  });
+
+  it("marks one nav link per page: its own, or Fabric notes on a fabric note the nav does not list", () => {
+    expect(navCurrent("/fabrics/ultra", "/fabrics/ultra")).toBe("page");
+    expect(navCurrent("/fabrics/ultra", "/fabrics")).toBeUndefined();
+    expect(navCurrent("/fabrics/x-pac", "/fabrics")).toBe("true");
+    expect(navCurrent("/fabrics/compare", "/fabrics")).toBeUndefined();
+    expect(navCurrent("/fabrics", "/fabrics")).toBe("page");
+    expect(navCurrent(undefined, "/uhmwpe-backpacks")).toBeUndefined();
+    expect(navCurrent("/bags/example-pack-30l", "/uhmwpe-backpacks")).toBeUndefined();
   });
 
   it("puts a header linking to the listing before the page's main landmark", () => {
@@ -254,6 +264,13 @@ describe("ListingPage", () => {
     const { root, done } = listing();
     try {
       expect(text(root.querySelector("#about .refs"))).toBe("Example Maker · Second Maker");
+      // Each fabric family card links to the note that sources its claims.
+      expect([...root.querySelectorAll(".fab-card h3 a")].map((a) => a.getAttribute("href"))).toEqual([
+        "/fabrics/ultra#numbers",
+        "/fabrics/ultra#x-tx",
+        "/fabrics/ultra#claims",
+        "/fabrics/graflyte",
+      ]);
       expect(root.querySelectorAll("ol, ul")).toHaveLength(1);
     } finally {
       done();

@@ -53,7 +53,7 @@ test("sitemap.xml lists the listing, every bag page and every content page, each
   expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
 });
 
-test("each content page loads with no script, one h1, headings in order, its own title and no console problem", async ({
+test("each content page loads with only the shared header's scripts, one h1, headings in order, its own title and no console problem", async ({
   page,
 }) => {
   const problems: string[] = [];
@@ -65,7 +65,14 @@ test("each content page loads with no script, one h1, headings in order, its own
   for (const path of CONTENT) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    expect(await page.locator("script").count(), path).toBe(0);
+    // The shared v29 header brings the boot snippet (inline) and the controls module (hashed, same origin).
+    const scripts = await page
+      .locator("script")
+      .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
+    expect(scripts, path).toEqual([
+      { src: null, type: null },
+      { src: expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/), type: "module" },
+    ]);
     expectHeadingsInOrder(await headingLevels(page));
     await expect(page.locator("nav[aria-label='Site'] a[aria-current]"), path).toHaveCount(1);
     titles.add(await page.title());
@@ -141,14 +148,17 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on any content page", 
   }
 });
 
-test("the keyboard reaches every link on a note and the sources page in order, with a visible focus ring", async ({
+test("the keyboard reaches every link and control on a note and the sources page in order, with a visible focus ring", async ({
   page,
 }) => {
   for (const path of ["/fabrics/graflyte", "/sources"]) {
     await page.goto(path);
-    const expected = await page
-      .locator("a[href], [tabindex='0']")
-      .evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? `tabindex:${el.getAttribute("aria-label")}`));
+    const expected = await page.locator("a[href], [tabindex='0'], button, select").evaluateAll((els) =>
+      els
+        // The shared header's theme and units controls, revealed by the controls script, are in the order too.
+        .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
+        .map((el) => el.getAttribute("href") ?? `${el.tagName}:${el.getAttribute("aria-label") ?? el.textContent}`),
+    );
     const reached: (string | null)[] = [];
     for (let i = 0; i < expected.length; i++) {
       await page.keyboard.press("Tab");
@@ -157,7 +167,7 @@ test("the keyboard reaches every link on a note and the sources page in order, w
         if (!el || el === document.body) return null;
         const style = getComputedStyle(el);
         return {
-          href: el.getAttribute("href") ?? `tabindex:${el.getAttribute("aria-label")}`,
+          href: el.getAttribute("href") ?? `${el.tagName}:${el.getAttribute("aria-label") ?? el.textContent}`,
           ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
         };
       });

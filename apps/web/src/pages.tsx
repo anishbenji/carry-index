@@ -3,6 +3,14 @@ import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, fitLabels } from "./chart.ts";
+import {
+  ABOUT_PATH,
+  COMPARE_FABRICS_PATH,
+  FABRICS_PATH,
+  fabricPath,
+  GLOSSARY_PATH,
+  SOURCES_PATH,
+} from "./content-routes.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { formatCapacity, formatFabric, formatGrams } from "./format.ts";
@@ -29,14 +37,30 @@ export { byWeight } from "./view.ts";
  */
 
 /**
- * The site's sections (v29's top nav). Links to pages not built yet go to their planned ADR-0023 routes; v29's
- * "Fabric notes", "Compare fabrics" and "Glossary" have no fixed route and are left out.
+ * The site's sections: v29's top nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary),
+ * plus About and Sources, which v29 keeps in its "About and references" footer.
  */
 const NAV = [
   { label: "UHMWPE backpacks", href: LISTING_PATH },
-  { label: "ULTRA", href: "/fabrics/ultra" },
-  { label: "Graflyte", href: "/fabrics/graflyte" },
+  { label: "Fabric notes", href: FABRICS_PATH },
+  { label: "ULTRA", href: fabricPath("ultra") },
+  { label: "Graflyte", href: fabricPath("graflyte") },
+  { label: "Compare fabrics", href: COMPARE_FABRICS_PATH },
+  { label: "Glossary", href: GLOSSARY_PATH },
+  { label: "About", href: ABOUT_PATH },
+  { label: "Sources", href: SOURCES_PATH },
 ] as const;
+
+/**
+ * Which nav link is current for a page's path: the link to the page itself ("page"); else, on a fabric note with no
+ * link of its own, "Fabric notes" ("true", the current section). At most one link is marked.
+ */
+export function navCurrent(current: string | undefined, href: string): "page" | "true" | undefined {
+  if (current === undefined) return undefined;
+  if (current === href) return "page";
+  const own = NAV.some((item) => item.href === current);
+  return !own && href === FABRICS_PATH && current.startsWith(`${FABRICS_PATH}/`) ? "true" : undefined;
+}
 
 export function SiteLayout(props: { current?: string | undefined; children: JSX.Element }) {
   return (
@@ -49,7 +73,7 @@ export function SiteLayout(props: { current?: string | undefined; children: JSX.
             </a>
             <For each={NAV}>
               {(item) => (
-                <a href={item.href} aria-current={props.current === item.href ? "page" : undefined}>
+                <a href={item.href} aria-current={navCurrent(props.current, item.href)}>
                   {item.label}
                 </a>
               )}
@@ -391,22 +415,29 @@ function ComparisonTable(props: { models: readonly CatalogueModel[] }) {
   );
 }
 
-/** The two fabric families (v29's copy: it describes the fabrics, not any bag's owner). */
-const FAMILIES = [
+/**
+ * The two fabric families (v29's copy: it describes the fabrics, not any bag's owner), each linking to the fabric
+ * note that sources its claims (v29's anchors).
+ */
+export const FAMILIES = [
   {
     name: "ULTRA 200X",
+    href: `${fabricPath("ultra")}#numbers`,
     text: "200-denier face. Challenge calls it its most popular style.",
   },
   {
     name: "ULTRA 200TX / 400TX",
+    href: `${fabricPath("ultra")}#x-tx`,
     text: "The X fabric plus a 70d recycled-polyester ripstop backer, for durability and stitch-holding. Same tear and abrasion figures as X, more weight.",
   },
   {
     name: "ULTRA 400X",
+    href: `${fabricPath("ultra")}#claims`,
     text: "400-denier face. Challenge's own claim: about 20% lighter, with four times the abrasion resistance of other 400d UHMWPE fabrics. It names no comparison fabric or test.",
   },
   {
     name: "ALUULA Graflyte",
+    href: fabricPath("graflyte"),
     text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. No test data published yet.",
   },
 ] as const;
@@ -474,7 +505,11 @@ export function ListingPage(props: {
           <For each={FAMILIES}>
             {(f) => (
               <div class="fab-card">
-                <h3>{f.name}</h3>
+                <h3>
+                  <a class="fab-link" href={f.href}>
+                    {f.name}
+                  </a>
+                </h3>
                 <p>{f.text}</p>
               </div>
             )}
