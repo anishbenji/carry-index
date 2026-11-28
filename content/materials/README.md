@@ -17,4 +17,9 @@ The deep-dive posts guided which topics to cover. Nothing was copied from them: 
 
 ## On the public site
 
-The site build (`apps/web/build/notes.ts`) renders `index.md`, the eight fabric notes, `compare.md` and `glossary.md` at `/fabrics`, `/fabrics/<id>`, `/fabrics/compare` and `/glossary`. It reads only those files, by name: `factcheck/`, `research/` and this README are never published. Each note's `Page:` line and its "Research files" section are left out, because they point at files the site does not publish. The Markdown subset the build accepts is described in `apps/web/src/markdown.ts`; any other construct (a table, a block quote, raw HTML, a link that is not `https:` or relative) stops the build.
+The fabric notes pages are built from two files per sheet (`apps/web/build/notes.ts`):
+
+- `articles/<id>.md`: the page's prose, ported on 28 Nov 2026 from the local mock pages in `design/materials/v1/` (`index`, the eight fabrics, `compare`, `glossary`). Format: `# Title`, a one-line subtitle, the lede, an optional at-a-glance list of `**Term:** value` items, then `## Heading {#anchor}` sections. Figures cite sources as `[^n]`.
+- `<id>.md` (this folder): the research note. The site takes its numbered "Sources" list (what `[^n]` points at), its "Topic outline started from" credit and the date on its `Page:` line. Nothing else in it is published.
+
+Pages: `index` at `/fabrics`, each fabric at `/fabrics/<id>`, `compare` at `/fabrics/compare`, `glossary` at `/glossary`. The hub's 107 sources are listed on `/sources`, because with them on the page it is over its 14 kB budget. Only these files are read, by name: `factcheck/`, `research/` and this README are never published. The Markdown subset the build accepts is described in `apps/web/src/markdown.ts`; any other construct (raw HTML, an image, a link that is not `https:` or same-origin relative), a reference past the last source, or a same-site link to a page or anchor the site does not build stops the build.
