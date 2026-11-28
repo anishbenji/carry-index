@@ -1,6 +1,6 @@
 # The public site build (milestone 2, first slice)
 
-`apps/web` builds Carry Journal as static HTML with no script (ADR-0015, static first), using the approach spike
+`apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
 step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page.
 
@@ -103,25 +103,32 @@ contract shared with the v29 page templates:
 
 - **Inline boot snippet (`apps/web/src/scripts/boot.ts`)**: under 1 KB raw and compressed, runs in `<head>` before
   first paint with `localStorage` wrapped in `try/catch`. Applies `:root[data-theme="light"|"dark"]` when saved
-  (omitting the attribute so `prefers-color-scheme` wins otherwise) and converts `<span data-unit="g|l|mm" data-v="…">`
-  measurements when imperial units are saved.
+  (omitting the attribute so `prefers-color-scheme` wins otherwise) and, when imperial units are saved, sets
+  `:root[data-units="imperial"]` and converts `<span data-unit="g|l|mm|gpl" data-v="…">` measurements in every
+  animation frame while the page parses and once more on `DOMContentLoaded` (a deferred module can hold
+  `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
+  as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
+  markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`.
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
   (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires theme
-  and units toggles with `aria-pressed` state and `pageshow` bfcache sync, and schedules the listing island only on
-  pages that contain `[data-list="builds"]` or `table[data-sortable]`.
-- **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on idle or first
-  interaction. Reorders real DOM elements in `[data-list="builds"]`, filters by `data-maker` and `data-fabric`,
-  announces result counts via `role="status"` (`aria-live="polite"`), and adds keyboard-accessible column sorting with
+  and units toggles with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
+  pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
+  sortable, so the island never loads there).
+- **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
+  interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
+  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, filters by `data-maker` and `data-fabric`,
+  announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
+  so it counts packs), and adds keyboard-accessible column sorting with
   `aria-sort` to `<table data-sortable>`.
 
-Built HTML pages on `main` keep zero `<script>` tags until the v29 markup slice lands and wires `<PrefsControls />`,
-`<ListingControls />`, `BOOT_SCRIPT` and `controls-*.js` into the page templates; `e2e/scripts.spec.ts` verifies the
-built scripts against contract-compliant fixture HTML under the strict hash + `'self'` CSP.
+Every page carries `<PrefsControls />` in its header, the boot snippet inline and `controls-*.js` as a module; the
+listing adds `<ListingControls />` above the cards. `e2e/scripts.spec.ts` also checks the built scripts against
+contract fixture HTML under the same CSP.
 
-The policy (today one style hash, no script):
+The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, one style hash):
 
 ```
-default-src 'none'; script-src 'none'; style-src 'sha256-…'; img-src 'self'; base-uri 'none';
+default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…'; img-src 'self'; base-uri 'none';
 form-action 'none'; frame-ancestors 'none'
 ```
 
@@ -130,26 +137,28 @@ form-action 'none'; frame-ancestors 'none'
 - `bun run size`: two size-limit targets per built page, one gzip and one Brotli (the listing under 40 kB, each bag
   page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
   built page with no target, and `packages/checks/test/repo.test.ts` fails unless every page has both rows, so a new
-  bag needs two rows in the root `package.json`. The JavaScript budgets have no file to measure: the build refuses
-  any script chunk (`apps/web/test/static-site.test.ts`) and the e2e test asserts no page has a `<script>`.
+  bag needs two rows in the root `package.json`. The scripts have rows too (controls, the listing island, and both
+  together), and the build refuses any script chunk other than `controls` and `listing`
+  (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
+  boot snippet counted.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
   canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every
   page and asset listed at the sealed file's SHA-256.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
-  In light and dark, at desktop and phone sizes (Chromium): every page loads with no script, one `h1` and headings
+  In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module, one `h1` and headings
   in order, with no console error or CSP violation; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
-  security headers and a hash-only CSP; axe (WCAG 2.2 AA and best practices) on each template; the keyboard reaches
-  every link in order with a visible focus ring; no sideways scroll at 320 px, also with the text size at 200%; both
+  security headers and a CSP of hashes and `'self'` only; axe (WCAG 2.2 AA and best practices) on each template; the
+  keyboard reaches every link and revealed control in order with a visible focus ring; the listing island loads only
+  after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
 
 ## Not in this slice
 
-The theme and units switches, sort and filter (slice C, against the markup contract above), the back and
-three-quarter sketch views, the airline widget, the metrics beacon, a home page, fabric pages, about, sources,
-sitemap and robots.txt. Theme follows the system setting only until slice C adds the switch.
+The back and three-quarter sketch views, sorting the bag pages' builds table (it would load the listing island
+there), the airline widget, the metrics beacon, a home page, fabric pages, about, sources, sitemap and robots.txt.
 
 v29 shows several things the public surface does not hold, so the pages leave them out: product photos, prices,
 dimensions (and so v29's one-scale drawing sizes), each build's fabric name (such as ULTRA 200X), the structured,
