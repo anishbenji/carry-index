@@ -77,7 +77,8 @@ element, so WebKit applies it).
 `bun run build` runs `vite build` in `apps/web`, whose `staticSite` plugin first runs the export with Bun, so every
 build makes its pages from a fresh export:
 
-- The build's only input is `src/styles.css`. The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
+- The build inputs are `src/styles.css` and `src/scripts/controls.ts` (which dynamically imports `src/scripts/listing.ts`
+  as a separate hashed island chunk). The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
   `src/render.tsx` through a Vite module runner it sets up itself (`createRunnableDevEnvironment`, with nothing
   external), compiled by the Solid plugin for the server in its non-hydratable mode, and renders each page with
   `renderToString(..., { noScripts: true })`: no hydration keys, no Solid script.
@@ -85,12 +86,37 @@ build makes its pages from a fresh export:
   the page code reached anything private, and lists those files in `dist/client.module-graph.json`. A module the
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
-- The plugin takes the processed CSS out of the bundle, inlines it into every page, and emits the pages,
-  `_redirects` and `_headers` through the bundle, so the graph report lists each with its SHA-256. A chunk with code fails the build:
-  the site ships no script.
+- The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
+  script chunks (`controls` and `listing`, checking their edge-compressed sizes against ADR-0017's 8 KB content and
+  15 KB listing budgets), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
+  lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
-  and writes `_headers` from `public/_headers` with the CSP line replaced. It also fails if the stylesheet is over
-  the whole-site CSS budget: 10 KB at Cloudflare's edge compression levels, the larger of Brotli 4 and gzip 8.
+  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports an optional inline boot snippet
+  (under 1 KB, `src/scripts/boot.ts`, allowed by SHA-256 hash) and an optional hashed same-origin module script
+  (`script-src 'self' 'sha256-…'`), and fails if the stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's
+  edge compression levels.
+
+## Small scripts (ADR-0015)
+
+The interactive enhancements follow the static-first architecture (no framework runtime in the browser) and the markup
+contract shared with the v29 page templates:
+
+- **Inline boot snippet (`apps/web/src/scripts/boot.ts`)**: under 1 KB raw and compressed, runs in `<head>` before
+  first paint with `localStorage` wrapped in `try/catch`. Applies `:root[data-theme="light"|"dark"]` when saved
+  (omitting the attribute so `prefers-color-scheme` wins otherwise) and converts `<span data-unit="g|l|mm" data-v="…">`
+  measurements when imperial units are saved.
+- **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
+  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires theme
+  and units toggles with `aria-pressed` state and `pageshow` bfcache sync, and schedules the listing island only on
+  pages that contain `[data-list="builds"]` or `table[data-sortable]`.
+- **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on idle or first
+  interaction. Reorders real DOM elements in `[data-list="builds"]`, filters by `data-maker` and `data-fabric`,
+  announces result counts via `role="status"` (`aria-live="polite"`), and adds keyboard-accessible column sorting with
+  `aria-sort` to `<table data-sortable>`.
+
+Built HTML pages on `main` keep zero `<script>` tags until the v29 markup slice lands and wires `<PrefsControls />`,
+`<ListingControls />`, `BOOT_SCRIPT` and `controls-*.js` into the page templates; `e2e/scripts.spec.ts` verifies the
+built scripts against contract-compliant fixture HTML under the strict hash + `'self'` CSP.
 
 The policy (today one style hash, no script):
 

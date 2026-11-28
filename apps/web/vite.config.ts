@@ -23,6 +23,7 @@ export default defineConfig({
       exporter: `${repo}packages/pipeline/src/cli/export.ts`,
       headers: `${app}public/_headers`,
       repo,
+      allowedScripts: ["controls", "listing"],
     }),
   ],
   // packages/deploy (privacy-wall design v2) copies only allow-listed files from the build into the sealed artifact.
@@ -50,8 +51,18 @@ export default defineConfig({
   build: {
     // Nothing inlined as a data URL: every asset is emitted, so the module-graph check sees its original file (S3-1).
     assetsInlineLimit: 0,
+    modulePreload: false,
     outDir: "dist/client",
     emptyOutDir: true,
-    rollupOptions: { input: "src/styles.css" },
+    rollupOptions: {
+      input: {
+        styles: "src/styles.css",
+        controls: "src/scripts/controls.ts",
+      },
+      output: {
+        entryFileNames: "assets/[name]-[hash:8].js",
+        chunkFileNames: "assets/[name]-[hash:8].js",
+      },
+    },
   },
 });

@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import {
+  CUBIC_INCHES_PER_LITRE,
+  formatImperial,
+  formatMetric,
+  GRAMS_PER_OUNCE,
+  GRAMS_PER_POUND,
+  MM_PER_INCH,
+  parseCanonicalValue,
+  parseUnit,
+} from "../src/scripts/units.ts";
+
+describe("unit and value parsing", () => {
+  it("accepts only g, l and mm as canonical units", () => {
+    expect(parseUnit("g")).toBe("g");
+    expect(parseUnit("l")).toBe("l");
+    expect(parseUnit("mm")).toBe("mm");
+    for (const bad of [null, undefined, "", "kg", "L", "G", "cm", "in", "oz", "lb"]) {
+      expect(parseUnit(bad), String(bad)).toBeNull();
+    }
+  });
+
+  it("parses non-negative finite decimal strings and rejects empty or malformed values", () => {
+    expect(parseCanonicalValue("0")).toBe(0);
+    expect(parseCanonicalValue("520")).toBe(520);
+    expect(parseCanonicalValue("20.5")).toBe(20.5);
+    for (const bad of [null, undefined, "", " ", "-5", "520 g", "1e3", "NaN", "Infinity", ".5", "5."]) {
+      expect(parseCanonicalValue(bad), String(bad)).toBeNull();
+    }
+  });
+});
+
+describe("formatImperial", () => {
+  it("uses exact international conversion factors", () => {
+    expect(GRAMS_PER_POUND).toBe(453.59237);
+    expect(GRAMS_PER_OUNCE).toBeCloseTo(453.59237 / 16, 12);
+    expect(MM_PER_INCH).toBe(25.4);
+    expect(CUBIC_INCHES_PER_LITRE).toBeCloseTo(1_000_000 / 25.4 ** 3, 12);
+  });
+
+  it("converts grams below 1 lb (453.59237 g) to ounces rounded to 1 decimal place", () => {
+    expect(formatImperial("g", 0)).toBe("0.0 oz");
+    expect(formatImperial("g", 100)).toBe("3.5 oz");
+    expect(formatImperial("g", 250)).toBe("8.8 oz");
+    expect(formatImperial("g", 340)).toBe("12.0 oz");
+    expect(formatImperial("g", 453)).toBe("16.0 oz");
+  });
+
+  it("converts grams at or above 1 lb to pounds rounded to 2 decimal places", () => {
+    expect(formatImperial("g", 454)).toBe("1.00 lb");
+    expect(formatImperial("g", 520)).toBe("1.15 lb");
+    expect(formatImperial("g", 812)).toBe("1.79 lb");
+    expect(formatImperial("g", 1000)).toBe("2.20 lb");
+    expect(formatImperial("g", 1234)).toBe("2.72 lb");
+  });
+
+  it("converts litres to whole cubic inches rounded to the nearest integer without locale separators", () => {
+    expect(formatImperial("l", 0)).toBe("0 cu in");
+    expect(formatImperial("l", 15)).toBe("915 cu in");
+    expect(formatImperial("l", 20.5)).toBe("1251 cu in");
+    expect(formatImperial("l", 30)).toBe("1831 cu in");
+  });
+
+  it("converts millimetres to inches rounded to 1 decimal place", () => {
+    expect(formatImperial("mm", 0)).toBe("0.0 in");
+    expect(formatImperial("mm", 25)).toBe("1.0 in");
+    expect(formatImperial("mm", 254)).toBe("10.0 in");
+    expect(formatImperial("mm", 480)).toBe("18.9 in");
+    expect(formatImperial("mm", 500)).toBe("19.7 in");
+  });
+});
+
+describe("formatMetric", () => {
+  it("matches the site's static metric rendering for g, l and mm", () => {
+    expect(formatMetric("g", 520)).toBe("520 g");
+    expect(formatMetric("g", 1000)).toBe("1.00 kg");
+    expect(formatMetric("g", 1005)).toBe("1.01 kg");
+    expect(formatMetric("g", 1234)).toBe("1.23 kg");
+    expect(formatMetric("l", 30)).toBe("30 L");
+    expect(formatMetric("l", 20.5)).toBe("20.5 L");
+    expect(formatMetric("mm", 480)).toBe("480 mm");
+  });
+});
