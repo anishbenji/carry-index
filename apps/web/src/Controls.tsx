@@ -3,7 +3,12 @@
  * (`contract-v29-scripts.md`). Revealed and wired at runtime by `src/scripts/controls.ts` and `src/scripts/listing.ts`.
  */
 
-export function PrefsControls() {
+import { For, Show } from "solid-js";
+
+/**
+ * The theme switch on every page; the units switch unless `units` is false (pages with no measurement to convert).
+ */
+export function PrefsControls(props: { units?: boolean }) {
   return (
     <div class="controls prefs-controls" data-controls="prefs" hidden>
       <fieldset class="control-group">
@@ -18,20 +23,23 @@ export function PrefsControls() {
           Dark
         </button>
       </fieldset>
-      <fieldset class="control-group">
-        <legend class="sr-only">Units</legend>
-        <button type="button" data-units-set="metric" aria-pressed="true">
-          Metric
-        </button>
-        <button type="button" data-units-set="imperial" aria-pressed="false">
-          Imperial
-        </button>
-      </fieldset>
+      <Show when={props.units !== false}>
+        <fieldset class="control-group">
+          <legend class="sr-only">Units</legend>
+          <button type="button" data-units-set="metric" aria-pressed="true">
+            Metric
+          </button>
+          <button type="button" data-units-set="imperial" aria-pressed="false">
+            Imperial
+          </button>
+        </fieldset>
+      </Show>
     </div>
   );
 }
 
-export function ListingControls() {
+/** The sort and filter controls; the filters list `makers` and `fabrics` at build time, so they work at first open. */
+export function ListingControls(props: { makers?: readonly string[]; fabrics?: readonly string[] }) {
   return (
     <section class="controls listing-controls" data-controls="listing" aria-label="Sort and filter backpacks" hidden>
       <div class="control-field">
@@ -49,12 +57,14 @@ export function ListingControls() {
         <label for="cj-filter-maker">Maker</label>
         <select id="cj-filter-maker" data-filter-maker>
           <option value="">All makers</option>
+          <For each={props.makers ?? []}>{(maker) => <option value={maker}>{maker}</option>}</For>
         </select>
       </div>
       <div class="control-field">
         <label for="cj-filter-fabric">Fabric</label>
         <select id="cj-filter-fabric" data-filter-fabric>
           <option value="">All fabrics</option>
+          <For each={props.fabrics ?? []}>{(fabric) => <option value={fabric}>{fabric}</option>}</For>
         </select>
       </div>
       <button type="button" class="control-reset" data-filter-reset hidden>

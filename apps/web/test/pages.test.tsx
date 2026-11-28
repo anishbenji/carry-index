@@ -160,7 +160,8 @@ describe("ListingPage", () => {
         "812 g – 1 234 g",
         // Both unit labels are in the markup; CSS shows the one for the current units.
         "Grams / litreLitres / pound",
-        "27.1 g/L – 41.1 g/L",
+        // Both orders are in the markup (low to high in each unit system); CSS shows the one for the current units.
+        "27.1 g/L – 41.1 g/L41.1 g/L – 27.1 g/L",
         "Fabric",
         "UHMWPE",
       ]);
@@ -311,6 +312,101 @@ describe("NotFoundPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Page not found");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')).not.toBeNull();
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("review round 5", () => {
+  it("lazy-loads the listing cards' sketches but not the bag page's, whose front view is fetched first (LCP)", () => {
+    const listing = mount(() => <ListingPage models={CATALOGUE.models} drawings={{ "example-pack-30l": DRAWING }} />);
+    try {
+      const imgs = [...listing.root.querySelectorAll(".draw img")];
+      expect(imgs.map((img) => [img.getAttribute("loading"), img.getAttribute("fetchpriority")])).toEqual([
+        ["lazy", null],
+        ["lazy", null],
+      ]);
+    } finally {
+      listing.done();
+    }
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const bag = mount(() => <BagPage model={model} drawing={DRAWING} />);
+    try {
+      const imgs = [...bag.root.querySelectorAll(".draw img")];
+      expect(imgs.map((img) => [img.getAttribute("loading"), img.getAttribute("fetchpriority")])).toEqual([
+        [null, "high"],
+        [null, null],
+      ]);
+    } finally {
+      bag.done();
+    }
+  });
+
+  it("renders every maker and fabric filter option in the static HTML, as the island would list them", () => {
+    const { root, done } = mount(() => <ListingPage models={CATALOGUE.models} drawings={{}} />);
+    try {
+      const values = (sel: string) => [...root.querySelectorAll(`${sel} option`)].map((o) => o.getAttribute("value"));
+      expect(values("[data-filter-maker]")).toEqual(["", "Example Maker", "Second Maker"]);
+      // One option per card's fabric (each model's lightest build), as data-fabric carries it.
+      expect(values("[data-filter-fabric]")).toEqual(["", "UHMWPE", "X-Pac"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("shows the units switch only where there are measurements; the theme switch everywhere", () => {
+    const withUnits = mount(() => (
+      <SiteLayout units>
+        <p>content</p>
+      </SiteLayout>
+    ));
+    const without = mount(() => (
+      <SiteLayout>
+        <p>content</p>
+      </SiteLayout>
+    ));
+    try {
+      expect(withUnits.root.querySelectorAll("[data-units-set]")).toHaveLength(2);
+      expect(without.root.querySelectorAll("[data-units-set]")).toHaveLength(0);
+      expect(without.root.querySelectorAll("[data-theme-set]")).toHaveLength(3);
+    } finally {
+      withUnits.done();
+      without.done();
+    }
+  });
+
+  it("gives the title block's units line and the chart's axis label both unit systems", () => {
+    const { root, done } = mount(() => <ListingPage models={CATALOGUE.models} drawings={{}} />);
+    try {
+      const pair = (el: Element | null) => [...(el?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent);
+      expect(pair(root.querySelector(".titleblock div:last-child"))).toEqual([
+        "litres · grams",
+        "cubic inches · pounds",
+      ]);
+      expect(
+        [...root.querySelectorAll("#map svg text.axis")].map((t) => [t.getAttribute("class"), t.textContent]),
+      ).toEqual([
+        ["axis u-m", "Volume (litres)"],
+        ["axis u-i", "Volume (litres) · weight in pounds"],
+      ]);
+    } finally {
+      done();
+    }
+  });
+
+  it("orders a grams-per-litre range low to high in each unit system (litres per pound runs the other way)", () => {
+    const { root, done } = mount(() => <ListingPage models={CATALOGUE.models} drawings={{}} />);
+    try {
+      const values = (el: Element | null | undefined) =>
+        [...(el?.querySelectorAll('[data-unit="gpl"]') ?? [])].map((s) => s.getAttribute("data-v"));
+      const lede = root.querySelector("#map .lede");
+      expect(values(lede?.querySelector(".u-m"))).toEqual(["27.1", "46.3"]);
+      expect(values(lede?.querySelector(".u-i"))).toEqual(["46.3", "27.1"]);
+      const spec = root.querySelector(".card .specs div:nth-child(3) dd");
+      expect(values(spec?.querySelector(".u-m"))).toEqual(["27.1", "41.1"]);
+      expect(values(spec?.querySelector(".u-i"))).toEqual(["41.1", "27.1"]);
     } finally {
       done();
     }

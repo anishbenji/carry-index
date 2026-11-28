@@ -30,7 +30,7 @@ export function currentPath(page: StaticPage): string | undefined {
 export function renderBody(page: StaticPage): string {
   return renderToString(
     () => (
-      <SiteLayout current={currentPath(page)}>
+      <SiteLayout current={currentPath(page)} units={page.kind === "listing" || page.kind === "bag"}>
         {page.kind === "listing" ? (
           <ListingPage models={page.models} drawings={page.drawings} />
         ) : page.kind === "bag" ? (

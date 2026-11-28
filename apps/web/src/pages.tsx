@@ -15,6 +15,8 @@ import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { formatCapacity, formatFabric, formatGrams } from "./format.ts";
 import { bagPath, LISTING_PATH } from "./routes.ts";
+import type { BuildCardData } from "./scripts/sort-filter.ts";
+import { distinctOptions } from "./scripts/sort-filter.ts";
 import type { Mark, Range } from "./view.ts";
 import {
   formatGramsPerLitre,
@@ -62,7 +64,7 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return !own && href === FABRICS_PATH && current.startsWith(`${FABRICS_PATH}/`) ? "true" : undefined;
 }
 
-export function SiteLayout(props: { current?: string | undefined; children: JSX.Element }) {
+export function SiteLayout(props: { current?: string | undefined; units?: boolean; children: JSX.Element }) {
   return (
     <div class="sheet">
       <div class="inner">
@@ -79,7 +81,7 @@ export function SiteLayout(props: { current?: string | undefined; children: JSX.
               )}
             </For>
           </nav>
-          <PrefsControls />
+          <PrefsControls units={props.units === true} />
         </header>
         <main id="main">{props.children}</main>
       </div>
@@ -114,12 +116,30 @@ function Spread(props: { range: Range; as: (props: { n: number }) => JSX.Element
 }
 const asWeight = (p: { n: number }) => <Weight g={p.n} />;
 const asLitres = (p: { n: number }) => <Litres l={p.n} />;
-const asPerLitre = (p: { n: number }) => <PerLitre v={p.n} />;
+/**
+ * A grams-per-litre range, low to high in each unit system: litres per pound is its inverse, so the imperial copy
+ * lists the ends the other way round. CSS shows the copy for the current units.
+ */
+function PerLitreRange(props: { range: Range }) {
+  return (
+    <Show when={props.range[0] !== props.range[1]} fallback={<PerLitre v={props.range[0]} />}>
+      <span class="u-m">
+        <PerLitre v={props.range[0]} /> – <PerLitre v={props.range[1]} />
+      </span>
+      <span class="u-i">
+        <PerLitre v={props.range[1]} /> – <PerLitre v={props.range[0]} />
+      </span>
+    </Show>
+  );
+}
 
 const fabricsOf = (model: CatalogueModel): string => modelSummary(model).fabrics.map(formatFabric).join(", ");
 
-/** The front and side line-art sketches, side by side at one height. */
-function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined }) {
+/**
+ * The front and side line-art sketches, side by side at one height. `lazy` for the listing's cards, below the fold;
+ * a bag page's sketch is its largest element on a phone (LCP), so it loads at once, the front view first.
+ */
+function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined; lazy: boolean }) {
   return (
     <figure class="draw">
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
@@ -130,7 +150,8 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
               width={drawing().front.width}
               height={drawing().front.height}
               alt={`Line-art sketch of the ${props.model.name}, front view`}
-              loading="lazy"
+              loading={props.lazy ? "lazy" : undefined}
+              fetchpriority={props.lazy ? undefined : "high"}
               decoding="async"
             />
             <img
@@ -138,7 +159,7 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
               width={drawing().side.width}
               height={drawing().side.height}
               alt={`Line-art sketch of the ${props.model.name}, side view`}
-              loading="lazy"
+              loading={props.lazy ? "lazy" : undefined}
               decoding="async"
             />
           </div>
@@ -175,7 +196,7 @@ function Specs(props: { model: CatalogueModel }) {
           <span class="u-i">Litres / pound</span>
         </dt>
         <dd>
-          <Spread range={s.gramsPerLitre} as={asPerLitre} />
+          <PerLitreRange range={s.gramsPerLitre} />
         </dd>
       </div>
       <div>
@@ -192,19 +213,34 @@ const buildLine = (build: Bag) => (
   </>
 );
 
+/**
+ * What a card carries for the listing island (the markup contract): its model's lightest build. The filters' options
+ * are built from the same values, so the static HTML lists exactly what the island filters on.
+ */
+function cardData(model: CatalogueModel): BuildCardData & { weightGrams: number; capacityLitres: number } {
+  const first = lightest(model) as Bag;
+  return {
+    build: first.slug,
+    weightGrams: first.weightGrams,
+    capacityLitres: first.capacityLitres,
+    maker: model.brand,
+    fabric: formatFabric(first.fabric),
+  };
+}
+
 function Card(props: { model: CatalogueModel; drawing: DrawingSet | undefined }) {
-  const first = lightest(props.model) as Bag;
+  const data = cardData(props.model);
   const multi = props.model.builds.length > 1;
   return (
     <li
       class="card"
       id={`bag-${props.model.slug}`}
       data-model={props.model.slug}
-      data-build={first.slug}
-      data-weight-g={String(first.weightGrams)}
-      data-capacity-l={String(first.capacityLitres)}
-      data-maker={props.model.brand}
-      data-fabric={formatFabric(first.fabric)}
+      data-build={data.build}
+      data-weight-g={String(data.weightGrams)}
+      data-capacity-l={String(data.capacityLitres)}
+      data-maker={data.maker}
+      data-fabric={data.fabric}
     >
       <div class="card-head">
         <span class="brand">{props.model.brand}</span>
@@ -215,7 +251,7 @@ function Card(props: { model: CatalogueModel; drawing: DrawingSet | undefined })
         </h3>
       </div>
       <div class="card-body">
-        <Sketch model={props.model} drawing={props.drawing} />
+        <Sketch model={props.model} drawing={props.drawing} lazy />
         <div class="card-info">
           <Specs model={props.model} />
           <Show when={multi}>
@@ -336,8 +372,11 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
         )}
       </For>
       <rect class="frame" x={left} y={top} width={width - left - right} height={height - top - bottom} />
-      <text class="axis" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
+      <text class="axis u-m" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
         Volume (litres)
+      </text>
+      <text class="axis u-i" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
+        Volume (litres) · weight in pounds
       </text>
       <For each={dots}>{(d) => <circle class="dot" cx={d.x} cy={d.y} r={d.r} />}</For>
       <For each={labels}>
@@ -523,7 +562,12 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          The listed builds run from <PerLitre v={Math.min(...rates)} /> to <PerLitre v={Math.max(...rates)} />.
+          <span class="u-m">
+            The listed builds run from <PerLitre v={Math.min(...rates)} /> to <PerLitre v={Math.max(...rates)} />.
+          </span>
+          <span class="u-i">
+            The listed builds run from <PerLitre v={Math.max(...rates)} /> to <PerLitre v={Math.min(...rates)} />.
+          </span>
         </p>
         {/* Focusable so a keyboard can scroll the chart on a screen narrower than it. */}
         <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart">
@@ -540,7 +584,7 @@ export function ListingPage(props: {
           Each card shows the bag's line-art sketch, front and side, beside its weight, volume and fabric. Lightest
           first.
         </p>
-        <ListingControls />
+        <ListingControls {...distinctOptions(models.map(cardData))} />
         {/* role="list": Safari drops the list role from a list styled with list-style: none (G4). */}
         {/* biome-ignore lint/a11y/noRedundantRoles: the role is not redundant in Safari, see above. */}
         <ol class="cards" role="list" data-list="builds">
@@ -579,7 +623,9 @@ export function ListingPage(props: {
           <b>Carry Journal</b>UHMWPE backpacks · EDC &amp; travel
         </div>
         <div>
-          <b>Units</b>litres · grams
+          <b>Units</b>
+          <span class="u-m">litres · grams</span>
+          <span class="u-i">cubic inches · pounds</span>
         </div>
       </div>
     </>
@@ -605,7 +651,7 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
         </h2>
         <div class="card">
           <div class="card-body">
-            <Sketch model={props.model} drawing={props.drawing} />
+            <Sketch model={props.model} drawing={props.drawing} lazy={false} />
             <div class="card-info">
               <Specs model={props.model} />
             </div>
