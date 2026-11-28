@@ -18,8 +18,11 @@ export interface StaticSiteOptions {
   exporter: string;
   /** The `_headers` source, `public/_headers`; the build replaces its CSP line. */
   headers: string;
-  /** The repository root, where the committed drawings are (`drawings/<code>/sketch/`). */
-  repo: string;
+  /**
+   * The repository root, where the committed drawings are (`drawings/<code>/sketch/`). Without it the site ships no
+   * drawings and every card says so (the deploy package's graph tests build a stub site that way).
+   */
+  repo?: string;
 }
 
 /**
@@ -121,7 +124,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      drawings = loadDrawings(options.repo);
+      drawings = options.repo ? loadDrawings(options.repo) : { sets: {}, files: new Map(), sources: [] };
       for (const file of [...loaded.files, options.headers, ...drawings.sources]) this.addWatchFile(file);
       headers = readFileSync(options.headers, "utf8");
     },
