@@ -58,9 +58,11 @@ const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
  *   so the build fails if the page code reached anything private, as it does for the bundle's own modules. It also
  *   reads the fabric notes' articles and research notes (`build/notes.ts`) and watches those files, so the report
  *   lists them too.
- * - The build's only input is the site stylesheet. `generateBundle` takes Vite's processed CSS out of the bundle,
- *   renders every page with it inlined (ADR-0018), and emits the pages, `_redirects`, `sitemap.xml`, `robots.txt`, and
- *   `_headers` with the one CSP hash set the pages share. The site ships no script: a chunk with code fails the build.
+ * - The build's inputs are the two stylesheets (`src/styles.css`, and `src/listing.css` for the listing and bag pages)
+ *   and the controls script. `generateBundle` takes Vite's processed CSS out of the bundle, renders every page with its
+ *   stylesheet inlined (ADR-0018) and the inline boot snippet, and emits the pages, `_redirects`, `sitemap.xml`,
+ *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
+ *   `controls` and `listing` ones; any other chunk with code fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with

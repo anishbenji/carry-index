@@ -79,7 +79,8 @@ fabric family notes) is in `src/pages.tsx`.
 `src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
 `build/drawings.ts` reads the front and side views, drops the `<metadata>` element (a C2PA manifest in most) and its
 namespace, refuses any file with a script, event handler, foreign content or a reference outside itself, and reads
-the viewBox so each `<img>` has its size (no layout shift). The cleaned files ship at their repository paths, which
+the viewBox so each `<img>` has its size (no layout shift). The listing's cards load them lazily; a bag page's sketch
+is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
 
@@ -131,7 +132,10 @@ contract shared with the v29 page templates:
   animation frame while the page parses and once more on `DOMContentLoaded` (a deferred module can hold
   `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
   as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
-  markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`.
+  markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`: unit labels, the
+  title block's units line, the chart's axis label, weight ticks and rate-line labels. A grams-per-litre range is in
+  the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
+  the other way round).
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
   (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires theme
   and units toggles with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
@@ -144,8 +148,10 @@ contract shared with the v29 page templates:
   so it counts packs), and adds keyboard-accessible column sorting with
   `aria-sort` to `<table data-sortable>`.
 
-Every page carries `<PrefsControls />` in its header, the boot snippet inline and `controls-*.js` as a module; the
-listing adds `<ListingControls />` above the cards. `e2e/scripts.spec.ts` also checks the built scripts against
+Every page carries `<PrefsControls />` in its header (the theme switch everywhere; the units switch only on the
+listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
+boot snippet inline and `controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
+maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). `e2e/scripts.spec.ts` also checks the built scripts against
 contract fixture HTML under the same CSP.
 
 ### Stylesheets

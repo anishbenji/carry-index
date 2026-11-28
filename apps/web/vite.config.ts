@@ -10,7 +10,8 @@ const repo = fileURLToPath(new URL("../../", import.meta.url).href);
 /**
  * The static-first public site (ADR-0015). `vite build` builds the site stylesheet; `staticSite` runs the pipeline's
  * catalogue export (`packages/pipeline/src/cli/export.ts`, into `dist/client.catalogue.json`, removed once read) and renders every page with
- * the stylesheet inlined into `dist/client`, the folder the deploy gate checks and seals. No script reaches the site.
+ * its stylesheet inlined into `dist/client`, the folder the deploy gate checks and seals. The only scripts are the
+ * inline boot snippet and the hashed controls module (with the listing island it imports), built from `src/scripts`.
  */
 export default defineConfig({
   // moduleGraph: the build fails on any private module it resolved, and writes the report the deploy gate requires

@@ -50,7 +50,7 @@ function expectHeadingsInOrder(levels: number[]): void {
   for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
 }
 
-test("the listing and every bag page load with no script, one h1, headings in order and no console problem", async ({
+test("the listing and every bag page load with only the boot snippet and controls module, one h1, headings in order and no console problem", async ({
   page,
 }) => {
   const problems = await watch(page);
