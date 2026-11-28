@@ -8,11 +8,39 @@ export interface ListingIsland {
 
 export interface ControlsOptions {
   storage?: StorageLike | null;
+  /** Where the one-time reload after a failed island load is remembered (default: sessionStorage, if usable). */
+  session?: StorageLike | null;
+  /** Reloads the page (default: location.reload). */
+  reload?: () => void;
   loadListing?: () => Promise<ListingIsland>;
   scheduleIdle?: (cb: () => void) => void;
 }
 
+/** The sessionStorage key that records the one reload after the listing island failed to load. */
+export const ISLAND_RELOAD_KEY = "cj-island-reload";
+
+function safeSessionStorage(): StorageLike | null {
+  try {
+    return typeof sessionStorage === "undefined" ? null : sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Reads, writes or removes a key, or reports that it cannot (storage blocked or full). */
+function tryStorage(run: () => void): boolean {
+  try {
+    run();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const mountedDocs = new WeakSet<Document>();
+
+/** The events that load the listing island on first interaction with its controls or the sortable table. */
+const INTERACTIONS = ["pointerdown", "focusin", "change", "click"] as const;
 
 /** Sets or clears `:root[data-theme]` so `"system"` lets `prefers-color-scheme` win. */
 export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
@@ -129,34 +157,59 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   // JavaScript before a widget opens is the controls script alone). A caller may also schedule it, as tests do.
   const scheduleIdle = options.scheduleIdle;
 
-  let loaded = false;
-  const triggerLoad = (pendingTrigger?: EventTarget | null): void => {
-    if (loaded) return;
-    loaded = true;
+  const session = options.session !== undefined ? options.session : safeSessionStorage();
+  const reload = options.reload ?? (() => doc.defaultView?.location.reload());
+  const listingControls = () => doc.querySelectorAll<HTMLElement>('[data-controls="listing"]');
+
+  // A deploy can remove the hashed island a page loaded before it (architecture doc, caching): a failed import
+  // reloads the page once, remembered in sessionStorage so it cannot loop; if the reloaded page fails too, or the
+  // reload cannot be remembered, the listing controls are hidden rather than left inert.
+  const onLoadFailed = (): void => {
+    let reloaded: string | null = null;
+    const readable =
+      session !== null &&
+      tryStorage(() => {
+        reloaded = session.getItem(ISLAND_RELOAD_KEY);
+      });
+    if (
+      readable &&
+      reloaded === null &&
+      session !== null &&
+      tryStorage(() => session.setItem(ISLAND_RELOAD_KEY, "1"))
+    ) {
+      reload();
+      return;
+    }
+    for (const el of listingControls()) el.hidden = true;
+  };
+
+  let loading = false;
+  let mounted = false;
+  // The latest header click while the island loads, replayed once it mounts (a mouse's first click on a sortable
+  // header starts the load on pointerdown and lands before the import resolves).
+  let pendingTrigger: Element | null = null;
+  const triggerLoad = (): void => {
+    if (loading) return;
+    loading = true;
     void loadListing()
       .then((island) => {
+        mounted = true;
+        for (const type of INTERACTIONS) doc.removeEventListener(type, onInteract, true);
+        if (session !== null) tryStorage(() => session.removeItem(ISLAND_RELOAD_KEY));
         island.initListing(doc, pendingTrigger);
+        pendingTrigger = null;
       })
-      .catch(() => {
-        // Leave static listing content intact if the lazy chunk fails to load.
-      });
+      .catch(onLoadFailed);
   };
 
   const onInteract = (event: Event): void => {
+    if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-    if (target.closest('[data-controls="listing"], table[data-sortable]')) {
-      doc.removeEventListener("pointerdown", onInteract, true);
-      doc.removeEventListener("focusin", onInteract, true);
-      doc.removeEventListener("change", onInteract, true);
-      doc.removeEventListener("click", onInteract, true);
-      triggerLoad(event.type === "click" ? target : null);
-    }
+    if (!target?.closest('[data-controls="listing"], table[data-sortable]')) return;
+    if (event.type === "click" && target.closest("th[data-sort-key]")) pendingTrigger = target;
+    triggerLoad();
   };
 
-  doc.addEventListener("pointerdown", onInteract, true);
-  doc.addEventListener("focusin", onInteract, true);
-  doc.addEventListener("change", onInteract, true);
-  doc.addEventListener("click", onInteract, true);
-  scheduleIdle?.(() => triggerLoad(null));
+  for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
+  scheduleIdle?.(() => triggerLoad());
 }

@@ -58,7 +58,11 @@ function rowCellAt(row: HTMLTableRowElement, index: number): HTMLElement | undef
   return cells[index];
 }
 
-function enhanceTable(doc: Document, table: HTMLTableElement): Map<HTMLTableCellElement, () => void> {
+function enhanceTable(
+  doc: Document,
+  table: HTMLTableElement,
+  resorts: (() => void)[],
+): Map<HTMLTableCellElement, () => void> {
   const triggers = new Map<HTMLTableCellElement, () => void>();
   const { tbody } = tableBodyRows(table);
   if (!tbody) return triggers;
@@ -89,13 +93,14 @@ function enhanceTable(doc: Document, table: HTMLTableElement): Map<HTMLTableCell
       th.append(button);
     }
 
-    const sortColumn = (): void => {
-      const current = th.getAttribute("aria-sort");
-      const direction: SortDirection = current === "ascending" ? "desc" : "asc";
+    // Sorts by the column's data-sort-value in the direction shown. A column marked data-sort-imperial="inverse"
+    // (grams per litre, shown as litres per pound in imperial) sorts its values the other way round in imperial.
+    const applySort = (direction: SortDirection): void => {
       const ariaState = direction === "asc" ? "ascending" : "descending";
       for (const other of sortableHeaders) {
         other.th.setAttribute("aria-sort", other.th === th ? ariaState : "none");
       }
+      const inverse = th.dataset.sortImperial === "inverse" && doc.documentElement.dataset.units === "imperial";
       const { rows } = tableBodyRows(table);
       const sorted = sortTableRows(
         rows,
@@ -104,13 +109,22 @@ function enhanceTable(doc: Document, table: HTMLTableElement): Map<HTMLTableCell
           if (!cell) return null;
           return cell.getAttribute("data-sort-value") ?? cell.textContent;
         },
-        direction,
+        inverse ? (direction === "asc" ? "desc" : "asc") : direction,
       );
       const fragment = doc.createDocumentFragment();
       for (const row of sorted) fragment.append(row);
       tbody.append(fragment);
       statusEl.textContent = `Sorted by ${label}, ${ariaState}.`;
     };
+    const sortColumn = (): void => {
+      applySort(th.getAttribute("aria-sort") === "ascending" ? "desc" : "asc");
+    };
+    resorts.push(() => {
+      const state = th.getAttribute("aria-sort");
+      if (th.dataset.sortImperial === "inverse" && (state === "ascending" || state === "descending")) {
+        applySort(state === "ascending" ? "asc" : "desc");
+      }
+    });
 
     button.addEventListener("click", sortColumn);
     triggers.set(th, sortColumn);
@@ -134,10 +148,19 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
   const list = doc.querySelector<HTMLElement>('[data-list="builds"]');
   const tables = [...doc.querySelectorAll<HTMLTableElement>("table[data-sortable]")];
   const tableTriggers = new Map<HTMLTableCellElement, () => void>();
+  const resorts: (() => void)[] = [];
   for (const table of tables) {
-    for (const [th, run] of enhanceTable(doc, table)) {
+    for (const [th, run] of enhanceTable(doc, table, resorts)) {
       tableTriggers.set(th, run);
     }
+  }
+  // When the units switch, re-sort an active column whose order depends on them, so rows, arrow and announcement
+  // agree with what is shown.
+  const Observer = doc.defaultView?.MutationObserver ?? globalThis.MutationObserver;
+  if (resorts.length > 0 && Observer) {
+    new Observer(() => {
+      for (const resort of resorts) resort();
+    }).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-units"] });
   }
 
   if (list) {

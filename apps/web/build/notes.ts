@@ -238,8 +238,10 @@ export function loadContent(dir: string): LoadedContent {
 }
 
 /**
- * Fails the build on a same-site link to a page the site does not build, or to an anchor its target lacks. `pages`
- * are the other built paths (the listing and the bag pages), which have no anchors.
+ * Fails the build on a same-site link to a page the site does not build, or to an anchor its target lacks. Each link
+ * is resolved against its article's URL first, so relative and absolute (`https://carryjournal.com/...`) links are
+ * checked as the browser follows them. `pages` are the other built paths (the listing and the bag pages), which have
+ * no anchors.
  */
 export function checkLinks(articles: readonly Article[], pages: readonly string[]): void {
   const anchors = new Map<string, Set<string>>();
@@ -257,9 +259,13 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
   for (const article of articles) {
     for (const content of articleInlines(article)) {
       for (const inline of inlines(content)) {
-        if (inline.kind !== "link" || inline.href.startsWith("https://")) continue;
-        const [path = "", anchor] = inline.href.split("#");
-        const target = path === "" ? article.sheet.path : path;
+        if (inline.kind !== "link") continue;
+        // Resolved against the article's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
+        // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
+        const url = new URL(inline.href, `${SITE_ORIGIN}${article.sheet.path}`);
+        if (url.origin !== SITE_ORIGIN) continue;
+        const target = url.pathname;
+        const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
         const ids = anchors.get(target);
         if (!ids || (anchor !== undefined && !ids.has(anchor))) {
           throw new Error(`${article.sheet.path}: the link ${inline.href} points at nothing the site builds`);

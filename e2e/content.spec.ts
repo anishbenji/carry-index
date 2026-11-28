@@ -36,14 +36,20 @@ function expectHeadingsInOrder(levels: number[]): void {
   for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
 }
 
-test("sitemap.xml lists the listing, every bag page and every content page, each served with 200", async ({ page }) => {
+test("sitemap.xml lists the listing, every public bag page and every content page, each served with 200", async ({
+  page,
+}) => {
   const response = await page.request.get("/sitemap.xml");
   expect(response.status()).toBe(200);
   const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
   for (const loc of locs) expect(loc.startsWith(`${ORIGIN}/`), loc).toBe(true);
   const paths = locs.map((loc) => loc.slice(ORIGIN.length));
-  await page.goto("/uhmwpe-backpacks");
-  const bags = await page.locator("main ol a").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  // Every public bag page, from the sources page's links to every model (the listing shows only the section's builds).
+  await page.goto("/sources");
+  const bags = await page
+    .locator('main a[href^="/bags/"]')
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  expect(bags.length).toBeGreaterThan(0);
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
     [...new Set(["/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
   );

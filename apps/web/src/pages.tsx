@@ -415,7 +415,7 @@ function ComparisonTable(props: { models: readonly CatalogueModel[] }) {
           <th scope="col" data-sort-key="weight">
             Weight
           </th>
-          <th scope="col" data-sort-key="gpl" data-sort-label="weight per volume">
+          <th scope="col" data-sort-key="gpl" data-sort-label="weight per volume" data-sort-imperial="inverse">
             <span class="u-m">g/L</span>
             <span class="u-i">L/lb</span>
           </th>
@@ -486,6 +486,17 @@ export function ListingPage(props: {
   drawings: Readonly<Record<string, DrawingSet>>;
 }) {
   const models = modelsByLightest(props.models);
+  // A section that lists no builds still builds: the hero says so, and nothing below it is worked out from an empty
+  // set (ranges, chart geometry), so every bag page builds as usual.
+  if (models.length === 0) {
+    return (
+      <header class="hero">
+        <h1 class="display">UHMWPE backpacks</h1>
+        <p class="thin">EDC and travel packs in Challenge ULTRA and ALUULA Graflyte</p>
+        <p class="lede empty">No backpacks are listed in this section yet.</p>
+      </header>
+    );
+  }
   const stats = listingStats(models);
   const rows = tableRows(models);
   const rates = rows.map((r) => r.gramsPerLitre);

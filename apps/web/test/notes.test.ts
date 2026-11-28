@@ -164,6 +164,25 @@ describe("checkLinks", () => {
     );
     expect(() => checkLinks(missing, [])).toThrow(/missing/);
   });
+
+  const withLede = (path: string, href: string) =>
+    articles.map((a) => (a.sheet.path === path ? { ...a, lede: [{ kind: "link" as const, href, content: [] }] } : a));
+
+  it("resolves a relative link against the article's own URL, as the browser does", () => {
+    // From /fabrics/graflyte, `ultra#sources` is /fabrics/ultra#sources.
+    expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#sources"), [])).not.toThrow();
+    expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#nowhere"), [])).toThrow(/ultra#nowhere/);
+  });
+
+  it("checks an absolute link to the site's own origin as same-site, and leaves other origins alone", () => {
+    expect(() => checkLinks(withLede("/fabrics/graflyte", "https://carryjournal.com/fabrics/missing"), [])).toThrow(
+      /carryjournal\.com\/fabrics\/missing/,
+    );
+    expect(() =>
+      checkLinks(withLede("/fabrics/graflyte", "https://carryjournal.com/fabrics/ultra#sources"), []),
+    ).not.toThrow();
+    expect(() => checkLinks(withLede("/fabrics/graflyte", "https://a.example/missing#x"), [])).not.toThrow();
+  });
 });
 
 describe("contentPages", () => {

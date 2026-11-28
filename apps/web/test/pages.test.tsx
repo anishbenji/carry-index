@@ -412,3 +412,36 @@ describe("review round 5", () => {
     }
   });
 });
+
+describe("review round 6, listing", () => {
+  it("shows the fabric filter and fabric sort only when the cards have more than one fabric", () => {
+    const two = mount(() => <ListingPage models={CATALOGUE.models} drawings={{}} />);
+    try {
+      expect(two.root.querySelector("[data-filter-fabric]")).not.toBeNull();
+      expect(two.root.querySelector('[data-sort-select] option[value="fabric-asc"]')).not.toBeNull();
+    } finally {
+      two.done();
+    }
+    const uhmwpeOnly = CATALOGUE.models.filter((m) => m.builds.every((b) => b.fabric === "uhmwpe"));
+    expect(uhmwpeOnly.length).toBeGreaterThan(0);
+    const one = mount(() => <ListingPage models={uhmwpeOnly} drawings={{}} />);
+    try {
+      expect(one.root.querySelector("[data-filter-fabric]")).toBeNull();
+      expect(one.root.querySelector('[data-sort-select] option[value="fabric-asc"]')).toBeNull();
+      expect(one.root.querySelector("[data-filter-maker]")).not.toBeNull();
+    } finally {
+      one.done();
+    }
+  });
+
+  it("renders an empty state, with no ranges, chart, cards or table, when the section lists no builds", () => {
+    const { root, done } = mount(() => <ListingPage models={[]} drawings={{}} />);
+    try {
+      expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
+      expect(text(root.querySelector(".empty"))).toBe("No backpacks are listed in this section yet.");
+      expect(root.querySelector("#map, #packs, #table, .chip, [data-controls='listing']")).toBeNull();
+    } finally {
+      done();
+    }
+  });
+});
