@@ -11,12 +11,12 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | Every build the UHMWPE section's rule admits, lightest first: name (linking to its bag page), maker, weight, capacity, fabric |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, and a table of its builds (weight, capacity, fabric) |
-| `/fabrics` | `fabrics.html` | The fabric notes index: a link to each note with its source count, then the hub note (`content/materials/index.md`) |
-| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric note (`ultra`, `graflyte`, `uhmwpe`, `dcf`, `x-pac`, `ecopak`, `nylon`, `polyester`) from `content/materials/<id>.md` |
-| `/fabrics/compare` | `fabrics/compare.html` | The comparison note, `content/materials/compare.md` |
-| `/glossary` | `glossary.html` | The glossary note, `content/materials/glossary.md` |
+| `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
+| `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
-| `/sources` | `sources.html` | Every maker with links to its bag pages, each note with its source count, and the series the hub credits |
+| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
@@ -49,11 +49,15 @@ builds.
    `CatalogueExport` and `CatalogueModel` in `packages/schema`).
    `apps/web` reads that file; it imports schema and pipeline types only (the import ban, `bun run lint`).
 
-Fabric note text comes from the tracked Markdown in `content/materials/`, read by name by `apps/web/build/notes.ts`
-(never `factcheck/` or `research/`). Each note's `Page:` line and "Research files" section are left out, as they
-point at files the site does not publish. `apps/web/src/markdown.ts` parses the subset the notes use (headings,
-paragraphs, `-` and `1.` lists, links, code spans, emphasis) into a tree that Solid renders escaped; a link that is
-not `https:` or relative, an ordered list that skips a number, or any other construct stops the build.
+Fabric note pages are built from two tracked Markdown files per sheet, read by name by `apps/web/build/notes.ts`
+(never `factcheck/` or `research/`): the article prose in `content/materials/articles/<id>.md`, and the research
+note in `content/materials/<id>.md`, which supplies the numbered sources the article cites as `[^n]`, the series
+credit and the date (`content/materials/README.md` has the format). `apps/web/src/markdown.ts` parses the subset
+they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables, `>` notes, links, code spans,
+emphasis, source references, backslash escapes) into a tree that Solid renders escaped. The build stops on any
+other construct; on a link that is not `https:` with a host or relative on the site's own origin (no backslash,
+whitespace or control character); on a reference past the last source; and on a same-site link to a page or anchor
+the site does not build.
 
 ## Build
 
@@ -103,13 +107,14 @@ form-action 'none'; frame-ancestors 'none'
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
   `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
   content pages, each served with 200, and `robots.txt` names it; each content page loads with no script, one `h1`,
-  headings in order and its own title; every same-site link resolves and every other link is `https:`; axe on every
-  content page; keyboard order and focus ring on a note and the sources page; no sideways scroll at 320 px, also at
-  200% text.
+  headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
+  anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
+  source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
+  sources page; no sideways scroll at 320 px, also at 200% text.
 
 ## Not in this slice
 
 The theme and units switches, the sort island, the airline widget, line drawings, the metrics beacon and a home
-page. Theme follows the system setting only. The fabric notes are the research notes in `content/materials/`, not
-the longer articles of the local mock; `sitemap.xml` has no `lastmod` dates; the about page has no contact address
+page. Theme follows the system setting only. The mock's line drawings are not ported (their layer
+lists are); `sitemap.xml` has no `lastmod` dates; the about page has no contact address
 yet (ADR-0033's alias is in no public data).

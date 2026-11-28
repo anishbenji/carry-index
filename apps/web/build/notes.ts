@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { CatalogueExport } from "@cj/schema";
 import {
   ABOUT_FILE,
+  ABOUT_PATH,
   COMPARE_FABRICS_FILE,
   COMPARE_FABRICS_PATH,
   FABRICS_FILE,
@@ -11,89 +12,261 @@ import {
   fabricPath,
   GLOSSARY_FILE,
   GLOSSARY_PATH,
+  HUB_SOURCES_ID,
   pagePath,
   SITE_ORIGIN,
   SOURCES_FILE,
+  SOURCES_PATH,
 } from "../src/content-routes.ts";
-import type { Block } from "../src/markdown.ts";
+import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
-import type { Maker, Note } from "../src/notes.tsx";
+import type { Article, Maker, Sheet } from "../src/notes.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
 import type { PageSpec } from "./site.ts";
 
-/** The fabric notes, in the order the index lists them (architecture doc, `/fabrics/[id]`). */
-export const FABRIC_IDS = ["ultra", "graflyte", "uhmwpe", "dcf", "x-pac", "ecopak", "nylon", "polyester"] as const;
+/**
+ * The fabric notes: one article per sheet in `content/materials/articles/<id>.md` (the prose, ported from the mock's
+ * `materials/v1` pages), and its research note in `content/materials/<id>.md`, which holds the numbered sources the
+ * article cites as `[^n]`, the series credit and the date. Only these files are read, by name: `factcheck/` and
+ * `research/` never reach the site.
+ */
+
+const FABRIC_SHEETS: readonly [string, string][] = [
+  ["nylon", "Nylon"],
+  ["polyester", "Polyester"],
+  ["x-pac", "X-Pac"],
+  ["ecopak", "ECOPAK"],
+  ["uhmwpe", "UHMWPE"],
+  ["ultra", "ULTRA"],
+  ["graflyte", "Graflyte"],
+  ["dcf", "DCF"],
+];
+
+/** Every sheet in the mock's order: the hub, the eight fabrics, the comparison and the glossary. */
+export const SHEETS: readonly Sheet[] = [
+  { id: "index", path: FABRICS_PATH, label: "Start here" },
+  ...FABRIC_SHEETS.map(([id, label]) => ({ id, path: fabricPath(id), label })),
+  { id: "compare", path: COMPARE_FABRICS_PATH, label: "Compare" },
+  { id: "glossary", path: GLOSSARY_PATH, label: "Glossary" },
+];
+
+const FILES: Readonly<Record<string, string>> = {
+  index: FABRICS_FILE,
+  compare: COMPARE_FABRICS_FILE,
+  glossary: GLOSSARY_FILE,
+};
+const sheetFile = (sheet: Sheet): string => FILES[sheet.id] ?? fabricFile(sheet.id);
 
 const SITE = "Carry Journal";
-const PREFIX = "Research notes: ";
+const DATE = /\bwritten (\d{1,2} [A-Z][a-z]{2} \d{4})\b/;
 
 const headingText = (block: Block): string | undefined =>
   block.kind === "heading" ? inlineText(block.content) : undefined;
 
+export interface ResearchNote {
+  sources: Inline[][];
+  credit: Inline[];
+  written: string;
+}
+
 /**
- * One note from its Markdown. Two parts point at files the site never publishes and are left out: the line naming
- * the local mock page it was written for (`Page: \`design/...\``) and the "Research files" section, which lists the
- * working notes in `research/`. Throws unless the note starts with its only `#` heading and has a numbered
- * "Sources" list.
+ * The parts of a research note the site shows: its numbered "Sources" list, its credit paragraph ("Topic outline
+ * started from ...") and the date on its `Page:` line. Throws when any is missing.
  */
-export function noteFromMarkdown(path: string, source: string): Note {
-  const parsed = parseMarkdown(source);
-  const [first] = parsed;
-  if (
-    first?.kind !== "heading" ||
-    first.level !== 1 ||
-    parsed.filter((b: Block) => b.kind === "heading" && b.level === 1).length !== 1
-  ) {
-    throw new Error(`${path}: a note must start with its one # heading`);
-  }
-  const blocks: Block[] = [];
-  let skipping = false;
-  for (const block of parsed) {
-    if (block.kind === "heading" && block.level <= 2) skipping = headingText(block) === "Research files";
-    if (skipping) continue;
-    const [lead, code] = block.kind === "paragraph" ? block.content : [];
-    if (lead?.kind === "text" && lead.text === "Page: " && code?.kind === "code" && code.text.startsWith("design/")) {
-      continue;
-    }
-    blocks.push(block);
-  }
+export function noteFromMarkdown(path: string, source: string): ResearchNote {
+  const blocks = parseMarkdown(source);
   const at = blocks.findIndex((b) => headingText(b)?.startsWith("Sources") === true);
   const list = blocks[at + 1];
-  if (at === -1 || list?.kind !== "list" || !list.ordered) throw new Error(`${path}: no numbered Sources list`);
-  const title = inlineText(first.content);
+  if (at === -1 || list?.kind !== "list" || !list.ordered || list.start !== 1) {
+    throw new Error(`${path}: no numbered Sources list`);
+  }
+  const credit = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Topic outline"));
+  if (credit?.kind !== "paragraph") throw new Error(`${path}: the research note has no series credit`);
+  const page = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Page: "));
+  const written = page?.kind === "paragraph" ? DATE.exec(inlineText(page.content))?.[1] : undefined;
+  if (!written) throw new Error(`${path}: the research note has no written date`);
+  return { sources: list.items, credit: credit.content, written };
+}
+
+/** Every inline node in the content, depth first. */
+function* inlines(content: readonly Inline[]): Generator<Inline> {
+  for (const inline of content) {
+    yield inline;
+    if ("content" in inline) yield* inlines(inline.content);
+  }
+}
+
+function blockInlines(block: Block): Inline[][] {
+  switch (block.kind) {
+    case "list":
+      return block.items;
+    case "table":
+      return [...block.head, ...block.rows.flat()];
+    default:
+      return [block.content];
+  }
+}
+
+const articleInlines = (article: Article): Inline[][] => [
+  article.lede,
+  ...article.glance.map((g) => g.value),
+  ...article.blocks.flatMap(blockInlines),
+];
+
+/**
+ * An article from its Markdown: `# Title`, a one-line subtitle, the lede, an optional at-a-glance list of
+ * `**Term:** value` items, then sections, each a `## Heading {#anchor}`. Every source reference must name one of the
+ * note's sources, and anchors must be unique and leave `sources` and `src-<n>` to the sources list.
+ */
+export function articleFromMarkdown(sheet: Sheet, source: string, note: ResearchNote): Article {
+  const where = `${sheet.path}`;
+  const blocks = parseMarkdown(source);
+  const [title, subtitle, lede, maybeGlance] = blocks;
+  if (title?.kind !== "heading" || title.level !== 1) throw new Error(`${where}: an article starts with # Title`);
+  if (subtitle?.kind !== "paragraph" || lede?.kind !== "paragraph") {
+    throw new Error(`${where}: an article needs a subtitle and a lede paragraph after its title`);
+  }
+  const hasGlance = maybeGlance?.kind === "list" && !maybeGlance.ordered;
+  const glance = (hasGlance ? maybeGlance.items : []).map((item) => {
+    const [term, ...rest] = item;
+    const text = term?.kind === "strong" ? inlineText(term.content) : "";
+    if (!text.endsWith(":")) throw new Error(`${where}: an at-a-glance item must start with a bold term and colon`);
+    const [first, ...others] = rest;
+    const value = first?.kind === "text" ? [{ ...first, text: first.text.trimStart() }, ...others] : rest;
+    return { term: text.slice(0, -1), value };
+  });
+  const body = blocks.slice(hasGlance ? 4 : 3);
+  if (body[0]?.kind !== "heading" || body[0].level !== 2) throw new Error(`${where}: sections start with a ## heading`);
+  const ids = new Set<string>();
+  const toc: Article["toc"] = [];
+  for (const block of body) {
+    if (block.kind !== "heading") continue;
+    if (block.level === 1) throw new Error(`${where}: an article has one # heading`);
+    if (block.level === 2 && !block.id) throw new Error(`${where}: every ## heading needs an {#anchor}`);
+    if (!block.id) continue;
+    if (block.id === "sources" || /^src-\d+$/.test(block.id)) throw new Error(`${where}: #${block.id} is reserved`);
+    if (ids.has(block.id)) throw new Error(`${where}: the anchor #${block.id} is used twice`);
+    ids.add(block.id);
+    if (block.level === 2) toc.push({ id: block.id, text: inlineText(block.content) });
+  }
+  const article: Article = {
+    sheet,
+    title: inlineText(title.content),
+    subtitle: inlineText(subtitle.content),
+    lede: lede.content,
+    glance,
+    toc,
+    blocks: body,
+    sources: note.sources,
+    sourcesPath: sheet.path,
+    credit: note.credit,
+    updated: note.written,
+  };
+  for (const content of articleInlines(article)) {
+    for (const inline of inlines(content)) {
+      if (inline.kind !== "refs") continue;
+      for (const n of inline.numbers) {
+        if (n > note.sources.length)
+          throw new Error(`${where}: cites source ${n}, but the note lists ${note.sources.length}`);
+      }
+    }
+  }
+  return article;
+}
+
+/** The inline content with every source reference pointing at the list on `base`. */
+function rebase(content: readonly Inline[], base: string): Inline[] {
+  return content.map((inline) =>
+    inline.kind === "refs"
+      ? { ...inline, base }
+      : "content" in inline
+        ? { ...inline, content: rebase(inline.content, base) }
+        : inline,
+  );
+}
+
+function rebaseBlock(block: Block, base: string): Block {
+  switch (block.kind) {
+    case "list":
+      return { ...block, items: block.items.map((item) => rebase(item, base)) };
+    case "table":
+      return {
+        ...block,
+        head: block.head.map((cell) => rebase(cell, base)),
+        rows: block.rows.map((row) => row.map((cell) => rebase(cell, base))),
+      };
+    default:
+      return { ...block, content: rebase(block.content, base) };
+  }
+}
+
+/**
+ * The article with its numbered sources listed on another page. The hub cites 107 sources; with them on the page it
+ * is 18,092 B at edge compression against the 14 kB content-page budget (N2, ADR-0017), so its list is on the
+ * sources page.
+ */
+function withSourcesOn(article: Article, path: string): Article {
   return {
-    path,
-    title: title.startsWith(PREFIX) ? title.slice(PREFIX.length) : title,
-    blocks,
-    sources: list.items.length,
+    ...article,
+    sourcesPath: path,
+    lede: rebase(article.lede, path),
+    glance: article.glance.map((g) => ({ ...g, value: rebase(g.value, path) })),
+    blocks: article.blocks.map((block) => rebaseBlock(block, path)),
   };
 }
 
-export interface LoadedNotes {
-  hub: Note;
-  fabrics: Note[];
-  compare: Note;
-  glossary: Note;
+export interface LoadedContent {
+  articles: Article[];
   /** Every file read, so the build can record them in its module graph. */
   files: string[];
 }
 
-/**
- * Reads the notes from `dir` (`content/materials`) by name: `index.md`, the eight fabric notes, `compare.md` and
- * `glossary.md`. Nothing else there is read, so `factcheck/` and `research/` never reach the site.
- */
-export function loadNotes(dir: string): LoadedNotes {
+/** Reads each sheet's research note and article from `dir` (`content/materials`), by name, in sheet order. */
+export function loadContent(dir: string): LoadedContent {
   const files: string[] = [];
-  const read = (name: string, path: string): Note => {
-    const file = join(dir, `${name}.md`);
+  const read = (file: string): string => {
     files.push(file);
-    return noteFromMarkdown(path, readFileSync(file, "utf8"));
+    return readFileSync(file, "utf8");
   };
-  const hub = read("index", FABRICS_PATH);
-  const fabrics = FABRIC_IDS.map((id) => read(id, fabricPath(id)));
-  const compare = read("compare", COMPARE_FABRICS_PATH);
-  const glossary = read("glossary", GLOSSARY_PATH);
-  return { hub, fabrics, compare, glossary, files };
+  const articles = SHEETS.map((sheet, i) => {
+    const note = noteFromMarkdown(sheet.path, read(join(dir, `${sheet.id}.md`)));
+    const article = articleFromMarkdown(sheet, read(join(dir, "articles", `${sheet.id}.md`)), note);
+    const placed = sheet.id === "index" ? withSourcesOn(article, SOURCES_PATH) : article;
+    return { ...placed, prev: SHEETS[i - 1], next: SHEETS[i + 1] };
+  });
+  return { articles, files };
+}
+
+/**
+ * Fails the build on a same-site link to a page the site does not build, or to an anchor its target lacks. `pages`
+ * are the other built paths (the listing and the bag pages), which have no anchors.
+ */
+export function checkLinks(articles: readonly Article[], pages: readonly string[]): void {
+  const anchors = new Map<string, Set<string>>();
+  for (const path of [...pages, ABOUT_PATH, SOURCES_PATH]) anchors.set(path, new Set());
+  for (const article of articles) {
+    const ids = new Set(["sources"]);
+    for (const block of article.blocks) if (block.kind === "heading" && block.id) ids.add(block.id);
+    anchors.set(article.sheet.path, ids);
+  }
+  for (const article of articles) {
+    const listed = anchors.get(article.sourcesPath);
+    if (article.sourcesPath === SOURCES_PATH) listed?.add(HUB_SOURCES_ID);
+    for (const [i] of article.sources.entries()) listed?.add(`src-${i + 1}`);
+  }
+  for (const article of articles) {
+    for (const content of articleInlines(article)) {
+      for (const inline of inlines(content)) {
+        if (inline.kind !== "link" || inline.href.startsWith("https://")) continue;
+        const [path = "", anchor] = inline.href.split("#");
+        const target = path === "" ? article.sheet.path : path;
+        const ids = anchors.get(target);
+        if (!ids || (anchor !== undefined && !ids.has(anchor))) {
+          throw new Error(`${article.sheet.path}: the link ${inline.href} points at nothing the site builds`);
+        }
+      }
+    }
+  }
 }
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -111,51 +284,21 @@ function makers(catalogue: CatalogueExport): Maker[] {
   return sorted;
 }
 
-/** The hub's credit for the series that guided its topics: the paragraph that starts "Topic outline started from". */
-function thanks(hub: Note) {
-  const block = hub.blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Topic outline"));
-  if (block?.kind !== "paragraph") throw new Error("the fabric notes hub has no series credit to thank");
-  return block.content;
-}
-
-/** The fabric notes index, each note, the comparison and glossary, and the about and sources pages. */
-export function contentPages(notes: LoadedNotes, catalogue: CatalogueExport): PageSpec[] {
-  const all = [...notes.fabrics, notes.compare, notes.glossary];
-  const note = (file: string, n: Note, description: string): PageSpec => ({
-    file,
-    title: `${n.title} · Fabric notes · ${SITE}`,
-    description,
-    page: { kind: "content", content: { kind: "note", note: n } },
-  });
+/** The pages for every sheet, then about and sources. */
+export function contentPages(content: LoadedContent, catalogue: CatalogueExport): PageSpec[] {
+  const sheets = SHEETS.map((s) => ({ ...s }));
+  const hub = content.articles[0];
+  if (!hub) throw new Error("no fabric notes hub");
   const makerList = makers(catalogue);
   return [
-    {
-      file: FABRICS_FILE,
-      title: `Fabric notes · ${SITE}`,
-      description:
-        "Research notes on backpack fabrics, from UHMWPE laminates to nylon and polyester, with their sources.",
-      page: { kind: "content", content: { kind: "fabrics", hub: notes.hub, notes: all } },
-    },
-    ...notes.fabrics.map((n, i) =>
-      note(
-        fabricFile(FABRIC_IDS[i] ?? ""),
-        n,
-        `Research notes on ${n.title}: decisions, open questions and ${n.sources} sources.`,
-      ),
+    ...content.articles.map(
+      (article): PageSpec => ({
+        file: sheetFile(article.sheet),
+        title: article.sheet.id === "index" ? `Fabric notes · ${SITE}` : `${article.title} · Fabric notes · ${SITE}`,
+        description: `${article.title}: ${article.subtitle}. Fabric notes from Carry Journal, every figure sourced.`,
+        page: { kind: "content", content: { kind: "article", article, sheets } },
+      }),
     ),
-    note(
-      COMPARE_FABRICS_FILE,
-      notes.compare,
-      `Research notes comparing backpack fabrics, with ${notes.compare.sources} sources.`,
-    ),
-    {
-      ...note(
-        GLOSSARY_FILE,
-        notes.glossary,
-        `Research notes behind the fabric glossary, with ${notes.glossary.sources} sources.`,
-      ),
-      title: `${notes.glossary.title} · ${SITE}`,
-    },
     {
       file: ABOUT_FILE,
       title: `About · ${SITE}`,
@@ -166,7 +309,17 @@ export function contentPages(notes: LoadedNotes, catalogue: CatalogueExport): Pa
       file: SOURCES_FILE,
       title: `Sources and thanks · ${SITE}`,
       description: "The makers in the Carry Journal catalogue and the sources behind its fabric notes.",
-      page: { kind: "content", content: { kind: "sources", makers: makerList, notes: all, thanks: thanks(notes.hub) } },
+      page: {
+        kind: "content",
+        content: {
+          kind: "sources",
+          makers: makerList,
+          notes: content.articles.map((a) => ({ title: a.title, path: a.sheet.path, sources: a.sources.length })),
+          hubTitle: hub.title,
+          hubSources: hub.sources,
+          thanks: hub.credit,
+        },
+      },
     },
   ];
 }

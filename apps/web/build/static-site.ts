@@ -7,9 +7,10 @@ import type { CatalogueExport } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
+import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
-import type { LoadedNotes } from "./notes.ts";
-import { contentPages, crawlerFiles, loadNotes } from "./notes.ts";
+import type { LoadedContent } from "./notes.ts";
+import { checkLinks, contentPages, crawlerFiles, loadContent } from "./notes.ts";
 import { assembleSite, cataloguePath, sitePages } from "./site.ts";
 
 export interface StaticSiteOptions {
@@ -20,7 +21,8 @@ export interface StaticSiteOptions {
   /** The `_headers` source, `public/_headers`; the build replaces its CSP line. */
   headers: string;
   /**
-   * `content/materials`, the fabric notes' Markdown (`build/notes.ts` reads only the files it names). Without it the
+   * `content/materials`, the fabric notes' articles and research notes (`build/notes.ts` reads only the files it
+   * names, and fails on a same-site link to a page or anchor the site does not build). Without it the
    * build has no fabric notes, about or sources pages (the deploy package's temp-repository builds).
    */
   notes?: string;
@@ -33,7 +35,8 @@ export interface StaticSiteOptions {
  * - `buildStart` runs the pipeline's catalogue export, then loads `src/render.tsx` through Vite's module runner, compiled by the Solid plugin for the server in
  *   its non-hydratable mode, and passes it and every file it loaded to `addWatchFile`: `moduleGraph` records watched files,
  *   so the build fails if the page code reached anything private, as it does for the bundle's own modules. It also
- *   reads the fabric notes' Markdown (`build/notes.ts`) and watches those files, so the report lists them too.
+ *   reads the fabric notes' articles and research notes (`build/notes.ts`) and watches those files, so the report
+ *   lists them too.
  * - The build's only input is the site stylesheet. `generateBundle` takes Vite's processed CSS out of the bundle,
  *   renders every page with it inlined (ADR-0018), and emits the pages, `_redirects`, `sitemap.xml`, `robots.txt`, and
  *   `_headers` with the one CSP hash set the pages share. The site ships no script: a chunk with code fails the build.
@@ -104,7 +107,7 @@ export async function loadRenderer(root: string): Promise<{ render: typeof rende
 export function staticSite(options: StaticSiteOptions): Plugin {
   let catalogue: CatalogueExport | undefined;
   let render: typeof renderBody | undefined;
-  let notes: LoadedNotes | undefined;
+  let notes: LoadedContent | undefined;
   let headers = "";
   let exportPath = "";
   return {
@@ -126,7 +129,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      notes = options.notes === undefined ? undefined : loadNotes(options.notes);
+      notes = options.notes === undefined ? undefined : loadContent(options.notes);
       for (const file of [...loaded.files, ...(notes?.files ?? []), options.headers]) this.addWatchFile(file);
       headers = readFileSync(options.headers, "utf8");
     },
@@ -146,7 +149,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
       }
-      const pages = [...sitePages(catalogue), ...(notes ? contentPages(notes, catalogue) : [])];
+      const base = sitePages(catalogue);
+      if (notes)
+        checkLinks(
+          notes.articles,
+          base.map((page) => pagePath(page.file)),
+        );
+      const pages = [...base, ...(notes ? contentPages(notes, catalogue) : [])];
       const site = assembleSite({ pages, renderBody: render, css, headers });
       const crawler = crawlerFiles(pages.map((page) => page.file));
       for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });

@@ -1,24 +1,52 @@
-import { For } from "solid-js";
-import { ABOUT_PATH, COMPARE_FABRICS_PATH, FABRICS_PATH, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
+import { For, Show } from "solid-js";
+import {
+  ABOUT_PATH,
+  COMPARE_FABRICS_PATH,
+  FABRICS_PATH,
+  GLOSSARY_PATH,
+  HUB_SOURCES_ID,
+  SOURCES_PATH,
+} from "./content-routes.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { bagPath, LISTING_PATH } from "./routes.ts";
 
 /**
- * The fabric notes, glossary, about and sources pages. Note text comes from the tracked Markdown in
- * `content/materials/` (never its `factcheck/` or `research/` folders); the about and sources pages show only
- * the public catalogue export's models and makers. Static, no script.
+ * The fabric notes (an article per sheet, ported from the mock's `materials/v1` pages into
+ * `content/materials/articles/`), the glossary, and the about and sources pages. Each article's numbered sources and
+ * series credit come from its research note in `content/materials/`, so the two never drift apart. The about and
+ * sources pages show only the public catalogue export's models and makers. Static, no script.
  */
 
-/** One Markdown note as a page shows it: `build/notes.ts` makes these. */
-export interface Note {
-  /** The note's public path. */
+/** One page of the fabric notes, in the mock's sheet order. */
+export interface Sheet {
+  id: string;
   path: string;
-  /** Its `#` heading with the "Research notes: " prefix removed: the link text and page title. */
+  /** Its label in the fabric notes nav. */
+  label: string;
+}
+
+export interface Article {
+  sheet: Sheet;
   title: string;
+  subtitle: string;
+  lede: Inline[];
+  /** The at-a-glance facts under the lede. */
+  glance: { term: string; value: Inline[] }[];
+  /** The `##` sections, for the contents nav. */
+  toc: { id: string; text: string }[];
+  /** Everything from the first `##` on. */
   blocks: Block[];
-  /** How many numbered sources its "Sources" list holds. */
-  sources: number;
+  /** The numbered sources, from the sheet's research note: item N is `#src-N` on `sourcesPath`. */
+  sources: Inline[][];
+  /** The page the numbered sources are listed on: this sheet's own, or the sources page for the hub (N2). */
+  sourcesPath: string;
+  /** The research note's credit for the series that guided the topics. */
+  credit: Inline[];
+  /** The day the research note was written. */
+  updated: string;
+  prev?: Sheet | undefined;
+  next?: Sheet | undefined;
 }
 
 export interface Maker {
@@ -27,10 +55,17 @@ export interface Maker {
 }
 
 export type ContentPage =
-  | { kind: "fabrics"; hub: Note; notes: Note[] }
-  | { kind: "note"; note: Note }
+  | { kind: "article"; article: Article; sheets: Sheet[] }
   | { kind: "about"; models: number; makers: number }
-  | { kind: "sources"; makers: Maker[]; notes: Note[]; thanks: Inline[] };
+  | {
+      kind: "sources";
+      makers: Maker[];
+      /** The hub's sources, listed here because they do not fit the hub's page budget. */
+      hubTitle: string;
+      hubSources: Inline[][];
+      notes: { title: string; path: string; sources: number }[];
+      thanks: Inline[];
+    };
 
 const NAV: readonly { path: string; label: string }[] = [
   { path: LISTING_PATH, label: "UHMWPE backpacks" },
@@ -42,21 +77,21 @@ const NAV: readonly { path: string; label: string }[] = [
 ];
 
 /**
- * A plain section nav for these pages until the shared site nav lands (slice A); it marks the current page, or
- * "Fabric notes" on a fabric's own note.
+ * A plain site nav for these pages until the shared site nav lands (slice A). The current page is marked "page";
+ * on a fabric's own sheet, "Fabric notes" is marked as the current section.
  */
 function PageNav(props: { current: string }) {
-  const current =
+  const section =
     props.current.startsWith(`${FABRICS_PATH}/`) && props.current !== COMPARE_FABRICS_PATH
       ? FABRICS_PATH
       : props.current;
   return (
-    <nav class="page-nav" aria-label="Pages">
+    <nav class="page-nav" aria-label="Site">
       <For each={NAV}>
         {(item) => (
           <a
             href={item.path}
-            aria-current={item.path === props.current ? "page" : item.path === current ? "true" : undefined}
+            aria-current={item.path === props.current ? "page" : item.path === section ? "true" : undefined}
           >
             {item.label}
           </a>
@@ -66,45 +101,111 @@ function PageNav(props: { current: string }) {
   );
 }
 
-function NoteLinks(props: { notes: readonly Note[] }) {
+function SourceList(props: { sources: readonly Inline[][] }) {
   return (
-    <ul class="note-links">
-      <For each={props.notes}>
-        {(note) => (
-          <li>
-            <a href={note.path}>{note.title}</a>
-            <span class="sources-count"> {note.sources} sources</span>
+    <ol class="srclist">
+      <For each={props.sources}>
+        {(source, index) => (
+          <li id={`src-${index() + 1}`}>
+            <InlineContent content={source} />
           </li>
         )}
       </For>
-    </ul>
+    </ol>
+  );
+}
+
+function ArticleView(props: { article: Article; sheets: Sheet[] }) {
+  const article = props.article;
+  const ownSources = article.sourcesPath === article.sheet.path;
+  return (
+    <div class="notes article">
+      <PageNav current={article.sheet.path} />
+      <nav class="sheet-nav" aria-label="Fabric notes">
+        <For each={props.sheets}>
+          {(sheet) => (
+            <a href={sheet.path} aria-current={sheet.path === article.sheet.path ? "page" : undefined}>
+              {sheet.label}
+            </a>
+          )}
+        </For>
+      </nav>
+      <header class="hero">
+        <p class="kicker">Fabric notes · Updated {article.updated}</p>
+        <h1>
+          {article.title}
+          <span class="thin">{article.subtitle}</span>
+        </h1>
+        <p class="lede">
+          <InlineContent content={article.lede} />
+        </p>
+        <Show when={article.glance.length > 0}>
+          <dl class="glance">
+            <For each={article.glance}>
+              {(item) => (
+                <div>
+                  <dt>{item.term}</dt>
+                  <dd>
+                    <InlineContent content={item.value} />
+                  </dd>
+                </div>
+              )}
+            </For>
+          </dl>
+        </Show>
+        <nav class="toc" aria-label="On this page">
+          <For each={article.toc}>{(entry) => <a href={`#${entry.id}`}>{entry.text}</a>}</For>
+          <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
+        </nav>
+      </header>
+      <Markdown blocks={article.blocks} />
+      <h2 id="sources">Where the numbers come from</h2>
+      <Show
+        when={ownSources}
+        fallback={
+          <p>
+            Every figure on this page links to one of its {article.sources.length} sources, listed on the{" "}
+            <a href={`${article.sourcesPath}#${HUB_SOURCES_ID}`}>sources page</a>. I opened each one on{" "}
+            {article.updated}.
+          </p>
+        }
+      >
+        <p>
+          Every figure on this page links to one of these. I opened each one on {article.updated}. Dates are the page's
+          own where it shows one.
+        </p>
+        <SourceList sources={article.sources} />
+      </Show>
+      <p class="credit">
+        <InlineContent content={article.credit} />
+      </p>
+      <nav class="pager" aria-label="Previous and next">
+        <Show when={article.prev}>
+          {(prev) => (
+            <a href={prev().path} class="prev">
+              <span>Previous</span>
+              {prev().label}
+            </a>
+          )}
+        </Show>
+        <Show when={article.next}>
+          {(next) => (
+            <a href={next().path} class="next">
+              <span>Next</span>
+              {next().label}
+            </a>
+          )}
+        </Show>
+      </nav>
+    </div>
   );
 }
 
 export function ContentPageView(props: { page: ContentPage }) {
   const page = props.page;
   switch (page.kind) {
-    case "fabrics":
-      return (
-        <div class="notes">
-          <PageNav current={FABRICS_PATH} />
-          <h1>Fabric notes</h1>
-          <p class="lede">Research notes on the fabrics the catalogue's bags are made from, each with its sources.</p>
-          <h2>The notes</h2>
-          <NoteLinks notes={page.notes} />
-          <Markdown blocks={page.hub.blocks} shift={1} />
-        </div>
-      );
-    case "note":
-      return (
-        <div class="notes">
-          <PageNav current={page.note.path} />
-          <Markdown blocks={page.note.blocks} />
-          <p class="back">
-            <a href={FABRICS_PATH}>All fabric notes</a>
-          </p>
-        </div>
-      );
+    case "article":
+      return <ArticleView article={page.article} sheets={page.sheets} />;
     case "about":
       return (
         <div class="notes">
@@ -145,8 +246,20 @@ export function ContentPageView(props: { page: ContentPage }) {
             </For>
           </ul>
           <h2>Fabric notes</h2>
-          <p>Each note lists its sources, numbered as the note cites them.</p>
-          <NoteLinks notes={page.notes} />
+          <p>Each page lists its sources at the end, numbered as the page cites them.</p>
+          <ul class="note-links">
+            <For each={page.notes}>
+              {(note) => (
+                <li>
+                  <a href={note.path === FABRICS_PATH ? `#${HUB_SOURCES_ID}` : `${note.path}#sources`}>{note.title}</a>
+                  <span class="sources-count"> {note.sources} sources</span>
+                </li>
+              )}
+            </For>
+          </ul>
+          <h2 id={HUB_SOURCES_ID}>Sources for {page.hubTitle}</h2>
+          <p>Numbered as that page cites them. I opened each one on the date the page gives.</p>
+          <SourceList sources={page.hubSources} />
           <h2>Thanks</h2>
           <p>
             <InlineContent content={page.thanks} />

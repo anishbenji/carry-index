@@ -67,32 +67,67 @@ test("each content page loads with no script, one h1, headings in order, its own
     expect(response?.status(), path).toBe(200);
     expect(await page.locator("script").count(), path).toBe(0);
     expectHeadingsInOrder(await headingLevels(page));
-    await expect(page.locator("nav[aria-label='Pages'] a[aria-current]"), path).toHaveCount(1);
+    await expect(page.locator("nav[aria-label='Site'] a[aria-current]"), path).toHaveCount(1);
     titles.add(await page.title());
   }
   expect(titles.size).toBe(CONTENT.length);
   expect(problems).toEqual([]);
 });
 
-test("every same-site link on the content pages resolves, and every other link is https", async ({ page }) => {
-  const internal = new Set<string>();
+test("every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https", async ({
+  page,
+}) => {
+  const internal = new Map<string, Set<string>>();
   for (const path of CONTENT) {
     await page.goto(path);
+    const origin = new URL(page.url()).origin;
     const hrefs = await page.locator("a[href]").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
     for (const href of hrefs) {
-      if (href.startsWith("/")) internal.add(href);
-      else expect(href, `${path}: ${href}`).toMatch(/^https:\/\//);
+      // Same-site only when the browser resolves it to this origin (security review P2: `/\\host` is not).
+      const url = new URL(href, page.url());
+      if (url.origin === origin) {
+        const anchors = internal.get(url.pathname) ?? new Set<string>();
+        if (url.hash) anchors.add(decodeURIComponent(url.hash.slice(1)));
+        internal.set(url.pathname, anchors);
+      } else {
+        expect(href, `${path}: ${href}`).toMatch(/^https:\/\/[^/\\]/);
+      }
     }
   }
-  for (const href of internal) expect((await page.request.get(href)).status(), href).toBe(200);
+  for (const [path, anchors] of internal) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    const missing = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
+    expect(missing, path).toEqual([]);
+  }
 });
 
-test("the fabric notes index links to every note, the comparison and the glossary", async ({ page }) => {
+test("the fabric notes nav links to every sheet in order, and the hub's sources are on the sources page", async ({
+  page,
+}) => {
   await page.goto("/fabrics");
   const hrefs = await page
-    .locator("main ul.note-links a")
+    .locator("nav[aria-label='Fabric notes'] a")
     .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-  expect(hrefs).toEqual(CONTENT.slice(1, 11));
+  expect(hrefs).toEqual([
+    "/fabrics",
+    "/fabrics/nylon",
+    "/fabrics/polyester",
+    "/fabrics/x-pac",
+    "/fabrics/ecopak",
+    "/fabrics/uhmwpe",
+    "/fabrics/ultra",
+    "/fabrics/graflyte",
+    "/fabrics/dcf",
+    "/fabrics/compare",
+    "/glossary",
+  ]);
+  const refs = await page.locator("main sup.ref a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(refs.length).toBeGreaterThan(0);
+  for (const href of refs) expect(href).toMatch(/^\/sources#src-\d+$/);
+  await page.goto("/fabrics/ultra");
+  const own = await page.locator("main sup.ref a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  for (const href of own) expect(href).toMatch(/^#src-\d+$/);
 });
 
 test("axe finds no WCAG 2.2 AA or best-practice violation on any content page", async ({ page }) => {
@@ -111,7 +146,9 @@ test("the keyboard reaches every link on a note and the sources page in order, w
 }) => {
   for (const path of ["/fabrics/graflyte", "/sources"]) {
     await page.goto(path);
-    const expected = await page.locator("a[href]").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    const expected = await page
+      .locator("a[href], [tabindex='0']")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? `tabindex:${el.getAttribute("aria-label")}`));
     const reached: (string | null)[] = [];
     for (let i = 0; i < expected.length; i++) {
       await page.keyboard.press("Tab");
@@ -120,7 +157,7 @@ test("the keyboard reaches every link on a note and the sources page in order, w
         if (!el || el === document.body) return null;
         const style = getComputedStyle(el);
         return {
-          href: el.getAttribute("href"),
+          href: el.getAttribute("href") ?? `tabindex:${el.getAttribute("aria-label")}`,
           ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
         };
       });

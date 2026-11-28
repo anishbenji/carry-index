@@ -12,6 +12,8 @@ export const ABOUT_PATH = "/about";
 export const ABOUT_FILE = "about.html";
 export const SOURCES_PATH = "/sources";
 export const SOURCES_FILE = "sources.html";
+/** The anchor of the fabric notes hub's numbered sources on the sources page. */
+export const HUB_SOURCES_ID = "hub-sources";
 
 /** The public site's origin, for the absolute URLs `sitemap.xml` and `robots.txt` need. */
 export const SITE_ORIGIN = "https://carryjournal.com";
