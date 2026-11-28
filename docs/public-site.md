@@ -12,13 +12,22 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side}.svg` | same path | The committed line drawings the cards show, cleaned by the build |
+| `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
+| `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
+| `/about` | `about.html` | What the site is, with the model and maker counts from the export |
+| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
+| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
-(`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html` and `bags/<slug>.html` are served at
-`/uhmwpe-backpacks` and `/bags/<slug>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
-gets `404.html` with status 404. These are the only page names the gate's allow-list
-accepts (`packages/deploy/src/allow-list.ts`).
+(`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
+at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
+gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
+accepts top-level pages and pages under `bags/` and `fabrics/`, plus `robots.txt` and `sitemap.xml`.
+
+The fabric notes, glossary, about and sources pages carry a plain page nav until the shared site nav lands.
 
 ## Data
 
@@ -60,8 +69,9 @@ fabric family notes) is in `src/pages.tsx`.
   and `data-v`; cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`, `data-fabric` (and
   `data-model`) inside `data-list="builds"`; the comparison table has `data-sortable`, `data-sort-key` and
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
-- Nav links to pages not built yet use planned ADR-0023 routes (`/fabrics/ultra`, `/fabrics/graflyte`); v29's
-  "Fabric notes", "Compare fabrics" and "Glossary" have no fixed route and are left out.
+- Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the site nav
+  (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About, Sources) and the theme and
+  units controls. The four fabric family cards on the listing link to their fabric notes.
 
 ## Drawings
 
@@ -71,6 +81,18 @@ namespace, refuses any file with a script, event handler, foreign content or a r
 the viewBox so each `<img>` has its size (no layout shift). The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
+
+## Fabric notes
+
+Fabric note pages are built from two tracked Markdown files per sheet, read by name by `apps/web/build/notes.ts`
+(never `factcheck/` or `research/`): the article prose in `content/materials/articles/<id>.md`, and the research
+note in `content/materials/<id>.md`, which supplies the numbered sources the article cites as `[^n]`, the series
+credit and the date (`content/materials/README.md` has the format). `apps/web/src/markdown.ts` parses the subset
+they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables, `>` notes, links, code spans,
+emphasis, source references, backslash escapes) into a tree that Solid renders escaped. The build stops on any
+other construct; on a link that is not `https:` with a host or relative on the site's own origin (no backslash,
+whitespace or control character); on a reference past the last source; and on a same-site link to a page or anchor
+the site does not build.
 
 ## Build
 
@@ -135,7 +157,7 @@ form-action 'none'; frame-ancestors 'none'
 ## Checks
 
 - `bun run size`: two size-limit targets per built page, one gzip and one Brotli (the listing under 40 kB, each bag
-  page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
+  page, content page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
   built page with no target, and `packages/checks/test/repo.test.ts` fails unless every page has both rows, so a new
   bag needs two rows in the root `package.json`. The scripts have rows too (controls, the listing island, and both
   together), and the build refuses any script chunk other than `controls` and `listing`
@@ -154,11 +176,18 @@ form-action 'none'; frame-ancestors 'none'
   after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
+  `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
+  content pages, each served with 200, and `robots.txt` names it; each content page loads with no script, one `h1`,
+  headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
+  anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
+  source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
+  sources page; no sideways scroll at 320 px, also at 200% text.
 
 ## Not in this slice
 
 The back and three-quarter sketch views, sorting the bag pages' builds table (it would load the listing island
-there), the airline widget, the metrics beacon, a home page, fabric pages, about, sources, sitemap and robots.txt.
+there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
+has no contact address yet (ADR-0033's alias is in no public data).
 
 v29 shows several things the public surface does not hold, so the pages leave them out: product photos, prices,
 dimensions (and so v29's one-scale drawing sizes), each build's fabric name (such as ULTRA 200X), the structured,

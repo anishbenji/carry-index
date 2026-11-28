@@ -14,3 +14,12 @@ Research behind the fabric reference pages in `design/materials/v1/` (written 23
 - `factcheck/`: the independent fact-check of the built pages, with the brief it followed.
 
 The deep-dive posts guided which topics to cover. Nothing was copied from them: no text, no tables, no images.
+
+## On the public site
+
+The fabric notes pages are built from two files per sheet (`apps/web/build/notes.ts`):
+
+- `articles/<id>.md`: the page's prose, ported on 28 Nov 2026 from the local mock pages in `design/materials/v1/` (`index`, the eight fabrics, `compare`, `glossary`). Format: `# Title`, a one-line subtitle, the lede, an optional at-a-glance list of `**Term:** value` items, then `## Heading {#anchor}` sections. Figures cite sources as `[^n]`.
+- `<id>.md` (this folder): the research note. The site takes its numbered "Sources" list (what `[^n]` points at), its "Topic outline started from" credit and the date on its `Page:` line. Nothing else in it is published.
+
+Pages: `index` at `/fabrics`, each fabric at `/fabrics/<id>`, `compare` at `/fabrics/compare`, `glossary` at `/glossary`. The hub's 107 sources are listed on `/sources`, because with them on the page it is over its 14 kB budget. Only these files are read, by name: `factcheck/`, `research/` and this README are never published. The Markdown subset the build accepts is described in `apps/web/src/markdown.ts`; any other construct (raw HTML, an image, a link that is not `https:` or same-origin relative), a reference past the last source, or a same-site link to a page or anchor the site does not build stops the build.

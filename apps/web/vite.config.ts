@@ -24,6 +24,7 @@ export default defineConfig({
       headers: `${app}public/_headers`,
       repo,
       allowedScripts: ["controls", "listing"],
+      notes: `${repo}content/materials`,
     }),
   ],
   // packages/deploy (privacy-wall design v2) copies only allow-listed files from the build into the sealed artifact.

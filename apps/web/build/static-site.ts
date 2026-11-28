@@ -7,9 +7,12 @@ import type { CatalogueExport } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
+import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { loadDrawings } from "./drawings.ts";
+import type { LoadedContent } from "./notes.ts";
+import { checkLinks, contentPages, crawlerFiles, loadContent } from "./notes.ts";
 import {
   assembleSite,
   CONTENT_JS_BUDGET_BYTES,
@@ -36,6 +39,12 @@ export interface StaticSiteOptions {
    * Defaults to empty (the build refuses any non-empty script chunk).
    */
   allowedScripts?: readonly string[];
+  /**
+   * `content/materials`, the fabric notes' articles and research notes (`build/notes.ts` reads only the files it
+   * names, and fails on a same-site link to a page or anchor the site does not build). Without it the
+   * build has no fabric notes, about or sources pages (the deploy package's temp-repository builds).
+   */
+  notes?: string;
 }
 
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
@@ -46,10 +55,12 @@ const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
  *
  * - `buildStart` runs the pipeline's catalogue export, then loads `src/render.tsx` through Vite's module runner, compiled by the Solid plugin for the server in
  *   its non-hydratable mode, and passes it and every file it loaded to `addWatchFile`: `moduleGraph` records watched files,
- *   so the build fails if the page code reached anything private, as it does for the bundle's own modules.
+ *   so the build fails if the page code reached anything private, as it does for the bundle's own modules. It also
+ *   reads the fabric notes' articles and research notes (`build/notes.ts`) and watches those files, so the report
+ *   lists them too.
  * - The build's only input is the site stylesheet. `generateBundle` takes Vite's processed CSS out of the bundle,
- *   renders every page with it inlined (ADR-0018), and emits the pages, `_redirects`, and `_headers` with the one CSP hash set the
- *   pages share. The site ships no script: a chunk with code fails the build.
+ *   renders every page with it inlined (ADR-0018), and emits the pages, `_redirects`, `sitemap.xml`, `robots.txt`, and
+ *   `_headers` with the one CSP hash set the pages share. The site ships no script: a chunk with code fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with
@@ -118,6 +129,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let catalogue: CatalogueExport | undefined;
   let drawings: ReturnType<typeof loadDrawings> | undefined;
   let render: typeof renderBody | undefined;
+  let notes: LoadedContent | undefined;
   let headers = "";
   let exportPath = "";
   return {
@@ -140,12 +152,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
       drawings = options.repo ? loadDrawings(options.repo) : { sets: {}, files: new Map(), sources: [] };
-      for (const file of [...loaded.files, options.headers, ...drawings.sources]) this.addWatchFile(file);
+      notes = options.notes === undefined ? undefined : loadContent(options.notes);
+      for (const file of [...loaded.files, ...(notes?.files ?? []), options.headers, ...drawings.sources]) {
+        this.addWatchFile(file);
+      }
       headers = readFileSync(options.headers, "utf8");
     },
     generateBundle(_output, bundle) {
       if (!catalogue || !render || !drawings)
         this.error("cj-static-site: buildStart did not load the catalogue and renderer");
+      if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
       const [sheet] = sheets;
       if (sheets.length !== 1 || sheet?.type !== "asset") {
@@ -188,15 +204,23 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // listing island itself, and only on the listing.
       const controls = scriptFiles.get("controls");
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
+      const base = sitePages(catalogue, drawings.sets);
+      if (notes)
+        checkLinks(
+          notes.articles,
+          base.map((page) => pagePath(page.file)),
+        );
+      const pages = [...base, ...(notes ? contentPages(notes, catalogue) : [])];
       const site = assembleSite({
-        pages: sitePages(catalogue, drawings.sets),
+        pages,
         renderBody: render,
         css,
         headers,
         assets: drawings.files,
         ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
       });
-      for (const [fileName, source] of site.files) this.emitFile({ type: "asset", fileName, source });
+      const crawler = crawlerFiles(pages.map((page) => page.file));
+      for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });
     },
   };
 }

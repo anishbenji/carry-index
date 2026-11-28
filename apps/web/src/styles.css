@@ -3,6 +3,8 @@
    the visitor's system setting; `:root[data-theme]` overrides it either way (the scripts slice's theme switch).
    Colours meet WCAG 2.2 AA against their backgrounds in both themes. Sizes are in rem so text follows the
    browser's text size. */
+/* Page-specific rules live beside their pages; the build inlines them into this one sheet. */
+@import "./notes.css";
 :root {
   color-scheme: light dark;
   --paper: #f3f5f4;

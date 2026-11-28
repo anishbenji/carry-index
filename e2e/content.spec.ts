@@ -1,0 +1,191 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+/**
+ * The fabric notes, glossary, about and sources pages, and the crawler files. Every run covers both colour schemes
+ * at desktop and phone sizes (playwright.config.ts).
+ */
+
+const CONTENT = [
+  "/fabrics",
+  "/fabrics/ultra",
+  "/fabrics/graflyte",
+  "/fabrics/uhmwpe",
+  "/fabrics/dcf",
+  "/fabrics/x-pac",
+  "/fabrics/ecopak",
+  "/fabrics/nylon",
+  "/fabrics/polyester",
+  "/fabrics/compare",
+  "/glossary",
+  "/about",
+  "/sources",
+];
+
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
+const ORIGIN = "https://carryjournal.com";
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+const headingLevels = (page: Page) =>
+  page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((hs) => hs.map((h) => Number(h.tagName.slice(1))));
+
+function expectHeadingsInOrder(levels: number[]): void {
+  expect(levels[0]).toBe(1);
+  expect(levels.filter((level) => level === 1)).toHaveLength(1);
+  for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
+}
+
+test("sitemap.xml lists the listing, every bag page and every content page, each served with 200", async ({ page }) => {
+  const response = await page.request.get("/sitemap.xml");
+  expect(response.status()).toBe(200);
+  const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
+  for (const loc of locs) expect(loc.startsWith(`${ORIGIN}/`), loc).toBe(true);
+  const paths = locs.map((loc) => loc.slice(ORIGIN.length));
+  await page.goto("/uhmwpe-backpacks");
+  const bags = await page.locator("main ol a").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
+    [...new Set(["/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
+  );
+  for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
+  const robots = await page.request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+});
+
+test("each content page loads with no script, one h1, headings in order, its own title and no console problem", async ({
+  page,
+}) => {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || /content security policy/i.test(message.text())) problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  const titles = new Set<string>();
+  for (const path of CONTENT) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    expect(await page.locator("script").count(), path).toBe(0);
+    expectHeadingsInOrder(await headingLevels(page));
+    await expect(page.locator("nav[aria-label='Site'] a[aria-current]"), path).toHaveCount(1);
+    titles.add(await page.title());
+  }
+  expect(titles.size).toBe(CONTENT.length);
+  expect(problems).toEqual([]);
+});
+
+test("every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https", async ({
+  page,
+}) => {
+  const internal = new Map<string, Set<string>>();
+  for (const path of CONTENT) {
+    await page.goto(path);
+    const origin = new URL(page.url()).origin;
+    const hrefs = await page.locator("a[href]").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+    for (const href of hrefs) {
+      // Same-site only when the browser resolves it to this origin (security review P2: `/\\host` is not).
+      const url = new URL(href, page.url());
+      if (url.origin === origin) {
+        const anchors = internal.get(url.pathname) ?? new Set<string>();
+        if (url.hash) anchors.add(decodeURIComponent(url.hash.slice(1)));
+        internal.set(url.pathname, anchors);
+      } else {
+        expect(href, `${path}: ${href}`).toMatch(/^https:\/\/[^/\\]/);
+      }
+    }
+  }
+  for (const [path, anchors] of internal) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    const missing = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
+    expect(missing, path).toEqual([]);
+  }
+});
+
+test("the fabric notes nav links to every sheet in order, and the hub's sources are on the sources page", async ({
+  page,
+}) => {
+  await page.goto("/fabrics");
+  const hrefs = await page
+    .locator("nav[aria-label='Fabric notes'] a")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(hrefs).toEqual([
+    "/fabrics",
+    "/fabrics/nylon",
+    "/fabrics/polyester",
+    "/fabrics/x-pac",
+    "/fabrics/ecopak",
+    "/fabrics/uhmwpe",
+    "/fabrics/ultra",
+    "/fabrics/graflyte",
+    "/fabrics/dcf",
+    "/fabrics/compare",
+    "/glossary",
+  ]);
+  const refs = await page.locator("main sup.ref a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(refs.length).toBeGreaterThan(0);
+  for (const href of refs) expect(href).toMatch(/^\/sources#src-\d+$/);
+  await page.goto("/fabrics/ultra");
+  const own = await page.locator("main sup.ref a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  for (const href of own) expect(href).toMatch(/^#src-\d+$/);
+});
+
+test("axe finds no WCAG 2.2 AA or best-practice violation on any content page", async ({ page }) => {
+  for (const path of CONTENT) {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(
+      results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`),
+      path,
+    ).toEqual([]);
+  }
+});
+
+test("the keyboard reaches every link on a note and the sources page in order, with a visible focus ring", async ({
+  page,
+}) => {
+  for (const path of ["/fabrics/graflyte", "/sources"]) {
+    await page.goto(path);
+    const expected = await page
+      .locator("a[href], [tabindex='0']")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? `tabindex:${el.getAttribute("aria-label")}`));
+    const reached: (string | null)[] = [];
+    for (let i = 0; i < expected.length; i++) {
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const style = getComputedStyle(el);
+        return {
+          href: el.getAttribute("href") ?? `tabindex:${el.getAttribute("aria-label")}`,
+          ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
+        };
+      });
+      expect(focused?.ring, `${path}: focus ring on ${focused?.href}`).toBe(true);
+      reached.push(focused?.href ?? null);
+    }
+    expect(reached, path).toEqual(expected);
+  }
+});
+
+test("no content page scrolls sideways at 320 px wide", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of CONTENT) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});
+
+test("no content page scrolls sideways at 320 px wide with the text size at 200% (N12)", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
+  await page.setViewportSize({ width: 320, height: 640 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  for (const path of CONTENT) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});

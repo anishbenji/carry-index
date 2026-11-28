@@ -26,6 +26,7 @@ async function started(allowedScripts?: readonly string[]) {
     headers: `${app}public/_headers`,
     repo,
     ...(allowedScripts ? { allowedScripts } : {}),
+    notes: `${repo}content/materials`,
   });
   const emitted: string[] = [];
   const sources = new Map<string, string>();
@@ -65,6 +66,12 @@ describe("staticSite", () => {
     expect(emitted.some((file) => /^bags\/[a-z0-9-]+\.html$/.test(file))).toBe(true);
     expect(emitted).toContain("_headers");
     expect(emitted).toContain("_redirects");
+    for (const file of ["fabrics.html", "fabrics/ultra.html", "fabrics/compare.html", "glossary.html", "about.html"]) {
+      expect(emitted).toContain(file);
+    }
+    expect(emitted).toContain("sources.html");
+    expect(emitted).toContain("sitemap.xml");
+    expect(emitted).toContain("robots.txt");
   }, 30_000);
 
   it("puts the boot snippet and the controls module on every page when the controls script is built", async () => {
