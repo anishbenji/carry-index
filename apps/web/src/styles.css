@@ -174,8 +174,8 @@ h2.display {
   max-width: 62ch;
 }
 
-/* Sections. */
-section,
+/* Sections: the page's own, not the scroll boxes nested in them. */
+main > section,
 .builds-sec {
   padding: 2.75rem 0;
   border-top: 1px solid var(--line);
@@ -570,7 +570,7 @@ tbody th {
   .inner {
     padding: 0 3rem;
   }
-  section,
+  main > section,
   .builds-sec {
     padding: 4rem 0;
   }
