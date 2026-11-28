@@ -1,5 +1,6 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { CatalogueExport } from "@cj/schema";
+import type { DrawingSet } from "../src/drawings.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { cspPolicy, inlineHashes, withCsp } from "./csp.ts";
@@ -33,8 +34,11 @@ export interface PageSpec {
   page: StaticPage;
 }
 
-/** Every page of the site: the listing, one page per model, and the 404 page. Throws on a slug used twice. */
-export function sitePages(catalogue: CatalogueExport): PageSpec[] {
+/**
+ * Every page of the site: the listing, one page per model, and the 404 page. Throws on a slug used twice. `drawings`
+ * holds each model's line drawings by slug; a model without one shows none.
+ */
+export function sitePages(catalogue: CatalogueExport, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
   const slugs = new Set<string>();
   const bags = catalogue.models.map((model): PageSpec => {
     if (slugs.has(model.slug)) throw new Error(`two models share the slug ${model.slug}`);
@@ -43,16 +47,16 @@ export function sitePages(catalogue: CatalogueExport): PageSpec[] {
       file: bagFile(model.slug),
       title: `${model.brand} ${model.name} · ${SITE}`,
       description: `Weight, capacity and fabric of every build of the ${model.brand} ${model.name}.`,
-      page: { kind: "bag", model },
+      page: { kind: "bag", model, drawing: drawings[model.slug] },
     };
   });
   return [
     {
       file: LISTING_FILE,
-      title: `Backpacks · ${SITE}`,
-      description: "Every backpack in the Carry Journal catalogue, with each build's weight, capacity and fabric.",
+      title: `UHMWPE backpacks · ${SITE}`,
+      description: "EDC and travel backpacks in UHMWPE fabrics, with each build's weight, capacity and fabric.",
       // The section's builds only (G2); every build still has its bag page.
-      page: { kind: "listing", models: catalogue.listing },
+      page: { kind: "listing", models: catalogue.listing, drawings },
     },
     ...bags,
     {
@@ -96,6 +100,8 @@ export function assembleSite(options: {
   renderBody: (page: StaticPage) => string;
   css: string;
   headers: string;
+  /** Other files to ship as they are, by site path (the cleaned drawings). */
+  assets?: ReadonlyMap<string, string>;
 }): { files: Map<string, string>; policy: string } {
   const cssBytes = edgeBytes(options.css);
   if (cssBytes > CSS_BUDGET_BYTES) {
@@ -112,6 +118,10 @@ export function assembleSite(options: {
     sets.add(JSON.stringify(hashes));
   }
   if (sets.size !== 1) throw new Error(`pages need different CSP hash sets: ${[...sets].join(" | ")}`);
+  for (const [file, text] of options.assets ?? []) {
+    if (files.has(file)) throw new Error(`two files write ${file}`);
+    files.set(file, text);
+  }
   const policy = cspPolicy(hashes);
   files.set("_headers", withCsp(options.headers, policy));
   files.set("_redirects", HOME_REDIRECT);

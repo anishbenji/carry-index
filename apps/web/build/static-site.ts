@@ -8,6 +8,7 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
 import type { renderBody } from "../src/render.tsx";
+import { loadDrawings } from "./drawings.ts";
 import { assembleSite, cataloguePath, sitePages } from "./site.ts";
 
 export interface StaticSiteOptions {
@@ -17,6 +18,8 @@ export interface StaticSiteOptions {
   exporter: string;
   /** The `_headers` source, `public/_headers`; the build replaces its CSP line. */
   headers: string;
+  /** The repository root, where the committed drawings are (`drawings/<code>/sketch/`). */
+  repo: string;
 }
 
 /**
@@ -95,6 +98,7 @@ export async function loadRenderer(root: string): Promise<{ render: typeof rende
 
 export function staticSite(options: StaticSiteOptions): Plugin {
   let catalogue: CatalogueExport | undefined;
+  let drawings: ReturnType<typeof loadDrawings> | undefined;
   let render: typeof renderBody | undefined;
   let headers = "";
   let exportPath = "";
@@ -117,11 +121,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      for (const file of [...loaded.files, options.headers]) this.addWatchFile(file);
+      drawings = loadDrawings(options.repo);
+      for (const file of [...loaded.files, options.headers, ...drawings.sources]) this.addWatchFile(file);
       headers = readFileSync(options.headers, "utf8");
     },
     generateBundle(_output, bundle) {
-      if (!catalogue || !render) this.error("cj-static-site: buildStart did not load the catalogue and renderer");
+      if (!catalogue || !render || !drawings)
+        this.error("cj-static-site: buildStart did not load the catalogue and renderer");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
       const [sheet] = sheets;
       if (sheets.length !== 1 || sheet?.type !== "asset") {
@@ -135,7 +141,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
       }
-      const site = assembleSite({ pages: sitePages(catalogue), renderBody: render, css, headers });
+      const site = assembleSite({
+        pages: sitePages(catalogue, drawings.sets),
+        renderBody: render,
+        css,
+        headers,
+        assets: drawings.files,
+      });
       for (const [fileName, source] of site.files) this.emitFile({ type: "asset", fileName, source });
     },
   };

@@ -19,15 +19,24 @@ describe("sitePages", () => {
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
-      "Backpacks · Carry Journal",
+      "UHMWPE backpacks · Carry Journal",
       "Example Maker Example Pack 30L · Carry Journal",
       'Second Maker Test Bag <20L> & "Co" · Carry Journal',
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
-    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0] });
+    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
     // The listing shows the section's builds; bag pages keep every build (G2).
-    expect(pages[0]?.page).toEqual({ kind: "listing", models: CATALOGUE.listing });
+    expect(pages[0]?.page).toEqual({ kind: "listing", models: CATALOGUE.listing, drawings: {} });
+  });
+
+  it("hands each bag page its own drawings and the listing all of them", () => {
+    const d = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 2 };
+    const drawings = { "test-bag-20l": { front: d, side: d } };
+    const pages = sitePages(CATALOGUE, drawings);
+    expect(pages[0]?.page).toEqual({ kind: "listing", models: CATALOGUE.listing, drawings });
+    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
+    expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[1], drawing: drawings["test-bag-20l"] });
   });
 
   it("throws when two models share a slug", () => {
@@ -72,6 +81,28 @@ describe("assembleSite", () => {
     expect(site.policy).toContain("script-src 'none'");
     expect(site.files.get("_headers")).toContain(`  Content-Security-Policy: ${site.policy}\n`);
     expect(site.files.get("bags/test-bag-20l.html")).toContain("<main>bag</main>");
+  });
+
+  it("ships the extra files as given and refuses one that would overwrite a page", () => {
+    const assets = new Map([["drawings/x/sketch/x-sketch-front.svg", "<svg/>"]]);
+    const site = assembleSite({
+      pages: sitePages(CATALOGUE),
+      renderBody: fakeRender,
+      css: "p{}",
+      headers: HEADERS,
+      assets,
+    });
+    expect(site.files.get("drawings/x/sketch/x-sketch-front.svg")).toBe("<svg/>");
+    const clash = new Map([["404.html", "<svg/>"]]);
+    expect(() =>
+      assembleSite({
+        pages: sitePages(CATALOGUE),
+        renderBody: fakeRender,
+        css: "p{}",
+        headers: HEADERS,
+        assets: clash,
+      }),
+    ).toThrow(/404.html/);
   });
 
   it("throws when pages would need different hash sets", () => {

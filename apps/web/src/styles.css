@@ -1,137 +1,601 @@
-/* The site stylesheet: inlined into every page by the build (ADR-0018), system fonts only (ADR-0019), light and
-   dark from the visitor's system setting. Colours meet WCAG 2.2 AA against their backgrounds in both themes. */
+/* The site stylesheet: inlined into every page by the build (ADR-0018), system fonts only (ADR-0019). The look is
+   the approved v29 mock's drawing sheet: its colours, type scale, spacing and section order. Light and dark follow
+   the visitor's system setting; `:root[data-theme]` overrides it either way (the scripts slice's theme switch).
+   Colours meet WCAG 2.2 AA against their backgrounds in both themes. Sizes are in rem so text follows the
+   browser's text size. */
 :root {
   color-scheme: light dark;
-  --bg: #fdfcf9;
-  --surface: #ffffff;
-  --text: #1b1b1a;
-  --muted: #57534e;
-  --line: #d6d3d1;
-  --link: #0b5cad;
+  --paper: #f3f5f4;
+  --sheet: #fafbfa;
+  --ink: #182739;
+  --ink-soft: #41536b;
+  --line: #c4cfd8;
+  --line-faint: #dde4e9;
+  --signal: #e8501a;
+  --signal-text: #c2410c;
+  --fabric: #12161c;
+  --good: #1f7a4d;
+  --bad: #b3401c;
+  --sk-filter: none;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141413;
-    --surface: #1d1c1b;
-    --text: #ecebe8;
-    --muted: #b4b0aa;
-    --line: #3a3836;
-    --link: #8ab8ff;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0b1117;
+    --sheet: #111922;
+    --ink: #dde5ed;
+    --ink-soft: #9dacbc;
+    --line: #2d3a48;
+    --line-faint: #1c2732;
+    --signal: #ff7a47;
+    --signal-text: #ff7a47;
+    --fabric: #070a0e;
+    --good: #5bc48c;
+    --bad: #f2826a;
+    --sk-filter: invert(1) hue-rotate(180deg) brightness(0.9);
   }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b1117;
+  --sheet: #111922;
+  --ink: #dde5ed;
+  --ink-soft: #9dacbc;
+  --line: #2d3a48;
+  --line-faint: #1c2732;
+  --signal: #ff7a47;
+  --signal-text: #ff7a47;
+  --fabric: #070a0e;
+  --good: #5bc48c;
+  --bad: #f2826a;
+  --sk-filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
-body {
+* {
   margin: 0;
+}
+body {
   /* A word wider than its column (a long name at 200% text on a phone) wraps instead of widening the page. */
   overflow-wrap: break-word;
-  background: var(--bg);
-  color: var(--text);
-}
-header.site,
-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-header.site {
-  padding-block: 0.75rem;
-  border-bottom: 1px solid var(--line);
-}
-.home {
-  display: inline-block;
-  padding-block: 0.25rem;
-  font-weight: 700;
-  color: var(--text);
-  text-decoration: none;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 0 2.5rem;
 }
 a {
-  color: var(--link);
+  color: inherit;
+  text-underline-offset: 2px;
 }
-h1 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 2rem;
-  line-height: 1.2;
+a:hover {
+  text-decoration-color: var(--signal);
 }
-.lede,
-.count,
-.maker {
-  color: var(--muted);
+a:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
 }
-.maker {
-  margin: 1.5rem 0 0;
+
+/* The sheet: a bordered page with a hairline inside its edge, like a drawing sheet. */
+.sheet {
+  max-width: 1180px;
+  margin: 0.875rem auto 0;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  position: relative;
 }
-.maker + h1 {
-  margin-top: 0;
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 0.5px solid var(--line);
+  pointer-events: none;
 }
+.inner {
+  position: relative;
+  padding: 0 1.25rem;
+}
+
+/* Top nav. */
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1rem 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.topnav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 0.3rem 0;
+  border-bottom: 2px solid transparent;
+}
+.topnav a:hover,
+.topnav a[aria-current="page"] {
+  color: var(--ink);
+}
+.topnav a[aria-current="page"] {
+  border-bottom-color: var(--signal);
+}
+.topnav .wordmark {
+  font-size: 0.95rem;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+/* Type. */
+.display,
+.hero h1 {
+  font-weight: 850;
+  font-stretch: 125%;
+  letter-spacing: -0.015em;
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 7.5vw, 5.25rem);
+}
+h2.display {
+  font-size: clamp(1.625rem, 4.5vw, 2.5rem);
+  margin-bottom: 0.625rem;
+}
+.thin {
+  font-weight: 300;
+  font-size: clamp(1.05rem, 3.15vw, 2.2rem);
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  margin-top: 0.625rem;
+  color: var(--ink-soft);
+}
+.kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal-text);
+}
+.lede {
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+/* Sections. */
+section {
+  padding: 2.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.hero {
+  padding: 2.125rem 0 2.5rem;
+}
+.hero .lede {
+  margin-top: 1rem;
+}
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.375rem;
+}
+.chip {
+  border: 1px solid var(--ink);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--sheet);
+}
+.pscope {
+  margin-top: 1.5rem;
+  border: 1px solid var(--line);
+  padding: 0.8rem 1rem 0.75rem;
+  max-width: 74ch;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.pscope > * + * {
+  margin-top: 0.375rem;
+}
+.pscope-h {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+}
+.pscope .pt {
+  padding-left: 1rem;
+  position: relative;
+  margin-top: 0.125rem;
+}
+.pscope .pt::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  font-weight: 800;
+  color: var(--signal-text);
+}
+
+/* The fabric families: a dark band across the sheet. */
+.fabric-strip {
+  background: var(--fabric);
+  color: #e8edf2;
+  margin: 0 -1.25rem;
+  padding: 2.5rem 1.25rem;
+  border-top: none;
+}
+.fabric-strip .kicker {
+  color: #ff7a47;
+}
+.fabric-strip h2 {
+  color: #fff;
+}
+.fabric-strip .lede,
+.fab-card p {
+  color: #aebbc9;
+}
+.fabric-grid {
+  display: grid;
+  gap: 1.375rem;
+  margin-top: 1.625rem;
+}
+.fab-card {
+  border: 1px solid #2c3542;
+  padding: 1.125rem;
+  background: #171c24;
+}
+.fab-card h3 {
+  font-size: 1.2rem;
+  font-stretch: 118%;
+  margin-bottom: 0.375rem;
+  color: #fff;
+}
+.fab-card p {
+  font-size: 0.875rem;
+}
+
+/* The chart. */
+.chart-wrap {
+  border: 1px solid var(--line);
+  padding: 0.625rem 0.375rem 0.25rem;
+  margin-top: 1.5rem;
+  overflow-x: auto;
+}
+.chart {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+.chart .grid {
+  stroke: var(--line-faint);
+}
+.chart .frame {
+  fill: none;
+  stroke: var(--line);
+}
+.chart .ray {
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+}
+.chart text {
+  fill: var(--ink-soft);
+  font-size: 12px;
+}
+.chart .ray-l {
+  font-size: 11px;
+}
+.chart .lbl {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.chart .dot {
+  fill: var(--signal);
+  stroke: var(--sheet);
+  stroke-width: 2;
+}
+
+/* Spec-sheet cards. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
+  gap: 1.375rem;
+  margin-top: 1.375rem;
   padding: 0;
-  margin: 1rem 0 2rem;
   list-style: none;
 }
 .card {
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border: 1px solid var(--ink);
+  background: var(--sheet);
+  scroll-margin-top: 1.125rem;
 }
-.card h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.125rem;
-  line-height: 1.3;
+.card-head {
+  padding: 0.875rem 1.125rem 0.625rem;
+  border-bottom: 1px solid var(--line);
 }
-/* One row per label and value (each pair is a div); the value drops below its own label when the card is too
-   narrow for both, and a pair never shares a line with another. */
-dl {
+.card-head .brand {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.2rem;
+}
+.card-head h3 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-stretch: 116%;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.card-link {
+  text-decoration: none;
+}
+.card-link:hover {
+  text-decoration: underline;
+}
+.card-body {
   display: grid;
-  gap: 0.125rem;
-  margin: 0;
 }
-dl > div {
+.card-body > * {
+  min-width: 0;
+}
+.draw {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 19px, var(--line-faint) 19px 20px),
+    repeating-linear-gradient(90deg, transparent 0 19px, var(--line-faint) 19px 20px);
+  border-bottom: 1px solid var(--line);
+  padding: 1rem 0.75rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.views {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8%;
+}
+.views img {
+  height: 12.5rem;
+  width: auto;
+  max-width: 46%;
+  object-fit: contain;
+  filter: var(--sk-filter);
+}
+.no-draw {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  padding: 2rem 0;
+  text-align: center;
+}
+.fig-cap {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.5rem 0.375rem;
+  border-top: 1px solid var(--line);
+  margin-top: 0.625rem;
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1rem;
+  justify-content: space-between;
+  gap: 0.375rem 0.625rem;
 }
-dt {
-  flex: 0 0 5.5em;
-  color: var(--muted);
+.card-info {
+  padding: 1rem 1.125rem 1.25rem;
 }
-dd {
-  flex: 1 0 6em;
-  margin: 0;
+.specs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
 }
+.specs > div {
+  background: var(--sheet);
+  padding: 0.56rem 0.625rem;
+}
+.specs dt,
+.builds h4,
+.refs-g h3 {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.specs dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.builds {
+  margin-top: 1rem;
+}
+.bld {
+  border-top: 1px solid var(--line-faint);
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+}
+.bn {
+  font-weight: 700;
+}
+.bfab,
+.bline {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables. */
+.table-scroll,
 .table-wrap {
   overflow-x: auto;
+  margin-top: 1.25rem;
 }
 table {
-  width: 100%;
   border-collapse: collapse;
-  background: var(--surface);
+  width: 100%;
+  font-size: 0.85rem;
+  background: var(--sheet);
+}
+.table-scroll table {
+  min-width: 640px;
 }
 th,
 td {
-  padding: 0.5rem 0.75rem;
+  padding: 0.56rem 0.75rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
+td,
+.num {
+  font-variant-numeric: tabular-nums;
+}
 thead th {
-  color: var(--muted);
-  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1.5px solid var(--ink);
 }
 tbody th {
-  font-weight: 400;
+  font-weight: 700;
 }
-a:focus-visible,
-.table-wrap:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 2px;
+.sticky {
+  position: sticky;
+  left: 0;
+  background: var(--sheet);
+  border-right: 1px solid var(--line);
+  min-width: 10.5rem;
+  max-width: 14.5rem;
+}
+.sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.best {
+  color: var(--good);
+  font-weight: 800;
+}
+.worst {
+  color: var(--bad);
+  font-weight: 800;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* About and references, and the title block. */
+.about {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.about-h {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.refs-g {
+  margin-top: 0.875rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.refs {
+  color: var(--ink);
+  font-size: 0.8rem;
+}
+.titleblock {
+  border-top: 1.5px solid var(--ink);
+  display: grid;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin: 0 -1.25rem;
+}
+.titleblock > div {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+.titleblock b {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+.back {
+  padding: 1.5rem 0 2rem;
+}
+
+@media (min-width: 520px) {
+  .specs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .fabric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 700px) {
+  .sheet {
+    margin-top: 1.75rem;
+  }
+  .inner {
+    padding: 0 3rem;
+  }
+  section {
+    padding: 4rem 0;
+  }
+  .fabric-strip {
+    margin: 0 -3rem;
+    padding: 3.25rem 3rem;
+  }
+  .titleblock {
+    margin: 0 -3rem;
+    grid-template-columns: 2fr 1fr;
+  }
+  .titleblock > div {
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+  }
+}
+@media (min-width: 860px) {
+  .card-body {
+    grid-template-columns: 340px 1fr;
+  }
+  .draw {
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+  }
+}
+@media (min-width: 1100px) {
+  .fabric-grid,
+  .card-info .specs {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }

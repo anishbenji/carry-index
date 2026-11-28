@@ -24,6 +24,7 @@ async function started() {
     root: app,
     exporter: `${repo}packages/pipeline/src/cli/export.ts`,
     headers: `${app}public/_headers`,
+    repo,
   });
   const emitted: string[] = [];
   const context = {

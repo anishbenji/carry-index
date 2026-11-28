@@ -1,10 +1,12 @@
 import type { CatalogueModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
+import type { DrawingSet } from "./drawings.ts";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
+import { LISTING_PATH } from "./routes.ts";
 
 export type StaticPage =
-  | { kind: "listing"; models: readonly CatalogueModel[] }
-  | { kind: "bag"; model: CatalogueModel }
+  | { kind: "listing"; models: readonly CatalogueModel[]; drawings: Readonly<Record<string, DrawingSet>> }
+  | { kind: "bag"; model: CatalogueModel; drawing: DrawingSet | undefined }
   | { kind: "notFound" };
 
 /**
@@ -16,11 +18,11 @@ export type StaticPage =
 export function renderBody(page: StaticPage): string {
   return renderToString(
     () => (
-      <SiteLayout>
+      <SiteLayout current={page.kind === "listing" ? LISTING_PATH : undefined}>
         {page.kind === "listing" ? (
-          <ListingPage models={page.models} />
+          <ListingPage models={page.models} drawings={page.drawings} />
         ) : page.kind === "bag" ? (
-          <BagPage model={page.model} />
+          <BagPage model={page.model} drawing={page.drawing} />
         ) : (
           <NotFoundPage />
         )}

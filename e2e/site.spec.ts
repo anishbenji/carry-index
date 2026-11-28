@@ -76,7 +76,7 @@ test("/ redirects to the listing with a temporary redirect", async ({ page }) =>
   expect(new URL(response.headers().location ?? "", "http://127.0.0.1").pathname).toBe(LISTING);
   await page.goto("/");
   expect(new URL(page.url()).pathname).toBe(LISTING);
-  await expect(page.locator("h1")).toHaveText("Backpacks");
+  await expect(page.locator("h1")).toHaveText("UHMWPE backpacks");
 });
 
 test("an unknown address gets the 404 page with status 404", async ({ page }) => {
