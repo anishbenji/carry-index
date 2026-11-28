@@ -8,7 +8,15 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
 import type { renderBody } from "../src/render.tsx";
-import { assembleSite, cataloguePath, sitePages } from "./site.ts";
+import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
+import {
+  assembleSite,
+  CONTENT_JS_BUDGET_BYTES,
+  cataloguePath,
+  edgeBytes,
+  LISTING_JS_BUDGET_BYTES,
+  sitePages,
+} from "./site.ts";
 
 export interface StaticSiteOptions {
   /** The Vite root, `apps/web`. */
@@ -17,7 +25,14 @@ export interface StaticSiteOptions {
   exporter: string;
   /** The `_headers` source, `public/_headers`; the build replaces its CSP line. */
   headers: string;
+  /**
+   * Entry/chunk base names allowed to emit as hashed `assets/<name>-<hash8>.js` files (e.g. `["controls", "listing"]`).
+   * Defaults to empty (the build refuses any non-empty script chunk).
+   */
+  allowedScripts?: readonly string[];
 }
+
+const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
 
 /**
  * The static-first site (ADR-0015's fallback, as spike PR 8 built it), written by the client build itself so the
@@ -128,12 +143,35 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         this.error(`cj-static-site: expected one stylesheet in the bundle, found ${sheets.length}`);
       }
       const css = (typeof sheet.source === "string" ? sheet.source : new TextDecoder().decode(sheet.source)).trim();
+      const allowed = new Set(options.allowedScripts ?? []);
+      const keptScripts = new Map<string, number>();
       for (const [name, file] of Object.entries(bundle)) {
         if (file.type === "chunk" && file.code.trim() !== "") {
+          const match = HASHED_SCRIPT.exec(name);
+          const base = match?.[1];
+          if (base !== undefined && allowed.has(base)) {
+            keptScripts.set(base, edgeBytes(file.code));
+            continue;
+          }
           this.error(`cj-static-site: the public build ships no script, but it emitted ${name}`);
         }
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
+      }
+      if (keptScripts.size > 0) {
+        const bootEdge = edgeBytes(BOOT_SCRIPT);
+        const controlsBytes = keptScripts.get("controls") ?? 0;
+        if (controlsBytes + bootEdge > CONTENT_JS_BUDGET_BYTES) {
+          this.error(
+            `cj-static-site: content JS is ${controlsBytes + bootEdge} B at edge compression, over the 8 KB budget (ADR-0017)`,
+          );
+        }
+        const totalJsBytes = [...keptScripts.values()].reduce((sum, n) => sum + n, bootEdge);
+        if (totalJsBytes > LISTING_JS_BUDGET_BYTES) {
+          this.error(
+            `cj-static-site: listing JS is ${totalJsBytes} B at edge compression, over the 15 KB budget (ADR-0017)`,
+          );
+        }
       }
       const site = assembleSite({ pages: sitePages(catalogue), renderBody: render, css, headers });
       for (const [fileName, source] of site.files) this.emitFile({ type: "asset", fileName, source });

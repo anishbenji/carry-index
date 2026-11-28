@@ -201,6 +201,48 @@
       "path": "apps/web/dist/client/404.html",
       "brotli": true,
       "limit": "14 kB"
+    },
+    {
+      "name": "apps/web controls script, gzip (content-page JS plus <1 KB inline boot snippet under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/controls-*.js",
+      "gzip": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web controls script, Brotli (content-page JS plus <1 KB inline boot snippet under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/controls-*.js",
+      "brotli": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web listing sort/filter island, gzip (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/listing-*.js",
+      "gzip": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web listing sort/filter island, Brotli (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/listing-*.js",
+      "brotli": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web listing JS assets combined, gzip (plus <1 KB inline boot snippet under 15 KB listing budget, ADR-0017)",
+      "path": [
+        "apps/web/dist/client/assets/controls-*.js",
+        "apps/web/dist/client/assets/listing-*.js"
+      ],
+      "gzip": true,
+      "limit": "14 kB"
+    },
+    {
+      "name": "apps/web listing JS assets combined, Brotli (plus <1 KB inline boot snippet under 15 KB listing budget, ADR-0017)",
+      "path": [
+        "apps/web/dist/client/assets/controls-*.js",
+        "apps/web/dist/client/assets/listing-*.js"
+      ],
+      "brotli": true,
+      "limit": "14 kB"
     }
   ]
 }
