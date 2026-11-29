@@ -95,13 +95,18 @@ describe("assembleSite", () => {
     expect(site.files.get("bags/test-bag-20l.html")).toContain("<main>bag</main>");
   });
 
-  it("preloads the font on every page and allows same-origin fonts only when the site has one (ADR-0050)", () => {
+  it("preloads the font on every page, at low priority on bag pages, and allows same-origin fonts only when the site has one (ADR-0050)", () => {
     const options = { pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS };
     const fontHref = "/assets/archivo-latin-AbCd_9-z.woff2";
     const site = assembleSite({ ...options, fontHref });
     const preload = `<link rel="preload" as="font" type="font/woff2" href="${fontHref}" crossorigin>`;
+    // A bag page's sketch is its largest element: the font must not compete with it (ADR-0050, owner 2026-11-29).
+    const lowPreload = `<link rel="preload" as="font" type="font/woff2" href="${fontHref}" crossorigin fetchpriority="low">`;
     for (const [file, html] of site.files) {
-      if (file.endsWith(".html")) expect(html.split(preload), file).toHaveLength(2);
+      if (!file.endsWith(".html")) continue;
+      const bag = file.startsWith("bags/");
+      expect(html.split(bag ? lowPreload : preload), file).toHaveLength(2);
+      expect(html.split('rel="preload"'), file).toHaveLength(2);
     }
     expect(site.policy).toContain("; font-src 'self';");
     expect(site.files.get("_headers")).toContain(`  Content-Security-Policy: ${site.policy}\n`);

@@ -102,6 +102,8 @@ export function documentHtml(options: {
   inlineScript?: string;
   scriptSrc?: string;
   fontHref?: string;
+  /** Preload the font at low priority, behind an image-led page's largest element (bag pages' sketch). */
+  fontLowPriority?: boolean;
 }): string {
   if (/<\/style/i.test(options.css)) throw new Error("the stylesheet holds </style and cannot be inlined");
   if (options.inlineScript !== undefined) {
@@ -128,7 +130,7 @@ export function documentHtml(options: {
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     options.inlineScript !== undefined ? `<script>${options.inlineScript}</script>` : "",
     options.fontHref !== undefined
-      ? `<link rel="preload" as="font" type="font/woff2" href="${options.fontHref}" crossorigin>`
+      ? `<link rel="preload" as="font" type="font/woff2" href="${options.fontHref}" crossorigin${options.fontLowPriority ? ' fetchpriority="low"' : ""}>`
       : "",
     `<style>${options.css}</style>`,
     options.scriptSrc !== undefined ? `<script type="module" src="${options.scriptSrc}"></script>` : "",
@@ -226,7 +228,11 @@ export function assembleSite(options: {
     };
     if (options.inlineScript !== undefined) docOptions.inlineScript = options.inlineScript;
     if (options.scriptSrc !== undefined) docOptions.scriptSrc = options.scriptSrc;
-    if (options.fontHref !== undefined) docOptions.fontHref = options.fontHref;
+    if (options.fontHref !== undefined) {
+      docOptions.fontHref = options.fontHref;
+      // A bag page's sketch is its largest element; the font waits behind it (ADR-0050).
+      if (spec.page.kind === "bag") docOptions.fontLowPriority = true;
+    }
     const html = documentHtml(docOptions);
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
