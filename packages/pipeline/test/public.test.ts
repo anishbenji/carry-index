@@ -619,6 +619,17 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       MODEL.replace("sources: [example-review]\n  status: approved", "sources: [own-bag]\n  status: approved"),
       /model-0\.yaml.*example-con-1: source \(a key of 7 characters\) is the owner's own bag/,
     ],
+    // 35 r18, P2: only `comparison` keeps a build off the site; any other word would publish it unseen.
+    [
+      "a build record misspelt",
+      MODEL.replace("record: comparison", "record: comparsion"),
+      /model-0\.yaml.*variants\.2\.record/,
+    ],
+    [
+      "a build record of another kind",
+      MODEL.replace("record: comparison", "record: draft"),
+      /model-0\.yaml.*variants\.2\.record/,
+    ],
     [
       "a maker statement with no applies_to",
       MODEL.replace("  applies_to: [example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]\n", ""),

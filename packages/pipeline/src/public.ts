@@ -49,7 +49,7 @@ const unitFrom = z.object({ metric: z.object({ from: z.enum(["maker", "converted
 const variantShape = z.object({
   id: idSchema,
   name: z.string(),
-  record: z.string().optional(),
+  record: z.literal("comparison").optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
   price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
   dims_cm: z

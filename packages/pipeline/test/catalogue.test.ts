@@ -202,6 +202,16 @@ describe("catalogueFrom", () => {
     }
   });
 
+  it.each(["comparsion", "draft"])(
+    "throws on a build record of %s rather than list it, naming the file and field (35 r18, P2)",
+    (record) => {
+      const text = MODEL.replace("record: comparison", `record: ${record}`);
+      expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(text) })).toThrow(
+        /data\/bags\/x\/model-0\.yaml.*variants\.2\.record/,
+      );
+    },
+  );
+
   it("throws on a model with no listed build", () => {
     const onlyComparison = SECOND.replace(
       "  name: Another Bag 20L\n",
