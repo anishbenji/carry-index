@@ -5,13 +5,15 @@
 @import "./styles.css";
 /* The chart's grams-per-litre line colours, v29's ramp from red (heavy for the volume) to teal (light). They sit
    beside the shared colour tokens' selectors, so they switch with them, but only here: no other page draws the
-   chart. */
+   chart. Light rays are drawn at full opacity, and 40 g/L is a shade darker than v29's, so every ray reaches 3:1
+   against the sheet; dark rays reach it at 0.8. */
 :root {
+  --ray-opacity: 1;
   --ray-60: rgb(178, 58, 40);
   --ray-55: rgb(188, 80, 48);
   --ray-50: rgb(196, 108, 55);
   --ray-45: rgb(193, 133, 60);
-  --ray-40: rgb(176, 153, 63);
+  --ray-40: rgb(164, 142, 59);
   --ray-35: rgb(124, 156, 77);
   --ray-30: rgb(92, 148, 90);
   --ray-25: rgb(63, 143, 99);
@@ -20,6 +22,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --ray-opacity: 0.8;
     --ray-60: rgb(232, 112, 92);
     --ray-55: rgb(236, 129, 96);
     --ray-50: rgb(238, 148, 102);
@@ -33,6 +36,7 @@
   }
 }
 :root[data-theme="dark"] {
+  --ray-opacity: 0.8;
   --ray-60: rgb(232, 112, 92);
   --ray-55: rgb(236, 129, 96);
   --ray-50: rgb(238, 148, 102);
@@ -184,7 +188,7 @@
   stroke: var(--ray);
   stroke-width: 1.25;
   stroke-dasharray: 6 5;
-  opacity: 0.8;
+  opacity: var(--ray-opacity);
 }
 .chart text {
   fill: var(--ink-soft);

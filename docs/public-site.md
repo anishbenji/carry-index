@@ -68,8 +68,8 @@ fabric family notes) is in `src/pages.tsx`.
   dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
   character. As v29, it draws ten grams-per-litre lines (60 down to 15 in fives), each in a group of class
   `r<rate>` that takes its colour token (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with
-  dark values); the left and bottom axes in the ink colour and no frame; a short leader from a dot to a label placed
-  above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
+  dark values, each line at 3:1 or more against the page as painted); the left and bottom axes in the ink colour
+  and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
   lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
   model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
   share a point). The rate-line labels stay in the readable text colour: the

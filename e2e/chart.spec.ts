@@ -16,7 +16,7 @@ const RAYS: Record<ColorScheme, Record<number, string>> = {
     55: "rgb(188, 80, 48)",
     50: "rgb(196, 108, 55)",
     45: "rgb(193, 133, 60)",
-    40: "rgb(176, 153, 63)",
+    40: "rgb(164, 142, 59)",
     35: "rgb(124, 156, 77)",
     30: "rgb(92, 148, 90)",
     25: "rgb(63, 143, 99)",
@@ -37,15 +37,49 @@ const RAYS: Record<ColorScheme, Record<number, string>> = {
   },
 };
 
+/** Ray opacity in each theme: full in light so every ray reaches 3:1 on the sheet; dark rays clear 3:1 at 0.8. */
+const RAY_OPACITY: Record<ColorScheme, string> = { light: "1", dark: "0.8" };
+
+/** WCAG contrast of two `rgb()` colours given as channel lists. */
+function contrast(a: readonly number[], b: readonly number[]): number {
+  const luminance = (rgb: readonly number[]) => {
+    const [r = 0, g = 0, b = 0] = rgb.map((c) => {
+      const s = c / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+const channels = (colour: string): number[] => (colour.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+
+/** The stroke as painted: its colour blended over the background at the stroke's opacity, as the browser composites it. */
+const composite = (stroke: string, background: string, opacity: number): number[] => {
+  const bg = channels(background);
+  return channels(stroke).map((c, i) => c * opacity + (bg[i] ?? 0) * (1 - opacity));
+};
+
 /** `--ink` in each theme (styles.css: #182739 and #dde5ed). */
 const INK: Record<ColorScheme, string> = { light: "rgb(24, 39, 57)", dark: "rgb(221, 229, 237)" };
 
 const schemeOf = (projectName: string): ColorScheme => (projectName.endsWith("-dark") ? "dark" : "light");
 
-/** Each ray group's density, line stroke and line style, in drawing order. */
+/** Each ray group's density, line stroke and line style, in drawing order, with the chart's opaque background. */
 const rays = (page: Page) =>
-  page.locator(".chart g[class^='r']").evaluateAll((groups) =>
-    groups.map((g) => {
+  page.locator(".chart g[class^='r']").evaluateAll((groups) => {
+    let el: Element | null = groups[0]?.closest("svg") ?? null;
+    let background = "rgb(0, 0, 0)";
+    while (el) {
+      const colour = getComputedStyle(el).backgroundColor;
+      if (Number((colour.match(/[\d.]+/g) ?? [])[3] ?? 1) > 0) {
+        background = colour;
+        break;
+      }
+      el = el.parentElement;
+    }
+    return groups.map((g) => {
       const line = g.querySelector("line.ray") as SVGLineElement;
       const style = getComputedStyle(line);
       return {
@@ -54,9 +88,10 @@ const rays = (page: Page) =>
         width: style.strokeWidth,
         dash: style.strokeDasharray,
         opacity: style.opacity,
+        background,
       };
-    }),
-  );
+    });
+  });
 
 /** WCAG relative luminance contrast of each chart text's fill against the first opaque background behind the chart. */
 const textContrasts = (page: Page) =>
@@ -116,8 +151,12 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
       stroke: RAYS[scheme][ray.rate],
       width: "1.25px",
       dash: "6px, 5px",
-      opacity: "0.8",
+      opacity: RAY_OPACITY[scheme],
+      background: ray.background,
     });
+    // WCAG 1.4.11: the ray as painted, blended with the chart background at its opacity, reaches 3:1 against it.
+    const painted = composite(ray.stroke, ray.background, Number(ray.opacity));
+    expect(contrast(painted, channels(ray.background)), `${ray.rate} g/L as painted`).toBeGreaterThanOrEqual(3);
   }
   const contrasts = await textContrasts(page);
   expect(contrasts.filter((t) => t.ray)).toHaveLength(20);
