@@ -100,80 +100,93 @@ const nudged = (svg: string, offset: number): string =>
     .replace(/(<svg\b[^>]*>)/, `$1<g transform="translate(${offset} ${offset})">`)
     .replace(/<\/svg>\s*$/, "</g></svg>");
 
-/** The raster caps: no canvas side over 2,048 px and no canvas over 4 Mpx, whatever a drawing's viewBox says. */
-const MAX_SIDE = 2048;
-const MAX_PIXELS = 4_000_000;
+/**
+ * The raster cap: no canvas over 2,000 x 2,000 px (4 Mpx, 16 MB of pixels), whatever a drawing's viewBox says. The
+ * comparison still runs at twice the viewBox size, the scale its bounds were measured at (at any other scale even
+ * the 0.003 px control changes by more), so it draws the drawing in tiles of at most that size.
+ */
+const TILE = 2000;
 
-/** The canvas size for a viewBox: twice its size, scaled down (keeping the aspect ratio) to fit both caps. */
-function rasterSize(width: number, height: number): { width: number; height: number } {
-  const scale = Math.min(2, MAX_SIDE / Math.max(width, height), Math.sqrt(MAX_PIXELS / (width * height)));
-  return { width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) };
+/** The full raster at 2x and the tiles that cover it, each at most `TILE` a side, at whole-pixel offsets. */
+function tilesFor(width: number, height: number) {
+  const full = { width: Math.ceil(width * 2), height: Math.ceil(height * 2) };
+  const tiles: Array<{ x: number; y: number; width: number; height: number }> = [];
+  for (let y = 0; y < full.height; y += TILE) {
+    for (let x = 0; x < full.width; x += TILE) {
+      tiles.push({ x, y, width: Math.min(TILE, full.width - x), height: Math.min(TILE, full.height - y) });
+    }
+  }
+  return { full, tiles };
 }
 
 /**
- * Draws each SVG on a canvas of the given size (the cap is applied before any canvas exists, the same for the
- * reference, the served file and the controls) and compares each with the first. Returns the canvas size used.
+ * Draws each SVG at 2x, one tile at a time on canvases no larger than the cap (the reference, the served file and
+ * both controls alike), and compares each with the first. Each tile is the full drawing moved by whole pixels, so
+ * every pixel is the one a single 2x canvas would hold. Returns the largest canvas it made.
  */
-async function compareRasters(page: Page, svgs: string[], size: { width: number; height: number }) {
+async function compareRasters(page: Page, svgs: string[], width: number, height: number) {
+  const { full, tiles } = tilesFor(width, height);
   return page.evaluate(
-    async ({ svgs, size }) => {
-      const draw = async (svg: string) => {
+    async ({ svgs, full, tiles }) => {
+      const images: HTMLImageElement[] = [];
+      for (const svg of svgs) {
         const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
         const img = new Image();
         img.src = url;
         await img.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = size.width;
-        canvas.height = size.height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("no 2d context");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
-        return {
-          data: ctx.getImageData(0, 0, canvas.width, canvas.height).data,
-          width: canvas.width,
-          height: canvas.height,
-        };
-      };
-      const images: Uint8ClampedArray[] = [];
-      let canvas = { width: 0, height: 0 };
-      for (const svg of svgs) {
-        const drawn = await draw(svg);
-        images.push(drawn.data);
-        canvas = { width: Math.max(canvas.width, drawn.width), height: Math.max(canvas.height, drawn.height) };
+        images.push(img);
       }
-      const [base = new Uint8ClampedArray()] = images;
+      const canvases = images.map(() => document.createElement("canvas"));
+      let canvas = { width: 0, height: 0 };
       let inked = 0;
-      for (let i = 3; i < base.length; i += 4) if (base[i]) inked++;
-      const compare = (other: Uint8ClampedArray) => {
-        let pixels = 0;
-        let worst = 0;
-        for (let i = 0; i < base.length; i += 4) {
-          let d = 0;
-          for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs((base[i + k] ?? 0) - (other[i + k] ?? 0)));
-          if (d > 0) pixels++;
-          worst = Math.max(worst, d);
+      const totals = images.map(() => ({ pixels: 0, worst: 0 }));
+      for (const tile of tiles) {
+        const data = images.map((img, n) => {
+          const c = canvases[n] as HTMLCanvasElement;
+          c.width = tile.width;
+          c.height = tile.height;
+          canvas = { width: Math.max(canvas.width, c.width), height: Math.max(canvas.height, c.height) };
+          const ctx = c.getContext("2d");
+          if (!ctx) throw new Error("no 2d context");
+          ctx.drawImage(img, -tile.x, -tile.y, full.width, full.height);
+          return ctx.getImageData(0, 0, tile.width, tile.height).data;
+        });
+        const [base = new Uint8ClampedArray()] = data;
+        for (let i = 3; i < base.length; i += 4) if (base[i]) inked++;
+        for (const [n, other] of data.entries()) {
+          const total = totals[n] as { pixels: number; worst: number };
+          for (let i = 0; i < base.length; i += 4) {
+            let d = 0;
+            for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs((base[i + k] ?? 0) - (other[i + k] ?? 0)));
+            if (d > 0) total.pixels++;
+            total.worst = Math.max(total.worst, d);
+          }
         }
-        return { pixels, worst };
-      };
-      const [, served, tiny, visible] = images.map((image) => compare(image));
+      }
+      const [, served, tiny, visible] = totals;
       return { canvas, inked, served, tiny, visible };
     },
-    { svgs, size },
+    { svgs, full, tiles },
   );
 }
 
-test("the pixel comparison caps its canvas before drawing, even for a 4,000 x 6,000 viewBox", async ({ page }) => {
-  const size = rasterSize(4000, 6000);
-  expect(Math.max(size.width, size.height)).toBeLessThanOrEqual(MAX_SIDE);
-  expect(size.width * size.height).toBeLessThanOrEqual(MAX_PIXELS);
-  expect(Math.abs(size.width / size.height - 4000 / 6000)).toBeLessThan(0.001);
-  expect(rasterSize(670, 922)).toEqual({ width: 1340, height: 1844 });
+test("the pixel comparison caps each canvas at 4 Mpx before drawing, even for a 4,000 x 6,000 viewBox", async ({
+  page,
+}) => {
+  const { full, tiles } = tilesFor(4000, 6000);
+  expect(full).toEqual({ width: 8000, height: 12000 });
+  for (const tile of tiles) {
+    expect(Math.max(tile.width, tile.height)).toBeLessThanOrEqual(TILE);
+    expect(tile.width * tile.height).toBeLessThanOrEqual(4_000_000);
+  }
+  expect(tiles.reduce((sum, t) => sum + t.width * t.height, 0)).toBe(full.width * full.height);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 6000"><path fill="#111" d="M0 0H4000V6000Z"/></svg>`;
   await page.setContent("<!doctype html><title>cap</title>");
-  const result = await compareRasters(page, [svg, svg, nudged(svg, 0.003), nudged(svg, 0.5)], size);
-  expect(result.canvas).toEqual(size);
+  const result = await compareRasters(page, [svg, svg, nudged(svg, 0.003), nudged(svg, 0.5)], 4000, 6000);
+  expect(result.canvas).toEqual({ width: TILE, height: TILE });
   expect(result.served).toEqual({ pixels: 0, worst: 0 });
+  expect(result.inked).toBeGreaterThan(0);
 });
 
 /**
@@ -205,7 +218,8 @@ test("the served drawings draw what the committed drawings draw, closer than a 0
       const result = await compareRasters(
         page,
         [before, after, nudged(before, 0.003), nudged(before, 0.5)],
-        rasterSize(width, height),
+        width,
+        height,
       );
       const summary = `${file}: ${JSON.stringify(result)}`;
       test.info().annotations.push({ type: "pixels", description: summary });

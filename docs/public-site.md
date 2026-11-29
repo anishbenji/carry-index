@@ -97,8 +97,8 @@ each `<img>` has its size (no layout shift), then rewrites the `d` value of each
 in relative commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which halves the files; path data using any
 other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
 form would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the
-output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, on a canvas capped at 2,048 px a side
-and 4 Mpx, that each served drawing differs from the committed one by less than a 0.003 px move of it does
+output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
+2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the committed one by less than a 0.003 px move of it does
 (single-precision rounding of the relative steps). The listing's cards load them lazily; a bag page's sketch
 is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
