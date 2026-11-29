@@ -75,7 +75,7 @@ assert.deepEqual(co('2 piece (max L55xW25xH35cm each) + 1 Accessory', [55, 35, 2
 
 // when unsure, nothing: "seven kg (15 lb)" (Thai) is not imperial only; a block page; a different size
 assert.deepEqual(co('Total weight of the carry-on baggage must not exceed seven kg (15 lb).', null, null, 7).printed.kg, null);
-const block = fs.readFileSync(path.join(HERE, '..', 'reports', 'snapshots', 'aer-lingus', 'static.txt'), 'utf8');
+const block = fs.readFileSync(path.join(HERE, 'fixtures', 'block-page.txt'), 'utf8');   // synthetic snapshot of a block page
 const none = unitsFor(block, { co: { d: [55, 40, 24], l: null, kg: 10 }, pi: { d: [40, 30, 20], no: false }, ckg: null }, meta);
 assert.equal(summarize(none), 'could not tell');
 assert.deepEqual([none.co.d_in, none.co.lb, none.co.converted], [[21.7, 15.7, 9.4], 22, ['d_in', 'lb']]);

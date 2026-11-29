@@ -1,0 +1,6 @@
+2026-11-01  Example Air  [static]
+why: blocked automated access ("Access Denied")
+url: https://www.airline.example/travel/baggage/cabin-baggage
+title: Access Denied
+
+Access Denied You don't have permission to access "https://www.airline.example/travel/baggage/cabin-baggage" on this server. Reference #18.0a1b2c3d.1730419200.4e5f6a7b https://errors.edgesuite.example/18.0a1b2c3d.1730419200.4e5f6a7b

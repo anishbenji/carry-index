@@ -13,9 +13,11 @@
           figures missing, others found -> CHANGED   (written to reports/pending.json for approval)
           nothing usable                -> FAILED    (auto-repair, retry with back-off)
    Auto-repair: escalate the load method, follow the redirect, rediscover the page from the
-   airline's sitemap, then search for it (lib/search.mjs, official search APIs only, results on
-  the airline's own site only), try a custom adapter in adapters/<slug>.mjs. After 3 failed days the
+   airline's sitemap, then search for it (lib/search.mjs, official search APIs only; a search by name
+   can return other hosts, which are never loaded), try a custom adapter in adapters/<slug>.mjs. After 3 failed days the
    airline goes to reports/repair-queue.md for a hand-written adapter.
+   Only a page on the airline's own https site can confirm (lib/sources.mjs): a redirect, sitemap
+   entry or search hit anywhere else is not loaded and goes to reports/pending.json for review.
 
    Usage:  node check.mjs              daily batch (what launchd runs)
            node check.mjs --all        every airline now
@@ -25,8 +27,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { extract, compare } from './lib/extract.mjs';
 import { searchPages, searchConfigured, siteOf, googleLink } from './lib/search.mjs';
+import { loadStatic, loadBrowser, rediscover, tryPage, firstOwnResult, searchCandidates } from './lib/sources.mjs';
+import { recordResult, pendingEntry, mergePending, isBlockedError } from './lib/state.mjs';
 
 // loaded on its own, so a fault in the units code can never stop a check (see lib/units.mjs)
 const units = await import('./lib/units.mjs').catch(e => { console.error('units code not loaded:', e.message); return null; });
@@ -42,16 +45,13 @@ const DRY = args.includes('--dry'), ALL = args.includes('--all');
 const ONLY = args.flatMap((a, i) => a === '--only' ? [args[i + 1]] : []);
 const REDO = args.includes('--redo') || args.includes('--redo-all');   // re-check every failing, repair-queued or pending airline now
 const MODES = ['static', 'browser', 'browser-open', 'mobile'];
-const BACKOFF_DAYS = [1, 2, 4, 7];
 const MAX_SEARCHES = 20;   // per run; free search-API tiers allow ~100 a day
 let searches = 0;
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
 const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJ = (f, v) => { if (DRY) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 1)); };
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const days = (a, b) => (new Date(b) - new Date(a)) / 864e5;
-const addDays = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const addDaysFrom = (d, n) => new Date(new Date(d).getTime() + n * 864e5).toISOString().slice(0, 10);
 
 const airlines = readJ(path.join(DATA, 'airlines.json'), []);
@@ -84,90 +84,14 @@ function due() {
 
 /* ---------- loading ---------- */
 let browser, snap = null;
-// Bot-check and error pages, recognised by title or by a short page that says so. These sites don't
-// want automated visits: the checker records them as blocked and moves on (they need a manual check).
-const BLOCK = /access denied|attention required|just a moment|verify (that )?you are (a )?human|are you a robot|captcha|request unsuccessful|pardon our interruption|unusual traffic|bot (detection|protection)|^forbidden|403 forbidden|error 1020/i;
-function blocked(title, text) {
-  if (BLOCK.test(title || '') || (text.length < 2500 && BLOCK.test(text))) return `blocked automated access ("${(title || text.slice(0, 60)).trim().slice(0, 60)}")`;
-  return null;
-}
 async function getBrowser() {
   if (!browser) { const { chromium } = await import('playwright'); browser = await chromium.launch(); }
   return browser;
 }
-async function load(url, mode) {
-  if (mode === 'static') {
-    const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'en' }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
-    snap = { mode, url: r.url, title: '', text: '', shot: null };
-    if (/pdf/i.test(r.headers.get('content-type') || '')) throw new Error("source is a PDF; the checker can't read PDFs yet");
-    const html = await r.text();
-    const title = ((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || '').trim();
-    snap.title = title; snap.text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 800);
-    if (!r.ok) throw new Error(`HTTP ${r.status}` + (blocked(title, snap.text) ? ', ' + blocked(title, snap.text) : ''));
-    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;|&#160;/g, ' ').replace(/&times;|&#215;/g, '×').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-    const b = blocked(title, text); if (b) throw new Error(b);
-    return { text, finalUrl: r.url, status: r.status, title };
-  }
-  const b = await getBrowser();
-  const ctx = await b.newContext(mode === 'mobile'
-    ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', viewport: { width: 390, height: 844 }, locale: 'en-GB' }
-    : { userAgent: UA, viewport: { width: 1366, height: 900 }, locale: 'en-GB' });
-  const page = await ctx.newPage();
-  snap = { mode, url, title: '', text: '', shot: null };
-  const capture = async () => { try { snap.url = page.url(); snap.title = await page.title();
-    snap.text = (await page.evaluate(() => document.body ? document.body.innerText : '')).replace(/\s+/g, ' ').slice(0, 800);
-    snap.shot = await page.screenshot({ type: 'jpeg', quality: 55 }); } catch {} };
-  try {
-    let resp;
-    try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); }
-    catch (e) {
-      if (/Download is starting/.test(e.message)) throw new Error("source is a PDF or download; the checker can't read PDFs yet");
-      if (/ERR_HTTP2_PROTOCOL_ERROR|ERR_CONNECTION_RESET|ERR_EMPTY_RESPONSE/.test(e.message)) throw new Error(`site refused the connection (${e.message.match(/ERR_\w+/)[0]}), usually a block on automated visits`);
-      if (/ERR_NAME_NOT_RESOLVED/.test(e.message)) throw new Error('domain does not resolve (site gone or moved)');
-      throw e;
-    }
-    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
-    // cookie banners: take the privacy-preserving choice, never "accept all"
-    for (const re of [/reject all|decline|only (strictly )?necessary|necessary only|essential only|refuse/i, /^(close|dismiss)$/i]) {
-      const btn = page.getByRole('button', { name: re }).first();
-      if (await btn.isVisible().catch(() => false)) { await btn.click({ timeout: 3000 }).catch(() => {}); break; }
-    }
-    if (mode !== 'browser') {   // open accordions / tabs that hide the numbers
-      const toggles = page.locator('[aria-expanded="false"]');
-      const n = Math.min(await toggles.count(), 40);
-      for (let i = 0; i < n; i++) await toggles.nth(i).click({ timeout: 1500 }).catch(() => {});
-      for (let y = 0; y < 6; y++) { await page.mouse.wheel(0, 1500); await page.waitForTimeout(300); }
-    }
-    await page.waitForTimeout(1500);
-    const text = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
-    await capture();
-    const b = blocked(snap.title, text); if (b) throw new Error(b);
-    if (resp && resp.status() >= 400) throw new Error(`HTTP ${resp.status()}`);
-    return { text, finalUrl: page.url(), status: resp ? resp.status() : 0, title: snap.title };
-  } catch (e) { if (!snap.shot) await capture(); throw e; }
-  finally { await ctx.close(); }
-}
-
-/* ---------- auto-repair: find the page again ---------- */
-async function rediscover(url) {
-  const origin = new URL(url).origin, found = [];
-  for (const sm of ['/sitemap.xml', '/sitemap_index.xml', '/en/sitemap.xml']) {
-    try {
-      const r = await fetch(origin + sm, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) });
-      if (!r.ok) continue;
-      const xml = await r.text();
-      const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
-      for (const l of locs.filter(l => /\.xml$/.test(l)).slice(0, 15)) {   // nested sitemaps
-        try { const x = await (await fetch(l, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) })).text();
-              locs.push(...[...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim())); } catch {}
-      }
-      found.push(...locs.filter(l => /(cabin|carry|hand)[-_]?(on|baggage|luggage|bag)|handgepaeck|bagage-cabine|equipaje-de-mano/i.test(l)));
-      if (found.length) break;
-    } catch {}
-  }
-  const en = found.filter(l => /\/en[-_/]|\/en$|english/i.test(l));
-  return [...new Set([...en, ...found])].slice(0, 5);
+// source: the airline's recorded page; the load stays on its site (lib/sources.mjs)
+async function load(url, mode, source = url) {
+  if (mode === 'static') { snap = null; return loadStatic(url, source, { onSnap: s => { snap = s; } }); }
+  return loadBrowser(url, mode, source, { getBrowser, onSnap: s => { snap = s; } });
 }
 
 /* ---------- failure snapshots: what the site actually served ---------- */
@@ -188,44 +112,27 @@ async function checkOne(a) {
   const startMode = Math.max(0, MODES.indexOf(st.mode || 'static'));
   const custom = path.join(HERE, 'adapters', slug(a.n) + '.mjs');
   const errors = [];
-  const tryUrl = async (url, modes) => {
-    for (const mode of modes) {
-      try {
-        const page = fs.existsSync(custom)
-          ? await (await import(pathToFileURL(custom).href)).default({ url, mode, load, getBrowser })
-          : await load(url, mode);
-        const found = extract(page.text);
-        if (!found.relevant) { errors.push(`${mode}: page has no cabin-baggage text (title "${(page.title || '').slice(0, 50)}")`); saveSnap(a, mode, errors.at(-1)); continue; }
-        if (!found.triples.length && !found.linear.length) { errors.push(`${mode}: no sizes found on page`); saveSnap(a, mode, errors.at(-1)); continue; }
-        const res = { ...compare(a, found), url: page.finalUrl || url, mode };
-        if (res.verdict === 'CONFIRMED') {   // which units the airline prints; a problem here never fails the check
-          try { res.units = units.unitsFor(page.text, a, { read: today, from: 'page' }); }
-          catch (e) { res.unitsError = e.message.split('\n')[0].slice(0, 140); }
-        }
-        return res;
-      } catch (e) { errors.push(`${mode}: ${e.message.split('\n')[0].slice(0, 140)}`); saveSnap(a, mode, errors.at(-1)); }
-      if (/PDF|does not resolve|blocked automated|refused the connection/.test(errors.at(-1) || '')) break;   // other modes won't help
-    }
-    return null;
-  };
-  let res = await tryUrl(urls[0], MODES.slice(startMode));
-  if (!res && startMode > 0) res = await tryUrl(urls[0], MODES.slice(0, startMode));
-  for (const u of urls.slice(1)) { if (res) break; res = await tryUrl(u, MODES); }
-  if (!res) for (const u of await rediscover(urls[0])) { res = await tryUrl(u, ['static', 'browser-open']); if (res) break; }
-  // last resort, as done by hand: search for the airline's own page. Not for sites that block
-  // automated visits (a found page on the same site would be refused too).
-  const isBlocked = errors.some(e => /blocked automated|refused the connection|HTTP (401|403|406|429)\b/.test(e));
-  if (!res && !isBlocked && searchConfigured() && searches < MAX_SEARCHES) {
-    searches++;
-    try {
-      for (const u of await searchPages(a.n, urls[0])) {
-        if (urls.includes(u)) continue;
-        res = await tryUrl(u, ['static', 'browser-open']);
-        if (res) { res.via = 'search'; break; }
-      }
-    } catch (e) { errors.push(`search: ${e.message.slice(0, 120)}`); }
-  }
-  return res || { verdict: 'FAILED', errors };
+  const loadPage = async (url, mode) => fs.existsSync(custom)
+    ? (await import(pathToFileURL(custom).href)).default({ url, mode, load: (u, m) => load(u, m, a.src), getBrowser })
+    : load(url, mode, a.src);
+  const tryUrl = (url, modes) => tryPage(a, url, modes, { loadPage,
+    onError: (mode, msg) => { errors.push(`${mode}: ${msg}`); saveSnap(a, mode, errors.at(-1)); },
+    readUnits: text => units.unitsFor(text, a, { read: today, from: 'page' }) });
+  // the first page on the airline's own site wins; a page found off it is held for pending (lib/sources.mjs)
+  const { res, held } = await firstOwnResult([
+    [{ url: urls[0], modes: MODES.slice(startMode) }, ...(startMode > 0 ? [{ url: urls[0], modes: MODES.slice(0, startMode) }] : []),
+      ...urls.slice(1).map(url => ({ url, modes: MODES }))],
+    async () => (await rediscover(urls[0], a.src)).map(url => ({ url, modes: ['static', 'browser-open'] })),
+    // last resort, as done by hand: search for the airline's own page. Not for sites that block
+    // automated visits (a found page on the same site would be refused too).
+    async () => {
+      if (errors.some(isBlockedError) || !searchConfigured() || searches >= MAX_SEARCHES) return [];
+      searches++;
+      try { return await searchCandidates(a, urls, searchPages); }   // scoped to the recorded source, not a remembered page
+      catch (e) { errors.push(`search: ${e.message.slice(0, 120)}`); return []; }
+    },
+  ], tryUrl);
+  return res || (held && { ...held, errors }) || { verdict: 'FAILED', errors };
 }
 
 /* ---------- run ---------- */
@@ -235,19 +142,8 @@ const log = [];
 for (const a of batch) {
   const st = state.airlines[a.n] ||= {};
   const r = await checkOne(a);
-  st.last = today;
-  if (r.verdict === 'FAILED') {
-    st.fails = (st.fails || 0) + 1;
-    st.lastError = [...new Set(r.errors.map(e => e.replace(/^[\w-]+: /, '')))].slice(0, 4).join(' | ');
-    st.kind = /blocked automated|refused the connection|HTTP (401|403|406|429)\b/.test(st.lastError) ? 'blocked' : /PDF/.test(st.lastError) ? 'pdf'
-      : /does not resolve/.test(st.lastError) ? 'gone' : /HTTP 404|HTTP 410/.test(st.lastError) ? 'moved'
-      : /no sizes found/.test(st.lastError) ? 'unread' : 'other';
-    if (st.fails >= 3 || ['blocked', 'pdf', 'gone'].includes(st.kind)) { st.repair = true; delete st.nextRetry; }   // retrying won't help these
-    else st.nextRetry = addDays(BACKOFF_DAYS[st.fails - 1]);
-  } else {
-    Object.assign(st, { fails: 0, ok: today, mode: r.mode, url: r.url }); delete st.nextRetry; delete st.repair; delete st.lastError; delete st.kind;
-    clearSnaps(a);
-  }
+  recordResult(st, r, today);   // an off-site page counts as a failure here, and is written to pending below
+  if (r.verdict !== 'FAILED' && !r.offSite) clearSnaps(a);
   if (r.verdict === 'CONFIRMED') {
     const rec = { name: a.n, region: a.r, carryOn: { dims_cm: a.co.d, linear_cm: a.co.l, weight_kg: a.co.kg },
       personal: { dims_cm: a.pi.d, linear_cm: a.pi.l, weight_kg: a.pi.kg, underSeatOnly: a.pi.us, allowed: !a.pi.no },
@@ -263,11 +159,9 @@ for (const a of batch) {
     const j = pending.findIndex(p => p.name === a.n); if (j >= 0) pending.splice(j, 1);   // a fixed misread clears itself
   }
   if (r.verdict === 'CHANGED') {
-    const i = pending.findIndex(p => p.name === a.n);
-    const p = { name: a.n, date: today, url: r.url, missing: r.missing, foundTriples: r.triples, foundKg: r.kg, foundLinear: r.linear, context: r.quote };
-    if (i >= 0) pending[i] = p; else pending.push(p);
+    mergePending(pending, pendingEntry(a, r, today), a.src);   // an off-site page never replaces an entry from the airline's own site
   }
-  log.push(`${r.verdict.padEnd(9)} ${a.n}${r.via ? ` (page found by search: ${r.url})` : ''}${r.verdict === 'FAILED' ? '  ' + st.lastError : r.verdict === 'CHANGED' ? '  missing: ' + r.missing.join(', ') : ''}${r.unitsError ? '  (units not read: ' + r.unitsError + ')' : ''}`);
+  log.push(`${r.verdict.padEnd(9)} ${a.n}${r.via ? ` (page found by search: ${r.url})` : ''}${r.offSite ? ` (off the airline's site: ${r.url})` : ''}${r.verdict === 'FAILED' ? '  ' + st.lastError : r.verdict === 'CHANGED' ? '  missing: ' + r.missing.join(', ') : ''}${r.unitsError ? '  (units not read: ' + r.unitsError + ')' : ''}`);
   console.log(log.at(-1));
 }
 if (browser) await browser.close();
@@ -297,7 +191,7 @@ if (!DRY) {
     ['other', 'Other failures', 'See the snapshot and error.'],
   ];
   const gl = n => { try { return ` · [Google](${googleLink(n, siteOf(byName[n].src))})`; } catch { return ''; } };
-  const row = ([n, s]) => `- **${n}** (\`${slug(n)}\`), ${s.fails} failed day${s.fails > 1 ? 's' : ''}${s.repair ? ', retries stopped' : `, next try ${s.nextRetry}`}: ${s.lastError}${gl(n)}`;
+  const row = ([n, s]) => `- **${n}** (\`${slug(n)}\`), ${s.fails} failed day${s.fails > 1 ? 's' : ''}${s.repair ? ', retries stopped' : `, next try ${s.nextRetry}`}: ${s.lastError}${s.offSite ? ` (page found off the airline's site, in pending: ${s.offSite})` : ''}${gl(n)}`;
   fs.writeFileSync(path.join(REP, 'repair-queue.md'), `# Airlines the checker could not confirm\n\nUpdated ${today}. ${failing.length} airlines. Snapshots of what each site served: reports/snapshots/<slug>/.\nAfter a fix, \`node check.mjs --only "<name>"\` (or \`--redo\` for all of them). A success clears the airline from this list.\nEach row links a Google search for the airline's own page (use it by hand or ask Claude to, in Chrome); only the airline's own pages count as sources.${searchConfigured() ? '' : '\nAutomatic search is off: add a search API key to search.config.json (see lib/search.mjs).'}\n` +
     GROUPS.map(([k, h, d]) => { const r = failing.filter(([, s]) => (s.kind || 'other') === k); return r.length ? `\n## ${h} (${r.length})\n\n${d}\n\n${r.map(row).join('\n')}\n` : ''; }).join('') +
     (manual.length ? `\n## Checked by hand, because they block automated visits (${manual.length}; ${manualDue.length} due)\n\nThe checker leaves these alone. Re-check each by hand about monthly (or ask Claude to, in Chrome), then record it with \`node apply.mjs accept\`.\n\n` +

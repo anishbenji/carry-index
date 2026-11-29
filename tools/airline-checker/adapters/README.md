@@ -25,3 +25,9 @@ Then run `node check.mjs --only "Gulf Air"`. A success clears it from the repair
 mode and URL that worked are remembered in `state/state.json` for next month.
 
 The adapter only has to get the right text; number extraction and comparison stay in `lib/extract.mjs`.
+
+`finalUrl` is required and must be the page the text was actually read from (`page.url()` after the
+last navigation, not the URL the adapter was given). Only a page on the airline's own https site
+(`lib/sources.mjs`) can confirm: a result without `finalUrl`, or with a `finalUrl` anywhere else,
+goes to pending for a hand check and counts as a failed day. Use the `load` helper the adapter
+receives rather than plain `fetch` for any extra page, so redirects stay on the airline's site.
