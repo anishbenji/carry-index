@@ -423,13 +423,15 @@ class Context {
   }
 
   /**
-   * The latest-dated check covering `field` whose source is not the owner's own bag, with its source; on the same
+   * The latest-dated check covering `field` that is not a reading of the owner's own bag (by its basis or its
+   * source's kind), with its source; on the same
    * date the later entry in the file wins, as the newer reading.
    */
   checkFor(variant: Variant, field: string, where: string): { date: string; ref: SourceRef } | undefined {
     let latest: { date: string; source: string } | undefined;
     for (const check of variant.checks ?? []) {
-      if (!check.fields.includes(field) || this.sources[check.source]?.kind === "own") continue;
+      if (!check.fields.includes(field) || check.basis === "own" || this.sources[check.source]?.kind === "own")
+        continue;
       if (latest === undefined || check.date >= latest.date) latest = check;
     }
     return latest && { date: latest.date, ref: this.ref(latest.source, where) };
@@ -467,8 +469,13 @@ function buildOf(
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
   const where = `${file.path}: build ${variant.id}`;
   for (const check of variant.checks ?? []) {
-    if (!ctx.sources[check.source])
-      throw new InputError(`${where}: check source ${check.source} is not in ${SOURCES_PATH}`);
+    const source = ctx.sources[check.source];
+    if (!source) throw new InputError(`${where}: check source ${check.source} is not in ${SOURCES_PATH}`);
+    // A reading of the owner's own bag is `basis: own` on a source of kind `own`, and nothing else is either (35 r15,
+    // P2): a copied maker check marked `own` would otherwise publish the own-bag reading credited to the maker.
+    if ((check.basis === "own") !== (source.kind === "own")) {
+      throw new InputError(`${where}: check basis and source kind disagree`);
+    }
   }
   const price = variant.price ?? undefined;
   if (price && Math.abs(price.amount * 100 - Math.round(price.amount * 100)) > 1e-6) {

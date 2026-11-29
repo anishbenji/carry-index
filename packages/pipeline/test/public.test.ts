@@ -552,7 +552,11 @@ describe("publicExportFrom: a model and its builds", () => {
   });
 
   it("never takes made-in or the spec source from the owner's own bag", () => {
-    const withoutAbout = MODEL.replace("    source: maker-about\n", "    source: own-bag\n");
+    // The about-page check becomes a reading of the owner's bag; basis and kind agree, as they must (35 r15, P2).
+    const withoutAbout = MODEL.replace(
+      "    source: maker-about\n    basis: page\n",
+      "    source: own-bag\n    basis: own\n",
+    );
     const [model] = exported(one(withoutAbout)).models;
     expect(model?.builds[0]?.madeIn).toBeNull();
   });
@@ -1003,6 +1007,37 @@ describe("publicExportFrom: which check a source comes from (round 2, I1)", () =
       field: "variants[example-pack-30l-light].made_in",
       reason: "no-source",
     });
+  });
+});
+
+describe("publicExportFrom: a check's basis and its source's kind agree (35 r15, P2)", () => {
+  const DISAGREE = "data/bags/x/model-0.yaml: build example-pack-30l-light: check basis and source kind disagree";
+  const thrown = (text: string) => {
+    try {
+      publicExportFrom(input({}, [text, SECOND]));
+    } catch (error) {
+      return error;
+    }
+    return undefined;
+  };
+
+  it("stops on an own-bag reading that keeps a maker page's source, so it is never credited to the maker", () => {
+    const text = MODEL.replace(
+      "    source: maker-about\n    basis: page\n",
+      "    source: maker-about\n    basis: own\n",
+    );
+    const error = thrown(text);
+    expect((error as Error | undefined)?.name).toBe("InputError");
+    expect((error as Error).message).toBe(DISAGREE);
+  });
+
+  it("stops on a check of the owner's own bag whose basis is not own, or that has no basis", () => {
+    for (const basis of ["    basis: page\n", ""]) {
+      const text = MODEL.replace("    source: own-bag\n    basis: own\n", `    source: own-bag\n${basis}`);
+      const error = thrown(text);
+      expect((error as Error | undefined)?.name, basis).toBe("InputError");
+      expect((error as Error).message, basis).toBe(DISAGREE);
+    }
   });
 });
 
