@@ -194,6 +194,21 @@ interface PathData {
   end: number;
 }
 
+/** Every element and attribute name on either allow-list: the only names a refusal prints (35 r10). */
+const LISTED_ELEMENTS: ReadonlySet<string> = new Set([...Object.keys(ALLOWED), ...Object.keys(FIGURE_ALLOWED)]);
+const LISTED_ATTRIBUTES: ReadonlySet<string> = new Set(
+  [ALLOWED, FIGURE_ALLOWED].flatMap((list) => Object.values(list).flatMap((rules) => Object.keys(rules))),
+);
+
+/** Whether a refusal may print `name`: an element or attribute name on either allow-list. */
+export function isAllowListedName(kind: "element" | "attribute", name: string): boolean {
+  return (kind === "element" ? LISTED_ELEMENTS : LISTED_ATTRIBUTES).has(name);
+}
+
+/** `name` for a message: as written when it is on an allow-list, else only its length (35 r10). */
+const shownName = (kind: "element" | "attribute", name: string): string =>
+  isAllowListedName(kind, name) ? name : `(a name of ${name.length} characters)`;
+
 /**
  * Reads a cleaned drawing once, left to right, and throws a `DrawingProblem` (with line and column) at the first
  * thing the allow-list does not hold: an element or attribute not listed for it, a value its rule refuses, a value
@@ -262,10 +277,11 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
     if (next === "/") {
       const name = readName(at + 2);
       const close = skipSpace(at + 2 + name.length);
-      if (svg[close] !== ">") throw fail(at, `a malformed end tag </${name}>`);
+      if (svg[close] !== ">") throw fail(at, `a malformed end tag </${shownName("element", name)}>`);
       const top = open.pop();
       if (top !== name) {
-        throw fail(at, top ? `</${name}> closes <${top}>` : `</${name}> has no open element`);
+        const end = shownName("element", name);
+        throw fail(at, top ? `</${end}> closes <${top}>` : `</${end}> has no open element`);
       }
       if (open.length === 0) rootClosed = true;
       at = close + 1;
@@ -275,7 +291,12 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
     if (rootClosed) throw fail(at, "content after the root");
     const rules = Object.hasOwn(profile.elements, name) ? profile.elements[name] : undefined;
     if (!rules || (name === "svg") !== (open.length === 0)) {
-      throw fail(at, `element <${name}> is not allowed`);
+      throw fail(
+        at,
+        isAllowListedName("element", name)
+          ? `element <${name}> is not allowed`
+          : `an element not on the allow-list (a name of ${name.length} characters) is not allowed`,
+      );
     }
     const parent = open.at(-1);
     // A title holds text only (35 r8).
@@ -301,7 +322,14 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
       const attribute = readName(spaced);
       if (!attribute) throw fail(spaced, `a malformed <${name}> tag`);
       const rule = Object.hasOwn(rules, attribute) ? rules[attribute] : undefined;
-      if (!rule) throw fail(spaced, `attribute ${attribute} is not allowed on <${name}>`);
+      if (!rule) {
+        throw fail(
+          spaced,
+          isAllowListedName("attribute", attribute)
+            ? `attribute ${attribute} is not allowed on <${name}>`
+            : `an attribute not on the allow-list (a name of ${attribute.length} characters) is not allowed on <${name}>`,
+        );
+      }
       if (seen.has(attribute)) {
         throw fail(spaced, `attribute ${attribute} appears more than once on <${name}>`);
       }
@@ -332,7 +360,9 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
   }
   if (open.length > 0) throw fail(svg.length, `<${open.at(-1)}> is not closed`);
   for (const { id, at: where } of references) {
-    if (!ids.has(id)) throw fail(where, `a reference to #${id}, which no element in the file defines`);
+    if (!ids.has(id)) {
+      throw fail(where, `a reference to an id of ${id.length} characters that no element in the file defines`);
+    }
   }
   return paths;
 }

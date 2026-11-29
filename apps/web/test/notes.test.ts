@@ -234,17 +234,17 @@ describe("figures in an article", () => {
     [
       "a script",
       '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><script>x()</script></svg>',
-      /not a figure: element <script> is not allowed/,
+      /not a figure: an element not on the allow-list \(a name of 6 characters\) is not allowed/,
     ],
     [
       "an external reference",
       '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><image href="https://a.example/i.png"/></svg>',
-      /not a figure: element <image> is not allowed/,
+      /not a figure: an element not on the allow-list \(a name of 5 characters\) is not allowed/,
     ],
     [
       "animation",
       '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><rect><animate attributeName="x"/></rect></svg>',
-      /not a figure: element <animate> is not allowed/,
+      /not a figure: an element not on the allow-list \(a name of 7 characters\) is not allowed/,
     ],
     ["no title", '<svg viewBox="0 0 1 1" width="1" height="1"><rect/></svg>', /no <title>/],
     ["an empty title", '<svg viewBox="0 0 1 1" width="1" height="1"><title> </title><rect/></svg>', /no <title>/],

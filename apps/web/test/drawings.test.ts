@@ -6,6 +6,7 @@ import {
   cleanDrawing,
   cleanFigure,
   compactDrawing,
+  isAllowListedName,
   loadDrawings,
   MAX_DRAWING_BYTES,
   readSvgFile,
@@ -119,8 +120,19 @@ function expectRefused(cases: Array<[svg: string, reason: RegExp]>): void {
   }
 }
 
-const ELEMENT = (name: string) => new RegExp(`element <${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}> is not allowed`);
-const ATTRIBUTE = (name: string, on: string) => new RegExp(`attribute ${name} is not allowed on <${on}>`);
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A refused element: by name when the name is on an allow-list, else by its length only (35 r10). */
+const ELEMENT = (name: string) =>
+  isAllowListedName("element", name)
+    ? new RegExp(`element <${escapeRe(name)}> is not allowed`)
+    : new RegExp(`an element not on the allow-list \\(a name of ${name.length} characters\\) is not allowed`);
+/** A refused attribute: by name when it is on an allow-list for any element, else by its length only (35 r10). */
+const ATTRIBUTE = (name: string, on: string) =>
+  isAllowListedName("attribute", name)
+    ? new RegExp(`attribute ${escapeRe(name)} is not allowed on <${on}>`)
+    : new RegExp(
+        `an attribute not on the allow-list \\(a name of ${name.length} characters\\) is not allowed on <${on}>`,
+      );
 const REFERENCE = /character or entity reference/;
 
 describe("cleanDrawing", () => {
@@ -317,7 +329,7 @@ describe("cleanDrawing", () => {
 
   it("names the line and column of the first problem", () => {
     expect(() => cleanDrawing('<svg viewBox="0 0 1 1">\n  <g>\n    <script/>\n  </g>\n</svg>')).toThrow(
-      "not a plain drawing: element <script> is not allowed (line 3, column 5)",
+      "not a plain drawing: an element not on the allow-list (a name of 6 characters) is not allowed (line 3, column 5)",
     );
   });
 
@@ -464,9 +476,9 @@ describe("compactDrawing", () => {
   it("refuses, rather than partly rewrites, a drawing the tokenizer does not accept", () => {
     const label = `aria-label='Example: d="M0.0 0.0 L10.0 10.0"'`;
     for (const [svg, reason] of [
-      [`<svg><path ${label} d="M1.0,1.0 2.0,2.0Z"/></svg>`, /attribute aria-label is not allowed on <path>/],
+      [`<svg><path ${label} d="M1.0,1.0 2.0,2.0Z"/></svg>`, ATTRIBUTE("aria-label", "path")],
       [`<svg><path d='M1.0,1.0 2.0,2.0Z' data-d="M1.0,1.0 2.0,2.0Z"/></svg>`, /double-quoted/],
-      [`<svg><path title="a > b" d="M1.0,1.0 2.0,2.0Z"></path></svg>`, /attribute title is not allowed on <path>/],
+      [`<svg><path title="a > b" d="M1.0,1.0 2.0,2.0Z"></path></svg>`, ATTRIBUTE("title", "path")],
       [`<svg><rect d="M1.0,1.0 2.0,2.0Z"/></svg>`, /attribute d is not allowed on <rect>/],
       [`<svg><title><![CDATA[<path d="M1.0,1.0 2.0,2.0Z"/>]]></title></svg>`, /CDATA/],
     ] as const) {
@@ -747,10 +759,19 @@ describe("cleanDrawing: what the corrected CT21 Plus side view adds", () => {
       ]) {
         cases.push([svg(`${DEFS}<path ${attribute}="${value}" d="M0 0"/>`), new RegExp(`invalid value ${attribute}=`)]);
       }
-      cases.push([svg(`${DEFS}<path ${attribute}="url(#missing)" d="M0 0"/>`), /reference to #missing, which no/]);
+      cases.push([
+        svg(`${DEFS}<path ${attribute}="url(#missing)" d="M0 0"/>`),
+        /a reference to an id of 7 characters that no element in the file defines/,
+      ]);
     }
-    cases.push([svg('<rect fill="url(#nowhere)"/>'), /reference to #nowhere, which no/]);
-    cases.push([svg('<defs><pattern id="p" href="#gone"/></defs>'), /reference to #gone, which no/]);
+    cases.push([
+      svg('<rect fill="url(#nowhere)"/>'),
+      /a reference to an id of 7 characters that no element in the file defines/,
+    ]);
+    cases.push([
+      svg('<defs><pattern id="p" href="#gone"/></defs>'),
+      /a reference to an id of 4 characters that no element in the file defines/,
+    ]);
     expectRefused(cases);
   });
 
@@ -879,6 +900,51 @@ describe("a title holds text only, checked in the tokenizer's one pass (35 r8, P
   });
 });
 
+describe("a refusal prints only allow-listed names, else a name's length and place (35 r10, P3)", () => {
+  const CANARY = `CJ-CANARY-${"x".repeat(300)}`;
+  const name = CANARY.toLowerCase().replace(/[^a-z]/g, "q");
+  it.each([
+    [
+      "an element",
+      `<svg viewBox="0 0 1 1"><${name}/></svg>`,
+      /an element not on the allow-list \(a name of 310 characters\) is not allowed \(line 1, column 24\)/,
+    ],
+    [
+      "an end tag",
+      `<svg viewBox="0 0 1 1"><g></${name}></svg>`,
+      /<\/\(a name of 310 characters\)> closes <g> \(line 1, column 27\)/,
+    ],
+    [
+      "an attribute",
+      `<svg viewBox="0 0 1 1"><path ${name}="1"/></svg>`,
+      /an attribute not on the allow-list \(a name of 310 characters\) is not allowed on <path> \(line 1, column 30\)/,
+    ],
+    [
+      "a reference",
+      `<svg viewBox="0 0 1 1"><rect fill="url(#${name})"/></svg>`,
+      /a reference to an id of 310 characters that no element in the file defines/,
+    ],
+  ])("for %s: no text of the name, its length and line and column", (_case, svg, reason) => {
+    let message = "";
+    try {
+      cleanDrawing(svg);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(reason);
+    expect(message).not.toContain(name.slice(0, 20));
+  });
+
+  it("names an allow-listed element or attribute refused where it stands", () => {
+    expect(() => cleanDrawing('<svg viewBox="0 0 1 1"><rect d="M0 0"/></svg>')).toThrow(
+      /attribute d is not allowed on <rect>/,
+    );
+    expect(() => cleanDrawing('<svg viewBox="0 0 1 1"><title><g/></title></svg>')).toThrow(
+      /element <g> is not allowed inside <title>/,
+    );
+  });
+});
+
 describe("cleanFigure: the figures' allow-list", () => {
   const root =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20" fill="#fff" stroke="#182739"' +
@@ -973,10 +1039,10 @@ describe("cleanFigure", () => {
 
   // feat/29's refusals; on the allow-list, CSS inside a <desc> stops at the <desc> (or the attribute before it).
   it.each([
-    ["a <style> element", figure("<style>rect{fill:red}</style><rect/>"), /style/],
-    ["a style attribute", figure('<rect style="fill:red"/>'), /style/],
-    ["a style attribute on the root", figure("<rect/>", ' style="color:red"'), /style/],
-    ["CSS keyframes", figure("<rect/><desc>@keyframes s{to{opacity:0}}</desc>"), /element <desc> is not allowed/],
+    ["a <style> element", figure("<style>rect{fill:red}</style><rect/>"), ELEMENT("style")],
+    ["a style attribute", figure('<rect style="fill:red"/>'), ATTRIBUTE("style", "rect")],
+    ["a style attribute on the root", figure("<rect/>", ' style="color:red"'), ATTRIBUTE("style", "svg")],
+    ["CSS keyframes", figure("<rect/><desc>@keyframes s{to{opacity:0}}</desc>"), ELEMENT("desc")],
     [
       "a CSS animation",
       figure('<rect class="x"/><desc>rect{animation: s 1s infinite}</desc>'),
@@ -985,7 +1051,7 @@ describe("cleanFigure", () => {
     [
       "CSS keyframes in a style element",
       figure("<style>@keyframes s{to{opacity:0}} rect{animation:s 1s}</style><rect/>"),
-      /style|animation/,
+      ELEMENT("style"),
     ],
   ])("refuses %s", (_case, svg, error) => {
     expect(() => cleanFigure(svg)).toThrow(error);
