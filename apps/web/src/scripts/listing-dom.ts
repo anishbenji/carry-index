@@ -126,7 +126,9 @@ function enhanceTable(
       }
     });
 
-    button.addEventListener("click", sortColumn);
+    // On the cell, not the button: a click whose press landed on the cell before the island mounted and whose
+    // release lands on the new button is dispatched at the cell. A button click bubbles here once.
+    th.addEventListener("click", sortColumn);
     triggers.set(th, sortColumn);
   }
 
@@ -245,9 +247,12 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     sortSelect?.addEventListener("change", apply);
     makerSelect?.addEventListener("change", apply);
     fabricSelect?.addEventListener("change", apply);
+    const toggleChip = (chip: HTMLButtonElement): void => {
+      chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+    };
     for (const chip of classChips) {
       chip.addEventListener("click", () => {
-        chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+        toggleChip(chip);
         apply();
       });
     }
@@ -259,6 +264,10 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       (makerSelect ?? sortSelect)?.focus();
     });
 
+    // A chip clicked before the island finished loading counts as pressed now.
+    const pendingChip = pendingTrigger instanceof Element ? pendingTrigger.closest("[data-filter-class]") : null;
+    const chip = classChips.find((c) => c === pendingChip);
+    if (chip) toggleChip(chip);
     apply();
   }
 

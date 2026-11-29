@@ -209,8 +209,8 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   let loading = false;
   let mounted = false;
-  // The latest header click while the island loads, replayed once it mounts (a mouse's first click on a sortable
-  // header starts the load on pointerdown and lands before the import resolves).
+  // The latest header or build-class chip click while the island loads, replayed once it mounts (a mouse's first
+  // click starts the load on pointerdown and lands before the import resolves).
   let pendingTrigger: Element | null = null;
   const triggerLoad = (): void => {
     if (loading) return;
@@ -229,8 +229,10 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   const onInteract = (event: Event): void => {
     if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (!target?.closest('[data-controls="listing"], table[data-sortable]')) return;
-    if (event.type === "click" && target.closest("th[data-sort-key]")) pendingTrigger = target;
+    // The table's scroll area is focusable and comes before the header buttons in tab order: focusing it starts the
+    // load, so the next Tab reaches them.
+    if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
+    if (event.type === "click" && target.closest("th[data-sort-key], [data-filter-class]")) pendingTrigger = target;
     triggerLoad();
   };
 
