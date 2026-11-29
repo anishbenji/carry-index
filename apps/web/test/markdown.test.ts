@@ -325,7 +325,7 @@ describe("parseInline, the public URL rule for external links (35 r12, P1)", () 
     ["a fragment", "https://a.example/doc#access_token=abc"],
     ["an empty fragment", "https://a.example/doc#"],
     ["credentials", "https://secret:@a.example/doc"],
-    ["a user name", "https://user@a.example/doc"],
+    ["a user name", "https://user@example.com/doc"],
     ["a port", "https://a.example:8443/doc"],
     ["the default port", "https://a.example:443/doc"],
     ["an IPv4 literal", "https://127.0.0.1/doc"],
