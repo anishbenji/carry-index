@@ -27,7 +27,9 @@ design's hierarchy could not be reproduced without the font. This record is that
 2. **Served from the site only.** The build emits it under `/assets/` with a content hash, so the existing immutable
    cache rule applies, and every page preloads it. The Content Security Policy gains `font-src 'self'` and nothing
    else. No request ever goes to another origin (the "0 third-party requests" row stands). The deploy gate's
-   allow-list gains one row: a hashed `.woff2` under `assets/`, checked by its WOFF2 signature.
+   allow-list gains one row: a hashed `.woff2` under `assets/`, pinned to the reviewed file's SHA-256
+   (`REVIEWED_FONT_SHA256` in `packages/deploy/src/allow-list.ts`), since the canary and email scans cannot read a
+   WOFF2's compressed body. A new font changes that line, which never auto-merges.
 3. **`font-display: optional`.** The browser uses the font when it has arrived by first paint and otherwise keeps
    the system font for that page view; it never swaps a font in under text that is already shown. So the font cannot
    shift layout (CLS stays 0 in the lab on every template, ADR-0017). From the second page of a visit the file is

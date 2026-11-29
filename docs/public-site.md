@@ -343,7 +343,9 @@ that one file in the bundle (a second font file fails the build) and `build/site
 `font-src 'self'` to the policy. Bag pages give the preload `fetchpriority="low"`, so the sketch that is their
 largest element goes first on a slow connection (ADR-0050 has the numbers). The face is `font-display: optional`: it is used when it has arrived by first paint
 and never swapped in afterwards, so it cannot shift layout; a first view on a slow connection keeps the system font.
-The deploy gate's allow-list has a row for it (a hashed `.woff2` under `assets/`, checked by its WOFF2 signature),
+The deploy gate's allow-list has a row for it (a hashed `.woff2` under `assets/`, pinned to the reviewed file's SHA-256, `REVIEWED_FONT_SHA256`
+in `packages/deploy/src/allow-list.ts`, because the scans cannot read a WOFF2's compressed body; a new font
+changes that line),
 and `bun run size` fails if the file exceeds 63 kB. No font is requested from another origin.
 
 ## Checks
