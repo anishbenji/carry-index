@@ -127,8 +127,8 @@ export interface PublicInput extends CatalogueInput {
 }
 
 /**
- * A URL from `data/` in the public URL rule's form (`publicUrl`, 35 r9): the fragment and any query parameter not
- * allow-listed for its host dropped; credentials stop the export, naming `where`.
+ * A URL from `data/` in the public URL rule's form (`publicUrl`, 35 r9): the fragment dropped; any query parameter not
+ * allow-listed for its host, or credentials, stop the export, naming `where` (35 r10).
  */
 function published(raw: string | undefined, where: string): string | undefined {
   if (raw === undefined) return undefined;

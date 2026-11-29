@@ -1,10 +1,10 @@
 /*
  * The one rule for every URL the public site publishes (35 r9, P1): `https://` only, a host with no credentials and
  * no port, no fragment, and no query unless the host's parameter is on `PUBLIC_QUERY_PARAMS` with a value of the
- * listed form. `publicUrl` brings a URL from `data/` into that form (dropping anything else in the query, and the
- * fragment), and the schema's URL check (`PUBLIC_URL_PATTERN`) refuses whatever does not follow it, so a signed
- * preview link can never ship its grant. Not exported from the package index: the deploy gate's surface check
- * allows only schemas there; the pipeline imports this file directly.
+ * listed form. `publicUrl` brings a URL from `data/` into that form: it drops only the fragment, and stops the export
+ * on any query parameter not listed for its host (35 r10). The schema's URL check (`PUBLIC_URL_PATTERN`) refuses
+ * whatever does not follow the rule, so a signed preview link can never ship its grant. Not exported from the package
+ * index: the deploy gate's surface check allows only schemas there; the pipeline imports this file directly.
  */
 
 /**
