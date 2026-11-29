@@ -173,9 +173,15 @@ site's own drawings): the front and side views, and the back and ¾ (`iso`) view
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
 model without an approved front and side has no drawings. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
-regular file only, inside its approved folder (checked against the folder's real path), with no link anywhere in
-its path below the repository root (a link stops the build), and read no further than 1 MB and one byte, so a
-larger file stops the build unread. Its messages name only the repository path and the reason. The catalogue
+regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
+relative path inside the root is refused when the reader is made), with no link anywhere in its path below the
+repository root (a link stops the build), and read no further than 1 MB and one byte, so a larger file stops the
+build unread. The opened file must have exactly one link, so a hard link to a private file elsewhere on the volume
+stops the build, and must still be the file checked (same device and inode, at the same real path), so a file swapped
+between the check and the open does too. Its messages name only the repository path and the reason. Under
+`drawings/`, only folders with a set's kebab-case name are listed; hidden folders, `raw source images/` and
+`gemini-inputs/` are local reference material and are never opened, though a link directly in `drawings/` still
+stops the export. The catalogue
 exporter also writes the list of data files it read, which the site build hands to the build graph, so its
 private-path check sees them as it sees the drawings and notes. It drops the `<metadata>`
 element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
@@ -204,12 +210,22 @@ Fabric note pages are built from two tracked Markdown files per sheet, read by n
 note in `content/materials/<id>.md`, which supplies the numbered sources the article cites as `[^n]`, the series
 credit and the date (`content/materials/README.md` has the format). `apps/web/src/markdown.ts` parses the subset
 they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables, `>` notes, links, code spans,
-emphasis, source references, backslash escapes) into a tree that Solid renders escaped. The build stops on any
-other construct; on a link that is not `https:` with a host or relative on the site's own origin (no backslash,
-whitespace or control character); on a reference past the last source; and on a same-site link to a page or anchor
-the site does not build. Each link is resolved against its article's URL first, as the browser resolves it, so
-`ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
+emphasis, source references, backslash escapes) into a tree that Solid renders escaped, in time linear in its length.
+The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
+source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
+its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
+resolves it, so `ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
 `https://carryjournal.com/...` link is checked as same-site.
+
+The public URL rule for a note's links (`allowedHref` in `src/markdown.ts`; the site's own copy of the export's rule
+in `packages/schema/src/public-url.ts`, since `apps/web` imports types only): no backslash, whitespace or control
+character; an external link is `https://` with a public domain name written in ASCII (two or more labels, the last
+not numeric, so no IP literal, bare host name, `localhost` or `.local`, `.invalid`, `.internal` or `.home.arpa`
+name), no credentials, no port and no fragment, and no query unless it is exactly the host's one parameter on
+`NOTE_QUERY_PARAMS` (in its exact case, with a value of the listed form: YouTube's `v`, Shopify's `v`, Hyosung's
+`type=nylon` and five sites' WordPress `p`); a same-site link is relative, a path with an optional `#anchor` and no
+query. A parse or link-check message names the file (or the article's path), the line and the kind of problem, and a
+rejected link, name or id only by its length, never its text: the build log is public.
 
 ### Figures
 
