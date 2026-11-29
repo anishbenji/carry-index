@@ -11,7 +11,8 @@
  * - Sets `:root[data-units="imperial"]` synchronously if saved and converts every `<span data-unit data-v>` (g, l, mm and gpl) on
  *   every animation frame while the document is still parsing (so no paint shows a metric value the snippet has
  *   not yet converted: a deferred module can hold `DOMContentLoaded` past the first paint) and once more on
- *   `DOMContentLoaded`, storing the original static metric text in
+ *   `DOMContentLoaded`, writing a label only when its text changes (so the later passes write nothing), storing the
+ *   original static metric text in
  *   `data-m` so switching back to metric restores it without loss. Conversion constants and rounding match `units.ts`.
  */
 
@@ -24,8 +25,9 @@ export const BOOT_SCRIPT =
   'var r=function(){for(var q=d.querySelectorAll("[data-unit][data-v]"),i=0,e,a,v,n,x;i<q.length;i++){' +
   "e=q[i];a=e.dataset;v=a.v;if(!v||!/^\\d+(?:\\.\\d+)?$/.test(v))continue;n=+v;x=a.unit;" +
   'if(a.m==null)a.m=e.textContent||"";' +
-  'e.textContent=x==="g"?n<453.59237?(Math.round(n/28.349523125*10)/10).toFixed(1)+" oz":' +
+  'x=x==="g"?n<453.59237?(Math.round(n/28.349523125*10)/10).toFixed(1)+" oz":' +
   '(Math.round(n/453.59237*100)/100).toFixed(2)+" lb":x==="l"?Math.round(n*61.02374409473228)+" cu in":' +
-  'x==="mm"?(Math.round(n/25.4*10)/10).toFixed(1)+" in":x==="gpl"?(Math.round(453.59237/n*10)/10).toFixed(1)+" L/lb":a.m}};' +
+  'x==="mm"?(Math.round(n/25.4*10)/10).toFixed(1)+" in":x==="gpl"?(Math.round(453.59237/n*10)/10).toFixed(1)+" L/lb":a.m;' +
+  "e.textContent!==x&&(e.textContent=x)}};" +
   'var f=function(){r();document.readyState==="loading"&&requestAnimationFrame(f)};f();' +
   'document.addEventListener("DOMContentLoaded",r,{once:true})}}catch{}})();';

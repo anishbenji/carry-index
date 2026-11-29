@@ -48,7 +48,10 @@ export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
   else delete root.dataset.theme;
 }
 
-/** Converts every valid `<span data-unit="g|l|mm" data-v="<number>">` between metric and imperial. */
+/**
+ * Converts every valid `<span data-unit="g|l|mm" data-v="<number>">` between metric and imperial, writing a label
+ * only when its text changes (a metric page load writes none).
+ */
 export function applyUnits(doc: Document, choice: UnitsChoice): void {
   const root = doc.documentElement;
   if (choice === "imperial") root.dataset.units = "imperial";
@@ -60,7 +63,8 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
     const value = parseCanonicalValue(el.dataset.v);
     if (!unit || value === null) continue;
     if (el.dataset.m === undefined) el.dataset.m = el.textContent ?? "";
-    el.textContent = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
+    const next = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
+    if (el.textContent !== next) el.textContent = next;
   }
 }
 
