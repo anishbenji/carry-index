@@ -313,9 +313,14 @@ form-action 'none'; frame-ancestors 'none'
   together), and the build refuses any script chunk other than `controls` and `listing`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The drawings have new measures, not N2 budgets and pending the owner's confirmation: two
-  size-limit rows hold all of them together under 225 kB, and the root `size-limit-each-file` key (read by
-  `packages/checks/src/edge.ts`, because size-limit can only sum the files a glob matches) holds each drawing on its
-  own under 28.5 kB. Each limit sits just above today's compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11.
+  size-limit rows hold the front and side views together under 225 kB, and the root `size-limit-each-file` key (read
+  by `packages/checks/src/edge.ts`, because size-limit can only sum the files a glob matches) holds each front and side
+  view on its own under 28.5 kB, as measured when only those views shipped. The back and ¾ views have their own new
+  measures, for the owner to confirm: under 440 kB together and 65 kB each (today 436,136 B and, for the largest,
+  `slite` back, 64,722 B). Each limit sits just above the compacted size at the largest of gzip 8 and 9 and Brotli 4
+  and 11. The back and ¾ files load lazily, only once a card's views switch shows them: their `<img>` tags are
+  `loading="lazy"` inside a pair hidden until the switch is on, and `e2e/listing-content.spec.ts` checks that loading
+  and scrolling the listing fetches none of them and that turning a card's switch on fetches its back view.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
   canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every
