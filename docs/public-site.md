@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with counts and "What's on this page", the two fabric families, the weight-against-volume chart, one spec-sheet card per model (sketches, spec grid, builds), the full comparison table of every listed build, and the makers |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date and revision, intro, counts, price range, "What's on this page", the left-out bags and jump links to the cards; the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side}.svg` | same path | The committed line drawings the cards show, cleaned by the build |
@@ -35,10 +35,10 @@ The fabric notes, glossary, about and sources pages carry a plain page nav until
 ## Data
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
-(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level); today's pages read it as the
-narrower `CatalogueExport`, where a build is a `Bag` (`slug`, `name`, `brand`, `weightGrams`, `capacityLitres`,
-`fabric`) and a bag page is a model's slug, name and maker plus its builds. The other fields are there for the
-listing and bag-page slices and are not rendered yet.
+(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
+(`ListingPage` takes the section, the listed `PublicModel`s and the references); bag pages still read a model as the
+narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `name`, `brand`, `weightGrams`,
+`capacityLitres`, `fabric`) until the bag-page slice.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -93,6 +93,18 @@ fabric family notes) is in `src/pages.tsx`.
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
+- `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
+  centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
+  outbound links' names, each build class's grams-per-litre range for the chart lede, the ULTRA build count and
+  "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
+  model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
+  again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
+  sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
+- A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;
+  CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
+  (`data-bp`) and the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
+  shows at once. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
+  drawn by its published height, with height, width and depth lines from the card's builds.
 - `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
   equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
   dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
@@ -106,8 +118,9 @@ fabric family notes) is in `src/pages.tsx`.
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
-  and `data-v`; cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`, `data-fabric` (and
-  `data-model`) inside `data-list="builds"`; the comparison table has `data-sortable`, `data-sort-key` and
+  and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`,
+  `data-fabric`, `data-price`, `data-gpl`, `data-class` (and `data-model`) inside `data-list="builds"`; table rows
+  carry `data-class` too; the comparison table has `data-sortable`, `data-sort-key` and
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the site nav
   (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About, Sources) and the theme and
@@ -116,7 +129,8 @@ fabric family notes) is in `src/pages.tsx`.
 ## Drawings
 
 `src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
-`build/drawings.ts` reads the front and side views (a file over 1 MB stops the build unread), drops the `<metadata>`
+`build/drawings.ts` reads the front and side views, and the back and ¾ (`iso`) views where the set has them (a file
+over 1 MB stops the build unread), drops the `<metadata>`
 element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
 allow-list that fails closed (`ALLOWED`): the 11 elements and, per element, the attributes the 61 committed sketches
 use, each with a value rule (numbers, colours, keywords, `matrix(…)`/`translate(…)` of numbers, the SVG namespace,
@@ -129,7 +143,7 @@ other command, finer numbers, a misplaced comma or a separator other than SVG pa
 form would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the
 output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
 2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the committed one by less than a 0.003 px move of it does
-(single-precision rounding of the relative steps). The listing's cards load them lazily; a bag page's sketch
+(single-precision rounding of the relative steps). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
 is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
@@ -237,7 +251,10 @@ contract shared with the v29 page templates:
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
   interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
-  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, filters by `data-maker` and `data-fabric`,
+  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, capacity, price
+  (`data-price`, offered only when every listed price is in one currency) and grams per litre (`data-gpl`), filters by
+  `data-maker`, `data-fabric` and the build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
+  pressed showing every class; cards and table rows by `data-class`),
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
   so it counts packs), and adds keyboard-accessible column sorting with
   `aria-sort` to `<table data-sortable>`. A header clicked while the island loads is sorted once it mounts. A column

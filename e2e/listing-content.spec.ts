@@ -1,0 +1,122 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+/**
+ * The listing's full cards (listing content slice) on the built site, in every project (light and dark, desktop and
+ * phone): a keyboard walk through a multi-build card's build switch and views switch, sort and filter, no console
+ * error, and no layout shift when the listing island loads.
+ */
+
+const LISTING = "/uhmwpe-backpacks";
+
+async function watch(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || /content security policy/i.test(message.text())) problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  return problems;
+}
+
+/** The element with focus, described by what the walk checks. */
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement;
+    return el instanceof HTMLInputElement
+      ? { kind: el.type, name: el.name, value: el.value, card: el.closest(".card")?.id ?? "" }
+      : { kind: el?.tagName ?? "", name: "", value: "", card: el?.closest(".card")?.id ?? "" };
+  });
+
+test("the keyboard operates a multi-build card's build switch and its views switch, and both announce their state", async ({
+  page,
+}) => {
+  const problems = await watch(page);
+  await page.goto(LISTING);
+  const card = page.locator(".card:has(.bsw)").first();
+  const id = (await card.getAttribute("id")) ?? "";
+  await card.locator(".card-link").focus();
+
+  // Tab to the build switch: one tab stop, on the checked (first) build.
+  let at = await focused(page);
+  for (let i = 0; i < 6 && at.kind !== "radio"; i++) {
+    await page.keyboard.press("Tab");
+    at = await focused(page);
+  }
+  expect(at).toMatchObject({ kind: "radio", value: "1", card: id });
+  const radios = card.getByRole("radio");
+  await expect(radios.first()).toBeChecked();
+  await expect(card.locator(".bp").first()).toBeVisible();
+
+  // An arrow key chooses the next build: its pane, price and maker link show, the first build's hide.
+  await page.keyboard.press("ArrowRight");
+  await expect(radios.nth(1)).toBeChecked();
+  await expect(radios.first()).not.toBeChecked();
+  await expect(card.locator('.bp[data-bp="2"]')).toBeVisible();
+  await expect(card.locator('.bp[data-bp="1"]')).toBeHidden();
+  await expect(card.locator('.buy[data-bp="1"]')).toBeHidden();
+  const name = await radios.nth(1).getAttribute("value");
+  expect(name).toBe("2");
+
+  // On to the views switch: a checkbox that swaps front and side for back and three-quarter.
+  for (let i = 0; i < 6 && at.kind !== "checkbox"; i++) {
+    await page.keyboard.press("Tab");
+    at = await focused(page);
+  }
+  expect(at).toMatchObject({ kind: "checkbox", card: id });
+  const views = card.getByRole("checkbox", { name: "Back & ¾ views" });
+  await expect(views).not.toBeChecked();
+  await expect(card.locator(".v-fs")).toBeVisible();
+  await expect(card.locator(".v-bi")).toBeHidden();
+  await page.keyboard.press("Space");
+  await expect(views).toBeChecked();
+  await expect(card.locator(".v-bi")).toBeVisible();
+  await expect(card.locator(".v-fs")).toBeHidden();
+  await expect(card.getByRole("img", { name: /back view$/ })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("sort by price and the build-class chips work on the cards and the table", async ({ page }) => {
+  const problems = await watch(page);
+  await page.goto(LISTING);
+  const sort = page.locator("[data-sort-select]");
+  await sort.focus();
+  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await sort.selectOption("price-asc");
+  const prices = await page
+    .locator("[data-list='builds'] > li:not([hidden])")
+    .evaluateAll((cards) => cards.map((c) => Number(c.getAttribute("data-price"))));
+  expect(prices.length).toBeGreaterThan(1);
+  expect(prices).toEqual([...prices].sort((a, b) => a - b));
+
+  const chip = page.locator("[data-filter-class]").first();
+  const cls = (await chip.getAttribute("data-filter-class")) ?? "";
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  const shown = await page
+    .locator("[data-list='builds'] > li:not([hidden])")
+    .evaluateAll((cards) => cards.map((c) => c.getAttribute("data-class")));
+  expect(shown.length).toBeGreaterThan(0);
+  expect(new Set(shown)).toEqual(new Set([cls]));
+  const rows = await page
+    .locator("#table tbody tr:not([hidden])")
+    .evaluateAll((trs) => trs.map((tr) => tr.getAttribute("data-class")));
+  expect(new Set(rows)).toEqual(new Set([cls]));
+  await expect(page.locator("[data-listing-status]")).toContainText(`Showing ${shown.length} of`);
+  expect(problems).toEqual([]);
+});
+
+test("loading the listing island shifts no layout", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { cjShift: number }).cjShift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+        if (!entry.hadRecentInput) (window as unknown as { cjShift: number }).cjShift += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto(LISTING, { waitUntil: "load" });
+  await page.locator("[data-sort-select]").focus();
+  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
+});
