@@ -1,8 +1,8 @@
 import type { Bag, CatalogueExport, CatalogueModel, Fabric } from "@cj/schema";
 import { bagSchema } from "@cj/schema";
-import { parse } from "yaml";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
+import { InputError, readYaml, zodProblems } from "./input-errors.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
 // keys a `Bag` is made from, plus what decides the section listing (a model's category, a material's section
@@ -61,20 +61,14 @@ const FAMILIES: Readonly<Record<string, Fabric>> = {
 export function fabricOf(id: string, material: { fibre?: string | undefined; family?: string | undefined }): Fabric {
   if (material.fibre?.toUpperCase() === "UHMWPE") return "uhmwpe";
   const fabric = FAMILIES[material.family?.toLowerCase() ?? ""];
-  if (!fabric) throw new Error(`material ${id} maps to no listed fabric`);
+  if (!fabric) throw new InputError(`material ${id} maps to no listed fabric`);
   return fabric;
 }
 
 /** Parses and validates one file; a YAML syntax error or a schema failure throws, naming the file. */
 function parseYaml<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
-  let doc: unknown;
-  try {
-    doc = parse(text);
-  } catch (error) {
-    throw new Error(`${path}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
-  }
-  const result = schema.safeParse(doc);
-  if (!result.success) throw new Error(`${path}: ${result.error.message}`);
+  const result = schema.safeParse(readYaml(path, text));
+  if (!result.success) throw new InputError(`${path}: ${zodProblems(result.error)}`);
   return result.data;
 }
 
@@ -123,12 +117,12 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
     const file = parseYaml(modelFile, path, text);
     const { id: slug, label: name } = file.model;
     if (!bagSchema.shape.slug.safeParse(slug).success) {
-      throw new Error(`${path}: model slug ${JSON.stringify(slug)} is not lowercase kebab-case`);
+      throw new InputError(`${path}: model slug ${JSON.stringify(slug)} is not lowercase kebab-case`);
     }
-    if (seen.has(slug)) throw new Error(`${path}: model ${slug} appears twice`);
+    if (seen.has(slug)) throw new InputError(`${path}: model ${slug} appears twice`);
     seen.add(slug);
     const brand = brands[file.model.brand]?.name;
-    if (!brand) throw new Error(`${path}: maker ${file.model.brand} is not in data/brands.yaml`);
+    if (!brand) throw new InputError(`${path}: maker ${file.model.brand} is not in data/brands.yaml`);
     const listed: Bag[] = [];
     const builds = file.variants
       .filter((variant) => variant.record !== "comparison")
@@ -137,12 +131,12 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
           (variant.fabric?.shell ?? []).map((id) => {
             const material = materials[id];
             if (!material)
-              throw new Error(`${path}: build ${variant.id}: material ${id} is not in data/materials.yaml`);
+              throw new InputError(`${path}: build ${variant.id}: material ${id} is not in data/materials.yaml`);
             return fabricOf(id, material);
           }),
         );
         if (fabrics.size > 1) {
-          throw new Error(
+          throw new InputError(
             `${path}: build ${variant.id}: shell ${variant.fabric?.shell.join(", ")} maps to ${[...fabrics].join(", ")}`,
           );
         }
@@ -154,7 +148,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
           capacityLitres: variant.volume_l,
           fabric: [...fabrics][0],
         });
-        if (!result.success) throw new Error(`${path}: build ${variant.id}: ${result.error.message}`);
+        if (!result.success) throw new InputError(`${path}: build ${variant.id}: ${zodProblems(result.error)}`);
         const shell = variant.fabric?.shell ?? [];
         const inSection =
           rule !== undefined &&
@@ -164,7 +158,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
         if (inSection) listed.push(result.data);
         return result.data;
       });
-    if (builds.length === 0) throw new Error(`${path}: model ${slug} has no listed build`);
+    if (builds.length === 0) throw new InputError(`${path}: model ${slug} has no listed build`);
     return { model: { slug, name, brand, builds }, listed };
   });
   return models.sort((a, b) => byCodeUnit(a.model.brand, b.model.brand) || byCodeUnit(a.model.name, b.model.name));

@@ -599,7 +599,8 @@ export function loadDrawings(
         text = compactDrawing(cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing")));
         set[view] = { src: `/${file}`, ...viewBoxSize(text) };
       } catch (error) {
-        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+        // The file and the reason only: no cause chain in a public build log (35 r9).
+        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
       }
       files.set(file, text);
     }

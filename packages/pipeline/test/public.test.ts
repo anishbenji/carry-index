@@ -1232,6 +1232,104 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
   }, 30_000);
 });
 
+describe("errors from repository input name the file, a kind and a place, nothing else (35 r9, P1)", () => {
+  function repoWith(patch: Record<string, string>): { root: string; done: () => void } {
+    const root = mkdtempSync(join(tmpdir(), "cj-public-errors-"));
+    const files: Record<string, string> = {
+      "data/brands.yaml": BRANDS,
+      "data/materials.yaml": MATERIALS,
+      "data/sources.yaml": SOURCES,
+      "data/sections/uhmwpe-backpacks.yaml": SECTION,
+      "data/bags/example/example-pack-30l.yaml": MODEL,
+      "drawings/example/sketch/example-sketch-front.svg": "<svg/>",
+      ...patch,
+    };
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(join(root, path, ".."), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    return { root, done: () => rmSync(root, { recursive: true, force: true }) };
+  }
+  const failure = (run: () => unknown): Error => {
+    try {
+      run();
+    } catch (error) {
+      return error as Error;
+    }
+    throw new Error("expected a failure");
+  };
+  const PRIVATE = "https://private.example/CJ-CANARY-signed?token=CJ-CANARY-grant";
+
+  it("reports a YAML syntax error by its code, line and column, never the parser's message or the text", () => {
+    const broken = `${SOURCES}private-entry:\n  url: ${PRIVATE}\n  kind: review\n  publisher: [unclosed\n`;
+    const { root, done } = repoWith({ "data/sources.yaml": broken });
+    try {
+      const error = failure(() => readPublicExport(root));
+      expect(error.message).toMatch(/^data\/sources\.yaml: YAML [A-Z_]+ at line \d+, column \d+$/);
+      expect(error.message).not.toContain("CJ-CANARY");
+      expect(error.cause).toBeUndefined();
+    } finally {
+      done();
+    }
+  });
+
+  it("reports a schema failure by field and issue code, never Zod's message or the value", () => {
+    const { root, done } = repoWith({
+      "data/sources.yaml": `${SOURCES}bad-entry:\n  url: 42\n  kind: [CJ-CANARY-kind]\n  publisher: x\n`,
+    });
+    try {
+      const error = failure(() => readPublicExport(root));
+      expect(error.message).toBe("data/sources.yaml: bad-entry.url: invalid_type; bad-entry.kind: invalid_type");
+      expect(error.cause).toBeUndefined();
+    } finally {
+      done();
+    }
+  });
+
+  it("never prints a price amount in its own messages", () => {
+    const text = MODEL.replace("    amount: 249.99\n", "    amount: 249.995\n");
+    const { root, done } = repoWith({ "data/bags/example/example-pack-30l.yaml": text });
+    try {
+      const error = failure(() => readPublicExport(root));
+      expect(error.message).toContain("price.amount has more than two decimals");
+      expect(error.message).not.toContain("249");
+    } finally {
+      done();
+    }
+  });
+
+  it("the export command prints only that line: no stack, no cause, no excerpt", async () => {
+    const { runExport } = await import("../src/cli/run-export.ts");
+    const broken = `${SOURCES}private-entry:\n  url: ${PRIVATE}\n  publisher: [unclosed\n`;
+    const { root, done } = repoWith({ "data/sources.yaml": broken });
+    const out = mkdtempSync(join(tmpdir(), "cj-export-out-"));
+    try {
+      const lines: string[] = [];
+      const code = runExport(root, [join(out, "export.json")], {
+        log: (l) => lines.push(l),
+        error: (l) => lines.push(l),
+      });
+      expect(code).toBe(1);
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatch(/^catalogue export: data\/sources\.yaml: YAML [A-Z_]+ at line \d+, column \d+$/);
+    } finally {
+      done();
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it("the export command names only the kind of an unexpected error", async () => {
+    const { runExport } = await import("../src/cli/run-export.ts");
+    const lines: string[] = [];
+    const code = runExport("/nonexistent-cj-root", ["/nonexistent-cj-out/x.json"], {
+      log: (l) => lines.push(l),
+      error: (l) => lines.push(l),
+    });
+    expect(code).toBe(1);
+    expect(lines).toEqual(["catalogue export: failed (Error); run it locally for details"]);
+  });
+});
+
 describe("readPublicExport on the repository's data", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const catalogue = readPublicExport(repo);

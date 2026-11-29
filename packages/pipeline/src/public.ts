@@ -1,10 +1,10 @@
 import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, ReferenceRef, SourceRef } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
-import { parse } from "yaml";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH } from "./catalogue.ts";
+import { InputError, readYaml, zodProblems } from "./input-errors.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -125,20 +125,12 @@ export interface PublicInput extends CatalogueInput {
   drawings: ReadonlySet<string>;
 }
 
-/** Zod's issues as `field.path: message`, joined, so a failure names the field. */
-function issues(error: z.ZodError): string {
-  return error.issues.map((issue) => `${issue.path.join(".") || "(top)"}: ${issue.message}`).join("; ");
-}
+/** Zod's issues as `field.path: code`, joined: the place and kind, never the message or value (35 r9). */
+const issues = zodProblems;
 
 function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
-  let doc: unknown;
-  try {
-    doc = parse(text);
-  } catch (error) {
-    throw new Error(`${path}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
-  }
-  const result = schema.safeParse(doc);
-  if (!result.success) throw new Error(`${path}: ${issues(result.error)}`);
+  const result = schema.safeParse(readYaml(path, text));
+  if (!result.success) throw new InputError(`${path}: ${issues(result.error)}`);
   return result.data;
 }
 
@@ -212,15 +204,16 @@ const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"])
 function assertPublicText(value: unknown, where: string): void {
   const visit = (node: unknown, path: string, prose: boolean): void => {
     if (typeof node === "string") {
-      if (INTERNAL_NAME.test(node)) throw new Error(`${where}: ${path}: exported text names the internal project name`);
-      if (EMAIL.test(node)) throw new Error(`${where}: ${path}: exported text holds an email address`);
+      if (INTERNAL_NAME.test(node))
+        throw new InputError(`${where}: ${path}: exported text names the internal project name`);
+      if (EMAIL.test(node)) throw new InputError(`${where}: ${path}: exported text holds an email address`);
       if (!prose) return;
       if (node.split(SENTENCE_BREAK).some((part, i) => i % 2 === 0 && isWithheld(part))) {
-        throw new Error(
+        throw new InputError(
           `${where}: ${path}: exported text has a first-person sentence not on the allow-list (it may speak of what the owner owns)`,
         );
       }
-      if (CURRENCY_AMOUNT.test(node)) throw new Error(`${where}: ${path}: exported text holds a currency amount`);
+      if (CURRENCY_AMOUNT.test(node)) throw new InputError(`${where}: ${path}: exported text holds a currency amount`);
       return;
     }
     if (Array.isArray(node)) {
@@ -287,7 +280,7 @@ export function rankBuilds(
 /** A whole number of millimetres from centimetres, or an error naming the field when it is not one. */
 function millimetres(cm: number, where: string): number {
   const mm = cm * 10;
-  if (Math.abs(mm - Math.round(mm)) > 1e-6) throw new Error(`${where} ${cm} is not a whole number of millimetres`);
+  if (Math.abs(mm - Math.round(mm)) > 1e-6) throw new InputError(`${where} ${cm} is not a whole number of millimetres`);
   return Math.round(mm);
 }
 
@@ -309,12 +302,13 @@ class Context {
   /** A source by id, as a public reference; stops when it is not on file, has no https URL or is the owner's bag. */
   ref(id: string, where: string): ReferenceRef {
     const source = this.sources[id];
-    if (!source) throw new Error(`${where}: source ${id} is not in ${SOURCES_PATH}`);
-    if (source.kind === "own") throw new Error(`${where}: source ${id} is the owner's own bag, never cited publicly`);
+    if (!source) throw new InputError(`${where}: source ${id} is not in ${SOURCES_PATH}`);
+    if (source.kind === "own")
+      throw new InputError(`${where}: source ${id} is the owner's own bag, never cited publicly`);
     const url = httpsUrl.safeParse(source.url);
-    if (!url.success) throw new Error(`${SOURCES_PATH}: ${id}.url: ${issues(url.error)}`);
+    if (!url.success) throw new InputError(`${SOURCES_PATH}: ${id}.url: ${issues(url.error)}`);
     const kind = referenceKind.safeParse(source.kind);
-    if (!kind.success) throw new Error(`${SOURCES_PATH}: ${id}.kind: ${issues(kind.error)}`);
+    if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${id}.kind: ${issues(kind.error)}`);
     return { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
   }
 
@@ -360,14 +354,15 @@ function buildOf(
   rank: PublicBuild["rank"],
 ): PublicBuild {
   const variant = file.data.variants.find((v) => v.id === bag.slug);
-  if (!variant) throw new Error(`${file.path}: build ${bag.slug} is missing`);
+  if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
   const where = `${file.path}: build ${variant.id}`;
   for (const check of variant.checks ?? []) {
-    if (!ctx.sources[check.source]) throw new Error(`${where}: check source ${check.source} is not in ${SOURCES_PATH}`);
+    if (!ctx.sources[check.source])
+      throw new InputError(`${where}: check source ${check.source} is not in ${SOURCES_PATH}`);
   }
   const price = variant.price ?? undefined;
   if (price && Math.abs(price.amount * 100 - Math.round(price.amount * 100)) > 1e-6) {
-    throw new Error(`${where}: price.amount ${price.amount} has more than two decimals`);
+    throw new InputError(`${where}: price.amount has more than two decimals`);
   }
   const dims = variant.dims_cm ?? undefined;
   // A value is shown with the latest check that covers it; one that no check from a public source covers is left
@@ -410,7 +405,7 @@ function buildOf(
     ),
     shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
       const material = materials[id];
-      if (!material?.family) throw new Error(`${where}: material ${id} has no family in ${MATERIALS_PATH}`);
+      if (!material?.family) throw new InputError(`${where}: material ${id} has no family in ${MATERIALS_PATH}`);
       return { style: material.name, family: material.family };
     }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
@@ -437,7 +432,7 @@ function buildOf(
       })),
   };
   const result = buildSchema.safeParse(build);
-  if (!result.success) throw new Error(`${where}: ${issues(result.error)}`);
+  if (!result.success) throw new InputError(`${where}: ${issues(result.error)}`);
   return result.data;
 }
 
@@ -474,7 +469,7 @@ function modelOf(
     const where = `${path}: maker statement ${feature.id}`;
     // A statement is shown once for the whole model, so it must hold for every build the model exports.
     const uncovered = builds.filter((b) => !feature.applies_to.includes(b.slug)).map((b) => b.slug);
-    if (uncovered.length > 0) throw new Error(`${where}: applies_to does not cover build ${uncovered.join(", ")}`);
+    if (uncovered.length > 0) throw new InputError(`${where}: applies_to does not cover build ${uncovered.join(", ")}`);
     const sources = [...new Set(feature.sources)].map((id) => ctx.ref(id, where));
     const text = ctx.text(feature.text, path, `features[${feature.id}].text`);
     if (text === null) continue;
@@ -495,7 +490,7 @@ function modelOf(
     builds,
   };
   const result = modelSchema.safeParse(model);
-  if (!result.success) throw new Error(`${path}: ${issues(result.error)}`);
+  if (!result.success) throw new InputError(`${path}: ${issues(result.error)}`);
   assertPublicText(result.data, path);
   return result.data;
 }
@@ -513,7 +508,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const ctx = new Context(sources, onWithheld);
 
   const scope = ctx.text(section.scope_note, SECTION_PATH, "scope_note");
-  if (scope === null) throw new Error(`${SECTION_PATH}: scope_note: nothing is left once ownership is left out`);
+  if (scope === null) throw new InputError(`${SECTION_PATH}: scope_note: nothing is left once ownership is left out`);
   const intro = {
     scope,
     tests: (section.rule.tests ?? []).flatMap((t, i) => ctx.text(t, SECTION_PATH, `rule.tests[${i}]`) ?? []),
@@ -534,7 +529,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const listed = base.listing.flatMap((m) => m.builds);
   const slugs = new Set<string>();
   for (const bag of base.models.flatMap((m) => m.builds)) {
-    if (slugs.has(bag.slug)) throw new Error(`catalogue export: build ${bag.slug} appears in two models`);
+    if (slugs.has(bag.slug)) throw new InputError(`catalogue export: build ${bag.slug} appears in two models`);
     slugs.add(bag.slug);
   }
   const ranks = rankBuilds(
@@ -543,7 +538,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const models = base.models.map((m) => {
     const file = files.get(m.slug);
-    if (!file) throw new Error(`catalogue export: model ${m.slug} has no file`);
+    if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
     const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, ranks.get(bag.slug) ?? null));
     return modelOf(ctx, file, m, builds, input.drawings);
   });
@@ -571,7 +566,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     priceRanges: [...ranges.values()].sort((a, b) => byCodeUnit(a.currency, b.currency)),
   };
   const checkedSection = sectionSchema.safeParse(sectionOut);
-  if (!checkedSection.success) throw new Error(`${SECTION_PATH}: ${issues(checkedSection.error)}`);
+  if (!checkedSection.success) throw new InputError(`${SECTION_PATH}: ${issues(checkedSection.error)}`);
   assertPublicText(checkedSection.data, SECTION_PATH);
 
   const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
@@ -583,7 +578,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     .filter(([, brand]) => exportedBrands.has(brand.name))
     .map(([id, brand]) => {
       const url = httpsUrl.safeParse(brand.site);
-      if (!url.success) throw new Error(`${BRANDS_PATH}: ${id}.site: ${issues(url.error)}`);
+      if (!url.success) throw new InputError(`${BRANDS_PATH}: ${id}.site: ${issues(url.error)}`);
       return { name: brand.name, url: url.data };
     });
   const references = {
@@ -598,7 +593,8 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
       .sort(byName),
   };
   const checkedReferences = referencesSchema.safeParse(references);
-  if (!checkedReferences.success) throw new Error(`catalogue export: references: ${issues(checkedReferences.error)}`);
+  if (!checkedReferences.success)
+    throw new InputError(`catalogue export: references: ${issues(checkedReferences.error)}`);
   assertPublicText(checkedReferences.data, "catalogue export: references");
 
   return publicCatalogueSchema.parse({
