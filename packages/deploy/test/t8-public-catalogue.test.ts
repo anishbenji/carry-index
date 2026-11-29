@@ -172,6 +172,25 @@ describe("T8 check 1: the full public catalogue export", () => {
     expect(neverPublicFields(widened)).toEqual([{ path, rule: "never-public-name" }]);
   });
 
+  // Added with the owner's approval (29 Nov 2026): owned marks and the owner's own notes.
+  test.each([
+    ["owned", "sample.owned"],
+    ["ownedUnit", "sample.ownedUnit"],
+    ["owned_units", "sample.owned_units"],
+    ["observation", "sample.observation"],
+    ["observations", "sample.observations"],
+    ["myNote", "sample.myNote"],
+    ["my_notes", "sample.my_notes"],
+    ["personalNote", "sample.personalNote"],
+  ])("T8 an ownership field named %s added to the public catalogue is refused as never-public", (key, path) => {
+    const widened = { sample: publicCatalogueSchema.extend({ [key]: z.string() }) };
+    expect(neverPublicFields(widened)).toEqual([{ path, rule: "never-public-name" }]);
+  });
+
+  test("T8 the public catalogue's own keys stay clear of the ownership names", () => {
+    expect(neverPublicFields(module)).toEqual([]);
+  });
+
   test("T8 the never-public list keeps every name it had", () => {
     for (const name of [
       "purchase",
