@@ -35,12 +35,24 @@ const tests = {
     recordResult(st, offSite, TODAY);
     assert.equal(st.fails, 2);
     assert.equal(st.nextRetry, '2026-12-01');
-    assert.match(st.lastError, /not on the airline's own https site: https:\/\/baggage-guide\.test\/example-air/);
-    assert.match(st.lastError, /HTTP 404/);
+    assert.equal(st.lastError, 'HTTP 404');
+    assert.equal(st.offSite, 'https://baggage-guide.test/example-air', 'the page found is kept as its own diagnostic');
     assert.equal(st.kind, 'moved');
     assert.equal(st.ok, '2026-10-30', 'no check date for a page nothing verified');
     assert.equal(st.url, SRC, 'the off-site page is not remembered');
     assert.ok(!st.repair);
+  },
+
+  'the off-site URL never decides the failure kind'() {
+    const st = {};
+    recordResult(st, { ...offSite, url: 'https://baggage-guide.test/Baggage-Policy.PDF', errors: ['static: HTTP 503'] }, TODAY);
+    assert.equal(st.kind, 'other'); assert.ok(!st.repair, 'retries go on'); assert.equal(st.nextRetry, '2026-11-30');
+    assert.ok(!/PDF/.test(st.lastError)); assert.equal(st.offSite, 'https://baggage-guide.test/Baggage-Policy.PDF');
+    const st2 = {};
+    recordResult(st2, { ...offSite, url: 'https://blocked-automated.test/does-not-resolve', errors: [] }, TODAY);
+    assert.equal(st2.kind, 'other'); assert.ok(!st2.repair);
+    recordResult(st2, { verdict: 'CONFIRMED', url: SRC, mode: 'static' }, TODAY);
+    assert.ok(!('offSite' in st2), 'cleared by a success');
   },
 
   'off-site pages for three days send the airline to the repair queue'() {

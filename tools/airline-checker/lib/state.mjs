@@ -11,18 +11,20 @@ export const isBlockedError = e => /blocked automated|refused the connection|HTT
 export function recordResult(st, r, today) {
   st.last = today;
   if (r.verdict === 'FAILED' || r.offSite) {
-    const errors = [...(r.offSite ? [`${r.mode}: page found is not on the airline's own https site: ${r.url}`] : []), ...(r.errors || [])];
+    // the kind comes from the loader's own errors only; the off-site page is kept apart, as offSite
+    const loaderErrors = [...new Set((r.errors || []).map(e => e.replace(/^[\w-]+: /, '')))].slice(0, 4).join(' | ');
     st.fails = (st.fails || 0) + 1;
-    st.lastError = [...new Set(errors.map(e => e.replace(/^[\w-]+: /, '')))].slice(0, 4).join(' | ');
-    st.kind = isBlockedError(st.lastError) ? 'blocked' : /PDF/.test(st.lastError) ? 'pdf'
-      : /does not resolve/.test(st.lastError) ? 'gone' : /HTTP 404|HTTP 410/.test(st.lastError) ? 'moved'
-      : /no sizes found/.test(st.lastError) ? 'unread' : 'other';
+    st.lastError = loaderErrors || (r.offSite ? "page found is not on the airline's own https site" : '');
+    if (r.offSite) st.offSite = r.url; else delete st.offSite;
+    st.kind = isBlockedError(loaderErrors) ? 'blocked' : /PDF/.test(loaderErrors) ? 'pdf'
+      : /does not resolve/.test(loaderErrors) ? 'gone' : /HTTP 404|HTTP 410/.test(loaderErrors) ? 'moved'
+      : /no sizes found/.test(loaderErrors) ? 'unread' : 'other';
     if (st.fails >= 3 || ['blocked', 'pdf', 'gone'].includes(st.kind)) { st.repair = true; delete st.nextRetry; }   // retrying won't help these
     else st.nextRetry = addDaysFrom(today, BACKOFF_DAYS[st.fails - 1]);
     return;
   }
   Object.assign(st, { fails: 0, ok: today, mode: r.mode, url: r.url });
-  delete st.nextRetry; delete st.repair; delete st.lastError; delete st.kind;
+  delete st.nextRetry; delete st.repair; delete st.lastError; delete st.kind; delete st.offSite;
 }
 
 /* The reports/pending.json entry for a CHANGED result; offSite marks a page off the airline's site,

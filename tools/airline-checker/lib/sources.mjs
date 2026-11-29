@@ -1,31 +1,25 @@
 /* Which pages count as an airline's own page, and loading that stays on the airline's site.
 
-   A page counts as a source only when it is served over https: from the same registrable site as
-   the airline's recorded source (siteOf in lib/search.mjs), on a named host (no IP address,
-   no localhost, no port). When the recorded source is on a shared host that serves many
-   customers (SHARED_HOSTS, e.g. a help-desk service), only its exact hostname counts.
+   A page counts as a source only when it is served over https: on a named host (no IP address,
+   no localhost, no port, no login) that is the recorded source's own hostname or a subdomain of
+   it, ignoring one leading "www." on either side. Nothing is inferred from domain names: a
+   sibling subdomain or the parent domain of the recorded host does not count, so a source on
+   help.airline.com does not vouch for www.airline.com, nor one tenant of a shared help-desk host
+   for another. Those pages go to pending for the owner.
    Every route to a page is held to this: the recorded URL and its redirects, the sitemap and the
    search fallback. A page that fails it is never verified: it becomes a pending result for review
    with apply.mjs. A candidate URL that fails it (sitemap entry, search hit) is never requested,
    and neither is a redirect target in the static load mode. In the browser modes a server
    redirect is followed by the browser itself, so a target off the site is requested once; the
-   checker then discards that page unread (nothing is clicked or extracted) and sends it to pending.
+   checker watches every main-frame navigation through the load and, once one leaves the site,
+   discards the page unread (nothing more is clicked, read or saved) and sends it to pending.
 
    The fetch function is injectable so the tests can feed canned responses (no network). */
 import { extract, compare } from './extract.mjs';
-import { siteOf } from './search.mjs';
 
 export const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const MAX_REDIRECTS = 10;
-// Hosts whose subdomains belong to different customers: a source on one of these must match exactly.
-export const SHARED_HOSTS = ['freshdesk.com', 'zendesk.com', 'helpscoutdocs.com', 'github.io', 'gitbook.io', 'notion.site',
-  'atlassian.net', 'intercom.help', 'helpjuice.com', 'document360.io', 'readme.io', 'my.site.com', 'force.com',
-  'sharepoint.com', 'blogspot.com', 'wordpress.com', 'wixsite.com', 'webflow.io', 'netlify.app', 'vercel.app',
-  'pages.dev', 'herokuapp.com', 'azurewebsites.net', 'cloudfront.net', 'amazonaws.com', 'hubspotpagebuilder.com',
-  'custhelp.com', 'zohodesk.com', 'freshservice.com', 'kustomer.help', 'helpshift.com', 'service-now.com', 'myshopify.com',
-  'web.app', 'firebaseapp.com', 'appspot.com', 'squarespace.com'];
-const bare = h => h.replace(/^www\d?\./, '');
-const onShared = h => SHARED_HOSTS.some(s => h === s || h.endsWith('.' + s));
+const noWww = h => h.toLowerCase().replace(/^www\./, '');
 
 export function ownPage(url, source) {
   let u;
@@ -33,11 +27,24 @@ export function ownPage(url, source) {
   if (u.protocol !== 'https:' || u.port || u.username || u.password) return false;
   const h = u.hostname;
   if (!h.includes('.') || h.endsWith('.') || h.startsWith('[') || /^[\d.]+$/.test(h) || /(^|\.)localhost$/.test(h)) return false;
-  try {
-    const src = bare(new URL(source).hostname);
-    if (onShared(src) || onShared(bare(h))) return bare(h) === src;
-    return siteOf(url) === siteOf(source);
-  } catch { return false; }
+  let src;
+  try { src = noWww(new URL(source).hostname); } catch { return false; }
+  const host = noWww(h);
+  return !!src && (host === src || host.endsWith('.' + src));
+}
+
+/* The page wording apply.mjs may reuse from a pending entry: only from an entry whose own page is
+   on the airline's own https site (entries written before off-site pages were marked included).
+   null: the entry gives no quote, and no units are read from it. */
+export function pendingQuote(entry, air) {
+  if (!entry || entry.offSite || !entry.url || !ownPage(entry.url, air.src)) return null;
+  return entry.context || '';
+}
+
+/* Search candidates for the repair search: always scoped to the airline's recorded source, never
+   to a remembered page; pages already tried are left out. search(name, scope) is searchPages. */
+export async function searchCandidates(a, tried, search) {
+  return (await search(a.n, a.src)).filter(u => !tried.includes(u)).map(url => ({ url, modes: ['static', 'browser-open'], via: 'search' }));
 }
 
 /* The source apply.mjs records when the owner accepts a pending entry. A page found off the
@@ -89,6 +96,81 @@ export async function loadStatic(url, source, { fetch: f = fetch, onSnap = () =>
     .replace(/&nbsp;|&#160;/g, ' ').replace(/&times;|&#215;/g, '×').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
   const b = blocked(title, text); if (b) throw new Error(b);
   return { text, finalUrl: got.url, status: r.status, title };
+}
+
+/* The browser load modes. Every main-frame navigation is watched for the whole load: the route
+   handler aborts one it sees going off the site, and the request and frame events catch server
+   redirects, which the browser follows without asking the route handler. Once the main frame is
+   on, or heading to, a page off the site, the load stops at the next step and returns that page
+   as off-site, before anything more is clicked, read or saved. browser: a Playwright browser. */
+const OFF = u => ({ text: '', finalUrl: u, status: 0, title: '', offSite: true });
+export async function loadBrowser(url, mode, source, { getBrowser, onSnap = () => {} }) {
+  if (!ownPage(url, source)) return OFF(url);
+  const b = await getBrowser();
+  const ctx = await b.newContext(mode === 'mobile'
+    ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', viewport: { width: 390, height: 844 }, locale: 'en-GB' }
+    : { userAgent: UA, viewport: { width: 1366, height: 900 }, locale: 'en-GB' });
+  const page = await ctx.newPage();
+  let away = null;   // the first main-frame destination off the airline's site
+  const watch = u => { if (!away && /^https?:/i.test(u) && !ownPage(u, source)) away = u; };
+  const isMain = req => { try { return req.isNavigationRequest() && req.frame() === page.mainFrame(); } catch { return false; } };
+  await page.route('**/*', route => {
+    const req = route.request();
+    if (isMain(req) && !ownPage(req.url(), source)) { watch(req.url()); return route.abort('blockedbyclient'); }
+    return route.continue();
+  });
+  page.on('request', req => { if (isMain(req)) watch(req.url()); });
+  page.on('framenavigated', f => { if (f === page.mainFrame()) watch(f.url()); });
+  const snap = { mode, url, title: '', text: '', shot: null };
+  onSnap(snap);
+  const left = () => { if (!away) return null; snap.title = ''; snap.text = ''; snap.shot = null; onSnap(null); return OFF(away); };
+  const capture = async () => { try { snap.url = page.url(); snap.title = await page.title();
+    snap.text = (await page.evaluate(() => document.body ? document.body.innerText : '')).replace(/\s+/g, ' ').slice(0, 800);
+    snap.shot = await page.screenshot({ type: 'jpeg', quality: 55 }); } catch {} };
+  try {
+    let resp;
+    try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); }
+    catch (e) {
+      if (left()) return left();
+      if (/Download is starting/.test(e.message)) throw new Error("source is a PDF or download; the checker can't read PDFs yet");
+      if (/ERR_HTTP2_PROTOCOL_ERROR|ERR_CONNECTION_RESET|ERR_EMPTY_RESPONSE/.test(e.message)) throw new Error(`site refused the connection (${e.message.match(/ERR_\w+/)[0]}), usually a block on automated visits`);
+      if (/ERR_NAME_NOT_RESOLVED/.test(e.message)) throw new Error('domain does not resolve (site gone or moved)');
+      throw e;
+    }
+    for (let r = resp && resp.request(); r; r = r.redirectedFrom()) watch(r.url());
+    watch(page.url());
+    if (left()) return left();
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+    if (left()) return left();
+    // cookie banners: take the privacy-preserving choice, never "accept all"
+    for (const re of [/reject all|decline|only (strictly )?necessary|necessary only|essential only|refuse/i, /^(close|dismiss)$/i]) {
+      const btn = page.getByRole('button', { name: re }).first();
+      if (await btn.isVisible().catch(() => false)) { await btn.click({ timeout: 3000 }).catch(() => {}); break; }
+    }
+    if (left()) return left();
+    if (mode !== 'browser') {   // open accordions / tabs that hide the numbers
+      const toggles = page.locator('[aria-expanded="false"]');
+      const n = Math.min(await toggles.count(), 40);
+      for (let i = 0; i < n; i++) { await toggles.nth(i).click({ timeout: 1500 }).catch(() => {}); if (left()) return left(); }
+      for (let y = 0; y < 6; y++) { await page.mouse.wheel(0, 1500); await page.waitForTimeout(300); if (left()) return left(); }
+    }
+    await page.waitForTimeout(1500);
+    watch(page.url());
+    if (left()) return left();
+    const text = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+    if (left()) return left();
+    await capture();
+    if (left()) return left();
+    const b = blocked(snap.title, text); if (b) throw new Error(b);
+    if (resp && resp.status() >= 400) throw new Error(`HTTP ${resp.status()}`);
+    return { text, finalUrl: page.url(), status: resp ? resp.status() : 0, title: snap.title };
+  } catch (e) {
+    if (left()) return left();
+    if (!snap.shot) await capture();
+    if (left()) return left();
+    throw e;
+  }
+  finally { await ctx.close(); }
 }
 
 /* Auto-repair: find the page again in the airline's sitemap. Only sitemaps on the airline's own

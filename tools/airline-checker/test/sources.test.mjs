@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 // the search fallback reads its keys when it loads: give it test keys, so a local search.config.json is never used
 process.env.GOOGLE_CSE_KEY = 'test-key';
 process.env.GOOGLE_CSE_CX = 'test-cx';
-const { ownPage, loadStatic, rediscover, tryPage, acceptSource, firstOwnResult, SHARED_HOSTS } = await import('../lib/sources.mjs');
+const { ownPage, loadStatic, loadBrowser, rediscover, tryPage, acceptSource, pendingQuote, searchCandidates, firstOwnResult } = await import('../lib/sources.mjs');
 const { searchPages } = await import('../lib/search.mjs');
 
 // synthetic airline on a reserved test domain
@@ -35,6 +35,37 @@ async function firstResult(candidates, f) {
   const { res, held } = await firstOwnResult([candidates.map(url => ({ url, modes: ['static', 'browser-open'] }))], tryStatic(f));
   return res || held;
 }
+// a stand-in for the Playwright browser: main-frame navigations, redirects the route handler never
+// sees (as in Playwright), and counters for page reads, clicks and screenshots
+function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm and 7 kg. Personal item 40 x 30 x 15 cm.', redirects = {}, toggles = 0, onIdle, onClick, gotoThrows = false } = {}) {
+  const log = { reads: 0, clicks: 0, shots: 0, closed: false, aborted: [] };
+  const on = { request: [], framenavigated: [] };
+  let route, cur = 'about:blank', last = null;
+  const frame = { url: () => cur };
+  const request = (u, from) => ({ url: () => u, isNavigationRequest: () => true, frame: () => frame, redirectedFrom: () => from });
+  const arrive = req => { last = req; cur = req.url(); on.framenavigated.forEach(f => f(frame)); };
+  // a main-frame navigation to u (through the route handler); a server redirect to `to` is followed without it
+  const navigate = async (u, to) => {
+    const req = request(u, null); on.request.forEach(f => f(req));
+    let aborted = false;
+    await route({ request: () => req, abort: async () => { aborted = true; log.aborted.push(u); }, continue: async () => {} });
+    if (aborted) return;
+    const target = to || redirects[u];
+    if (target) { const r2 = request(target, req); on.request.forEach(f => f(r2)); arrive(r2); } else arrive(req);
+  };
+  const api = { navigate };
+  const page = {
+    route: async (_, h) => { route = h; }, on: (ev, f) => on[ev]?.push(f), mainFrame: () => frame, url: () => cur,
+    goto: async u => { await navigate(u); if (gotoThrows) throw new Error('net::ERR_ABORTED'); return { status: () => 200, request: () => last }; },
+    waitForLoadState: async () => { await onIdle?.(api); },
+    getByRole: () => ({ first: () => ({ isVisible: async () => false, click: async () => {} }) }),
+    locator: () => ({ count: async () => toggles, nth: i => ({ click: async () => { log.clicks++; await onClick?.(i, api); } }) }),
+    mouse: { wheel: async () => {} }, waitForTimeout: async () => {},
+    evaluate: async () => { log.reads++; return text; }, title: async () => 'Baggage',
+    screenshot: async () => { log.shots++; return Buffer.from(''); },
+  };
+  return { log, newContext: async () => ({ newPage: async () => page, close: async () => { log.closed = true; } }) };
+}
 const pending = r => { assert.equal(r.verdict, 'CHANGED'); assert.equal(r.offSite, true); assert.match(r.missing[0], /not on the airline's own https site/); };
 
 const tests = {
@@ -54,8 +85,8 @@ const tests = {
     assert.ok(ownPage(LION, LION));
     assert.ok(ownPage('https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/1-other-article', LION));
     assert.ok(ownPage('https://www.lionairgroupsupport.freshdesk.com/en/support/x', LION), 'a leading www. is ignored');
-    for (const u of ['https://another-tenant.freshdesk.com/en/support/solutions/articles/1', 'https://freshdesk.com/en/x',
-      'https://sub.lionairgroupsupport.freshdesk.com/x'])
+    assert.ok(ownPage('https://help.lionairgroupsupport.freshdesk.com/x', LION), 'a subdomain of the recorded host');
+    for (const u of ['https://another-tenant.freshdesk.com/en/support/solutions/articles/1', 'https://freshdesk.com/en/x'])
       assert.equal(ownPage(u, LION), false, u);
     for (const [src, other] of [['https://airline.zendesk.com/hc/en-us/articles/1', 'https://other.zendesk.com/hc/en-us/articles/1'],
       ['https://airline.helpscoutdocs.com/article/1', 'https://other.helpscoutdocs.com/article/1'],
@@ -66,10 +97,26 @@ const tests = {
       assert.equal(ownPage(other, src), false, `${other} against ${src}`);
   },
 
-  'shared hosts include the multi-tenant help-desk and hosting services'() {
-    for (const h of ['freshdesk.com', 'zendesk.com', 'helpscoutdocs.com', 'github.io', 'custhelp.com', 'zohodesk.com', 'freshservice.com',
-      'kustomer.help', 'helpshift.com', 'service-now.com', 'myshopify.com', 'web.app', 'firebaseapp.com', 'appspot.com', 'squarespace.com'])
-      assert.ok(SHARED_HOSTS.includes(h), h);
+  'own page: the recorded host or a subdomain of it, nothing inferred'() {
+    const t = (u, src, want) => assert.equal(ownPage(u, src), want, `${u} against ${src}`);
+    t('https://airline.ne.jp/baggage', 'https://other.ne.jp/baggage', false);
+    t('https://other.ne.jp/baggage', 'https://www.airline.ne.jp/baggage', false);
+    t('https://x.co.uk/bags', 'https://y.co.uk/bags', false);
+    t('https://help.airline.com/bags', 'https://www.airline.com/baggage', true);
+    t('https://www.airline.com/baggage', 'https://airline.com/baggage', true);
+    t('https://airline.com/baggage', 'https://www.airline.com/baggage', true);
+    t('https://WWW.Airline.COM/baggage', 'https://www.airline.com/baggage', true);
+    t('https://www.airline.com/baggage', 'https://help.airline.com/bags', false);
+    t('https://airline.com/baggage', 'https://help.airline.com/bags', false);
+    t('https://shop.airline.com/x', 'https://help.airline.com/bags', false);
+    t('https://deep.help.airline.com/x', 'https://help.airline.com/bags', true);
+    t('https://notairline.com/x', 'https://www.airline.com/baggage', false);
+    t('https://airline.com.evil.test/x', 'https://www.airline.com/baggage', false);
+    t('https://www2.airline.com/x', 'https://www.airline.com/baggage', true);
+    t('https://www.airline.com/x', 'https://www2.airline.com/baggage', false);
+    t('https://www.airline.com:8443/x', 'https://www.airline.com/baggage', false);
+    t('https://192.168.1.1/x', 'https://192.168.1.1/baggage', false);
+    t('https://localhost/x', 'https://localhost/baggage', false);
   },
 
   async 'candidates: an own-site result beats an earlier off-site one, later routes run only when needed'() {
@@ -102,6 +149,61 @@ const tests = {
     const found = await rediscover(SRC, a.src, { fetch: f });
     assert.deepEqual(found, [own, off]);
     assert.deepEqual(calls, [sm, idx], 'stops after the sitemap with an own page');
+  },
+
+  'accept: a pending entry\'s quote is reused only when its own page is on the airline\'s site'() {
+    const air = { n: 'Example Air', src: SRC };
+    assert.equal(pendingQuote({ url: 'https://www.airline.example/en/cabin', context: 'up to 7 kg' }, air), 'up to 7 kg');
+    assert.equal(pendingQuote({ url: SRC }, air), '');
+    for (const e of [{ url: 'https://baggage-guide.test/x', context: '7 kg', offSite: true },
+      { url: 'https://baggage-guide.test/x', context: '7 kg' },        // written before entries were marked
+      { url: 'http://www.airline.example/cabin', context: '7 kg' },
+      { url: 'https://shop.airline.example/x', context: '7 kg', offSite: true }, { context: '7 kg' }])
+      assert.equal(pendingQuote(e, air), null, JSON.stringify(e));
+  },
+
+  async 'search: scoped to the recorded source, not a remembered page'() {
+    const seen = [];
+    const search = async (name, scope) => { seen.push([name, scope]); return ['https://www.airline.example/help/baggage', 'https://www.airline.example/remembered'] };
+    const got = await searchCandidates(a, ['https://www.airline.example/remembered', SRC], search);
+    assert.deepEqual(seen, [['Example Air', SRC]]);
+    assert.deepEqual(got, [{ url: 'https://www.airline.example/help/baggage', modes: ['static', 'browser-open'], via: 'search' }]);
+  },
+
+  async 'browser: an on-site page is read'() {
+    const fb = fakeBrowser({ toggles: 2 });
+    const page = await loadBrowser(SRC, 'browser-open', SRC, { getBrowser: async () => fb });
+    assert.equal(page.offSite, undefined); assert.equal(page.finalUrl, SRC); assert.match(page.text, /55 x 40 x 20 cm/);
+    assert.equal(fb.log.clicks, 2); assert.equal(fb.log.shots, 1); assert.ok(fb.log.closed);
+  },
+
+  async 'browser: a server redirect off the site at load is discarded unread'() {
+    const fb = fakeBrowser({ redirects: { [SRC]: 'http://192.168.1.1/cabin' }, toggles: 2 });
+    const page = await loadBrowser(SRC, 'browser-open', SRC, { getBrowser: async () => fb });
+    assert.equal(page.offSite, true); assert.equal(page.finalUrl, 'http://192.168.1.1/cabin');
+    assert.deepEqual([fb.log.reads, fb.log.clicks, fb.log.shots], [0, 0, 0]); assert.ok(fb.log.closed);
+  },
+
+  async 'browser: a navigation off the site after load is kept for pending, nothing read or clicked'() {
+    const fb = fakeBrowser({ toggles: 3, onIdle: api => api.navigate('https://baggage-guide.test/x') });
+    const page = await loadBrowser(SRC, 'browser-open', SRC, { getBrowser: async () => fb });
+    assert.equal(page.offSite, true); assert.equal(page.finalUrl, 'https://baggage-guide.test/x');
+    assert.ok(fb.log.aborted.includes('https://baggage-guide.test/x'), 'the navigation was aborted');
+    assert.deepEqual([fb.log.reads, fb.log.clicks, fb.log.shots], [0, 0, 0]);
+  },
+
+  async 'browser: a click that leads off the site through a redirect stops before reading or saving'() {
+    const fb = fakeBrowser({ toggles: 5, onClick: async (i, api) => { if (i === 1) await api.navigate('https://www.airline.example/next', 'https://baggage-guide.test/landing'); } });
+    const page = await loadBrowser(SRC, 'browser-open', SRC, { getBrowser: async () => fb });
+    assert.equal(page.offSite, true); assert.equal(page.finalUrl, 'https://baggage-guide.test/landing');
+    assert.deepEqual([fb.log.reads, fb.log.clicks, fb.log.shots], [0, 2, 0]);
+  },
+
+  async 'browser: a failed load that ended off the site is not snapshotted'() {
+    const fb = fakeBrowser({ redirects: { [SRC]: 'https://baggage-guide.test/x' }, gotoThrows: true });
+    let snap = null;
+    const page = await loadBrowser(SRC, 'browser', SRC, { getBrowser: async () => fb, onSnap: s => { snap = s; } });
+    assert.equal(page.offSite, true); assert.equal(fb.log.shots, 0); assert.ok(!snap || !snap.text);
   },
 
   'accept: an off-site pending entry needs an explicit src on the airline\'s own site'() {

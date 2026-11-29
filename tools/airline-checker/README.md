@@ -24,21 +24,24 @@ then runs the first batch.
 
 A confirmed check also records which unit systems the airline prints, from the same page text (see Units below).
 
-Only a page served over https from the airline's own site (the same site as its recorded source, `lib/sources.mjs`)
-can confirm. When the recorded source is on a shared host such as a help-desk service (`freshdesk.com`,
-`zendesk.com` and the others in `SHARED_HOSTS`), only that exact hostname counts. A page anywhere else (another site,
-`http:`, an IP address, localhost) is never verified: it goes to pending marked "not on the airline's own https site"
+Only a page served over https from the airline's own site can confirm (`lib/sources.mjs`): its host must be the
+recorded source's hostname or a subdomain of it, ignoring one leading `www.` on either side. Nothing is inferred
+from domain names: with a source on `www.airline.com`, `help.airline.com` counts; with a source on `help.airline.com`,
+`www.airline.com` does not, and another tenant of a shared help-desk host never does. A page anywhere else (a sibling
+or parent host, another site, `http:`, an IP address, localhost) is never verified: it goes to pending marked "not on the airline's own https site"
 for a hand check, and for the airline's state it counts as a failed day (back-off, then the repair queue).
 A sitemap entry or search hit off the site is not requested at all, and neither is a redirect target off the site
 in the plain-fetch mode. In the browser modes the browser follows a server redirect itself, so a target off the
-site is requested once; the checker then discards that page unread (nothing clicked, nothing extracted).
+site is requested once. The checker watches every main-frame navigation through the load; once one leaves the site,
+it stops and discards the page unread (nothing more clicked, read, extracted or saved as a snapshot).
 
 Changes are not applied automatically: pages list many sizes (checked bags, other cabins, infants),
 and a wrong guess would publish a false limit. Approving takes one command.
 
 Accepting records the source as `src=` if given, else the pending page, else the airline's recorded source, and that
-source must be on the airline's own https site. A pending entry found off the site is never used as the source or
-the quote: find the figures on the airline's own page and accept with `src=<that page>` (and `quote="..."`).
+source must be on the airline's own https site. A pending entry whose page is not on the airline's own site (marked
+off-site, or an older entry whose URL fails the test) is never used as the source or the quote, and no units are read
+from it: find the figures on the airline's own page and accept with `src=<that page>` (and `quote="..."`).
 `--force` records a `src` that fails the test, for when the airline really has moved to a new site.
 
 ## Units
@@ -105,7 +108,7 @@ node apply.mjs accept "IndiGo" src=<its own page> quote="..."   # an entry found
 node apply.mjs dismiss "IndiGo"    # checker misread the page
 node units.mjs --dry               # what the units backfill would fill from stored quotes (--list: per airline)
 node units.mjs                     # fill units from stored quotes, then rebuild airlines.json
-npm test                           # extraction, units, search-helper, source and state tests, offline
+npm test                           # every test file (test/run-all.mjs), offline; exits 1 if any failed
 ```
 
 Then rebuild the page: `python3 design/build/build_v18.py` (or the next version's build script).

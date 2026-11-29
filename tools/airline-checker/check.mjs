@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { searchPages, searchConfigured, siteOf, googleLink } from './lib/search.mjs';
-import { UA, ownPage, blocked, loadStatic, rediscover, tryPage, firstOwnResult } from './lib/sources.mjs';
+import { loadStatic, loadBrowser, rediscover, tryPage, firstOwnResult, searchCandidates } from './lib/sources.mjs';
 import { recordResult, pendingEntry, mergePending, isBlockedError } from './lib/state.mjs';
 
 // loaded on its own, so a fault in the units code can never stop a check (see lib/units.mjs)
@@ -91,55 +91,7 @@ async function getBrowser() {
 // source: the airline's recorded page; the load stays on its site (lib/sources.mjs)
 async function load(url, mode, source = url) {
   if (mode === 'static') { snap = null; return loadStatic(url, source, { onSnap: s => { snap = s; } }); }
-  if (!ownPage(url, source)) return { text: '', finalUrl: url, status: 0, title: '', offSite: true };
-  const b = await getBrowser();
-  const ctx = await b.newContext(mode === 'mobile'
-    ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', viewport: { width: 390, height: 844 }, locale: 'en-GB' }
-    : { userAgent: UA, viewport: { width: 1366, height: 900 }, locale: 'en-GB' });
-  const page = await ctx.newPage();
-  // navigations off the airline's site are aborted (a server redirect is followed by the browser
-  // itself before any route sees it, so that case is caught after the load, below)
-  await page.route('**/*', route => {
-    const req = route.request();
-    let main = false; try { main = req.isNavigationRequest() && req.frame() === page.mainFrame(); } catch {}
-    return main && !ownPage(req.url(), source) ? route.abort('blockedbyclient') : route.continue();
-  });
-  snap = { mode, url, title: '', text: '', shot: null };
-  const capture = async () => { try { snap.url = page.url(); snap.title = await page.title();
-    snap.text = (await page.evaluate(() => document.body ? document.body.innerText : '')).replace(/\s+/g, ' ').slice(0, 800);
-    snap.shot = await page.screenshot({ type: 'jpeg', quality: 55 }); } catch {} };
-  try {
-    let resp;
-    try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); }
-    catch (e) {
-      if (/Download is starting/.test(e.message)) throw new Error("source is a PDF or download; the checker can't read PDFs yet");
-      if (/ERR_HTTP2_PROTOCOL_ERROR|ERR_CONNECTION_RESET|ERR_EMPTY_RESPONSE/.test(e.message)) throw new Error(`site refused the connection (${e.message.match(/ERR_\w+/)[0]}), usually a block on automated visits`);
-      if (/ERR_NAME_NOT_RESOLVED/.test(e.message)) throw new Error('domain does not resolve (site gone or moved)');
-      throw e;
-    }
-    for (let r = resp && resp.request(); r; r = r.redirectedFrom())   // redirected off the site: not read, nothing clicked
-      if (!ownPage(r.url(), source)) return { text: '', finalUrl: r.url(), status: 0, title: '', offSite: true };
-    if (!ownPage(page.url(), source)) return { text: '', finalUrl: page.url(), status: 0, title: '', offSite: true };
-    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
-    // cookie banners: take the privacy-preserving choice, never "accept all"
-    for (const re of [/reject all|decline|only (strictly )?necessary|necessary only|essential only|refuse/i, /^(close|dismiss)$/i]) {
-      const btn = page.getByRole('button', { name: re }).first();
-      if (await btn.isVisible().catch(() => false)) { await btn.click({ timeout: 3000 }).catch(() => {}); break; }
-    }
-    if (mode !== 'browser') {   // open accordions / tabs that hide the numbers
-      const toggles = page.locator('[aria-expanded="false"]');
-      const n = Math.min(await toggles.count(), 40);
-      for (let i = 0; i < n; i++) await toggles.nth(i).click({ timeout: 1500 }).catch(() => {});
-      for (let y = 0; y < 6; y++) { await page.mouse.wheel(0, 1500); await page.waitForTimeout(300); }
-    }
-    await page.waitForTimeout(1500);
-    const text = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
-    await capture();
-    const b = blocked(snap.title, text); if (b) throw new Error(b);
-    if (resp && resp.status() >= 400) throw new Error(`HTTP ${resp.status()}`);
-    return { text, finalUrl: page.url(), status: resp ? resp.status() : 0, title: snap.title };
-  } catch (e) { if (!snap.shot) await capture(); throw e; }
-  finally { await ctx.close(); }
+  return loadBrowser(url, mode, source, { getBrowser, onSnap: s => { snap = s; } });
 }
 
 /* ---------- failure snapshots: what the site actually served ---------- */
@@ -176,7 +128,7 @@ async function checkOne(a) {
     async () => {
       if (errors.some(isBlockedError) || !searchConfigured() || searches >= MAX_SEARCHES) return [];
       searches++;
-      try { return (await searchPages(a.n, urls[0])).filter(u => !urls.includes(u)).map(url => ({ url, modes: ['static', 'browser-open'], via: 'search' })); }
+      try { return await searchCandidates(a, urls, searchPages); }   // scoped to the recorded source, not a remembered page
       catch (e) { errors.push(`search: ${e.message.slice(0, 120)}`); return []; }
     },
   ], tryUrl);
@@ -239,7 +191,7 @@ if (!DRY) {
     ['other', 'Other failures', 'See the snapshot and error.'],
   ];
   const gl = n => { try { return ` · [Google](${googleLink(n, siteOf(byName[n].src))})`; } catch { return ''; } };
-  const row = ([n, s]) => `- **${n}** (\`${slug(n)}\`), ${s.fails} failed day${s.fails > 1 ? 's' : ''}${s.repair ? ', retries stopped' : `, next try ${s.nextRetry}`}: ${s.lastError}${gl(n)}`;
+  const row = ([n, s]) => `- **${n}** (\`${slug(n)}\`), ${s.fails} failed day${s.fails > 1 ? 's' : ''}${s.repair ? ', retries stopped' : `, next try ${s.nextRetry}`}: ${s.lastError}${s.offSite ? ` (page found off the airline's site, in pending: ${s.offSite})` : ''}${gl(n)}`;
   fs.writeFileSync(path.join(REP, 'repair-queue.md'), `# Airlines the checker could not confirm\n\nUpdated ${today}. ${failing.length} airlines. Snapshots of what each site served: reports/snapshots/<slug>/.\nAfter a fix, \`node check.mjs --only "<name>"\` (or \`--redo\` for all of them). A success clears the airline from this list.\nEach row links a Google search for the airline's own page (use it by hand or ask Claude to, in Chrome); only the airline's own pages count as sources.${searchConfigured() ? '' : '\nAutomatic search is off: add a search API key to search.config.json (see lib/search.mjs).'}\n` +
     GROUPS.map(([k, h, d]) => { const r = failing.filter(([, s]) => (s.kind || 'other') === k); return r.length ? `\n## ${h} (${r.length})\n\n${d}\n\n${r.map(row).join('\n')}\n` : ''; }).join('') +
     (manual.length ? `\n## Checked by hand, because they block automated visits (${manual.length}; ${manualDue.length} due)\n\nThe checker leaves these alone. Re-check each by hand about monthly (or ask Claude to, in Chrome), then record it with \`node apply.mjs accept\`.\n\n` +
