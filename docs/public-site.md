@@ -314,7 +314,8 @@ form-action 'none'; frame-ancestors 'none'
   together), and the build refuses any script chunk other than `controls` and `listing`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The drawings have new measures, not N2 budgets and pending the owner's confirmation: two
-  size-limit rows hold the front and side views together under 225 kB, and the root `size-limit-each-file` key (read
+  size-limit rows hold the front and side views together under 235 kB (raised from 225 kB for the owner's corrected
+  CT21 Plus side view, whose clipped handle path roughly doubles that file; today 233,395 B), and the root `size-limit-each-file` key (read
   by `packages/checks/src/edge.ts`, because size-limit can only sum the files a glob matches) holds each front and side
   view on its own under 28.5 kB, as measured when only those views shipped. The back and ¾ views have their own new
   measures, for the owner to confirm: under 440 kB together and 65 kB each (today 436,136 B and, for the largest,

@@ -401,16 +401,16 @@
       "limit": "14 kB"
     },
     {
-      "name": "apps/web every front and side drawing combined, gzip (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, pending the owner's confirmation)",
+      "name": "apps/web every front and side drawing combined, gzip (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, raised from 225 kB for the corrected CT21 Plus side view, pending the owner's confirmation)",
       "path": "apps/web/dist/client/drawings/**/*-{front,side}.svg",
       "gzip": true,
-      "limit": "225 kB"
+      "limit": "235 kB"
     },
     {
-      "name": "apps/web every front and side drawing combined, Brotli (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, pending the owner's confirmation)",
+      "name": "apps/web every front and side drawing combined, Brotli (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, raised from 225 kB for the corrected CT21 Plus side view, pending the owner's confirmation)",
       "path": "apps/web/dist/client/drawings/**/*-{front,side}.svg",
       "brotli": true,
-      "limit": "225 kB"
+      "limit": "235 kB"
     },
     {
       "name": "apps/web every back and three-quarter drawing combined, gzip (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, loaded only when a card's switch shows them; owner to confirm)",
