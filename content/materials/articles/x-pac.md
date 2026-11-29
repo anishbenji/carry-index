@@ -11,6 +11,9 @@ X-Pac is a family of laminated pack fabrics from Dimension-Polyant, a sailcloth 
 
 ## How it's built {#build}
 
+!figure x-pac-1 | Exploded view of a three-layer X-Pac (X3) laminate | X3 · three layers | Not to scale
+!figure x-pac-2 | Exploded view of a four-layer X-Pac (X4) laminate | X4 · four layers | Not to scale
+
 A standard X-Pac style has three layers bonded into one sheet. Dimension-Polyant (DP) calls this X3.
 
 1. **Face fabric** Woven nylon on most styles (210D–500D); also polyester, Cordura, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]

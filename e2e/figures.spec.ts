@@ -1,0 +1,249 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+/**
+ * The fabric notes' figures (content/materials/figures, placed by `!figure` lines in the articles), in both colour
+ * schemes at desktop and phone sizes (playwright.config.ts), and with the theme switched by hand to the other one.
+ */
+
+/** Each article's figures, in page order. The hub's six are held back: /fabrics has no room in its 14 kB budget. */
+const FIGURES: Readonly<Record<string, readonly string[]>> = {
+  "/fabrics/x-pac": ["x-pac-1", "x-pac-2"],
+  "/fabrics/ecopak": ["ecopak-1", "ecopak-2"],
+  "/fabrics/uhmwpe": ["uhmwpe-1"],
+  "/fabrics/ultra": ["ultra-1", "ultra-2"],
+  "/fabrics/dcf": ["dcf-1", "dcf-2", "dcf-3"],
+};
+const WITHOUT = ["/fabrics", "/fabrics/nylon", "/fabrics/polyester", "/fabrics/graflyte", "/fabrics/compare"];
+
+function watchConsole(page: Page): string[] {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("requestfailed", (request) => problems.push(`${request.url()} failed`));
+  return problems;
+}
+
+const figureNames = (page: Page) =>
+  page
+    .locator("main figure img")
+    .evaluateAll((imgs) =>
+      imgs.map((img) => /\/fabrics\/figures\/([a-z0-9-]+)\.svg$/.exec(img.getAttribute("src") ?? "")?.[1]),
+    );
+
+test("each article shows its figures in order; each loads at its reserved size with no layout shift, and the console stays clean", async ({
+  page,
+}) => {
+  const problems = watchConsole(page);
+  // Layout shifts from the first paint on, with the elements that moved.
+  await page.addInitScript(() => {
+    const shifts: string[] = [];
+    (window as unknown as { shifts: string[] }).shifts = shifts;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as { sources?: { node?: Node | null }[] }[]) {
+        for (const source of entry.sources ?? []) {
+          const node = source.node;
+          const el = node instanceof Element ? node : node?.parentElement;
+          shifts.push(el?.closest("figure") ? `figure: ${el.outerHTML.slice(0, 80)}` : `other: ${el?.tagName}`);
+        }
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const [path, names] of Object.entries(FIGURES)) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    expect(await figureNames(page), path).toEqual(names);
+    const images = page.locator("main figure img");
+    // The box each image holds before it loads: from its width and height attributes, at their aspect ratio.
+    const before = await images.evaluateAll((imgs) =>
+      imgs.map((img) => {
+        const box = img.getBoundingClientRect();
+        return { width: box.width, height: box.height };
+      }),
+    );
+    for (const [i, box] of before.entries()) {
+      const img = images.nth(i);
+      const width = Number(await img.getAttribute("width"));
+      const height = Number(await img.getAttribute("height"));
+      expect(width * height, `${path} ${names[i]}`).toBeGreaterThan(0);
+      expect(box.height, `${path} ${names[i]} reserves its height`).toBeCloseTo((box.width * height) / width, 0);
+      expect(await img.getAttribute("decoding")).toBe("async");
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), {
+          message: `${path} ${names[i]}`,
+        })
+        .toBe(true);
+      expect(await img.evaluate((el: HTMLImageElement) => el.naturalHeight)).toBeGreaterThan(0);
+    }
+    const after = await images.evaluateAll((imgs) =>
+      imgs.map((img) => {
+        const box = img.getBoundingClientRect();
+        return { width: box.width, height: box.height };
+      }),
+    );
+    expect(after, path).toEqual(before);
+    const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+    expect(
+      shifts.filter((s) => s.startsWith("figure")),
+      path,
+    ).toEqual([]);
+  }
+  for (const path of WITHOUT) {
+    await page.goto(path);
+    expect(await page.locator("main figure").count(), path).toBe(0);
+  }
+  expect(problems).toEqual([]);
+});
+
+test("a row right under the first section heading loads at once; every other figure lazily", async ({ page }) => {
+  for (const [path, names] of Object.entries(FIGURES)) {
+    await page.goto(path);
+    const loading = await page.locator("main figure img").evaluateAll((imgs) =>
+      imgs.map((img) => {
+        const figure = img.closest("figure");
+        const block = figure?.parentElement?.classList.contains("figs") ? figure.parentElement : figure;
+        const heading = block?.previousElementSibling;
+        const firstH2 = document.querySelector("main h2");
+        return { eager: heading === firstH2, loading: img.getAttribute("loading") };
+      }),
+    );
+    expect(loading.length, path).toBe(names.length);
+    for (const item of loading) expect(item.loading, path).toBe(item.eager ? null : "lazy");
+  }
+});
+
+type Rgb = [number, number, number];
+
+/** A figure's colours, from its file: text fills, stroke colours (with their opacity) and fills, inheritance applied. */
+function svgColours(svg: string): { text: string[]; strokes: { colour: string; opacity: number }[]; fills: string[] } {
+  const inherited = ["fill", "stroke", "stroke-opacity", "fill-opacity"];
+  const stack: Record<string, string>[] = [
+    { fill: "#000", stroke: "none", "stroke-opacity": "1", "fill-opacity": "1" },
+  ];
+  const out = { text: [] as string[], strokes: [] as { colour: string; opacity: number }[], fills: [] as string[] };
+  let clip = 0;
+  for (const tag of svg.matchAll(/<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g)) {
+    const [, closing, name = "", attrs = "", selfClosing] = tag;
+    if (closing) {
+      stack.pop();
+      if (name === "clipPath" || name === "defs") clip--;
+      continue;
+    }
+    const style = { ...stack[stack.length - 1] };
+    for (const [, key = "", value = ""] of attrs.matchAll(/\s([a-z-]+)="([^"]*)"/g))
+      if (inherited.includes(key)) style[key] = value;
+    if (name === "clipPath" || name === "defs") clip++;
+    if (clip === 0 && name !== "g" && name !== "svg" && name !== "title") {
+      if (name === "text") out.text.push(style.fill ?? "");
+      else {
+        if (style.stroke !== "none")
+          out.strokes.push({ colour: style.stroke ?? "", opacity: Number(style["stroke-opacity"]) });
+        if (style.fill !== "none" && Number(style["fill-opacity"]) === 1) out.fills.push(style.fill ?? "");
+      }
+    }
+    if (selfClosing) {
+      if (name === "clipPath" || name === "defs") clip--;
+    } else stack.push(style);
+  }
+  return out;
+}
+
+const hex = (h: string): Rgb => {
+  const s = h.replace("#", "");
+  const full = s.length === 3 ? [...s].map((c) => c + c).join("") : s;
+  return [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16)) as Rgb;
+};
+const channel = (c: number) => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+const luminance = ([r, g, b]: Rgb) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+const contrast = (a: Rgb, b: Rgb) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p) as [number, number];
+  return (x + 0.05) / (y + 0.05);
+};
+const over = (colour: Rgb, alpha: number, under: Rgb): Rgb =>
+  colour.map((c, i) => Math.round(c * alpha + (under[i] ?? 0) * (1 - alpha))) as Rgb;
+
+/** Each colour as the page shows it: through the image's computed CSS filter, drawn by the browser itself. */
+async function throughFilter(page: Page, filter: string, colours: readonly Rgb[]): Promise<Rgb[]> {
+  return page.evaluate(
+    ([filter, colours]) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 8;
+      canvas.height = 8;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("no canvas");
+      return colours.map(([r, g, b]) => {
+        ctx.filter = "none";
+        ctx.clearRect(0, 0, 8, 8);
+        ctx.filter = filter;
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.fillRect(0, 0, 8, 8);
+        const [pr = 0, pg = 0, pb = 0] = ctx.getImageData(4, 4, 1, 1).data;
+        return [pr, pg, pb] as [number, number, number];
+      });
+    },
+    [filter, colours] as const,
+  );
+}
+
+/** The page background behind the figures: the nearest ancestor with an opaque background colour. */
+const backgroundOf = (page: Page) =>
+  page
+    .locator("main figure img")
+    .first()
+    .evaluate((img) => {
+      for (let el: Element | null = img; el; el = el.parentElement) {
+        const colour = getComputedStyle(el).backgroundColor;
+        const m = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(colour);
+        if (m && (m[4] === undefined || Number(m[4]) === 1)) return [Number(m[1]), Number(m[2]), Number(m[3])];
+      }
+      return [255, 255, 255];
+    }) as Promise<Rgb>;
+
+for (const by of ["the system setting", "the theme switch"] as const) {
+  test(`figure text meets 4.5:1 and lines 3:1 against the page in the theme set by ${by}`, async ({ page }) => {
+    for (const path of Object.keys(FIGURES)) {
+      await page.goto(path);
+      const systemDark = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
+      let dark = systemDark;
+      if (by === "the theme switch") {
+        dark = !systemDark;
+        await page.locator(`[data-theme-set="${dark ? "dark" : "light"}"]`).click();
+        expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(dark ? "dark" : "light");
+      }
+      const background = await backgroundOf(page);
+      // The sheet is light in the light theme and dark in the dark one, whichever way it was chosen.
+      expect(luminance(background) > 0.5, `${path} background`).toBe(!dark);
+      for (const img of await page.locator("main figure img").all()) {
+        const src = (await img.getAttribute("src")) ?? "";
+        const filter = await img.evaluate((el) => getComputedStyle(el).filter);
+        expect(filter === "none", `${src} filter in ${dark ? "dark" : "light"}`).toBe(!dark);
+        const svg = await (await page.request.get(src)).text();
+        const { text, strokes, fills } = svgColours(svg);
+        expect(text.length + strokes.length, src).toBeGreaterThan(0);
+        const surfaces = [...new Set(fills)].map(hex);
+        const shown = (colours: Rgb[]) => throughFilter(page, filter, colours);
+        for (const [i, colour] of (await shown(text.map(hex))).entries()) {
+          expect(contrast(colour, background), `${src} text ${text[i]} on the page`).toBeGreaterThanOrEqual(4.5);
+        }
+        // A see-through line is checked as drawn on each surface in the figure (and the page), then shown.
+        for (const stroke of strokes) {
+          const drawn = [...surfaces, [255, 255, 255] as Rgb].map((under) =>
+            over(hex(stroke.colour), stroke.opacity, under),
+          );
+          for (const colour of await shown(drawn)) {
+            expect(
+              contrast(colour, background),
+              `${src} line ${stroke.colour} at ${stroke.opacity}`,
+            ).toBeGreaterThanOrEqual(3);
+          }
+        }
+      }
+    }
+  });
+}

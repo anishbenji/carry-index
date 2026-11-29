@@ -411,6 +411,30 @@
       "path": "apps/web/dist/client/drawings/**/*.svg",
       "brotli": true,
       "limit": "225 kB"
+    },
+    {
+      "name": "apps/web fabric note figure, the largest (uhmwpe-1), gzip (new measure, set just above this build's 2,328 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/uhmwpe-1.svg",
+      "gzip": true,
+      "limit": "2.4 kB"
+    },
+    {
+      "name": "apps/web fabric note figure, the largest (uhmwpe-1), Brotli (new measure, set just above this build's 2,328 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/uhmwpe-1.svg",
+      "brotli": true,
+      "limit": "2.4 kB"
+    },
+    {
+      "name": "apps/web fabric note figures, all shipped together, gzip (new measure, set just above this build's 15,619 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/*.svg",
+      "gzip": true,
+      "limit": "16 kB"
+    },
+    {
+      "name": "apps/web fabric note figures, all shipped together, Brotli (new measure, set just above this build's 15,619 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/*.svg",
+      "brotli": true,
+      "limit": "16 kB"
     }
   ],
   "size-limit-each-file": [

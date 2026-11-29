@@ -11,6 +11,9 @@ ECOPAK is Challenge's line of laminated pack fabrics made from recycled polyeste
 
 ## How it's built {#build}
 
+!figure ecopak-1 | Exploded view of an ECOPAK EPX laminate | EPX · woven backer | Not to scale
+!figure ecopak-2 | Exploded view of an ECOPAK EPLX laminate | EPLX · film inside | Not to scale
+
 Challenge Sailcloth was founded in 1986 and is owned by the Bainbridge family. In 2020 it launched Challenge Outdoor, a new company led by Hale Walcoff, to make light, durable materials for the outdoor industry [^1]. ECOPAK was its first line and ULTRA followed [^5].
 
 Challenge calls ECOPAK the only durable, waterproof fabric made from 100% recycled polyester fibre and film *(maker claim)* [^6]. The woven parts are REPREVE recycled polyester [^7]. The layers are bonded with a proprietary adhesive that Challenge says contains no solvents or VOCs [^7][^8].

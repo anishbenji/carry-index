@@ -15,6 +15,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/drawings/<code>/sketch/<code>-sketch-{front,side}.svg` | same path | The committed line drawings the cards show, cleaned by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
@@ -26,7 +27,8 @@ The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` an
 (`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
 at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
-accepts top-level pages and pages under `bags/` and `fabrics/`, plus `robots.txt` and `sitemap.xml`.
+accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
+(lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`.
 
 The fabric notes, glossary, about and sources pages carry a plain page nav until the shared site nav lands.
 
@@ -117,6 +119,41 @@ whitespace or control character); on a reference past the last source; and on a 
 the site does not build. Each link is resolved against its article's URL first, as the browser resolves it, so
 `ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
 `https://carryjournal.com/...` link is checked as same-site.
+
+### Figures
+
+The owner's diagrams are SVG files in `content/materials/figures/`, extracted from the mock and minified (shorter
+numbers, attributes moved to the group they share, runs of lines and dots merged into one path where none of them
+overlap, checked against the originals in Chromium: no pixel differs by more than 18 of 255). An article places one
+with a line of its own:
+
+```
+!figure dcf-1 | Exploded view of Dyneema Composite Fabric | Composite fabric · no weave | Not to scale
+```
+
+The fields are the file's base name, the alternative text, the caption and an optional note; consecutive figure lines
+form one row. The text fields are plain text. A name that is a path, a URL or has an extension, an empty or missing
+field, or a misspelt keyword stops the parse with the line; `build/notes.ts` then stops the build, naming the article
+file and line, on a name with no file, and names the figure file when it fails `cleanFigure` (`build/drawings.ts`:
+the drawing cleaner's rules, so no script, event handler, foreign content, animation or reference to another file,
+plus a non-empty `<title>` and a whole-pixel `width` and `height` on the root). There is still no general image
+syntax and no raw HTML.
+
+Each figure renders as `<figure>` with an `<img>` (its `width` and `height`, `decoding="async"`, and
+`loading="lazy"` unless it sits in the row right under the article's first `##` heading, which a large screen may
+show at once) and a `<figcaption>` (caption, then the note in a `<span>`); a row sits in a `.figs` flex box that
+wraps. The files are served from the site's own origin (`img-src 'self'`), never inlined: the content pages' 14 kB
+budget has no room for them.
+
+The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
+`--sk-filter` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
+`:root[data-theme]`, so the theme switch works on an `<img>` too. To meet 4.5:1 for text and 3:1 for lines on the
+sheet in both themes, the extraction changed two things: the orange label text uses the site's text orange
+(`#c2410c`, as `--signal-text`), and the fibre texture strokes and dots are at least 0.6 opaque.
+`e2e/figures.spec.ts` checks every text and line colour through the image's computed filter, drawn by the browser.
+
+The six hub figures (denier, the four weaves, the coated woven section) are committed but not placed: with them
+`/fabrics` was 14,137 B at edge compression against its 14,000 B budget.
 
 ## Build
 
@@ -233,11 +270,18 @@ form-action 'none'; frame-ancestors 'none'
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
   source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
-  sources page; no sideways scroll at 320 px, also at 200% text.
+  sources page; no sideways scroll at 320 px, also at 200% text. `e2e/figures.spec.ts` covers the figures: each
+  article shows its figures in order and the others none, each image loads at the size its attributes reserve with no
+  layout shift and a clean console, the right ones load lazily, and text and lines meet 4.5:1 and 3:1 against the
+  page in the theme the system sets and in the other one, set by the theme switch.
+- `bun run size` also has rows for the figures: the largest shipped file and all of them together (new measures,
+  set just above the first build's numbers, for the owner to confirm).
 
 ## Not in this slice
 
-The back and three-quarter sketch views, sorting the bag pages' builds table (it would load the listing island
+The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
+weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. The back
+and three-quarter sketch views, sorting the bag pages' builds table (it would load the listing island
 there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
 has no contact address yet (ADR-0033's alias is in no public data).
 

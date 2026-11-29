@@ -105,6 +105,8 @@ ULTRA, X-Pac's hyperTEC styles and DCF can all be bought by the metre; their pag
 
 ### Venom, from Ripstop by the Roll
 
+!figure uhmwpe-1 | Section of a TPU-coated woven UHMWPE fabric | Woven UHMWPE · coated | Not to scale
+
 1. **Woven face** 100D UHMWPE yarn, fully woven. [^29]
 2. **TPU coating** TPU on both sides, which makes it weldable. [^29][^30]
 

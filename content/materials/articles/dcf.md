@@ -11,6 +11,9 @@ Dyneema Composite Fabric isn't woven. Straight Dyneema fibres are laid in a grid
 
 ## How it's built {#build}
 
+!figure dcf-1 | Exploded view of Dyneema Composite Fabric | Composite fabric · no weave | Not to scale
+!figure dcf-2 | Exploded view of a Dyneema Composite Hybrid | Composite Hybrid · woven face | Not to scale
+
 The fabric started in the 1990s as Cuben Fiber. It passed through Cubic Tech and then DSM in 2015, and has been with Avient since 2022 [^7]. It's made in Mesa, Arizona [^2]. Plain Composite Fabric has no weave at all:
 
 1. **Film** Polyester film, 0.08 to 0.18 mil depending on the grade. [^3][^7]
@@ -71,6 +74,8 @@ Dyneema's Fabric Finder pages, undated (©2025 Avient). Hybrid 3.8 and 5.1 show 
 Don't line these tear numbers up against ULTRA's or X-Pac's. The slit method gives one number for the whole fabric; tongue tear gives warp and fill separately. They're different tests. Within Dyneema's own table, though, they compare fine. The woven Dyneema face multiplies tear strength: Woven Composite 3.9 is six times Hybrid 3.2 [^8][^22].
 
 ## Woven Composite {#woven}
+
+!figure dcf-3 | Exploded view of Dyneema Woven Composite | Woven Composite · Dyneema face | Not to scale
 
 1. **Woven face** 100% woven Dyneema: 100d on 3.1, 200d on 3.9. [^5][^22]
 2. **Dyneema fibre core** Unwoven 0° and 90° Dyneema. [^25]
