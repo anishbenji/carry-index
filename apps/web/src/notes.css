@@ -1,6 +1,14 @@
 /* The fabric notes, glossary, about and sources pages (src/notes.tsx), after the mock's fabric-notes views: a
    reading measure, ruled section headings and small labels. Shares the site tokens, header, hero and type in
    styles.css; colours meet WCAG 2.2 AA in both themes. */
+/* Source references: the notes' only superscripts (MarkdownView.tsx writes them without a class, to save bytes). */
+sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+sup a {
+  padding: 0 0.1em;
+}
 /* The sheet nav: the fabric notes' own pages, one quiet row under the header, one scrolling line on a phone. */
 .sheet-nav,
 .toc {
@@ -108,14 +116,6 @@
 .num {
   text-align: right;
   white-space: nowrap;
-}
-/* Source references: the notes' only superscripts (MarkdownView.tsx writes them without a class, to save bytes). */
-sup {
-  font-size: 0.7em;
-  line-height: 0;
-}
-sup a {
-  padding: 0 0.1em;
 }
 .notes .credit {
   margin-top: 2rem;
