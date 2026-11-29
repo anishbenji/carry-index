@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 // the search fallback reads its keys when it loads: give it test keys, so a local search.config.json is never used
 process.env.GOOGLE_CSE_KEY = 'test-key';
 process.env.GOOGLE_CSE_CX = 'test-cx';
-const { ownPage, loadStatic, rediscover, tryPage, acceptSource } = await import('../lib/sources.mjs');
+const { ownPage, loadStatic, rediscover, tryPage, acceptSource, firstOwnResult, SHARED_HOSTS } = await import('../lib/sources.mjs');
 const { searchPages } = await import('../lib/search.mjs');
 
 // synthetic airline on a reserved test domain
@@ -29,15 +29,11 @@ const staticOnly = f => async (url, mode) => {
   if (mode !== 'static') throw new Error(`browser mode not expected here (${url})`);
   return loadStatic(url, a.src, { fetch: f });
 };
-// what check.mjs does with a list of candidates: the first result wins; an off-site page is kept for review
+const tryStatic = f => (url, modes) => tryPage(a, url, modes, { loadPage: staticOnly(f) });
+// one group of candidates through check.mjs's precedence rule (firstOwnResult): the result, else the off-site page held
 async function firstResult(candidates, f) {
-  let held = null;
-  for (const u of candidates) {
-    const r = await tryPage(a, u, ['static', 'browser-open'], { loadPage: staticOnly(f) });
-    if (r?.offSite) { held ||= r; continue; }
-    if (r) return r;
-  }
-  return held;
+  const { res, held } = await firstOwnResult([candidates.map(url => ({ url, modes: ['static', 'browser-open'] }))], tryStatic(f));
+  return res || held;
 }
 const pending = r => { assert.equal(r.verdict, 'CHANGED'); assert.equal(r.offSite, true); assert.match(r.missing[0], /not on the airline's own https site/); };
 
@@ -63,8 +59,49 @@ const tests = {
       assert.equal(ownPage(u, LION), false, u);
     for (const [src, other] of [['https://airline.zendesk.com/hc/en-us/articles/1', 'https://other.zendesk.com/hc/en-us/articles/1'],
       ['https://airline.helpscoutdocs.com/article/1', 'https://other.helpscoutdocs.com/article/1'],
-      ['https://airline.github.io/baggage', 'https://other.github.io/baggage']])
+      ['https://airline.github.io/baggage', 'https://other.github.io/baggage'],
+      ['https://airline.custhelp.com/app/answers/1', 'https://other.custhelp.com/app/answers/1'],
+      ['https://airline-help.web.app/baggage', 'https://other.web.app/baggage'],
+      ['https://airline.myshopify.com/pages/baggage', 'https://other.myshopify.com/pages/baggage']])
       assert.equal(ownPage(other, src), false, `${other} against ${src}`);
+  },
+
+  'shared hosts include the multi-tenant help-desk and hosting services'() {
+    for (const h of ['freshdesk.com', 'zendesk.com', 'helpscoutdocs.com', 'github.io', 'custhelp.com', 'zohodesk.com', 'freshservice.com',
+      'kustomer.help', 'helpshift.com', 'service-now.com', 'myshopify.com', 'web.app', 'firebaseapp.com', 'appspot.com', 'squarespace.com'])
+      assert.ok(SHARED_HOSTS.includes(h), h);
+  },
+
+  async 'candidates: an own-site result beats an earlier off-site one, later routes run only when needed'() {
+    const own = 'https://www.airline.example/en/cabin-baggage', gone = 'https://www.airline.example/old-cabin', off = 'https://baggage-guide.test/x';
+    const { f, calls } = canned({ [gone]: { status: 404, body: 'Not found' }, [own]: { body: PAGE } });
+    let searched = false;
+    const { res, held } = await firstOwnResult([
+      [{ url: off, modes: ['static'] }, { url: gone, modes: ['static'] }],
+      async () => [{ url: own, modes: ['static'], via: 'sitemap-test' }],
+      async () => { searched = true; return []; },
+    ], tryStatic(f));
+    assert.equal(res.verdict, 'CONFIRMED'); assert.equal(res.url, own); assert.equal(res.via, 'sitemap-test');
+    pending(held); assert.equal(held.url, off);
+    assert.equal(searched, false, 'the search route is not run once a page confirms');
+    assert.deepEqual(calls, [gone, own]);
+    // nothing on the site works: no result, the off-site page is held for pending
+    const none = await firstOwnResult([[{ url: off, modes: ['static'] }], async () => [{ url: gone, modes: ['static'] }]], tryStatic(canned({ [gone]: { status: 404 } }).f));
+    assert.equal(none.res, null); pending(none.held); assert.equal(none.held.url, off);
+  },
+
+  async 'adapter result without finalUrl is not taken as the requested page'() {
+    const r = await tryPage(a, SRC, ['static', 'browser'], { loadPage: async () => ({ text: 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm and 7 kg. Personal item 40 x 30 x 15 cm.', title: 'Baggage' }) });
+    pending(r); assert.equal(r.verdict, 'CHANGED');
+  },
+
+  async 'sitemap: an off-site match in the first sitemap does not hide an own page in the next'() {
+    const sm = 'https://www.airline.example/sitemap.xml', idx = 'https://www.airline.example/sitemap_index.xml';
+    const own = 'https://www.airline.example/en/cabin-baggage', off = 'https://baggage-guide.test/cabin-baggage';
+    const { f, calls } = canned({ [sm]: { body: `<urlset><loc>${off}</loc></urlset>` }, [idx]: { body: `<urlset><loc>${own}</loc></urlset>` } });
+    const found = await rediscover(SRC, a.src, { fetch: f });
+    assert.deepEqual(found, [own, off]);
+    assert.deepEqual(calls, [sm, idx], 'stops after the sitemap with an own page');
   },
 
   'accept: an off-site pending entry needs an explicit src on the airline\'s own site'() {
@@ -123,13 +160,14 @@ const tests = {
     const ok = await firstResult(found, f);
     assert.equal(ok.verdict, 'CONFIRMED'); assert.equal(ok.url, own);
 
-    // with off-site entries only: the airline ends pending and none of them is requested
-    ({ f, calls } = canned({ [sm]: { body: sitemap, type: 'application/xml' }, [nested]: { body: xml([]), type: 'application/xml' } }));
+    // with off-site entries only: the other sitemaps are still read, the airline ends pending and none of them is requested
+    const idx = 'https://www.airline.example/sitemap_index.xml', en = 'https://www.airline.example/en/sitemap.xml';
+    ({ f, calls } = canned({ [sm]: { body: sitemap, type: 'application/xml' }, [nested]: { body: xml([]), type: 'application/xml' }, [idx]: { status: 404 }, [en]: { status: 404 } }));
     found = await rediscover(SRC, a.src, { fetch: f });
     assert.deepEqual([...found].sort(), [...offSite].sort());
     const r = await firstResult(found, f);
     pending(r); assert.ok(offSite.includes(r.url));
-    assert.deepEqual(calls, [sm, nested]);
+    assert.deepEqual(calls, [sm, nested, idx, en]);
   },
 
   async 'sitemap redirect off the site is not followed'() {

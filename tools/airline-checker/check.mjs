@@ -13,8 +13,8 @@
           figures missing, others found -> CHANGED   (written to reports/pending.json for approval)
           nothing usable                -> FAILED    (auto-repair, retry with back-off)
    Auto-repair: escalate the load method, follow the redirect, rediscover the page from the
-   airline's sitemap, then search for it (lib/search.mjs, official search APIs only, results on
-  the airline's own site only), try a custom adapter in adapters/<slug>.mjs. After 3 failed days the
+   airline's sitemap, then search for it (lib/search.mjs, official search APIs only; a search by name
+   can return other hosts, which are never loaded), try a custom adapter in adapters/<slug>.mjs. After 3 failed days the
    airline goes to reports/repair-queue.md for a hand-written adapter.
    Only a page on the airline's own https site can confirm (lib/sources.mjs): a redirect, sitemap
    entry or search hit anywhere else is not loaded and goes to reports/pending.json for review.
@@ -28,8 +28,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { searchPages, searchConfigured, siteOf, googleLink } from './lib/search.mjs';
-import { UA, ownPage, blocked, loadStatic, rediscover, tryPage } from './lib/sources.mjs';
-import { recordResult, pendingEntry, isBlockedError } from './lib/state.mjs';
+import { UA, ownPage, blocked, loadStatic, rediscover, tryPage, firstOwnResult } from './lib/sources.mjs';
+import { recordResult, pendingEntry, mergePending, isBlockedError } from './lib/state.mjs';
 
 // loaded on its own, so a fault in the units code can never stop a check (see lib/units.mjs)
 const units = await import('./lib/units.mjs').catch(e => { console.error('units code not loaded:', e.message); return null; });
@@ -160,34 +160,26 @@ async function checkOne(a) {
   const startMode = Math.max(0, MODES.indexOf(st.mode || 'static'));
   const custom = path.join(HERE, 'adapters', slug(a.n) + '.mjs');
   const errors = [];
-  let held = null;   // first page found off the airline's site: pending review, used only if nothing on the site works
   const loadPage = async (url, mode) => fs.existsSync(custom)
     ? (await import(pathToFileURL(custom).href)).default({ url, mode, load: (u, m) => load(u, m, a.src), getBrowser })
     : load(url, mode, a.src);
-  const tryUrl = async (url, modes) => {
-    const r = await tryPage(a, url, modes, { loadPage,
-      onError: (mode, msg) => { errors.push(`${mode}: ${msg}`); saveSnap(a, mode, errors.at(-1)); },
-      readUnits: text => units.unitsFor(text, a, { read: today, from: 'page' }) });
-    if (r?.offSite) { held ||= r; return null; }
-    return r;
-  };
-  let res = await tryUrl(urls[0], MODES.slice(startMode));
-  if (!res && startMode > 0) res = await tryUrl(urls[0], MODES.slice(0, startMode));
-  for (const u of urls.slice(1)) { if (res) break; res = await tryUrl(u, MODES); }
-  if (!res) for (const u of await rediscover(urls[0], a.src)) { res = await tryUrl(u, ['static', 'browser-open']); if (res) break; }
-  // last resort, as done by hand: search for the airline's own page. Not for sites that block
-  // automated visits (a found page on the same site would be refused too).
-  const isBlocked = errors.some(isBlockedError);
-  if (!res && !isBlocked && searchConfigured() && searches < MAX_SEARCHES) {
-    searches++;
-    try {
-      for (const u of await searchPages(a.n, urls[0])) {
-        if (urls.includes(u)) continue;
-        res = await tryUrl(u, ['static', 'browser-open']);
-        if (res) { res.via = 'search'; break; }
-      }
-    } catch (e) { errors.push(`search: ${e.message.slice(0, 120)}`); }
-  }
+  const tryUrl = (url, modes) => tryPage(a, url, modes, { loadPage,
+    onError: (mode, msg) => { errors.push(`${mode}: ${msg}`); saveSnap(a, mode, errors.at(-1)); },
+    readUnits: text => units.unitsFor(text, a, { read: today, from: 'page' }) });
+  // the first page on the airline's own site wins; a page found off it is held for pending (lib/sources.mjs)
+  const { res, held } = await firstOwnResult([
+    [{ url: urls[0], modes: MODES.slice(startMode) }, ...(startMode > 0 ? [{ url: urls[0], modes: MODES.slice(0, startMode) }] : []),
+      ...urls.slice(1).map(url => ({ url, modes: MODES }))],
+    async () => (await rediscover(urls[0], a.src)).map(url => ({ url, modes: ['static', 'browser-open'] })),
+    // last resort, as done by hand: search for the airline's own page. Not for sites that block
+    // automated visits (a found page on the same site would be refused too).
+    async () => {
+      if (errors.some(isBlockedError) || !searchConfigured() || searches >= MAX_SEARCHES) return [];
+      searches++;
+      try { return (await searchPages(a.n, urls[0])).filter(u => !urls.includes(u)).map(url => ({ url, modes: ['static', 'browser-open'], via: 'search' })); }
+      catch (e) { errors.push(`search: ${e.message.slice(0, 120)}`); return []; }
+    },
+  ], tryUrl);
   return res || (held && { ...held, errors }) || { verdict: 'FAILED', errors };
 }
 
@@ -215,9 +207,7 @@ for (const a of batch) {
     const j = pending.findIndex(p => p.name === a.n); if (j >= 0) pending.splice(j, 1);   // a fixed misread clears itself
   }
   if (r.verdict === 'CHANGED') {
-    const i = pending.findIndex(p => p.name === a.n);
-    const p = pendingEntry(a, r, today);
-    if (i >= 0) pending[i] = p; else pending.push(p);
+    mergePending(pending, pendingEntry(a, r, today));   // an off-site page never replaces an entry from the airline's own site
   }
   log.push(`${r.verdict.padEnd(9)} ${a.n}${r.via ? ` (page found by search: ${r.url})` : ''}${r.offSite ? ` (off the airline's site: ${r.url})` : ''}${r.verdict === 'FAILED' ? '  ' + st.lastError : r.verdict === 'CHANGED' ? '  missing: ' + r.missing.join(', ') : ''}${r.unitsError ? '  (units not read: ' + r.unitsError + ')' : ''}`);
   console.log(log.at(-1));

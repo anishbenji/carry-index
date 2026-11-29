@@ -1,6 +1,6 @@
 // node test/state.test.mjs — how a check's result updates the per-airline state and the pending list (offline)
 import assert from 'node:assert/strict';
-import { recordResult, pendingEntry } from '../lib/state.mjs';
+import { recordResult, pendingEntry, mergePending } from '../lib/state.mjs';
 
 const TODAY = '2026-11-29';
 const SRC = 'https://www.airline.example/baggage/cabin';
@@ -56,6 +56,26 @@ const tests = {
     const onSite = pendingEntry(a, { verdict: 'CHANGED', url: SRC, missing: ['carry-on weight 7'], triples: [], kg: [8], linear: [], quote: 'q' }, TODAY);
     assert.ok(!('offSite' in onSite));
     assert.deepEqual(Object.keys(onSite), ['name', 'date', 'url', 'missing', 'foundTriples', 'foundKg', 'foundLinear', 'context']);
+  },
+
+  'an off-site result does not replace an on-site pending entry'() {
+    const a = { n: 'Example Air' };
+    const own = pendingEntry(a, { verdict: 'CHANGED', url: SRC, missing: ['carry-on weight 7'], triples: [[55, 40, 20]], kg: [8], linear: [], quote: 'up to 8 kg' }, '2026-11-20');
+    const other = { name: 'Other Air', date: '2026-11-20', url: 'https://www.other.example/bags', missing: ['x'], foundTriples: [], foundKg: [], foundLinear: [], context: '' };
+    const list = [other, own];
+    mergePending(list, pendingEntry(a, offSite, TODAY));
+    assert.deepEqual(list, [other, own], 'the airline\'s own URL, figures and quote are kept');
+    // an on-site entry replaces an off-site one, and a newer off-site entry replaces an older one
+    const offList = [pendingEntry(a, offSite, '2026-11-20')];
+    mergePending(offList, pendingEntry(a, { ...offSite, url: 'https://baggage-guide.test/newer' }, TODAY));
+    assert.equal(offList.length, 1); assert.equal(offList[0].url, 'https://baggage-guide.test/newer'); assert.equal(offList[0].date, TODAY);
+    const newer = pendingEntry(a, { verdict: 'CHANGED', url: SRC, missing: ['carry-on weight 7'], triples: [], kg: [9], linear: [], quote: 'up to 9 kg' }, TODAY);
+    mergePending(offList, newer);
+    assert.deepEqual(offList, [newer]);
+    // a new airline is added
+    const fresh = [];
+    mergePending(fresh, pendingEntry(a, offSite, TODAY));
+    assert.equal(fresh.length, 1); assert.equal(fresh[0].offSite, true);
   },
 };
 

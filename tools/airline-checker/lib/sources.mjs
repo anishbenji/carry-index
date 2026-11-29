@@ -21,7 +21,9 @@ const MAX_REDIRECTS = 10;
 export const SHARED_HOSTS = ['freshdesk.com', 'zendesk.com', 'helpscoutdocs.com', 'github.io', 'gitbook.io', 'notion.site',
   'atlassian.net', 'intercom.help', 'helpjuice.com', 'document360.io', 'readme.io', 'my.site.com', 'force.com',
   'sharepoint.com', 'blogspot.com', 'wordpress.com', 'wixsite.com', 'webflow.io', 'netlify.app', 'vercel.app',
-  'pages.dev', 'herokuapp.com', 'azurewebsites.net', 'cloudfront.net', 'amazonaws.com', 'hubspotpagebuilder.com'];
+  'pages.dev', 'herokuapp.com', 'azurewebsites.net', 'cloudfront.net', 'amazonaws.com', 'hubspotpagebuilder.com',
+  'custhelp.com', 'zohodesk.com', 'freshservice.com', 'kustomer.help', 'helpshift.com', 'service-now.com', 'myshopify.com',
+  'web.app', 'firebaseapp.com', 'appspot.com', 'squarespace.com'];
 const bare = h => h.replace(/^www\d?\./, '');
 const onShared = h => SHARED_HOSTS.some(s => h === s || h.endsWith('.' + s));
 
@@ -109,7 +111,7 @@ export async function rediscover(url, source, { fetch: f = fetch } = {}) {
         try { const x = await get(l); if (x != null) locs.push(...locsIn(x)); } catch {}
       }
       found.push(...locs.filter(l => /(cabin|carry|hand)[-_]?(on|baggage|luggage|bag)|handgepaeck|bagage-cabine|equipaje-de-mano/i.test(l)));
-      if (found.length) break;
+      if (found.some(l => ownPage(l, source))) break;   // an off-site match alone does not end the search
     } catch {}
   }
   const enFirst = ls => [...ls.filter(l => /\/en[-_/]|\/en$|english/i.test(l)), ...ls];
@@ -118,11 +120,11 @@ export async function rediscover(url, source, { fetch: f = fetch } = {}) {
 }
 
 /* A page off the airline's own https site, kept for review instead of verified. */
-export function offSiteResult(a, url, mode, text = '') {
+export function offSiteResult(a, url, mode, text = '', why = "page is not on the airline's own https site") {
   const found = extract(text || '');
   return {
     verdict: 'CHANGED', url, mode, offSite: true,
-    missing: ["page is not on the airline's own https site; check it by hand before accepting"],
+    missing: [`${why}; check it by hand before accepting`],
     triples: [...new Map(found.triples.map(t => [t.dims.join('x'), t.dims])).values()],
     kg: [...new Set(found.kg.map(k => k.kg))].filter(k => k <= 25),
     linear: [...new Set(found.linear.map(l => l.cm))],
@@ -142,7 +144,9 @@ export async function tryPage(a, url, modes, { loadPage, onError = () => {}, rea
     let last;
     try {
       const page = await loadPage(url, mode);
-      const at = page.finalUrl || url;
+      // the page actually read: an adapter that does not say (no finalUrl) is not taken as the requested URL
+      if (!page.finalUrl) return offSiteResult(a, url, mode, page.text, "page is not on the airline's own https site (the loader did not say which page it read)");
+      const at = page.finalUrl;
       if (page.offSite || !ownPage(at, a.src)) return offSiteResult(a, at, mode, page.offSite ? '' : page.text);
       const found = extract(page.text);
       if (!found.relevant) { onError(mode, last = `page has no cabin-baggage text (title "${(page.title || '').slice(0, 50)}")`); continue; }
@@ -157,4 +161,20 @@ export async function tryPage(a, url, modes, { loadPage, onError = () => {}, rea
     if (/PDF|does not resolve|blocked automated|refused the connection/.test(last || '')) break;   // other modes won't help
   }
   return null;
+}
+
+/* The order check.mjs tries an airline's candidate pages in. groups: arrays of { url, modes, via? },
+   or async functions returning one, called only when nothing before them worked (sitemap, search).
+   tryOne(url, modes) is tryPage for the airline. The first result on the airline's own site wins;
+   the first off-site page is returned as held, for pending, only for when nothing on the site works. */
+export async function firstOwnResult(groups, tryOne) {
+  let held = null;
+  for (const g of groups) {
+    for (const c of typeof g === 'function' ? await g() : g) {
+      const r = await tryOne(c.url, c.modes);
+      if (r?.offSite) { held ||= r; continue; }
+      if (r) { if (c.via) r.via = c.via; return { res: r, held }; }
+    }
+  }
+  return { res: null, held };
 }

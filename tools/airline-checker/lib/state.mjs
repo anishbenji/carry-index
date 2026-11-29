@@ -32,3 +32,12 @@ export function pendingEntry(a, r, today) {
   if (r.offSite) p.offSite = true;
   return p;
 }
+
+/* Puts an airline's new pending entry into the list. A page found off the airline's site never
+   replaces an entry read from its own site: that entry keeps the airline's URL, figures and quote. */
+export function mergePending(pending, p) {
+  const i = pending.findIndex(x => x.name === p.name);
+  if (i < 0) { pending.push(p); return; }
+  if (p.offSite && !pending[i].offSite) return;
+  pending[i] = p;
+}
