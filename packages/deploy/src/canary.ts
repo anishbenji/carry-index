@@ -32,10 +32,12 @@ export async function scanBundle(dir: string, options: ScanOptions = {}): Promis
         continue;
       }
       const text = new TextDecoder().decode(bytes);
-      // A page is also read as a browser shows it: tags removed and the text around them joined, so markup inside an
-      // address or a marker (`<wbr>`, `<span>`) cannot hide it (sol security r4, S6-6). The raw scan stays.
-      const forms = /\.html$/.test(entry.path)
-        ? [...decodedForms(text), ...decodedForms(text.replace(/<[^>]*>/g, ""))]
+      // A page or a drawing is also read as it is shown: tags removed and the text around them joined, so markup
+      // inside an address or a marker (`<wbr>`, `<span>`) cannot hide it (sol security r4, S6-6); and again with the
+      // white space between tags dropped first, so text split across adjacent labels (`<text>` on separate lines, in
+      // an `.svg` or drawn inline in a page) is read whole (35 r14, P2). The raw scan stays.
+      const forms = MARKUP.test(entry.path)
+        ? [...decodedForms(text), ...decodedForms(textOf(text)), ...decodedForms(textOf(text.replace(/>\s+</g, "><")))]
         : decodedForms(text);
       // The path is the public URL: it gets the canary and email scans too (sol security r4, S6-7).
       const pathRules = hits(decodedForms(entry.path)).filter((rule) => rule === "canary" || rule === "email");
@@ -46,6 +48,12 @@ export async function scanBundle(dir: string, options: ScanOptions = {}): Promis
   if (options.requirePublicMarker && !sawPublicMarker) problems.push({ path: ".", rule: "public-marker-missing" });
   return problems.sort((a, b) => byCodeUnit(a.path, b.path) || byCodeUnit(a.rule, b.rule));
 }
+
+/** The files read as markup as well as raw: pages and SVG drawings. */
+const MARKUP = /\.(?:html|svg)$/;
+
+/** The text with every tag removed and the text around it joined. */
+const textOf = (markup: string): string => markup.replace(/<[^>]*>/g, "");
 
 /** How many rounds of decoding to apply, so a marker encoded twice (an entity inside a URL) is still found. */
 const DECODE_ROUNDS = 3;
