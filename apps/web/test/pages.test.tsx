@@ -251,6 +251,10 @@ describe("ListingPage", () => {
     try {
       const svg = root.querySelector("#map svg");
       expect(svg?.getAttribute("role")).toBe("img");
+      expect(text(svg?.querySelector("desc"))).toBe(
+        "One dot per point, volume across and weight up, with lines of equal grams per litre. Builds of one model " +
+          "share a dot where their volume and weight match; the comparison table below lists every build.",
+      );
       expect(svg?.querySelectorAll("circle.dot")).toHaveLength(3);
       expect([...(svg?.querySelectorAll("text.lbl") ?? [])].map(text)).toEqual([
         "Example Pack 30L",

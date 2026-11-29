@@ -331,8 +331,8 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
     >
       <title id="chartT">Weight against volume</title>
       <desc id="chartD">
-        One dot per build, volume across and weight up, with lines of equal grams per litre. The full comparison table
-        below has the same figures.
+        One dot per point, volume across and weight up, with lines of equal grams per litre. Builds of one model share a
+        dot where their volume and weight match; the comparison table below lists every build.
       </desc>
       <For each={g.yTicks}>
         {(t) => (
