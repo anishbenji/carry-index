@@ -68,7 +68,7 @@ export function fabricOf(id: string, material: { fibre?: string | undefined; fam
 /** Parses and validates one file; a YAML syntax error or a schema failure throws, naming the file. */
 function parseYaml<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
   const result = schema.safeParse(readYaml(path, text));
-  if (!result.success) throw new InputError(`${path}: ${zodProblems(result.error)}`);
+  if (!result.success) throw new InputError(`${path}: ${zodProblems(result.error, schema)}`);
   return result.data;
 }
 
@@ -143,7 +143,8 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
           capacityLitres: variant.volume_l,
           fabric: [...fabrics][0],
         });
-        if (!result.success) throw new InputError(`${path}: build ${variant.id}: ${zodProblems(result.error)}`);
+        if (!result.success)
+          throw new InputError(`${path}: build ${variant.id}: ${zodProblems(result.error, bagSchema)}`);
         const shell = variant.fabric?.shell ?? [];
         const inSection =
           rule !== undefined &&

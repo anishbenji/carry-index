@@ -636,17 +636,17 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
     [
       "a maker site over http",
       { brands: BRANDS.replace("https://maker.example", "http://maker.example") },
-      /data\/brands\.yaml.*example-maker/,
+      /^data\/brands\.yaml: \(a key of 13 characters\)\.site: /,
     ],
     [
       "a source URL over http",
       { sources: SOURCES.replace("https://reviews.example/pack-30", "http://reviews.example/pack-30") },
-      /data\/sources\.yaml.*example-review/,
+      /^data\/sources\.yaml: \(a key of 14 characters\)\.url: /,
     ],
     [
       "a cited source of a kind outside the list",
       { sources: SOURCES.replace("  kind: video\n", "  kind: podcast\n") },
-      /data\/sources\.yaml.*example-video\.kind/,
+      /^data\/sources\.yaml: \(a key of 13 characters\)\.kind: /,
     ],
     [
       "a section with no revision",
@@ -659,7 +659,10 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /data\/sections\/uhmwpe-backpacks\.yaml.*revision\.date/,
     ],
   ])("stops on %s", (_name, patch, pattern) => {
-    expect(errorOf(() => exported(input(patch)))).toMatch(pattern);
+    const message = errorOf(() => exported(input(patch)));
+    expect(message).toMatch(pattern);
+    // A key of a keyed file is shown by its length only (35 r14, P1).
+    expect(message).not.toMatch(/example-maker|example-review|example-video/);
   });
 });
 
@@ -1364,7 +1367,10 @@ describe("errors from repository input name the file, a kind and a place, nothin
     });
     try {
       const error = failure(() => readPublicExport(root));
-      expect(error.message).toBe("data/sources.yaml: bad-entry.url: invalid_type; bad-entry.kind: invalid_type");
+      expect(error.message).toBe(
+        "data/sources.yaml: (a key of 9 characters).url: invalid_type; (a key of 9 characters).kind: invalid_type",
+      );
+      expect(error.message).not.toContain("bad-entry");
       expect(error.cause).toBeUndefined();
     } finally {
       done();
@@ -1424,18 +1430,18 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
   // page); a fragment is still dropped silently.
   const DROP = "a published URL may keep only its host's listed query parameter";
 
-  it("stops the export, naming the source, on a signed query; drops a fragment silently", () => {
+  it("stops the export, naming the source by its key's length, on a signed query; drops a fragment silently", () => {
     const signed = "https://reviews.example/pack-30?X-Amz-Signature=CJ-CANARY-grant&X-Amz-Credential=k#top";
     const message = errorOf(() => publicExportFrom(input({ sources: withSourceUrl(signed) })));
-    expect(message).toBe(`data/sources.yaml: example-review.url: ${DROP}`);
+    expect(message).toBe(`data/sources.yaml: (a key of 14 characters).url: ${DROP}`);
     const catalogue = publicExportFrom(input({ sources: withSourceUrl("https://reviews.example/pack-30#top") }));
     expect(review(catalogue)).toBe("https://reviews.example/pack-30");
   });
 
-  it("stops the export, naming the source, when a URL carries credentials", () => {
+  it("stops the export, naming the source by its key's length, when a URL carries credentials", () => {
     const text = withSourceUrl("https://editor:CJ-CANARY-secret@reviews.example.com/pack-30");
     const message = errorOf(() => publicExportFrom(input({ sources: text })));
-    expect(message).toBe("data/sources.yaml: example-review.url: a published URL may not carry credentials");
+    expect(message).toBe("data/sources.yaml: (a key of 14 characters).url: a published URL may not carry credentials");
   });
 
   it("stops the export, naming the field, on a parameter in a product page or a maker's site", () => {
@@ -1447,7 +1453,9 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
       `data/bags/x/model-0.yaml: build example-pack-30l-light: link.url: ${DROP}`,
     );
     const brands = BRANDS.replace("https://maker.example", "https://maker.example?utm_source=CJ-CANARY-campaign");
-    expect(errorOf(() => publicExportFrom(input({ brands })))).toBe(`data/brands.yaml: example-maker.site: ${DROP}`);
+    expect(errorOf(() => publicExportFrom(input({ brands })))).toBe(
+      `data/brands.yaml: (a key of 13 characters).site: ${DROP}`,
+    );
   });
 
   it("keeps a YouTube link on its bare or mobile host, or in capitals, with its video id", () => {
@@ -1612,6 +1620,46 @@ describe("no InputError message carries an input value (35 r10, P3)", () => {
     expect(run({}, [swap(MODEL, "    h: 45.7\n", "    h: 45.75\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: dims_cm.h is not a whole number of millimetres",
     );
+  });
+});
+
+describe("a key of a keyed file is shown by its length in every message, whatever the failure (35 r14, P1)", () => {
+  // `order-ref-99123` passes the id check, so only the place it sits in (a record key) says it must not be printed.
+  const KEY = "order-ref-99123";
+  const run = (patch: Partial<PublicInput>, models: string[] = [MODEL, SECOND]) =>
+    errorOf(() => publicExportFrom(input(patch, models)));
+
+  it.each([
+    ["sources", { sources: `${SOURCES}${KEY}:\n  kind: 42\n  publisher: x\n` }, "kind: invalid_type"],
+    ["sources", { sources: `${SOURCES}${KEY}:\n  kind: review\n  publisher: ''\n` }, "publisher: too_small"],
+    ["brands", { brands: `${BRANDS}${KEY}:\n  name: 42\n  site: https://x.example.com\n` }, "name: invalid_type"],
+    ["brands", { brands: `${BRANDS}${KEY}:\n  name: X\n` }, "site: invalid_type"],
+    ["materials", { materials: `${MATERIALS}${KEY}:\n  name: X\n  family: 42\n` }, "family: invalid_type"],
+    ["materials", { materials: `${MATERIALS}${KEY}:\n  name: [X]\n` }, "name: invalid_type"],
+  ] as Array<[string, Partial<PublicInput>, string]>)(
+    "data/%s.yaml: a nested field's failure under a valid key prints the key by its length (%#)",
+    (file, patch, tail) => {
+      const message = run(patch);
+      expect(message).toBe(`data/${file}.yaml: (a key of 15 characters).${tail}`);
+      expect(message).not.toContain(KEY);
+    },
+  );
+
+  it("shows a cited source's key by its length when its URL or kind fails the reference checks", () => {
+    const cited = (source: string) => ({
+      sources: `${SOURCES}${KEY}:\n${source}`,
+    });
+    const model = MODEL.replace("sources: [example-review, example-video]", `sources: [example-review, ${KEY}]`);
+    const badUrl = run(cited("  url: http://reviews.example/x\n  kind: review\n  publisher: x\n"), [model, SECOND]);
+    expect(badUrl).toMatch(/^data\/sources\.yaml: \(a key of 15 characters\)\.url: /);
+    const badKind = run(cited("  url: https://reviews.example/x\n  kind: podcast\n  publisher: x\n"), [model, SECOND]);
+    expect(badKind).toMatch(/^data\/sources\.yaml: \(a key of 15 characters\)\.kind: /);
+    for (const message of [badUrl, badKind]) expect(message).not.toContain(KEY);
+  });
+
+  it("still prints fixed field names and list indices in full", () => {
+    const model = MODEL.replace("    amount: 249.99\n", "    amount: cheap\n");
+    expect(run({}, [model, SECOND])).toBe("data/bags/x/model-0.yaml: variants.0.price.amount: invalid_type");
   });
 });
 

@@ -5,7 +5,7 @@ import { inputReader } from "../../deploy/src/repo-read.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH } from "./catalogue.ts";
-import { InputError, idSchema, readYaml, zodProblems } from "./input-errors.ts";
+import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -144,7 +144,7 @@ const issues = zodProblems;
 
 function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
   const result = schema.safeParse(readYaml(path, text));
-  if (!result.success) throw new InputError(`${path}: ${issues(result.error)}`);
+  if (!result.success) throw new InputError(`${path}: ${issues(result.error, schema)}`);
   return result.data;
 }
 
@@ -372,10 +372,12 @@ class Context {
     if (!source) throw new InputError(`${where}: source ${id} is not in ${SOURCES_PATH}`);
     if (source.kind === "own")
       throw new InputError(`${where}: source ${id} is the owner's own bag, never cited publicly`);
-    const url = httpsUrl.safeParse(published(source.url, `${SOURCES_PATH}: ${id}.url`));
-    if (!url.success) throw new InputError(`${SOURCES_PATH}: ${id}.url: ${issues(url.error)}`);
+    // The source's key in the keyed file is shown by its length, as `zodProblems` shows it (35 r14, P1).
+    const key = keyByLength(id);
+    const url = httpsUrl.safeParse(published(source.url, `${SOURCES_PATH}: ${key}.url`));
+    if (!url.success) throw new InputError(`${SOURCES_PATH}: ${key}.url: ${issues(url.error, httpsUrl)}`);
     const kind = referenceKind.safeParse(source.kind);
-    if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${id}.kind: ${issues(kind.error)}`);
+    if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${key}.kind: ${issues(kind.error, referenceKind)}`);
     return { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
   }
 
@@ -499,7 +501,7 @@ function buildOf(
       })),
   };
   const result = buildSchema.safeParse(build);
-  if (!result.success) throw new InputError(`${where}: ${issues(result.error)}`);
+  if (!result.success) throw new InputError(`${where}: ${issues(result.error, buildSchema)}`);
   return result.data;
 }
 
@@ -557,7 +559,7 @@ function modelOf(
     builds,
   };
   const result = modelSchema.safeParse(model);
-  if (!result.success) throw new InputError(`${path}: ${issues(result.error)}`);
+  if (!result.success) throw new InputError(`${path}: ${issues(result.error, modelSchema)}`);
   assertPublicText(result.data, path);
   return result.data;
 }
@@ -633,7 +635,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     priceRanges: [...ranges.values()].sort((a, b) => byCodeUnit(a.currency, b.currency)),
   };
   const checkedSection = sectionSchema.safeParse(sectionOut);
-  if (!checkedSection.success) throw new InputError(`${SECTION_PATH}: ${issues(checkedSection.error)}`);
+  if (!checkedSection.success) throw new InputError(`${SECTION_PATH}: ${issues(checkedSection.error, sectionSchema)}`);
   assertPublicText(checkedSection.data, SECTION_PATH);
 
   const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
@@ -644,8 +646,9 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const makers = Object.entries(brands)
     .filter(([, brand]) => exportedBrands.has(brand.name))
     .map(([id, brand]) => {
-      const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${id}.site`));
-      if (!url.success) throw new InputError(`${BRANDS_PATH}: ${id}.site: ${issues(url.error)}`);
+      const key = keyByLength(id);
+      const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${key}.site`));
+      if (!url.success) throw new InputError(`${BRANDS_PATH}: ${key}.site: ${issues(url.error, httpsUrl)}`);
       return { name: brand.name, url: url.data };
     });
   const references = {
@@ -661,7 +664,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   };
   const checkedReferences = referencesSchema.safeParse(references);
   if (!checkedReferences.success)
-    throw new InputError(`catalogue export: references: ${issues(checkedReferences.error)}`);
+    throw new InputError(`catalogue export: references: ${issues(checkedReferences.error, referencesSchema)}`);
   assertPublicText(checkedReferences.data, "catalogue export: references");
 
   const catalogue = publicCatalogueSchema.safeParse({
@@ -671,7 +674,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     references: checkedReferences.data,
   });
   // Reported as every other check is: field and issue code, never Zod's message (35 r9).
-  if (!catalogue.success) throw new InputError(`catalogue export: ${issues(catalogue.error)}`);
+  if (!catalogue.success) throw new InputError(`catalogue export: ${issues(catalogue.error, publicCatalogueSchema)}`);
   return catalogue.data;
 }
 

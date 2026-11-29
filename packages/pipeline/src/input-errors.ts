@@ -47,23 +47,96 @@ export const idSchema = z
   .max(120)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/** A key of a keyed file (a record), by its length only: the key is the file's data, not the schema's (35 r14). */
+export const keyByLength = (key: PropertyKey): string => `(a key of ${String(key).length} characters)`;
+
+type Schema = z.core.$ZodType;
+/** The parts of a Zod definition the walk reads; each is present only on the kinds that have it. */
+interface Def {
+  type: string;
+  innerType?: Schema;
+  in?: Schema;
+  out?: Schema;
+  options?: readonly Schema[];
+  left?: Schema;
+  right?: Schema;
+  getter?: () => Schema;
+  shape?: Readonly<Record<string, Schema>>;
+  catchall?: Schema;
+  element?: Schema;
+  items?: readonly Schema[];
+  rest?: Schema | null;
+  valueType?: Schema;
+}
+const defOf = (schema: Schema): Def => schema._zod.def as unknown as Def;
+
+/** The schemas `schema` may stand for at one place, its wrappers (optional, default, pipe, union and the rest) seen through. */
+function unwrapped(schema: Schema, out: Schema[], seen: Set<Schema>): Schema[] {
+  if (seen.has(schema)) return out;
+  seen.add(schema);
+  const def = defOf(schema);
+  const inner = [def.innerType, def.in, def.out, def.left, def.right, ...(def.options ?? [])];
+  if (def.type === "lazy" && def.getter) inner.push(def.getter());
+  if (!inner.some((s) => s !== undefined)) out.push(schema);
+  for (const s of inner) if (s) unwrapped(s, out, seen);
+  return out;
+}
+const all = (schemas: readonly (Schema | null | undefined)[]): Schema[] => {
+  const out: Schema[] = [];
+  const seen = new Set<Schema>();
+  for (const s of schemas) if (s) unwrapped(s, out, seen);
+  return out;
+};
+
 /**
- * Zod's issues as `field.path: code`, joined: the place and the kind of each failure, never its message or value. A
- * path segment that is not an index or a plain name is shown by its length only (35 r10). The last segment of an
- * `invalid_key` issue is the refused record key, which holds whatever the file had, so it is always shown by its
- * length, even when it looks like a field name (35 r11). It is the only issue that puts an unchecked key in a path:
- * Zod reports a refused key without checking its value, and lists an unknown object key under `keys`, which is never
- * printed, not in the path.
+ * One path segment as printed, and the schemas at the next place: a field name the schema defines and a list index
+ * are printed; a record key (or a key a catch-all admits) is the file's own text, so it is shown by its length, even
+ * when it is a valid id or looks like a field name; anything the schema does not account for is shown by its length.
  */
-export function zodProblems(error: z.ZodError): string {
-  const byLength = (part: PropertyKey) => `(a key of ${String(part).length} characters)`;
-  const segment = (part: PropertyKey): string =>
-    typeof part === "number" || (typeof part === "string" && part.length <= 120 && PLAIN.test(part))
-      ? String(part)
-      : byLength(part);
+function step(schemas: readonly Schema[], part: PropertyKey): { shown: string; next: Schema[] } {
+  let dynamic = false;
+  let fixed = false;
+  const next: (Schema | null | undefined)[] = [];
+  for (const schema of schemas) {
+    const def = defOf(schema);
+    if (def.type === "record" || def.type === "map") {
+      dynamic = true;
+      next.push(def.valueType);
+    } else if (def.type === "object" && typeof part === "string") {
+      if (def.shape && Object.hasOwn(def.shape, part)) {
+        fixed = true;
+        next.push(def.shape[part]);
+      } else if (def.catchall) {
+        dynamic = true;
+        next.push(def.catchall);
+      }
+    } else if (typeof part === "number" && (def.type === "array" || def.type === "tuple")) {
+      fixed = true;
+      next.push(def.type === "array" ? def.element : (def.items?.[part] ?? def.rest));
+    }
+  }
+  const plain = typeof part === "number" || (typeof part === "string" && part.length <= 120 && PLAIN.test(part));
+  return { shown: fixed && !dynamic && plain ? String(part) : keyByLength(part), next: all(next) };
+}
+
+/**
+ * Zod's issues as `field.path: code`, joined: the place and the kind of each failure, never its message or value. The
+ * path is read against `schema`, the schema that failed: only the field names it defines and list indices are
+ * printed; every record key is shown by its length (35 r14, P1), whatever the issue's code and however plain the key,
+ * as is any segment the schema does not account for or that is not a plain name (35 r10). The last segment of an
+ * `invalid_key` issue is the refused key, so it is always shown by its length too (35 r11). Zod lists an unknown
+ * object key under `keys`, which is never printed, not in the path.
+ */
+export function zodProblems(error: z.ZodError, schema: Schema): string {
   const place = (issue: z.core.$ZodIssue): string[] => {
-    const parts = issue.path.map(segment);
-    if (issue.code === "invalid_key" && parts.length > 0) parts[parts.length - 1] = byLength(issue.path.at(-1) ?? "");
+    let at = all([schema]);
+    const parts = issue.path.map((part) => {
+      const { shown, next } = step(at, part);
+      at = next;
+      return shown;
+    });
+    if (issue.code === "invalid_key" && parts.length > 0)
+      parts[parts.length - 1] = keyByLength(issue.path.at(-1) ?? "");
     return parts;
   };
   return error.issues.map((issue) => `${place(issue).join(".") || "(top)"}: ${issue.code}`).join("; ");

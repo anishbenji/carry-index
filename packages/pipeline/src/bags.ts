@@ -8,7 +8,7 @@ export function readBags(text: string): Bag[] {
   if (!Array.isArray(doc)) throw new InputError("bags: expected a YAML list of bags");
   return doc.map((entry, index) => {
     const result = bagSchema.safeParse(entry);
-    if (!result.success) throw new InputError(`bag ${index}: ${zodProblems(result.error)}`);
+    if (!result.success) throw new InputError(`bag ${index}: ${zodProblems(result.error, bagSchema)}`);
     return result.data;
   });
 }
