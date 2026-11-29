@@ -27,8 +27,10 @@ const oneOf =
 
 /**
  * The allow-list: the elements the committed sketches use, each with the attributes it may carry and a rule for each
- * attribute's value. Built from all 61 files under `drawings/<set>/sketch/` (29 Nov 2026); anything else stops the
- * build. References are only a literal `#id` (`href`) or `url(#id)` (`fill`, `mask`); there is no `style`.
+ * attribute's value. Built from all 61 files under `drawings/<set>/sketch/` (29 Nov 2026), plus what the owner's
+ * corrected CT21 Plus side view uses (a `<clipPath>`, `mask` and `clip-path` on a path, `id` on a group); anything else
+ * stops the build. References are only a literal `#id` (`href`) or `url(#id)` (`fill`, `mask`, `clip-path`), each to
+ * an id defined in the same file; there is no `style`.
  */
 const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
   svg: {
@@ -41,6 +43,7 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
   title: {},
   g: {
     class: (v) => new RegExp(`^${ID}(?: ${ID})*$`).test(v),
+    id: (v) => new RegExp(`^${ID}$`).test(v),
     mask: (v) => IS_URL_ID.test(v),
     transform: (v) => IS_TRANSFORM.test(v),
   },
@@ -53,6 +56,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
     "stroke-width": number,
     "stroke-linejoin": oneOf("round", "miter", "bevel"),
     "stroke-linecap": oneOf("round", "butt", "square"),
+    mask: (v) => IS_URL_ID.test(v),
+    "clip-path": (v) => IS_URL_ID.test(v),
   },
   circle: { cx: number, cy: number, r: number, fill: paint, opacity: number },
   line: {
@@ -82,10 +87,16 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
     width: number,
     height: number,
   },
+  clipPath: {
+    id: (v) => new RegExp(`^${ID}$`).test(v),
+    clipPathUnits: oneOf("userSpaceOnUse", "objectBoundingBox"),
+  },
 };
 
+/** What a `<clipPath>` may hold: shapes only, no group, nested clip or text. */
+const CLIP_SHAPES: ReadonlySet<string> = new Set(["path", "rect", "circle", "line", "polygon"]);
+
 const LINECAP = oneOf("round", "butt", "square");
-const IS_ID = new RegExp(`^${ID}$`);
 const strokeExtras = { "stroke-opacity": number, "vector-effect": oneOf("non-scaling-stroke") };
 
 /**
@@ -123,7 +134,6 @@ const FIGURE_ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>
   rect: { ...ALLOWED.rect, ...strokeExtras, stroke: colour, "stroke-width": number },
   line: { ...ALLOWED.line, ...strokeExtras },
   circle: { ...ALLOWED.circle, stroke: colour, "stroke-width": number },
-  clipPath: { id: (v) => IS_ID.test(v) },
   text: { x: number, y: number, fill: paint, stroke: colour, "font-size": number, "letter-spacing": number },
 };
 
@@ -179,7 +189,8 @@ interface PathData {
  * thing the allow-list does not hold: an element or attribute not listed for it, a value its rule refuses, a value
  * not in double quotes, a character or entity reference, a comment, CDATA, a processing instruction or a DOCTYPE,
  * text outside a `<title>` (or, for a figure, a `<text>`), a non-ASCII or control character (a figure's text may
- * hold the few `isFigureTextCharacter` allows), a nested or second `<svg>`, or anything not closed. `profile` says
+ * hold the few `isFigureTextCharacter` allows), a nested or second `<svg>`, anything but a shape inside a
+ * `<clipPath>`, a reference (`href="#id"`, `url(#id)`) to an id the file does not define, or anything not closed. `profile` says
  * which allow-list applies: the bag drawings' (the default) or the figures'. Returns where each path's `d` value is.
  * Linear in the file's length.
  */
@@ -194,6 +205,8 @@ function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
     }
   }
   const paths: PathData[] = [];
+  const ids = new Set<string>();
+  const references: Array<{ id: string; at: number }> = [];
   const open: string[] = [];
   let rootClosed = false;
   let at = 0;
@@ -252,6 +265,9 @@ function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
     if (!rules || (name === "svg") !== (open.length === 0)) {
       throw fail(at, `element <${name}> is not allowed`);
     }
+    if (open.at(-1) === "clipPath" && !CLIP_SHAPES.has(name)) {
+      throw fail(at, `element <${name}> is not allowed inside <clipPath>`);
+    }
     let i = at + 1 + name.length;
     const seen = new Set<string>();
     for (;;) {
@@ -291,11 +307,18 @@ function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
         throw fail(spaced, `invalid value ${attribute}="${shown}" on <${name}>`);
       }
       if (name === "path" && attribute === "d") paths.push({ start: quote + 1, end });
+      if (attribute === "id") ids.add(value);
+      // The value rules let a reference through only as `#id` (href) or `url(#id)`; note which id it names.
+      const target = attribute === "href" ? value.slice(1) : /^url\(#([^)]*)\)$/.exec(value)?.[1];
+      if (target !== undefined) references.push({ id: target, at: spaced });
       i = end + 1;
     }
     at = i;
   }
   if (open.length > 0) throw fail(svg.length, `<${open.at(-1)}> is not closed`);
+  for (const { id, at: where } of references) {
+    if (!ids.has(id)) throw fail(where, `a reference to #${id}, which no element in the file defines`);
+  }
   return paths;
 }
 

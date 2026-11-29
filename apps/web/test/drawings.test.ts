@@ -159,7 +159,10 @@ describe("cleanDrawing", () => {
       ],
       // What only a figure may hold.
       ['<svg viewBox="0 0 1 1"><text x="0" y="1">A</text></svg>', ELEMENT("text")],
-      ['<svg viewBox="0 0 1 1"><clipPath id="a"><rect/></clipPath></svg>', ELEMENT("clipPath")],
+      [
+        '<svg viewBox="0 0 1 1"><clipPath id="a"><rect/></clipPath><g clip-path="url(#a)"/></svg>',
+        ATTRIBUTE("clip-path", "g"),
+      ],
       // New: a Unicode namespace prefix, a C2PA element outside the stripped block, a nested root.
       // A non-ASCII name stops the build before any name is read.
       ['<svg viewBox="0 0 1 1"><ſvg:animate attributeName="x"/></svg>', /non-ASCII/],
@@ -496,6 +499,70 @@ describe("loadDrawings without the extra views", () => {
     } finally {
       rmSync(repo, { recursive: true, force: true });
     }
+  });
+});
+
+describe("cleanDrawing: what the corrected CT21 Plus side view adds", () => {
+  const svg = (inner: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${inner}</svg>`;
+  const DEFS =
+    '<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="10" height="10"><rect width="10" height="10"' +
+    ' fill="#fff"/><polygon points="1,1 2,1 2,2" fill="#000"/></mask><clipPath id="c" clipPathUnits="userSpaceOnUse">' +
+    '<polygon points="0,0 5,0 5,5"/></clipPath></defs>';
+
+  it("keeps a path masked and clipped by ids in the file, inside a group with an id and a translate", () => {
+    const ok = svg(
+      `<path mask="url(#m)" fill="#111" fill-rule="evenodd" d="M0 0L1 1Z"/>${DEFS}` +
+        '<g id="top-handle" transform="translate(-91,-24.5)"><path clip-path="url(#c)" fill="#111" d="M0 0L1 1Z"/></g>',
+    );
+    expect(cleanDrawing(ok)).toBe(ok);
+  });
+
+  it("refuses a mask or clip-path that is not url(#id) of an id in the file", () => {
+    const cases: Array<[string, RegExp]> = [];
+    for (const attribute of ["mask", "clip-path"]) {
+      for (const value of [
+        "#c",
+        "c",
+        "url(other.svg#c)",
+        "url(https://example.com/c)",
+        "url( #c)",
+        "url(#c )",
+        "url('#c')",
+        "url(#c) ",
+        "none",
+      ]) {
+        cases.push([svg(`${DEFS}<path ${attribute}="${value}" d="M0 0"/>`), new RegExp(`invalid value ${attribute}=`)]);
+      }
+      cases.push([svg(`${DEFS}<path ${attribute}="url(#missing)" d="M0 0"/>`), /reference to #missing, which no/]);
+    }
+    cases.push([svg('<rect fill="url(#nowhere)"/>'), /reference to #nowhere, which no/]);
+    cases.push([svg('<defs><pattern id="p" href="#gone"/></defs>'), /reference to #gone, which no/]);
+    expectRefused(cases);
+  });
+
+  it("refuses clip-path on anything but a path, and a group id or clip unit outside their rules", () => {
+    const clip = 'clip-path="url(#c)"';
+    expectRefused([
+      [svg(`${DEFS}<g ${clip}/>`), ATTRIBUTE("clip-path", "g")],
+      [svg(`${DEFS}<rect ${clip}/>`), ATTRIBUTE("clip-path", "rect")],
+      [svg(`${DEFS}<circle ${clip}/>`), ATTRIBUTE("clip-path", "circle")],
+      [svg(`${DEFS}<line ${clip}/>`), ATTRIBUTE("clip-path", "line")],
+      [svg(`${DEFS}<polygon ${clip}/>`), ATTRIBUTE("clip-path", "polygon")],
+      [svg(`<defs><mask id="n" ${clip}/>${DEFS.slice(6)}`), ATTRIBUTE("clip-path", "mask")],
+      [svg('<g id="a b"/>'), /invalid value id="a b" on <g>/],
+      [svg('<g id="1a"/>'), /invalid value id="1a" on <g>/],
+      [svg('<clipPath id="c" clipPathUnits="userspace"/>'), /invalid value clipPathUnits/],
+      [svg('<clipPath id="c" transform="translate(1,1)"/>'), ATTRIBUTE("transform", "clipPath")],
+    ]);
+  });
+
+  it("holds only shapes inside a clipPath", () => {
+    expectRefused([
+      [svg('<clipPath id="c"><g/></clipPath>'), /element <g> is not allowed inside <clipPath>/],
+      [svg('<clipPath id="c"><clipPath id="d"/></clipPath>'), /element <clipPath> is not allowed inside <clipPath>/],
+      [svg('<clipPath id="c"><mask id="d"/></clipPath>'), /element <mask> is not allowed inside <clipPath>/],
+      [svg('<clipPath id="c"><title>t</title></clipPath>'), /element <title> is not allowed inside <clipPath>/],
+    ]);
   });
 });
 
