@@ -13,7 +13,7 @@ import {
   relativePathData,
   viewBoxSize,
 } from "../build/drawings.ts";
-import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
+import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
@@ -428,7 +428,7 @@ describe("relativePathData", () => {
 describe("compactDrawing", () => {
   it("changes only the path data of every committed drawing, recovering each absolute point within 0.05", () => {
     for (const code of Object.values(DRAWINGS)) {
-      for (const view of VIEWS) {
+      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
         const file = drawingFile(code, view);
         const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
         const after = compactDrawing(before);
