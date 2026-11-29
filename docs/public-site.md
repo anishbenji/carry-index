@@ -57,7 +57,9 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    opening, laptop size in inches, country of manufacture with the page that states it, the page and date each of
    the weight, the price and the dimensions was checked (`weightSource`, `priceSource`, `dimensionsSource`), and
    whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the
-   latest-dated check covering that field whose source is not the owner's own bag, a tie going to the later entry.
+   latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
+   entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
+   check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
    Made-in, opening and laptop size are exported only with such a check; without one the value is left out, and a
    weight or dimensions without one has no source; each case is printed with its file and field. The list price
    fails closed: it is exported only when the newest check covering it, of any source (the owner's own bag
@@ -81,7 +83,9 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    cited page's name or title, a URL or a file path) holds such a sentence or a currency amount; prices come only
    from the price field. Each string is checked on its own.
    Every published URL (sources, product pages, makers' sites) follows one rule, in `packages/schema/src/public-url.ts`:
-   `https://` only, no credentials (they stop the export), no port, no fragment, and no query parameter unless it is
+   `https://` only, no credentials and no preview host (`shopifypreview.com` or any subdomain, in any case: a Shopify
+   visitor-preview link carries its token in the host name; both stop the export), no port, no fragment, and no
+   query parameter unless it is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v` and four sites' WordPress `p`, which the sources on
    file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
@@ -93,7 +97,9 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    (`data/sources.yaml`, `data/brands.yaml`, `data/materials.yaml`) is shown by its length
    (`(a key of 15 characters).kind: invalid_type`), whatever the failure and however plain the key, in a Zod path and
    in every message that names a key it found there (a material with no fabric or family, the owner's own source).
-   Ids written in a model file (a build's, a claim's, a cited source that is not on file) are still named. The
+   Ids written in a model file (a build's, a claim's, a cited source that is not on file) are still named, except
+   that two builds in one file sharing an id, comparison rows included, stop the export naming only the file
+   (`duplicate build id`). The
    export's list caps (models, listing, builds per model, and the most builds a rank counts) are checked once the
    builds are parsed, before any is ranked or given its public facts; ranking sorts each figure once.
 4. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
@@ -230,7 +236,8 @@ The public URL rule for a note's links (`allowedHref` in `src/markdown.ts`; the 
 in `packages/schema/src/public-url.ts`, since `apps/web` imports types only): no backslash, whitespace or control
 character; an external link is `https://` with a public domain name written in ASCII (two or more labels, the last
 not numeric, so no IP literal, bare host name, `localhost` or `.local`, `.invalid`, `.internal` or `.home.arpa`
-name), no credentials, no port and no fragment, and no query unless it is exactly the host's one parameter on
+name, nor `shopifypreview.com` or a subdomain of it), no credentials, no port and no fragment, and no query unless
+it is exactly the host's one parameter on
 `NOTE_QUERY_PARAMS` (in its exact case, with a value of the listed form: YouTube's `v`, Shopify's `v`, Hyosung's
 `type=nylon` and five sites' WordPress `p`); a same-site link is relative, a path with an optional `#anchor` and no
 query. A parse or link-check message names the file (or the article's path), the line and the kind of problem, and a
@@ -257,7 +264,10 @@ paint and font attributes on the root and groups, dashes, opacities and `vector-
 hold a few non-ASCII characters (printable Latin-1 such as `µ` and `·`, dashes, curly quotes, primes, the minus
 sign) and nothing else may; so no CSS at all (no `<style>` or `style` attribute), script, event handler, foreign
 content, animation, comment or reference to another file; and a non-empty `<title>` and a whole-pixel `width` and
-`height` on the root). There is still no general image
+`height` on the root). The articles may name at most `MAX_FIGURES` (100) distinct figures between them, checked
+before the next file is read, and the figure files read may add up to at most `MAX_TOTAL_FIGURE_BYTES` (10,000,000
+bytes), checked before the file that crosses it is cleaned; past either the build stops, naming the article line or
+the figure file. There is still no general image
 syntax and no raw HTML.
 
 Each figure renders as `<figure>` with an `<img>` (its `width` and `height`, `decoding="async"`, and
