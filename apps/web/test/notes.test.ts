@@ -8,6 +8,8 @@ import {
   contentPages,
   crawlerFiles,
   loadContent,
+  MAX_FIGURES,
+  MAX_TOTAL_FIGURE_BYTES,
   noteFromMarkdown,
   SHEETS,
 } from "../build/notes.ts";
@@ -274,6 +276,54 @@ describe("a figure file is read within the size cap, regular files only (35 r8, 
     const folder = contentDirWith(WITH_FIGURES, { one: FIGURE("One") });
     mkdirSync(join(folder, "figures", "two.svg"));
     expect(() => loadContent(folder)).toThrow(/figures\/two\.svg: not a figure: it is not a regular file/);
+  });
+});
+
+describe("the figures together stay within a count and a byte budget (35 r15, P2)", () => {
+  /** The ULTRA article naming `count` distinct figures, one per line, each its own block. */
+  const naming = (count: number) =>
+    ARTICLE.replace(
+      "## How it's built {#build}\n",
+      `## How it's built {#build}\n\n${Array.from({ length: count }, (_, i) => `!figure f${i} | Alt ${i} | Caption ${i}`).join("\n\n")}\n`,
+    );
+  const files = (count: number, svg: (i: number) => string) =>
+    Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, svg(i)]));
+
+  it("sets the caps well above what the notes use: 100 figures, 10 MB read", () => {
+    expect(MAX_FIGURES).toBe(100);
+    expect(MAX_TOTAL_FIGURE_BYTES).toBe(10_000_000);
+  });
+
+  it("reads up to MAX_FIGURES distinct figures, and stops on the next before reading it", () => {
+    const fits = contentDirWith(
+      naming(MAX_FIGURES),
+      files(MAX_FIGURES, (i) => FIGURE(`F${i}`)),
+    );
+    expect(loadContent(fits).figures.size).toBe(MAX_FIGURES);
+    // One more is named, and its file is not even there: the count stops the build before any read.
+    const over = contentDirWith(
+      naming(MAX_FIGURES + 1),
+      files(MAX_FIGURES, (i) => FIGURE(`F${i}`)),
+    );
+    expect(() => loadContent(over)).toThrow(/^articles\/ultra\.md: line \d+: the articles name more than 100 figures$/);
+  });
+
+  it("stops once the figure files read add up to more than MAX_TOTAL_FIGURE_BYTES, naming the file, not its text", () => {
+    // Ten files of 999,000 bytes fit; an eleventh takes the total past 10,000,000 bytes.
+    const big = (i: number) => {
+      const svg = FIGURE(`F${i}`).replace("synthetic provenance", "CJ-CANARY-");
+      return svg.replace("<metadata>", `<metadata>${"x".repeat(999_000 - svg.length)}`);
+    };
+    expect(Buffer.byteLength(big(0), "utf8")).toBe(999_000);
+    expect(loadContent(contentDirWith(naming(10), files(10, big))).figures.size).toBe(10);
+    const over = contentDirWith(naming(11), files(11, big));
+    let message = "";
+    try {
+      loadContent(over);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toBe("figures/f10.svg: the figures read add up to more than 10,000,000 bytes");
   });
 });
 

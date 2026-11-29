@@ -221,6 +221,14 @@ function withSourcesOn(article: Article, path: string): Article {
   };
 }
 
+/**
+ * The most distinct figures the articles may name together, and the most bytes their files may hold together, read
+ * across one `loadContent` (35 r15, P2): each file is capped at 1 MB, but without these an article under its own cap
+ * could name thousands. 16 figures of under 15 kB each are on file (30 Nov 2026).
+ */
+export const MAX_FIGURES = 100;
+export const MAX_TOTAL_FIGURE_BYTES = 10_000_000;
+
 export interface LoadedContent {
   articles: Article[];
   /** Every file read, so the build can record them in its module graph. */
@@ -271,6 +279,7 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
   const read = (path: string): string => reader.read(path);
   const figures = new Map<string, string>();
   const sizes = new Map<string, { width: number; height: number }>();
+  let figureBytes = 0;
   const articles = SHEETS.map((sheet, i) => {
     const noteFile = shown(`${sheet.id}.md`);
     const noteText = read(`${sheet.id}.md`);
@@ -291,12 +300,19 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
     const figure = (name: string, line: number) => {
       const known = sizes.get(name);
       if (known) return known;
+      if (sizes.size >= MAX_FIGURES) {
+        throw new Error(`${articleFile}: line ${line}: the articles name more than ${MAX_FIGURES} figures`);
+      }
       const file = shown(`figures/${name}.svg`);
       try {
         // Through the guarded reader: a regular file, no link, read up to the size cap and no further (35 r8, r9).
         const svg = readSvgFile(reader, `figures/${name}.svg`, "figure", () => {
           throw new Error(`line ${line}: no figure "${name}" in content/materials/figures`, { cause: "missing" });
         });
+        figureBytes += Buffer.byteLength(svg, "utf8");
+        if (figureBytes > MAX_TOTAL_FIGURE_BYTES) {
+          throw new Error(`the figures read add up to more than ${MAX_TOTAL_FIGURE_BYTES.toLocaleString("en")} bytes`);
+        }
         const { text, width, height } = cleanFigure(svg);
         figures.set(figureFile(name), text);
         sizes.set(name, { width, height });
