@@ -31,3 +31,7 @@ brotli`), no project dependency:
 
 A character outside the file is drawn in the system font. To add one, repeat the two steps with the wider set and
 update the size row in the root `package.json` and ADR-0050's numbers.
+
+The deploy gate accepts this file only by its SHA-256 (`REVIEWED_FONT_SHA256` in `packages/deploy/src/allow-list.ts`):
+its body is Brotli-compressed, so the canary and email scans cannot read it. Replacing the font means changing that
+line too, which never auto-merges.

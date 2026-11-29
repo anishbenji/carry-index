@@ -3,7 +3,7 @@
  * folder at test time, never committed.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { Problem } from "../src/problems.ts";
@@ -13,6 +13,7 @@ import { PUBLIC_SITE } from "../src/workers.ts";
 import type { TempDir } from "./helpers.ts";
 import { listFiles, MINIMAL_PAGE, minimalSite, PR8_EXTERNAL, PR8_INLINE, sha256, tempDir } from "./helpers.ts";
 
+const REVIEWED_FONT = new Uint8Array(readFileSync(join(import.meta.dirname, "../../../apps/web/src/fonts/archivo-latin.woff2")));
 const temps: TempDir[] = [];
 const sealedDirs: string[] = [];
 afterEach(() => {
@@ -80,8 +81,17 @@ describe("T3 only allow-listed files upload", () => {
     ).toEqual([]);
   });
 
-  test("T3 a hashed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {
-    expect(await problemsFor({ "assets/example-latin-AbCd_9-z.woff2": WOFF2_SIGNATURE })).toEqual([]);
+  test("T3 the reviewed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {
+    expect(await problemsFor({ "assets/example-latin-AbCd_9-z.woff2": REVIEWED_FONT })).toEqual([]);
+  });
+
+  test("T3 a hashed .woff2 with the WOFF2 signature but other bytes fails its row's content check", async () => {
+    // Its body is Brotli-compressed, so the canary and email scans cannot read it: only the reviewed file passes.
+    const path = "assets/example-latin-AbCd_9-z.woff2";
+    const tampered = Uint8Array.from(REVIEWED_FONT);
+    tampered[tampered.length - 1] ^= 0xff;
+    expect(await problemsFor({ [path]: WOFF2_SIGNATURE })).toEqual([{ path, rule: "bad-content" }]);
+    expect(await problemsFor({ [path]: tampered })).toEqual([{ path, rule: "bad-content" }]);
   });
 
   test.each([
