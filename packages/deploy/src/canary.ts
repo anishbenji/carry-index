@@ -52,8 +52,13 @@ export async function scanBundle(dir: string, options: ScanOptions = {}): Promis
 /** The files read as markup as well as raw: pages and SVG drawings. */
 const MARKUP = /\.(?:html|svg)$/;
 
-/** The text with every tag removed and the text around it joined. */
-const textOf = (markup: string): string => markup.replace(/<[^>]*>/g, "");
+/**
+ * The text with every tag removed and the text around it joined. A tag's quoted attribute values may hold `>`
+ * (`aria-label="a > b"`), so they are skipped whole; a quoted run stops at the next `<`, which an SVG attribute may
+ * not hold, so the match stays linear. A tag that is not well quoted ends at its first `>`, as before.
+ */
+const TAG = /<(?:[^<>"']|"[^"<]*"|'[^'<]*')*>|<[^>]*>/g;
+const textOf = (markup: string): string => markup.replace(TAG, "");
 
 /** How many rounds of decoding to apply, so a marker encoded twice (an entity inside a URL) is still found. */
 const DECODE_ROUNDS = 3;

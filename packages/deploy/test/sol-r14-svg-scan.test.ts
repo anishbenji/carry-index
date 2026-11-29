@@ -35,6 +35,11 @@ describe("addresses and canaries split across adjacent SVG labels (35 r14, P2)",
     ["two indented labels", '<text x="1">person@</text>\n  <text x="2">example.org</text>', "email"],
     ["a label and a tspan", "<text>person@<tspan>example.org</tspan></text>", "email"],
     ["a title and a description", "<title>person@</title>\n<desc>example.org</desc>", "email"],
+    [
+      "a label with a quoted > in an attribute",
+      '<text>person@</text><text aria-label="x > y">example.org</text>',
+      "email",
+    ],
     ["the canary across two labels", `<text>${head}</text><text>${tail}42</text>`, "canary"],
     ["the canary across two lines", `<text>${head}</text>\n  <text>${tail}42</text>`, "canary"],
   ])("%s is found in a drawing", async (_name, labels, rule) => {
