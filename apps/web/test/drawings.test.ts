@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import {
+  baseAlignCss,
   cleanDrawing,
   cleanFigure,
   compactDrawing,
@@ -13,7 +14,16 @@ import {
   relativePathData,
   viewBoxSize,
 } from "../build/drawings.ts";
-import { BODY_BOXES, bodyScale, DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
+import {
+  BODY_BOXES,
+  baseDrop,
+  bodyScale,
+  DRAWINGS,
+  drawingFile,
+  EXTRA_VIEWS,
+  SCALED_VIEWS,
+  VIEWS,
+} from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
@@ -1156,7 +1166,9 @@ describe("loadDrawings: body corrections", () => {
       for (const view of ["front", "side", "back", "iso"] as const) {
         const drawing = set[view];
         if (!drawing) continue;
-        const expected = bodyScale(BODY_BOXES[code], view, drawing.height, set.side.height);
+        // Only the owner's approved corrections (`SCALED_VIEWS`) change a view's size; a box alone does not.
+        const scaled = SCALED_VIEWS[code]?.includes(view) ?? false;
+        const expected = scaled ? bodyScale(BODY_BOXES[code], view, drawing.height, set.side.height) : 1;
         expect(drawing.scale, `${code} ${view}`).toBe(expected === 1 ? undefined : expected);
       }
     }
@@ -1173,5 +1185,89 @@ describe("loadDrawings: body corrections", () => {
       undefined,
       undefined,
     ]);
+  });
+});
+
+describe("baseDrop: every view's body base on the side view's", () => {
+  it("moves a view down by the gap between its base and the side view's, as a share of its own drawn height", () => {
+    // Side: base 30 units above the foot of a 1000-unit frame (3 %). Back: base 90 above (9 %). Drawn at one height,
+    // the back's body stands 6 % of that height higher, so it moves down 6 % of its own height.
+    const boxes = { side: [100, 970, 1000], back: [100, 910, 1000] } as const;
+    expect(baseDrop(boxes, "back", 1000, 1000, 1)).toBeCloseTo(0.06, 10);
+    // Drawn 1.2 times taller, the back's own gap grows with it and the side's does not: 9 % - 3 % / 1.2.
+    expect(baseDrop(boxes, "back", 1000, 1000, 1.2)).toBeCloseTo(0.09 - 0.03 / 1.2, 10);
+    // A base lower than the side view's moves up (a negative share).
+    expect(baseDrop({ side: [0, 900, 1000], front: [0, 990, 1000] }, "front", 1000, 1000, 1)).toBeCloseTo(-0.09, 10);
+  });
+
+  it("leaves the side view, a view without a box and a set without boxes where they are", () => {
+    expect(baseDrop({ side: [10, 90, 100], front: [5, 85, 100] }, "side", 100, 100, 1)).toBe(0);
+    expect(baseDrop({ side: [10, 90, 100] }, "back", 100, 100, 1)).toBe(0);
+    expect(baseDrop(undefined, "front", 100, 100, 1)).toBe(0);
+  });
+
+  it("refuses a box measured on another drawing, as bodyScale does", () => {
+    expect(() => baseDrop({ side: [10, 90, 100], back: [10, 80, 100] }, "back", 120, 100, 1)).toThrow(
+      /back.*measure it again/,
+    );
+  });
+
+  it("never measures a ¾ view: a box on one stops the build, for the factor and the shift alike", () => {
+    const boxes = { side: [10, 90, 100], iso: [10, 90, 100] } as const;
+    expect(() => baseDrop(boxes, "iso", 100, 100, 1)).toThrow(/¾/);
+    expect(() => bodyScale(boxes, "iso", 100, 100)).toThrow(/¾/);
+    for (const [code, set] of Object.entries(BODY_BOXES)) expect(set.iso, code).toBeUndefined();
+  });
+
+  it("lists only corrected views that have a box", () => {
+    for (const [code, views] of Object.entries(SCALED_VIEWS)) {
+      for (const view of views) expect(BODY_BOXES[code]?.[view], `${code} ${view}`).toBeDefined();
+    }
+  });
+});
+
+describe("loadDrawings: base alignment", () => {
+  it("gives every boxed front and back view its shift and no ¾ or side view one", () => {
+    const { sets } = loadDrawings(REPO, approvals(REPO));
+    for (const [slug, code] of Object.entries(DRAWINGS)) {
+      const set = sets[slug];
+      if (!set) throw new Error(`no set for ${slug}`);
+      for (const view of ["front", "side", "back", "iso"] as const) {
+        const drawing = set[view];
+        if (!drawing) continue;
+        const drop = baseDrop(BODY_BOXES[code], view, drawing.height, set.side.height, drawing.scale ?? 1);
+        expect(drawing.drop, `${code} ${view}`).toBe(Math.round(drop * 1e4) / 1e4 || undefined);
+      }
+      expect([set.side.drop, set.iso?.drop], code).toEqual([undefined, undefined]);
+    }
+    // The Dragonfly back's straps hang well below its base: it moves down the most.
+    const dragonfly = sets["ula-dragonfly-30l"];
+    if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
+    expect(dragonfly.back?.drop).toBeGreaterThan(0.05);
+  });
+});
+
+describe("baseAlignCss", () => {
+  const set = (drop?: number) => ({
+    front: { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 1 },
+    side: { src: "/drawings/x/sketch/x-sketch-side.svg", width: 1, height: 1 },
+    back: { src: "/drawings/x/sketch/x-sketch-back.svg", width: 1, height: 1, ...(drop === undefined ? {} : { drop }) },
+  });
+
+  it("writes one translate rule per shifted view, keyed by the image's source, and none for the rest", () => {
+    expect(baseAlignCss({ x: set(0.0612) })).toBe(
+      'img[src="/drawings/x/sketch/x-sketch-back.svg"]{translate:0 6.12%}\n',
+    );
+    expect(baseAlignCss({ x: set(-0.0305) })).toBe(
+      'img[src="/drawings/x/sketch/x-sketch-back.svg"]{translate:0 -3.05%}\n',
+    );
+    expect(baseAlignCss({ x: set() })).toBe("");
+  });
+
+  it("writes the rules for the committed drawings in a fixed order", () => {
+    const css = baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets);
+    expect(css).toBe(baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets));
+    expect(css).toMatch(/^img\[src="\/drawings\/dfly\/sketch\/dfly-sketch-back\.svg"\]\{translate:0 [0-9.]+%\}$/m);
+    expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
   });
 });

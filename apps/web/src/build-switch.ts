@@ -36,7 +36,10 @@ export function buildSwitchCss(max: number = MAX_BUILDS): string {
   return `${[hide, ...shows, noHas].join("\n")}\n`;
 }
 
-/** The listing and bag pages' stylesheet as inlined: the processed `src/listing.css` and the build switch rules. */
-export function listingStylesheet(css: string): string {
-  return `${css}\n${buildSwitchCss()}`;
+/**
+ * The listing and bag pages' stylesheet as inlined: the processed `src/listing.css`, the build switch rules and the
+ * drawings' base alignment rules (`baseAlignCss` in `build/drawings.ts`), when given.
+ */
+export function listingStylesheet(css: string, drawingRules = ""): string {
+  return `${css}\n${buildSwitchCss()}${drawingRules}`;
 }

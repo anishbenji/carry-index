@@ -226,17 +226,23 @@ the gate's drawing row accepts. In dark mode the sketches are inverted with a CS
 element, so WebKit applies it).
 
 Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
-hanging below the base), so the bag's body can take a different share of each view's height. `BODY_BOXES` in
-`src/drawings.ts` records, in each drawing's own units, where the body sits in the views that differ from the side
-view by 2 % or more (measured 29 Nov 2026, brief 36), with the side view's box and the viewBox height each was
-measured on. `bodyScale` turns them into a factor, (side body share) / (view body share), which the build stores on
-the view (`scale`) and the card and bag page multiply its drawn height by, so every view's body is drawn the same
-height; a view without a box is drawn as before. A box measured on a viewBox of another height, upside down or outside
-its viewBox stops the build, so a redrawn view must be measured again. The drawing files are not changed. The card's
-height line is as long as the published height whatever the front view's factor: a hidden `<svg>` strut of that
-height sets it (the CSP allows no inline style). On the bag page both sketches are 200 px high times their factor, and
-on a narrow page they shrink by the same share instead of one being capped alone. The ¾ views are not corrected
-(drawn in perspective, their body height cannot be compared), nor the Superlite back (its hip belt hides the base).
+hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
+height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
+side and back view (measured 29 Nov 2026, brief 36), with the viewBox height each was measured on. Two things follow
+from it. The views in `SCALED_VIEWS` (the 13 the owner approved, each 2 % or more off its side view, plus the CT21 Plus
+front) get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
+bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
+gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
+the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
+appended to the inlined, hashed listing stylesheet (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
+the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. A box
+measured on a viewBox of another height, upside down or outside its viewBox, or on a ¾ view, stops the build, so a
+redrawn view must be measured again. The ¾ views are never measured or moved (drawn in perspective), nor is the
+Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
+both sketches are 200 px high times their factor, and on a narrow page they shrink by the same share instead of one
+being capped alone. `e2e/drawings-scale.spec.ts` checks the rendered result: every boxed view's body base on the side
+view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's height.
 
 ## Fabric notes
 

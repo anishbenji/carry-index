@@ -11,7 +11,7 @@ import { listingStylesheet } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
-import { loadDrawings } from "./drawings.ts";
+import { baseAlignCss, loadDrawings } from "./drawings.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent } from "./notes.ts";
 import {
@@ -209,8 +209,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const text = (source: string | Uint8Array) =>
         (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
       const css = text(sheet.source);
-      // The listing sheet takes the build switch rules, written for every build a model may have.
-      const listingCss = listingSheet?.type === "asset" ? listingStylesheet(text(listingSheet.source)) : undefined;
+      // The listing sheet takes the build switch rules, written for every build a model may have, and the drawings'
+      // base alignment rules.
+      const listingCss =
+        listingSheet?.type === "asset"
+          ? listingStylesheet(text(listingSheet.source), baseAlignCss(drawings.sets))
+          : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
