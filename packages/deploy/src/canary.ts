@@ -190,19 +190,12 @@ const ASCII_SPACE = new Set(["\t", "\n", "\f", "\r", " "]);
  */
 function tagClose(markup: string, open: number, nextQuote: { '"': number; "'": number }): number {
   let state: "name" | "space" | "attr" | "after-attr" | "before-value" | "unquoted" = "name";
-  for (let i = open + 1; i < markup.length; i++) {
+  const start = open + (markup.charAt(open + 1) === "/" ? 2 : 1);
+  for (let i = start; i < markup.length; i++) {
     const c = markup.charAt(i);
     if (c === ">") return i;
-    if (ASCII_SPACE.has(c)) {
-      if (state === "name" || state === "unquoted") state = "space";
-      else if (state === "attr") state = "after-attr";
-      continue;
-    }
-    if (c === "/") {
-      if (state !== "before-value" && state !== "unquoted") state = "space";
-      continue;
-    }
     if (state === "before-value") {
+      if (ASCII_SPACE.has(c)) continue;
       if (c === '"' || c === "'") {
         if (nextQuote[c] !== -1 && nextQuote[c] <= i) nextQuote[c] = markup.indexOf(c, i + 1);
         state = "space";
@@ -213,7 +206,20 @@ function tagClose(markup: string, open: number, nextQuote: { '"': number; "'": n
       state = "unquoted";
       continue;
     }
-    if (state === "name" || state === "unquoted") continue;
+    if (state === "unquoted") {
+      if (ASCII_SPACE.has(c)) state = "space";
+      continue;
+    }
+    if (ASCII_SPACE.has(c)) {
+      if (state === "name") state = "space";
+      else if (state === "attr") state = "after-attr";
+      continue;
+    }
+    if (c === "/") {
+      state = "space";
+      continue;
+    }
+    if (state === "name") continue;
     if (state === "space") {
       // `=` at attribute start (`<b ="x>`) becomes the attribute name per HTML spec, not an equals before a value.
       state = "attr";
