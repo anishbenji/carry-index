@@ -145,3 +145,12 @@ test("the chart has a variant bar behind the dots and no inline style", async ({
   const bars = order.flatMap((c, i) => (c === "vbar" ? [i] : []));
   for (const i of bars) expect(i).toBeLessThan(firstDot);
 });
+
+test("the chart draws one dot per point: no small dot over another dot", async ({ page }) => {
+  await page.goto(LISTING);
+  const centres = await page
+    .locator(".chart circle.dot")
+    .evaluateAll((dots) => dots.map((d) => `${d.getAttribute("cx")},${d.getAttribute("cy")}`));
+  expect(centres.length).toBeGreaterThan(0);
+  expect(new Set(centres).size).toBe(centres.length);
+});

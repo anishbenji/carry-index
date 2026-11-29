@@ -173,6 +173,32 @@ export function rangeBars(models: readonly (readonly Point[])[], geometry: Pick<
   });
 }
 
+/** Dot radii: the full dot for a model's lightest build, the small one for its other builds (v29). */
+const DOT_R = { main: 6, other: 3.2 } as const;
+
+export interface Dot {
+  x: number;
+  y: number;
+  r: number;
+}
+
+/**
+ * A model's dots: the full dot for its main (lightest) build, then a small dot for each other build at a point not
+ * already drawn for the model. A build at the same volume and weight as one drawn adds nothing, so it shows as the
+ * one plain dot, as v29 does, never as a small dot over the full one.
+ */
+export function modelDots(main: Point, others: readonly Point[], geometry: Pick<ChartGeometry, "x" | "y">): Dot[] {
+  const seen = new Set([`${main.x}:${main.y}`]);
+  const dots: Dot[] = [{ x: geometry.x(main.x), y: geometry.y(main.y), r: DOT_R.main }];
+  for (const build of others) {
+    const key = `${build.x}:${build.y}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    dots.push({ x: geometry.x(build.x), y: geometry.y(build.y), r: DOT_R.other });
+  }
+  return dots;
+}
+
 /** A leader's longest run, and the clear space it keeps from the dot's outline and from the label. */
 const LEADER = { length: 10, fromDot: 1, toLabel: 2 } as const;
 

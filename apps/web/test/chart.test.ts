@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, rangeBars } from "../src/chart.ts";
+import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, modelDots, rangeBars } from "../src/chart.ts";
 
 const points = [
   { x: 22, y: 520 },
@@ -250,5 +250,42 @@ describe("leaderLine", () => {
     expect(line).not.toBeNull();
     expect(line?.x2).toBeLessThan(line?.x1 ?? 0);
     expect(line?.y2).toBeGreaterThan(line?.y1 ?? 0);
+  });
+});
+
+describe("modelDots", () => {
+  const g = chartGeometry([
+    { x: 22, y: 800 },
+    { x: 30, y: 780 },
+    { x: 30, y: 880 },
+  ]);
+
+  it("draws one plain dot for a model whose two builds sit at one point", () => {
+    expect(modelDots({ x: 22, y: 800 }, [{ x: 22, y: 800 }], g)).toEqual([{ x: g.x(22), y: g.y(800), r: 6 }]);
+  });
+
+  it("keeps the main dot, the small dot and one bar for builds of different weights at one volume", () => {
+    const main = { x: 30, y: 780 };
+    const others = [
+      { x: 30, y: 880 },
+      { x: 30, y: 780 },
+    ];
+    expect(modelDots(main, others, g)).toEqual([
+      { x: g.x(30), y: g.y(780), r: 6 },
+      { x: g.x(30), y: g.y(880), r: 3.2 },
+    ]);
+    expect(rangeBars([[main, ...others]], g)).toHaveLength(1);
+  });
+
+  it("draws each other point once, however many builds share it", () => {
+    const dots = modelDots(
+      { x: 22, y: 800 },
+      [
+        { x: 30, y: 880 },
+        { x: 30, y: 880 },
+      ],
+      g,
+    );
+    expect(dots.map((d) => d.r)).toEqual([6, 3.2]);
   });
 });

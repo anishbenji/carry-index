@@ -2,7 +2,7 @@ import type { Bag, CatalogueModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
-import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, rangeBars } from "./chart.ts";
+import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
@@ -291,17 +291,16 @@ const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start
 };
 
 function Chart(props: { models: readonly CatalogueModel[] }) {
-  const builds = props.models.flatMap((model) => model.builds.map((build) => ({ model, build })));
-  const g = chartGeometry(builds.map(({ build }) => ({ x: build.capacityLitres, y: build.weightGrams })));
+  const point = (build: Bag) => ({ x: build.capacityLitres, y: build.weightGrams });
+  const g = chartGeometry(props.models.flatMap((model) => model.builds.map(point)));
   const { width, height, left, right, top, bottom } = CHART_SIZE;
-  // Each model's lightest build gets the full dot; its other builds a smaller, lighter one (v29).
-  const dots = builds.map(({ model, build }) => ({
-    x: g.x(build.capacityLitres),
-    y: g.y(build.weightGrams),
-    r: build === lightest(model) ? 6 : 3.2,
-  }));
+  // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
+  const dots = props.models.flatMap((model) => {
+    const first = lightest(model) as Bag;
+    return modelDots(point(first), model.builds.filter((build) => build !== first).map(point), g);
+  });
   const bars = rangeBars(
-    props.models.map((model) => model.builds.map((build) => ({ x: build.capacityLitres, y: build.weightGrams }))),
+    props.models.map((model) => model.builds.map(point)),
     g,
   );
   const placed = props.models.map((model) => {

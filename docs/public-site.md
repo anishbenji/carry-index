@@ -70,7 +70,8 @@ fabric family notes) is in `src/pages.tsx`.
   `r<rate>` that takes its colour token (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with
   dark values); the left and bottom axes in the ink colour and no frame; a short leader from a dot to a label placed
   above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
-  lightest to its heaviest build behind the dots. The rate-line labels stay in the readable text colour: the
+  lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
+  model adds no dot, so it shows as one plain dot. The rate-line labels stay in the readable text colour: the
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
