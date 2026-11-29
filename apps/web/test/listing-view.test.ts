@@ -1,0 +1,160 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import {
+  cardKeys,
+  classRanges,
+  countWords,
+  defaultBuild,
+  externalHref,
+  formatCm,
+  formatDate,
+  formatLaptop,
+  formatPrice,
+  formatPriceRange,
+  hostOf,
+  joinAnd,
+  madeInLinkName,
+  productLinkName,
+  referenceName,
+  singleCurrency,
+  sourceLinkName,
+  specSourceLinkName,
+  supportLine,
+  ultraBuildCount,
+  usedBy,
+} from "../src/listing-view.ts";
+import { CATALOGUE } from "./fixtures.ts";
+
+describe("counts in words", () => {
+  it("writes counts up to twenty in words and larger ones in figures, capitalised to open a sentence", () => {
+    expect(countWords(7)).toBe("seven");
+    expect(countWords(12, true)).toBe("Twelve");
+    expect(countWords(17, true)).toBe("Seventeen");
+    expect(countWords(21)).toBe("21");
+    expect(countWords(2.5)).toBe("2.5");
+  });
+});
+
+describe("prices", () => {
+  it("shows whole prices without cents and others with two decimals", () => {
+    expect(formatPrice({ amount: 289, currency: "USD" })).toBe("$289");
+    expect(formatPrice({ amount: 349.99, currency: "USD" })).toBe("$349.99");
+    expect(formatPrice({ amount: 349.9, currency: "USD" })).toBe("$349.90");
+    expect(formatPrice({ amount: 1200, currency: "USD" })).toBe("$1,200");
+    expect(formatPrice({ amount: 99, currency: "EUR" })).toBe("€99");
+  });
+
+  it("shows a range as two prices, or one when both ends match", () => {
+    expect(formatPriceRange({ currency: "USD", min: 215, max: 425 })).toBe("$215 – $425");
+    expect(formatPriceRange({ currency: "USD", min: 215, max: 215 })).toBe("$215");
+  });
+
+  it("names the one currency every listed price is in, or null when there are several or none", () => {
+    expect(singleCurrency(CATALOGUE.listing)).toBe("USD");
+    const [a, b] = CATALOGUE.listing;
+    if (!a || !b) throw new Error("fixture has two models");
+    const euro = { ...b, builds: b.builds.map((x) => ({ ...x, listPrice: { amount: 10, currency: "EUR" } })) };
+    expect(singleCurrency([a, euro])).toBeNull();
+    expect(singleCurrency([{ ...a, builds: a.builds.map((x) => ({ ...x, listPrice: null })) }])).toBeNull();
+  });
+});
+
+describe("dates and dimensions", () => {
+  it("writes an ISO date as day, short month and year", () => {
+    expect(formatDate("2026-11-13")).toBe("13 Nov 2026");
+    expect(formatDate("2026-01-05")).toBe("5 Jan 2026");
+    expect(() => formatDate("13 Nov 2026")).toThrow(/ISO date/);
+    expect(() => formatDate("2026-13-01")).toThrow(/ISO date/);
+  });
+
+  it("shows millimetres as centimetres, rounding sizes converted from inches to the whole centimetre", () => {
+    expect(formatCm(490, false)).toBe("49 cm");
+    expect(formatCm(482, false)).toBe("48.2 cm");
+    expect(formatCm(457, true)).toBe("46 cm");
+    expect(formatCm(127, true)).toBe("13 cm");
+  });
+
+  it("writes a laptop size in inches as published", () => {
+    expect(formatLaptop(16)).toBe('16"');
+    expect(formatLaptop(15.5)).toBe('15.5"');
+  });
+});
+
+describe("links", () => {
+  it("shows a host without www and accepts only https links with a host", () => {
+    expect(hostOf("https://www.example.com/a")).toBe("example.com");
+    expect(hostOf("https://shop.example.org")).toBe("shop.example.org");
+    expect(externalHref("https://example.com/a?b=1")).toBe("https://example.com/a?b=1");
+    for (const bad of ["http://example.com/", "javascript:alert(1)", "data:text/html,x", "/relative"]) {
+      expect(() => externalHref(bad), bad).toThrow();
+    }
+  });
+
+  it("names every outbound link so it makes sense out of context, its visible text first", () => {
+    expect(sourceLinkName({ name: "Example Reviews" }, "Example Pack 30L")).toBe(
+      "Example Reviews on the Example Pack 30L",
+    );
+    expect(productLinkName("https://www.example.com/p", "Example Pack 30L Light")).toBe(
+      "View on example.com: Example Pack 30L Light",
+    );
+    expect(specSourceLinkName("https://example.com/p", "Test Bag 20L")).toBe(
+      "example.com: specs source for the Test Bag 20L",
+    );
+    expect(madeInLinkName({ name: "Example Shop" }, "Test Bag 20L")).toBe(
+      "Example Shop: where the Test Bag 20L is made",
+    );
+    expect(referenceName({ name: "Example Reviews", title: "A long test" })).toBe("Example Reviews: A long test");
+    expect(referenceName({ name: "Example Maker", title: null })).toBe("Example Maker");
+  });
+});
+
+describe("support lines", () => {
+  it("joins how many reviews agree with the build note, leaving out a missing note", () => {
+    expect(supportLine({ support: "three reviews agree", buildNote: "Also from a review of the X build" })).toBe(
+      "three reviews agree · Also from a review of the X build",
+    );
+    expect(supportLine({ support: "two reviews", buildNote: null })).toBe("two reviews");
+  });
+
+  it("joins names with commas and a last 'and'", () => {
+    expect(joinAnd([])).toBe("");
+    expect(joinAnd(["a"])).toBe("a");
+    expect(joinAnd(["a", "b"])).toBe("a and b");
+    expect(joinAnd(["a", "b", "c"])).toBe("a, b and c");
+  });
+});
+
+describe("chart and fabric figures", () => {
+  it("gives each build class's grams-per-litre range across its listed builds", () => {
+    expect(classRanges(CATALOGUE.models)).toEqual({ ultralight: [27.1, 41.1], structured: [46.3, 46.3] });
+    expect(classRanges([])).toEqual({});
+  });
+
+  it("counts the listed builds with an ULTRA shell and names the models using a fabric, by maker", () => {
+    expect(ultraBuildCount(CATALOGUE.models)).toBe(2);
+    expect(usedBy(CATALOGUE.models, ["ULTRA 200X"])).toBe("Example Maker Example Pack 30L");
+    expect(usedBy(CATALOGUE.models, ["ULTRA 200X", "ULTRA 400X"])).toBe(
+      "Example Maker Example Pack 30L (ULTRA 200X, ULTRA 400X)",
+    );
+    expect(usedBy(CATALOGUE.models, ["Example Laminate"])).toBe('Second Maker Test Bag <20L> & "Co"');
+    expect(usedBy(CATALOGUE.models, ["Nothing"])).toBe("");
+  });
+});
+
+describe("card keys", () => {
+  it("takes a card's sort and filter keys from its lightest build", () => {
+    const [multi, single] = CATALOGUE.models;
+    if (!multi || !single) throw new Error("fixture has two models");
+    expect(defaultBuild(multi).slug).toBe("example-pack-30l-light");
+    expect(cardKeys(multi)).toEqual({
+      build: "example-pack-30l-light",
+      weightGrams: 812,
+      capacityLitres: 30,
+      maker: "Example Maker",
+      price: 199,
+      gramsPerLitre: 27.1,
+      buildClass: "ultralight",
+    });
+    expect(cardKeys(single)).toMatchObject({ price: 150.5, buildClass: "structured", gramsPerLitre: 46.3 });
+  });
+});

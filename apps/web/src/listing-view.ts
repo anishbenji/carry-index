@@ -1,0 +1,222 @@
+import type { PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+
+/**
+ * The listing's words and figures that are worked out from the public catalogue export (`PublicCatalogue`): prices,
+ * dimensions, dates, support lines, link names, the chart's class ranges and the cards' sort and filter keys. Pure,
+ * so the page and its tests share them; nothing here reads anything the export does not carry.
+ */
+
+export type BuildClass = PublicModel["buildClass"];
+export const BUILD_CLASSES: readonly BuildClass[] = ["structured", "ultralight", "packable"];
+export const CLASS_NAMES: Readonly<Record<BuildClass, string>> = {
+  structured: "Structured",
+  ultralight: "Ultralight",
+  packable: "Packable",
+};
+
+const WORDS = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+];
+
+/** A count in words up to twenty ("seven"), in figures above it; `start` capitalises it to open a sentence. */
+export function countWords(n: number, start = false): string {
+  const word = Number.isInteger(n) && n >= 0 && n < WORDS.length ? (WORDS[n] as string) : String(n);
+  return start ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
+
+/** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
+export function formatPrice(price: { amount: number; currency: string }): string {
+  const whole = Number.isInteger(price.amount);
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: price.currency,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(price.amount);
+}
+
+/** A price range in one currency: "$215 – $425", or one price when both ends match. */
+export function formatPriceRange(range: { currency: string; min: number; max: number }): string {
+  const low = formatPrice({ amount: range.min, currency: range.currency });
+  return range.min === range.max ? low : `${low} – ${formatPrice({ amount: range.max, currency: range.currency })}`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** An ISO date as the page shows it: "2026-11-13" is "13 Nov 2026". Throws on anything else. */
+export function formatDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const month = MONTHS[Number(match?.[2]) - 1];
+  if (!match || month === undefined) throw new Error(`not an ISO date: ${iso}`);
+  return `${Number(match[3])} ${month} ${match[1]}`;
+}
+
+/**
+ * Millimetres as centimetres: "49 cm", "48.2 cm". A size converted from the maker's inches is rounded to the whole
+ * centimetre, as the about text says.
+ */
+export function formatCm(mm: number, converted: boolean): string {
+  const cm = converted ? Math.round(mm / 10) : Math.round(mm) / 10;
+  return `${cm} cm`;
+}
+
+/** A nominal laptop size: 16 is `16"`, 15.5 is `15.5"`. */
+export function formatLaptop(inches: number): string {
+  return `${inches}"`;
+}
+
+/** A page's host name without a leading "www.": what the page shows for a link to it. */
+export function hostOf(url: string): string {
+  return new URL(url).hostname.replace(/^www\./, "");
+}
+
+/**
+ * An outbound link's address, checked where it is written into the page: only `https:` with a host. The export's
+ * schema already refuses anything else; this keeps the page from ever writing another scheme if that changes.
+ */
+export function externalHref(url: string): string {
+  const parsed = new URL(url);
+  if (parsed.protocol !== "https:" || parsed.hostname === "") throw new Error(`not an https link: ${url}`);
+  return parsed.href;
+}
+
+/** The small line under a claim: how many reviews agree, and which build they covered when not this one. */
+export function supportLine(claim: Pick<PublicClaim, "support" | "buildNote">): string {
+  return [claim.support, claim.buildNote].filter((part) => part !== null && part !== "").join(" · ");
+}
+
+/** A cited source's link name, which makes sense out of context: "Pack Hacker on the Travel Pack 4 28L". */
+export function sourceLinkName(source: Pick<SourceRef, "name">, subject: string): string {
+  return `${source.name} on the ${subject}`;
+}
+
+/** The maker link's name: its visible text first ("View on aersf.com"), then the build it is for. */
+export function productLinkName(url: string, build: string): string {
+  return `View on ${hostOf(url)}: ${build}`;
+}
+
+/** The spec source link's name: its visible text (the host) first, then what it is. */
+export function specSourceLinkName(url: string, build: string): string {
+  return `${hostOf(url)}: specs source for the ${build}`;
+}
+
+/** The made-in source link's name: its visible text (the publisher) first, then what it states. */
+export function madeInLinkName(source: Pick<SourceRef, "name">, build: string): string {
+  return `${source.name}: where the ${build} is made`;
+}
+
+/** A reference list entry's link name: the publisher and the page title when on file. */
+export function referenceName(source: Pick<SourceRef, "name" | "title">): string {
+  return source.title === null ? source.name : `${source.name}: ${source.title}`;
+}
+
+export type Range = readonly [number, number];
+
+/** Grams per litre, lowest and highest, across each build class's listed builds; a class with no build is absent. */
+export function classRanges(models: readonly PublicModel[]): Partial<Record<BuildClass, Range>> {
+  const out: Partial<Record<BuildClass, Range>> = {};
+  for (const model of models) {
+    for (const build of model.builds) {
+      const range = out[model.buildClass];
+      const v = build.gramsPerLitre;
+      out[model.buildClass] = range ? [Math.min(range[0], v), Math.max(range[1], v)] : [v, v];
+    }
+  }
+  return out;
+}
+
+/** How many listed builds have a Challenge ULTRA shell fabric (a family named "ULTRA …"). */
+export function ultraBuildCount(models: readonly PublicModel[]): number {
+  return models
+    .flatMap((model) => model.builds)
+    .filter((build) => build.shellFabrics.some((fabric) => /^ULTRA\b/.test(fabric.family))).length;
+}
+
+/**
+ * The fabric strip's "Used by" line for a fabric card covering `styles`: the listed models with a build in one of
+ * them, grouped by maker in listing order ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical CT21 Lite").
+ * With more than one style, each model names the style it uses. Empty when no listed build uses them.
+ */
+export function usedBy(models: readonly PublicModel[], styles: readonly string[]): string {
+  const byMaker = new Map<string, string[]>();
+  for (const model of models) {
+    const used = styles.filter((style) =>
+      model.builds.some((build) => build.shellFabrics.some((fabric) => fabric.style === style)),
+    );
+    if (used.length === 0) continue;
+    const name = styles.length > 1 ? `${model.name} (${used.join(", ")})` : model.name;
+    byMaker.set(model.brand, [...(byMaker.get(model.brand) ?? []), name]);
+  }
+  return [...byMaker].map(([maker, names]) => `${maker} ${joinAnd(names)}`).join("; ");
+}
+
+/** "a", "a and b", "a, b and c". */
+export function joinAnd(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/** The build a model's card shows first: its lightest, then by name and slug. */
+export function defaultBuild(model: PublicModel): PublicBuild {
+  const [first] = [...model.builds].sort(
+    (a, b) =>
+      a.weightGrams - b.weightGrams || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.slug < b.slug ? -1 : 1),
+  );
+  if (!first) throw new Error(`${model.slug} has no build`);
+  return first;
+}
+
+/**
+ * The single currency every listed price is in, or null when prices are in more than one (a price sort would then
+ * compare unlike amounts) or none is listed.
+ */
+export function singleCurrency(models: readonly PublicModel[]): string | null {
+  const currencies = new Set(
+    models.flatMap((model) => model.builds.flatMap((build) => (build.listPrice ? [build.listPrice.currency] : []))),
+  );
+  return currencies.size === 1 ? ([...currencies][0] as string) : null;
+}
+
+/** What a listing card carries for the island's sort and filter: its default build's figures and its class. */
+export interface CardKeys {
+  build: string;
+  weightGrams: number;
+  capacityLitres: number;
+  maker: string;
+  price: number | null;
+  gramsPerLitre: number;
+  buildClass: BuildClass;
+}
+
+export function cardKeys(model: PublicModel): CardKeys {
+  const build = defaultBuild(model);
+  return {
+    build: build.slug,
+    weightGrams: build.weightGrams,
+    capacityLitres: build.capacityLitres,
+    maker: model.brand,
+    price: build.listPrice?.amount ?? null,
+    gramsPerLitre: build.gramsPerLitre,
+    buildClass: model.buildClass,
+  };
+}

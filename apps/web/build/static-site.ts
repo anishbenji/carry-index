@@ -3,7 +3,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CatalogueExport } from "@cj/schema";
+import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
@@ -128,7 +128,7 @@ export async function loadRenderer(root: string): Promise<{ render: typeof rende
 }
 
 export function staticSite(options: StaticSiteOptions): Plugin {
-  let catalogue: CatalogueExport | undefined;
+  let catalogue: PublicCatalogue | undefined;
   let drawings: ReturnType<typeof loadDrawings> | undefined;
   let render: typeof renderBody | undefined;
   let notes: LoadedContent | undefined;
@@ -147,7 +147,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const exported = spawnSync("bun", [options.exporter, exportPath], { stdio: "inherit" });
       if (exported.status !== 0) this.error("cj-static-site: the catalogue export failed (see above)");
       try {
-        catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as CatalogueExport;
+        catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as PublicCatalogue;
       } finally {
         rmSync(exportPath, { force: true });
       }

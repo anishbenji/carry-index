@@ -27,21 +27,33 @@ describe("sitePages", () => {
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
     // The listing shows the section's builds; bag pages keep every build (G2).
-    expect(pages[0]?.page).toEqual({ kind: "listing", models: CATALOGUE.listing, drawings: {} });
+    expect(pages[0]?.page).toEqual({
+      kind: "listing",
+      models: CATALOGUE.listing,
+      section: CATALOGUE.section,
+      references: CATALOGUE.references,
+      drawings: {},
+    });
   });
 
   it("hands each bag page its own drawings and the listing all of them", () => {
     const d = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 2 };
     const drawings = { "test-bag-20l": { front: d, side: d } };
     const pages = sitePages(CATALOGUE, drawings);
-    expect(pages[0]?.page).toEqual({ kind: "listing", models: CATALOGUE.listing, drawings });
+    expect(pages[0]?.page).toEqual({
+      kind: "listing",
+      models: CATALOGUE.listing,
+      section: CATALOGUE.section,
+      references: CATALOGUE.references,
+      drawings,
+    });
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
     expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[1], drawing: drawings["test-bag-20l"] });
   });
 
   it("throws when two models share a slug", () => {
     const models = [CATALOGUE.models[0], CATALOGUE.models[0]].filter((m) => m !== undefined);
-    const twice = { models, listing: models };
+    const twice = { ...CATALOGUE, models, listing: models };
     expect(() => sitePages(twice)).toThrow(/example-pack-30l/);
   });
 });

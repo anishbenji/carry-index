@@ -528,3 +528,337 @@ th[aria-sort="descending"] .sort-ind::after {
 :root:not([data-units="imperial"]) .u-i {
   display: none;
 }
+
+/* The listing content slice: hero intro, left-out line and jump links, fabric "Used by" lines, the chart's
+   build-class colours and legend, the full cards (price, build switch, dimensioned drawings with the back and ¾
+   switch, spec grid, "At a glance", For and Against, "Maker says"), the wider table and the reference lists. */
+:root {
+  --packable: rgb(112, 83, 166);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --packable: rgb(179, 154, 230);
+  }
+}
+:root[data-theme="dark"] {
+  --packable: rgb(179, 154, 230);
+}
+/* An outbound link: marked as external, the mark kept out of its accessible name where the browser allows. */
+.ext {
+  color: var(--signal-text);
+}
+.ext::after {
+  content: " ↗";
+}
+@supports (content: "x" / "y") {
+  .ext::after {
+    content: " ↗" / "";
+  }
+}
+.about-p {
+  max-width: 74ch;
+}
+.intro {
+  max-width: 62ch;
+  margin-top: 1rem;
+  color: var(--ink-soft);
+}
+.intro p + p,
+.about-p + .about-p {
+  margin-top: 0.5rem;
+}
+.left-out {
+  margin-top: 0.75rem;
+  max-width: 74ch;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.jump ul,
+.claims,
+.refs {
+  list-style: none;
+  padding: 0;
+}
+.jump ul,
+ul.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.jump ul {
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+}
+.fabric-strip .lede a {
+  color: #fff;
+}
+.fab-card .used {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: #ff7a47;
+}
+/* Build classes: ink, signal and (packable only) purple, which is also drawn as a ring, so colour is not the only
+   signal between it and the signal-coloured ultralight dots. */
+.chart .c-structured {
+  fill: var(--ink);
+}
+.chart .c-packable {
+  fill: var(--sheet);
+  stroke: var(--packable);
+  stroke-width: 3;
+}
+/* The range bars take their model's class colour too, as a fill (ultralight keeps the signal colour above). */
+.chart .vbar.c-structured {
+  fill: var(--ink);
+}
+.chart .vbar.c-packable {
+  fill: var(--packable);
+  stroke: none;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.lg::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.375rem;
+  vertical-align: -0.1rem;
+  border-radius: 50%;
+  background: var(--signal);
+}
+.lg.c-structured::before {
+  background: var(--ink);
+}
+.lg.c-packable::before {
+  background: none;
+  border: 3px solid var(--packable);
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.375rem 1rem;
+}
+.buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.8rem;
+}
+.price {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.bsw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.5rem 1.125rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.bsw legend {
+  float: left;
+  margin-right: 0.25rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.pill:has(input:checked) {
+  border-color: var(--ink);
+  font-weight: 650;
+}
+.pill input {
+  margin: 0;
+  accent-color: var(--ink);
+}
+.pill input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+/* The build switch shows the chosen build's price, link, labels and panes; the views switch one pair of drawings. */
+.card:has(.bsw input[value="1"]:checked) [data-bp]:not([data-bp="1"]),
+.card:has(.bsw input[value="2"]:checked) [data-bp]:not([data-bp="2"]),
+.card:has(.bsw input[value="3"]:checked) [data-bp]:not([data-bp="3"]),
+.card:has(.bsw input[value="4"]:checked) [data-bp]:not([data-bp="4"]),
+.card:has(.bsw input[value="5"]:checked) [data-bp]:not([data-bp="5"]),
+.draw:has(.vsw input:checked) .v-fs,
+.draw:has(.vsw input:not(:checked)) .v-bi {
+  display: none;
+}
+.dviews {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1.75rem;
+  padding: 0.5rem 0 0 1.25rem;
+}
+.vw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.im {
+  position: relative;
+}
+.vw img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  filter: var(--sk-filter);
+}
+.dim {
+  font-size: 0.66rem;
+  font-weight: 650;
+  color: var(--signal-text);
+}
+.dh {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  margin-right: 0.3rem;
+  border-right: 1px solid var(--signal);
+  display: flex;
+  align-items: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding-left: 0.15rem;
+}
+.dw {
+  align-self: stretch;
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--signal);
+  text-align: center;
+}
+.vlab {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.specs .wide {
+  grid-column: 1 / -1;
+}
+.sub-i {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.ataglance,
+.maker-says {
+  margin-top: 1rem;
+  padding: 0.5rem 0 0.5rem 0.875rem;
+}
+.ataglance {
+  border-left: 3px solid var(--signal);
+}
+.ataglance h4,
+.gl-k,
+.pc h4,
+.maker-says h4 {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--signal-text);
+}
+.gl-line {
+  font-weight: 700;
+}
+.gl-rank,
+.gl-o,
+.gl-k,
+.sourcing {
+  color: var(--ink-soft);
+}
+.gl-k {
+  margin-top: 0.5rem;
+}
+.sourcing {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+.pros {
+  display: grid;
+  gap: 1rem 1.5rem;
+}
+.pros,
+.good {
+  margin-top: 1rem;
+}
+.pc.for h4 {
+  color: var(--good);
+}
+.pc.against h4 {
+  color: var(--bad);
+}
+.claims li {
+  position: relative;
+  margin-top: 0.5rem;
+  padding-left: 1rem;
+  font-size: 0.9rem;
+}
+.claims li::before {
+  position: absolute;
+  left: 0;
+  font-weight: 800;
+  content: "·";
+}
+.for li::before {
+  content: "+";
+  color: var(--good);
+}
+.against li::before {
+  content: "−";
+  color: var(--bad);
+}
+.maker-says li::before {
+  content: "›";
+}
+.sup {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+.maker-says {
+  border: 1px dashed var(--line);
+  padding-right: 0.875rem;
+}
+.table-scroll table {
+  min-width: 960px;
+}
+@media (min-width: 520px) {
+  .specs .w2 {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 700px) {
+  .pros {
+    grid-template-columns: 1fr 1fr;
+  }
+}

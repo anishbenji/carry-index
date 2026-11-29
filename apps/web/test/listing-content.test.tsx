@@ -1,0 +1,311 @@
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import { ListingPage } from "../src/pages.tsx";
+import { CATALOGUE } from "./fixtures.ts";
+
+/** The listing content slice: the export's fields on the listing, from the synthetic catalogue. */
+
+function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
+  const root = document.createElement("div");
+  document.body.append(root);
+  const dispose = render(view, root);
+  return {
+    root,
+    done: () => {
+      dispose();
+      root.remove();
+    },
+  };
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+const texts = (els: Iterable<Element>) => [...els].map(text);
+
+const VIEW = (code: string, view: string) => ({
+  src: `/drawings/${code}/sketch/${code}-sketch-${view}.svg`,
+  width: 300,
+  height: 400,
+});
+const FULL_SET = {
+  front: VIEW("expk", "front"),
+  side: VIEW("expk", "side"),
+  back: VIEW("expk", "back"),
+  iso: VIEW("expk", "iso"),
+};
+
+function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pack-30l": FULL_SET }): T {
+  const { root, done } = mount(() => (
+    <ListingPage
+      models={CATALOGUE.models}
+      section={CATALOGUE.section}
+      references={CATALOGUE.references}
+      drawings={drawings}
+    />
+  ));
+  try {
+    return run(root);
+  } finally {
+    done();
+  }
+}
+
+const card = (root: HTMLElement, slug: string) => root.querySelector<HTMLElement>(`#bag-${slug}`);
+
+describe("the hero", () => {
+  it("has the updated date and revision, the intro, the left-out line and a jump link to every card", () => {
+    withListing((root) => {
+      const hero = root.querySelector(".hero");
+      expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026 · Rev AN");
+      expect(texts(hero?.querySelectorAll(".intro p") ?? [])).toEqual([
+        expect.stringMatching(/^This is my running list of EDC and travel backpacks made in UHMWPE fabrics\./),
+        "These pages put checked specs next to what reviewers and owners broadly agree on.",
+      ]);
+      expect(text(hero?.querySelector(".left-out"))).toBe("Left out: Left Out Pack. No sign of a UHMWPE build yet.");
+      const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
+      expect(jumps.map((a) => a.getAttribute("href"))).toEqual(["#bag-example-pack-30l", "#bag-test-bag-20l"]);
+      for (const a of jumps) expect(root.querySelector(a.getAttribute("href") ?? "")).not.toBeNull();
+      expect(hero?.querySelector(".jump")?.getAttribute("aria-label")).toBe("Jump to a backpack");
+    });
+  });
+});
+
+describe("the fabric section", () => {
+  it("counts the ULTRA builds, links the fabric notes and says which models use each fabric", () => {
+    withListing((root) => {
+      const lede = root.querySelector("#fabric .lede");
+      expect(text(lede)).toContain(
+        "waterproof PET film. Two ULTRA builds appear here. ALUULA Graflyte is the newcomer",
+      );
+      expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
+      expect(text(lede?.querySelector("a"))).toBe("fabric notes");
+      expect(
+        [...root.querySelectorAll(".fab-card")].map((c) => [
+          text(c.querySelector("h3")),
+          text(c.querySelector(".used")),
+        ]),
+      ).toEqual([
+        ["ULTRA 200X", "Used by: Example Maker Example Pack 30L"],
+        ["ULTRA 200TX / 400TX", undefined],
+        ["ULTRA 400X", "Used by: Example Maker Example Pack 30L"],
+        ["ALUULA Graflyte", undefined],
+      ]);
+    });
+  });
+});
+
+describe("the chart", () => {
+  it("colours each dot by its build class and names the classes in a legend", () => {
+    withListing((root) => {
+      const dots = [...root.querySelectorAll("#map circle.dot")].map((c) => c.getAttribute("class"));
+      expect(dots.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual([
+        "dot c-structured",
+        "dot c-ultralight",
+        // The heavier Example Pack build is main's smaller second dot (#17), in its model's class colour.
+        "dot dot-2 c-ultralight",
+      ]);
+      expect([...root.querySelectorAll("#map .legend .lg")].map((s) => [s.className, s.textContent])).toEqual([
+        ["lg c-structured", "Structured"],
+        ["lg c-ultralight", "Ultralight"],
+      ]);
+      expect(text(root.querySelector("#map desc"))).toContain("coloured by build class");
+    });
+  });
+});
+
+describe("a multi-build card", () => {
+  it("has a build switch whose first, checked build is the lightest, and one price, link and pane per build", () => {
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      const radios = [...(c?.querySelectorAll<HTMLInputElement>(".bsw input") ?? [])];
+      expect(radios.map((r) => [r.type, r.name, r.value, r.checked])).toEqual([
+        ["radio", "b-example-pack-30l", "1", true],
+        ["radio", "b-example-pack-30l", "2", false],
+      ]);
+      expect(texts(c?.querySelectorAll(".bsw label") ?? [])).toEqual([
+        "Example Pack 30L Light",
+        "Example Pack 30L Heavy",
+      ]);
+      expect(
+        [...(c?.querySelectorAll(".buy") ?? [])].map((b) => [
+          b.getAttribute("data-bp"),
+          text(b.querySelector(".price")),
+        ]),
+      ).toEqual([
+        ["1", "$199"],
+        ["2", "$249"],
+      ]);
+      expect([...(c?.querySelectorAll(".buy a") ?? [])].map((a) => a.getAttribute("aria-label"))).toEqual([
+        "View on example.com: Example Pack 30L Light",
+        "View on example.com: Example Pack 30L Heavy",
+      ]);
+      expect([...(c?.querySelectorAll(".bp") ?? [])].map((p) => p.getAttribute("data-bp"))).toEqual(["1", "2"]);
+    });
+  });
+
+  it("puts 'At a glance' in each pane: the figures and price, the rank, and the model's other builds", () => {
+    withListing((root) => {
+      const [light, heavy] = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance") ?? [])];
+      expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
+        "At a glance",
+        "30 L · 812 g · 27.1 g/L · $199",
+        "Against other builds of the same bag",
+        "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
+        "Same weight as Example Pack 30L Old (812 g)",
+      ]);
+      expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
+        "30 L · 1 234 g · 41.1 g/L · $249",
+        "Heaviest of the 2 builds listed",
+        "Against other builds of the same bag",
+        "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
+      ]);
+    });
+  });
+
+  it("follows with the sourcing sentence, For, Against and good-to-know lines with support and sources, and Maker says", () => {
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      expect(text(c?.querySelector(".sourcing"))).toBe("Based on two synthetic reviews and the maker's own pages.");
+      expect(texts(c?.querySelectorAll(".pc h4, .maker-says h4") ?? [])).toEqual([
+        "For",
+        "Against",
+        "Good to know",
+        "Maker says",
+      ]);
+      expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([
+        "Carries well when full.two reviews agree · Also from a review of the Heavy build · Example Reviews, Sample Video (YouTube)",
+        "Opens wide.one review · Example Forum",
+      ]);
+      expect(texts(c?.querySelectorAll(".pc.against li") ?? [])).toEqual([
+        "The side pocket is shallow.two reviews · Example Reviews",
+      ]);
+      expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual([
+        "Sold in two colours.one review · Sample Video (YouTube)",
+      ]);
+      expect(texts(c?.querySelectorAll(".maker-says li") ?? [])).toEqual([
+        "A frame sheet that comes out.Example Maker",
+      ]);
+      expect([...(c?.querySelectorAll(".pc.for .sup a") ?? [])].map((a) => a.getAttribute("aria-label"))).toEqual([
+        "Example Reviews on the Example Pack 30L",
+        "Sample Video (YouTube) on the Example Pack 30L",
+        "Example Forum on the Example Pack 30L",
+      ]);
+    });
+  });
+
+  it("draws the front and side views with their dimension lines, and the back and ¾ views behind a checkbox switch", () => {
+    withListing((root) => {
+      const draw = card(root, "example-pack-30l")?.querySelector(".draw");
+      expect([...(draw?.querySelectorAll(".v-fs img") ?? [])].map((i) => i.getAttribute("alt"))).toEqual([
+        "Line-art sketch of the Example Pack 30L, front view",
+        "Line-art sketch of the Example Pack 30L, side view",
+      ]);
+      expect([...(draw?.querySelectorAll(".v-bi img") ?? [])].map((i) => i.getAttribute("alt"))).toEqual([
+        "Line-art sketch of the Example Pack 30L, back view",
+        "Line-art sketch of the Example Pack 30L, three-quarter view",
+      ]);
+      // The two builds differ in size, so each dimension has one label per build, following the build switch.
+      expect(
+        [...(draw?.querySelectorAll(".dh [data-bp]") ?? [])].map((s) => [s.getAttribute("data-bp"), text(s)]),
+      ).toEqual([
+        ["1", "46 cm"],
+        ["2", "50 cm"],
+      ]);
+      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm20 cm deep"]);
+      expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
+      const toggle = draw?.querySelector<HTMLInputElement>(".vsw input");
+      expect(toggle?.type).toBe("checkbox");
+      expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views");
+      expect(text(draw?.querySelector(".fig-cap span"))).toBe("Line-art sketch · published height");
+      expect(text(draw?.querySelector(".fig-cap span:nth-child(2)"))).toBe("ULTRA 200X, ULTRA 400X");
+    });
+  });
+});
+
+describe("a single-build card with missing fields", () => {
+  it("has no build switch and no pane marks, and leaves out every row and block it has no value for", () => {
+    withListing((root) => {
+      const c = card(root, "test-bag-20l");
+      expect(c?.querySelector(".bsw")).toBeNull();
+      expect(c?.querySelector("[data-bp]")).toBeNull();
+      expect(text(c?.querySelector(".price"))).toBe("$150.50");
+      expect(texts(c?.querySelectorAll(".specs dt") ?? [])).toEqual([
+        "Volume",
+        "Weight",
+        "Grams / litreLitres / pound",
+        "H × W × D",
+        "Source",
+      ]);
+      for (const dd of c?.querySelectorAll(".specs dd") ?? []) expect(text(dd)).not.toBe("");
+      expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe("950 g converted from the maker's pounds");
+      expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
+        "20.5 L · 950 g · 46.3 g/L · $150.50",
+        "Lightest of the 2 builds listed",
+      ]);
+      expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
+      // No drawing: no views switch.
+      expect(c?.querySelector(".vsw")).toBeNull();
+      expect(text(c?.querySelector(".fig-cap span"))).toBe("Drawing to follow");
+    });
+  });
+});
+
+describe("outbound links", () => {
+  it("are https only, rel=noopener, marked external, and named to make sense out of context", () => {
+    withListing((root) => {
+      const links = [...root.querySelectorAll<HTMLAnchorElement>("a[href^='http']")];
+      expect(links.length).toBeGreaterThan(10);
+      for (const a of links) {
+        expect(a.getAttribute("href")).toMatch(/^https:\/\/[^/]+\./);
+        expect(a.getAttribute("rel")).toBe("noopener");
+        expect(a.classList.contains("ext"), a.outerHTML).toBe(true);
+        const name = a.getAttribute("aria-label") ?? text(a) ?? "";
+        // The visible text is part of the name (WCAG 2.5.3), and no name is a bare arrow.
+        expect(name.startsWith(text(a) ?? "∅"), a.outerHTML).toBe(true);
+        expect(name.length).toBeGreaterThan(3);
+      }
+      const spec = card(root, "test-bag-20l")?.querySelector(".specs .wide a");
+      expect([spec?.getAttribute("aria-label"), text(spec)]).toEqual([
+        "second.example.org: specs source for the Test Bag 20L",
+        "second.example.org",
+      ]);
+    });
+  });
+});
+
+describe("the listing controls", () => {
+  it("offer the price and grams-per-litre sorts and one chip per build class present, all hidden until the script runs", () => {
+    withListing((root) => {
+      const controls = root.querySelector<HTMLElement>('[data-controls="listing"]');
+      expect(controls?.hidden).toBe(true);
+      const sorts = [...root.querySelectorAll("[data-sort-select] option")].map((o) => o.getAttribute("value"));
+      expect(sorts).toEqual(expect.arrayContaining(["weight-asc", "capacity-asc", "price-asc", "gpl-asc"]));
+      expect(
+        [...root.querySelectorAll("[data-filter-class]")].map((b) => [
+          b.getAttribute("data-filter-class"),
+          b.getAttribute("aria-pressed"),
+          b.textContent,
+        ]),
+      ).toEqual([
+        ["structured", "false", "Structured"],
+        ["ultralight", "false", "Ultralight"],
+      ]);
+    });
+  });
+
+  it("leaves out the price sort when the listed prices are in more than one currency", () => {
+    const [a, b] = CATALOGUE.models;
+    if (!a || !b) throw new Error("fixture has two models");
+    const euro = { ...b, builds: b.builds.map((x) => ({ ...x, listPrice: { amount: 99, currency: "EUR" } })) };
+    const { root, done } = mount(() => (
+      <ListingPage models={[a, euro]} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+    ));
+    try {
+      expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
+      // The table still shows each price but marks none best or weakest across currencies.
+      expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
+    } finally {
+      done();
+    }
+  });
+});

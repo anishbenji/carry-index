@@ -22,7 +22,7 @@ describe("loadRenderer", () => {
 describe("an empty section", () => {
   it("still builds every bag page, and the listing shows its empty state", async () => {
     const { render } = await loadRenderer(app);
-    const catalogue = { models: CATALOGUE.models, listing: [] };
+    const catalogue = { ...CATALOGUE, listing: [] };
     const site = assembleSite({ pages: sitePages(catalogue), renderBody: render, css: "p{}", headers: HEADERS });
     expect(site.files.get("uhmwpe-backpacks.html")).toContain("No backpacks are listed in this section yet.");
     for (const model of CATALOGUE.models) expect(site.files.has(`bags/${model.slug}.html`), model.slug).toBe(true);

@@ -1,5 +1,5 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
-import type { CatalogueExport } from "@cj/schema";
+import type { PublicCatalogue } from "@cj/schema";
 import type { DrawingSet } from "../src/drawings.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
@@ -45,7 +45,7 @@ export interface PageSpec {
  * Every page of the site: the listing, one page per model, and the 404 page. Throws on a slug used twice. `drawings`
  * holds each model's line drawings by slug; a model without one shows none.
  */
-export function sitePages(catalogue: CatalogueExport, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
+export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
   const slugs = new Set<string>();
   const bags = catalogue.models.map((model): PageSpec => {
     if (slugs.has(model.slug)) throw new Error(`two models share the slug ${model.slug}`);
@@ -63,7 +63,13 @@ export function sitePages(catalogue: CatalogueExport, drawings: Readonly<Record<
       title: `UHMWPE backpacks · ${SITE}`,
       description: "EDC and travel backpacks in UHMWPE fabrics, with each build's weight, capacity and fabric.",
       // The section's builds only (G2); every build still has its bag page.
-      page: { kind: "listing", models: catalogue.listing, drawings },
+      page: {
+        kind: "listing",
+        models: catalogue.listing,
+        section: catalogue.section,
+        references: catalogue.references,
+        drawings,
+      },
     },
     ...bags,
     {

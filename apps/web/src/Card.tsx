@@ -1,0 +1,467 @@
+import type { PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+import type { JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
+import type { Drawing, DrawingSet } from "./drawings.ts";
+import { formatFabric } from "./format.ts";
+import {
+  CLASS_NAMES,
+  cardKeys,
+  defaultBuild,
+  externalHref,
+  formatDate,
+  formatLaptop,
+  formatPrice,
+  hostOf,
+  madeInLinkName,
+  productLinkName,
+  sourceLinkName,
+  specSourceLinkName,
+  supportLine,
+} from "./listing-view.ts";
+import { Length, Litres, PerLitre, Weight } from "./measures.tsx";
+import { bagPath } from "./routes.ts";
+
+/**
+ * One listing card per model (v29's card anatomy, items 1 to 7): the header with the price and maker link, the
+ * dimensioned drawing panel with its "Back & ¾ views" switch, the spec grid, "At a glance", the sourcing sentence, For
+ * and Against, and "Maker says". A model with more than one build keeps one card with a build switch; the price, maker
+ * link, spec grid and "At a glance" follow the chosen build. Both switches are native inputs styled by CSS
+ * (`:has()`), so they work, keyboard and screen reader included, without any script; where `:has()` is missing every
+ * build and view shows at once, which is complete too.
+ */
+
+/** An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS, with a name that stands alone. */
+export function ExtLink(props: { href: string; name?: string; children: JSX.Element }) {
+  return (
+    <a class="ext" href={externalHref(props.href)} rel="noopener" aria-label={props.name}>
+      {props.children}
+    </a>
+  );
+}
+
+/** The builds in the order the switch lists them: the card's default (lightest) build first, then the rest. */
+export function cardBuilds(model: PublicModel): PublicBuild[] {
+  const first = defaultBuild(model);
+  return [first, ...model.builds.filter((build) => build !== first)];
+}
+
+/** Each pane of a multi-build card is marked with its build's place in the switch, 1 first; a one-build card none. */
+const pane = (multi: boolean, index: number): string | undefined => (multi ? String(index + 1) : undefined);
+
+function Sources(props: { sources: readonly SourceRef[]; subject: string }) {
+  return (
+    <For each={props.sources}>
+      {(source, i) => (
+        <>
+          {i() > 0 ? ", " : ""}
+          <ExtLink href={source.url} name={sourceLinkName(source, props.subject)}>
+            {source.name}
+          </ExtLink>
+        </>
+      )}
+    </For>
+  );
+}
+
+function Claims(props: { claims: readonly PublicClaim[]; subject: string }) {
+  return (
+    // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4).
+    <ul class="claims" role="list">
+      <For each={props.claims}>
+        {(claim) => (
+          <li>
+            {claim.text}
+            <span class="sup">
+              {supportLine(claim)} · <Sources sources={claim.sources} subject={props.subject} />
+            </span>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
+
+/** A drawing as an `<img>`, its height to the listing's one scale (`pxPerMm` of the bag's published height). */
+function View(props: { drawing: Drawing; heightPx: number; alt: string }) {
+  const width = Math.round((props.heightPx * props.drawing.width) / props.drawing.height);
+  return (
+    <img
+      src={props.drawing.src}
+      width={width}
+      height={props.heightPx}
+      alt={props.alt}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
+/** A dimension's value for each build that has one, one label when every build agrees. */
+function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: "height" | "width" | "depth" }) {
+  const values = props.builds.map((b) => b.dimensionsMm?.[props.dim]);
+  const same = values.every((v) => v === values[0]);
+  return (
+    <For each={same ? props.builds.slice(0, 1) : props.builds}>
+      {(build, i) => (
+        <Show when={build.dimensionsMm}>
+          {(dims) => (
+            <span data-bp={same ? undefined : pane(props.multi, i())}>
+              <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
+            </span>
+          )}
+        </Show>
+      )}
+    </For>
+  );
+}
+
+function DrawingPanel(props: {
+  model: PublicModel;
+  builds: readonly PublicBuild[];
+  multi: boolean;
+  drawing: DrawingSet | undefined;
+  pxPerMm: number;
+}) {
+  const first = props.builds[0] as PublicBuild;
+  // The listing's one scale: a bag's published height, so a smaller drawing really is a smaller bag.
+  const heightPx = Math.round((first.dimensionsMm?.height ?? 0) * props.pxPerMm) || 200;
+  const styles = [...new Set(props.builds.flatMap((b) => b.shellFabrics.map((f) => f.style)))].join(", ");
+  const dims = first.dimensionsMm !== null;
+  return (
+    <figure class="draw">
+      <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
+        {(drawing) => (
+          <>
+            <div class="dviews v-fs">
+              <div class="vw">
+                <div class="im">
+                  <Show when={dims}>
+                    <span class="dim dh">
+                      <DimLabel builds={props.builds} multi={props.multi} dim="height" />
+                    </span>
+                  </Show>
+                  <View
+                    drawing={drawing().front}
+                    heightPx={heightPx}
+                    alt={`Line-art sketch of the ${props.model.name}, front view`}
+                  />
+                </div>
+                <Show when={dims}>
+                  <span class="dim dw">
+                    <DimLabel builds={props.builds} multi={props.multi} dim="width" />
+                  </span>
+                </Show>
+                <span class="vlab">Front</span>
+              </div>
+              <div class="vw">
+                <View
+                  drawing={drawing().side}
+                  heightPx={heightPx}
+                  alt={`Line-art sketch of the ${props.model.name}, side view`}
+                />
+                <Show when={dims}>
+                  <span class="dim dw">
+                    <DimLabel builds={props.builds} multi={props.multi} dim="depth" /> deep
+                  </span>
+                </Show>
+                <span class="vlab">Side</span>
+              </div>
+            </div>
+            <Show when={drawing().back && drawing().iso}>
+              <div class="dviews v-bi">
+                <div class="vw">
+                  <View
+                    drawing={drawing().back as Drawing}
+                    heightPx={heightPx}
+                    alt={`Line-art sketch of the ${props.model.name}, back view`}
+                  />
+                  <span class="vlab">Back</span>
+                </div>
+                <div class="vw">
+                  <View
+                    drawing={drawing().iso as Drawing}
+                    heightPx={heightPx}
+                    alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
+                  />
+                  <span class="vlab">¾</span>
+                </div>
+              </div>
+            </Show>
+          </>
+        )}
+      </Show>
+      <figcaption class="fig-cap">
+        <span>{props.drawing ? "Line-art sketch · published height" : "Drawing to follow"}</span>
+        <Show when={styles !== ""}>
+          <span>{styles}</span>
+        </Show>
+        <Show when={props.drawing?.back && props.drawing.iso}>
+          <label class="pill vsw">
+            <input type="checkbox" /> Back &amp; ¾ views
+          </label>
+        </Show>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Specs(props: { build: PublicBuild }) {
+  const b = props.build;
+  return (
+    <dl class="specs">
+      <div>
+        <dt>Volume</dt>
+        <dd>
+          <Litres l={b.capacityLitres} />
+        </dd>
+      </div>
+      <div>
+        <dt>Weight</dt>
+        <dd>
+          <Weight g={b.weightGrams} />
+          <Show when={b.converted.weight}>
+            {" "}
+            <span class="sub">converted from the maker's pounds</span>
+          </Show>
+        </dd>
+      </div>
+      <div>
+        <dt>
+          <span class="u-m">Grams / litre</span>
+          <span class="u-i">Litres / pound</span>
+        </dt>
+        <dd>
+          <PerLitre v={b.gramsPerLitre} />
+        </dd>
+      </div>
+      <Show when={b.dimensionsMm}>
+        {(d) => (
+          <div>
+            <dt>H × W × D</dt>
+            <dd>
+              <Length mm={d().height} converted={b.converted.dimensions} /> ×{" "}
+              <Length mm={d().width} converted={b.converted.dimensions} /> ×{" "}
+              <Length mm={d().depth} converted={b.converted.dimensions} />
+              <Show when={b.converted.dimensions}>
+                {" "}
+                <span class="sub">converted from the maker's inches</span>
+              </Show>
+            </dd>
+          </div>
+        )}
+      </Show>
+      <Show when={b.fabricAsNamed}>
+        {(fabric) => (
+          <div class="w2">
+            <dt>Fabric</dt>
+            <dd>{fabric()}</dd>
+          </div>
+        )}
+      </Show>
+      <Show when={b.opening}>
+        {(opening) => (
+          <div class="w2">
+            <dt>Opening</dt>
+            <dd>{opening()}</dd>
+          </div>
+        )}
+      </Show>
+      <Show when={b.laptopInches}>
+        {(inches) => (
+          <div>
+            <dt>Laptop</dt>
+            <dd>{formatLaptop(inches())}</dd>
+          </div>
+        )}
+      </Show>
+      <Show when={b.madeIn}>
+        {(made) => (
+          <div>
+            <dt>Made in</dt>
+            <dd>
+              {made().country}{" "}
+              <span class="sub">
+                per{" "}
+                <ExtLink href={made().source.url} name={madeInLinkName(made().source, b.name)}>
+                  {made().source.name}
+                </ExtLink>
+              </span>
+            </dd>
+          </div>
+        )}
+      </Show>
+      <Show when={b.specSource}>
+        {(src) => (
+          <div class="wide">
+            <dt>Source</dt>
+            <dd>
+              <ExtLink href={src().url} name={specSourceLinkName(src().url, b.name)}>
+                {hostOf(src().url)}
+              </ExtLink>{" "}
+              <span class="sub-i">· checked {formatDate(src().checked)}</span>
+            </dd>
+          </div>
+        )}
+      </Show>
+    </dl>
+  );
+}
+
+function Glance(props: { build: PublicBuild }) {
+  const b = props.build;
+  return (
+    <div class="ataglance">
+      <h4>At a glance</h4>
+      <p class="gl-line">
+        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} /> · <PerLitre v={b.gramsPerLitre} />
+        <Show when={b.listPrice}>{(price) => <> · {formatPrice(price())}</>}</Show>
+      </p>
+      <Show when={b.rank}>{(rank) => <p class="gl-rank">{rank().weight.line}</p>}</Show>
+      <Show when={b.otherBuilds.length > 0}>
+        <p class="gl-k">Against other builds of the same bag</p>
+        <For each={b.otherBuilds}>
+          {(other) => (
+            <p class="gl-o">
+              {other.differenceGrams === 0 ? (
+                <>
+                  Same weight as {other.name} (<Weight g={other.weightGrams} />)
+                </>
+              ) : (
+                <>
+                  <Weight g={Math.abs(other.differenceGrams)} /> {other.differenceGrams < 0 ? "lighter" : "heavier"}{" "}
+                  than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />)
+                </>
+              )}
+            </p>
+          )}
+        </For>
+      </Show>
+    </div>
+  );
+}
+
+/** The card's data attributes: the listing island's markup contract, from its default build. */
+function cardAttributes(model: PublicModel) {
+  const keys = cardKeys(model);
+  const first = defaultBuild(model);
+  return {
+    "data-model": model.slug,
+    "data-build": keys.build,
+    "data-weight-g": String(keys.weightGrams),
+    "data-capacity-l": String(keys.capacityLitres),
+    "data-maker": keys.maker,
+    "data-fabric": formatFabric(first.fabric),
+    "data-price": keys.price === null ? undefined : String(keys.price),
+    "data-gpl": keys.gramsPerLitre.toFixed(1),
+    "data-class": keys.buildClass,
+  };
+}
+
+export function Card(props: { model: PublicModel; drawing: DrawingSet | undefined; pxPerMm: number }) {
+  const model = props.model;
+  const builds = cardBuilds(model);
+  const multi = builds.length > 1;
+  const first = builds[0] as PublicBuild;
+  const claims = model.claims;
+  return (
+    <li class="card" id={`bag-${model.slug}`} {...cardAttributes(model)}>
+      <div class="card-head">
+        <div>
+          <span class="brand">
+            {model.brand} · {CLASS_NAMES[model.buildClass]}
+          </span>
+          <h3>
+            <a class="card-link" href={bagPath(model.slug)}>
+              {multi ? model.name : first.name}
+            </a>
+          </h3>
+        </div>
+        <For each={builds}>
+          {(build, i) => (
+            <Show when={build.listPrice || build.productUrl}>
+              <div class="buy" data-bp={pane(multi, i())}>
+                <Show when={build.listPrice}>{(price) => <span class="price">{formatPrice(price())}</span>}</Show>
+                <Show when={build.productUrl}>
+                  {(url) => (
+                    <ExtLink href={url()} name={productLinkName(url(), build.name)}>
+                      View on {hostOf(url())}
+                    </ExtLink>
+                  )}
+                </Show>
+              </div>
+            </Show>
+          )}
+        </For>
+      </div>
+      <Show when={multi}>
+        <fieldset class="bsw">
+          <legend>
+            {builds.length} builds<span class="sr-only"> of the {model.name}</span>
+          </legend>
+          <For each={builds}>
+            {(build, i) => (
+              <label class="pill">
+                <input type="radio" name={`b-${model.slug}`} value={String(i() + 1)} checked={i() === 0} /> {build.name}
+              </label>
+            )}
+          </For>
+        </fieldset>
+      </Show>
+      <div class="card-body">
+        <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
+        <div class="card-info">
+          <For each={builds}>
+            {(build, i) => (
+              <div class="bp" data-bp={pane(multi, i())}>
+                <Specs build={build} />
+                <Glance build={build} />
+              </div>
+            )}
+          </For>
+          <Show when={model.sourcing}>{(sourcing) => <p class="sourcing">{sourcing()}</p>}</Show>
+          <Show when={claims.for.length > 0 || claims.against.length > 0}>
+            <div class="pros">
+              <Show when={claims.for.length > 0}>
+                <div class="pc for">
+                  <h4>For</h4>
+                  <Claims claims={claims.for} subject={model.name} />
+                </div>
+              </Show>
+              <Show when={claims.against.length > 0}>
+                <div class="pc against">
+                  <h4>Against</h4>
+                  <Claims claims={claims.against} subject={model.name} />
+                </div>
+              </Show>
+            </div>
+          </Show>
+          <Show when={claims.notes.length > 0}>
+            <div class="pc good">
+              <h4>Good to know</h4>
+              <Claims claims={claims.notes} subject={model.name} />
+            </div>
+          </Show>
+          <Show when={model.makerSays.length > 0}>
+            <div class="maker-says">
+              <h4>Maker says</h4>
+              {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+              <ul class="claims" role="list">
+                <For each={model.makerSays}>
+                  {(said) => (
+                    <li>
+                      {said.text}
+                      <span class="sup">
+                        <Sources sources={said.sources} subject={model.name} />
+                      </span>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </div>
+          </Show>
+          {/* Airline fit (card anatomy item 8) is a later slice; it goes here, after "Maker says". */}
+        </div>
+      </div>
+    </li>
+  );
+}

@@ -27,7 +27,10 @@ async function watch(page: Page): Promise<string[]> {
 /** Every bag page the listing links to, in listing order, each once. */
 async function bagPaths(page: Page): Promise<string[]> {
   await page.goto(LISTING);
-  const hrefs = await page.locator("main ol a").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  // Each card's heading links to its bag page; the cards also hold outbound source links, which are not bag pages.
+  const hrefs = await page
+    .locator("main ol.cards h3 a")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   return [...new Set(hrefs)];
 }
 
@@ -164,9 +167,11 @@ test("the keyboard reaches every link and revealed control in page order, with a
     await page.goto(path);
     // Recomputed after every step: focusing the listing controls loads the island, which turns the comparison
     // table's headers into sort buttons further down the page.
+    // The cards' switches are native inputs: Tab enters a radio group once, at its checked radio, so unchecked radios
+    // are not tab stops.
     const focusables = () =>
       page
-        .locator("a[href], [tabindex='0'], button, select")
+        .locator("a[href], [tabindex='0'], button, select, input:not([type='radio']), input[type='radio']:checked")
         .evaluateAll((els) =>
           els
             .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
@@ -175,7 +180,9 @@ test("the keyboard reaches every link and revealed control in page order, with a
                 el.getAttribute("href") ??
                 (el.matches("[tabindex='0']")
                   ? `tabindex:${el.className}`
-                  : `${el.tagName}:${el.id || el.textContent}`),
+                  : el instanceof HTMLInputElement
+                    ? `INPUT:${el.name || el.type}:${el.value}`
+                    : `${el.tagName}:${el.id || el.textContent}`),
             ),
         );
     let expected = await focusables();
@@ -189,7 +196,11 @@ test("the keyboard reaches every link and revealed control in page order, with a
         return {
           id:
             el.getAttribute("href") ??
-            (el.matches("[tabindex='0']") ? `tabindex:${el.className}` : `${el.tagName}:${el.id || el.textContent}`),
+            (el.matches("[tabindex='0']")
+              ? `tabindex:${el.className}`
+              : el instanceof HTMLInputElement
+                ? `INPUT:${el.name || el.type}:${el.value}`
+                : `${el.tagName}:${el.id || el.textContent}`),
           ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
         };
       });
@@ -275,10 +286,13 @@ test("each card keeps its labels with their values at phone widths (G1)", async 
   }
 });
 
-test("the card list keeps its list role where its markers are hidden (G4)", async ({ page }) => {
+test("every list keeps its list role where its markers are hidden (G4)", async ({ page }) => {
   await page.goto(LISTING);
   await expect(page.locator("main ol.cards")).toHaveAttribute("role", "list");
-  await expect(page.getByRole("list")).toHaveCount(1);
+  // The cards, the jump links, each card's claims and the references are lists; each keeps its role.
+  const lists = page.locator("main ol, main ul");
+  expect(await lists.count()).toBeGreaterThan(1);
+  expect(await lists.evaluateAll((els) => els.filter((el) => el.getAttribute("role") !== "list").length)).toBe(0);
 });
 
 test("both templates restore from the back/forward cache (N10)", async ({ playwright, browserName }, testInfo) => {
