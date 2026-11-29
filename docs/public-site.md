@@ -83,8 +83,10 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    cited page's name or title, a URL or a file path) holds such a sentence or a currency amount; prices come only
    from the price field. Each string is checked on its own.
    Every published URL (sources, product pages, makers' sites) follows one rule, in `packages/schema/src/public-url.ts`:
-   `https://` only, no credentials and no preview host (`shopifypreview.com` or any subdomain, in any case: a Shopify
-   visitor-preview link carries its token in the host name; both stop the export), no port, no fragment, and no
+   `https://` only, a host name in plain ASCII letters, digits, dots and hyphens (a browser maps other characters,
+   such as an ideographic full stop, a soft hyphen or `%2E`, before it looks a name up), no credentials and no
+   preview host (`shopifypreview.com` or any subdomain, in any case, as written and as a browser reads it: a Shopify
+   visitor-preview link carries its token in the host name; all three stop the export), no port, no fragment, and no
    query parameter unless it is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v` and four sites' WordPress `p`, which the sources on
    file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names

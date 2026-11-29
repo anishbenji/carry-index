@@ -3,6 +3,9 @@ import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from 
 import { publicCatalogueSchema } from "../src/index.ts";
 import { PUBLIC_QUERY_PARAMS, PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
 
+// The WHATWG URL parser the tests run on; the package's type settings name no runtime (as in `public-url.ts`).
+declare const URL: new (input: string) => { readonly hostname: string };
+
 // Synthetic: made-up makers, bags, fabrics and sources in the shape the pipeline exports.
 const source = { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" };
 
@@ -285,6 +288,38 @@ describe("the public URL rule (35 r9, P1)", () => {
 
     it.each(previews)("publicUrl stops on %s", (url) => {
       expect(() => publicUrl(url)).toThrow(/^a published URL may not point at a preview host$/);
+    });
+
+    // Reading a host name, a browser maps the ideographic and full-width full stops (U+3002, U+FF0E) to `.`, drops a
+    // soft hyphen (U+00AD), folds a full-width letter and decodes `%2E`, so each of these reaches the preview host.
+    const disguised = [
+      "https://abc.shopifypreview\u3002com/p",
+      "https://abc.shopify\u00ADpreview.com/p",
+      "https://abc.shopifypreview\uFF0Ecom/p",
+      "https://abc.\uFF33hopifypreview.com/p",
+      "https://abc.shopifypreview%2Ecom/p",
+    ];
+
+    it.each(disguised)("the schema refuses %s, a preview host once a browser reads it (35 r15 Claude, P3)", (url) => {
+      expect(new URL(url).hostname).toBe("abc.shopifypreview.com");
+      expect(PUBLIC_URL_PATTERN.test(url)).toBe(false);
+      expect(parse(withUrl(url)).success).toBe(false);
+    });
+
+    it.each(disguised)("publicUrl stops on %s (35 r15 Claude, P3)", (url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL may not point at a preview host$/);
+    });
+
+    it("refuses any host name that is not plain ASCII, and publicUrl stops on it (35 r15 Claude, P3)", () => {
+      for (const url of [
+        "https://m\u00E4ker.example/p",
+        "https://maker\u200B.example/p",
+        "https://maker.example\u3002/p",
+      ]) {
+        expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
+        expect(parse(withUrl(url)).success, url).toBe(false);
+        expect(() => publicUrl(url), url).toThrow(/^a published URL may name its host in ASCII only$/);
+      }
     });
 
     it("still accepts hosts that only resemble it", () => {

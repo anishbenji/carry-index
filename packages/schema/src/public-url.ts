@@ -26,7 +26,10 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
  */
 export const PREVIEW_HOST_SUFFIXES: readonly string[] = ["shopifypreview.com"];
 
-/** Whether `hostname` is a preview host or a subdomain of one, compared in lower case and without a trailing dot. */
+/**
+ * Whether `hostname` is a preview host or a subdomain of one, compared in lower case and without a trailing dot. A name
+ * not in plain ASCII is compared as written; `publicUrl` also compares the name a browser would read.
+ */
 export function isPreviewHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, "");
   return PREVIEW_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
@@ -41,7 +44,10 @@ export const PUBLIC_HOST_ALIASES: Readonly<Record<string, string>> = {
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A host name as a pattern that matches it in any case (`w` as `[wW]`), with no `i` flag. */
 const anyCase = (host: string) => escapeRegex(host).replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`);
-const HOST = "[^\\s/?#@:\\\\]+";
+// A host name in plain ASCII letters, digits, dots and hyphens only: a browser maps other characters (an ideographic
+// full stop, a soft hyphen, `%2E`) before it looks the name up, so they could spell a preview host the pattern does
+// not see (35 r15 Claude, P3).
+const HOST = "[A-Za-z0-9.-]+";
 const PATH = "(?:/[^\\s?#\\\\]*)?";
 const hostsOf = (listed: string) => [
   listed,
@@ -66,6 +72,19 @@ const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
  */
 export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?!${PREVIEW})(?:${HOST}${PATH}|${allowed.join("|")})$`);
 
+// The WHATWG URL parser, a global in every runtime this package runs in (Bun, Node, Workers, browsers). The package's
+// type settings name no runtime, so the one part used here is declared.
+declare const URL: new (input: string) => { readonly hostname: string };
+
+/** The host name a browser reads in `raw` (mapped, decoded and in lower case), or "" when `raw` does not parse. */
+function hostnameOf(raw: string): string {
+  try {
+    return new URL(raw).hostname;
+  } catch {
+    return "";
+  }
+}
+
 /** The listed parameters for a URL's host: its own entry or an alias's, compared in lower case. */
 function paramsFor(authority: string): Readonly<Record<string, string>> {
   const host = authority.toLowerCase();
@@ -75,16 +94,18 @@ function paramsFor(authority: string): Readonly<Record<string, string>> {
 /**
  * `raw` in the published form: the fragment dropped, silently. A query is kept only when it is exactly the host's
  * listed parameter with a value of the listed form; any other parameter, or a listed one with another value, throws
- * (35 r10: dropping it silently could send the link to the wrong page). Credentials and a preview host throw too. A URL that already
- * follows the rule comes back unchanged, byte for byte. Anything that is not `https://` is returned as it is, for the
+ * (35 r10: dropping it silently could send the link to the wrong page). Credentials and a preview host throw too, the
+ * host compared both as written and as a browser reads it, and so does a host not written in plain ASCII (35 r15
+ * Claude, P3). A URL that already follows the rule comes back unchanged, byte for byte. Anything that is not `https://` is returned as it is, for the
  * schema to refuse.
  */
 export function publicUrl(raw: string): string {
   if (!raw.startsWith("https://")) return raw;
   const authority = raw.slice("https://".length).split(/[/?#]/, 1)[0] ?? "";
   if (authority.includes("@")) throw new Error("a published URL may not carry credentials");
-  if (isPreviewHost(authority.split(":", 1)[0] ?? ""))
+  if (isPreviewHost(authority.split(":", 1)[0] ?? "") || isPreviewHost(hostnameOf(raw)))
     throw new Error("a published URL may not point at a preview host");
+  if (/[^\x21-\x7E]/.test(authority)) throw new Error("a published URL may name its host in ASCII only");
   const hash = raw.indexOf("#");
   const noFragment = hash === -1 ? raw : raw.slice(0, hash);
   const mark = noFragment.indexOf("?");
