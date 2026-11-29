@@ -347,6 +347,10 @@ export function rankBuilds(
   builds: readonly { slug: string; weightGrams: number; gramsPerLitre: number }[],
 ): Map<string, { weight: Rank; gramsPerLitre: Rank }> {
   const of = builds.length;
+  // Validated builds always have finite figures; anything else would sort out of order, so it stops the export.
+  if (!builds.every((b) => Number.isFinite(b.weightGrams) && Number.isFinite(b.gramsPerLitre))) {
+    throw new InputError("catalogue export: a build's weight or grams per litre is not a finite number");
+  }
   const weights = standings(builds.map((b) => b.weightGrams));
   const perLitre = standings(builds.map((b) => b.gramsPerLitre));
   return new Map(
@@ -408,7 +412,7 @@ class Context {
     const source = this.sources[id];
     if (!source) throw new InputError(`${where}: source ${id} is not in ${SOURCES_PATH}`);
     if (source.kind === "own")
-      throw new InputError(`${where}: source ${id} is the owner's own bag, never cited publicly`);
+      throw new InputError(`${where}: source ${keyByLength(id)} is the owner's own bag, never cited publicly`);
     // The source's key in the keyed file is shown by its length, as `zodProblems` shows it (35 r14, P1).
     const key = keyByLength(id);
     const url = httpsUrl.safeParse(published(source.url, `${SOURCES_PATH}: ${key}.url`));
@@ -511,7 +515,8 @@ function buildOf(
     ),
     shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
       const material = materials[id];
-      if (!material?.family) throw new InputError(`${where}: material ${id} has no family in ${MATERIALS_PATH}`);
+      if (!material?.family)
+        throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
       return { style: material.name, family: material.family };
     }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,

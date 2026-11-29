@@ -58,6 +58,20 @@ describe("zodProblems prints only the schema's own field names and list indices 
     expect(problems(checked, { a: "x" })).toBe("(a key of 5 characters): custom");
   });
 
+  it("finds a record inside a set, whose members Zod reports without an index", () => {
+    // A field named like the key, after the set: the key must still not be read as that field. The cast only lets the
+    // pipe's output type differ from its input's; the walk is what is under test.
+    const fields = z.object({ orderRef: z.string() }) as unknown as z.ZodType<unknown, Set<Record<string, string>>>;
+    const members = z.set(z.record(z.string(), z.string())).pipe(fields);
+    expect(problems(members, new Set([{ orderRef: 1 }]))).toBe("(a key of 8 characters): invalid_type");
+  });
+
+  it("reads a lazy schema as Zod parsed it, not by calling its getter again", () => {
+    let calls = 0;
+    const lazy = z.lazy(() => (calls++ === 0 ? z.record(z.string(), z.number()) : z.object({ orderRef: z.number() })));
+    expect(problems(lazy, { orderRef: "x" })).toBe("(a key of 8 characters): invalid_type");
+  });
+
   it("prints the top level as (top)", () => {
     expect(problems(z.string(), 1)).toBe("(top): invalid_type");
   });

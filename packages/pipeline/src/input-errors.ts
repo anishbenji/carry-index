@@ -60,7 +60,6 @@ interface Def {
   options?: readonly Schema[];
   left?: Schema;
   right?: Schema;
-  getter?: () => Schema;
   shape?: Readonly<Record<string, Schema>>;
   catchall?: Schema;
   element?: Schema;
@@ -76,7 +75,10 @@ function unwrapped(schema: Schema, out: Schema[], seen: Set<Schema>): Schema[] {
   seen.add(schema);
   const def = defOf(schema);
   const inner = [def.innerType, def.in, def.out, def.left, def.right, ...(def.options ?? [])];
-  if (def.type === "lazy" && def.getter) inner.push(def.getter());
+  // A lazy schema is read as Zod parsed it (its cached inner schema), never by calling its getter again; a set's
+  // members are reported without an index, so the set stands for its member schema at the same place.
+  if (def.type === "lazy") inner.push((schema._zod as { innerType?: Schema }).innerType);
+  if (def.type === "set") inner.push(def.valueType);
   if (!inner.some((s) => s !== undefined)) out.push(schema);
   for (const s of inner) if (s) unwrapped(s, out, seen);
   return out;

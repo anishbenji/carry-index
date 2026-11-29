@@ -94,8 +94,10 @@ describe("fabricOf", () => {
     expect(fabricOf("a", { family: "polyester" })).toBe("polyester");
   });
 
-  it("throws naming the material when it maps to no listed fabric", () => {
-    expect(() => fabricOf("test-grid", { family: "Grid", fibre: "recycled nylon with a grid" })).toThrow(/test-grid/);
+  it("throws naming the material by its key's length when it maps to no listed fabric (35 r14, P1)", () => {
+    const run = () => fabricOf("test-grid", { family: "Grid", fibre: "recycled nylon with a grid" });
+    expect(run).toThrow("material (a key of 9 characters) maps to no listed fabric");
+    expect(run).not.toThrow(/test-grid/);
   });
 });
 

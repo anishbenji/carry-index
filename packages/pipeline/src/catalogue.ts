@@ -2,7 +2,7 @@ import type { Bag, CatalogueExport, CatalogueModel, Fabric } from "@cj/schema";
 import { bagSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
-import { InputError, idSchema, readYaml, zodProblems } from "./input-errors.ts";
+import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
 // keys a `Bag` is made from, plus what decides the section listing (a model's category, a material's section
@@ -61,7 +61,8 @@ const FAMILIES: Readonly<Record<string, Fabric>> = {
 export function fabricOf(id: string, material: { fibre?: string | undefined; family?: string | undefined }): Fabric {
   if (material.fibre?.toUpperCase() === "UHMWPE") return "uhmwpe";
   const fabric = FAMILIES[material.family?.toLowerCase() ?? ""];
-  if (!fabric) throw new InputError(`material ${id} maps to no listed fabric`);
+  // The material's key in data/materials.yaml, by its length only (35 r14, P1).
+  if (!fabric) throw new InputError(`material ${keyByLength(id)} maps to no listed fabric`);
   return fabric;
 }
 

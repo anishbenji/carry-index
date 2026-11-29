@@ -613,7 +613,7 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
     [
       "an exported claim citing the owner's own bag",
       MODEL.replace("sources: [example-review]\n  status: approved", "sources: [own-bag]\n  status: approved"),
-      /model-0\.yaml.*example-con-1.*own-bag/,
+      /model-0\.yaml.*example-con-1: source \(a key of 7 characters\) is the owner's own bag/,
     ],
     [
       "a maker statement with no applies_to",
@@ -902,6 +902,19 @@ describe("derived values", () => {
     });
     expect(sorted).toBeLessThan(fastest(() => reference(small)));
     expect(ranks.size).toBe(20_000);
+  });
+
+  it("stops on a figure that is not a finite number rather than rank it wrongly (35 r14, P3)", () => {
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      const builds = [
+        { slug: "a", weightGrams: 2, gramsPerLitre: 1 },
+        { slug: "b", weightGrams: bad, gramsPerLitre: 1 },
+        { slug: "c", weightGrams: 1, gramsPerLitre: bad },
+      ];
+      expect(() => rankBuilds(builds)).toThrow(
+        "catalogue export: a build's weight or grams per litre is not a finite number",
+      );
+    }
   });
 
   it("ranks 2,000 builds in under 50 ms", () => {
@@ -1773,6 +1786,28 @@ describe("a key of a keyed file is shown by its length in every message, whateve
     const badKind = run(cited("  url: https://reviews.example/x\n  kind: podcast\n  publisher: x\n"), [model, SECOND]);
     expect(badKind).toMatch(/^data\/sources\.yaml: \(a key of 15 characters\)\.kind: /);
     for (const message of [badUrl, badKind]) expect(message).not.toContain(KEY);
+  });
+
+  it("shows a material's key by its length when it maps to no fabric or has no family", () => {
+    const model = MODEL.replace("    shell: [test-400a]\n", `    shell: [${KEY}]\n`);
+    const noFabric = run({ materials: `${MATERIALS}${KEY}:\n  name: X\n  family: unclassified\n` }, [model, SECOND]);
+    expect(noFabric).toBe("material (a key of 15 characters) maps to no listed fabric");
+    const noFamily = `${MATERIALS}${KEY}:\n  name: X\n  fibre: UHMWPE\n  in_uhmwpe_section:\n    decision: in\n`;
+    expect(run({ materials: noFamily }, [model, SECOND])).toBe(
+      "data/bags/x/model-0.yaml: build example-pack-30l-light: material (a key of 15 characters) has no family in data/materials.yaml",
+    );
+  });
+
+  it("shows the owner's own source by its key's length when a claim cites it", () => {
+    const sources = `${SOURCES}${KEY}:\n  kind: own\n  publisher: x\n`;
+    const model = MODEL.replace(
+      "sources: [example-review]\n  status: approved",
+      `sources: [${KEY}]\n  status: approved`,
+    );
+    const message = run({ sources }, [model, SECOND]);
+    expect(message).toBe(
+      "data/bags/x/model-0.yaml: claim example-con-1: source (a key of 15 characters) is the owner's own bag, never cited publicly",
+    );
   });
 
   it("still prints fixed field names and list indices in full", () => {
