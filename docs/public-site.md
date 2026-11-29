@@ -136,11 +136,12 @@ fabric family notes) is in `src/pages.tsx`.
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About,
-  Sources) on one line that scrolls sideways when it is too long (the wordmark stays put), then the controls: the
+  Sources) on one line that scrolls sideways when it is too long (the wordmark stays put and the line's end fades
+  out), then the controls: the
   units switch (a two-part segmented control, on the listing and bag pages only) and one theme button that cycles
-  Auto, Light and Dark ("Theme: Auto"). The controls share the nav's line on a screen 1120 px or wider when the
+  Auto, Light and Dark ("Theme: Auto"). The controls share the nav's line on a screen 1180 px or wider when the
   theme button is alone; otherwise they take the next line, right-aligned. Eight links and both controls need about
-  1,240 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
+  1,210 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
   are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a

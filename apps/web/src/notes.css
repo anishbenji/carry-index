@@ -9,11 +9,8 @@
   font-size: 0.8125rem;
 }
 .sheet-nav {
-  padding: 0.5rem 0;
+  padding-block: 0.5rem;
   border-bottom: 1px solid var(--line-faint);
-  overflow-x: auto;
-  scrollbar-width: none;
-  white-space: nowrap;
 }
 /* Each link at least 24 px high (WCAG 2.2 target size). */
 .sheet-nav a,
