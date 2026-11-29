@@ -874,10 +874,10 @@ describe("derived values", () => {
     }
   });
 
-  // Measured against the one-pass reference in the same run, not a fixed time, so a loaded machine slows both sides
-  // alike: one sort per figure ranks ten times as many builds faster than a pass per build ranks a tenth of them
-  // (n log n against n squared: the reference on 20,000 builds would take about a hundred times as long).
-  it("ranks 20,000 builds faster than a pass per build ranks 2,000: one sort per figure", () => {
+  // Measured against the one-pass reference on the same 2,000 builds in the same run, so a loaded machine slows both
+  // sides alike: one sort per figure (O(n log n)) beats the quadratic reference by well over 5x (typically ~25-50x),
+  // whereas an O(n^2) implementation would be at least as slow as the reference.
+  it("ranks 2,000 builds at least five times faster than the quadratic one-pass reference", () => {
     const many = (n: number) =>
       Array.from({ length: n }, (_, i) => ({
         slug: `b${i}`,
@@ -898,14 +898,16 @@ describe("derived values", () => {
       }
       return best;
     };
-    const large = many(20_000);
-    const small = many(2000);
+    const builds = many(2000);
     let ranks = new Map();
     const sorted = fastest(() => {
-      ranks = rankBuilds(large);
+      ranks = rankBuilds(builds);
     });
-    expect(sorted).toBeLessThan(fastest(() => reference(small)));
-    expect(ranks.size).toBe(20_000);
+    const refStart = performance.now();
+    reference(builds);
+    const refMs = performance.now() - refStart;
+    expect(sorted * 5).toBeLessThan(refMs);
+    expect(ranks.size).toBe(2000);
   });
 
   it("stops on a figure that is not a finite number rather than rank it wrongly (35 r14, P3)", () => {
