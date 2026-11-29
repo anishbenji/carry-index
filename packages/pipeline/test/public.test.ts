@@ -1411,6 +1411,21 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
   });
 });
 
+describe("the final catalogue check reports like every other (35 r9, P1)", () => {
+  it("names the field and the issue code, not Zod's message, for a catalogue over its size", () => {
+    const many = Array.from({ length: 501 }, (_, i) => SECOND.replaceAll("another-bag-20l", `synthetic-bag-${i}`));
+    let error: unknown;
+    try {
+      publicExportFrom(input({}, many));
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).name).toBe("InputError");
+    expect((error as Error).message).toBe("catalogue export: models: too_big; listing: too_big");
+  }, 60_000);
+});
+
 describe("readPublicExport on the repository's data", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const catalogue = readPublicExport(repo);

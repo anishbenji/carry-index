@@ -657,12 +657,15 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     throw new InputError(`catalogue export: references: ${issues(checkedReferences.error)}`);
   assertPublicText(checkedReferences.data, "catalogue export: references");
 
-  return publicCatalogueSchema.parse({
+  const catalogue = publicCatalogueSchema.safeParse({
     section: checkedSection.data,
     models,
     listing,
     references: checkedReferences.data,
   });
+  // Reported as every other check is: field and issue code, never Zod's message (35 r9).
+  if (!catalogue.success) throw new InputError(`catalogue export: ${issues(catalogue.error)}`);
+  return catalogue.data;
 }
 
 /** The drawing files on disk under `root/drawings/<set>/sketch/`, listed through the guarded reader (35 r9). */
