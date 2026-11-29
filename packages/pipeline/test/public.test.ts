@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
+import { RepoInputError } from "../../deploy/src/repo-read.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
   EDITORIAL_SENTENCES,
@@ -1253,6 +1254,42 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
     try {
       symlinkSync(join(root, "drawings/example"), join(root, "drawings/other"));
       expect(errorOf2(() => readPublicExport(root))).toBe("drawings/other: it is a link");
+    } finally {
+      done();
+    }
+  });
+
+  it("skips a hidden or non-kebab-case folder under drawings/, a local reference folder, link and all (35 r12, P3)", () => {
+    const { root, done } = synthetic();
+    try {
+      for (const folder of [
+        "drawings/raw source images",
+        "drawings/gemini-inputs",
+        "drawings/Old_Set",
+        "drawings/.cache",
+      ]) {
+        mkdirSync(join(root, folder), { recursive: true });
+        symlinkSync(join(root, "drawings/example"), join(root, folder, "linked"));
+      }
+      expect(readPublicExport(root).models.map((m) => m.slug)).toEqual(["example-pack-30l"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("still refuses a link inside a kebab-case drawing set folder (35 r12, P3)", () => {
+    const { root, done } = synthetic();
+    try {
+      mkdirSync(join(root, "drawings/pack-a"));
+      symlinkSync(join(root, "drawings/example/sketch"), join(root, "drawings/pack-a/sketch"));
+      let caught: unknown;
+      try {
+        readPublicExport(root);
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(RepoInputError);
+      expect(caught).toMatchObject({ code: "link", message: "drawings/pack-a/sketch: it is a link" });
     } finally {
       done();
     }
