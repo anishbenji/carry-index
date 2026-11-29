@@ -384,3 +384,33 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
   }
   expect(problems).toEqual([]);
 });
+
+test("Shift+Tab back through a scrolling site nav never hides the focused link under the wordmark or the fade (WCAG 2.4.11)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/fabrics/ultra", LISTING]) {
+    await page.goto(path);
+    const links = page.locator(".topnav a:not(.wordmark)");
+    const count = await links.count();
+    expect(count, path).toBeGreaterThan(1);
+    await links.nth(count - 1).focus();
+    for (let i = count - 1; i >= 0; i--) {
+      if (i < count - 1) await page.keyboard.press("Shift+Tab");
+      const hit = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!(el instanceof HTMLAnchorElement)) return { link: null, covered: true, at: "" };
+        const box = el.getBoundingClientRect();
+        const nav = el.closest(".topnav")?.getBoundingClientRect();
+        const atCentre = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        // The fade covers the nav's last 1.25rem: the focused link must end before it.
+        const fade = nav ? nav.right - 20 : Number.POSITIVE_INFINITY;
+        const covered = !(atCentre && el.contains(atCentre)) || box.right > fade + 0.5;
+        const at = `left ${Math.round(box.left)} right ${Math.round(box.right)} fade ${Math.round(fade)} hit ${atCentre?.className || atCentre?.tagName}`;
+        return { link: el.textContent, covered, at };
+      });
+      const { at, ...seen } = hit;
+      expect(seen, `${path}: link ${i}: ${at}`).toEqual({ link: await links.nth(i).textContent(), covered: false });
+    }
+  }
+});

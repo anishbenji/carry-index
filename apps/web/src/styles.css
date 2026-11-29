@@ -153,6 +153,8 @@ select:focus-visible,
   color: var(--ink-soft);
   text-decoration: none;
   padding: 0.8125rem 0;
+  /* A link scrolled into view by focus stops short of the fade at the row's end. */
+  scroll-margin-right: 1.25rem;
 }
 .topnav a:hover,
 .topnav a[aria-current] {
@@ -178,6 +180,11 @@ select:focus-visible,
   color: var(--ink);
   padding: 0 0.75rem 0 0;
   border-right: 1px solid var(--line);
+}
+/* While a link has focus the wordmark lets go and scrolls with the row, so it can never sit over the focused link
+   (WCAG 2.4.11): a browser does not scroll a link it counts as in view, even one under the held wordmark. */
+.topnav:has(a:not(.wordmark):focus) .wordmark {
+  position: static;
 }
 .controls {
   display: flex;
