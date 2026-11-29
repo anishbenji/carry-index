@@ -37,7 +37,7 @@ async function firstResult(candidates, f) {
 }
 // a stand-in for the Playwright browser: main-frame navigations, redirects the route handler never
 // sees (as in Playwright), and counters for page reads, clicks and screenshots
-function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm and 7 kg. Personal item 40 x 30 x 15 cm.', redirects = {}, toggles = 0, onIdle, onClick, gotoThrows = false } = {}) {
+function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm and 7 kg. Personal item 40 x 30 x 15 cm.', redirects = {}, toggles = 0, onIdle, onClick, onTitle, gotoThrows = false } = {}) {
   const log = { reads: 0, clicks: 0, shots: 0, closed: false, aborted: [] };
   const on = { request: [], framenavigated: [] };
   let route, cur = 'about:blank', last = null;
@@ -53,7 +53,9 @@ function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm
     const target = to || redirects[u];
     if (target) { const r2 = request(target, req); on.request.forEach(f => f(r2)); arrive(r2); } else arrive(req);
   };
-  const api = { navigate };
+  // a main-frame document committed without a network request (blob:, data:, about:)
+  const commit = u => { cur = u; on.framenavigated.forEach(f => f(frame)); };
+  const api = { navigate, commit };
   const page = {
     route: async (_, h) => { route = h; }, on: (ev, f) => on[ev]?.push(f), mainFrame: () => frame, url: () => cur,
     goto: async u => { await navigate(u); if (gotoThrows) throw new Error('net::ERR_ABORTED'); return { status: () => 200, request: () => last }; },
@@ -61,7 +63,7 @@ function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm
     getByRole: () => ({ first: () => ({ isVisible: async () => false, click: async () => {} }) }),
     locator: () => ({ count: async () => toggles, nth: i => ({ click: async () => { log.clicks++; await onClick?.(i, api); } }) }),
     mouse: { wheel: async () => {} }, waitForTimeout: async () => {},
-    evaluate: async () => { log.reads++; return text; }, title: async () => 'Baggage',
+    evaluate: async () => { log.reads++; return text; }, title: async () => { await onTitle?.(api); return 'Baggage'; },
     screenshot: async () => { log.shots++; return Buffer.from(''); },
   };
   return { log, newContext: async () => ({ newPage: async () => page, close: async () => { log.closed = true; } }) };
@@ -162,6 +164,65 @@ const tests = {
       assert.equal(pendingQuote(e, air), null, JSON.stringify(e));
   },
 
+  'accept --force: a pending entry off the site is classified by its URL, and never becomes the source'() {
+    const air = { n: 'Lion Air', src: 'https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/1' };
+    const legacy = { name: 'Lion Air', url: 'https://travel-agent.freshdesk.com/en/support/solutions/articles/9' };   // no offSite mark
+    assert.throws(() => acceptSource({ entry: legacy, air, force: true }), /src=/);
+    assert.throws(() => acceptSource({ entry: { ...legacy, offSite: true }, air, force: true }), /src=/);
+    const own = 'https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/2';
+    assert.equal(acceptSource({ entry: legacy, air, src: own }), own);
+    const moved = 'https://www.lionair.example/baggage';
+    assert.throws(() => acceptSource({ entry: legacy, air, src: moved }), /--force/);
+    assert.equal(acceptSource({ entry: legacy, air, src: moved, force: true }), moved, 'force overrides only an explicit src');
+  },
+
+  async 'search: the airline\'s own pages are ranked before the cap'() {
+    const LION = { n: 'Lion Air', src: 'https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/70000464473-ketentuan-bagasi-kabin' };
+    const own = 'https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/70000999-cabin-baggage';
+    const others = [1, 2, 3, 4, 5].map(i => `https://tenant${i}.freshdesk.com/en/support/solutions/articles/${i}-baggage`);
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async url => {
+      if (!String(url).startsWith('https://www.googleapis.com/customsearch/v1?')) throw new Error(`unexpected request: ${url}`);
+      return new Response(JSON.stringify({ items: [...others, own].map(link => ({ link })) }), { headers: { 'content-type': 'application/json' } });
+    };
+    let got;
+    try { got = await searchCandidates(LION, [], searchPages); } finally { globalThis.fetch = realFetch; }
+    assert.equal(got[0].url, own);
+    assert.equal(got.length, 4);
+    for (const c of got.slice(1)) assert.ok(others.includes(c.url) && !ownPage(c.url, LION.src), c.url);
+  },
+
+  async 'candidates: a URL that left the site is not tried again in another mode group'() {
+    const off = 'https://baggage-guide.test/landing', other = 'https://www.airline.example/en/cabin';
+    const tried = [];
+    const tryOne = async (url, modes) => { tried.push([url, modes.join()]);
+      return url === SRC ? { verdict: 'CHANGED', offSite: true, url: off, mode: modes[0] } : null; };
+    const { res, held } = await firstOwnResult([
+      [{ url: SRC, modes: ['browser', 'mobile'] }, { url: SRC, modes: ['static'] }, { url: other, modes: ['static'] }],
+      async () => [{ url: SRC, modes: ['static', 'browser-open'] }],
+    ], tryOne);
+    assert.equal(res, null); assert.equal(held.url, off);
+    assert.deepEqual(tried, [[SRC, 'browser,mobile'], [other, 'static']]);
+  },
+
+  async 'browser: nothing is read once the page leaves during the snapshot'() {
+    const fb = fakeBrowser({ onTitle: api => api.commit('https://baggage-guide.test/x') });
+    let snap = null;
+    const page = await loadBrowser(SRC, 'browser', SRC, { getBrowser: async () => fb, onSnap: s => { snap = s; } });
+    assert.equal(page.offSite, true); assert.equal(page.finalUrl, 'https://baggage-guide.test/x');
+    assert.equal(fb.log.reads, 1, 'only the page text read while on the site');
+    assert.equal(fb.log.shots, 0); assert.ok(!snap || !snap.text);
+  },
+
+  async 'browser: a non-https main-frame destination counts as having left'() {
+    for (const u of ['blob:https://www.airline.example/0b1c2d3e', 'data:text/html,<p>55 x 40 x 20 cm</p>', 'http://www.airline.example/cabin', 'about:blank', 'file:///tmp/x.html']) {
+      const fb = fakeBrowser({ toggles: 2, onIdle: api => api.commit(u) });
+      const page = await loadBrowser(SRC, 'browser-open', SRC, { getBrowser: async () => fb });
+      assert.equal(page.offSite, true, u); assert.equal(page.finalUrl, u);
+      assert.deepEqual([fb.log.reads, fb.log.clicks, fb.log.shots], [0, 0, 0], u);
+    }
+  },
+
   async 'search: scoped to the recorded source, not a remembered page'() {
     const seen = [];
     const search = async (name, scope) => { seen.push([name, scope]); return ['https://www.airline.example/help/baggage', 'https://www.airline.example/remembered'] };
@@ -218,7 +279,7 @@ const tests = {
     assert.equal(acceptSource({ air }), SRC);
     // any src, and an unmarked entry written before off-site pages were marked, gets the same own-site test
     assert.throws(() => acceptSource({ air, src: 'http://www.airline.example/cabin' }), /--force/);
-    assert.throws(() => acceptSource({ entry: { url: 'https://baggage-guide.test/x' }, air }), /--force/);
+    assert.throws(() => acceptSource({ entry: { url: 'https://baggage-guide.test/x' }, air }), /src=/);
   },
 
   async 'on-site https page that confirms ends verified'() {

@@ -44,15 +44,17 @@ export function pendingQuote(entry, air) {
 /* Search candidates for the repair search: always scoped to the airline's recorded source, never
    to a remembered page; pages already tried are left out. search(name, scope) is searchPages. */
 export async function searchCandidates(a, tried, search) {
-  return (await search(a.n, a.src)).filter(u => !tried.includes(u)).map(url => ({ url, modes: ['static', 'browser-open'], via: 'search' }));
+  return (await search(a.n, a.src, u => ownPage(u, a.src))).filter(u => !tried.includes(u)).map(url => ({ url, modes: ['static', 'browser-open'], via: 'search' }));
 }
 
 /* The source apply.mjs records when the owner accepts a pending entry. A page found off the
    airline's site is never used: it needs an explicit src=. Whatever is recorded must pass
    ownPage against the airline's source, unless the owner forces it. */
 export function acceptSource({ entry, air, src, force = false }) {
-  if (entry?.offSite && !src) throw new Error(`the page found for ${air.n} is not on its own https site (${entry.url}): give src=<the airline's own page you checked>`);
-  const source = src || (entry && !entry.offSite && entry.url) || air.src;
+  // an entry is classified by its own URL, marked or not (older entries carry no offSite mark)
+  const entryOff = !!entry && (entry.offSite || !entry.url || !ownPage(entry.url, air.src));
+  if (entryOff && !src) throw new Error(`the page found for ${air.n} is not on its own https site (${entry.url}): give src=<the airline's own page you checked>`);
+  const source = src || (entry && !entryOff && entry.url) || air.src;   // --force below can only override an explicit src for such an entry
   if (!force && !ownPage(source, air.src)) throw new Error(`${source} is not on the airline's own https site (recorded source ${air.src}); give src=<the airline's own page>, or pass --force to record it anyway`);
   return source;
 }
@@ -112,7 +114,10 @@ export async function loadBrowser(url, mode, source, { getBrowser, onSnap = () =
     : { userAgent: UA, viewport: { width: 1366, height: 900 }, locale: 'en-GB' });
   const page = await ctx.newPage();
   let away = null;   // the first main-frame destination off the airline's site
-  const watch = u => { if (!away && /^https?:/i.test(u) && !ownPage(u, source)) away = u; };
+  // after the initial blank page, every main-frame destination must pass ownPage (blob:, data:, http:,
+  // about: and the rest count as having left); the browser's own error page is not a destination
+  let started = false;
+  const watch = u => { if (away || (!started && u === 'about:blank') || /^chrome-error:/.test(u)) return; if (!ownPage(u, source)) away = u; };
   const isMain = req => { try { return req.isNavigationRequest() && req.frame() === page.mainFrame(); } catch { return false; } };
   await page.route('**/*', route => {
     const req = route.request();
@@ -124,11 +129,17 @@ export async function loadBrowser(url, mode, source, { getBrowser, onSnap = () =
   const snap = { mode, url, title: '', text: '', shot: null };
   onSnap(snap);
   const left = () => { if (!away) return null; snap.title = ''; snap.text = ''; snap.shot = null; onSnap(null); return OFF(away); };
-  const capture = async () => { try { snap.url = page.url(); snap.title = await page.title();
-    snap.text = (await page.evaluate(() => document.body ? document.body.innerText : '')).replace(/\s+/g, ' ').slice(0, 800);
-    snap.shot = await page.screenshot({ type: 'jpeg', quality: 55 }); } catch {} };
+  // the snapshot stops as soon as the page has left the site: nothing is read after that
+  const capture = async () => { try {
+    watch(page.url()); if (away) return; snap.url = page.url();
+    const title = await page.title(); if (away) return; snap.title = title;
+    const text = await page.evaluate(() => document.body ? document.body.innerText : ''); if (away) return;
+    snap.text = text.replace(/\s+/g, ' ').slice(0, 800);
+    const shot = await page.screenshot({ type: 'jpeg', quality: 55 }); if (away) return; snap.shot = shot;
+  } catch {} };
   try {
     let resp;
+    started = true;
     try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); }
     catch (e) {
       if (left()) return left();
@@ -251,10 +262,12 @@ export async function tryPage(a, url, modes, { loadPage, onError = () => {}, rea
    the first off-site page is returned as held, for pending, only for when nothing on the site works. */
 export async function firstOwnResult(groups, tryOne) {
   let held = null;
+  const left = new Set();   // candidate URLs that led off the site: not tried again in another mode
   for (const g of groups) {
     for (const c of typeof g === 'function' ? await g() : g) {
+      if (left.has(c.url)) continue;
       const r = await tryOne(c.url, c.modes);
-      if (r?.offSite) { held ||= r; continue; }
+      if (r?.offSite) { left.add(c.url); held ||= r; continue; }
       if (r) { if (c.via) r.via = c.via; return { res: r, held }; }
     }
   }

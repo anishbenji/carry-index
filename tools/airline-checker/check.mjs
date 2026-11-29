@@ -159,7 +159,7 @@ for (const a of batch) {
     const j = pending.findIndex(p => p.name === a.n); if (j >= 0) pending.splice(j, 1);   // a fixed misread clears itself
   }
   if (r.verdict === 'CHANGED') {
-    mergePending(pending, pendingEntry(a, r, today));   // an off-site page never replaces an entry from the airline's own site
+    mergePending(pending, pendingEntry(a, r, today), a.src);   // an off-site page never replaces an entry from the airline's own site
   }
   log.push(`${r.verdict.padEnd(9)} ${a.n}${r.via ? ` (page found by search: ${r.url})` : ''}${r.offSite ? ` (off the airline's site: ${r.url})` : ''}${r.verdict === 'FAILED' ? '  ' + st.lastError : r.verdict === 'CHANGED' ? '  missing: ' + r.missing.join(', ') : ''}${r.unitsError ? '  (units not read: ' + r.unitsError + ')' : ''}`);
   console.log(log.at(-1));

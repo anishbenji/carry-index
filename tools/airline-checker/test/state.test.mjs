@@ -75,19 +75,28 @@ const tests = {
     const own = pendingEntry(a, { verdict: 'CHANGED', url: SRC, missing: ['carry-on weight 7'], triples: [[55, 40, 20]], kg: [8], linear: [], quote: 'up to 8 kg' }, '2026-11-20');
     const other = { name: 'Other Air', date: '2026-11-20', url: 'https://www.other.example/bags', missing: ['x'], foundTriples: [], foundKg: [], foundLinear: [], context: '' };
     const list = [other, own];
-    mergePending(list, pendingEntry(a, offSite, TODAY));
+    mergePending(list, pendingEntry(a, offSite, TODAY), SRC);
     assert.deepEqual(list, [other, own], 'the airline\'s own URL, figures and quote are kept');
     // an on-site entry replaces an off-site one, and a newer off-site entry replaces an older one
     const offList = [pendingEntry(a, offSite, '2026-11-20')];
-    mergePending(offList, pendingEntry(a, { ...offSite, url: 'https://baggage-guide.test/newer' }, TODAY));
+    mergePending(offList, pendingEntry(a, { ...offSite, url: 'https://baggage-guide.test/newer' }, TODAY), SRC);
     assert.equal(offList.length, 1); assert.equal(offList[0].url, 'https://baggage-guide.test/newer'); assert.equal(offList[0].date, TODAY);
     const newer = pendingEntry(a, { verdict: 'CHANGED', url: SRC, missing: ['carry-on weight 7'], triples: [], kg: [9], linear: [], quote: 'up to 9 kg' }, TODAY);
-    mergePending(offList, newer);
+    mergePending(offList, newer, SRC);
     assert.deepEqual(offList, [newer]);
     // a new airline is added
     const fresh = [];
-    mergePending(fresh, pendingEntry(a, offSite, TODAY));
+    mergePending(fresh, pendingEntry(a, offSite, TODAY), SRC);
     assert.equal(fresh.length, 1); assert.equal(fresh[0].offSite, true);
+  },
+
+  'an unmarked pending entry off the site is treated as off-site'() {
+    const a = { n: 'Example Air' };
+    const legacy = { name: 'Example Air', date: '2026-11-01', url: 'https://baggage-guide.test/old', missing: ['x'], foundTriples: [], foundKg: [], foundLinear: [], context: 'old' };
+    const list = [legacy];
+    const fresh = pendingEntry(a, offSite, TODAY);
+    mergePending(list, fresh, SRC);
+    assert.deepEqual(list, [fresh], 'a newer result replaces it');
   },
 };
 
