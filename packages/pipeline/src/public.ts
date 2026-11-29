@@ -410,7 +410,7 @@ class Context {
   /** A source by id, as a public reference; stops when it is not on file, has no https URL or is the owner's bag. */
   ref(id: string, where: string): ReferenceRef {
     const source = this.sources[id];
-    if (!source) throw new InputError(`${where}: source ${id} is not in ${SOURCES_PATH}`);
+    if (!source) throw new InputError(`${where}: source ${keyByLength(id)} is not in ${SOURCES_PATH}`);
     if (source.kind === "own")
       throw new InputError(`${where}: source ${keyByLength(id)} is the owner's own bag, never cited publicly`);
     // The source's key in the keyed file is shown by its length, as `zodProblems` shows it (35 r14, P1).
@@ -470,7 +470,7 @@ function buildOf(
   const where = `${file.path}: build ${variant.id}`;
   for (const check of variant.checks ?? []) {
     const source = ctx.sources[check.source];
-    if (!source) throw new InputError(`${where}: check source ${check.source} is not in ${SOURCES_PATH}`);
+    if (!source) throw new InputError(`${where}: check source ${keyByLength(check.source)} is not in ${SOURCES_PATH}`);
     // A reading of the owner's own bag is `basis: own` on a source of kind `own`, and nothing else is either (35 r15,
     // P2): a copied maker check marked `own` would otherwise publish the own-bag reading credited to the maker.
     if ((check.basis === "own") !== (source.kind === "own")) {

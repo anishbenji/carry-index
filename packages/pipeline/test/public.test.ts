@@ -600,21 +600,6 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
     ["no build class", MODEL.replace("  build_class: ultralight\n", ""), /model-0\.yaml.*model\.build_class/],
     ["a claim with no support", MODEL.replace("  support: two reviews\n", ""), /model-0\.yaml.*claims\.0\.support/],
     [
-      "a claim source missing from data/sources.yaml",
-      MODEL.replace("sources: [example-review, example-video]", "sources: [example-review, nowhere-review]"),
-      /model-0\.yaml.*claim example-pro-1.*nowhere-review.*data\/sources\.yaml/,
-    ],
-    [
-      "a maker statement source missing from data/sources.yaml",
-      MODEL.replace("sources: [maker-pack-30l-light, example-launch]", "sources: [nowhere-page]"),
-      /model-0\.yaml.*example-feat-1.*nowhere-page.*data\/sources\.yaml/,
-    ],
-    [
-      "a check source missing from data/sources.yaml",
-      MODEL.replace("source: maker-pack-30l-heavy", "source: nowhere-page"),
-      /model-0\.yaml.*example-pack-30l-heavy.*nowhere-page.*data\/sources\.yaml/,
-    ],
-    [
       "an exported claim citing the owner's own bag",
       MODEL.replace("sources: [example-review]\n  status: approved", "sources: [own-bag]\n  status: approved"),
       /model-0\.yaml.*example-con-1: source \(a key of 7 characters\) is the owner's own bag/,
@@ -645,6 +630,32 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
     ],
   ])("stops on %s", (_name, text, pattern) => {
     expect(errorOf(() => exported(one(text)))).toMatch(pattern);
+  });
+
+  // A missing source's key is shown by its length only, as a key of a keyed file is (35 r18, P3).
+  it.each([
+    [
+      "a claim source missing from data/sources.yaml",
+      MODEL.replace("sources: [example-review, example-video]", "sources: [example-review, nowhere-review]"),
+      /model-0\.yaml.*claim example-pro-1: source \(a key of 14 characters\) is not in data\/sources\.yaml/,
+      "nowhere-review",
+    ],
+    [
+      "a maker statement source missing from data/sources.yaml",
+      MODEL.replace("sources: [maker-pack-30l-light, example-launch]", "sources: [nowhere-page]"),
+      /model-0\.yaml.*example-feat-1.*: source \(a key of 12 characters\) is not in data\/sources\.yaml/,
+      "nowhere-page",
+    ],
+    [
+      "a check source missing from data/sources.yaml",
+      MODEL.replace("source: maker-pack-30l-heavy", "source: nowhere-page"),
+      /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 12 characters\) is not in data\/sources\.yaml/,
+      "nowhere-page",
+    ],
+  ])("stops on %s, naming the source by its length only", (_name, text, pattern, key) => {
+    const message = errorOf(() => exported(one(text)));
+    expect(message).toMatch(pattern);
+    expect(message).not.toContain(key);
   });
 
   it.each([
