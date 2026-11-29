@@ -261,6 +261,41 @@ describe("ListingPage", () => {
     }
   });
 
+  it("draws each density ray in its own classed group, the two axes, a variant bar and the smaller second dot", () => {
+    const { root, done } = listing();
+    try {
+      const svg = root.querySelector("#map svg");
+      const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
+      // The synthetic data's plot (20 to 35 L, 600 to 1400 g) is crossed by every line from 60 down to 20 g/L.
+      expect(groups.map((g) => g.getAttribute("class"))).toEqual([
+        "r60",
+        "r55",
+        "r50",
+        "r45",
+        "r40",
+        "r35",
+        "r30",
+        "r25",
+        "r20",
+      ]);
+      for (const g of groups) {
+        expect(g.querySelectorAll("line.ray")).toHaveLength(1);
+        expect(g.querySelectorAll("text.ray-l.u-m")).toHaveLength(1);
+        expect(g.querySelectorAll("text.ray-l.u-i")).toHaveLength(1);
+      }
+      expect(svg?.querySelector("rect.frame")).toBeNull();
+      expect(svg?.querySelectorAll("line.ax")).toHaveLength(2);
+      // Example Pack 30L has two builds at 30 L: one bar behind its dots, and its heavier build's dot is the small one.
+      expect(svg?.querySelectorAll("rect.vbar")).toHaveLength(1);
+      expect([...(svg?.querySelectorAll("circle.dot-2") ?? [])].map((c) => c.getAttribute("r"))).toEqual(["3.2"]);
+      const order = [...(svg?.children ?? [])].map((el) => el.getAttribute("class") ?? "");
+      expect(order.indexOf("vbar")).toBeLessThan(order.findIndex((c) => c.startsWith("dot")));
+      expect(svg?.querySelector("[style]")).toBeNull();
+    } finally {
+      done();
+    }
+  });
+
   it("names the makers in the references and has no list but the cards (G4)", () => {
     const { root, done } = listing();
     try {

@@ -2,7 +2,7 @@ import type { Bag, CatalogueModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
-import { CHART_SIZE, chartGeometry, fitLabels } from "./chart.ts";
+import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, rangeBars } from "./chart.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
@@ -294,22 +294,25 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
   const builds = props.models.flatMap((model) => model.builds.map((build) => ({ model, build })));
   const g = chartGeometry(builds.map(({ build }) => ({ x: build.capacityLitres, y: build.weightGrams })));
   const { width, height, left, right, top, bottom } = CHART_SIZE;
+  // Each model's lightest build gets the full dot; its other builds a smaller, lighter one (v29).
   const dots = builds.map(({ model, build }) => ({
     x: g.x(build.capacityLitres),
     y: g.y(build.weightGrams),
-    r: build === lightest(model) ? 6 : 4,
+    r: build === lightest(model) ? 6 : 3.2,
   }));
+  const bars = rangeBars(
+    props.models.map((model) => model.builds.map((build) => ({ x: build.capacityLitres, y: build.weightGrams }))),
+    g,
+  );
+  const placed = props.models.map((model) => {
+    const first = lightest(model) as Bag;
+    const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
+    const dot = { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 };
+    return { dot, label: { text: model.name, x: dot.x + at.dx, y: dot.y + at.dy, anchor: at.anchor } };
+  });
+  const leaders = placed.flatMap(({ dot, label }) => leaderLine(dot, label) ?? []);
   const labels = fitLabels(
-    props.models.map((model) => {
-      const first = lightest(model) as Bag;
-      const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
-      return {
-        text: model.name,
-        x: g.x(first.capacityLitres) + at.dx,
-        y: g.y(first.weightGrams) + at.dy,
-        anchor: at.anchor,
-      };
-    }),
+    placed.map((p) => p.label),
     // As v29: labels keep clear of each model's main dot, not the smaller dots of its other builds.
     dots.filter((d) => d.r >= 6),
     { left, right: width - right, top },
@@ -360,7 +363,7 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
       </For>
       <For each={g.rays}>
         {(r) => (
-          <>
+          <g class={r.className}>
             <line class="ray" x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} />
             <text class="ray-l u-m" x={r.lx} y={r.ly} text-anchor={r.anchor}>
               {r.label}
@@ -368,17 +371,21 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
             <text class="ray-l u-i" x={r.lx} y={r.ly} text-anchor={r.anchor}>
               {r.labelImperial}
             </text>
-          </>
+          </g>
         )}
       </For>
-      <rect class="frame" x={left} y={top} width={width - left - right} height={height - top - bottom} />
+      {/* The left and bottom axes; the top and right edges are the last grid lines (v29 has no frame). */}
+      <line class="ax" x1={left} y1={top} x2={left} y2={height - bottom} />
+      <line class="ax" x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} />
       <text class="axis u-m" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
         Volume (litres)
       </text>
       <text class="axis u-i" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
         Volume (litres) · weight in pounds
       </text>
-      <For each={dots}>{(d) => <circle class="dot" cx={d.x} cy={d.y} r={d.r} />}</For>
+      <For each={bars}>{(b) => <rect class="vbar" x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}</For>
+      <For each={leaders}>{(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />}</For>
+      <For each={dots}>{(d) => <circle class={d.r >= 6 ? "dot" : "dot dot-2"} cx={d.x} cy={d.y} r={d.r} />}</For>
       <For each={labels}>
         {(label) => (
           <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor}>

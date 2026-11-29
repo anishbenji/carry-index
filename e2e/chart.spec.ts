@@ -1,0 +1,147 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { ColorScheme } from "./themes.ts";
+
+/**
+ * The listing's weight-against-volume chart, as built: its density rays take their colour tokens, its text stays
+ * readable and its axes are the ink colour, in the system's colour scheme and under either explicit theme.
+ */
+
+const LISTING = "/uhmwpe-backpacks";
+
+/** v29's ray ramp (brief 27), red for heavy-for-volume to teal for light, as computed `rgb()` strings. */
+const RAYS: Record<ColorScheme, Record<number, string>> = {
+  light: {
+    60: "rgb(178, 58, 40)",
+    55: "rgb(188, 80, 48)",
+    50: "rgb(196, 108, 55)",
+    45: "rgb(193, 133, 60)",
+    40: "rgb(176, 153, 63)",
+    35: "rgb(124, 156, 77)",
+    30: "rgb(92, 148, 90)",
+    25: "rgb(63, 143, 99)",
+    20: "rgb(46, 138, 112)",
+    15: "rgb(27, 131, 120)",
+  },
+  dark: {
+    60: "rgb(232, 112, 92)",
+    55: "rgb(236, 129, 96)",
+    50: "rgb(238, 148, 102)",
+    45: "rgb(232, 168, 99)",
+    40: "rgb(217, 188, 99)",
+    35: "rgb(169, 198, 111)",
+    30: "rgb(134, 194, 127)",
+    25: "rgb(103, 188, 140)",
+    20: "rgb(82, 183, 154)",
+    15: "rgb(69, 176, 164)",
+  },
+};
+
+/** `--ink` in each theme (styles.css: #182739 and #dde5ed). */
+const INK: Record<ColorScheme, string> = { light: "rgb(24, 39, 57)", dark: "rgb(221, 229, 237)" };
+
+const schemeOf = (projectName: string): ColorScheme => (projectName.endsWith("-dark") ? "dark" : "light");
+
+/** Each ray group's density, line stroke and line style, in drawing order. */
+const rays = (page: Page) =>
+  page.locator(".chart g[class^='r']").evaluateAll((groups) =>
+    groups.map((g) => {
+      const line = g.querySelector("line.ray") as SVGLineElement;
+      const style = getComputedStyle(line);
+      return {
+        rate: Number(g.getAttribute("class")?.slice(1)),
+        stroke: style.stroke,
+        width: style.strokeWidth,
+        dash: style.strokeDasharray,
+        opacity: style.opacity,
+      };
+    }),
+  );
+
+/** WCAG relative luminance contrast of each chart text's fill against the first opaque background behind the chart. */
+const textContrasts = (page: Page) =>
+  page.locator(".chart").evaluate((svg) => {
+    const channels = (colour: string) => (colour.match(/[\d.]+/g) ?? []).map(Number);
+    const luminance = (colour: string) => {
+      const [r = 0, g = 0, b = 0] = channels(colour).map((c) => {
+        const s = c / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    let el: Element | null = svg;
+    let background = "rgba(0, 0, 0, 0)";
+    while (el) {
+      const colour = getComputedStyle(el).backgroundColor;
+      if ((channels(colour)[3] ?? 1) > 0) {
+        background = colour;
+        break;
+      }
+      el = el.parentElement;
+    }
+    const lb = luminance(background);
+    return [...svg.querySelectorAll("text")].map((text) => {
+      const lt = luminance(getComputedStyle(text).fill);
+      return {
+        text: text.textContent?.trim() ?? "",
+        ray: text.classList.contains("ray-l"),
+        ratio: (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05),
+      };
+    });
+  });
+
+const axes = (page: Page) =>
+  page.locator(".chart line.ax").evaluateAll((lines) =>
+    lines.map((line) => {
+      const style = getComputedStyle(line);
+      return { stroke: style.stroke, width: style.strokeWidth };
+    }),
+  );
+
+async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
+  const drawn = await rays(page);
+  expect(drawn.map((r) => r.rate)).toEqual([60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
+  for (const ray of drawn) {
+    expect(ray, `${ray.rate} g/L`).toEqual({
+      rate: ray.rate,
+      stroke: RAYS[scheme][ray.rate],
+      width: "1.25px",
+      dash: "6px, 5px",
+      opacity: "0.8",
+    });
+  }
+  const contrasts = await textContrasts(page);
+  expect(contrasts.filter((t) => t.ray)).toHaveLength(20);
+  for (const t of contrasts) expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
+  expect(await axes(page)).toEqual([
+    { stroke: INK[scheme], width: "1.4px" },
+    { stroke: INK[scheme], width: "1.4px" },
+  ]);
+}
+
+test("the chart's rays take their colour tokens, its text reads at 4.5:1 and its axes are ink, in the system scheme", async ({
+  page,
+}, testInfo) => {
+  await page.goto(LISTING);
+  await expectChartIn(page, schemeOf(testInfo.project.name));
+});
+
+test("the chart follows an explicit theme either way", async ({ page }) => {
+  await page.goto(LISTING);
+  for (const theme of ["light", "dark"] as const) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset.theme = value;
+    }, theme);
+    await expectChartIn(page, theme);
+  }
+});
+
+test("the chart has a variant bar behind the dots and no inline style", async ({ page }) => {
+  await page.goto(LISTING);
+  const svg = page.locator(".chart");
+  expect(await svg.locator("[style]").count()).toBe(0);
+  const order = await svg.evaluate((el) => [...el.children].map((child) => child.getAttribute("class") ?? ""));
+  const firstDot = order.findIndex((c) => c.split(" ").includes("dot"));
+  const bars = order.flatMap((c, i) => (c === "vbar" ? [i] : []));
+  for (const i of bars) expect(i).toBeLessThan(firstDot);
+});
