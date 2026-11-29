@@ -318,8 +318,8 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
       const odd = value.search(/[^\t\n\r\x20-\x7e]/);
       if (odd >= 0) throw fail(quote + 1 + odd, "a non-ASCII or control character");
       if (value.includes("<") || !rule(value)) {
-        const shown = value.length > 80 ? `${value.slice(0, 80)}…` : value;
-        throw fail(spaced, `invalid value ${attribute}="${shown}" on <${name}>`);
+        // The value's length only, never its text: a refusal is printed to the public build log (35 r9).
+        throw fail(spaced, `invalid value ${attribute}= (${value.length} characters) on <${name}>`);
       }
       if (name === "path" && attribute === "d") paths.push({ start: quote + 1, end });
       if (attribute === "id") ids.add(value);

@@ -249,15 +249,21 @@ describe("cleanDrawing", () => {
     expectRefused([
       [
         '<svg viewBox="0 0 1 1"><pattern href="https://x.test/a.svg#p"/></svg>',
-        /href="https:\/\/x\.test\/a\.svg#p" on <pattern>/,
+        /invalid value href= \(22 characters\) on <pattern>/,
       ],
-      ['<svg viewBox="0 0 1 1"><pattern href="other.svg#p"/></svg>', /href="other\.svg#p" on <pattern>/],
-      ['<svg viewBox="0 0 1 1"><pattern href="#"/></svg>', /href="#" on <pattern>/],
-      ['<svg viewBox="0 0 1 1"><rect fill="url(https://x.test/a.svg#p)"/></svg>', /fill="url\(https:/],
-      ['<svg viewBox="0 0 1 1"><rect fill="url( #p)"/></svg>', /fill="url\( #p\)"/],
-      ['<svg viewBox="0 0 1 1"><rect fill="url(\'#p\')"/></svg>', /fill="url\('#p'\)"/],
-      ['<svg viewBox="0 0 1 1"><g mask="url(other.svg#m)"/></svg>', /mask="url\(other\.svg#m\)"/],
-      ['<svg viewBox="0 0 1 1"><g transform="matrix(url(#a))"/></svg>', /transform="matrix\(url\(#a\)\)"/],
+      [
+        '<svg viewBox="0 0 1 1"><pattern href="other.svg#p"/></svg>',
+        /invalid value href= \(11 characters\) on <pattern>/,
+      ],
+      ['<svg viewBox="0 0 1 1"><pattern href="#"/></svg>', /invalid value href= \(1 characters\) on <pattern>/],
+      [
+        '<svg viewBox="0 0 1 1"><rect fill="url(https://x.test/a.svg#p)"/></svg>',
+        /invalid value fill= \(27 characters\) on <rect>/,
+      ],
+      ['<svg viewBox="0 0 1 1"><rect fill="url( #p)"/></svg>', /invalid value fill= \(8 characters\)/],
+      ['<svg viewBox="0 0 1 1"><rect fill="url(\'#p\')"/></svg>', /invalid value fill= \(9 characters\)/],
+      ['<svg viewBox="0 0 1 1"><g mask="url(other.svg#m)"/></svg>', /invalid value mask= \(16 characters\)/],
+      ['<svg viewBox="0 0 1 1"><g transform="matrix(url(#a))"/></svg>', /invalid value transform= \(15 characters\)/],
     ]);
   });
 
@@ -299,9 +305,9 @@ describe("cleanDrawing", () => {
       ['<svg viewBox="0 0 1 1"><title>a <b</title></svg>', ELEMENT("b")],
       ['<svg viewBox="0 0 1 1"><title>café</title></svg>', /non-ASCII/],
       ['<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>', /non-ASCII/],
-      ['<svg viewBox="0 0 1 1"><circle r="1px"/></svg>', /r="1px" on <circle>/],
-      ['<svg viewBox="0 0 1 1"><path fill="red"/></svg>', /fill="red" on <path>/],
-      ['<svg xmlns="http://www.w3.org/1999/xhtml"/>', /xmlns="http:\/\/www\.w3\.org\/1999\/xhtml" on <svg>/],
+      ['<svg viewBox="0 0 1 1"><circle r="1px"/></svg>', /invalid value r= \(3 characters\) on <circle>/],
+      ['<svg viewBox="0 0 1 1"><path fill="red"/></svg>', /invalid value fill= \(3 characters\) on <path>/],
+      ['<svg xmlns="http://www.w3.org/1999/xhtml"/>', /invalid value xmlns= \(28 characters\) on <svg>/],
     ]);
   });
 
@@ -748,6 +754,19 @@ describe("cleanDrawing: what the corrected CT21 Plus side view adds", () => {
     expectRefused(cases);
   });
 
+  it("names a refused attribute value's length, never its text, so no excerpt reaches a public build log (35 r9)", () => {
+    const secret = "url(https://private.example.com/a?token=CANARY-0123456789)";
+    let message = "";
+    try {
+      cleanDrawing(svg(`<g fill="${secret}"/>`));
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(/invalid value fill= \(\d+ characters\) on <g>/);
+    expect(message).not.toContain("CANARY");
+    expect(message).not.toContain("private.example.com");
+  });
+
   it("refuses clip-path on anything but a path, and a group id or clip unit outside their rules", () => {
     const clip = 'clip-path="url(#c)"';
     expectRefused([
@@ -757,8 +776,8 @@ describe("cleanDrawing: what the corrected CT21 Plus side view adds", () => {
       [svg(`${DEFS}<line ${clip}/>`), ATTRIBUTE("clip-path", "line")],
       [svg(`${DEFS}<polygon ${clip}/>`), ATTRIBUTE("clip-path", "polygon")],
       [svg(`<defs><mask id="n" ${clip}/>${DEFS.slice(6)}`), ATTRIBUTE("clip-path", "mask")],
-      [svg('<g id="a b"/>'), /invalid value id="a b" on <g>/],
-      [svg('<g id="1a"/>'), /invalid value id="1a" on <g>/],
+      [svg('<g id="a b"/>'), /^not a plain drawing: invalid value id= \(3 characters\) on <g>/],
+      [svg('<g id="1a"/>'), /invalid value id= \(2 characters\) on <g>/],
       [svg('<clipPath id="c" clipPathUnits="userspace"/>'), /invalid value clipPathUnits/],
       [svg('<clipPath id="c" transform="translate(1,1)"/>'), ATTRIBUTE("transform", "clipPath")],
     ]);
@@ -794,7 +813,7 @@ describe("cleanDrawing: what the CT21 Plus side view v2 adds", () => {
 
   it("refuses a group fill or stroke that is not a colour, and a line cap or join outside their sets", () => {
     expectRefused([
-      [handle('fill="url(#m)"'), /invalid value fill="url\(#m\)" on <g>/],
+      [handle('fill="url(#m)"'), /invalid value fill= \(7 characters\) on <g>/],
       [handle('fill="javascript:alert(1)"'), /invalid value fill=/],
       [handle('fill="red"'), /invalid value fill=/],
       [handle('stroke="url(https://example.com/p)"'), /invalid value stroke=/],
