@@ -163,7 +163,8 @@ fabric family notes) is in `src/pages.tsx`.
 `build/drawings.ts` reads only the views the validated catalogue approves for each model (`models[].drawings`, the
 site's own drawings): the front and side views, and the back and ¾ (`iso`) views where approved. A view the catalogue
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
-model without an approved front and side has no drawings (a file over 1 MB stops the build unread). It drops the `<metadata>`
+model without an approved front and side has no drawings. A drawing or figure is opened only as a regular file (a
+link or a folder stops the build) and read no further than 1 MB and one byte, so a larger file stops the build unread. It drops the `<metadata>`
 element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
 allow-list that fails closed (`ALLOWED`): the 12 elements and, per element, the attributes the 61 committed sketches
 use (with the owner's corrected CT21 Plus side view: a `<clipPath>` or `<mask>` holding shapes only, `mask`,

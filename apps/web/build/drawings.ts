@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
 import type { DrawingSet } from "../src/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
 
@@ -539,6 +539,43 @@ export function viewBoxSize(svg: string): { width: number; height: number } {
 }
 
 /**
+ * A drawing or figure file's text, read safely (35 r8): opened without following a link and only when it is a regular
+ * file, and read into a buffer of `MAX_DRAWING_BYTES + 1` bytes, so a larger file is refused (naming the cap, as
+ * `cleanDrawing` does) without being read to its end or decoded. `read` is for tests.
+ */
+export function readSvgFile(
+  path: string,
+  kind: "drawing" | "figure",
+  read: (fd: number, buffer: Uint8Array, offset: number, length: number) => number = (fd, buffer, offset, length) =>
+    readSync(fd, buffer, offset, length, null),
+): string {
+  const label = kind === "figure" ? FIGURE.label : DRAWING.label;
+  let fd: number;
+  try {
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ELOOP") throw new Error(`${label}: it is not a regular file`);
+    throw error;
+  }
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error(`${label}: it is not a regular file`);
+    const buffer = new Uint8Array(MAX_DRAWING_BYTES + 1);
+    let filled = 0;
+    while (filled < buffer.length) {
+      const n = read(fd, buffer, filled, buffer.length - filled);
+      if (n <= 0) break;
+      filled += n;
+    }
+    if (filled > MAX_DRAWING_BYTES) {
+      throw new Error(`${label}: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);
+    }
+    return new TextDecoder().decode(buffer.subarray(0, filled));
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/**
  * Reads, for every mapped bag, the views the validated catalogue approves for it (`models[].drawings`: the site's
  * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
  * slug) and the cleaned files to emit, keyed by their site path. A view the catalogue does not list, a refused one
@@ -572,7 +609,7 @@ export function loadDrawings(
       const source = `${repo.replace(/\/?$/, "/")}${file}`;
       let text: string;
       try {
-        text = compactDrawing(cleanDrawing(readFileSync(source, "utf8")));
+        text = compactDrawing(cleanDrawing(readSvgFile(source, "drawing")));
         set[view] = { src: `/${file}`, ...viewBoxSize(text) };
       } catch (error) {
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });

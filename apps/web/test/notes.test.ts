@@ -255,6 +255,27 @@ describe("figures in an article", () => {
   });
 });
 
+describe("a figure file is read within the size cap, regular files only (35 r8, P2)", () => {
+  it("refuses a figure far over 1 MB, naming the file, without decoding it whole", async () => {
+    const { truncateSync } = await import("node:fs");
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
+    // A sparse 64 MB file: fast to make, and refused by its size before it is read.
+    truncateSync(join(dir, "figures", "two.svg"), 64 * 1024 * 1024);
+    expect(() => loadContent(dir)).toThrow(/figures\/two\.svg: not a figure: it is larger than 1,000,000 bytes/);
+  });
+
+  it("refuses a figure that is a symbolic link or not a regular file", async () => {
+    const { symlinkSync, rmSync } = await import("node:fs");
+    const linked = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
+    rmSync(join(linked, "figures", "two.svg"));
+    symlinkSync(join(linked, "figures", "one.svg"), join(linked, "figures", "two.svg"));
+    expect(() => loadContent(linked)).toThrow(/figures\/two\.svg: not a figure: it is not a regular file/);
+    const folder = contentDirWith(WITH_FIGURES, { one: FIGURE("One") });
+    mkdirSync(join(folder, "figures", "two.svg"));
+    expect(() => loadContent(folder)).toThrow(/figures\/two\.svg: not a figure: it is not a regular file/);
+  });
+});
+
 describe("checkLinks", () => {
   const { articles } = loadContent(contentDir());
 

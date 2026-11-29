@@ -23,7 +23,7 @@ import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Sheet } from "../src/notes.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
-import { cleanFigure } from "./drawings.ts";
+import { cleanFigure, readSvgFile } from "./drawings.ts";
 import type { PageSpec } from "./site.ts";
 
 /**
@@ -285,7 +285,9 @@ export function loadContent(dir: string): LoadedContent {
       if (!existsSync(file))
         throw new Error(`${articleFile}: line ${line}: no figure "${name}" in content/materials/figures`);
       try {
-        const { text, width, height } = cleanFigure(read(file));
+        // A regular file only, read up to the size cap and no further (35 r8).
+        files.push(file);
+        const { text, width, height } = cleanFigure(readSvgFile(file, "figure"));
         figures.set(figureFile(name), text);
         sizes.set(name, { width, height });
         return { width, height };

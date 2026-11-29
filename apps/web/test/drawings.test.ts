@@ -1,11 +1,13 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   cleanDrawing,
   cleanFigure,
   compactDrawing,
   loadDrawings,
+  MAX_DRAWING_BYTES,
+  readSvgFile,
   relativePathData,
   viewBoxSize,
 } from "../build/drawings.ts";
@@ -582,6 +584,91 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       );
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)", () => {
+  async function tempFile(): Promise<{ dir: string; done: () => void }> {
+    const { mkdtempSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = mkdtempSync(join(tmpdir(), "cj-svg-read-"));
+    return { dir, done: () => rmSync(dir, { recursive: true, force: true }) };
+  }
+
+  it("reads a drawing whole when it is within the cap", async () => {
+    const { writeFileSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 1 1"/>');
+      expect(readSvgFile(`${dir}/a.svg`, "drawing")).toBe('<svg viewBox="0 0 1 1"/>');
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses a 64 MB file after reading at most the cap and one byte", async () => {
+    const { closeSync, openSync, truncateSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      closeSync(openSync(`${dir}/big.svg`, "w"));
+      truncateSync(`${dir}/big.svg`, 64 * 1024 * 1024);
+      let read = 0;
+      const counting = (fd: number, buffer: Uint8Array, offset: number, length: number) => {
+        const n = readSync(fd, buffer, offset, length, null);
+        read += n;
+        return n;
+      };
+      expect(() => readSvgFile(`${dir}/big.svg`, "drawing", counting)).toThrow(
+        /^not a plain drawing: it is larger than 1,000,000 bytes$/,
+      );
+      expect(read).toBeLessThanOrEqual(MAX_DRAWING_BYTES + 1);
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses a symbolic link, a folder and a missing file", async () => {
+    const { mkdirSync, symlinkSync, writeFileSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 1 1"/>');
+      symlinkSync(`${dir}/a.svg`, `${dir}/link.svg`);
+      mkdirSync(`${dir}/folder.svg`);
+      expect(() => readSvgFile(`${dir}/link.svg`, "figure")).toThrow(/^not a figure: it is not a regular file$/);
+      expect(() => readSvgFile(`${dir}/folder.svg`, "drawing")).toThrow(
+        /^not a plain drawing: it is not a regular file$/,
+      );
+      expect(() => readSvgFile(`${dir}/gone.svg`, "drawing")).toThrow(/ENOENT/);
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses an approved drawing over the cap in loadDrawings, naming the file", async () => {
+    const { closeSync, mkdirSync, openSync, truncateSync, writeFileSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+      mkdirSync(`${dir}/drawings/${code}/sketch`, { recursive: true });
+      writeFileSync(`${dir}/${drawingFile(code, "front")}`, '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+      closeSync(openSync(`${dir}/${drawingFile(code, "side")}`, "w"));
+      truncateSync(`${dir}/${drawingFile(code, "side")}`, 64 * 1024 * 1024);
+      const models = [
+        {
+          slug,
+          drawings: [
+            { view: "front", file: drawingFile(code, "front") },
+            { view: "side", file: drawingFile(code, "side") },
+          ],
+        },
+      ];
+      expect(() => loadDrawings(`${dir}/`, models)).toThrow(
+        new RegExp(`${drawingFile(code, "side")}: not a plain drawing: it is larger than 1,000,000 bytes`),
+      );
     } finally {
       done();
     }
