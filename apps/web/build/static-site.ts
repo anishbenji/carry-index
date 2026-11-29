@@ -7,6 +7,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
+import { listingStylesheet } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
@@ -184,7 +185,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const text = (source: string | Uint8Array) =>
         (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
       const css = text(sheet.source);
-      const listingCss = listingSheet?.type === "asset" ? text(listingSheet.source) : undefined;
+      // The listing sheet takes the build switch rules, written for every build a model may have.
+      const listingCss = listingSheet?.type === "asset" ? listingStylesheet(text(listingSheet.source)) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();

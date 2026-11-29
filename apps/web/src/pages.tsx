@@ -1,7 +1,7 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
-import { Card, ExtLink } from "./Card.tsx";
+import { Card, ExtLink, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
@@ -231,9 +231,9 @@ function Chart(props: { models: readonly PublicModel[] }) {
     >
       <title id="chartT">Weight against volume</title>
       <desc id="chartD">
-        One dot per point, volume across and weight up, coloured by build class as the legend below shows, with lines of
-        equal grams per litre. Builds of one model share a dot where their volume and weight match; the comparison table
-        below lists every build.
+        One mark per point, volume across and weight up, its shape and colour by build class as the legend below shows
+        (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Builds of
+        one model share a mark where their volume and weight match; the comparison table below lists every build.
       </desc>
       <For each={g.yTicks}>
         {(t) => (
@@ -291,10 +291,18 @@ function Chart(props: { models: readonly PublicModel[] }) {
         {(b) => <rect class={`vbar c-${b.c}`} x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}
       </For>
       <For each={leaders}>{(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />}</For>
+      {/* Class by shape as well as colour (WCAG 1.4.1): structured a filled dot, ultralight a square on the same
+          centre and size, packable a ring; a model's other builds take the smaller size (`dot-2`). */}
       <For each={dots}>
-        {(d) => (
-          <circle class={`${d.r >= 6 ? "dot" : "dot dot-2"} c-${d.c}`} cx={d.x} cy={d.y} r={d.r} data-m={d.model} />
-        )}
+        {(d) => {
+          const className = `${d.r >= 6 ? "dot" : "dot dot-2"} c-${d.c}`;
+          const corner = (at: number) => Math.round((at - d.r) * 10) / 10;
+          return d.c === "ultralight" ? (
+            <rect class={className} x={corner(d.x)} y={corner(d.y)} width={2 * d.r} height={2 * d.r} data-m={d.model} />
+          ) : (
+            <circle class={className} cx={d.x} cy={d.y} r={d.r} data-m={d.model} />
+          );
+        }}
       </For>
       <For each={labels}>
         {(label) => (
@@ -389,6 +397,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 </td>
                 <td class={markClass(row.marks.weight)} data-sort-value={String(b.weightGrams)}>
                   <Weight g={b.weightGrams} />
+                  <Unverified when={b.weightSource === null} />
                   <MarkNote mark={row.marks.weight} />
                 </td>
                 <td class={markClass(row.marks.gramsPerLitre)} data-sort-value={row.gramsPerLitre.toFixed(1)}>
@@ -397,6 +406,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 </td>
                 <td class={markClass(price)} data-sort-value={b.listPrice ? String(b.listPrice.amount) : ""}>
                   {b.listPrice ? formatPrice(b.listPrice) : "–"}
+                  <Unverified when={b.listPrice !== null && b.priceSource === null} />
                   <MarkNote mark={price} />
                 </td>
                 <td class="num" data-sort-value={b.laptopInches === null ? "" : String(b.laptopInches)}>

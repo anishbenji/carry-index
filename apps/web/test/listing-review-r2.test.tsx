@@ -1,0 +1,203 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { PublicBuild, PublicModel } from "@cj/schema";
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import { buildSwitchCss, listingStylesheet, MAX_BUILDS } from "../src/build-switch.ts";
+import { ListingPage } from "../src/pages.tsx";
+import { CATALOGUE } from "./fixtures.ts";
+
+/** apps/web: Vitest runs from the package folder (happy-dom gives `import.meta.url` no file path). */
+const APP = process.cwd();
+
+/** Review round 2 on the listing content slice: unverified figures, chart shapes, `:has()` fallback, six builds. */
+
+function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
+  const root = document.createElement("div");
+  document.body.append(root);
+  const dispose = render(view, root);
+  return {
+    root,
+    done: () => {
+      dispose();
+      root.remove();
+    },
+  };
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+
+function withModels<T>(models: readonly PublicModel[], run: (root: HTMLElement) => T): T {
+  const { root, done } = mount(() => (
+    <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+  ));
+  try {
+    return run(root);
+  } finally {
+    done();
+  }
+}
+
+const [MULTI, SINGLE] = CATALOGUE.models as [PublicModel, PublicModel];
+const SINGLE_BUILD = SINGLE.builds[0] as PublicBuild;
+
+describe("a figure with no source is marked unverified (P2)", () => {
+  // The same bag, but no check covers its weight, price or size.
+  const unchecked: PublicModel = {
+    ...SINGLE,
+    builds: [{ ...SINGLE_BUILD, weightSource: null, priceSource: null, dimensionsSource: null }],
+  };
+
+  it("marks the weight, size and price in words on the card and in the table", () => {
+    withModels([MULTI, unchecked], (root) => {
+      const card = root.querySelector("#bag-test-bag-20l");
+      const dd = (label: string) =>
+        [...(card?.querySelectorAll(".specs > div") ?? [])]
+          .find((d) => text(d.querySelector("dt")) === label)
+          ?.querySelector("dd");
+      expect(text(dd("Weight"))).toBe("950 g converted from the maker's pounds unverified");
+      expect(text(dd("H × W × D"))).toBe("42 cm × 28 cm × 15 cm unverified");
+      expect(text(card?.querySelector(".buy"))).toBe("$150.50 unverified View on second.example.org");
+      expect(text(card?.querySelector(".gl-line"))).toBe("20.5 L · 950 g unverified · 46.3 g/L · $150.50 unverified");
+      // No Source row without a price source.
+      expect(card?.querySelector(".specs .wide")).toBeNull();
+      const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
+      expect(text(row?.children[3])).toBe("950 g unverified");
+      expect(text(row?.children[5])).toBe("$150.50 unverified (best)");
+      for (const note of root.querySelectorAll(".unv")) expect(note.textContent).toBe("unverified");
+    });
+  });
+
+  it("marks nothing where every shown figure has its source", () => {
+    withModels([MULTI], (root) => {
+      expect(root.querySelector("#bag-example-pack-30l .unv, #table .unv")).toBeNull();
+    });
+  });
+
+  it("marks a weight whose source is missing even when the dimensions have one", () => {
+    const weightOnly: PublicModel = {
+      ...SINGLE,
+      builds: [{ ...SINGLE_BUILD, dimensionsSource: SINGLE_BUILD.priceSource }],
+    };
+    withModels([weightOnly], (root) => {
+      expect(
+        [...root.querySelectorAll("#bag-test-bag-20l .specs .unv")].map((n) =>
+          text(n.closest("div")?.querySelector("dt")),
+        ),
+      ).toEqual(["Weight"]);
+    });
+  });
+});
+
+describe("the chart tells the build classes apart by shape as well as colour (P2)", () => {
+  const packable: PublicModel = { ...SINGLE, slug: "pack-flat", name: "Pack Flat", buildClass: "packable" };
+
+  it("draws structured builds as filled circles, ultralight as squares and packable as rings, as the legend does", () => {
+    withModels([MULTI, SINGLE, packable], (root) => {
+      const marks = [...root.querySelectorAll("#map svg .dot")].map((m) => [
+        m.tagName.toLowerCase(),
+        m.getAttribute("class"),
+      ]);
+      expect(marks.filter(([, c]) => c?.includes("c-ultralight")).map(([t]) => t)).toEqual(["rect", "rect"]);
+      expect(marks.filter(([, c]) => c?.includes("c-structured")).map(([t]) => t)).toEqual(["circle"]);
+      expect(marks.filter(([, c]) => c?.includes("c-packable")).map(([t]) => t)).toEqual(["circle"]);
+      // A square is drawn on its dot's centre with the dot's size, so labels keep clear of it as of a dot.
+      for (const sq of root.querySelectorAll("#map svg rect.dot")) {
+        expect(sq.getAttribute("width")).toBe(sq.getAttribute("height"));
+      }
+      expect([...root.querySelectorAll("#map .legend .lg")].map((s) => s.className)).toEqual([
+        "lg c-structured",
+        "lg c-ultralight",
+        "lg c-packable",
+      ]);
+    });
+  });
+
+  it("styles the legend's swatches with the same cues: a square for ultralight, a ring for packable", () => {
+    const css = readFileSync(resolve(APP, "src/listing.css"), "utf8");
+    expect(css).toMatch(/\.lg\.c-ultralight::before \{[^}]*border-radius: 0;/);
+    expect(css).toMatch(/\.lg\.c-packable::before \{[^}]*border: 3px solid var\(--packable\);/);
+    expect(css).toMatch(/\.chart \.c-packable \{[^}]*fill: var\(--sheet\);[^}]*stroke: var\(--packable\);/);
+  });
+});
+
+describe("without :has(), every build and view shows (P3)", () => {
+  const css = readFileSync(resolve(APP, "src/listing.css"), "utf8");
+  /** The text of each `@supports <condition> { … }` block, by its condition. */
+  const supportsBlocks = (source: string) => {
+    const out: { condition: string; body: string }[] = [];
+    for (const m of source.matchAll(/@supports ([^{]+)\{/g)) {
+      let depth = 1;
+      let i = (m.index ?? 0) + m[0].length;
+      const start = i;
+      for (; i < source.length && depth > 0; i++) depth += source[i] === "{" ? 1 : source[i] === "}" ? -1 : 0;
+      out.push({ condition: m[1]?.trim() ?? "", body: source.slice(start, i - 1) });
+    }
+    return out;
+  };
+  const outside = (source: string) =>
+    supportsBlocks(source).reduce((rest, block) => rest.replace(block.body, ""), source);
+
+  it("hides the back and ¾ views only where :has() works, and the dead switches where it does not", () => {
+    const blocks = supportsBlocks(css);
+    const has = blocks.find((b) => b.condition === "selector(:has(*))");
+    const hasNot = blocks.find((b) => b.condition === "not selector(:has(*))");
+    expect(has?.body).toMatch(/\.v-bi \{\s*display: none;\s*\}/);
+    expect(outside(css)).not.toMatch(/\.v-bi \{\s*display: none;/);
+    expect(hasNot?.body).toMatch(/\.bsw,\s*\.vsw \{\s*display: none;\s*\}/);
+  });
+});
+
+describe("the build switch handles as many builds as the schema allows (P3)", () => {
+  const six: PublicModel = {
+    ...MULTI,
+    slug: "six-pack",
+    name: "Six Pack",
+    builds: Array.from({ length: 6 }, (_, i) => ({
+      ...(MULTI.builds[0] as PublicBuild),
+      slug: `six-pack-${i + 1}`,
+      name: `Six Pack ${i + 1}`,
+      weightGrams: 900 + i * 10,
+    })),
+  };
+
+  it("takes its maximum from the schema's limit on a model's builds", () => {
+    const schema = readFileSync(resolve(APP, "../../packages/schema/src/public.ts"), "utf8");
+    const max = /builds: z\.array\(publicBuild\)\.min\(1\)\.max\((\d+)\)/.exec(schema)?.[1];
+    expect(Number(max)).toBe(MAX_BUILDS);
+  });
+
+  it("gives every pane of a six-build card a rule that shows it when its build is chosen", () => {
+    withModels([six], (root) => {
+      const card = root.querySelector("#bag-six-pack");
+      expect([...(card?.querySelectorAll<HTMLInputElement>(".bsw input") ?? [])].map((r) => r.value)).toEqual([
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+      ]);
+      const css = buildSwitchCss();
+      for (const el of card?.querySelectorAll("[data-bp]") ?? []) {
+        const n = el.getAttribute("data-bp");
+        if (n === "1") continue;
+        const shown = `.card:has(.bsw input[value="${n}"]:checked) ${el.tagName === "SPAN" ? "span" : `.${el.classList[0]}`}[data-bp="${n}"]`;
+        expect(css, shown).toContain(shown);
+      }
+    });
+  });
+
+  it("writes rules up to the maximum and adds them to the listing stylesheet", () => {
+    const css = buildSwitchCss();
+    expect(css).toContain(`.card:has(.bsw input[value="${MAX_BUILDS}"]:checked) .bp[data-bp="${MAX_BUILDS}"]`);
+    expect(css).not.toContain(`[value="${MAX_BUILDS + 1}"]`);
+    expect(css).toMatch(
+      /\.card \[data-bp\]:not\(\[data-bp="1"\]\),\s*\.card:has\(\.bsw input:not\(\[value="1"\]\):checked\) \[data-bp="1"\] \{\s*display: none;\s*\}/,
+    );
+    expect(listingStylesheet(".a{}")).toBe(`.a{}\n${css}`);
+    // The hand-written sheet no longer carries its own copy of the switch rules.
+    expect(readFileSync(resolve(APP, "src/listing.css"), "utf8")).not.toMatch(/input\[value="2"\]/);
+  });
+});

@@ -97,7 +97,7 @@ describe("the fabric section", () => {
 describe("the chart", () => {
   it("colours each dot by its build class and names the classes in a legend", () => {
     withListing((root) => {
-      const dots = [...root.querySelectorAll("#map circle.dot")].map((c) => c.getAttribute("class"));
+      const dots = [...root.querySelectorAll("#map .dot")].map((c) => c.getAttribute("class"));
       expect(dots.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual([
         "dot c-structured",
         "dot c-ultralight",
@@ -108,7 +108,7 @@ describe("the chart", () => {
         ["lg c-structured", "Structured"],
         ["lg c-ultralight", "Ultralight"],
       ]);
-      expect(text(root.querySelector("#map desc"))).toContain("coloured by build class");
+      expect(text(root.querySelector("#map desc"))).toContain("its shape and colour by build class");
     });
   });
 });
@@ -237,9 +237,11 @@ describe("a single-build card with missing fields", () => {
         "Source",
       ]);
       for (const dd of c?.querySelectorAll(".specs dd") ?? []) expect(text(dd)).not.toBe("");
-      expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe("950 g converted from the maker's pounds");
+      expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
+        "950 g converted from the maker's pounds unverified",
+      );
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
-        "20.5 L · 950 g · 46.3 g/L · $150.50",
+        "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
         "Lightest of the 2 builds listed",
       ]);
       expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();

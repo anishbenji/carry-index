@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { staticSite } from "../build/static-site.ts";
+import { listingStylesheet } from "../src/build-switch.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -111,9 +112,10 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    expect(sources.get("uhmwpe-backpacks.html")).toContain(`<style>${listingSheet.source}</style>`);
+    // The listing sheet carries the build switch rules the build writes (src/build-switch.ts).
+    expect(sources.get("uhmwpe-backpacks.html")).toContain(`<style>${listingStylesheet(listingSheet.source)}</style>`);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
-    expect(sources.get(bag)).toContain(`<style>${listingSheet.source}</style>`);
+    expect(sources.get(bag)).toContain(`<style>${listingStylesheet(listingSheet.source)}</style>`);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
     }

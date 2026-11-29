@@ -266,7 +266,17 @@ describe("ListingPage", () => {
           '15.5"',
           "Clamshell",
         ],
-        ["Test Bag 20LSecond Maker", "X-Pac", "20.5 L", "950 g", "46.3 g/L (weakest)", "$150.50 (best)", "–", "–"],
+        // The fixture's Test Bag has no weight source: its weight is marked unverified.
+        [
+          "Test Bag 20LSecond Maker",
+          "X-Pac",
+          "20.5 L",
+          "950 g unverified",
+          "46.3 g/L (weakest)",
+          "$150.50 (best)",
+          "–",
+          "–",
+        ],
         [
           "Example Pack 30L HeavyExample Maker · made in Testland · per Example Shop · 1 of 2 builds",
           "Example ULTRA 400X shell",
@@ -299,11 +309,13 @@ describe("ListingPage", () => {
       const svg = root.querySelector("#map svg");
       expect(svg?.getAttribute("role")).toBe("img");
       expect(text(svg?.querySelector("desc"))).toBe(
-        "One dot per point, volume across and weight up, coloured by build class as the legend below shows, with " +
-          "lines of equal grams per litre. Builds of one model share a dot where their volume and weight match; the " +
-          "comparison table below lists every build.",
+        "One mark per point, volume across and weight up, its shape and colour by build class as the legend below " +
+          "shows (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per " +
+          "litre. Builds of one model share a mark where their volume and weight match; the comparison table below " +
+          "lists every build.",
       );
-      expect(svg?.querySelectorAll("circle.dot")).toHaveLength(3);
+      // A dot per build: circles, and squares for ultralight builds (shape as well as colour per class).
+      expect(svg?.querySelectorAll(".dot")).toHaveLength(3);
       expect([...(svg?.querySelectorAll("text.lbl") ?? [])].map(text)).toEqual([
         "Example Pack 30L",
         'Test Bag <20L> & "Co"',
@@ -339,9 +351,15 @@ describe("ListingPage", () => {
       expect(svg?.querySelectorAll("line.ax")).toHaveLength(2);
       // Example Pack 30L has two builds at 30 L: one bar behind its dots, and its heavier build's dot is the small one.
       expect(svg?.querySelectorAll("rect.vbar")).toHaveLength(1);
-      expect([...(svg?.querySelectorAll("circle.dot-2") ?? [])].map((c) => c.getAttribute("r"))).toEqual(["3.2"]);
+      // Example Pack is ultralight, so its small dot is a square of the small dot's size (6.4 = 2 x 3.2).
+      expect([...(svg?.querySelectorAll(".dot-2") ?? [])].map((c) => [c.tagName, c.getAttribute("width")])).toEqual([
+        ["rect", "6.4"],
+      ]);
       const order = [...(svg?.children ?? [])].map((el) => el.getAttribute("class") ?? "");
-      expect(order.indexOf("vbar")).toBeLessThan(order.findIndex((c) => c.startsWith("dot")));
+      // The bar carries its model's class (`vbar c-<class>`), so it is found by its class token.
+      const bar = order.findIndex((c) => c.split(" ").includes("vbar"));
+      expect(bar).toBeGreaterThan(-1);
+      expect(bar).toBeLessThan(order.findIndex((c) => c.startsWith("dot")));
       expect(svg?.querySelector("[style]")).toBeNull();
     } finally {
       done();

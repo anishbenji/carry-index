@@ -608,8 +608,8 @@ ul.refs a {
   font-size: 0.8rem;
   color: #ff7a47;
 }
-/* Build classes: ink, signal and (packable only) purple, which is also drawn as a ring, so colour is not the only
-   signal between it and the signal-coloured ultralight dots. */
+/* Build classes by colour and shape, so colour is never the only signal (WCAG 1.4.1): structured an ink dot, ultralight
+   a signal-coloured square, packable a purple ring (purple only for packable). Each keeps 3:1 against the sheet. */
 .chart .c-structured {
   fill: var(--ink);
 }
@@ -646,6 +646,9 @@ ul.refs a {
 }
 .lg.c-structured::before {
   background: var(--ink);
+}
+.lg.c-ultralight::before {
+  border-radius: 0;
 }
 .lg.c-packable::before {
   background: none;
@@ -718,31 +721,12 @@ ul.refs a {
   outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
-/* The build switch shows the chosen build's price, link, labels and panes; the views switch one pair of drawings.
-   The first build and the front and side pair show by default, so nothing above a switch the parser has not reached
-   yet shows and then collapses (no layout shift while the page loads). */
-.card [data-bp]:not([data-bp="1"]),
-.card:has(.bsw input:not([value="1"]):checked) [data-bp="1"],
+/* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
+   rules are written by the build for every build a model may have (src/build-switch.ts) and appended to this sheet.
+   Both show their first choice by default, so nothing above a switch the parser has not reached yet shows and then
+   collapses (no layout shift while the page loads). */
 .draw:has(.vsw input:checked) .v-fs {
   display: none;
-}
-.card:has(.bsw input[value="2"]:checked) .buy[data-bp="2"],
-.card:has(.bsw input[value="3"]:checked) .buy[data-bp="3"],
-.card:has(.bsw input[value="4"]:checked) .buy[data-bp="4"],
-.card:has(.bsw input[value="5"]:checked) .buy[data-bp="5"] {
-  display: flex;
-}
-.card:has(.bsw input[value="2"]:checked) .bp[data-bp="2"],
-.card:has(.bsw input[value="3"]:checked) .bp[data-bp="3"],
-.card:has(.bsw input[value="4"]:checked) .bp[data-bp="4"],
-.card:has(.bsw input[value="5"]:checked) .bp[data-bp="5"] {
-  display: block;
-}
-.card:has(.bsw input[value="2"]:checked) span[data-bp="2"],
-.card:has(.bsw input[value="3"]:checked) span[data-bp="3"],
-.card:has(.bsw input[value="4"]:checked) span[data-bp="4"],
-.card:has(.bsw input[value="5"]:checked) span[data-bp="5"] {
-  display: inline;
 }
 .dviews {
   display: flex;
@@ -752,11 +736,21 @@ ul.refs a {
   gap: 1.75rem;
   padding: 0.5rem 0 0 1.25rem;
 }
-.v-bi {
-  display: none;
+/* Only where :has() works does the views switch hide a pair; elsewhere every build and view shows, and the switches,
+   which would do nothing, are hidden. */
+@supports selector(:has(*)) {
+  .v-bi {
+    display: none;
+  }
+  .draw:has(.vsw input:checked) .v-bi {
+    display: flex;
+  }
 }
-.draw:has(.vsw input:checked) .v-bi {
-  display: flex;
+@supports not selector(:has(*)) {
+  .bsw,
+  .vsw {
+    display: none;
+  }
 }
 .vw {
   max-width: 100%;
@@ -822,6 +816,14 @@ ul.refs a {
 /* The card's drawings sit at the top of their column (the bag page keeps its sketch at the foot). */
 .draw:has(.dviews) {
   justify-content: flex-start;
+}
+/* "unverified": a figure no check covers, said in words. */
+.unv {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--signal-text);
 }
 .sub-i {
   font-size: 0.7rem;

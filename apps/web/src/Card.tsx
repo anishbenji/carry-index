@@ -206,10 +206,26 @@ function DrawingPanel(props: {
   );
 }
 
-/** A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked. */
+/**
+ * The note on a shown figure no check covers (the intro's promise: "Anything not checked is marked unverified"), in
+ * words, not colour alone.
+ */
+export function Unverified(props: { when: boolean }) {
+  return (
+    <Show when={props.when}>
+      {" "}
+      <span class="unv">unverified</span>
+    </Show>
+  );
+}
+
+/**
+ * A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked; "unverified"
+ * when no check covers the figure.
+ */
 function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string }) {
   return (
-    <Show when={props.source}>
+    <Show when={props.source} fallback={<Unverified when />}>
       {(src) => (
         <>
           {" "}
@@ -335,8 +351,17 @@ function Glance(props: { build: PublicBuild }) {
     <div class="ataglance">
       <h4>At a glance</h4>
       <p class="gl-line">
-        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} /> · <PerLitre v={b.gramsPerLitre} />
-        <Show when={b.listPrice}>{(price) => <> · {formatPrice(price())}</>}</Show>
+        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} />
+        <Unverified when={b.weightSource === null} /> · <PerLitre v={b.gramsPerLitre} />
+        <Show when={b.listPrice}>
+          {(price) => (
+            <>
+              {" "}
+              · {formatPrice(price())}
+              <Unverified when={b.priceSource === null} />
+            </>
+          )}
+        </Show>
       </p>
       <Show when={b.rank}>{(rank) => <p class="gl-rank">{rank().weight.line}</p>}</Show>
       <Show when={b.otherBuilds.length > 0}>
@@ -406,7 +431,14 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
           {(build, i) => (
             <Show when={build.listPrice || build.productUrl}>
               <div class="buy" data-bp={pane(multi, i())}>
-                <Show when={build.listPrice}>{(price) => <span class="price">{formatPrice(price())}</span>}</Show>
+                <Show when={build.listPrice}>
+                  {(price) => (
+                    <span>
+                      <span class="price">{formatPrice(price())}</span>
+                      <Unverified when={build.priceSource === null} />
+                    </span>
+                  )}
+                </Show>{" "}
                 <Show when={build.productUrl}>
                   {(url) => (
                     <ExtLink href={url()} name={productLinkName(url(), build.name)}>

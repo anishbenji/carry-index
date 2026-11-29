@@ -104,12 +104,19 @@ fabric family notes) is in `src/pages.tsx`.
 - Each figure is credited to its own source: the weight and the H × W × D each "per <source>" (`weightSource`,
   `dimensionsSource`), and the Source row is the price's page and the date it was checked (`priceSource`). A
   comparison build's weight converted from pounds is marked as such ("About …, converted from the maker's pounds").
-  A null field renders no row.
+  A null field renders no row. A shown figure no check covers (its weight, price or size source is null) is marked
+  "unverified" in words wherever it shows: the spec grid, the card's price, "At a glance" and the table.
 - A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
-  shows at once. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
+  shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
+  switch's rules are written by the build for every build a model may have (20, the schema's limit;
+  `src/build-switch.ts`) and appended to the listing stylesheet before it is inlined and hashed. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
   drawn by its published height, with height, width and depth lines from the card's builds.
+- The chart marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
+  signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
+  other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
+  (`vbar c-<class>`).
 - `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
   equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
   dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
