@@ -148,12 +148,23 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     async buildStart() {
       // A fresh export for every build, beside this build's output folder (N4), read once and removed, so a page can
       // never be made from a stale, shared or hand-edited file.
-      const exported = spawnSync("bun", [options.exporter, exportPath], { stdio: "inherit" });
+      // The exporter also writes the data files it read, so the build graph's private-path check sees them (35 r9).
+      const inputsPath = `${exportPath}.inputs.json`;
+      const exported = spawnSync("bun", [options.exporter, exportPath, inputsPath], { stdio: "inherit" });
       if (exported.status !== 0) this.error("cj-static-site: the catalogue export failed (see above)");
+      let dataFiles: unknown;
       try {
         catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as PublicCatalogue;
+        dataFiles = JSON.parse(readFileSync(inputsPath, "utf8"));
+      } catch {
+        // Its own output, but never print a parser's message or excerpt (35 r9).
+        this.error("cj-static-site: the catalogue export's output is not valid JSON");
       } finally {
         rmSync(exportPath, { force: true });
+        rmSync(inputsPath, { force: true });
+      }
+      if (!Array.isArray(dataFiles) || !dataFiles.every((file) => typeof file === "string")) {
+        this.error("cj-static-site: the catalogue export's list of data files is malformed");
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
@@ -161,8 +172,15 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       drawings = options.repo
         ? loadDrawings(options.repo, catalogue.models)
         : { sets: {}, files: new Map(), sources: [] };
-      notes = options.notes === undefined ? undefined : loadContent(options.notes);
-      for (const file of [...loaded.files, ...(notes?.files ?? []), options.headers, ...drawings.sources]) {
+      // The notes are read through the guarded reader from the repository root down (35 r9).
+      notes = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
+      for (const file of [
+        ...loaded.files,
+        ...(notes?.files ?? []),
+        options.headers,
+        ...drawings.sources,
+        ...(dataFiles as string[]),
+      ]) {
         this.addWatchFile(file);
       }
       headers = readFileSync(options.headers, "utf8");

@@ -1,4 +1,5 @@
-import { closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
+import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
 
@@ -539,39 +540,24 @@ export function viewBoxSize(svg: string): { width: number; height: number } {
 }
 
 /**
- * A drawing or figure file's text, read safely (35 r8): opened without following a link and only when it is a regular
- * file, and read into a buffer of `MAX_DRAWING_BYTES + 1` bytes, so a larger file is refused (naming the cap, as
- * `cleanDrawing` does) without being read to its end or decoded. `read` is for tests.
+ * A drawing or figure file's text, read through the repository's guarded reader (35 r8, r9): a regular file inside
+ * the reader's folder, with no link anywhere below the repository root, read no further than `MAX_DRAWING_BYTES`
+ * and one byte. A refusal names the cleaner's label and the reason ("not a figure: it is a link").
  */
 export function readSvgFile(
+  reader: InputReader,
   path: string,
   kind: "drawing" | "figure",
-  read: (fd: number, buffer: Uint8Array, offset: number, length: number) => number = (fd, buffer, offset, length) =>
-    readSync(fd, buffer, offset, length, null),
+  missing?: () => never,
 ): string {
-  const label = kind === "figure" ? FIGURE.label : DRAWING.label;
-  let fd: number;
   try {
-    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    return reader.read(path, MAX_DRAWING_BYTES);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ELOOP") throw new Error(`${label}: it is not a regular file`);
+    if (error instanceof RepoInputError && error.code === "missing" && missing) missing();
+    if (error instanceof RepoInputError) {
+      throw new Error(`${kind === "figure" ? FIGURE.label : DRAWING.label}: ${error.reason}`);
+    }
     throw error;
-  }
-  try {
-    if (!fstatSync(fd).isFile()) throw new Error(`${label}: it is not a regular file`);
-    const buffer = new Uint8Array(MAX_DRAWING_BYTES + 1);
-    let filled = 0;
-    while (filled < buffer.length) {
-      const n = read(fd, buffer, filled, buffer.length - filled);
-      if (n <= 0) break;
-      filled += n;
-    }
-    if (filled > MAX_DRAWING_BYTES) {
-      throw new Error(`${label}: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);
-    }
-    return new TextDecoder().decode(buffer.subarray(0, filled));
-  } finally {
-    closeSync(fd);
   }
 }
 
@@ -593,7 +579,9 @@ export function loadDrawings(
 } {
   const sets: Record<string, DrawingSet> = {};
   const files = new Map<string, string>();
-  const sources: string[] = [];
+  // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
+  const drawings = inputReader(repo, "drawings");
+  const sources = drawings.files;
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
   const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
@@ -606,16 +594,14 @@ export function loadDrawings(
     for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
       if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
-      const source = `${repo.replace(/\/?$/, "/")}${file}`;
       let text: string;
       try {
-        text = compactDrawing(cleanDrawing(readSvgFile(source, "drawing")));
+        text = compactDrawing(cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing")));
         set[view] = { src: `/${file}`, ...viewBoxSize(text) };
       } catch (error) {
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
       }
       files.set(file, text);
-      sources.push(source);
     }
     if (set.front && set.side) {
       sets[slug] = {
@@ -626,5 +612,5 @@ export function loadDrawings(
       };
     }
   }
-  return { sets, files, sources };
+  return { sets, files, sources: [...sources] };
 }

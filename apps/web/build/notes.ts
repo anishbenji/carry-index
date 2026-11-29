@@ -1,6 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { relative, sep } from "node:path";
 import type { CatalogueExport } from "@cj/schema";
+import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import {
   ABOUT_FILE,
   ABOUT_PATH,
@@ -259,47 +259,53 @@ function withFigures(
 /**
  * Reads each sheet's research note and article from `dir` (`content/materials`), by name, in sheet order, and each
  * figure an article names from `dir/figures/`, by name. A problem in an article or a figure file stops the build,
- * naming the file (and, for an article, the line).
+ * naming the file (and, for an article, the line). Every file is read through the repository's guarded reader (35
+ * r9): `root` is the repository root `dir` sits in (the build passes it; by default `dir` itself), and a link
+ * anywhere below it, a file that is not regular or one over the size cap stops the build.
  */
-export function loadContent(dir: string): LoadedContent {
-  const files: string[] = [];
-  const read = (file: string): string => {
-    files.push(file);
-    return readFileSync(file, "utf8");
-  };
+export function loadContent(dir: string, root: string = dir): LoadedContent {
+  const folder = relative(root, dir).split(sep).join("/");
+  const reader = inputReader(root, folder);
+  const files = reader.files;
+  const shown = (path: string) => (folder === "" ? path : `${folder}/${path}`);
+  const read = (path: string): string => reader.read(path);
   const figures = new Map<string, string>();
   const sizes = new Map<string, { width: number; height: number }>();
   const articles = SHEETS.map((sheet, i) => {
-    const note = noteFromMarkdown(sheet.path, read(join(dir, `${sheet.id}.md`)));
-    const articleFile = join(dir, "articles", `${sheet.id}.md`);
+    const note = noteFromMarkdown(sheet.path, read(`${sheet.id}.md`));
+    const articleFile = shown(`articles/${sheet.id}.md`);
+    const articleText = read(`articles/${sheet.id}.md`);
     let article: Article;
     try {
-      article = articleFromMarkdown(sheet, read(articleFile), note);
+      article = articleFromMarkdown(sheet, articleText, note);
     } catch (error) {
-      throw new Error(`${articleFile}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      throw new Error(`${articleFile}: ${error instanceof Error ? error.message : String(error)}`);
     }
     const figure = (name: string, line: number) => {
       const known = sizes.get(name);
       if (known) return known;
-      const file = join(dir, "figures", `${name}.svg`);
-      if (!existsSync(file))
-        throw new Error(`${articleFile}: line ${line}: no figure "${name}" in content/materials/figures`);
+      const file = shown(`figures/${name}.svg`);
       try {
-        // A regular file only, read up to the size cap and no further (35 r8).
-        files.push(file);
-        const { text, width, height } = cleanFigure(readSvgFile(file, "figure"));
+        // Through the guarded reader: a regular file, no link, read up to the size cap and no further (35 r8, r9).
+        const svg = readSvgFile(reader, `figures/${name}.svg`, "figure", () => {
+          throw new Error(`line ${line}: no figure "${name}" in content/materials/figures`, { cause: "missing" });
+        });
+        const { text, width, height } = cleanFigure(svg);
         figures.set(figureFile(name), text);
         sizes.set(name, { width, height });
         return { width, height };
       } catch (error) {
-        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(
+          error instanceof Error && error.cause === "missing" ? `${articleFile}: ${message}` : `${file}: ${message}`,
+        );
       }
     };
     const resolved = withFigures(article, figure);
     const placed = sheet.id === "index" ? withSourcesOn(resolved, SOURCES_PATH) : resolved;
     return { ...placed, prev: SHEETS[i - 1], next: SHEETS[i + 1] };
   });
-  return { articles, files, figures };
+  return { articles, files: [...files], figures };
 }
 
 /**

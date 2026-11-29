@@ -269,10 +269,39 @@ describe("a figure file is read within the size cap, regular files only (35 r8, 
     const linked = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
     rmSync(join(linked, "figures", "two.svg"));
     symlinkSync(join(linked, "figures", "one.svg"), join(linked, "figures", "two.svg"));
-    expect(() => loadContent(linked)).toThrow(/figures\/two\.svg: not a figure: it is not a regular file/);
+    // The shared reader names a link as such (35 r9); r8 reported it as "not a regular file".
+    expect(() => loadContent(linked)).toThrow(/figures\/two\.svg: not a figure: it is a link/);
     const folder = contentDirWith(WITH_FIGURES, { one: FIGURE("One") });
     mkdirSync(join(folder, "figures", "two.svg"));
     expect(() => loadContent(folder)).toThrow(/figures\/two\.svg: not a figure: it is not a regular file/);
+  });
+});
+
+describe("the notes are read through the guarded reader (35 r9, P1)", () => {
+  it("refuses an article that is a link, naming it", async () => {
+    const { rmSync, symlinkSync } = await import("node:fs");
+    const dir = contentDir();
+    const article = join(dir, "articles", "ultra.md");
+    const elsewhere = join(dir, "research", "x.md");
+    rmSync(article);
+    symlinkSync(elsewhere, article);
+    expect(() => loadContent(dir)).toThrow(/^articles\/ultra\.md: it is a link$/);
+  });
+
+  it("refuses a figures folder that is a link", async () => {
+    const { renameSync, symlinkSync } = await import("node:fs");
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
+    renameSync(join(dir, "figures"), join(dir, "real-figures"));
+    symlinkSync(join(dir, "real-figures"), join(dir, "figures"));
+    expect(() => loadContent(dir)).toThrow(/figures\/one\.svg: not a figure: it is a link/);
+  });
+
+  it("refuses a link between the repository root and the notes folder", async () => {
+    const { mkdirSync, mkdtempSync, symlinkSync } = await import("node:fs");
+    const root = mkdtempSync(join(tmpdir(), "cj-content-root-"));
+    mkdirSync(join(root, "content"));
+    symlinkSync(contentDir(), join(root, "content", "materials"));
+    expect(() => loadContent(join(root, "content", "materials"), root)).toThrow(/it is a link$/);
   });
 });
 

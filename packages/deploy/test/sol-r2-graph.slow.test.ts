@@ -36,6 +36,8 @@ function staticSiteRepo(files: Record<string, string>): TempDir {
       'import { dirname } from "node:path";',
       "mkdirSync(dirname(process.argv[2]), { recursive: true });",
       "writeFileSync(process.argv[2], '{\"models\":[]}');",
+      // The exporter's second output: the data files it read (35 r9); this fake reads none.
+      "writeFileSync(process.argv[3], '[]');",
       "",
     ].join("\n"),
     "apps/web/headers.txt": "/*\n  Content-Security-Policy: default-src 'none'\n",

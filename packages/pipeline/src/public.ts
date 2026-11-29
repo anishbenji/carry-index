@@ -1,11 +1,10 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, ReferenceRef, SourceRef } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
 import { parse } from "yaml";
 import { z } from "zod";
+import { inputReader } from "../../deploy/src/repo-read.ts";
 import type { CatalogueInput } from "./catalogue.ts";
-import { byCodeUnit, exportFrom, readInput, SECTION_PATH } from "./catalogue.ts";
+import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH } from "./catalogue.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -610,33 +609,37 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   });
 }
 
-/** The drawing files on disk under `root/drawings/<set>/sketch/`. */
+/** The drawing files on disk under `root/drawings/<set>/sketch/`, listed through the guarded reader (35 r9). */
 function drawingFiles(root: string): Set<string> {
   const found = new Set<string>();
-  const dir = join(root, "drawings");
-  for (const set of readdirSync(dir, { withFileTypes: true })) {
-    if (!set.isDirectory()) continue;
-    let names: string[];
-    try {
-      names = readdirSync(join(dir, set.name, "sketch"));
-    } catch {
-      continue;
+  const drawings = inputReader(root, "drawings");
+  for (const set of drawings.list("")) {
+    if (set.kind !== "dir") continue;
+    const sketch = drawings.list(set.name).find((entry) => entry.name === "sketch");
+    if (sketch?.kind !== "dir") continue;
+    for (const { name, kind } of drawings.list(`${set.name}/sketch`)) {
+      if (kind === "file" && name.endsWith(".svg")) found.add(`drawings/${set.name}/sketch/${name}`);
     }
-    for (const name of names) if (name.endsWith(".svg")) found.add(`drawings/${set.name}/sketch/${name}`);
   }
   return found;
 }
 
-/** Reads `root/data` (and the drawing files under `root/drawings`) into the full public export. */
-export function readPublicExport(root: string, onWithheld?: (w: Withheld) => void): PublicCatalogue {
-  const read = (path: string) => readFileSync(join(root, path), "utf8");
-  return publicExportFrom(
-    {
-      ...readInput(root),
-      section: read(SECTION_PATH),
-      sources: read(SOURCES_PATH),
-      drawings: drawingFiles(root),
-    },
-    onWithheld,
-  );
+/**
+ * Reads `root/data` (and the drawing files under `root/drawings`) into the full public export, every file through
+ * the guarded reader (35 r9). `files`, when given, receives the real path of every data file read, for the build graph.
+ */
+export function readPublicExport(
+  root: string,
+  onWithheld?: (w: Withheld) => void,
+  files?: (paths: readonly string[]) => void,
+): PublicCatalogue {
+  const data = dataReader(root);
+  const input = {
+    ...readInput(root, data),
+    section: data.read(SECTION_PATH.slice("data/".length)),
+    sources: data.read(SOURCES_PATH.slice("data/".length)),
+    drawings: drawingFiles(root),
+  };
+  files?.(data.files);
+  return publicExportFrom(input, onWithheld);
 }

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import {
   cleanDrawing,
   cleanFigure,
@@ -604,7 +605,7 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
     const { dir, done } = await tempFile();
     try {
       writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 1 1"/>');
-      expect(readSvgFile(`${dir}/a.svg`, "drawing")).toBe('<svg viewBox="0 0 1 1"/>');
+      expect(readSvgFile(inputReader(dir, ""), "a.svg", "drawing")).toBe('<svg viewBox="0 0 1 1"/>');
     } finally {
       done();
     }
@@ -622,7 +623,7 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
         read += n;
         return n;
       };
-      expect(() => readSvgFile(`${dir}/big.svg`, "drawing", counting)).toThrow(
+      expect(() => readSvgFile(inputReader(dir, "", { read: counting }), "big.svg", "drawing")).toThrow(
         /^not a plain drawing: it is larger than 1,000,000 bytes$/,
       );
       expect(read).toBeLessThanOrEqual(MAX_DRAWING_BYTES + 1);
@@ -638,11 +639,14 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
       writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 1 1"/>');
       symlinkSync(`${dir}/a.svg`, `${dir}/link.svg`);
       mkdirSync(`${dir}/folder.svg`);
-      expect(() => readSvgFile(`${dir}/link.svg`, "figure")).toThrow(/^not a figure: it is not a regular file$/);
-      expect(() => readSvgFile(`${dir}/folder.svg`, "drawing")).toThrow(
+      // The shared reader names a link as such (35 r9); r8 reported it as "not a regular file".
+      expect(() => readSvgFile(inputReader(dir, ""), "link.svg", "figure")).toThrow(/^not a figure: it is a link$/);
+      expect(() => readSvgFile(inputReader(dir, ""), "folder.svg", "drawing")).toThrow(
         /^not a plain drawing: it is not a regular file$/,
       );
-      expect(() => readSvgFile(`${dir}/gone.svg`, "drawing")).toThrow(/ENOENT/);
+      expect(() => readSvgFile(inputReader(dir, ""), "gone.svg", "drawing")).toThrow(
+        /^not a plain drawing: there is no such file$/,
+      );
     } finally {
       done();
     }
@@ -671,6 +675,37 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
       );
     } finally {
       done();
+    }
+  });
+});
+
+describe("loadDrawings reads through the guarded reader (35 r9, P1)", () => {
+  it("refuses an approved drawing whose set folder is a link, without reading it", async () => {
+    const { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const root = mkdtempSync(join(tmpdir(), "cj-linked-set-"));
+    const elsewhere = mkdtempSync(join(tmpdir(), "cj-elsewhere-"));
+    try {
+      const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+      mkdirSync(join(elsewhere, "sketch"), { recursive: true });
+      for (const view of ["front", "side"] as const) {
+        writeFileSync(join(elsewhere, "sketch", `${code}-sketch-${view}.svg`), '<svg viewBox="0 0 10 20"/>');
+      }
+      mkdirSync(join(root, "drawings"));
+      symlinkSync(elsewhere, join(root, "drawings", code));
+      const models = [
+        {
+          slug,
+          drawings: (["front", "side"] as const).map((view) => ({ view, file: drawingFile(code, view) })),
+        },
+      ];
+      expect(() => loadDrawings(`${root}/`, models)).toThrow(
+        new RegExp(`^${drawingFile(code, "front")}: not a plain drawing: it is a link$`),
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+      rmSync(elsewhere, { recursive: true, force: true });
     }
   });
 });

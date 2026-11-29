@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicCatalogueSchema } from "@cj/schema";
@@ -1134,6 +1135,101 @@ describe("publicExportFrom: the final guard reads each string (round 2, security
     const video = exported(input({ sources })).references.reviews.find((r) => r.kind === "video");
     expect(video?.title).toBe("Why I stopped carrying my old bag");
   });
+});
+
+describe("readPublicExport reads data/ and drawings/ only through the guarded reader (35 r9, P1)", () => {
+  /** A synthetic repository with the fixture's files, and a drawing set. */
+  function synthetic(): { root: string; done: () => void } {
+    const root = mkdtempSync(join(tmpdir(), "cj-public-repo-"));
+    const files: Record<string, string> = {
+      "data/brands.yaml": BRANDS,
+      "data/materials.yaml": MATERIALS,
+      "data/sources.yaml": SOURCES,
+      "data/sections/uhmwpe-backpacks.yaml": SECTION,
+      "data/bags/example/example-pack-30l.yaml": MODEL,
+      "drawings/example/sketch/example-sketch-front.svg": "<svg/>",
+    };
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(join(root, path, ".."), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    return { root, done: () => rmSync(root, { recursive: true, force: true }) };
+  }
+  const errorOf2 = (run: () => unknown) => {
+    try {
+      run();
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+    return "";
+  };
+
+  it("exports from a synthetic repository (positive control)", () => {
+    const { root, done } = synthetic();
+    try {
+      expect(readPublicExport(root).models.map((m) => m.slug)).toEqual(["example-pack-30l"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses a sources registry that is a link, even to a file of the right shape", () => {
+    const { root, done } = synthetic();
+    const elsewhere = mkdtempSync(join(tmpdir(), "cj-private-registry-"));
+    try {
+      writeFileSync(join(elsewhere, "registry.yaml"), SOURCES);
+      rmSync(join(root, "data/sources.yaml"));
+      symlinkSync(join(elsewhere, "registry.yaml"), join(root, "data/sources.yaml"));
+      expect(errorOf2(() => readPublicExport(root))).toBe("data/sources.yaml: it is a link");
+    } finally {
+      done();
+      rmSync(elsewhere, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a linked bags folder and a linked model file", () => {
+    const { root, done } = synthetic();
+    try {
+      symlinkSync(join(root, "data/bags/example"), join(root, "data/bags/linked"));
+      expect(errorOf2(() => readPublicExport(root))).toBe("data/bags/linked: it is a link");
+      rmSync(join(root, "data/bags/linked"));
+      symlinkSync(join(root, "data/bags/example/example-pack-30l.yaml"), join(root, "data/bags/example/copy.yaml"));
+      expect(errorOf2(() => readPublicExport(root))).toBe("data/bags/example/copy.yaml: it is a link");
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses a linked drawing set folder", () => {
+    const { root, done } = synthetic();
+    try {
+      symlinkSync(join(root, "drawings/example"), join(root, "drawings/other"));
+      expect(errorOf2(() => readPublicExport(root))).toBe("drawings/other: it is a link");
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
+  it("writes every data file it read, as absolute paths inside data/, beside the export", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const out = mkdtempSync(join(tmpdir(), "cj-export-inputs-"));
+    try {
+      const cli = fileURLToPath(new URL("../src/cli/export.ts", import.meta.url));
+      const run = spawnSync("bun", [cli, join(out, "export.json"), join(out, "inputs.json")], { encoding: "utf8" });
+      expect(run.status, run.stderr).toBe(0);
+      const inputs = JSON.parse(readFileSync(join(out, "inputs.json"), "utf8")) as string[];
+      const data = `${fileURLToPath(new URL("../../../", import.meta.url)).replace(/\/$/, "")}/data/`;
+      expect(inputs.every((path) => path.startsWith(data))).toBe(true);
+      for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
+        expect(inputs).toContain(`${data}${file}`);
+      }
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(12);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }, 30_000);
 });
 
 describe("readPublicExport on the repository's data", () => {

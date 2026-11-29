@@ -1,9 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Bag, CatalogueExport, CatalogueModel, Fabric } from "@cj/schema";
 import { bagSchema } from "@cj/schema";
 import { parse } from "yaml";
 import { z } from "zod";
+import { inputReader } from "../../deploy/src/repo-read.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
 // keys a `Bag` is made from, plus what decides the section listing (a model's category, a material's section
@@ -178,19 +177,26 @@ export function readCatalogue(root: string): CatalogueModel[] {
 
 /** Reads the public catalogue and the section rule under `root/data` into the export the site build renders. */
 export function readExport(root: string): CatalogueExport {
-  return exportFrom({ ...readInput(root), section: readFileSync(join(root, SECTION_PATH), "utf8") });
+  return exportFrom({ ...readInput(root), section: dataReader(root).read(SECTION_PATH.slice("data/".length)) });
 }
 
-export function readInput(root: string): CatalogueInput {
-  const read = (path: string) => readFileSync(join(root, path), "utf8");
-  const models = readdirSync(join(root, "data/bags"), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+/**
+ * The guarded reader for `root/data` (35 r9): regular files only, no link anywhere below the repository root, the
+ * size capped. `readPublicExport` and the readers here take every `data/` file through it.
+ */
+export const dataReader = (root: string) => inputReader(root, "data");
+
+export function readInput(root: string, data = dataReader(root)): CatalogueInput {
+  const models = data
+    .list("bags")
+    .filter((entry) => entry.kind === "dir")
     .flatMap((dir) =>
-      readdirSync(join(root, "data/bags", dir.name), { withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith(".yaml"))
+      data
+        .list(`bags/${dir.name}`)
+        .filter((entry) => entry.kind === "file" && entry.name.endsWith(".yaml"))
         .map((entry) => `data/bags/${dir.name}/${entry.name}`),
     )
     .sort(byCodeUnit)
-    .map((path) => ({ path, text: read(path) }));
-  return { brands: read("data/brands.yaml"), materials: read("data/materials.yaml"), models };
+    .map((path) => ({ path, text: data.read(path.slice("data/".length)) }));
+  return { brands: data.read("brands.yaml"), materials: data.read("materials.yaml"), models };
 }

@@ -163,9 +163,13 @@ fabric family notes) is in `src/pages.tsx`.
 `build/drawings.ts` reads only the views the validated catalogue approves for each model (`models[].drawings`, the
 site's own drawings): the front and side views, and the back and ¾ (`iso`) views where approved. A view the catalogue
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
-model without an approved front and side has no drawings. A drawing or figure is opened only as a regular file (the
-file itself being a link, or a folder, stops the build; a linked parent folder is followed, and what it holds still
-has to pass the cleaner) and read no further than 1 MB and one byte, so a larger file stops the build unread. It drops the `<metadata>`
+model without an approved front and side has no drawings. Every file the build and the catalogue pipeline read
+from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
+regular file only, inside its approved folder (checked against the folder's real path), with no link anywhere in
+its path below the repository root (a link stops the build), and read no further than 1 MB and one byte, so a
+larger file stops the build unread. Its messages name only the repository path and the reason. The catalogue
+exporter also writes the list of data files it read, which the site build hands to the build graph, so its
+private-path check sees them as it sees the drawings and notes. It drops the `<metadata>`
 element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
 allow-list that fails closed (`ALLOWED`): the 12 elements and, per element, the attributes the 61 committed sketches
 use (with the owner's corrected CT21 Plus side view: a `<clipPath>` or `<mask>` holding shapes only, `mask`,
