@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, matchesGlob, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,13 +49,34 @@ describe("size budgets", () => {
   const LISTING_BUDGET = 40_000;
   const CONTENT_BUDGET = 14_000;
 
-  /** The pages the build writes, each with its N2 budget: the listing, one per catalogue model, and 404.html. */
+  /**
+   * The content pages the build writes (apps/web/src/content-routes.ts): one per fabric-notes sheet in
+   * `content/materials/articles/<id>.md` (the hub at `fabrics.html`, the glossary at `glossary.html`, the others under
+   * `fabrics/`), and the about and sources pages (35 r18, P2).
+   */
+  function contentPages(root: string): string[] {
+    const articles = join(root, "content/materials/articles");
+    if (!existsSync(articles)) return [];
+    const sheets = readdirSync(articles)
+      .filter((name) => name.endsWith(".md"))
+      .map((name) => name.slice(0, -".md".length))
+      .sort();
+    const file = (id: string) =>
+      id === "index" ? "fabrics.html" : id === "glossary" ? "glossary.html" : `fabrics/${id}.html`;
+    return [...sheets.map(file), "about.html", "sources.html"];
+  }
+
+  /**
+   * The pages the build writes, each with its N2 budget: the listing, one per catalogue model, the content pages and
+   * 404.html.
+   */
   function builtPages(root: string = ROOT): { path: string; budget: number }[] {
     // The build's own reader (packages/pipeline), so the routes are the ones the build writes, from validated data.
     const models = readCatalogue(root).map((model) => model.slug);
     return [
       { path: `${DIST}/uhmwpe-backpacks.html`, budget: LISTING_BUDGET },
       ...models.map((id) => ({ path: `${DIST}/bags/${id}.html`, budget: CONTENT_BUDGET })),
+      ...contentPages(root).map((file) => ({ path: `${DIST}/${file}`, budget: CONTENT_BUDGET })),
       { path: `${DIST}/404.html`, budget: CONTENT_BUDGET },
     ];
   }
@@ -92,6 +113,8 @@ describe("size budgets", () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { "size-limit"?: unknown };
     const pages = builtPages();
     expect(pages.filter((p) => p.path.includes("/bags/")).length).toBeGreaterThan(0);
+    // The hub, eight fabric notes, the comparison, the glossary, about and sources.
+    expect(contentPages(ROOT)).toHaveLength(13);
     expect(budgetGaps(pkg["size-limit"], pages)).toEqual([]);
   });
 
