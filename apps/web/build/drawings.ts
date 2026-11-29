@@ -84,17 +84,87 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
   },
 };
 
+const LINECAP = oneOf("round", "butt", "square");
+const IS_ID = new RegExp(`^${ID}$`);
+const strokeExtras = { "stroke-opacity": number, "vector-effect": oneOf("non-scaling-stroke") };
+
+/**
+ * The fabric-note figures' allow-list (`content/materials/figures/`): the drawings' `ALLOWED` plus what the 16
+ * committed figures use and the bag drawings do not (29 Nov 2026): `<text>` and `<clipPath>`, inherited paint and
+ * font attributes on the root and groups, dashes, opacities and `vector-effect`. The same fail-closed rules hold:
+ * no `style`, script, animation, comment or reference beyond a literal `url(#id)` (`clip-path`, `fill`, `mask`).
+ */
+const FIGURE_ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
+  ...ALLOWED,
+  svg: {
+    ...ALLOWED.svg,
+    fill: paint,
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linecap": LINECAP,
+    "stroke-linejoin": oneOf("round", "miter", "bevel"),
+    "font-family": (v) => /^[A-Za-z0-9 ,-]+$/.test(v),
+    "font-size": number,
+    "font-weight": oneOf("400", "500", "600", "700", "800"),
+    "letter-spacing": number,
+    "text-anchor": oneOf("start", "middle", "end"),
+  },
+  g: {
+    ...ALLOWED.g,
+    fill: paint,
+    "fill-opacity": number,
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linecap": LINECAP,
+    "stroke-opacity": number,
+    "clip-path": (v) => IS_URL_ID.test(v),
+  },
+  path: { ...ALLOWED.path, ...strokeExtras, "stroke-dasharray": (v) => IS_NUMBER_LIST.test(v) },
+  rect: { ...ALLOWED.rect, ...strokeExtras, stroke: colour, "stroke-width": number },
+  line: { ...ALLOWED.line, ...strokeExtras },
+  circle: { ...ALLOWED.circle, stroke: colour, "stroke-width": number },
+  clipPath: { id: (v) => IS_ID.test(v) },
+  text: { x: number, y: number, fill: paint, stroke: colour, "font-size": number, "letter-spacing": number },
+};
+
+/**
+ * The characters beyond ASCII a figure's `<title>` or `<text>` may hold: printable Latin-1 (`µ`, `·`, `×`, `°`;
+ * not the soft hyphen), the en and em dashes, curly quotes, bullet, ellipsis, primes and the minus sign. Never in a
+ * name, an attribute value or anywhere else.
+ */
+const isFigureTextCharacter = (c: string): boolean =>
+  /^[\u00a0-\u00ac\u00ae-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u2032\u2033\u2212]$/.test(c);
+
+/** What one kind of file may hold, for `readDrawing`. */
+interface Profile {
+  /** How a refusal starts: "not a plain drawing" or "not a figure". */
+  label: string;
+  elements: Readonly<Record<string, Readonly<Record<string, ValueRule>>>>;
+  /** The elements whose text content is kept; any other text must be whitespace. */
+  text: ReadonlySet<string>;
+  /** The non-ASCII characters that text content may hold; undefined for none. */
+  textCharacter?: (c: string) => boolean;
+}
+
+const DRAWING: Profile = { label: "not a plain drawing", elements: ALLOWED, text: new Set(["title"]) };
+const FIGURE: Profile = {
+  label: "not a figure",
+  elements: FIGURE_ALLOWED,
+  text: new Set(["title", "text"]),
+  textCharacter: isFigureTextCharacter,
+};
+
 /** XML's whitespace: space, tab, CR and LF. */
 const isSpace = (c: string | undefined): boolean => c === " " || c === "\t" || c === "\n" || c === "\r";
 /** A character that ends a name: whitespace or markup. Anything else, including `:` and non-ASCII, is part of it. */
 const endsName = (c: string | undefined): boolean => c === undefined || isSpace(c) || "/>=\"'<&".includes(c);
 
 class DrawingProblem extends Error {
-  constructor(svg: string, at: number, reason: string) {
+  constructor(svg: string, at: number, reason: string, label = DRAWING.label) {
     const before = svg.slice(0, at);
     const line = before.split("\n").length;
     const column = at - before.lastIndexOf("\n");
-    super(`not a plain drawing: ${reason} (line ${line}, column ${column})`);
+    super(`${label}: ${reason} (line ${line}, column ${column})`);
   }
 }
 
@@ -108,15 +178,19 @@ interface PathData {
  * Reads a cleaned drawing once, left to right, and throws a `DrawingProblem` (with line and column) at the first
  * thing the allow-list does not hold: an element or attribute not listed for it, a value its rule refuses, a value
  * not in double quotes, a character or entity reference, a comment, CDATA, a processing instruction or a DOCTYPE,
- * text outside a `<title>`, a non-ASCII or control character, a nested or second `<svg>`, or anything not closed.
- * Returns where each path's `d` value is. Linear in the file's length.
+ * text outside a `<title>` (or, for a figure, a `<text>`), a non-ASCII or control character (a figure's text may
+ * hold the few `isFigureTextCharacter` allows), a nested or second `<svg>`, or anything not closed. `profile` says
+ * which allow-list applies: the bag drawings' (the default) or the figures'. Returns where each path's `d` value is.
+ * Linear in the file's length.
  */
-function readDrawing(svg: string): PathData[] {
-  if (!svg.startsWith("<svg") || !endsName(svg[4])) throw new DrawingProblem(svg, 0, "it has no <svg> root");
+function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
+  const fail = (at: number, reason: string) => new DrawingProblem(svg, at, reason, profile.label);
+  if (!svg.startsWith("<svg") || !endsName(svg[4])) throw fail(0, "it has no <svg> root");
   for (let i = 0; i < svg.length; i++) {
     const code = svg.charCodeAt(i);
-    if (code > 0x7e || (code < 0x20 && !isSpace(svg[i]))) {
-      throw new DrawingProblem(svg, i, "a non-ASCII or control character");
+    const c = svg[i] ?? "";
+    if ((code > 0x7e && !profile.textCharacter?.(c)) || (code < 0x20 && !isSpace(c))) {
+      throw fail(i, "a non-ASCII or control character");
     }
   }
   const paths: PathData[] = [];
@@ -135,13 +209,15 @@ function readDrawing(svg: string): PathData[] {
   };
   while (at < svg.length) {
     const c = svg[at];
-    if (c === "&") throw new DrawingProblem(svg, at, "a character or entity reference");
+    if (c === "&") throw fail(at, "a character or entity reference");
     if (c !== "<") {
       let end = at;
       while (end < svg.length && svg[end] !== "<" && svg[end] !== "&") end++;
       const text = svg.slice(at, end);
-      if (open.at(-1) !== "title" && !/^[ \t\r\n]*$/.test(text)) {
-        throw new DrawingProblem(svg, at, rootClosed ? "content after the root" : "text outside a <title>");
+      const inText = profile.text.has(open.at(-1) ?? "");
+      if (!inText && !/^[ \t\r\n]*$/.test(text)) {
+        const where = profile === DRAWING ? "a <title>" : "a <title> or <text>";
+        throw fail(at, rootClosed ? "content after the root" : `text outside ${where}`);
       }
       at = end;
       continue;
@@ -155,26 +231,26 @@ function readDrawing(svg: string): PathData[] {
           : svg.startsWith("<!DOCTYPE", at)
             ? "a DOCTYPE"
             : "a markup declaration";
-      throw new DrawingProblem(svg, at, reason);
+      throw fail(at, reason);
     }
-    if (next === "?") throw new DrawingProblem(svg, at, "a processing instruction");
+    if (next === "?") throw fail(at, "a processing instruction");
     if (next === "/") {
       const name = readName(at + 2);
       const close = skipSpace(at + 2 + name.length);
-      if (svg[close] !== ">") throw new DrawingProblem(svg, at, `a malformed end tag </${name}>`);
+      if (svg[close] !== ">") throw fail(at, `a malformed end tag </${name}>`);
       const top = open.pop();
       if (top !== name) {
-        throw new DrawingProblem(svg, at, top ? `</${name}> closes <${top}>` : `</${name}> has no open element`);
+        throw fail(at, top ? `</${name}> closes <${top}>` : `</${name}> has no open element`);
       }
       if (open.length === 0) rootClosed = true;
       at = close + 1;
       continue;
     }
     const name = readName(at + 1);
-    if (rootClosed) throw new DrawingProblem(svg, at, "content after the root");
-    const rules = Object.hasOwn(ALLOWED, name) ? ALLOWED[name] : undefined;
+    if (rootClosed) throw fail(at, "content after the root");
+    const rules = Object.hasOwn(profile.elements, name) ? profile.elements[name] : undefined;
     if (!rules || (name === "svg") !== (open.length === 0)) {
-      throw new DrawingProblem(svg, at, `element <${name}> is not allowed`);
+      throw fail(at, `element <${name}> is not allowed`);
     }
     let i = at + 1 + name.length;
     const seen = new Set<string>();
@@ -190,34 +266,36 @@ function readDrawing(svg: string): PathData[] {
         i = spaced + 1;
         break;
       }
-      if (spaced === i || spaced >= svg.length) throw new DrawingProblem(svg, spaced, `a malformed <${name}> tag`);
+      if (spaced === i || spaced >= svg.length) throw fail(spaced, `a malformed <${name}> tag`);
       const attribute = readName(spaced);
-      if (!attribute) throw new DrawingProblem(svg, spaced, `a malformed <${name}> tag`);
+      if (!attribute) throw fail(spaced, `a malformed <${name}> tag`);
       const rule = Object.hasOwn(rules, attribute) ? rules[attribute] : undefined;
-      if (!rule) throw new DrawingProblem(svg, spaced, `attribute ${attribute} is not allowed on <${name}>`);
+      if (!rule) throw fail(spaced, `attribute ${attribute} is not allowed on <${name}>`);
       if (seen.has(attribute)) {
-        throw new DrawingProblem(svg, spaced, `attribute ${attribute} appears more than once on <${name}>`);
+        throw fail(spaced, `attribute ${attribute} appears more than once on <${name}>`);
       }
       seen.add(attribute);
       const equals = skipSpace(spaced + attribute.length);
-      if (svg[equals] !== "=") throw new DrawingProblem(svg, spaced, `attribute ${attribute} has no value`);
+      if (svg[equals] !== "=") throw fail(spaced, `attribute ${attribute} has no value`);
       const quote = skipSpace(equals + 1);
-      if (svg[quote] !== '"') throw new DrawingProblem(svg, quote, "attribute values must be double-quoted");
+      if (svg[quote] !== '"') throw fail(quote, "attribute values must be double-quoted");
       const end = svg.indexOf('"', quote + 1);
-      if (end < 0) throw new DrawingProblem(svg, quote, "an attribute value is not closed");
+      if (end < 0) throw fail(quote, "an attribute value is not closed");
       const value = svg.slice(quote + 1, end);
       const reference = value.indexOf("&");
-      if (reference >= 0) throw new DrawingProblem(svg, quote + 1 + reference, "a character or entity reference");
+      if (reference >= 0) throw fail(quote + 1 + reference, "a character or entity reference");
+      const odd = value.search(/[^\t\n\r\x20-\x7e]/);
+      if (odd >= 0) throw fail(quote + 1 + odd, "a non-ASCII or control character");
       if (value.includes("<") || !rule(value)) {
         const shown = value.length > 80 ? `${value.slice(0, 80)}…` : value;
-        throw new DrawingProblem(svg, spaced, `invalid value ${attribute}="${shown}" on <${name}>`);
+        throw fail(spaced, `invalid value ${attribute}="${shown}" on <${name}>`);
       }
       if (name === "path" && attribute === "d") paths.push({ start: quote + 1, end });
       i = end + 1;
     }
     at = i;
   }
-  if (open.length > 0) throw new DrawingProblem(svg, svg.length, `<${open.at(-1)}> is not closed`);
+  if (open.length > 0) throw fail(svg.length, `<${open.at(-1)}> is not closed`);
   return paths;
 }
 
@@ -273,12 +351,34 @@ function stripC2paNamespace(svg: string): string {
  * `readDrawing`), or the build stops naming the line and column of the first problem.
  */
 export function cleanDrawing(svg: string): string {
+  return cleanAs(svg, DRAWING);
+}
+
+/** `cleanDrawing` for either profile: the size cap, the metadata strip, then the profile's allow-list. */
+function cleanAs(svg: string, profile: Profile): string {
   if (svg.length > MAX_DRAWING_BYTES || Buffer.byteLength(svg, "utf8") > MAX_DRAWING_BYTES) {
-    throw new Error(`not a plain drawing: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);
+    throw new Error(`${profile.label}: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);
   }
   const cleaned = stripC2paNamespace(stripMetadata(svg));
-  readDrawing(cleaned);
+  readDrawing(cleaned, profile);
   return cleaned;
+}
+
+/**
+ * A fabric-note figure (`content/materials/figures/`), made ready to ship as an `<img>`: cleaned as `cleanDrawing`
+ * cleans a sketch, but read against the figures' allow-list (`FIGURE_ALLOWED`), so it holds no CSS (no `<style>` or
+ * `style` attribute), script, animation, comment or reference to another file; with a `<title>` that says what it
+ * shows and its rendered size as whole-pixel `width` and `height` on the root, which the page's `<img>` repeats so
+ * the figure shifts nothing as it loads.
+ */
+export function cleanFigure(svg: string): { text: string; width: number; height: number } {
+  const text = cleanAs(svg, FIGURE);
+  const root = /^<svg\b[^>]*>/.exec(text)?.[0] ?? "";
+  const width = /\swidth="([1-9]\d*)"/.exec(root)?.[1];
+  const height = /\sheight="([1-9]\d*)"/.exec(root)?.[1];
+  if (!width || !height) throw new Error("not a figure: its root needs a whole-pixel width and height");
+  if (!/<title>[^<]*\S[^<]*<\/title>/.test(text)) throw new Error("not a figure: it has no <title>");
+  return { text, width: Number(width), height: Number(height) };
 }
 
 /** How many numbers each path command this build rewrites takes (M's extra pairs are implicit lines). */

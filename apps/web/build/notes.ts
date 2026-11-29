@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CatalogueExport } from "@cj/schema";
 import {
@@ -10,6 +10,7 @@ import {
   FABRICS_PATH,
   fabricFile,
   fabricPath,
+  figureFile,
   GLOSSARY_FILE,
   GLOSSARY_PATH,
   HUB_SOURCES_ID,
@@ -22,6 +23,7 @@ import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Sheet } from "../src/notes.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
+import { cleanFigure } from "./drawings.ts";
 import type { PageSpec } from "./site.ts";
 
 /**
@@ -102,6 +104,8 @@ function blockInlines(block: Block): Inline[][] {
       return block.items;
     case "table":
       return [...block.head, ...block.rows.flat()];
+    case "figures":
+      return [];
     default:
       return [block.content];
   }
@@ -195,6 +199,8 @@ function rebaseBlock(block: Block, base: string): Block {
         head: block.head.map((cell) => rebase(cell, base)),
         rows: block.rows.map((row) => row.map((cell) => rebase(cell, base))),
       };
+    case "figures":
+      return block;
     default:
       return { ...block, content: rebase(block.content, base) };
   }
@@ -219,22 +225,76 @@ export interface LoadedContent {
   articles: Article[];
   /** Every file read, so the build can record them in its module graph. */
   files: string[];
+  /** The cleaned figure files the articles show, by site path (`fabrics/figures/<name>.svg`), to ship as they are. */
+  figures: Map<string, string>;
 }
 
-/** Reads each sheet's research note and article from `dir` (`content/materials`), by name, in sheet order. */
+/**
+ * The article with each figure resolved to its file in `content/materials/figures/`: where the site serves it, its
+ * size, and whether it loads at once (a row right under the first `##` heading may be on the first screen; every
+ * other figure loads lazily). `figure(name)` reads and cleans the file, or throws.
+ */
+function withFigures(
+  article: Article,
+  figure: (name: string, line: number) => { width: number; height: number },
+): Article {
+  const first = article.blocks.findIndex((block) => block.kind === "heading" && block.level === 2);
+  const blocks = article.blocks.map((block, index): Block => {
+    if (block.kind !== "figures") return block;
+    const eager = index === first + 1;
+    return {
+      ...block,
+      items: block.items.map((item) => {
+        const { width, height } = figure(item.name, item.line);
+        return { ...item, image: { src: `/${figureFile(item.name)}`, width, height, eager } };
+      }),
+    };
+  });
+  return { ...article, blocks };
+}
+
+/**
+ * Reads each sheet's research note and article from `dir` (`content/materials`), by name, in sheet order, and each
+ * figure an article names from `dir/figures/`, by name. A problem in an article or a figure file stops the build,
+ * naming the file (and, for an article, the line).
+ */
 export function loadContent(dir: string): LoadedContent {
   const files: string[] = [];
   const read = (file: string): string => {
     files.push(file);
     return readFileSync(file, "utf8");
   };
+  const figures = new Map<string, string>();
+  const sizes = new Map<string, { width: number; height: number }>();
   const articles = SHEETS.map((sheet, i) => {
     const note = noteFromMarkdown(sheet.path, read(join(dir, `${sheet.id}.md`)));
-    const article = articleFromMarkdown(sheet, read(join(dir, "articles", `${sheet.id}.md`)), note);
-    const placed = sheet.id === "index" ? withSourcesOn(article, SOURCES_PATH) : article;
+    const articleFile = join(dir, "articles", `${sheet.id}.md`);
+    let article: Article;
+    try {
+      article = articleFromMarkdown(sheet, read(articleFile), note);
+    } catch (error) {
+      throw new Error(`${articleFile}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    }
+    const figure = (name: string, line: number) => {
+      const known = sizes.get(name);
+      if (known) return known;
+      const file = join(dir, "figures", `${name}.svg`);
+      if (!existsSync(file))
+        throw new Error(`${articleFile}: line ${line}: no figure "${name}" in content/materials/figures`);
+      try {
+        const { text, width, height } = cleanFigure(read(file));
+        figures.set(figureFile(name), text);
+        sizes.set(name, { width, height });
+        return { width, height };
+      } catch (error) {
+        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      }
+    };
+    const resolved = withFigures(article, figure);
+    const placed = sheet.id === "index" ? withSourcesOn(resolved, SOURCES_PATH) : resolved;
     return { ...placed, prev: SHEETS[i - 1], next: SHEETS[i + 1] };
   });
-  return { articles, files };
+  return { articles, files, figures };
 }
 
 /**

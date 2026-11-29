@@ -11,6 +11,7 @@ import {
   noteFromMarkdown,
   SHEETS,
 } from "../build/notes.ts";
+import type { Block } from "../src/markdown.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const NOTE = [
@@ -133,6 +134,103 @@ describe("loadContent", () => {
     expect(loaded.files.map((f) => relative(dir, f))).toEqual(
       SHEETS.flatMap((s) => [`${s.id}.md`, `articles/${s.id}.md`]),
     );
+  });
+});
+
+const FIGURE = (title: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" width="40" height="20"><title>${title}</title>` +
+  '<metadata>synthetic provenance</metadata><rect width="20" height="10"/></svg>';
+
+const WITH_FIGURES = ARTICLE.replace(
+  "## How it's built {#build}\n",
+  "## How it's built {#build}\n\n!figure one | Alt one | Caption one | Not to scale\n!figure two | Alt two | Caption two\n",
+).replace("More text.", "More text.\n\n!figure one | Alt again | Caption again");
+
+/** A content folder whose ULTRA article is `article`, with the figure files given (none: no figures folder). */
+function contentDirWith(article: string, figures?: Record<string, string>): string {
+  const dir = contentDir();
+  writeFileSync(join(dir, "articles", "ultra.md"), article);
+  if (figures) {
+    mkdirSync(join(dir, "figures"));
+    for (const [name, svg] of Object.entries(figures)) writeFileSync(join(dir, "figures", `${name}.svg`), svg);
+  }
+  return dir;
+}
+
+const figureBlocks = (blocks: readonly Block[]) => blocks.filter((b) => b.kind === "figures");
+
+describe("figures in an article", () => {
+  it("serves each named figure from the site's own origin with its size, and ships its cleaned file once", () => {
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("Synthetic one"), two: FIGURE("Synthetic two") });
+    const loaded = loadContent(dir);
+    const ultra = loaded.articles.find((a) => a.sheet.id === "ultra");
+    const [row, single] = figureBlocks(ultra?.blocks ?? []);
+    // The row right under the first section heading may be on the first screen, so it loads at once; the rest lazily.
+    expect(row).toMatchObject({
+      kind: "figures",
+      items: [
+        { name: "one", alt: "Alt one", caption: "Caption one", note: "Not to scale" },
+        { name: "two", alt: "Alt two", caption: "Caption two" },
+      ],
+    });
+    expect(row?.kind === "figures" && row.items.map((f) => f.image)).toEqual([
+      { src: "/fabrics/figures/one.svg", width: 40, height: 20, eager: true },
+      { src: "/fabrics/figures/two.svg", width: 40, height: 20, eager: true },
+    ]);
+    expect(single?.kind === "figures" && single.items.map((f) => f.image)).toEqual([
+      { src: "/fabrics/figures/one.svg", width: 40, height: 20, eager: false },
+    ]);
+    expect([...loaded.figures.keys()]).toEqual(["fabrics/figures/one.svg", "fabrics/figures/two.svg"]);
+    expect(loaded.figures.get("fabrics/figures/one.svg")).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" width="40" height="20"><title>Synthetic one</title>' +
+        '<rect width="20" height="10"/></svg>',
+    );
+    expect(loaded.files.map((f) => relative(dir, f)).filter((f) => f.startsWith("figures/"))).toEqual([
+      "figures/one.svg",
+      "figures/two.svg",
+    ]);
+  });
+
+  it("reads no figures folder when no article names a figure", () => {
+    expect(loadContent(contentDir()).figures.size).toBe(0);
+  });
+
+  it("stops on a figure name with no file, naming the article file and line", () => {
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("Synthetic one") });
+    expect(() => loadContent(dir)).toThrow(
+      /articles\/ultra\.md: line 13: no figure "two" in content\/materials\/figures/,
+    );
+  });
+
+  it("stops on a malformed figure line, naming the article file and line", () => {
+    const dir = contentDirWith(WITH_FIGURES.replace("!figure two", "!figure ../two"), { one: FIGURE("One") });
+    expect(() => loadContent(dir)).toThrow(
+      /articles\/ultra\.md: markdown line 13: figure "\.\.\/two" is not a base name/,
+    );
+  });
+
+  it.each([
+    [
+      "a script",
+      '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><script>x()</script></svg>',
+      /not a figure: element <script> is not allowed/,
+    ],
+    [
+      "an external reference",
+      '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><image href="https://a.example/i.png"/></svg>',
+      /not a figure: element <image> is not allowed/,
+    ],
+    [
+      "animation",
+      '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><rect><animate attributeName="x"/></rect></svg>',
+      /not a figure: element <animate> is not allowed/,
+    ],
+    ["no title", '<svg viewBox="0 0 1 1" width="1" height="1"><rect/></svg>', /no <title>/],
+    ["an empty title", '<svg viewBox="0 0 1 1" width="1" height="1"><title> </title><rect/></svg>', /no <title>/],
+    ["no width and height", '<svg viewBox="0 0 1 1"><title>T</title><rect/></svg>', /width and height/],
+  ])("stops on a figure file with %s, naming the file", (_case, svg, error) => {
+    const dir = contentDirWith(WITH_FIGURES, { one: svg, two: FIGURE("Two") });
+    expect(() => loadContent(dir)).toThrow(new RegExp(`figures/one\\.svg: .*${error.source}`));
   });
 });
 

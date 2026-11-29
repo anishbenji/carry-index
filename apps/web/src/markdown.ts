@@ -9,6 +9,11 @@
  * ASCII punctuation. Links may be `https:` or relative only. Anything else (fenced or indented code, raw HTML,
  * images, thematic breaks, nested quotes, `*` and `+` lists) throws, so the build stops instead of shipping a
  * construct shown wrongly.
+ *
+ * One more block, the figure: `!figure <name> | <alternative text> | <caption>`, with an optional `| <note>` (such
+ * as "Not to scale"), one per line. `<name>` is a file's base name in `content/materials/figures/` (`dcf-1` for
+ * `dcf-1.svg`), never a path or URL; the build checks the file exists (`build/notes.ts`). Consecutive figure lines
+ * form one row. The text fields are plain text, shown as written. There is no general image syntax.
  */
 
 export type Inline =
@@ -25,7 +30,29 @@ export type Block =
   | { kind: "paragraph"; content: Inline[] }
   | { kind: "list"; ordered: boolean; start: number; items: Inline[][] }
   | { kind: "table"; align: ("left" | "right")[]; head: Inline[][]; rows: Inline[][][] }
-  | { kind: "quote"; content: Inline[] };
+  | { kind: "quote"; content: Inline[] }
+  | { kind: "figures"; items: Figure[] };
+
+/** One figure from a `!figure` line. */
+export interface Figure {
+  /** The line it is on, for the build's errors. */
+  line: number;
+  /** The file's base name in `content/materials/figures/`, without `.svg`. */
+  name: string;
+  alt: string;
+  caption: string;
+  note?: string;
+  /** Where the site serves the file and its size, set by the build once it has read the file. */
+  image?: FigureImage;
+}
+
+export interface FigureImage {
+  src: string;
+  width: number;
+  height: number;
+  /** Whether it may be on the first screen, so loads at once rather than lazily. */
+  eager: boolean;
+}
 
 const HEADING = /^(#{1,6}) +(.+?)\s*$/;
 const BULLET = /^- +(.*)$/;
@@ -36,6 +63,30 @@ const HEADING_ID = /^(.*?)\s+\{#([^}]*)\}$/;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const QUOTE = /^> ?(.*)$/;
 const ALIGN_CELL = /^:?-{3,}(:?)$/;
+/** A line that means to be a figure; it must then match `FIGURE` exactly. */
+const FIGURE_LIKE = /^!figure/i;
+const FIGURE = /^!figure(?: (.*))?$/;
+const FIGURE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function figure(rest: string, line: number): Figure {
+  const where = `line ${line}`;
+  const fields = rest.split("|").map((field) => field.trim());
+  const [name = "", alt = "", caption, note] = fields;
+  if (fields.length < 3 || fields.length > 4 || caption === undefined) {
+    throw new Error(
+      `markdown ${where}: a figure is "!figure name | alternative text | caption", with an optional "| note"`,
+    );
+  }
+  if (!FIGURE_NAME.test(name)) {
+    throw new Error(
+      `markdown ${where}: figure ${JSON.stringify(name)} is not a base name in content/materials/figures/ (no path, URL or extension)`,
+    );
+  }
+  if (alt === "") throw new Error(`markdown ${where}: figure ${name} has no alternative text`);
+  if (caption === "") throw new Error(`markdown ${where}: figure ${name} has no caption`);
+  if (note === "") throw new Error(`markdown ${where}: figure ${name} has an empty note`);
+  return note === undefined ? { line, name, alt, caption } : { line, name, alt, caption, note };
+}
 
 /** The cells of a `| a | b |` row, split on unescaped pipes; the escapes stay for `parseInline`. */
 function cells(line: string, where: string): string[] {
@@ -64,6 +115,7 @@ export function parseMarkdown(source: string): Block[] {
   let list: { ordered: boolean; start: number; items: string[] } | undefined;
   let table: { align: ("left" | "right")[]; head: string[]; rows: string[][] } | undefined;
   let quote: string[] = [];
+  let figures: Figure[] = [];
 
   const flush = () => {
     if (paragraph.length > 0) blocks.push({ kind: "paragraph", content: parseInline(paragraph.join(" ")) });
@@ -73,7 +125,9 @@ export function parseMarkdown(source: string): Block[] {
       blocks.push({ kind: "table", align, head: head.map(parseInline), rows: rows.map((r) => r.map(parseInline)) });
     }
     if (quote.length > 0) blocks.push({ kind: "quote", content: parseInline(quote.join(" ")) });
+    if (figures.length > 0) blocks.push({ kind: "figures", items: figures });
     paragraph = [];
+    figures = [];
     list = undefined;
     table = undefined;
     quote = [];
@@ -110,6 +164,15 @@ export function parseMarkdown(source: string): Block[] {
       table.rows.push(row);
       continue;
     }
+    if (FIGURE_LIKE.test(line)) {
+      const match = FIGURE.exec(line);
+      if (!match) throw new Error(`markdown ${where}: unsupported construct: ${line.slice(0, 40)}`);
+      if (figures.length === 0) flush();
+      figures.push(figure(match[1] ?? "", index + 1));
+      continue;
+    }
+    // Any other line ends a row of figures.
+    if (figures.length > 0) flush();
     if (line.startsWith("|") && paragraph.length === 0 && !list && quote.length === 0) {
       const head = cells(line, where);
       const next = (lines[index + 1] ?? "").trim();

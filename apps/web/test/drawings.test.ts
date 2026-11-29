@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cleanDrawing, compactDrawing, loadDrawings, relativePathData, viewBoxSize } from "../build/drawings.ts";
+import {
+  cleanDrawing,
+  cleanFigure,
+  compactDrawing,
+  loadDrawings,
+  relativePathData,
+  viewBoxSize,
+} from "../build/drawings.ts";
 import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
@@ -143,6 +150,16 @@ describe("cleanDrawing", () => {
       ['<svg viewBox="0 0 1 1"><rect><animateMotion path="M0 0L1 1"/></rect></svg>', ELEMENT("animateMotion")],
       ['<svg viewBox="0 0 1 1"><rect><ANIMATE attributeName="x"/></rect></svg>', ELEMENT("ANIMATE")],
       ['<svg viewBox="0 0 1 1"><rect><svg:set attributeName="x"/></rect></svg>', ELEMENT("svg:set")],
+      // The fabric figures' animation probes (feat/29), refused by the allow-list as well.
+      ['<svg viewBox="0 0 1 1"><rect><animate attributeName="x" to="1"/></rect></svg>', ELEMENT("animate")],
+      ['<svg viewBox="0 0 1 1"><rect><set attributeName="x" to="1"/></rect></svg>', ELEMENT("set")],
+      [
+        '<svg viewBox="0 0 1 1"><g><animateTransform attributeName="transform"/></g></svg>',
+        ELEMENT("animateTransform"),
+      ],
+      // What only a figure may hold.
+      ['<svg viewBox="0 0 1 1"><text x="0" y="1">A</text></svg>', ELEMENT("text")],
+      ['<svg viewBox="0 0 1 1"><clipPath id="a"><rect/></clipPath></svg>', ELEMENT("clipPath")],
       // New: a Unicode namespace prefix, a C2PA element outside the stripped block, a nested root.
       // A non-ASCII name stops the build before any name is read.
       ['<svg viewBox="0 0 1 1"><ſvg:animate attributeName="x"/></svg>', /non-ASCII/],
@@ -451,5 +468,85 @@ describe("loadDrawings", () => {
       expect(text).not.toMatch(/<metadata|c2pa/);
       expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
     }
+  });
+});
+
+describe("cleanFigure: the figures' allow-list", () => {
+  const root =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20" fill="#fff" stroke="#182739"' +
+    ' font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="800"' +
+    ' text-anchor="middle" letter-spacing=".38">';
+  const figure = (inner: string) => `${root}<title>T</title>${inner}</svg>`;
+
+  /** Asserts that each figure stops the build, with the reason matching its pattern. */
+  function expectFigureRefused(cases: Array<[svg: string, reason: RegExp]>): void {
+    for (const [svg, reason] of cases) {
+      let message = "";
+      try {
+        cleanFigure(svg);
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error);
+      }
+      expect(message, svg).toMatch(/^not a figure: /);
+      expect(message, svg).toMatch(reason);
+    }
+  }
+
+  it("keeps what the committed figures use: text, a clip path by url(#id), font and stroke attributes, µ and ·", () => {
+    const svg = figure(
+      '<g transform="matrix(1,0,.62,-.34,14,48.6)" fill="#eef3f6" stroke-width=".8" stroke-opacity=".6">' +
+        '<clipPath id="a"><rect width="2" height="1"/></clipPath><g clip-path="url(#a)">' +
+        '<path d="M0 0H2" vector-effect="non-scaling-stroke" stroke-dasharray="4 2.5"/></g></g>' +
+        '<line x1="0" y1="0" x2="2" y2="1" vector-effect="non-scaling-stroke" stroke-opacity="1"/>' +
+        '<circle cx="1" cy="1" r="1" stroke="#e8501a" stroke-width="1.7"/>' +
+        '<text x="1" y="1" fill="#c2410c" stroke="none" font-size="10.5" letter-spacing=".525">161 µm · 1.14</text>',
+    );
+    expect(cleanFigure(svg)).toEqual({ text: svg, width: 40, height: 20 });
+  });
+
+  it("refuses CSS, script, animation, markup and references, as a drawing does", () => {
+    expectFigureRefused([
+      [figure("<style>rect{fill:red}</style>"), ELEMENT("style")],
+      [figure('<rect style="fill:red"/>'), ATTRIBUTE("style", "rect")],
+      [figure('<text x="0" y="0" style="animation:s 1s">A</text>'), ATTRIBUTE("style", "text")],
+      [figure("<script>x()</script>"), ELEMENT("script")],
+      [figure('<text x="0" y="0"><animate attributeName="x" to="1"/>A</text>'), ELEMENT("animate")],
+      [figure('<text x="0" y="0"><tspan>A</tspan></text>'), ELEMENT("tspan")],
+      [figure('<text x="0" y="0"><a href="https://example.com">A</a></text>'), ELEMENT("a")],
+      [figure('<image href="https://example.com/a.png"/>'), ELEMENT("image")],
+      [figure('<use href="#a"/>'), ELEMENT("use")],
+      [figure("<foreignObject></foreignObject>"), ELEMENT("foreignObject")],
+      [figure("<!-- a -->"), /a comment/],
+      [figure('<text x="0" y="0">A &amp; B</text>'), REFERENCE],
+      [figure('<text x="0" y="0">&#x41;</text>'), REFERENCE],
+      [figure('<text x="0" y="0" onclick="x()">A</text>'), ATTRIBUTE("onclick", "text")],
+      [figure('<g clip-path="url(other.svg#a)"/>'), /invalid value clip-path/],
+      [figure('<g clip-path="url( #a)"/>'), /invalid value clip-path/],
+      [figure('<text x="0" y="0" fill="url(https://example.com/p)">A</text>'), /invalid value fill/],
+      [figure('<clipPath id="a b"/>'), /invalid value id/],
+      [`${root.replace('font-family="system', 'font-family="url(x),system')}<title>T</title></svg>`, /font-family/],
+      [`${root.replace('font-weight="800"', 'font-weight="bold;x"')}<title>T</title></svg>`, /font-weight/],
+    ]);
+  });
+
+  it("allows a few non-ASCII characters in a title or text, never in a name, a value or between tags", () => {
+    expect(cleanFigure(figure('<text x="0" y="0">49 × 32 – 20 °C “µ”</text>')).width).toBe(40);
+    expectFigureRefused([
+      [figure('<text x="0" y="0">a‮b</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">a​b</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">a­b</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">\u{1F600}</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">a\u0007</text>'), /non-ASCII or control/],
+      [figure('<text x="0" y="0" fill="#fff·">A</text>'), /non-ASCII/],
+      [figure(" <rect/>"), /text outside a <title> or <text>/],
+      [figure("<rect/><µ:script/>"), ELEMENT("µ:script")],
+      [figure("<g>A</g>"), /text outside a <title> or <text>/],
+    ]);
+    // A drawing keeps the stricter rule: no non-ASCII character anywhere.
+    expectRefused([['<svg viewBox="0 0 1 1"><title>161 µm</title></svg>', /non-ASCII/]]);
+  });
+
+  it("refuses a figure larger than the drawings' cap before reading it", () => {
+    expectFigureRefused([[figure(`<path d="M0 0${" L1 1".repeat(250_000)}"/>`), /larger than 1,000,000 bytes/]]);
   });
 });

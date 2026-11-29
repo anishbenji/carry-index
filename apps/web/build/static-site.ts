@@ -234,7 +234,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         css,
         ...(listingCss === undefined ? {} : { listingCss }),
         headers,
-        assets: drawings.files,
+        // The bag drawings and the fabric notes' figures, each a cleaned file served from the site's own origin.
+        assets: new Map([...drawings.files, ...(notes?.figures ?? [])]),
         ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
       });
       const crawler = crawlerFiles(pages.map((page) => page.file));

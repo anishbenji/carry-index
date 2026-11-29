@@ -227,3 +227,76 @@ describe("parseInline, link targets a browser could resolve off the site (securi
     }
   });
 });
+
+describe("figures", () => {
+  it("reads a figure line: a file's base name, alternative text, a caption and an optional note", () => {
+    const blocks = parseMarkdown(
+      [
+        "## Built {#built}",
+        "",
+        "!figure layers-1 | Exploded view of a synthetic laminate | Synthetic laminate · two layers | Not to scale",
+        "",
+        "Text.",
+      ].join("\n"),
+    );
+    expect(blocks[1]).toEqual({
+      kind: "figures",
+      items: [
+        {
+          line: 3,
+          name: "layers-1",
+          alt: "Exploded view of a synthetic laminate",
+          caption: "Synthetic laminate · two layers",
+          note: "Not to scale",
+        },
+      ],
+    });
+    expect(parseMarkdown("!figure a | Alt | Caption")).toEqual([
+      { kind: "figures", items: [{ line: 1, name: "a", alt: "Alt", caption: "Caption" }] },
+    ]);
+  });
+
+  it("puts consecutive figure lines in one row; a blank line or any other line ends the row", () => {
+    const blocks = parseMarkdown(
+      ["!figure a | A | Ca", "!figure b | B | Cb", "", "!figure c | C | Cc", "Text after."].join("\n"),
+    );
+    expect(blocks.map((b) => b.kind)).toEqual(["figures", "figures", "paragraph"]);
+    expect(blocks[0]).toMatchObject({
+      items: [
+        { line: 1, name: "a" },
+        { line: 2, name: "b" },
+      ],
+    });
+    expect(blocks[1]).toMatchObject({ items: [{ line: 4, name: "c" }] });
+  });
+
+  it("ends a paragraph or list at a figure line", () => {
+    expect(parseMarkdown("Text\n!figure a | A | C").map((b) => b.kind)).toEqual(["paragraph", "figures"]);
+    expect(parseMarkdown("- item\n!figure a | A | C").map((b) => b.kind)).toEqual(["list", "figures"]);
+  });
+
+  it("keeps alternative text and captions as plain text, never markup", () => {
+    expect(parseMarkdown("!figure a | A *b* <i> | [c](https://a.example)")).toEqual([
+      { kind: "figures", items: [{ line: 1, name: "a", alt: "A *b* <i>", caption: "[c](https://a.example)" }] },
+    ]);
+  });
+
+  it.each([
+    ["a path", "!figure figures/a | Alt | Caption", /line 2: figure "figures\/a" is not a base name/],
+    ["a parent path", "!figure ../a | Alt | Caption", /line 2: figure "\.\.\/a" is not a base name/],
+    ["a URL", "!figure https://a.example/a.svg | Alt | Caption", /line 2: figure "https:\/\/a\.example\/a\.svg"/],
+    ["a file extension", "!figure a.svg | Alt | Caption", /line 2: figure "a\.svg" is not a base name/],
+    ["upper case", "!figure A | Alt | Caption", /line 2: figure "A" is not a base name/],
+    ["no name", "!figure | Alt | Caption", /line 2: figure "" is not a base name/],
+    ["no alternative text", "!figure a | | Caption", /line 2: figure a has no alternative text/],
+    ["no caption", "!figure a | Alt", /line 2: a figure is/],
+    ["an empty caption", "!figure a | Alt |  ", /line 2: figure a has no caption/],
+    ["an empty note", "!figure a | Alt | Caption | ", /line 2: figure a has an empty note/],
+    ["a fifth field", "!figure a | Alt | Caption | Note | More", /line 2: a figure is/],
+    ["nothing after the keyword", "!figure", /line 2: a figure is/],
+    ["a misspelt keyword", "!Figure a | Alt | Caption", /line 2: unsupported construct/],
+    ["a keyword run on", "!figures a | Alt | Caption", /line 2: unsupported construct/],
+  ])("stops on %s, naming the line", (_case, line, error) => {
+    expect(() => parseMarkdown(`Text.\n${line}`)).toThrow(error);
+  });
+});
