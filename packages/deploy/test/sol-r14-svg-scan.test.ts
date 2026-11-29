@@ -152,6 +152,26 @@ describe("markers split across tags holding < or a bare quote are found in a pag
     ["the canary after a bare < in text, split by a tspan", `<p>5 < 6 ${head}<tspan>${tail}1</p>`, "canary"],
     ["an address across a tag with a quoted >", '<p>person@<span aria-label="a > b">example.org</span></p>', "email"],
     ["the canary across a tag with an unclosed quote", `<p>${head}<span title="x>${tail}1</p>`, "canary"],
+    [
+      "the canary across a tag with = where an attribute name starts",
+      `<p>${head}<b ="x>${tail}1 <i title="y">z</i></p>`,
+      "canary",
+    ],
+    [
+      "an address across a tag with = where an attribute name starts",
+      '<p>someone@exa<b ="x>mple.com <i title="y">z</i></p>',
+      "email",
+    ],
+    [
+      "the canary across a bogus end tag holding a quote",
+      `<p>${head}</ a="x>${tail}1 <i title="y">z</i></p>`,
+      "canary",
+    ],
+    ["the canary across a comment holding a quote", `<p>${head}<!-- a="x -->${tail}1 <i title="y">z</i></p>`, "canary"],
+    ["an address across an unquoted value holding =", '<p>person@<a x=y="z>example.org<b title=">"></b></p>', "email"],
+    ["an address across = in a tag name", '<p>person@<a="z>example.org<b title=">"></b></p>', "email"],
+    ["the canary across a comment holding >", `<p>${head}<!-- a > b -->${tail}1</p>`, "canary"],
+    ["the canary across a CDATA section holding >", `<p>${head}<![CDATA[a > b]]>${tail}1</p>`, "canary"],
   ])("%s is found", async (_name, body, rule) => {
     expect(await scan({ "bags/x.html": page(body) })).toEqual([{ path: "bags/x.html", rule }]);
   });

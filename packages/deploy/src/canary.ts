@@ -55,8 +55,34 @@ const MARKUP = /\.(?:html|svg)$/;
 /** The decoded forms of a page or drawing read as text, each distinct reading once. */
 function markupForms(markup: string): string[] {
   const joined = markup.replace(/>\s+</g, "><");
-  const readings = new Set([textOf(markup), textOf(joined), textAsParsed(markup), textAsParsed(joined)]);
+  const readings = new Set([
+    textOf(markup),
+    textOf(joined),
+    textAsParsed(markup),
+    textAsParsed(joined),
+    textByAngle(markup),
+    textByAngle(joined),
+  ]);
   return [...readings].flatMap(decodedForms);
+}
+
+/**
+ * Removes every `<…>` span up to its first `>`, ignoring quotes, in one O(n) forward pass (35 r16 Claude, P2).
+ * Catches markers split by bogus comments (`</ a="x>`), malformed `=`/`"` placement (`<b ="x>`, `<a x=y="z>`),
+ * or quotes inside comments without ever rescanning past an unclosed `<`.
+ */
+function textByAngle(markup: string): string {
+  let out = "";
+  let copied = 0;
+  let open = markup.indexOf("<");
+  while (open !== -1) {
+    const close = markup.indexOf(">", open + 1);
+    if (close === -1) break;
+    out += markup.slice(copied, open);
+    copied = close + 1;
+    open = markup.indexOf("<", copied);
+  }
+  return out + markup.slice(copied);
 }
 
 /**
@@ -122,6 +148,20 @@ function textAsParsed(markup: string): string {
     if (open === -1) break;
     if (!TAG_START.test(markup.charAt(open + 1))) {
       from = open + 1;
+      continue;
+    }
+    if (markup.startsWith("<!--", open)) {
+      const end = markup.indexOf("-->", open + 4);
+      if (end === -1) break;
+      out += markup.slice(copied, open);
+      copied = from = end + 3;
+      continue;
+    }
+    if (markup.startsWith("<![CDATA[", open)) {
+      const end = markup.indexOf("]]>", open + 9);
+      if (end === -1) break;
+      out += markup.slice(copied, open);
+      copied = from = end + 3;
       continue;
     }
     if (nextGt !== -1 && nextGt <= open) nextGt = markup.indexOf(">", open + 1);
