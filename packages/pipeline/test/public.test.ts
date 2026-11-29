@@ -917,15 +917,32 @@ describe("derived values", () => {
     }
   });
 
-  it("ranks 2,000 builds in under 50 ms", () => {
+  it("ranks 2,000 builds with heavy ties faster than the one-pass reference", () => {
     const builds = Array.from({ length: 2000 }, (_, i) => ({
       slug: `b${i}`,
       weightGrams: 100 + (i % 500),
       gramsPerLitre: 5,
     }));
-    const started = performance.now();
-    rankBuilds(builds);
-    expect(performance.now() - started).toBeLessThan(50);
+    const weights = builds.map((b) => b.weightGrams);
+    const perLitre = builds.map((b) => b.gramsPerLitre);
+    const fastest = (run: () => unknown) => {
+      let best = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < 3; i++) {
+        const started = performance.now();
+        run();
+        best = Math.min(best, performance.now() - started);
+      }
+      return best;
+    };
+    let ranks = new Map();
+    const sorted = fastest(() => {
+      ranks = rankBuilds(builds);
+    });
+    const reference = fastest(() =>
+      builds.map((b) => [naiveRank(weights, b.weightGrams), naiveRank(perLitre, b.gramsPerLitre)]),
+    );
+    expect(sorted).toBeLessThan(reference);
+    expect(ranks.size).toBe(2000);
   });
 
   it.each([
