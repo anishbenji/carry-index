@@ -1,0 +1,68 @@
+// node test/state.test.mjs — how a check's result updates the per-airline state and the pending list (offline)
+import assert from 'node:assert/strict';
+import { recordResult, pendingEntry } from '../lib/state.mjs';
+
+const TODAY = '2026-11-29';
+const SRC = 'https://www.airline.example/baggage/cabin';
+const failedBefore = () => ({ last: '2026-11-20', fails: 3, repair: true, nextRetry: '2026-11-21', lastError: 'HTTP 403', kind: 'blocked',
+  ok: '2026-10-01', mode: 'static', url: SRC });
+const offSite = { verdict: 'CHANGED', offSite: true, url: 'https://baggage-guide.test/example-air', mode: 'static',
+  missing: ["page is not on the airline's own https site; check it by hand before accepting"], triples: [[55, 40, 20]], kg: [7], linear: [], quote: '55 x 40 x 20 cm',
+  errors: ['static: HTTP 404'] };
+
+const tests = {
+  'a confirming check clears the retry date, repair flag, last error and kind'() {
+    const st = failedBefore();
+    recordResult(st, { verdict: 'CONFIRMED', url: 'https://www.airline.example/en/cabin', mode: 'browser' }, TODAY);
+    assert.deepEqual(st, { last: TODAY, fails: 0, ok: TODAY, mode: 'browser', url: 'https://www.airline.example/en/cabin' });
+  },
+
+  'an on-site changed page also counts as a successful check'() {
+    const st = failedBefore();
+    recordResult(st, { verdict: 'CHANGED', url: SRC, mode: 'static', missing: ['carry-on weight 7'] }, TODAY);
+    for (const k of ['nextRetry', 'repair', 'lastError', 'kind']) assert.ok(!(k in st), k);
+    assert.equal(st.fails, 0); assert.equal(st.ok, TODAY);
+  },
+
+  'a failed check raises fails and backs off'() {
+    const st = { last: '2026-10-30', ok: '2026-10-30', url: SRC };
+    recordResult(st, { verdict: 'FAILED', errors: ['static: HTTP 404', 'browser: HTTP 404'] }, TODAY);
+    assert.deepEqual(st, { last: TODAY, ok: '2026-10-30', url: SRC, fails: 1, lastError: 'HTTP 404', kind: 'moved', nextRetry: '2026-11-30' });
+  },
+
+  'a page found off the airline\'s site counts as a failure for state'() {
+    const st = { last: '2026-10-30', ok: '2026-10-30', mode: 'static', url: SRC, fails: 1, nextRetry: '2026-11-28' };
+    recordResult(st, offSite, TODAY);
+    assert.equal(st.fails, 2);
+    assert.equal(st.nextRetry, '2026-12-01');
+    assert.match(st.lastError, /not on the airline's own https site: https:\/\/baggage-guide\.test\/example-air/);
+    assert.match(st.lastError, /HTTP 404/);
+    assert.equal(st.kind, 'moved');
+    assert.equal(st.ok, '2026-10-30', 'no check date for a page nothing verified');
+    assert.equal(st.url, SRC, 'the off-site page is not remembered');
+    assert.ok(!st.repair);
+  },
+
+  'off-site pages for three days send the airline to the repair queue'() {
+    const st = {};
+    for (const d of ['2026-11-27', '2026-11-28', TODAY]) recordResult(st, { ...offSite, errors: [] }, d);
+    assert.equal(st.fails, 3); assert.equal(st.repair, true); assert.ok(!('nextRetry' in st)); assert.equal(st.kind, 'other');
+  },
+
+  'the pending entry for an off-site page is marked off-site'() {
+    const a = { n: 'Example Air' };
+    assert.deepEqual(pendingEntry(a, offSite, TODAY), { name: 'Example Air', date: TODAY, url: offSite.url, missing: offSite.missing,
+      foundTriples: [[55, 40, 20]], foundKg: [7], foundLinear: [], context: '55 x 40 x 20 cm', offSite: true });
+    const onSite = pendingEntry(a, { verdict: 'CHANGED', url: SRC, missing: ['carry-on weight 7'], triples: [], kg: [8], linear: [], quote: 'q' }, TODAY);
+    assert.ok(!('offSite' in onSite));
+    assert.deepEqual(Object.keys(onSite), ['name', 'date', 'url', 'missing', 'foundTriples', 'foundKg', 'foundLinear', 'context']);
+  },
+};
+
+let failed = 0;
+for (const [name, t] of Object.entries(tests)) {
+  try { await t(); console.log(`ok   ${name}`); }
+  catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.message.split('\n').join('\n     ')}`); }
+}
+if (failed) { console.log(`state tests: ${failed} failed`); process.exit(1); }
+console.log('state tests: all passed');

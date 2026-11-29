@@ -2,9 +2,14 @@
 
    A page counts as a source only when it is served over https: from the same registrable site as
    the airline's recorded source (siteOf in lib/search.mjs), on a named host (no IP address,
-   no localhost, no port). Every route to a page is held to this: the recorded URL and its
-   redirects, the sitemap and the search fallback. A candidate or redirect target that fails it
-   is never requested and never verified: it becomes a pending result for review with apply.mjs.
+   no localhost, no port). When the recorded source is on a shared host that serves many
+   customers (SHARED_HOSTS, e.g. a help-desk service), only its exact hostname counts.
+   Every route to a page is held to this: the recorded URL and its redirects, the sitemap and the
+   search fallback. A page that fails it is never verified: it becomes a pending result for review
+   with apply.mjs. A candidate URL that fails it (sitemap entry, search hit) is never requested,
+   and neither is a redirect target in the static load mode. In the browser modes a server
+   redirect is followed by the browser itself, so a target off the site is requested once; the
+   checker then discards that page unread (nothing is clicked or extracted) and sends it to pending.
 
    The fetch function is injectable so the tests can feed canned responses (no network). */
 import { extract, compare } from './extract.mjs';
@@ -12,6 +17,13 @@ import { siteOf } from './search.mjs';
 
 export const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const MAX_REDIRECTS = 10;
+// Hosts whose subdomains belong to different customers: a source on one of these must match exactly.
+export const SHARED_HOSTS = ['freshdesk.com', 'zendesk.com', 'helpscoutdocs.com', 'github.io', 'gitbook.io', 'notion.site',
+  'atlassian.net', 'intercom.help', 'helpjuice.com', 'document360.io', 'readme.io', 'my.site.com', 'force.com',
+  'sharepoint.com', 'blogspot.com', 'wordpress.com', 'wixsite.com', 'webflow.io', 'netlify.app', 'vercel.app',
+  'pages.dev', 'herokuapp.com', 'azurewebsites.net', 'cloudfront.net', 'amazonaws.com', 'hubspotpagebuilder.com'];
+const bare = h => h.replace(/^www\d?\./, '');
+const onShared = h => SHARED_HOSTS.some(s => h === s || h.endsWith('.' + s));
 
 export function ownPage(url, source) {
   let u;
@@ -19,7 +31,21 @@ export function ownPage(url, source) {
   if (u.protocol !== 'https:' || u.port || u.username || u.password) return false;
   const h = u.hostname;
   if (!h.includes('.') || h.endsWith('.') || h.startsWith('[') || /^[\d.]+$/.test(h) || /(^|\.)localhost$/.test(h)) return false;
-  try { return siteOf(url) === siteOf(source); } catch { return false; }
+  try {
+    const src = bare(new URL(source).hostname);
+    if (onShared(src) || onShared(bare(h))) return bare(h) === src;
+    return siteOf(url) === siteOf(source);
+  } catch { return false; }
+}
+
+/* The source apply.mjs records when the owner accepts a pending entry. A page found off the
+   airline's site is never used: it needs an explicit src=. Whatever is recorded must pass
+   ownPage against the airline's source, unless the owner forces it. */
+export function acceptSource({ entry, air, src, force = false }) {
+  if (entry?.offSite && !src) throw new Error(`the page found for ${air.n} is not on its own https site (${entry.url}): give src=<the airline's own page you checked>`);
+  const source = src || (entry && !entry.offSite && entry.url) || air.src;
+  if (!force && !ownPage(source, air.src)) throw new Error(`${source} is not on the airline's own https site (recorded source ${air.src}); give src=<the airline's own page>, or pass --force to record it anyway`);
+  return source;
 }
 
 /* fetch() that follows redirects only while they stay on the airline's own site. Returns

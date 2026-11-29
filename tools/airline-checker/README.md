@@ -25,11 +25,21 @@ then runs the first batch.
 A confirmed check also records which unit systems the airline prints, from the same page text (see Units below).
 
 Only a page served over https from the airline's own site (the same site as its recorded source, `lib/sources.mjs`)
-can confirm. A redirect, sitemap entry or search hit that points anywhere else (another site, `http:`, an IP address,
-localhost) is not requested; it goes to pending as "not on the airline's own https site" for a hand check.
+can confirm. When the recorded source is on a shared host such as a help-desk service (`freshdesk.com`,
+`zendesk.com` and the others in `SHARED_HOSTS`), only that exact hostname counts. A page anywhere else (another site,
+`http:`, an IP address, localhost) is never verified: it goes to pending marked "not on the airline's own https site"
+for a hand check, and for the airline's state it counts as a failed day (back-off, then the repair queue).
+A sitemap entry or search hit off the site is not requested at all, and neither is a redirect target off the site
+in the plain-fetch mode. In the browser modes the browser follows a server redirect itself, so a target off the
+site is requested once; the checker then discards that page unread (nothing clicked, nothing extracted).
 
 Changes are not applied automatically: pages list many sizes (checked bags, other cabins, infants),
 and a wrong guess would publish a false limit. Approving takes one command.
+
+Accepting records the source as `src=` if given, else the pending page, else the airline's recorded source, and that
+source must be on the airline's own https site. A pending entry found off the site is never used as the source or
+the quote: find the figures on the airline's own page and accept with `src=<that page>` (and `quote="..."`).
+`--force` records a `src` that fails the test, for when the airline really has moved to a new site.
 
 ## Units
 
@@ -91,10 +101,11 @@ node check.mjs --all               # everything (slow, ~170 pages)
 node check.mjs --redo              # re-check every failing, stopped or pending airline now
 node apply.mjs                     # list pending changes with page text
 node apply.mjs accept "IndiGo" co=55x35x25 cokg=7 pikg=3     # keys: co pi col pil cokg pikg ckg pius pino
+node apply.mjs accept "IndiGo" src=<its own page> quote="..."   # an entry found off the airline's site
 node apply.mjs dismiss "IndiGo"    # checker misread the page
 node units.mjs --dry               # what the units backfill would fill from stored quotes (--list: per airline)
 node units.mjs                     # fill units from stored quotes, then rebuild airlines.json
-npm test                           # extraction, units, search-helper and source tests, offline
+npm test                           # extraction, units, search-helper, source and state tests, offline
 ```
 
 Then rebuild the page: `python3 design/build/build_v18.py` (or the next version's build script).
@@ -103,6 +114,7 @@ Then rebuild the page: `python3 design/build/build_v18.py` (or the next version'
 
 - `check.mjs` the job · `lib/extract.mjs` number finding and comparison · `apply.mjs` approvals
 - `lib/sources.mjs` which pages count as the airline's own, static loading and sitemap discovery that stay on its site
+- `lib/state.mjs` how a result updates `state/state.json` and the pending entry it writes
 - `lib/units.mjs` which unit systems a page prints · `units.mjs` units backfill from stored quotes
 - `adapters/` per-site loaders for awkward pages
 - `state/state.json` last check, working method and URL, failures per airline

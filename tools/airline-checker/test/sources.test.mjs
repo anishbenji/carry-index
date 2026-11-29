@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 // the search fallback reads its keys when it loads: give it test keys, so a local search.config.json is never used
 process.env.GOOGLE_CSE_KEY = 'test-key';
 process.env.GOOGLE_CSE_CX = 'test-cx';
-const { ownPage, loadStatic, rediscover, tryPage } = await import('../lib/sources.mjs');
+const { ownPage, loadStatic, rediscover, tryPage, acceptSource } = await import('../lib/sources.mjs');
 const { searchPages } = await import('../lib/search.mjs');
 
 // synthetic airline on a reserved test domain
@@ -51,6 +51,35 @@ const tests = {
       'https://evilairline.example/x', 'https://192.168.1.10/cabin-baggage', 'https://[::1]/x', 'https://localhost/x',
       'https://www.airline.example:8443/x', 'file:///etc/hosts', 'not a url'])
       assert.equal(ownPage(u, SRC), false, u);
+  },
+
+  'own page: on a shared help-desk host only the airline\'s own tenant counts'() {
+    const LION = 'https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/70000464473-ketentuan-bagasi-kabin';   // recorded source
+    assert.ok(ownPage(LION, LION));
+    assert.ok(ownPage('https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/1-other-article', LION));
+    assert.ok(ownPage('https://www.lionairgroupsupport.freshdesk.com/en/support/x', LION), 'a leading www. is ignored');
+    for (const u of ['https://another-tenant.freshdesk.com/en/support/solutions/articles/1', 'https://freshdesk.com/en/x',
+      'https://sub.lionairgroupsupport.freshdesk.com/x'])
+      assert.equal(ownPage(u, LION), false, u);
+    for (const [src, other] of [['https://airline.zendesk.com/hc/en-us/articles/1', 'https://other.zendesk.com/hc/en-us/articles/1'],
+      ['https://airline.helpscoutdocs.com/article/1', 'https://other.helpscoutdocs.com/article/1'],
+      ['https://airline.github.io/baggage', 'https://other.github.io/baggage']])
+      assert.equal(ownPage(other, src), false, `${other} against ${src}`);
+  },
+
+  'accept: an off-site pending entry needs an explicit src on the airline\'s own site'() {
+    const air = { n: 'Example Air', src: SRC };
+    const off = { name: 'Example Air', url: 'https://baggage-guide.test/example-air', offSite: true };
+    assert.throws(() => acceptSource({ entry: off, air }), /src=/);
+    assert.equal(acceptSource({ entry: off, air, src: 'https://www.airline.example/en/cabin' }), 'https://www.airline.example/en/cabin');
+    assert.throws(() => acceptSource({ entry: off, air, src: off.url }), /--force/);
+    assert.equal(acceptSource({ entry: off, air, src: off.url, force: true }), off.url, 'the owner can force it');
+    // an on-site pending entry keeps its page as the source; no entry falls back to the recorded source
+    assert.equal(acceptSource({ entry: { url: 'https://www.airline.example/new' }, air }), 'https://www.airline.example/new');
+    assert.equal(acceptSource({ air }), SRC);
+    // any src, and an unmarked entry written before off-site pages were marked, gets the same own-site test
+    assert.throws(() => acceptSource({ air, src: 'http://www.airline.example/cabin' }), /--force/);
+    assert.throws(() => acceptSource({ entry: { url: 'https://baggage-guide.test/x' }, air }), /--force/);
   },
 
   async 'on-site https page that confirms ends verified'() {

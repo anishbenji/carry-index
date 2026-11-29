@@ -29,6 +29,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { searchPages, searchConfigured, siteOf, googleLink } from './lib/search.mjs';
 import { UA, ownPage, blocked, loadStatic, rediscover, tryPage } from './lib/sources.mjs';
+import { recordResult, pendingEntry, isBlockedError } from './lib/state.mjs';
 
 // loaded on its own, so a fault in the units code can never stop a check (see lib/units.mjs)
 const units = await import('./lib/units.mjs').catch(e => { console.error('units code not loaded:', e.message); return null; });
@@ -44,7 +45,6 @@ const DRY = args.includes('--dry'), ALL = args.includes('--all');
 const ONLY = args.flatMap((a, i) => a === '--only' ? [args[i + 1]] : []);
 const REDO = args.includes('--redo') || args.includes('--redo-all');   // re-check every failing, repair-queued or pending airline now
 const MODES = ['static', 'browser', 'browser-open', 'mobile'];
-const BACKOFF_DAYS = [1, 2, 4, 7];
 const MAX_SEARCHES = 20;   // per run; free search-API tiers allow ~100 a day
 let searches = 0;
 
@@ -52,7 +52,6 @@ const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); }
 const writeJ = (f, v) => { if (DRY) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 1)); };
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const days = (a, b) => (new Date(b) - new Date(a)) / 864e5;
-const addDays = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const addDaysFrom = (d, n) => new Date(new Date(d).getTime() + n * 864e5).toISOString().slice(0, 10);
 
 const airlines = readJ(path.join(DATA, 'airlines.json'), []);
@@ -178,7 +177,7 @@ async function checkOne(a) {
   if (!res) for (const u of await rediscover(urls[0], a.src)) { res = await tryUrl(u, ['static', 'browser-open']); if (res) break; }
   // last resort, as done by hand: search for the airline's own page. Not for sites that block
   // automated visits (a found page on the same site would be refused too).
-  const isBlocked = errors.some(e => /blocked automated|refused the connection|HTTP (401|403|406|429)\b/.test(e));
+  const isBlocked = errors.some(isBlockedError);
   if (!res && !isBlocked && searchConfigured() && searches < MAX_SEARCHES) {
     searches++;
     try {
@@ -189,7 +188,7 @@ async function checkOne(a) {
       }
     } catch (e) { errors.push(`search: ${e.message.slice(0, 120)}`); }
   }
-  return res || held || { verdict: 'FAILED', errors };
+  return res || (held && { ...held, errors }) || { verdict: 'FAILED', errors };
 }
 
 /* ---------- run ---------- */
@@ -199,19 +198,8 @@ const log = [];
 for (const a of batch) {
   const st = state.airlines[a.n] ||= {};
   const r = await checkOne(a);
-  st.last = today;
-  if (r.verdict === 'FAILED') {
-    st.fails = (st.fails || 0) + 1;
-    st.lastError = [...new Set(r.errors.map(e => e.replace(/^[\w-]+: /, '')))].slice(0, 4).join(' | ');
-    st.kind = /blocked automated|refused the connection|HTTP (401|403|406|429)\b/.test(st.lastError) ? 'blocked' : /PDF/.test(st.lastError) ? 'pdf'
-      : /does not resolve/.test(st.lastError) ? 'gone' : /HTTP 404|HTTP 410/.test(st.lastError) ? 'moved'
-      : /no sizes found/.test(st.lastError) ? 'unread' : 'other';
-    if (st.fails >= 3 || ['blocked', 'pdf', 'gone'].includes(st.kind)) { st.repair = true; delete st.nextRetry; }   // retrying won't help these
-    else st.nextRetry = addDays(BACKOFF_DAYS[st.fails - 1]);
-  } else {
-    Object.assign(st, { fails: 0, ok: today, mode: r.mode, url: r.offSite ? st.url : r.url });   // an off-site page is never remembered as the airline's delete st.nextRetry; delete st.repair; delete st.lastError; delete st.kind;
-    clearSnaps(a);
-  }
+  recordResult(st, r, today);   // an off-site page counts as a failure here, and is written to pending below
+  if (r.verdict !== 'FAILED' && !r.offSite) clearSnaps(a);
   if (r.verdict === 'CONFIRMED') {
     const rec = { name: a.n, region: a.r, carryOn: { dims_cm: a.co.d, linear_cm: a.co.l, weight_kg: a.co.kg },
       personal: { dims_cm: a.pi.d, linear_cm: a.pi.l, weight_kg: a.pi.kg, underSeatOnly: a.pi.us, allowed: !a.pi.no },
@@ -228,7 +216,7 @@ for (const a of batch) {
   }
   if (r.verdict === 'CHANGED') {
     const i = pending.findIndex(p => p.name === a.n);
-    const p = { name: a.n, date: today, url: r.url, missing: r.missing, foundTriples: r.triples, foundKg: r.kg, foundLinear: r.linear, context: r.quote };
+    const p = pendingEntry(a, r, today);
     if (i >= 0) pending[i] = p; else pending.push(p);
   }
   log.push(`${r.verdict.padEnd(9)} ${a.n}${r.via ? ` (page found by search: ${r.url})` : ''}${r.offSite ? ` (off the airline's site: ${r.url})` : ''}${r.verdict === 'FAILED' ? '  ' + st.lastError : r.verdict === 'CHANGED' ? '  missing: ' + r.missing.join(', ') : ''}${r.unitsError ? '  (units not read: ' + r.unitsError + ')' : ''}`);
