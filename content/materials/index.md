@@ -51,7 +51,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 18. [DSM — Dyneema SK75 technical brochure (hosted by Pelican Rope)](https://pelicanrope.com/content/PDFs/DyneemaSK75_Tech_Sheet.pdf) — undated
 19. [Swicofil — Yarn numbering systems](https://www.swicofil.com/commerce/basic-information/yarn-manual/yarn-numbering-systems)
 20. [ASTM D861 — tex system for yarn numbering (abstract)](https://store.astm.org/d0861-07r24e02.html)
-21. [Dictionary.com — denier](https://www.dictionary.com/browse/denier?s=t)
+21. [Dictionary.com — denier](https://www.dictionary.com/browse/denier)
 22. [Etymonline — denier](https://www.etymonline.com/word/denier)
 23. [The Metric Maven — The Nylon Curtain (quoting Dale, The Metric Failure, 1904)](https://themetricmaven.com/the-nylon-curtain-made-elsewhere/)
 24. [MiniFIBERS — Fiber measurement conversions](https://www.minifibers.com/fiber-measurement-conversions)

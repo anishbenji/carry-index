@@ -282,12 +282,16 @@ describe("figures", () => {
   });
 
   it.each([
-    ["a path", "!figure figures/a | Alt | Caption", /line 2: figure "figures\/a" is not a base name/],
-    ["a parent path", "!figure ../a | Alt | Caption", /line 2: figure "\.\.\/a" is not a base name/],
-    ["a URL", "!figure https://a.example/a.svg | Alt | Caption", /line 2: figure "https:\/\/a\.example\/a\.svg"/],
-    ["a file extension", "!figure a.svg | Alt | Caption", /line 2: figure "a\.svg" is not a base name/],
-    ["upper case", "!figure A | Alt | Caption", /line 2: figure "A" is not a base name/],
-    ["no name", "!figure | Alt | Caption", /line 2: figure "" is not a base name/],
+    ["a path", "!figure figures/a | Alt | Caption", /line 2: a figure name of 9 characters is not a base name/],
+    ["a parent path", "!figure ../a | Alt | Caption", /line 2: a figure name of 4 characters is not a base name/],
+    [
+      "a URL",
+      "!figure https://a.example/a.svg | Alt | Caption",
+      /line 2: a figure name of 23 characters is not a base name/,
+    ],
+    ["a file extension", "!figure a.svg | Alt | Caption", /line 2: a figure name of 5 characters is not a base name/],
+    ["upper case", "!figure A | Alt | Caption", /line 2: a figure name of 1 character is not a base name/],
+    ["no name", "!figure | Alt | Caption", /line 2: a figure name of 0 characters is not a base name/],
     ["no alternative text", "!figure a | | Caption", /line 2: figure a has no alternative text/],
     ["no caption", "!figure a | Alt", /line 2: a figure is/],
     ["an empty caption", "!figure a | Alt |  ", /line 2: figure a has no caption/],
@@ -298,5 +302,172 @@ describe("figures", () => {
     ["a keyword run on", "!figures a | Alt | Caption", /line 2: unsupported construct/],
   ])("stops on %s, naming the line", (_case, line, error) => {
     expect(() => parseMarkdown(`Text.\n${line}`)).toThrow(error);
+  });
+});
+
+describe("parseInline, the public URL rule for external links (35 r12, P1)", () => {
+  const link = (href: string) => [{ kind: "link", href, content: [{ kind: "text", text: "x" }] }];
+
+  it("keeps an https: link to a public host, with a path, in any host case", () => {
+    for (const href of [
+      "https://a.example/doc",
+      "https://www.a.example",
+      "https://Protolabs.com/x",
+      "https://x.co.uk/",
+    ]) {
+      expect(parseInline(`[x](${href})`), href).toEqual(link(href));
+    }
+  });
+
+  it.each([
+    ["a signed query", "https://a.example/doc?X-Amz-Signature=deadbeef"],
+    ["an empty query", "https://a.example/doc?"],
+    ["a fragment", "https://a.example/doc#access_token=abc"],
+    ["an empty fragment", "https://a.example/doc#"],
+    ["credentials", "https://secret:@a.example/doc"],
+    ["a user name", "https://user@a.example/doc"],
+    ["a port", "https://a.example:8443/doc"],
+    ["the default port", "https://a.example:443/doc"],
+    ["an IPv4 literal", "https://127.0.0.1/doc"],
+    ["an IPv4 literal in hex", "https://0x7f.0.0.1/doc"],
+    ["an IPv6 literal", "https://[::1]/doc"],
+    ["a bare host name", "https://intranet/doc"],
+    ["localhost", "https://localhost/doc"],
+    ["a .localhost name", "https://app.localhost/doc"],
+    ["an .invalid name", "https://a.invalid/doc"],
+    ["a .local name", "https://printer.local/doc"],
+    ["a trailing dot", "https://a.example./doc"],
+    ["a numeric top-level label", "https://a.123/doc"],
+    ["a non-ASCII host", "https://exämple.com/doc"],
+    ["a percent-encoded host", "https://%61.example/doc"],
+  ])("refuses %s", (_case, href) => {
+    expect(() => parseInline(`[x](${href})`)).toThrow(/link/);
+  });
+
+  it("keeps only a listed host's listed parameter, in its exact case and form", () => {
+    for (const href of [
+      "https://www.youtube.com/watch?v=AbCdEfGhI_-",
+      "https://youtube.com/watch?v=AbCdEfGhI_-",
+      "https://m.youtube.com/watch?v=AbCdEfGhI_-",
+      "https://WWW.YouTube.com/watch?v=AbCdEfGhI_-",
+      "https://cdn.shopify.com/s/files/1/a.pdf?v=1700000000",
+      "https://www.hyosungtextile.com/en/product/view?type=nylon",
+      "https://www.gearpatrol.com/?p=123",
+      "https://www.carryology.com/?p=4567",
+      "https://www.heddels.com/?p=89",
+      "https://www.testextextile.com/?p=1",
+      "https://www.pointseast.com/?p=42",
+    ]) {
+      expect(parseInline(`[x](${href})`), href).toEqual(link(href));
+    }
+  });
+
+  it.each([
+    ["a wrong-case parameter name", "https://www.youtube.com/watch?V=AbCdEfGhI_-"],
+    ["a wrong-case post id", "https://www.carryology.com/?P=4567"],
+    ["a value of the wrong form", "https://www.youtube.com/watch?v=short"],
+    ["a second parameter", "https://www.youtube.com/watch?v=AbCdEfGhI_-&t=10"],
+    ["another host's parameter", "https://a.example/watch?v=AbCdEfGhI_-"],
+    ["a listed parameter with another value", "https://www.hyosungtextile.com/en/product/view?type=polyester"],
+    ["a listed host's other parameter", "https://www.gearpatrol.com/?s=t"],
+  ])("refuses %s", (_case, href) => {
+    expect(() => parseInline(`[x](${href})`)).toThrow(/link/);
+  });
+
+  it("refuses a query on a same-site link, and keeps a path with an anchor", () => {
+    for (const href of ["/fabrics/ultra?token=secret", "ultra?x", "?a=1", "/fabrics?"]) {
+      expect(() => parseInline(`[x](${href})`), href).toThrow(/link/);
+    }
+    expect(parseInline("[x](/fabrics/ultra#build)")).toEqual(link("/fabrics/ultra#build"));
+  });
+});
+
+describe("parseMarkdown's messages never quote the text (35 r12, P1)", () => {
+  const CANARY = "CJ-CANARY-r12";
+  const messageOf = (run: () => unknown): string => {
+    try {
+      run();
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+    return "no error";
+  };
+
+  it.each([
+    [
+      "a bad link",
+      `Text and [x](https://a.example/${CANARY}?token=1).`,
+      /^markdown line 3: a link target of 39 characters/,
+    ],
+    ["an unclosed link", `Text [x](https://a.example/${CANARY}`, /^markdown line 3: a link target is not closed/],
+    ["an image", `Text ![${CANARY}](https://a.example/i.png)`, /^markdown line 3: unsupported construct: an image/],
+    ["a bad source reference", `Text [^${CANARY}]`, /^markdown line 3: a source reference is not a positive number/],
+    ["a bad figure name", `!figure ${CANARY}/x | Alt | Caption`, /^markdown line 3: a figure name of 15 characters/],
+    ["a misspelt figure", `!Figure ${CANARY} | Alt | Caption`, /^markdown line 3: unsupported construct$/],
+    ["an unknown block", `<div>${CANARY}</div>`, /^markdown line 3: unsupported construct$/],
+    ["a bad heading id", `## Title {#${CANARY}}`, /^markdown line 3: a heading id of 13 characters is not kebab-case$/],
+    ["a link in a table cell", `| a |\n| --- |\n| [x](${CANARY}?q) |`, /^markdown line 5: a link target of 15/],
+    ["a link in a list item", `- one\n- [x](${CANARY}?q)`, /^markdown line 4: a link target of 15/],
+  ])("names only the line and the kind for %s", (_case, line, expected) => {
+    const message = messageOf(() => parseMarkdown(`# Title\n\n${line}\n`));
+    expect(message).toMatch(expected);
+    expect(message).not.toContain(CANARY);
+  });
+
+  it("quotes no text from parseInline either", () => {
+    for (const text of [`[x](${CANARY}?q)`, `![${CANARY}](x)`, `[^${CANARY}]`, `[x](https://a.example/${CANARY}`]) {
+      const message = messageOf(() => parseInline(text));
+      expect(message).toMatch(/^markdown: /);
+      expect(message).not.toContain(CANARY);
+    }
+  });
+});
+
+describe("parseInline runs in linear time under the 1 MB cap (35 r12, P2)", () => {
+  const timed = (text: string) => {
+    const start = performance.now();
+    const out = parseInline(text);
+    return { out, ms: performance.now() - start };
+  };
+
+  it("reads 400,000 unclosed link openers as text", () => {
+    const text = "[a".repeat(400_000);
+    const { out, ms } = timed(text);
+    expect(out).toEqual([{ kind: "text", text }]);
+    expect(ms).toBeLessThan(500);
+  });
+
+  it("reads 400,000 openers before one link without rescanning its label", () => {
+    const head = "[a".repeat(400_000);
+    const { out, ms } = timed(`${head}](x)`);
+    expect(out).toEqual([
+      { kind: "text", text: head.slice(0, -2) },
+      { kind: "link", href: "x", content: [{ kind: "text", text: "a" }] },
+    ]);
+    expect(ms).toBeLessThan(500);
+  });
+
+  it("reads 200,000 adjacent source references as one group", () => {
+    const { out, ms } = timed("[^1]".repeat(200_000));
+    expect(out).toEqual([{ kind: "refs", numbers: new Array(200_000).fill(1) }]);
+    expect(ms).toBeLessThan(500);
+  });
+
+  it("reads an underscore opener before a long snake_case run as text", () => {
+    const text = ` _a${"_b".repeat(50_000)}`;
+    const { out, ms } = timed(text);
+    expect(out).toEqual([{ kind: "text", text }]);
+    expect(ms).toBeLessThan(500);
+  });
+
+  it("reads 200,000 code spans", () => {
+    const { out, ms } = timed("`a`a".repeat(100_000));
+    expect(out).toEqual(
+      Array.from({ length: 100_000 }, () => [
+        { kind: "code", text: "a" },
+        { kind: "text", text: "a" },
+      ]).flat(),
+    );
+    expect(ms).toBeLessThan(500);
   });
 });

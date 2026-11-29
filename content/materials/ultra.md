@@ -55,7 +55,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 22. [DSM — Dyneema SK75 technical brochure (hosted by Pelican Rope)](https://pelicanrope.com/content/PDFs/DyneemaSK75_Tech_Sheet.pdf) — undated
 23. [Avient — Techtextil 2026 release](https://www.avient.com/es/node/25920) — 15 Apr 2026
 24. [Solstice Advanced Materials — Spectra fibers](https://www.solstice.com/us/en/products/spectra-fibers)
-25. [Backpacker — Is Ultra the new Dyneema?](https://www.backpacker.com/gear/is-ultra-the-new-dyneema/?scope=anon) — 25 Apr 2022
+25. [Backpacker — Is Ultra the new Dyneema?](https://www.backpacker.com/gear/is-ultra-the-new-dyneema/) — 25 Apr 2022
 26. [Carryology — Challenge Sailcloth: the dawn of Ultra fabrics](https://www.carryology.com/materials/challenge-sailcloth-the-dawn-of-ultra-fabrics/) — 2 Nov 2022
 27. [Dyneema — Fabric Finder guide](https://www.dyneema.com/design-with-dyneema/fabric-finder-guide)
 28. [Challenge Outdoor — UltraGrid](https://www.challenge-outdoor.com/ultra-grid) — undated

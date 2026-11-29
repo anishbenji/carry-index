@@ -226,7 +226,7 @@ describe("figures in an article", () => {
   it("stops on a malformed figure line, naming the article file and line", () => {
     const dir = contentDirWith(WITH_FIGURES.replace("!figure two", "!figure ../two"), { one: FIGURE("One") });
     expect(() => loadContent(dir)).toThrow(
-      /articles\/ultra\.md: markdown line 13: figure "\.\.\/two" is not a base name/,
+      /articles\/ultra\.md: markdown line 13: a figure name of 6 characters is not a base name/,
     );
   });
 
