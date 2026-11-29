@@ -1,7 +1,55 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cleanDrawing, loadDrawings, viewBoxSize } from "../build/drawings.ts";
-import { DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { cleanDrawing, compactDrawing, loadDrawings, relativePathData, viewBoxSize } from "../build/drawings.ts";
+import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
+
+const REPO = new URL("../../../", import.meta.url).pathname;
+
+/**
+ * The absolute points of SVG path data, one entry per command with its letter upper-cased: M, L and Q in absolute
+ * or relative form (implicit repeats included), and Z, which returns to the subpath's start. Kept separate from the
+ * build's converter so the two cannot share a mistake.
+ */
+function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
+  const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
+  const out: Array<{ cmd: string; pts: number[] }> = [];
+  let x = 0;
+  let y = 0;
+  let startX = 0;
+  let startY = 0;
+  let cmd = "";
+  let i = 0;
+  while (i < tokens.length) {
+    const token = tokens[i] ?? "";
+    if (/[A-Za-z]/.test(token)) {
+      cmd = token;
+      i++;
+      if (cmd === "Z" || cmd === "z") {
+        out.push({ cmd: "Z", pts: [] });
+        x = startX;
+        y = startY;
+        continue;
+      }
+    } else if (cmd === "M") cmd = "L";
+    else if (cmd === "m") cmd = "l";
+    const rel = cmd === cmd.toLowerCase();
+    const count = cmd.toUpperCase() === "Q" ? 4 : 2;
+    const args = tokens.slice(i, i + count).map(Number);
+    i += count;
+    const pts = args.map((v, k) => (rel ? v + (k % 2 === 0 ? x : y) : v));
+    out.push({ cmd: cmd.toUpperCase(), pts });
+    x = pts[count - 2] ?? x;
+    y = pts[count - 1] ?? y;
+    if (cmd === "M" || cmd === "m") {
+      startX = x;
+      startY = y;
+    }
+  }
+  return out;
+}
+
+const pathData = (svg: string): string[] => [...svg.matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map((m) => m[1] ?? "");
 
 describe("cleanDrawing", () => {
   it("drops the metadata element and its namespace, keeping the drawing", () => {
@@ -27,8 +75,103 @@ describe("cleanDrawing", () => {
       '<svg viewBox="0 0 1 1"><image href="https://example.com/a.png"/></svg>',
       '<svg viewBox="0 0 1 1"><use href="other.svg#a"/></svg>',
       '<svg viewBox="0 0 1 1"><rect style="fill:url(other.svg#p)"/></svg>',
+      '<svg viewBox="0 0 1 1"><svg:script>x()</svg:script></svg>',
     ]) {
       expect(() => cleanDrawing(bad), bad).toThrow(/drawing/);
+    }
+  });
+
+  it("refuses SVG animation, which can change what the drawing shows after it is checked", () => {
+    for (const bad of [
+      '<svg viewBox="0 0 1 1"><rect><animate attributeName="x" to="5"/></rect></svg>',
+      '<svg viewBox="0 0 1 1"><rect><set attributeName="fill" to="red"/></rect></svg>',
+      '<svg viewBox="0 0 1 1"><rect><animateTransform attributeName="transform" type="scale"/></rect></svg>',
+      '<svg viewBox="0 0 1 1"><rect><animateMotion path="M0 0L1 1"/></rect></svg>',
+      '<svg viewBox="0 0 1 1"><rect><ANIMATE attributeName="x"/></rect></svg>',
+      '<svg viewBox="0 0 1 1"><rect><svg:set attributeName="x"/></rect></svg>',
+    ]) {
+      expect(() => cleanDrawing(bad), bad).toThrow(/not a plain drawing: .*animation/);
+    }
+  });
+
+  it("refuses a CSS @import in a <style>, however it is spelled", () => {
+    for (const bad of [
+      '<svg viewBox="0 0 1 1"><style>@import "other.css";</style></svg>',
+      '<svg viewBox="0 0 1 1"><style type="text/css">@IMPORT url(other.css);</style></svg>',
+      '<svg viewBox="0 0 1 1"><style><![CDATA[ @import "a.css"; ]]></style></svg>',
+      '<svg viewBox="0 0 1 1"><style>&#64;import "other.css";</style></svg>',
+      '<svg viewBox="0 0 1 1"><style>&#x40;import "other.css";</style></svg>',
+      '<svg viewBox="0 0 1 1"><style>@\\69mport "other.css";</style></svg>',
+      '<svg viewBox="0 0 1 1"><style>@im\\port "other.css";</style></svg>',
+      '<svg viewBox="0 0 1 1"><svg:style>@import "other.css";</svg:style></svg>',
+    ]) {
+      expect(() => cleanDrawing(bad), bad).toThrow(/not a plain drawing: .*@import/);
+    }
+  });
+
+  it("keeps a <style> that imports nothing", () => {
+    const svg = '<svg viewBox="0 0 1 1"><style>.a{fill:#111}</style><path class="a" d="M0 0"/></svg>';
+    expect(cleanDrawing(svg)).toBe(svg);
+  });
+});
+
+describe("relativePathData", () => {
+  it("rewrites moveto, its implicit lines, closepath, lineto and quadratic curves as relative commands", () => {
+    expect(relativePathData("M10.0,20.0 15.5,20.0 15.5,25.0Z  M30.0,20.0 31.0,21.0Z")).toBe(
+      "m10 20 5.5 0 0 5zm20 0 1 1z",
+    );
+    expect(relativePathData("M5.0,5.0 Q5.0,1.0 9.0,1.0 L20.0,1.0 Q24.0,1.0 24.0,5.0 Z")).toBe(
+      "m5 5q0-4 4-4l11 0q4 0 4 4z",
+    );
+  });
+
+  it("writes negative and fractional steps compactly, without losing a tenth", () => {
+    expect(relativePathData("M100.5,100.5 100.0,99.9 99.4,100.0Z")).toBe("m100.5 100.5-.5-.6-.6.1z");
+  });
+
+  it("leaves path data it does not handle untouched", () => {
+    for (const d of [
+      "M0,0 C1,1 2,2 3,3",
+      "M0,0 H10 V10 Z",
+      "M0,0 A5,5 0 0 1 10,10",
+      "m0,0 1,1z",
+      "M0.25,0 1,1Z",
+      "M1e2,0 1,1Z",
+      "M0,0 1Z",
+      "M0,0 Q1,1 2Z",
+      "L1,1 2,2",
+      "M0,0 1,1 Z3",
+      "M0,0 #1,1",
+      "",
+    ]) {
+      expect(relativePathData(d), d).toBe(d);
+    }
+  });
+});
+
+describe("compactDrawing", () => {
+  it("changes only the path data of every committed drawing, recovering each absolute point within 0.05", () => {
+    for (const code of Object.values(DRAWINGS)) {
+      for (const view of VIEWS) {
+        const file = drawingFile(code, view);
+        const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+        const after = compactDrawing(before);
+        const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
+        expect(strip(after), file).toBe(strip(before));
+        const [inputs, outputs] = [pathData(before), pathData(after)];
+        expect(outputs.length, file).toBe(inputs.length);
+        for (const [k, d] of inputs.entries()) {
+          const want = absolutePoints(d);
+          const got = absolutePoints(outputs[k] ?? "");
+          expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
+          const worst = Math.max(
+            0,
+            ...want.flatMap((c, n) => c.pts.map((v, m) => Math.abs(v - (got[n]?.pts[m] ?? NaN)))),
+          );
+          expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
+        }
+        expect(after.length, file).toBeLessThan(before.length * 0.7);
+      }
     }
   });
 });
@@ -48,8 +191,7 @@ describe("viewBoxSize", () => {
 
 describe("loadDrawings", () => {
   it("loads the front and side views of every mapped bag from the repository, cleaned, with their sizes", () => {
-    const repo = new URL("../../../", import.meta.url).pathname;
-    const { sets, files } = loadDrawings(repo);
+    const { sets, files } = loadDrawings(REPO);
     expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
@@ -62,6 +204,7 @@ describe("loadDrawings", () => {
       expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
       expect(text.startsWith("<svg")).toBe(true);
       expect(text).not.toMatch(/<metadata|c2pa/);
+      expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
     }
   });
 });
