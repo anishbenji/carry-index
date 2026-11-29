@@ -132,7 +132,15 @@ export async function sealedTag(siteDir: string): Promise<string> {
  */
 export function writeGraphReport(siteDir: string): void {
   const outputs = listEntries(siteDir)
-    .filter((e) => e.kind === "file" && (e.path.startsWith("assets/") || e.path.endsWith(".html")))
+    // As the build's report lists them: bundled assets, pages, and the drawings and figures it emits (35 r8).
+    .filter(
+      (e) =>
+        e.kind === "file" &&
+        (e.path.startsWith("assets/") ||
+          e.path.endsWith(".html") ||
+          e.path.startsWith("drawings/") ||
+          e.path.startsWith("fabrics/figures/")),
+    )
     .map((e) => ({
       path: e.path,
       sha256: createHash("sha256")

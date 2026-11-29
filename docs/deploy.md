@@ -65,7 +65,9 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
 
    with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in that step's `env:` only. The gate seals and scans
    the folder again, then checks the build-graph report beside it (`public-site.module-graph.json`): it must be
-   there, list every bundled `assets/` file with the same SHA-256 as the sealed copy, and name no private module.
+   there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
+   the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
+   and name no private module.
    It then runs the dry run (`wrangler deploy --dry-run` must print exactly "No bindings found."), then
    **uploads, verifies, then promotes**, so an unchecked version never serves traffic:
    1. reads the active deployment (the version to return to), and stops unless preview URLs are off
