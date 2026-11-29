@@ -13,7 +13,9 @@ import { PUBLIC_SITE } from "../src/workers.ts";
 import type { TempDir } from "./helpers.ts";
 import { listFiles, MINIMAL_PAGE, minimalSite, PR8_EXTERNAL, PR8_INLINE, sha256, tempDir } from "./helpers.ts";
 
-const REVIEWED_FONT = new Uint8Array(readFileSync(join(import.meta.dirname, "../../../apps/web/src/fonts/archivo-latin.woff2")));
+const REVIEWED_FONT = new Uint8Array(
+  readFileSync(join(import.meta.dirname, "../../../apps/web/src/fonts/archivo-latin.woff2")),
+);
 const temps: TempDir[] = [];
 const sealedDirs: string[] = [];
 afterEach(() => {
@@ -89,7 +91,7 @@ describe("T3 only allow-listed files upload", () => {
     // Its body is Brotli-compressed, so the canary and email scans cannot read it: only the reviewed file passes.
     const path = "assets/example-latin-AbCd_9-z.woff2";
     const tampered = Uint8Array.from(REVIEWED_FONT);
-    tampered[tampered.length - 1] ^= 0xff;
+    tampered.set([(tampered.at(-1) ?? 0) ^ 0xff], tampered.length - 1);
     expect(await problemsFor({ [path]: WOFF2_SIGNATURE })).toEqual([{ path, rule: "bad-content" }]);
     expect(await problemsFor({ [path]: tampered })).toEqual([{ path, rule: "bad-content" }]);
   });
