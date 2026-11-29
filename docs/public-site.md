@@ -145,8 +145,9 @@ fabric family notes) is in `src/pages.tsx`.
 over 1 MB stops the build unread), drops the `<metadata>`
 element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
 allow-list that fails closed (`ALLOWED`): the 12 elements and, per element, the attributes the 61 committed sketches
-use (with the owner's corrected CT21 Plus side view: a `<clipPath>` holding shapes only, `mask` and `clip-path` on a
-path, `id` on a group), each with a value rule (numbers, colours, keywords, `matrix(…)`/`translate(…)` of numbers, the
+use (with the owner's corrected CT21 Plus side view: a `<clipPath>` or `<mask>` holding shapes only, `mask`,
+`clip-path` and a dash pattern of non-negative numbers on a path, `id`, a colour `fill` and `stroke` and the line cap
+and join on a group), each with a value rule (numbers, colours, keywords, `matrix(…)`/`translate(…)` of numbers, the
 SVG namespace, references only as a literal `#id` or `url(#id)`, each to an id the same file defines). Anything else stops the build with the line and column: another
 element or attribute, any `style`, comments, CDATA, processing instructions, a DOCTYPE, character or entity
 references, non-ASCII or control characters, single-quoted values, text outside a `<title>`. It reads the viewBox so

@@ -332,6 +332,9 @@ describe("relativePathData", () => {
     for (const d of [
       "M0,0 C1,1 2,2 3,3",
       "M0,0 H10 V10 Z",
+      // The CT21 Plus side view v2's handle: curves, H, V and dashes stay as drawn.
+      "M1509,1120 V1090 Q1509,1083 1516,1083 H1548",
+      "M1502,1159 C1503,1180 1517,1186 1531,1186",
       "M0,0 A5,5 0 0 1 10,10",
       "m0,0 1,1z",
       "M0.25,0 1,1Z",
@@ -562,6 +565,65 @@ describe("cleanDrawing: what the corrected CT21 Plus side view adds", () => {
       [svg('<clipPath id="c"><clipPath id="d"/></clipPath>'), /element <clipPath> is not allowed inside <clipPath>/],
       [svg('<clipPath id="c"><mask id="d"/></clipPath>'), /element <mask> is not allowed inside <clipPath>/],
       [svg('<clipPath id="c"><title>t</title></clipPath>'), /element <title> is not allowed inside <clipPath>/],
+    ]);
+  });
+});
+
+describe("cleanDrawing: what the CT21 Plus side view v2 adds", () => {
+  const svg = (inner: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${inner}</svg>`;
+  const handle = (attributes: string, path = '<path stroke-width="5" d="M1,1 V9"/>') =>
+    svg(`<g id="top-handle" ${attributes}>${path}</g>`);
+
+  it("keeps a stroked group, dashed paths, curve and line commands, and a path inside a mask", () => {
+    const ok = svg(
+      '<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="10" height="10">' +
+        '<rect x="0" y="0" width="10" height="10" fill="#fff"/><path fill="#000" d="M1,1 H9 V9 H1 Z"/></mask></defs>' +
+        '<path mask="url(#m)" fill="#111" d="M0 0L1 1Z"/>' +
+        '<g id="top-handle" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path stroke-width="5" d="M1,9 V2 Q1,1 2,1 H8 Q9,1 9,2 V9"/>' +
+        '<path stroke-width="2" stroke-dasharray="4 3" d="M2,2 L8,8 M8,2 l-6,6"/>' +
+        '<path stroke-width="4.8" d="M2,5 C3,8 7,8 8,5 c.5-1 1-2 1.5-2 q1 1 2 2 h1 v1"/></g>',
+    );
+    expect(cleanDrawing(ok)).toBe(ok);
+  });
+
+  it("refuses a group fill or stroke that is not a colour, and a line cap or join outside their sets", () => {
+    expectRefused([
+      [handle('fill="url(#m)"'), /invalid value fill="url\(#m\)" on <g>/],
+      [handle('fill="javascript:alert(1)"'), /invalid value fill=/],
+      [handle('fill="red"'), /invalid value fill=/],
+      [handle('stroke="url(https://example.com/p)"'), /invalid value stroke=/],
+      [handle('stroke="javascript:x"'), /invalid value stroke=/],
+      [handle('stroke-linecap="url(#m)"'), /invalid value stroke-linecap=/],
+      [handle('stroke-linejoin="arcs"'), /invalid value stroke-linejoin=/],
+      [handle('stroke-dasharray="4 3"'), ATTRIBUTE("stroke-dasharray", "g")],
+    ]);
+  });
+
+  it("refuses a dash pattern with letters, a negative dash, a unit or a run of separators", () => {
+    const dashed = (value: string) => svg(`<path stroke-dasharray="${value}" d="M0 0L1 1"/>`);
+    expect(cleanDrawing(dashed("4,3 .5 10"))).toBe(dashed("4,3 .5 10"));
+    expectRefused(
+      ["4 a", "none", "-4 3", "4 -3", "4px 3", "4  3", "4, 3", "url(#m)", "javascript:x", "", "4 3 "].map((value) => [
+        dashed(value),
+        /invalid value stroke-dasharray=/,
+      ]),
+    );
+  });
+
+  it("refuses curve and line commands with junk characters in the path data", () => {
+    expectRefused(
+      ["M0,0 C1,1 2,2 3,3;", "M0,0 Q1,1 2,2 #", "M0,0 H10 V10 x", "M0 0 L1 1 url(#m)", "M0,0 C1,1 2,2 3,3 <"].map(
+        (d) => [svg(`<path d="${d}"/>`), /invalid value d=|a malformed/],
+      ),
+    );
+  });
+
+  it("holds only shapes inside a mask", () => {
+    expectRefused([
+      [svg('<mask id="m"><g/></mask>'), /element <g> is not allowed inside <mask>/],
+      [svg('<mask id="m"><mask id="n"/></mask>'), /element <mask> is not allowed inside <mask>/],
+      [svg('<mask id="m"><title>t</title></mask>'), /element <title> is not allowed inside <mask>/],
     ]);
   });
 });

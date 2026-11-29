@@ -12,6 +12,8 @@ const IS_COLOUR = /^(?:#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6}|none)$/;
 const IS_URL_ID = new RegExp(`^url\\(#${ID}\\)$`);
 /** Numbers separated by exactly one space or comma (no run of separators, so the pattern cannot backtrack). */
 const IS_NUMBER_LIST = new RegExp(`^${NUMBER}(?:[ ,]${NUMBER})*$`);
+/** Non-negative numbers separated by exactly one space or comma: a dash pattern. */
+const IS_DASHES = /^(?:\d+(?:\.\d+)?|\.\d+)(?:[ ,](?:\d+(?:\.\d+)?|\.\d+))*$/;
 const IS_TRANSFORM = new RegExp(
   `^(?:matrix\\(${NUMBER}(?:[ ,]${NUMBER}){5}\\)|translate\\(${NUMBER}(?:[ ,]${NUMBER})?\\))$`,
 );
@@ -28,7 +30,8 @@ const oneOf =
 /**
  * The allow-list: the elements the committed sketches use, each with the attributes it may carry and a rule for each
  * attribute's value. Built from all 61 files under `drawings/<set>/sketch/` (29 Nov 2026), plus what the owner's
- * corrected CT21 Plus side view uses (a `<clipPath>`, `mask` and `clip-path` on a path, `id` on a group); anything else
+ * corrected CT21 Plus side view uses (a `<clipPath>`, `mask`, `clip-path` and `stroke-dasharray` on a path, `id`
+ * and inherited fill and stroke on a group, a path inside a `<mask>`); anything else
  * stops the build. References are only a literal `#id` (`href`) or `url(#id)` (`fill`, `mask`, `clip-path`), each to
  * an id defined in the same file; there is no `style`.
  */
@@ -46,6 +49,11 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
     id: (v) => new RegExp(`^${ID}$`).test(v),
     mask: (v) => IS_URL_ID.test(v),
     transform: (v) => IS_TRANSFORM.test(v),
+    // Inherited by a group's paths (the CT21 Plus side view's stroked handle): no paint server, only a colour.
+    fill: colour,
+    stroke: colour,
+    "stroke-linejoin": oneOf("round", "miter", "bevel"),
+    "stroke-linecap": oneOf("round", "butt", "square"),
   },
   defs: {},
   path: {
@@ -58,6 +66,7 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
     "stroke-linecap": oneOf("round", "butt", "square"),
     mask: (v) => IS_URL_ID.test(v),
     "clip-path": (v) => IS_URL_ID.test(v),
+    "stroke-dasharray": (v) => IS_DASHES.test(v),
   },
   circle: { cx: number, cy: number, r: number, fill: paint, opacity: number },
   line: {
@@ -93,7 +102,7 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
   },
 };
 
-/** What a `<clipPath>` may hold: shapes only, no group, nested clip or text. */
+/** What a `<clipPath>` or `<mask>` may hold: shapes only, no group, nested clip or mask, or text. */
 const CLIP_SHAPES: ReadonlySet<string> = new Set(["path", "rect", "circle", "line", "polygon"]);
 
 const LINECAP = oneOf("round", "butt", "square");
@@ -130,7 +139,7 @@ const FIGURE_ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>
     "stroke-opacity": number,
     "clip-path": (v) => IS_URL_ID.test(v),
   },
-  path: { ...ALLOWED.path, ...strokeExtras, "stroke-dasharray": (v) => IS_NUMBER_LIST.test(v) },
+  path: { ...ALLOWED.path, ...strokeExtras },
   rect: { ...ALLOWED.rect, ...strokeExtras, stroke: colour, "stroke-width": number },
   line: { ...ALLOWED.line, ...strokeExtras },
   circle: { ...ALLOWED.circle, stroke: colour, "stroke-width": number },
@@ -265,8 +274,9 @@ function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
     if (!rules || (name === "svg") !== (open.length === 0)) {
       throw fail(at, `element <${name}> is not allowed`);
     }
-    if (open.at(-1) === "clipPath" && !CLIP_SHAPES.has(name)) {
-      throw fail(at, `element <${name}> is not allowed inside <clipPath>`);
+    const parent = open.at(-1);
+    if ((parent === "clipPath" || parent === "mask") && !CLIP_SHAPES.has(name)) {
+      throw fail(at, `element <${name}> is not allowed inside <${parent}>`);
     }
     let i = at + 1 + name.length;
     const seen = new Set<string>();
