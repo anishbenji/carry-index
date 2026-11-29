@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from "../src/index.ts";
 import { publicCatalogueSchema } from "../src/index.ts";
-import { PUBLIC_QUERY_PARAMS, publicUrl } from "../src/public-url.ts";
+import { PUBLIC_QUERY_PARAMS, PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
 
 // Synthetic: made-up makers, bags, fabrics and sources in the shape the pipeline exports.
 const source = { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" };
@@ -251,6 +251,22 @@ describe("the public URL rule (35 r9, P1)", () => {
     ["a port", "https://maker.example:8443/p"],
   ])("rejects a URL with %s", (_name, url) => {
     expect(parse(withUrl(url)).success).toBe(false);
+  });
+
+  it("compares only the host names without regard to case, never a parameter name or the scheme (35 r11)", () => {
+    for (const url of [
+      "https://WWW.YOUTUBE.COM/watch?v=Y4BG-XaDKCo",
+      "https://YOUTUBE.COM/watch?v=Y4BG-XaDKCo",
+      "https://BrooksReview.net/?p=35024",
+    ]) {
+      expect(PUBLIC_URL_PATTERN.test(url), url).toBe(true);
+      expect(parse(withUrl(url)).success, url).toBe(true);
+    }
+    for (const url of ["https://www.youtube.com/watch?V=Y4BG-XaDKCo", "https://brooksreview.net/?P=35024"]) {
+      expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
+      expect(parse(withUrl(url)).success, url).toBe(false);
+    }
+    expect(PUBLIC_URL_PATTERN.test("HTTPS://maker.example/p")).toBe(false);
   });
 
   it("starts from the parameters existing sources need, and no others", () => {

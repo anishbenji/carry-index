@@ -27,6 +27,8 @@ export const PUBLIC_HOST_ALIASES: Readonly<Record<string, string>> = {
 };
 
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A host name as a pattern that matches it in any case (`w` as `[wW]`), with no `i` flag. */
+const anyCase = (host: string) => escapeRegex(host).replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`);
 const HOST = "[^\\s/?#@:\\\\]+";
 const PATH = "(?:/[^\\s?#\\\\]*)?";
 const hostsOf = (listed: string) => [
@@ -37,15 +39,17 @@ const hostsOf = (listed: string) => [
 ];
 const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
   Object.entries(params).map(
-    ([name, value]) => `(?:${hostsOf(host).map(escapeRegex).join("|")})${PATH}\\?${escapeRegex(name)}=${value}`,
+    ([name, value]) => `(?:${hostsOf(host).map(anyCase).join("|")})${PATH}\\?${escapeRegex(name)}=${value}`,
   ),
 );
 
 /**
- * A published URL: `https://`, a host (no credentials, no port), a path, and only an allow-listed query. Host names
- * compare without regard to case, as browsers do (the other checks still require a lower-case `https://`).
+ * A published URL: `https://`, a host (no credentials, no port), a path, and only an allow-listed query. A listed
+ * host name compares without regard to case, as browsers do; the scheme, the path and the parameter's name do not
+ * (35 r11: `?V=` is not YouTube's `?v=`). No `i` flag and no inline modifier, so the pattern reads the same in any
+ * regular-expression engine.
  */
-export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?:${HOST}${PATH}|${allowed.join("|")})$`, "i");
+export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?:${HOST}${PATH}|${allowed.join("|")})$`);
 
 /** The listed parameters for a URL's host: its own entry or an alias's, compared in lower case. */
 function paramsFor(authority: string): Readonly<Record<string, string>> {
