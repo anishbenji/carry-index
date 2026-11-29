@@ -874,40 +874,31 @@ describe("derived values", () => {
     }
   });
 
-  // Measured against the one-pass reference on the same 2,000 builds in the same run, so a loaded machine slows both
-  // sides alike: one sort per figure (O(n log n)) beats the quadratic reference by well over 5x (typically ~25-50x),
-  // whereas an O(n^2) implementation would be at least as slow as the reference.
-  it("ranks 2,000 builds at least five times faster than the quadratic one-pass reference", () => {
+  // Measured against rankBuilds itself on ten times fewer builds in the same run, each the fastest of several runs
+  // after one warm-up, so a loaded machine slows both sizes alike and neither carries a cold start. Ten times the
+  // builds costs one sort per figure (O(n log n)) about 12x the time, and any O(n^2) ranker, however tight its loop,
+  // about 100x; 35x sits between them with room for noise. The whole test takes about a tenth of a second.
+  it("ranks 20,000 builds in well under 35 times what 2,000 take (35 r15 Claude, P2)", () => {
     const many = (n: number) =>
       Array.from({ length: n }, (_, i) => ({
         slug: `b${i}`,
         weightGrams: 100 + ((i * 7919) % n),
         gramsPerLitre: 1 + (i % 97),
       }));
-    const reference = (builds: ReturnType<typeof many>) => {
-      const weights = builds.map((b) => b.weightGrams);
-      const perLitre = builds.map((b) => b.gramsPerLitre);
-      return builds.map((b) => [naiveRank(weights, b.weightGrams), naiveRank(perLitre, b.gramsPerLitre)]);
-    };
-    const fastest = (run: () => unknown) => {
+    const fastest = (builds: ReturnType<typeof many>, runs: number) => {
+      let ranks = rankBuilds(builds);
       let best = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < runs; i++) {
         const started = performance.now();
-        run();
+        ranks = rankBuilds(builds);
         best = Math.min(best, performance.now() - started);
       }
+      expect(ranks.size).toBe(builds.length);
       return best;
     };
-    const builds = many(2000);
-    let ranks = new Map();
-    const sorted = fastest(() => {
-      ranks = rankBuilds(builds);
-    });
-    const refStart = performance.now();
-    reference(builds);
-    const refMs = performance.now() - refStart;
-    expect(sorted * 5).toBeLessThan(refMs);
-    expect(ranks.size).toBe(2000);
+    const small = fastest(many(2_000), 5);
+    const large = fastest(many(20_000), 3);
+    expect(large / Math.max(small, 0.05)).toBeLessThan(35);
   });
 
   it("stops on a figure that is not a finite number rather than rank it wrongly (35 r14, P3)", () => {
@@ -941,12 +932,15 @@ describe("derived values", () => {
       return best;
     };
     let ranks = new Map();
-    const sorted = fastest(() => {
+    const rank = () => {
       ranks = rankBuilds(builds);
-    });
-    const reference = fastest(() =>
-      builds.map((b) => [naiveRank(weights, b.weightGrams), naiveRank(perLitre, b.gramsPerLitre)]),
-    );
+    };
+    const naive = () => builds.map((b) => [naiveRank(weights, b.weightGrams), naiveRank(perLitre, b.gramsPerLitre)]);
+    // One warm-up of each first, so neither side's best of three includes a cold start.
+    rank();
+    naive();
+    const sorted = fastest(rank);
+    const reference = fastest(naive);
     expect(sorted).toBeLessThan(reference);
     expect(ranks.size).toBe(2000);
   });
