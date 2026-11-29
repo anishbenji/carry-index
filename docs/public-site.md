@@ -88,7 +88,8 @@ fabric family notes) is in `src/pages.tsx`.
 `src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
 `build/drawings.ts` reads the front and side views, drops the `<metadata>` element (a C2PA manifest in most) and its
 namespace, refuses any file with a script, event handler, foreign content, an SVG animation element (`<animate…>`,
-`<set>`), a stylesheet `@import` (character references and CSS escapes decoded first) or a reference outside itself,
+`<set>`), a stylesheet `@import` or a reference outside itself (both looked for after decoding XML character
+references and CSS escapes),
 and reads the viewBox so each `<img>` has its size (no layout shift). It then rewrites each path's data in relative
 commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which halves the files; path data using any other command
 or finer numbers ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the output

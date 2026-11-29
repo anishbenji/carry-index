@@ -66,6 +66,29 @@ describe("cleanDrawing", () => {
     expect(cleanDrawing(svg)).toBe(svg);
   });
 
+  it("keeps a same-document reference however it is spelled", () => {
+    for (const svg of [
+      '<svg viewBox="0 0 1 1"><style>rect{fill:u\\72l(#p)}</style><rect/></svg>',
+      '<svg viewBox="0 0 1 1"><rect fill="&#117;rl(#p)"/><use href="&#35;p"/></svg>',
+    ]) {
+      expect(cleanDrawing(svg), svg).toBe(svg);
+    }
+  });
+
+  it("refuses a reference to another file hidden by a CSS escape or an XML character reference", () => {
+    for (const bad of [
+      '<svg viewBox="0 0 1 1"><style>rect{fill:u\\72l(https://x.test/a.svg#p)}</style><rect/></svg>',
+      '<svg viewBox="0 0 1 1"><style>rect{fill:&#117;rl(https://x.test/a.svg#p)}</style><rect/></svg>',
+      '<svg viewBox="0 0 1 1"><rect fill="&#117;rl(https://x.test/a.svg#p)"/></svg>',
+      '<svg viewBox="0 0 1 1"><rect style="fill:\\75 rl(https://x.test/a.svg#p)"/></svg>',
+      '<svg viewBox="0 0 1 1"><rect fill="url(&#104;ttps://x.test/a.svg#p)"/></svg>',
+      '<svg viewBox="0 0 1 1"><use href="&#104;ttps://x.test/a.svg#p"/></svg>',
+      '<svg viewBox="0 0 1 1"><use h&#114;ef="https://x.test/a.svg#p"/></svg>',
+    ]) {
+      expect(() => cleanDrawing(bad), bad).toThrow(/not a plain drawing: it references another file/);
+    }
+  });
+
   it("refuses anything that is not a plain drawing: a script, an event handler, embedded or linked content", () => {
     for (const bad of [
       "<p>not svg</p>",

@@ -9,15 +9,23 @@ const ANIMATION = new RegExp(String.raw`<${PREFIX}(?:animate\w*|set)\b`, "i");
 const STYLE = new RegExp(String.raw`<${PREFIX}style\b[^>]*>([\s\S]*?)<\/${PREFIX}style\s*>`, "gi");
 const XML_ENTITIES: Readonly<Record<string, string>> = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
 
-/** A `<style>` element's text as CSS reads it: XML character references, CDATA marks, CSS comments and escapes decoded. */
-function styleText(raw: string): string {
+/** The character a numeric reference or CSS escape names; U+FFFD for zero or anything past Unicode, as parsers do. */
+const codePoint = (n: number): string => String.fromCodePoint(n > 0 && n <= 0x10ffff ? n : 0xfffd);
+
+/** Text as an XML parser hands it on: character and predefined entity references decoded, CDATA marks dropped. */
+function xmlText(raw: string): string {
   return raw
-    .replace(/&#x([\da-f]+);/gi, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16) || 0xfffd))
-    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec) || 0xfffd))
+    .replace(/&#x([\da-f]+);/gi, (_, hex: string) => codePoint(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => codePoint(Number(dec)))
     .replace(/&(lt|gt|quot|apos|amp);/g, (_, name: string) => XML_ENTITIES[name] ?? "")
-    .replace(/<!\[CDATA\[|\]\]>/g, "")
+    .replace(/<!\[CDATA\[|\]\]>/g, "");
+}
+
+/** Text as CSS reads it, after `xmlText`: comments dropped, escapes decoded. */
+function cssText(raw: string): string {
+  return xmlText(raw)
     .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\\([\da-f]{1,6})\s?/gi, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16) || 0xfffd))
+    .replace(/\\([\da-f]{1,6})\s?/gi, (_, hex: string) => codePoint(Number.parseInt(hex, 16)))
     .replace(/\\(.)/g, "$1");
 }
 
@@ -30,15 +38,18 @@ function styleText(raw: string): string {
  */
 export function cleanDrawing(svg: string): string {
   const cleaned = svg.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
+  // References are looked for in the whole file as CSS would read it, so a style body, a style attribute and a
+  // presentation attribute are all decoded (decoding text CSS never reads can only make the check stricter).
+  const decoded = cssText(cleaned);
   const problem = !cleaned.startsWith("<svg")
     ? "it has no <svg> root"
     : SCRIPTED.test(cleaned)
       ? "it holds a script, an event handler or foreign content"
       : ANIMATION.test(cleaned)
         ? "it holds an animation element"
-        : [...cleaned.matchAll(STYLE)].some((m) => /@import/i.test(styleText(m[1] ?? "")))
+        : [...cleaned.matchAll(STYLE)].some((m) => /@import/i.test(cssText(m[1] ?? "")))
           ? "its stylesheet has an @import"
-          : /\b(?:xlink:)?href\s*=\s*["'](?!#)/i.test(cleaned) || /url\(\s*["']?(?!#)/i.test(cleaned)
+          : /\b(?:xlink:)?href\s*=\s*["'](?!#)/i.test(decoded) || /url\(\s*["']?(?!#)/i.test(decoded)
             ? "it references another file"
             : undefined;
   if (problem) throw new Error(`not a plain drawing: ${problem}`);
