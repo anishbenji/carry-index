@@ -97,3 +97,47 @@ describe("figures", () => {
     ).toThrow(/figure one/);
   }, 30_000);
 });
+
+describe("a refused drawing view (35 r8, P1)", () => {
+  it("is linked from no page: the card and bag page show only the catalogue's approved views", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { loadDrawings } = await import("../build/drawings.ts");
+    const { DRAWINGS, drawingFile } = await import("../src/drawings.ts");
+    const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+    const root = mkdtempSync(join(tmpdir(), "cj-refused-view-"));
+    try {
+      mkdirSync(join(root, "drawings", code, "sketch"), { recursive: true });
+      for (const view of ["front", "side", "back", "iso"] as const) {
+        writeFileSync(join(root, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+      }
+      // The catalogue approves front, side and three-quarter; the back view's permission was refused.
+      const approved = [
+        { view: "front", file: drawingFile(code, "front") },
+        { view: "side", file: drawingFile(code, "side") },
+        { view: "three-quarter", file: drawingFile(code, "iso") },
+      ] as const;
+      const template = CATALOGUE.models[1];
+      if (!template) throw new Error("fixture: the catalogue needs a second model");
+      const model = { ...template, slug, drawings: [...approved] };
+      const catalogue = { ...CATALOGUE, models: [model], listing: [model] };
+      const { sets, files } = loadDrawings(`${root}/`, catalogue.models);
+      const { render } = await loadRenderer(app);
+      const site = assembleSite({
+        pages: sitePages(catalogue, sets),
+        renderBody: render,
+        css: "p{}",
+        headers: HEADERS,
+      });
+      const html = [...site.files.values()].join("\n");
+      expect(files.has(drawingFile(code, "back"))).toBe(false);
+      expect(html).not.toContain(drawingFile(code, "back"));
+      // The card shows the back and three-quarter views only as a pair, so without the back it offers neither.
+      expect(html).not.toContain("Back &amp; ¾ views");
+      expect(html).toContain(drawingFile(code, "front"));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+});

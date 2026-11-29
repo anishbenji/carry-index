@@ -13,6 +13,22 @@ import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
+/** The catalogue's name for each view the build loads (`iso` is the three-quarter view). */
+const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
+
+/**
+ * An approved drawing list for every mapped model, as the catalogue export gives it: every view whose file is in
+ * `repo`, unless `refuse` names it (`<slug> <view>`).
+ */
+function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
+  return Object.entries(DRAWINGS).map(([slug, code]) => ({
+    slug,
+    drawings: (["front", "side", "back", "iso"] as const)
+      .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${slug} ${view}`))
+      .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })),
+  }));
+}
+
 /** The drawing sets mapped when compaction was added (29 Nov 2026): each must shrink by more than 30 %. */
 const COMPACTED_TODAY = new Set([
   "cicada",
@@ -465,7 +481,7 @@ describe("viewBoxSize", () => {
 
 describe("loadDrawings", () => {
   it("loads the front, side, back and ¾ views of every mapped bag from the repository, cleaned, with their sizes", () => {
-    const { sets, files } = loadDrawings(REPO);
+    const { sets, files } = loadDrawings(REPO, approvals(REPO));
     expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
@@ -499,14 +515,75 @@ describe("loadDrawings without the extra views", () => {
           writeFileSync(join(repo, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
         }
       }
-      const { sets, files } = loadDrawings(repo);
+      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`));
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
       for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
       const [code] = Object.values(DRAWINGS);
+      // The catalogue approved the side view when it was on disk; its file gone, the build stops.
+      const approved = approvals(`${repo}/`);
       rmSync(join(repo, drawingFile(code ?? "", "side")));
-      expect(() => loadDrawings(repo)).toThrow(/side/);
+      expect(() => loadDrawings(repo, approved)).toThrow(/side/);
     } finally {
       rmSync(repo, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)", () => {
+  const SVG = '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>';
+  /** A repository holding all four views of every mapped set. */
+  async function fullRepo(): Promise<{ repo: string; done: () => void }> {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const root = mkdtempSync(join(tmpdir(), "cj-drawings-approved-"));
+    for (const code of Object.values(DRAWINGS)) {
+      mkdirSync(join(root, "drawings", code, "sketch"), { recursive: true });
+      for (const view of ["front", "side", "back", "iso"] as const)
+        writeFileSync(join(root, drawingFile(code, view)), SVG);
+    }
+    return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
+  }
+  const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+
+  it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])));
+      const back = drawingFile(code, "back");
+      expect(files.has(back)).toBe(false);
+      expect(sources).not.toContain(`${repo}${back}`);
+      expect(sets[slug]?.back).toBeUndefined();
+      expect(sets[slug]?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
+      // Every other set keeps all four views.
+      expect(files.size).toBe(Object.keys(DRAWINGS).length * 4 - 1);
+    } finally {
+      done();
+    }
+  });
+
+  it("gives a model with a refused front or side view no drawing set and emits none of its files", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])));
+      expect(sets[slug]).toBeUndefined();
+      expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
+    } finally {
+      done();
+    }
+  });
+
+  it("emits nothing for a model the catalogue does not list", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files } = loadDrawings(
+        repo,
+        approvals(repo).filter((model) => model.slug !== slug),
+      );
+      expect(sets[slug]).toBeUndefined();
+      expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
+    } finally {
+      done();
     }
   });
 });

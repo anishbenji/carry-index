@@ -157,7 +157,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      drawings = options.repo ? loadDrawings(options.repo) : { sets: {}, files: new Map(), sources: [] };
+      // Only the drawings the validated catalogue approves are read, emitted and shown (35 r8).
+      drawings = options.repo
+        ? loadDrawings(options.repo, catalogue.models)
+        : { sets: {}, files: new Map(), sources: [] };
       notes = options.notes === undefined ? undefined : loadContent(options.notes);
       for (const file of [...loaded.files, ...(notes?.files ?? []), options.headers, ...drawings.sources]) {
         this.addWatchFile(file);

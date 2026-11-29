@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { DrawingSet } from "../src/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
 
@@ -534,11 +534,17 @@ export function viewBoxSize(svg: string): { width: number; height: number } {
 }
 
 /**
- * Reads the front and side views of every mapped bag from the repository at `repo`, and its back and ¾ views where
- * the set has them, and returns each bag's drawing set (keyed by model slug) and the cleaned files to emit, keyed by
- * their site path. Throws, naming the file, on a missing front or side view or on any unusable drawing.
+ * Reads, for every mapped bag, the views the validated catalogue approves for it (`models[].drawings`: the site's
+ * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
+ * slug) and the cleaned files to emit, keyed by their site path. A view the catalogue does not list, a refused one
+ * included, is never read, emitted or handed to a card, even when its file is on disk; a model without both an
+ * approved front and side view gets no set and no files (35 r8). Throws, naming the file, on an approved drawing
+ * that is missing or unusable.
  */
-export function loadDrawings(repo: string): {
+export function loadDrawings(
+  repo: string,
+  models: readonly { slug: string; drawings: readonly { view: string; file: string }[] }[],
+): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
   sources: string[];
@@ -546,12 +552,19 @@ export function loadDrawings(repo: string): {
   const sets: Record<string, DrawingSet> = {};
   const files = new Map<string, string>();
   const sources: string[] = [];
+  const approved = new Map(models.map((model) => [model.slug, model.drawings]));
+  // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
+  const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
+    const listed = approved.get(slug) ?? [];
+    const isApproved = (view: (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number]) =>
+      listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
+    if (!VIEWS.every(isApproved)) continue;
     const set: Partial<DrawingSet> = {};
     for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+      if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
       const source = `${repo.replace(/\/?$/, "/")}${file}`;
-      if (!(VIEWS as readonly string[]).includes(view) && !existsSync(source)) continue;
       let text: string;
       try {
         text = compactDrawing(cleanDrawing(readFileSync(source, "utf8")));
