@@ -272,7 +272,14 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
   const figures = new Map<string, string>();
   const sizes = new Map<string, { width: number; height: number }>();
   const articles = SHEETS.map((sheet, i) => {
-    const note = noteFromMarkdown(sheet.path, read(`${sheet.id}.md`));
+    const noteFile = shown(`${sheet.id}.md`);
+    const noteText = read(`${sheet.id}.md`);
+    let note: ResearchNote;
+    try {
+      note = noteFromMarkdown(sheet.path, noteText);
+    } catch (error) {
+      throw new Error(`${noteFile}: ${error instanceof Error ? error.message : String(error)}`);
+    }
     const articleFile = shown(`articles/${sheet.id}.md`);
     const articleText = read(`articles/${sheet.id}.md`);
     let article: Article;
@@ -309,10 +316,11 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
 }
 
 /**
- * Fails the build on a same-site link to a page the site does not build, or to an anchor its target lacks. Each link
- * is resolved against its article's URL first, so relative and absolute (`https://carryjournal.com/...`) links are
- * checked as the browser follows them. `pages` are the other built paths (the listing and the bag pages), which have
- * no anchors.
+ * Fails the build on a same-site link with a query, to a page the site does not build, or to an anchor its target
+ * lacks, in an article's prose, its sources or its credit. Each link is resolved against the URL of the page it shows
+ * on first, so relative and absolute (`https://carryjournal.com/...`) links are checked as the browser follows them.
+ * `pages` are the other built paths (the listing and the bag pages), which have no anchors. A message names the
+ * article and the link's length, never the link (35 r12, P1).
  */
 export function checkLinks(articles: readonly Article[], pages: readonly string[]): void {
   const anchors = new Map<string, Set<string>>();
@@ -328,18 +336,26 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
     for (const [i] of article.sources.entries()) listed?.add(`src-${i + 1}`);
   }
   for (const article of articles) {
-    for (const content of articleInlines(article)) {
-      for (const inline of inlines(content)) {
-        if (inline.kind !== "link") continue;
-        // Resolved against the article's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
-        // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
-        const url = new URL(inline.href, `${SITE_ORIGIN}${article.sheet.path}`);
-        if (url.origin !== SITE_ORIGIN) continue;
-        const target = url.pathname;
-        const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
-        const ids = anchors.get(target);
-        if (!ids || (anchor !== undefined && !ids.has(anchor))) {
-          throw new Error(`${article.sheet.path}: the link ${inline.href} points at nothing the site builds`);
+    const parts: [where: string, page: string, contents: Inline[][]][] = [
+      [article.sheet.path, article.sheet.path, articleInlines(article)],
+      [`${article.sheet.path} sources`, article.sourcesPath, article.sources],
+      [`${article.sheet.path} credit`, article.sheet.path, [article.credit]],
+    ];
+    for (const [where, page, contents] of parts) {
+      for (const content of contents) {
+        for (const inline of inlines(content)) {
+          if (inline.kind !== "link") continue;
+          // Resolved against the page's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
+          // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
+          const url = new URL(inline.href, `${SITE_ORIGIN}${page}`);
+          if (url.origin !== SITE_ORIGIN) continue;
+          const link = `a same-site link of ${inline.href.length} characters`;
+          if (url.search !== "" || inline.href.includes("?")) throw new Error(`${where}: ${link} carries a query`);
+          const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
+          const ids = anchors.get(url.pathname);
+          if (!ids || (anchor !== undefined && !ids.has(anchor))) {
+            throw new Error(`${where}: ${link} points at nothing the site builds`);
+          }
         }
       }
     }

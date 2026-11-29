@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadContent } from "../build/notes.ts";
+import { checkLinks, loadContent, SHEETS } from "../build/notes.ts";
 import { FAMILIES } from "../src/pages.tsx";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -15,5 +15,16 @@ describe("the listing's fabric family cards", () => {
       expect(sections.has(path), family.href).toBe(true);
       if (anchor !== undefined) expect(sections.get(path)?.has(anchor), family.href).toBe(true);
     }
+  });
+});
+
+describe("the committed fabric notes (35 r12, P1)", () => {
+  it("load through the guarded reader, every link following the public URL rule, with no broken same-site link", () => {
+    const { articles } = loadContent(`${repo}content/materials`, repo);
+    expect(articles.map((a) => a.sheet.path)).toEqual(SHEETS.map((s) => s.path));
+    const bags = articles
+      .flatMap((a) => JSON.stringify([a.lede, a.blocks, a.sources, a.credit]).match(/"\/bags\/[a-z0-9-]+"/g) ?? [])
+      .map((quoted) => JSON.parse(quoted) as string);
+    expect(() => checkLinks(articles, ["/uhmwpe-backpacks", ...bags])).not.toThrow();
   });
 });

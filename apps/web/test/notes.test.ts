@@ -316,7 +316,9 @@ describe("checkLinks", () => {
     const broken = articles.map((a, i) =>
       i === 1 ? { ...a, lede: [{ kind: "link" as const, href: "/fabrics#src-1", content: [] }] } : a,
     );
-    expect(() => checkLinks(broken, [])).toThrow(/src-1/);
+    expect(() => checkLinks(broken, [])).toThrow(
+      "/fabrics/nylon: a same-site link of 14 characters points at nothing the site builds",
+    );
     const fine = articles.map((a, i) =>
       i === 1 ? { ...a, lede: [{ kind: "link" as const, href: "/sources#src-1", content: [] }] } : a,
     );
@@ -327,11 +329,15 @@ describe("checkLinks", () => {
     const broken = articles.map((a, i) =>
       i === 0 ? { ...a, lede: [{ kind: "link" as const, href: "/fabrics/ultra#nowhere", content: [] }] } : a,
     );
-    expect(() => checkLinks(broken, [])).toThrow(/nowhere/);
+    expect(() => checkLinks(broken, [])).toThrow(
+      "/fabrics: a same-site link of 22 characters points at nothing the site builds",
+    );
     const missing = articles.map((a, i) =>
       i === 0 ? { ...a, lede: [{ kind: "link" as const, href: "/fabrics/missing", content: [] }] } : a,
     );
-    expect(() => checkLinks(missing, [])).toThrow(/missing/);
+    expect(() => checkLinks(missing, [])).toThrow(
+      "/fabrics: a same-site link of 16 characters points at nothing the site builds",
+    );
   });
 
   const withLede = (path: string, href: string) =>
@@ -340,17 +346,96 @@ describe("checkLinks", () => {
   it("resolves a relative link against the article's own URL, as the browser does", () => {
     // From /fabrics/graflyte, `ultra#sources` is /fabrics/ultra#sources.
     expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#sources"), [])).not.toThrow();
-    expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#nowhere"), [])).toThrow(/ultra#nowhere/);
+    expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#nowhere"), [])).toThrow(
+      "/fabrics/graflyte: a same-site link of 13 characters points at nothing the site builds",
+    );
   });
 
   it("checks an absolute link to the site's own origin as same-site, and leaves other origins alone", () => {
     expect(() => checkLinks(withLede("/fabrics/graflyte", "https://carryjournal.com/fabrics/missing"), [])).toThrow(
-      /carryjournal\.com\/fabrics\/missing/,
+      "/fabrics/graflyte: a same-site link of 40 characters points at nothing the site builds",
     );
     expect(() =>
       checkLinks(withLede("/fabrics/graflyte", "https://carryjournal.com/fabrics/ultra#sources"), []),
     ).not.toThrow();
     expect(() => checkLinks(withLede("/fabrics/graflyte", "https://a.example/missing#x"), [])).not.toThrow();
+  });
+});
+
+describe("checkLinks reads every rendered link and names none (35 r12, P1)", () => {
+  const { articles } = loadContent(contentDir());
+  const CANARY = "CJ-CANARY-r12";
+  const link = (href: string) => [{ kind: "link" as const, href, content: [] }];
+  const on = (path: string, patch: (a: (typeof articles)[number]) => Partial<(typeof articles)[number]>) =>
+    articles.map((a) => (a.sheet.path === path ? { ...a, ...patch(a) } : a));
+  const messageOf = (run: () => unknown): string => {
+    try {
+      run();
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+    return "no error";
+  };
+
+  it("checks the links in an article's sources and its credit, not only its prose", () => {
+    const sources = on("/fabrics/ultra", (a) => ({ sources: [...a.sources, link(`/fabrics/${CANARY}`)] }));
+    expect(messageOf(() => checkLinks(sources, []))).toBe(
+      "/fabrics/ultra sources: a same-site link of 22 characters points at nothing the site builds",
+    );
+    const credit = on("/fabrics/ultra", () => ({ credit: link(`/fabrics/${CANARY}`) }));
+    expect(messageOf(() => checkLinks(credit, []))).toBe(
+      "/fabrics/ultra credit: a same-site link of 22 characters points at nothing the site builds",
+    );
+  });
+
+  it("refuses a same-site link with a query, even to a page the site builds", () => {
+    for (const href of ["/fabrics/ultra?token=secret", "https://carryjournal.com/fabrics/ultra?token=secret"]) {
+      const message = messageOf(() =>
+        checkLinks(
+          on("/fabrics/graflyte", () => ({ lede: link(href) })),
+          [],
+        ),
+      );
+      expect(message, href).toBe(`/fabrics/graflyte: a same-site link of ${href.length} characters carries a query`);
+    }
+  });
+
+  it("names a broken link only by its length", () => {
+    const message = messageOf(() =>
+      checkLinks(
+        on("/fabrics", () => ({ lede: link(`/fabrics/ultra#${CANARY}`) })),
+        [],
+      ),
+    );
+    expect(message).toBe("/fabrics: a same-site link of 28 characters points at nothing the site builds");
+    expect(message).not.toContain(CANARY);
+  });
+});
+
+describe("loadContent names the research note a problem is in, never its text (35 r12, P1)", () => {
+  it("stops on a source link with a signed query, naming the note and line only", () => {
+    const dir = contentDir();
+    writeFileSync(
+      join(dir, "ultra.md"),
+      NOTE.replace("https://a.example/2", "https://a.example/2?X-Amz-Signature=deadbeef"),
+    );
+    let message = "no error";
+    try {
+      loadContent(dir);
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toBe(
+      "ultra.md: markdown line 14: a link target of 44 characters does not follow the public URL rule",
+    );
+    expect(message).not.toContain("deadbeef");
+  });
+
+  it("refuses a folder outside the repository root", () => {
+    const root = mkdtempSync(join(tmpdir(), "cj-content-root-"));
+    expect(() => loadContent(contentDir(), root)).toThrow(
+      /^\(a name of 2 characters\)\/cj-content-[^/]+: it is not a plain folder inside the root$/,
+    );
   });
 });
 
