@@ -164,7 +164,7 @@ function InlineNode(props: { inline: Inline }): JSX.Element {
       );
     case "refs":
       return (
-        <sup class="ref">
+        <sup>
           <For each={inline.numbers}>
             {(n, index) => (
               <>
