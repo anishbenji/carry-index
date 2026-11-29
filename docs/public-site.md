@@ -88,6 +88,12 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    drops a fragment silently and stops, naming the file and field, on any other query parameter (`publicUrl`):
    dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
    the rule, so a signed preview link cannot ship its grant.
+   An error names the file, a field path and a kind, never a value. The path is read against the schema that
+   failed: only the field names it defines and list indices are printed, and every key of a keyed file
+   (`data/sources.yaml`, `data/brands.yaml`, `data/materials.yaml`) is shown by its length
+   (`(a key of 15 characters).kind: invalid_type`), whatever the failure and however plain the key. The export's list
+   caps (models, listing, builds per model, and the most builds a rank counts) are checked before any build is read
+   or ranked; ranking sorts each figure once.
 4. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `PublicCatalogue`, `CatalogueExport` and `CatalogueModel` in `packages/schema`).
