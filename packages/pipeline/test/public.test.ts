@@ -831,6 +831,68 @@ describe("derived values", () => {
     expect(rankBuilds(builds).get(`b${place - 1}`)?.weight.line).toBe(`${word} lightest of the 30 builds listed`);
   });
 
+  // The ranking as first written, one pass over every build per build: the reference the faster one must match.
+  const ordinalOf = (n: number) => {
+    const teen = n % 100 >= 11 && n % 100 <= 13;
+    return `${n}${teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+  };
+  const naiveRank = (values: number[], value: number) => ({
+    position: 1 + values.filter((v) => v < value).length,
+    tie: values.filter((v) => v === value).length > 1,
+    highest: !values.some((v) => v > value),
+  });
+
+  it("ranks as the one-pass-per-build reference does, ties, the lightest and the heaviest included (35 r14, P3)", () => {
+    for (const n of [1, 2, 3, 7, 50, 333]) {
+      const builds = Array.from({ length: n }, (_, i) => ({
+        slug: `b${i}`,
+        weightGrams: 400 + ((i * 7919) % Math.max(1, Math.floor(n / 3))),
+        gramsPerLitre: 10 + ((i * 104729) % 11) / 10,
+      }));
+      const ranks = rankBuilds(builds);
+      const weights = builds.map((b) => b.weightGrams);
+      for (const b of builds) {
+        const rank = ranks.get(b.slug)?.weight;
+        const expected = naiveRank(weights, b.weightGrams);
+        expect(rank).toMatchObject({ position: expected.position, of: n });
+        if (n === 1) expect(rank?.line).toBe("The only build listed");
+        else {
+          const phrase =
+            expected.position === 1
+              ? "lightest"
+              : expected.highest
+                ? "heaviest"
+                : `${ordinalOf(expected.position)} lightest`;
+          const said = expected.tie ? `joint ${phrase}` : phrase;
+          expect(rank?.line).toBe(`${said.charAt(0).toUpperCase()}${said.slice(1)} of the ${n} builds listed`);
+        }
+      }
+    }
+  });
+
+  it("ranks 20,000 builds in well under a quarter of a second: one sort per figure, not a pass per build", () => {
+    const builds = Array.from({ length: 20_000 }, (_, i) => ({
+      slug: `b${i}`,
+      weightGrams: 100 + ((i * 7919) % 20_000),
+      gramsPerLitre: 1 + (i % 97),
+    }));
+    const started = performance.now();
+    const ranks = rankBuilds(builds);
+    expect(performance.now() - started).toBeLessThan(250);
+    expect(ranks.size).toBe(20_000);
+  });
+
+  it("ranks 2,000 builds in under 50 ms", () => {
+    const builds = Array.from({ length: 2000 }, (_, i) => ({
+      slug: `b${i}`,
+      weightGrams: 100 + (i % 500),
+      gramsPerLitre: 5,
+    }));
+    const started = performance.now();
+    rankBuilds(builds);
+    expect(performance.now() - started).toBeLessThan(50);
+  });
+
   it.each([
     ["Based on a review. Plus my own bag for how it opens.", "Based on a review."],
     ["From a review; same on my own bag", null],
@@ -1541,6 +1603,40 @@ describe("the final catalogue check reports like every other (35 r9, P1)", () =>
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).name).toBe("InputError");
     expect((error as Error).message).toBe("catalogue export: models: too_big; listing: too_big");
+  }, 60_000);
+});
+
+describe("the export's list caps are checked before any build is ranked (35 r14, P3)", () => {
+  // Builds of one synthetic model, the first priced in part cents: a later check that would fail if the caps did not
+  // stop the export first.
+  const modelWith = (id: string, count: number) =>
+    [
+      `model:\n  id: ${id}\n  brand: second-maker\n  label: Bag ${id}\n  category: backpack\n  build_class: structured\nvariants:\n`,
+      ...Array.from(
+        { length: count },
+        (_, i) =>
+          `- id: ${id}-b${i}\n  name: Build ${i}\n  fabric:\n    shell: [test-200b]\n  volume_l: 20\n  weight_g: ${1000 + i}\n` +
+          (i === 0 ? "  price:\n    amount: 1.005\n    currency: USD\n" : ""),
+      ),
+    ].join("");
+
+  it("stops a model with more builds than a model may have, naming the list, before the builds are read", () => {
+    const message = errorOf(() => publicExportFrom(input({}, [modelWith("big-bag", 21)])));
+    expect(message).toBe("catalogue export: models.0.builds: too_big; listing.0.builds: too_big");
+  });
+
+  it("stops a listing with more builds than a rank can count, before ranking them", () => {
+    const models = Array.from({ length: 51 }, (_, i) => modelWith(`bag-${i}`, 20));
+    const error = (() => {
+      try {
+        publicExportFrom(input({}, models));
+      } catch (caught) {
+        return caught as Error;
+      }
+      throw new Error("expected a failure");
+    })();
+    expect(error.name).toBe("InputError");
+    expect(error.message).toBe("catalogue export: listing: more builds listed than a rank can count");
   }, 60_000);
 });
 

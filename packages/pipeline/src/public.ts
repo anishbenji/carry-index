@@ -309,11 +309,29 @@ function ordinal(n: number): string {
   return `${n}${suffix}`;
 }
 
-function rankOf(values: readonly number[], value: number, words: { low: string; high: string }): Rank {
-  const of = values.length;
-  const position = 1 + values.filter((v) => v < value).length;
-  const tie = values.filter((v) => v === value).length > 1;
-  const highest = !values.some((v) => v > value);
+/** Where one figure stands among all of them: its place (1 is the lowest), whether another shares it, whether it is the highest. */
+interface Standing {
+  position: number;
+  tie: boolean;
+  highest: boolean;
+}
+
+/** Each distinct figure's standing among `values`, from one sort: O(n log n) (35 r14, P3). */
+function standings(values: readonly number[]): Map<number, Standing> {
+  const sorted = [...values].sort((a, b) => a - b);
+  const out = new Map<number, Standing>();
+  for (let start = 0; start < sorted.length; ) {
+    const value = sorted[start] as number;
+    let end = start + 1;
+    while (end < sorted.length && sorted[end] === value) end++;
+    out.set(value, { position: start + 1, tie: end - start > 1, highest: end === sorted.length });
+    start = end;
+  }
+  return out;
+}
+
+function rankOf(of: number, standing: Standing, words: { low: string; high: string }): Rank {
+  const { position, tie, highest } = standing;
   if (of === 1) return { position, of, line: "The only build listed" };
   const phrase = position === 1 ? words.low : highest ? words.high : `${ordinal(position)} ${words.low}`;
   const said = tie ? `joint ${phrase}` : phrase;
@@ -322,19 +340,21 @@ function rankOf(values: readonly number[], value: number, words: { low: string; 
 
 /**
  * Each build's place among `builds` by weight (lightest first) and by grams per litre (lowest first), with a line
- * such as "Heaviest of the 18 builds listed". Builds with the same figure share a place and are "joint".
+ * such as "Heaviest of the 18 builds listed". Builds with the same figure share a place and are "joint". One sort per
+ * figure, so the work grows as n log n.
  */
 export function rankBuilds(
   builds: readonly { slug: string; weightGrams: number; gramsPerLitre: number }[],
 ): Map<string, { weight: Rank; gramsPerLitre: Rank }> {
-  const weights = builds.map((b) => b.weightGrams);
-  const perLitre = builds.map((b) => b.gramsPerLitre);
+  const of = builds.length;
+  const weights = standings(builds.map((b) => b.weightGrams));
+  const perLitre = standings(builds.map((b) => b.gramsPerLitre));
   return new Map(
     builds.map((b) => [
       b.slug,
       {
-        weight: rankOf(weights, b.weightGrams, { low: "lightest", high: "heaviest" }),
-        gramsPerLitre: rankOf(perLitre, b.gramsPerLitre, {
+        weight: rankOf(of, weights.get(b.weightGrams) as Standing, { low: "lightest", high: "heaviest" }),
+        gramsPerLitre: rankOf(of, perLitre.get(b.gramsPerLitre) as Standing, {
           low: "lowest weight per litre",
           high: "highest weight per litre",
         }),
@@ -342,6 +362,23 @@ export function rankBuilds(
     ]),
   );
 }
+
+/**
+ * The export's list caps, from `publicCatalogueSchema` itself so the two cannot drift: at most so many models in the
+ * bag pages and in the listing, and so many builds in each. Checked on what `exportFrom` found, before any build is
+ * read or ranked (35 r14, P3).
+ */
+// An array's checks are only its length checks (`.min`, `.max`), which read no element, so they apply to any array.
+const capped = (list: z.ZodArray, element: z.ZodType) =>
+  z.array(element).check(...((list.def.checks ?? []) as z.core.$ZodCheck<unknown[]>[]));
+const cappedModels = (list: z.ZodArray) =>
+  capped(list, z.object({ builds: capped(modelSchema.shape.builds, z.unknown()) }));
+const exportCaps = z.object({
+  models: cappedModels(publicCatalogueSchema.shape.models),
+  listing: cappedModels(publicCatalogueSchema.shape.listing),
+});
+/** The most builds a rank counts (`rank.of`): the listing may hold no more. */
+const rankCount = buildSchema.shape.rank.unwrap().shape.weight.shape.of;
 
 /** A whole number of millimetres from centimetres, or an error naming the field when it is not one. */
 function millimetres(cm: number, where: string): number {
@@ -570,6 +607,12 @@ function modelOf(
  */
 export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) => void = () => {}): PublicCatalogue {
   const base = exportFrom(input);
+  const caps = exportCaps.safeParse(base);
+  if (!caps.success) throw new InputError(`catalogue export: ${issues(caps.error, exportCaps)}`);
+  const listed = base.listing.flatMap((m) => m.builds);
+  if (listed.length > 0 && !rankCount.safeParse(listed.length).success) {
+    throw new InputError("catalogue export: listing: more builds listed than a rank can count");
+  }
   const brands = parseFile(brandsFile, BRANDS_PATH, input.brands);
   const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials);
   const sources = parseFile(sourcesFile, SOURCES_PATH, input.sources);
@@ -595,7 +638,6 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     files.set(data.model.id, { path, data });
   }
 
-  const listed = base.listing.flatMap((m) => m.builds);
   const slugs = new Set<string>();
   for (const bag of base.models.flatMap((m) => m.builds)) {
     if (slugs.has(bag.slug)) throw new InputError(`catalogue export: build ${bag.slug} appears in two models`);
