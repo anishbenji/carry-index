@@ -151,7 +151,7 @@ describe("a multi-build card", () => {
         "30 L · 812 g · 27.1 g/L · $199",
         "Against other builds of the same bag",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
-        "Same weight as Example Pack 30L Old (812 g)",
+        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
       ]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
@@ -266,7 +266,7 @@ describe("outbound links", () => {
       }
       const spec = card(root, "test-bag-20l")?.querySelector(".specs .wide a");
       expect([spec?.getAttribute("aria-label"), text(spec)]).toEqual([
-        "second.example.org: specs source for the Test Bag 20L",
+        "second.example.org: price source for the Test Bag 20L",
         "second.example.org",
       ]);
     });

@@ -11,14 +11,16 @@ import {
   formatLaptop,
   formatPrice,
   formatPriceRange,
+  groupReferences,
   hostOf,
   joinAnd,
   madeInLinkName,
+  priceSourceLinkName,
   productLinkName,
   referenceName,
   singleCurrency,
+  sourceCreditName,
   sourceLinkName,
-  specSourceLinkName,
   supportLine,
   ultraBuildCount,
   usedBy,
@@ -97,8 +99,11 @@ describe("links", () => {
     expect(productLinkName("https://www.example.com/p", "Example Pack 30L Light")).toBe(
       "View on example.com: Example Pack 30L Light",
     );
-    expect(specSourceLinkName("https://example.com/p", "Test Bag 20L")).toBe(
-      "example.com: specs source for the Test Bag 20L",
+    expect(priceSourceLinkName("https://example.com/p", "Test Bag 20L")).toBe(
+      "example.com: price source for the Test Bag 20L",
+    );
+    expect(sourceCreditName({ name: "Example Maker", checked: "2026-11-13" }, "weight", "Test Bag 20L")).toBe(
+      "Example Maker: weight source for the Test Bag 20L, checked 13 Nov 2026",
     );
     expect(madeInLinkName({ name: "Example Shop" }, "Test Bag 20L")).toBe(
       "Example Shop: where the Test Bag 20L is made",
@@ -156,5 +161,27 @@ describe("card keys", () => {
       buildClass: "ultralight",
     });
     expect(cardKeys(single)).toMatchObject({ price: 150.5, buildClass: "structured", gramsPerLitre: 46.3 });
+  });
+});
+
+describe("reference groups", () => {
+  it("groups cited sources by kind in a fixed order, maker and retailer pages apart from reviews, empty groups out", () => {
+    expect(groupReferences(CATALOGUE.references.reviews).map((g) => [g.title, g.items.map((i) => i.name)])).toEqual([
+      ["Reviews", ["Example Reviews"]],
+      ["Video reviews", ["Sample Video (YouTube)"]],
+      ["Owner posts", ["Example Forum"]],
+      ["Owner reviews on retailers' pages", ["Example Shop"]],
+    ]);
+    const url = "https://example.com/";
+    expect(
+      groupReferences([
+        { name: "M", title: null, url, kind: "maker-other" },
+        { name: "N", title: null, url, kind: "other" },
+        { name: "O", title: null, url, kind: "maker-page" },
+      ]).map((g) => [g.title, g.items.map((i) => i.name)]),
+    ).toEqual([
+      ["Makers' own pages", ["M", "O"]],
+      ["Other sources", ["N"]],
+    ]);
   });
 });

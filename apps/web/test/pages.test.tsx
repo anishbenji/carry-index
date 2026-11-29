@@ -174,12 +174,12 @@ describe("ListingPage", () => {
         "Volume",
         "30 L",
         "Weight",
-        "812 g",
+        "812 g per Example Maker",
         // Both unit labels are in the markup; CSS shows the one for the current units.
         "Grams / litreLitres / pound",
         "27.1 g/L",
         "H × W × D",
-        "46 cm × 28 cm × 13 cm converted from the maker's inches",
+        "46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide",
         "Fabric",
         "Example ULTRA 200X shell",
         "Opening",
@@ -189,7 +189,7 @@ describe("ListingPage", () => {
         "Made in",
         "Testland per Example Shop",
         "Source",
-        "example.com · checked 14 Nov 2026",
+        "example.com · price checked 14 Nov 2026",
       ]);
       expect(first.querySelectorAll(".specs")).toHaveLength(2);
       expect(text(first.querySelector(".bsw legend"))).toBe("2 builds of the Example Pack 30L");
@@ -388,14 +388,21 @@ describe("ListingPage", () => {
   it("lists the makers, reviews and launch coverage in the references, and gives every list its role (G4)", () => {
     const { root, done } = listing();
     try {
+      // Cited sources are grouped by kind; maker and retailer pages are not listed as reviews.
       expect([...root.querySelectorAll("#about h3")].map(text)).toEqual([
         "Makers",
-        "Reviews and owner posts",
+        "Reviews",
+        "Video reviews",
+        "Owner posts",
+        "Owner reviews on retailers' pages",
         "Launch coverage behind “Maker says” lines",
       ]);
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([
         ["Example Maker", "Second Maker"],
-        ["Example Reviews: Example Pack 30L, a long test", "Sample Video (YouTube)", "Example Forum: Owner thread"],
+        ["Example Reviews: Example Pack 30L, a long test"],
+        ["Sample Video (YouTube)"],
+        ["Example Forum: Owner thread"],
+        ["Example Shop: Owner reviews"],
         ["Example News: A launch story"],
       ]);
       // Each fabric family card links to the note that sources its claims.

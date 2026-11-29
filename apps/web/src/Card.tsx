@@ -13,9 +13,10 @@ import {
   formatPrice,
   hostOf,
   madeInLinkName,
+  priceSourceLinkName,
   productLinkName,
+  sourceCreditName,
   sourceLinkName,
-  specSourceLinkName,
   supportLine,
 } from "./listing-view.ts";
 import { Length, Litres, PerLitre, Weight } from "./measures.tsx";
@@ -205,6 +206,25 @@ function DrawingPanel(props: {
   );
 }
 
+/** A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked. */
+function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string }) {
+  return (
+    <Show when={props.source}>
+      {(src) => (
+        <>
+          {" "}
+          <span class="sub">
+            per{" "}
+            <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
+              {src().name}
+            </ExtLink>
+          </span>
+        </>
+      )}
+    </Show>
+  );
+}
+
 function Specs(props: { build: PublicBuild }) {
   const b = props.build;
   return (
@@ -223,6 +243,7 @@ function Specs(props: { build: PublicBuild }) {
             {" "}
             <span class="sub">converted from the maker's pounds</span>
           </Show>
+          <Per source={b.weightSource} what="weight" build={b.name} />
         </dd>
       </div>
       <div>
@@ -246,6 +267,7 @@ function Specs(props: { build: PublicBuild }) {
                 {" "}
                 <span class="sub">converted from the maker's inches</span>
               </Show>
+              <Per source={b.dimensionsSource} what="size" build={b.name} />
             </dd>
           </div>
         )}
@@ -290,15 +312,15 @@ function Specs(props: { build: PublicBuild }) {
           </div>
         )}
       </Show>
-      <Show when={b.specSource}>
+      <Show when={b.priceSource}>
         {(src) => (
           <div class="wide">
             <dt>Source</dt>
             <dd>
-              <ExtLink href={src().url} name={specSourceLinkName(src().url, b.name)}>
+              <ExtLink href={src().url} name={priceSourceLinkName(src().url, b.name)}>
                 {hostOf(src().url)}
               </ExtLink>{" "}
-              <span class="sub-i">· checked {formatDate(src().checked)}</span>
+              <span class="sub-i">· price checked {formatDate(src().checked)}</span>
             </dd>
           </div>
         )}
@@ -324,12 +346,16 @@ function Glance(props: { build: PublicBuild }) {
             <p class="gl-o">
               {other.differenceGrams === 0 ? (
                 <>
-                  Same weight as {other.name} (<Weight g={other.weightGrams} />)
+                  {other.converted ? "About the same weight as" : "Same weight as"} {other.name} (
+                  <Weight g={other.weightGrams} />
+                  {other.converted ? ", converted from the maker's pounds" : ""})
                 </>
               ) : (
                 <>
+                  {other.converted ? "About " : ""}
                   <Weight g={Math.abs(other.differenceGrams)} /> {other.differenceGrams < 0 ? "lighter" : "heavier"}{" "}
-                  than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />)
+                  than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />
+                  {other.converted ? ", converted from the maker's pounds" : ""})
                 </>
               )}
             </p>

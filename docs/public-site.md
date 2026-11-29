@@ -95,11 +95,16 @@ fabric family notes) is in `src/pages.tsx`.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
-  outbound links' names, each build class's grams-per-litre range for the chart lede, the ULTRA build count and
+  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
+  retailers' pages, makers' own pages, other sources; maker and retailer pages are never listed as reviews), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
   model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
+- Each figure is credited to its own source: the weight and the H × W × D each "per <source>" (`weightSource`,
+  `dimensionsSource`), and the Source row is the price's page and the date it was checked (`priceSource`). A
+  comparison build's weight converted from pounds is marked as such ("About …, converted from the maker's pounds").
+  A null field renders no row.
 - A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view

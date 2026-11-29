@@ -25,6 +25,7 @@ import {
   formatLaptop,
   formatPrice,
   formatPriceRange,
+  groupReferences,
   referenceName,
   singleCurrency,
   ultraBuildCount,
@@ -696,7 +697,9 @@ export function ListingPage(props: {
           title="Makers"
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
-        <RefList title="Reviews and owner posts" items={props.references.reviews} />
+        <For each={groupReferences(props.references.reviews)}>
+          {(group) => <RefList title={group.title} items={group.items} />}
+        </For>
         <RefList title="Launch coverage behind “Maker says” lines" items={props.references.launchCoverage} />
       </section>
 

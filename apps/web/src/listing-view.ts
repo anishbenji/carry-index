@@ -1,4 +1,7 @@
-import type { PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+import type { PublicBuild, PublicCatalogue, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+
+/** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
+export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];
 
 /**
  * The listing's words and figures that are worked out from the public catalogue export (`PublicCatalogue`): prices,
@@ -115,9 +118,31 @@ export function productLinkName(url: string, build: string): string {
   return `View on ${hostOf(url)}: ${build}`;
 }
 
-/** The spec source link's name: its visible text (the host) first, then what it is. */
-export function specSourceLinkName(url: string, build: string): string {
-  return `${hostOf(url)}: specs source for the ${build}`;
+/** The Source row's link name (the price's page): its visible text (the host) first, then what it is. */
+export function priceSourceLinkName(url: string, build: string): string {
+  return `${hostOf(url)}: price source for the ${build}`;
+}
+
+/** A figure's source link name: the publisher first, then which figure of which build, and when it was checked. */
+export function sourceCreditName(source: { name: string; checked: string }, what: string, build: string): string {
+  return `${source.name}: ${what} source for the ${build}, checked ${formatDate(source.checked)}`;
+}
+
+/** The references' groups by source kind, in the order the page lists them; maker and retailer pages are not reviews. */
+export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly ReferenceRef["kind"][] }[] = [
+  { title: "Reviews", kinds: ["review"] },
+  { title: "Video reviews", kinds: ["video"] },
+  { title: "Owner posts", kinds: ["forum"] },
+  { title: "Owner reviews on retailers' pages", kinds: ["retailer"] },
+  { title: "Makers' own pages", kinds: ["maker-page", "maker-other"] },
+  { title: "Other sources", kinds: ["launch-coverage", "other"] },
+];
+
+/** The cited sources by group, each group's entries in export order; a group with none is left out. */
+export function groupReferences(refs: readonly ReferenceRef[]): { title: string; items: ReferenceRef[] }[] {
+  return REFERENCE_GROUPS.map((g) => ({ title: g.title, items: refs.filter((r) => g.kinds.includes(r.kind)) })).filter(
+    (g) => g.items.length > 0,
+  );
 }
 
 /** The made-in source link's name: its visible text (the publisher) first, then what it states. */
