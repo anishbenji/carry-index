@@ -164,6 +164,9 @@ test("the chart has a variant bar behind the dots and no inline style", async ({
   const order = await svg.evaluate((el) => [...el.children].map((child) => child.getAttribute("class") ?? ""));
   const firstDot = order.findIndex((c) => c.split(" ").includes("dot"));
   const bars = order.flatMap((c, i) => (c === "vbar" ? [i] : []));
+  // The listing has models with builds of different weights at one volume, so a bar must be there to check.
+  expect(bars.length).toBeGreaterThan(0);
+  expect(firstDot).toBeGreaterThan(-1);
   for (const i of bars) expect(i).toBeLessThan(firstDot);
 });
 
