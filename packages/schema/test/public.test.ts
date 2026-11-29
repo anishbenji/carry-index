@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from "../src/index.ts";
 import { publicCatalogueSchema } from "../src/index.ts";
+import { PUBLIC_QUERY_PARAMS, publicUrl } from "../src/public-url.ts";
 
 // Synthetic: made-up makers, bags, fabrics and sources in the shape the pipeline exports.
 const source = { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" };
@@ -222,5 +223,71 @@ describe("publicCatalogueSchema", () => {
       depth: number;
     } | null>();
     expectTypeOf<PublicModel["buildClass"]>().toEqualTypeOf<"structured" | "ultralight" | "packable">();
+  });
+});
+
+describe("the public URL rule (35 r9, P1)", () => {
+  const withUrl = (url: string) => withBuild({ productUrl: url });
+
+  it.each([
+    "https://maker.example/products/pack-30",
+    "https://maker.example",
+    "https://www.youtube.com/watch?v=Y4BG-XaDKCo",
+    "https://brooksreview.net/?p=35024",
+  ])("accepts %s", (url) => {
+    expect(parse(withUrl(url)).success).toBe(true);
+  });
+
+  it.each([
+    ["credentials", "https://user:secret@maker.example/p"],
+    ["a user name", "https://user@maker.example/p"],
+    ["a fragment", "https://maker.example/p#section"],
+    ["an empty fragment", "https://maker.example/p#"],
+    ["a signed query", "https://cdn.example/preview.pdf?X-Amz-Signature=abc123&X-Amz-Credential=key"],
+    ["a token on an allow-listed host", "https://www.youtube.com/watch?v=Y4BG-XaDKCo&token=abc"],
+    ["an allow-listed name on another host", "https://maker.example/?p=1"],
+    ["an allow-listed name with a bad value", "https://www.youtube.com/watch?v=not-eleven"],
+    ["an empty query", "https://maker.example/p?"],
+    ["a port", "https://maker.example:8443/p"],
+  ])("rejects a URL with %s", (_name, url) => {
+    expect(parse(withUrl(url)).success).toBe(false);
+  });
+
+  it("starts from the parameters existing sources need, and no others", () => {
+    expect(PUBLIC_QUERY_PARAMS).toEqual({
+      "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },
+      "www.stokedfortravel.com": { p: "[0-9]{1,12}" },
+      "brooksreview.net": { p: "[0-9]{1,12}" },
+      "www.ula-equipment.com": { p: "[0-9]{1,12}" },
+      "nomadsnation.com": { p: "[0-9]{1,12}" },
+    });
+  });
+
+  describe("publicUrl", () => {
+    it("returns a URL that already follows the rule unchanged, byte for byte", () => {
+      for (const url of [
+        "https://maker.example/products/pack-30",
+        "https://Maker.example/A%20b/",
+        "https://www.youtube.com/watch?v=Y4BG-XaDKCo",
+        "https://nomadsnation.com/?p=104640",
+      ]) {
+        expect(publicUrl(url)).toBe(url);
+      }
+    });
+
+    it("drops a fragment and every query parameter not allow-listed for the host", () => {
+      expect(publicUrl("https://cdn.example/preview.pdf?X-Amz-Signature=abc&X-Amz-Credential=k#page=2")).toBe(
+        "https://cdn.example/preview.pdf",
+      );
+      expect(publicUrl("https://www.youtube.com/watch?t=30&v=Y4BG-XaDKCo&si=share-token")).toBe(
+        "https://www.youtube.com/watch?v=Y4BG-XaDKCo",
+      );
+      expect(publicUrl("https://www.youtube.com/watch?v=too-short")).toBe("https://www.youtube.com/watch");
+    });
+
+    it("refuses credentials instead of dropping them, and leaves anything but https for the schema to refuse", () => {
+      expect(() => publicUrl("https://user:secret@maker.example/p")).toThrow(/credentials/);
+      expect(publicUrl("http://maker.example/p?x=1")).toBe("http://maker.example/p?x=1");
+    });
   });
 });

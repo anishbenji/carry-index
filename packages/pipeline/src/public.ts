@@ -2,6 +2,7 @@ import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, Refer
 import { publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
+import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH } from "./catalogue.ts";
 import { InputError, readYaml, zodProblems } from "./input-errors.ts";
@@ -123,6 +124,19 @@ export interface PublicInput extends CatalogueInput {
   sources: string;
   /** The drawing files that exist (`drawings/<set>/sketch/<name>.svg`); a declared drawing not here is left out. */
   drawings: ReadonlySet<string>;
+}
+
+/**
+ * A URL from `data/` in the public URL rule's form (`publicUrl`, 35 r9): the fragment and any query parameter not
+ * allow-listed for its host dropped; credentials stop the export, naming `where`.
+ */
+function published(raw: string | undefined, where: string): string | undefined {
+  if (raw === undefined) return undefined;
+  try {
+    return publicUrl(raw);
+  } catch (error) {
+    throw new InputError(`${where}: ${error instanceof Error ? error.message : "it is not a public URL"}`);
+  }
 }
 
 /** Zod's issues as `field.path: code`, joined: the place and kind, never the message or value (35 r9). */
@@ -305,7 +319,7 @@ class Context {
     if (!source) throw new InputError(`${where}: source ${id} is not in ${SOURCES_PATH}`);
     if (source.kind === "own")
       throw new InputError(`${where}: source ${id} is the owner's own bag, never cited publicly`);
-    const url = httpsUrl.safeParse(source.url);
+    const url = httpsUrl.safeParse(published(source.url, `${SOURCES_PATH}: ${id}.url`));
     if (!url.success) throw new InputError(`${SOURCES_PATH}: ${id}.url: ${issues(url.error)}`);
     const kind = referenceKind.safeParse(source.kind);
     if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${id}.kind: ${issues(kind.error)}`);
@@ -389,7 +403,7 @@ function buildOf(
   const laptop = sourced("laptop", variant.laptop?.max_in !== undefined);
   const build: PublicBuild = {
     ...bag,
-    productUrl: variant.link?.url ?? null,
+    productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
     listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
     dimensionsMm: dims
       ? {
@@ -577,7 +591,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const makers = Object.entries(brands)
     .filter(([, brand]) => exportedBrands.has(brand.name))
     .map(([id, brand]) => {
-      const url = httpsUrl.safeParse(brand.site);
+      const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${id}.site`));
       if (!url.success) throw new InputError(`${BRANDS_PATH}: ${id}.site: ${issues(url.error)}`);
       return { name: brand.name, url: url.data };
     });

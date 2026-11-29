@@ -1330,6 +1330,37 @@ describe("errors from repository input name the file, a kind and a place, nothin
   });
 });
 
+describe("every published URL follows the public URL rule (35 r9, P1)", () => {
+  const withSourceUrl = (url: string) => SOURCES.replace("  url: https://reviews.example/pack-30\n", `  url: ${url}\n`);
+  const review = (catalogue: ReturnType<typeof publicExportFrom>) =>
+    catalogue.references.reviews.find((r) => r.name === "Example Reviews")?.url;
+
+  it("drops a signed query and a fragment from a source's URL", () => {
+    const signed = "https://reviews.example/pack-30?X-Amz-Signature=CJ-CANARY-grant&X-Amz-Credential=k#top";
+    const catalogue = publicExportFrom(input({ sources: withSourceUrl(signed) }));
+    expect(review(catalogue)).toBe("https://reviews.example/pack-30");
+    expect(JSON.stringify(catalogue)).not.toContain("CJ-CANARY-grant");
+  });
+
+  it("stops the export, naming the source, when a URL carries credentials", () => {
+    const text = withSourceUrl("https://editor:CJ-CANARY-secret@reviews.example/pack-30");
+    const message = errorOf(() => publicExportFrom(input({ sources: text })));
+    expect(message).toBe("data/sources.yaml: example-review.url: a published URL may not carry credentials");
+  });
+
+  it("drops what the rule does not allow from a product page and a maker's site", () => {
+    const model = MODEL.replace(
+      "    url: https://maker.example/products/pack-30l-light\n",
+      "    url: https://maker.example/products/pack-30l-light?ref=CJ-CANARY-affiliate#reviews\n",
+    );
+    const brands = BRANDS.replace("https://maker.example", "https://maker.example?utm_source=CJ-CANARY-campaign");
+    const catalogue = publicExportFrom(input({ brands }, [model, SECOND]));
+    expect(catalogue.models[0]?.builds[0]?.productUrl).toBe("https://maker.example/products/pack-30l-light");
+    expect(catalogue.references.makers.find((m) => m.name === "Example Maker")?.url).toBe("https://maker.example");
+    expect(JSON.stringify(catalogue)).not.toMatch(/CJ-CANARY-(affiliate|campaign)/);
+  });
+});
+
 describe("readPublicExport on the repository's data", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const catalogue = readPublicExport(repo);
