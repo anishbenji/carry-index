@@ -1215,6 +1215,39 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
     }
   });
 
+  it("ignores a hidden entry, a file that is not .yaml and an editor backup, in data/bags and a maker's folder (35 r11)", () => {
+    const { root, done } = synthetic();
+    try {
+      for (const folder of ["data/bags", "data/bags/example"]) {
+        for (const name of [".DS_Store", "README.md", "x.yaml~", ".x.yaml.swp"]) {
+          writeFileSync(join(root, folder, name), "synthetic\n");
+        }
+        mkdirSync(join(root, folder, ".cache"));
+        writeFileSync(join(root, folder, ".cache", "model.yaml"), "synthetic\n");
+      }
+      expect(readPublicExport(root).models.map((m) => m.slug)).toEqual(["example-pack-30l"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("still refuses a maker folder or a .yaml file whose name is not plain, printing only its length (35 r11)", () => {
+    const { root, done } = synthetic();
+    try {
+      writeFileSync(join(root, "data/bags/example/MyBag.yaml"), MODEL);
+      const file = errorOf2(() => readPublicExport(root));
+      expect(file).toBe("data/bags/example/(a name of 10 characters): not a plain file name");
+      expect(file).not.toContain("MyBag");
+      rmSync(join(root, "data/bags/example/MyBag.yaml"));
+      mkdirSync(join(root, "data/bags/Bad Maker"));
+      const folder = errorOf2(() => readPublicExport(root));
+      expect(folder).toBe("data/bags/(a name of 9 characters): not a plain file name");
+      expect(folder).not.toContain("Bad Maker");
+    } finally {
+      done();
+    }
+  });
+
   it("refuses a linked drawing set folder", () => {
     const { root, done } = synthetic();
     try {

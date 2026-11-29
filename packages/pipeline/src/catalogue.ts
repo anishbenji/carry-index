@@ -178,23 +178,33 @@ export const dataReader = (root: string) => inputReader(root, "data");
 /** A model file's or folder's name: lower case, so a path a message prints holds no other text (35 r10). */
 const PLAIN_NAME = /^[a-z0-9][a-z0-9._-]{0,99}$/;
 
-/** A folder's entries, refusing any whose name is not plain, by its length only. */
-function plainEntries(data: ReturnType<typeof dataReader>, folder: string) {
-  return data.list(folder).map((entry) => {
-    if (!PLAIN_NAME.test(entry.name)) {
-      throw new InputError(`data/${folder}/(a name of ${entry.name.length} characters): not a plain file name`);
-    }
-    return entry;
-  });
+/**
+ * The names of a folder's entries the catalogue reads (those `wanted` keeps), refusing any whose name is not plain, by
+ * its length only. A hidden entry (`.DS_Store`, an editor's swap file) and anything `wanted` drops (a `README.md`, a
+ * `x.yaml~` backup) are skipped before the name check, so they never stop an export (35 r11).
+ */
+function plainEntries(
+  data: ReturnType<typeof dataReader>,
+  folder: string,
+  wanted: (entry: { name: string; kind: "file" | "dir" }) => boolean,
+): string[] {
+  return data
+    .list(folder)
+    .filter((entry) => !entry.name.startsWith(".") && wanted(entry))
+    .map(({ name }) => {
+      if (!PLAIN_NAME.test(name)) {
+        throw new InputError(`data/${folder}/(a name of ${name.length} characters): not a plain file name`);
+      }
+      return name;
+    });
 }
 
 export function readInput(root: string, data = dataReader(root)): CatalogueInput {
-  const models = plainEntries(data, "bags")
-    .filter((entry) => entry.kind === "dir")
+  const models = plainEntries(data, "bags", (entry) => entry.kind === "dir")
     .flatMap((dir) =>
-      plainEntries(data, `bags/${dir.name}`)
-        .filter((entry) => entry.kind === "file" && entry.name.endsWith(".yaml"))
-        .map((entry) => `data/bags/${dir.name}/${entry.name}`),
+      plainEntries(data, `bags/${dir}`, (entry) => entry.kind === "file" && entry.name.endsWith(".yaml")).map(
+        (name) => `data/bags/${dir}/${name}`,
+      ),
     )
     .sort(byCodeUnit)
     .map((path) => ({ path, text: data.read(path.slice("data/".length)) }));
