@@ -96,7 +96,7 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     for (const cb of run) cb(0);
   };
 
-  it("leaves the last label alone until another follows it or the document has loaded", () => {
+  it("leaves the last label alone until something follows it", () => {
     document.body.innerHTML =
       '<span id="a" data-unit="g" data-v="340">340 g</span><span id="b" data-unit="g" data-v="520">52</span>';
     localStorage.setItem(UNITS_KEY, "imperial");
@@ -115,10 +115,29 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     expect(b?.dataset.m).toBe("520 g");
     expect(c?.textContent).toBe("3");
 
+    // Once anything follows the last label it is whole, and converts on that frame, before the next paint: waiting
+    // for DOMContentLoaded (which a deferred module holds back) would paint it metric first, a layout shift.
     if (c) c.textContent = "30 L";
+    document.body.append(" rest of the page");
+    nextFrame();
+    expect(c?.textContent).toBe(formatImperial("l", 30));
+    expect(c?.dataset.m).toBe("30 L");
+
     state = "interactive";
     document.dispatchEvent(new Event("DOMContentLoaded"));
     expect(c?.textContent).toBe(formatImperial("l", 30));
     expect(c?.dataset.m).toBe("30 L");
+  });
+
+  it("leaves a label alone while its parent is still open, though the label is the last child", () => {
+    document.body.innerHTML = '<p id="p"><span id="a" data-unit="g" data-v="340">34</span></p>';
+    localStorage.setItem(UNITS_KEY, "imperial");
+    new Function(BOOT_SCRIPT)();
+    expect(document.getElementById("a")?.textContent).toBe("34");
+    const a = document.getElementById("a");
+    if (a) a.textContent = "340 g";
+    document.getElementById("p")?.append(" g");
+    nextFrame();
+    expect(a?.textContent).toBe(formatImperial("g", 340));
   });
 });
