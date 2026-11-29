@@ -205,10 +205,16 @@
   fill: var(--signal);
   opacity: 0.16;
 }
+/* Model labels carry a halo in the sheet's colour, painted under the ink, so a ray crossing a label keeps clear of
+   its letters (v29). */
 .chart .lbl {
   fill: var(--ink);
   font-size: 13px;
   font-weight: 650;
+  stroke: var(--sheet);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 .chart .dot {
   fill: var(--signal);

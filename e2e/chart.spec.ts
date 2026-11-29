@@ -81,11 +81,20 @@ const textContrasts = (page: Page) =>
     }
     const lb = luminance(background);
     return [...svg.querySelectorAll("text")].map((text) => {
-      const lt = luminance(getComputedStyle(text).fill);
+      const style = getComputedStyle(text);
+      const lt = luminance(style.fill);
       return {
         text: text.textContent?.trim() ?? "",
         ray: text.classList.contains("ray-l"),
+        model: text.classList.contains("lbl"),
         ratio: (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05),
+        background,
+        halo: {
+          stroke: style.stroke,
+          width: style.strokeWidth,
+          paintOrder: style.paintOrder,
+          join: style.strokeLinejoin,
+        },
       };
     });
   });
@@ -113,6 +122,18 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
   const contrasts = await textContrasts(page);
   expect(contrasts.filter((t) => t.ray)).toHaveLength(20);
   for (const t of contrasts) expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
+  // Model labels carry a halo in the chart's background colour, painted under the ink, so a ray crossing a label
+  // meets the halo, not the letters.
+  const models = contrasts.filter((t) => t.model);
+  expect(models.length).toBeGreaterThan(0);
+  for (const t of models) {
+    expect(t.halo, `"${t.text}" halo`).toEqual({
+      stroke: t.background,
+      width: "3.5px",
+      paintOrder: "stroke",
+      join: "round",
+    });
+  }
   expect(await axes(page)).toEqual([
     { stroke: INK[scheme], width: "1.4px" },
     { stroke: INK[scheme], width: "1.4px" },
