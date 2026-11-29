@@ -46,9 +46,19 @@ function isPage(bytes: Uint8Array): boolean {
   return text?.slice(0, 14).toLowerCase() === "<!doctype html" && !hasUnknownNamedReference(text);
 }
 
+/**
+ * An SVG (a drawing, a figure or the favicon): UTF-8 starting with `<svg` or `<?xml`, holding no document type or
+ * entity declaration and no named reference the bundle scan cannot decode (35 r18, P2): the scan does not expand a
+ * DTD's entities, so text they hold would ship unread.
+ */
 function isDrawing(bytes: Uint8Array): boolean {
   const text = utf8(bytes);
-  return text !== undefined && (text.startsWith("<svg") || text.startsWith("<?xml"));
+  return (
+    text !== undefined &&
+    (text.startsWith("<svg") || text.startsWith("<?xml")) &&
+    !/<!(?:doctype|entity)\b/i.test(text) &&
+    !hasUnknownNamedReference(text)
+  );
 }
 
 /** The parsed JSON, or undefined when `bytes` are not UTF-8 JSON. */
@@ -140,7 +150,8 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     validate: { rule: "fit-data-invalid", accepts: isFitData },
     canonical: canonicalJson,
   },
-  { kind: "fixed file", path: /^(?:_headers|favicon\.svg)$/, accepts: isUtf8 },
+  { kind: "fixed file", path: /^_headers$/, accepts: isUtf8 },
+  { kind: "favicon", path: /^favicon\.svg$/, accepts: isDrawing },
   {
     kind: "redirects",
     path: /^_redirects$/,

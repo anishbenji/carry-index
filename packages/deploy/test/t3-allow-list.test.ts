@@ -152,6 +152,35 @@ describe("T3 only allow-listed files upload", () => {
     expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
   });
 
+  // 35 r18, P2: the bundle scan cannot expand a DTD's entities or decode an unknown named reference, so an SVG that
+  // holds either could ship text the scan never read. Each SVG row refuses them, as a page row refuses the second.
+  describe.each([
+    "drawings/x/sketch/x-front.svg",
+    "fabrics/figures/x-1.svg",
+    "favicon.svg",
+  ])("T3 the SVG %s", (path) => {
+    test.each([
+      ["a DOCTYPE with an internal subset", '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "x">]><svg>&a;</svg>'],
+      ["a lower-case doctype", '<svg xmlns="http://www.w3.org/2000/svg"><!doctype svg><text>x</text></svg>'],
+      ["an entity declaration alone", '<svg xmlns="http://www.w3.org/2000/svg"><!ENTITY a "x"></svg>'],
+      ["an unknown named reference", '<svg xmlns="http://www.w3.org/2000/svg"><text>a&custom;b</text></svg>'],
+    ])("holding %s fails its row's content check with rule bad-content", async (_name, content) => {
+      expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
+    });
+
+    test("holding only known references is accepted", async () => {
+      expect(
+        await problemsFor({ [path]: '<svg xmlns="http://www.w3.org/2000/svg"><text>a &amp; b &#215;</text></svg>' }),
+      ).toEqual([]);
+    });
+  });
+
+  test("T3 a favicon.svg that is not an SVG fails its row's content check", async () => {
+    expect(await problemsFor({ "favicon.svg": "<html>not an icon</html>" })).toEqual([
+      { path: "favicon.svg", rule: "bad-content" },
+    ]);
+  });
+
   test("T3 a symlink pointing out of the site fails with rule symlink", async () => {
     const outside = track(tempDir("cj-outside-"));
     writeFileSync(join(outside.root, "secret.html"), HTML);
