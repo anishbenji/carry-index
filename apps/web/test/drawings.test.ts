@@ -452,7 +452,7 @@ describe("viewBoxSize", () => {
 });
 
 describe("loadDrawings", () => {
-  it("loads the front and side views of every mapped bag from the repository, cleaned, with their sizes", () => {
+  it("loads the front, side, back and ¾ views of every mapped bag from the repository, cleaned, with their sizes", () => {
     const { sets, files } = loadDrawings(REPO);
     expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
     for (const [slug, code] of Object.entries(DRAWINGS)) {
@@ -460,13 +460,41 @@ describe("loadDrawings", () => {
       expect(set?.front.src).toBe(`/${drawingFile(code, "front")}`);
       expect(set?.side.src).toBe(`/${drawingFile(code, "side")}`);
       expect(set?.front.width).toBeGreaterThan(0);
+      // Every committed set has the listing cards' second pair too.
+      expect(set?.back?.src).toBe(`/${drawingFile(code, "back")}`);
+      expect(set?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
     }
-    expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
+    expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
     for (const [name, text] of files) {
       expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
       expect(text.startsWith("<svg")).toBe(true);
       expect(text).not.toMatch(/<metadata|c2pa/);
       expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
+    }
+  });
+});
+
+describe("loadDrawings without the extra views", () => {
+  it("builds a set from the front and side alone when the back and ¾ files are missing, and still needs both", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const repo = mkdtempSync(join(tmpdir(), "cj-drawings-"));
+    try {
+      for (const code of Object.values(DRAWINGS)) {
+        mkdirSync(join(repo, "drawings", code, "sketch"), { recursive: true });
+        for (const view of ["front", "side"] as const) {
+          writeFileSync(join(repo, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+        }
+      }
+      const { sets, files } = loadDrawings(repo);
+      expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
+      for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
+      const [code] = Object.values(DRAWINGS);
+      rmSync(join(repo, drawingFile(code ?? "", "side")));
+      expect(() => loadDrawings(repo)).toThrow(/side/);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
     }
   });
 });

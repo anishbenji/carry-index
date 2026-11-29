@@ -18,8 +18,11 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "ula-dragonfly-30l": "dfly",
 };
 
+/** The views every drawing set has: front and side, drawn on the cards and bag pages. */
 export const VIEWS = ["front", "side"] as const;
-export type View = (typeof VIEWS)[number];
+/** The listing cards' second pair, behind the "Back & ¾ views" switch, where the set has them (`iso` is ¾). */
+export const EXTRA_VIEWS = ["back", "iso"] as const;
+export type View = (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number];
 
 /** The drawing's path in the repository and in the site, which are the same (the gate's drawing row). */
 export const drawingFile = (code: string, view: View): string => `drawings/${code}/sketch/${code}-sketch-${view}.svg`;
@@ -30,4 +33,5 @@ export interface Drawing {
   height: number;
 }
 
-export type DrawingSet = Record<View, Drawing>;
+export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
+  Partial<Record<(typeof EXTRA_VIEWS)[number], Drawing>>;

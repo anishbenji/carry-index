@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { DrawingSet } from "../src/drawings.ts";
-import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
+import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
 export const MAX_DRAWING_BYTES = 1_000_000;
@@ -501,9 +501,9 @@ export function viewBoxSize(svg: string): { width: number; height: number } {
 }
 
 /**
- * Reads the front and side views of every mapped bag from the repository at `repo` and returns each bag's drawing
- * set (keyed by model slug) and the cleaned files to emit, keyed by their site path. Throws, naming the file, on a
- * missing or unusable drawing.
+ * Reads the front and side views of every mapped bag from the repository at `repo`, and its back and ¾ views where
+ * the set has them, and returns each bag's drawing set (keyed by model slug) and the cleaned files to emit, keyed by
+ * their site path. Throws, naming the file, on a missing front or side view or on any unusable drawing.
  */
 export function loadDrawings(repo: string): {
   sets: Record<string, DrawingSet>;
@@ -515,9 +515,10 @@ export function loadDrawings(repo: string): {
   const sources: string[] = [];
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const set: Partial<DrawingSet> = {};
-    for (const view of VIEWS) {
+    for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
       const file = drawingFile(code, view);
       const source = `${repo.replace(/\/?$/, "/")}${file}`;
+      if (!(VIEWS as readonly string[]).includes(view) && !existsSync(source)) continue;
       let text: string;
       try {
         text = compactDrawing(cleanDrawing(readFileSync(source, "utf8")));
@@ -528,7 +529,14 @@ export function loadDrawings(repo: string): {
       files.set(file, text);
       sources.push(source);
     }
-    if (set.front && set.side) sets[slug] = { front: set.front, side: set.side };
+    if (set.front && set.side) {
+      sets[slug] = {
+        front: set.front,
+        side: set.side,
+        ...(set.back ? { back: set.back } : {}),
+        ...(set.iso ? { iso: set.iso } : {}),
+      };
+    }
   }
   return { sets, files, sources };
 }
