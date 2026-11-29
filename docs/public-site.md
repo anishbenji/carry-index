@@ -86,16 +86,20 @@ fabric family notes) is in `src/pages.tsx`.
 ## Drawings
 
 `src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
-`build/drawings.ts` reads the front and side views, drops the `<metadata>` element (a C2PA manifest in most) and its
-namespace, refuses any file with a script, event handler, foreign content, an SVG animation element (`<animate…>`,
-`<set>`), a stylesheet `@import` or a reference outside itself (an `href` checked on each attribute and in the
-markup, as written and with character references decoded; a `url(` also checked in each `<style>` body and attribute
-value with CSS escapes decoded), and reads the viewBox so each `<img>` has its size (no layout shift). It then
-rewrites each path's own `d` attribute in relative commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which
-halves the files; path data using any other command, finer numbers or a misplaced comma, or that the relative form
-would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the output
-(exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium that each served drawing differs from the
-committed one by less than a 0.003 px move of it does (single-precision rounding of the relative steps). The listing's cards load them lazily; a bag page's sketch
+`build/drawings.ts` reads the front and side views (a file over 1 MB stops the build unread), drops the `<metadata>`
+element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
+allow-list that fails closed (`ALLOWED`): the 11 elements and, per element, the attributes the 61 committed sketches
+use, each with a value rule (numbers, colours, keywords, `matrix(…)`/`translate(…)` of numbers, the SVG namespace,
+references only as a literal `#id` or `url(#id)`). Anything else stops the build with the line and column: another
+element or attribute, any `style`, comments, CDATA, processing instructions, a DOCTYPE, character or entity
+references, non-ASCII or control characters, single-quoted values, text outside a `<title>`. It reads the viewBox so
+each `<img>` has its size (no layout shift), then rewrites the `d` value of each `path` element the tokenizer found
+in relative commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which halves the files; path data using any
+other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
+form would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the
+output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, on a canvas capped at 2,048 px a side
+and 4 Mpx, that each served drawing differs from the committed one by less than a 0.003 px move of it does
+(single-precision rounding of the relative steps). The listing's cards load them lazily; a bag page's sketch
 is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).

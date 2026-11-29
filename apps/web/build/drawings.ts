@@ -2,99 +2,289 @@ import { readFileSync } from "node:fs";
 import type { DrawingSet } from "../src/drawings.ts";
 import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
 
-/** An XML namespace prefix an element name may carry (`<svg:script>` is still a script). */
-const PREFIX = String.raw`(?:[\w.-]+:)?`;
-const SCRIPTED = new RegExp(String.raw`<${PREFIX}(?:script|foreignObject)\b|\son[a-z]+\s*=`, "i");
-const ANIMATION = new RegExp(String.raw`<${PREFIX}(?:animate\w*|set)\b`, "i");
-const STYLE = new RegExp(String.raw`<${PREFIX}style\b[^>]*>([\s\S]*?)<\/${PREFIX}style\s*>`, "gi");
-const XML_ENTITIES: Readonly<Record<string, string>> = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
+/** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
+export const MAX_DRAWING_BYTES = 1_000_000;
 
-/** The character a numeric reference or CSS escape names; U+FFFD for zero or anything past Unicode, as parsers do. */
-const codePoint = (n: number): string => String.fromCodePoint(n > 0 && n <= 0x10ffff ? n : 0xfffd);
+const NUMBER = String.raw`-?(?:\d+(?:\.\d+)?|\.\d+)`;
+const ID = "[A-Za-z][A-Za-z0-9_-]*";
+const IS_NUMBER = new RegExp(`^${NUMBER}$`);
+const IS_COLOUR = /^(?:#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6}|none)$/;
+const IS_URL_ID = new RegExp(`^url\\(#${ID}\\)$`);
+/** Numbers separated by exactly one space or comma (no run of separators, so the pattern cannot backtrack). */
+const IS_NUMBER_LIST = new RegExp(`^${NUMBER}(?:[ ,]${NUMBER})*$`);
+const IS_TRANSFORM = new RegExp(
+  `^(?:matrix\\(${NUMBER}(?:[ ,]${NUMBER}){5}\\)|translate\\(${NUMBER}(?:[ ,]${NUMBER})?\\))$`,
+);
 
-/** Text as an XML parser hands it on: character and predefined entity references decoded, CDATA marks dropped. */
-function xmlText(raw: string): string {
-  return raw
-    .replace(/&#x([\da-f]+);/gi, (_, hex: string) => codePoint(Number.parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec: string) => codePoint(Number(dec)))
-    .replace(/&(lt|gt|quot|apos|amp);/g, (_, name: string) => XML_ENTITIES[name] ?? "")
-    .replace(/<!\[CDATA\[|\]\]>/g, "");
-}
+type ValueRule = (value: string) => boolean;
+const number: ValueRule = (v) => IS_NUMBER.test(v);
+const colour: ValueRule = (v) => IS_COLOUR.test(v);
+const paint: ValueRule = (v) => IS_COLOUR.test(v) || IS_URL_ID.test(v);
+const oneOf =
+  (...words: string[]): ValueRule =>
+  (v) =>
+    words.includes(v);
 
 /**
- * CSS text (a style body or an attribute value, after `xmlText`) with its escapes decoded. Comments are left in:
- * removing them could remove text that is really inside a CSS string, and a comment can never join the parts of a
- * `url(` or an `@import` (it ends the token), so leaving them in hides nothing.
+ * The allow-list: the elements the committed sketches use, each with the attributes it may carry and a rule for each
+ * attribute's value. Built from all 61 files under `drawings/<set>/sketch/` (29 Nov 2026); anything else stops the
+ * build. References are only a literal `#id` (`href`) or `url(#id)` (`fill`, `mask`); there is no `style`.
  */
-function cssText(raw: string): string {
-  return xmlText(raw)
-    .replace(/\\([\da-f]{1,6})\s?/gi, (_, hex: string) => codePoint(Number.parseInt(hex, 16)))
-    .replace(/\\(.)/g, "$1");
+const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
+  svg: {
+    xmlns: oneOf("http://www.w3.org/2000/svg"),
+    viewBox: (v) => new RegExp(`^${NUMBER} ${NUMBER} ${NUMBER} ${NUMBER}$`).test(v),
+    width: number,
+    height: number,
+    "data-flipped": (v) => /^[A-Za-z0-9 .,:;()-]*$/.test(v),
+  },
+  title: {},
+  g: {
+    class: (v) => new RegExp(`^${ID}(?: ${ID})*$`).test(v),
+    mask: (v) => IS_URL_ID.test(v),
+    transform: (v) => IS_TRANSFORM.test(v),
+  },
+  defs: {},
+  path: {
+    d: (v) => /^[MmLlHhVvCcSsQqTtAaZz0-9.,+eE \t\r\n\f-]*$/.test(v),
+    fill: paint,
+    "fill-rule": oneOf("evenodd", "nonzero"),
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linejoin": oneOf("round", "miter", "bevel"),
+    "stroke-linecap": oneOf("round", "butt", "square"),
+  },
+  circle: { cx: number, cy: number, r: number, fill: paint, opacity: number },
+  line: {
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linecap": oneOf("round", "butt", "square"),
+  },
+  polygon: { points: (v) => IS_NUMBER_LIST.test(v), fill: paint },
+  rect: { x: number, y: number, width: number, height: number, fill: paint },
+  pattern: {
+    id: (v) => new RegExp(`^${ID}$`).test(v),
+    width: number,
+    height: number,
+    patternUnits: oneOf("userSpaceOnUse", "objectBoundingBox"),
+    href: (v) => new RegExp(`^#${ID}$`).test(v),
+    patternTransform: (v) => IS_TRANSFORM.test(v),
+  },
+  mask: {
+    id: (v) => new RegExp(`^${ID}$`).test(v),
+    maskUnits: oneOf("userSpaceOnUse", "objectBoundingBox"),
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  },
+};
+
+/** XML's whitespace: space, tab, CR and LF. */
+const isSpace = (c: string | undefined): boolean => c === " " || c === "\t" || c === "\n" || c === "\r";
+/** A character that ends a name: whitespace or markup. Anything else, including `:` and non-ASCII, is part of it. */
+const endsName = (c: string | undefined): boolean => c === undefined || isSpace(c) || "/>=\"'<&".includes(c);
+
+class DrawingProblem extends Error {
+  constructor(svg: string, at: number, reason: string) {
+    const before = svg.slice(0, at);
+    const line = before.split("\n").length;
+    const column = at - before.lastIndexOf("\n");
+    super(`not a plain drawing: ${reason} (line ${line}, column ${column})`);
+  }
 }
 
-/** One attribute, quote-aware: name, then a double-quoted, single-quoted or (not well-formed) bare value. */
-const ATTRIBUTE = /(\s+)([^\s=/>]+)(?:(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
-/** A start tag, quote-aware, so a `>` inside an attribute value does not end it. */
-const START_TAG = /<[A-Za-z][^\s/>]*((?:\s+[^\s=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*\/?>/g;
-
-/** Every attribute of every start tag: its name and its value as written. */
-function attributes(svg: string): Array<{ name: string; value: string }> {
-  return [...svg.matchAll(START_TAG)].flatMap((tag) =>
-    [...(tag[1] ?? "").matchAll(ATTRIBUTE)].map((a) => ({ name: a[2] ?? "", value: a[4] ?? a[5] ?? a[6] ?? "" })),
-  );
+/** Where each `<path>`'s `d` value sits in the text, for compaction. */
+interface PathData {
+  start: number;
+  end: number;
 }
-
-/** An `href` whose value, as written, starts with neither `#` nor a character reference (which may spell `#`). */
-const EXTERNAL_HREF_AS_WRITTEN = /\b(?:xlink:)?href\s*=\s*(?:["'](?![#&])|[^\s"'])/i;
-/** An `href` whose value, decoded, does not start with `#`. */
-const EXTERNAL_HREF = /\b(?:xlink:)?href\s*=\s*(?:["'](?!#)|[^\s"'])/i;
-const EXTERNAL_URL = /url\(\s*["']?(?!#)/i;
 
 /**
- * Whether the drawing points at another file. `href` and `xlink:href` (any prefix) are checked on each attribute,
- * whose decoded value must start with `#`, and in the whole markup, as written and decoded, so an attribute in a tag
- * the attribute reader cannot follow is still seen. A `url(` not starting with `#` is looked for in the markup as
- * written and decoded, and in every place CSS is read (each `<style>` body and each attribute value, which covers
- * `style` and the CSS-valued presentation attributes) with CSS escapes decoded too.
+ * Reads a cleaned drawing once, left to right, and throws a `DrawingProblem` (with line and column) at the first
+ * thing the allow-list does not hold: an element or attribute not listed for it, a value its rule refuses, a value
+ * not in double quotes, a character or entity reference, a comment, CDATA, a processing instruction or a DOCTYPE,
+ * text outside a `<title>`, a non-ASCII or control character, a nested or second `<svg>`, or anything not closed.
+ * Returns where each path's `d` value is. Linear in the file's length.
  */
-function referencesAnotherFile(svg: string): boolean {
-  const decoded = xmlText(svg);
-  const attrs = attributes(svg);
-  if (attrs.some(({ name, value }) => /^(?:[\w.-]+:)?href$/i.test(name) && !xmlText(value).startsWith("#")))
-    return true;
-  if (EXTERNAL_HREF_AS_WRITTEN.test(svg) || EXTERNAL_HREF.test(decoded)) return true;
-  const css = [...[...svg.matchAll(STYLE)].map((m) => m[1] ?? ""), ...attrs.map((a) => a.value)].map(cssText);
-  return [svg, decoded, ...css].some((text) => EXTERNAL_URL.test(text));
+function readDrawing(svg: string): PathData[] {
+  if (!svg.startsWith("<svg") || !endsName(svg[4])) throw new DrawingProblem(svg, 0, "it has no <svg> root");
+  for (let i = 0; i < svg.length; i++) {
+    const code = svg.charCodeAt(i);
+    if (code > 0x7e || (code < 0x20 && !isSpace(svg[i]))) {
+      throw new DrawingProblem(svg, i, "a non-ASCII or control character");
+    }
+  }
+  const paths: PathData[] = [];
+  const open: string[] = [];
+  let rootClosed = false;
+  let at = 0;
+  const readName = (from: number): string => {
+    let end = from;
+    while (!endsName(svg[end])) end++;
+    return svg.slice(from, end);
+  };
+  const skipSpace = (from: number): number => {
+    let i = from;
+    while (isSpace(svg[i])) i++;
+    return i;
+  };
+  while (at < svg.length) {
+    const c = svg[at];
+    if (c === "&") throw new DrawingProblem(svg, at, "a character or entity reference");
+    if (c !== "<") {
+      let end = at;
+      while (end < svg.length && svg[end] !== "<" && svg[end] !== "&") end++;
+      const text = svg.slice(at, end);
+      if (open.at(-1) !== "title" && !/^[ \t\r\n]*$/.test(text)) {
+        throw new DrawingProblem(svg, at, rootClosed ? "content after the root" : "text outside a <title>");
+      }
+      at = end;
+      continue;
+    }
+    const next = svg[at + 1];
+    if (next === "!") {
+      const reason = svg.startsWith("<!--", at)
+        ? "a comment"
+        : svg.startsWith("<![CDATA[", at)
+          ? "a CDATA section"
+          : svg.startsWith("<!DOCTYPE", at)
+            ? "a DOCTYPE"
+            : "a markup declaration";
+      throw new DrawingProblem(svg, at, reason);
+    }
+    if (next === "?") throw new DrawingProblem(svg, at, "a processing instruction");
+    if (next === "/") {
+      const name = readName(at + 2);
+      const close = skipSpace(at + 2 + name.length);
+      if (svg[close] !== ">") throw new DrawingProblem(svg, at, `a malformed end tag </${name}>`);
+      const top = open.pop();
+      if (top !== name) {
+        throw new DrawingProblem(svg, at, top ? `</${name}> closes <${top}>` : `</${name}> has no open element`);
+      }
+      if (open.length === 0) rootClosed = true;
+      at = close + 1;
+      continue;
+    }
+    const name = readName(at + 1);
+    if (rootClosed) throw new DrawingProblem(svg, at, "content after the root");
+    const rules = Object.hasOwn(ALLOWED, name) ? ALLOWED[name] : undefined;
+    if (!rules || (name === "svg") !== (open.length === 0)) {
+      throw new DrawingProblem(svg, at, `element <${name}> is not allowed`);
+    }
+    let i = at + 1 + name.length;
+    const seen = new Set<string>();
+    for (;;) {
+      const spaced = skipSpace(i);
+      if (svg.startsWith("/>", spaced)) {
+        if (open.length === 0) rootClosed = true;
+        i = spaced + 2;
+        break;
+      }
+      if (svg[spaced] === ">") {
+        open.push(name);
+        i = spaced + 1;
+        break;
+      }
+      if (spaced === i || spaced >= svg.length) throw new DrawingProblem(svg, spaced, `a malformed <${name}> tag`);
+      const attribute = readName(spaced);
+      if (!attribute) throw new DrawingProblem(svg, spaced, `a malformed <${name}> tag`);
+      const rule = Object.hasOwn(rules, attribute) ? rules[attribute] : undefined;
+      if (!rule) throw new DrawingProblem(svg, spaced, `attribute ${attribute} is not allowed on <${name}>`);
+      if (seen.has(attribute)) {
+        throw new DrawingProblem(svg, spaced, `attribute ${attribute} appears more than once on <${name}>`);
+      }
+      seen.add(attribute);
+      const equals = skipSpace(spaced + attribute.length);
+      if (svg[equals] !== "=") throw new DrawingProblem(svg, spaced, `attribute ${attribute} has no value`);
+      const quote = skipSpace(equals + 1);
+      if (svg[quote] !== '"') throw new DrawingProblem(svg, quote, "attribute values must be double-quoted");
+      const end = svg.indexOf('"', quote + 1);
+      if (end < 0) throw new DrawingProblem(svg, quote, "an attribute value is not closed");
+      const value = svg.slice(quote + 1, end);
+      const reference = value.indexOf("&");
+      if (reference >= 0) throw new DrawingProblem(svg, quote + 1 + reference, "a character or entity reference");
+      if (value.includes("<") || !rule(value)) {
+        const shown = value.length > 80 ? `${value.slice(0, 80)}…` : value;
+        throw new DrawingProblem(svg, spaced, `invalid value ${attribute}="${shown}" on <${name}>`);
+      }
+      if (name === "path" && attribute === "d") paths.push({ start: quote + 1, end });
+      i = end + 1;
+    }
+    at = i;
+  }
+  if (open.length > 0) throw new DrawingProblem(svg, svg.length, `<${open.at(-1)}> is not closed`);
+  return paths;
+}
+
+/** The text without each `<metadata …>…</metadata>` element; the same matches as the regex it replaces, in linear time. */
+function stripMetadata(svg: string): string {
+  const close = "</metadata>";
+  let out = "";
+  let from = 0;
+  let search = 0;
+  for (;;) {
+    const open = svg.indexOf("<metadata", search);
+    if (open < 0) break;
+    if (/\w/.test(svg[open + 9] ?? "")) {
+      search = open + 1;
+      continue;
+    }
+    const end = svg.indexOf(close, open);
+    if (end < 0) break;
+    out += svg.slice(from, open);
+    from = end + close.length;
+    search = from;
+  }
+  return out + svg.slice(from);
+}
+
+/** The text without each ` xmlns:c2pa="…"` (one or more whitespace characters before it), in linear time. */
+function stripC2paNamespace(svg: string): string {
+  const key = 'xmlns:c2pa="';
+  let out = "";
+  let from = 0;
+  let search = 0;
+  for (;;) {
+    const at = svg.indexOf(key, search);
+    if (at < 0) break;
+    let start = at;
+    while (start > from && /\s/.test(svg[start - 1] ?? "")) start--;
+    const end = svg.indexOf('"', at + key.length);
+    if (start === at || end < 0) {
+      search = at + 1;
+      continue;
+    }
+    out += svg.slice(from, start);
+    from = end + 1;
+    search = from;
+  }
+  return out + svg.slice(from);
 }
 
 /**
- * A committed sketch, made ready to ship as an `<img>`: the `<metadata>` element (a C2PA provenance manifest in most
- * of them) and its namespace are dropped, so nothing rides along that the page does not show. Throws unless what is
- * left is a plain drawing: an `<svg>` root with no script, event handler, foreign content, animation element,
- * stylesheet `@import` or reference to another file (a same-document `#id` reference, such as a pattern fill, is
- * allowed). (An `<img>` never runs an SVG's script; this keeps the shipped file plain anyway.)
+ * A committed sketch, made ready to ship as an `<img>`. A file over `MAX_DRAWING_BYTES` stops the build unread.
+ * The `<metadata>` element (a C2PA provenance manifest in most) and its `xmlns:c2pa` namespace are dropped, so
+ * nothing rides along that the page does not show; then the rest must pass the allow-list (`ALLOWED`, read by
+ * `readDrawing`), or the build stops naming the line and column of the first problem.
  */
 export function cleanDrawing(svg: string): string {
-  const cleaned = svg.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
-  const problem = !cleaned.startsWith("<svg")
-    ? "it has no <svg> root"
-    : SCRIPTED.test(cleaned)
-      ? "it holds a script, an event handler or foreign content"
-      : ANIMATION.test(cleaned)
-        ? "it holds an animation element"
-        : [...cleaned.matchAll(STYLE)].some((m) => /@import/i.test(cssText(m[1] ?? "")))
-          ? "its stylesheet has an @import"
-          : referencesAnotherFile(cleaned)
-            ? "it references another file"
-            : undefined;
-  if (problem) throw new Error(`not a plain drawing: ${problem}`);
+  if (svg.length > MAX_DRAWING_BYTES || Buffer.byteLength(svg, "utf8") > MAX_DRAWING_BYTES) {
+    throw new Error(`not a plain drawing: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);
+  }
+  const cleaned = stripC2paNamespace(stripMetadata(svg));
+  readDrawing(cleaned);
   return cleaned;
 }
 
 /** How many numbers each path command this build rewrites takes (M's extra pairs are implicit lines). */
 const ARITY: Readonly<Record<string, number>> = { M: 2, L: 2, Q: 4, Z: 0 };
-/** One command letter or one number, with the separators before it. */
-const PATH_TOKEN = /([\s,]*)(?:([A-Za-z])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?))/y;
+/** One command letter or one number, with the separators before it (SVG path whitespace and commas only). */
+const PATH_TOKEN = /([ \t\r\n\f,]*)(?:([A-Za-z])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?))/y;
 /** A number this build can rewrite without rounding: whole, or with one decimal (the drawings' 0.1 precision). */
 const TENTHS = /^-?(?:\d+(?:\.\d)?|\.\d)$/;
 
@@ -117,7 +307,10 @@ function parsePathData(d: string): Array<{ letter: string; args: number[] }> | u
     end = PATH_TOKEN.lastIndex;
     const [, separator = "", letter, number] = match;
     // SVG's grammar allows one comma, with any spaces around it, only between two numbers.
-    if (separator.includes(",") && !(/^\s*,\s*$/.test(separator) && afterNumber && number !== undefined)) {
+    if (
+      separator.includes(",") &&
+      !(/^[ \t\r\n\f]*,[ \t\r\n\f]*$/.test(separator) && afterNumber && number !== undefined)
+    ) {
       return undefined;
     }
     afterNumber = number !== undefined;
@@ -130,7 +323,7 @@ function parsePathData(d: string): Array<{ letter: string; args: number[] }> | u
       last.args.push(Math.round(Number(number) * 10));
     }
   }
-  if (!/^\s*$/.test(d.slice(end)) || commands[0]?.letter !== "M") return undefined;
+  if (!/^[ \t\r\n\f]*$/.test(d.slice(end)) || commands[0]?.letter !== "M") return undefined;
   for (const { letter, args } of commands) {
     const arity = ARITY[letter] ?? 0;
     if (arity === 0 ? args.length > 0 : args.length === 0 || args.length % arity !== 0) return undefined;
@@ -186,25 +379,18 @@ export function relativePathData(d: string): string {
   return out.length < d.length ? out : d;
 }
 
-/** A `<path>` start tag whose attributes are all quoted, captured as one run so each is matched whole, in order. */
-const PATH_TAG = /<path\b((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)(\s*\/?>)/g;
-
 /**
- * The drawing with each `<path>`'s own `d` attribute (either quote) rewritten by `relativePathData`; nothing else
- * changes, and a path tag this cannot read attribute by attribute is left as it is.
+ * The drawing with the `d` value of each `<path>` element, as `readDrawing` finds them, rewritten by
+ * `relativePathData`; nothing else changes. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
  */
 export function compactDrawing(svg: string): string {
-  return svg.replace(PATH_TAG, (_, attributes: string, end: string) => {
-    const rewritten = attributes.replace(
-      ATTRIBUTE,
-      (whole, space: string, name: string, equals: string, double?: string, single?: string) => {
-        if (name !== "d" || (double === undefined && single === undefined)) return whole;
-        const quote = double === undefined ? "'" : '"';
-        return `${space}${name}${equals}${quote}${relativePathData(double ?? single ?? "")}${quote}`;
-      },
-    );
-    return `<path${rewritten}${end}`;
-  });
+  let out = "";
+  let from = 0;
+  for (const { start, end } of readDrawing(svg)) {
+    out += svg.slice(from, start) + relativePathData(svg.slice(start, end));
+    from = end;
+  }
+  return out + svg.slice(from);
 }
 
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
