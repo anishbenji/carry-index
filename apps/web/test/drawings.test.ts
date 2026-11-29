@@ -400,6 +400,12 @@ describe("compactDrawing", () => {
         const [inputs, outputs] = [pathData(before), pathData(after)];
         expect(outputs.length, file).toBe(inputs.length);
         for (const [k, d] of inputs.entries()) {
+          // Path data with a command compaction does not rewrite (curves, H, V, arcs) must come back as drawn; the
+          // point reader below reads only M, L, Q and Z.
+          if (/[^MLQZmlqz\d\s,.eE+-]/.test(d)) {
+            expect(outputs[k], `${file} path ${k}`).toBe(d);
+            continue;
+          }
           const want = absolutePoints(d);
           const got = absolutePoints(outputs[k] ?? "");
           expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
