@@ -60,6 +60,61 @@ export function evaluateEdgeSizes(root: string): EdgeResult {
   return { ok, lines };
 }
 
+/**
+ * Holds every file a root `size-limit-each-file` row matches to that row's limit, each file on its own, at the
+ * largest of size-limit's levels (gzip 9, Brotli 11) and the edge's (gzip 8, Brotli 4). size-limit can only sum the
+ * files a glob matches, so a per-file limit needs its own key (size-limit refuses unknown keys in its rows). A row
+ * that matches no file or has no readable limit fails; no key passes.
+ */
+export function evaluateEachFileSizes(root: string): EdgeResult {
+  const pkg: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const raw =
+    typeof pkg === "object" && pkg !== null
+      ? (pkg as { "size-limit-each-file"?: unknown })["size-limit-each-file"]
+      : undefined;
+  if (raw === undefined) return { ok: true, lines: ["each-file size: no rows"] };
+  if (!Array.isArray(raw))
+    return { ok: false, lines: ['each-file size: "size-limit-each-file" is not a list; failing'] };
+  const lines: string[] = [];
+  let ok = true;
+  for (const row of raw) {
+    const { name, path, limit } = (typeof row === "object" && row !== null ? row : {}) as {
+      name?: unknown;
+      path?: unknown;
+      limit?: unknown;
+    };
+    const label = typeof name === "string" ? name : String(path);
+    const max = typeof limit === "string" ? parseLimit(limit) : undefined;
+    const files = typeof path === "string" ? globSync(path, { cwd: root }).sort() : [];
+    if (max === undefined || files.length === 0) {
+      lines.push(
+        `each-file size: ${label}: ${files.length === 0 ? "matches no file" : "has no readable limit"}; failing`,
+      );
+      ok = false;
+      continue;
+    }
+    let largest = { file: "", size: 0 };
+    for (const file of files) {
+      const bytes = readFileSync(join(root, file));
+      const size = Math.max(
+        gzipSync(bytes, { level: 9 }).length,
+        gzipSync(bytes, { level: GZIP_LEVEL }).length,
+        brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+        brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY } }).length,
+      );
+      if (size > max) {
+        ok = false;
+        lines.push(`each-file size: ${label}: ${file}: ${size} B, limit ${max} B: FAIL`);
+      }
+      if (size > largest.size) largest = { file, size };
+    }
+    lines.push(
+      `each-file size: ${label}: ${files.length} file(s), largest ${largest.file} ${largest.size} B, limit ${max} B`,
+    );
+  }
+  return { ok, lines };
+}
+
 /** Parses a size-limit limit the way size-limit does: kB is 1,000 bytes, KiB 1,024. */
 function parseLimit(limit: string): number | undefined {
   const match = /^(\d+(?:\.\d+)?)\s*(?:([kmg])?(i)?b)?$/i.exec(limit.trim());

@@ -401,18 +401,6 @@
       "limit": "14 kB"
     },
     {
-      "name": "apps/web largest drawing, tp4 side view, gzip (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, pending the owner's confirmation)",
-      "path": "apps/web/dist/client/drawings/tp4/sketch/tp4-sketch-side.svg",
-      "gzip": true,
-      "limit": "28.5 kB"
-    },
-    {
-      "name": "apps/web largest drawing, tp4 side view, Brotli (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, pending the owner's confirmation)",
-      "path": "apps/web/dist/client/drawings/tp4/sketch/tp4-sketch-side.svg",
-      "brotli": true,
-      "limit": "28.5 kB"
-    },
-    {
       "name": "apps/web every drawing combined, gzip (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, pending the owner's confirmation)",
       "path": "apps/web/dist/client/drawings/**/*.svg",
       "gzip": true,
@@ -423,6 +411,13 @@
       "path": "apps/web/dist/client/drawings/**/*.svg",
       "brotli": true,
       "limit": "225 kB"
+    }
+  ],
+  "size-limit-each-file": [
+    {
+      "name": "apps/web each drawing on its own, at the largest of gzip 8 and 9 and Brotli 4 and 11 (new measure, not an N2 budget: just above the largest compacted drawing, tp4 side view, pending the owner's confirmation)",
+      "path": "apps/web/dist/client/drawings/**/*.svg",
+      "limit": "28.5 kB"
     }
   ]
 }

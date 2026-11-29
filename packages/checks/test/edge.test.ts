@@ -1,6 +1,6 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
-import { evaluateEdgeSizes } from "../src/edge.ts";
+import { evaluateEachFileSizes, evaluateEdgeSizes } from "../src/edge.ts";
 import { makeTree } from "./helpers.ts";
 
 let cleanups: Array<() => void> = [];
@@ -41,5 +41,49 @@ describe("evaluateEdgeSizes", () => {
     const t = makeTree({ "package.json": JSON.stringify({ "size-limit": [{ path: "nothing/*.js", limit: "1 MB" }] }) });
     cleanups.push(t.cleanup);
     expect(evaluateEdgeSizes(t.root).ok).toBe(false);
+  });
+});
+
+describe("evaluateEachFileSizes", () => {
+  const small = "<svg>small</svg>";
+  const largest = (text: string) =>
+    Math.max(
+      gzipSync(text, { level: 9 }).length,
+      gzipSync(text, { level: 8 }).length,
+      brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+      brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length,
+    );
+
+  function tree(rows: unknown): string {
+    const t = makeTree({
+      "package.json": JSON.stringify({ "size-limit": [], "size-limit-each-file": rows }),
+      "apps/web/dist/client/drawings/a/a.svg": small,
+      "apps/web/dist/client/drawings/b/b.svg": code,
+    });
+    cleanups.push(t.cleanup);
+    return t.root;
+  }
+  const row = (limit: string) => [{ name: "each drawing", path: "apps/web/dist/client/drawings/**/*.svg", limit }];
+
+  it("holds every matching file to the limit at the largest of gzip 8 and 9 and Brotli 4 and 11", () => {
+    expect(evaluateEachFileSizes(tree(row(`${largest(code)} B`))).ok).toBe(true);
+    const over = evaluateEachFileSizes(tree(row(`${largest(code) - 1} B`)));
+    expect(over.ok).toBe(false);
+    expect(over.lines.join("\n")).toMatch(/drawings\/b\/b\.svg.*FAIL/);
+    expect(over.lines.join("\n")).not.toMatch(/drawings\/a\/a\.svg.*FAIL/);
+  });
+
+  it("fails a row that matches no file or has no readable limit", () => {
+    expect(evaluateEachFileSizes(tree([{ path: "nothing/*.svg", limit: "1 MB" }])).ok).toBe(false);
+    expect(evaluateEachFileSizes(tree([{ path: "apps/web/dist/client/drawings/**/*.svg", limit: "big" }])).ok).toBe(
+      false,
+    );
+    expect(evaluateEachFileSizes(tree("not a list")).ok).toBe(false);
+  });
+
+  it("passes with a note when there are no per-file rows", () => {
+    const t = makeTree({ "package.json": JSON.stringify({ "size-limit": [] }) });
+    cleanups.push(t.cleanup);
+    expect(evaluateEachFileSizes(t.root)).toEqual({ ok: true, lines: ["each-file size: no rows"] });
   });
 });

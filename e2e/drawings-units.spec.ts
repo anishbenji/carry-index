@@ -10,6 +10,21 @@ import { formatImperial, parseCanonicalValue, parseUnit } from "../apps/web/src/
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/uhmwpe-backpacks";
 const BAG = "/bags/aer-travel-pack-4-28l";
+/** The drawing sets mapped when compaction was added (29 Nov 2026); each served view must be smaller. */
+const COMPACTED_TODAY = new Set([
+  "cicada",
+  "cpp2",
+  "ct15l",
+  "ct15p",
+  "ct21l",
+  "ct21p",
+  "ctb26",
+  "dfly",
+  "edx",
+  "slite",
+  "tp4",
+  "wlh30",
+]);
 
 /**
  * Counts, from before the first byte is parsed, every write to a unit label's text: a label whose children are
@@ -107,7 +122,9 @@ test("the served drawings draw what the committed drawings draw, closer than a 0
       const response = await request.get(`/${file}`);
       expect(response.status(), file).toBe(200);
       const after = await response.text();
-      expect(after.length, file).toBeLessThan(before.length);
+      // A future drawing compaction cannot rewrite ships unchanged; the sets mapped today must be smaller.
+      expect(after.length, file).toBeLessThanOrEqual(before.length);
+      if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);
       const { width, height } = viewBoxSize(before);
       const result = await page.evaluate(
         async ({ svgs, width, height }) => {
