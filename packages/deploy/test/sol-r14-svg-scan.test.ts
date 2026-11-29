@@ -94,6 +94,9 @@ describe("markup with a < that never closes is read in one pass, and what follow
   test.each([
     ["100,000 bare <", "<".repeat(100_000)],
     ["40,000 unclosed <a", "<a ".repeat(40_000)],
+    ['20,000 <a x=" with unclosed quotes', '<a x="'.repeat(20_000)],
+    ['20,000 <a x=">" whose every > is quoted', '<a x=">"'.repeat(20_000)],
+    ["20,000 tags with an unclosed quote and a closed one holding >", "<a x='>' y=\"".repeat(20_000)],
   ])("%s scan within a small multiple of plain text of the same length", async (_name, markup) => {
     const reference = await fastest({ "drawings/x/sketch/x-front.svg": "a".repeat(markup.length) });
     const malformed = await fastest({ "drawings/x/sketch/x-front.svg": markup });
@@ -125,5 +128,31 @@ describe("the repository's own drawings and fabric figures give no hit (positive
       copyFileSync(join(repo, path), join(dir.root, path));
     }
     expect(await scanBundle(dir.root)).toEqual([]);
+  });
+});
+
+describe("markers split across tags holding < or a bare quote are found in a page (35 r15 Claude, P2)", () => {
+  const page = (body: string) => `<!doctype html><html><body>${body}</body></html>\n`;
+
+  test.each([
+    ["the canary across a tag with < in a quoted value", `<p>${head}<span title="a<b">${tail}x</span></p>`, "canary"],
+    ["an address across a tag with < in a quoted value", '<p>person@<span title="a<b">example.org</span></p>', "email"],
+    [
+      "an address across a tag with a bare ' in an unquoted value",
+      "<p>person@<span title=it's>example.org</span></p>",
+      "email",
+    ],
+    [
+      "an address across a tag with a quoted value after = and white space",
+      '<p>person@<span title = "a<b>c">example.org</span></p>',
+      "email",
+    ],
+    ["the canary across a tag with a stray < among its attributes", `<p>${head}<wbr x <b>${tail}x</p>`, "canary"],
+    ["the canary across a tag with a < in its name", `<p>${head}<x<y>${tail}1</p>`, "canary"],
+    ["the canary after a bare < in text, split by a tspan", `<p>5 < 6 ${head}<tspan>${tail}1</p>`, "canary"],
+    ["an address across a tag with a quoted >", '<p>person@<span aria-label="a > b">example.org</span></p>', "email"],
+    ["the canary across a tag with an unclosed quote", `<p>${head}<span title="x>${tail}1</p>`, "canary"],
+  ])("%s is found", async (_name, body, rule) => {
+    expect(await scan({ "bags/x.html": page(body) })).toEqual([{ path: "bags/x.html", rule }]);
   });
 });

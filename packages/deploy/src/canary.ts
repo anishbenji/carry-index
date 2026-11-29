@@ -35,10 +35,10 @@ export async function scanBundle(dir: string, options: ScanOptions = {}): Promis
       // A page or a drawing is also read as it is shown: tags removed and the text around them joined, so markup
       // inside an address or a marker (`<wbr>`, `<span>`) cannot hide it (sol security r4, S6-6); and again with the
       // white space between tags dropped first, so text split across adjacent labels (`<text>` on separate lines, in
-      // an `.svg` or drawn inline in a page) is read whole (35 r14, P2). The raw scan stays.
-      const forms = MARKUP.test(entry.path)
-        ? [...decodedForms(text), ...decodedForms(textOf(text)), ...decodedForms(textOf(text.replace(/>\s+</g, "><")))]
-        : decodedForms(text);
+      // an `.svg` or drawn inline in a page) is read whole (35 r14, P2). Each is read two ways, as markup with a stray
+      // `<` would be by the scan (`textOf`) and by a browser (`textAsParsed`, 35 r15 Claude, P2), and a reading the
+      // same as another is decoded once. The raw scan stays.
+      const forms = MARKUP.test(entry.path) ? [...decodedForms(text), ...markupForms(text)] : decodedForms(text);
       // The path is the public URL: it gets the canary and email scans too (sol security r4, S6-7).
       const pathRules = hits(decodedForms(entry.path)).filter((rule) => rule === "canary" || rule === "email");
       for (const rule of new Set([...hits(forms), ...pathRules])) problems.push({ path: entry.path, rule });
@@ -51,6 +51,13 @@ export async function scanBundle(dir: string, options: ScanOptions = {}): Promis
 
 /** The files read as markup as well as raw: pages and SVG drawings. */
 const MARKUP = /\.(?:html|svg)$/;
+
+/** The decoded forms of a page or drawing read as text, each distinct reading once. */
+function markupForms(markup: string): string[] {
+  const joined = markup.replace(/>\s+</g, "><");
+  const readings = new Set([textOf(markup), textOf(joined), textAsParsed(markup), textAsParsed(joined)]);
+  return [...readings].flatMap(decodedForms);
+}
 
 /**
  * The text with every tag removed and the text around it joined, in one pass over the markup (35 r15, P2). A tag runs
@@ -90,6 +97,70 @@ function tagEnd(markup: string, open: number): { close: number; next?: never } |
     }
   }
   return { next: -1 };
+}
+
+/**
+ * The text as a browser reads it: every tag removed and the text around it joined, in one forward pass over the markup
+ * (35 r15 Claude, P2). As in an HTML or SVG parser, a `<` opens a tag only before a letter, `/`, `!` or `?`; any other
+ * `<` (`5 < 6`) is text. A tag runs to the first `>` outside a quoted value, and a `<` inside it (`<x<y>`,
+ * `<wbr x <b>`) is part of it. A quote opens a value only straight after `=` (white space between allowed), so the
+ * `'` in `title=it's` is a plain character, and the value (`title="a<b"`, `aria-label="a > b"`) runs to its matching
+ * quote. A quote that never closes is a plain character, and the tag ends at the next `>`. When no `>` ends a tag,
+ * the rest of the file is kept as text. The scan never moves back, and each search for `<`, `>` or a quote starts past
+ * where the last one of its kind ended, so every character is read a fixed number of times.
+ */
+function textAsParsed(markup: string): string {
+  let out = "";
+  let copied = 0;
+  let from = 0;
+  // The first `>` after the current tag's `<`, kept across tags; -1 once none is left.
+  let nextGt = 0;
+  // For each quote character, the last place it was found; -1 once none is left.
+  const nextQuote = { '"': 0, "'": 0 };
+  for (;;) {
+    const open = markup.indexOf("<", from);
+    if (open === -1) break;
+    if (!TAG_START.test(markup.charAt(open + 1))) {
+      from = open + 1;
+      continue;
+    }
+    if (nextGt !== -1 && nextGt <= open) nextGt = markup.indexOf(">", open + 1);
+    if (nextGt === -1) break;
+    const close = tagClose(markup, open, nextQuote);
+    if (close === -1) break;
+    out += markup.slice(copied, open);
+    copied = from = close + 1;
+  }
+  return out + markup.slice(copied);
+}
+
+/** What may follow a `<` that opens a tag: a letter (an element), `/` (an end tag), `!` or `?` (a declaration). */
+const TAG_START = /^[A-Za-z/!?]$/;
+
+/** The white space HTML allows between an attribute's `=` and its value. */
+const ASCII_SPACE = new Set(["\t", "\n", "\f", "\r", " "]);
+
+/**
+ * The index of the `>` that ends the tag opened by the `<` at `open`, or -1 when the markup ends first. Reads each
+ * character after `open` at most once; `nextQuote` carries each quote character's last-found place across calls, so a
+ * search for a closing quote never covers ground an earlier one did.
+ */
+function tagClose(markup: string, open: number, nextQuote: { '"': number; "'": number }): number {
+  let afterEquals = false;
+  for (let i = open + 1; i < markup.length; i++) {
+    const c = markup.charAt(i);
+    if (c === ">") return i;
+    if (afterEquals && (c === '"' || c === "'")) {
+      if (nextQuote[c] !== -1 && nextQuote[c] <= i) nextQuote[c] = markup.indexOf(c, i + 1);
+      afterEquals = false;
+      // A value that closes is skipped whole; one that never does leaves its quote as a plain character.
+      if (nextQuote[c] !== -1) i = nextQuote[c];
+      continue;
+    }
+    if (c === "=") afterEquals = true;
+    else if (!ASCII_SPACE.has(c)) afterEquals = false;
+  }
+  return -1;
 }
 
 /** How many rounds of decoding to apply, so a marker encoded twice (an entity inside a URL) is still found. */
