@@ -12,7 +12,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date and revision, intro, counts, price range, "What's on this page", the left-out bags and jump links to the cards; the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
-| `/drawings/<code>/sketch/<code>-sketch-{front,side}.svg` | same path | The committed line drawings the cards show, cleaned by the build |
+| `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
@@ -30,7 +30,7 @@ gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/all
 accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
 (lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`.
 
-The fabric notes, glossary, about and sources pages carry a plain page nav until the shared site nav lands.
+The fabric notes, glossary, about and sources pages carry the shared site header and nav, as every page does.
 
 ## Data
 
@@ -84,15 +84,17 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    from the price field. Each string is checked on its own.
    Every published URL (sources, product pages, makers' sites) follows one rule, in `packages/schema/src/public-url.ts`:
    `https://` only, a host name in plain ASCII letters, digits, dots and hyphens (a browser maps other characters,
-   such as an ideographic full stop, a soft hyphen or `%2E`, before it looks a name up), no credentials and no
+   such as an ideographic full stop, a soft hyphen or `%2E`, before it looks a name up), no credentials, no
    preview host (`shopifypreview.com` or any subdomain, in any case, as written and as a browser reads it: a Shopify
-   visitor-preview link carries its token in the host name; all three stop the export), no port, no fragment, and no
+   visitor-preview link carries its token in the host name) and no private or local host (`localhost`, `.local`,
+   `.internal`, `.home.arpa` or `.invalid`, as the site's own link check refuses them; all four stop the export), no
+   port, no fragment, and no
    query parameter unless it is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v` and four sites' WordPress `p`, which the sources on
    file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
-   drops a fragment silently and stops, naming the file and field, on any other query parameter (`publicUrl`):
-   dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
+   drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
+   an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
    the rule, so a signed preview link cannot ship its grant.
    An error names the file, a field path and a kind, never a value. The path is read against the schema that
    failed: only the field names it defines and list indices are printed, and every key of a keyed file
@@ -346,7 +348,9 @@ contract shared with the v29 page templates:
   pressed showing every class; cards and table rows by `data-class`),
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
   so it counts packs), and adds keyboard-accessible column sorting with
-  `aria-sort` to `<table data-sortable>`. A header clicked while the island loads is sorted once it mounts. A column
+  `aria-sort` to `<table data-sortable>`. A header or build-class chip clicked while the island loads is sorted or
+  pressed once it mounts, a header sorts on a click on its cell as well as its button, and focusing the table's
+  scroll area starts the load, so the next Tab reaches the header buttons. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
@@ -435,7 +439,8 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
   `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
-  content pages, each served with 200, and `robots.txt` names it; each content page loads with no script, one `h1`,
+  content pages, each served with 200, and `robots.txt` names it; each content page loads with only the shared header's scripts (the boot snippet inline
+  and the `controls-*.js` module), one `h1`,
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
   source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
@@ -450,12 +455,9 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
 ## Not in this slice
 
 The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
-weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. The back
-and three-quarter sketch views, sorting the bag pages' builds table (it would load the listing island
-there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
+weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
+the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
 has no contact address yet (ADR-0033's alias is in no public data).
 
-v29 shows several things the public surface does not hold, so the pages leave them out: product photos, prices,
-dimensions (and so v29's one-scale drawing sizes), each build's fabric name (such as ULTRA 200X), the structured,
-ultralight and packable classes the chart colours by, laptop size, opening, country of manufacture, source links and
-check dates, reviews and owner posts, launch coverage, and the makers' links.
+v29 shows product photos, which the public surface does not hold, so the pages leave them out (a photo row is added
+with the first permitted photo, ADR-0013).
