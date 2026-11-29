@@ -14,9 +14,18 @@ const slug = z
   .min(1)
   .max(120)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-/** An `https:` URL with a host name (a dotted domain): never another scheme, a bare host or a local name. */
-const httpsUrl = z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(2048);
+/**
+ * An `https://` URL with a host name (a dotted domain): never another scheme, a bare host or a local name. The
+ * literal `https://` is required: Zod accepts `https:host` and `https:/host`, which a browser resolves against this
+ * site. (Zod's URL check trims surrounding white space from the value it returns.)
+ */
+const httpsUrl = z
+  .url({ protocol: /^https$/, hostname: z.regexes.domain })
+  .max(2048)
+  .regex(/^https:\/\//);
 const isoDate = z.iso.date();
+/** The page a figure was read from and the date of that check: the latest-dated check covering the field. */
+const checkedSource = z.strictObject({ name: z.string().min(1).max(200), url: httpsUrl, checked: isoDate });
 const label = z.string().min(1).max(200);
 const text = z.string().min(1).max(2000);
 /** An ISO 4217 code as the maker lists it (`USD`). */
@@ -51,8 +60,12 @@ const publicBuild = bagSchema.extend({
   laptopInches: z.number().positive().max(30).nullable(),
   /** The country of manufacture and the page that states it. */
   madeIn: z.strictObject({ country: label, source: sourceRef }).nullable(),
-  /** The page the weight and other specs were read from, and the date it was checked. */
-  specSource: z.strictObject({ name: label, url: httpsUrl, checked: isoDate }).nullable(),
+  /** The page the weight was read from and the date it was checked (only the weight: see the next two). */
+  weightSource: checkedSource.nullable(),
+  /** The page the list price was read from and the date it was checked. */
+  priceSource: checkedSource.nullable(),
+  /** The page the dimensions were read from and the date it was checked. */
+  dimensionsSource: checkedSource.nullable(),
   /** True where the metric figure was converted from the maker's imperial one. */
   converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
   /** Weight over capacity, to one decimal. */
@@ -61,7 +74,8 @@ const publicBuild = bagSchema.extend({
   rank: z.strictObject({ weight: rank, gramsPerLitre: rank }).nullable(),
   /**
    * The model's other builds with a published weight: `differenceGrams` is this build's weight minus theirs (negative:
-   * this build is lighter). `comparisonOnly` marks a build the data keeps only for comparison (`record: comparison`).
+   * this build is lighter). `converted` is true where that build's metric weight was converted from the maker's
+   * imperial figure. `comparisonOnly` marks a build the data keeps only for comparison (`record: comparison`).
    */
   otherBuilds: z
     .array(
@@ -70,6 +84,7 @@ const publicBuild = bagSchema.extend({
         name: label,
         weightGrams: z.int().positive().max(100_000),
         differenceGrams: z.int().min(-100_000).max(100_000),
+        converted: z.boolean(),
         comparisonOnly: z.boolean(),
       }),
     )

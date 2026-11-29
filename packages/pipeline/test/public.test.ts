@@ -4,7 +4,14 @@ import { fileURLToPath } from "node:url";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import type { PublicInput, Withheld } from "../src/public.ts";
-import { gramsPerLitre, publicExportFrom, rankBuilds, readPublicExport, withoutOwnership } from "../src/public.ts";
+import {
+  EDITORIAL_SENTENCES,
+  gramsPerLitre,
+  publicExportFrom,
+  rankBuilds,
+  readPublicExport,
+  withoutOwnership,
+} from "../src/public.ts";
 
 // Synthetic catalogue: made-up makers, bags, fabrics and sources in the shape of `data/`. `CJ-CANARY-` marks every
 // value that must never leave the pipeline.
@@ -18,6 +25,9 @@ example-maker:
 second-maker:
   name: Second Maker
   site: https://second.example
+third-maker:
+  name: Third Maker
+  site: https://third.example
 `;
 
 const MATERIALS = `
@@ -101,7 +111,7 @@ rule:
   - The maker sells it as a test fabric.
   disqualifier: A grid alone does not count.
 scope_note: 'Example packs with a test shell. I own three of these bags (they''re marked). Three things I look at:'
-approach_note: Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews.
+approach_note: Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.
 exclusions:
 - name: Example Absent Pack
   reason: No test-fabric build has been released.
@@ -182,7 +192,7 @@ variants:
     source: maker-pack-30l-light
     basis: page
     method: CJ-CANARY-check-method
-    fields: [name, price, volume_l, weight_g, dims_cm]
+    fields: [name, price, volume_l, weight_g, dims_cm, opening, laptop]
   - date: '2026-11-14'
     source: own-bag
     basis: own
@@ -384,7 +394,7 @@ describe("publicExportFrom: a model and its builds", () => {
           {
             text: "The front pocket is shallow.",
             support: "one review",
-            buildNote: "From a video review of the first version",
+            buildNote: null,
             sources: [
               { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
             ],
@@ -427,7 +437,17 @@ describe("publicExportFrom: a model and its builds", () => {
             country: "Testland",
             source: { name: "Example Maker", title: "About us", url: "https://maker.example/about" },
           },
-          specSource: {
+          weightSource: {
+            name: "Example Maker",
+            url: "https://maker.example/products/pack-30l-light",
+            checked: "2026-11-13",
+          },
+          priceSource: {
+            name: "Example Maker",
+            url: "https://maker.example/products/pack-30l-light",
+            checked: "2026-11-13",
+          },
+          dimensionsSource: {
             name: "Example Maker",
             url: "https://maker.example/products/pack-30l-light",
             checked: "2026-11-13",
@@ -444,6 +464,7 @@ describe("publicExportFrom: a model and its builds", () => {
               name: "Example Pack 30L Heavy",
               weightGrams: 1234,
               differenceGrams: -422,
+              converted: true,
               comparisonOnly: false,
             },
             {
@@ -451,6 +472,7 @@ describe("publicExportFrom: a model and its builds", () => {
               name: "Example Pack 30L Nylon",
               weightGrams: 1500,
               differenceGrams: -688,
+              converted: false,
               comparisonOnly: true,
             },
           ],
@@ -473,11 +495,13 @@ describe("publicExportFrom: a model and its builds", () => {
           opening: null,
           laptopInches: null,
           madeIn: null,
-          specSource: {
+          weightSource: {
             name: "Example Maker",
             url: "https://maker.example/products/pack-30l-heavy",
             checked: "2026-11-15",
           },
+          priceSource: null,
+          dimensionsSource: null,
           converted: { weight: true, dimensions: false },
           gramsPerLitre: 41.1,
           rank: {
@@ -490,6 +514,7 @@ describe("publicExportFrom: a model and its builds", () => {
               name: "Example Pack 30L Light",
               weightGrams: 812,
               differenceGrams: 422,
+              converted: false,
               comparisonOnly: false,
             },
             {
@@ -497,6 +522,7 @@ describe("publicExportFrom: a model and its builds", () => {
               name: "Example Pack 30L Nylon",
               weightGrams: 1500,
               differenceGrams: -266,
+              converted: false,
               comparisonOnly: true,
             },
           ],
@@ -670,12 +696,13 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
     expect(text).not.toMatch(/I own|my own bag|my own Example|they're marked/);
     expect(catalogue.section.intro.scope).toBe("Example packs with a test shell. Three things I look at:");
     expect(catalogue.section.intro.approach).toBe(
-      "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews.",
+      "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.",
     );
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
       { file: "data/bags/x/model-0.yaml", field: "model.sourcing", reason: "ownership" },
       { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label", reason: "ownership" },
+      { file: "data/bags/x/model-1.yaml", field: "variants[another-bag-20l].price", reason: "no-source" },
     ]);
   });
 
@@ -709,7 +736,7 @@ describe("publicExportFrom: the section and the reference lists", () => {
         tests: ["The fibre does real work.", "The maker sells it as a test fabric."],
         disqualifier: "A grid alone does not count.",
         approach:
-          "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews.",
+          "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.",
       },
       leftOut: [{ name: "Example Absent Pack", reason: "No test-fabric build has been released." }],
       priceRanges: [{ currency: "USD", min: 249.99, max: 425 }],
@@ -799,16 +826,17 @@ describe("derived values", () => {
 
   it.each([
     ["Based on a review. Plus my own bag for how it opens.", "Based on a review."],
-    ["From a review; same on my own bag", "From a review"],
+    ["From a review; same on my own bag", null],
+    ["Hard to stand up (approx. 22 L build I own); bottom isn't flat.", null],
     ["I own three of these bags (they're marked). Three things I look at:", "Three things I look at:"],
-    ["I'll add my own reviews.", "I'll add my own reviews."],
+    ["I'll add my own reviews.", null],
     ["Based on owner reviews, my own use, and the maker's own pages.", null],
   ])("withoutOwnership(%j) is %j", (text, expected) => {
     expect(withoutOwnership(text)).toBe(expected);
   });
 });
 
-const FIRST_CHECK = "    fields: [name, price, volume_l, weight_g, dims_cm]\n";
+const FIRST_CHECK = "    fields: [name, price, volume_l, weight_g, dims_cm, opening, laptop]\n";
 const withChecks = (extra: string) => MODEL.replace(FIRST_CHECK, `${FIRST_CHECK}${extra}`);
 const lightOf = (text: string) => exported(one(text)).models[0]?.builds[0];
 
@@ -820,7 +848,7 @@ describe("publicExportFrom: which check a source comes from (round 2, I1)", () =
         "  - date: '2026-11-10'\n    source: maker-pack-30l-light\n    basis: page\n    fields: [weight_g]\n",
       ].join(""),
     );
-    expect(lightOf(text)?.specSource).toEqual({
+    expect(lightOf(text)?.weightSource).toEqual({
       name: "Example Maker UK",
       url: "https://maker.example/uk/products/pack-30l-light",
       checked: "2026-11-16",
@@ -831,7 +859,7 @@ describe("publicExportFrom: which check a source comes from (round 2, I1)", () =
     const text = withChecks(
       "  - date: '2026-11-13'\n    source: maker-uk-pack-30l-light\n    basis: page\n    fields: [weight_g]\n",
     );
-    expect(lightOf(text)?.specSource?.url).toBe("https://maker.example/uk/products/pack-30l-light");
+    expect(lightOf(text)?.weightSource?.url).toBe("https://maker.example/uk/products/pack-30l-light");
   });
 
   it("takes made-in from the latest covering check, skipping the owner's own bag even when it is later", () => {
@@ -857,27 +885,70 @@ describe("publicExportFrom: which check a source comes from (round 2, I1)", () =
   });
 });
 
-describe("publicExportFrom: the ownership filter (round 2, security 1 and 2, I2)", () => {
-  // Each pattern: a sentence it must catch, and an ordinary sentence it must leave alone.
+describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", () => {
+  // Every phrasing the round 2 reviews found, and a few more: each must be withheld whole.
   it.each([
-    ["I own", "I own two of these.", "Owners say it stands up."],
-    ["I've bought", "I've bought two.", "Bought separately, the strap costs extra."],
-    ["the typographic apostrophe", "I’ve bought two.", "The maker’s page says so."],
-    ["I paid", "I paid full price.", "I paired it with a sling in the tests."],
-    ["we own or bought", "We bought two for a trip.", "What we owe readers is checked specs."],
-    ["mine", "Mine has held up for a year.", "Hard to determine from the photos."],
-    ["I carry", "I carry it daily.", "As I get to review bags myself, I'll add reviews."],
-    ["I've used, typographic", "I’ve used it for a year.", "Used by three builds in the index."],
-    ["I wear", "I wear it on the bike.", "Reviewers wear it on the bike."],
-    ["my <thing>", "Same on my EDX Ultra.", "Which fabrics count is my call, fabric by fabric."],
-    ["my own <thing>", "Plus my own bag for how it opens.", "I'll add my own reviews or link to them."],
-  ])("%s: catches the owner's sentence and leaves the near miss", (_name, hit, nearMiss) => {
-    expect(withoutOwnership(`Light bag. ${hit}`)).toBe("Light bag.");
-    expect(withoutOwnership(nearMiss)).toBe(nearMiss);
+    "I own two of these.",
+    "I also own the nylon build.",
+    "I still own one.",
+    "I do own one.",
+    "I've had this bag for two years.",
+    "I\u2019ve bought two.",
+    "I have one of these.",
+    "I paid full price.",
+    "I ordered the black one.",
+    "I got the black one.",
+    "I'm carrying it daily.",
+    "I\u2019m using the 30L.",
+    "I've been carrying it daily for a year.",
+    "I carry it daily.",
+    "I wear it on the bike.",
+    "The maker sent one to me.",
+    "We bought two for a trip.",
+    "Our bag arrived dented.",
+    "Our EDX has held up.",
+    "Ours has held up.",
+    "Mine has held up for a year.",
+    "Same on my EDX Ultra.",
+    "Plus my own bag for how it opens.",
+    "Once my own review unit of the EDX arrives, it goes here.",
+    "Owned since 2024.",
+    "Picked one up last spring.",
+    "Got it for $250 on sale.",
+    "Bought separately, the strap costs extra.",
+    "Hard to stand up (approx. 22 L build I own); bottom isn't flat.",
+  ])("withholds %j whole", (sentence) => {
+    expect(withoutOwnership(`Light bag. ${sentence}`)).toBe("Light bag.");
+    expect(withoutOwnership(sentence)).toBeNull();
+  });
+
+  it("allows exactly the editorial sentences on file, each as a whole sentence", () => {
+    expect(EDITORIAL_SENTENCES).toEqual([
+      "Which fabrics count is my call, fabric by fabric.",
+      "Three things I look at:",
+      "As I get to review bags myself, I'll add my own reviews or link to them.",
+      "I found no sign that Able Carry has released a Challenge ULTRA build",
+    ]);
+    for (const sentence of EDITORIAL_SENTENCES)
+      expect(withoutOwnership(`Light bag. ${sentence}`)).toBe(`Light bag. ${sentence}`);
+    expect(
+      withoutOwnership("I found no sign that Able Carry has released a Challenge ULTRA build, and I own one."),
+    ).toBeNull();
+  });
+
+  it.each([
+    "Owners say it stands up.",
+    "The maker\u2019s page says so.",
+    "Hard to determine from the photos.",
+    "Used by three builds in the index.",
+    "Reviewers wear it on the bike.",
+    "Owner reviews agree the strap is short.",
+  ])("leaves %j, which has no first-person word, alone", (sentence) => {
+    expect(withoutOwnership(sentence)).toBe(sentence);
   });
 
   it("reports every sentence it leaves out, in an exported line's text", () => {
-    const text = MODEL.replace("text: Light for its size.", "text: 'Light for its size. I’ve bought two.'");
+    const text = MODEL.replace("text: Light for its size.", "text: 'Light for its size. I\u2019ve had it a year.'");
     const withheld: Withheld[] = [];
     const [model] = publicExportFrom(one(text), (w) => withheld.push(w)).models;
     expect(model?.claims.for[0]?.text).toBe("Light for its size.");
@@ -886,6 +957,70 @@ describe("publicExportFrom: the ownership filter (round 2, security 1 and 2, I2)
       field: "claims[example-pro-1].text",
       reason: "ownership",
     });
+  });
+
+  it.each([
+    ["a dollar amount", "Light for its size at $250."],
+    ["a pound amount", "Light, and a bargain at \u00a3199."],
+    ["a currency code amount", "Light, and a bargain at USD 199."],
+  ])("stops the export on %s in free text (round 3, P2)", (_name, line) => {
+    const text = MODEL.replace("text: Light for its size.", `text: '${line}'`);
+    expect(errorOf(() => exported(one(text)))).toMatch(/model-0\.yaml.*claims\.for\.0\.text.*currency amount/);
+  });
+});
+
+describe("publicExportFrom: opening and laptop need a source (round 3, P2)", () => {
+  it.each([
+    ["opening", "opening", "variants[example-pack-30l-light].opening"],
+    ["laptop", "laptopInches", "variants[example-pack-30l-light].laptop"],
+  ])("exports no %s that only the owner's bag or nothing covers, and reports it", (field, key, reported) => {
+    const text = MODEL.replace(
+      "    fields: [name, price, volume_l, weight_g, dims_cm, opening, laptop]\n",
+      `    fields: [${["name", "price", "volume_l", "weight_g", "dims_cm", "opening", "laptop"].filter((f) => f !== field).join(", ")}]\n`,
+    );
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(text), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build?.[key as "opening" | "laptopInches"]).toBeNull();
+    expect(withheld).toContainEqual({ file: "data/bags/x/model-0.yaml", field: reported, reason: "no-source" });
+  });
+});
+
+describe("publicExportFrom: weight, price and dimensions sources (round 3, P2)", () => {
+  it("takes each from the latest check covering that field", () => {
+    const text = withChecks(
+      "  - date: '2026-11-16'\n    source: maker-uk-pack-30l-light\n    basis: page\n    fields: [weight_g]\n",
+    );
+    const build = lightOf(text);
+    expect(build?.weightSource?.checked).toBe("2026-11-16");
+    expect(build?.priceSource).toEqual({
+      name: "Example Maker",
+      url: "https://maker.example/products/pack-30l-light",
+      checked: "2026-11-13",
+    });
+    expect(build?.dimensionsSource?.checked).toBe("2026-11-13");
+  });
+
+  it.each([
+    ["price", "priceSource", "variants[example-pack-30l-light].price"],
+    ["dims_cm", "dimensionsSource", "variants[example-pack-30l-light].dims_cm"],
+    ["weight_g", "weightSource", "variants[example-pack-30l-light].weight_g"],
+  ])("leaves the %s source null and reports it when no check covers it", (field, key, reported) => {
+    const text = MODEL.replace(
+      "    fields: [name, price, volume_l, weight_g, dims_cm, opening, laptop]\n",
+      `    fields: [${["name", "price", "volume_l", "weight_g", "dims_cm", "opening", "laptop"].filter((f) => f !== field).join(", ")}]\n`,
+    );
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(text), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build?.[key as "priceSource" | "dimensionsSource" | "weightSource"]).toBeNull();
+    expect(withheld).toContainEqual({ file: "data/bags/x/model-0.yaml", field: reported, reason: "no-source" });
+  });
+});
+
+describe("publicExportFrom: makers (round 3, P3)", () => {
+  it("lists only the makers of exported models", () => {
+    const makers = exported().references.makers.map((m) => m.name);
+    expect(makers).toEqual(["Example Maker", "Second Maker"]);
+    expect(exported(one(MODEL)).references.makers.map((m) => m.name)).toEqual(["Example Maker"]);
   });
 });
 
@@ -937,14 +1072,14 @@ describe("readPublicExport on the repository's data", () => {
     const missing = builds.flatMap((b) => [
       ...(b.listPrice ? [] : [`${b.slug}: price`]),
       ...(b.productUrl ? [] : [`${b.slug}: product URL`]),
-      ...(b.specSource ? [] : [`${b.slug}: checked date`]),
+      ...(b.weightSource ? [] : [`${b.slug}: checked date`]),
     ]);
     expect(missing).toEqual([]);
   });
 
   it("leaves out exactly the three ownership sentences on file, and reports each", () => {
     const withheld: Withheld[] = [];
-    readPublicExport(repo, (w) => withheld.push(w));
+    readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
     expect(withheld).toEqual([
       { file: "data/bags/evergoods/evergoods-civic-travel-bag-26l.yaml", field: "model.sourcing", reason: "ownership" },
       { file: "data/bags/matador/matador-edx.yaml", field: "model.sourcing", reason: "ownership" },
@@ -952,8 +1087,40 @@ describe("readPublicExport on the repository's data", () => {
     ]);
   });
 
+  it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {
+    const withheld: Withheld[] = [];
+    const real = readPublicExport(repo, (w) => withheld.push(w));
+    const edx = real.models.find((m) => m.slug === "matador-edx")?.builds[0];
+    expect(edx?.opening).toBeNull();
+    expect(withheld.filter((w) => w.reason === "no-source")).toEqual([
+      {
+        file: "data/bags/matador/matador-edx.yaml",
+        field: "variants[matador-x-carryology-edx-ultra-backpack].opening",
+        reason: "no-source",
+      },
+    ]);
+  });
+
+  it("lists the seven makers with an exported model, not Carryology", () => {
+    expect(catalogue.references.makers.map((m) => m.name)).toEqual([
+      "Aer",
+      "Ctactical",
+      "Db Journey",
+      "Evergoods",
+      "Matador",
+      "Tortuga",
+      "ULA Equipment",
+    ]);
+  });
+
+  it("flags the two Aer comparison weights as converted", () => {
+    const other = (slug: string) => builds.find((b) => b.slug === slug)?.otherBuilds[0];
+    expect(other("city-pack-pro-2-ultra-24l")).toMatchObject({ weightGrams: 1297, converted: true });
+    expect(other("travel-pack-4-ultra-28l")).toMatchObject({ weightGrams: 1597, converted: true });
+  });
+
   it("cites the page and date each Aer Ultra weight came from (I1)", () => {
-    const spec = (slug: string) => builds.find((b) => b.slug === slug)?.specSource;
+    const spec = (slug: string) => builds.find((b) => b.slug === slug)?.weightSource;
     expect(spec("city-pack-pro-2-ultra-24l")).toEqual({
       name: "Aer",
       url: "https://aersf.co.uk/products/city-pack-pro-2-ultra-24l",

@@ -135,37 +135,52 @@ function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): 
 }
 
 /**
- * Sentences about what the owner owns, bought, paid or carries: never public (privacy wall). Matched after the
- * typographic apostrophes are folded to `'`. Two editorial phrases the data uses are not ownership and are let
- * through: "my call" (the section's fabric decisions) and "my own review(s)" (the owner's future reviews). Any other
- * "my <word>" is taken as an owned thing ("same on my EDX Ultra"); a false hit is reported, never silent.
+ * The editorial sentences on file that speak in the first person and may be published, each matched whole (after
+ * typographic apostrophes are folded). This is the only place they are listed; anything else in the first person is
+ * withheld (the filter fails closed). Found by running the export on `data/` on 29 Nov 2026.
  */
-const OWNERSHIP: readonly RegExp[] = [
-  /\bI\s+(?:now\s+)?own\b/i,
-  /\bI(?:'ve|'d|\s+have|\s+had)?\s+(?:owned|bought|purchased|paid)\b/i,
-  /\bwe(?:'ve|\s+have)?\s+(?:own|owned|bought|purchased|paid)\b/i,
-  /\bmine\b/i,
-  /\bI(?:'ve|\s+have)?\s+(?:carry|carried|use|used|wear|wore|worn)\b/i,
-  /\bmy\s+(?!(?:call|own\s+reviews?)\b)\w/i,
+export const EDITORIAL_SENTENCES: readonly string[] = [
+  "Which fabrics count is my call, fabric by fabric.",
+  "Three things I look at:",
+  "As I get to review bags myself, I'll add my own reviews or link to them.",
+  "I found no sign that Able Carry has released a Challenge ULTRA build",
 ];
+const EDITORIAL: ReadonlySet<string> = new Set(EDITORIAL_SENTENCES);
+
 /** U+2018, U+2019 and U+02BC read as a plain apostrophe. */
-const foldApostrophes = (text: string): string => text.replace(/[\u2018\u2019\u02BC]/g, "'");
-const mentionsOwnership = (text: string): boolean => {
-  const folded = foldApostrophes(text);
-  return OWNERSHIP.some((pattern) => pattern.test(folded));
-};
+const foldApostrophes = (text: string): string => text.replace(/[‘’ʼ]/g, "'");
+/** A first-person word: I (and I'm, I've, I'd, I'll), me, my, mine, we, us, our, ours. */
+const FIRST_PERSON = /\b(?:i|me|my|mine|we|us|our|ours)\b/i;
+/** A sentence that opens on an acquisition with its subject left out ("Owned since 2024.", "Picked one up."). */
+const SUBJECTLESS = /^["'“(]?(?:owned|bought|got|picked|ordered|purchased|received)\b/i;
 
 /**
- * The text without its sentences (or `;` clauses) about what the owner owns; null when nothing is left. A sentence
- * ends at `.`, `!` or `?` followed by white space.
+ * Whether a sentence of the site's own text must be withheld: it has a first-person word or opens on a subject-less
+ * acquisition, and it is not one of `EDITORIAL_SENTENCES`.
+ */
+function isWithheld(sentence: string): boolean {
+  const folded = foldApostrophes(sentence).trim();
+  if (EDITORIAL.has(folded)) return false;
+  return FIRST_PERSON.test(folded) || SUBJECTLESS.test(folded);
+}
+
+/**
+ * The text split into sentences, with the white space between them: a sentence ends at `.`, `!` or `?` followed by
+ * white space and a capital letter (or an opening quote or bracket before one), so "approx. 22 L" stays one sentence.
+ */
+const SENTENCE_BREAK = /((?<=[.!?])\s+(?=["'“‘(]?[A-Z]))/;
+
+/**
+ * The text without its withheld sentences; null when nothing is left. Whole sentences only, never a clause, so
+ * what is left reads as written.
  */
 export function withoutOwnership(text: string): string | null {
-  const parts = text.split(/((?<=[.!?])\s+|;\s+)/);
+  const parts = text.split(SENTENCE_BREAK);
   const kept: string[] = [];
   for (let i = 0; i < parts.length; i += 2) {
-    const segment = parts[i] ?? "";
-    if (mentionsOwnership(segment)) continue;
-    kept.push(kept.length === 0 ? segment : `${parts[i - 1] ?? " "}${segment}`);
+    const sentence = parts[i] ?? "";
+    if (isWithheld(sentence)) continue;
+    kept.push(kept.length === 0 ? sentence : `${parts[i - 1] ?? " "}${sentence}`);
   }
   const out = kept.join("").trim();
   return out === "" ? null : out;
@@ -174,34 +189,44 @@ export function withoutOwnership(text: string): string | null {
 /** The internal name, in any spacing, and an email address: neither may appear in exported text. */
 const INTERNAL_NAME = /carry[\s_-]*index/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+/** A currency amount: prices come only from the structured price field, never from free text. */
+const CURRENCY_AMOUNT = /[$£€₹]\s?\d|\b[A-Z]{3}\s?\d/;
+/** Keys whose value is an address or a file path, not prose. */
+const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"]);
 
 /**
  * Stops the export when any exported string names the internal name or holds an email address, or when the site's
- * own text speaks of ownership. Each string leaf is read on its own, so a newline or tab between two words cannot
- * hide them. A cited page's `name` and `title` are a third party's words ("Why I stopped carrying my old bag"), so
- * the ownership phrases are not applied to them; the other two checks are.
+ * own prose holds a sentence `withoutOwnership` would withhold or a currency amount. Each string leaf is read on its
+ * own, so a newline or tab between two words cannot hide them. A cited page's `name` and `title` are a third
+ * party's words ("Why I stopped carrying my old bag"), and URLs and file paths are addresses ("/en-us/"), so the
+ * first-person and currency checks are not applied to them; the other two checks are.
  */
 function assertPublicText(value: unknown, where: string): void {
-  const visit = (node: unknown, path: string, thirdParty: boolean): void => {
+  const visit = (node: unknown, path: string, prose: boolean): void => {
     if (typeof node === "string") {
       if (INTERNAL_NAME.test(node)) throw new Error(`${where}: ${path}: exported text names the internal project name`);
       if (EMAIL.test(node)) throw new Error(`${where}: ${path}: exported text holds an email address`);
-      if (!thirdParty && mentionsOwnership(node)) {
-        throw new Error(`${where}: ${path}: exported text speaks of what the owner owns`);
+      if (!prose) return;
+      if (node.split(SENTENCE_BREAK).some((part, i) => i % 2 === 0 && isWithheld(part))) {
+        throw new Error(
+          `${where}: ${path}: exported text has a first-person sentence not on the allow-list (it may speak of what the owner owns)`,
+        );
       }
+      if (CURRENCY_AMOUNT.test(node)) throw new Error(`${where}: ${path}: exported text holds a currency amount`);
       return;
     }
     if (Array.isArray(node)) {
-      for (const [i, item] of node.entries()) visit(item, `${path}.${i}`, false);
+      for (const [i, item] of node.entries()) visit(item, `${path}.${i}`, prose);
       return;
     }
     if (typeof node !== "object" || node === null) return;
     const isSource = "url" in node && "name" in node;
     for (const [key, inner] of Object.entries(node)) {
-      visit(inner, path === "" ? key : `${path}.${key}`, isSource && (key === "name" || key === "title"));
+      const thirdParty = isSource && (key === "name" || key === "title");
+      visit(inner, path === "" ? key : `${path}.${key}`, !thirdParty && !ADDRESS_KEYS.has(key));
     }
   };
-  visit(value, "", false);
+  visit(value, "", true);
 }
 
 /** Weight over capacity, rounded to one decimal. */
@@ -320,11 +345,22 @@ function buildOf(
     throw new Error(`${where}: price.amount ${price.amount} has more than two decimals`);
   }
   const dims = variant.dims_cm ?? undefined;
-  const spec = ctx.checkFor(variant, "weight_g", where);
-  const made = variant.made_in ? ctx.checkFor(variant, "made_in", where) : undefined;
-  if (variant.made_in && !made) {
-    ctx.withheld({ file: file.path, field: `variants[${variant.id}].made_in`, reason: "no-source" });
-  }
+  // A value is shown with the latest check that covers it; one that no check from a public source covers is left
+  // out (made-in, opening, laptop) or shown without a source (weight, price, dimensions), and reported either way.
+  const sourced = (field: string, present: boolean) => {
+    if (!present) return undefined;
+    const check = ctx.checkFor(variant, field, where);
+    if (!check) ctx.withheld({ file: file.path, field: `variants[${variant.id}].${field}`, reason: "no-source" });
+    return check;
+  };
+  const checked = (c: { date: string; ref: SourceRef } | undefined) =>
+    c ? { name: c.ref.name, url: c.ref.url, checked: c.date } : null;
+  const weight = sourced("weight_g", true);
+  const priced = sourced("price", price !== undefined);
+  const measured = sourced("dims_cm", dims !== undefined);
+  const made = sourced("made_in", Boolean(variant.made_in));
+  const opens = sourced("opening", Boolean(variant.opening));
+  const laptop = sourced("laptop", variant.laptop?.max_in !== undefined);
   const build: PublicBuild = {
     ...bag,
     productUrl: variant.link?.url ?? null,
@@ -346,10 +382,12 @@ function buildOf(
       if (!material?.family) throw new Error(`${where}: material ${id} has no family in ${MATERIALS_PATH}`);
       return { style: material.name, family: material.family };
     }),
-    opening: ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`),
-    laptopInches: variant.laptop?.max_in ?? null,
+    opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
+    laptopInches: laptop ? (variant.laptop?.max_in ?? null) : null,
     madeIn: variant.made_in && made ? { country: variant.made_in, source: publicRef(made.ref) } : null,
-    specSource: spec ? { name: spec.ref.name, url: spec.ref.url, checked: spec.date } : null,
+    weightSource: checked(weight),
+    priceSource: checked(priced),
+    dimensionsSource: checked(measured),
     converted: {
       weight: variant.units?.weight?.metric.from === "converted",
       dimensions: variant.units?.dims?.metric.from === "converted",
@@ -363,6 +401,7 @@ function buildOf(
         name: other.name,
         weightGrams: other.weight_g as number,
         differenceGrams: bag.weightGrams - (other.weight_g as number),
+        converted: other.units?.weight?.metric.from === "converted",
         comparisonOnly: other.record === "comparison",
       })),
   };
@@ -506,11 +545,16 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
   const cited = [...ctx.cited.values()];
-  const makers = Object.entries(brands).map(([id, brand]) => {
-    const url = httpsUrl.safeParse(brand.site);
-    if (!url.success) throw new Error(`${BRANDS_PATH}: ${id}.site: ${issues(url.error)}`);
-    return { name: brand.name, url: url.data };
-  });
+  // Only the makers of exported models: a brand on file ahead of its bag, or a partner credited only in a product's
+  // name (Carryology, on the EDX), is not listed.
+  const exportedBrands = new Set(models.map((m) => m.brand));
+  const makers = Object.entries(brands)
+    .filter(([, brand]) => exportedBrands.has(brand.name))
+    .map(([id, brand]) => {
+      const url = httpsUrl.safeParse(brand.site);
+      if (!url.success) throw new Error(`${BRANDS_PATH}: ${id}.site: ${issues(url.error)}`);
+      return { name: brand.name, url: url.data };
+    });
   const references = {
     makers: makers.sort((a, b) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url)),
     reviews: cited

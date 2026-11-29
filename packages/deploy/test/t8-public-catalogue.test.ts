@@ -40,7 +40,9 @@ const build = {
   opening: "Front-loading",
   laptopInches: 15.5,
   madeIn: { country: "Testland", source },
-  specSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
+  weightSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
+  priceSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
+  dimensionsSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   converted: { weight: false, dimensions: true },
   gramsPerLitre: 27.1,
   rank: {
@@ -48,7 +50,14 @@ const build = {
     gramsPerLitre: { position: 1, of: 1, line: "The only build listed" },
   },
   otherBuilds: [
-    { slug: "example-pack-30l-nylon", name: "Nylon", weightGrams: 900, differenceGrams: -88, comparisonOnly: true },
+    {
+      slug: "example-pack-30l-nylon",
+      name: "Nylon",
+      weightGrams: 900,
+      differenceGrams: -88,
+      converted: true,
+      comparisonOnly: true,
+    },
   ],
 };
 const model = {
@@ -146,6 +155,19 @@ describe("T8 check 1: the full public catalogue export", () => {
     const owned = structuredClone(SAMPLE);
     owned.references.reviews[0] = { ...source, kind: "own" };
     expect(publicCatalogueSchema.safeParse(owned).success).toBe(false);
+  });
+
+  test("T8 round 3: the build's sources are per figure, the old specSource is gone, and every URL needs https://", () => {
+    const lines = publicSurface(module);
+    for (const key of ["weightSource", "priceSource", "dimensionsSource"]) {
+      expect(lines).toContain(`publicCatalogueSchema.models[].builds[].${key}.url: string`);
+    }
+    expect(lines).toContain("publicCatalogueSchema.models[].builds[].otherBuilds[].converted: boolean");
+    expect(lines.filter((line) => line.includes("specSource"))).toEqual([]);
+    for (const url of ["https:maker.example/p", "https:/maker.example/p"]) {
+      const bad = { ...SAMPLE, models: [{ ...model, builds: [{ ...build, productUrl: url }] }] };
+      expect(publicCatalogueSchema.safeParse(bad).success, url).toBe(false);
+    }
   });
 
   test("T8 its whole surface is in the committed snapshot", () => {

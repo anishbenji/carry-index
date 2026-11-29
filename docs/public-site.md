@@ -54,25 +54,29 @@ listing and bag-page slices and are not rendered yet.
 3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
    product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
-   opening, laptop size in inches, country of manufacture with the page that states it, the spec source and the
-   date it was checked (the latest-dated check covering `weight_g`, a tie going to the later entry; the same rule
-   picks the made-in source), and whether the weight or dimensions were converted
-   from the maker's imperial figures (`units`); per model, the build class, the site's own drawings
-   (`permission: own`, file on disk), the sourcing line, the approved For, Against and good-to-know lines (text,
-   support, the note on which build the reviews covered, sources) and approved maker statements; the section's
-   date, revision, intro, left-out bags and price range per currency; the makers, and the review and
-   launch-coverage sources an exported line cites. Derived in the pipeline: grams per litre, each listed build's
-   rank by weight and by grams per litre ("Heaviest of the 18 builds listed"), and the weight difference to the
-   model's other builds, comparison builds included. Never read: `migration`, `legacy`, wording and evidence notes,
-   review disclosures (`covers`), photos and media, sellers, affiliate links, the owner's notes, and lines or
-   statements not `status: approved`. A sentence about what the owner owns ("I own…", "my own bag") is left out of
-   every exported text and its file and field are printed by the export; so is a country of manufacture that no
-   check covers. Typographic apostrophes count as plain ones, and the phrases include "I paid", "mine", "we
-   bought", "I carry/use/wear" and "my <thing>" ("my call" and "my own reviews" excepted). A source of kind `own`
-   is never cited. A maker statement must cover (`applies_to`) every build its model exports, or the export stops.
-   Each reference-list entry carries its `kind` from `data/sources.yaml`. The export stops, naming the file and
-   field, if any exported string names the internal project name or holds an email address, or if the site's own
-   text (not a cited page's name or title) speaks of ownership; each string is checked on its own.
+   opening, laptop size in inches, country of manufacture with the page that states it, the page and date each of
+   the weight, the price and the dimensions was checked (`weightSource`, `priceSource`, `dimensionsSource`), and
+   whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the
+   latest-dated check covering that field whose source is not the owner's own bag, a tie going to the later entry.
+   Made-in, opening and laptop size are exported only with such a check; without one the value is left out, and a
+   weight, price or dimensions without one has no source; each case is printed with its file and field. Per model:
+   the build class, the site's own drawings (`permission: own`, file on disk), the sourcing line, the approved For,
+   Against and good-to-know lines (text, support, the note on which build the reviews covered, sources) and approved
+   maker statements; the section's date, revision, intro, left-out bags and price range per currency; the makers of
+   exported models, and the review and launch-coverage sources an exported line cites, each with its `kind` from
+   `data/sources.yaml`. Derived in the pipeline: grams per litre, each listed build's rank by weight and by grams
+   per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
+   comparison builds included, each flagged when its weight was converted. Never read: `migration`, `legacy`,
+   wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
+   owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
+   statement must cover (`applies_to`) every build its model exports, or the export stops.
+   The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
+   mine, we, us, our, ours, typographic apostrophes read as plain ones) or opening on a subject-less acquisition
+   ("Owned since…", "Picked one up…") is left out whole, unless it is one of `EDITORIAL_SENTENCES` in
+   `src/public.ts`, and its file and field are printed. The export stops, naming the file and field, if any
+   exported string names the internal project name or holds an email address, or if the site's own prose (not a
+   cited page's name or title, a URL or a file path) holds such a sentence or a currency amount; prices come only
+   from the price field. Each string is checked on its own.
 4. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `PublicCatalogue`, `CatalogueExport` and `CatalogueModel` in `packages/schema`).
