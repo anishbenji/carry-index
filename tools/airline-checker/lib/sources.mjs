@@ -114,10 +114,11 @@ export async function loadBrowser(url, mode, source, { getBrowser, onSnap = () =
     : { userAgent: UA, viewport: { width: 1366, height: 900 }, locale: 'en-GB' });
   const page = await ctx.newPage();
   let away = null;   // the first main-frame destination off the airline's site
-  // after the initial blank page, every main-frame destination must pass ownPage (blob:, data:, http:,
-  // about: and the rest count as having left); the browser's own error page is not a destination
-  let started = false;
-  const watch = u => { if (away || (!started && u === 'about:blank') || /^chrome-error:/.test(u)) return; if (!ownPage(u, source)) away = u; };
+  // every main-frame destination must pass ownPage (blob:, data:, http:, file: and the rest count as
+  // having left). about:blank and the browser's own error page are not destinations: they hold nothing
+  // from off the site, and Chromium commits about:blank when a host does not resolve, so a failed
+  // load keeps its own error
+  const watch = u => { if (away || u === 'about:blank' || /^chrome-error:/.test(u)) return; if (!ownPage(u, source)) away = u; };
   const isMain = req => { try { return req.isNavigationRequest() && req.frame() === page.mainFrame(); } catch { return false; } };
   await page.route('**/*', route => {
     const req = route.request();
@@ -139,7 +140,6 @@ export async function loadBrowser(url, mode, source, { getBrowser, onSnap = () =
   } catch {} };
   try {
     let resp;
-    started = true;
     try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); }
     catch (e) {
       if (left()) return left();

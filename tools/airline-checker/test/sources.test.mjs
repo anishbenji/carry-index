@@ -37,7 +37,7 @@ async function firstResult(candidates, f) {
 }
 // a stand-in for the Playwright browser: main-frame navigations, redirects the route handler never
 // sees (as in Playwright), and counters for page reads, clicks and screenshots
-function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm and 7 kg. Personal item 40 x 30 x 15 cm.', redirects = {}, toggles = 0, onIdle, onClick, onTitle, gotoThrows = false } = {}) {
+function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm and 7 kg. Personal item 40 x 30 x 15 cm.', redirects = {}, toggles = 0, onIdle, onClick, onTitle, gotoThrows = false, gotoFail } = {}) {
   const log = { reads: 0, clicks: 0, shots: 0, closed: false, aborted: [] };
   const on = { request: [], framenavigated: [] };
   let route, cur = 'about:blank', last = null;
@@ -58,7 +58,7 @@ function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm
   const api = { navigate, commit };
   const page = {
     route: async (_, h) => { route = h; }, on: (ev, f) => on[ev]?.push(f), mainFrame: () => frame, url: () => cur,
-    goto: async u => { await navigate(u); if (gotoThrows) throw new Error('net::ERR_ABORTED'); return { status: () => 200, request: () => last }; },
+    goto: async u => { if (gotoFail) { commit(gotoFail.commit); throw new Error(gotoFail.message); } await navigate(u); if (gotoThrows) throw new Error('net::ERR_ABORTED'); return { status: () => 200, request: () => last }; },
     waitForLoadState: async () => { await onIdle?.(api); },
     getByRole: () => ({ first: () => ({ isVisible: async () => false, click: async () => {} }) }),
     locator: () => ({ count: async () => toggles, nth: i => ({ click: async () => { log.clicks++; await onClick?.(i, api); } }) }),
@@ -215,12 +215,21 @@ const tests = {
   },
 
   async 'browser: a non-https main-frame destination counts as having left'() {
-    for (const u of ['blob:https://www.airline.example/0b1c2d3e', 'data:text/html,<p>55 x 40 x 20 cm</p>', 'http://www.airline.example/cabin', 'about:blank', 'file:///tmp/x.html']) {
+    for (const u of ['blob:https://www.airline.example/0b1c2d3e', 'data:text/html,<p>55 x 40 x 20 cm</p>', 'http://www.airline.example/cabin', 'file:///tmp/x.html']) {
       const fb = fakeBrowser({ toggles: 2, onIdle: api => api.commit(u) });
       const page = await loadBrowser(SRC, 'browser-open', SRC, { getBrowser: async () => fb });
       assert.equal(page.offSite, true, u); assert.equal(page.finalUrl, u);
       assert.deepEqual([fb.log.reads, fb.log.clicks, fb.log.shots], [0, 0, 0], u);
     }
+  },
+
+  async 'browser: a failed load that ends on about:blank keeps the loader\'s error'() {
+    // Chromium commits about:blank when a host does not resolve; that is not a destination off the site
+    const fb = fakeBrowser({ gotoFail: { commit: 'about:blank', message: 'page.goto: net::ERR_NAME_NOT_RESOLVED at https://gone.airline.example/x' } });
+    await assert.rejects(loadBrowser('https://gone.airline.example/x', 'browser', SRC, { getBrowser: async () => fb }), /domain does not resolve/);
+    const fb2 = fakeBrowser({ onIdle: api => api.commit('about:blank') });
+    const page = await loadBrowser(SRC, 'browser', SRC, { getBrowser: async () => fb2 });
+    assert.equal(page.offSite, undefined, 'about:blank later in the load is not a destination either');
   },
 
   async 'search: scoped to the recorded source, not a remembered page'() {
