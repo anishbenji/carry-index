@@ -874,10 +874,13 @@ describe("derived values", () => {
     }
   });
 
-  // Measured against rankBuilds itself on ten times fewer builds in the same run, each the fastest of several runs
-  // after one warm-up, so a loaded machine slows both sizes alike and neither carries a cold start. Ten times the
-  // builds costs one sort per figure (O(n log n)) about 12x the time, and any O(n^2) ranker, however tight its loop,
-  // about 100x; 35x sits between them with room for noise. The whole test takes about a tenth of a second.
+  // Measured against rankBuilds itself on ten times fewer builds: one ranking of 20,000 builds against ten rankings of
+  // 2,000, so the two samples take about as long. Each is timed in the CPU time of this test's own thread, so the time
+  // other processes take on a loaded machine is not counted (wall-clock time put the ratio anywhere from 0.2x to 6.9x
+  // with twice as many busy processes as cores; this thread's CPU time, 0.6x to 2.3x). The two alternate over several
+  // rounds after a warm-up, and the fastest of each counts. One sort per figure (O(n log n)) makes the 20,000-build
+  // ranking about 1.2x the ten small ones, and any O(n^2) ranker, however tight its loop, about 10x; 3.5x (35x per
+  // ranking) sits between them with room for noise. The test takes about a tenth of a second.
   it("ranks 20,000 builds in well under 35 times what 2,000 take (35 r15 Claude, P2)", () => {
     const many = (n: number) =>
       Array.from({ length: n }, (_, i) => ({
@@ -885,20 +888,23 @@ describe("derived values", () => {
         weightGrams: 100 + ((i * 7919) % n),
         gramsPerLitre: 1 + (i % 97),
       }));
-    const fastest = (builds: ReturnType<typeof many>, runs: number) => {
-      let ranks = rankBuilds(builds);
-      let best = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < runs; i++) {
-        const started = performance.now();
-        ranks = rankBuilds(builds);
-        best = Math.min(best, performance.now() - started);
-      }
-      expect(ranks.size).toBe(builds.length);
-      return best;
+    const small = many(2_000);
+    const large = many(20_000);
+    const time = (builds: ReturnType<typeof many>, times: number) => {
+      const started = process.threadCpuUsage();
+      for (let i = 0; i < times; i++) expect(rankBuilds(builds).size).toBe(builds.length);
+      const used = process.threadCpuUsage(started);
+      return used.user + used.system;
     };
-    const small = fastest(many(2_000), 5);
-    const large = fastest(many(20_000), 3);
-    expect(large / Math.max(small, 0.05)).toBeLessThan(35);
+    time(small, 10);
+    time(large, 1);
+    let tenSmall = Number.POSITIVE_INFINITY;
+    let oneLarge = Number.POSITIVE_INFINITY;
+    for (let round = 0; round < 5; round++) {
+      tenSmall = Math.min(tenSmall, time(small, 10));
+      oneLarge = Math.min(oneLarge, time(large, 1));
+    }
+    expect(oneLarge / tenSmall).toBeLessThan(3.5);
   });
 
   it("stops on a figure that is not a finite number rather than rank it wrongly (35 r14, P3)", () => {
