@@ -164,7 +164,7 @@
      "metric"
     ]
    },
-   "lb": 22.0,
+   "lb": 22,
    "converted": [
     "lb"
    ],
@@ -196,7 +196,7 @@
      "kg": null
     },
     "d_in": [
-     22.0,
+     22,
      14.2,
      9.1
     ],
@@ -258,7 +258,7 @@
      "metric"
     ]
    },
-   "lb": 22.0,
+   "lb": 22,
    "converted": [
     "lb"
    ],
@@ -361,7 +361,7 @@
      9.1
     ],
     "l_in": null,
-    "lb": 22.0,
+    "lb": 22,
     "converted": [
      "d_in",
      "lb"
@@ -388,7 +388,7 @@
     },
     "d_in": null,
     "l_in": 29.5,
-    "lb": 11.0,
+    "lb": 11,
     "converted": [
      "l_in",
      "lb"
@@ -469,7 +469,7 @@
      8.7
     ],
     "l_in": null,
-    "lb": 22.0,
+    "lb": 22,
     "converted": [
      "d_in",
      "lb"
@@ -527,7 +527,7 @@
   "personal": {
    "dims_cm": [
     43.2,
-    33.0,
+    33,
     20.3
    ],
    "linear_cm": null,
@@ -671,7 +671,7 @@
     },
     "d_in": [
      17.7,
-     13.0,
+     13,
      7.9
     ],
     "l_in": null,
@@ -798,12 +798,12 @@
   ],
   "carryOn": {
    "dims_cm": [
-    55.0,
-    40.0,
-    20.0
+    55,
+    40,
+    20
    ],
    "linear_cm": null,
-   "weight_kg": 7.0,
+   "weight_kg": 7,
    "units": {
     "printed": {
      "d": [
@@ -881,7 +881,7 @@
      "kg": null
     },
     "d_in": [
-     22.0,
+     22,
      14.2,
      9.1
     ],
@@ -943,9 +943,9 @@
   ],
   "carryOn": {
    "dims_cm": [
-    55.0,
-    35.0,
-    25.0
+    55,
+    35,
+    25
    ],
    "linear_cm": null,
    "weight_kg": null,
@@ -973,9 +973,9 @@
   },
   "personal": {
    "dims_cm": [
-    40.0,
-    30.0,
-    15.0
+    40,
+    30,
+    15
    ],
    "linear_cm": null,
    "weight_kg": null,
