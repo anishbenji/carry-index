@@ -711,6 +711,33 @@ describe("cleanDrawing: what the CT21 Plus side view v2 adds", () => {
   });
 });
 
+describe("a title holds text only, checked in the tokenizer's one pass (35 r8, P2)", () => {
+  const head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20">';
+
+  it("refuses a long figure title followed by a nested element without rescanning it", () => {
+    // The old check's regex let `\S` match the `<` of one child (so `<g/>` passed) and backtracked over the title,
+    // quadratically, on a child with an end tag.
+    const svg = `${head}<title>${"a ".repeat(200_000)}<g></g></title><rect/></svg>`;
+    expect(() => cleanFigure(svg)).toThrow(/^not a figure: element <g> is not allowed inside <title>/);
+  });
+
+  it("refuses any element inside a drawing's or a figure's title", () => {
+    expect(() => cleanDrawing('<svg viewBox="0 0 1 1"><title>A<rect/></title></svg>')).toThrow(
+      /^not a plain drawing: element <rect> is not allowed inside <title>/,
+    );
+    expect(() => cleanFigure(`${head}<title>T<text x="0" y="0">B</text></title></svg>`)).toThrow(
+      /element <text> is not allowed inside <title>/,
+    );
+  });
+
+  it("still needs a title with text in a figure, and finds a long one in linear time", () => {
+    expect(() => cleanFigure(`${head}<title>${" ".repeat(200_000)}</title><rect/></svg>`)).toThrow(/no <title>/);
+    expect(() => cleanFigure(`${head}<title></title><rect/></svg>`)).toThrow(/no <title>/);
+    const long = `${head}<title>${" ".repeat(200_000)}T</title><rect/></svg>`;
+    expect(cleanFigure(long).width).toBe(40);
+  });
+});
+
 describe("cleanFigure: the figures' allow-list", () => {
   const root =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20" fill="#fff" stroke="#182739"' +

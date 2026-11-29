@@ -203,7 +203,7 @@ interface PathData {
  * which allow-list applies: the bag drawings' (the default) or the figures'. Returns where each path's `d` value is.
  * Linear in the file's length.
  */
-function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
+function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: boolean }): PathData[] {
   const fail = (at: number, reason: string) => new DrawingProblem(svg, at, reason, profile.label);
   if (!svg.startsWith("<svg") || !endsName(svg[4])) throw fail(0, "it has no <svg> root");
   for (let i = 0; i < svg.length; i++) {
@@ -237,6 +237,8 @@ function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
       while (end < svg.length && svg[end] !== "<" && svg[end] !== "&") end++;
       const text = svg.slice(at, end);
       const inText = profile.text.has(open.at(-1) ?? "");
+      // A title with text, noted in this one pass (35 r8: a regex over the file was quadratic on a long title).
+      if (found && open.at(-1) === "title" && /\S/.test(text)) found.title = true;
       if (!inText && !/^[ \t\r\n]*$/.test(text)) {
         const where = profile === DRAWING ? "a <title>" : "a <title> or <text>";
         throw fail(at, rootClosed ? "content after the root" : `text outside ${where}`);
@@ -275,6 +277,8 @@ function readDrawing(svg: string, profile: Profile = DRAWING): PathData[] {
       throw fail(at, `element <${name}> is not allowed`);
     }
     const parent = open.at(-1);
+    // A title holds text only (35 r8).
+    if (parent === "title") throw fail(at, `element <${name}> is not allowed inside <title>`);
     if ((parent === "clipPath" || parent === "mask") && !CLIP_SHAPES.has(name)) {
       throw fail(at, `element <${name}> is not allowed inside <${parent}>`);
     }
@@ -388,12 +392,12 @@ export function cleanDrawing(svg: string): string {
 }
 
 /** `cleanDrawing` for either profile: the size cap, the metadata strip, then the profile's allow-list. */
-function cleanAs(svg: string, profile: Profile): string {
+function cleanAs(svg: string, profile: Profile, found?: { title: boolean }): string {
   if (svg.length > MAX_DRAWING_BYTES || Buffer.byteLength(svg, "utf8") > MAX_DRAWING_BYTES) {
     throw new Error(`${profile.label}: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);
   }
   const cleaned = stripC2paNamespace(stripMetadata(svg));
-  readDrawing(cleaned, profile);
+  readDrawing(cleaned, profile, found);
   return cleaned;
 }
 
@@ -405,12 +409,13 @@ function cleanAs(svg: string, profile: Profile): string {
  * the figure shifts nothing as it loads.
  */
 export function cleanFigure(svg: string): { text: string; width: number; height: number } {
-  const text = cleanAs(svg, FIGURE);
+  const found: { title: boolean } = { title: false };
+  const text = cleanAs(svg, FIGURE, found);
   const root = /^<svg\b[^>]*>/.exec(text)?.[0] ?? "";
   const width = /\swidth="([1-9]\d*)"/.exec(root)?.[1];
   const height = /\sheight="([1-9]\d*)"/.exec(root)?.[1];
   if (!width || !height) throw new Error("not a figure: its root needs a whole-pixel width and height");
-  if (!/<title>[^<]*\S[^<]*<\/title>/.test(text)) throw new Error("not a figure: it has no <title>");
+  if (!found.title) throw new Error("not a figure: it has no <title>");
   return { text, width: Number(width), height: Number(height) };
 }
 
