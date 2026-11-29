@@ -251,11 +251,81 @@ describe("ListingPage", () => {
     try {
       const svg = root.querySelector("#map svg");
       expect(svg?.getAttribute("role")).toBe("img");
+      expect(text(svg?.querySelector("desc"))).toBe(
+        "One dot per point, volume across and weight up, with lines of equal grams per litre. Builds of one model " +
+          "share a dot where their volume and weight match; the comparison table below lists every build.",
+      );
       expect(svg?.querySelectorAll("circle.dot")).toHaveLength(3);
       expect([...(svg?.querySelectorAll("text.lbl") ?? [])].map(text)).toEqual([
         "Example Pack 30L",
         'Test Bag <20L> & "Co"',
       ]);
+    } finally {
+      done();
+    }
+  });
+
+  it("draws each density ray in its own classed group, the two axes, a variant bar and the smaller second dot", () => {
+    const { root, done } = listing();
+    try {
+      const svg = root.querySelector("#map svg");
+      const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
+      // The synthetic data's plot (20 to 35 L, 600 to 1400 g) is crossed by every line from 60 down to 20 g/L.
+      expect(groups.map((g) => g.getAttribute("class"))).toEqual([
+        "r60",
+        "r55",
+        "r50",
+        "r45",
+        "r40",
+        "r35",
+        "r30",
+        "r25",
+        "r20",
+      ]);
+      for (const g of groups) {
+        expect(g.querySelectorAll("line.ray")).toHaveLength(1);
+        expect(g.querySelectorAll("text.ray-l.u-m")).toHaveLength(1);
+        expect(g.querySelectorAll("text.ray-l.u-i")).toHaveLength(1);
+      }
+      expect(svg?.querySelector("rect.frame")).toBeNull();
+      expect(svg?.querySelectorAll("line.ax")).toHaveLength(2);
+      // Example Pack 30L has two builds at 30 L: one bar behind its dots, and its heavier build's dot is the small one.
+      expect(svg?.querySelectorAll("rect.vbar")).toHaveLength(1);
+      expect([...(svg?.querySelectorAll("circle.dot-2") ?? [])].map((c) => c.getAttribute("r"))).toEqual(["3.2"]);
+      const order = [...(svg?.children ?? [])].map((el) => el.getAttribute("class") ?? "");
+      expect(order.indexOf("vbar")).toBeLessThan(order.findIndex((c) => c.startsWith("dot")));
+      expect(svg?.querySelector("[style]")).toBeNull();
+    } finally {
+      done();
+    }
+  });
+
+  it("tags each dot with its model: two models at one point keep a main dot each, one model's twin builds one", () => {
+    const bag = (slug: string, brand: string) => ({
+      slug,
+      name: `Synthetic ${slug}`,
+      brand,
+      weightGrams: 900,
+      capacityLitres: 25,
+      fabric: "uhmwpe" as const,
+    });
+    const models = [
+      { slug: "same-point-a", name: "Same Point A", brand: "Maker A", builds: [bag("same-point-a", "Maker A")] },
+      {
+        slug: "same-point-b",
+        name: "Same Point B",
+        brand: "Maker B",
+        builds: [bag("same-point-b", "Maker B"), bag("same-point-b-twin", "Maker B")],
+      },
+    ];
+    const { root, done } = mount(() => <ListingPage models={models} drawings={{}} />);
+    try {
+      const dots = [...root.querySelectorAll("#map svg circle.dot")];
+      expect(dots.map((d) => [d.getAttribute("data-m"), d.getAttribute("r")])).toEqual([
+        ["same-point-a", "6"],
+        ["same-point-b", "6"],
+      ]);
+      expect(new Set(dots.map((d) => `${d.getAttribute("cx")},${d.getAttribute("cy")}`)).size).toBe(1);
     } finally {
       done();
     }

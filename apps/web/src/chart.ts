@@ -6,8 +6,11 @@
 
 export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 20, bottom: 46 } as const;
 
-/** The grams-per-litre lines tried, densest first; one that never crosses the plot is left out. */
-const RATES = [60, 50, 40, 35, 30, 25, 20, 15, 10] as const;
+/**
+ * The grams-per-litre lines tried, densest first, as v29 draws them; one that never crosses the plot is left out.
+ * Each has its own colour token, `--ray-<rate>`, on a ramp from red (heavy for its volume) to teal (light).
+ */
+const RATES = [60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
 const X_STEP = 5;
 const GRAMS_PER_POUND = 453.59237;
 const LB_STEP = 0.5;
@@ -28,6 +31,8 @@ export interface Tick {
 
 export interface Ray {
   rate: number;
+  /** The class the page puts on the ray's group; the stylesheet gives each its colour token. */
+  className: `r${number}`;
   x1: number;
   y1: number;
   x2: number;
@@ -103,6 +108,7 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     return [
       {
         rate,
+        className: `r${rate}`,
         x1: x(x1),
         y1: y(rate * x1),
         x2: end.x,
@@ -123,6 +129,113 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     yTicks: ticks(dy, Y_STEP, y, "g"),
     yTicksLb: poundTicks(dy, y),
     rays,
+  };
+}
+
+/** v29's variant bar: 11 units wide with fully rounded ends, centred on the dots it joins. */
+const BAR_WIDTH = 11;
+
+export interface RangeBar {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rx: number;
+}
+
+/**
+ * One bar for each volume at which a model has builds of more than one weight, from its lightest to its heaviest
+ * build there, so the page can draw the spread behind the dots. `models` holds each model's builds.
+ */
+export function rangeBars(models: readonly (readonly Point[])[], geometry: Pick<ChartGeometry, "x" | "y">): RangeBar[] {
+  const half = BAR_WIDTH / 2;
+  return models.flatMap((builds) => {
+    const byVolume = new Map<number, Point[]>();
+    for (const build of builds) byVolume.set(build.x, [...(byVolume.get(build.x) ?? []), build]);
+    return [...byVolume].flatMap(([litres, same]): RangeBar[] => {
+      const grams = same.map((build) => build.y);
+      const heaviest = Math.max(...grams);
+      const lightestGrams = Math.min(...grams);
+      // One build, or builds of one weight: no spread to draw.
+      if (heaviest === lightestGrams) return [];
+      const high = geometry.y(heaviest);
+      const low = geometry.y(lightestGrams);
+      return [
+        {
+          x: round1(geometry.x(litres) - half),
+          y: round1(high - half),
+          width: BAR_WIDTH,
+          height: round1(low - high + BAR_WIDTH),
+          rx: half,
+        },
+      ];
+    });
+  });
+}
+
+/** Dot radii: the full dot for a model's lightest build, the small one for its other builds (v29). */
+const DOT_R = { main: 6, other: 3.2 } as const;
+
+export interface Dot {
+  x: number;
+  y: number;
+  r: number;
+}
+
+/**
+ * A model's dots: the full dot for its main (lightest) build, then a small dot for each other build at a point not
+ * already drawn for the model. A build at the same volume and weight as one drawn adds nothing, so it shows as the
+ * one plain dot, as v29 does, never as a small dot over the full one.
+ */
+export function modelDots(main: Point, others: readonly Point[], geometry: Pick<ChartGeometry, "x" | "y">): Dot[] {
+  const seen = new Set([`${main.x}:${main.y}`]);
+  const dots: Dot[] = [{ x: geometry.x(main.x), y: geometry.y(main.y), r: DOT_R.main }];
+  for (const build of others) {
+    const key = `${build.x}:${build.y}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    dots.push({ x: geometry.x(build.x), y: geometry.y(build.y), r: DOT_R.other });
+  }
+  return dots;
+}
+
+/** A leader's longest run, and the clear space it keeps from the dot's outline and from the label. */
+const LEADER = { length: 10, fromDot: 1, toLabel: 2 } as const;
+
+export interface Segment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+/**
+ * The short line from a dot towards its label, for a label placed above or below the dot rather than level beside
+ * it: it starts just outside the dot and runs towards the nearest point of the label's anchored edge, at most 10
+ * units, stopping short of the text. Null when the label sits level with the dot or too close for a line.
+ */
+export function leaderLine(
+  dot: { x: number; y: number; r: number },
+  label: Pick<LabelSpec, "x" | "y" | "anchor">,
+): Segment | null {
+  // The label's text box runs from 11 units above its baseline to 3 below (fitLabels uses the same box).
+  const boxTop = label.y - 11;
+  const boxBottom = label.y + 3;
+  if (dot.y >= boxTop && dot.y <= boxBottom) return null;
+  const target = { x: label.x, y: Math.min(Math.max(dot.y, boxTop), boxBottom) };
+  const dx = target.x - dot.x;
+  const dy = target.y - dot.y;
+  const distance = Math.hypot(dx, dy);
+  const start = dot.r + LEADER.fromDot;
+  const length = Math.min(LEADER.length, distance - start - LEADER.toLabel);
+  if (length < 2) return null;
+  const ux = dx / distance;
+  const uy = dy / distance;
+  return {
+    x1: round1(dot.x + ux * start),
+    y1: round1(dot.y + uy * start),
+    x2: round1(dot.x + ux * (start + length)),
+    y2: round1(dot.y + uy * (start + length)),
   };
 }
 

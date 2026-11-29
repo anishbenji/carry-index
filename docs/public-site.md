@@ -66,7 +66,15 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
   equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
   dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
-  character.
+  character. As v29, it draws ten grams-per-litre lines (60 down to 15 in fives), each in a group of class
+  `r<rate>` that takes its colour token (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with
+  dark values, each line at 3:1 or more against the page as painted); the left and bottom axes in the ink colour
+  and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
+  lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
+  model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
+  share a point). The rate-line labels stay in the readable text colour: the
+  `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
+  (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
   and `data-v`; cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`, `data-fabric` (and
   `data-model`) inside `data-list="builds"`; the comparison table has `data-sortable`, `data-sort-key` and

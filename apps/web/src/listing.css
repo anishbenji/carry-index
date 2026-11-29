@@ -3,6 +3,51 @@
    unit labels). The build inlines this sheet into the listing and bag pages and the shared one into every other page,
    and fails if a page on the shared sheet uses a class defined only here. */
 @import "./styles.css";
+/* The chart's grams-per-litre line colours, v29's ramp from red (heavy for the volume) to teal (light). They sit
+   beside the shared colour tokens' selectors, so they switch with them, but only here: no other page draws the
+   chart. Light rays are drawn at full opacity, and 40 g/L is a shade darker than v29's, so every ray reaches 3:1
+   against the sheet; dark rays reach it at 0.8. */
+:root {
+  --ray-opacity: 1;
+  --ray-60: rgb(178, 58, 40);
+  --ray-55: rgb(188, 80, 48);
+  --ray-50: rgb(196, 108, 55);
+  --ray-45: rgb(193, 133, 60);
+  --ray-40: rgb(164, 142, 59);
+  --ray-35: rgb(124, 156, 77);
+  --ray-30: rgb(92, 148, 90);
+  --ray-25: rgb(63, 143, 99);
+  --ray-20: rgb(46, 138, 112);
+  --ray-15: rgb(27, 131, 120);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ray-opacity: 0.8;
+    --ray-60: rgb(232, 112, 92);
+    --ray-55: rgb(236, 129, 96);
+    --ray-50: rgb(238, 148, 102);
+    --ray-45: rgb(232, 168, 99);
+    --ray-40: rgb(217, 188, 99);
+    --ray-35: rgb(169, 198, 111);
+    --ray-30: rgb(134, 194, 127);
+    --ray-25: rgb(103, 188, 140);
+    --ray-20: rgb(82, 183, 154);
+    --ray-15: rgb(69, 176, 164);
+  }
+}
+:root[data-theme="dark"] {
+  --ray-opacity: 0.8;
+  --ray-60: rgb(232, 112, 92);
+  --ray-55: rgb(236, 129, 96);
+  --ray-50: rgb(238, 148, 102);
+  --ray-45: rgb(232, 168, 99);
+  --ray-40: rgb(217, 188, 99);
+  --ray-35: rgb(169, 198, 111);
+  --ray-30: rgb(134, 194, 127);
+  --ray-25: rgb(103, 188, 140);
+  --ray-20: rgb(82, 183, 154);
+  --ray-15: rgb(69, 176, 164);
+}
 .hero-facts {
   display: flex;
   flex-wrap: wrap;
@@ -103,30 +148,85 @@
 .chart .grid {
   stroke: var(--line-faint);
 }
-.chart .frame {
-  fill: none;
-  stroke: var(--line);
+/* The left and bottom axes; the top and right edges are the last grid lines. */
+.chart .ax {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+/* Each grams-per-litre line's group (class r<rate>) sets --ray from its token above. */
+.chart .r60 {
+  --ray: var(--ray-60);
+}
+.chart .r55 {
+  --ray: var(--ray-55);
+}
+.chart .r50 {
+  --ray: var(--ray-50);
+}
+.chart .r45 {
+  --ray: var(--ray-45);
+}
+.chart .r40 {
+  --ray: var(--ray-40);
+}
+.chart .r35 {
+  --ray: var(--ray-35);
+}
+.chart .r30 {
+  --ray: var(--ray-30);
+}
+.chart .r25 {
+  --ray: var(--ray-25);
+}
+.chart .r20 {
+  --ray: var(--ray-20);
+}
+.chart .r15 {
+  --ray: var(--ray-15);
 }
 .chart .ray {
-  stroke: var(--line);
-  stroke-dasharray: 4 4;
+  stroke: var(--ray);
+  stroke-width: 1.25;
+  stroke-dasharray: 6 5;
+  opacity: var(--ray-opacity);
 }
 .chart text {
   fill: var(--ink-soft);
   font-size: 12px;
 }
+/* The ray labels' fill is the one switch for their colour: v29 colours them by ray (fill: var(--ray)), but six of
+   the light ramp's colours fall under 4.5:1 against the page, so they keep the readable text colour for now. */
 .chart .ray-l {
+  fill: var(--ink-soft);
   font-size: 11px;
+  font-weight: 600;
 }
+.chart .leader {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart .vbar {
+  fill: var(--signal);
+  opacity: 0.16;
+}
+/* Model labels carry a halo in the sheet's colour, painted under the ink, so a ray crossing a label keeps clear of
+   its letters (v29). */
 .chart .lbl {
   fill: var(--ink);
   font-size: 13px;
   font-weight: 650;
+  stroke: var(--sheet);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 .chart .dot {
   fill: var(--signal);
   stroke: var(--sheet);
   stroke-width: 2;
+}
+.chart .dot-2 {
+  opacity: 0.85;
 }
 
 /* Spec-sheet cards. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHART_SIZE, chartGeometry, fitLabels } from "../src/chart.ts";
+import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, modelDots, rangeBars } from "../src/chart.ts";
 
 const points = [
   { x: 22, y: 520 },
@@ -116,5 +116,176 @@ describe("chartGeometry, imperial", () => {
     const sixty = g.rays.find((r) => r.rate === 60);
     expect(sixty?.labelImperial).toBe("7.6 L/lb");
     expect(g.rays.find((r) => r.rate === 15)?.labelImperial).toBe("30.2 L/lb");
+  });
+});
+
+describe("chartGeometry, density rays", () => {
+  const g = chartGeometry(points);
+  const { width, left, right } = CHART_SIZE;
+  const litresAt = (px: number) =>
+    g.domain.x[0] + ((px - left) / (width - left - right)) * (g.domain.x[1] - g.domain.x[0]);
+
+  it("draws ten rays, 60 down to 15 g/L in fives, each with its own class", () => {
+    expect(g.rays.map((r) => r.rate)).toEqual([60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
+    expect(g.rays.map((r) => r.className)).toEqual([
+      "r60",
+      "r55",
+      "r50",
+      "r45",
+      "r40",
+      "r35",
+      "r30",
+      "r25",
+      "r20",
+      "r15",
+    ]);
+  });
+
+  it("keeps both ends of every ray on weight = density x volume", () => {
+    for (const ray of g.rays) {
+      for (const [px, py] of [
+        [ray.x1, ray.y1],
+        [ray.x2, ray.y2],
+      ] as const) {
+        expect(Math.abs(py - g.y(ray.rate * litresAt(px)))).toBeLessThanOrEqual(0.2);
+      }
+    }
+  });
+});
+
+describe("rangeBars", () => {
+  const g = chartGeometry([
+    { x: 30, y: 812 },
+    { x: 30, y: 1234 },
+    { x: 20.5, y: 950 },
+    { x: 26, y: 700 },
+    { x: 28, y: 900 },
+  ]);
+
+  it("gives a model with two builds at one volume one bar from its lightest to its heaviest build", () => {
+    const bars = rangeBars(
+      [
+        [
+          { x: 30, y: 1234 },
+          { x: 30, y: 812 },
+        ],
+        [{ x: 20.5, y: 950 }],
+      ],
+      g,
+    );
+    expect(bars).toHaveLength(1);
+    expect(bars[0]).toMatchObject({ x: g.x(30) - 5.5, y: g.y(1234) - 5.5, width: 11, rx: 5.5 });
+    expect(bars[0]?.height).toBeCloseTo(g.y(812) - g.y(1234) + 11, 6);
+  });
+
+  it("gives no bar to a model whose builds differ in volume, or that has one build", () => {
+    expect(
+      rangeBars(
+        [
+          [
+            { x: 26, y: 700 },
+            { x: 28, y: 900 },
+          ],
+          [{ x: 20.5, y: 950 }],
+        ],
+        g,
+      ),
+    ).toEqual([]);
+  });
+
+  it("gives no bar where the builds at one volume weigh the same: there is no spread to show", () => {
+    expect(
+      rangeBars(
+        [
+          [
+            { x: 30, y: 900 },
+            { x: 30, y: 900 },
+          ],
+        ],
+        g,
+      ),
+    ).toEqual([]);
+  });
+
+  it("spans every build at that volume, whatever their order", () => {
+    const [bar] = rangeBars(
+      [
+        [
+          { x: 30, y: 1000 },
+          { x: 30, y: 812 },
+          { x: 30, y: 1234 },
+        ],
+      ],
+      g,
+    );
+    expect(bar?.y).toBe(g.y(1234) - 5.5);
+    expect(bar?.height).toBeCloseTo(g.y(812) - g.y(1234) + 11, 6);
+  });
+});
+
+describe("leaderLine", () => {
+  const dot = { x: 100, y: 100, r: 6 };
+  const length = (l: { x1: number; y1: number; x2: number; y2: number }) => Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
+
+  it("draws none when the label sits level beside its dot", () => {
+    expect(leaderLine(dot, { x: 113, y: 104, anchor: "start" })).toBeNull();
+    expect(leaderLine(dot, { x: 87, y: 104, anchor: "end" })).toBeNull();
+  });
+
+  it("draws a short line from outside the dot towards an offset label, stopping short of it", () => {
+    const line = leaderLine(dot, { x: 122, y: 84, anchor: "start" });
+    expect(line).not.toBeNull();
+    if (!line) return;
+    expect(Math.hypot(line.x1 - dot.x, line.y1 - dot.y)).toBeGreaterThan(dot.r);
+    expect(length(line)).toBeGreaterThan(8);
+    expect(length(line)).toBeLessThanOrEqual(10.2);
+    // Up and to the right, towards the label's lower-left corner (122, 87), and not into it.
+    expect(line.x2).toBeGreaterThan(line.x1);
+    expect(line.y2).toBeLessThan(line.y1);
+    expect(line.x2).toBeLessThan(122);
+  });
+
+  it("points left for an end-anchored label below the dot", () => {
+    const line = leaderLine(dot, { x: 87, y: 113, anchor: "end" });
+    expect(line).not.toBeNull();
+    expect(line?.x2).toBeLessThan(line?.x1 ?? 0);
+    expect(line?.y2).toBeGreaterThan(line?.y1 ?? 0);
+  });
+});
+
+describe("modelDots", () => {
+  const g = chartGeometry([
+    { x: 22, y: 800 },
+    { x: 30, y: 780 },
+    { x: 30, y: 880 },
+  ]);
+
+  it("draws one plain dot for a model whose two builds sit at one point", () => {
+    expect(modelDots({ x: 22, y: 800 }, [{ x: 22, y: 800 }], g)).toEqual([{ x: g.x(22), y: g.y(800), r: 6 }]);
+  });
+
+  it("keeps the main dot, the small dot and one bar for builds of different weights at one volume", () => {
+    const main = { x: 30, y: 780 };
+    const others = [
+      { x: 30, y: 880 },
+      { x: 30, y: 780 },
+    ];
+    expect(modelDots(main, others, g)).toEqual([
+      { x: g.x(30), y: g.y(780), r: 6 },
+      { x: g.x(30), y: g.y(880), r: 3.2 },
+    ]);
+    expect(rangeBars([[main, ...others]], g)).toHaveLength(1);
+  });
+
+  it("draws each other point once, however many builds share it", () => {
+    const dots = modelDots(
+      { x: 22, y: 800 },
+      [
+        { x: 30, y: 880 },
+        { x: 30, y: 880 },
+      ],
+      g,
+    );
+    expect(dots.map((d) => d.r)).toEqual([6, 3.2]);
   });
 });
