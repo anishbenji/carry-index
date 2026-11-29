@@ -115,6 +115,8 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
   { kind: "hashed asset", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/, accepts: isUtf8 },
   { kind: "drawing", path: /^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
+  // The fabric notes' diagrams (content/materials/figures, cleaned by the build as the drawings are).
+  { kind: "figure", path: /^fabrics\/figures\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
   {
     kind: "fit data",
     path: /^data\/fit\/[a-z0-9-]+\.json$/,

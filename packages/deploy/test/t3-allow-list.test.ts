@@ -72,6 +72,7 @@ describe("T3 only allow-listed files upload", () => {
         "fabrics/example-fabric.html": HTML,
         "data/fit/example-pack-30.json": '{"slug":"example-pack-30"}',
         "drawings/example/sketch/example-front.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
+        "fabrics/figures/example-1.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
         "assets/example-AbCd_9-z.js": "export{};",
       }),
     ).toEqual([]);
@@ -94,6 +95,10 @@ describe("T3 only allow-listed files upload", () => {
     ["data/private/owned.json", "{}"],
     ["page.HTML", HTML],
     ["og/example-pack-30.png", PNG_SIGNATURE],
+    ["fabrics/figures/Example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
+    ["fabrics/figures/sub/example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
+    ["fabrics/figures/example.png", PNG_SIGNATURE],
+    ["fabrics/example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
   ])(
     "T3 %s fails the gate with rule no-matching-row (no skip list, nothing dropped quietly)",
     async (path, content) => {
@@ -106,6 +111,7 @@ describe("T3 only allow-listed files upload", () => {
     ["bags/x.html", "<html><body>no doctype</body></html>"],
     ["data/fit/x.json", "{ not json"],
     ["drawings/x/sketch/x-front.svg", "<html>not a drawing</html>"],
+    ["fabrics/figures/x.svg", "<html>not a figure</html>"],
   ])("T3 %s fails its row's content check with rule bad-content", async (path, content) => {
     expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
   });
