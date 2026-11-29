@@ -44,6 +44,41 @@ describe("evaluateEdgeSizes", () => {
   });
 });
 
+// 35 r18, P2: a row with `gzip: false, brotli: false` (the WOFF2 font, already Brotli inside) is measured as stored,
+// as size-limit measures it; recompressing incompressible bytes would add a header and fail a file under its limit.
+describe("evaluateEdgeSizes on a row measured uncompressed", () => {
+  let seed = 1;
+  const incompressible = Uint8Array.from({ length: 4000 }, () => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return seed >> 23;
+  });
+
+  function rawRoot(limit: string): string {
+    const targets = [{ path: "apps/web/dist/client/assets/*.woff2", gzip: false, brotli: false, limit }];
+    const t = makeTree({
+      "package.json": JSON.stringify({ "size-limit": targets }),
+      "apps/web/dist/client/assets/font-AbCd_9-z.woff2": incompressible,
+    });
+    cleanups.push(t.cleanup);
+    return t.root;
+  }
+
+  it("passes a file at its limit, though gzip and Brotli would make it larger", () => {
+    expect(gzipSync(incompressible, { level: 8 }).length).toBeGreaterThan(incompressible.length);
+    const result = evaluateEdgeSizes(rawRoot(`${incompressible.length} B`));
+    expect(result.ok).toBe(true);
+    expect(result.lines).toEqual([
+      `edge size: apps/web/dist/client/assets/*.woff2: uncompressed: ${incompressible.length} B, limit ${incompressible.length} B: pass`,
+    ]);
+  });
+
+  it("fails a file one byte over its limit", () => {
+    const result = evaluateEdgeSizes(rawRoot(`${incompressible.length - 1} B`));
+    expect(result.ok).toBe(false);
+    expect(result.lines.join("\n")).toContain(`uncompressed: ${incompressible.length} B`);
+  });
+});
+
 describe("evaluateEachFileSizes", () => {
   const small = "<svg>small</svg>";
   const largest = (text: string) =>

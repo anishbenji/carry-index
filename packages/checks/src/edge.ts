@@ -18,7 +18,9 @@ export interface EdgeResult {
 /**
  * Measures every root `size-limit` target at Cloudflare's edge levels and fails any target whose larger edge
  * size exceeds its limit. Together with size-limit's own gzip and Brotli checks, a target passes only if the
- * largest measured value is within the limit. A target that matches no file fails.
+ * largest measured value is within the limit. A target that matches no file fails. A target with `gzip: false` and
+ * `brotli: false` (the WOFF2 font, Brotli-compressed inside and served as stored) is measured uncompressed, as
+ * size-limit measures it (35 r18, P2).
  */
 export function evaluateEdgeSizes(root: string): EdgeResult {
   const pkg: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -27,10 +29,18 @@ export function evaluateEdgeSizes(root: string): EdgeResult {
   const lines: string[] = [];
   let ok = true;
   for (const target of targets) {
-    const { name, path, limit } = (typeof target === "object" && target !== null ? target : {}) as {
+    const {
+      name,
+      path,
+      limit,
+      gzip: gzipped,
+      brotli: brotlied,
+    } = (typeof target === "object" && target !== null ? target : {}) as {
       name?: unknown;
       path?: unknown;
       limit?: unknown;
+      gzip?: unknown;
+      brotli?: unknown;
     };
     const label = typeof name === "string" ? name : String(path);
     const max = typeof limit === "string" ? parseLimit(limit) : undefined;
@@ -41,6 +51,13 @@ export function evaluateEdgeSizes(root: string): EdgeResult {
     if (max === undefined || files.length === 0) {
       lines.push(`edge size: ${label}: ${files.length === 0 ? "matches no file" : "has no readable limit"}; failing`);
       ok = false;
+      continue;
+    }
+    if (gzipped === false && brotlied === false) {
+      const stored = files.reduce((sum, file) => sum + readFileSync(join(root, file)).length, 0);
+      const pass = stored <= max;
+      if (!pass) ok = false;
+      lines.push(`edge size: ${label}: uncompressed: ${stored} B, limit ${max} B: ${pass ? "pass" : "FAIL"}`);
       continue;
     }
     let gzip = 0;
