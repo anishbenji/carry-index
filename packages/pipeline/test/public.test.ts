@@ -1077,14 +1077,11 @@ describe("readPublicExport on the repository's data", () => {
     expect(missing).toEqual([]);
   });
 
-  it("leaves out exactly the three ownership sentences on file, and reports each", () => {
+  // The three ownership sentences once on file were reworded in data/ (PR #15), so none is left to withhold.
+  it("leaves out no ownership sentence, since none is left on file", () => {
     const withheld: Withheld[] = [];
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
-    expect(withheld).toEqual([
-      { file: "data/bags/evergoods/evergoods-civic-travel-bag-26l.yaml", field: "model.sourcing", reason: "ownership" },
-      { file: "data/bags/matador/matador-edx.yaml", field: "model.sourcing", reason: "ownership" },
-      { file: "data/bags/matador/matador-edx.yaml", field: "claims[edx-con-5].from_build.label", reason: "ownership" },
-    ]);
+    expect(withheld).toEqual([]);
   });
 
   it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {
