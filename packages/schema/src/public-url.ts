@@ -20,6 +20,18 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
   "nomadsnation.com": { p: "[0-9]{1,12}" },
 };
 
+/**
+ * Host names that never appear in a published URL, with every subdomain (35 r15, P1): a Shopify visitor-preview link
+ * (`https://<token>.shopifypreview.com/...`) carries its preview token in the host name itself.
+ */
+export const PREVIEW_HOST_SUFFIXES: readonly string[] = ["shopifypreview.com"];
+
+/** Whether `hostname` is a preview host or a subdomain of one, compared in lower case and without a trailing dot. */
+export function isPreviewHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  return PREVIEW_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+}
+
 /** Other names for a listed host, compared in lower case: YouTube's bare and mobile hosts share its entry. */
 export const PUBLIC_HOST_ALIASES: Readonly<Record<string, string>> = {
   "youtube.com": "www.youtube.com",
@@ -37,6 +49,8 @@ const hostsOf = (listed: string) => [
     .filter(([, to]) => to === listed)
     .map(([alias]) => alias),
 ];
+/** A host that is a preview host or one of its subdomains, in any case, up to where the host ends. */
+const PREVIEW = `(?:${HOST}\\.)?(?:${PREVIEW_HOST_SUFFIXES.map(anyCase).join("|")})\\.?(?:[/?#]|$)`;
 const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
   Object.entries(params).map(
     ([name, value]) => `(?:${hostsOf(host).map(anyCase).join("|")})${PATH}\\?${escapeRegex(name)}=${value}`,
@@ -44,12 +58,13 @@ const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
 );
 
 /**
- * A published URL: `https://`, a host (no credentials, no port), a path, and only an allow-listed query. A listed
+ * A published URL: `https://`, a host (no credentials, no port, never a preview host), a path, and only an
+ * allow-listed query. A listed
  * host name compares without regard to case, as browsers do; the scheme, the path and the parameter's name do not
  * (35 r11: `?V=` is not YouTube's `?v=`). No `i` flag and no inline modifier, so the pattern reads the same in any
  * regular-expression engine.
  */
-export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?:${HOST}${PATH}|${allowed.join("|")})$`);
+export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?!${PREVIEW})(?:${HOST}${PATH}|${allowed.join("|")})$`);
 
 /** The listed parameters for a URL's host: its own entry or an alias's, compared in lower case. */
 function paramsFor(authority: string): Readonly<Record<string, string>> {
@@ -60,7 +75,7 @@ function paramsFor(authority: string): Readonly<Record<string, string>> {
 /**
  * `raw` in the published form: the fragment dropped, silently. A query is kept only when it is exactly the host's
  * listed parameter with a value of the listed form; any other parameter, or a listed one with another value, throws
- * (35 r10: dropping it silently could send the link to the wrong page). Credentials throw too. A URL that already
+ * (35 r10: dropping it silently could send the link to the wrong page). Credentials and a preview host throw too. A URL that already
  * follows the rule comes back unchanged, byte for byte. Anything that is not `https://` is returned as it is, for the
  * schema to refuse.
  */
@@ -68,6 +83,8 @@ export function publicUrl(raw: string): string {
   if (!raw.startsWith("https://")) return raw;
   const authority = raw.slice("https://".length).split(/[/?#]/, 1)[0] ?? "";
   if (authority.includes("@")) throw new Error("a published URL may not carry credentials");
+  if (isPreviewHost(authority.split(":", 1)[0] ?? ""))
+    throw new Error("a published URL may not point at a preview host");
   const hash = raw.indexOf("#");
   const noFragment = hash === -1 ? raw : raw.slice(0, hash);
   const mark = noFragment.indexOf("?");

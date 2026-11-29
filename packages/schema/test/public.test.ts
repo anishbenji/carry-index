@@ -269,6 +269,36 @@ describe("the public URL rule (35 r9, P1)", () => {
     expect(PUBLIC_URL_PATTERN.test("HTTPS://maker.example/p")).toBe(false);
   });
 
+  describe("a Shopify visitor-preview host, whose name holds the preview token (35 r15, P1)", () => {
+    const previews = [
+      "https://shopifypreview.com/x",
+      "https://abc123.shopifypreview.com/products/pack",
+      "https://ABC123.SHOPIFYPREVIEW.COM/products/pack",
+      "https://a.b.shopifypreview.com",
+      "https://abc123.ShopifyPreview.com?p=1",
+    ];
+
+    it.each(previews)("the schema refuses %s", (url) => {
+      expect(PUBLIC_URL_PATTERN.test(url)).toBe(false);
+      expect(parse(withUrl(url)).success).toBe(false);
+    });
+
+    it.each(previews)("publicUrl stops on %s", (url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL may not point at a preview host$/);
+    });
+
+    it("still accepts hosts that only resemble it", () => {
+      for (const url of [
+        "https://notshopifypreview.com/x",
+        "https://shopifypreview.com.example/x",
+        "https://maker.example/shopifypreview.com",
+      ]) {
+        expect(PUBLIC_URL_PATTERN.test(url), url).toBe(true);
+        expect(publicUrl(url), url).toBe(url);
+      }
+    });
+  });
+
   it("starts from the parameters existing sources need, and no others", () => {
     expect(PUBLIC_QUERY_PARAMS).toEqual({
       "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },

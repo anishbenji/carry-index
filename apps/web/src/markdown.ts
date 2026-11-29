@@ -287,10 +287,15 @@ const NOTE_HOST_ALIASES: Readonly<Record<string, string>> = {
 const DOMAIN_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 /** Names that never reach the public internet. */
 const PRIVATE_SUFFIXES = ["localhost", "invalid", "local", "internal", "home.arpa"];
+/**
+ * Preview hosts, with every subdomain (35 r15, P1): a Shopify visitor-preview link carries its preview token in the
+ * host name. The site's own copy of `PREVIEW_HOST_SUFFIXES` in `packages/schema/src/public-url.ts`.
+ */
+const PREVIEW_SUFFIXES = ["shopifypreview.com"];
 
 /**
  * A public domain name in lower case: two or more ASCII labels, the last not numeric (so no IPv4 literal), and not
- * a local or reserved-private name.
+ * a local or reserved-private name or a preview host.
  */
 function publicHost(host: string): boolean {
   const labels = host.split(".");
@@ -299,7 +304,7 @@ function publicHost(host: string): boolean {
     labels.length >= 2 &&
     labels.every((label) => DOMAIN_LABEL.test(label)) &&
     !/^[0-9]+$/.test(top) &&
-    !PRIVATE_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`))
+    ![...PRIVATE_SUFFIXES, ...PREVIEW_SUFFIXES].some((suffix) => host === suffix || host.endsWith(`.${suffix}`))
   );
 }
 

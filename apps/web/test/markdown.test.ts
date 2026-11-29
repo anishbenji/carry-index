@@ -340,6 +340,9 @@ describe("parseInline, the public URL rule for external links (35 r12, P1)", () 
     ["a numeric top-level label", "https://a.123/doc"],
     ["a non-ASCII host", "https://exämple.com/doc"],
     ["a percent-encoded host", "https://%61.example/doc"],
+    ["the Shopify visitor-preview host (35 r15, P1)", "https://shopifypreview.com/x"],
+    ["a Shopify visitor-preview subdomain, its name the token", "https://abc123.shopifypreview.com/products/pack"],
+    ["a Shopify visitor-preview subdomain in capitals", "https://ABC123.SHOPIFYPREVIEW.COM/products/pack"],
   ])("refuses %s", (_case, href) => {
     expect(() => parseInline(`[x](${href})`)).toThrow(/link/);
   });

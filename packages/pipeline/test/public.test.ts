@@ -1572,6 +1572,26 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
     );
   });
 
+  it("stops the export on a Shopify visitor-preview host, whose name holds the preview token (35 r15, P1)", () => {
+    for (const url of [
+      "https://shopifypreview.com/x",
+      "https://abc123.shopifypreview.com/products/pack",
+      "https://ABC123.SHOPIFYPREVIEW.COM/products/pack",
+    ]) {
+      expect(
+        errorOf(() => publicExportFrom(input({ sources: withSourceUrl(url) }))),
+        url,
+      ).toBe("data/sources.yaml: (a key of 14 characters).url: a published URL may not point at a preview host");
+      const model = MODEL.replace("    url: https://maker.example/products/pack-30l-light\n", `    url: ${url}\n`);
+      expect(
+        errorOf(() => publicExportFrom(input({}, [model, SECOND]))),
+        url,
+      ).toBe(
+        "data/bags/x/model-0.yaml: build example-pack-30l-light: link.url: a published URL may not point at a preview host",
+      );
+    }
+  });
+
   it("keeps a YouTube link on its bare or mobile host, or in capitals, with its video id", () => {
     for (const url of ["https://youtube.com/watch?v=Y4BG-XaDKCo", "https://M.YouTube.com/watch?v=Y4BG-XaDKCo"]) {
       expect(review(publicExportFrom(input({ sources: withSourceUrl(url) })))).toBe(url);
