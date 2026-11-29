@@ -121,7 +121,7 @@ Answers to the open questions in the unified build brief (B1 to B12, N1 to N12) 
 ## N4: Fonts
 - Decision: System fonts only at launch (0 KB of web fonts). A brand font may be added later only against a measured cost that fits the budgets.
 - Why: Accepted the recommendation.
-- Status: decided
+- Status: superseded on 2026-11-29 by ADR-0050 (`docs/adr/0050-brand-font.md`): the brand font Archivo, one self-hosted file of at most 63 kB, with its measured cost
 - Date: 2026-11-25
 
 ## N5: JPEG XL

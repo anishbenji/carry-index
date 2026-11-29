@@ -276,8 +276,12 @@ function Specs(props: { build: PublicBuild }) {
           <div>
             <dt>H × W × D</dt>
             <dd>
-              <Length mm={d().height} converted={b.converted.dimensions} /> ×{" "}
-              <Length mm={d().width} converted={b.converted.dimensions} /> ×{" "}
+              <span class="nb">
+                <Length mm={d().height} converted={b.converted.dimensions} /> ×
+              </span>{" "}
+              <span class="nb">
+                <Length mm={d().width} converted={b.converted.dimensions} /> ×
+              </span>{" "}
               <Length mm={d().depth} converted={b.converted.dimensions} />
               <Show when={b.converted.dimensions}>
                 {" "}

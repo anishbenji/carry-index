@@ -98,6 +98,35 @@ describe("staticSite", () => {
     expect(sources.get("_headers")).toMatch(/script-src 'self' 'sha256-[A-Za-z0-9+/]+={0,2}';/);
   }, 30_000);
 
+  it("keeps the one hashed font file, preloads it on every page and allows same-origin fonts (ADR-0050)", async () => {
+    const { sources, generate } = await started();
+    const font = "assets/archivo-latin-AbCd_9-z.woff2";
+    const bundle: Bundle = { [sheet.fileName]: sheet, [font]: { type: "asset", fileName: font, source: "wOF2" } };
+    generate(bundle);
+    // The font stays in the bundle at its hashed path (the immutable cache rule covers /assets/); the sheet is inlined.
+    expect(Object.keys(bundle)).toEqual([font]);
+    for (const page of ["uhmwpe-backpacks.html", "fabrics/ultra.html", "404.html"]) {
+      expect(sources.get(page), page).toContain(
+        `<link rel="preload" as="font" type="font/woff2" href="/${font}" crossorigin>`,
+      );
+    }
+    expect(sources.get("_headers")).toContain("; font-src 'self';");
+  }, 30_000);
+
+  it("ships no font and no font-src without a font file, and refuses a second font file", async () => {
+    const none = await started();
+    none.generate({ [sheet.fileName]: sheet });
+    expect(none.sources.get("_headers")).not.toContain("font-src");
+    expect(none.sources.get("404.html")).not.toContain("preload");
+
+    const two = await started();
+    const fonts = ["assets/a-AbCdEfGh.woff2", "assets/b-AbCdEfGh.woff2"];
+    const bundle: Bundle = { [sheet.fileName]: sheet };
+    for (const font of fonts) bundle[font] = { type: "asset", fileName: font, source: "wOF2" };
+    expect(() => two.generate(bundle)).toThrow(/one font file/);
+    expect(two.emitted).toEqual([]);
+  }, 60_000);
+
   it("fails when the controls script is allowed but was not built", async () => {
     const { generate } = await started(["controls"]);
     expect(() => generate({ [sheet.fileName]: sheet })).toThrow(/controls script was not built/);

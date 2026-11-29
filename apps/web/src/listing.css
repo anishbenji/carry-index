@@ -3,10 +3,10 @@
    unit labels). The build inlines this sheet into the listing and bag pages and the shared one into every other page,
    and fails if a page on the shared sheet uses a class defined only here. */
 @import "./styles.css";
-/* The chart's grams-per-litre line colours, v29's ramp from red (heavy for the volume) to teal (light). They sit
-   beside the shared colour tokens' selectors, so they switch with them, but only here: no other page draws the
-   chart. Light rays are drawn at full opacity, and 40 g/L is a shade darker than v29's, so every ray reaches 3:1
-   against the sheet; dark rays reach it at 0.8. */
+/* The tokens only these pages use: the fabric band, best and weakest marks, the packable class, and the
+   chart's grams-per-litre line colours, v29's ramp from red (heavy for the volume) to teal (light). Light
+   rays are drawn at full opacity, and 40 g/L is a shade darker than v29's, so every ray reaches 3:1 against the
+   sheet; dark rays reach it at 0.8. */
 :root {
   --ray-opacity: 1;
   --ray-60: rgb(178, 58, 40);
@@ -19,6 +19,10 @@
   --ray-25: rgb(63, 143, 99);
   --ray-20: rgb(46, 138, 112);
   --ray-15: rgb(27, 131, 120);
+  --fabric: #12161c;
+  --good: #1f7a4d;
+  --bad: #b3401c;
+  --packable: rgb(112, 83, 166);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -33,6 +37,10 @@
     --ray-25: rgb(103, 188, 140);
     --ray-20: rgb(82, 183, 154);
     --ray-15: rgb(69, 176, 164);
+    --fabric: #070a0e;
+    --good: #5bc48c;
+    --bad: #f2826a;
+    --packable: rgb(179, 154, 230);
   }
 }
 :root[data-theme="dark"] {
@@ -47,28 +55,146 @@
   --ray-25: rgb(103, 188, 140);
   --ray-20: rgb(82, 183, 154);
   --ray-15: rgb(69, 176, 164);
+  --fabric: #070a0e;
+  --good: #5bc48c;
+  --bad: #f2826a;
+  --packable: rgb(179, 154, 230);
+}
+
+/* Titles of the page's sections, in the display face (styles.css sets it for h1). */
+.display {
+  font-stretch: 125%;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+h2.display {
+  font-size: clamp(1.5rem, 4.4vw, 2.5rem);
+  margin-bottom: 0.75rem;
+}
+/* Sections: the page's own, not the scroll boxes nested in them. */
+main > section,
+.builds-sec {
+  padding: 2.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.control-reset[hidden],
+[data-build][hidden],
+tbody tr[hidden] {
+  display: none;
+}
+.control-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* The units switch: two parts of one pill. */
+.seg {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.seg button + button {
+  margin-left: -1px;
+  border-radius: 0 999px 999px 0;
+}
+.seg button:first-of-type {
+  border-radius: 999px 0 0 999px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .control-group button,
+  .pill {
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      border-color 120ms ease;
+  }
+}
+
+/* The small uppercase label: spec terms, legends, card sub-headings, view names, reference group titles. One size. */
+.specs dt,
+.refs-g h3,
+.bsw legend,
+.card-head .brand,
+.ataglance h4,
+.gl-k,
+.pc h4,
+.maker-says h4,
+.vlab,
+.fig-cap,
+.control-field label,
+.left-out b,
+.unv,
+.back a {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* An outbound link: marked as external, the mark kept out of its accessible name where the browser allows. Its
+   underline is thin and pale until the pointer is on it, so a card full of sources reads as text first. */
+.ext {
+  color: var(--signal-text);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.ext:hover {
+  text-decoration-color: currentColor;
+}
+.ext::after {
+  content: "↗";
+  /* An inline block takes no underline from its link. */
+  display: inline-block;
+  margin-left: 0.2em;
+  font-size: 0.9em;
+}
+@supports (content: "x" / "y") {
+  .ext::after {
+    content: "↗" / "";
+  }
+}
+
+/* The hero: intro, counts, the page's scope with the left-out bags, and jump links, in one 36rem column. */
+.intro,
+.pscope,
+.left-out {
+  max-width: 36rem;
+  color: var(--ink-soft);
+}
+.intro {
+  margin-top: 1.25rem;
+  text-wrap: pretty;
+}
+.intro > * + * {
+  margin-top: 0.625rem;
 }
 .hero-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.375rem;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
 }
 .chip {
-  border: 1px solid var(--ink);
-  padding: 0.3rem 0.7rem;
-  font-size: 0.8rem;
+  border: 1px solid var(--edge);
+  padding: 0.3125rem 0.6875rem;
+  font-size: 0.78125rem;
   font-weight: 600;
   background: var(--sheet);
 }
+.pscope,
+.left-out {
+  border: 1px solid var(--line);
+  padding: 0.875rem 1rem;
+  font-size: 0.84375rem;
+  line-height: 1.5;
+}
 .pscope {
   margin-top: 1.5rem;
-  border: 1px solid var(--line);
-  padding: 0.8rem 1rem 0.75rem;
-  max-width: 74ch;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-  line-height: 1.5;
 }
 .pscope > * + * {
   margin-top: 0.375rem;
@@ -79,12 +205,10 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink);
-  margin-bottom: 0.3rem;
 }
 .pscope .pt {
   padding-left: 1rem;
   position: relative;
-  margin-top: 0.125rem;
 }
 .pscope .pt::before {
   content: "–";
@@ -93,18 +217,53 @@
   font-weight: 800;
   color: var(--signal-text);
 }
+/* The left-out bags close the scope box: the same box, under a rule. */
+.left-out {
+  border-top: 0;
+  padding-block: 0.625rem;
+}
+.left-out b {
+  margin-right: 0.375rem;
+}
+.jump ul,
+.claims,
+.refs {
+  list-style: none;
+  padding: 0;
+}
+.jump ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 1.5rem;
+  font-size: 0.8125rem;
+}
+/* Stacked link lists: each link at least 24 px high (WCAG 2.2 target size). */
+.jump a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--ink-soft);
+}
+.refs a {
+  display: inline-block;
+  padding: 0.25rem 0;
+}
+
 /* The fabric families: a dark band across the sheet. */
 .fabric-strip {
   background: var(--fabric);
   color: #e8edf2;
   margin: 0 -1.25rem;
-  padding: 2.5rem 1.25rem;
+  padding: 2.75rem 1.25rem;
   border-top: none;
 }
-.fabric-strip .kicker {
+.fabric-strip .kicker,
+.fab-card .used {
   color: #ff7a47;
 }
-.fabric-strip h2 {
+.fabric-strip h2,
+.fab-card h3,
+:where(.fabric-strip) .lede a {
   color: #fff;
 }
 .fabric-strip .lede,
@@ -113,18 +272,20 @@
 }
 .fabric-grid {
   display: grid;
-  gap: 1.375rem;
-  margin-top: 1.625rem;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
 }
 .fab-card {
   border: 1px solid #2c3542;
-  padding: 1.125rem;
+  padding: 1.25rem 1.375rem 1.375rem;
   background: #171c24;
 }
 .fab-card h3 {
-  font-size: 1.2rem;
-  margin-bottom: 0.375rem;
-  color: #fff;
+  font-stretch: 112%;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
 }
 .fab-card p {
   font-size: 0.875rem;
@@ -132,6 +293,11 @@
 .fab-link {
   text-decoration-color: #ff7a47;
 }
+.fab-card .used {
+  margin-top: 0.875rem;
+  font-size: 0.8125rem;
+}
+
 /* The chart. */
 .chart-wrap {
   border: 1px solid var(--line);
@@ -214,7 +380,7 @@
 .chart .lbl {
   fill: var(--ink);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   stroke: var(--sheet);
   stroke-width: 3.5;
   stroke-linejoin: round;
@@ -227,386 +393,6 @@
 }
 .chart .dot-2 {
   opacity: 0.85;
-}
-
-/* Spec-sheet cards. */
-.cards {
-  display: grid;
-  gap: 1.375rem;
-  margin-top: 1.375rem;
-  padding: 0;
-  list-style: none;
-}
-.card {
-  border: 1px solid var(--ink);
-  background: var(--sheet);
-  scroll-margin-top: 1.125rem;
-}
-.card-head {
-  padding: 0.875rem 1.125rem 0.625rem;
-  border-bottom: 1px solid var(--line);
-}
-.card-head .brand {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin-bottom: 0.2rem;
-}
-.card-head h3 {
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-.card-link {
-  text-decoration: none;
-}
-.card-link:hover {
-  text-decoration: underline;
-}
-.card-body {
-  display: grid;
-}
-.card-body > * {
-  min-width: 0;
-}
-.draw {
-  background:
-    repeating-linear-gradient(0deg, transparent 0 19px, var(--line-faint) 19px 20px),
-    repeating-linear-gradient(90deg, transparent 0 19px, var(--line-faint) 19px 20px);
-  border-bottom: 1px solid var(--line);
-  padding: 1rem 0.75rem 0.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-.views {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 8%;
-}
-.views img {
-  height: 12.5rem;
-  width: auto;
-  max-width: 46%;
-  object-fit: contain;
-  filter: var(--sk-filter);
-}
-.no-draw {
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-  padding: 2rem 0;
-  text-align: center;
-}
-.fig-cap {
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0.5rem 0.5rem 0.375rem;
-  border-top: 1px solid var(--line);
-  margin-top: 0.625rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.375rem 0.625rem;
-}
-.card-info {
-  padding: 1rem 1.125rem 1.25rem;
-}
-.specs {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  font-size: 0.85rem;
-}
-.specs > div {
-  background: var(--sheet);
-  padding: 0.56rem 0.625rem;
-}
-.specs dt,
-.builds h4,
-.refs-g h3 {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.specs dd {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.builds {
-  margin-top: 1rem;
-}
-.bld {
-  border-top: 1px solid var(--line-faint);
-  padding: 0.5rem 0;
-  font-size: 0.85rem;
-}
-.bn {
-  font-weight: 700;
-}
-.bfab,
-.bline {
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-.table-scroll table {
-  min-width: 640px;
-}
-.sticky {
-  position: sticky;
-  left: 0;
-  background: var(--sheet);
-  border-right: 1px solid var(--line);
-  min-width: 10.5rem;
-  max-width: 14.5rem;
-}
-.sub {
-  display: block;
-  font-size: 0.7rem;
-  color: var(--ink-soft);
-  font-weight: 500;
-}
-.best {
-  color: var(--good);
-  font-weight: 800;
-}
-.worst {
-  color: var(--bad);
-  font-weight: 800;
-}
-.vh {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* About and references, and the title block. */
-.about {
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-}
-.about-h {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink);
-  margin-bottom: 0.5rem;
-}
-.refs-g {
-  margin-top: 0.875rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.refs {
-  color: var(--ink);
-  font-size: 0.8rem;
-}
-.titleblock {
-  border-top: 1.5px solid var(--ink);
-  display: grid;
-  font-size: 0.7rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  margin: 0 -1.25rem;
-}
-.titleblock > div {
-  padding: 0.625rem 0.875rem;
-  border-bottom: 1px solid var(--line);
-}
-.titleblock b {
-  display: block;
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
-}
-.back {
-  padding: 1.5rem 0 2rem;
-}
-@media (min-width: 520px) {
-  .specs {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .fabric-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (min-width: 700px) {
-  .fabric-strip {
-    margin: 0 -3rem;
-    padding: 3.25rem 3rem;
-  }
-  .titleblock {
-    margin: 0 -3rem;
-    grid-template-columns: 2fr 1fr;
-  }
-  .titleblock > div {
-    border-bottom: none;
-    border-right: 1px solid var(--line);
-  }
-}
-@media (min-width: 860px) {
-  .card-body {
-    grid-template-columns: 340px 1fr;
-  }
-  .draw {
-    border-bottom: none;
-    border-right: 1px solid var(--line);
-  }
-}
-@media (min-width: 1100px) {
-  .fabric-grid,
-  .card-info .specs {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-[data-unit] {
-  font-variant-numeric: tabular-nums;
-}
-.listing-controls {
-  margin: 1rem 0;
-  padding: 0.75rem;
-  background: var(--sheet);
-  border: 1px solid var(--line);
-}
-.control-field {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: 100%;
-}
-.control-field label {
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-.control-field select {
-  max-width: 100%;
-}
-.listing-status {
-  flex: 1 0 100%;
-  /* One line kept for the announcement, so the island filling it moves nothing below (CLS 0). */
-  min-height: 1.55em;
-  margin: 0.25rem 0 0;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-.sort-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 2rem;
-  padding: 0.125rem 0.25rem;
-  font: inherit;
-  font-weight: 600;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-th[aria-sort="ascending"] .sort-ind::after {
-  content: "▲";
-  font-size: 0.75em;
-}
-th[aria-sort="descending"] .sort-ind::after {
-  content: "▼";
-  font-size: 0.75em;
-}
-/* Both unit systems are in the markup where text is not a measurement span (labels, chart ticks); CSS shows one. */
-:root[data-units="imperial"] .u-m,
-:root:not([data-units="imperial"]) .u-i {
-  display: none;
-}
-
-/* The listing content slice: hero intro, left-out line and jump links, fabric "Used by" lines, the chart's
-   build-class colours and legend, the full cards (price, build switch, dimensioned drawings with the back and ¾
-   switch, spec grid, "At a glance", For and Against, "Maker says"), the wider table and the reference lists. */
-:root {
-  --packable: rgb(112, 83, 166);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --packable: rgb(179, 154, 230);
-  }
-}
-:root[data-theme="dark"] {
-  --packable: rgb(179, 154, 230);
-}
-/* An outbound link: marked as external, the mark kept out of its accessible name where the browser allows. */
-.ext {
-  color: var(--signal-text);
-}
-.ext::after {
-  content: " ↗";
-}
-@supports (content: "x" / "y") {
-  .ext::after {
-    content: " ↗" / "";
-  }
-}
-.about-p {
-  max-width: 74ch;
-}
-.intro {
-  max-width: 62ch;
-  margin-top: 1rem;
-  color: var(--ink-soft);
-}
-.intro p + p,
-.about-p + .about-p {
-  margin-top: 0.5rem;
-}
-.left-out {
-  margin-top: 0.75rem;
-  max-width: 74ch;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-.jump ul,
-.claims,
-.refs {
-  list-style: none;
-  padding: 0;
-}
-.jump ul,
-ul.refs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-}
-.jump ul {
-  margin-top: 1.25rem;
-  font-size: 0.8rem;
-}
-/* Stacked link lists: each link at least 24 px high (WCAG 2.2 target size). */
-.jump a,
-ul.refs a {
-  display: inline-block;
-  padding: 0.25rem 0;
-}
-.cards > .card {
-  min-width: 0;
-}
-.fabric-strip .lede a {
-  color: #fff;
-}
-.fab-card .used {
-  margin-top: 0.75rem;
-  font-size: 0.8rem;
-  color: #ff7a47;
 }
 /* Build classes by colour and shape, so colour is never the only signal (WCAG 1.4.1): structured an ink dot, ultralight
    a signal-coloured square, packable a purple ring (purple only for packable). Each keeps 3:1 against the sheet. */
@@ -629,18 +415,18 @@ ul.refs a {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 1.25rem;
   margin-top: 0.75rem;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--ink-soft);
 }
 .lg::before {
   content: "";
   display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: 0.375rem;
-  vertical-align: -0.1rem;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin-right: 0.4375rem;
+  vertical-align: -0.05rem;
   border-radius: 50%;
   background: var(--signal);
 }
@@ -654,12 +440,111 @@ ul.refs a {
   background: none;
   border: 3px solid var(--packable);
 }
+
+/* The sort and filter bar: a ruled row of labelled fields, the class chips and the result count. */
+.listing-controls {
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 0;
+  border-block: 1px solid var(--line);
+}
+.control-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+.control-field select {
+  max-width: 100%;
+  min-height: 2rem;
+  padding: 0.1875rem 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  cursor: pointer;
+}
+.listing-status {
+  flex: 1 1 12rem;
+  /* One line kept for the announcement, so the island filling it moves nothing below (CLS 0). */
+  min-height: 1.55em;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0.125rem 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.sort-btn:hover {
+  color: var(--ink);
+}
+th[aria-sort="ascending"] .sort-ind::after {
+  content: "▲";
+  font-size: 0.75em;
+}
+th[aria-sort="descending"] .sort-ind::after {
+  content: "▼";
+  font-size: 0.75em;
+}
+
+/* Spec-sheet cards. */
+.cards {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  border: 1px solid var(--edge);
+  background: var(--sheet);
+  scroll-margin-top: 1.125rem;
+}
+.cards > .card {
+  min-width: 0;
+}
 .card-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 0.375rem 1rem;
+  padding: 1rem 1.25rem 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+.card-head .brand {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.card-head h3,
+.price {
+  font-stretch: 112%;
+  font-size: 1.3125rem;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.card-link {
+  text-decoration: none;
+}
+.card-link:hover {
+  text-decoration: underline;
 }
 .buy {
   max-width: 100%;
@@ -669,57 +554,117 @@ ul.refs a {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 0.8rem;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
 }
-.price {
-  font-size: 1.2rem;
-  font-weight: 800;
-}
+/* The build switch and the views switch: native inputs, drawn as pills. The input covers its pill (and a margin above
+   and below it, 44 px to the touch) and is transparent; the pill shows its state and its focus ring. */
 .bsw {
   /* A fieldset is as wide as its content by default; at 200% text the build names must wrap instead. */
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.625rem 0.5rem;
   margin: 0;
-  padding: 0.5rem 1.125rem;
+  padding: 0.75rem 1.25rem;
   border: 0;
   border-bottom: 1px solid var(--line);
 }
 .bsw legend {
   float: left;
-  margin-right: 0.25rem;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  margin-right: 0.375rem;
 }
 .pill {
+  position: relative;
   max-width: 100%;
   overflow-wrap: anywhere;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2rem;
-  padding: 0.2rem 0.625rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+  background: var(--sheet);
+}
+.pill:hover {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+.pill input {
+  position: absolute;
+  inset: -0.5rem 0;
+  width: 100%;
+  height: calc(100% + 1rem);
+  margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
 .pill:has(input:checked) {
+  background: var(--ink);
   border-color: var(--ink);
-  font-weight: 650;
+  color: var(--sheet);
 }
-.pill input {
-  margin: 0;
-  accent-color: var(--ink);
-}
-.pill input:focus-visible {
+.pill:has(input:focus-visible) {
   outline: 2px solid var(--signal);
   outline-offset: 2px;
+}
+.card-body {
+  display: grid;
+}
+.card-body > * {
+  min-width: 0;
+}
+.draw {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 19px, var(--line-faint) 19px 20px),
+    repeating-linear-gradient(90deg, transparent 0 19px, var(--line-faint) 19px 20px);
+  border-bottom: 1px solid var(--line);
+  padding: 1.25rem 0.75rem 0.625rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+/* The card's drawings sit at the top of their column (the bag page keeps its sketch at the foot). */
+.draw:has(.dviews) {
+  justify-content: flex-start;
+}
+.views {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8%;
+}
+.views img {
+  height: 12.5rem;
+  width: auto;
+  max-width: 46%;
+  object-fit: contain;
+  filter: var(--sk-filter);
+}
+.no-draw {
+  color: var(--ink-soft);
+  font-size: 0.84375rem;
+  padding: 2rem 0;
+  text-align: center;
+}
+/* The caption: what the drawing is and its fabric on one line, the views switch under them. */
+.fig-cap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+  padding: 0.625rem 0.25rem 0;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.vsw {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 /* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
    rules are written by the build for every build a model may have (src/build-switch.ts) and appended to this sheet.
@@ -733,8 +678,8 @@ ul.refs a {
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 1.75rem;
-  padding: 0.5rem 0 0 1.25rem;
+  gap: 1.25rem;
+  padding: 0 0 0 1.25rem;
 }
 /* Only where :has() works does the views switch hide a pair; elsewhere every build and view shows, and the switches,
    which would do nothing, are hidden. */
@@ -769,8 +714,8 @@ ul.refs a {
   filter: var(--sk-filter);
 }
 .dim {
-  font-size: 0.66rem;
-  font-weight: 650;
+  font-size: 0.6875rem;
+  font-weight: 700;
   color: var(--signal-text);
 }
 .dh {
@@ -793,84 +738,96 @@ ul.refs a {
   text-align: center;
 }
 .vlab {
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  font-weight: 600;
 }
-/* A card's spec grid draws each cell's own border, so a row the cells do not fill stays blank, not a grey block. */
+.card-info {
+  padding: 1.25rem;
+  font-size: 0.875rem;
+}
+.specs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  font-size: 0.84375rem;
+}
+.specs > div {
+  background: var(--sheet);
+  padding: 0.5625rem 0.75rem 0.625rem;
+}
+.specs dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+/* A card's spec grid rules each cell with a 1 px shadow in the 1 px gap, inside the grid's own border, so a row the
+   cells do not fill stays blank inside a whole outline, not a grey block or a notch. */
 .bp .specs {
-  gap: 0;
   background: none;
-  border-width: 1px 0 0 1px;
+  overflow: hidden;
 }
-.bp .specs > div {
+:where(.bp) .specs > div {
   min-width: 0;
   overflow-wrap: anywhere;
-  border: solid var(--line);
-  border-width: 0 1px 1px 0;
+  box-shadow: 0 0 0 1px var(--line);
+}
+/* A size breaks after a "×", never inside "32 cm". */
+.nb {
+  white-space: nowrap;
 }
 .specs .wide {
   grid-column: 1 / -1;
 }
-/* The card's drawings sit at the top of their column (the bag page keeps its sketch at the foot). */
-.draw:has(.dviews) {
-  justify-content: flex-start;
-}
-/* "unverified": a figure no check covers, said in words. */
-.unv {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--signal-text);
-}
-.sub-i {
-  font-size: 0.7rem;
+.sub,
+.sub-i,
+.sup {
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--ink-soft);
 }
-.ataglance,
-.maker-says {
-  margin-top: 1rem;
-  padding: 0.5rem 0 0.5rem 0.875rem;
+.sub,
+.sup {
+  display: block;
+}
+/* "unverified": a figure no check covers, said in words. */
+.unv {
+  letter-spacing: 0.06em;
+  color: var(--signal-text);
 }
 .ataglance {
+  margin-top: 1.25rem;
+  padding: 0.125rem 0 0.125rem 1rem;
   border-left: 3px solid var(--signal);
 }
 .ataglance h4,
-.gl-k,
-.pc h4,
 .maker-says h4 {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
   color: var(--signal-text);
 }
 .gl-line {
+  font-size: 1rem;
   font-weight: 700;
 }
 .gl-rank,
 .gl-o,
-.gl-k,
 .sourcing {
   color: var(--ink-soft);
 }
 .gl-k {
-  margin-top: 0.5rem;
+  margin-top: 0.625rem;
 }
 .sourcing {
-  margin-top: 1rem;
-  font-size: 0.85rem;
+  margin-top: 1.25rem;
+  max-width: 44rem;
+  text-wrap: pretty;
 }
 .pros {
   display: grid;
-  gap: 1rem 1.5rem;
+  gap: 1.25rem 2rem;
 }
 .pros,
 .good {
-  margin-top: 1rem;
+  margin-top: 1.5rem;
 }
 .pc.for h4 {
   color: var(--good);
@@ -880,9 +837,9 @@ ul.refs a {
 }
 .claims li {
   position: relative;
-  margin-top: 0.5rem;
-  padding-left: 1rem;
-  font-size: 0.9rem;
+  margin-top: 0.625rem;
+  padding-left: 1.125rem;
+  line-height: 1.45;
 }
 .claims li::before {
   position: absolute;
@@ -902,24 +859,212 @@ ul.refs a {
   content: "›";
 }
 .sup {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--ink-soft);
+  margin-top: 0.125rem;
+  line-height: 1.6;
 }
 .maker-says {
+  margin-top: 1.5rem;
+  padding: 0.875rem 1rem 1rem;
   border: 1px dashed var(--line);
-  padding-right: 0.875rem;
+  background: var(--paper);
+}
+
+/* The comparison table: a framed, banded sheet whose model column stays put. */
+.table-scroll {
+  position: relative;
+  overflow-x: auto;
+  margin-top: 1.25rem;
+  border: 1.5px solid var(--edge);
 }
 .table-scroll table {
   min-width: 960px;
 }
+.table-scroll tr:last-child > * {
+  border-bottom: 0;
+}
+/* The head has one row, so only body rows are even. */
+.table-scroll tr:nth-child(even) > * {
+  background: var(--paper);
+}
+/* Figures are set right, so their headings are too. */
+:where([data-sortable]) th:nth-child(n + 3):nth-child(-n + 7) {
+  text-align: right;
+}
+.sticky {
+  position: sticky;
+  left: 0;
+  background: var(--sheet);
+  border-right: 1px solid var(--line);
+  min-width: 10rem;
+  max-width: 15rem;
+}
+.sticky a {
+  color: var(--signal-text);
+  text-decoration: none;
+}
+.sticky .sub {
+  margin-top: 0.125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.best {
+  color: var(--good);
+  font-weight: 800;
+}
+.worst {
+  color: var(--bad);
+  font-weight: 800;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* About and references, and the title block. */
+.about {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.about-h {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 0.625rem;
+}
+.about-p {
+  max-width: 44rem;
+}
+.about-p + .about-p {
+  margin-top: 0.625rem;
+}
+/* Each group of references: a rule, its label, and its links in columns, one to a line. */
+.refs-g {
+  margin-top: 1.25rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+ul.refs {
+  margin-top: 0.25rem;
+  columns: 2 24rem;
+  column-gap: 2.5rem;
+}
+.refs li {
+  break-inside: avoid;
+}
+.titleblock {
+  border: 1.5px solid var(--edge);
+  display: grid;
+  font-size: 0.6875rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.titleblock > div {
+  padding: 0.625rem 0.875rem;
+}
+.titleblock > div + div {
+  border-top: 1px solid var(--line);
+}
+.titleblock b {
+  display: block;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+/* The bag page: a short hero, the spec sheet and the builds, close together under small titles. */
+.spec-sheet,
+.builds-sec {
+  padding: 0 0 2.5rem;
+  border-top: 0;
+}
+:is(.spec-sheet, .builds-sec) h2 {
+  font-size: 1.375rem;
+  margin-bottom: 1rem;
+}
+.builds-sec .table-wrap {
+  margin-top: 0;
+  border: 1px solid var(--edge);
+}
+.builds-sec table {
+  min-width: 30rem;
+}
+.builds-sec tr:last-child > * {
+  border-bottom: 0;
+}
+.builds-sec thead th:nth-child(2),
+.builds-sec thead th:nth-child(3) {
+  text-align: right;
+}
+.back a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.back a::before {
+  content: "←";
+  margin-right: 0.5em;
+  color: var(--signal-text);
+}
+.back a:hover,
+.sticky a:hover {
+  text-decoration: underline;
+}
 @media (min-width: 520px) {
+  .specs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .fabric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .specs .w2 {
     grid-column: span 2;
   }
 }
 @media (min-width: 700px) {
+  main > section {
+    padding: 3.5rem 0;
+  }
+  .fabric-strip {
+    margin: 0 -3rem;
+    padding: 3.5rem 3rem;
+  }
+  .titleblock {
+    grid-template-columns: 2fr 1fr;
+  }
+  .titleblock > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
   .pros {
     grid-template-columns: 1fr 1fr;
   }
+}
+@media (min-width: 900px) {
+  .card-body {
+    grid-template-columns: 23.5rem 1fr;
+  }
+  .draw {
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+  }
+}
+@media (min-width: 1100px) {
+  .fabric-grid,
+  .card-info .specs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+[data-unit] {
+  font-variant-numeric: tabular-nums;
+}
+/* Both unit systems are in the markup where text is not a measurement span (labels, chart ticks); CSS shows one. */
+:root[data-units="imperial"] .u-m,
+:root:not([data-units="imperial"]) .u-i {
+  display: none;
 }

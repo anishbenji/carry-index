@@ -447,6 +447,13 @@
       "path": "apps/web/dist/client/fabrics/figures/*.svg",
       "brotli": true,
       "limit": "16 kB"
+    },
+    {
+      "name": "apps/web brand font: the one self-hosted WOFF2 file, uncompressed (ADR-0050: Archivo, Latin subset, weight and width axes, 62,312 B when added; the limit sits just above it)",
+      "path": "apps/web/dist/client/assets/*.woff2",
+      "gzip": false,
+      "brotli": false,
+      "limit": "63 kB"
     }
   ],
   "size-limit-each-file": [

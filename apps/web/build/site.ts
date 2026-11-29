@@ -17,6 +17,8 @@ export const CONTENT_JS_BUDGET_BYTES = 8_000;
 export const LISTING_JS_BUDGET_BYTES = 15_000;
 
 const ALLOWED_SCRIPT_SRC = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/;
+/** The site's one font file (ADR-0050): a hashed same-origin WOFF2 under `/assets/`, so the immutable cache rule applies. */
+const ALLOWED_FONT_HREF = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
 /** The larger of a text's Brotli 4 and gzip 8 sizes: what the edge may send. */
 export function edgeBytes(text: string): number {
@@ -88,7 +90,9 @@ const escapeHtml = (text: string): string =>
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
  * ADR-0015) and optional same-origin hashed module script, and the rendered body. Throws if the stylesheet holds
  * `</style`, if `inlineScript` holds `</script` or reaches 1 KB, or if `scriptSrc` is not a hashed `/assets/*.js`
- * path.
+ * path, or if `fontHref` is not a hashed `/assets/*.woff2` path. `fontHref` preloads the site's font (ADR-0050): the
+ * stylesheet names the same file, and `crossorigin` matches the anonymous mode fonts are fetched in, so it is fetched
+ * once.
  */
 export function documentHtml(options: {
   title: string;
@@ -97,6 +101,7 @@ export function documentHtml(options: {
   css: string;
   inlineScript?: string;
   scriptSrc?: string;
+  fontHref?: string;
 }): string {
   if (/<\/style/i.test(options.css)) throw new Error("the stylesheet holds </style and cannot be inlined");
   if (options.inlineScript !== undefined) {
@@ -111,6 +116,9 @@ export function documentHtml(options: {
   if (options.scriptSrc !== undefined && !ALLOWED_SCRIPT_SRC.test(options.scriptSrc)) {
     throw new Error(`scriptSrc ${JSON.stringify(options.scriptSrc)} must be a hashed /assets/*.js path`);
   }
+  if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
+    throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
+  }
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -119,6 +127,9 @@ export function documentHtml(options: {
     `<meta name="description" content="${escapeHtml(options.description)}">`,
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     options.inlineScript !== undefined ? `<script>${options.inlineScript}</script>` : "",
+    options.fontHref !== undefined
+      ? `<link rel="preload" as="font" type="font/woff2" href="${options.fontHref}" crossorigin>`
+      : "",
     `<style>${options.css}</style>`,
     options.scriptSrc !== undefined ? `<script type="module" src="${options.scriptSrc}"></script>` : "",
   ].join("");
@@ -186,6 +197,8 @@ export function assembleSite(options: {
   assets?: ReadonlyMap<string, string>;
   inlineScript?: string;
   scriptSrc?: string;
+  /** The hashed font file every page preloads; with it the policy allows same-origin fonts (ADR-0050). */
+  fontHref?: string;
 }): { files: Map<string, string>; policy: string } {
   const sheets = [options.css, ...(options.listingCss === undefined ? [] : [options.listingCss])];
   for (const sheet of sheets) {
@@ -213,6 +226,7 @@ export function assembleSite(options: {
     };
     if (options.inlineScript !== undefined) docOptions.inlineScript = options.inlineScript;
     if (options.scriptSrc !== undefined) docOptions.scriptSrc = options.scriptSrc;
+    if (options.fontHref !== undefined) docOptions.fontHref = options.fontHref;
     const html = documentHtml(docOptions);
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
@@ -242,7 +256,11 @@ export function assembleSite(options: {
     if (files.has(file)) throw new Error(`two files write ${file}`);
     files.set(file, text);
   }
-  const policy = cspPolicy(usesSelfScripts ? { ...hashes, selfScripts: true } : hashes);
+  const policy = cspPolicy({
+    ...hashes,
+    ...(usesSelfScripts ? { selfScripts: true } : {}),
+    ...(options.fontHref !== undefined ? { selfFonts: true } : {}),
+  });
   files.set("_headers", withCsp(options.headers, policy));
   files.set("_redirects", HOME_REDIRECT);
   return { files, policy };

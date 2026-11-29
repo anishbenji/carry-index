@@ -77,7 +77,8 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
   return (
     <div class="sheet">
       <div class="inner">
-        <header class="site">
+        {/* `u`: the header also holds the units switch, so its controls take their own line at every width. */}
+        <header class={props.units === true ? "site u" : "site"}>
           <nav class="topnav" aria-label="Site">
             <a class="wordmark" href={LISTING_PATH}>
               Carry Journal
@@ -817,7 +818,8 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
 
 export function NotFoundPage() {
   return (
-    <header class="hero">
+    <header class="hero nf">
+      <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
         There is no page at this address. The <a href={LISTING_PATH}>backpack listing</a> has every bag.

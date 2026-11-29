@@ -545,7 +545,12 @@ describe("review round 5", () => {
     try {
       expect(withUnits.root.querySelectorAll("[data-units-set]")).toHaveLength(2);
       expect(without.root.querySelectorAll("[data-units-set]")).toHaveLength(0);
-      expect(without.root.querySelectorAll("[data-theme-set]")).toHaveLength(3);
+      // The theme switch is one button that cycles Auto, Light and Dark (v29's header), on every page.
+      for (const page of [withUnits, without]) {
+        expect(page.root.querySelectorAll("button[data-theme-cycle]")).toHaveLength(1);
+        expect(page.root.querySelector("[data-theme-cycle]")?.textContent).toBe("Theme: Auto");
+        expect(page.root.querySelector("[data-theme-status]")?.getAttribute("role")).toBe("status");
+      }
     } finally {
       withUnits.done();
       without.done();

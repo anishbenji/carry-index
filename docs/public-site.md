@@ -134,9 +134,17 @@ fabric family notes) is in `src/pages.tsx`.
   `data-fabric`, `data-price`, `data-gpl`, `data-class` (and `data-model`) inside `data-list="builds"`; table rows
   carry `data-class` too; the comparison table has `data-sortable`, `data-sort-key` and
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
-- Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the site nav
-  (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About, Sources) and the theme and
-  units controls. The four fabric family cards on the listing link to their fabric notes.
+- Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
+  divider and the site nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About,
+  Sources) on one line that scrolls sideways when it is too long (the wordmark stays put), then the controls: the
+  units switch (a two-part segmented control, on the listing and bag pages only) and one theme button that cycles
+  Auto, Light and Dark ("Theme: Auto"). The controls share the nav's line on a screen 1120 px or wider when the
+  theme button is alone; otherwise they take the next line, right-aligned. Eight links and both controls need about
+  1,240 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
+  are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+- Type (ADR-0050): Archivo, one self-hosted variable font. Titles are its widest, heaviest cut (width 125, weight
+  850), subtitles its condensed cut (width 72, weight 300), card and fabric titles width 112, text and labels the
+  normal width. Small labels are one size (11 px, uppercase, tracked) everywhere.
 
 ## Drawings
 
@@ -259,8 +267,11 @@ contract shared with the v29 page templates:
   the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
   the other way round).
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
-  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires theme
-  and units toggles with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
+  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
+  theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
+  label in `[data-theme-label]` and says the new choice in the `role="status"` line `[data-theme-status]`; a page
+  may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
+  with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
   pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
@@ -277,7 +288,7 @@ contract shared with the v29 page templates:
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
   `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
 
-Every page carries `<PrefsControls />` in its header (the theme switch everywhere; the units switch only on the
+Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
 boot snippet inline and `controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
 maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
@@ -287,11 +298,13 @@ contract fixture HTML under the same CSP.
 
 ### Stylesheets
 
-Two inline stylesheets, split by source file so a rule lives in one place: `src/styles.css` (the v29 tokens, sheet,
-header and nav, type, sections, generic tables, the theme and units controls, and the fabric notes' `notes.css`) is
-inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css` imports it and adds
-the listing and bag pages' rules (hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds
-tables, references, title block, listing controls, unit labels) and is inlined into those. The site keeps one CSP
+Two inline stylesheets, split by source file so a rule lives in one place: `src/styles.css` (the font face, the v29
+tokens, sheet, header and nav, the header's controls, page titles and hero, generic tables, and the fabric notes'
+`notes.css`) is inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css`
+imports it and adds the listing and bag pages' rules (their own tokens, section titles and sections, the units
+switch, hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds tables, references,
+title block, listing controls, unit labels) and is inlined into those. The fabric notes hub is within 300 bytes of
+its 14 kB budget, so a rule only the listing and bag pages use belongs in `listing.css`. The site keeps one CSP
 hash set, written into `_headers` for every page: `style-src` lists exactly the two emitted stylesheets' hashes.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on the shared sheet has every class of a selector in a rule only
@@ -299,12 +312,25 @@ holds a hash no page uses, or if a page on the shared sheet has every class of a
 need, when it first moved). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
 2026-11-28".)
 
-The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, and the two stylesheets' hashes):
+The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, the two stylesheets' hashes, and
+same-origin fonts for the one font file):
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…'; img-src 'self'; base-uri 'none';
-form-action 'none'; frame-ancestors 'none'
+default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
+base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 ```
+
+### Font (ADR-0050)
+
+`src/styles.css` names `src/fonts/archivo-latin.woff2` (Archivo, Latin subset, weight 300 to 900 and width 72 to
+125, 62,312 bytes; `src/fonts/README.md` has its source and how it was cut, `OFL.txt` its licence). Vite emits it as
+`assets/archivo-latin-<hash8>.woff2`, so the `/assets/*` immutable cache rule covers it; `build/static-site.ts` keeps
+that one file in the bundle (a second font file fails the build) and `build/site.ts` puts
+`<link rel="preload" as="font" type="font/woff2" href="/assets/…" crossorigin>` on every page and adds
+`font-src 'self'` to the policy. The face is `font-display: optional`: it is used when it has arrived by first paint
+and never swapped in afterwards, so it cannot shift layout; a first view on a slow connection keeps the system font.
+The deploy gate's allow-list has a row for it (a hashed `.woff2` under `assets/`, checked by its WOFF2 signature),
+and `bun run size` fails if the file exceeds 63 kB. No font is requested from another origin.
 
 ## Checks
 

@@ -49,6 +49,8 @@ export interface StaticSiteOptions {
 }
 
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
+/** The site's one font file (ADR-0050), emitted by Vite from the stylesheet's `url()` with a content hash. */
+const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
 /**
  * The static-first site (ADR-0015's fallback, as spike PR 8 built it), written by the client build itself so the
@@ -63,7 +65,8 @@ const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
  *   and the controls script. `generateBundle` takes Vite's processed CSS out of the bundle, renders every page with its
  *   stylesheet inlined (ADR-0018) and the inline boot snippet, and emits the pages, `_redirects`, `sitemap.xml`,
  *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
- *   `controls` and `listing` ones; any other chunk with code fails the build.
+ *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
+ *   name (ADR-0050) stays in the bundle, and every page preloads it; a second font file fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with
@@ -190,7 +193,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
+      const fonts: string[] = [];
       for (const [name, file] of Object.entries(bundle)) {
+        // The font the stylesheets name stays in the bundle, at its hashed path, and every page preloads it.
+        if (file.type === "asset" && HASHED_FONT.test(name)) {
+          fonts.push(name);
+          continue;
+        }
         if (file.type === "chunk" && file.code.trim() !== "") {
           const match = HASHED_SCRIPT.exec(name);
           const base = match?.[1];
@@ -219,6 +228,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         }
       }
+      if (fonts.length > 1) {
+        this.error(
+          `cj-static-site: the site ships one font file (ADR-0050), but the build emitted ${fonts.join(", ")}`,
+        );
+      }
+      const [font] = fonts;
       // Every page carries the inline boot snippet and the controls module; the controls module imports the
       // listing island itself, and only on the listing.
       const controls = scriptFiles.get("controls");
@@ -239,6 +254,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The bag drawings and the fabric notes' figures, each a cleaned file served from the site's own origin.
         assets: new Map([...drawings.files, ...(notes?.figures ?? [])]),
         ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
+        ...(font ? { fontHref: `/${font}` } : {}),
       });
       const crawler = crawlerFiles(pages.map((page) => page.file));
       for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });

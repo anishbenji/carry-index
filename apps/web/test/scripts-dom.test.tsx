@@ -51,7 +51,11 @@ describe("Solid control components", () => {
       const listing = root.querySelector<HTMLElement>('[data-controls="listing"]');
       expect(prefs?.hasAttribute("hidden")).toBe(true);
       expect(listing?.hasAttribute("hidden")).toBe(true);
-      expect(prefs?.querySelectorAll("[data-theme-set]")).toHaveLength(3);
+      // One theme button, named for the current choice, with a status line that announces each change.
+      expect(prefs?.querySelectorAll("button[data-theme-cycle]")).toHaveLength(1);
+      expect(prefs?.querySelector("[data-theme-cycle]")?.textContent).toBe("Theme: Auto");
+      expect(prefs?.querySelector("[data-theme-cycle] [data-theme-label]")?.textContent).toBe("Auto");
+      expect(prefs?.querySelector("[data-theme-status]")?.getAttribute("role")).toBe("status");
       expect(prefs?.querySelectorAll("[data-units-set]")).toHaveLength(2);
       expect(listing?.querySelector("label[for='cj-sort']")).not.toBeNull();
       expect(listing?.querySelector("label[for='cj-filter-maker']")).not.toBeNull();
@@ -110,6 +114,62 @@ describe("controls DOM layer", () => {
     expect(doc.getElementById("w-large")?.textContent).toBe("1.23 kg");
     expect(doc.getElementById("cap")?.textContent).toBe("30 L");
     expect(doc.getElementById("dim")?.textContent).toBe("480 mm");
+  });
+
+  describe("the header's theme button", () => {
+    const CYCLE_HTML = `<!DOCTYPE html><html lang="en"><body>
+      <div data-controls="prefs" hidden>
+        <button type="button" data-theme-cycle>Theme: <span data-theme-label>Auto</span></button>
+        <span role="status" data-theme-status></span>
+      </div>
+    </body></html>`;
+    const press = (doc: Document) => doc.querySelector<HTMLButtonElement>("[data-theme-cycle]")?.click();
+    const state = (doc: Document) => ({
+      theme: doc.documentElement.dataset.theme,
+      name: doc.querySelector("[data-theme-cycle]")?.textContent,
+      said: doc.querySelector("[data-theme-status]")?.textContent,
+    });
+
+    it("cycles Auto, Light, Dark and back, naming the choice, saving it and saying it", () => {
+      const doc = makeDoc(CYCLE_HTML);
+      const store = memoryStorage();
+      initControls(doc, { storage: store });
+      expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
+      // Nothing is announced until the visitor changes the theme.
+      expect(state(doc)).toEqual({ theme: undefined, name: "Theme: Auto", said: "" });
+
+      press(doc);
+      expect(state(doc)).toEqual({ theme: "light", name: "Theme: Light", said: "Theme: Light" });
+      expect(store.data.get(THEME_KEY)).toBe("light");
+
+      press(doc);
+      expect(state(doc)).toEqual({ theme: "dark", name: "Theme: Dark", said: "Theme: Dark" });
+      expect(store.data.get(THEME_KEY)).toBe("dark");
+
+      press(doc);
+      expect(state(doc)).toEqual({ theme: undefined, name: "Theme: Auto", said: "Theme: Auto" });
+      expect(store.data.has(THEME_KEY)).toBe(false);
+    });
+
+    it("starts from the saved theme, and ignores a malformed one", () => {
+      const dark = makeDoc(CYCLE_HTML);
+      initControls(dark, { storage: memoryStorage({ [THEME_KEY]: "dark" }) });
+      expect(state(dark)).toEqual({ theme: "dark", name: "Theme: Dark", said: "" });
+      press(dark);
+      expect(state(dark).theme).toBeUndefined();
+
+      const malformed = makeDoc(CYCLE_HTML);
+      initControls(malformed, { storage: memoryStorage({ [THEME_KEY]: "neon" }) });
+      expect(state(malformed)).toEqual({ theme: undefined, name: "Theme: Auto", said: "" });
+    });
+
+    it("works with storage blocked: the choice holds for the page", () => {
+      const doc = makeDoc(CYCLE_HTML);
+      initControls(doc, { storage: null });
+      press(doc);
+      press(doc);
+      expect(state(doc)).toEqual({ theme: "dark", name: "Theme: Dark", said: "Theme: Dark" });
+    });
   });
 
   it("lazily loads the listing island on idle or first interaction", async () => {

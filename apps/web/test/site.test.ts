@@ -95,6 +95,35 @@ describe("assembleSite", () => {
     expect(site.files.get("bags/test-bag-20l.html")).toContain("<main>bag</main>");
   });
 
+  it("preloads the font on every page and allows same-origin fonts only when the site has one (ADR-0050)", () => {
+    const options = { pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS };
+    const fontHref = "/assets/archivo-latin-AbCd_9-z.woff2";
+    const site = assembleSite({ ...options, fontHref });
+    const preload = `<link rel="preload" as="font" type="font/woff2" href="${fontHref}" crossorigin>`;
+    for (const [file, html] of site.files) {
+      if (file.endsWith(".html")) expect(html.split(preload), file).toHaveLength(2);
+    }
+    expect(site.policy).toContain("; font-src 'self';");
+    expect(site.files.get("_headers")).toContain(`  Content-Security-Policy: ${site.policy}\n`);
+
+    const without = assembleSite(options);
+    expect(without.policy).not.toContain("font-src");
+    expect(without.files.get("404.html")).not.toContain("preload");
+  });
+
+  it.each([
+    "https://fonts.example.com/a.woff2",
+    "//fonts.example.com/assets/a-AbCd_9-z.woff2",
+    "/assets/archivo.woff2",
+    "/assets/archivo-AbCd_9-z.ttf",
+    "/fonts/archivo-AbCd_9-z.woff2",
+    '/assets/a-AbCd_9-z.woff2" onload="x',
+  ])("refuses a font that is not a hashed same-origin /assets/*.woff2 file: %s", (fontHref) => {
+    expect(() =>
+      assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS, fontHref }),
+    ).toThrow(/fontHref/);
+  });
+
   it("ships the extra files as given and refuses one that would overwrite a page", () => {
     const assets = new Map([["drawings/x/sketch/x-sketch-front.svg", "<svg/>"]]);
     const site = assembleSite({
