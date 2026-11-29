@@ -250,7 +250,12 @@ const CURRENCY_CODES = [
 ].join("|");
 // After a number only real ISO 4217 codes count, so a part name does not ("#8 YKK zippers"); before a number any
 // three capitals still do, as before.
-const CURRENCY_AMOUNT = new RegExp(`[$£€₹]\\s?\\d|\\d\\s?[$£€₹]|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`);
+// A sign is any Unicode currency symbol (\p{Sc}: $ £ € ¥ ₩ ₹ ₪ ₱ ₽ ฿ ₺ ₫ and the rest), so every code above that
+// has a one-character sign is covered (35 r10); multi-letter signs ("kr", "Fr.") are not needed, as their codes are.
+const CURRENCY_AMOUNT = new RegExp(
+  `\\p{Sc}\\s?\\d|\\d\\s?\\p{Sc}|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`,
+  "u",
+);
 /** Keys whose value is an address or a file path, not prose. */
 const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"]);
 

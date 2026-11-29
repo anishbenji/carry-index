@@ -1388,6 +1388,11 @@ describe("a currency amount in prose, the code or sign before or after (35 r9, P
     "The partner paid 1,215.50 EUR for it.",
     "The partner paid 99 GBP for it.",
     "The partner paid 15000 JPY for it.",
+    "The partner paid ¥15000 for it.",
+    "The partner paid 15000¥ for it.",
+    "The partner paid ₩30000 for it.",
+    "The partner paid 3000 ₽ for it.",
+    "The partner paid ₺500 for it.",
   ])("stops the export on %j", (sentence) => {
     expect(errorOf(() => exported(one(withSourcing(sentence))))).toMatch(/exported text holds a currency amount/);
   });
