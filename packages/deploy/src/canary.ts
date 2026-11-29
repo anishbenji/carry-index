@@ -53,12 +53,44 @@ export async function scanBundle(dir: string, options: ScanOptions = {}): Promis
 const MARKUP = /\.(?:html|svg)$/;
 
 /**
- * The text with every tag removed and the text around it joined. A tag's quoted attribute values may hold `>`
- * (`aria-label="a > b"`), so they are skipped whole; a quoted run stops at the next `<`, which an SVG attribute may
- * not hold, so the match stays linear. A tag that is not well quoted ends at its first `>`, as before.
+ * The text with every tag removed and the text around it joined, in one pass over the markup (35 r15, P2). A tag runs
+ * from `<` to the next `>`, its quoted attribute values (`aria-label="a > b"`) skipped whole. A `<` that meets
+ * another `<` before its `>`, in a quoted value or not (an SVG attribute may not hold one), is not a tag: it is kept
+ * as text and the scan goes on from that next `<`, so nothing is read twice and the text after a stray `<` is still
+ * read. A `<` with no `>` after it is kept as text with the rest of the file.
  */
-const TAG = /<(?:[^<>"']|"[^"<]*"|'[^'<]*')*>|<[^>]*>/g;
-const textOf = (markup: string): string => markup.replace(TAG, "");
+function textOf(markup: string): string {
+  let out = "";
+  let copied = 0;
+  let open = markup.indexOf("<");
+  while (open !== -1) {
+    const end = tagEnd(markup, open);
+    if (end.close !== undefined) {
+      out += markup.slice(copied, open);
+      copied = end.close + 1;
+      open = markup.indexOf("<", copied);
+    } else open = end.next;
+  }
+  return out + markup.slice(copied);
+}
+
+/**
+ * Where the tag opened by the `<` at `open` ends: `close`, the index of its `>`; or `next`, the index of a `<` met
+ * first (-1 when the markup ends first). Reads each character after `open` at most once.
+ */
+function tagEnd(markup: string, open: number): { close: number; next?: never } | { close?: never; next: number } {
+  for (let i = open + 1; i < markup.length; i++) {
+    const c = markup[i];
+    if (c === ">") return { close: i };
+    if (c === "<") return { next: i };
+    if (c === '"' || c === "'") {
+      i++;
+      while (i < markup.length && markup[i] !== c && markup[i] !== "<") i++;
+      if (markup[i] === "<") return { next: i };
+    }
+  }
+  return { next: -1 };
+}
 
 /** How many rounds of decoding to apply, so a marker encoded twice (an entity inside a URL) is still found. */
 const DECODE_ROUNDS = 3;

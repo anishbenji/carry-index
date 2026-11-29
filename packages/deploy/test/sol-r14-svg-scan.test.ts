@@ -59,6 +59,51 @@ describe("addresses and canaries split across adjacent SVG labels (35 r14, P2)",
   });
 });
 
+describe("markup with a < that never closes is read in one pass, and what follows it is still read (35 r15, P2)", () => {
+  test.each([
+    ["an unclosed tag before an address split across labels", "<text person@</text><text>example.org</text>", "email"],
+    ["a bare < before the canary split by a tspan", `<text>5 < 6 ${head}<tspan>${tail}42</tspan></text>`, "canary"],
+    [
+      "many bare < before the canary split across labels",
+      `${"<".repeat(1000)}<text>${head}</text><text>${tail}42</text>`,
+      "canary",
+    ],
+    [
+      "unclosed tags before an address split by a tspan",
+      `${"<a ".repeat(1000)}<text>person@<tspan>example.org</tspan></text>`,
+      "email",
+    ],
+  ])("%s is found", async (_name, labels, rule) => {
+    expect(await scan({ "drawings/x/sketch/x-front.svg": svg(labels) })).toEqual([
+      { path: "drawings/x/sketch/x-front.svg", rule },
+    ]);
+  });
+
+  // The fastest of three runs of each, so a busy machine slows both alike. Before this fix the tag pattern rescanned
+  // the rest of the file at every unclosed <: 100,000 of them took seconds where plain text takes milliseconds.
+  const fastest = async (files: Record<string, string>) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < 3; i++) {
+      const started = performance.now();
+      await scan(files);
+      best = Math.min(best, performance.now() - started);
+    }
+    return best;
+  };
+
+  test.each([
+    ["100,000 bare <", "<".repeat(100_000)],
+    ["40,000 unclosed <a", "<a ".repeat(40_000)],
+  ])("%s scan within a small multiple of plain text of the same length", async (_name, markup) => {
+    const reference = await fastest({ "drawings/x/sketch/x-front.svg": "a".repeat(markup.length) });
+    const malformed = await fastest({ "drawings/x/sketch/x-front.svg": markup });
+    expect(malformed).toBeLessThan(10 * reference + 50);
+    expect(
+      await scan({ "drawings/x/sketch/x-front.svg": `${markup}<text>${head}</text><text>${tail}42</text>` }),
+    ).toEqual([{ path: "drawings/x/sketch/x-front.svg", rule: "canary" }]);
+  });
+});
+
 describe("the repository's own drawings and fabric figures give no hit (positive control)", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const svgsIn = (dir: string): string[] =>
