@@ -203,8 +203,48 @@ export function withoutOwnership(text: string): string | null {
 /** The internal name, in any spacing, and an email address: neither may appear in exported text. */
 const INTERNAL_NAME = /carry[\s_-]*index/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
-/** A currency amount: prices come only from the structured price field, never from free text. */
-const CURRENCY_AMOUNT = /[$£€₹]\s?\d|\b[A-Z]{3}\s?\d/;
+/**
+ * A currency amount, the sign or three-letter code before or after the number, with or without a space ("$215",
+ * "215 $", "USD 215", "215USD"): prices come only from the structured price field, never from free text (35 r9).
+ */
+const CURRENCY_CODES = [
+  "AED",
+  "AUD",
+  "BRL",
+  "CAD",
+  "CHF",
+  "CNY",
+  "CZK",
+  "DKK",
+  "EUR",
+  "GBP",
+  "HKD",
+  "HUF",
+  "IDR",
+  "ILS",
+  "INR",
+  "JPY",
+  "KRW",
+  "MXN",
+  "MYR",
+  "NOK",
+  "NZD",
+  "PHP",
+  "PLN",
+  "RUB",
+  "SAR",
+  "SEK",
+  "SGD",
+  "THB",
+  "TRY",
+  "TWD",
+  "USD",
+  "VND",
+  "ZAR",
+].join("|");
+// After a number only real ISO 4217 codes count, so a part name does not ("#8 YKK zippers"); before a number any
+// three capitals still do, as before.
+const CURRENCY_AMOUNT = new RegExp(`[$£€₹]\\s?\\d|\\d\\s?[$£€₹]|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`);
 /** Keys whose value is an address or a file path, not prose. */
 const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"]);
 

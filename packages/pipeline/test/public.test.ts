@@ -1361,6 +1361,36 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
   });
 });
 
+describe("a currency amount in prose, the code or sign before or after (35 r9, P2)", () => {
+  const SOURCING =
+    "  sourcing: Based on Example Reviews' review, plus my own bag for how it opens. Also the maker's own pages.\n";
+  const withSourcing = (sentence: string) => MODEL.replace(SOURCING, `  sourcing: ${sentence}\n`);
+
+  it.each([
+    "The partner paid 215 USD for it.",
+    "The partner paid 215USD for it.",
+    "The partner paid USD 215 for it.",
+    "The partner paid USD215 for it.",
+    "The partner paid $215 for it.",
+    "The partner paid 215 $ for it.",
+    "The partner paid 215$ for it.",
+    "The partner paid 1,215.50 EUR for it.",
+    "The partner paid 99 GBP for it.",
+    "The partner paid 15000 JPY for it.",
+  ])("stops the export on %j", (sentence) => {
+    expect(errorOf(() => exported(one(withSourcing(sentence))))).toMatch(/exported text holds a currency amount/);
+  });
+
+  it.each([
+    "Based on two reviews of the 400X build.",
+    "The ULTRA 200X and 400TX builds weigh about the same.",
+    "It takes a 16 inch laptop and two USB cables.",
+    "Waterproof shell with #10 and #8 YKK coated zippers.",
+  ])("lets ordinary text through: %j", (sentence) => {
+    expect(errorOf(() => exported(one(withSourcing(sentence))))).toBe("");
+  });
+});
+
 describe("readPublicExport on the repository's data", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const catalogue = readPublicExport(repo);
