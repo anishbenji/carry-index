@@ -176,8 +176,9 @@
   margin-block: 0.75em;
 }
 
-/* Figures (MarkdownView.tsx): the owner's diagrams as files, at their own size, shrinking to fit; a row wraps where
-   it has no room. Dark mode inverts the light drawing with the sketches' filter, which follows the system setting and
+/* Figures (MarkdownView.tsx): the owner's diagrams as files, at their own size, shrinking to fit. A row (consecutive
+   figure lines) shares the width: each item starts at 14rem, shrinks or grows from there, and wraps where it has no
+   room; each image keeps its aspect ratio from its width and height. Dark mode inverts the light drawing with the sketches' filter, which follows the system setting and
    the theme switch alike. Its text and lines meet 4.5:1 and 3:1 on the sheet in both themes (e2e/figures.spec.ts). */
 .figs {
   display: flex;
@@ -190,6 +191,7 @@
   min-width: 0;
 }
 .figs figure {
+  flex: 1 1 14rem;
   margin: 0;
 }
 .notes figure img {

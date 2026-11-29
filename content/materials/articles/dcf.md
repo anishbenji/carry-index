@@ -11,10 +11,9 @@ Dyneema Composite Fabric isn't woven. Straight Dyneema fibres are laid in a grid
 
 ## How it's built {#build}
 
-!figure dcf-1 | Exploded view of Dyneema Composite Fabric | Composite fabric · no weave | Not to scale
-!figure dcf-2 | Exploded view of a Dyneema Composite Hybrid | Composite Hybrid · woven face | Not to scale
-
 The fabric started in the 1990s as Cuben Fiber. It passed through Cubic Tech and then DSM in 2015, and has been with Avient since 2022 [^7]. It's made in Mesa, Arizona [^2]. Plain Composite Fabric has no weave at all:
+
+!figure dcf-1 | Exploded view of Dyneema Composite Fabric | Composite fabric · no weave | Not to scale
 
 1. **Film** Polyester film, 0.08 to 0.18 mil depending on the grade. [^3][^7]
 2. **Dyneema fibre, 0°** Straight, unwoven fibres in one direction. [^3]
@@ -24,6 +23,8 @@ The fabric started in the 1990s as Cuben Fiber. It passed through Cubic Tech and
 Colour comes from coloured fibres rather than dye on the film, which is why black DCF looks grey [^7]. With no weave, the fibres don't bend over and under each other, so there's no crimp to straighten out before they take load. The weak side is the surface: there's nothing between a rock and the film but the film.
 
 The Hybrid fixes that by putting a woven face on one side:
+
+!figure dcf-2 | Exploded view of a Dyneema Composite Hybrid | Composite Hybrid · woven face | Not to scale
 
 1. **Woven face** 50d polyester (3.2, 3.8), 70d nylon (5.0) or 150d polyester (5.1, 5.9). [^6][^8][^9][^10][^11]
 2. **Dyneema fibre core** Unwoven 0° and 90° Dyneema fibre. [^8]

@@ -165,7 +165,7 @@ describe("figures in an article", () => {
     const loaded = loadContent(dir);
     const ultra = loaded.articles.find((a) => a.sheet.id === "ultra");
     const [row, single] = figureBlocks(ultra?.blocks ?? []);
-    // The row right under the first section heading may be on the first screen, so it loads at once; the rest lazily.
+    // The first figures in the first section may be on the first screen, so they load at once; the rest lazily.
     expect(row).toMatchObject({
       kind: "figures",
       items: [
@@ -188,6 +188,27 @@ describe("figures in an article", () => {
     expect(loaded.files.map((f) => relative(dir, f)).filter((f) => f.startsWith("figures/"))).toEqual([
       "figures/one.svg",
       "figures/two.svg",
+    ]);
+  });
+
+  it("loads the first figures at once only when they are in the first section, after its opening text too", () => {
+    const after = ARTICLE.replace(
+      "Text [^1][^2]. See [the hub](/fabrics#build).",
+      "Text [^1][^2]. See [the hub](/fabrics#build).\n\n!figure one | Alt | Caption\n\nMore.\n\n!figure two | Alt | Caption",
+    );
+    const first = loadContent(contentDirWith(after, { one: FIGURE("One"), two: FIGURE("Two") })).articles.find(
+      (a) => a.sheet.id === "ultra",
+    );
+    expect(figureBlocks(first?.blocks ?? []).map((b) => b.kind === "figures" && b.items[0]?.image?.eager)).toEqual([
+      true,
+      false,
+    ]);
+    const later = ARTICLE.replace("More text.", "More text.\n\n## Later {#later}\n\n!figure one | Alt | Caption");
+    const second = loadContent(contentDirWith(later, { one: FIGURE("One") })).articles.find(
+      (a) => a.sheet.id === "ultra",
+    );
+    expect(figureBlocks(second?.blocks ?? []).map((b) => b.kind === "figures" && b.items[0]?.image?.eager)).toEqual([
+      false,
     ]);
   });
 

@@ -11,11 +11,11 @@ ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. M
 
 ## How it's built {#build}
 
-!figure ultra-1 | Exploded view of a Challenge ULTRA X laminate | ULTRA X · three layers | Not to scale
-
 Challenge sells its woven pack fabrics as UltraWeave™ and the wider family as ULTRA™ [^4]. Its own pages run the style names together, as in Ultra200X; most bag makers write ULTRA 200X, and so do I.
 
 The X styles have three layers:
+
+!figure ultra-1 | Exploded view of a Challenge ULTRA X laminate | ULTRA X · three layers | Not to scale
 
 1. **Face fabric** A weave of Ultra-PE (UHMWPE) and high-tenacity polyester, 100d to 800d. [^3]
 2. **CrossPly** Black Ultra-PE yarns at 45°. Ripstop by the Roll says it adds bias strength. [^3][^5]
@@ -29,9 +29,9 @@ Challenge describes ULTRA as waterproof to 200 psi, which is about 13.8 bar, wit
 
 ## X and TX {#x-tx}
 
-!figure ultra-2 | Exploded view of a Challenge ULTRA TX laminate | ULTRA TX · four layers | Not to scale
-
 TX is the X fabric with a fourth layer added inside:
+
+!figure ultra-2 | Exploded view of a Challenge ULTRA TX laminate | ULTRA TX · four layers | Not to scale
 
 1. **Face fabric** The same UHMWPE and polyester weave as the X version. [^3]
 2. **CrossPly** Black Ultra-PE at 45°. [^3][^5]

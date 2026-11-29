@@ -11,14 +11,13 @@ ECOPAK is Challenge's line of laminated pack fabrics made from recycled polyeste
 
 ## How it's built {#build}
 
-!figure ecopak-1 | Exploded view of an ECOPAK EPX laminate | EPX · woven backer | Not to scale
-!figure ecopak-2 | Exploded view of an ECOPAK EPLX laminate | EPLX · film inside | Not to scale
-
 Challenge Sailcloth was founded in 1986 and is owned by the Bainbridge family. In 2020 it launched Challenge Outdoor, a new company led by Hale Walcoff, to make light, durable materials for the outdoor industry [^1]. ECOPAK was its first line and ULTRA followed [^5].
 
 Challenge calls ECOPAK the only durable, waterproof fabric made from 100% recycled polyester fibre and film *(maker claim)* [^6]. The woven parts are REPREVE recycled polyester [^7]. The layers are bonded with a proprietary adhesive that Challenge says contains no solvents or VOCs [^7][^8].
 
 There are two builds. EPX has a woven backer on the inside:
+
+!figure ecopak-1 | Exploded view of an ECOPAK EPX laminate | EPX · woven backer | Not to scale
 
 1. **Face fabric** Recycled polyester, 70d to 600d, with a C0 (fluorocarbon-free) DWR. [^3]
 2. **CrossPly** Blue recycled-polyester yarns at 45°, in a diamond pattern about 17 mm across. [^3][^9]
@@ -26,6 +25,8 @@ There are two builds. EPX has a woven backer on the inside:
 4. **Backer** 70d recycled-polyester ripstop. [^3]
 
 EPLX drops the backer and leaves the film bare on the inside:
+
+!figure ecopak-2 | Exploded view of an ECOPAK EPLX laminate | EPLX · film inside | Not to scale
 
 1. **Face fabric** Recycled polyester, 200d to 1680d ballistic. [^4]
 2. **CrossPly** The same 45° CrossPly: blue on most styles, black on the re/cor™ one. [^4]

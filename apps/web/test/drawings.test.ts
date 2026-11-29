@@ -550,3 +550,36 @@ describe("cleanFigure: the figures' allow-list", () => {
     expectFigureRefused([[figure(`<path d="M0 0${" L1 1".repeat(250_000)}"/>`), /larger than 1,000,000 bytes/]]);
   });
 });
+
+describe("cleanFigure", () => {
+  const figure = (inner: string, root = "") =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20"${root}><title>T</title>${inner}</svg>`;
+
+  it("keeps a plain figure with its title and returns its size", () => {
+    expect(cleanFigure(figure('<rect width="2" height="1"/>'))).toEqual({
+      text: figure('<rect width="2" height="1"/>'),
+      width: 40,
+      height: 20,
+    });
+  });
+
+  // feat/29's refusals; on the allow-list, CSS inside a <desc> stops at the <desc> (or the attribute before it).
+  it.each([
+    ["a <style> element", figure("<style>rect{fill:red}</style><rect/>"), /style/],
+    ["a style attribute", figure('<rect style="fill:red"/>'), /style/],
+    ["a style attribute on the root", figure("<rect/>", ' style="color:red"'), /style/],
+    ["CSS keyframes", figure("<rect/><desc>@keyframes s{to{opacity:0}}</desc>"), /element <desc> is not allowed/],
+    [
+      "a CSS animation",
+      figure('<rect class="x"/><desc>rect{animation: s 1s infinite}</desc>'),
+      /attribute class is not allowed on <rect>/,
+    ],
+    [
+      "CSS keyframes in a style element",
+      figure("<style>@keyframes s{to{opacity:0}} rect{animation:s 1s}</style><rect/>"),
+      /style|animation/,
+    ],
+  ])("refuses %s", (_case, svg, error) => {
+    expect(() => cleanFigure(svg)).toThrow(error);
+  });
+});

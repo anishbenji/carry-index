@@ -11,10 +11,9 @@ X-Pac is a family of laminated pack fabrics from Dimension-Polyant, a sailcloth 
 
 ## How it's built {#build}
 
-!figure x-pac-1 | Exploded view of a three-layer X-Pac (X3) laminate | X3 · three layers | Not to scale
-!figure x-pac-2 | Exploded view of a four-layer X-Pac (X4) laminate | X4 · four layers | Not to scale
-
 A standard X-Pac style has three layers bonded into one sheet. Dimension-Polyant (DP) calls this X3.
+
+!figure x-pac-1 | Exploded view of a three-layer X-Pac (X3) laminate | X3 · three layers | Not to scale
 
 1. **Face fabric** Woven nylon on most styles (210D–500D); also polyester, Cordura, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
 2. **X-PLY** Black recycled-polyester yarns laid at 22° to the warp. [^7]
@@ -23,6 +22,8 @@ A standard X-Pac style has three layers bonded into one sheet. Dimension-Polyant
 Each layer does one job. The face takes the scuffs and gives the fabric its look. The film keeps water out. The X-PLY yarns stop the sheet stretching on the diagonal, which an ordinary weave does easily. Product pages give the angle as 22°; X-Pac's own article says 22.5° and describes the yarns carrying load from hip to opposite shoulder *(maker claim)* [^7][^10].
 
 X4 adds a fourth layer on the inside.
+
+!figure x-pac-2 | Exploded view of a four-layer X-Pac (X4) laminate | X4 · four layers | Not to scale
 
 1. **Face fabric** Same idea as X3: 210D or 420D nylon on VX21 and VX42. [^11][^12]
 2. **X-PLY** Recycled-polyester diagonals at 22°. [^12]

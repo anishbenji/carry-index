@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 /**
  * The fabric notes' figures (content/materials/figures, placed by `!figure` lines in the articles), in both colour
  * schemes at desktop and phone sizes (playwright.config.ts), and with the theme switched by hand to the other one.
+ * Each laminate figure sits before its own layer list; only a run of `!figure` lines makes a row.
  */
 
 /** Each article's figures, in page order. The hub's six are held back: /fabrics has no room in its 14 kB budget. */
@@ -98,21 +99,68 @@ test("each article shows its figures in order; each loads at its reserved size w
   expect(problems).toEqual([]);
 });
 
-test("a row right under the first section heading loads at once; every other figure lazily", async ({ page }) => {
+/** The figures that load at once: the first ones in an article's first section, which a large screen may show. */
+const EAGER: Readonly<Record<string, readonly string[]>> = {
+  "/fabrics/x-pac": ["x-pac-1"],
+  "/fabrics/ecopak": ["ecopak-1"],
+  "/fabrics/uhmwpe": [],
+  "/fabrics/ultra": ["ultra-1"],
+  "/fabrics/dcf": ["dcf-1"],
+};
+
+test("the first figures in an article's first section load at once; every other figure lazily", async ({ page }) => {
   for (const [path, names] of Object.entries(FIGURES)) {
     await page.goto(path);
-    const loading = await page.locator("main figure img").evaluateAll((imgs) =>
-      imgs.map((img) => {
-        const figure = img.closest("figure");
-        const block = figure?.parentElement?.classList.contains("figs") ? figure.parentElement : figure;
-        const heading = block?.previousElementSibling;
-        const firstH2 = document.querySelector("main h2");
-        return { eager: heading === firstH2, loading: img.getAttribute("loading") };
-      }),
-    );
-    expect(loading.length, path).toBe(names.length);
-    for (const item of loading) expect(item.loading, path).toBe(item.eager ? null : "lazy");
+    const loading = await page
+      .locator("main figure img")
+      .evaluateAll((imgs) => imgs.map((img) => img.getAttribute("loading")));
+    expect(loading, path).toEqual(names.map((name) => (EAGER[path]?.includes(name) ? null : "lazy")));
   }
+});
+
+test("each laminate figure sits right before its own numbered layer list", async ({ page }) => {
+  for (const [path, names] of Object.entries(FIGURES)) {
+    if (path === "/fabrics/uhmwpe") continue;
+    await page.goto(path);
+    const next = await page
+      .locator("main figure")
+      .evaluateAll((figures) => figures.map((figure) => figure.nextElementSibling?.tagName ?? ""));
+    expect(next, path).toEqual(names.map(() => "OL"));
+  }
+});
+
+test("a row of figures sits side by side at desktop width, each keeping its aspect ratio", async ({ page }) => {
+  const width = page.viewportSize()?.width ?? 0;
+  test.skip(width < 1000, "a row of two laminates wraps on a phone, as it should");
+  await page.goto("/fabrics/dcf");
+  // No shipped page has a row yet (the hub's weaves wait for room), so this one is built from two of the page's own
+  // figures in the markup MarkdownView renders for a row, under the real stylesheet.
+  await page.evaluate(() => {
+    const [a, b] = [...document.querySelectorAll("main figure")];
+    if (!a || !b) throw new Error("dcf has fewer than two figures");
+    const row = document.createElement("div");
+    row.className = "figs";
+    row.id = "synthetic-row";
+    row.append(a.cloneNode(true), b.cloneNode(true));
+    a.before(row);
+  });
+  const boxes = await page.locator("#synthetic-row figure img").evaluateAll((imgs) =>
+    imgs.map((img) => {
+      const box = img.getBoundingClientRect();
+      return {
+        top: box.top,
+        left: box.left,
+        width: box.width,
+        height: box.height,
+        ratio: Number(img.getAttribute("width")) / Number(img.getAttribute("height")),
+      };
+    }),
+  );
+  expect(boxes).toHaveLength(2);
+  const [first, second] = boxes as [(typeof boxes)[number], (typeof boxes)[number]];
+  expect(second.top).toBeCloseTo(first.top, 0);
+  expect(second.left).toBeGreaterThan(first.left + first.width);
+  for (const box of boxes) expect(box.width / box.height).toBeCloseTo(box.ratio, 1);
 });
 
 type Rgb = [number, number, number];

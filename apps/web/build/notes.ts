@@ -231,17 +231,20 @@ export interface LoadedContent {
 
 /**
  * The article with each figure resolved to its file in `content/materials/figures/`: where the site serves it, its
- * size, and whether it loads at once (a row right under the first `##` heading may be on the first screen; every
- * other figure loads lazily). `figure(name)` reads and cleans the file, or throws.
+ * size, and whether it loads at once (the first figure line or row, when it is in the first `##` section, may be on a
+ * large screen's first view; every other figure loads lazily). `figure(name)` reads and cleans the file, or throws.
  */
 function withFigures(
   article: Article,
   figure: (name: string, line: number) => { width: number; height: number },
 ): Article {
-  const first = article.blocks.findIndex((block) => block.kind === "heading" && block.level === 2);
+  const h2 = (block: Block) => block.kind === "heading" && block.level === 2;
+  const second = article.blocks.findIndex((block, index) => index > 0 && h2(block));
+  const firstSection = second === -1 ? article.blocks.length : second;
+  const eagerBlock = article.blocks.findIndex((block) => block.kind === "figures");
   const blocks = article.blocks.map((block, index): Block => {
     if (block.kind !== "figures") return block;
-    const eager = index === first + 1;
+    const eager = index === eagerBlock && index < firstSection;
     return {
       ...block,
       items: block.items.map((item) => {

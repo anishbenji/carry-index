@@ -135,14 +135,21 @@ The fields are the file's base name, the alternative text, the caption and an op
 form one row. The text fields are plain text. A name that is a path, a URL or has an extension, an empty or missing
 field, or a misspelt keyword stops the parse with the line; `build/notes.ts` then stops the build, naming the article
 file and line, on a name with no file, and names the figure file when it fails `cleanFigure` (`build/drawings.ts`:
-the drawing cleaner's rules, so no script, event handler, foreign content, animation or reference to another file,
-plus a non-empty `<title>` and a whole-pixel `width` and `height` on the root). There is still no general image
+the drawings' tokenizer and fail-closed rules against the figures' own allow-list, `FIGURE_ALLOWED`, which is the
+drawings' list plus what the committed figures use: `<text>`, `<clipPath>` referenced as `url(#id)`, inherited
+paint and font attributes on the root and groups, dashes, opacities and `vector-effect`; a `<title>` or `<text>` may
+hold a few non-ASCII characters (printable Latin-1 such as `µ` and `·`, dashes, curly quotes, primes, the minus
+sign) and nothing else may; so no CSS at all (no `<style>` or `style` attribute), script, event handler, foreign
+content, animation, comment or reference to another file; and a non-empty `<title>` and a whole-pixel `width` and
+`height` on the root). There is still no general image
 syntax and no raw HTML.
 
 Each figure renders as `<figure>` with an `<img>` (its `width` and `height`, `decoding="async"`, and
-`loading="lazy"` unless it sits in the row right under the article's first `##` heading, which a large screen may
-show at once) and a `<figcaption>` (caption, then the note in a `<span>`); a row sits in a `.figs` flex box that
-wraps. The files are served from the site's own origin (`img-src 'self'`), never inlined: the content pages' 14 kB
+`loading="lazy"` unless it is the article's first figure line or row and sits in its first `##` section, which a
+large screen may show at once) and a `<figcaption>` (caption, then the note in a `<span>`). Each laminate figure sits
+right after the sentence that introduces its layers, before the numbered list its callouts refer to. A row (a run
+of figure lines) is a `.figs` flex box whose items start at 14rem and share the width, so a row of two laminates or
+the four weaves sits side by side on a desktop and wraps on a phone; no shipped page has a row yet. The files are served from the site's own origin (`img-src 'self'`), never inlined: the content pages' 14 kB
 budget has no room for them.
 
 The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
@@ -271,8 +278,9 @@ form-action 'none'; frame-ancestors 'none'
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
   source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
   sources page; no sideways scroll at 320 px, also at 200% text. `e2e/figures.spec.ts` covers the figures: each
-  article shows its figures in order and the others none, each image loads at the size its attributes reserve with no
-  layout shift and a clean console, the right ones load lazily, and text and lines meet 4.5:1 and 3:1 against the
+  article shows its figures in order and the others none, each laminate figure sits right before its layer list, each
+  image loads at the size its attributes reserve with no layout shift and a clean console, the right ones load lazily,
+  a row (built in the test from two of a page's figures, as none ships yet) sits side by side at desktop width, and text and lines meet 4.5:1 and 3:1 against the
   page in the theme the system sets and in the other one, set by the theme switch.
 - `bun run size` also has rows for the figures: the largest shipped file and all of them together (new measures,
   set just above the first build's numbers, for the owner to confirm).
