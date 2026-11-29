@@ -134,7 +134,7 @@ function enhanceTable(
 }
 
 /**
- * Enhances listing cards (`[data-list="builds"]`) with sort and maker/fabric filter controls, and enhances every
+ * Enhances listing cards (`[data-list="builds"]`) with sort, maker/fabric filter and build-class chip controls, and enhances every
  * `<table data-sortable>` with keyboard-accessible column sorting.
  */
 export function initListing(doc: Document, pendingTrigger?: EventTarget | null): void {
@@ -171,12 +171,19 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       capacityLitres: parseOptionalNumber(el.dataset.capacityL),
       maker: (el.dataset.maker ?? "").trim(),
       fabric: (el.dataset.fabric ?? "").trim(),
+      price: parseOptionalNumber(el.dataset.price),
+      gramsPerLitre: parseOptionalNumber(el.dataset.gpl),
+      buildClass: (el.dataset.class ?? "").trim(),
     }));
 
     const sortSelect = doc.querySelector<HTMLSelectElement>("[data-sort-select]");
     const makerSelect = doc.querySelector<HTMLSelectElement>("[data-filter-maker]");
     const fabricSelect = doc.querySelector<HTMLSelectElement>("[data-filter-fabric]");
     const resetBtn = doc.querySelector<HTMLButtonElement>("[data-filter-reset]");
+    // The build-class chips: toggle buttons (aria-pressed); none pressed shows every class.
+    const classChips = [...doc.querySelectorAll<HTMLButtonElement>("[data-filter-class]")];
+    const chosenClasses = (): string[] =>
+      classChips.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.filterClass ?? "");
     const statusEl = doc.querySelector<HTMLElement>("[data-listing-status]");
 
     const { makers, fabrics } = distinctOptions(cards);
@@ -192,6 +199,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       const filter = {
         maker: makerSelect?.value ?? "",
         fabric: fabricSelect?.value ?? "",
+        classes: chosenClasses(),
       };
       const { visible, hidden } = filterAndSortBuilds(cards, filter, sortKey);
       for (const item of visible) item.el.hidden = false;
@@ -223,22 +231,30 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
           if (row.dataset.maker !== undefined || row.dataset.fabric !== undefined) {
             const matches =
               (filter.maker === "" || (row.dataset.maker ?? "").trim() === filter.maker) &&
-              (filter.fabric === "" || (row.dataset.fabric ?? "").trim() === filter.fabric);
+              (filter.fabric === "" || (row.dataset.fabric ?? "").trim() === filter.fabric) &&
+              (filter.classes.length === 0 || filter.classes.includes((row.dataset.class ?? "").trim()));
             row.hidden = !matches;
           }
         }
       }
 
-      if (resetBtn) resetBtn.hidden = filter.maker === "" && filter.fabric === "";
+      if (resetBtn) resetBtn.hidden = filter.maker === "" && filter.fabric === "" && filter.classes.length === 0;
       if (statusEl) statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, noun);
     };
 
     sortSelect?.addEventListener("change", apply);
     makerSelect?.addEventListener("change", apply);
     fabricSelect?.addEventListener("change", apply);
+    for (const chip of classChips) {
+      chip.addEventListener("click", () => {
+        chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+        apply();
+      });
+    }
     resetBtn?.addEventListener("click", () => {
       if (makerSelect) makerSelect.value = "";
       if (fabricSelect) fabricSelect.value = "";
+      for (const chip of classChips) chip.setAttribute("aria-pressed", "false");
       apply();
       (makerSelect ?? sortSelect)?.focus();
     });
