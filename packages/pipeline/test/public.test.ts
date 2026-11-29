@@ -8,6 +8,7 @@ import type { PublicInput, Withheld } from "../src/public.ts";
 import {
   EDITORIAL_SENTENCES,
   gramsPerLitre,
+  hasEmail,
   publicExportFrom,
   rankBuilds,
   readPublicExport,
@@ -1417,7 +1418,16 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
     expect(message).not.toContain(long.slice(0, 50));
   });
 
-  it("still finds an email address in a long run of text, in linear time", () => {
+  it('scans a long run of text with an "@" but no address in linear time (35 r10)', () => {
+    // The old unbounded pattern restarted a scan to the "@" from every position: 200,000 characters took minutes.
+    const run = `${"a1".repeat(100_000)}@`;
+    const started = performance.now();
+    expect(hasEmail(run)).toBe(false);
+    expect(hasEmail(`${run}example.org`)).toBe(true);
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
+  it("still finds an email address at the end of a long word", () => {
     const address = `${"x".repeat(5_000)}@example.org`;
     const text = MODEL.replace(
       "  sourcing: Based on Example Reviews' review, plus my own bag for how it opens. Also the maker's own pages.\n",

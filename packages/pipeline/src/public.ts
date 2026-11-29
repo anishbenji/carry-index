@@ -208,7 +208,8 @@ const INTERNAL_NAME = /carry[\s_-]*index/i;
  * the deploy gate's scan, which also lets `icon@2x.png` through: any such shape stops the export.
  */
 const EMAIL = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/;
-const hasEmail = (text: string): boolean => text.includes("@") && EMAIL.test(text);
+/** Whether `text` holds an address shape; linear in its length. */
+export const hasEmail = (text: string): boolean => text.includes("@") && EMAIL.test(text);
 /**
  * A currency amount, the sign or three-letter code before or after the number, with or without a space ("$215",
  * "215 $", "USD 215", "215USD"): prices come only from the structured price field, never from free text (35 r9).
