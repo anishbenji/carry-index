@@ -92,9 +92,9 @@ export async function loadStatic(url, source, { fetch: f = fetch, onSnap = () =>
   if (/pdf/i.test(r.headers.get('content-type') || '')) throw new Error("source is a PDF; the checker can't read PDFs yet");
   const html = await r.text();
   const title = ((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || '').trim();
-  snap.title = title; snap.text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 800);
+  snap.title = title; snap.text = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 800);
   if (!r.ok) throw new Error(`HTTP ${r.status}` + (blocked(title, snap.text) ? ', ' + blocked(title, snap.text) : ''));
-  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  const text = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;|&#160;/g, ' ').replace(/&times;|&#215;/g, '×').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
   const b = blocked(title, text); if (b) throw new Error(b);
   return { text, finalUrl: got.url, status: r.status, title };

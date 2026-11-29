@@ -71,6 +71,14 @@ function fakeBrowser({ text = 'Cabin baggage: carry-on bag up to 55 x 40 x 20 cm
 const pending = r => { assert.equal(r.verdict, 'CHANGED'); assert.equal(r.offSite, true); assert.match(r.missing[0], /not on the airline's own https site/); };
 
 const tests = {
+  async 'static page text drops scripts and styles even with a space before the end tag\'s >'() {
+    const html = '<html><head><title>Baggage</title><style >.x{}</style ></head><body><script>var leak = "SCRIPTTEXT"</script >'
+      + '<script type="text/javascript">var b = "SCRIPTTWO"</script\n>' + PAGE.replace(/^<html><head><title>Baggage<\/title><\/head>/, '') + '</body></html>';
+    const { f } = canned({ [SRC]: { body: html } });
+    const page = await loadStatic(SRC, a.src, { fetch: f });
+    assert.ok(!/SCRIPTTEXT|SCRIPTTWO/.test(page.text), page.text.slice(0, 200));
+    assert.ok(/Cabin baggage/.test(page.text));
+  },
   'own page: https on the airline\'s site only'() {
     const withLogin = new URL(SRC); withLogin.username = 'user'; withLogin.password = 'pw';
     assert.equal(ownPage(withLogin.href, SRC), false, 'URL with a login');
@@ -258,7 +266,7 @@ const tests = {
     const fb = fakeBrowser({ toggles: 3, onIdle: api => api.navigate('https://baggage-guide.test/x') });
     const page = await loadBrowser(SRC, 'browser-open', SRC, { getBrowser: async () => fb });
     assert.equal(page.offSite, true); assert.equal(page.finalUrl, 'https://baggage-guide.test/x');
-    assert.ok(fb.log.aborted.includes('https://baggage-guide.test/x'), 'the navigation was aborted');
+    assert.ok(fb.log.aborted.some(u => u === 'https://baggage-guide.test/x'), 'the navigation was aborted');
     assert.deepEqual([fb.log.reads, fb.log.clicks, fb.log.shots], [0, 0, 0]);
   },
 
