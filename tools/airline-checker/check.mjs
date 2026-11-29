@@ -16,6 +16,8 @@
    airline's sitemap, then search for it (lib/search.mjs, official search APIs only, results on
   the airline's own site only), try a custom adapter in adapters/<slug>.mjs. After 3 failed days the
    airline goes to reports/repair-queue.md for a hand-written adapter.
+   Only a page on the airline's own https site can confirm (lib/sources.mjs): a redirect, sitemap
+   entry or search hit anywhere else is not loaded and goes to reports/pending.json for review.
 
    Usage:  node check.mjs              daily batch (what launchd runs)
            node check.mjs --all        every airline now
@@ -25,8 +27,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { extract, compare } from './lib/extract.mjs';
 import { searchPages, searchConfigured, siteOf, googleLink } from './lib/search.mjs';
+import { UA, ownPage, blocked, loadStatic, rediscover, tryPage } from './lib/sources.mjs';
 
 // loaded on its own, so a fault in the units code can never stop a check (see lib/units.mjs)
 const units = await import('./lib/units.mjs').catch(e => { console.error('units code not loaded:', e.message); return null; });
@@ -45,7 +47,6 @@ const MODES = ['static', 'browser', 'browser-open', 'mobile'];
 const BACKOFF_DAYS = [1, 2, 4, 7];
 const MAX_SEARCHES = 20;   // per run; free search-API tiers allow ~100 a day
 let searches = 0;
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
 const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJ = (f, v) => { if (DRY) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 1)); };
@@ -84,36 +85,26 @@ function due() {
 
 /* ---------- loading ---------- */
 let browser, snap = null;
-// Bot-check and error pages, recognised by title or by a short page that says so. These sites don't
-// want automated visits: the checker records them as blocked and moves on (they need a manual check).
-const BLOCK = /access denied|attention required|just a moment|verify (that )?you are (a )?human|are you a robot|captcha|request unsuccessful|pardon our interruption|unusual traffic|bot (detection|protection)|^forbidden|403 forbidden|error 1020/i;
-function blocked(title, text) {
-  if (BLOCK.test(title || '') || (text.length < 2500 && BLOCK.test(text))) return `blocked automated access ("${(title || text.slice(0, 60)).trim().slice(0, 60)}")`;
-  return null;
-}
 async function getBrowser() {
   if (!browser) { const { chromium } = await import('playwright'); browser = await chromium.launch(); }
   return browser;
 }
-async function load(url, mode) {
-  if (mode === 'static') {
-    const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'en' }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
-    snap = { mode, url: r.url, title: '', text: '', shot: null };
-    if (/pdf/i.test(r.headers.get('content-type') || '')) throw new Error("source is a PDF; the checker can't read PDFs yet");
-    const html = await r.text();
-    const title = ((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || '').trim();
-    snap.title = title; snap.text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 800);
-    if (!r.ok) throw new Error(`HTTP ${r.status}` + (blocked(title, snap.text) ? ', ' + blocked(title, snap.text) : ''));
-    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;|&#160;/g, ' ').replace(/&times;|&#215;/g, '×').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-    const b = blocked(title, text); if (b) throw new Error(b);
-    return { text, finalUrl: r.url, status: r.status, title };
-  }
+// source: the airline's recorded page; the load stays on its site (lib/sources.mjs)
+async function load(url, mode, source = url) {
+  if (mode === 'static') { snap = null; return loadStatic(url, source, { onSnap: s => { snap = s; } }); }
+  if (!ownPage(url, source)) return { text: '', finalUrl: url, status: 0, title: '', offSite: true };
   const b = await getBrowser();
   const ctx = await b.newContext(mode === 'mobile'
     ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', viewport: { width: 390, height: 844 }, locale: 'en-GB' }
     : { userAgent: UA, viewport: { width: 1366, height: 900 }, locale: 'en-GB' });
   const page = await ctx.newPage();
+  // navigations off the airline's site are aborted (a server redirect is followed by the browser
+  // itself before any route sees it, so that case is caught after the load, below)
+  await page.route('**/*', route => {
+    const req = route.request();
+    let main = false; try { main = req.isNavigationRequest() && req.frame() === page.mainFrame(); } catch {}
+    return main && !ownPage(req.url(), source) ? route.abort('blockedbyclient') : route.continue();
+  });
   snap = { mode, url, title: '', text: '', shot: null };
   const capture = async () => { try { snap.url = page.url(); snap.title = await page.title();
     snap.text = (await page.evaluate(() => document.body ? document.body.innerText : '')).replace(/\s+/g, ' ').slice(0, 800);
@@ -127,6 +118,9 @@ async function load(url, mode) {
       if (/ERR_NAME_NOT_RESOLVED/.test(e.message)) throw new Error('domain does not resolve (site gone or moved)');
       throw e;
     }
+    for (let r = resp && resp.request(); r; r = r.redirectedFrom())   // redirected off the site: not read, nothing clicked
+      if (!ownPage(r.url(), source)) return { text: '', finalUrl: r.url(), status: 0, title: '', offSite: true };
+    if (!ownPage(page.url(), source)) return { text: '', finalUrl: page.url(), status: 0, title: '', offSite: true };
     await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
     // cookie banners: take the privacy-preserving choice, never "accept all"
     for (const re of [/reject all|decline|only (strictly )?necessary|necessary only|essential only|refuse/i, /^(close|dismiss)$/i]) {
@@ -149,27 +143,6 @@ async function load(url, mode) {
   finally { await ctx.close(); }
 }
 
-/* ---------- auto-repair: find the page again ---------- */
-async function rediscover(url) {
-  const origin = new URL(url).origin, found = [];
-  for (const sm of ['/sitemap.xml', '/sitemap_index.xml', '/en/sitemap.xml']) {
-    try {
-      const r = await fetch(origin + sm, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) });
-      if (!r.ok) continue;
-      const xml = await r.text();
-      const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
-      for (const l of locs.filter(l => /\.xml$/.test(l)).slice(0, 15)) {   // nested sitemaps
-        try { const x = await (await fetch(l, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) })).text();
-              locs.push(...[...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim())); } catch {}
-      }
-      found.push(...locs.filter(l => /(cabin|carry|hand)[-_]?(on|baggage|luggage|bag)|handgepaeck|bagage-cabine|equipaje-de-mano/i.test(l)));
-      if (found.length) break;
-    } catch {}
-  }
-  const en = found.filter(l => /\/en[-_/]|\/en$|english/i.test(l));
-  return [...new Set([...en, ...found])].slice(0, 5);
-}
-
 /* ---------- failure snapshots: what the site actually served ---------- */
 const SNAPS = path.join(REP, 'snapshots');
 function saveSnap(a, mode, why) {
@@ -188,30 +161,21 @@ async function checkOne(a) {
   const startMode = Math.max(0, MODES.indexOf(st.mode || 'static'));
   const custom = path.join(HERE, 'adapters', slug(a.n) + '.mjs');
   const errors = [];
+  let held = null;   // first page found off the airline's site: pending review, used only if nothing on the site works
+  const loadPage = async (url, mode) => fs.existsSync(custom)
+    ? (await import(pathToFileURL(custom).href)).default({ url, mode, load: (u, m) => load(u, m, a.src), getBrowser })
+    : load(url, mode, a.src);
   const tryUrl = async (url, modes) => {
-    for (const mode of modes) {
-      try {
-        const page = fs.existsSync(custom)
-          ? await (await import(pathToFileURL(custom).href)).default({ url, mode, load, getBrowser })
-          : await load(url, mode);
-        const found = extract(page.text);
-        if (!found.relevant) { errors.push(`${mode}: page has no cabin-baggage text (title "${(page.title || '').slice(0, 50)}")`); saveSnap(a, mode, errors.at(-1)); continue; }
-        if (!found.triples.length && !found.linear.length) { errors.push(`${mode}: no sizes found on page`); saveSnap(a, mode, errors.at(-1)); continue; }
-        const res = { ...compare(a, found), url: page.finalUrl || url, mode };
-        if (res.verdict === 'CONFIRMED') {   // which units the airline prints; a problem here never fails the check
-          try { res.units = units.unitsFor(page.text, a, { read: today, from: 'page' }); }
-          catch (e) { res.unitsError = e.message.split('\n')[0].slice(0, 140); }
-        }
-        return res;
-      } catch (e) { errors.push(`${mode}: ${e.message.split('\n')[0].slice(0, 140)}`); saveSnap(a, mode, errors.at(-1)); }
-      if (/PDF|does not resolve|blocked automated|refused the connection/.test(errors.at(-1) || '')) break;   // other modes won't help
-    }
-    return null;
+    const r = await tryPage(a, url, modes, { loadPage,
+      onError: (mode, msg) => { errors.push(`${mode}: ${msg}`); saveSnap(a, mode, errors.at(-1)); },
+      readUnits: text => units.unitsFor(text, a, { read: today, from: 'page' }) });
+    if (r?.offSite) { held ||= r; return null; }
+    return r;
   };
   let res = await tryUrl(urls[0], MODES.slice(startMode));
   if (!res && startMode > 0) res = await tryUrl(urls[0], MODES.slice(0, startMode));
   for (const u of urls.slice(1)) { if (res) break; res = await tryUrl(u, MODES); }
-  if (!res) for (const u of await rediscover(urls[0])) { res = await tryUrl(u, ['static', 'browser-open']); if (res) break; }
+  if (!res) for (const u of await rediscover(urls[0], a.src)) { res = await tryUrl(u, ['static', 'browser-open']); if (res) break; }
   // last resort, as done by hand: search for the airline's own page. Not for sites that block
   // automated visits (a found page on the same site would be refused too).
   const isBlocked = errors.some(e => /blocked automated|refused the connection|HTTP (401|403|406|429)\b/.test(e));
@@ -225,7 +189,7 @@ async function checkOne(a) {
       }
     } catch (e) { errors.push(`search: ${e.message.slice(0, 120)}`); }
   }
-  return res || { verdict: 'FAILED', errors };
+  return res || held || { verdict: 'FAILED', errors };
 }
 
 /* ---------- run ---------- */
@@ -245,7 +209,7 @@ for (const a of batch) {
     if (st.fails >= 3 || ['blocked', 'pdf', 'gone'].includes(st.kind)) { st.repair = true; delete st.nextRetry; }   // retrying won't help these
     else st.nextRetry = addDays(BACKOFF_DAYS[st.fails - 1]);
   } else {
-    Object.assign(st, { fails: 0, ok: today, mode: r.mode, url: r.url }); delete st.nextRetry; delete st.repair; delete st.lastError; delete st.kind;
+    Object.assign(st, { fails: 0, ok: today, mode: r.mode, url: r.offSite ? st.url : r.url });   // an off-site page is never remembered as the airline's delete st.nextRetry; delete st.repair; delete st.lastError; delete st.kind;
     clearSnaps(a);
   }
   if (r.verdict === 'CONFIRMED') {
@@ -267,7 +231,7 @@ for (const a of batch) {
     const p = { name: a.n, date: today, url: r.url, missing: r.missing, foundTriples: r.triples, foundKg: r.kg, foundLinear: r.linear, context: r.quote };
     if (i >= 0) pending[i] = p; else pending.push(p);
   }
-  log.push(`${r.verdict.padEnd(9)} ${a.n}${r.via ? ` (page found by search: ${r.url})` : ''}${r.verdict === 'FAILED' ? '  ' + st.lastError : r.verdict === 'CHANGED' ? '  missing: ' + r.missing.join(', ') : ''}${r.unitsError ? '  (units not read: ' + r.unitsError + ')' : ''}`);
+  log.push(`${r.verdict.padEnd(9)} ${a.n}${r.via ? ` (page found by search: ${r.url})` : ''}${r.offSite ? ` (off the airline's site: ${r.url})` : ''}${r.verdict === 'FAILED' ? '  ' + st.lastError : r.verdict === 'CHANGED' ? '  missing: ' + r.missing.join(', ') : ''}${r.unitsError ? '  (units not read: ' + r.unitsError + ')' : ''}`);
   console.log(log.at(-1));
 }
 if (browser) await browser.close();

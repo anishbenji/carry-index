@@ -12,7 +12,9 @@
    With no key, nothing is searched; repair-queue.md then lists a ready Google link per airline
    for a hand (or Claude-in-Chrome) search.
 
-   Only results on the airline's own site are returned: a third-party guide is never a source. */
+   A third-party guide is never a source. Results on the airline's own site come first; the
+   by-name search below can return other hosts, and the checker never loads or verifies those:
+   they go to pending for review (lib/sources.mjs). */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,9 +54,10 @@ async function brave(q) {
 const BAGGAGE = /bag|luggage|equipaje|bagage|gep[aä]ck|carry|cabin|hand|faq|help|support|conditions|terms|allowance/i;
 
 /* Returns up to 4 URLs on the airline's site, most promising first.
-   If the site's domain is gone, also searches by name and accepts a host that contains a word
+   If the site's domain is gone, also searches by name and returns hosts that contain a word
    of the airline's name (e.g. twayair.com -> trinityairways.com would NOT match; such renames
-   still need a hand check, which the repair queue's Google link covers). */
+   still need a hand check, which the repair queue's Google link covers). Those hosts are not the
+   airline's recorded site, so the checker sends them to pending without loading them. */
 export async function searchPages(name, oldUrl) {
   if (!searchConfigured()) return [];
   const site = siteOf(oldUrl);
