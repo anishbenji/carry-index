@@ -1343,7 +1343,7 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
   });
 
   it("stops the export, naming the source, when a URL carries credentials", () => {
-    const text = withSourceUrl("https://editor:CJ-CANARY-secret@reviews.example/pack-30");
+    const text = withSourceUrl("https://editor:CJ-CANARY-secret@reviews.example.com/pack-30");
     const message = errorOf(() => publicExportFrom(input({ sources: text })));
     expect(message).toBe("data/sources.yaml: example-review.url: a published URL may not carry credentials");
   });

@@ -239,8 +239,8 @@ describe("the public URL rule (35 r9, P1)", () => {
   });
 
   it.each([
-    ["credentials", "https://user:secret@maker.example/p"],
-    ["a user name", "https://user@maker.example/p"],
+    ["credentials", "https://user:secret@maker.example.com/p"],
+    ["a user name", "https://user@maker.example.com/p"],
     ["a fragment", "https://maker.example/p#section"],
     ["an empty fragment", "https://maker.example/p#"],
     ["a signed query", "https://cdn.example/preview.pdf?X-Amz-Signature=abc123&X-Amz-Credential=key"],
@@ -286,7 +286,7 @@ describe("the public URL rule (35 r9, P1)", () => {
     });
 
     it("refuses credentials instead of dropping them, and leaves anything but https for the schema to refuse", () => {
-      expect(() => publicUrl("https://user:secret@maker.example/p")).toThrow(/credentials/);
+      expect(() => publicUrl("https://user:secret@maker.example.com/p")).toThrow(/credentials/);
       expect(publicUrl("http://maker.example/p?x=1")).toBe("http://maker.example/p?x=1");
     });
   });
