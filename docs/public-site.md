@@ -55,7 +55,8 @@ listing and bag-page slices and are not rendered yet.
    product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
    opening, laptop size in inches, country of manufacture with the page that states it, the spec source and the
-   date it was checked (the first check covering `weight_g`), and whether the weight or dimensions were converted
+   date it was checked (the latest-dated check covering `weight_g`, a tie going to the later entry; the same rule
+   picks the made-in source), and whether the weight or dimensions were converted
    from the maker's imperial figures (`units`); per model, the build class, the site's own drawings
    (`permission: own`, file on disk), the sourcing line, the approved For, Against and good-to-know lines (text,
    support, the note on which build the reviews covered, sources) and approved maker statements; the section's
@@ -65,8 +66,13 @@ listing and bag-page slices and are not rendered yet.
    model's other builds, comparison builds included. Never read: `migration`, `legacy`, wording and evidence notes,
    review disclosures (`covers`), photos and media, sellers, affiliate links, the owner's notes, and lines or
    statements not `status: approved`. A sentence about what the owner owns ("I own…", "my own bag") is left out of
-   every exported text and its file and field are printed by the export; a source of kind `own` is never cited.
-   The export stops, naming the file, if exported text names the internal project name or holds an email address.
+   every exported text and its file and field are printed by the export; so is a country of manufacture that no
+   check covers. Typographic apostrophes count as plain ones, and the phrases include "I paid", "mine", "we
+   bought", "I carry/use/wear" and "my <thing>" ("my call" and "my own reviews" excepted). A source of kind `own`
+   is never cited. A maker statement must cover (`applies_to`) every build its model exports, or the export stops.
+   Each reference-list entry carries its `kind` from `data/sources.yaml`. The export stops, naming the file and
+   field, if any exported string names the internal project name or holds an email address, or if the site's own
+   text (not a cited page's name or title) speaks of ownership; each string is checked on its own.
 4. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `PublicCatalogue`, `CatalogueExport` and `CatalogueModel` in `packages/schema`).

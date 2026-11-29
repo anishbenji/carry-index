@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, ReferenceRef, SourceRef } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
 import { parse } from "yaml";
 import { z } from "zod";
@@ -88,7 +88,7 @@ const modelFile = z.object({
       }),
     )
     .optional(),
-  features: z.array(lineShape).optional(),
+  features: z.array(lineShape.extend({ applies_to: z.array(z.string().min(1)).min(1) })).optional(),
 });
 type ModelFile = z.infer<typeof modelFile>;
 type Sources = z.infer<typeof sourcesFile>;
@@ -98,11 +98,16 @@ const buildSchema = modelSchema.shape.builds.element;
 const sectionSchema = publicCatalogueSchema.shape.section;
 const referencesSchema = publicCatalogueSchema.shape.references;
 const httpsUrl = referencesSchema.shape.makers.element.shape.url;
+const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
 
-/** Where the export left out text about what the owner owns: the file and the field, for the owner to decide on. */
+/**
+ * Something the export left out, for the owner to decide on: a sentence about what the owner owns (`ownership`), or
+ * a value no check's source covers, so it cannot be shown with its source (`no-source`).
+ */
 export interface Withheld {
   file: string;
   field: string;
+  reason: "ownership" | "no-source";
 }
 
 export interface PublicInput extends CatalogueInput {
@@ -130,16 +135,25 @@ function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): 
 }
 
 /**
- * Sentences about what the owner owns, bought or uses: never public (privacy wall). "my own reviews" (the owner's
- * future reviews) is not ownership.
+ * Sentences about what the owner owns, bought, paid or carries: never public (privacy wall). Matched after the
+ * typographic apostrophes are folded to `'`. Two editorial phrases the data uses are not ownership and are let
+ * through: "my call" (the section's fabric decisions) and "my own review(s)" (the owner's future reviews). Any other
+ * "my <word>" is taken as an owned thing ("same on my EDX Ultra"); a false hit is reported, never silent.
  */
 const OWNERSHIP: readonly RegExp[] = [
   /\bI\s+(?:now\s+)?own\b/i,
-  /\bI(?:'ve|\s+have)?\s+(?:owned|bought|purchased)\b/i,
-  /\bmy\s+own\s+(?!reviews?\b)/i,
-  /\bmy\s+(?:bags?|packs?)\b/i,
+  /\bI(?:'ve|'d|\s+have|\s+had)?\s+(?:owned|bought|purchased|paid)\b/i,
+  /\bwe(?:'ve|\s+have)?\s+(?:own|owned|bought|purchased|paid)\b/i,
+  /\bmine\b/i,
+  /\bI(?:'ve|\s+have)?\s+(?:carry|carried|use|used|wear|wore|worn)\b/i,
+  /\bmy\s+(?!(?:call|own\s+reviews?)\b)\w/i,
 ];
-const mentionsOwnership = (text: string): boolean => OWNERSHIP.some((pattern) => pattern.test(text));
+/** U+2018, U+2019 and U+02BC read as a plain apostrophe. */
+const foldApostrophes = (text: string): string => text.replace(/[\u2018\u2019\u02BC]/g, "'");
+const mentionsOwnership = (text: string): boolean => {
+  const folded = foldApostrophes(text);
+  return OWNERSHIP.some((pattern) => pattern.test(folded));
+};
 
 /**
  * The text without its sentences (or `;` clauses) about what the owner owns; null when nothing is left. A sentence
@@ -161,12 +175,33 @@ export function withoutOwnership(text: string): string | null {
 const INTERNAL_NAME = /carry[\s_-]*index/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 
-/** Stops the export when exported text names the internal name, holds an email address or speaks of ownership. */
+/**
+ * Stops the export when any exported string names the internal name or holds an email address, or when the site's
+ * own text speaks of ownership. Each string leaf is read on its own, so a newline or tab between two words cannot
+ * hide them. A cited page's `name` and `title` are a third party's words ("Why I stopped carrying my old bag"), so
+ * the ownership phrases are not applied to them; the other two checks are.
+ */
 function assertPublicText(value: unknown, where: string): void {
-  const text = JSON.stringify(value);
-  if (INTERNAL_NAME.test(text)) throw new Error(`${where}: exported text names the internal project name`);
-  if (EMAIL.test(text)) throw new Error(`${where}: exported text holds an email address`);
-  if (mentionsOwnership(text)) throw new Error(`${where}: exported text speaks of what the owner owns`);
+  const visit = (node: unknown, path: string, thirdParty: boolean): void => {
+    if (typeof node === "string") {
+      if (INTERNAL_NAME.test(node)) throw new Error(`${where}: ${path}: exported text names the internal project name`);
+      if (EMAIL.test(node)) throw new Error(`${where}: ${path}: exported text holds an email address`);
+      if (!thirdParty && mentionsOwnership(node)) {
+        throw new Error(`${where}: ${path}: exported text speaks of what the owner owns`);
+      }
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const [i, item] of node.entries()) visit(item, `${path}.${i}`, false);
+      return;
+    }
+    if (typeof node !== "object" || node === null) return;
+    const isSource = "url" in node && "name" in node;
+    for (const [key, inner] of Object.entries(node)) {
+      visit(inner, path === "" ? key : `${path}.${key}`, isSource && (key === "name" || key === "title"));
+    }
+  };
+  visit(value, "", false);
 }
 
 /** Weight over capacity, rounded to one decimal. */
@@ -224,7 +259,7 @@ function millimetres(cm: number, where: string): number {
 }
 
 class Context {
-  readonly cited = new Map<string, SourceRef & { kind: string }>();
+  readonly cited = new Map<string, ReferenceRef>();
   constructor(
     readonly sources: Sources,
     readonly withheld: (w: Withheld) => void,
@@ -234,31 +269,38 @@ class Context {
   text(value: string | undefined, file: string, field: string): string | null {
     if (value === undefined) return null;
     const kept = withoutOwnership(value);
-    if (kept !== value.trim()) this.withheld({ file, field });
+    if (kept !== value.trim()) this.withheld({ file, field, reason: "ownership" });
     return kept;
   }
 
   /** A source by id, as a public reference; stops when it is not on file, has no https URL or is the owner's bag. */
-  ref(id: string, where: string): SourceRef & { kind: string } {
+  ref(id: string, where: string): ReferenceRef {
     const source = this.sources[id];
     if (!source) throw new Error(`${where}: source ${id} is not in ${SOURCES_PATH}`);
     if (source.kind === "own") throw new Error(`${where}: source ${id} is the owner's own bag, never cited publicly`);
     const url = httpsUrl.safeParse(source.url);
     if (!url.success) throw new Error(`${SOURCES_PATH}: ${id}.url: ${issues(url.error)}`);
-    return { name: source.publisher, title: source.title ?? null, url: url.data, kind: source.kind };
+    const kind = referenceKind.safeParse(source.kind);
+    if (!kind.success) throw new Error(`${SOURCES_PATH}: ${id}.kind: ${issues(kind.error)}`);
+    return { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
   }
 
-  /** The first check covering `field` whose source is not the owner's own bag, with its source. */
+  /**
+   * The latest-dated check covering `field` whose source is not the owner's own bag, with its source; on the same
+   * date the later entry in the file wins, as the newer reading.
+   */
   checkFor(variant: Variant, field: string, where: string): { date: string; ref: SourceRef } | undefined {
+    let latest: { date: string; source: string } | undefined;
     for (const check of variant.checks ?? []) {
       if (!check.fields.includes(field) || this.sources[check.source]?.kind === "own") continue;
-      return { date: check.date, ref: this.ref(check.source, where) };
+      if (latest === undefined || check.date >= latest.date) latest = check;
     }
-    return undefined;
+    return latest && { date: latest.date, ref: this.ref(latest.source, where) };
   }
 }
 
 const publicRef = ({ name, title, url }: SourceRef): SourceRef => ({ name, title, url });
+const referenceOf = ({ name, title, url, kind }: ReferenceRef): ReferenceRef => ({ name, title, url, kind });
 
 function buildOf(
   ctx: Context,
@@ -280,6 +322,9 @@ function buildOf(
   const dims = variant.dims_cm ?? undefined;
   const spec = ctx.checkFor(variant, "weight_g", where);
   const made = variant.made_in ? ctx.checkFor(variant, "made_in", where) : undefined;
+  if (variant.made_in && !made) {
+    ctx.withheld({ file: file.path, field: `variants[${variant.id}].made_in`, reason: "no-source" });
+  }
   const build: PublicBuild = {
     ...bag,
     productUrl: variant.link?.url ?? null,
@@ -356,7 +401,11 @@ function modelOf(
   const makerSays: PublicModel["makerSays"] = [];
   for (const feature of data.features ?? []) {
     if (feature.status !== "approved") continue;
-    const sources = [...new Set(feature.sources)].map((id) => ctx.ref(id, `${path}: maker statement ${feature.id}`));
+    const where = `${path}: maker statement ${feature.id}`;
+    // A statement is shown once for the whole model, so it must hold for every build the model exports.
+    const uncovered = builds.filter((b) => !feature.applies_to.includes(b.slug)).map((b) => b.slug);
+    if (uncovered.length > 0) throw new Error(`${where}: applies_to does not cover build ${uncovered.join(", ")}`);
+    const sources = [...new Set(feature.sources)].map((id) => ctx.ref(id, where));
     const text = ctx.text(feature.text, path, `features[${feature.id}].text`);
     if (text === null) continue;
     for (const source of sources) if (source.kind === "launch-coverage") ctx.cited.set(source.url, source);
@@ -466,11 +515,11 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     makers: makers.sort((a, b) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url)),
     reviews: cited
       .filter((s) => s.kind !== "launch-coverage")
-      .map(publicRef)
+      .map(referenceOf)
       .sort(byName),
     launchCoverage: cited
       .filter((s) => s.kind === "launch-coverage")
-      .map(publicRef)
+      .map(referenceOf)
       .sort(byName),
   };
   const checkedReferences = referencesSchema.safeParse(references);

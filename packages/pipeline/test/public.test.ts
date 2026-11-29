@@ -50,6 +50,10 @@ maker-pack-30l-heavy:
   url: https://maker.example/products/pack-30l-heavy
   kind: maker-page
   publisher: Example Maker
+maker-uk-pack-30l-light:
+  url: https://maker.example/uk/products/pack-30l-light
+  kind: maker-page
+  publisher: Example Maker UK
 maker-about:
   url: https://maker.example/about
   kind: maker-other
@@ -232,10 +236,12 @@ features:
 - id: example-feat-1
   text: Stands up on its own.
   sources: [maker-pack-30l-light, example-launch]
+  applies_to: [example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]
   status: approved
 - id: example-feat-2
   text: CJ-CANARY-feature-draft
   sources: [maker-pack-30l-light]
+  applies_to: [example-pack-30l-light]
   status: draft
 claims:
 - id: example-pro-1
@@ -580,6 +586,19 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       MODEL.replace("sources: [example-review]\n  status: approved", "sources: [own-bag]\n  status: approved"),
       /model-0\.yaml.*example-con-1.*own-bag/,
     ],
+    [
+      "a maker statement with no applies_to",
+      MODEL.replace("  applies_to: [example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]\n", ""),
+      /model-0\.yaml.*features\.0\.applies_to/,
+    ],
+    [
+      "a maker statement that does not cover every exported build",
+      MODEL.replace(
+        "applies_to: [example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]",
+        "applies_to: [example-pack-30l-light, example-pack-30l-nylon]",
+      ),
+      /model-0\.yaml.*maker statement example-feat-1.*example-pack-30l-heavy/,
+    ],
   ])("stops on %s", (_name, text, pattern) => {
     expect(errorOf(() => exported(one(text)))).toMatch(pattern);
   });
@@ -594,6 +613,11 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       "a source URL over http",
       { sources: SOURCES.replace("https://reviews.example/pack-30", "http://reviews.example/pack-30") },
       /data\/sources\.yaml.*example-review/,
+    ],
+    [
+      "a cited source of a kind outside the list",
+      { sources: SOURCES.replace("  kind: video\n", "  kind: podcast\n") },
+      /data\/sources\.yaml.*example-video\.kind/,
     ],
     [
       "a section with no revision",
@@ -649,9 +673,9 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
       "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews.",
     );
     expect(withheld).toEqual([
-      { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note" },
-      { file: "data/bags/x/model-0.yaml", field: "model.sourcing" },
-      { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label" },
+      { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
+      { file: "data/bags/x/model-0.yaml", field: "model.sourcing", reason: "ownership" },
+      { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label", reason: "ownership" },
     ]);
   });
 
@@ -699,12 +723,32 @@ describe("publicExportFrom: the section and the reference lists", () => {
         { name: "Second Maker", url: "https://second.example" },
       ],
       reviews: [
-        { name: "Example Channel", title: "Example Pack 30L, two weeks in", url: "https://video.example/watch-1" },
-        { name: "Example Maker", title: null, url: "https://maker.example/products/pack-30l-light" },
-        { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
+        {
+          name: "Example Channel",
+          title: "Example Pack 30L, two weeks in",
+          url: "https://video.example/watch-1",
+          kind: "video",
+        },
+        {
+          name: "Example Maker",
+          title: null,
+          url: "https://maker.example/products/pack-30l-light",
+          kind: "maker-page",
+        },
+        {
+          name: "Example Reviews",
+          title: "Example Pack 30L review",
+          url: "https://reviews.example/pack-30",
+          kind: "review",
+        },
       ],
       launchCoverage: [
-        { name: "Example News", title: "Example Pack 30L launches", url: "https://news.example/pack-30-launch" },
+        {
+          name: "Example News",
+          title: "Example Pack 30L launches",
+          url: "https://news.example/pack-30-launch",
+          kind: "launch-coverage",
+        },
       ],
     });
   });
@@ -764,6 +808,119 @@ describe("derived values", () => {
   });
 });
 
+const FIRST_CHECK = "    fields: [name, price, volume_l, weight_g, dims_cm]\n";
+const withChecks = (extra: string) => MODEL.replace(FIRST_CHECK, `${FIRST_CHECK}${extra}`);
+const lightOf = (text: string) => exported(one(text)).models[0]?.builds[0];
+
+describe("publicExportFrom: which check a source comes from (round 2, I1)", () => {
+  it("takes the spec source from the latest-dated check covering weight_g, not the first in the file", () => {
+    const text = withChecks(
+      [
+        "  - date: '2026-11-16'\n    source: maker-uk-pack-30l-light\n    basis: page\n    fields: [weight_g]\n",
+        "  - date: '2026-11-10'\n    source: maker-pack-30l-light\n    basis: page\n    fields: [weight_g]\n",
+      ].join(""),
+    );
+    expect(lightOf(text)?.specSource).toEqual({
+      name: "Example Maker UK",
+      url: "https://maker.example/uk/products/pack-30l-light",
+      checked: "2026-11-16",
+    });
+  });
+
+  it("gives a tie on the date to the later entry", () => {
+    const text = withChecks(
+      "  - date: '2026-11-13'\n    source: maker-uk-pack-30l-light\n    basis: page\n    fields: [weight_g]\n",
+    );
+    expect(lightOf(text)?.specSource?.url).toBe("https://maker.example/uk/products/pack-30l-light");
+  });
+
+  it("takes made-in from the latest covering check, skipping the owner's own bag even when it is later", () => {
+    const text = withChecks(
+      "  - date: '2026-11-12'\n    source: example-review\n    basis: page\n    fields: [made_in]\n",
+    ).replace("  - date: '2026-11-14'\n    source: own-bag", "  - date: '2026-11-20'\n    source: own-bag");
+    expect(lightOf(text)?.madeIn?.source.url).toBe("https://maker.example/about");
+  });
+
+  it("reports a country of manufacture that no check covers instead of dropping it silently (I5)", () => {
+    const noCheck = MODEL.replace(
+      "    fields: [made_in]\n    note: CJ-CANARY-check-note",
+      "    fields: [colourways]\n    note: CJ-CANARY-check-note",
+    );
+    const withheld: Withheld[] = [];
+    const catalogue = publicExportFrom(one(noCheck), (w) => withheld.push(w));
+    expect(catalogue.models[0]?.builds[0]?.madeIn).toBeNull();
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: "variants[example-pack-30l-light].made_in",
+      reason: "no-source",
+    });
+  });
+});
+
+describe("publicExportFrom: the ownership filter (round 2, security 1 and 2, I2)", () => {
+  // Each pattern: a sentence it must catch, and an ordinary sentence it must leave alone.
+  it.each([
+    ["I own", "I own two of these.", "Owners say it stands up."],
+    ["I've bought", "I've bought two.", "Bought separately, the strap costs extra."],
+    ["the typographic apostrophe", "I’ve bought two.", "The maker’s page says so."],
+    ["I paid", "I paid full price.", "I paired it with a sling in the tests."],
+    ["we own or bought", "We bought two for a trip.", "What we owe readers is checked specs."],
+    ["mine", "Mine has held up for a year.", "Hard to determine from the photos."],
+    ["I carry", "I carry it daily.", "As I get to review bags myself, I'll add reviews."],
+    ["I've used, typographic", "I’ve used it for a year.", "Used by three builds in the index."],
+    ["I wear", "I wear it on the bike.", "Reviewers wear it on the bike."],
+    ["my <thing>", "Same on my EDX Ultra.", "Which fabrics count is my call, fabric by fabric."],
+    ["my own <thing>", "Plus my own bag for how it opens.", "I'll add my own reviews or link to them."],
+  ])("%s: catches the owner's sentence and leaves the near miss", (_name, hit, nearMiss) => {
+    expect(withoutOwnership(`Light bag. ${hit}`)).toBe("Light bag.");
+    expect(withoutOwnership(nearMiss)).toBe(nearMiss);
+  });
+
+  it("reports every sentence it leaves out, in an exported line's text", () => {
+    const text = MODEL.replace("text: Light for its size.", "text: 'Light for its size. I’ve bought two.'");
+    const withheld: Withheld[] = [];
+    const [model] = publicExportFrom(one(text), (w) => withheld.push(w)).models;
+    expect(model?.claims.for[0]?.text).toBe("Light for its size.");
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: "claims[example-pro-1].text",
+      reason: "ownership",
+    });
+  });
+});
+
+describe("publicExportFrom: the final guard reads each string (round 2, security 3)", () => {
+  it.each([
+    ["a newline", "Example Carry\\nIndex Light"],
+    ["a tab", "Example Carry\\tIndex Light"],
+  ])("stops on the internal name split by %s in a field the filter does not touch", (_name, name) => {
+    const text = MODEL.replace("  name: Example Pack 30L Light\n", `  name: "${name}"\n`);
+    expect(errorOf(() => exported(one(text)))).toMatch(/model-0\.yaml.*builds\.0\.name.*internal project name/);
+  });
+
+  it("stops on the internal name in a cited source's title", () => {
+    const sources = SOURCES.replace("  title: Example Pack 30L review\n", '  title: "A Carry\\nIndex review"\n');
+    expect(errorOf(() => exported(input({ sources })))).toMatch(/model-0\.yaml.*title.*internal project name/);
+  });
+
+  it.each([
+    ["a tab", "Example Pack I\\town"],
+    ["the typographic apostrophe", "Example Pack I’ve bought"],
+  ])("stops on an ownership phrase split by %s in a field the filter does not touch", (_name, label) => {
+    const text = MODEL.replace("  label: Example Pack 30L\n", `  label: "${label}"\n`);
+    expect(errorOf(() => exported(one(text)))).toMatch(/model-0\.yaml.*name.*owner owns/);
+  });
+
+  it("leaves a third party's own words in a source title alone (near miss)", () => {
+    const sources = SOURCES.replace(
+      "  title: Example Pack 30L, two weeks in\n",
+      "  title: Why I stopped carrying my old bag\n",
+    );
+    const video = exported(input({ sources })).references.reviews.find((r) => r.kind === "video");
+    expect(video?.title).toBe("Why I stopped carrying my old bag");
+  });
+});
+
 describe("readPublicExport on the repository's data", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const catalogue = readPublicExport(repo);
@@ -783,6 +940,30 @@ describe("readPublicExport on the repository's data", () => {
       ...(b.specSource ? [] : [`${b.slug}: checked date`]),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  it("leaves out exactly the three ownership sentences on file, and reports each", () => {
+    const withheld: Withheld[] = [];
+    readPublicExport(repo, (w) => withheld.push(w));
+    expect(withheld).toEqual([
+      { file: "data/bags/evergoods/evergoods-civic-travel-bag-26l.yaml", field: "model.sourcing", reason: "ownership" },
+      { file: "data/bags/matador/matador-edx.yaml", field: "model.sourcing", reason: "ownership" },
+      { file: "data/bags/matador/matador-edx.yaml", field: "claims[edx-con-5].from_build.label", reason: "ownership" },
+    ]);
+  });
+
+  it("cites the page and date each Aer Ultra weight came from (I1)", () => {
+    const spec = (slug: string) => builds.find((b) => b.slug === slug)?.specSource;
+    expect(spec("city-pack-pro-2-ultra-24l")).toEqual({
+      name: "Aer",
+      url: "https://aersf.co.uk/products/city-pack-pro-2-ultra-24l",
+      checked: "2026-11-15",
+    });
+    expect(spec("travel-pack-4-ultra-28l")).toEqual({
+      name: "Aer",
+      url: "https://aersf.co.uk/products/travel-pack-4-ultra-28l",
+      checked: "2026-11-15",
+    });
   });
 
   it("carries no ownership sentence, no internal name and nothing from the owner's private files", () => {

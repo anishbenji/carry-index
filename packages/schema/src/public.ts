@@ -25,6 +25,13 @@ const wholeMm = z.int().positive().max(5000);
 
 /** A cited page: the publisher's name, the page title when on file, and its address. */
 const sourceRef = z.strictObject({ name: label, title: z.string().min(1).max(400).nullable(), url: httpsUrl });
+/**
+ * A reference-list entry: a cited page and its kind from `data/sources.yaml`, so a page can group the list. A source
+ * of kind `own` (the owner's bag) is never cited and has no kind here.
+ */
+const referenceRef = sourceRef.extend({
+  kind: z.enum(["review", "video", "forum", "retailer", "maker-page", "maker-other", "launch-coverage", "other"]),
+});
 
 /** Where a build stands among the section's listed builds: 1 is the lightest (or lowest), ties share a position. */
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
@@ -139,10 +146,14 @@ export const publicCatalogueSchema = z.strictObject({
   listing: z.array(publicModel).max(500),
   references: z.strictObject({
     makers: z.array(z.strictObject({ name: label, url: httpsUrl })).max(200),
-    /** Reviews, videos and owner posts cited by an exported line, each once. */
-    reviews: z.array(sourceRef).max(2000),
+    /**
+     * Every page an exported For, Against or good-to-know line cites, each once, launch coverage aside: reviews, videos,
+     * forum posts, retailer pages and maker pages (owner reviews on a store's page, or the maker's own statement).
+     * `kind` tells them apart.
+     */
+    reviews: z.array(referenceRef).max(2000),
     /** Launch coverage cited by an exported line or maker statement, each once. */
-    launchCoverage: z.array(sourceRef).max(500),
+    launchCoverage: z.array(referenceRef).max(500),
   }),
 });
 
@@ -152,3 +163,4 @@ export type PublicBuild = PublicModel["builds"][number];
 export type PublicClaim = PublicModel["claims"]["for"][number];
 export type PublicSection = PublicCatalogue["section"];
 export type SourceRef = PublicClaim["sources"][number];
+export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];

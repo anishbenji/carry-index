@@ -71,7 +71,7 @@ const sample: PublicCatalogue = {
   listing: [model],
   references: {
     makers: [{ name: "Example Maker", url: "https://maker.example" }],
-    reviews: [source],
+    reviews: [{ ...source, kind: "review" }],
     launchCoverage: [],
   },
 };
@@ -170,9 +170,28 @@ describe("publicCatalogueSchema", () => {
       ["a maker URL over http", { makers: [{ name: "Example Maker", url: "http://maker.example" }] }],
       ["a review with no URL", { reviews: [{ name: "Example Reviews", title: null }] }],
       ["an unknown list", { owned: [] }],
+      ["a review with no kind", { reviews: [source] }],
+      ["a review of a kind outside the list", { reviews: [{ ...source, kind: "own" }] }],
+      ["launch coverage with no kind", { launchCoverage: [source] }],
     ])("rejects %s", (_name, patch) => {
       expect(parse({ ...sample, references: { ...sample.references, ...patch } }).success).toBe(false);
     });
+  });
+
+  it("accepts each listed reference kind", () => {
+    for (const kind of [
+      "review",
+      "video",
+      "forum",
+      "retailer",
+      "maker-page",
+      "maker-other",
+      "launch-coverage",
+      "other",
+    ]) {
+      const references = { ...sample.references, reviews: [{ ...source, kind }] };
+      expect(parse({ ...sample, references }).success, kind).toBe(true);
+    }
   });
 
   it("infers the types from the schema", () => {

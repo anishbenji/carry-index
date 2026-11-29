@@ -76,8 +76,8 @@ const SAMPLE = {
   listing: [model],
   references: {
     makers: [{ name: "Example Maker", url: "https://maker.example" }],
-    reviews: [source],
-    launchCoverage: [source],
+    reviews: [{ ...source, kind: "maker-page" }],
+    launchCoverage: [{ ...source, kind: "launch-coverage" }],
   },
 };
 
@@ -135,6 +135,17 @@ describe("T8 check 1: the full public catalogue export", () => {
       .filter((at) => publicCatalogueSchema.safeParse(withExtraKey(SAMPLE, at, { pricePaid: 1 })).success)
       .map((at) => at.join("."));
     expect(accepted).toEqual([]);
+  });
+
+  test("T8 each reference-list entry declares its kind as a closed list, and no other source does", () => {
+    const kinds = publicSurface(module).filter((line) => line.endsWith(".kind: string"));
+    expect(kinds).toEqual([
+      "publicCatalogueSchema.references.launchCoverage[].kind: string",
+      "publicCatalogueSchema.references.reviews[].kind: string",
+    ]);
+    const owned = structuredClone(SAMPLE);
+    owned.references.reviews[0] = { ...source, kind: "own" };
+    expect(publicCatalogueSchema.safeParse(owned).success).toBe(false);
   });
 
   test("T8 its whole surface is in the committed snapshot", () => {

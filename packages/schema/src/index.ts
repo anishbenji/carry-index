@@ -8,5 +8,6 @@ export {
   type PublicModel,
   type PublicSection,
   publicCatalogueSchema,
+  type ReferenceRef,
   type SourceRef,
 } from "./public.ts";
