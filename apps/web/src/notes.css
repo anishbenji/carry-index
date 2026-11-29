@@ -110,11 +110,11 @@
   white-space: nowrap;
 }
 /* Source references: the notes' only superscripts (MarkdownView.tsx writes them without a class, to save bytes). */
-.notes sup {
+sup {
   font-size: 0.7em;
   line-height: 0;
 }
-.notes sup a {
+sup a {
   padding: 0 0.1em;
 }
 .notes .credit {
