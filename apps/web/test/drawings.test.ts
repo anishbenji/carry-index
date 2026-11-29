@@ -558,15 +558,15 @@ describe("loadDrawings without the extra views", () => {
           writeFileSync(join(repo, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
         }
       }
-      // These synthetic drawings are not the ones `BODY_BOXES` was measured on, so none is corrected here.
-      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`), {});
+      // These synthetic drawings are not the ones the body tables were measured on, so none is corrected here.
+      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`), {}, {});
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
       for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
       const [code] = Object.values(DRAWINGS);
       // The catalogue approved the side view when it was on disk; its file gone, the build stops.
       const approved = approvals(`${repo}/`);
       rmSync(join(repo, drawingFile(code ?? "", "side")));
-      expect(() => loadDrawings(repo, approved, {})).toThrow(/side/);
+      expect(() => loadDrawings(repo, approved, {}, {})).toThrow(/side/);
     } finally {
       rmSync(repo, { recursive: true, force: true });
     }
@@ -589,7 +589,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
-  // These synthetic drawings are not the ones `BODY_BOXES` was measured on, so the tests pass no body boxes.
+  // These synthetic drawings are not the ones `BODY_BOXES` was measured on, so the tests pass empty body tables.
 
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     // The build passes every approved bag to loadDrawings at once: each slug must get its own code's four views, so a
@@ -613,7 +613,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])), {});
+      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])), {}, {});
       const back = drawingFile(code, "back");
       expect(files.has(back)).toBe(false);
       expect(sources).not.toContain(`${repo}${back}`);
@@ -629,7 +629,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("gives a model with a refused front or side view no drawing set and emits none of its files", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])), {});
+      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])), {}, {});
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
     } finally {
@@ -643,6 +643,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const { sets, files } = loadDrawings(
         repo,
         approvals(repo).filter((model) => model.slug !== slug),
+        {},
         {},
       );
       expect(sets[slug]).toBeUndefined();
@@ -1154,7 +1155,7 @@ describe("bodyScale: one body height across a bag's views", () => {
 describe("loadDrawings: body corrections", () => {
   it("stops on a body box measured on another drawing, naming the file", () => {
     expect(() =>
-      loadDrawings(REPO, approvals(REPO), { ct21p: { side: [64.5, 839.5, 873], front: [79, 885.5, 900] } }),
+      loadDrawings(REPO, approvals(REPO), { ct21p: { side: [64.5, 839.5, 873], front: [79, 885.5, 900] } }, {}),
     ).toThrow(/ct21p-sketch-front\.svg: .*measure it again/);
   });
 
@@ -1223,6 +1224,37 @@ describe("baseDrop: every view's body base on the side view's", () => {
     for (const [code, views] of Object.entries(SCALED_VIEWS)) {
       for (const view of views) expect(BODY_BOXES[code]?.[view], `${code} ${view}`).toBeDefined();
     }
+  });
+});
+
+describe("loadDrawings: the body tables must match the drawings", () => {
+  it("stops on a view listed as scaled that has no body box, naming it", () => {
+    // The Superlite back has no box (its hip belt hides the base): listing it as scaled must not draw it unscaled.
+    expect(() =>
+      loadDrawings(REPO, approvals(REPO), BODY_BOXES, { ...SCALED_VIEWS, slite: ["front", "back"] }),
+    ).toThrow(/slite-sketch-back\.svg: .*SCALED_VIEWS.*no body box/);
+  });
+
+  it("stops on a scaled view without a box even when the catalogue refuses that view, and draws nothing of it", () => {
+    // The CT21 Plus back refused: not drawn, yet the tables must still agree (a scaled view needs its box).
+    const refused = approvals(REPO, new Set(["ctactical-ct21-plus back"]));
+    expect(() =>
+      loadDrawings(REPO, refused, { ...BODY_BOXES, ct21p: { side: [64.5, 839.5, 873] } }, { ct21p: ["back"] }),
+    ).toThrow(/ct21p-sketch-back\.svg: .*SCALED_VIEWS.*no body box/);
+    // With the tables in agreement, a refused view's box and scale do nothing: the view is not loaded.
+    const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
+    if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
+    expect(ct21p.back).toBeUndefined();
+    expect(ct21p.front.scale).toBeGreaterThan(1);
+  });
+
+  it("stops on a code in either table that is not a mapped drawing set", () => {
+    expect(() =>
+      loadDrawings(REPO, approvals(REPO), { ...BODY_BOXES, nope: { side: [1, 2, 3] } }, SCALED_VIEWS),
+    ).toThrow(/BODY_BOXES.*nope.*DRAWINGS/);
+    expect(() => loadDrawings(REPO, approvals(REPO), BODY_BOXES, { ...SCALED_VIEWS, nope: ["front"] })).toThrow(
+      /SCALED_VIEWS.*nope.*DRAWINGS/,
+    );
   });
 });
 

@@ -229,15 +229,17 @@ Every view of a bag is drawn to one height, but the drawings frame the bag diffe
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
 side and back view (measured 29 Nov 2026, brief 36), with the viewBox height each was measured on. Two things follow
-from it. The views in `SCALED_VIEWS` (the 13 the owner approved, each 2 % or more off its side view, plus the CT21 Plus
-front) get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
+from it. The views in `SCALED_VIEWS`, 13 views the owner approved (the 11 that are 2 % or more off their side view,
+plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
 appended to the inlined, hashed listing stylesheet (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. A box
 measured on a viewBox of another height, upside down or outside its viewBox, or on a ¾ view, stops the build, so a
-redrawn view must be measured again. The ¾ views are never measured or moved (drawn in perspective), nor is the
+redrawn view must be measured again; so does a scaled view without a box (whether or not the catalogue approves that
+view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
+and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
 both sketches are 200 px high times their factor, and on a narrow page they shrink by the same share instead of one

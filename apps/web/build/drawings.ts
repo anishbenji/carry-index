@@ -624,6 +624,25 @@ export function loadDrawings(
   files: Map<string, string>;
   sources: string[];
 } {
+  // Every code in the body tables must be a mapped drawing set, so no entry is silently never applied.
+  const codes = new Set(Object.values(DRAWINGS));
+  for (const [name, table] of [
+    ["BODY_BOXES", bodyBoxes],
+    ["SCALED_VIEWS", scaledViews],
+  ] as const) {
+    for (const code of Object.keys(table)) {
+      if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
+    }
+  }
+  // A scaled view must have a body box, or it would be drawn unscaled. Checked on the tables, whatever the catalogue
+  // approves: a view it refuses is never drawn, so its box or listing does no harm, but the tables must still agree.
+  for (const [code, views] of Object.entries(scaledViews)) {
+    for (const view of views) {
+      if (!bodyBoxes[code]?.[view]) {
+        throw new Error(`${drawingFile(code, view)}: this view is listed in SCALED_VIEWS but has no body box`);
+      }
+    }
+  }
   const sets: Record<string, DrawingSet> = {};
   const files = new Map<string, string>();
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
@@ -656,9 +675,9 @@ export function loadDrawings(
       for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
         const drawing = set[view];
         if (!drawing) continue;
+        const boxes = bodyBoxes[code];
+        const scaled = scaledViews[code]?.includes(view) ?? false;
         try {
-          const boxes = bodyBoxes[code];
-          const scaled = scaledViews[code]?.includes(view) ?? false;
           const scale = scaled ? bodyScale(boxes, view, drawing.height, set.side.height) : 1;
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
           if (!scaled) bodyScale(boxes, view, drawing.height, set.side.height);
