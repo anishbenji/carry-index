@@ -334,6 +334,78 @@ describe("the public URL rule (35 r9, P1)", () => {
     });
   });
 
+  // 35 r18, P3: names that never reach the public internet, as the site's own link check refuses them
+  // (apps/web/src/markdown.ts). `.example` stays allowed: the fixtures use it.
+  describe("a private or local host", () => {
+    const privates = [
+      "https://localhost/p",
+      "https://LOCALHOST/p",
+      "https://localhost./p",
+      "https://app.localhost/p",
+      "https://printer.local/p",
+      "https://Printer.Local./p",
+      "https://wiki.corp.internal/p",
+      "https://nas.home.arpa/p",
+      "https://maker.invalid",
+      "https://x.localhost?p=1",
+    ];
+
+    it.each(privates)("the schema refuses %s", (url) => {
+      expect(PUBLIC_URL_PATTERN.test(url)).toBe(false);
+      expect(parse(withUrl(url)).success).toBe(false);
+    });
+
+    it.each(privates)("publicUrl stops on %s", (url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL may not point at a private or local host$/);
+    });
+
+    it("still accepts hosts that only resemble one", () => {
+      for (const url of [
+        "https://maker.example/p",
+        "https://localhost.example/p",
+        "https://local.example",
+        "https://internal.example.com/p",
+        "https://home.arpa.example/p",
+        "https://maker.example/localhost",
+      ]) {
+        expect(PUBLIC_URL_PATTERN.test(url), url).toBe(true);
+        expect(publicUrl(url), url).toBe(url);
+      }
+    });
+  });
+
+  it("publicUrl stops on an empty query pair instead of dropping it (35 r18, P3)", () => {
+    for (const url of [
+      "https://www.youtube.com/watch?&&&",
+      "https://www.youtube.com/watch?&v=Y4BG-XaDKCo&",
+      "https://www.youtube.com/watch?v=Y4BG-XaDKCo&",
+      "https://maker.example/p?&",
+    ]) {
+      expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
+    }
+  });
+
+  it("holds each listed value form whole, so an alternation in one cannot escape its anchors (35 r18, P3)", () => {
+    for (const params of Object.values(PUBLIC_QUERY_PARAMS)) {
+      for (const [name, form] of Object.entries(params)) {
+        expect(PUBLIC_URL_PATTERN.source).toContain(`\\?${name}=(?:${form})`);
+      }
+    }
+    // publicUrl reads the table when it runs: a form with an alternation must still match the whole value.
+    const table = PUBLIC_QUERY_PARAMS as Record<string, Record<string, string>>;
+    table["alternation.example"] = { id: "[0-9]{2}|x" };
+    try {
+      expect(publicUrl("https://alternation.example/?id=12")).toBe("https://alternation.example/?id=12");
+      expect(publicUrl("https://alternation.example/?id=x")).toBe("https://alternation.example/?id=x");
+      for (const url of ["https://alternation.example/?id=12abc", "https://alternation.example/?id=abcx"]) {
+        expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      }
+    } finally {
+      delete table["alternation.example"];
+    }
+  });
+
   it("starts from the parameters existing sources need, and no others", () => {
     expect(PUBLIC_QUERY_PARAMS).toEqual({
       "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },

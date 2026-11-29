@@ -27,12 +27,22 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
 export const PREVIEW_HOST_SUFFIXES: readonly string[] = ["shopifypreview.com"];
 
 /**
+ * Host names that never reach the public internet, with every subdomain (35 r18, P3): the names the site's own link
+ * check refuses (`PRIVATE_SUFFIXES` in `apps/web/src/markdown.ts`). `.example`, the fixtures' name, is not one.
+ */
+export const PRIVATE_HOST_SUFFIXES: readonly string[] = ["localhost", "invalid", "local", "internal", "home.arpa"];
+
+const endsIn = (suffixes: readonly string[], hostname: string): boolean => {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  return suffixes.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+};
+
+/**
  * Whether `hostname` is a preview host or a subdomain of one, compared in lower case and without a trailing dot. A name
  * not in plain ASCII is compared as written; `publicUrl` also compares the name a browser would read.
  */
 export function isPreviewHost(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/\.$/, "");
-  return PREVIEW_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+  return endsIn(PREVIEW_HOST_SUFFIXES, hostname);
 }
 
 /** Other names for a listed host, compared in lower case: YouTube's bare and mobile hosts share its entry. */
@@ -55,22 +65,22 @@ const hostsOf = (listed: string) => [
     .filter(([, to]) => to === listed)
     .map(([alias]) => alias),
 ];
-/** A host that is a preview host or one of its subdomains, in any case, up to where the host ends. */
-const PREVIEW = `(?:${HOST}\\.)?(?:${PREVIEW_HOST_SUFFIXES.map(anyCase).join("|")})\\.?(?:[/?#]|$)`;
+/** A host that is a preview or private host or a subdomain of one, in any case, up to where the host ends. */
+const BLOCKED_HOST = `(?:${HOST}\\.)?(?:${[...PREVIEW_HOST_SUFFIXES, ...PRIVATE_HOST_SUFFIXES].map(anyCase).join("|")})\\.?(?:[/?#]|$)`;
 const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
   Object.entries(params).map(
-    ([name, value]) => `(?:${hostsOf(host).map(anyCase).join("|")})${PATH}\\?${escapeRegex(name)}=${value}`,
+    ([name, value]) => `(?:${hostsOf(host).map(anyCase).join("|")})${PATH}\\?${escapeRegex(name)}=(?:${value})`,
   ),
 );
 
 /**
- * A published URL: `https://`, a host (no credentials, no port, never a preview host), a path, and only an
+ * A published URL: `https://`, a host (no credentials, no port, never a preview or private host), a path, and only an
  * allow-listed query. A listed
  * host name compares without regard to case, as browsers do; the scheme, the path and the parameter's name do not
  * (35 r11: `?V=` is not YouTube's `?v=`). No `i` flag and no inline modifier, so the pattern reads the same in any
  * regular-expression engine.
  */
-export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?!${PREVIEW})(?:${HOST}${PATH}|${allowed.join("|")})$`);
+export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?!${BLOCKED_HOST})(?:${HOST}${PATH}|${allowed.join("|")})$`);
 
 // The WHATWG URL parser, a global in every runtime this package runs in (Bun, Node, Workers, browsers). The package's
 // type settings name no runtime, so the one part used here is declared.
@@ -94,10 +104,11 @@ function paramsFor(authority: string): Readonly<Record<string, string>> {
 /**
  * `raw` in the published form: the fragment dropped, silently. A query is kept only when it is exactly the host's
  * listed parameter with a value of the listed form; any other parameter, or a listed one with another value, throws
- * (35 r10: dropping it silently could send the link to the wrong page). Credentials and a preview host throw too, the
- * host compared both as written and as a browser reads it, and so does a host not written in plain ASCII (35 r15
- * Claude, P3). A URL that already follows the rule comes back unchanged, byte for byte. Anything that is not `https://` is returned as it is, for the
- * schema to refuse.
+ * (35 r10: dropping it silently could send the link to the wrong page), and so does an empty pair (`?&v=…&`, 35 r18);
+ * a bare `?` is dropped. Credentials and a preview or private host throw too, the host compared both as written and as
+ * a browser reads it, and so does a host not written in plain ASCII (35 r15 Claude, P3). A URL that already follows
+ * the rule comes back unchanged, byte for byte. Anything that is not `https://` is returned as it is, for the schema
+ * to refuse.
  */
 export function publicUrl(raw: string): string {
   if (!raw.startsWith("https://")) return raw;
@@ -105,22 +116,22 @@ export function publicUrl(raw: string): string {
   if (authority.includes("@")) throw new Error("a published URL may not carry credentials");
   if (isPreviewHost(authority.split(":", 1)[0] ?? "") || isPreviewHost(hostnameOf(raw)))
     throw new Error("a published URL may not point at a preview host");
+  if (endsIn(PRIVATE_HOST_SUFFIXES, authority.split(":", 1)[0] ?? "") || endsIn(PRIVATE_HOST_SUFFIXES, hostnameOf(raw)))
+    throw new Error("a published URL may not point at a private or local host");
   if (/[^\x21-\x7E]/.test(authority)) throw new Error("a published URL may name its host in ASCII only");
   const hash = raw.indexOf("#");
   const noFragment = hash === -1 ? raw : raw.slice(0, hash);
   const mark = noFragment.indexOf("?");
   if (mark === -1) return noFragment;
   const base = noFragment.slice(0, mark);
-  const pairs = noFragment
-    .slice(mark + 1)
-    .split("&")
-    .filter((pair) => pair !== "");
-  if (pairs.length === 0) return base;
+  const query = noFragment.slice(mark + 1);
+  if (query === "") return base;
+  const pairs = query.split("&");
   const params = paramsFor(authority);
   const [pair = ""] = pairs;
   const eq = pair.indexOf("=");
   const form = eq > 0 && Object.hasOwn(params, pair.slice(0, eq)) ? params[pair.slice(0, eq)] : undefined;
-  if (pairs.length === 1 && form !== undefined && new RegExp(`^${form}$`).test(pair.slice(eq + 1))) {
+  if (pairs.length === 1 && form !== undefined && new RegExp(`^(?:${form})$`).test(pair.slice(eq + 1))) {
     return `${base}?${pair}`;
   }
   throw new Error("a published URL may keep only its host's listed query parameter");
