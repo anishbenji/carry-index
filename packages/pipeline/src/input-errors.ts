@@ -49,13 +49,22 @@ export const idSchema = z
 
 /**
  * Zod's issues as `field.path: code`, joined: the place and the kind of each failure, never its message or value. A
- * path segment that is not an index or a plain name (a refused record key holds whatever the file had) is shown by
- * its length only (35 r10).
+ * path segment that is not an index or a plain name is shown by its length only (35 r10). The last segment of an
+ * `invalid_key` issue is the refused record key, which holds whatever the file had, so it is always shown by its
+ * length, even when it looks like a field name (35 r11). It is the only issue that puts an unchecked key in a path:
+ * Zod reports a refused key without checking its value, and lists an unknown object key under `keys`, which is never
+ * printed, not in the path.
  */
 export function zodProblems(error: z.ZodError): string {
+  const byLength = (part: PropertyKey) => `(a key of ${String(part).length} characters)`;
   const segment = (part: PropertyKey): string =>
     typeof part === "number" || (typeof part === "string" && part.length <= 120 && PLAIN.test(part))
       ? String(part)
-      : `(a key of ${String(part).length} characters)`;
-  return error.issues.map((issue) => `${issue.path.map(segment).join(".") || "(top)"}: ${issue.code}`).join("; ");
+      : byLength(part);
+  const place = (issue: z.core.$ZodIssue): string[] => {
+    const parts = issue.path.map(segment);
+    if (issue.code === "invalid_key" && parts.length > 0) parts[parts.length - 1] = byLength(issue.path.at(-1) ?? "");
+    return parts;
+  };
+  return error.issues.map((issue) => `${place(issue).join(".") || "(top)"}: ${issue.code}`).join("; ");
 }

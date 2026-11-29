@@ -1552,6 +1552,19 @@ describe("no InputError message carries an input value (35 r10, P3)", () => {
     },
   );
 
+  it.each([
+    ["sources", { sources: `${SOURCES}partner_clinic_visit:\n  kind: review\n  publisher: x\n` }, "sources"],
+    ["brands", { brands: `${BRANDS}partner_clinic_visit:\n  name: X\n  site: https://x.example.com\n` }, "brands"],
+    ["materials", { materials: `${MATERIALS}partner_clinic_visit:\n  name: X\n` }, "materials"],
+  ] as Array<[string, Partial<PublicInput>, string]>)(
+    "shows a refused %s key that looks like a field name by its length only (35 r11)",
+    (_file, patch, file) => {
+      const message = run(patch);
+      expect(message).toBe(`data/${file}.yaml: (a key of 20 characters): invalid_key`);
+      expect(message).not.toContain("partner_clinic_visit");
+    },
+  );
+
   it("names only the field for a maker or material not on file, and a measure in part millimetres", () => {
     expect(run({}, [swap(MODEL, "  brand: example-maker\n", "  brand: unknown-maker\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: model.brand: not in data/brands.yaml",
