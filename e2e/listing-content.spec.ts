@@ -120,3 +120,35 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
+
+test("the back and ¾ drawings are not fetched on load or while scrolling, only once a card's views switch is on", async ({
+  page,
+}) => {
+  const fetched: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/-sketch-(?:back|iso)\.svg$/.test(path)) fetched.push(path);
+  });
+  await page.goto(LISTING, { waitUntil: "networkidle" });
+  // Bring every card into view in turn, a frame each, so a lazy image that would load in view has had its chance.
+  for (const each of await page.locator(".card").all()) {
+    await each.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  }
+  expect(fetched).toEqual([]);
+
+  const card = page
+    .locator(".card")
+    .filter({ has: page.getByRole("checkbox", { name: "Back & ¾ views" }) })
+    .first();
+  // Hidden until the switch is on, so found by its file rather than its role.
+  const back = card.locator('img[src$="-sketch-back.svg"]');
+  const src = (await back.getAttribute("src")) ?? "";
+  expect(src).toMatch(/-sketch-back\.svg$/);
+  const views = card.getByRole("checkbox", { name: "Back & ¾ views" });
+  await views.focus();
+  await page.keyboard.press("Space");
+  await expect(views).toBeChecked();
+  await expect(back).toBeVisible();
+  await expect.poll(() => fetched.includes(src)).toBe(true);
+});
