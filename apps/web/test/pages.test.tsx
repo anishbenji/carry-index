@@ -296,6 +296,37 @@ describe("ListingPage", () => {
     }
   });
 
+  it("tags each dot with its model: two models at one point keep a main dot each, one model's twin builds one", () => {
+    const bag = (slug: string, brand: string) => ({
+      slug,
+      name: `Synthetic ${slug}`,
+      brand,
+      weightGrams: 900,
+      capacityLitres: 25,
+      fabric: "uhmwpe" as const,
+    });
+    const models = [
+      { slug: "same-point-a", name: "Same Point A", brand: "Maker A", builds: [bag("same-point-a", "Maker A")] },
+      {
+        slug: "same-point-b",
+        name: "Same Point B",
+        brand: "Maker B",
+        builds: [bag("same-point-b", "Maker B"), bag("same-point-b-twin", "Maker B")],
+      },
+    ];
+    const { root, done } = mount(() => <ListingPage models={models} drawings={{}} />);
+    try {
+      const dots = [...root.querySelectorAll("#map svg circle.dot")];
+      expect(dots.map((d) => [d.getAttribute("data-m"), d.getAttribute("r")])).toEqual([
+        ["same-point-a", "6"],
+        ["same-point-b", "6"],
+      ]);
+      expect(new Set(dots.map((d) => `${d.getAttribute("cx")},${d.getAttribute("cy")}`)).size).toBe(1);
+    } finally {
+      done();
+    }
+  });
+
   it("names the makers in the references and has no list but the cards (G4)", () => {
     const { root, done } = listing();
     try {

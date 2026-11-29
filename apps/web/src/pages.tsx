@@ -297,7 +297,11 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   const dots = props.models.flatMap((model) => {
     const first = lightest(model) as Bag;
-    return modelDots(point(first), model.builds.filter((build) => build !== first).map(point), g);
+    // Each dot names its model, so a check can tell two models at one point from one model drawn twice.
+    return modelDots(point(first), model.builds.filter((build) => build !== first).map(point), g).map((dot) => ({
+      ...dot,
+      model: model.slug,
+    }));
   });
   const bars = rangeBars(
     props.models.map((model) => model.builds.map(point)),
@@ -384,7 +388,9 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
       </text>
       <For each={bars}>{(b) => <rect class="vbar" x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}</For>
       <For each={leaders}>{(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />}</For>
-      <For each={dots}>{(d) => <circle class={d.r >= 6 ? "dot" : "dot dot-2"} cx={d.x} cy={d.y} r={d.r} />}</For>
+      <For each={dots}>
+        {(d) => <circle class={d.r >= 6 ? "dot" : "dot dot-2"} cx={d.x} cy={d.y} r={d.r} data-m={d.model} />}
+      </For>
       <For each={labels}>
         {(label) => (
           <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor}>

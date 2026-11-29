@@ -146,11 +146,19 @@ test("the chart has a variant bar behind the dots and no inline style", async ({
   for (const i of bars) expect(i).toBeLessThan(firstDot);
 });
 
-test("the chart draws one dot per point: no small dot over another dot", async ({ page }) => {
+test("the chart draws one dot per point of each model: no small dot over another dot of its model", async ({
+  page,
+}) => {
   await page.goto(LISTING);
-  const centres = await page
-    .locator(".chart circle.dot")
-    .evaluateAll((dots) => dots.map((d) => `${d.getAttribute("cx")},${d.getAttribute("cy")}`));
-  expect(centres.length).toBeGreaterThan(0);
-  expect(new Set(centres).size).toBe(centres.length);
+  const dots = await page.locator(".chart circle.dot").evaluateAll((circles) =>
+    circles.map((d) => ({
+      model: d.getAttribute("data-m"),
+      centre: `${d.getAttribute("cx")},${d.getAttribute("cy")}`,
+    })),
+  );
+  expect(dots.length).toBeGreaterThan(0);
+  // Every dot names its model; two models may share a point, one model's dots never do.
+  for (const dot of dots) expect(dot.model).toMatch(/^[a-z0-9-]+$/);
+  const perModel = dots.map((d) => `${d.model} ${d.centre}`);
+  expect(new Set(perModel).size).toBe(perModel.length);
 });
