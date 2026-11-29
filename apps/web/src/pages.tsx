@@ -391,8 +391,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                       : ""}
                   </span>
                 </th>
-                <td data-sort-value={fabricGrade(b) || (b.fabricAsNamed ?? formatFabric(b.fabric))}>
-                  {fabricGrade(b) || (b.fabricAsNamed ?? formatFabric(b.fabric))}
+                <td data-sort-value={fabricGrade(b) || formatFabric(b.fabric)}>
+                  {fabricGrade(b) || formatFabric(b.fabric)}
                 </td>
                 <td class="num" data-sort-value={String(b.capacityLitres)}>
                   <Litres l={b.capacityLitres} />

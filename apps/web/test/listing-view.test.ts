@@ -7,6 +7,8 @@ import {
   defaultBuild,
   externalHref,
   fabricGrade,
+  fabricGrades,
+  fabricNotePath,
   formatCm,
   formatDate,
   formatLaptop,
@@ -121,6 +123,17 @@ describe("support lines", () => {
     expect(fabricGrade(shell("ULTRA 400X", "ULTRA 200X"))).toBe("ULTRA 400X · ULTRA 200X");
     expect(fabricGrade(shell("ULTRA 400TX", "ULTRA 400TX"))).toBe("ULTRA 400TX");
     expect(fabricGrade(shell())).toBe("");
+    expect(fabricGrades(shell("ULTRA 400X", "ULTRA 200X", "ULTRA 400X"))).toEqual(["ULTRA 400X", "ULTRA 200X"]);
+  });
+
+  it("links a grade to the fabric note that covers it, and leaves any other grade unlinked", () => {
+    for (const style of ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "Ultra 400TX"]) {
+      expect(fabricNotePath(style), style).toBe("/fabrics/ultra");
+    }
+    expect(fabricNotePath("ALUULA Graflyte")).toBe("/fabrics/graflyte");
+    for (const style of ["Example Laminate", "Ultrasuede", "X-Pac VX21", ""]) {
+      expect(fabricNotePath(style), style).toBeUndefined();
+    }
   });
 
   it("joins how many reviews agree with the build note, leaving out a missing note", () => {

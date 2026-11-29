@@ -181,8 +181,8 @@ describe("ListingPage", () => {
         "H × W × D",
         "46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide",
         "Fabric",
-        // The grade first, then the maker's wording as the tile's secondary line.
-        "ULTRA 200XExample ULTRA 200X shell",
+        // The build's grade; the maker's wording for it is not shown.
+        "ULTRA 200X",
         "Opening",
         "Clamshell",
         "Laptop",

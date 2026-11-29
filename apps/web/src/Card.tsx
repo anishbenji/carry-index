@@ -8,7 +8,8 @@ import {
   cardKeys,
   defaultBuild,
   externalHref,
-  fabricGrade,
+  fabricGrades,
+  fabricNotePath,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -241,7 +242,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
 
 function Specs(props: { build: PublicBuild }) {
   const b = props.build;
-  const grade = fabricGrade(b);
+  const grades = fabricGrades(b);
   return (
     <dl class="specs">
       <div>
@@ -291,13 +292,22 @@ function Specs(props: { build: PublicBuild }) {
           </div>
         )}
       </Show>
-      {/* The fabric, named once on the card: the exact fabric and grade first, the maker's own words under it. */}
-      <Show when={grade !== "" || b.fabricAsNamed}>
+      {/* The fabric, named once on the card: the build's exact fabric and grade, each linked to its fabric note. The
+          maker's own wording stays in the data; the fabric notes say who makes what. */}
+      <Show when={grades.length > 0}>
         <div class="w2">
           <dt>Fabric</dt>
           <dd>
-            {grade !== "" ? grade : b.fabricAsNamed}
-            <Show when={grade !== "" && b.fabricAsNamed}>{(named) => <span class="sub">{named()}</span>}</Show>
+            <For each={grades}>
+              {(grade, i) => (
+                <>
+                  {i() > 0 ? " · " : ""}
+                  <Show when={fabricNotePath(grade)} fallback={grade}>
+                    {(href) => <a href={href()}>{grade}</a>}
+                  </Show>
+                </>
+              )}
+            </For>
           </dd>
         </div>
       </Show>

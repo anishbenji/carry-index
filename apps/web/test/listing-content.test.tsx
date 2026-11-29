@@ -221,15 +221,13 @@ describe("a multi-build card", () => {
       const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
         [...pane.querySelectorAll(".specs > div")].find((cell) => text(cell.querySelector("dt")) === "Fabric"),
       );
-      // Each build's own grade first, the maker's wording under it as a secondary line.
-      expect(fabricTiles.map((tile) => text(tile?.querySelector("dd")))).toEqual([
-        "ULTRA 200XExample ULTRA 200X shell",
-        "ULTRA 400XExample ULTRA 400X shell",
+      // Each build's own grade, linked to its fabric note; the maker's wording is not shown.
+      expect(fabricTiles.map((tile) => text(tile?.querySelector("dd")))).toEqual(["ULTRA 200X", "ULTRA 400X"]);
+      expect(fabricTiles.map((tile) => tile?.querySelector("dd a")?.getAttribute("href"))).toEqual([
+        "/fabrics/ultra",
+        "/fabrics/ultra",
       ]);
-      expect(fabricTiles.map((tile) => text(tile?.querySelector("dd .sub")))).toEqual([
-        "Example ULTRA 200X shell",
-        "Example ULTRA 400X shell",
-      ]);
+      expect(text(card(root, "example-pack-30l"))).not.toContain("Example ULTRA 200X shell");
     });
   });
 });
@@ -246,7 +244,7 @@ describe("a single-build card with missing fields", () => {
         "Weight",
         "Grams / litreLitres / pound",
         "H × W × D",
-        // The grade from the listed shell fabric, with no secondary line: this build has no maker's wording.
+        // The grade from the listed shell fabric.
         "Fabric",
         "Source",
       ]);
@@ -254,8 +252,9 @@ describe("a single-build card with missing fields", () => {
       const fabric = [...(c?.querySelectorAll(".specs > div") ?? [])].find(
         (cell) => text(cell.querySelector("dt")) === "Fabric",
       );
+      // A grade with no fabric note of its own is plain text.
       expect(text(fabric?.querySelector("dd"))).toBe("Example Laminate");
-      expect(fabric?.querySelector(".sub")).toBeNull();
+      expect(fabric?.querySelector("a")).toBeNull();
       expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
         "950 g converted from the maker's pounds unverified",
       );

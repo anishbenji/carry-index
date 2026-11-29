@@ -143,10 +143,12 @@ fabric family notes) is in `src/pages.tsx`.
   1,240 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
   are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
-  `shellFabrics` in order (`fabricGrade` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
-  shell in two), with the maker's own wording (`fabricAsNamed`) under it as a secondary line. On a multi-build card
-  the tile follows the build switch. The drawing's caption says only what the drawing is ("Sketch · to scale"), and
-  the comparison table's Fabric column shows the same grade for each build.
+  `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
+  shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,
+  Graflyte to `/fabrics/graflyte`). The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
+  the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
+  says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
+  for each build.
 - Type (ADR-0050): Archivo, one self-hosted variable font. Titles are its widest, heaviest cut (width 125, weight
   850), subtitles its condensed cut (width 72, weight 300), card and fabric titles width 112, text and labels the
   normal width. Small labels are one size (11 px, uppercase, tracked) everywhere.

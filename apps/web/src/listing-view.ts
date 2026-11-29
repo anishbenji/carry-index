@@ -1,4 +1,5 @@
 import type { PublicBuild, PublicCatalogue, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+import { fabricPath } from "./content-routes.ts";
 
 /** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];
@@ -103,12 +104,24 @@ export function externalHref(url: string): string {
   return parsed.href;
 }
 
-/**
- * A build's exact fabric and grade, from its listed shell fabrics in order ("ULTRA 400X", or "ULTRA 400X · ULTRA 200X"
- * for a shell in two); each style once. Empty when the build lists none.
- */
+/** A build's exact fabrics and grades, from its listed shell fabrics in order, each style once ("ULTRA 400X"). */
+export function fabricGrades(build: Pick<PublicBuild, "shellFabrics">): string[] {
+  return [...new Set(build.shellFabrics.map((fabric) => fabric.style))];
+}
+
+/** The grades as one string ("ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a shell in two); empty when none is listed. */
 export function fabricGrade(build: Pick<PublicBuild, "shellFabrics">): string {
-  return [...new Set(build.shellFabrics.map((fabric) => fabric.style))].join(" · ");
+  return fabricGrades(build).join(" · ");
+}
+
+/**
+ * The fabric note that covers a grade: every ULTRA style is on `/fabrics/ultra`, Graflyte on `/fabrics/graflyte`. A
+ * grade with no note of its own has none, and is shown as plain text.
+ */
+export function fabricNotePath(style: string): string | undefined {
+  if (/^ultra\b/i.test(style)) return fabricPath("ultra");
+  if (/\bgraflyte\b/i.test(style)) return fabricPath("graflyte");
+  return undefined;
 }
 
 /** The small line under a claim: how many reviews agree, and which build they covered when not this one. */
