@@ -372,7 +372,8 @@ function buildOf(
   }
   const dims = variant.dims_cm ?? undefined;
   // A value is shown with the latest check that covers it; one that no check from a public source covers is left
-  // out (made-in, opening, laptop) or shown without a source (weight, price, dimensions), and reported either way.
+  // out (made-in, opening, laptop) or shown without a source (weight, dimensions), and reported either way. A price
+  // follows the stricter rule in `listPriceCheck`: withheld unless its newest check is a maker or retailer page.
   const sourced = (field: string, present: boolean) => {
     if (!present) return undefined;
     const check = ctx.checkFor(variant, field, where);
