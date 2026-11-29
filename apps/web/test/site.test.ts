@@ -1,7 +1,15 @@
 import { createHash } from "node:crypto";
 import { brotliCompressSync, constants } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { assembleSite, cataloguePath, documentHtml, listingOnlySelectors, sitePages } from "../build/site.ts";
+import {
+  assembleSite,
+  cataloguePath,
+  documentHtml,
+  listingOnlySelectors,
+  needsNoteExtras,
+  sitePages,
+  withoutNoteExtras,
+} from "../build/site.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -74,6 +82,71 @@ describe("documentHtml", () => {
     for (const css of ["a{}</style><script>x()</script>", 'a::after{content:"</STYLE"}']) {
       expect(() => documentHtml({ title: "t", description: "d", body: "", css })).toThrow(/style/);
     }
+  });
+});
+
+describe("the note extras (rules only some fabric notes use)", () => {
+  const EXTRAS =
+    "@supports (--note-extras:1){.glance{display:grid}@media (min-width:1px){.figs{gap:1rem}}.note{margin:0}}";
+
+  it("strips the marked block, nested rules included, and leaves a sheet without one unchanged", () => {
+    expect(withoutNoteExtras(`a{color:red}${EXTRAS}b{margin:0}`)).toBe("a{color:red}b{margin:0}");
+    expect(withoutNoteExtras(`a{color:red}@supports (--note-extras: 1) {.glance{display:grid}}`)).toBe("a{color:red}");
+    expect(withoutNoteExtras("a{color:red}@supports (display:grid){b{margin:0}}")).toBe(
+      "a{color:red}@supports (display:grid){b{margin:0}}",
+    );
+    expect(() => withoutNoteExtras("a{}@supports (--note-extras:1){.glance{display:grid}")).toThrow(/note extras/);
+  });
+
+  it.each([
+    '<dl class="glance"><div></div></dl>',
+    '<blockquote class="note">x</blockquote>',
+    '<div class="figs"><figure></figure></div>',
+    "<figure><img></figure>",
+    "<p>Set <code>x</code></p>",
+    '<p class="lede note wide">x</p>',
+  ])("a page with %s needs them", (body) => {
+    expect(needsNoteExtras(body)).toBe(true);
+  });
+
+  it.each([
+    '<header class="hero"><h1>x</h1></header><table><tr><td class="num">1</td></tr></table>',
+    '<ul class="note-links"><li>x</li></ul>',
+    '<p class="footnote">figures and codes in words</p>',
+    '<nav class="pager"><a class="next">x</a></nav>',
+  ])("a page with %s does not", (body) => {
+    expect(needsNoteExtras(body)).toBe(false);
+  });
+
+  it("gives each page the smaller sheet unless it uses the extras, and lists every sheet used in the policy", () => {
+    const css = `p{margin:0}${EXTRAS}`;
+    const listingCss = `p{margin:0}${EXTRAS}.card{margin:1px}`;
+    const render = (page: StaticPage) =>
+      page.kind === "notFound" ? '<main><dl class="glance"></dl></main>' : `<main>${page.kind}</main>`;
+    const plain = { file: "about.html", title: "t", description: "d", page: { kind: "notFound" } as StaticPage };
+    const pages = [...sitePages(CATALOGUE), plain];
+    const seen = new Map<string, number>();
+    const site = assembleSite({
+      pages,
+      // The 404 page stands in for a fabric note with an at-a-glance box; "about.html" is a second plain page.
+      renderBody: (page) => {
+        const n = (seen.get(page.kind) ?? 0) + 1;
+        seen.set(page.kind, n);
+        return page.kind === "notFound" && n === 2 ? "<main>plain</main>" : render(page);
+      },
+      css,
+      listingCss,
+      headers: HEADERS,
+    });
+    const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1];
+    expect(styleOf("404.html")).toBe(css);
+    expect(styleOf("about.html")).toBe("p{margin:0}");
+    // The listing and bag pages never use the extras: their sheet loses the block too.
+    expect(styleOf("uhmwpe-backpacks.html")).toBe("p{margin:0}.card{margin:1px}");
+    expect(styleOf("bags/test-bag-20l.html")).toBe("p{margin:0}.card{margin:1px}");
+    expect(site.policy).toContain(
+      `style-src ${[hash(css), hash("p{margin:0}"), hash("p{margin:0}.card{margin:1px}")].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join(" ")}`,
+    );
   });
 });
 

@@ -93,6 +93,12 @@ tbody tr[hidden] {
   padding: 0;
   border: 0;
 }
+/* A pressed toggle (the units switch, the class chips) is filled. */
+.control-group button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
 /* The units switch: two parts of one pill (they may still wrap, at 200% text on the narrowest phone). */
 .seg {
   gap: 0;

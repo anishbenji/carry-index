@@ -150,6 +150,34 @@ const rulesOf = (css: string): string[] =>
     .filter((parts) => parts.length === 2 && (parts[0] ?? "").trim() !== "" && !(parts[0] ?? "").trim().startsWith("@"))
     .map(([selector = "", declarations = ""]) => `${selector.trim()}{${declarations.trim()}`);
 
+/**
+ * The rules only some fabric notes use (the at-a-glance box, figures, code and notes) sit in the shared sheet inside
+ * `@supports (--note-extras: 1) { … }`, a condition every browser passes (`src/notes.css`). The build strips that block
+ * from the sheet of every page that uses none of them, so the fabric notes hub, about, sources, 404, listing and bag
+ * pages do not carry it (the hub was within 15 bytes of its 14 kB budget). Returns the sheet without the block, or the
+ * sheet as it is when it has none; throws on a block that does not close.
+ */
+export function withoutNoteExtras(css: string): string {
+  const open = /@supports\s*\(\s*--note-extras\s*:\s*1\s*\)\s*\{/.exec(css);
+  if (!open) return css;
+  let depth = 1;
+  let at = open.index + open[0].length;
+  for (; at < css.length && depth > 0; at++) {
+    if (css[at] === "{") depth++;
+    else if (css[at] === "}") depth--;
+  }
+  if (depth !== 0) throw new Error("the stylesheet's note extras block does not close");
+  return withoutNoteExtras(css.slice(0, open.index) + css.slice(at));
+}
+
+/**
+ * Whether a page's body uses any of the note extras: an element they style (`figure`, `code`) or one of their classes
+ * (`glance`, `note`, `figs`). `src/notes.css` lists the same names beside the block.
+ */
+export function needsNoteExtras(body: string): boolean {
+  return /<(?:figure|code)[\s>]|\sclass="(?:[^"]*\s)?(?:glance|note|figs)(?:\s[^"]*)?"/.test(body);
+}
+
 export interface ListingSelector {
   selector: string;
   classes: string[];
@@ -209,8 +237,13 @@ export function assembleSite(options: {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
     }
   }
+  // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), and the
+  // listing sheet without them (the listing and bag pages never use them). The budget above is on the whole sheets.
+  const lite = withoutNoteExtras(options.css);
+  const listingCss = options.listingCss === undefined ? undefined : withoutNoteExtras(options.listingCss);
+  const given = [options.css, lite, ...(listingCss === undefined ? [] : [listingCss])];
   const site = {
-    styles: [...new Set(sheets.map(sha256))].sort(byCodeUnit),
+    styles: [...new Set(given.map(sha256))].sort(byCodeUnit),
     scripts: options.inlineScript === undefined ? [] : [sha256(options.inlineScript)],
   };
   const used = new Set<string>();
@@ -224,7 +257,7 @@ export function assembleSite(options: {
     const docOptions: Parameters<typeof documentHtml>[0] = {
       ...spec,
       body,
-      css: listing && options.listingCss !== undefined ? options.listingCss : options.css,
+      css: listing && listingCss !== undefined ? listingCss : needsNoteExtras(body) ? options.css : lite,
     };
     if (options.inlineScript !== undefined) docOptions.inlineScript = options.inlineScript;
     if (options.scriptSrc !== undefined) docOptions.scriptSrc = options.scriptSrc;

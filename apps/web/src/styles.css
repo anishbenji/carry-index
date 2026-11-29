@@ -226,11 +226,6 @@ select:focus-visible,
   color: var(--ink);
   border-color: var(--ink-soft);
 }
-.controls button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
-}
 /* Wide enough for its longest label, so the header does not move as it cycles. */
 .theme {
   min-width: 7.75rem;
