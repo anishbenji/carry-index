@@ -84,19 +84,14 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string }) {
   );
 }
 
-/** A drawing as an `<img>`, its height to the listing's one scale (`pxPerMm` of the bag's published height). */
+/**
+ * A drawing as an `<img>`, its height to the listing's one scale (`pxPerMm` of the bag's published height), times the
+ * view's body correction where it has one (`bodyScale`), so every view's body is drawn the same height.
+ */
 function View(props: { drawing: Drawing; heightPx: number; alt: string }) {
-  const width = Math.round((props.heightPx * props.drawing.width) / props.drawing.height);
-  return (
-    <img
-      src={props.drawing.src}
-      width={width}
-      height={props.heightPx}
-      alt={props.alt}
-      loading="lazy"
-      decoding="async"
-    />
-  );
+  const height = Math.round(props.heightPx * (props.drawing.scale ?? 1));
+  const width = Math.round((height * props.drawing.width) / props.drawing.height);
+  return <img src={props.drawing.src} width={width} height={height} alt={props.alt} loading="lazy" decoding="async" />;
 }
 
 /** A dimension's value for each build that has one, one label when every build agrees. */
@@ -119,9 +114,28 @@ function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: 
 }
 
 /**
+ * A rule's label, laid over a hidden strut `strutPx` long when one is given (the height rule), else on its own. The
+ * strut sets the line's length (the CSP allows no inline style), so a front view drawn taller by its body correction
+ * does not stretch the published height's line.
+ */
+function RuleBody(props: { strutPx: number | undefined; children: JSX.Element }) {
+  return (
+    <Show when={props.strutPx} fallback={props.children}>
+      {(px) => (
+        <span>
+          <span>{props.children}</span>
+          <svg width="1" height={px()} aria-hidden="true" />
+        </span>
+      )}
+    </Show>
+  );
+}
+
+/**
  * One dimension's rule on the drawing (`dh` the height beside the front view, `dw` a width or depth below a view).
  * When every build has a size, one rule whose label follows the build switch (`DimLabel`); when only some do, a rule
  * per build that has one, marked with its pane (`data-bp`), so a chosen build without a size shows no rule at all.
+ * `strutPx` gives the rule a fixed length (`RuleBody`).
  */
 function DimRule(props: {
   builds: readonly PublicBuild[];
@@ -129,6 +143,7 @@ function DimRule(props: {
   dim: "height" | "width" | "depth";
   kind: "dh" | "dw";
   suffix?: string;
+  strutPx?: number;
 }) {
   return (
     <Show
@@ -139,8 +154,10 @@ function DimRule(props: {
             <Show when={build.dimensionsMm}>
               {(dims) => (
                 <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())}>
-                  <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
-                  {props.suffix}
+                  <RuleBody strutPx={props.strutPx}>
+                    <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
+                    {props.suffix}
+                  </RuleBody>
                 </span>
               )}
             </Show>
@@ -149,8 +166,10 @@ function DimRule(props: {
       }
     >
       <span class={`dim ${props.kind}`}>
-        <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} />
-        {props.suffix}
+        <RuleBody strutPx={props.strutPx}>
+          <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} />
+          {props.suffix}
+        </RuleBody>
       </span>
     </Show>
   );
@@ -175,7 +194,7 @@ function DrawingPanel(props: {
             <div class="dviews v-fs">
               <div class="vw">
                 <div class="im">
-                  <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" />
+                  <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" strutPx={heightPx} />
                   <View
                     drawing={drawing().front}
                     heightPx={heightPx}

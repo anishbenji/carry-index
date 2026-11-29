@@ -143,9 +143,9 @@ fabric family notes) is in `src/pages.tsx`.
   shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
   switch's rules are written by the build for every build a model may have (20, the schema's limit;
   `src/build-switch.ts`) and appended to the listing stylesheet before it is inlined and hashed. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
-  drawn by its published height, with height, width and depth lines from the card's builds. When only some of a
-  card's builds have a size, each of those has its own lines, marked with its pane, so a chosen build with no size
-  shows none.
+  drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
+  from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
+  with its pane, so a chosen build with no size shows none.
 - The chart marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
   signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
   other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
@@ -224,6 +224,19 @@ output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, 
 is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
+
+Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
+hanging below the base), so the bag's body can take a different share of each view's height. `BODY_BOXES` in
+`src/drawings.ts` records, in each drawing's own units, where the body sits in the views that differ from the side
+view by 2 % or more (measured 29 Nov 2026, brief 36), with the side view's box and the viewBox height each was
+measured on. `bodyScale` turns them into a factor, (side body share) / (view body share), which the build stores on
+the view (`scale`) and the card and bag page multiply its drawn height by, so every view's body is drawn the same
+height; a view without a box is drawn as before. A box measured on a viewBox of another height, upside down or outside
+its viewBox stops the build, so a redrawn view must be measured again. The drawing files are not changed. The card's
+height line is as long as the published height whatever the front view's factor: a hidden `<svg>` strut of that
+height sets it (the CSP allows no inline style). On the bag page both sketches are 200 px high times their factor, and
+on a narrow page they shrink by the same share instead of one being capped alone. The ¾ views are not corrected
+(drawn in perspective, their body height cannot be compared), nor the Superlite back (its hip belt hides the base).
 
 ## Fabric notes
 

@@ -12,7 +12,7 @@ import {
   GLOSSARY_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
-import type { DrawingSet } from "./drawings.ts";
+import type { Drawing, DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { formatFabric } from "./format.ts";
 import {
@@ -102,9 +102,20 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
 
 const fabricsOf = (model: CatalogueModel): string => modelSummary(model).fabrics.map(formatFabric).join(", ");
 
+/** A bag page sketch's height in CSS pixels, before a view's body correction. */
+const SKETCH_PX = 200;
+
+/** A bag page sketch's `width` and `height`: `SKETCH_PX` times the view's body correction, at its own aspect ratio. */
+const sketchSize = (drawing: Drawing): { width: number; height: number } => {
+  const height = Math.round(SKETCH_PX * (drawing.scale ?? 1));
+  return { width: Math.round((height * drawing.width) / drawing.height), height };
+};
+
 /**
- * The front and side line-art sketches, side by side at one height. `lazy` for the listing's cards, below the fold;
- * a bag page's sketch is its largest element on a phone (LCP), so it loads at once, the front view first.
+ * The front and side line-art sketches, side by side at one height (each view's body the same height, `sketchSize`;
+ * where the page is too narrow both shrink by the same share, so they stay to one scale). `lazy` for the listing's
+ * cards, below the fold; a bag page's sketch is its largest element on a phone (LCP), so it loads at once, the front
+ * view first.
  */
 function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined; lazy: boolean }) {
   return (
@@ -114,8 +125,7 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined;
           <div class="views">
             <img
               src={drawing().front.src}
-              width={drawing().front.width}
-              height={drawing().front.height}
+              {...sketchSize(drawing().front)}
               alt={`Line-art sketch of the ${props.model.name}, front view`}
               loading={props.lazy ? "lazy" : undefined}
               fetchpriority={props.lazy ? undefined : "high"}
@@ -123,8 +133,7 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined;
             />
             <img
               src={drawing().side.src}
-              width={drawing().side.width}
-              height={drawing().side.height}
+              {...sketchSize(drawing().side)}
               alt={`Line-art sketch of the ${props.model.name}, side view`}
               loading={props.lazy ? "lazy" : undefined}
               decoding="async"

@@ -1,7 +1,7 @@
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import type { DrawingSet } from "../src/drawings.ts";
-import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
+import type { BodyBox, DrawingSet, View } from "../src/drawings.ts";
+import { BODY_BOXES, bodyScale, DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
 export const MAX_DRAWING_BYTES = 1_000_000;
@@ -600,12 +600,14 @@ export function readSvgFile(
  * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
  * slug) and the cleaned files to emit, keyed by their site path. A view the catalogue does not list, a refused one
  * included, is never read, emitted or handed to a card, even when its file is on disk; a model without both an
- * approved front and side view gets no set and no files (35 r8). Throws, naming the file, on an approved drawing
- * that is missing or unusable.
+ * approved front and side view gets no set and no files (35 r8). Each view gets its body correction (`bodyScale` of
+ * `bodyBoxes`, `BODY_BOXES` unless a test passes others) where it has one. Throws, naming the file, on an approved
+ * drawing that is missing or unusable, or whose body box does not fit it.
  */
 export function loadDrawings(
   repo: string,
   models: readonly { slug: string; drawings: readonly { view: string; file: string }[] }[],
+  bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -639,6 +641,19 @@ export function loadDrawings(
       files.set(file, text);
     }
     if (set.front && set.side) {
+      // The body correction (`BODY_BOXES`), set only on a view it changes.
+      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+        const drawing = set[view];
+        if (!drawing) continue;
+        let scale: number;
+        try {
+          scale = bodyScale(bodyBoxes[code], view, drawing.height, set.side.height);
+        } catch (error) {
+          // The file and the reason only, as for a read error above: no cause chain in a public build log.
+          throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        if (scale !== 1) drawing.scale = scale;
+      }
       sets[slug] = {
         front: set.front,
         side: set.side,

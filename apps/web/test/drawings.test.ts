@@ -13,7 +13,7 @@ import {
   relativePathData,
   viewBoxSize,
 } from "../build/drawings.ts";
-import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
+import { BODY_BOXES, bodyScale, DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
@@ -548,14 +548,15 @@ describe("loadDrawings without the extra views", () => {
           writeFileSync(join(repo, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
         }
       }
-      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`));
+      // These synthetic drawings are not the ones `BODY_BOXES` was measured on, so none is corrected here.
+      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`), {});
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
       for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
       const [code] = Object.values(DRAWINGS);
       // The catalogue approved the side view when it was on disk; its file gone, the build stops.
       const approved = approvals(`${repo}/`);
       rmSync(join(repo, drawingFile(code ?? "", "side")));
-      expect(() => loadDrawings(repo, approved)).toThrow(/side/);
+      expect(() => loadDrawings(repo, approved, {})).toThrow(/side/);
     } finally {
       rmSync(repo, { recursive: true, force: true });
     }
@@ -578,6 +579,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+  // These synthetic drawings are not the ones `BODY_BOXES` was measured on, so the tests pass no body boxes.
 
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     // The build passes every approved bag to loadDrawings at once: each slug must get its own code's four views, so a
@@ -601,7 +603,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])));
+      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])), {});
       const back = drawingFile(code, "back");
       expect(files.has(back)).toBe(false);
       expect(sources).not.toContain(`${repo}${back}`);
@@ -617,7 +619,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("gives a model with a refused front or side view no drawing set and emits none of its files", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])));
+      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])), {});
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
     } finally {
@@ -631,6 +633,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const { sets, files } = loadDrawings(
         repo,
         approvals(repo).filter((model) => model.slug !== slug),
+        {},
       );
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
@@ -1098,5 +1101,77 @@ describe("cleanFigure", () => {
     ],
   ])("refuses %s", (_case, svg, error) => {
     expect(() => cleanFigure(svg)).toThrow(error);
+  });
+});
+
+describe("bodyScale: one body height across a bag's views", () => {
+  it("scales a view so its body, as a share of the drawn height, matches the side view's", () => {
+    // Side: body 100 of 1000 units high; front: body 120 of 1000. The front is drawn 100/120 of the shared height.
+    const boxes = { side: [450, 550, 1000], front: [440, 560, 1000] } as const;
+    expect(bodyScale(boxes, "front", 1000, 1000)).toBeCloseTo(100 / 120, 10);
+    // A taller viewBox holding the same share needs no correction.
+    expect(bodyScale({ side: [0, 500, 1000], back: [0, 600, 1200] }, "back", 1200, 1000)).toBe(1);
+  });
+
+  it("leaves a view without a body box, a set without boxes, and the side view itself at 1", () => {
+    expect(bodyScale({ side: [10, 90, 100] }, "back", 100, 100)).toBe(1);
+    expect(bodyScale(undefined, "front", 100, 100)).toBe(1);
+    expect(bodyScale({ side: [10, 90, 100], front: [5, 85, 100] }, "side", 100, 100)).toBe(1);
+  });
+
+  it("refuses a box outside its viewBox, upside down, measured on another drawing, or with no side box", () => {
+    expect(() => bodyScale({ side: [10, 90, 100], front: [10, 120, 100] }, "front", 100, 100)).toThrow(/front/);
+    expect(() => bodyScale({ side: [10, 90, 100], front: [60, 40, 100] }, "front", 100, 100)).toThrow(/front/);
+    expect(() => bodyScale({ side: [-1, 90, 100], front: [10, 90, 100] }, "front", 100, 100)).toThrow(/side/);
+    expect(() => bodyScale({ front: [10, 90, 100] }, "front", 100, 100)).toThrow(/side/);
+    // The owner redraws the front: its viewBox is now 110 high, so the old box no longer says where the body is.
+    expect(() => bodyScale({ side: [10, 90, 100], front: [10, 90, 100] }, "front", 110, 100)).toThrow(
+      /front.*measure it again/,
+    );
+    expect(() => bodyScale({ side: [10, 90, 100], front: [10, 90, 100] }, "front", 100, 95)).toThrow(/side/);
+  });
+
+  it("records boxes only for mapped drawing sets, each with the side view's box", () => {
+    const codes = new Set(Object.values(DRAWINGS));
+    for (const [code, boxes] of Object.entries(BODY_BOXES)) {
+      expect(codes.has(code), code).toBe(true);
+      expect(boxes.side, code).toBeDefined();
+      expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
+    }
+  });
+});
+
+describe("loadDrawings: body corrections", () => {
+  it("stops on a body box measured on another drawing, naming the file", () => {
+    expect(() =>
+      loadDrawings(REPO, approvals(REPO), { ct21p: { side: [64.5, 839.5, 873], front: [79, 885.5, 900] } }),
+    ).toThrow(/ct21p-sketch-front\.svg: .*measure it again/);
+  });
+
+  it("gives a corrected view its factor and leaves every other view without one", () => {
+    const { sets } = loadDrawings(REPO, approvals(REPO));
+    for (const [slug, code] of Object.entries(DRAWINGS)) {
+      const set = sets[slug];
+      if (!set) throw new Error(`no set for ${slug}`);
+      for (const view of ["front", "side", "back", "iso"] as const) {
+        const drawing = set[view];
+        if (!drawing) continue;
+        const expected = bodyScale(BODY_BOXES[code], view, drawing.height, set.side.height);
+        expect(drawing.scale, `${code} ${view}`).toBe(expected === 1 ? undefined : expected);
+      }
+    }
+    const [ct21p, edx] = [sets["ctactical-ct21-plus"], sets["matador-edx"]];
+    if (!ct21p || !edx) throw new Error("the CT21 Plus or the EDX has no drawing set");
+    // The owner's report: the CT21 Plus front body is drawn about 0.8 % shorter than its side body.
+    expect(ct21p.front.scale).toBeGreaterThan(1.005);
+    expect(ct21p.front.scale).toBeLessThan(1.02);
+    expect(ct21p.side.scale).toBeUndefined();
+    // The Matador EDX's three views already agree: no factor anywhere.
+    expect([edx.front.scale, edx.side.scale, edx.back?.scale, edx.iso?.scale]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 });
