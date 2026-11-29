@@ -8,6 +8,7 @@ import {
   cardKeys,
   defaultBuild,
   externalHref,
+  fabricGrade,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -126,7 +127,6 @@ function DrawingPanel(props: {
   const first = props.builds[0] as PublicBuild;
   // The listing's one scale: a bag's published height, so a smaller drawing really is a smaller bag.
   const heightPx = Math.round((first.dimensionsMm?.height ?? 0) * props.pxPerMm) || 200;
-  const styles = [...new Set(props.builds.flatMap((b) => b.shellFabrics.map((f) => f.style)))].join(", ");
   const dims = first.dimensionsMm !== null;
   return (
     <figure class="draw">
@@ -192,10 +192,8 @@ function DrawingPanel(props: {
         )}
       </Show>
       <figcaption class="fig-cap">
-        <span>{props.drawing ? "Line-art sketch · published height" : "Drawing to follow"}</span>
-        <Show when={styles !== ""}>
-          <span>{styles}</span>
-        </Show>
+        {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
+        <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch · not to scale") : "Drawing to follow"}</span>
         <Show when={props.drawing?.back && props.drawing.iso}>
           <label class="pill vsw">
             <input type="checkbox" /> Back &amp; ¾ views
@@ -243,6 +241,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
 
 function Specs(props: { build: PublicBuild }) {
   const b = props.build;
+  const grade = fabricGrade(b);
   return (
     <dl class="specs">
       <div>
@@ -292,13 +291,15 @@ function Specs(props: { build: PublicBuild }) {
           </div>
         )}
       </Show>
-      <Show when={b.fabricAsNamed}>
-        {(fabric) => (
-          <div class="w2">
-            <dt>Fabric</dt>
-            <dd>{fabric()}</dd>
-          </div>
-        )}
+      {/* The fabric, named once on the card: the exact fabric and grade first, the maker's own words under it. */}
+      <Show when={grade !== "" || b.fabricAsNamed}>
+        <div class="w2">
+          <dt>Fabric</dt>
+          <dd>
+            {grade !== "" ? grade : b.fabricAsNamed}
+            <Show when={grade !== "" && b.fabricAsNamed}>{(named) => <span class="sub">{named()}</span>}</Show>
+          </dd>
+        </div>
       </Show>
       <Show when={b.opening}>
         {(opening) => (
@@ -369,7 +370,7 @@ function Glance(props: { build: PublicBuild }) {
       </p>
       <Show when={b.rank}>{(rank) => <p class="gl-rank">{rank().weight.line}</p>}</Show>
       <Show when={b.otherBuilds.length > 0}>
-        <p class="gl-k">Against other builds of the same bag</p>
+        <p class="gl-k">Against its other builds</p>
         <For each={b.otherBuilds}>
           {(other) => (
             <p class="gl-o">

@@ -261,7 +261,12 @@ for (const by of ["the system setting", "the theme switch"] as const) {
       let dark = systemDark;
       if (by === "the theme switch") {
         dark = !systemDark;
-        await page.locator(`[data-theme-set="${dark ? "dark" : "light"}"]`).click();
+        // The header's one theme button cycles Auto, Light, Dark; the choice is kept from page to page.
+        const wanted = dark ? "dark" : "light";
+        for (let press = 0; press < 3; press++) {
+          if ((await page.evaluate(() => document.documentElement.dataset.theme)) === wanted) break;
+          await page.locator("[data-theme-cycle]").click();
+        }
         expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(dark ? "dark" : "light");
       }
       const background = await backgroundOf(page);

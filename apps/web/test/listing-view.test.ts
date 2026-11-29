@@ -6,6 +6,7 @@ import {
   countWords,
   defaultBuild,
   externalHref,
+  fabricGrade,
   formatCm,
   formatDate,
   formatLaptop,
@@ -114,6 +115,14 @@ describe("links", () => {
 });
 
 describe("support lines", () => {
+  it("names a build's exact fabric and grade from its listed shell fabrics, in order, each once", () => {
+    const shell = (...styles: string[]) => ({ shellFabrics: styles.map((style) => ({ style, family: "ULTRA X" })) });
+    expect(fabricGrade(shell("ULTRA 400X"))).toBe("ULTRA 400X");
+    expect(fabricGrade(shell("ULTRA 400X", "ULTRA 200X"))).toBe("ULTRA 400X · ULTRA 200X");
+    expect(fabricGrade(shell("ULTRA 400TX", "ULTRA 400TX"))).toBe("ULTRA 400TX");
+    expect(fabricGrade(shell())).toBe("");
+  });
+
   it("joins how many reviews agree with the build note, leaving out a missing note", () => {
     expect(supportLine({ support: "three reviews agree", buildNote: "Also from a review of the X build" })).toBe(
       "three reviews agree · Also from a review of the X build",

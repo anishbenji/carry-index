@@ -93,9 +93,8 @@ tbody tr[hidden] {
   padding: 0;
   border: 0;
 }
-/* The units switch: two parts of one pill. */
+/* The units switch: two parts of one pill (they may still wrap, at 200% text on the narrowest phone). */
 .seg {
-  flex-wrap: nowrap;
   gap: 0;
 }
 .seg button + button {
@@ -557,8 +556,9 @@ th[aria-sort="descending"] .sort-ind::after {
   gap: 0.125rem;
   font-size: 0.8125rem;
 }
-/* The build switch and the views switch: native inputs, drawn as pills. The input covers its pill (and a margin above
-   and below it, 44 px to the touch) and is transparent; the pill shows its state and its focus ring. */
+/* The build switch and the views switch: native inputs, drawn as pills. The input has no look of its own and covers
+   its pill exactly, so it takes the click and draws the focus ring in the pill's shape; the pill shows the state, and
+   a margin above and below it takes touches too (44 px in all). */
 .bsw {
   /* A fieldset is as wide as its content by default; at 200% text the build names must wrap instead. */
   min-width: 0;
@@ -593,23 +593,30 @@ th[aria-sort="descending"] .sort-ind::after {
   color: var(--ink);
   border-color: var(--ink-soft);
 }
-.pill input {
+.pill::before {
+  content: "";
   position: absolute;
   inset: -0.5rem 0;
-  width: 100%;
-  height: calc(100% + 1rem);
+}
+.pill input {
+  appearance: none;
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
   margin: 0;
-  opacity: 0;
+  border-radius: 999px;
   cursor: pointer;
+}
+.pill input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
 }
 .pill:has(input:checked) {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--sheet);
-}
-.pill:has(input:focus-visible) {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
 }
 .card-body {
   display: grid;
@@ -652,8 +659,9 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* The caption: what the drawing is and its fabric on one line, the views switch under them. */
 .fig-cap {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: baseline;
   gap: 0.5rem 0.75rem;
   margin-top: 1rem;
@@ -662,9 +670,13 @@ th[aria-sort="descending"] .sort-ind::after {
   font-weight: 600;
   letter-spacing: 0.06em;
 }
+.fig-cap::after {
+  content: "";
+  flex-basis: 100%;
+  order: 1;
+}
 .vsw {
-  grid-column: 1 / -1;
-  justify-self: start;
+  order: 2;
 }
 /* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
    rules are written by the build for every build a model may have (src/build-switch.ts) and appended to this sheet.
@@ -828,6 +840,9 @@ th[aria-sort="descending"] .sort-ind::after {
 .pros,
 .good {
   margin-top: 1.5rem;
+}
+.pc {
+  min-width: 0;
 }
 .pc.for h4 {
   color: var(--good);

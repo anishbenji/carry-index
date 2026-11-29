@@ -149,14 +149,14 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
-        "Against other builds of the same bag",
+        "Against its other builds",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
         "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
       ]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",
-        "Against other builds of the same bag",
+        "Against its other builds",
         "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
       ]);
     });
@@ -216,8 +216,20 @@ describe("a multi-build card", () => {
       const toggle = draw?.querySelector<HTMLInputElement>(".vsw input");
       expect(toggle?.type).toBe("checkbox");
       expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views");
-      expect(text(draw?.querySelector(".fig-cap span"))).toBe("Line-art sketch · published height");
-      expect(text(draw?.querySelector(".fig-cap span:nth-child(2)"))).toBe("ULTRA 200X, ULTRA 400X");
+      // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
+      expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
+      const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
+        [...pane.querySelectorAll(".specs > div")].find((cell) => text(cell.querySelector("dt")) === "Fabric"),
+      );
+      // Each build's own grade first, the maker's wording under it as a secondary line.
+      expect(fabricTiles.map((tile) => text(tile?.querySelector("dd")))).toEqual([
+        "ULTRA 200XExample ULTRA 200X shell",
+        "ULTRA 400XExample ULTRA 400X shell",
+      ]);
+      expect(fabricTiles.map((tile) => text(tile?.querySelector("dd .sub")))).toEqual([
+        "Example ULTRA 200X shell",
+        "Example ULTRA 400X shell",
+      ]);
     });
   });
 });
@@ -234,9 +246,16 @@ describe("a single-build card with missing fields", () => {
         "Weight",
         "Grams / litreLitres / pound",
         "H × W × D",
+        // The grade from the listed shell fabric, with no secondary line: this build has no maker's wording.
+        "Fabric",
         "Source",
       ]);
       for (const dd of c?.querySelectorAll(".specs dd") ?? []) expect(text(dd)).not.toBe("");
+      const fabric = [...(c?.querySelectorAll(".specs > div") ?? [])].find(
+        (cell) => text(cell.querySelector("dt")) === "Fabric",
+      );
+      expect(text(fabric?.querySelector("dd"))).toBe("Example Laminate");
+      expect(fabric?.querySelector(".sub")).toBeNull();
       expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
         "950 g converted from the maker's pounds unverified",
       );

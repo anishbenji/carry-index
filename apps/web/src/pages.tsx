@@ -21,6 +21,7 @@ import {
   cardKeys,
   classRanges,
   countWords,
+  fabricGrade,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -132,8 +133,8 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined;
         )}
       </Show>
       <figcaption class="fig-cap">
-        <span>{props.drawing ? "line-art sketch · front and side" : "drawing to follow"}</span>
-        <span>{fabricsOf(props.model)}</span>
+        {/* The fabric is in the spec grid beside the sketch, once. */}
+        <span>{props.drawing ? "Sketch · front and side" : "Drawing to follow"}</span>
       </figcaption>
     </figure>
   );
@@ -390,8 +391,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                       : ""}
                   </span>
                 </th>
-                <td data-sort-value={b.fabricAsNamed ?? formatFabric(b.fabric)}>
-                  {b.fabricAsNamed ?? formatFabric(b.fabric)}
+                <td data-sort-value={fabricGrade(b) || (b.fabricAsNamed ?? formatFabric(b.fabric))}>
+                  {fabricGrade(b) || (b.fabricAsNamed ?? formatFabric(b.fabric))}
                 </td>
                 <td class="num" data-sort-value={String(b.capacityLitres)}>
                   <Litres l={b.capacityLitres} />
@@ -679,8 +680,8 @@ export function ListingPage(props: {
           Full comparison table
         </h2>
         <p class="lede">
-          Green marks the best value in a column, red the weakest. Scroll sideways on a phone — the model column stays
-          put.
+          Green marks the best figure in each column, red the weakest. On a phone the table scrolls sideways and the
+          model column stays put.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
         <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls sideways">

@@ -103,6 +103,14 @@ export function externalHref(url: string): string {
   return parsed.href;
 }
 
+/**
+ * A build's exact fabric and grade, from its listed shell fabrics in order ("ULTRA 400X", or "ULTRA 400X · ULTRA 200X"
+ * for a shell in two); each style once. Empty when the build lists none.
+ */
+export function fabricGrade(build: Pick<PublicBuild, "shellFabrics">): string {
+  return [...new Set(build.shellFabrics.map((fabric) => fabric.style))].join(" · ");
+}
+
 /** The small line under a claim: how many reviews agree, and which build they covered when not this one. */
 export function supportLine(claim: Pick<PublicClaim, "support" | "buildNote">): string {
   return [claim.support, claim.buildNote].filter((part) => part !== null && part !== "").join(" · ");

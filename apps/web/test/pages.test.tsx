@@ -181,7 +181,8 @@ describe("ListingPage", () => {
         "H × W × D",
         "46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide",
         "Fabric",
-        "Example ULTRA 200X shell",
+        // The grade first, then the maker's wording as the tile's secondary line.
+        "ULTRA 200XExample ULTRA 200X shell",
         "Opening",
         "Clamshell",
         "Laptop",
@@ -258,7 +259,7 @@ describe("ListingPage", () => {
       expect(rows.map((tr) => [...tr.children].map(text))).toEqual([
         [
           "Example Pack 30L LightExample Maker · made in Testland · per Example Shop · 2 of 2 builds",
-          "Example ULTRA 200X shell",
+          "ULTRA 200X",
           "30 L",
           "812 g (best)",
           "27.1 g/L (best)",
@@ -269,7 +270,7 @@ describe("ListingPage", () => {
         // The fixture's Test Bag has no weight source: its weight is marked unverified.
         [
           "Test Bag 20LSecond Maker",
-          "X-Pac",
+          "Example Laminate",
           "20.5 L",
           "950 g unverified",
           "46.3 g/L (weakest)",
@@ -279,7 +280,7 @@ describe("ListingPage", () => {
         ],
         [
           "Example Pack 30L HeavyExample Maker · made in Testland · per Example Shop · 1 of 2 builds",
-          "Example ULTRA 400X shell",
+          "ULTRA 400X",
           "30 L",
           "1 234 g (weakest)",
           "41.1 g/L",
@@ -289,9 +290,9 @@ describe("ListingPage", () => {
         ],
       ]);
       expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-value")))).toEqual([
-        ["Example Pack 30L Light", "Example ULTRA 200X shell", "30", "812", "27.1", "199", "15.5", "Clamshell"],
-        ["Test Bag 20L", "X-Pac", "20.5", "950", "46.3", "150.5", "", ""],
-        ["Example Pack 30L Heavy", "Example ULTRA 400X shell", "30", "1234", "41.1", "249", "16", "Clamshell"],
+        ["Example Pack 30L Light", "ULTRA 200X", "30", "812", "27.1", "199", "15.5", "Clamshell"],
+        ["Test Bag 20L", "Example Laminate", "20.5", "950", "46.3", "150.5", "", ""],
+        ["Example Pack 30L Heavy", "ULTRA 400X", "30", "1234", "41.1", "249", "16", "Clamshell"],
       ]);
       expect(rows.map((tr) => tr.getAttribute("data-class"))).toEqual(["ultralight", "structured", "ultralight"]);
       expect(rows[1]?.children[5]?.className).toBe("num best");
