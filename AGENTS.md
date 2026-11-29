@@ -1,8 +1,11 @@
-# The Carry Index — notes for Claude
+# The Carry Index: notes for agents
 
 One public repository (`anishbenji/carry-index`) for two apps: **Carry Journal**, the public site
 (carryjournal.com), and **Kit Watch**, the private app (kit.carryjournal.com). "Carry Index" is the internal
 name only; never use it on the public site.
+
+This is the only instruction file for every agent (Claude Code, Codex, Antigravity). Do not add a `CLAUDE.md`,
+`GEMINI.md` or other model-specific file: Claude Code stops reading this file when a `CLAUDE.md` sits beside it.
 
 ## Start here
 

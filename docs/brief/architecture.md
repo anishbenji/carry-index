@@ -166,7 +166,7 @@ Run it the way the tscache director runs: one director thread holds the plan and
 
 - **Before code: grill.** The director's first task is a grilling session against this doc and the Solid 2 docs (`v2.solidjs.com/llms-full.txt`, plus the `solid-2.0` skill shipped in `node_modules/solid-js/skills/`). It asks you the open questions one at a time and writes the answers into an ADR file in the repo. Use your grill-me skill if it's in agent-config.
 - **Model roles.** Fable for the director and for review; Opus or Codex for implementation tasks, per your model roster.
-- **Data rules.** These go into AGENTS.md and CLAUDE.md. Zod lives only in `packages/schema` and `packages/pipeline`; `apps/web` may only `import type` from `@cj/schema`. Every external input (hand-entered specs, checker output) is parsed with the schema before use. Measurements are whole millimetres and grams. A failed source check is recorded, never dropped. Reviewers reject a value import from `zod` or `@cj/schema` in `apps/web`, and any new dependency on Effect.
+- **Data rules.** These go into AGENTS.md. Zod lives only in `packages/schema` and `packages/pipeline`; `apps/web` may only `import type` from `@cj/schema`. Every external input (hand-entered specs, checker output) is parsed with the schema before use. Measurements are whole millimetres and grams. A failed source check is recorded, never dropped. Reviewers reject a value import from `zod` or `@cj/schema` in `apps/web`, and any new dependency on Effect.
 - **Never auto-merge:** `wrangler.jsonc`, `_headers`, the CI workflow, packages/schema, and anything touching `data/`.
 - **Notify after merge:** any budget change, any new dependency.
 
