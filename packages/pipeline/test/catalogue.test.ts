@@ -156,21 +156,30 @@ describe("catalogueFrom", () => {
 
   it("throws when a build's shell fabrics map to different fabrics", () => {
     const mixed = SECOND.replace("[test-uhmwpe-b]", "[test-uhmwpe-b, test-nylon]");
-    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(mixed) })).toThrow(/test-nylon/);
+    // 35 r10: the field, not the material ids.
+    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(mixed) })).toThrow(
+      /another-bag-20l: fabric\.shell: its materials map to more than one fabric/,
+    );
   });
 
   it("throws on a maker or fabric the catalogue does not list", () => {
     const badBrand = SECOND.replace("brand: second-maker", "brand: nobody");
-    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badBrand) })).toThrow(/nobody/);
+    // 35 r10: the field, not the value.
+    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badBrand) })).toThrow(
+      /model\.brand: not in data\/brands\.yaml/,
+    );
     const badFabric = SECOND.replace("[test-uhmwpe-b]", "[test-unknown]");
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badFabric) })).toThrow(
-      /test-unknown/,
+      /fabric\.shell: not in data\/materials\.yaml/,
     );
   });
 
   it("throws on a model slug that is not lowercase kebab-case, or used twice", () => {
     const badSlug = SECOND.replace("id: another-bag-20l\n  brand", "id: ../another\n  brand");
-    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badSlug) })).toThrow(/slug/);
+    // 35 r10: the id is checked when the file is parsed, and reported by field and code.
+    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badSlug) })).toThrow(
+      /model\.id: invalid_format/,
+    );
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(SECOND, SECOND) })).toThrow(
       /another-bag-20l.*twice/,
     );

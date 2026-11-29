@@ -1201,6 +1201,20 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
     }
   });
 
+  it("refuses a model file or folder whose name is not plain, without printing the name (35 r10)", () => {
+    const { root, done } = synthetic();
+    try {
+      writeFileSync(join(root, "data/bags/example/CJ-CANARY Private.yaml"), MODEL);
+      const message = errorOf2(() => readPublicExport(root));
+      expect(message).toBe("data/bags/example/(a name of 22 characters): not a plain file name");
+      rmSync(join(root, "data/bags/example/CJ-CANARY Private.yaml"));
+      mkdirSync(join(root, "data/bags/CJ-CANARY folder"));
+      expect(errorOf2(() => readPublicExport(root))).toBe("data/bags/(a name of 16 characters): not a plain file name");
+    } finally {
+      done();
+    }
+  });
+
   it("refuses a linked drawing set folder", () => {
     const { root, done } = synthetic();
     try {
@@ -1450,6 +1464,72 @@ describe("the final catalogue check reports like every other (35 r9, P1)", () =>
     expect((error as Error).name).toBe("InputError");
     expect((error as Error).message).toBe("catalogue export: models: too_big; listing: too_big");
   }, 60_000);
+});
+
+describe("no InputError message carries an input value (35 r10, P3)", () => {
+  const swap = (text: string, from: string, to: string) => {
+    if (!text.includes(from)) throw new Error(`fixture: ${from} not found`);
+    return text.replace(from, to);
+  };
+  const run = (patch: Partial<PublicInput>, models: string[] = [MODEL, SECOND]) =>
+    errorOf(() => publicExportFrom(input(patch, models)));
+
+  it.each([
+    ["a model id", {}, [swap(MODEL, "  id: example-pack-30l\n", "  id: CJ-CANARY-model\n"), SECOND]],
+    ["a model's maker", {}, [swap(MODEL, "  brand: example-maker\n", "  brand: CJ-CANARY-brand\n"), SECOND]],
+    ["a build id", {}, [swap(MODEL, "- id: example-pack-30l-light\n", "- id: CJ-CANARY-variant\n"), SECOND]],
+    ["a shell material", {}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [CJ-CANARY-shell]\n"), SECOND]],
+    [
+      "a check's source",
+      {},
+      [
+        swap(
+          MODEL,
+          "    source: maker-pack-30l-light\n    basis: page\n    method",
+          "    source: CJ-CANARY-check\n    basis: page\n    method",
+        ),
+        SECOND,
+      ],
+    ],
+    ["a claim id", {}, [swap(MODEL, "- id: example-pro-1\n", "- id: CJ-CANARY-claim\n"), SECOND]],
+    [
+      "a claim's source",
+      {},
+      [swap(MODEL, "  sources: [example-review, example-video]\n", "  sources: [CJ-CANARY-src]\n"), SECOND],
+    ],
+    [
+      "a statement's build",
+      {},
+      [swap(MODEL, "  applies_to: [example-pack-30l-light]\n", "  applies_to: [CJ-CANARY-build]\n"), SECOND],
+    ],
+    ["a source's key", { sources: `${SOURCES}CJ-CANARY-key:\n  kind: review\n  publisher: x\n` }, [MODEL, SECOND]],
+    [
+      "a maker's key",
+      { brands: `${BRANDS}CJ-CANARY-brandkey:\n  name: X\n  site: https://x.example.com\n` },
+      [MODEL, SECOND],
+    ],
+    ["a material's key", { materials: `${MATERIALS}CJ-CANARY-mat:\n  name: X\n` }, [MODEL, SECOND]],
+    ["a part millimetre", {}, [swap(MODEL, "    h: 45.7\n", "    h: 45.75\n"), SECOND]],
+  ] as Array<[string, Partial<PublicInput>, string[]]>)(
+    "%s: the export stops, and its message holds no input value",
+    (_case, patch, models) => {
+      const message = run(patch, models);
+      expect(message).not.toBe("");
+      expect(message).not.toMatch(/CJ-CANARY|45\.75/i);
+    },
+  );
+
+  it("names only the field for a maker or material not on file, and a measure in part millimetres", () => {
+    expect(run({}, [swap(MODEL, "  brand: example-maker\n", "  brand: unknown-maker\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: model.brand: not in data/brands.yaml",
+    );
+    expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [unknown-mat]\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
+    );
+    expect(run({}, [swap(MODEL, "    h: 45.7\n", "    h: 45.75\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: build example-pack-30l-light: dims_cm.h is not a whole number of millimetres",
+    );
+  });
 });
 
 describe("readPublicExport on the repository's data", () => {

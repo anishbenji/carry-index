@@ -2,15 +2,15 @@ import type { Bag, CatalogueExport, CatalogueModel, Fabric } from "@cj/schema";
 import { bagSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
-import { InputError, readYaml, zodProblems } from "./input-errors.ts";
+import { InputError, idSchema, readYaml, zodProblems } from "./input-errors.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
 // keys a `Bag` is made from, plus what decides the section listing (a model's category, a material's section
 // decision, the section's rule), which filters builds but never reaches a page. They are local on purpose: the public
 // surface stays `bagSchema`, which every build is checked against before it leaves this module.
-const namesFile = z.record(z.string(), z.object({ name: z.string().min(1) }));
+const namesFile = z.record(idSchema, z.object({ name: z.string().min(1) }));
 const materialsFile = z.record(
-  z.string(),
+  idSchema,
   z.object({
     fibre: z.string().optional(),
     family: z.string().optional(),
@@ -30,18 +30,18 @@ const sectionFile = z.object({
 export const SECTION_PATH = "data/sections/uhmwpe-backpacks.yaml";
 const modelFile = z.object({
   model: z.object({
-    id: z.string(),
-    brand: z.string().min(1),
+    id: idSchema,
+    brand: idSchema,
     label: z.string().min(1),
     category: z.string().optional(),
   }),
   variants: z
     .array(
       z.object({
-        id: z.string(),
+        id: idSchema,
         name: z.string(),
         record: z.string().optional(),
-        fabric: z.object({ shell: z.array(z.string()) }).optional(),
+        fabric: z.object({ shell: z.array(idSchema) }).optional(),
         volume_l: z.number().nullable().optional(),
         weight_g: z.number().nullable().optional(),
       }),
@@ -116,13 +116,10 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
   const models = input.models.map(({ path, text }): Parsed => {
     const file = parseYaml(modelFile, path, text);
     const { id: slug, label: name } = file.model;
-    if (!bagSchema.shape.slug.safeParse(slug).success) {
-      throw new InputError(`${path}: model slug ${JSON.stringify(slug)} is not lowercase kebab-case`);
-    }
     if (seen.has(slug)) throw new InputError(`${path}: model ${slug} appears twice`);
     seen.add(slug);
     const brand = brands[file.model.brand]?.name;
-    if (!brand) throw new InputError(`${path}: maker ${file.model.brand} is not in data/brands.yaml`);
+    if (!brand) throw new InputError(`${path}: model.brand: not in data/brands.yaml`);
     const listed: Bag[] = [];
     const builds = file.variants
       .filter((variant) => variant.record !== "comparison")
@@ -131,14 +128,12 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
           (variant.fabric?.shell ?? []).map((id) => {
             const material = materials[id];
             if (!material)
-              throw new InputError(`${path}: build ${variant.id}: material ${id} is not in data/materials.yaml`);
+              throw new InputError(`${path}: build ${variant.id}: fabric.shell: not in data/materials.yaml`);
             return fabricOf(id, material);
           }),
         );
         if (fabrics.size > 1) {
-          throw new InputError(
-            `${path}: build ${variant.id}: shell ${variant.fabric?.shell.join(", ")} maps to ${[...fabrics].join(", ")}`,
-          );
+          throw new InputError(`${path}: build ${variant.id}: fabric.shell: its materials map to more than one fabric`);
         }
         const result = bagSchema.safeParse({
           slug: variant.id,
@@ -180,13 +175,24 @@ export function readExport(root: string): CatalogueExport {
  */
 export const dataReader = (root: string) => inputReader(root, "data");
 
+/** A model file's or folder's name: lower case, so a path a message prints holds no other text (35 r10). */
+const PLAIN_NAME = /^[a-z0-9][a-z0-9._-]{0,99}$/;
+
+/** A folder's entries, refusing any whose name is not plain, by its length only. */
+function plainEntries(data: ReturnType<typeof dataReader>, folder: string) {
+  return data.list(folder).map((entry) => {
+    if (!PLAIN_NAME.test(entry.name)) {
+      throw new InputError(`data/${folder}/(a name of ${entry.name.length} characters): not a plain file name`);
+    }
+    return entry;
+  });
+}
+
 export function readInput(root: string, data = dataReader(root)): CatalogueInput {
-  const models = data
-    .list("bags")
+  const models = plainEntries(data, "bags")
     .filter((entry) => entry.kind === "dir")
     .flatMap((dir) =>
-      data
-        .list(`bags/${dir.name}`)
+      plainEntries(data, `bags/${dir.name}`)
         .filter((entry) => entry.kind === "file" && entry.name.endsWith(".yaml"))
         .map((entry) => `data/bags/${dir.name}/${entry.name}`),
     )

@@ -5,7 +5,7 @@ import { inputReader } from "../../deploy/src/repo-read.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH } from "./catalogue.ts";
-import { InputError, readYaml, zodProblems } from "./input-errors.ts";
+import { InputError, idSchema, readYaml, zodProblems } from "./input-errors.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -22,10 +22,10 @@ const BRANDS_PATH = "data/brands.yaml";
 const MATERIALS_PATH = "data/materials.yaml";
 const SOURCES_PATH = "data/sources.yaml";
 
-const brandsFile = z.record(z.string(), z.object({ name: z.string().min(1), site: z.string().min(1) }));
-const materialsFile = z.record(z.string(), z.object({ name: z.string().min(1), family: z.string().min(1).optional() }));
+const brandsFile = z.record(idSchema, z.object({ name: z.string().min(1), site: z.string().min(1) }));
+const materialsFile = z.record(idSchema, z.object({ name: z.string().min(1), family: z.string().min(1).optional() }));
 const sourcesFile = z.record(
-  z.string(),
+  idSchema,
   z.object({
     url: z.string().optional(),
     kind: z.string().min(1),
@@ -47,7 +47,7 @@ const sectionFile = z.object({
 });
 const unitFrom = z.object({ metric: z.object({ from: z.enum(["maker", "converted"]) }) }).optional();
 const variantShape = z.object({
-  id: z.string(),
+  id: idSchema,
   name: z.string(),
   record: z.string().optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
@@ -56,7 +56,7 @@ const variantShape = z.object({
     .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
     .nullable()
     .optional(),
-  fabric: z.object({ shell: z.array(z.string()), shell_as_written: z.string().min(1).optional() }).optional(),
+  fabric: z.object({ shell: z.array(idSchema), shell_as_written: z.string().min(1).optional() }).optional(),
   opening: z.string().min(1).nullable().optional(),
   laptop: z.object({ max_in: z.number().positive() }).nullable().optional(),
   made_in: z.string().min(1).nullable().optional(),
@@ -64,7 +64,7 @@ const variantShape = z.object({
     .array(
       z.object({
         date: z.iso.date(),
-        source: z.string().min(1),
+        source: idSchema,
         basis: z.string().min(1).optional(),
         fields: z.array(z.string()),
       }),
@@ -75,14 +75,14 @@ const variantShape = z.object({
 });
 type Variant = z.infer<typeof variantShape>;
 const lineShape = z.object({
-  id: z.string().min(1),
+  id: idSchema,
   text: z.string().min(1),
-  sources: z.array(z.string().min(1)).min(1),
+  sources: z.array(idSchema).min(1),
   status: z.string().min(1),
 });
 const modelFile = z.object({
   model: z.object({
-    id: z.string(),
+    id: idSchema,
     build_class: z.enum(["structured", "ultralight", "packable"]),
     drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
     sourcing: z.string().min(1).optional(),
@@ -97,7 +97,7 @@ const modelFile = z.object({
       }),
     )
     .optional(),
-  features: z.array(lineShape.extend({ applies_to: z.array(z.string().min(1)).min(1) })).optional(),
+  features: z.array(lineShape.extend({ applies_to: z.array(idSchema).min(1) })).optional(),
 });
 type ModelFile = z.infer<typeof modelFile>;
 type Sources = z.infer<typeof sourcesFile>;
@@ -346,7 +346,8 @@ export function rankBuilds(
 /** A whole number of millimetres from centimetres, or an error naming the field when it is not one. */
 function millimetres(cm: number, where: string): number {
   const mm = cm * 10;
-  if (Math.abs(mm - Math.round(mm)) > 1e-6) throw new InputError(`${where} ${cm} is not a whole number of millimetres`);
+  // The field only, never the value (35 r10).
+  if (Math.abs(mm - Math.round(mm)) > 1e-6) throw new InputError(`${where} is not a whole number of millimetres`);
   return Math.round(mm);
 }
 

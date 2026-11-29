@@ -1,5 +1,5 @@
 import { parseDocument } from "yaml";
-import type { z } from "zod";
+import { z } from "zod";
 
 /*
  * Errors from repository input, safe for a public CI log (35 r9, P1): every YAML and Zod failure the pipeline reports
@@ -31,7 +31,31 @@ export function readYaml(path: string, text: string): unknown {
   }
 }
 
-/** Zod's issues as `field.path: code`, joined: the place and the kind of each failure, never its message or value. */
+/**
+ * A plain name: a field name (`productUrl`, `dims_cm`: a lower-case first letter, no hyphen) or an id (lower-case
+ * kebab-case). Only such a path segment is printed (35 r10).
+ */
+const PLAIN = /^(?:[a-z][A-Za-z0-9_]*|[a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+/**
+ * Every id in the data (a model, build, maker, material, source, claim or statement id, and the keys of the keyed
+ * files): lowercase kebab-case, at most 120 characters, checked when the file is parsed, so a message that names an
+ * id names a checked one (35 r10).
+ */
+export const idSchema = z
+  .string()
+  .max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/**
+ * Zod's issues as `field.path: code`, joined: the place and the kind of each failure, never its message or value. A
+ * path segment that is not an index or a plain name (a refused record key holds whatever the file had) is shown by
+ * its length only (35 r10).
+ */
 export function zodProblems(error: z.ZodError): string {
-  return error.issues.map((issue) => `${issue.path.join(".") || "(top)"}: ${issue.code}`).join("; ");
+  const segment = (part: PropertyKey): string =>
+    typeof part === "number" || (typeof part === "string" && part.length <= 120 && PLAIN.test(part))
+      ? String(part)
+      : `(a key of ${String(part).length} characters)`;
+  return error.issues.map((issue) => `${issue.path.map(segment).join(".") || "(top)"}: ${issue.code}`).join("; ");
 }

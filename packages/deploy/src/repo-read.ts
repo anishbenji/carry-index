@@ -52,7 +52,13 @@ export function inputReader(root: string, folder: string, options: { read?: Read
   const readBytes: ReadFn =
     options.read ?? ((fd, buffer, offset, length) => readSync(fd, buffer, offset, length, null));
   const files: string[] = [];
-  const shown = (path: string) => (folder === "" ? path : path === "" ? folder : `${folder}/${path}`);
+  // A message prints a path segment only when it is a plain file name; any other by its length (35 r10).
+  const plain = (part: string) =>
+    /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(part) ? part : `(a name of ${part.length} characters)`;
+  const shown = (path: string) => {
+    const full = folder === "" ? path : path === "" ? folder : `${folder}/${path}`;
+    return full.split("/").map(plain).join("/");
+  };
   const realRoot = realpathSync(root);
 
   /** Checks a path inside the folder, and that nothing from the root down to it is a link. */

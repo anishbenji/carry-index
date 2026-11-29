@@ -120,3 +120,20 @@ describe("inputReader", () => {
     expect(message).not.toContain("private-text");
   });
 });
+
+describe("inputReader's messages print only plain file names (35 r10, P3)", () => {
+  it("shows a path segment that is not a plain file name by its length", () => {
+    const root = repo({ "data/bags/x/real.yaml": "x\n" });
+    symlinkSync(join(root, "data/bags/x/real.yaml"), join(root, "data/bags/x/CJ-CANARY private name.yaml"));
+    const message = codeOf(() => inputReader(root, "data").list("bags/x"));
+    expect(message).toBe("link: data/bags/x/(a name of 27 characters): it is a link");
+    expect(message).not.toContain("CJ-CANARY");
+  });
+
+  it("names a plain path as it is", () => {
+    const root = repo({ "data/a.yaml": "x\n" });
+    expect(codeOf(() => inputReader(root, "data").read("gone-file_2.yaml"))).toBe(
+      "missing: data/gone-file_2.yaml: there is no such file",
+    );
+  });
+});
