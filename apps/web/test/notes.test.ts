@@ -388,6 +388,22 @@ describe("checkLinks reads every rendered link and names none (35 r12, P1)", () 
     );
   });
 
+  it("checks the hub's credit on /sources too, where it shows as the thanks (35 r12, P3)", () => {
+    // `#build` is a hub heading, so it resolves on /fabrics; /sources has no such anchor.
+    const hub = on("/fabrics", () => ({ credit: link("#build") }));
+    const message = messageOf(() => checkLinks(hub, []));
+    expect(message).toBe(
+      "/fabrics credit on /sources: a same-site link of 6 characters points at nothing the site builds",
+    );
+    expect(message).not.toContain("#build");
+    expect(() =>
+      checkLinks(
+        on("/fabrics", () => ({ credit: link("/fabrics#build") })),
+        [],
+      ),
+    ).not.toThrow();
+  });
+
   it("refuses a same-site link with a query, even to a page the site builds", () => {
     for (const href of ["/fabrics/ultra?token=secret", "https://carryjournal.com/fabrics/ultra?token=secret"]) {
       const message = messageOf(() =>

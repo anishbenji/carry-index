@@ -341,6 +341,10 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
       [`${article.sheet.path} sources`, article.sourcesPath, article.sources],
       [`${article.sheet.path} credit`, article.sheet.path, [article.credit]],
     ];
+    // The hub's credit also shows on /sources as the thanks, so its links must resolve there as well.
+    if (article.sourcesPath === SOURCES_PATH) {
+      parts.push([`${article.sheet.path} credit on ${SOURCES_PATH}`, SOURCES_PATH, [article.credit]]);
+    }
     for (const [where, page, contents] of parts) {
       for (const content of contents) {
         for (const inline of inlines(content)) {

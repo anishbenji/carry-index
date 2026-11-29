@@ -215,7 +215,8 @@ The build stops on any other construct; on a link that breaks the public URL rul
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
 resolves it, so `ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
-`https://carryjournal.com/...` link is checked as same-site.
+`https://carryjournal.com/...` link is checked as same-site. The hub's credit also shows on `/sources` as the thanks,
+so its links are checked against `/fabrics` and `/sources` both.
 
 The public URL rule for a note's links (`allowedHref` in `src/markdown.ts`; the site's own copy of the export's rule
 in `packages/schema/src/public-url.ts`, since `apps/web` imports types only): no backslash, whitespace or control
