@@ -1,11 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
-import type { Server } from "node:http";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { cspPolicy, inlineHashes } from "../apps/web/build/csp.ts";
 import { BOOT_SCRIPT } from "../apps/web/src/scripts/boot.ts";
@@ -15,14 +12,17 @@ const REPO = fileURLToPath(new URL("../", import.meta.url));
 const DIST = join(REPO, "apps/web/dist/client");
 const ASSETS_DIR = join(DIST, "assets");
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
-const LOOPBACK = ["127", "0", "0", "1"].join(".");
+/** The fixture pages' origin: served by Playwright request routing, never by a server or the network. HTTPS so the
+ * origin is potentially trustworthy and Chromium applies the COOP header as the deployed site has it. */
+const FIXTURE_ORIGIN = "https://fixture.test";
 
 interface FixtureServer {
   origin: string;
   controlsAsset: string;
   listingAsset: string;
   csp: string;
-  close: () => Promise<void>;
+  /** Serves the fixture pages and the built scripts to every request from `context` to the fixture origin. */
+  route: (context: BrowserContext) => Promise<void>;
 }
 
 function builtCss(): string {
@@ -140,7 +140,7 @@ function buildContentFixture(css: string, controlsAsset: string): string {
 </body></html>`;
 }
 
-async function startFixtureServer(): Promise<FixtureServer> {
+function buildFixture(): FixtureServer {
   const css = builtCss();
   const controlsAsset = findAsset("controls");
   const listingAsset = findAsset("listing");
@@ -153,42 +153,47 @@ async function startFixtureServer(): Promise<FixtureServer> {
   }
   const csp = cspPolicy({ ...listingHashes, selfScripts: true });
 
-  const server: Server = createServer((req, res) => {
-    const pathname = new URL(req.url ?? "/", `http://${LOOPBACK}`).pathname;
-    const baseHeaders = {
-      "Content-Security-Policy": csp,
-      "X-Content-Type-Options": "nosniff",
-      "Cross-Origin-Opener-Policy": "same-origin",
-      "Cross-Origin-Resource-Policy": "same-origin",
-    };
-    if (pathname === "/fixture-listing") {
-      res.writeHead(200, { ...baseHeaders, "Content-Type": "text/html; charset=utf-8" });
-      res.end(listingHtml);
-      return;
-    }
-    if (pathname === "/fixture-bag") {
-      res.writeHead(200, { ...baseHeaders, "Content-Type": "text/html; charset=utf-8" });
-      res.end(contentHtml);
-      return;
-    }
-    if (pathname === `/assets/${controlsAsset}` || pathname === `/assets/${listingAsset}`) {
-      const file = pathname.slice("/assets/".length);
-      res.writeHead(200, { ...baseHeaders, "Content-Type": "text/javascript; charset=utf-8" });
-      res.end(readFileSync(join(ASSETS_DIR, file), "utf8"));
-      return;
-    }
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("not found");
-  });
-
-  await new Promise<void>((resolve) => server.listen(0, LOOPBACK, () => resolve()));
-  const address = server.address() as AddressInfo;
+  const baseHeaders = {
+    "Content-Security-Policy": csp,
+    "X-Content-Type-Options": "nosniff",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+  };
+  const pages = new Map([
+    ["/fixture-listing", listingHtml],
+    ["/fixture-bag", contentHtml],
+  ]);
+  const assets = new Set([`/assets/${controlsAsset}`, `/assets/${listingAsset}`]);
   return {
-    origin: `http://${LOOPBACK}:${address.port}`,
+    origin: FIXTURE_ORIGIN,
     controlsAsset,
     listingAsset,
     csp,
-    close: () => new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+    route: async (context) => {
+      await context.route(`${FIXTURE_ORIGIN}/**`, (route) => {
+        const pathname = new URL(route.request().url()).pathname;
+        const page = pages.get(pathname);
+        if (page !== undefined) {
+          return route.fulfill({
+            status: 200,
+            headers: { ...baseHeaders, "Content-Type": "text/html; charset=utf-8" },
+            body: page,
+          });
+        }
+        if (assets.has(pathname)) {
+          return route.fulfill({
+            status: 200,
+            headers: { ...baseHeaders, "Content-Type": "text/javascript; charset=utf-8" },
+            path: join(ASSETS_DIR, pathname.slice("/assets/".length)),
+          });
+        }
+        return route.fulfill({
+          status: 404,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          body: "not found",
+        });
+      });
+    },
   };
 }
 
@@ -215,12 +220,12 @@ async function bodyLuminance(page: Page): Promise<number> {
 
 let fixture: FixtureServer;
 
-test.beforeAll(async () => {
-  fixture = await startFixtureServer();
+test.beforeAll(() => {
+  fixture = buildFixture();
 });
 
-test.afterAll(async () => {
-  await fixture.close();
+test.beforeEach(async ({ context }) => {
+  await fixture.route(context);
 });
 
 test("controls stay hidden with scripts off and reveal with zero CSP or console errors when scripts run", async ({
@@ -228,6 +233,7 @@ test("controls stay hidden with scripts off and reveal with zero CSP or console 
   page,
 }) => {
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+  await fixture.route(noJsContext);
   try {
     const off = await noJsContext.newPage();
     await off.goto(`${fixture.origin}/fixture-listing`);

@@ -90,7 +90,7 @@ describe("staticSite", () => {
     for (const page of ["uhmwpe-backpacks.html", "404.html"]) {
       const html = sources.get(page) ?? "";
       expect(
-        [...html.matchAll(/<script[^>]*>/g)].map((m) => m[0]),
+        [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]),
         page,
       ).toEqual(["<script>", `<script type="module" src="/${controls}">`]);
     }

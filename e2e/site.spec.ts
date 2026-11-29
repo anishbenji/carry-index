@@ -195,6 +195,11 @@ test("the keyboard reaches every link and revealed control in page order, with a
       });
       expect(focused?.ring, `${path}: focus ring on ${focused?.id}`).toBe(true);
       reached.push(focused?.id ?? "");
+      // Focusing the listing controls loads the island, which adds the table's sort buttons further on. Wait for it
+      // to mount before tabbing on, so the walk does not outrun the import and pass the headers before they exist.
+      if (await page.evaluate(() => document.activeElement?.closest("[data-controls='listing']") != null)) {
+        await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+      }
       expected = await focusables();
     }
     expect(reached, path).toEqual(expected);
