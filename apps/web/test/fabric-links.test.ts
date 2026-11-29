@@ -1,0 +1,19 @@
+// @vitest-environment node
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { loadContent } from "../build/notes.ts";
+import { FAMILIES } from "../src/pages.tsx";
+
+const repo = fileURLToPath(new URL("../../../", import.meta.url));
+
+describe("the listing's fabric family cards", () => {
+  it("each link to a fabric note the build makes, at a section it has", () => {
+    const { articles } = loadContent(`${repo}content/materials`);
+    const sections = new Map(articles.map((a) => [a.sheet.path, new Set(a.toc.map((t) => t.id))]));
+    for (const family of FAMILIES) {
+      const [path = "", anchor] = family.href.split("#");
+      expect(sections.has(path), family.href).toBe(true);
+      if (anchor !== undefined) expect(sections.get(path)?.has(anchor), family.href).toBe(true);
+    }
+  });
+});

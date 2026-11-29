@@ -25,3 +25,8 @@ const FABRIC_NAMES: Readonly<Record<Fabric, string>> = {
 export function formatFabric(fabric: Fabric): string {
   return FABRIC_NAMES[fabric];
 }
+
+/** Whole grams, as v29 shows every weight: "520 g", "1 150 g" (a narrow no-break space between thousands). */
+export function formatGrams(grams: number): string {
+  return `${String(grams).replace(/\B(?=(\d{3})+$)/g, " ")} g`;
+}

@@ -1,0 +1,350 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { CatalogueExport } from "@cj/schema";
+import {
+  ABOUT_FILE,
+  ABOUT_PATH,
+  COMPARE_FABRICS_FILE,
+  COMPARE_FABRICS_PATH,
+  FABRICS_FILE,
+  FABRICS_PATH,
+  fabricFile,
+  fabricPath,
+  GLOSSARY_FILE,
+  GLOSSARY_PATH,
+  HUB_SOURCES_ID,
+  pagePath,
+  SITE_ORIGIN,
+  SOURCES_FILE,
+  SOURCES_PATH,
+} from "../src/content-routes.ts";
+import type { Block, Inline } from "../src/markdown.ts";
+import { inlineText, parseMarkdown } from "../src/markdown.ts";
+import type { Article, Maker, Sheet } from "../src/notes.tsx";
+import { NOT_FOUND_FILE } from "../src/routes.ts";
+import type { PageSpec } from "./site.ts";
+
+/**
+ * The fabric notes: one article per sheet in `content/materials/articles/<id>.md` (the prose, ported from the mock's
+ * `materials/v1` pages), and its research note in `content/materials/<id>.md`, which holds the numbered sources the
+ * article cites as `[^n]`, the series credit and the date. Only these files are read, by name: `factcheck/` and
+ * `research/` never reach the site.
+ */
+
+const FABRIC_SHEETS: readonly [string, string][] = [
+  ["nylon", "Nylon"],
+  ["polyester", "Polyester"],
+  ["x-pac", "X-Pac"],
+  ["ecopak", "ECOPAK"],
+  ["uhmwpe", "UHMWPE"],
+  ["ultra", "ULTRA"],
+  ["graflyte", "Graflyte"],
+  ["dcf", "DCF"],
+];
+
+/** Every sheet in the mock's order: the hub, the eight fabrics, the comparison and the glossary. */
+export const SHEETS: readonly Sheet[] = [
+  { id: "index", path: FABRICS_PATH, label: "Start here" },
+  ...FABRIC_SHEETS.map(([id, label]) => ({ id, path: fabricPath(id), label })),
+  { id: "compare", path: COMPARE_FABRICS_PATH, label: "Compare" },
+  { id: "glossary", path: GLOSSARY_PATH, label: "Glossary" },
+];
+
+const FILES: Readonly<Record<string, string>> = {
+  index: FABRICS_FILE,
+  compare: COMPARE_FABRICS_FILE,
+  glossary: GLOSSARY_FILE,
+};
+const sheetFile = (sheet: Sheet): string => FILES[sheet.id] ?? fabricFile(sheet.id);
+
+const SITE = "Carry Journal";
+const DATE = /\bwritten (\d{1,2} [A-Z][a-z]{2} \d{4})\b/;
+
+const headingText = (block: Block): string | undefined =>
+  block.kind === "heading" ? inlineText(block.content) : undefined;
+
+export interface ResearchNote {
+  sources: Inline[][];
+  credit: Inline[];
+  written: string;
+}
+
+/**
+ * The parts of a research note the site shows: its numbered "Sources" list, its credit paragraph ("Topic outline
+ * started from ...") and the date on its `Page:` line. Throws when any is missing.
+ */
+export function noteFromMarkdown(path: string, source: string): ResearchNote {
+  const blocks = parseMarkdown(source);
+  const at = blocks.findIndex((b) => headingText(b)?.startsWith("Sources") === true);
+  const list = blocks[at + 1];
+  if (at === -1 || list?.kind !== "list" || !list.ordered || list.start !== 1) {
+    throw new Error(`${path}: no numbered Sources list`);
+  }
+  const credit = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Topic outline"));
+  if (credit?.kind !== "paragraph") throw new Error(`${path}: the research note has no series credit`);
+  const page = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Page: "));
+  const written = page?.kind === "paragraph" ? DATE.exec(inlineText(page.content))?.[1] : undefined;
+  if (!written) throw new Error(`${path}: the research note has no written date`);
+  return { sources: list.items, credit: credit.content, written };
+}
+
+/** Every inline node in the content, depth first. */
+function* inlines(content: readonly Inline[]): Generator<Inline> {
+  for (const inline of content) {
+    yield inline;
+    if ("content" in inline) yield* inlines(inline.content);
+  }
+}
+
+function blockInlines(block: Block): Inline[][] {
+  switch (block.kind) {
+    case "list":
+      return block.items;
+    case "table":
+      return [...block.head, ...block.rows.flat()];
+    default:
+      return [block.content];
+  }
+}
+
+const articleInlines = (article: Article): Inline[][] => [
+  article.lede,
+  ...article.glance.map((g) => g.value),
+  ...article.blocks.flatMap(blockInlines),
+];
+
+/**
+ * An article from its Markdown: `# Title`, a one-line subtitle, the lede, an optional at-a-glance list of
+ * `**Term:** value` items, then sections, each a `## Heading {#anchor}`. Every source reference must name one of the
+ * note's sources, and anchors must be unique and leave `sources` and `src-<n>` to the sources list.
+ */
+export function articleFromMarkdown(sheet: Sheet, source: string, note: ResearchNote): Article {
+  const where = `${sheet.path}`;
+  const blocks = parseMarkdown(source);
+  const [title, subtitle, lede, maybeGlance] = blocks;
+  if (title?.kind !== "heading" || title.level !== 1) throw new Error(`${where}: an article starts with # Title`);
+  if (subtitle?.kind !== "paragraph" || lede?.kind !== "paragraph") {
+    throw new Error(`${where}: an article needs a subtitle and a lede paragraph after its title`);
+  }
+  const hasGlance = maybeGlance?.kind === "list" && !maybeGlance.ordered;
+  const glance = (hasGlance ? maybeGlance.items : []).map((item) => {
+    const [term, ...rest] = item;
+    const text = term?.kind === "strong" ? inlineText(term.content) : "";
+    if (!text.endsWith(":")) throw new Error(`${where}: an at-a-glance item must start with a bold term and colon`);
+    const [first, ...others] = rest;
+    const value = first?.kind === "text" ? [{ ...first, text: first.text.trimStart() }, ...others] : rest;
+    return { term: text.slice(0, -1), value };
+  });
+  const body = blocks.slice(hasGlance ? 4 : 3);
+  if (body[0]?.kind !== "heading" || body[0].level !== 2) throw new Error(`${where}: sections start with a ## heading`);
+  const ids = new Set<string>();
+  const toc: Article["toc"] = [];
+  for (const block of body) {
+    if (block.kind !== "heading") continue;
+    if (block.level === 1) throw new Error(`${where}: an article has one # heading`);
+    if (block.level === 2 && !block.id) throw new Error(`${where}: every ## heading needs an {#anchor}`);
+    if (!block.id) continue;
+    if (block.id === "sources" || /^src-\d+$/.test(block.id)) throw new Error(`${where}: #${block.id} is reserved`);
+    if (ids.has(block.id)) throw new Error(`${where}: the anchor #${block.id} is used twice`);
+    ids.add(block.id);
+    if (block.level === 2) toc.push({ id: block.id, text: inlineText(block.content) });
+  }
+  const article: Article = {
+    sheet,
+    title: inlineText(title.content),
+    subtitle: inlineText(subtitle.content),
+    lede: lede.content,
+    glance,
+    toc,
+    blocks: body,
+    sources: note.sources,
+    sourcesPath: sheet.path,
+    credit: note.credit,
+    updated: note.written,
+  };
+  for (const content of articleInlines(article)) {
+    for (const inline of inlines(content)) {
+      if (inline.kind !== "refs") continue;
+      for (const n of inline.numbers) {
+        if (n > note.sources.length)
+          throw new Error(`${where}: cites source ${n}, but the note lists ${note.sources.length}`);
+      }
+    }
+  }
+  return article;
+}
+
+/** The inline content with every source reference pointing at the list on `base`. */
+function rebase(content: readonly Inline[], base: string): Inline[] {
+  return content.map((inline) =>
+    inline.kind === "refs"
+      ? { ...inline, base }
+      : "content" in inline
+        ? { ...inline, content: rebase(inline.content, base) }
+        : inline,
+  );
+}
+
+function rebaseBlock(block: Block, base: string): Block {
+  switch (block.kind) {
+    case "list":
+      return { ...block, items: block.items.map((item) => rebase(item, base)) };
+    case "table":
+      return {
+        ...block,
+        head: block.head.map((cell) => rebase(cell, base)),
+        rows: block.rows.map((row) => row.map((cell) => rebase(cell, base))),
+      };
+    default:
+      return { ...block, content: rebase(block.content, base) };
+  }
+}
+
+/**
+ * The article with its numbered sources listed on another page. The hub cites 107 sources; with them on the page it
+ * is 18,092 B at edge compression against the 14 kB content-page budget (N2, ADR-0017), so its list is on the
+ * sources page.
+ */
+function withSourcesOn(article: Article, path: string): Article {
+  return {
+    ...article,
+    sourcesPath: path,
+    lede: rebase(article.lede, path),
+    glance: article.glance.map((g) => ({ ...g, value: rebase(g.value, path) })),
+    blocks: article.blocks.map((block) => rebaseBlock(block, path)),
+  };
+}
+
+export interface LoadedContent {
+  articles: Article[];
+  /** Every file read, so the build can record them in its module graph. */
+  files: string[];
+}
+
+/** Reads each sheet's research note and article from `dir` (`content/materials`), by name, in sheet order. */
+export function loadContent(dir: string): LoadedContent {
+  const files: string[] = [];
+  const read = (file: string): string => {
+    files.push(file);
+    return readFileSync(file, "utf8");
+  };
+  const articles = SHEETS.map((sheet, i) => {
+    const note = noteFromMarkdown(sheet.path, read(join(dir, `${sheet.id}.md`)));
+    const article = articleFromMarkdown(sheet, read(join(dir, "articles", `${sheet.id}.md`)), note);
+    const placed = sheet.id === "index" ? withSourcesOn(article, SOURCES_PATH) : article;
+    return { ...placed, prev: SHEETS[i - 1], next: SHEETS[i + 1] };
+  });
+  return { articles, files };
+}
+
+/**
+ * Fails the build on a same-site link to a page the site does not build, or to an anchor its target lacks. Each link
+ * is resolved against its article's URL first, so relative and absolute (`https://carryjournal.com/...`) links are
+ * checked as the browser follows them. `pages` are the other built paths (the listing and the bag pages), which have
+ * no anchors.
+ */
+export function checkLinks(articles: readonly Article[], pages: readonly string[]): void {
+  const anchors = new Map<string, Set<string>>();
+  for (const path of [...pages, ABOUT_PATH, SOURCES_PATH]) anchors.set(path, new Set());
+  for (const article of articles) {
+    const ids = new Set(["sources"]);
+    for (const block of article.blocks) if (block.kind === "heading" && block.id) ids.add(block.id);
+    anchors.set(article.sheet.path, ids);
+  }
+  for (const article of articles) {
+    const listed = anchors.get(article.sourcesPath);
+    if (article.sourcesPath === SOURCES_PATH) listed?.add(HUB_SOURCES_ID);
+    for (const [i] of article.sources.entries()) listed?.add(`src-${i + 1}`);
+  }
+  for (const article of articles) {
+    for (const content of articleInlines(article)) {
+      for (const inline of inlines(content)) {
+        if (inline.kind !== "link") continue;
+        // Resolved against the article's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
+        // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
+        const url = new URL(inline.href, `${SITE_ORIGIN}${article.sheet.path}`);
+        if (url.origin !== SITE_ORIGIN) continue;
+        const target = url.pathname;
+        const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
+        const ids = anchors.get(target);
+        if (!ids || (anchor !== undefined && !ids.has(anchor))) {
+          throw new Error(`${article.sheet.path}: the link ${inline.href} points at nothing the site builds`);
+        }
+      }
+    }
+  }
+}
+
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Each maker once, by name, with its models by name: all from the export's public fields. */
+function makers(catalogue: CatalogueExport): Maker[] {
+  const by = new Map<string, Maker>();
+  for (const model of catalogue.models) {
+    const maker = by.get(model.brand) ?? { brand: model.brand, models: [] };
+    maker.models.push({ name: model.name, slug: model.slug });
+    by.set(model.brand, maker);
+  }
+  const sorted = [...by.values()].sort((a, b) => byCodeUnit(a.brand, b.brand));
+  for (const maker of sorted) maker.models.sort((a, b) => byCodeUnit(a.name, b.name));
+  return sorted;
+}
+
+/** The pages for every sheet, then about and sources. */
+export function contentPages(content: LoadedContent, catalogue: CatalogueExport): PageSpec[] {
+  const sheets = SHEETS.map((s) => ({ ...s }));
+  const hub = content.articles[0];
+  if (!hub) throw new Error("no fabric notes hub");
+  const makerList = makers(catalogue);
+  return [
+    ...content.articles.map(
+      (article): PageSpec => ({
+        file: sheetFile(article.sheet),
+        title: article.sheet.id === "index" ? `Fabric notes · ${SITE}` : `${article.title} · Fabric notes · ${SITE}`,
+        description: `${article.title}: ${article.subtitle}. Fabric notes from Carry Journal, every figure sourced.`,
+        page: { kind: "content", content: { kind: "article", article, sheets } },
+      }),
+    ),
+    {
+      file: ABOUT_FILE,
+      title: `About · ${SITE}`,
+      description: "What Carry Journal is: a catalogue of backpacks with each build's weight, capacity and fabric.",
+      page: { kind: "content", content: { kind: "about", models: catalogue.models.length, makers: makerList.length } },
+    },
+    {
+      file: SOURCES_FILE,
+      title: `Sources and thanks · ${SITE}`,
+      description: "The makers in the Carry Journal catalogue and the sources behind its fabric notes.",
+      page: {
+        kind: "content",
+        content: {
+          kind: "sources",
+          makers: makerList,
+          notes: content.articles.map((a) => ({ title: a.title, path: a.sheet.path, sources: a.sources.length })),
+          hubTitle: hub.title,
+          hubSources: hub.sources,
+          thanks: hub.credit,
+        },
+      },
+    },
+  ];
+}
+
+/** `sitemap.xml` listing every page but the 404 page, and `robots.txt` pointing to it. */
+export function crawlerFiles(pageFiles: readonly string[]): Map<string, string> {
+  const urls = pageFiles
+    .filter((file) => file !== NOT_FOUND_FILE)
+    .map((file) => `<url><loc>${SITE_ORIGIN}${pagePath(file)}</loc></url>`);
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls,
+    "</urlset>",
+    "",
+  ].join("\n");
+  const robots = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
+  return new Map([
+    ["sitemap.xml", sitemap],
+    ["robots.txt", robots],
+  ]);
+}

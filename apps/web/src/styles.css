@@ -1,137 +1,314 @@
-/* The site stylesheet: inlined into every page by the build (ADR-0018), system fonts only (ADR-0019), light and
-   dark from the visitor's system setting. Colours meet WCAG 2.2 AA against their backgrounds in both themes. */
+/* The shared stylesheet: inlined by the build (ADR-0018) into every page but the listing and bag pages, which take
+   src/listing.css (this sheet plus their own rules). System fonts only (ADR-0019). The look is
+   the approved v29 mock's drawing sheet: its colours, type scale, spacing and section order. Light and dark follow
+   the visitor's system setting; `:root[data-theme]` overrides it either way (the scripts slice's theme switch).
+   Colours meet WCAG 2.2 AA against their backgrounds in both themes. Sizes are in rem so text follows the
+   browser's text size. */
+/* The fabric notes' rules live beside their pages and are part of this sheet. */
+@import "./notes.css";
 :root {
   color-scheme: light dark;
-  --bg: #fdfcf9;
-  --surface: #ffffff;
-  --text: #1b1b1a;
-  --muted: #57534e;
-  --line: #d6d3d1;
-  --link: #0b5cad;
+  --paper: #f3f5f4;
+  --sheet: #fafbfa;
+  --ink: #182739;
+  --ink-soft: #41536b;
+  --line: #c4cfd8;
+  --line-faint: #dde4e9;
+  --signal: #e8501a;
+  --signal-text: #c2410c;
+  --fabric: #12161c;
+  --good: #1f7a4d;
+  --bad: #b3401c;
+  --sk-filter: none;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
+  line-height: 1.55;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141413;
-    --surface: #1d1c1b;
-    --text: #ecebe8;
-    --muted: #b4b0aa;
-    --line: #3a3836;
-    --link: #8ab8ff;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0b1117;
+    --sheet: #111922;
+    --ink: #dde5ed;
+    --ink-soft: #9dacbc;
+    --line: #2d3a48;
+    --line-faint: #1c2732;
+    --signal: #ff7a47;
+    --signal-text: #ff7a47;
+    --fabric: #070a0e;
+    --good: #5bc48c;
+    --bad: #f2826a;
+    --sk-filter: invert(1) hue-rotate(180deg) brightness(0.9);
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b1117;
+  --sheet: #111922;
+  --ink: #dde5ed;
+  --ink-soft: #9dacbc;
+  --line: #2d3a48;
+  --line-faint: #1c2732;
+  --signal: #ff7a47;
+  --signal-text: #ff7a47;
+  --fabric: #070a0e;
+  --good: #5bc48c;
+  --bad: #f2826a;
+  --sk-filter: invert(1) hue-rotate(180deg) brightness(0.9);
 }
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
-body {
+* {
   margin: 0;
+}
+body {
   /* A word wider than its column (a long name at 200% text on a phone) wraps instead of widening the page. */
   overflow-wrap: break-word;
-  background: var(--bg);
-  color: var(--text);
-}
-header.site,
-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-header.site {
-  padding-block: 0.75rem;
-  border-bottom: 1px solid var(--line);
-}
-.home {
-  display: inline-block;
-  padding-block: 0.25rem;
-  font-weight: 700;
-  color: var(--text);
-  text-decoration: none;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 0 2.5rem;
 }
 a {
-  color: var(--link);
+  color: inherit;
+  text-underline-offset: 2px;
 }
-h1 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 2rem;
-  line-height: 1.2;
+a:hover {
+  text-decoration-color: var(--signal);
 }
-.lede,
-.count,
-.maker {
-  color: var(--muted);
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
 }
-.maker {
-  margin: 1.5rem 0 0;
+
+/* The sheet: a bordered page with a hairline inside its edge, like a drawing sheet. */
+.sheet {
+  max-width: 1180px;
+  margin: 0.875rem auto 0;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  position: relative;
 }
-.maker + h1 {
-  margin-top: 0;
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 0.5px solid var(--line);
+  pointer-events: none;
 }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  padding: 0;
-  margin: 1rem 0 2rem;
-  list-style: none;
+.inner {
+  position: relative;
+  padding: 0 1.25rem;
 }
-.card {
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-.card h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.125rem;
-  line-height: 1.3;
-}
-/* One row per label and value (each pair is a div); the value drops below its own label when the card is too
-   narrow for both, and a pair never shares a line with another. */
-dl {
-  display: grid;
-  gap: 0.125rem;
-  margin: 0;
-}
-dl > div {
+
+/* Top nav. */
+.topnav {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1rem;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1rem 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
-dt {
-  flex: 0 0 5.5em;
-  color: var(--muted);
+.topnav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 0.3rem 0;
+  border-bottom: 2px solid transparent;
 }
-dd {
-  flex: 1 0 6em;
-  margin: 0;
+.topnav a:hover,
+.topnav a[aria-current] {
+  color: var(--ink);
 }
+.topnav a[aria-current] {
+  border-bottom-color: var(--signal);
+}
+.topnav .wordmark {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+/* Type. */
+.display,
+.hero h1 {
+  /* v29 names Archivo at its widest; with system fonts only (ADR-0019) this is the weight it showed in its
+     fallback, which is what was approved. */
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 7.5vw, 5.25rem);
+}
+h2.display {
+  font-size: clamp(1.625rem, 4.5vw, 2.5rem);
+  margin-bottom: 0.625rem;
+}
+.thin {
+  font-weight: 300;
+  font-size: clamp(1.05rem, 3.15vw, 2.2rem);
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  margin-top: 0.625rem;
+  color: var(--ink-soft);
+}
+.kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal-text);
+}
+.lede {
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+/* Sections: the page's own, not the scroll boxes nested in them. */
+main > section,
+.builds-sec {
+  padding: 2.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.hero {
+  padding: 2.125rem 0 2.5rem;
+}
+.hero .lede {
+  margin-top: 1rem;
+}
+
+h1 .thin {
+  display: block;
+}
+
+/* Tables. */
+.table-scroll,
 .table-wrap {
+  /* Positioned, so the visually hidden mark notes inside are clipped by this box, not the page's. */
+  position: relative;
   overflow-x: auto;
+  margin-top: 1.25rem;
 }
 table {
-  width: 100%;
   border-collapse: collapse;
-  background: var(--surface);
+  width: 100%;
+  font-size: 0.85rem;
+  background: var(--sheet);
 }
 th,
 td {
-  padding: 0.5rem 0.75rem;
+  padding: 0.56rem 0.75rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
+td,
+.num {
+  font-variant-numeric: tabular-nums;
+}
 thead th {
-  color: var(--muted);
-  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1.5px solid var(--ink);
 }
 tbody th {
-  font-weight: 400;
+  font-weight: 700;
 }
-a:focus-visible,
-.table-wrap:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 2px;
+
+@media (min-width: 700px) {
+  .sheet {
+    margin-top: 1.75rem;
+  }
+  .inner {
+    padding: 0 3rem;
+  }
+  main > section,
+  .builds-sec {
+    padding: 4rem 0;
+  }
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.controls[hidden],
+.control-reset[hidden],
+[data-build][hidden],
+tbody tr[hidden] {
+  display: none;
+}
+:root[data-js="1"] .controls[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+.control-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.control-group button,
+.control-reset,
+.control-field select {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.625rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  /* v29's pill toggles. */
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .control-group button,
+  .control-reset,
+  .control-field select {
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      border-color 120ms ease;
+  }
+}
+.control-group button,
+.control-reset {
+  cursor: pointer;
+}
+.control-group button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

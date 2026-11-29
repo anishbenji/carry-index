@@ -1,0 +1,249 @@
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
+import { describe, expect, it, vi } from "vitest";
+import { ListingControls, PrefsControls } from "../src/Controls.tsx";
+import { applyTheme, applyUnits, initControls } from "../src/scripts/controls-dom.ts";
+import { initListing } from "../src/scripts/listing-dom.ts";
+import type { StorageLike } from "../src/scripts/prefs.ts";
+import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
+
+function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
+  const data = new Map<string, string>(Object.entries(initial));
+  return {
+    data,
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => {
+      data.set(k, v);
+    },
+    removeItem: (k) => {
+      data.delete(k);
+    },
+  };
+}
+
+function makeDoc(html: string): Document {
+  return new DOMParser().parseFromString(html, "text/html");
+}
+
+function mountSolid(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
+  const root = document.createElement("div");
+  document.body.append(root);
+  const dispose = render(view, root);
+  return {
+    root,
+    done: () => {
+      dispose();
+      root.remove();
+    },
+  };
+}
+
+describe("Solid control components", () => {
+  it("render PrefsControls and ListingControls hidden by default with labels and ARIA attributes", () => {
+    const { root, done } = mountSolid(() => (
+      <>
+        <PrefsControls />
+        <ListingControls />
+      </>
+    ));
+    try {
+      const prefs = root.querySelector<HTMLElement>('[data-controls="prefs"]');
+      const listing = root.querySelector<HTMLElement>('[data-controls="listing"]');
+      expect(prefs?.hasAttribute("hidden")).toBe(true);
+      expect(listing?.hasAttribute("hidden")).toBe(true);
+      expect(prefs?.querySelectorAll("[data-theme-set]")).toHaveLength(3);
+      expect(prefs?.querySelectorAll("[data-units-set]")).toHaveLength(2);
+      expect(listing?.querySelector("label[for='cj-sort']")).not.toBeNull();
+      expect(listing?.querySelector("label[for='cj-filter-maker']")).not.toBeNull();
+      expect(listing?.querySelector("label[for='cj-filter-fabric']")).not.toBeNull();
+      expect(listing?.querySelector("[role='status']")?.getAttribute("aria-live")).toBe("polite");
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("controls DOM layer", () => {
+  const CONTENT_HTML = `<!DOCTYPE html><html lang="en"><body>
+    <div data-controls="prefs" hidden>
+      <button type="button" data-theme-set="system" aria-pressed="true">System</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      <button type="button" data-units-set="metric" aria-pressed="true">Metric</button>
+      <button type="button" data-units-set="imperial" aria-pressed="false">Imperial</button>
+    </div>
+    <main>
+      <span id="w-small" data-unit="g" data-v="340">340 g</span>
+      <span id="w-large" data-unit="g" data-v="1234">1.23 kg</span>
+      <span id="cap" data-unit="l" data-v="30">30 L</span>
+      <span id="dim" data-unit="mm" data-v="480">480 mm</span>
+    </main>
+  </body></html>`;
+
+  it("reveals prefs controls, toggles theme and units, persists to storage, and skips listing island on content pages", () => {
+    const doc = makeDoc(CONTENT_HTML);
+    const store = memoryStorage({ [THEME_KEY]: "dark", [UNITS_KEY]: "imperial" });
+    const loadListing = vi.fn(async () => ({ initListing }));
+
+    initControls(doc, { storage: store, loadListing, scheduleIdle: (cb) => cb() });
+
+    expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
+    expect(doc.documentElement.dataset.theme).toBe("dark");
+    expect(doc.documentElement.dataset.units).toBe("imperial");
+    expect(doc.querySelector('[data-theme-set="dark"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(doc.querySelector('[data-units-set="imperial"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(doc.getElementById("w-small")?.textContent).toBe("12.0 oz");
+    expect(doc.getElementById("w-large")?.textContent).toBe("2.72 lb");
+    expect(doc.getElementById("cap")?.textContent).toBe("1831 cu in");
+    expect(doc.getElementById("dim")?.textContent).toBe("18.9 in");
+    expect(loadListing).not.toHaveBeenCalled();
+
+    // Switch back to system theme and metric units.
+    doc.querySelector<HTMLButtonElement>('[data-theme-set="system"]')?.click();
+    doc.querySelector<HTMLButtonElement>('[data-units-set="metric"]')?.click();
+
+    expect(doc.documentElement.dataset.theme).toBeUndefined();
+    expect(doc.documentElement.dataset.units).toBeUndefined();
+    expect(store.data.has(THEME_KEY)).toBe(false);
+    expect(store.data.has(UNITS_KEY)).toBe(false);
+    expect(doc.getElementById("w-small")?.textContent).toBe("340 g");
+    expect(doc.getElementById("w-large")?.textContent).toBe("1.23 kg");
+    expect(doc.getElementById("cap")?.textContent).toBe("30 L");
+    expect(doc.getElementById("dim")?.textContent).toBe("480 mm");
+  });
+
+  it("lazily loads the listing island on idle or first interaction", async () => {
+    const doc = makeDoc(`<!DOCTYPE html><html><body>
+      <section data-controls="listing" hidden>
+        <select data-sort-select><option value="weight-asc">Lightest</option></select>
+      </section>
+      <ol data-list="builds">
+        <li data-build="a" data-weight-g="500" data-capacity-l="20" data-maker="Alpha" data-fabric="UHMWPE">A</li>
+      </ol>
+    </body></html>`);
+    let idleCallback: (() => void) | undefined;
+    const loadListing = vi.fn(async () => ({ initListing }));
+
+    initControls(doc, {
+      storage: memoryStorage(),
+      loadListing,
+      scheduleIdle: (cb) => {
+        idleCallback = cb;
+      },
+    });
+
+    expect(loadListing).not.toHaveBeenCalled();
+    expect(doc.querySelector<HTMLElement>('[data-controls="listing"]')?.hidden).toBe(false);
+    idleCallback?.();
+    await Promise.resolve();
+    expect(loadListing).toHaveBeenCalledTimes(1);
+  });
+
+  it("applyTheme and applyUnits work cleanly standalone", () => {
+    const doc = makeDoc(CONTENT_HTML);
+    applyTheme(doc.documentElement, "light");
+    expect(doc.documentElement.dataset.theme).toBe("light");
+    applyTheme(doc.documentElement, "system");
+    expect(doc.documentElement.dataset.theme).toBeUndefined();
+    applyUnits(doc, "imperial");
+    expect(doc.getElementById("cap")?.textContent).toBe("1831 cu in");
+    applyUnits(doc, "metric");
+    expect(doc.getElementById("cap")?.textContent).toBe("30 L");
+  });
+});
+
+describe("listing DOM island", () => {
+  const LISTING_HTML = `<!DOCTYPE html><html lang="en"><body>
+    <section data-controls="listing" hidden>
+      <select data-sort-select>
+        <option value="weight-asc">Lightest</option>
+        <option value="weight-desc">Heaviest</option>
+        <option value="capacity-desc">Largest</option>
+        <option value="maker-asc">Maker</option>
+      </select>
+      <select data-filter-maker><option value="">All</option></select>
+      <select data-filter-fabric><option value="">All</option></select>
+      <button type="button" data-filter-reset hidden>Reset</button>
+      <p role="status" aria-live="polite" data-listing-status></p>
+    </section>
+    <ol data-list="builds">
+      <li data-build="alpha-light" data-weight-g="520" data-capacity-l="22" data-maker="Alpha" data-fabric="UHMWPE">Alpha Light</li>
+      <li data-build="beta-mid" data-weight-g="812" data-capacity-l="30" data-maker="Beta" data-fabric="X-Pac">Beta Mid</li>
+      <li data-build="alpha-heavy" data-weight-g="1234" data-capacity-l="35" data-maker="Alpha" data-fabric="UHMWPE">Alpha Heavy</li>
+    </ol>
+    <table data-sortable>
+      <thead>
+        <tr>
+          <th data-sort-key="name">Build</th>
+          <th data-sort-key="weight">Weight</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-build="alpha-heavy"><td data-sort-value="Alpha Heavy">Alpha Heavy</td><td data-sort-value="1234">1.23 kg</td></tr>
+        <tr data-build="alpha-light"><td data-sort-value="Alpha Light">Alpha Light</td><td data-sort-value="520">520 g</td></tr>
+        <tr data-build="beta-mid"><td data-sort-value="Beta Mid">Beta Mid</td><td data-sort-value="812">812 g</td></tr>
+      </tbody>
+    </table>
+  </body></html>`;
+
+  it("populates maker/fabric filters, reorders real DOM cards, syncs table visibility, and sorts sortable columns", () => {
+    const doc = makeDoc(LISTING_HTML);
+    initListing(doc);
+
+    const sort = doc.querySelector<HTMLSelectElement>("[data-sort-select]");
+    const maker = doc.querySelector<HTMLSelectElement>("[data-filter-maker]");
+    const fabric = doc.querySelector<HTMLSelectElement>("[data-filter-fabric]");
+    const reset = doc.querySelector<HTMLButtonElement>("[data-filter-reset]");
+    const status = doc.querySelector<HTMLElement>("[data-listing-status]");
+    if (!sort || !maker || !fabric || !reset || !status) throw new Error("missing controls");
+
+    expect([...maker.options].map((o) => o.value)).toEqual(["", "Alpha", "Beta"]);
+    expect([...fabric.options].map((o) => o.value)).toEqual(["", "UHMWPE", "X-Pac"]);
+    expect(status.textContent).toBe("Showing 3 of 3 builds, lightest first.");
+
+    // Sort heaviest first.
+    sort.value = "weight-desc";
+    sort.dispatchEvent(new Event("change"));
+    const orderDesc = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-build]')].map(
+      (el) => el.dataset.build,
+    );
+    expect(orderDesc).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
+    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
+
+    // Filter by maker = Alpha.
+    maker.value = "Alpha";
+    maker.dispatchEvent(new Event("change"));
+    const visibleCards = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-build]')]
+      .filter((el) => !el.hidden)
+      .map((el) => el.dataset.build);
+    expect(visibleCards).toEqual(["alpha-heavy", "alpha-light"]);
+    expect(reset.hidden).toBe(false);
+    expect(status.textContent).toBe("Showing 2 of 3 builds, heaviest first.");
+
+    // Matching comparison table rows are filtered in sync.
+    const visibleRows = [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")]
+      .filter((r) => !r.hidden)
+      .map((r) => r.dataset.build);
+    expect(visibleRows).toEqual(["alpha-heavy", "alpha-light"]);
+
+    // Reset filters.
+    reset.click();
+    expect(reset.hidden).toBe(true);
+    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
+
+    // Sort table by Weight ascending, then descending.
+    const weightBtn = doc.querySelector<HTMLButtonElement>('th[data-sort-key="weight"] button');
+    expect(weightBtn).not.toBeNull();
+    weightBtn?.click();
+    expect(doc.querySelector('th[data-sort-key="weight"]')?.getAttribute("aria-sort")).toBe("ascending");
+    expect(
+      [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
+    ).toEqual(["alpha-light", "beta-mid", "alpha-heavy"]);
+
+    weightBtn?.click();
+    expect(doc.querySelector('th[data-sort-key="weight"]')?.getAttribute("aria-sort")).toBe("descending");
+    expect(
+      [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
+    ).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
+  });
+});

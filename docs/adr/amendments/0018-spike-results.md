@@ -60,3 +60,17 @@ Accepted at the gate, 2026-11-28:
 
 Not verified: the 2,000-character limit for Workers Static Assets, the edge honouring `_headers` as
 `wrangler dev` does, Firefox and WebKit.
+
+## Changed 2026-11-28 (director, within ADR-0015 and ADR-0018): two inline stylesheets, one site-wide set
+
+Point 1 above said inlining adds one `style-src` hash, the same on every page. With the v29 layout the one stylesheet
+put the fabric notes over the 14 KB content-page budget (`/fabrics` 15,130 B, `/fabrics/ultra` 14,867 B), because
+every page carried the listing's chart, card and table rules. The build now inlines one of two stylesheets, split by
+source file: `apps/web/src/styles.css` (shared) on every page but the listing and bag pages, and
+`apps/web/src/listing.css` (which imports the shared sheet and adds their rules) on those.
+
+Point 2 holds: there is still one hash set for the whole site, generated at build time and written into
+`_headers` for every page. `style-src` lists exactly the two emitted stylesheets' hashes. The build check changed from
+"every page gives the same set" to "every inline style and script hash on every page is in the site's set, and the
+set holds no hash no page uses", and the build also fails if a page on the shared sheet has every class of a selector in
+a rule only the listing sheet has. The policy stays hash-only, with no `'unsafe-inline'`.

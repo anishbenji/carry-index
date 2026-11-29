@@ -1,23 +1,34 @@
 # The public site build (milestone 2, first slice)
 
-`apps/web` builds Carry Journal as static HTML with no script (ADR-0015, static first), using the approach spike
+`apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
-step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page.
+step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (two stylesheets, see
+"Stylesheets" below).
 
 ## Pages
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | Every build the UHMWPE section's rule admits, lightest first: name (linking to its bag page), maker, weight, capacity, fabric |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with counts and "What's on this page", the two fabric families, the weight-against-volume chart, one spec-sheet card per model (sketches, spec grid, builds), the full comparison table of every listed build, and the makers |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, and a table of its builds (weight, capacity, fabric) |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
+| `/drawings/<code>/sketch/<code>-sketch-{front,side}.svg` | same path | The committed line drawings the cards show, cleaned by the build |
+| `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
+| `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
+| `/about` | `about.html` | What the site is, with the model and maker counts from the export |
+| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
+| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
-(`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html` and `bags/<slug>.html` are served at
-`/uhmwpe-backpacks` and `/bags/<slug>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
-gets `404.html` with status 404. These are the only page names the gate's allow-list
-accepts (`packages/deploy/src/allow-list.ts`).
+(`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
+at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
+gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
+accepts top-level pages and pages under `bags/` and `fabrics/`, plus `robots.txt` and `sitemap.xml`.
+
+The fabric notes, glossary, about and sources pages carry a plain page nav until the shared site nav lands.
 
 ## Data
 
@@ -34,18 +45,67 @@ builds.
 2. It applies the section rule in `data/sections/uhmwpe-backpacks.yaml` for the listing (G2): a build is listed
    when its model's category is the rule's and every shell material has `in_uhmwpe_section.decision: in`. The rule
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
-   build. The decision only filters; no page shows it, so the public surface is unchanged.
+   build. The decision only filters; no page shows it, so the public surface is unchanged. A section that lists no
+   build still builds: the listing shows an empty state and every bag page is built as usual.
 3. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `CatalogueExport` and `CatalogueModel` in `packages/schema`).
    `apps/web` reads that file; it imports schema and pipeline types only (the import ban, `bun run lint`).
+
+## Layout (v29)
+
+The pages follow `design/carry-journal-v29.html`, the local mock the owner approved (never committed: it mixes in
+private records). Its layout, colours, type scale and section order are carried over; its photos, prices, owner
+notes and scripts are not. Everything a page shows comes from the export; fixed copy (headings, short intros, the
+fabric family notes) is in `src/pages.tsx`.
+
+- `src/view.ts` works out the figures: counts and ranges for the hero, each model's ranges (weight, volume, grams per
+  litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
+  listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`.
+  Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
+- `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
+  equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
+  dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
+  character.
+- Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
+  and `data-v`; cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`, `data-fabric` (and
+  `data-model`) inside `data-list="builds"`; the comparison table has `data-sortable`, `data-sort-key` and
+  `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
+- Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the site nav
+  (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About, Sources) and the theme and
+  units controls. The four fabric family cards on the listing link to their fabric notes.
+
+## Drawings
+
+`src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
+`build/drawings.ts` reads the front and side views, drops the `<metadata>` element (a C2PA manifest in most) and its
+namespace, refuses any file with a script, event handler, foreign content or a reference outside itself, and reads
+the viewBox so each `<img>` has its size (no layout shift). The listing's cards load them lazily; a bag page's sketch
+is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
+the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
+element, so WebKit applies it).
+
+## Fabric notes
+
+Fabric note pages are built from two tracked Markdown files per sheet, read by name by `apps/web/build/notes.ts`
+(never `factcheck/` or `research/`): the article prose in `content/materials/articles/<id>.md`, and the research
+note in `content/materials/<id>.md`, which supplies the numbered sources the article cites as `[^n]`, the series
+credit and the date (`content/materials/README.md` has the format). `apps/web/src/markdown.ts` parses the subset
+they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables, `>` notes, links, code spans,
+emphasis, source references, backslash escapes) into a tree that Solid renders escaped. The build stops on any
+other construct; on a link that is not `https:` with a host or relative on the site's own origin (no backslash,
+whitespace or control character); on a reference past the last source; and on a same-site link to a page or anchor
+the site does not build. Each link is resolved against its article's URL first, as the browser resolves it, so
+`ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
+`https://carryjournal.com/...` link is checked as same-site.
 
 ## Build
 
 `bun run build` runs `vite build` in `apps/web`, whose `staticSite` plugin first runs the export with Bun, so every
 build makes its pages from a fresh export:
 
-- The build's only input is `src/styles.css`. The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
+- The build inputs are `src/styles.css` and `src/scripts/controls.ts` (which dynamically imports `src/scripts/listing.ts`
+  as a separate hashed island chunk). The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
   `src/render.tsx` through a Vite module runner it sets up itself (`createRunnableDevEnvironment`, with nothing
   external), compiled by the Solid plugin for the server in its non-hydratable mode, and renders each page with
   `renderToString(..., { noScripts: true })`: no hydration keys, no Solid script.
@@ -53,41 +113,113 @@ build makes its pages from a fresh export:
   the page code reached anything private, and lists those files in `dist/client.module-graph.json`. A module the
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
-- The plugin takes the processed CSS out of the bundle, inlines it into every page, and emits the pages,
-  `_redirects` and `_headers` through the bundle, so the graph report lists each with its SHA-256. A chunk with code fails the build:
-  the site ships no script.
+- The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
+  script chunks (`controls` and `listing`, checking their edge-compressed sizes against ADR-0017's 8 KB content and
+  15 KB listing budgets), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
+  lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
-  and writes `_headers` from `public/_headers` with the CSP line replaced. It also fails if the stylesheet is over
-  the whole-site CSS budget: 10 KB at Cloudflare's edge compression levels, the larger of Brotli 4 and gzip 8.
+  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports an optional inline boot snippet
+  (under 1 KB, `src/scripts/boot.ts`, allowed by SHA-256 hash) and an optional hashed same-origin module script
+  (`script-src 'self' 'sha256-…'`), and fails if the stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's
+  edge compression levels.
 
-The policy (today one style hash, no script):
+## Small scripts (ADR-0015)
+
+The interactive enhancements follow the static-first architecture (no framework runtime in the browser) and the markup
+contract shared with the v29 page templates:
+
+- **Inline boot snippet (`apps/web/src/scripts/boot.ts`)**: under 1 KB raw and compressed, runs in `<head>` before
+  first paint with `localStorage` wrapped in `try/catch`. Applies `:root[data-theme="light"|"dark"]` when saved
+  (omitting the attribute so `prefers-color-scheme` wins otherwise) and, when imperial units are saved, sets
+  `:root[data-units="imperial"]` and converts `<span data-unit="g|l|mm|gpl" data-v="…">` measurements in every
+  animation frame while the page parses and once more on `DOMContentLoaded` (a deferred module can hold
+  `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
+  as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
+  markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`: unit labels, the
+  title block's units line, the chart's axis label, weight ticks and rate-line labels. A grams-per-litre range is in
+  the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
+  the other way round).
+- **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
+  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires theme
+  and units toggles with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
+  pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
+  sortable, so the island never loads there).
+- **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
+  interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
+  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, filters by `data-maker` and `data-fabric`,
+  announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
+  so it counts packs), and adds keyboard-accessible column sorting with
+  `aria-sort` to `<table data-sortable>`. A header clicked while the island loads is sorted once it mounts. A column
+  marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
+  imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
+  import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
+  `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
+
+Every page carries `<PrefsControls />` in its header (the theme switch everywhere; the units switch only on the
+listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
+boot snippet inline and `controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
+maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
+fabric filter and the fabric sort are left out while the cards carry one fabric or none (today every listed build is
+`uhmwpe`), since they would change nothing. `e2e/scripts.spec.ts` also checks the built scripts against
+contract fixture HTML under the same CSP.
+
+### Stylesheets
+
+Two inline stylesheets, split by source file so a rule lives in one place: `src/styles.css` (the v29 tokens, sheet,
+header and nav, type, sections, generic tables, the theme and units controls, and the fabric notes' `notes.css`) is
+inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css` imports it and adds
+the listing and bag pages' rules (hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds
+tables, references, title block, listing controls, unit labels) and is inlined into those. The site keeps one CSP
+hash set, written into `_headers` for every page: `style-src` lists exactly the two emitted stylesheets' hashes.
+`build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
+holds a hash no page uses, or if a page on the shared sheet has every class of a selector in a rule only
+`listing.css` has (it would lose that rule; the check found `.table-wrap`'s overflow rule, which the notes' tables
+need, when it first moved). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
+2026-11-28".)
+
+The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, and the two stylesheets' hashes):
 
 ```
-default-src 'none'; script-src 'none'; style-src 'sha256-…'; img-src 'self'; base-uri 'none';
+default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…'; img-src 'self'; base-uri 'none';
 form-action 'none'; frame-ancestors 'none'
 ```
 
 ## Checks
 
 - `bun run size`: two size-limit targets per built page, one gzip and one Brotli (the listing under 40 kB, each bag
-  page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
+  page, content page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
   built page with no target, and `packages/checks/test/repo.test.ts` fails unless every page has both rows, so a new
-  bag needs two rows in the root `package.json`. The JavaScript budgets have no file to measure: the build refuses
-  any script chunk (`apps/web/test/static-site.test.ts`) and the e2e test asserts no page has a `<script>`.
+  bag needs two rows in the root `package.json`. The scripts have rows too (controls, the listing island, and both
+  together), and the build refuses any script chunk other than `controls` and `listing`
+  (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
+  boot snippet counted.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
   canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every
   page and asset listed at the sealed file's SHA-256.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
-  In light and dark, at desktop and phone sizes (Chromium): every page loads with no script, one `h1` and headings
+  In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module, one `h1` and headings
   in order, with no console error or CSP violation; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
-  security headers and a hash-only CSP; axe (WCAG 2.2 AA and best practices) on each template; the keyboard reaches
-  every link in order with a visible focus ring; no sideways scroll at 320 px, also with the text size at 200%; both
+  security headers and a CSP of hashes and `'self'` only; axe (WCAG 2.2 AA and best practices) on each template; the
+  keyboard reaches every link and revealed control in order with a visible focus ring; the listing island loads only
+  after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
+  `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
+  content pages, each served with 200, and `robots.txt` names it; each content page loads with no script, one `h1`,
+  headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
+  anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
+  source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
+  sources page; no sideways scroll at 320 px, also at 200% text.
 
 ## Not in this slice
 
-The theme and units switches, the sort island, the airline widget, line drawings, the metrics beacon, a home page,
-fabric pages, about, sources, sitemap and robots.txt. Theme follows the system setting only.
+The back and three-quarter sketch views, sorting the bag pages' builds table (it would load the listing island
+there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
+has no contact address yet (ADR-0033's alias is in no public data).
+
+v29 shows several things the public surface does not hold, so the pages leave them out: product photos, prices,
+dimensions (and so v29's one-scale drawing sizes), each build's fabric name (such as ULTRA 200X), the structured,
+ultralight and packable classes the chart colours by, laptop size, opening, country of manufacture, source links and
+check dates, reviews and owner posts, launch coverage, and the makers' links.

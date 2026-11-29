@@ -10,7 +10,8 @@ const repo = fileURLToPath(new URL("../../", import.meta.url).href);
 /**
  * The static-first public site (ADR-0015). `vite build` builds the site stylesheet; `staticSite` runs the pipeline's
  * catalogue export (`packages/pipeline/src/cli/export.ts`, into `dist/client.catalogue.json`, removed once read) and renders every page with
- * the stylesheet inlined into `dist/client`, the folder the deploy gate checks and seals. No script reaches the site.
+ * its stylesheet inlined into `dist/client`, the folder the deploy gate checks and seals. The only scripts are the
+ * inline boot snippet and the hashed controls module (with the listing island it imports), built from `src/scripts`.
  */
 export default defineConfig({
   // moduleGraph: the build fails on any private module it resolved, and writes the report the deploy gate requires
@@ -22,6 +23,9 @@ export default defineConfig({
       root: app,
       exporter: `${repo}packages/pipeline/src/cli/export.ts`,
       headers: `${app}public/_headers`,
+      repo,
+      allowedScripts: ["controls", "listing"],
+      notes: `${repo}content/materials`,
     }),
   ],
   // packages/deploy (privacy-wall design v2) copies only allow-listed files from the build into the sealed artifact.
@@ -49,8 +53,20 @@ export default defineConfig({
   build: {
     // Nothing inlined as a data URL: every asset is emitted, so the module-graph check sees its original file (S3-1).
     assetsInlineLimit: 0,
+    modulePreload: false,
     outDir: "dist/client",
     emptyOutDir: true,
-    rollupOptions: { input: "src/styles.css" },
+    rollupOptions: {
+      input: {
+        styles: "src/styles.css",
+        // The listing and bag pages' sheet: the shared one plus their own rules (build/site.ts picks per page).
+        "styles-listing": "src/listing.css",
+        controls: "src/scripts/controls.ts",
+      },
+      output: {
+        entryFileNames: "assets/[name]-[hash:8].js",
+        chunkFileNames: "assets/[name]-[hash:8].js",
+      },
+    },
   },
 });

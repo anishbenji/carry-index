@@ -1,0 +1,72 @@
+import { brotliCompressSync, constants } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import { BOOT_SCRIPT, BOOT_SCRIPT_MAX_BYTES } from "../src/scripts/boot.ts";
+import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
+import type { MeasureUnit } from "../src/scripts/units.ts";
+import { formatImperial } from "../src/scripts/units.ts";
+
+describe("BOOT_SCRIPT", () => {
+  it("stays under 1 KB raw and brotli (ADR-0015 / ADR-0017) and contains no </script or eval", () => {
+    const raw = Buffer.byteLength(BOOT_SCRIPT, "utf8");
+    const brotli = brotliCompressSync(BOOT_SCRIPT, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
+    expect(raw).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+    expect(brotli).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+    expect(BOOT_SCRIPT).not.toMatch(/<\/script/i);
+    expect(BOOT_SCRIPT).not.toMatch(/\beval\b|\bFunction\b/);
+  });
+
+  it("applies saved theme and imperial units, matching formatImperial across edge cases, and ignores malformed values", () => {
+    const cases: Array<{ unit: MeasureUnit; v: string; metric: string }> = [
+      { unit: "g", v: "0", metric: "0 g" },
+      { unit: "g", v: "340", metric: "340 g" },
+      { unit: "g", v: "453", metric: "453 g" },
+      { unit: "g", v: "454", metric: "454 g" },
+      { unit: "g", v: "520", metric: "520 g" },
+      { unit: "g", v: "1234", metric: "1.23 kg" },
+      { unit: "l", v: "20.5", metric: "20.5 L" },
+      { unit: "l", v: "30", metric: "30 L" },
+      { unit: "mm", v: "254", metric: "254 mm" },
+      { unit: "mm", v: "480", metric: "480 mm" },
+      { unit: "gpl", v: "36.4", metric: "36.4 g/L" },
+      { unit: "gpl", v: "17.3", metric: "17.3 g/L" },
+    ];
+
+    const root = document.documentElement;
+    delete root.dataset.theme;
+    delete root.dataset.units;
+    document.body.innerHTML = [
+      ...cases.map((c, i) => `<span id="m-${i}" data-unit="${c.unit}" data-v="${c.v}">${c.metric}</span>`),
+      '<span id="bad-empty" data-unit="g" data-v="">keep</span>',
+      '<span id="bad-text" data-unit="g" data-v="abc">keep</span>',
+      '<span id="bad-unit" data-unit="km" data-v="10">10 km</span>',
+    ].join("");
+
+    localStorage.clear();
+    localStorage.setItem(THEME_KEY, "dark");
+    localStorage.setItem(UNITS_KEY, "imperial");
+
+    // Execute the exact inline snippet in happy-dom (document.readyState is "complete").
+    new Function(BOOT_SCRIPT)();
+
+    expect(root.dataset.theme).toBe("dark");
+    expect(root.dataset.units).toBe("imperial");
+    for (const [i, c] of cases.entries()) {
+      const el = document.getElementById(`m-${i}`);
+      expect(el?.textContent, `${c.unit}:${c.v}`).toBe(formatImperial(c.unit, Number(c.v)));
+      expect(el?.dataset.m).toBe(c.metric);
+    }
+    expect(document.getElementById("bad-empty")?.textContent).toBe("keep");
+    expect(document.getElementById("bad-text")?.textContent).toBe("keep");
+    expect(document.getElementById("bad-unit")?.textContent).toBe("10 km");
+
+    // Malformed values leave the static defaults untouched.
+    delete root.dataset.theme;
+    delete root.dataset.units;
+    localStorage.setItem(THEME_KEY, "neon");
+    localStorage.setItem(UNITS_KEY, "furlongs");
+    new Function(BOOT_SCRIPT)();
+    expect(root.dataset.theme).toBeUndefined();
+    expect(root.dataset.units).toBeUndefined();
+    localStorage.clear();
+  });
+});

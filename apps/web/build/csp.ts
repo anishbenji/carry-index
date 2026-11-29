@@ -9,11 +9,20 @@ import { createHash } from "node:crypto";
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-const sha256 = (text: string): string => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
+/** The CSP source for an inline element's body. */
+export const sha256 = (text: string): string =>
+  `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
 export interface HashSet {
   scripts: string[];
   styles: string[];
+  /** Allow same-origin external scripts (`'self'`) in `script-src` when pages load hashed `/assets/*.js` files. */
+  selfScripts?: boolean;
+}
+
+/** Whether `html` contains any `<script>` element with a `src` attribute (not `data-src`). */
+export function hasExternalScripts(html: string): boolean {
+  return /<script[^>]*[\s/]src\s*=/i.test(html);
 }
 
 /**
@@ -32,13 +41,14 @@ export function inlineHashes(html: string): HashSet {
 const sources = (hashes: readonly string[]): string => (hashes.length === 0 ? "'none'" : hashes.join(" "));
 
 /**
- * The policy: nothing by default; scripts and styles only by hash; images from the site itself (the favicon); no
- * `<base>`, no form posts, no framing.
+ * The policy: nothing by default; scripts and styles only by hash (plus `'self'` for scripts when `selfScripts` is
+ * true); images from the site itself (the favicon); no `<base>`, no form posts, no framing.
  */
 export function cspPolicy(hashes: Readonly<HashSet>): string {
+  const scriptSources = [...(hashes.selfScripts ? ["'self'"] : []), ...hashes.scripts];
   return [
     "default-src 'none'",
-    `script-src ${sources(hashes.scripts)}`,
+    `script-src ${sources(scriptSources)}`,
     `style-src ${sources(hashes.styles)}`,
     "img-src 'self'",
     "base-uri 'none'",

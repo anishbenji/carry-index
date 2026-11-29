@@ -1,0 +1,215 @@
+import type { StorageLike, ThemeChoice, UnitsChoice } from "./prefs.ts";
+import { parseTheme, parseUnits, readTheme, readUnits, safeLocalStorage, saveTheme, saveUnits } from "./prefs.ts";
+import { formatImperial, formatMetric, parseCanonicalValue, parseUnit } from "./units.ts";
+
+export interface ListingIsland {
+  initListing: (doc: Document, pendingTrigger?: EventTarget | null) => void;
+}
+
+export interface ControlsOptions {
+  storage?: StorageLike | null;
+  /** Where the one-time reload after a failed island load is remembered (default: sessionStorage, if usable). */
+  session?: StorageLike | null;
+  /** Reloads the page (default: location.reload). */
+  reload?: () => void;
+  loadListing?: () => Promise<ListingIsland>;
+  scheduleIdle?: (cb: () => void) => void;
+}
+
+/** The sessionStorage key that records the one reload after the listing island failed to load. */
+export const ISLAND_RELOAD_KEY = "cj-island-reload";
+
+function safeSessionStorage(): StorageLike | null {
+  try {
+    return typeof sessionStorage === "undefined" ? null : sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Reads, writes or removes a key, or reports that it cannot (storage blocked or full). */
+function tryStorage(run: () => void): boolean {
+  try {
+    run();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const mountedDocs = new WeakSet<Document>();
+
+/** The events that load the listing island on first interaction with its controls or the sortable table. */
+const INTERACTIONS = ["pointerdown", "focusin", "change", "click"] as const;
+
+/** Sets or clears `:root[data-theme]` so `"system"` lets `prefers-color-scheme` win. */
+export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
+  if (choice === "light" || choice === "dark") root.dataset.theme = choice;
+  else delete root.dataset.theme;
+}
+
+/** Converts every valid `<span data-unit="g|l|mm" data-v="<number>">` between metric and imperial. */
+export function applyUnits(doc: Document, choice: UnitsChoice): void {
+  const root = doc.documentElement;
+  if (choice === "imperial") root.dataset.units = "imperial";
+  else delete root.dataset.units;
+
+  const spans = doc.querySelectorAll<HTMLElement>("[data-unit][data-v]");
+  for (const el of spans) {
+    const unit = parseUnit(el.dataset.unit);
+    const value = parseCanonicalValue(el.dataset.v);
+    if (!unit || value === null) continue;
+    if (el.dataset.m === undefined) el.dataset.m = el.textContent ?? "";
+    el.textContent = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
+  }
+}
+
+/** Synchronises button `aria-pressed` and `<select>` values with the active theme and units. */
+export function syncPrefControls(doc: Document, theme: ThemeChoice, units: UnitsChoice): void {
+  for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]")) {
+    btn.setAttribute("aria-pressed", String(parseTheme(btn.dataset.themeSet) === theme));
+  }
+  for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
+    btn.setAttribute("aria-pressed", String(parseUnits(btn.dataset.unitsSet) === units));
+  }
+  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-theme-select]")) {
+    select.value = theme;
+  }
+  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-units-select]")) {
+    select.value = units;
+  }
+}
+
+/**
+ * Reveals preference controls (`[data-controls="prefs"]`), wires theme and units switching, and loads the lazy
+ * listing island (`[data-list="builds"]` / `table[data-sortable]`) on first interaction.
+ */
+export function initControls(doc: Document, options: ControlsOptions = {}): void {
+  if (mountedDocs.has(doc)) return;
+  mountedDocs.add(doc);
+
+  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
+  const root = doc.documentElement;
+
+  const syncFromStorage = (): void => {
+    const theme = storage ? readTheme(storage) : parseTheme(root.dataset.theme);
+    const units = storage ? readUnits(storage) : parseUnits(root.dataset.units);
+    applyTheme(root, theme);
+    applyUnits(doc, units);
+    syncPrefControls(doc, theme, units);
+  };
+
+  syncFromStorage();
+
+  for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="prefs"]')) {
+    el.hidden = false;
+  }
+
+  const setTheme = (choice: ThemeChoice): void => {
+    applyTheme(root, choice);
+    saveTheme(storage, choice);
+    syncPrefControls(doc, choice, parseUnits(root.dataset.units));
+  };
+
+  const setUnits = (choice: UnitsChoice): void => {
+    applyUnits(doc, choice);
+    saveUnits(storage, choice);
+    syncPrefControls(doc, parseTheme(root.dataset.theme), choice);
+  };
+
+  doc.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const themeBtn = target?.closest<HTMLElement>("[data-theme-set]");
+    if (themeBtn) {
+      setTheme(parseTheme(themeBtn.dataset.themeSet));
+      return;
+    }
+    const unitsBtn = target?.closest<HTMLElement>("[data-units-set]");
+    if (unitsBtn) {
+      setUnits(parseUnits(unitsBtn.dataset.unitsSet));
+    }
+  });
+
+  doc.addEventListener("change", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLSelectElement)) return;
+    if (target.hasAttribute("data-theme-select")) {
+      setTheme(parseTheme(target.value));
+    } else if (target.hasAttribute("data-units-select")) {
+      setUnits(parseUnits(target.value));
+    }
+  });
+
+  doc.defaultView?.addEventListener("pageshow", (event) => {
+    if ((event as PageTransitionEvent).persisted) syncFromStorage();
+  });
+
+  // Only load the listing island on pages that actually carry listing cards or a sortable table.
+  const hasListingSurface = doc.querySelector('[data-list="builds"], table[data-sortable]') !== null;
+  if (!hasListingSurface) return;
+
+  for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="listing"]')) {
+    el.hidden = false;
+  }
+
+  const loadListing = options.loadListing ?? (() => import("./listing.ts"));
+  // The island loads on first interaction with the listing controls or the sortable table (ADR-0017: the listing's
+  // JavaScript before a widget opens is the controls script alone). A caller may also schedule it, as tests do.
+  const scheduleIdle = options.scheduleIdle;
+
+  const session = options.session !== undefined ? options.session : safeSessionStorage();
+  const reload = options.reload ?? (() => doc.defaultView?.location.reload());
+  const listingControls = () => doc.querySelectorAll<HTMLElement>('[data-controls="listing"]');
+
+  // A deploy can remove the hashed island a page loaded before it (architecture doc, caching): a failed import
+  // reloads the page once, remembered in sessionStorage so it cannot loop; if the reloaded page fails too, or the
+  // reload cannot be remembered, the listing controls are hidden rather than left inert.
+  const onLoadFailed = (): void => {
+    let reloaded: string | null = null;
+    const readable =
+      session !== null &&
+      tryStorage(() => {
+        reloaded = session.getItem(ISLAND_RELOAD_KEY);
+      });
+    if (
+      readable &&
+      reloaded === null &&
+      session !== null &&
+      tryStorage(() => session.setItem(ISLAND_RELOAD_KEY, "1"))
+    ) {
+      reload();
+      return;
+    }
+    for (const el of listingControls()) el.hidden = true;
+  };
+
+  let loading = false;
+  let mounted = false;
+  // The latest header click while the island loads, replayed once it mounts (a mouse's first click on a sortable
+  // header starts the load on pointerdown and lands before the import resolves).
+  let pendingTrigger: Element | null = null;
+  const triggerLoad = (): void => {
+    if (loading) return;
+    loading = true;
+    void loadListing()
+      .then((island) => {
+        mounted = true;
+        for (const type of INTERACTIONS) doc.removeEventListener(type, onInteract, true);
+        if (session !== null) tryStorage(() => session.removeItem(ISLAND_RELOAD_KEY));
+        island.initListing(doc, pendingTrigger);
+        pendingTrigger = null;
+      })
+      .catch(onLoadFailed);
+  };
+
+  const onInteract = (event: Event): void => {
+    if (mounted) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target?.closest('[data-controls="listing"], table[data-sortable]')) return;
+    if (event.type === "click" && target.closest("th[data-sort-key]")) pendingTrigger = target;
+    triggerLoad();
+  };
+
+  for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
+  scheduleIdle?.(() => triggerLoad());
+}

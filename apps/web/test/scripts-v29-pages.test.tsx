@@ -1,0 +1,108 @@
+import { render } from "@solidjs/web";
+import { afterEach, describe, expect, it } from "vitest";
+import { ListingPage } from "../src/pages.tsx";
+import { applyUnits } from "../src/scripts/controls-dom.ts";
+import { initListing } from "../src/scripts/listing-dom.ts";
+import { CATALOGUE } from "./fixtures.ts";
+
+/** Slice C's scripts against slice A's real v29 listing markup (cards one per model). */
+
+let dispose: (() => void) | undefined;
+afterEach(() => {
+  dispose?.();
+  dispose = undefined;
+});
+
+/** The listing in a fresh document each time: the island mounts once per document. */
+function mountListing(): { root: HTMLElement; doc: Document } {
+  const doc = document.implementation.createHTMLDocument("listing");
+  const root = doc.body;
+  dispose = render(() => <ListingPage models={CATALOGUE.models} drawings={{}} />, root);
+  return { root, doc };
+}
+
+const visible = (els: Iterable<Element>) => [...els].filter((el) => !(el as HTMLElement).hidden);
+
+describe("the listing island on the v29 listing", () => {
+  it("counts model cards as packs and filters the cards and every table row of a maker, not only its lightest build", () => {
+    const { root, doc } = mountListing();
+    initListing(doc);
+    const status = root.querySelector("[data-listing-status]");
+    expect(status?.textContent).toBe("Showing 2 of 2 packs, lightest first.");
+
+    const maker = root.querySelector<HTMLSelectElement>("[data-filter-maker]");
+    if (!maker) throw new Error("no maker filter");
+    expect([...maker.options].map((o) => o.value)).toEqual(["", "Example Maker", "Second Maker"]);
+    maker.value = "Second Maker";
+    maker.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual([
+      "test-bag-20l",
+    ]);
+    // Example Maker has two builds in the table; both rows hide, the heavier one through its own data-maker.
+    expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-build"))).toEqual([
+      "test-bag-20l",
+    ]);
+    expect(status?.textContent).toBe("Showing 1 of 2 packs, lightest first.");
+  });
+
+  it("leaves the cards in place, and focus where it is, when the order does not change", () => {
+    const { root, doc } = mountListing();
+    const link = root.querySelector<HTMLAnchorElement>(".card-link");
+    link?.focus();
+    expect(doc.activeElement).toBe(link);
+    const before = [...root.querySelectorAll("[data-list] > li")];
+    initListing(doc);
+    expect([...root.querySelectorAll("[data-list] > li")]).toEqual(before);
+    expect(doc.activeElement).toBe(link);
+  });
+
+  it("keeps focus on a card link when sorting moves the cards", () => {
+    const { root, doc } = mountListing();
+    initListing(doc);
+    const link = root.querySelector<HTMLAnchorElement>(".card-link");
+    link?.focus();
+    const sort = root.querySelector<HTMLSelectElement>("[data-sort-select]");
+    if (!sort) throw new Error("no sort select");
+    sort.value = "weight-desc";
+    sort.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(root.querySelector("[data-list] > li")?.getAttribute("data-model")).toBe("test-bag-20l");
+    expect(doc.activeElement).toBe(link);
+  });
+
+  it("makes table headers sort buttons without losing the per-unit labels, and names the sort in words", () => {
+    const { root, doc } = mountListing();
+    initListing(doc);
+    const head = root.querySelector<HTMLElement>('#table th[data-sort-key="gpl"]');
+    const button = head?.querySelector("button");
+    expect([...(button?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent)).toEqual(["g/L", "L/lb"]);
+    button?.click();
+    expect(head?.getAttribute("aria-sort")).toBe("ascending");
+    expect(root.querySelector("[data-listing-status]")?.textContent).toBe("Sorted by weight per volume, ascending.");
+  });
+});
+
+describe("units on the v29 pages", () => {
+  it("switches every measurement, grams per litre to litres per pound, and the unit labels with them", () => {
+    const { root, doc } = mountListing();
+    applyUnits(doc, "imperial");
+    const spec = root.querySelector(".card .specs");
+    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("1.79 lb");
+    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("16.7 L/lb");
+    applyUnits(doc, "metric");
+    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("812 g");
+    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("27.1 g/L");
+  });
+
+  it("carries both unit labels, so CSS can show the one for the current units", () => {
+    const { root } = mountListing();
+    const label = root.querySelector(".card .specs div:nth-child(3) dt");
+    expect(label?.querySelector(".u-m")?.textContent).toBe("Grams / litre");
+    expect(label?.querySelector(".u-i")?.textContent).toBe("Litres / pound");
+    const head = root.querySelector('#table th[data-sort-key="gpl"]');
+    expect([...(head?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent)).toEqual(["g/L", "L/lb"]);
+    const chart = root.querySelector("#map svg");
+    expect(chart?.querySelectorAll("text.tick.u-i").length).toBeGreaterThan(0);
+    expect(chart?.querySelector("text.ray-l .u-i, text.ray-l.u-i")).not.toBeNull();
+  });
+});

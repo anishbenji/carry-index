@@ -41,11 +41,10 @@ describe("Vite dev servers", () => {
 });
 
 describe("size budgets", () => {
-  // Owner decision #23 (2026-11-28), option (a): the static-first site ships no script, so the budgets are held per
-  // page. Every built page needs a gzip and a Brotli size-limit row at or under its N2 HTML budget (Cloudflare
+  // Owner decision #23 (2026-11-28), option (a): the budgets are held per page. Every built page needs a gzip and a Brotli size-limit row at or under its N2 HTML budget (Cloudflare
   // recompresses at gzip 8 or Brotli 4, size-limit measures gzip 9 and Brotli 11, so both are reported and both must
-  // pass). The JavaScript budgets have no file to measure: apps/web/test/static-site.test.ts shows the build refuses
-  // any script chunk, and e2e/site.spec.ts asserts no page has a <script>.
+  // pass). The scripts have rows of their own (the controls script, the listing island and both together), and the
+  // build checks the content and listing JavaScript budgets with the boot snippet counted (apps/web/build/static-site.ts).
   const DIST = "apps/web/dist/client";
   const LISTING_BUDGET = 40_000;
   const CONTENT_BUDGET = 14_000;

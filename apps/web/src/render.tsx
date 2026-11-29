@@ -1,11 +1,17 @@
 import type { CatalogueModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
+import { ABOUT_PATH, SOURCES_PATH } from "./content-routes.ts";
+import type { DrawingSet } from "./drawings.ts";
+import type { ContentPage } from "./notes.tsx";
+import { ContentPageView } from "./notes.tsx";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
+import { LISTING_PATH } from "./routes.ts";
 
 export type StaticPage =
-  | { kind: "listing"; models: readonly CatalogueModel[] }
-  | { kind: "bag"; model: CatalogueModel }
-  | { kind: "notFound" };
+  | { kind: "listing"; models: readonly CatalogueModel[]; drawings: Readonly<Record<string, DrawingSet>> }
+  | { kind: "bag"; model: CatalogueModel; drawing: DrawingSet | undefined }
+  | { kind: "notFound" }
+  | { kind: "content"; content: ContentPage };
 
 /**
  * The server entry of the static build: one page's `<body>` content as HTML. The site plugin
@@ -13,14 +19,24 @@ export type StaticPage =
  * in its non-hydratable mode, so the output has no hydration keys; `noScripts` keeps Solid from adding a script. The
  * plugin wraps the result in the document.
  */
+/** The page's own path, for the nav's current link; undefined for pages the nav does not list (bags, 404). */
+export function currentPath(page: StaticPage): string | undefined {
+  if (page.kind === "listing") return LISTING_PATH;
+  if (page.kind !== "content") return undefined;
+  const content = page.content;
+  return content.kind === "article" ? content.article.sheet.path : content.kind === "about" ? ABOUT_PATH : SOURCES_PATH;
+}
+
 export function renderBody(page: StaticPage): string {
   return renderToString(
     () => (
-      <SiteLayout>
+      <SiteLayout current={currentPath(page)} units={page.kind === "listing" || page.kind === "bag"}>
         {page.kind === "listing" ? (
-          <ListingPage models={page.models} />
+          <ListingPage models={page.models} drawings={page.drawings} />
         ) : page.kind === "bag" ? (
-          <BagPage model={page.model} />
+          <BagPage model={page.model} drawing={page.drawing} />
+        ) : page.kind === "content" ? (
+          <ContentPageView page={page.content} />
         ) : (
           <NotFoundPage />
         )}

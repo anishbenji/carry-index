@@ -31,6 +31,15 @@ async function bagPaths(page: Page): Promise<string[]> {
   return [...new Set(hrefs)];
 }
 
+/** The controls module's path: hashed, same origin. */
+const CONTROLS = expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+
+/** Every <script> on the page, in order, by its src and type. */
+const scriptsOf = (page: Page) =>
+  page
+    .locator("script")
+    .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
+
 /** Heading levels in document order. */
 const headingLevels = (page: Page) =>
   page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((hs) => hs.map((h) => Number(h.tagName.slice(1))));
@@ -41,7 +50,7 @@ function expectHeadingsInOrder(levels: number[]): void {
   for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
 }
 
-test("the listing and every bag page load with no script, one h1, headings in order and no console problem", async ({
+test("the listing and every bag page load with only the boot snippet and controls module, one h1, headings in order and no console problem", async ({
   page,
 }) => {
   const problems = await watch(page);
@@ -52,7 +61,12 @@ test("the listing and every bag page load with no script, one h1, headings in or
     expect(path).toMatch(/^\/(?:uhmwpe-backpacks|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/);
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    expect(await page.locator("script").count(), path).toBe(0);
+    // Exactly the boot snippet (inline) and the controls module (hashed, same origin) on every page; the listing
+    // island is a dynamic import, never a <script> element (USER 28 Nov: full v29 parity, slice C).
+    expect(await scriptsOf(page), path).toEqual([
+      { src: null, type: null },
+      { src: CONTROLS, type: "module" },
+    ]);
     expectHeadingsInOrder(await headingLevels(page));
     titles.add(await page.title());
   }
@@ -76,7 +90,7 @@ test("/ redirects to the listing with a temporary redirect", async ({ page }) =>
   expect(new URL(response.headers().location ?? "", "http://127.0.0.1").pathname).toBe(LISTING);
   await page.goto("/");
   expect(new URL(page.url()).pathname).toBe(LISTING);
-  await expect(page.locator("h1")).toHaveText("Backpacks");
+  await expect(page.locator("h1")).toHaveText("UHMWPE backpacks");
 });
 
 test("an unknown address gets the 404 page with status 404", async ({ page }) => {
@@ -110,7 +124,12 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     expect(directives.get("default-src")).toEqual(["'none'"]);
     expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
     expect(directives.get("base-uri")).toEqual(["'none'"]);
-    for (const name of ["script-src", "style-src"]) {
+    // script-src is exactly 'self' (the hashed /assets/*.js files) and the boot snippet's hash.
+    const scriptSources = directives.get("script-src") ?? [];
+    expect(scriptSources, "script-src").toHaveLength(2);
+    expect(scriptSources[0], "script-src").toBe("'self'");
+    expect(scriptSources[1], "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
+    for (const name of ["style-src"]) {
       const sources = directives.get(name) ?? [];
       expect(sources.length, name).toBeGreaterThan(0);
       for (const source of sources) expect(source, name).toMatch(/^(?:'none'|'sha256-[A-Za-z0-9+/]+={0,2}')$/);
@@ -137,13 +156,29 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
   }
 });
 
-test("the keyboard reaches every link in page order, with a visible focus ring", async ({ page }) => {
+test("the keyboard reaches every link and revealed control in page order, with a visible focus ring", async ({
+  page,
+}) => {
   const bags = await bagPaths(page);
   for (const path of [LISTING, bags[0] ?? LISTING]) {
     await page.goto(path);
-    const expected = await page
-      .locator("a[href], [tabindex='0']")
-      .evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? `tabindex:${el.className}`));
+    // Recomputed after every step: focusing the listing controls loads the island, which turns the comparison
+    // table's headers into sort buttons further down the page.
+    const focusables = () =>
+      page
+        .locator("a[href], [tabindex='0'], button, select")
+        .evaluateAll((els) =>
+          els
+            .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
+            .map(
+              (el) =>
+                el.getAttribute("href") ??
+                (el.matches("[tabindex='0']")
+                  ? `tabindex:${el.className}`
+                  : `${el.tagName}:${el.id || el.textContent}`),
+            ),
+        );
+    let expected = await focusables();
     const reached: string[] = [];
     for (let i = 0; i < expected.length; i++) {
       await page.keyboard.press("Tab");
@@ -152,15 +187,37 @@ test("the keyboard reaches every link in page order, with a visible focus ring",
         if (!el || el === document.body) return null;
         const style = getComputedStyle(el);
         return {
-          id: el.getAttribute("href") ?? `tabindex:${el.className}`,
+          id:
+            el.getAttribute("href") ??
+            (el.matches("[tabindex='0']") ? `tabindex:${el.className}` : `${el.tagName}:${el.id || el.textContent}`),
           ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
         };
       });
       expect(focused?.ring, `${path}: focus ring on ${focused?.id}`).toBe(true);
       reached.push(focused?.id ?? "");
+      // Focusing the listing controls loads the island, which adds the table's sort buttons further on. Wait for it
+      // to mount before tabbing on, so the walk does not outrun the import and pass the headers before they exist.
+      if (await page.evaluate(() => document.activeElement?.closest("[data-controls='listing']") != null)) {
+        await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+      }
+      expected = await focusables();
     }
     expect(reached, path).toEqual(expected);
   }
+});
+
+test("the listing island loads only after interaction, and only on the listing", async ({ page }) => {
+  const requested: string[] = [];
+  page.on("request", (request) => requested.push(new URL(request.url()).pathname));
+  const bags = await bagPaths(page);
+  await page.goto(bags[0] ?? LISTING);
+  await page.locator("#main").click({ position: { x: 1, y: 1 } });
+  await page.goto(LISTING);
+  await page.waitForTimeout(500);
+  expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);
+  await page.locator("[data-sort-select]").focus();
+  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
 });
 
 test("no page scrolls sideways at 320 px wide", async ({ page }) => {
@@ -286,4 +343,30 @@ test("pages are complete with scripts off", async ({ browser, page }) => {
   } finally {
     await context.close();
   }
+});
+
+test("the listing, a bag page and a fabric note log no error and no CSP violation, Chromium's own log included", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "the browser's own log (header parse errors) is read through Chromium's DevTools protocol",
+  );
+  // Page console errors and CSP violations, as `watch` records them, plus the browser's own log entries, which
+  // Playwright's console event does not carry: a header the browser cannot parse is reported only there.
+  const problems = await watch(page);
+  const cdp = await page.context().newCDPSession(page);
+  cdp.on("Log.entryAdded", ({ entry }) => {
+    if (entry.level === "error" || /content security policy|permissions-policy/i.test(entry.text)) {
+      problems.push(`${entry.source}: ${entry.text}`);
+    }
+  });
+  await cdp.send("Log.enable");
+  const [bag = LISTING] = await bagPaths(page);
+  for (const path of [LISTING, bag, "/fabrics/ultra"]) {
+    const response = await page.goto(path, { waitUntil: "load" });
+    expect(response?.status(), path).toBe(200);
+  }
+  expect(problems).toEqual([]);
 });

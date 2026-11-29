@@ -14,22 +14,30 @@ afterEach(() => {
 });
 
 type Hook = (this: unknown, ...args: unknown[]) => unknown;
-type Bundle = Record<string, { type: "asset"; fileName: string; source: string } | { type: "chunk"; code: string }>;
+type Bundle = Record<
+  string,
+  { type: "asset"; fileName: string; source: string; names?: string[] } | { type: "chunk"; code: string }
+>;
 
 /** The plugin after its build-start step, with a stand-in context that records emitted files. */
-async function started() {
+async function started(allowedScripts?: readonly string[]) {
   const out = mkdtempSync(join(tmpdir(), "cj-static-site-"));
   dirs.push(out);
   const plugin = staticSite({
     root: app,
     exporter: `${repo}packages/pipeline/src/cli/export.ts`,
     headers: `${app}public/_headers`,
+    repo,
+    ...(allowedScripts ? { allowedScripts } : {}),
+    notes: `${repo}content/materials`,
   });
   const emitted: string[] = [];
+  const sources = new Map<string, string>();
   const context = {
     addWatchFile() {},
-    emitFile(file: { fileName: string }) {
+    emitFile(file: { fileName: string; source?: string }) {
       emitted.push(file.fileName);
+      if (typeof file.source === "string") sources.set(file.fileName, file.source);
     },
     error(message: string): never {
       throw new Error(message);
@@ -38,7 +46,7 @@ async function started() {
   (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
   await (plugin.buildStart as Hook).call(context);
   const generate = (bundle: Bundle) => (plugin.generateBundle as Hook).call(context, {}, bundle);
-  return { emitted, generate };
+  return { emitted, sources, generate };
 }
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
@@ -61,5 +69,53 @@ describe("staticSite", () => {
     expect(emitted.some((file) => /^bags\/[a-z0-9-]+\.html$/.test(file))).toBe(true);
     expect(emitted).toContain("_headers");
     expect(emitted).toContain("_redirects");
+    for (const file of ["fabrics.html", "fabrics/ultra.html", "fabrics/compare.html", "glossary.html", "about.html"]) {
+      expect(emitted).toContain(file);
+    }
+    expect(emitted).toContain("sources.html");
+    expect(emitted).toContain("sitemap.xml");
+    expect(emitted).toContain("robots.txt");
+  }, 30_000);
+
+  it("puts the boot snippet and the controls module on every page when the controls script is built", async () => {
+    const { sources, generate } = await started(["controls", "listing"]);
+    const controls = "assets/controls-AbCdEfGh.js";
+    const bundle: Bundle = {
+      [sheet.fileName]: sheet,
+      [controls]: { type: "chunk", code: "go();\n" },
+      "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
+    };
+    generate(bundle);
+    expect(new Set(Object.keys(bundle))).toEqual(new Set([controls, "assets/listing-AbCdEfGh.js"]));
+    for (const page of ["uhmwpe-backpacks.html", "404.html"]) {
+      const html = sources.get(page) ?? "";
+      expect(
+        [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]),
+        page,
+      ).toEqual(["<script>", `<script type="module" src="/${controls}">`]);
+    }
+    expect(sources.get("_headers")).toMatch(/script-src 'self' 'sha256-[A-Za-z0-9+/]+={0,2}';/);
+  }, 30_000);
+
+  it("fails when the controls script is allowed but was not built", async () => {
+    const { generate } = await started(["controls"]);
+    expect(() => generate({ [sheet.fileName]: sheet })).toThrow(/controls script was not built/);
+  }, 30_000);
+
+  it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
+    const { sources, generate } = await started();
+    const listingSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-listing-AbCdEfGh.css",
+      source: "p{margin:0}.card{margin:1px}",
+      names: ["styles-listing.css"],
+    };
+    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    expect(sources.get("uhmwpe-backpacks.html")).toContain(`<style>${listingSheet.source}</style>`);
+    const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
+    expect(sources.get(bag)).toContain(`<style>${listingSheet.source}</style>`);
+    for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
+      expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
+    }
   }, 30_000);
 });

@@ -7,8 +7,20 @@ import type { CatalogueExport } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
+import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
-import { assembleSite, cataloguePath, sitePages } from "./site.ts";
+import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
+import { loadDrawings } from "./drawings.ts";
+import type { LoadedContent } from "./notes.ts";
+import { checkLinks, contentPages, crawlerFiles, loadContent } from "./notes.ts";
+import {
+  assembleSite,
+  CONTENT_JS_BUDGET_BYTES,
+  cataloguePath,
+  edgeBytes,
+  LISTING_JS_BUDGET_BYTES,
+  sitePages,
+} from "./site.ts";
 
 export interface StaticSiteOptions {
   /** The Vite root, `apps/web`. */
@@ -17,7 +29,25 @@ export interface StaticSiteOptions {
   exporter: string;
   /** The `_headers` source, `public/_headers`; the build replaces its CSP line. */
   headers: string;
+  /**
+   * The repository root, where the committed drawings are (`drawings/<code>/sketch/`). Without it the site ships no
+   * drawings and every card says so (the deploy package's graph tests build a stub site that way).
+   */
+  repo?: string;
+  /**
+   * Entry/chunk base names allowed to emit as hashed `assets/<name>-<hash8>.js` files (e.g. `["controls", "listing"]`).
+   * Defaults to empty (the build refuses any non-empty script chunk).
+   */
+  allowedScripts?: readonly string[];
+  /**
+   * `content/materials`, the fabric notes' articles and research notes (`build/notes.ts` reads only the files it
+   * names, and fails on a same-site link to a page or anchor the site does not build). Without it the
+   * build has no fabric notes, about or sources pages (the deploy package's temp-repository builds).
+   */
+  notes?: string;
 }
+
+const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
 
 /**
  * The static-first site (ADR-0015's fallback, as spike PR 8 built it), written by the client build itself so the
@@ -25,10 +55,14 @@ export interface StaticSiteOptions {
  *
  * - `buildStart` runs the pipeline's catalogue export, then loads `src/render.tsx` through Vite's module runner, compiled by the Solid plugin for the server in
  *   its non-hydratable mode, and passes it and every file it loaded to `addWatchFile`: `moduleGraph` records watched files,
- *   so the build fails if the page code reached anything private, as it does for the bundle's own modules.
- * - The build's only input is the site stylesheet. `generateBundle` takes Vite's processed CSS out of the bundle,
- *   renders every page with it inlined (ADR-0018), and emits the pages, `_redirects`, and `_headers` with the one CSP hash set the
- *   pages share. The site ships no script: a chunk with code fails the build.
+ *   so the build fails if the page code reached anything private, as it does for the bundle's own modules. It also
+ *   reads the fabric notes' articles and research notes (`build/notes.ts`) and watches those files, so the report
+ *   lists them too.
+ * - The build's inputs are the two stylesheets (`src/styles.css`, and `src/listing.css` for the listing and bag pages)
+ *   and the controls script. `generateBundle` takes Vite's processed CSS out of the bundle, renders every page with its
+ *   stylesheet inlined (ADR-0018) and the inline boot snippet, and emits the pages, `_redirects`, `sitemap.xml`,
+ *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
+ *   `controls` and `listing` ones; any other chunk with code fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with
@@ -95,7 +129,9 @@ export async function loadRenderer(root: string): Promise<{ render: typeof rende
 
 export function staticSite(options: StaticSiteOptions): Plugin {
   let catalogue: CatalogueExport | undefined;
+  let drawings: ReturnType<typeof loadDrawings> | undefined;
   let render: typeof renderBody | undefined;
+  let notes: LoadedContent | undefined;
   let headers = "";
   let exportPath = "";
   return {
@@ -117,26 +153,92 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      for (const file of [...loaded.files, options.headers]) this.addWatchFile(file);
+      drawings = options.repo ? loadDrawings(options.repo) : { sets: {}, files: new Map(), sources: [] };
+      notes = options.notes === undefined ? undefined : loadContent(options.notes);
+      for (const file of [...loaded.files, ...(notes?.files ?? []), options.headers, ...drawings.sources]) {
+        this.addWatchFile(file);
+      }
       headers = readFileSync(options.headers, "utf8");
     },
     generateBundle(_output, bundle) {
-      if (!catalogue || !render) this.error("cj-static-site: buildStart did not load the catalogue and renderer");
+      if (!catalogue || !render || !drawings)
+        this.error("cj-static-site: buildStart did not load the catalogue and renderer");
+      if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
-      const [sheet] = sheets;
-      if (sheets.length !== 1 || sheet?.type !== "asset") {
-        this.error(`cj-static-site: expected one stylesheet in the bundle, found ${sheets.length}`);
+      // The shared sheet (`src/styles.css`) and, when built, the listing sheet (`src/listing.css`, entry
+      // `styles-listing`), which imports the shared one and adds the listing and bag pages' rules.
+      const isListingSheet = (file: (typeof sheets)[number]) =>
+        file.type === "asset" &&
+        // Both lists can be absent on an asset another plugin emits; then it is not the listing sheet.
+        ((file.names ?? []).some((name) => name.startsWith("styles-listing")) ||
+          (file.originalFileNames ?? []).some((name) => name.endsWith("/src/listing.css")));
+      const listingSheets = sheets.filter(isListingSheet);
+      const sharedSheets = sheets.filter((file) => !isListingSheet(file));
+      const [sheet] = sharedSheets;
+      const [listingSheet] = listingSheets;
+      if (sharedSheets.length !== 1 || listingSheets.length > 1 || sheet?.type !== "asset") {
+        this.error(
+          `cj-static-site: expected the shared stylesheet and at most one listing stylesheet, found ${sheets.length}`,
+        );
       }
-      const css = (typeof sheet.source === "string" ? sheet.source : new TextDecoder().decode(sheet.source)).trim();
+      const text = (source: string | Uint8Array) =>
+        (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
+      const css = text(sheet.source);
+      const listingCss = listingSheet?.type === "asset" ? text(listingSheet.source) : undefined;
+      const allowed = new Set(options.allowedScripts ?? []);
+      const keptScripts = new Map<string, number>();
+      const scriptFiles = new Map<string, string>();
       for (const [name, file] of Object.entries(bundle)) {
         if (file.type === "chunk" && file.code.trim() !== "") {
+          const match = HASHED_SCRIPT.exec(name);
+          const base = match?.[1];
+          if (base !== undefined && allowed.has(base)) {
+            keptScripts.set(base, edgeBytes(file.code));
+            scriptFiles.set(base, name);
+            continue;
+          }
           this.error(`cj-static-site: the public build ships no script, but it emitted ${name}`);
         }
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
       }
-      const site = assembleSite({ pages: sitePages(catalogue), renderBody: render, css, headers });
-      for (const [fileName, source] of site.files) this.emitFile({ type: "asset", fileName, source });
+      if (keptScripts.size > 0) {
+        const bootEdge = edgeBytes(BOOT_SCRIPT);
+        const controlsBytes = keptScripts.get("controls") ?? 0;
+        if (controlsBytes + bootEdge > CONTENT_JS_BUDGET_BYTES) {
+          this.error(
+            `cj-static-site: content JS is ${controlsBytes + bootEdge} B at edge compression, over the 8 KB budget (ADR-0017)`,
+          );
+        }
+        const totalJsBytes = [...keptScripts.values()].reduce((sum, n) => sum + n, bootEdge);
+        if (totalJsBytes > LISTING_JS_BUDGET_BYTES) {
+          this.error(
+            `cj-static-site: listing JS is ${totalJsBytes} B at edge compression, over the 15 KB budget (ADR-0017)`,
+          );
+        }
+      }
+      // Every page carries the inline boot snippet and the controls module; the controls module imports the
+      // listing island itself, and only on the listing.
+      const controls = scriptFiles.get("controls");
+      if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
+      const base = sitePages(catalogue, drawings.sets);
+      if (notes)
+        checkLinks(
+          notes.articles,
+          base.map((page) => pagePath(page.file)),
+        );
+      const pages = [...base, ...(notes ? contentPages(notes, catalogue) : [])];
+      const site = assembleSite({
+        pages,
+        renderBody: render,
+        css,
+        ...(listingCss === undefined ? {} : { listingCss }),
+        headers,
+        assets: drawings.files,
+        ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
+      });
+      const crawler = crawlerFiles(pages.map((page) => page.file));
+      for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });
     },
   };
 }

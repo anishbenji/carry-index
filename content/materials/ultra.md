@@ -12,7 +12,7 @@ Topic outline started from u/strandedvariable's deep-dive series on r/ManyBagger
 ## Decisions and corrections
 
 - TX = X + 70d recycled-polyester ripstop backer with identical tear and abrasion figures. The index's 'tuned for tear and abrasion' was wrong and is fixed in v17.
-- Weights: Challenge prints 122/155/208/335 gsm for 100X/200X/400X/800X; shops print 112/133/178/330. Rule: maker first, shop alongside. Checked again on 23 Oct after Anish asked: 155 gsm is in the Ultra200X block, not 200TX. Ultra200TX's own two figures (5.9 oz/yd², 255 gsm) disagree.
+- Weights: Challenge prints 122/155/208/335 gsm for 100X/200X/400X/800X; shops print 112/133/178/330. Rule: maker first, shop alongside. Checked again on 23 Oct: 155 gsm is in the Ultra200X block, not 200TX. Ultra200TX's own two figures (5.9 oz/yd², 255 gsm) disagree.
 - My arithmetic: first-generation weights + ~12 g/m² (Adventure Alan's X increment) ≈ shop figures for 100/200/400. Labelled as mine.
 - '400X ~20% lighter, 4× abrasion' is Challenge's own line with no comparator; labelled as a maker claim (also in v17).
 - Miyagi on the Trail's test was first-generation ULTRA (Mar 2022); details corrected from the video description (10 days in ice, 98 min in the dryer). Results not stated in the description.
