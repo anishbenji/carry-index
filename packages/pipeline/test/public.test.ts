@@ -870,15 +870,37 @@ describe("derived values", () => {
     }
   });
 
-  it("ranks 20,000 builds in well under a quarter of a second: one sort per figure, not a pass per build", () => {
-    const builds = Array.from({ length: 20_000 }, (_, i) => ({
-      slug: `b${i}`,
-      weightGrams: 100 + ((i * 7919) % 20_000),
-      gramsPerLitre: 1 + (i % 97),
-    }));
-    const started = performance.now();
-    const ranks = rankBuilds(builds);
-    expect(performance.now() - started).toBeLessThan(250);
+  // Measured against the one-pass reference in the same run, not a fixed time, so a loaded machine slows both sides
+  // alike: one sort per figure ranks ten times as many builds faster than a pass per build ranks a tenth of them
+  // (n log n against n squared: the reference on 20,000 builds would take about a hundred times as long).
+  it("ranks 20,000 builds faster than a pass per build ranks 2,000: one sort per figure", () => {
+    const many = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        slug: `b${i}`,
+        weightGrams: 100 + ((i * 7919) % n),
+        gramsPerLitre: 1 + (i % 97),
+      }));
+    const reference = (builds: ReturnType<typeof many>) => {
+      const weights = builds.map((b) => b.weightGrams);
+      const perLitre = builds.map((b) => b.gramsPerLitre);
+      return builds.map((b) => [naiveRank(weights, b.weightGrams), naiveRank(perLitre, b.gramsPerLitre)]);
+    };
+    const fastest = (run: () => unknown) => {
+      let best = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < 3; i++) {
+        const started = performance.now();
+        run();
+        best = Math.min(best, performance.now() - started);
+      }
+      return best;
+    };
+    const large = many(20_000);
+    const small = many(2000);
+    let ranks = new Map();
+    const sorted = fastest(() => {
+      ranks = rankBuilds(large);
+    });
+    expect(sorted).toBeLessThan(fastest(() => reference(small)));
     expect(ranks.size).toBe(20_000);
   });
 
