@@ -88,11 +88,12 @@ fabric family notes) is in `src/pages.tsx`.
 `src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
 `build/drawings.ts` reads the front and side views, drops the `<metadata>` element (a C2PA manifest in most) and its
 namespace, refuses any file with a script, event handler, foreign content, an SVG animation element (`<animate…>`,
-`<set>`), a stylesheet `@import` or a reference outside itself (both looked for after decoding XML character
-references and CSS escapes),
-and reads the viewBox so each `<img>` has its size (no layout shift). It then rewrites each path's data in relative
-commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which halves the files; path data using any other command
-or finer numbers ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the output
+`<set>`), a stylesheet `@import` or a reference outside itself (an `href` checked on each attribute and in the
+markup, as written and with character references decoded; a `url(` also checked in each `<style>` body and attribute
+value with CSS escapes decoded), and reads the viewBox so each `<img>` has its size (no layout shift). It then
+rewrites each path's own `d` attribute in relative commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which
+halves the files; path data using any other command, finer numbers or a misplaced comma, or that the relative form
+would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the output
 (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium that each served drawing differs from the
 committed one by less than a 0.003 px move of it does (single-precision rounding of the relative steps). The listing's cards load them lazily; a bag page's sketch
 is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
@@ -206,9 +207,10 @@ form-action 'none'; frame-ancestors 'none'
   bag needs two rows in the root `package.json`. The scripts have rows too (controls, the listing island, and both
   together), and the build refuses any script chunk other than `controls` and `listing`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
-  boot snippet counted. The drawings have four rows, new measures rather than N2 budgets and pending the owner's
-  confirmation: the largest (tp4 side view) under 28.5 kB and all of them together under 225 kB, each limit just above
-  the compacted size at the largest of the four compressions measured.
+  boot snippet counted. The drawings have new measures, not N2 budgets and pending the owner's confirmation: two
+  size-limit rows hold all of them together under 225 kB, and the root `size-limit-each-file` key (read by
+  `packages/checks/src/edge.ts`, because size-limit can only sum the files a glob matches) holds each drawing on its
+  own under 28.5 kB. Each limit sits just above today's compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
   canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every

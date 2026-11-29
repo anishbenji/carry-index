@@ -6,6 +6,22 @@ import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
+/** The drawing sets mapped when compaction was added (29 Nov 2026): each must shrink by more than 30 %. */
+const COMPACTED_TODAY = new Set([
+  "cicada",
+  "cpp2",
+  "ct15l",
+  "ct15p",
+  "ct21l",
+  "ct21p",
+  "ctb26",
+  "dfly",
+  "edx",
+  "slite",
+  "tp4",
+  "wlh30",
+]);
+
 /**
  * The absolute points of SVG path data, one entry per command with its letter upper-cased: M, L and Q in absolute
  * or relative form (implicit repeats included), and Z, which returns to the subpath's start. Kept separate from the
@@ -84,6 +100,20 @@ describe("cleanDrawing", () => {
       '<svg viewBox="0 0 1 1"><rect fill="url(&#104;ttps://x.test/a.svg#p)"/></svg>',
       '<svg viewBox="0 0 1 1"><use href="&#104;ttps://x.test/a.svg#p"/></svg>',
       '<svg viewBox="0 0 1 1"><use h&#114;ef="https://x.test/a.svg#p"/></svg>',
+    ]) {
+      expect(() => cleanDrawing(bad), bad).toThrow(/not a plain drawing: it references another file/);
+    }
+  });
+
+  it("refuses a reference to another file that sits between CSS comment marks in the markup or in a CSS string", () => {
+    for (const bad of [
+      '<svg viewBox="0 0 1 1"><rect class="/*"/><use href="https://x.test/a.svg#p"/><rect class="*/"/></svg>',
+      '<svg viewBox="0 0 1 1"><rect class="/*"/><use xlink:href="https://x.test/a.svg#p"/><rect class="*/"/></svg>',
+      '<svg viewBox="0 0 1 1"><rect class="/*"/><rect fill="url(https://x.test/a.svg#p)"/><rect class="*/"/></svg>',
+      '<svg viewBox="0 0 1 1"><style>a{fill:"/*"}rect{fill:url(https://x.test/a.svg#p)}b{fill:"*/"}</style></svg>',
+      "<svg viewBox=\"0 0 1 1\"><rect style=\"--a:'/*';fill:u\\72l(https://x.test/a.svg#p);--b:'*/'\"/></svg>",
+      "<svg viewBox=\"0 0 1 1\"><use href='https://x.test/a.svg#p'/></svg>",
+      '<svg viewBox="0 0 1 1"><use href=https://x.test/a.svg#p /></svg>',
     ]) {
       expect(() => cleanDrawing(bad), bad).toThrow(/not a plain drawing: it references another file/);
     }
@@ -170,6 +200,29 @@ describe("relativePathData", () => {
       expect(relativePathData(d), d).toBe(d);
     }
   });
+
+  it("leaves path data with a misplaced or doubled comma untouched", () => {
+    for (const d of [
+      "M0 0 L10,,10",
+      ",M0 0 1 1Z",
+      "M,0 0 1 1Z",
+      "M0 0 L,1 1",
+      "M0 0 1 1,Z",
+      "M0 0 1 1 ,L2 2",
+      "M0 0 1 1Z,",
+      "M0 0 1 1 , , 2 2Z",
+    ]) {
+      expect(relativePathData(d), d).toBe(d);
+    }
+  });
+
+  it("accepts one comma, with or without spaces, between two numbers", () => {
+    expect(relativePathData("M0 , 0 1,1 2 ,2Z")).toBe("m0 0 1 1 1 1z");
+  });
+
+  it("keeps the original when the relative form would not be shorter", () => {
+    expect(relativePathData("M100,100 0,0")).toBe("M100,100 0,0");
+  });
 });
 
 describe("compactDrawing", () => {
@@ -193,9 +246,29 @@ describe("compactDrawing", () => {
           );
           expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
         }
-        expect(after.length, file).toBeLessThan(before.length * 0.7);
+        // Compaction never grows a file; a future drawing it cannot rewrite (curves, arcs, finer numbers) ships as is.
+        expect(after.length, file).toBeLessThanOrEqual(before.length);
+        if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length * 0.7);
       }
     }
+  });
+
+  it("still covers every drawing set it covered when compaction was added", () => {
+    expect([...COMPACTED_TODAY].filter((code) => !Object.values(DRAWINGS).includes(code))).toEqual([]);
+  });
+
+  it("rewrites only a path's own d attribute, in either quote, never text inside another attribute", () => {
+    const label = `aria-label='Example: d="M0.0 0.0 L10.0 10.0"'`;
+    expect(compactDrawing(`<svg><path ${label} d="M1.0,1.0 2.0,2.0Z"/></svg>`)).toBe(
+      `<svg><path ${label} d="m1 1 1 1z"/></svg>`,
+    );
+    expect(compactDrawing(`<svg><path d='M1.0,1.0 2.0,2.0Z' data-d="M1.0,1.0 2.0,2.0Z"/></svg>`)).toBe(
+      `<svg><path d='m1 1 1 1z' data-d="M1.0,1.0 2.0,2.0Z"/></svg>`,
+    );
+    expect(compactDrawing(`<svg><path title="a > b" d="M1.0,1.0 2.0,2.0Z"></path></svg>`)).toBe(
+      `<svg><path title="a > b" d="m1 1 1 1z"></path></svg>`,
+    );
+    expect(compactDrawing(`<svg><rect d="M1.0,1.0 2.0,2.0Z"/></svg>`)).toBe(`<svg><rect d="M1.0,1.0 2.0,2.0Z"/></svg>`);
   });
 });
 

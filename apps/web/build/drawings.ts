@@ -21,12 +21,50 @@ function xmlText(raw: string): string {
     .replace(/<!\[CDATA\[|\]\]>/g, "");
 }
 
-/** Text as CSS reads it, after `xmlText`: comments dropped, escapes decoded. */
+/**
+ * CSS text (a style body or an attribute value, after `xmlText`) with its escapes decoded. Comments are left in:
+ * removing them could remove text that is really inside a CSS string, and a comment can never join the parts of a
+ * `url(` or an `@import` (it ends the token), so leaving them in hides nothing.
+ */
 function cssText(raw: string): string {
   return xmlText(raw)
-    .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\\([\da-f]{1,6})\s?/gi, (_, hex: string) => codePoint(Number.parseInt(hex, 16)))
     .replace(/\\(.)/g, "$1");
+}
+
+/** One attribute, quote-aware: name, then a double-quoted, single-quoted or (not well-formed) bare value. */
+const ATTRIBUTE = /(\s+)([^\s=/>]+)(?:(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+/** A start tag, quote-aware, so a `>` inside an attribute value does not end it. */
+const START_TAG = /<[A-Za-z][^\s/>]*((?:\s+[^\s=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*\/?>/g;
+
+/** Every attribute of every start tag: its name and its value as written. */
+function attributes(svg: string): Array<{ name: string; value: string }> {
+  return [...svg.matchAll(START_TAG)].flatMap((tag) =>
+    [...(tag[1] ?? "").matchAll(ATTRIBUTE)].map((a) => ({ name: a[2] ?? "", value: a[4] ?? a[5] ?? a[6] ?? "" })),
+  );
+}
+
+/** An `href` whose value, as written, starts with neither `#` nor a character reference (which may spell `#`). */
+const EXTERNAL_HREF_AS_WRITTEN = /\b(?:xlink:)?href\s*=\s*(?:["'](?![#&])|[^\s"'])/i;
+/** An `href` whose value, decoded, does not start with `#`. */
+const EXTERNAL_HREF = /\b(?:xlink:)?href\s*=\s*(?:["'](?!#)|[^\s"'])/i;
+const EXTERNAL_URL = /url\(\s*["']?(?!#)/i;
+
+/**
+ * Whether the drawing points at another file. `href` and `xlink:href` (any prefix) are checked on each attribute,
+ * whose decoded value must start with `#`, and in the whole markup, as written and decoded, so an attribute in a tag
+ * the attribute reader cannot follow is still seen. A `url(` not starting with `#` is looked for in the markup as
+ * written and decoded, and in every place CSS is read (each `<style>` body and each attribute value, which covers
+ * `style` and the CSS-valued presentation attributes) with CSS escapes decoded too.
+ */
+function referencesAnotherFile(svg: string): boolean {
+  const decoded = xmlText(svg);
+  const attrs = attributes(svg);
+  if (attrs.some(({ name, value }) => /^(?:[\w.-]+:)?href$/i.test(name) && !xmlText(value).startsWith("#")))
+    return true;
+  if (EXTERNAL_HREF_AS_WRITTEN.test(svg) || EXTERNAL_HREF.test(decoded)) return true;
+  const css = [...[...svg.matchAll(STYLE)].map((m) => m[1] ?? ""), ...attrs.map((a) => a.value)].map(cssText);
+  return [svg, decoded, ...css].some((text) => EXTERNAL_URL.test(text));
 }
 
 /**
@@ -38,9 +76,6 @@ function cssText(raw: string): string {
  */
 export function cleanDrawing(svg: string): string {
   const cleaned = svg.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
-  // References are looked for in the whole file as CSS would read it, so a style body, a style attribute and a
-  // presentation attribute are all decoded (decoding text CSS never reads can only make the check stricter).
-  const decoded = cssText(cleaned);
   const problem = !cleaned.startsWith("<svg")
     ? "it has no <svg> root"
     : SCRIPTED.test(cleaned)
@@ -49,7 +84,7 @@ export function cleanDrawing(svg: string): string {
         ? "it holds an animation element"
         : [...cleaned.matchAll(STYLE)].some((m) => /@import/i.test(cssText(m[1] ?? "")))
           ? "its stylesheet has an @import"
-          : /\b(?:xlink:)?href\s*=\s*["'](?!#)/i.test(decoded) || /url\(\s*["']?(?!#)/i.test(decoded)
+          : referencesAnotherFile(cleaned)
             ? "it references another file"
             : undefined;
   if (problem) throw new Error(`not a plain drawing: ${problem}`);
@@ -59,7 +94,7 @@ export function cleanDrawing(svg: string): string {
 /** How many numbers each path command this build rewrites takes (M's extra pairs are implicit lines). */
 const ARITY: Readonly<Record<string, number>> = { M: 2, L: 2, Q: 4, Z: 0 };
 /** One command letter or one number, with the separators before it. */
-const PATH_TOKEN = /[\s,]*(?:([A-Za-z])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?))/y;
+const PATH_TOKEN = /([\s,]*)(?:([A-Za-z])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?))/y;
 /** A number this build can rewrite without rounding: whole, or with one decimal (the drawings' 0.1 precision). */
 const TENTHS = /^-?(?:\d+(?:\.\d)?|\.\d)$/;
 
@@ -77,9 +112,15 @@ function parsePathData(d: string): Array<{ letter: string; args: number[] }> | u
   const commands: Array<{ letter: string; args: number[] }> = [];
   PATH_TOKEN.lastIndex = 0;
   let end = 0;
+  let afterNumber = false;
   for (let match = PATH_TOKEN.exec(d); match; match = PATH_TOKEN.exec(d)) {
     end = PATH_TOKEN.lastIndex;
-    const [, letter, number] = match;
+    const [, separator = "", letter, number] = match;
+    // SVG's grammar allows one comma, with any spaces around it, only between two numbers.
+    if (separator.includes(",") && !(/^\s*,\s*$/.test(separator) && afterNumber && number !== undefined)) {
+      return undefined;
+    }
+    afterNumber = number !== undefined;
     if (letter !== undefined) {
       if (ARITY[letter] === undefined) return undefined;
       commands.push({ letter, args: [] });
@@ -89,7 +130,7 @@ function parsePathData(d: string): Array<{ letter: string; args: number[] }> | u
       last.args.push(Math.round(Number(number) * 10));
     }
   }
-  if (d.slice(end).trim() !== "" || commands[0]?.letter !== "M") return undefined;
+  if (!/^\s*$/.test(d.slice(end)) || commands[0]?.letter !== "M") return undefined;
   for (const { letter, args } of commands) {
     const arity = ARITY[letter] ?? 0;
     if (arity === 0 ? args.length > 0 : args.length === 0 || args.length % arity !== 0) return undefined;
@@ -101,7 +142,8 @@ function parsePathData(d: string): Array<{ letter: string; args: number[] }> | u
  * The same path in relative commands (`m`, `l`, `q`, `z`), which are shorter because each step is small while the
  * drawings' absolute coordinates have four digits. Coordinates stay whole tenths, so every absolute point the
  * output describes is exactly the input's. Handles absolute M (with implicit lines), L, Q and Z with whole or
- * one-decimal numbers, which is all the committed drawings use; any other path data comes back unchanged.
+ * one-decimal numbers, which is all the committed drawings use; any other path data, malformed path data, or a
+ * path the relative form would not shorten comes back unchanged.
  */
 export function relativePathData(d: string): string {
   const commands = parsePathData(d);
@@ -141,14 +183,28 @@ export function relativePathData(d: string): string {
       if (moveto) [startX, startY] = [x, y];
     }
   }
-  return out;
+  return out.length < d.length ? out : d;
 }
 
-/** The drawing with every `<path>`'s data rewritten by `relativePathData`; nothing else changes. */
+/** A `<path>` start tag whose attributes are all quoted, captured as one run so each is matched whole, in order. */
+const PATH_TAG = /<path\b((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)(\s*\/?>)/g;
+
+/**
+ * The drawing with each `<path>`'s own `d` attribute (either quote) rewritten by `relativePathData`; nothing else
+ * changes, and a path tag this cannot read attribute by attribute is left as it is.
+ */
 export function compactDrawing(svg: string): string {
-  return svg.replace(/<path\b[^>]*>/g, (tag) =>
-    tag.replace(/(\sd\s*=\s*")([^"]*)"/, (_, before: string, d: string) => `${before}${relativePathData(d)}"`),
-  );
+  return svg.replace(PATH_TAG, (_, attributes: string, end: string) => {
+    const rewritten = attributes.replace(
+      ATTRIBUTE,
+      (whole, space: string, name: string, equals: string, double?: string, single?: string) => {
+        if (name !== "d" || (double === undefined && single === undefined)) return whole;
+        const quote = double === undefined ? "'" : '"';
+        return `${space}${name}${equals}${quote}${relativePathData(double ?? single ?? "")}${quote}`;
+      },
+    );
+    return `<path${rewritten}${end}`;
+  });
 }
 
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
