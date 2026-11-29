@@ -34,9 +34,11 @@ The fabric notes, glossary, about and sources pages carry a plain page nav until
 
 ## Data
 
-Pages show only the public surface (`packages/deploy/public-surface.json`): a build is a `Bag` (`slug`, `name`,
-`brand`, `weightGrams`, `capacityLitres`, `fabric`), and a bag page is a model's slug, name and maker plus its
-builds.
+Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
+(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level); today's pages read it as the
+narrower `CatalogueExport`, where a build is a `Bag` (`slug`, `name`, `brand`, `weightGrams`, `capacityLitres`,
+`fabric`) and a bag page is a model's slug, name and maker plus its builds. The other fields are there for the
+listing and bag-page slices and are not rendered yet.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -49,9 +51,25 @@ builds.
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
    build. The decision only filters; no page shows it, so the public surface is unchanged. A section that lists no
    build still builds: the listing shows an empty state and every bag page is built as usual.
-3. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
+3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
+   product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
+   stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
+   opening, laptop size in inches, country of manufacture with the page that states it, the spec source and the
+   date it was checked (the first check covering `weight_g`), and whether the weight or dimensions were converted
+   from the maker's imperial figures (`units`); per model, the build class, the site's own drawings
+   (`permission: own`, file on disk), the sourcing line, the approved For, Against and good-to-know lines (text,
+   support, the note on which build the reviews covered, sources) and approved maker statements; the section's
+   date, revision, intro, left-out bags and price range per currency; the makers, and the review and
+   launch-coverage sources an exported line cites. Derived in the pipeline: grams per litre, each listed build's
+   rank by weight and by grams per litre ("Heaviest of the 18 builds listed"), and the weight difference to the
+   model's other builds, comparison builds included. Never read: `migration`, `legacy`, wording and evidence notes,
+   review disclosures (`covers`), photos and media, sellers, affiliate links, the owner's notes, and lines or
+   statements not `status: approved`. A sentence about what the owner owns ("I own…", "my own bag") is left out of
+   every exported text and its file and field are printed by the export; a source of kind `own` is never cited.
+   The export stops, naming the file, if exported text names the internal project name or holds an email address.
+4. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
-   `CatalogueExport` and `CatalogueModel` in `packages/schema`).
+   `PublicCatalogue`, `CatalogueExport` and `CatalogueModel` in `packages/schema`).
    `apps/web` reads that file; it imports schema and pipeline types only (the import ban, `bun run lint`).
 
 ## Layout (v29)

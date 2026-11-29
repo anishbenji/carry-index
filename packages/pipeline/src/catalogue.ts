@@ -28,7 +28,7 @@ const sectionFile = z.object({
     shell_material: z.literal("in_uhmwpe_section.decision == in"),
   }),
 });
-const SECTION_PATH = "data/sections/uhmwpe-backpacks.yaml";
+export const SECTION_PATH = "data/sections/uhmwpe-backpacks.yaml";
 const modelFile = z.object({
   model: z.object({
     id: z.string(),
@@ -79,7 +79,7 @@ function parseYaml<T extends z.ZodType>(schema: T, path: string, text: string): 
   return result.data;
 }
 
-const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+export const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * Builds the catalogue from the text of `data/brands.yaml`, `data/materials.yaml` and each model file. Builds marked
@@ -181,7 +181,7 @@ export function readExport(root: string): CatalogueExport {
   return exportFrom({ ...readInput(root), section: readFileSync(join(root, SECTION_PATH), "utf8") });
 }
 
-function readInput(root: string): CatalogueInput {
+export function readInput(root: string): CatalogueInput {
   const read = (path: string) => readFileSync(join(root, path), "utf8");
   const models = readdirSync(join(root, "data/bags"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
