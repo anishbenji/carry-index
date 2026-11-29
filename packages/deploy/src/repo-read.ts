@@ -75,11 +75,21 @@ function descriptorPath(fd: number): string | undefined {
 
 /**
  * A reader for the folder `folder` (relative, `/`-separated, "" for the root) of the repository at `root`. A folder
- * that is not a plain path inside the root throws at once (35 r12, P2). `read` is for tests.
+ * that is not a plain path inside the root throws at once (35 r12, P2). The options are for tests: `read` replaces the
+ * read call, `beforeOpen` runs between the check and the open, and `descriptorPath` replaces the platform's answer.
  */
-export function inputReader(root: string, folder: string, options: { read?: ReadFn } = {}): InputReader {
+export function inputReader(
+  root: string,
+  folder: string,
+  options: {
+    read?: ReadFn;
+    beforeOpen?: (full: string) => void;
+    descriptorPath?: (fd: number) => string | undefined;
+  } = {},
+): InputReader {
   const readBytes: ReadFn =
     options.read ?? ((fd, buffer, offset, length) => readSync(fd, buffer, offset, length, null));
+  const pathOf = options.descriptorPath ?? descriptorPath;
   const files: string[] = [];
   // A message prints a path segment only when it is a plain file name; any other by its length (35 r10).
   const plain = (part: string) =>
@@ -134,6 +144,7 @@ export function inputReader(root: string, folder: string, options: { read?: Read
     files,
     read(path, maxBytes = MAX_INPUT_BYTES) {
       const { full, stat, real } = checked(path, false);
+      options.beforeOpen?.(full);
       let fd: number;
       try {
         fd = openSync(full, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -149,7 +160,7 @@ export function inputReader(root: string, folder: string, options: { read?: Read
         // where the platform can say, and by its folder still resolving to the checked folder.
         const changed = () => new RepoInputError("link", shown(path), "it changed before it was read");
         if (now.dev !== stat?.dev || now.ino !== stat.ino) throw changed();
-        const viaFd = descriptorPath(fd);
+        const viaFd = pathOf(fd);
         if (viaFd !== undefined && viaFd !== real) throw changed();
         let parent: string;
         try {

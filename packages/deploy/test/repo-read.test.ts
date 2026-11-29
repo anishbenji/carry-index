@@ -1,6 +1,16 @@
 // The guarded reader for repository input (35 r9, P1): regular files only, no link anywhere below the repository
 // root, nothing outside the approved folder, and never more than the cap read.
-import { linkSync, mkdirSync, mkdtempSync, readSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import {
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  truncateSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -168,5 +178,41 @@ describe("inputReader checks its folder (35 r12, P2)", () => {
     const root = repo({ "data/bags/a.yaml": "x\n" });
     expect(inputReader(root, "").read("data/bags/a.yaml")).toBe("x\n");
     expect(inputReader(root, "data/bags").read("a.yaml")).toBe("x\n");
+  });
+});
+
+describe("inputReader refuses a file swapped between the check and the open (35 r12, P3)", () => {
+  const CHANGED = "link: data/sources.yaml: it changed before it was read";
+
+  it("refuses a different regular file renamed over the checked one", () => {
+    const root = repo({ "data/sources.yaml": "checked: 1\n", "data/other.yaml": "swapped: 1\n" });
+    const data = inputReader(root, "data", {
+      beforeOpen: (full) => renameSync(join(full, "../other.yaml"), full),
+    });
+    expect(codeOf(() => data.read("sources.yaml"))).toBe(CHANGED);
+    expect(data.files).toHaveLength(0);
+  });
+
+  it("refuses a descriptor that names another path than the one checked", () => {
+    const root = repo({ "data/sources.yaml": "checked: 1\n" });
+    const data = inputReader(root, "data", { descriptorPath: () => join(root, "data/other.yaml") });
+    expect(codeOf(() => data.read("sources.yaml"))).toBe(CHANGED);
+    expect(data.files).toHaveLength(0);
+  });
+
+  it("refuses the same file reached through a folder that became a link", () => {
+    // The inode still matches, and the platform says nothing of the descriptor: only the folder check catches it.
+    const root = repo({ "data/bags/sources.yaml": "checked: 1\n" });
+    const data = inputReader(root, "data", {
+      descriptorPath: () => undefined,
+      beforeOpen: () => {
+        renameSync(join(root, "data/bags"), join(root, "data/moved"));
+        symlinkSync(join(root, "data/moved"), join(root, "data/bags"));
+      },
+    });
+    expect(codeOf(() => data.read("bags/sources.yaml"))).toBe(
+      "link: data/bags/sources.yaml: it changed before it was read",
+    );
+    expect(data.files).toHaveLength(0);
   });
 });
