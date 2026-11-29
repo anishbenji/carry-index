@@ -196,3 +196,108 @@ describe("markers split across tags holding < or a bare quote are found in a pag
     expect(await scan({ "bags/x.html": page(body) })).toEqual([{ path: "bags/x.html", rule }]);
   });
 });
+
+describe("comments, CDATA and raw text read as a browser reads them (35 r18, P1/P2)", () => {
+  const page = (body: string) => `<!doctype html><html><body>${body}</body></html>\n`;
+  // A marker in four pieces around two tags that throw off the quote-free and stray-< readings: a quoted > and an
+  // unclosed quote. Only the reading as a browser parses it joins the pieces, so each case below tests that reading.
+  const [c1, c2, c3, c4] = [0, 5, 6, 7].map((at, i, ends) => CANARY_MARKER.slice(at, ends[i + 1]));
+  const canary = (gap: string, end = "") =>
+    `<p>${c1}<span aria-label="a > b"></span>${c2}<span title='x>${c3}${gap}${c4}1${end}</p>`;
+  const email = (gap: string, end = "") =>
+    `<p>person@exa<span aria-label="a > b"></span>m<span title='x>ple${gap}.org${end}</p>`;
+
+  test.each([
+    ["the canary across <!-->", canary("<!-->"), "canary"],
+    ["an address across <!-->", email("<!-->"), "email"],
+    ["the canary across <!--->", canary("<!--->"), "canary"],
+    ["an address across <!--->", email("<!--->"), "email"],
+    [
+      "the canary across a comment holding > closed by --!>",
+      `<p>${CANARY_MARKER.slice(0, 6)}<!-- a > b --!>${CANARY_MARKER.slice(6)}1</p>`,
+      "canary",
+    ],
+    [
+      "the canary inside a paragraph between a --!> comment and a later -->",
+      `<!-- a --!>${canary("")}<!-- b -->`,
+      "canary",
+    ],
+    [
+      "an address inside a paragraph between a --!> comment and a later -->",
+      `<!-- a --!>${email("")}<!-- b -->`,
+      "email",
+    ],
+    ["the canary across a CDATA section, a bogus comment in HTML", canary("<![CDATA[x>", "]]>"), "canary"],
+    ["an address across a CDATA section, a bogus comment in HTML", email("<![CDATA[x>", "]]>"), "email"],
+    [
+      "the canary after a style sheet holding <!--",
+      `<style>/* <!-- */</style><p>${CANARY_MARKER.slice(0, 6)}<span title="a<b > c">${CANARY_MARKER.slice(6)}123</span></p>`,
+      "canary",
+    ],
+    [
+      "an address after a script holding <",
+      `<script>if (a <b) x()</script><p>person@<span title="a<b > c">example.org</span></p>`,
+      "email",
+    ],
+    [
+      "the canary after an upper-case style sheet holding <!--",
+      `<STYLE media="all">/* <!-- */</Style ><p>${CANARY_MARKER.slice(0, 6)}<span title="a<b > c">${CANARY_MARKER.slice(6)}123</span></p>`,
+      "canary",
+    ],
+  ])("%s is found in a page", async (_name, body, rule) => {
+    expect(await scan({ "bags/x.html": `<!doctype html>${body}\n` })).toEqual([{ path: "bags/x.html", rule }]);
+  });
+
+  test.each([
+    ["an address", '<svg xmlns="http://www.w3.org/2000/svg"><text>alice<![CDATA[@]]>example.com</text></svg>', "email"],
+    [
+      "the canary",
+      `<svg><text>${CANARY_MARKER.slice(0, 6)}<![CDATA[${CANARY_MARKER.slice(6)}]]>123</text></svg>`,
+      "canary",
+    ],
+  ])("%s split by a CDATA section in SVG is found, in a drawing and inline in a page", async (_name, markup, rule) => {
+    expect(await scan({ "drawings/x/sketch/x-front.svg": `${markup}\n` })).toEqual([
+      { path: "drawings/x/sketch/x-front.svg", rule },
+    ]);
+    expect(await scan({ "bags/x.html": page(`<figure>${markup}</figure>`) })).toEqual([{ path: "bags/x.html", rule }]);
+  });
+
+  test("a style sheet or script with no end tag leaves the rest of the page read as markup", async () => {
+    const body = `<style>p{}<p>${CANARY_MARKER.slice(0, 6)}<span aria-label="a > b">${CANARY_MARKER.slice(6)}1</span></p>`;
+    expect(await scan({ "bags/x.html": page(body) })).toEqual([{ path: "bags/x.html", rule: "canary" }]);
+  });
+
+  test("a stylesheet, script, comments and CDATA with nothing hidden around them are not a hit", async () => {
+    const body =
+      "<style>a::after{content:'@'}</style><script>if (a <b) x()</script><!-- note --!><p>Front<!--->45 cm</p>" +
+      "<svg><text>Side<![CDATA[ @ ]]>2x</text></svg>";
+    expect(await scan({ "bags/x.html": page(body) })).toEqual([]);
+  });
+
+  const fastest = async (files: Record<string, string>) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < 3; i++) {
+      const started = performance.now();
+      await scan(files);
+      best = Math.min(best, performance.now() - started);
+    }
+    return best;
+  };
+
+  test.each([
+    ["20,000 unclosed <!--", "<!--".repeat(20_000)],
+    ["20,000 comments closed only by --!>", "<!-- a --!>".repeat(20_000)],
+    ["20,000 comments closed only by -->", "<!-- a -->".repeat(20_000)],
+    ["20,000 unclosed <style>", "<style>".repeat(20_000)],
+    ["20,000 unclosed <script x>", "<script x>".repeat(20_000)],
+    ["20,000 style sheets each closed", "<style>a</style>".repeat(20_000)],
+    ["20,000 unclosed <![CDATA[", "<![CDATA[".repeat(20_000)],
+    ["20,000 CDATA sections each closed", "<![CDATA[a>b]]>".repeat(20_000)],
+  ])("%s scan within a small multiple of plain text of the same length", async (_name, markup) => {
+    for (const path of ["bags/x.html", "drawings/x/sketch/x-front.svg"]) {
+      const reference = await fastest({ [path]: "a".repeat(markup.length) });
+      const malformed = await fastest({ [path]: markup });
+      expect(malformed).toBeLessThan(10 * reference + 50);
+    }
+  });
+});

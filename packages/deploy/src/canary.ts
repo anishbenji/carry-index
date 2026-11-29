@@ -55,16 +55,25 @@ const MARKUP = /\.(?:html|svg)$/;
 /** The decoded forms of a page or drawing read as text, each distinct reading once. */
 function markupForms(markup: string): string[] {
   const joined = markup.replace(/>\s+</g, "><");
+  // A CDATA section reads differently in HTML, in SVG and as a scan that drops it (35 r18): all three when there is
+  // one, and only the first otherwise, as the three are then the same.
+  const cdata: readonly CdataReading[] = markup.includes("<![CDATA[") ? ["html", "svg", "dropped"] : ["html"];
   const readings = new Set([
     textOf(markup),
     textOf(joined),
-    textAsParsed(markup),
-    textAsParsed(joined),
+    ...cdata.flatMap((reading) => [textAsParsed(markup, reading), textAsParsed(joined, reading)]),
     textByAngle(markup),
     textByAngle(joined),
   ]);
   return [...readings].flatMap(decodedForms);
 }
+
+/**
+ * How `textAsParsed` reads `<![CDATA[…]]>`: as HTML does outside SVG, a bogus comment to the next `>` (and a
+ * `<style>` or `<script>` body is raw text); as SVG does, a section whose text is kept; or dropped whole, the reading
+ * before 35 r18, kept so the text on each side of a section is still read joined.
+ */
+type CdataReading = "html" | "svg" | "dropped";
 
 /**
  * Removes every `<…>` span up to its first `>`, ignoring quotes, in one O(n) forward pass (35 r16 Claude, P2).
@@ -132,10 +141,16 @@ function tagEnd(markup: string, open: number): { close: number; next?: never } |
  * `<wbr x <b>`) is part of it. A quote opens a value only straight after `=` (white space between allowed), so the
  * `'` in `title=it's` is a plain character, and the value (`title="a<b"`, `aria-label="a > b"`) runs to its matching
  * quote. A quote that never closes is a plain character, and the tag ends at the next `>`. When no `>` ends a tag,
- * the rest of the file is kept as text. The scan never moves back, and each search for `<`, `>` or a quote starts past
- * where the last one of its kind ended, so every character is read a fixed number of times.
+ * the rest of the file is kept as text.
+ *
+ * A comment ends as HTML ends one (35 r18): `<!-->` and `<!--->` at once, else at the first `-->` or `--!>`. A CDATA
+ * section is read as `cdata` says. In the `html` reading a `<style>` or `<script>` body is raw text, skipped to its
+ * end tag (any case, then white space, `/` or `>`) so a `<!--` or `<` in it cannot throw off the rest; one with no end
+ * tag is read as markup. The scan never moves back, and each search for `<`, `>`, a quote, a comment's or section's
+ * end or a raw-text end tag starts past where the last one of its kind ended, so every character is read a fixed
+ * number of times.
  */
-function textAsParsed(markup: string): string {
+function textAsParsed(markup: string, cdata: CdataReading): string {
   let out = "";
   let copied = 0;
   let from = 0;
@@ -143,6 +158,13 @@ function textAsParsed(markup: string): string {
   let nextGt = 0;
   // For each quote character, the last place it was found; -1 once none is left.
   const nextQuote = { '"': 0, "'": 0 };
+  // The last place each comment end, the CDATA end and each raw-text end tag was found; -1 once none is left.
+  const ends = { "-->": 0, "--!>": 0, "]]>": 0 };
+  const rawEnds = { style: 0, script: 0 };
+  const after = (key: keyof typeof ends, at: number): number => {
+    if (ends[key] !== -1 && ends[key] < at) ends[key] = markup.indexOf(key, at);
+    return ends[key];
+  };
   for (;;) {
     const open = markup.indexOf("<", from);
     if (open === -1) break;
@@ -151,16 +173,16 @@ function textAsParsed(markup: string): string {
       continue;
     }
     if (markup.startsWith("<!--", open)) {
-      const end = markup.indexOf("-->", open + 4);
+      const end = commentEnd(markup, open, after);
       if (end === -1) break;
       out += markup.slice(copied, open);
-      copied = from = end + 3;
+      copied = from = end;
       continue;
     }
-    if (markup.startsWith("<![CDATA[", open)) {
-      const end = markup.indexOf("]]>", open + 9);
+    if (cdata !== "html" && markup.startsWith("<![CDATA[", open)) {
+      const end = after("]]>", open + 9);
       if (end === -1) break;
-      out += markup.slice(copied, open);
+      out += markup.slice(copied, open) + (cdata === "svg" ? markup.slice(open + 9, end) : "");
       copied = from = end + 3;
       continue;
     }
@@ -168,12 +190,62 @@ function textAsParsed(markup: string): string {
     if (nextGt === -1) break;
     const second = markup.charAt(open + 1);
     const bogus = second === "?" || second === "!" || (second === "/" && !/[A-Za-z]/.test(markup.charAt(open + 2)));
-    const close = bogus ? nextGt : tagClose(markup, open, nextQuote);
+    let close = bogus ? nextGt : tagClose(markup, open, nextQuote);
     if (close === -1) break;
+    const raw = cdata === "html" && !bogus ? rawTextName(markup, open) : undefined;
+    if (raw !== undefined) {
+      const endTag = rawTextEnd(markup, raw, close + 1, rawEnds);
+      if (endTag !== -1) {
+        close = tagClose(markup, endTag, nextQuote);
+        if (close === -1) break;
+      }
+    }
     out += markup.slice(copied, open);
     copied = from = close + 1;
   }
   return out + markup.slice(copied);
+}
+
+/**
+ * Where the comment opened by the `<!--` at `open` ends (the index after it), or -1 when the markup ends first:
+ * `<!-->` and `<!--->` end at once, as in HTML; any other at the first `-->` or `--!>` after its `<!--`.
+ */
+function commentEnd(markup: string, open: number, after: (key: "-->" | "--!>", at: number) => number): number {
+  if (markup.charAt(open + 4) === ">") return open + 5;
+  if (markup.startsWith("->", open + 4)) return open + 6;
+  const dashes = after("-->", open + 4);
+  const bang = after("--!>", open + 4);
+  if (dashes === -1) return bang === -1 ? -1 : bang + 4;
+  return bang === -1 || dashes < bang ? dashes + 3 : bang + 4;
+}
+
+/** The element whose body HTML reads as raw text, when the start tag at `open` is one: `style` or `script`. */
+function rawTextName(markup: string, open: number): "style" | "script" | undefined {
+  for (const name of ["style", "script"] as const) {
+    const next = markup.charAt(open + 1 + name.length);
+    if (markup.slice(open + 1, open + 1 + name.length).toLowerCase() === name && RAW_TEXT_NAME_END.has(next)) {
+      return name;
+    }
+  }
+  return undefined;
+}
+
+/** What may follow a raw-text element's name in its start or end tag: ASCII white space, `/` or `>`. */
+const RAW_TEXT_NAME_END = new Set(["\t", "\n", "\f", "\r", " ", "/", ">"]);
+
+const RAW_TEXT_END = { style: /<\/style[\t\n\f\r />]/gi, script: /<\/script[\t\n\f\r />]/gi };
+
+/**
+ * The index of the `<` of the first `</style` or `</script` end tag (as `name` says) at or after `at`, or -1 when there
+ * is none; `found` carries each name's last-found place across calls, so the markup is searched once per name.
+ */
+function rawTextEnd(markup: string, name: "style" | "script", at: number, found: Record<"style" | "script", number>) {
+  if (found[name] !== -1 && found[name] < at) {
+    const pattern = RAW_TEXT_END[name];
+    pattern.lastIndex = at;
+    found[name] = pattern.exec(markup)?.index ?? -1;
+  }
+  return found[name];
 }
 
 /** What may follow a `<` that opens a tag: a letter (an element), `/` (an end tag), `!` or `?` (a declaration). */
