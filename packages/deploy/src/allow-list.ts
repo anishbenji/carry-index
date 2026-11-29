@@ -63,6 +63,11 @@ function json(bytes: Uint8Array): { value: unknown } | undefined {
 
 const isJson = (bytes: Uint8Array): boolean => json(bytes) !== undefined;
 
+/** A WOFF2 font: the `wOF2` signature (W3C WOFF2, section 3). The canary and email scans still read its bytes. */
+function isWoff2(bytes: Uint8Array): boolean {
+  return bytes.length > 4 && bytes[0] === 0x77 && bytes[1] === 0x4f && bytes[2] === 0x46 && bytes[3] === 0x32;
+}
+
 /**
  * Whether valid JSON `text` names a member twice in one object, at any depth. `JSON.parse` keeps the last, so an
  * earlier member would ship unvalidated in the original bytes (sol security r3, S5-1). Keys compare decoded, so
@@ -114,6 +119,8 @@ function canonicalJson(bytes: Uint8Array): Uint8Array {
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
   { kind: "hashed asset", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/, accepts: isUtf8 },
+  // The site's one self-hosted font (ADR-0050): a hashed WOFF2 file, binary, checked by its signature.
+  { kind: "hashed font", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/, accepts: isWoff2 },
   { kind: "drawing", path: /^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
   // The fabric notes' diagrams (content/materials/figures, cleaned by the build as the drawings are).
   { kind: "figure", path: /^fabrics\/figures\/[a-z0-9-]+\.svg$/, accepts: isDrawing },

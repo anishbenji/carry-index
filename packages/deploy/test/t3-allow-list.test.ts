@@ -39,6 +39,8 @@ async function problemsFor(files: Record<string, string | Uint8Array>): Promise<
 }
 
 const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+/** A WOFF2 file's first bytes: the `wOF2` signature and the start of its header (synthetic, not a real font). */
+const WOFF2_SIGNATURE = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0, 1, 0, 0, 0, 0, 0, 0]);
 const HTML = `${MINIMAL_PAGE}`;
 
 describe("T3 only allow-listed files upload", () => {
@@ -76,6 +78,28 @@ describe("T3 only allow-listed files upload", () => {
         "assets/example-AbCd_9-z.js": "export{};",
       }),
     ).toEqual([]);
+  });
+
+  test("T3 a hashed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {
+    expect(await problemsFor({ "assets/example-latin-AbCd_9-z.woff2": WOFF2_SIGNATURE })).toEqual([]);
+  });
+
+  test.each([
+    ["fonts/example.woff2", "no-matching-row"],
+    ["assets/example.woff2", "no-matching-row"],
+    ["assets/example-AbCd_9-z.woff", "no-matching-row"],
+    ["assets/example-AbCd_9-z.ttf", "no-matching-row"],
+  ] as const)("T3 a font outside the hashed WOFF2 row (%s) fails with rule %s", async (path, rule) => {
+    expect(await problemsFor({ [path]: WOFF2_SIGNATURE })).toEqual([{ path, rule }]);
+  });
+
+  test.each([
+    ["text", "@font-face { }\n"],
+    ["a PNG", PNG_SIGNATURE],
+    ["an empty file", new Uint8Array()],
+  ])("T3 a hashed .woff2 that holds %s fails its row's content check", async (_name, content) => {
+    const path = "assets/example-AbCd_9-z.woff2";
+    expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
   });
 
   test.each([
