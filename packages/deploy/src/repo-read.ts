@@ -49,6 +49,8 @@ export interface InputReader {
   readonly folder: string;
   /** Every file read so far, joined to the root as given (no link lies below it), for the build graph. */
   readonly files: readonly string[];
+  /** Total raw bytes read across all successful `read()` calls so far, before UTF-8 BOM stripping (35 Sol r5, P3). */
+  readonly bytesRead: number;
   /** A file's text, by its path inside the approved folder (a normalised relative path with `/`). */
   read(path: string, maxBytes?: number): string;
   /** The files and folders directly in a folder inside the approved folder ("" for the folder itself), by name. */
@@ -91,6 +93,7 @@ export function inputReader(
     options.read ?? ((fd, buffer, offset, length) => readSync(fd, buffer, offset, length, null));
   const pathOf = options.descriptorPath ?? descriptorPath;
   const files: string[] = [];
+  let bytesRead = 0;
   // A message prints a path segment only when it is a plain file name; any other by its length (35 r10).
   const plain = (part: string) =>
     /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(part) ? part : `(a name of ${part.length} characters)`;
@@ -142,6 +145,9 @@ export function inputReader(
   return {
     folder,
     files,
+    get bytesRead() {
+      return bytesRead;
+    },
     read(path, maxBytes = MAX_INPUT_BYTES) {
       const { full, stat, real } = checked(path, false);
       options.beforeOpen?.(full);
@@ -190,6 +196,7 @@ export function inputReader(
           throw new RepoInputError("encoding", shown(path), "it is not UTF-8 text");
         }
         files.push(full);
+        bytesRead += filled;
         return text;
       } finally {
         closeSync(fd);

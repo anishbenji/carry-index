@@ -172,6 +172,16 @@ describe("markers split across tags holding < or a bare quote are found in a pag
     ["an address across = in a tag name", '<p>person@<a="z>example.org<b title=">"></b></p>', "email"],
     ["the canary across a comment holding >", `<p>${head}<!-- a > b -->${tail}1</p>`, "canary"],
     ["the canary across a CDATA section holding >", `<p>${head}<![CDATA[a > b]]>${tail}1</p>`, "canary"],
+    [
+      "the canary across both a quoted > tag and an unquoted = quote tag",
+      `<p>${head}<span aria-label="a > b"></span><a x=y="z>${tail}1<b title=">"></b></p>`,
+      "canary",
+    ],
+    [
+      "an address across both a quoted > tag and an unquoted = quote tag",
+      '<p>person@<span aria-label="a > b"></span><a x=y="z>example.org<b title=">"></b></p>',
+      "email",
+    ],
   ])("%s is found", async (_name, body, rule) => {
     expect(await scan({ "bags/x.html": page(body) })).toEqual([{ path: "bags/x.html", rule }]);
   });

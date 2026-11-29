@@ -306,10 +306,11 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
       const file = shown(`figures/${name}.svg`);
       try {
         // Through the guarded reader: a regular file, no link, read up to the size cap and no further (35 r8, r9).
+        const before = reader.bytesRead;
         const svg = readSvgFile(reader, `figures/${name}.svg`, "figure", () => {
           throw new Error(`line ${line}: no figure "${name}" in content/materials/figures`, { cause: "missing" });
         });
-        figureBytes += Buffer.byteLength(svg, "utf8");
+        figureBytes += reader.bytesRead - before;
         if (figureBytes > MAX_TOTAL_FIGURE_BYTES) {
           throw new Error(`the figures read add up to more than ${MAX_TOTAL_FIGURE_BYTES.toLocaleString("en")} bytes`);
         }

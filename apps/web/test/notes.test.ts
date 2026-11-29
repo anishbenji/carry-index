@@ -325,6 +325,18 @@ describe("the figures together stay within a count and a byte budget (35 r15, P2
     }
     expect(message).toBe("figures/f10.svg: the figures read add up to more than 10,000,000 bytes");
   });
+
+  it("counts raw UTF-8 BOM bytes read before decoding toward MAX_TOTAL_FIGURE_BYTES (35 Sol r5, P3)", () => {
+    // 100 files each 100,000 decoded bytes + 3-byte UTF-8 BOM = 10,000,300 raw bytes (> 10,000,000).
+    const bomSvg = (i: number) => {
+      const svg = FIGURE(`B${i}`);
+      return `\uFEFF${svg.replace("<metadata>", `<metadata>${"x".repeat(100_000 - Buffer.byteLength(svg, "utf8"))}`)}`;
+    };
+    expect(Buffer.byteLength(bomSvg(0), "utf8")).toBe(100_003);
+    expect(() => loadContent(contentDirWith(naming(100), files(100, bomSvg)))).toThrow(
+      /^figures\/f99\.svg: the figures read add up to more than 10,000,000 bytes$/,
+    );
+  });
 });
 
 describe("the notes are read through the guarded reader (35 r9, P1)", () => {

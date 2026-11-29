@@ -166,7 +166,9 @@ function textAsParsed(markup: string): string {
     }
     if (nextGt !== -1 && nextGt <= open) nextGt = markup.indexOf(">", open + 1);
     if (nextGt === -1) break;
-    const close = tagClose(markup, open, nextQuote);
+    const second = markup.charAt(open + 1);
+    const bogus = second === "?" || second === "!" || (second === "/" && !/[A-Za-z]/.test(markup.charAt(open + 2)));
+    const close = bogus ? nextGt : tagClose(markup, open, nextQuote);
     if (close === -1) break;
     out += markup.slice(copied, open);
     copied = from = close + 1;
@@ -181,24 +183,44 @@ const TAG_START = /^[A-Za-z/!?]$/;
 const ASCII_SPACE = new Set(["\t", "\n", "\f", "\r", " "]);
 
 /**
- * The index of the `>` that ends the tag opened by the `<` at `open`, or -1 when the markup ends first. Reads each
- * character after `open` at most once; `nextQuote` carries each quote character's last-found place across calls, so a
- * search for a closing quote never covers ground an earlier one did.
+ * The index of the `>` that ends the tag opened by the `<` at `open`, or -1 when the markup ends first. Tracks HTML's
+ * tag-name, attribute-name, before-value and unquoted-value states explicitly (35 Sol r5, P2) so `=` inside a tag name
+ * (`<a="z>`), at an attribute start (`<b ="x>`), or inside an unquoted value (`<a x=y="z>`) never opens a quoted value.
+ * Reads each character after `open` at most once; `nextQuote` carries each quote's last-found place across calls.
  */
 function tagClose(markup: string, open: number, nextQuote: { '"': number; "'": number }): number {
-  let afterEquals = false;
+  let state: "name" | "space" | "attr" | "after-attr" | "before-value" | "unquoted" = "name";
   for (let i = open + 1; i < markup.length; i++) {
     const c = markup.charAt(i);
     if (c === ">") return i;
-    if (afterEquals && (c === '"' || c === "'")) {
-      if (nextQuote[c] !== -1 && nextQuote[c] <= i) nextQuote[c] = markup.indexOf(c, i + 1);
-      afterEquals = false;
-      // A value that closes is skipped whole; one that never does leaves its quote as a plain character.
-      if (nextQuote[c] !== -1) i = nextQuote[c];
+    if (ASCII_SPACE.has(c)) {
+      if (state === "name" || state === "unquoted") state = "space";
+      else if (state === "attr") state = "after-attr";
       continue;
     }
-    if (c === "=") afterEquals = true;
-    else if (!ASCII_SPACE.has(c)) afterEquals = false;
+    if (c === "/") {
+      if (state !== "before-value" && state !== "unquoted") state = "space";
+      continue;
+    }
+    if (state === "before-value") {
+      if (c === '"' || c === "'") {
+        if (nextQuote[c] !== -1 && nextQuote[c] <= i) nextQuote[c] = markup.indexOf(c, i + 1);
+        state = "space";
+        // A value that closes is skipped whole; one that never does leaves its quote as a plain character.
+        if (nextQuote[c] !== -1) i = nextQuote[c];
+        continue;
+      }
+      state = "unquoted";
+      continue;
+    }
+    if (state === "name" || state === "unquoted") continue;
+    if (state === "space") {
+      // `=` at attribute start (`<b ="x>`) becomes the attribute name per HTML spec, not an equals before a value.
+      state = "attr";
+      continue;
+    }
+    if (c === "=") state = "before-value";
+    else if (state === "after-attr") state = "attr";
   }
   return -1;
 }
