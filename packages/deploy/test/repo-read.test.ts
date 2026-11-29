@@ -1,6 +1,6 @@
 // The guarded reader for repository input (35 r9, P1): regular files only, no link anywhere below the repository
 // root, nothing outside the approved folder, and never more than the cap read.
-import { mkdirSync, mkdtempSync, readSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, mkdtempSync, readSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -135,5 +135,38 @@ describe("inputReader's messages print only plain file names (35 r10, P3)", () =
     expect(codeOf(() => inputReader(root, "data").read("gone-file_2.yaml"))).toBe(
       "missing: data/gone-file_2.yaml: there is no such file",
     );
+  });
+});
+
+describe("inputReader refuses a hard link (35 r12, P1)", () => {
+  it("refuses a file with a second link, even one made from a private file outside the approved folder", () => {
+    const root = repo({ "private/secret.yaml": "secret: 1\n", "data/a.yaml": "x\n" });
+    linkSync(join(root, "private/secret.yaml"), join(root, "data/sources.yaml"));
+    const data = inputReader(root, "data");
+    expect(codeOf(() => data.read("sources.yaml"))).toBe("link: data/sources.yaml: it has more than one link");
+    expect(data.files).toHaveLength(0);
+  });
+
+  it("still reads a file with one link", () => {
+    const root = repo({ "data/a.yaml": "x\n" });
+    expect(inputReader(root, "data").read("a.yaml")).toBe("x\n");
+  });
+});
+
+describe("inputReader checks its folder (35 r12, P2)", () => {
+  it("refuses a folder that leaves the root, is absolute or is not a plain path", () => {
+    const root = repo({ "data/a.yaml": "x\n", "private/b.yaml": "s\n" });
+    for (const folder of ["../private", "/etc", "a/../b", "./data", "data/", "data//bags", "data\\bags", "da\0ta"]) {
+      expect(
+        codeOf(() => inputReader(root, folder)),
+        JSON.stringify(folder),
+      ).toMatch(/^path: /);
+    }
+  });
+
+  it("accepts the root itself and a nested folder", () => {
+    const root = repo({ "data/bags/a.yaml": "x\n" });
+    expect(inputReader(root, "").read("data/bags/a.yaml")).toBe("x\n");
+    expect(inputReader(root, "data/bags").read("a.yaml")).toBe("x\n");
   });
 });
