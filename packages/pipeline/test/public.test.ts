@@ -739,7 +739,8 @@ describe("publicExportFrom: the section and the reference lists", () => {
           "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.",
       },
       leftOut: [{ name: "Example Absent Pack", reason: "No test-fabric build has been released." }],
-      priceRanges: [{ currency: "USD", min: 249.99, max: 425 }],
+      // The second model's $425 has no price check, so it is withheld and left out of the range (35 r8, P1).
+      priceRanges: [{ currency: "USD", min: 249.99, max: 249.99 }],
     });
   });
 
@@ -1013,6 +1014,85 @@ describe("publicExportFrom: weight, price and dimensions sources (round 3, P2)",
     const build = publicExportFrom(one(text), (w) => withheld.push(w)).models[0]?.builds[0];
     expect(build?.[key as "priceSource" | "dimensionsSource" | "weightSource"]).toBeNull();
     expect(withheld).toContainEqual({ file: "data/bags/x/model-0.yaml", field: reported, reason: "no-source" });
+  });
+});
+
+describe("publicExportFrom: a list price only from the newest price check, a maker or retailer page (35 r8, P1)", () => {
+  const LIGHT_PRICE = "variants[example-pack-30l-light].price";
+  const RETAILER = `${SOURCES}retail-pack-30l-light:
+  url: https://shop.example/pack-30l-light
+  kind: retailer
+  publisher: Example Shop
+`;
+  const run = (text: string, sources = SOURCES) => {
+    const withheld: Withheld[] = [];
+    const catalogue = publicExportFrom(input({ sources }, [text]), (w) => withheld.push(w));
+    return { build: catalogue.models[0]?.builds[0], catalogue, withheld };
+  };
+  const priceCheck = (date: string, source: string, basis = "page") =>
+    `  - date: '${date}'\n    source: ${source}\n    basis: ${basis}\n    fields: [price]\n`;
+  const expectWithheld = ({ build, catalogue, withheld }: ReturnType<typeof run>) => {
+    expect(build?.listPrice).toBeNull();
+    expect(build?.priceSource).toBeNull();
+    expect(catalogue.section.priceRanges).toEqual([]);
+    expect(JSON.stringify(catalogue)).not.toContain("249.99");
+    expect(withheld).toContainEqual({ file: "data/bags/x/model-0.yaml", field: LIGHT_PRICE, reason: "no-source" });
+  };
+
+  it("withholds the price when the newest price check is the owner's own bag, even with an older maker check", () => {
+    expectWithheld(run(withChecks(priceCheck("2026-11-20", "own-bag", "own"))));
+  });
+
+  it("withholds the price when the owner's own bag is the only check covering it", () => {
+    const ownOnly = withChecks(priceCheck("2026-11-14", "own-bag", "own")).replace(
+      FIRST_CHECK,
+      "    fields: [name, volume_l, weight_g, dims_cm, opening, laptop]\n",
+    );
+    expectWithheld(run(ownOnly));
+  });
+
+  it("withholds the price when the newest price check is a review, a maker's other page or taken from a sibling", () => {
+    expectWithheld(run(withChecks(priceCheck("2026-11-20", "example-review"))));
+    expectWithheld(run(withChecks(priceCheck("2026-11-20", "maker-about"))));
+    expectWithheld(run(withChecks(priceCheck("2026-11-20", "maker-uk-pack-30l-light", "sibling"))));
+  });
+
+  it("withholds a price no check covers instead of showing it without a source", () => {
+    const withheld: Withheld[] = [];
+    const second = publicExportFrom(input({}, [SECOND]), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(second?.listPrice).toBeNull();
+    expect(second?.priceSource).toBeNull();
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: "variants[another-bag-20l].price",
+      reason: "no-source",
+    });
+  });
+
+  it("publishes the price with its source when the newest price check is the maker's page", () => {
+    const { build, catalogue } = run(withChecks(priceCheck("2026-11-20", "maker-uk-pack-30l-light")));
+    expect(build?.listPrice).toEqual({ amount: 249.99, currency: "USD" });
+    expect(build?.priceSource).toEqual({
+      name: "Example Maker UK",
+      url: "https://maker.example/uk/products/pack-30l-light",
+      checked: "2026-11-20",
+    });
+    expect(catalogue.section.priceRanges).toEqual([{ currency: "USD", min: 249.99, max: 249.99 }]);
+  });
+
+  it("publishes the price with its source when the newest price check is a retailer's page", () => {
+    const { build } = run(withChecks(priceCheck("2026-11-20", "retail-pack-30l-light")), RETAILER);
+    expect(build?.listPrice).toEqual({ amount: 249.99, currency: "USD" });
+    expect(build?.priceSource).toEqual({
+      name: "Example Shop",
+      url: "https://shop.example/pack-30l-light",
+      checked: "2026-11-20",
+    });
+  });
+
+  it("on one date, takes the later entry in the file as the newer price check", () => {
+    const sameDay = withChecks(priceCheck("2026-11-13", "own-bag", "own"));
+    expectWithheld(run(sameDay));
   });
 });
 

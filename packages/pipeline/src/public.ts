@@ -60,7 +60,16 @@ const variantShape = z.object({
   opening: z.string().min(1).nullable().optional(),
   laptop: z.object({ max_in: z.number().positive() }).nullable().optional(),
   made_in: z.string().min(1).nullable().optional(),
-  checks: z.array(z.object({ date: z.iso.date(), source: z.string().min(1), fields: z.array(z.string()) })).optional(),
+  checks: z
+    .array(
+      z.object({
+        date: z.iso.date(),
+        source: z.string().min(1),
+        basis: z.string().min(1).optional(),
+        fields: z.array(z.string()),
+      }),
+    )
+    .optional(),
   units: z.object({ weight: unitFrom, dims: unitFrom }).optional(),
   weight_g: z.number().nullable().optional(),
 });
@@ -322,6 +331,23 @@ class Context {
     }
     return latest && { date: latest.date, ref: this.ref(latest.source, where) };
   }
+
+  /**
+   * The list price's check: the newest check covering `price` of any source, the owner's own bag included (on one
+   * date the later entry wins). The price is published only when that check read the maker's or a retailer's own
+   * page (`basis: page`, source kind `maker-page` or `retailer`); otherwise undefined, and the price is withheld, so
+   * an amount from the owner's bag, a review or a sibling build never shows as a list price (fails closed).
+   */
+  listPriceCheck(variant: Variant, where: string): { date: string; ref: SourceRef } | undefined {
+    let newest: NonNullable<Variant["checks"]>[number] | undefined;
+    for (const check of variant.checks ?? []) {
+      if (check.fields.includes("price") && (newest === undefined || check.date >= newest.date)) newest = check;
+    }
+    if (newest?.basis !== "page") return undefined;
+    const kind = this.sources[newest.source]?.kind;
+    if (kind !== "maker-page" && kind !== "retailer") return undefined;
+    return { date: newest.date, ref: this.ref(newest.source, where) };
+  }
 }
 
 const publicRef = ({ name, title, url }: SourceRef): SourceRef => ({ name, title, url });
@@ -356,7 +382,12 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date } : null;
   const weight = sourced("weight_g", true);
-  const priced = sourced("price", price !== undefined);
+  // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
+  // `listPriceCheck`); without one the amount is withheld with its source and reported.
+  const priced = price === undefined ? undefined : ctx.listPriceCheck(variant, where);
+  if (price !== undefined && !priced) {
+    ctx.withheld({ file: file.path, field: `variants[${variant.id}].price`, reason: "no-source" });
+  }
   const measured = sourced("dims_cm", dims !== undefined);
   const made = sourced("made_in", Boolean(variant.made_in));
   const opens = sourced("opening", Boolean(variant.opening));
@@ -364,7 +395,7 @@ function buildOf(
   const build: PublicBuild = {
     ...bag,
     productUrl: variant.link?.url ?? null,
-    listPrice: price ? { amount: price.amount, currency: price.currency } : null,
+    listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
     dimensionsMm: dims
       ? {
           height: millimetres(dims.h, `${where}: dims_cm.h`),

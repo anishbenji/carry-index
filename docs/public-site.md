@@ -59,7 +59,10 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the
    latest-dated check covering that field whose source is not the owner's own bag, a tie going to the later entry.
    Made-in, opening and laptop size are exported only with such a check; without one the value is left out, and a
-   weight, price or dimensions without one has no source; each case is printed with its file and field. Per model:
+   weight or dimensions without one has no source; each case is printed with its file and field. The list price
+   fails closed: it is exported only when the newest check covering it, of any source (the owner's own bag
+   included), read the maker's or a retailer's own page (`basis: page`, source kind `maker-page` or `retailer`);
+   otherwise the price and its source are withheld and reported, and the section's price range leaves it out. Per model:
    the build class, the site's own drawings (`permission: own`, file on disk), the sourcing line, the approved For,
    Against and good-to-know lines (text, support, the note on which build the reviews covered, sources) and approved
    maker statements; the section's date, revision, intro, left-out bags and price range per currency; the makers of
