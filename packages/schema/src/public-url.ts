@@ -20,21 +20,45 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
   "nomadsnation.com": { p: "[0-9]{1,12}" },
 };
 
+/** Other names for a listed host, compared in lower case: YouTube's bare and mobile hosts share its entry. */
+export const PUBLIC_HOST_ALIASES: Readonly<Record<string, string>> = {
+  "youtube.com": "www.youtube.com",
+  "m.youtube.com": "www.youtube.com",
+};
+
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const HOST = "[^\\s/?#@:\\\\]+";
 const PATH = "(?:/[^\\s?#\\\\]*)?";
+const hostsOf = (listed: string) => [
+  listed,
+  ...Object.entries(PUBLIC_HOST_ALIASES)
+    .filter(([, to]) => to === listed)
+    .map(([alias]) => alias),
+];
 const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
-  Object.entries(params).map(([name, value]) => `${escapeRegex(host)}${PATH}\\?${escapeRegex(name)}=${value}`),
+  Object.entries(params).map(
+    ([name, value]) => `(?:${hostsOf(host).map(escapeRegex).join("|")})${PATH}\\?${escapeRegex(name)}=${value}`,
+  ),
 );
 
-/** A published URL: `https://`, a host (no credentials, no port), a path, and only an allow-listed query. */
-export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?:${HOST}${PATH}|${allowed.join("|")})$`);
+/**
+ * A published URL: `https://`, a host (no credentials, no port), a path, and only an allow-listed query. Host names
+ * compare without regard to case, as browsers do (the other checks still require a lower-case `https://`).
+ */
+export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?:${HOST}${PATH}|${allowed.join("|")})$`, "i");
+
+/** The listed parameters for a URL's host: its own entry or an alias's, compared in lower case. */
+function paramsFor(authority: string): Readonly<Record<string, string>> {
+  const host = authority.toLowerCase();
+  return PUBLIC_QUERY_PARAMS[PUBLIC_HOST_ALIASES[host] ?? host] ?? {};
+}
 
 /**
- * `raw` in the published form: the fragment dropped, and from the query only the host's allow-listed parameter (the
- * first with a value of the listed form). A URL that already follows the rule comes back unchanged, byte for byte.
- * Credentials (`user@` or `user:password@`) throw instead of being dropped, since the source entry is wrong. Anything
- * that is not `https://` is returned as it is, for the schema to refuse.
+ * `raw` in the published form: the fragment dropped, silently. A query is kept only when it is exactly the host's
+ * listed parameter with a value of the listed form; any other parameter, or a listed one with another value, throws
+ * (35 r10: dropping it silently could send the link to the wrong page). Credentials throw too. A URL that already
+ * follows the rule comes back unchanged, byte for byte. Anything that is not `https://` is returned as it is, for the
+ * schema to refuse.
  */
 export function publicUrl(raw: string): string {
   if (!raw.startsWith("https://")) return raw;
@@ -45,12 +69,17 @@ export function publicUrl(raw: string): string {
   const mark = noFragment.indexOf("?");
   if (mark === -1) return noFragment;
   const base = noFragment.slice(0, mark);
-  const params = PUBLIC_QUERY_PARAMS[authority] ?? {};
-  for (const pair of noFragment.slice(mark + 1).split("&")) {
-    const eq = pair.indexOf("=");
-    const name = eq === -1 ? pair : pair.slice(0, eq);
-    const form = Object.hasOwn(params, name) ? params[name] : undefined;
-    if (form !== undefined && new RegExp(`^${form}$`).test(pair.slice(eq + 1)) && eq !== -1) return `${base}?${pair}`;
+  const pairs = noFragment
+    .slice(mark + 1)
+    .split("&")
+    .filter((pair) => pair !== "");
+  if (pairs.length === 0) return base;
+  const params = paramsFor(authority);
+  const [pair = ""] = pairs;
+  const eq = pair.indexOf("=");
+  const form = eq > 0 && Object.hasOwn(params, pair.slice(0, eq)) ? params[pair.slice(0, eq)] : undefined;
+  if (pairs.length === 1 && form !== undefined && new RegExp(`^${form}$`).test(pair.slice(eq + 1))) {
+    return `${base}?${pair}`;
   }
-  return base;
+  throw new Error("a published URL may keep only its host's listed query parameter");
 }

@@ -1335,11 +1335,16 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
   const review = (catalogue: ReturnType<typeof publicExportFrom>) =>
     catalogue.references.reviews.find((r) => r.name === "Example Reviews")?.url;
 
-  it("drops a signed query and a fragment from a source's URL", () => {
+  // 35 r10: a parameter the rule would drop now stops the export (dropping it could land the link on another
+  // page); a fragment is still dropped silently.
+  const DROP = "a published URL may keep only its host's listed query parameter";
+
+  it("stops the export, naming the source, on a signed query; drops a fragment silently", () => {
     const signed = "https://reviews.example/pack-30?X-Amz-Signature=CJ-CANARY-grant&X-Amz-Credential=k#top";
-    const catalogue = publicExportFrom(input({ sources: withSourceUrl(signed) }));
+    const message = errorOf(() => publicExportFrom(input({ sources: withSourceUrl(signed) })));
+    expect(message).toBe(`data/sources.yaml: example-review.url: ${DROP}`);
+    const catalogue = publicExportFrom(input({ sources: withSourceUrl("https://reviews.example/pack-30#top") }));
     expect(review(catalogue)).toBe("https://reviews.example/pack-30");
-    expect(JSON.stringify(catalogue)).not.toContain("CJ-CANARY-grant");
   });
 
   it("stops the export, naming the source, when a URL carries credentials", () => {
@@ -1348,16 +1353,22 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
     expect(message).toBe("data/sources.yaml: example-review.url: a published URL may not carry credentials");
   });
 
-  it("drops what the rule does not allow from a product page and a maker's site", () => {
+  it("stops the export, naming the field, on a parameter in a product page or a maker's site", () => {
     const model = MODEL.replace(
       "    url: https://maker.example/products/pack-30l-light\n",
       "    url: https://maker.example/products/pack-30l-light?ref=CJ-CANARY-affiliate#reviews\n",
     );
+    expect(errorOf(() => publicExportFrom(input({}, [model, SECOND])))).toBe(
+      `data/bags/x/model-0.yaml: build example-pack-30l-light: link.url: ${DROP}`,
+    );
     const brands = BRANDS.replace("https://maker.example", "https://maker.example?utm_source=CJ-CANARY-campaign");
-    const catalogue = publicExportFrom(input({ brands }, [model, SECOND]));
-    expect(catalogue.models[0]?.builds[0]?.productUrl).toBe("https://maker.example/products/pack-30l-light");
-    expect(catalogue.references.makers.find((m) => m.name === "Example Maker")?.url).toBe("https://maker.example");
-    expect(JSON.stringify(catalogue)).not.toMatch(/CJ-CANARY-(affiliate|campaign)/);
+    expect(errorOf(() => publicExportFrom(input({ brands })))).toBe(`data/brands.yaml: example-maker.site: ${DROP}`);
+  });
+
+  it("keeps a YouTube link on its bare or mobile host, or in capitals, with its video id", () => {
+    for (const url of ["https://youtube.com/watch?v=Y4BG-XaDKCo", "https://M.YouTube.com/watch?v=Y4BG-XaDKCo"]) {
+      expect(review(publicExportFrom(input({ sources: withSourceUrl(url) })))).toBe(url);
+    }
   });
 });
 

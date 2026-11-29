@@ -83,8 +83,10 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    Every published URL (sources, product pages, makers' sites) follows one rule, in `packages/schema/src/public-url.ts`:
    `https://` only, no credentials (they stop the export), no port, no fragment, and no query parameter unless it is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v` and four sites' WordPress `p`, which the sources on
-   file use). The export drops a fragment and any other parameter (`publicUrl`), and the schema's URL check refuses
-   anything that does not follow the rule, so a signed preview link cannot ship its grant.
+   file use; YouTube's bare and mobile hosts share its entry, and hosts compare without regard to case). The export
+   drops a fragment silently and stops, naming the file and field, on any other query parameter (`publicUrl`):
+   dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
+   the rule, so a signed preview link cannot ship its grant.
 4. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
    `PublicCatalogue`, `CatalogueExport` and `CatalogueModel` in `packages/schema`).

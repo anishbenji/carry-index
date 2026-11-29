@@ -275,14 +275,32 @@ describe("the public URL rule (35 r9, P1)", () => {
       }
     });
 
-    it("drops a fragment and every query parameter not allow-listed for the host", () => {
-      expect(publicUrl("https://cdn.example/preview.pdf?X-Amz-Signature=abc&X-Amz-Credential=k#page=2")).toBe(
-        "https://cdn.example/preview.pdf",
-      );
-      expect(publicUrl("https://www.youtube.com/watch?t=30&v=Y4BG-XaDKCo&si=share-token")).toBe(
+    it("drops a fragment silently, and stops on any query parameter it would have to drop (35 r10)", () => {
+      expect(publicUrl("https://maker.example/p#reviews")).toBe("https://maker.example/p");
+      expect(publicUrl("https://www.youtube.com/watch?v=Y4BG-XaDKCo#t=30")).toBe(
         "https://www.youtube.com/watch?v=Y4BG-XaDKCo",
       );
-      expect(publicUrl("https://www.youtube.com/watch?v=too-short")).toBe("https://www.youtube.com/watch");
+      for (const url of [
+        "https://cdn.example/preview.pdf?X-Amz-Signature=abc&X-Amz-Credential=k#page=2",
+        "https://www.youtube.com/watch?t=30&v=Y4BG-XaDKCo",
+        "https://www.youtube.com/watch?v=Y4BG-XaDKCo&si=share-token",
+        "https://www.youtube.com/watch?v=too-short",
+        "https://maker.example/?p=1",
+      ]) {
+        expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      }
+    });
+
+    it("finds a host's listed parameter whatever the host's case, on youtube.com, www. and m. alike (35 r10)", () => {
+      for (const url of [
+        "https://youtube.com/watch?v=Y4BG-XaDKCo",
+        "https://m.youtube.com/watch?v=Y4BG-XaDKCo",
+        "https://WWW.YouTube.com/watch?v=Y4BG-XaDKCo",
+        "https://BrooksReview.net/?p=35024",
+      ]) {
+        expect(publicUrl(url), url).toBe(url);
+        expect(parse(withBuild({ productUrl: url })).success, url).toBe(true);
+      }
     });
 
     it("refuses credentials instead of dropping them, and leaves anything but https for the schema to refuse", () => {
