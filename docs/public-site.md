@@ -2,7 +2,7 @@
 
 `apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
-step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (two stylesheets, see
+step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (three stylesheets, see
 "Stylesheets" below).
 
 ## Pages
@@ -313,18 +313,23 @@ imports it and adds the listing and bag pages' rules (their own tokens, section 
 switch, hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds tables, references,
 title block, listing controls, unit labels) and is inlined into those. The fabric notes hub is within 300 bytes of
 its 14 kB budget, so a rule only the listing and bag pages use belongs in `listing.css`. The site keeps one CSP
-hash set, written into `_headers` for every page: `style-src` lists exactly the two emitted stylesheets' hashes.
+hash set, written into `_headers` for every page: `style-src` lists exactly the hashes of the sheets pages are given.
+The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
+sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
+(`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
+about, sources and 404 pages, and the listing sheet. So there are three inline sheets in use, and the hub stays
+under its 14 kB budget.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on the shared sheet has every class of a selector in a rule only
 `listing.css` has (it would lose that rule; the check found `.table-wrap`'s overflow rule, which the notes' tables
 need, when it first moved). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
 2026-11-28".)
 
-The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, the two stylesheets' hashes, and
+The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, the three stylesheets' hashes, and
 same-origin fonts for the one font file):
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
+default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
 base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 ```
 
@@ -335,7 +340,8 @@ base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 `assets/archivo-latin-<hash8>.woff2`, so the `/assets/*` immutable cache rule covers it; `build/static-site.ts` keeps
 that one file in the bundle (a second font file fails the build) and `build/site.ts` puts
 `<link rel="preload" as="font" type="font/woff2" href="/assets/…" crossorigin>` on every page and adds
-`font-src 'self'` to the policy. The face is `font-display: optional`: it is used when it has arrived by first paint
+`font-src 'self'` to the policy. Bag pages give the preload `fetchpriority="low"`, so the sketch that is their
+largest element goes first on a slow connection (ADR-0050 has the numbers). The face is `font-display: optional`: it is used when it has arrived by first paint
 and never swapped in afterwards, so it cannot shift layout; a first view on a slow connection keeps the system font.
 The deploy gate's allow-list has a row for it (a hashed `.woff2` under `assets/`, checked by its WOFF2 signature),
 and `bun run size` fails if the file exceeds 63 kB. No font is requested from another origin.

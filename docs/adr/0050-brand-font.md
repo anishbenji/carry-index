@@ -3,7 +3,9 @@
 - **Status:** Accepted (owner, 29 Nov 2026)
 - **Date:** 2026-11-29
 - **Supersedes:** [ADR-0019](0019-system-fonts.md) (N4, system fonts only at launch)
-- **Amends:** [ADR-0017](0017-budgets.md) (N2): the row "0 KB of web fonts" becomes "one font file, at most 63 kB"
+- **Amends:** [ADR-0017](0017-budgets.md) (N2), two rows: "0 KB of web fonts" becomes "one font file, at most 63 kB",
+  and "1 request before LCP on text-led and 2 on image-led pages" becomes "2 on text-led and 3 on image-led pages, the
+  font being the extra one" (the owner's decision, 29 Nov 2026)
 - **Source:** the owner's answer to the director's font question on 29 Nov 2026 ("Go ahead to achieve top 1% look"),
   relayed in brief 34
 
@@ -54,23 +56,31 @@ page view on a slow connection is drawn in the system font (see the numbers belo
 
 Local lab, Chromium, phone viewport (412 x 823), cold cache, median of 7 runs, the built site served with Brotli.
 "Slow 4G" is 1.6 Mbps down, 150 ms round trip and 4x CPU slowdown, applied in the browser. Before is the same
-branch's base without the font.
+branch's base without the font. After is the build as it ships: the font preloaded on every page, at low fetch
+priority on bag pages.
 
 | Page | LCP unthrottled, before to after | LCP Slow 4G, before to after | CLS | Archivo on a cold first view |
 |---|---|---|---|---|
-| Listing (text-led) | 68 to 76 ms | 276 to 428 ms | 0 | unthrottled yes, Slow 4G no |
-| Bag page, Travel Pack 4 (image-led) | 48 to 48 ms | 768 to 1,060 ms | 0 | unthrottled yes, Slow 4G no |
-| Fabric note, ULTRA (text-led) | 48 to 60 ms | 268 to 360 ms | 0 | unthrottled yes, Slow 4G no |
+| Listing (text-led) | 68 to 76 ms | 276 to 432 ms | 0 | unthrottled yes, Slow 4G no |
+| Bag page, Travel Pack 4 (image-led) | 48 to 48 ms | 768 to 680 ms | 0 | unthrottled yes, Slow 4G no |
+| Fabric note, ULTRA (text-led) | 48 to 60 ms | 268 to 348 ms | 0 | unthrottled yes, Slow 4G no |
 
-On the slow profile a preloaded `optional` font holds the first paint for up to about 100 ms, and on the bag page
-the font download shares the connection with the sketch that is the page's largest element. Page HTML budgets are
-not affected by the file (it is a separate request); the pages grew by the preload link and the `@font-face` rule.
+On the slow profile a preloaded `optional` font holds the first paint for up to about 100 ms. On a bag page the font
+shares the connection with the sketch that is the page's largest element: with the preload at the default priority
+the bag page's Slow 4G LCP was 1,060 ms. Bag pages now preload the font with `fetchpriority="low"`, so the sketch
+goes first (680 ms) and the font is still there by first paint on a fast connection (7 of 7 unthrottled runs). Page
+HTML budgets are not affected by the file (it is a separate request); the pages grew by the preload link and the
+`@font-face` rule.
+
+## Requests before LCP
+
+The font is one more request before the largest paint. The owner allows it (29 Nov 2026): text-led pages make 2
+requests before LCP (the page and the font) and image-led pages 3 (the page, the sketch and the font). Nothing else
+may be added before LCP, and every other limit in ADR-0017 stands.
 
 ## Consequences
 
-- ADR-0017's budget table reads "one self-hosted font file, at most 63 kB" where it read "0 KB of web fonts". Every
-  other row stands.
+- ADR-0017's budget table reads "one self-hosted font file, at most 63 kB" where it read "0 KB of web fonts", and
+  "2 requests before LCP on text-led and 3 on image-led pages, the font being the extra one" where it read "1 … and
+  2". Every other row stands.
 - A second font file, a font from another origin or a larger file needs a new record.
-- Open for the owner: the bag page's slower largest paint on a slow connection. Two ways to recover it, neither
-  taken here because neither was measured: give the font preload a low fetch priority on bag pages, or leave the
-  preload off them so the font loads after the sketch.
