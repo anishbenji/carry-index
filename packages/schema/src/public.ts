@@ -49,6 +49,10 @@ const referenceRef = sourceRef.extend({
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
 
 const publicBuild = bagSchema.extend({
+  /** The build's slug, name and maker within the public bounds (35 r9): checked before any text check scans them. */
+  slug,
+  name: label,
+  brand: label,
   /** The maker's product page (for one build, the partner's page that sells it). */
   productUrl: httpsUrl.nullable(),
   /** The list price as the maker lists it, in its currency. */

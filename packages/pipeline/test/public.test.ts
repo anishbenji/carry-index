@@ -1391,6 +1391,26 @@ describe("a currency amount in prose, the code or sign before or after (35 r9, P
   });
 });
 
+describe("a build's names are bounded before any text check runs (35 r9, P2)", () => {
+  it("stops a 400,000-character variant name at its length, before the email check scans it", () => {
+    // A single-build model, as in the finding: no other build's comparison entry bounds the name first.
+    const long = "a1".repeat(200_000);
+    const text = SECOND.replace("  name: Another Bag 20L\n", `  name: ${long}\n`);
+    const message = errorOf(() => exported(one(text)));
+    expect(message).toMatch(/name: too_big/);
+    expect(message).not.toContain(long.slice(0, 50));
+  });
+
+  it("still finds an email address in a long run of text, in linear time", () => {
+    const address = `${"x".repeat(5_000)}@example.org`;
+    const text = MODEL.replace(
+      "  sourcing: Based on Example Reviews' review, plus my own bag for how it opens. Also the maker's own pages.\n",
+      `  sourcing: Write to ${address.slice(-80)} about it.\n`,
+    );
+    expect(errorOf(() => exported(one(text)))).toMatch(/exported text holds an email address/);
+  });
+});
+
 describe("readPublicExport on the repository's data", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const catalogue = readPublicExport(repo);

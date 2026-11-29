@@ -291,3 +291,17 @@ describe("the public URL rule (35 r9, P1)", () => {
     });
   });
 });
+
+describe("a build's names keep the public bounds (35 r9, P2)", () => {
+  it.each([
+    ["a name over 200 characters", { name: "a".repeat(201) }],
+    ["a brand over 200 characters", { brand: "a".repeat(201) }],
+    ["a slug over 120 characters", { slug: "a".repeat(121) }],
+  ])("rejects %s", (_name, patch) => {
+    expect(parse(withBuild(patch)).success).toBe(false);
+  });
+
+  it("accepts names at the bounds", () => {
+    expect(parse(withBuild({ name: "a".repeat(200), brand: "b".repeat(200) })).success).toBe(true);
+  });
+});

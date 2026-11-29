@@ -202,7 +202,13 @@ export function withoutOwnership(text: string): string | null {
 
 /** The internal name, in any spacing, and an email address: neither may appear in exported text. */
 const INTERNAL_NAME = /carry[\s_-]*index/i;
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+/**
+ * An address shape with every part bounded at its RFC 5321 length (local part 64, label 63, at most ten labels), so
+ * a scan is linear in the text (35 r9: the unbounded form was quadratic on a long run with no "@"). Stricter than
+ * the deploy gate's scan, which also lets `icon@2x.png` through: any such shape stops the export.
+ */
+const EMAIL = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/;
+const hasEmail = (text: string): boolean => text.includes("@") && EMAIL.test(text);
 /**
  * A currency amount, the sign or three-letter code before or after the number, with or without a space ("$215",
  * "215 $", "USD 215", "215USD"): prices come only from the structured price field, never from free text (35 r9).
@@ -260,7 +266,7 @@ function assertPublicText(value: unknown, where: string): void {
     if (typeof node === "string") {
       if (INTERNAL_NAME.test(node))
         throw new InputError(`${where}: ${path}: exported text names the internal project name`);
-      if (EMAIL.test(node)) throw new InputError(`${where}: ${path}: exported text holds an email address`);
+      if (hasEmail(node)) throw new InputError(`${where}: ${path}: exported text holds an email address`);
       if (!prose) return;
       if (node.split(SENTENCE_BREAK).some((part, i) => i % 2 === 0 && isWithheld(part))) {
         throw new InputError(
