@@ -1041,6 +1041,20 @@ describe("publicExportFrom: a check's basis and its source's kind agree (35 r15,
   });
 });
 
+describe("publicExportFrom: a build id appears once per file, comparison rows included (35 r15, P2)", () => {
+  it("stops instead of publishing a comparison row's price and link under a listed build's id", () => {
+    const twin = MODEL.replace("- id: example-pack-30l-nylon\n", "- id: example-pack-30l-light\n");
+    let caught: unknown;
+    try {
+      publicExportFrom(input({}, [twin, SECOND]));
+    } catch (error) {
+      caught = error;
+    }
+    expect((caught as Error | undefined)?.name).toBe("InputError");
+    expect((caught as Error).message).toBe("data/bags/x/model-0.yaml: duplicate build id");
+  });
+});
+
 describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", () => {
   // Every phrasing the round 2 reviews found, and a few more: each must be withheld whole.
   it.each([

@@ -187,6 +187,21 @@ describe("catalogueFrom", () => {
     );
   });
 
+  it("throws on two builds in one file with the same id, a comparison row included, naming only the file (35 r15, P2)", () => {
+    const twin = MODEL.replace("- id: example-pack-30l-nylon\n", "- id: example-pack-30l-light\n");
+    const listedTwin = MODEL.replace("- id: example-pack-30l-heavy\n", "- id: example-pack-30l-light\n");
+    for (const text of [twin, listedTwin]) {
+      let caught: unknown;
+      try {
+        catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(text) });
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error | undefined)?.name).toBe("InputError");
+      expect((caught as Error).message).toBe("data/bags/x/model-0.yaml: duplicate build id");
+    }
+  });
+
   it("throws on a model with no listed build", () => {
     const onlyComparison = SECOND.replace(
       "  name: Another Bag 20L\n",

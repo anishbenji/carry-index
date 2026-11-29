@@ -73,6 +73,16 @@ function parseYaml<T extends z.ZodType>(schema: T, path: string, text: string): 
   return result.data;
 }
 
+/**
+ * Throws, naming only the file, when two of its builds share an id, comparison rows included (35 r15, P2): the export
+ * finds a build's full record by id among every row, so a comparison row's price and link could stand in for it.
+ */
+export function uniqueBuildIds(path: string, variants: readonly { id: string }[]): void {
+  if (new Set(variants.map((variant) => variant.id)).size !== variants.length) {
+    throw new InputError(`${path}: duplicate build id`);
+  }
+}
+
 export const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
@@ -116,6 +126,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
   const seen = new Set<string>();
   const models = input.models.map(({ path, text }): Parsed => {
     const file = parseYaml(modelFile, path, text);
+    uniqueBuildIds(path, file.variants);
     const { id: slug, label: name } = file.model;
     if (seen.has(slug)) throw new InputError(`${path}: model ${slug} appears twice`);
     seen.add(slug);

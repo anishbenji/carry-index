@@ -4,7 +4,7 @@ import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
-import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH } from "./catalogue.ts";
+import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
 import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 /*
@@ -647,6 +647,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const files = new Map<string, { path: string; data: ModelFile }>();
   for (const { path, text } of input.models) {
     const data = parseFile(modelFile, path, text);
+    uniqueBuildIds(path, data.variants);
     files.set(data.model.id, { path, data });
   }
 
