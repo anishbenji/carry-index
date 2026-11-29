@@ -91,7 +91,7 @@ model:
   - source: matador-x-carryology-edx-ultra-backpack
     covers: 'EDX Ultra backpack product page. The WebFetch feature list matches s4 word for word (foam-padded shoulder straps, secondary main zipper, internal admin pocket, magnetic laptop sleeve with standoff, expandable magnetic bottle pockets). Version history only. Discloses: Co-maker''s own store page.'
     used_for: []
-  sourcing: The For points and one Against point come from a video review of the first EDX (2023). Also based on Matador's and Carryology's own pages, plus my own bag for how it opens and stands.
+  sourcing: The For points and one Against point come from a video review of the first EDX (2023). Also based on Matador's and Carryology's own pages.
 variants:
 - id: matador-x-carryology-edx-ultra-backpack
   name: Matador® x Carryology EDX Ultra™ Backpack
@@ -297,7 +297,7 @@ claims:
   observed_on:
   - matador-x-carryology-edx-ultra-backpack
   from_build:
-    label: From a video review of the first EDX; same on my own EDX Ultra
+    label: From a video review of the first EDX
     generation: First EDX (EDX Series, June 2023); the EDX Ultra is the third run (July 2025)
     size: Same, 22 L
     fabric: X-Pac VX07
