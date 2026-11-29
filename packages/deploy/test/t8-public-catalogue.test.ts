@@ -1,0 +1,177 @@
+/**
+ * T8: check 1 on the full public catalogue export (`publicCatalogueSchema`, brief 30). The schema is the ceiling of
+ * what the listing and bag pages can read, so every level must be closed, every declared key must be in the
+ * reviewed snapshot, and no key may be a never-public name. The sample below is synthetic and fills every field the
+ * schema declares, so the strictness walk reaches each new object.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { publicCatalogueSchema } from "@cj/schema";
+import { describe, expect, test } from "vitest";
+import { z } from "zod";
+import { NEVER_PUBLIC } from "../src/never-public.ts";
+import { neverPublicFields, openShapes, publicSurface, rewriteProblems, strictnessProblems } from "../src/surface.ts";
+import { REPO_ROOT } from "./helpers.ts";
+
+const SNAPSHOT = JSON.parse(
+  readFileSync(join(REPO_ROOT, "packages", "deploy", "public-surface.json"), "utf8"),
+) as string[];
+const module = { publicCatalogueSchema };
+
+const source = { name: "Example Reviews", title: "Example review", url: "https://reviews.example/a" };
+const claim = {
+  text: "Light for its size.",
+  support: "one review",
+  buildNote: "Also from the nylon build",
+  sources: [source],
+};
+const build = {
+  slug: "example-pack-30l",
+  name: "Example Pack 30L",
+  brand: "Example Maker",
+  weightGrams: 812,
+  capacityLitres: 30,
+  fabric: "uhmwpe",
+  productUrl: "https://maker.example/p",
+  listPrice: { amount: 249.99, currency: "USD" },
+  dimensionsMm: { height: 457, width: 279, depth: 127 },
+  fabricAsNamed: "TEST 400A",
+  shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
+  opening: "Front-loading",
+  laptopInches: 15.5,
+  madeIn: { country: "Testland", source },
+  specSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
+  converted: { weight: false, dimensions: true },
+  gramsPerLitre: 27.1,
+  rank: {
+    weight: { position: 1, of: 1, line: "The only build listed" },
+    gramsPerLitre: { position: 1, of: 1, line: "The only build listed" },
+  },
+  otherBuilds: [
+    { slug: "example-pack-30l-nylon", name: "Nylon", weightGrams: 900, differenceGrams: -88, comparisonOnly: true },
+  ],
+};
+const model = {
+  slug: "example-pack-30l",
+  name: "Example Pack 30L",
+  brand: "Example Maker",
+  buildClass: "ultralight",
+  drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
+  sourcing: "Based on one review.",
+  claims: { for: [claim], against: [claim], notes: [claim] },
+  makerSays: [{ text: "Stands up on its own.", sources: [source] }],
+  builds: [build],
+};
+const SAMPLE = {
+  section: {
+    id: "example-section",
+    title: "Example section",
+    updated: "2026-11-18",
+    revision: "AN",
+    intro: { scope: "Example packs.", tests: ["A test."], disqualifier: "A grid alone.", approach: "Checked specs." },
+    leftOut: [{ name: "Example Absent Pack", reason: "No build released." }],
+    priceRanges: [{ currency: "USD", min: 215, max: 425 }],
+  },
+  models: [model],
+  listing: [model],
+  references: {
+    makers: [{ name: "Example Maker", url: "https://maker.example" }],
+    reviews: [source],
+    launchCoverage: [source],
+  },
+};
+
+/** The location (keys and indices) of every object in `value`, the root included. */
+function objectLocations(
+  value: unknown,
+  at: (string | number)[] = [],
+  out: (string | number)[][] = [],
+): (string | number)[][] {
+  if (Array.isArray(value)) {
+    for (const [i, item] of value.entries()) objectLocations(item, [...at, i], out);
+  } else if (typeof value === "object" && value !== null) {
+    out.push(at);
+    for (const [key, inner] of Object.entries(value)) objectLocations(inner, [...at, key], out);
+  }
+  return out;
+}
+
+/** A copy of `root` with `extra` merged into the object at `location`. */
+function withExtraKey(root: unknown, location: (string | number)[], extra: Record<string, unknown>): unknown {
+  const copy = structuredClone(root);
+  let node = copy as Record<string | number, unknown>;
+  for (const step of location) node = node[step] as Record<string | number, unknown>;
+  Object.assign(node, extra);
+  return copy;
+}
+
+/** The leaf paths of a JSON value, as the surface writes them. */
+function leafPaths(value: unknown, path: string, out: Set<string>): Set<string> {
+  if (Array.isArray(value)) for (const item of value) leafPaths(item, `${path}[]`, out);
+  else if (typeof value === "object" && value !== null)
+    for (const [key, inner] of Object.entries(value)) leafPaths(inner, `${path}.${key}`, out);
+  else out.add(path);
+  return out;
+}
+
+describe("T8 check 1: the full public catalogue export", () => {
+  test("T8 the synthetic sample is a valid export (positive control)", () => {
+    expect(publicCatalogueSchema.parse(SAMPLE)).toEqual(SAMPLE);
+  });
+
+  test("T8 the sample fills every leaf the schema declares, so the walk below reaches every object", () => {
+    const filled = leafPaths(SAMPLE, "publicCatalogueSchema", new Set());
+    const declared = publicSurface(module)
+      .filter((line) => !line.endsWith(": null"))
+      .map((line) => line.slice(0, line.lastIndexOf(": ")));
+    expect(declared.length).toBeGreaterThan(100);
+    expect(declared.filter((path) => !filled.has(path))).toEqual([]);
+  });
+
+  test("T8 every object in the export, at every level, rejects a key the schema does not declare", () => {
+    const locations = objectLocations(SAMPLE);
+    expect(locations.length).toBeGreaterThan(40);
+    const accepted = locations
+      .filter((at) => publicCatalogueSchema.safeParse(withExtraKey(SAMPLE, at, { pricePaid: 1 })).success)
+      .map((at) => at.join("."));
+    expect(accepted).toEqual([]);
+  });
+
+  test("T8 its whole surface is in the committed snapshot", () => {
+    const lines = publicSurface(module);
+    expect(lines.filter((line) => !SNAPSHOT.includes(line))).toEqual([]);
+    expect(SNAPSHOT.filter((line) => line.startsWith("publicCatalogueSchema."))).toEqual(lines);
+  });
+
+  test("T8 it declares no never-public name, open shape, unsafe default, open record or rewriting check", () => {
+    expect(neverPublicFields(module)).toEqual([]);
+    expect(openShapes(module)).toEqual([]);
+    expect(strictnessProblems(module)).toEqual([]);
+    expect(rewriteProblems(module)).toEqual([]);
+  });
+
+  test.each([
+    ["pricePaid", "sample.pricePaid"],
+    ["order_reference", "sample.order_reference"],
+    ["purchases", "sample.purchases"],
+    ["shippingAddress", "sample.shippingAddress"],
+    ["companionNames", "sample.companionNames"],
+  ])("T8 a field named %s added to the public catalogue is refused as never-public", (key, path) => {
+    const widened = { sample: publicCatalogueSchema.extend({ [key]: z.string() }) };
+    expect(neverPublicFields(widened)).toEqual([{ path, rule: "never-public-name" }]);
+  });
+
+  test("T8 the never-public list keeps every name it had", () => {
+    for (const name of [
+      "purchase",
+      "pricePaid",
+      "orderReference",
+      "address",
+      "medicine",
+      "personName",
+      "recipientName",
+    ]) {
+      expect(NEVER_PUBLIC).toContain(name);
+    }
+  });
+});

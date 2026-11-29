@@ -1,0 +1,186 @@
+import { describe, expect, expectTypeOf, it } from "vitest";
+import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from "../src/index.ts";
+import { publicCatalogueSchema } from "../src/index.ts";
+
+// Synthetic: made-up makers, bags, fabrics and sources in the shape the pipeline exports.
+const source = { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" };
+
+const build: PublicBuild = {
+  slug: "example-pack-30l-light",
+  name: "Example Pack 30L Light",
+  brand: "Example Maker",
+  weightGrams: 812,
+  capacityLitres: 30,
+  fabric: "uhmwpe",
+  productUrl: "https://maker.example/products/pack-30l-light",
+  listPrice: { amount: 249.99, currency: "USD" },
+  dimensionsMm: { height: 457, width: 279, depth: 127 },
+  fabricAsNamed: "Test UHMWPE A shell",
+  shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
+  opening: "Front-loading",
+  laptopInches: 15.5,
+  madeIn: { country: "Testland", source: { name: "Example Maker", title: null, url: "https://maker.example/about" } },
+  specSource: { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" },
+  converted: { weight: false, dimensions: true },
+  gramsPerLitre: 27.1,
+  rank: {
+    weight: { position: 1, of: 2, line: "Lightest of the 2 builds listed" },
+    gramsPerLitre: { position: 1, of: 2, line: "Lowest weight per litre of the 2 builds listed" },
+  },
+  otherBuilds: [
+    {
+      slug: "example-pack-30l-heavy",
+      name: "Example Pack 30L Heavy",
+      weightGrams: 1234,
+      differenceGrams: -422,
+      comparisonOnly: false,
+    },
+  ],
+};
+
+const claim = { text: "Light for its size.", support: "one review", buildNote: null, sources: [source] };
+
+const model: PublicModel = {
+  slug: "example-pack-30l",
+  name: "Example Pack 30L",
+  brand: "Example Maker",
+  buildClass: "ultralight",
+  drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
+  sourcing: "Based on one review and the maker's own pages.",
+  claims: { for: [claim], against: [], notes: [] },
+  makerSays: [{ text: "Stands up on its own.", sources: [source] }],
+  builds: [build],
+};
+
+const sample: PublicCatalogue = {
+  section: {
+    id: "example-section",
+    title: "Example section",
+    updated: "2026-11-18",
+    revision: "AN",
+    intro: {
+      scope: "Example packs with a test shell. Three things I look at:",
+      tests: ["The fibre does real work."],
+      disqualifier: "A grid alone does not count.",
+      approach: "Checked specs next to what reviewers agree on.",
+    },
+    leftOut: [{ name: "Example Absent Pack", reason: "No test-fabric build released." }],
+    priceRanges: [{ currency: "USD", min: 215, max: 425 }],
+  },
+  models: [model],
+  listing: [model],
+  references: {
+    makers: [{ name: "Example Maker", url: "https://maker.example" }],
+    reviews: [source],
+    launchCoverage: [],
+  },
+};
+
+const parse = (value: unknown) => publicCatalogueSchema.safeParse(value);
+const withBuild = (patch: Record<string, unknown>) => ({
+  ...sample,
+  models: [{ ...model, builds: [{ ...build, ...patch }] }],
+});
+const withModel = (patch: Record<string, unknown>) => ({ ...sample, models: [{ ...model, ...patch }] });
+
+describe("publicCatalogueSchema", () => {
+  it("accepts a well-formed export and returns it unchanged", () => {
+    expect(publicCatalogueSchema.parse(sample)).toEqual(sample);
+  });
+
+  it("is a structural superset of the CatalogueExport the current pages read", () => {
+    expectTypeOf<PublicCatalogue>().toExtend<CatalogueExport>();
+  });
+
+  describe("builds", () => {
+    it.each([
+      ["a price with no currency", { listPrice: { amount: 249.99 } }],
+      ["a currency that is not three capitals", { listPrice: { amount: 249.99, currency: "usd" } }],
+      ["a negative price", { listPrice: { amount: -1, currency: "USD" } }],
+      ["a product URL over http", { productUrl: "http://maker.example/p" }],
+      ["a product URL with no host", { productUrl: "https:///p" }],
+      ["a product URL on another scheme", { productUrl: "javascript:alert(1)" }],
+      ["a dimension in part millimetres", { dimensionsMm: { height: 457.5, width: 279, depth: 127 } }],
+      ["a missing dimension", { dimensionsMm: { height: 457, width: 279 } }],
+      ["a checked date that is not ISO", { specSource: { ...build.specSource, checked: "13/11/2026" } }],
+      ["a spec source over http", { specSource: { ...build.specSource, url: "http://maker.example/p" } }],
+      ["a made-in with no source", { madeIn: { country: "Testland" } }],
+      ["a conversion flag that is not boolean", { converted: { weight: "yes", dimensions: true } }],
+      ["a rank position of zero", { rank: { ...build.rank, weight: { position: 0, of: 2, line: "x" } } }],
+      ["a weight difference in part grams", { otherBuilds: [{ ...build.otherBuilds[0], differenceGrams: 1.5 }] }],
+      ["an empty fabric name", { fabricAsNamed: "" }],
+      ["an unknown key", { pricePaid: 1 }],
+    ])("rejects %s", (_name, patch) => {
+      expect(parse(withBuild(patch)).success).toBe(false);
+    });
+
+    it("accepts a build with none of the optional facts on file", () => {
+      const bare = {
+        listPrice: null,
+        productUrl: null,
+        dimensionsMm: null,
+        fabricAsNamed: null,
+        opening: null,
+        laptopInches: null,
+        madeIn: null,
+        specSource: null,
+        rank: null,
+        shellFabrics: [],
+        otherBuilds: [],
+      };
+      expect(parse(withBuild(bare)).success).toBe(true);
+    });
+  });
+
+  describe("models", () => {
+    it.each([
+      ["a build class outside the list", { buildClass: "rolling" }],
+      ["a drawing view outside the list", { drawings: [{ ...model.drawings[0], view: "top" }] }],
+      ["a drawing outside the drawings folder", { drawings: [{ view: "front", file: "img/maker/photo.jpg" }] }],
+      ["a drawing path that climbs out", { drawings: [{ view: "front", file: "drawings/../data/my-bags.svg" }] }],
+      ["a claim with no source", { claims: { ...model.claims, for: [{ ...claim, sources: [] }] } }],
+      [
+        "a claim source over http",
+        { claims: { ...model.claims, for: [{ ...claim, sources: [{ ...source, url: "http://x.example" }] }] } },
+      ],
+      ["a claim with an unknown key", { claims: { ...model.claims, for: [{ ...claim, wordingNote: "x" }] } }],
+      ["a claim group outside the three", { claims: { ...model.claims, held: [] } }],
+      ["a maker statement with no source", { makerSays: [{ text: "x", sources: [] }] }],
+      ["a model with no build", { builds: [] }],
+      ["an unknown key", { photos: [] }],
+    ])("rejects %s", (_name, patch) => {
+      expect(parse(withModel(patch)).success).toBe(false);
+    });
+  });
+
+  describe("section", () => {
+    it.each([
+      ["an updated date that is not ISO", { updated: "18 Nov 2026" }],
+      ["a revision that is not capital letters", { revision: "an" }],
+      ["a price range with a lowercase currency", { priceRanges: [{ currency: "usd", min: 1, max: 2 }] }],
+      ["a left-out entry with no reason", { leftOut: [{ name: "x" }] }],
+      ["an unknown key", { changelog: [] }],
+    ])("rejects %s", (_name, patch) => {
+      expect(parse({ ...sample, section: { ...sample.section, ...patch } }).success).toBe(false);
+    });
+  });
+
+  describe("references", () => {
+    it.each([
+      ["a maker URL over http", { makers: [{ name: "Example Maker", url: "http://maker.example" }] }],
+      ["a review with no URL", { reviews: [{ name: "Example Reviews", title: null }] }],
+      ["an unknown list", { owned: [] }],
+    ])("rejects %s", (_name, patch) => {
+      expect(parse({ ...sample, references: { ...sample.references, ...patch } }).success).toBe(false);
+    });
+  });
+
+  it("infers the types from the schema", () => {
+    expectTypeOf<PublicBuild["dimensionsMm"]>().toEqualTypeOf<{
+      height: number;
+      width: number;
+      depth: number;
+    } | null>();
+    expectTypeOf<PublicModel["buildClass"]>().toEqualTypeOf<"structured" | "ultralight" | "packable">();
+  });
+});

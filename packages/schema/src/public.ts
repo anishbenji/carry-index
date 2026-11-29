@@ -1,0 +1,154 @@
+import { z } from "zod";
+import { bagSchema } from "./bag.ts";
+
+/*
+ * The full public catalogue export: everything the listing and bag pages may show, built by `packages/pipeline` from
+ * `data/` only. Strict at every level and every string and list bounded, so a private field can never ride along
+ * unnoticed; the deploy gate's check 1 walks this schema into `packages/deploy/public-surface.json`. Validate-only
+ * checks throughout (no refine, transform or default), which check 1 requires. Only `publicCatalogueSchema` is
+ * exported: the parts are reached through its shape.
+ */
+
+const slug = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+/** An `https:` URL with a host name (a dotted domain): never another scheme, a bare host or a local name. */
+const httpsUrl = z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(2048);
+const isoDate = z.iso.date();
+const label = z.string().min(1).max(200);
+const text = z.string().min(1).max(2000);
+/** An ISO 4217 code as the maker lists it (`USD`). */
+const currency = z.string().regex(/^[A-Z]{3}$/);
+const wholeMm = z.int().positive().max(5000);
+
+/** A cited page: the publisher's name, the page title when on file, and its address. */
+const sourceRef = z.strictObject({ name: label, title: z.string().min(1).max(400).nullable(), url: httpsUrl });
+
+/** Where a build stands among the section's listed builds: 1 is the lightest (or lowest), ties share a position. */
+const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
+
+const publicBuild = bagSchema.extend({
+  /** The maker's product page (for one build, the partner's page that sells it). */
+  productUrl: httpsUrl.nullable(),
+  /** The list price as the maker lists it, in its currency. */
+  listPrice: z.strictObject({ amount: z.number().positive().max(100_000), currency }).nullable(),
+  dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
+  /** The shell fabric as the maker writes it. */
+  fabricAsNamed: text.nullable(),
+  /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */
+  shellFabrics: z.array(z.strictObject({ style: label, family: label })).max(10),
+  opening: text.nullable(),
+  /** The largest laptop the maker says fits, as a nominal screen size in inches (a designation, not a measurement). */
+  laptopInches: z.number().positive().max(30).nullable(),
+  /** The country of manufacture and the page that states it. */
+  madeIn: z.strictObject({ country: label, source: sourceRef }).nullable(),
+  /** The page the weight and other specs were read from, and the date it was checked. */
+  specSource: z.strictObject({ name: label, url: httpsUrl, checked: isoDate }).nullable(),
+  /** True where the metric figure was converted from the maker's imperial one. */
+  converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
+  /** Weight over capacity, to one decimal. */
+  gramsPerLitre: z.number().positive().max(100_000),
+  /** Among the section's listed builds; null for a build the section does not list. */
+  rank: z.strictObject({ weight: rank, gramsPerLitre: rank }).nullable(),
+  /**
+   * The model's other builds with a published weight: `differenceGrams` is this build's weight minus theirs (negative:
+   * this build is lighter). `comparisonOnly` marks a build the data keeps only for comparison (`record: comparison`).
+   */
+  otherBuilds: z
+    .array(
+      z.strictObject({
+        slug,
+        name: label,
+        weightGrams: z.int().positive().max(100_000),
+        differenceGrams: z.int().min(-100_000).max(100_000),
+        comparisonOnly: z.boolean(),
+      }),
+    )
+    .max(20),
+});
+
+/** An approved for, against or good-to-know line: its text, its support in words, the builds note and its sources. */
+const claim = z.strictObject({
+  text,
+  /** How many reviews agree, in words ("three reviews agree"). */
+  support: label,
+  /** Which build the reviews covered, when not the listed one ("Also from a review of the X-Pac X50 build"). */
+  buildNote: label.nullable(),
+  sources: z.array(sourceRef).min(1).max(20),
+});
+
+const publicModel = z.strictObject({
+  slug,
+  name: label,
+  brand: label,
+  buildClass: z.enum(["structured", "ultralight", "packable"]),
+  /** The site's own line drawings (`permission: own`) that exist, one per view. */
+  drawings: z
+    .array(
+      z.strictObject({
+        view: z.enum(["front", "side", "back", "three-quarter"]),
+        file: z
+          .string()
+          .max(200)
+          .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
+      }),
+    )
+    .max(4),
+  /** The one plain line on what the card is based on. */
+  sourcing: text.nullable(),
+  claims: z.strictObject({
+    for: z.array(claim).max(30),
+    against: z.array(claim).max(30),
+    notes: z.array(claim).max(30),
+  }),
+  /** Approved maker statements ("Maker says"). */
+  makerSays: z.array(z.strictObject({ text, sources: z.array(sourceRef).min(1).max(20) })).max(30),
+  builds: z.array(publicBuild).min(1).max(20),
+});
+
+const publicSection = z.strictObject({
+  id: slug,
+  title: label,
+  /** The date of the current revision. */
+  updated: isoDate,
+  /** The revision letter(s). */
+  revision: z.string().regex(/^[A-Z]{1,3}$/),
+  intro: z.strictObject({
+    scope: text,
+    tests: z.array(text).max(10),
+    disqualifier: text.nullable(),
+    approach: text.nullable(),
+  }),
+  /** Bags left out of the section, and why. */
+  leftOut: z.array(z.strictObject({ name: label, reason: text })).max(50),
+  /** The listed builds' list prices, lowest and highest, one range per currency. */
+  priceRanges: z
+    .array(
+      z.strictObject({ currency, min: z.number().positive().max(100_000), max: z.number().positive().max(100_000) }),
+    )
+    .max(10),
+});
+
+export const publicCatalogueSchema = z.strictObject({
+  section: publicSection,
+  /** Every model with all its builds: the bag pages. */
+  models: z.array(publicModel).max(500),
+  /** The section listing: the same models with only the builds the section's rule admits. */
+  listing: z.array(publicModel).max(500),
+  references: z.strictObject({
+    makers: z.array(z.strictObject({ name: label, url: httpsUrl })).max(200),
+    /** Reviews, videos and owner posts cited by an exported line, each once. */
+    reviews: z.array(sourceRef).max(2000),
+    /** Launch coverage cited by an exported line or maker statement, each once. */
+    launchCoverage: z.array(sourceRef).max(500),
+  }),
+});
+
+export type PublicCatalogue = z.infer<typeof publicCatalogueSchema>;
+export type PublicModel = PublicCatalogue["models"][number];
+export type PublicBuild = PublicModel["builds"][number];
+export type PublicClaim = PublicModel["claims"]["for"][number];
+export type PublicSection = PublicCatalogue["section"];
+export type SourceRef = PublicClaim["sources"][number];
