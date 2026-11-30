@@ -21,7 +21,7 @@
   --ray-15: rgb(27, 131, 120);
   --fabric: #12161c;
   --good: #1f7a4d;
-  --bad: #b3401c;
+  --bad: #a4243b;
   --packable: rgb(112, 83, 166);
 }
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
     --ray-15: rgb(69, 176, 164);
     --fabric: #070a0e;
     --good: #5bc48c;
-    --bad: #f2826a;
+    --bad: #f48ca0;
     --packable: rgb(179, 154, 230);
   }
 }
@@ -57,7 +57,7 @@
   --ray-15: rgb(69, 176, 164);
   --fabric: #070a0e;
   --good: #5bc48c;
-  --bad: #f2826a;
+  --bad: #f48ca0;
   --packable: rgb(179, 154, 230);
 }
 
@@ -950,6 +950,10 @@ th[aria-sort="descending"] .sort-ind::after {
 .worst {
   color: var(--bad);
   font-weight: 800;
+}
+.mk {
+  margin-right: 0.3em;
+  font-size: 0.75em;
 }
 .vh {
   position: absolute;
