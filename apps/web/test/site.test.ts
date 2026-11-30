@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { contentPages, loadContent } from "../build/notes.ts";
@@ -71,10 +71,7 @@ describe("sitePages", () => {
 });
 
 describe("page heads", () => {
-  const content = contentPages(
-    loadContent(fileURLToPath(new URL("../../../content/materials", import.meta.url))),
-    CATALOGUE,
-  );
+  const content = contentPages(loadContent(join(import.meta.dirname, "../../../content/materials")), CATALOGUE);
   const pages = [...sitePages(CATALOGUE), ...content];
   const { files } = assembleSite({ pages, renderBody: fakeRender, css: "p{}", headers: HEADERS });
   const headOf = (file: string): string => /<head>(.*?)<\/head>/s.exec(files.get(file) ?? "")?.[1] ?? "";
@@ -116,7 +113,7 @@ describe("page heads", () => {
   });
 
   it("gives every page a theme colour for each system theme, the stylesheet's page background", () => {
-    const sheet = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+    const sheet = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8");
     const papers = [...sheet.matchAll(/--paper:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]);
     // `:root`, the system dark block and the chosen dark theme.
     expect(papers).toEqual([PAGE_COLOURS.light, PAGE_COLOURS.dark, PAGE_COLOURS.dark]);
