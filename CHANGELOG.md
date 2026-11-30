@@ -2,17 +2,19 @@
 
 What changed on Carry Journal ([carryjournal.com](https://carryjournal.com)) with each release.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every merge to `main` deploys the site,
-so every merge is a release. Releases are named by date, `YYYY.MM.DD.N`, where `N` counts that day's releases. Dates
-and times are India Standard Time (IST). A release that changes nothing a reader sees says so.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every deployment is a release: each merge
+to `main`, and the daily scheduled rebuild. Releases are named by date, `YYYY.MM.DD.N`, where `N` counts that day's
+deployments. Dates and times are India Standard Time (IST). A release that changes nothing a reader sees says so.
 
-## [2026.11.30.6] - 2026-11-30
+## [2026.11.30.7] - 2026-11-30
+
+No change to the site.
 
 ### Added
 
-- This changelog, with the history of every release so far.
+- A changelog in the repository (this file), with the history of every release so far.
 
-## [2026.11.30.5] - 2026-11-30
+## [2026.11.30.6] - 2026-11-30
 
 Deployed 22:12 IST.
 
@@ -22,6 +24,10 @@ Deployed 22:12 IST.
   compare at true scale on the listing cards and bag pages.
 - The front and back views stand on the same base line as the side view, and the straps of a back view no longer run
   into its "Back" label.
+
+## [2026.11.30.5] - 2026-11-30
+
+Deployed 20:52 IST. The daily scheduled rebuild, with no change to the site.
 
 ## [2026.11.30.4] - 2026-11-30
 
@@ -148,17 +154,18 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   and only allowed files go out.
 - Security headers on every response.
 
-[2026.11.30.6]: https://github.com/anishbenji/carry-index/compare/9db5995...main
-[2026.11.30.5]: https://github.com/anishbenji/carry-index/commit/9db5995
-[2026.11.30.4]: https://github.com/anishbenji/carry-index/commit/93ca8eb
-[2026.11.30.3]: https://github.com/anishbenji/carry-index/commit/a82735a
-[2026.11.30.2]: https://github.com/anishbenji/carry-index/commit/e8a79bf
-[2026.11.30.1]: https://github.com/anishbenji/carry-index/commit/1b958c7
+[2026.11.30.7]: https://github.com/anishbenji/carry-index/compare/9db5995...main
+[2026.11.30.6]: https://github.com/anishbenji/carry-index/compare/93ca8eb...9db5995
+[2026.11.30.5]: https://github.com/anishbenji/carry-index/commit/93ca8eb
+[2026.11.30.4]: https://github.com/anishbenji/carry-index/compare/a82735a...93ca8eb
+[2026.11.30.3]: https://github.com/anishbenji/carry-index/compare/e8a79bf...a82735a
+[2026.11.30.2]: https://github.com/anishbenji/carry-index/compare/1b958c7...e8a79bf
+[2026.11.30.1]: https://github.com/anishbenji/carry-index/compare/ec2bdce...1b958c7
 [2026.11.29.4]: https://github.com/anishbenji/carry-index/commit/ec2bdce
-[2026.11.29.3]: https://github.com/anishbenji/carry-index/commit/ec2bdce
-[2026.11.29.2]: https://github.com/anishbenji/carry-index/commit/a42e967
-[2026.11.29.1]: https://github.com/anishbenji/carry-index/commit/1ac1b33
-[2026.11.28.4]: https://github.com/anishbenji/carry-index/commit/7cf16bd
-[2026.11.28.3]: https://github.com/anishbenji/carry-index/commit/7aeab7c
-[2026.11.28.2]: https://github.com/anishbenji/carry-index/commit/40be2c0
+[2026.11.29.3]: https://github.com/anishbenji/carry-index/compare/a42e967...ec2bdce
+[2026.11.29.2]: https://github.com/anishbenji/carry-index/compare/1ac1b33...a42e967
+[2026.11.29.1]: https://github.com/anishbenji/carry-index/compare/7cf16bd...1ac1b33
+[2026.11.28.4]: https://github.com/anishbenji/carry-index/compare/7aeab7c...7cf16bd
+[2026.11.28.3]: https://github.com/anishbenji/carry-index/compare/40be2c0...7aeab7c
+[2026.11.28.2]: https://github.com/anishbenji/carry-index/compare/3200675...40be2c0
 [2026.11.28.1]: https://github.com/anishbenji/carry-index/commit/3200675

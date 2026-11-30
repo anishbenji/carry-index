@@ -68,10 +68,14 @@ The repository is public. Private records never enter it.
 
 ## Changelog
 
-`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every merge to `main` deploys, so every
-pull request adds its own release entry at the top in the same pull request: a heading `## [YYYY.MM.DD.N] - YYYY-MM-DD`
-(N counts that day's releases, IST), then plain-language notes a reader of the site can follow, under Added, Changed,
-Fixed, Removed or Security, and a link reference at the bottom. A change with nothing visible on the site says so.
+`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every deployment is a release: each
+merge to `main` and the daily scheduled rebuild. Every pull request adds its own release entry at the top in the same
+pull request: a heading `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date; N counts that day's deployments), then plain-language
+notes a reader of the site can follow, under Added, Changed, Fixed, Removed or Security; a release with nothing visible
+on the site says "No change to the site." The heading's date and N are set, or corrected, just before the merge,
+counting the deployments already made that day (scheduled rebuilds included, each with a one-line entry added by the
+next pull request). Link references compare the previous release's commit with this one's; the newest points at
+`...main`, and the next pull request replaces that with its merged commit.
 
 ## Things that must not move
 
