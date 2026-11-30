@@ -228,23 +228,27 @@ element, so WebKit applies it).
 Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
-side and back view (measured 29 Nov 2026, brief 36), with the viewBox height each was measured on. Two things follow
-from it. The views in `SCALED_VIEWS`, 13 views the owner approved (the 11 that are 2 % or more off their side view,
+side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all four numbers) each was measured on.
+Two things follow from it. The views in `SCALED_VIEWS`, 13 views the owner approved (the 11 that are 2 % or more off their side view,
 plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
 appended to the inlined, hashed listing stylesheet (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
-the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. A box
-measured on a viewBox of another height, upside down or outside its viewBox, or on a ¾ view, stops the build, so a
-redrawn view must be measured again; so does a scaled view without a box (whether or not the catalogue approves that
-view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
+the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
+approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
+down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
+four numbers differs, so artwork moved inside a frame of unchanged height counts), with the error "remeasure this
+body box", so a redrawn view must be measured again. So does a scaled view without a box (whether or not the catalogue
+approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
 both sketches are 200 px high times their factor, and on a narrow page they shrink by the same share instead of one
-being capped alone. `e2e/drawings-scale.spec.ts` checks the rendered result: every boxed view's body base on the side
-view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's height.
+being capped alone. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
+views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
+base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
+height.
 
 ## Fabric notes
 
