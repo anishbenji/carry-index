@@ -122,7 +122,8 @@ describe("a refused drawing view (35 r8, P1)", () => {
       if (!template) throw new Error("fixture: the catalogue needs a second model");
       const model = { ...template, slug, drawings: [...approved] };
       const catalogue = { ...CATALOGUE, models: [model], listing: [model] };
-      const { sets, files } = loadDrawings(`${root}/`, catalogue.models);
+      // A synthetic drawing, not the one the body tables were measured on: empty tables.
+      const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, {});
       const { render } = await loadRenderer(app);
       const site = assembleSite({
         pages: sitePages(catalogue, sets),

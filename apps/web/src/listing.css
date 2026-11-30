@@ -650,11 +650,12 @@ th[aria-sort="descending"] .sort-ind::after {
   align-items: flex-end;
   gap: 8%;
 }
+/* Each sketch at its own width and height (200 px, times its body correction); where the row is too narrow, both
+   shrink by the same share of their width, so the two views stay to one scale. */
 .views img {
-  height: 12.5rem;
-  width: auto;
-  max-width: 46%;
-  object-fit: contain;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: auto;
   filter: var(--sk-filter);
 }
 .no-draw {
@@ -731,14 +732,21 @@ th[aria-sort="descending"] .sort-ind::after {
   height: auto;
   filter: var(--sk-filter);
 }
+/* Back views shifted down to stand their body on the side view's base line have no width line beneath them; leave room
+   so hanging straps clear the Back label (36 independent, P3). */
+.v-bi .vw img {
+  margin-bottom: 0.875rem;
+}
 .dim {
   font-size: 0.6875rem;
   font-weight: 700;
   color: var(--signal-text);
 }
+/* The height line: as long as its hidden strut (the published height), from the foot of the front view, with the
+   label laid over the strut in one grid cell. The line itself stays a flex box, the display the build switch gives a
+   chosen build's line (`build-switch.ts`). */
 .dh {
   position: absolute;
-  top: 0;
   bottom: 0;
   right: 100%;
   margin-right: 0.3rem;
@@ -748,6 +756,13 @@ th[aria-sort="descending"] .sort-ind::after {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   padding-left: 0.15rem;
+}
+.dh > span {
+  display: grid;
+  align-items: center;
+}
+.dh > span > * {
+  grid-area: 1 / 1;
 }
 .dw {
   align-self: stretch;

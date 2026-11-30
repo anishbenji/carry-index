@@ -1,7 +1,17 @@
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import type { DrawingSet } from "../src/drawings.ts";
-import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
+import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
+import {
+  BODY_BOXES,
+  baseDrop,
+  bodyScale,
+  checkBodyBox,
+  DRAWINGS,
+  drawingFile,
+  EXTRA_VIEWS,
+  SCALED_VIEWS,
+  VIEWS,
+} from "../src/drawings.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
 export const MAX_DRAWING_BYTES = 1_000_000;
@@ -566,11 +576,17 @@ export function compactDrawing(svg: string): string {
   return out + svg.slice(from);
 }
 
+/** The root element's viewBox, all four numbers: what each body box records it was measured on. */
+export function viewBoxOf(svg: string): ViewBox {
+  const match = /<svg\b[^>]*\sviewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
+  if (!match?.[1] || !match[2] || !match[3] || !match[4]) throw new Error("drawing has no viewBox");
+  return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
+}
+
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
 export function viewBoxSize(svg: string): { width: number; height: number } {
-  const match = /<svg\b[^>]*\sviewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
-  if (!match?.[1] || !match[2]) throw new Error("drawing has no viewBox");
-  return { width: Number(match[1]), height: Number(match[2]) };
+  const [, , width, height] = viewBoxOf(svg);
+  return { width, height };
 }
 
 /**
@@ -600,17 +616,40 @@ export function readSvgFile(
  * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
  * slug) and the cleaned files to emit, keyed by their site path. A view the catalogue does not list, a refused one
  * included, is never read, emitted or handed to a card, even when its file is on disk; a model without both an
- * approved front and side view gets no set and no files (35 r8). Throws, naming the file, on an approved drawing
- * that is missing or unusable.
+ * approved front and side view gets no set and no files (35 r8). Each view gets its body correction (`bodyScale`, for
+ * the views `scaledViews` lists) and its base alignment (`baseDrop`) from `bodyBoxes` where it has them (`BODY_BOXES`
+ * and `SCALED_VIEWS` unless a test passes others). Throws, naming the file, on an approved drawing that is missing or
+ * unusable, or whose body box does not fit it.
  */
 export function loadDrawings(
   repo: string,
   models: readonly { slug: string; drawings: readonly { view: string; file: string }[] }[],
+  bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
+  scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
   sources: string[];
 } {
+  // Every code in the body tables must be a mapped drawing set, so no entry is silently never applied.
+  const codes = new Set(Object.values(DRAWINGS));
+  for (const [name, table] of [
+    ["BODY_BOXES", bodyBoxes],
+    ["SCALED_VIEWS", scaledViews],
+  ] as const) {
+    for (const code of Object.keys(table)) {
+      if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
+    }
+  }
+  // A scaled view must have a body box, or it would be drawn unscaled. Checked on the tables, whatever the catalogue
+  // approves: a view it refuses is never drawn, so its box or listing does no harm, but the tables must still agree.
+  for (const [code, views] of Object.entries(scaledViews)) {
+    for (const view of views) {
+      if (!bodyBoxes[code]?.[view]) {
+        throw new Error(`${drawingFile(code, view)}: this view is listed in SCALED_VIEWS but has no body box`);
+      }
+    }
+  }
   const sets: Record<string, DrawingSet> = {};
   const files = new Map<string, string>();
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
@@ -625,20 +664,47 @@ export function loadDrawings(
       listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
     if (!VIEWS.every(isApproved)) continue;
     const set: Partial<DrawingSet> = {};
+    // Each loaded view's cleaned viewBox, which its body box must have been measured on.
+    const viewBoxes: Partial<Record<View, ViewBox>> = {};
     for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
       if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
       let text: string;
       try {
         text = compactDrawing(cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing")));
-        set[view] = { src: `/${file}`, ...viewBoxSize(text) };
+        const viewBox = viewBoxOf(text);
+        viewBoxes[view] = viewBox;
+        set[view] = { src: `/${file}`, width: viewBox[2], height: viewBox[3] };
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
       }
       files.set(file, text);
     }
-    if (set.front && set.side) {
+    const sideViewBox = viewBoxes.side;
+    if (set.front && set.side && sideViewBox) {
+      // The body correction (`SCALED_VIEWS`) and the base alignment (`BODY_BOXES`), each set only on a view it changes.
+      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+        const drawing = set[view];
+        const viewBox = viewBoxes[view];
+        if (!drawing || !viewBox) continue;
+        const boxes = bodyBoxes[code];
+        const scaled = scaledViews[code]?.includes(view) ?? false;
+        try {
+          // The view's own box, checked against its drawing whether or not another view is compared with it (a side
+          // box in a set whose other approved views have none).
+          checkBodyBox(boxes, view, viewBox);
+          const scale = scaled ? bodyScale(boxes, view, viewBox, sideViewBox) : 1;
+          // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
+          if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);
+          const drop = Math.round(baseDrop(boxes, view, viewBox, sideViewBox, scale) * 1e4) / 1e4;
+          if (scale !== 1) drawing.scale = scale;
+          if (drop !== 0) drawing.drop = drop;
+        } catch (error) {
+          // The file and the reason only, as for a read error above: no cause chain in a public build log.
+          throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
       sets[slug] = {
         front: set.front,
         side: set.side,
@@ -648,4 +714,25 @@ export function loadDrawings(
     }
   }
   return { sets, files, sources: [...sources] };
+}
+
+/**
+ * The base alignment as CSS, appended to the listing and bag pages' inlined (hashed) stylesheet: one rule per view
+ * with a `drop`, matched by the image's source, moving it down by that share of its own height with `translate`, which
+ * leaves the layout as it is (no layout shift; straps may hang into the label gap below). The CSP allows no inline
+ * style, so the build writes the rules here. Sorted by source, so the sheet is the same from build to build.
+ */
+export function baseAlignCss(sets: Readonly<Record<string, DrawingSet>>): string {
+  const rules: string[] = [];
+  for (const set of Object.values(sets)) {
+    for (const drawing of [set.front, set.side, set.back, set.iso]) {
+      if (!drawing?.drop) continue;
+      const percent = Math.round(drawing.drop * 1e4) / 100;
+      rules.push(`img[src="${drawing.src}"]{translate:0 ${percent}%}`);
+    }
+  }
+  return rules
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    .map((rule) => `${rule}\n`)
+    .join("");
 }

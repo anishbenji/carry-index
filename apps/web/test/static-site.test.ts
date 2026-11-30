@@ -4,8 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { staticSite } from "../build/static-site.ts";
 import { listingStylesheet } from "../src/build-switch.ts";
+import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -133,7 +135,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { sources, generate } = await started();
+    const { emitted, sources, generate } = await started();
     const listingSheet = {
       type: "asset" as const,
       fileName: "assets/styles-listing-AbCdEfGh.css",
@@ -141,10 +143,22 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    // The listing sheet carries the build switch rules the build writes (src/build-switch.ts).
-    expect(sources.get("uhmwpe-backpacks.html")).toContain(`<style>${listingStylesheet(listingSheet.source)}</style>`);
+    // The listing sheet carries the build switch rules the build writes (src/build-switch.ts) and the drawings' base
+    // alignment rules (build/drawings.ts).
+    // The drawings the build emitted are the ones the catalogue approved; load the same ones for the expected rules.
+    const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
+    const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
+      slug,
+      drawings: (["front", "side", "back", "iso"] as const)
+        .filter((v) => emitted.includes(drawingFile(code, v)))
+        .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
+    }));
+    const drawingRules = baseAlignCss(loadDrawings(repo, approved).sets);
+    expect(drawingRules).not.toBe("");
+    const inlined = `<style>${listingStylesheet(listingSheet.source, drawingRules)}</style>`;
+    expect(sources.get("uhmwpe-backpacks.html")).toContain(inlined);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
-    expect(sources.get(bag)).toContain(`<style>${listingStylesheet(listingSheet.source)}</style>`);
+    expect(sources.get(bag)).toContain(inlined);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
     }

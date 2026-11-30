@@ -468,6 +468,109 @@ describe("BagPage", () => {
   });
 });
 
+describe("body corrections on the drawings", () => {
+  // The front view's body is drawn 5 % shorter than the side view's, so it carries a factor of 1.05.
+  const SCALED = { ...DRAWING, front: { ...DRAWING.front, scale: 1.05 } };
+
+  it("draws a corrected card view taller by its factor, the others unchanged, and keeps the height line at the published height", () => {
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={CATALOGUE.models}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ "example-pack-30l": SCALED }}
+      />
+    ));
+    try {
+      const card = root.querySelector("ol.cards > li");
+      const imgs = [...(card?.querySelectorAll(".draw img") ?? [])];
+      expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
+        // 183 px for the published 457 mm, times 1.05: 192 px; the side view keeps 183 px.
+        ["144", "192"],
+        ["55", "183"],
+      ]);
+      // The height line's length is set by a hidden strut of the published height, not by the scaled drawing.
+      const strut = card?.querySelector(".dh svg");
+      expect([strut?.getAttribute("height"), strut?.getAttribute("aria-hidden")]).toEqual(["183", "true"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("keeps a build's own height line at the published height too, when only some builds have a size", () => {
+    const [multi, ...others] = CATALOGUE.models;
+    if (!multi) throw new Error("fixture has no model");
+    // The Heavy build loses its size, so the card draws one height line for the Light build alone (`data-bp="1"`).
+    const partial = {
+      ...multi,
+      builds: multi.builds.map((b) =>
+        b.slug.endsWith("-light") ? b : { ...b, dimensionsMm: null, dimensionsSource: null },
+      ),
+    };
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[partial, ...others]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ "example-pack-30l": SCALED }}
+      />
+    ));
+    try {
+      const card = root.querySelector("ol.cards > li");
+      const lines = [...(card?.querySelectorAll(".dh") ?? [])];
+      const struts = lines.map((line) => line.querySelector("svg"));
+      expect(lines.map((line) => line.getAttribute("data-bp"))).toEqual(["1"]);
+      expect(struts.map((s) => s?.getAttribute("aria-hidden"))).toEqual(["true"]);
+      // The front view is drawn 1.05 times the strut; the strut is the published height, as on a one-rule card.
+      const front = Number(card?.querySelector(".draw img")?.getAttribute("height"));
+      const strut = Number(struts[0]?.getAttribute("height"));
+      expect(front).toBe(Math.round(strut * 1.05));
+      expect(strut).toBeLessThan(front);
+    } finally {
+      done();
+    }
+  });
+
+  it("keeps an uncorrected card's height line at the drawing's height", () => {
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={CATALOGUE.models}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ "example-pack-30l": DRAWING }}
+      />
+    ));
+    try {
+      const card = root.querySelector("ol.cards > li");
+      expect(card?.querySelector(".dh svg")?.getAttribute("height")).toBe(
+        card?.querySelector(".draw img")?.getAttribute("height"),
+      );
+    } finally {
+      done();
+    }
+  });
+
+  it("sizes the bag page's sketches to 200 px, a corrected view by its factor, with its own aspect ratio", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    for (const [drawing, front] of [
+      [DRAWING, ["150", "200"]],
+      [SCALED, ["158", "210"]],
+    ] as const) {
+      const { root, done } = mount(() => <BagPage model={model} drawing={drawing} />);
+      try {
+        const imgs = [...root.querySelectorAll(".draw img")];
+        expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
+          front,
+          ["60", "200"],
+        ]);
+      } finally {
+        done();
+      }
+    }
+  });
+});
+
 describe("NotFoundPage", () => {
   it("says the page was not found and links to the listing", () => {
     const { root, done } = mount(() => <NotFoundPage />);
