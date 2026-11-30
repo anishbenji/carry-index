@@ -87,10 +87,15 @@ export function isoFromDate(shown: string): string {
   return iso;
 }
 
-/** Whether the text is a real day written `YYYY-MM-DD`. */
+/** Whether the text is a real day written `YYYY-MM-DD`, in year 1 or later (HTML and sitemaps have no year zero). */
 export function isIsoDate(text: string): boolean {
   const time = Date.parse(`${text}T00:00:00Z`);
-  return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(time) && new Date(time).toISOString().startsWith(text);
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(text) &&
+    !text.startsWith("0000") &&
+    !Number.isNaN(time) &&
+    new Date(time).toISOString().startsWith(text)
+  );
 }
 
 /**

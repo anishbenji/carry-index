@@ -16,6 +16,7 @@ import {
   formatPriceRange,
   groupReferences,
   hostOf,
+  isIsoDate,
   isoFromDate,
   joinAnd,
   madeInLinkName,
@@ -77,9 +78,14 @@ describe("dates and dimensions", () => {
     expect(isoFromDate("23 Oct 2026")).toBe("2026-10-23");
     expect(isoFromDate("5 Jan 2026")).toBe("2026-01-05");
     expect(isoFromDate("29 Feb 2028")).toBe("2028-02-29");
-    for (const bad of ["31 Feb 2026", "29 Feb 2026", "0 Jan 2026", "1 Foo 2026", "2026-10-23", ""]) {
+    for (const bad of ["31 Feb 2026", "29 Feb 2026", "0 Jan 2026", "1 Foo 2026", "2026-10-23", "1 Jan 0000", ""]) {
       expect(() => isoFromDate(bad), bad).toThrow(/not a date/);
     }
+  });
+
+  it("refuses year zero, which has no valid HTML datetime or sitemap lastmod", () => {
+    expect(isIsoDate("0000-01-01")).toBe(false);
+    expect(isIsoDate("0001-01-01")).toBe(true);
   });
 
   it("shows millimetres as centimetres, rounding sizes converted from inches to the whole centimetre", () => {
