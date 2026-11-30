@@ -1,5 +1,5 @@
 import { relative, sep } from "node:path";
-import type { CatalogueExport } from "@cj/schema";
+import type { CatalogueExport, PublicCatalogue } from "@cj/schema";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import {
   ABOUT_FILE,
@@ -19,10 +19,11 @@ import {
   SOURCES_FILE,
   SOURCES_PATH,
 } from "../src/content-routes.ts";
+import { isIsoDate, isoFromDate } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Sheet } from "../src/notes.tsx";
-import { NOT_FOUND_FILE } from "../src/routes.ts";
+import { LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { cleanFigure, readSvgFile } from "./drawings.ts";
 import type { PageSpec } from "./site.ts";
 
@@ -87,6 +88,8 @@ export function noteFromMarkdown(path: string, source: string): ResearchNote {
   const page = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Page: "));
   const written = page?.kind === "paragraph" ? DATE.exec(inlineText(page.content))?.[1] : undefined;
   if (!written) throw new Error(`${path}: the research note has no written date`);
+  // Parsed here, so a day that does not exist stops the build before a page or the sitemap carries it.
+  isoFromDate(written);
   return { sources: list.items, credit: credit.content, written };
 }
 
@@ -440,11 +443,36 @@ export function contentPages(content: LoadedContent, catalogue: CatalogueExport)
   ];
 }
 
-/** `sitemap.xml` listing every page but the 404 page, and `robots.txt` pointing to it. */
-export function crawlerFiles(pageFiles: readonly string[]): Map<string, string> {
+/**
+ * The date the data gives each page, by file, as `YYYY-MM-DD`: the section's `updated` for the listing and each
+ * research note's written date for its fabric page, the dates those pages show. The export carries no date for a bag
+ * page (only the day each source was checked), and none is on file for about or sources, so those have none.
+ */
+export function pageDates(catalogue: PublicCatalogue, articles: readonly Article[]): Map<string, string> {
+  const dates = new Map<string, string>();
+  // The build-graph tests' stub export has no section (`packages/deploy`): no date, so no `lastmod`.
+  const listing = catalogue.section?.updated;
+  if (listing !== undefined) dates.set(LISTING_FILE, listing);
+  for (const article of articles) dates.set(sheetFile(article.sheet), isoFromDate(article.updated));
+  return dates;
+}
+
+/**
+ * `sitemap.xml` listing every page but the 404 page, and `robots.txt` pointing to it. A page has a `lastmod` only
+ * when `dates` (`pageDates`) names it: never the build's or a commit's time.
+ */
+export function crawlerFiles(
+  pageFiles: readonly string[],
+  dates: ReadonlyMap<string, string> = new Map(),
+): Map<string, string> {
   const urls = pageFiles
     .filter((file) => file !== NOT_FOUND_FILE)
-    .map((file) => `<url><loc>${SITE_ORIGIN}${pagePath(file)}</loc></url>`);
+    .map((file) => {
+      const date = dates.get(file);
+      if (date !== undefined && !isIsoDate(date)) throw new Error(`${file}: lastmod is not an ISO date`);
+      const lastmod = date === undefined ? "" : `<lastmod>${date}</lastmod>`;
+      return `<url><loc>${SITE_ORIGIN}${pagePath(file)}</loc>${lastmod}</url>`;
+    });
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

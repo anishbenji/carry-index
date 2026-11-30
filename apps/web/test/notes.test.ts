@@ -11,6 +11,7 @@ import {
   MAX_FIGURES,
   MAX_TOTAL_FIGURE_BYTES,
   noteFromMarkdown,
+  pageDates,
   SHEETS,
 } from "../build/notes.ts";
 import type { Block } from "../src/markdown.ts";
@@ -73,6 +74,7 @@ describe("noteFromMarkdown", () => {
   it("refuses a note with no credit, no written date or no numbered sources", () => {
     expect(() => noteFromMarkdown("/x", NOTE.replace("Topic outline", "Outline"))).toThrow(/credit/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written soon"))).toThrow(/date/);
+    expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(/date/);
     expect(() => noteFromMarkdown("/x", NOTE.replace(/1\. \[Source one[^\n]*\n2\. [^\n]*\n/, ""))).toThrow(/Sources/);
   });
 });
@@ -594,7 +596,52 @@ describe("crawlerFiles", () => {
     expect(files.get("robots.txt")).toBe("User-agent: *\nAllow: /\n\nSitemap: https://carryjournal.com/sitemap.xml\n");
   });
 
+  it("adds lastmod to exactly the pages given a date", () => {
+    const files = crawlerFiles(
+      ["uhmwpe-backpacks.html", "bags/a-b.html", "fabrics/ultra.html", "404.html"],
+      new Map([
+        ["uhmwpe-backpacks.html", "2000-01-02"],
+        ["fabrics/ultra.html", "2000-03-04"],
+      ]),
+    );
+    expect(files.get("sitemap.xml")?.split("\n").slice(2, -2)).toEqual([
+      "<url><loc>https://carryjournal.com/uhmwpe-backpacks</loc><lastmod>2000-01-02</lastmod></url>",
+      "<url><loc>https://carryjournal.com/bags/a-b</loc></url>",
+      "<url><loc>https://carryjournal.com/fabrics/ultra</loc><lastmod>2000-03-04</lastmod></url>",
+    ]);
+  });
+
+  it("refuses a lastmod that is not an ISO date", () => {
+    for (const bad of ["23 Oct 2026", "2026-02-31", "2026-10-23<x>"]) {
+      expect(() => crawlerFiles(["about.html"], new Map([["about.html", bad]])), bad).toThrow(/ISO date/);
+    }
+  });
+
   it("refuses a file that is not a page", () => {
     expect(() => crawlerFiles(["a/b/c.html"])).toThrow(/page/);
+  });
+});
+
+describe("pageDates", () => {
+  it("dates the listing from the section and each note from its research note, and no other page", () => {
+    const note = noteFromMarkdown("/fabrics/example", NOTE);
+    const article = articleFromMarkdown(sheet, ARTICLE, note);
+    const hub = SHEETS[0];
+    if (!hub) throw new Error("no hub sheet");
+    const dates = pageDates(CATALOGUE, [{ ...article, sheet: hub, updated: "3 Feb 2000" }, article]);
+    expect([...dates]).toEqual([
+      ["uhmwpe-backpacks.html", CATALOGUE.section.updated],
+      ["fabrics.html", "2000-02-03"],
+      ["fabrics/ultra.html", "2000-01-01"],
+    ]);
+  });
+
+  it("gives no listing date for an export without a section", () => {
+    const stub = { models: [] } as unknown as typeof CATALOGUE;
+    expect([...pageDates(stub, [])]).toEqual([]);
+  });
+
+  it("dates the listing alone in a build without notes", () => {
+    expect([...pageDates(CATALOGUE, [])]).toEqual([["uhmwpe-backpacks.html", CATALOGUE.section.updated]]);
   });
 });
