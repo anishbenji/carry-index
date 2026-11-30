@@ -80,10 +80,34 @@ export function liveTargets(pkg: unknown): { targets: LiveTarget[]; problems: st
  * even after one fails, so a red run lists every page that is over or broken. Fails without fetching anything when
  * the rows have a problem.
  */
-export async function evaluateLiveSizes(pkg: unknown, origin: string, fetch: RawFetch): Promise<LiveResult> {
+/**
+ * Each live request's time limit. The check runs the page rows one at a time, so rows x this limit must stay inside
+ * the workflow step's own limit, or a slow site gets the step killed before it names a page (a test holds this).
+ */
+export const LIVE_REQUEST_TIMEOUT_MS = 4000;
+
+/**
+ * Fetches every page row from `origin` and judges it against its budget. `onLine` hears each line as soon as it is
+ * known, so a run that is killed part-way still shows the pages it reached.
+ */
+export async function evaluateLiveSizes(
+  pkg: unknown,
+  origin: string,
+  fetch: RawFetch,
+  onLine: (line: string) => void = () => {},
+): Promise<LiveResult> {
   const { targets, problems } = liveTargets(pkg);
-  if (problems.length > 0) return { ok: false, lines: problems };
-  const lines: string[] = [];
+  if (problems.length > 0) {
+    for (const problem of problems) onLine(problem);
+    return { ok: false, lines: problems };
+  }
+  const collected: string[] = [];
+  const lines = {
+    push(line: string): void {
+      collected.push(line);
+      onLine(line);
+    },
+  };
   let ok = true;
   for (const { path, encoding, limit } of targets) {
     const where = `live size: ${path} ${encoding}`;
@@ -114,7 +138,7 @@ export async function evaluateLiveSizes(pkg: unknown, origin: string, fetch: Raw
     if (problem !== undefined) ok = false;
     lines.push(`${measured}: ${problem === undefined ? "pass" : `FAIL (${problem})`}`);
   }
-  return { ok, lines };
+  return { ok, lines: collected };
 }
 
 /** Starts a timer and returns its cancel; a seam so tests can fire a deadline without waiting for it. */

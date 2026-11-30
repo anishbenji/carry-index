@@ -6,7 +6,7 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LiveEncoding, RawFetch, RawResponse } from "../src/live-size.ts";
-import { evaluateLiveSizes, liveTargets, rawFetch } from "../src/live-size.ts";
+import { evaluateLiveSizes, LIVE_REQUEST_TIMEOUT_MS, liveTargets, rawFetch } from "../src/live-size.ts";
 
 const ORIGIN = "https://www.example.com";
 
@@ -228,5 +228,34 @@ describe("rawFetch", () => {
     expect(delay).toBe(50);
     fire();
     await expect(reply).rejects.toThrow("no complete reply within 50 ms");
+  });
+});
+
+describe("the live size check fits its workflow step", () => {
+  it("keeps every page row at the request limit inside the step's timeout, with time to start", () => {
+    const pkg: unknown = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
+    const rows = liveTargets(pkg).targets.length;
+    const workflow = readFileSync(join(REPO_ROOT, ".github/workflows/deploy-public.yml"), "utf8");
+    const step = /timeout-minutes:\s*(\d+)\s*\n\s*run: node packages\/checks\/src\/cli\/live-size\.ts/.exec(workflow);
+    expect(step, "the live size step and its timeout-minutes").not.toBeNull();
+    const stepMs = Number(step?.[1]) * 60_000;
+    expect(rows).toBeGreaterThan(0);
+    // 20 s for Node to start and read the rows.
+    expect(rows * LIVE_REQUEST_TIMEOUT_MS + 20_000).toBeLessThan(stepMs);
+  });
+
+  it("hands each line to the caller as soon as it is known, before the run ends", async () => {
+    const pkg: unknown = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
+    const heard: string[] = [];
+    let calls = 0;
+    const fetch: RawFetch = async () => {
+      calls += 1;
+      // By the second request the first page's line has already been handed over.
+      if (calls === 2) expect(heard).toHaveLength(1);
+      throw new Error("offline");
+    };
+    const result = await evaluateLiveSizes(pkg, "https://example.com", fetch, (line) => heard.push(line));
+    expect(heard).toEqual(result.lines);
+    expect(result.ok).toBe(false);
   });
 });
