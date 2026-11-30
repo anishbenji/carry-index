@@ -159,62 +159,75 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
   }
 });
 
-test("the keyboard reaches every link and revealed control in page order, with a visible focus ring", async ({
+/**
+ * Tabs from the top of `path` to its last tab stop, checking each stop has a visible focus ring and that the stops
+ * come in page order.
+ */
+async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  // Recomputed after every step: focusing the listing controls loads the island, which turns the comparison
+  // table's headers into sort buttons further down the page.
+  // The cards' switches are native inputs: Tab enters a radio group once, at its checked radio, so unchecked radios
+  // are not tab stops.
+  const focusables = () =>
+    page
+      .locator("a[href], [tabindex='0'], button, select, input:not([type='radio']), input[type='radio']:checked")
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
+          .map(
+            (el) =>
+              el.getAttribute("href") ??
+              (el.matches("[tabindex='0']")
+                ? `tabindex:${el.className}`
+                : el instanceof HTMLInputElement
+                  ? `INPUT:${el.name || el.type}:${el.value}`
+                  : `${el.tagName}:${el.id || el.textContent}`),
+          ),
+      );
+  let expected = await focusables();
+  const reached: string[] = [];
+  for (let i = 0; i < expected.length; i++) {
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const style = getComputedStyle(el);
+      return {
+        id:
+          el.getAttribute("href") ??
+          (el.matches("[tabindex='0']")
+            ? `tabindex:${el.className}`
+            : el instanceof HTMLInputElement
+              ? `INPUT:${el.name || el.type}:${el.value}`
+              : `${el.tagName}:${el.id || el.textContent}`),
+        ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
+      };
+    });
+    expect(focused?.ring, `${path}: focus ring on ${focused?.id}`).toBe(true);
+    reached.push(focused?.id ?? "");
+    // Focusing the listing controls loads the island, which adds the table's sort buttons further on. Wait for it
+    // to mount before tabbing on, so the walk does not outrun the import and pass the headers before they exist.
+    if (await page.evaluate(() => document.activeElement?.closest("[data-controls='listing']") != null)) {
+      await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+    }
+    expected = await focusables();
+  }
+  expect(reached, path).toEqual(expected);
+}
+
+// One test per page, so the listing's walk (hundreds of tab stops) has the whole test timeout on a busy machine.
+test("the keyboard reaches every link and revealed control in page order on the listing, with a visible focus ring", async ({
+  page,
+}) => {
+  await expectKeyboardWalk(page, LISTING);
+});
+
+test("the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring", async ({
   page,
 }) => {
   const bags = await bagPaths(page);
-  for (const path of [LISTING, bags[0] ?? LISTING]) {
-    await page.goto(path);
-    // Recomputed after every step: focusing the listing controls loads the island, which turns the comparison
-    // table's headers into sort buttons further down the page.
-    // The cards' switches are native inputs: Tab enters a radio group once, at its checked radio, so unchecked radios
-    // are not tab stops.
-    const focusables = () =>
-      page
-        .locator("a[href], [tabindex='0'], button, select, input:not([type='radio']), input[type='radio']:checked")
-        .evaluateAll((els) =>
-          els
-            .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
-            .map(
-              (el) =>
-                el.getAttribute("href") ??
-                (el.matches("[tabindex='0']")
-                  ? `tabindex:${el.className}`
-                  : el instanceof HTMLInputElement
-                    ? `INPUT:${el.name || el.type}:${el.value}`
-                    : `${el.tagName}:${el.id || el.textContent}`),
-            ),
-        );
-    let expected = await focusables();
-    const reached: string[] = [];
-    for (let i = 0; i < expected.length; i++) {
-      await page.keyboard.press("Tab");
-      const focused = await page.evaluate(() => {
-        const el = document.activeElement;
-        if (!el || el === document.body) return null;
-        const style = getComputedStyle(el);
-        return {
-          id:
-            el.getAttribute("href") ??
-            (el.matches("[tabindex='0']")
-              ? `tabindex:${el.className}`
-              : el instanceof HTMLInputElement
-                ? `INPUT:${el.name || el.type}:${el.value}`
-                : `${el.tagName}:${el.id || el.textContent}`),
-          ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
-        };
-      });
-      expect(focused?.ring, `${path}: focus ring on ${focused?.id}`).toBe(true);
-      reached.push(focused?.id ?? "");
-      // Focusing the listing controls loads the island, which adds the table's sort buttons further on. Wait for it
-      // to mount before tabbing on, so the walk does not outrun the import and pass the headers before they exist.
-      if (await page.evaluate(() => document.activeElement?.closest("[data-controls='listing']") != null)) {
-        await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
-      }
-      expected = await focusables();
-    }
-    expect(reached, path).toEqual(expected);
-  }
+  await expectKeyboardWalk(page, bags[0] ?? LISTING);
 });
 
 test("the listing island loads only after interaction, and only on the listing", async ({ page }) => {

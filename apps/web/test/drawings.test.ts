@@ -336,13 +336,15 @@ describe("cleanDrawing", () => {
   it("reads a file just under 1 MB in linear time, however it is built (no regex backtracking)", () => {
     for (const filler of [" ", "<metadata>", " xmlns:c2pa=", "<g>"]) {
       const body = filler.repeat(Math.floor(990_000 / filler.length));
-      const started = performance.now();
+      // Timed in this thread's CPU time, so other processes on a loaded machine are not counted.
+      const started = process.threadCpuUsage();
       try {
         cleanDrawing(`<svg viewBox="0 0 1 1">${body}</svg>`);
       } catch {
         // Refused or not, it must be quick.
       }
-      expect(performance.now() - started, JSON.stringify(filler)).toBeLessThan(2000);
+      const used = process.threadCpuUsage(started);
+      expect((used.user + used.system) / 1000, JSON.stringify(filler)).toBeLessThan(2000);
     }
   });
 
@@ -426,38 +428,41 @@ describe("relativePathData", () => {
 });
 
 describe("compactDrawing", () => {
-  it("changes only the path data of every committed drawing, recovering each absolute point within 0.05", () => {
-    for (const code of Object.values(DRAWINGS)) {
-      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
-        const file = drawingFile(code, view);
-        const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-        const after = compactDrawing(before);
-        const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
-        expect(strip(after), file).toBe(strip(before));
-        const [inputs, outputs] = [pathData(before), pathData(after)];
-        expect(outputs.length, file).toBe(inputs.length);
-        for (const [k, d] of inputs.entries()) {
-          // Path data with a command compaction does not rewrite (curves, H, V, arcs) must come back as drawn; the
-          // point reader below reads only M, L, Q and Z.
-          if (/[^MLQZmlqz\d\s,.eE+-]/.test(d)) {
-            expect(outputs[k], `${file} path ${k}`).toBe(d);
-            continue;
-          }
-          const want = absolutePoints(d);
-          const got = absolutePoints(outputs[k] ?? "");
-          expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
-          const worst = Math.max(
-            0,
-            ...want.flatMap((c, n) => c.pts.map((v, m) => Math.abs(v - (got[n]?.pts[m] ?? NaN)))),
-          );
-          expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
+  // One test per committed drawing, so each runs within the per-test timeout on a busy machine.
+  const committed = Object.values(DRAWINGS).flatMap((code) =>
+    [...VIEWS, ...EXTRA_VIEWS].map((view) => ({ code, view, file: drawingFile(code, view) })),
+  );
+
+  it.each(committed)(
+    "changes only the path data of the committed drawing $code $view, recovering each absolute point within 0.05",
+    ({ code, file }) => {
+      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+      const after = compactDrawing(before);
+      const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
+      expect(strip(after), file).toBe(strip(before));
+      const [inputs, outputs] = [pathData(before), pathData(after)];
+      expect(outputs.length, file).toBe(inputs.length);
+      for (const [k, d] of inputs.entries()) {
+        // Path data with a command compaction does not rewrite (curves, H, V, arcs) must come back as drawn; the
+        // point reader below reads only M, L, Q and Z.
+        if (/[^MLQZmlqz\d\s,.eE+-]/.test(d)) {
+          expect(outputs[k], `${file} path ${k}`).toBe(d);
+          continue;
         }
-        // Compaction never grows a file; a future drawing it cannot rewrite (curves, arcs, finer numbers) ships as is.
-        expect(after.length, file).toBeLessThanOrEqual(before.length);
-        if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length * 0.7);
+        const want = absolutePoints(d);
+        const got = absolutePoints(outputs[k] ?? "");
+        expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
+        const worst = Math.max(
+          0,
+          ...want.flatMap((c, n) => c.pts.map((v, m) => Math.abs(v - (got[n]?.pts[m] ?? NaN)))),
+        );
+        expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
       }
-    }
-  });
+      // Compaction never grows a file; a future drawing it cannot rewrite (curves, arcs, finer numbers) ships as is.
+      expect(after.length, file).toBeLessThanOrEqual(before.length);
+      if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length * 0.7);
+    },
+  );
 
   it("still covers every drawing set it covered when compaction was added", () => {
     expect([...COMPACTED_TODAY].filter((code) => !Object.values(DRAWINGS).includes(code))).toEqual([]);
@@ -501,10 +506,17 @@ describe("viewBoxSize", () => {
 });
 
 describe("loadDrawings", () => {
-  it("loads the front, side, back and ¾ views of every mapped bag from the repository, cleaned, with their sizes", () => {
-    const { sets, files } = loadDrawings(REPO, approvals(REPO));
-    expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
-    for (const [slug, code] of Object.entries(DRAWINGS)) {
+  // One test per mapped bag, each loading only that bag's approved list, so each runs within the per-test timeout on a
+  // busy machine. The build itself loads every mapped bag in one call: the multi-bag test below ("assembles every
+  // mapped bag's set …", synthetic files) and the all-bags `files.size` checks cover that call.
+  it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
+    "loads the front, side, back and ¾ views of mapped bag $slug from the repository, cleaned, with their sizes",
+    ({ slug, code }) => {
+      const { sets, files } = loadDrawings(
+        REPO,
+        approvals(REPO).filter((model) => model.slug === slug),
+      );
+      expect(Object.keys(sets)).toEqual([slug]);
       const set = sets[slug];
       expect(set?.front.src).toBe(`/${drawingFile(code, "front")}`);
       expect(set?.side.src).toBe(`/${drawingFile(code, "side")}`);
@@ -512,15 +524,15 @@ describe("loadDrawings", () => {
       // Every committed set has the listing cards' second pair too.
       expect(set?.back?.src).toBe(`/${drawingFile(code, "back")}`);
       expect(set?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
-    }
-    expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
-    for (const [name, text] of files) {
-      expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
-      expect(text.startsWith("<svg")).toBe(true);
-      expect(text).not.toMatch(/<metadata|c2pa/);
-      expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
-    }
-  });
+      expect(files.size).toBe(4);
+      for (const [name, text] of files) {
+        expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
+        expect(text.startsWith("<svg")).toBe(true);
+        expect(text).not.toMatch(/<metadata|c2pa/);
+        expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
+      }
+    },
+  );
 });
 
 describe("loadDrawings without the extra views", () => {
@@ -566,6 +578,25 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+
+  it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
+    // The build passes every approved bag to loadDrawings at once: each slug must get its own code's four views, so a
+    // dropped or misassigned set fails here even when every file is still emitted. Tiny synthetic files keep it fast.
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files } = loadDrawings(repo, approvals(repo));
+      expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
+      for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
+        const set = sets[mapped];
+        for (const view of ["front", "side", "back", "iso"] as const) {
+          expect(set?.[view]?.src, `${mapped} ${view}`).toBe(`/${drawingFile(mappedCode, view)}`);
+        }
+      }
+      expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
+    } finally {
+      done();
+    }
+  });
 
   it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
     const { repo, done } = await fullRepo();

@@ -454,6 +454,10 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   image loads at the size its attributes reserve with no layout shift and a clean console, the right ones load lazily,
   a row (built in the test from two of a page's figures, as none ships yet) sits side by side at desktop width, and text and lines meet 4.5:1 and 3:1 against the
   page in the theme the system sets and in the other one, set by the theme switch.
+- Timing and scaling tests measure thread CPU time (`process.threadCpuUsage()`), never wall-clock time, and alternate
+  the inputs they compare, so a busy machine cannot fail them; their bounds are unchanged. A check that covers every
+  drawing, bag or content page runs as one test per item (`it.each`, one Playwright test per page), with the item list
+  still taken from the same source, so a new drawing or page is covered and each test's timeout covers one item.
 - `bun run size` also has rows for the figures: the largest shipped file and all of them together (new measures,
   set just above the first build's numbers, for the owner to confirm).
 
