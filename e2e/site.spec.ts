@@ -432,6 +432,31 @@ test("on a phone the weight column shows beside the model column, and the header
   // The maker stays under the model's name; the rest of that line waits for a wider screen.
   await expect(table.locator("tbody .sub").first()).toBeVisible();
   await expect(table.locator(".sub-more").first()).toBeHidden();
+
+  // Once a key press loads the sort script, each header cell holds a button and grows: check the same again, and
+  // that the header stays shorter than the box's scroll padding, so a focused row never hides beneath it.
+  await table.evaluate((box) => {
+    box.scrollTop = 0;
+  });
+  await table.focus();
+  await page.keyboard.press("Tab");
+  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  const sorted = await header();
+  expect(sorted.weight.left).toBeGreaterThanOrEqual(sorted.name.right - 1);
+  expect(sorted.weight.right).toBeLessThanOrEqual(sorted.width);
+  await table.evaluate((box) => {
+    box.scrollTop = 500;
+  });
+  const sortedAfter = await header();
+  for (const cell of [sortedAfter.name, sortedAfter.weight]) {
+    expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
+    expect(cell.onTop).toBe(true);
+  }
+  const fit = await table.evaluate((box) => ({
+    head: box.querySelector("thead")?.getBoundingClientRect().height ?? Number.POSITIVE_INFINITY,
+    padding: Number.parseFloat(getComputedStyle(box).scrollPaddingTop) || 0,
+  }));
+  expect(fit.head).toBeLessThanOrEqual(fit.padding);
 });
 
 test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
@@ -449,7 +474,7 @@ test("on a phone the chart draws its text at full size and says it scrolls sidew
   );
   expect(sizes.length).toBeGreaterThan(0);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
-  await expect(page.locator("#map").getByText("On a phone the chart scrolls sideways.")).toBeVisible();
+  await expect(page.locator("#map").getByText("On a narrow screen the chart scrolls sideways.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Weight against volume chart, scrolls sideways" })).toBeVisible();
   const wrap = await page.locator(".chart-wrap").evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
   expect(wrap.scroll).toBeGreaterThan(wrap.width);
