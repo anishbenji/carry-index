@@ -344,9 +344,10 @@ build makes its pages from a fresh export:
   15 KB listing budgets), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
   lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
-  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports an optional inline boot snippet
-  (under 1 KB, `src/scripts/boot.ts`, allowed by SHA-256 hash) and an optional hashed same-origin module script
-  (`script-src 'self' 'sha256-…'`), and fails if the stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's
+  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports the two inline boot snippets
+  (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash; a page takes the full one only if it
+  renders a unit label) and an optional hashed same-origin module script
+  (`script-src 'self' 'sha256-…' 'sha256-…'`), and fails if the stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's
   edge compression levels.
 
 ## Small scripts (ADR-0015)
@@ -365,6 +366,12 @@ contract shared with the v29 page templates:
   title block's units line, the chart's axis label, weight ticks and rate-line labels. A grams-per-litre range is in
   the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
   the other way round).
+- **Theme-only boot snippet (`THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme part alone (163 B), built
+  from the same source parts so the two cannot drift. `build/site.ts` gives it to every page whose rendered body has
+  no unit label (`usesUnits`: no `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric
+  notes, compare, glossary, about, sources and 404 pages. The listing and bag pages keep the full snippet. It saves
+  the notes pages 408 to 469 bytes of their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B,
+  `/fabrics/ultra` 13,848 → 13,389 B at the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
   (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
   theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
@@ -392,7 +399,8 @@ contract shared with the v29 page templates:
 
 Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
-boot snippet inline and `controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
+boot snippet inline (the full one where the page renders a unit label, the theme-only one elsewhere) and
+`controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
 maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
 fabric filter and the fabric sort are left out while the cards carry one fabric or none (today every listed build is
 `uhmwpe`), since they would change nothing. `e2e/scripts.spec.ts` also checks the built scripts against
@@ -406,8 +414,8 @@ tokens, sheet, header and nav, the header's controls, page titles and hero, gene
 imports it and adds the listing and bag pages' rules (their own tokens, section titles and sections, the units
 switch, hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds tables, references,
 title block, listing controls, unit labels, and row headers in a table body, `tbody th`, which no fabric note
-writes) and is inlined into those. The fabric notes are close to their 14 kB budget (30 Nov 2026, `bun run size`:
-`/fabrics` 13,668 B and `/fabrics/ultra` 13,848 B at the larger edge level), so a rule only the listing and bag pages
+writes) and is inlined into those. The fabric notes are close to their 14 kB budget (30 Nov 2026, `bun run size`,
+with the theme-only boot snippet: `/fabrics` 13,232 B and `/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages
 use belongs in `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`,
 `exclude`), which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media
 rule, about 300 bytes on every page. The site keeps one CSP
@@ -423,11 +431,12 @@ holds a hash no page uses, or if a page on the shared sheet has every class of a
 need, when it first moved). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
 2026-11-28".)
 
-The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, the three stylesheets' hashes, and
-same-origin fonts for the one font file):
+The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the three stylesheets' hashes,
+and same-origin fonts for the one font file). The unused-hash rule covers the scripts too: the build fails unless
+some page carries the full snippet and some page the theme-only one.
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
+default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
 base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 ```
 
@@ -474,7 +483,8 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
   In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module, one `h1` and headings
   in order, with no console error or CSP violation; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
-  security headers and a CSP of hashes and `'self'` only; axe (WCAG 2.2 AA and best practices) on each template; the
+  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the two boot snippets' hashes,
+  each page's inline script is allowed by one of them, and each is used); axe (WCAG 2.2 AA and best practices) on each template; the
   keyboard reaches every link and revealed control in order with a visible focus ring; the listing island loads only
   after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
@@ -485,7 +495,10 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
   source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
-  sources page; no sideways scroll at 320 px, also at 200% text. `e2e/figures.spec.ts` covers the figures: each
+  sources page; no sideways scroll at 320 px, also at 200% text; on a fabric note, which carries the theme-only boot
+  snippet, the system theme holds with no saved choice, the theme button's choice applies and is applied again by
+  `DOMContentLoaded` on that note and on the glossary, Auto clears it, and with scripts off the page is complete in
+  the system theme. `e2e/figures.spec.ts` covers the figures: each
   article shows its figures in order and the others none, each laminate figure sits right before its layer list, each
   image loads at the size its attributes reserve with no layout shift and a clean console, the right ones load lazily,
   a row (built in the test from two of a page's figures, as none ships yet) sits side by side at desktop width, and text and lines meet 4.5:1 and 3:1 against the
