@@ -32,6 +32,10 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["Four reviewers and owners agree.", "Four reviewers and owners agree"],
     ["three reviews agree", "three reviews agree"],
     ["12 sources agree on this.", "12 sources agree"],
+    ["Challenge's page is the better bet, but I can't be sure from an undated page.", "I can't be sure"],
+    ["That may be an earlier or custom build. I can't tell.", "I can't tell"],
+    ["I cant tell which is newer.", "I cant tell"],
+    ["I cannot be sure of the year.", "I cannot be sure"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });
@@ -83,6 +87,11 @@ describe("findProcessVoice: research and selection narration in body text fails"
     );
     expect(findProcessVoice(html)).toEqual([]);
   });
+});
+
+it("leaves telling and certainty that are not the writer's doubt alone", () => {
+  const html = page("<p>You can tell the builds apart by the seams. Owners say they can be sure of the fit.</p>");
+  expect(findProcessVoice(html)).toEqual([]);
 });
 
 describe("findProcessVoice: other people's words in citations pass", () => {

@@ -87,7 +87,7 @@ It fits the line-up. It just isn't official.
 | EPX240 Denim | 240d nylon/polyester twill | 336 | 37.7 / 36.0 (168 / 160) | 3,000 | [^10] |
 | EPX400HH | 400d polyester/nylon heather | 310 | 37.8 / 33.8 (168 / 150) | 15,000 | [^10] |
 
-Challenge's figures from its collection pages, which carry no date. Where a shop prints a different figure, it sits under Challenge's. For EPX200, Extremtextil also gives a lower tear figure, 26.7 / 24.8 lb [^9]. Challenge's page is the better bet for what's current, but I can't be sure from an undated page.
+Challenge's figures from its collection pages, which carry no date. Where a shop prints a different figure, it sits under Challenge's. For EPX200, Extremtextil also gives a lower tear figure, 26.7 / 24.8 lb [^9]. Challenge's page is more likely to be current.
 
 ### What the table says
 

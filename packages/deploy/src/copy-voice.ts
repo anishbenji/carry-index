@@ -12,6 +12,7 @@ export const COPY_VOICE_PATTERNS: readonly RegExp[] = [
   /\bleft out\b/i,
   /\bleaving (?:it|them|this) out\b/i,
   /\bI (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|confirm|open|see|locate)\w*/i,
+  /\bI (?:can'?t|cannot) (?:be sure|tell)\b/i,
   /\bI found (?:no|nothing|none)\b/i,
   /\b(?:when|as of when) I checked\b/i,
   /\bmy (?:search|research)\b/i,
