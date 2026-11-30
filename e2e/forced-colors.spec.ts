@@ -136,12 +136,16 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
       [".chart .lbl", "fill"],
       [".chart .tick", "fill"],
       [".chart .ray-l", "fill"],
+      [".chart .vbar.c-structured", "stroke"],
+      [".chart .vbar.c-ultralight", "stroke"],
       [".chart .dot.c-structured", "fill"],
       [".chart .dot.c-ultralight", "fill"],
       [".chart .dot.c-packable", "stroke"],
     ];
     for (const [selector, property] of painted) {
       const mark = page.locator(selector).first();
+      // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
+      if (selector.includes(".vbar")) expect(await style(mark, "fill"), `${theme}: ${selector} fill`).toBe("none");
       // An element's own opacity fades its stroke or fill too, so the colour is measured as painted over the page.
       const [r, g, b] = channels(await style(mark, property));
       const alpha = Number.parseFloat(await style(mark, "opacity"));
@@ -155,6 +159,77 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
     }
     const ring = await style(page.locator(".lg.c-packable"), "border-top-color", "::before");
     expect(contrast(ring, canvas), `${theme}: packable swatch`).toBeGreaterThanOrEqual(3);
+  }
+});
+
+/** The colour of the solid inset ring drawn by a control's box shadow, or null when it has none. */
+async function insetRing(target: Locator): Promise<string | null> {
+  const shadow = await style(target, "box-shadow");
+  return /^(rgba?\([^)]+\)) 0px 0px 0px 3px inset$/.exec(shadow)?.[1] ?? null;
+}
+
+/** What a system colour keyword resolves to under the emulated contrast theme. */
+const systemColour = (page: Page, keyword: string) =>
+  page.evaluate((value) => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.setProperty("forced-color-adjust", "none");
+    probe.style.color = value;
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  }, keyword);
+
+test("forced colours mark pressed toggles and checked pills by shape when Highlight matches the page", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  for (const theme of SITE_THEMES) {
+    await open(page, LISTING, theme);
+    const chips = page.locator("[data-filter-class]");
+    await chips.first().click();
+    // The chip hides and reorders cards once the listing script has loaded; the pills are then taken from cards it
+    // leaves shown, held by id.
+    await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
+    const shown = await page.locator(".card:visible:has(.vsw):has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
+    const builds = page.locator(`#${shown[0]} .bsw .pill`);
+    const views = page.locator(`#${shown[0]} .vsw, #${shown[1]} .vsw`);
+    await views.first().locator("input").check();
+    await page.mouse.move(0, 0);
+    const pairs: [Locator, Locator, "ButtonText" | "CanvasText", string][] = [
+      [
+        page.locator('[data-units-set="metric"]'),
+        page.locator('[data-units-set="imperial"]'),
+        "ButtonText",
+        "units switch",
+      ],
+      [chips.first(), chips.nth(1), "ButtonText", "class chip"],
+      [builds.first(), builds.nth(1), "CanvasText", "build pill"],
+      [views.first(), views.nth(1), "CanvasText", "views pill"],
+    ];
+    for (const [on, off, keyword, what] of pairs) {
+      const ring = await insetRing(on);
+      expect(ring, `${theme}: ${what} ring`).toBe(await systemColour(page, keyword));
+      expect(ring, `${theme}: ${what} ring is not Highlight`).not.toBe(await systemColour(page, "Highlight"));
+      expect(await insetRing(off), `${theme}: ${what} unchosen has no ring`).toBeNull();
+      // Playwright cannot set a contrast theme's palette, so the chosen control's Highlight fill and border are
+      // replaced here by what they would resolve to in a theme where Highlight equals the page or button colour.
+      for (const match of ["Canvas", "ButtonFace"]) {
+        await on.evaluate((el: HTMLElement, value) => {
+          el.style.setProperty("background-color", value, "important");
+          el.style.setProperty("border-color", value, "important");
+        }, match);
+        const fill = await style(on, "background-color");
+        expect(fill, `${theme}: ${what} fill replaced by ${match}`).toBe(await systemColour(page, match));
+        const kept = await insetRing(on);
+        expect(kept, `${theme}: ${what} ring with Highlight = ${match}`).not.toBeNull();
+        expect(
+          contrast(kept as string, over(fill, await style(page.locator("body"), "background-color"))),
+          `${theme}: ${what} ring on ${match}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+    // Released again: the filter is remembered, and the next theme starts with every card shown.
+    await chips.first().click();
   }
 });
 
