@@ -1,0 +1,115 @@
+// The comparison table's best and weakest figures: a visible mark, not colour alone (WCAG 1.4.1), and colours that
+// read on the table in both themes without passing for a link.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { render } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import { ListingPage } from "../src/pages.tsx";
+import { CATALOGUE } from "./fixtures.ts";
+
+const APP = resolve(import.meta.dirname, "..");
+const listingCss = readFileSync(resolve(APP, "src/listing.css"), "utf8");
+const sharedCss = readFileSync(resolve(APP, "src/styles.css"), "utf8");
+
+function withListing(check: (root: HTMLElement) => void): void {
+  const root = document.createElement("div");
+  document.body.append(root);
+  const dispose = render(
+    () => (
+      <ListingPage
+        models={CATALOGUE.models}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ),
+    root,
+  );
+  try {
+    check(root);
+  } finally {
+    dispose();
+    root.remove();
+  }
+}
+
+/** Every value a custom property is given in a sheet, in source order: light, system dark, chosen dark. */
+const tokens = (css: string, name: string) =>
+  [...css.matchAll(new RegExp(`${name}:\\s*(#[0-9a-f]{6});`, "g"))].map((m) => m[1] ?? "");
+
+const channels = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+
+/** WCAG 2.2 contrast ratio. */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r = 0, g = 0, blue = 0] = channels(hex).map((c) =>
+      c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+  };
+  const [high = 0, low = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
+/** Hue in degrees. */
+function hue(hex: string): number {
+  const [r = 0, g = 0, b = 0] = channels(hex);
+  const max = Math.max(r, g, b);
+  const span = max - Math.min(r, g, b);
+  const sixth = max === r ? (g - b) / span : max === g ? (b - r) / span + 2 : (r - g) / span + 4;
+  return (sixth * 60 + 360) % 360;
+}
+
+describe("the comparison table's best and weakest marks", () => {
+  it("shows a glyph in every marked cell, keeps the words for screen readers, and marks no other cell", () => {
+    withListing((root) => {
+      for (const [kind, glyph] of [
+        ["best", "▲"],
+        ["worst", "▼"],
+      ] as const) {
+        const cells = [...root.querySelectorAll(`#table td.${kind}`)];
+        expect(cells).toHaveLength(3);
+        for (const cell of cells) {
+          const mark = cell.firstElementChild;
+          expect(mark?.className).toBe("mk");
+          expect(mark?.textContent).toBe(glyph);
+          // The hidden words say it to screen readers, so the glyph is not read as well.
+          expect(mark?.getAttribute("aria-hidden")).toBe("true");
+          expect(cell.querySelector(".vh")?.textContent).toBe(kind === "best" ? " (best)" : " (weakest)");
+        }
+      }
+      expect(root.querySelectorAll("#table td:not(.best, .worst) .mk")).toHaveLength(0);
+    });
+  });
+
+  it("explains the glyphs above the table without relying on colour", () => {
+    withListing((root) => {
+      const lede = root.querySelector("#table .lede")?.textContent ?? "";
+      expect(lede).toContain("▲ marks the best figure in each column, ▼ the weakest.");
+      expect(lede).not.toMatch(/green|red/i);
+    });
+  });
+
+  it("leaves the mark visible", () => {
+    expect(listingCss).not.toMatch(/\.mk\b[^{]*\{[^}]*(?:display: none|visibility: hidden|clip-path)/);
+  });
+
+  const good = tokens(listingCss, "--good");
+  const bad = tokens(listingCss, "--bad");
+  const link = tokens(sharedCss, "--signal-text");
+  const grounds = [tokens(sharedCss, "--sheet"), tokens(sharedCss, "--paper")];
+
+  it.each([
+    ["light", 0],
+    ["system dark", 1],
+    ["chosen dark", 2],
+  ])("in %s, reads at 4.5:1 on both row bands, with weakest well apart in hue from the link colour", (_, theme) => {
+    for (const colour of [good[theme], bad[theme]]) {
+      for (const ground of grounds) {
+        expect(contrast(colour ?? "", ground[theme] ?? "")).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    const apart = Math.abs(hue(bad[theme] ?? "") - hue(link[theme] ?? ""));
+    expect(Math.min(apart, 360 - apart)).toBeGreaterThanOrEqual(25);
+  });
+});

@@ -121,7 +121,8 @@ fabric family notes) is in `src/pages.tsx`.
 
 - `src/view.ts` works out the figures: counts and ranges for the hero, each model's ranges (weight, volume, grams per
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
-  listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`.
+  listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
+  glyph before the figure (▲ best, ▼ weakest) as well as by colour, with the words hidden for screen readers.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
