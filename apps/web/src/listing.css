@@ -798,15 +798,18 @@ th[aria-sort="descending"] .sort-ind::after {
   padding: 1.25rem;
   font-size: 0.875rem;
 }
+/* Two cells a row from the narrowest phone up (four on a wide screen). A cell with no partner on its row grows to fill
+   it, so the grid never shows an empty cell. */
 .specs {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
   font-size: 0.84375rem;
 }
 .specs > div {
+  flex: 1 1 calc(50% - 1px);
   background: var(--sheet);
   padding: 0.5625rem 0.75rem 0.625rem;
 }
@@ -815,8 +818,7 @@ th[aria-sort="descending"] .sort-ind::after {
   font-variant-numeric: tabular-nums;
   text-wrap: balance;
 }
-/* A card's spec grid rules each cell with a 1 px shadow in the 1 px gap, inside the grid's own border, so a row the
-   cells do not fill stays blank inside a whole outline, not a grey block or a notch. */
+/* A card's spec grid rules each cell with a 1 px shadow in the 1 px gap, inside the grid's own border. */
 .bp .specs {
   background: none;
   overflow: hidden;
@@ -830,8 +832,9 @@ th[aria-sort="descending"] .sort-ind::after {
 .nb {
   white-space: nowrap;
 }
-.specs .wide {
-  grid-column: 1 / -1;
+.specs > .w2,
+.specs > .wide {
+  flex-basis: 100%;
 }
 .sub,
 .sub-i,
@@ -1084,14 +1087,8 @@ ul.refs {
   text-decoration: underline;
 }
 @media (min-width: 520px) {
-  .specs {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .fabric-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .specs .w2 {
-    grid-column: span 2;
   }
 }
 @media (min-width: 700px) {
@@ -1123,9 +1120,17 @@ ul.refs {
   }
 }
 @media (min-width: 1100px) {
-  .fabric-grid,
-  .card-info .specs {
+  .fabric-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+  .card-info .specs > div {
+    flex-basis: calc(25% - 1px);
+  }
+  .card-info .specs > .w2 {
+    flex-basis: calc(50% - 1px);
+  }
+  .card-info .specs > .wide {
+    flex-basis: 100%;
   }
 }
 /* The comparison table on a phone: a narrow model column with the maker alone, tighter cells, so the weight shows

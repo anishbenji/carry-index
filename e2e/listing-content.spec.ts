@@ -152,3 +152,32 @@ test("the back and ¾ drawings are not fetched on load or while scrolling, only 
   await expect(back).toBeVisible();
   await expect.poll(() => fetched.includes(src)).toBe(true);
 });
+
+test("a card's spec grid has two columns on a phone and no empty cell at any width", async ({ page }) => {
+  await page.goto(LISTING);
+  for (const width of [320, 375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Every shown grid's rows: how many cells each holds, and how much of the row's width they leave uncovered.
+    const rows = await page.locator(".card .specs").evaluateAll((grids) =>
+      grids
+        .filter((grid) => grid.getClientRects().length > 0)
+        .flatMap((grid) => {
+          const byTop = new Map<number, DOMRect[]>();
+          for (const cell of grid.children) {
+            const box = cell.getBoundingClientRect();
+            byTop.set(Math.round(box.top), [...(byTop.get(Math.round(box.top)) ?? []), box]);
+          }
+          return [...byTop.values()].map((cells) => ({
+            cells: cells.length,
+            // The 1 px gaps between cells are the grid's rules, not empty space.
+            uncovered: grid.clientWidth - cells.reduce((sum, box) => sum + box.width, 0) - (cells.length - 1),
+          }));
+        }),
+    );
+    expect(rows.length, `${width} px`).toBeGreaterThan(0);
+    expect(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${width} px`).toBeLessThan(1.5);
+    if (width === 375) expect(Math.max(...rows.map((row) => row.cells))).toBe(2);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+  }
+});
