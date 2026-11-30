@@ -1911,3 +1911,46 @@ describe("T10 every waiting deploy keeps its place in the queue (Sol security re
     expect(concurrency["cancel-in-progress"]).toBe(false);
   });
 });
+
+describe("T10 the live size check runs after a successful deploy, with nothing to deploy with (site audit P-2)", () => {
+  const LIVE = "node packages/checks/src/cli/live-size.ts";
+  const liveSteps = (jobName: string): Step[] =>
+    (job("deploy-public.yml", jobName).steps ?? []).filter((step) => (step.run ?? "").includes("live-size.ts"));
+
+  test("the deploy job runs it once, as the step right after the gate step, on the gate's success only", () => {
+    const steps = job("deploy-public.yml", "deploy").steps ?? [];
+    expect(liveSteps("deploy")).toHaveLength(1);
+    const step = steps[gateStepIndex() + 1] as Step & { "timeout-minutes"?: number };
+    expect(step.run?.trim()).toBe(LIVE);
+    // No `if`: GitHub runs a step only when every step before it succeeded, so the check follows a deploy that
+    // promoted and confirmed its build, and never a failed one.
+    expect(step.if).toBeUndefined();
+    expect(step.uses).toBeUndefined();
+    expect(step.env).toBeUndefined();
+    expect(step.shell).toBeUndefined();
+    expect(step["timeout-minutes"]).toBe(4);
+  });
+
+  test("no other job runs it", () => {
+    for (const f of FILES) {
+      for (const name of Object.keys(f.workflow.jobs)) {
+        if (f.name === "deploy-public.yml" && name === "deploy") continue;
+        const runs = (f.workflow.jobs[name]?.steps ?? []).map((step) => step.run ?? "");
+        expect(
+          runs.filter((run) => run.includes("live-size.ts")),
+          `${f.name} ${name}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  test("the deploy job's 90 minutes still cover the gate's worst case, the setup and the check's own 4 minutes", () => {
+    const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
+    const gateWorstSeconds = 4810; // the rollback path, worked out in the timeout test above
+    const setupSeconds = 300;
+    const liveCheckSeconds = 4 * 60;
+    expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
+      gateWorstSeconds + setupSeconds + liveCheckSeconds,
+    );
+  });
+});

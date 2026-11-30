@@ -3,7 +3,8 @@
 #             build's module-graph report beside it (the gate's deploy and triggers require that report).
 #   deploy    main only, in environment public-production: downloads the build; the gate seals, scans, runs the
 #             dry run, uploads a version tagged with the sealed manifest's hash and no traffic, checks that version,
-#             promotes it, confirms it live, and rolls back only to a verified previous version.
+#             promotes it, confirms it live, and rolls back only to a verified previous version. Then, with no token,
+#             it fetches every page from carryjournal.com and fails if one is over its size budget (live size check).
 #   triggers  once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #             deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
 #             Worker is this build's version alone at 100% (S5-5), and uploads nothing.
@@ -135,6 +136,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # Only after the gate step succeeds (site audit P-2): read-only GETs of every page on carryjournal.com, asking
+      # for Brotli and for gzip, each held to its size row's budget; fails on a page over budget, uncompressed, not 200
+      # or unreachable. No token, no rollback: a red run only. 5 s per request, so it ends well inside 4 minutes.
+      - name: Live size check (every page as the edge serves it, against its size budget)
+        timeout-minutes: 4
+        run: node packages/checks/src/cli/live-size.ts
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment

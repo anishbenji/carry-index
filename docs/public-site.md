@@ -455,6 +455,9 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   and 11. The back and ¾ files load lazily, only once a card's views switch shows them: their `<img>` tags are
   `loading="lazy"` inside a pair hidden until the switch is on, and `e2e/listing-content.spec.ts` checks that loading
   and scrolling the listing fetches none of them and that turning a card's switch on fetches its back view.
+- `node packages/checks/src/cli/live-size.ts`: the same pages and budgets, measured as `carryjournal.com` serves
+  them, once with Brotli and once with gzip; it fails on a page over budget, served uncompressed or in another
+  encoding, not 200 or unreachable. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
   canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every

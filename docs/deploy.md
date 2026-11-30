@@ -97,6 +97,19 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    same way (at most 7 reads), and fails with `live-after-rollback` if it is not the active one by then, after
    printing each problem it found with the reply's HTTP status where there was one.
 
+   **Live size check.** Only when the gate step succeeds, the job's last step runs
+   `node packages/checks/src/cli/live-size.ts` (no token, no environment variables; site audit P-2). It fetches
+   every page `bun run size` measures from `https://carryjournal.com`, twice: once asking for Brotli alone
+   (`Accept-Encoding: br`) and once for gzip alone. Each page and its budget come from the HTML rows of the root
+   `package.json`'s `size-limit` list (`apps/web/dist/client/fabrics/ultra.html` is `/fabrics/ultra`, held to that
+   row's limit for that encoding), so the two checks can never disagree on a number. It counts the bytes as they
+   arrive, still encoded, and fails the job, printing one line per page and encoding with the bytes and the budget,
+   if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped applying)
+   or in another encoding, does not answer 200, or cannot be fetched within 5 seconds. The step stops after 4
+   minutes. It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the
+   built files at the edge's levels; this measures what the edge actually served, which can differ by some tens of
+   bytes from run to run. To run it from a machine, with read-only GETs: `node packages/checks/src/cli/live-size.ts`.
+
    The reads that guard a write (step 1, step 4, and the two reads before a rollback) are single reads: if one
    fails, the gate changes nothing and stops, printing `live-api-error` with the reply's HTTP status when there
    was one. The confirmations (the preview-URL check, step 3, step 6, the rollback target and the check after a
