@@ -348,7 +348,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
             <span class="u-m">g/L</span>
             <span class="u-i">L/lb</span>
           </th>
-          <th scope="col" data-sort-key="price">
+          {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
+          <th scope="col" data-sort-key={props.priced ? "price" : undefined}>
             Price
           </th>
           <th scope="col" data-sort-key="laptop">

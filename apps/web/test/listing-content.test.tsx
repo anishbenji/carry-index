@@ -313,6 +313,13 @@ describe("the listing controls", () => {
     });
   });
 
+  it("keeps the table's Price column sortable when every listed price is in one currency", () => {
+    withListing((root) => {
+      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      expect(price?.getAttribute("data-sort-key")).toBe("price");
+    });
+  });
+
   it("leaves out the price sort when the listed prices are in more than one currency", () => {
     const [a, b] = CATALOGUE.models;
     if (!a || !b) throw new Error("fixture has two models");
@@ -324,6 +331,10 @@ describe("the listing controls", () => {
       expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
       // The table still shows each price but marks none best or weakest across currencies.
       expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
+      // Nor can the table be sorted by Price: raw amounts in different currencies do not compare.
+      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      expect(price).toBeDefined();
+      expect(price?.hasAttribute("data-sort-key")).toBe(false);
     } finally {
       done();
     }
