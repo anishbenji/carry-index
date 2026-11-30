@@ -834,17 +834,11 @@ th[aria-sort="descending"] .sort-ind::after {
   font-weight: 700;
 }
 .gl-rank,
-.gl-o,
-.sourcing {
+.gl-o {
   color: var(--ink-soft);
 }
 .gl-k {
   margin-top: 0.625rem;
-}
-.sourcing {
-  margin-top: 1.25rem;
-  max-width: 44rem;
-  text-wrap: pretty;
 }
 .pros {
   display: grid;

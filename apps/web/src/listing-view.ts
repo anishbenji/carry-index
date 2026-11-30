@@ -148,9 +148,12 @@ export function fabricNotePath(style: string): string | undefined {
   return undefined;
 }
 
-/** The small line under a claim: how many reviews agree, and which build they covered when not this one. */
-export function supportLine(claim: Pick<PublicClaim, "support" | "buildNote">): string {
-  return [claim.support, claim.buildNote].filter((part) => part !== null && part !== "").join(" · ");
+/**
+ * The tag after a claim's sources when the line comes from another version of the bag: " (other versions)", else
+ * empty. The full build note stays in the export; the card states the sources, never how many agree (site audit 0.16).
+ */
+export function otherVersions(claim: Pick<PublicClaim, "buildNote">): string {
+  return claim.buildNote === null || claim.buildNote === "" ? "" : " (other versions)";
 }
 
 /** A cited source's link name, which makes sense out of context: "Pack Hacker on the Travel Pack 4 28L". */

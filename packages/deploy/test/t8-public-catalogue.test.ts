@@ -21,7 +21,6 @@ const module = { publicCatalogueSchema };
 const source = { name: "Example Reviews", title: "Example review", url: "https://reviews.example/a" };
 const claim = {
   text: "Light for its size.",
-  support: "one review",
   buildNote: "Also from the nylon build",
   sources: [source],
 };

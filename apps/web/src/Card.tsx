@@ -16,20 +16,20 @@ import {
   groupSources,
   hostOf,
   madeInLinkName,
+  otherVersions,
   priceSourceLinkName,
   productLinkName,
   sourceCreditName,
   sourceLinkName,
   sourcePageNumbers,
-  supportLine,
 } from "./listing-view.ts";
 import { Length, Litres, PerLitre, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
 
 /**
  * One listing card per model (v29's card anatomy, items 1 to 7): the header with the price and maker link, the
- * dimensioned drawing panel with its "Back & ¾ views" switch, the spec grid, "At a glance", the sourcing sentence, For
- * and Against, and "Maker says". A model with more than one build keeps one card with a build switch; the price, maker
+ * dimensioned drawing panel with its "Back & ¾ views" switch, the spec grid, "At a glance", For and Against, and
+ * "Maker says". A model with more than one build keeps one card with a build switch; the price, maker
  * link, spec grid and "At a glance" follow the chosen build. Both switches are native inputs styled by CSS
  * (`:has()`), so they work, keyboard and screen reader included, without any script; where `:has()` is missing every
  * build and view shows at once, which is complete too.
@@ -109,7 +109,8 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
           <li>
             {claim.text}
             <span class="sup">
-              {supportLine(claim)} · <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
+              <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
+              {otherVersions(claim)}
             </span>
           </li>
         )}
@@ -579,7 +580,6 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
               </div>
             )}
           </For>
-          <Show when={model.sourcing}>{(sourcing) => <p class="sourcing">{sourcing()}</p>}</Show>
           <Show when={claims.for.length > 0 || claims.against.length > 0}>
             <div class="pros">
               <Show when={claims.for.length > 0}>

@@ -20,6 +20,7 @@ import {
   isoFromDate,
   joinAnd,
   madeInLinkName,
+  otherVersions,
   priceSourceLinkName,
   productLinkName,
   referenceName,
@@ -27,7 +28,6 @@ import {
   sourceCreditName,
   sourceLinkName,
   sourcePageNumbers,
-  supportLine,
   usedBy,
 } from "../src/listing-view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -152,11 +152,10 @@ describe("support lines", () => {
     }
   });
 
-  it("joins how many reviews agree with the build note, leaving out a missing note", () => {
-    expect(supportLine({ support: "three reviews agree", buildNote: "Also from a review of the X build" })).toBe(
-      "three reviews agree · Also from a review of the X build",
-    );
-    expect(supportLine({ support: "two reviews", buildNote: null })).toBe("two reviews");
+  it("tags a line taken from another version with a short note, and any other line with nothing", () => {
+    expect(otherVersions({ buildNote: "Also from a review of the X build" })).toBe(" (other versions)");
+    expect(otherVersions({ buildNote: null })).toBe("");
+    expect(otherVersions({ buildNote: "" })).toBe("");
   });
 
   it("joins names with commas and a last 'and'", () => {

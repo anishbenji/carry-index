@@ -196,10 +196,9 @@ describe("a multi-build card", () => {
     });
   });
 
-  it("follows with the sourcing sentence, For, Against and good-to-know lines with support and sources, and Maker says", () => {
+  it("follows with For, Against and good-to-know lines with their sources, and Maker says", () => {
     withListing((root) => {
       const c = card(root, "example-pack-30l");
-      expect(text(c?.querySelector(".sourcing"))).toBe("Based on two synthetic reviews and the maker's own pages.");
       expect(texts(c?.querySelectorAll(".pc h4, .maker-says h4") ?? [])).toEqual([
         "For",
         "Against",
@@ -207,15 +206,13 @@ describe("a multi-build card", () => {
         "Maker says",
       ]);
       expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([
-        "Carries well when full.two reviews agree · Also from a review of the Heavy build · Example Reviews, Sample Video (YouTube)",
-        "Opens wide.one review · Example Forum",
+        "Carries well when full.Example Reviews, Sample Video (YouTube) (other versions)",
+        "Opens wide.Example Forum",
       ]);
       expect(texts(c?.querySelectorAll(".pc.against li") ?? [])).toEqual([
-        "The side pocket is shallow.two reviews · Example Reviews",
+        "The side pocket is shallow.Example Reviews",
       ]);
-      expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual([
-        "Sold in two colours.one review · Sample Video (YouTube)",
-      ]);
+      expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual(["Sold in two colours.Sample Video (YouTube)"]);
       expect(texts(c?.querySelectorAll(".maker-says li") ?? [])).toEqual([
         "A frame sheet that comes out.Example Maker",
       ]);
@@ -224,6 +221,24 @@ describe("a multi-build card", () => {
         "Sample Video (YouTube) on the Example Pack 30L",
         "Example Forum on the Example Pack 30L",
       ]);
+    });
+  });
+
+  it("states the sources, never the research: no sourcing sentence, no count and no build note (site audit 0.16)", () => {
+    const [first] = CATALOGUE.models;
+    expect(first?.sourcing).not.toBeNull();
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      expect(c?.querySelector(".sourcing")).toBeNull();
+      expect(c?.textContent).not.toContain(first?.sourcing ?? "");
+      expect(c?.textContent).not.toContain("Also from a review of the Heavy build");
+      expect(texts(c?.querySelectorAll(".pc .sup") ?? [])).toEqual([
+        "Example Reviews, Sample Video (YouTube) (other versions)",
+        "Example Forum",
+        "Example Reviews",
+        "Sample Video (YouTube)",
+      ]);
+      expect(c?.textContent).not.toMatch(/\b(?:one|two|three|four) (?:reviews?|reviewers)\b/);
     });
   });
 

@@ -381,7 +381,6 @@ describe("publicExportFrom: a model and its builds", () => {
         for: [
           {
             text: "Light for its size.",
-            support: "two reviews",
             buildNote: "Also from a review of the nylon build",
             sources: [
               { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
@@ -396,7 +395,6 @@ describe("publicExportFrom: a model and its builds", () => {
         against: [
           {
             text: "The front pocket is shallow.",
-            support: "one review",
             buildNote: null,
             sources: [
               { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
@@ -406,7 +404,6 @@ describe("publicExportFrom: a model and its builds", () => {
         notes: [
           {
             text: "A 16-inch laptop fits.",
-            support: "one owner review",
             buildNote: null,
             sources: [{ name: "Example Maker", title: null, url: "https://maker.example/products/pack-30l-light" }],
           },
@@ -747,6 +744,20 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
       { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label", reason: "ownership" },
       { file: "data/bags/x/model-1.yaml", field: "variants[another-bag-20l].price", reason: "no-source" },
     ]);
+  });
+
+  it("never exports a line's support count, which stays in data/ (site audit 0.16)", () => {
+    const catalogue = exported();
+    const claims = catalogue.models.flatMap((m) => [...m.claims.for, ...m.claims.against, ...m.claims.notes]);
+    expect(claims.length).toBeGreaterThan(0);
+    for (const claim of claims) expect(new Set(Object.keys(claim))).toEqual(new Set(["text", "buildNote", "sources"]));
+    expect(JSON.stringify(catalogue)).not.toMatch(/two reviews|one owner review/);
+  });
+
+  it("still drops a line whose support is about the owner's bags, though the support is not exported", () => {
+    const owned = MODEL.replace("  support: two reviews\n", "  support: two reviews and my own bag\n");
+    const [model] = exported(one(owned)).models;
+    expect(model?.claims.for).toEqual([]);
   });
 
   it("drops a line whose own text is about the owner's bags", () => {

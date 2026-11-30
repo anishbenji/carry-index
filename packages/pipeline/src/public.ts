@@ -550,12 +550,13 @@ function modelOf(
     const where = `${path}: claim ${line.id}`;
     const sources = [...new Set(line.sources)].map((id) => ctx.ref(id, where));
     const text = ctx.text(line.text, path, `claims[${line.id}].text`);
+    // The support count stays in data/ (site audit 0.16: pages never count the evidence), but a line whose support
+    // speaks of the owner's own bag is still left out whole.
     const support = ctx.text(line.support, path, `claims[${line.id}].support`);
     if (text === null || support === null) continue;
     for (const source of sources) ctx.cited.set(source.url, source);
     const claim: PublicClaim = {
       text,
-      support,
       buildNote: ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`),
       sources: sources.map(publicRef),
     };

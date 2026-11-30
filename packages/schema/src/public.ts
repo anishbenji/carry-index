@@ -102,11 +102,12 @@ const publicBuild = bagSchema.extend({
     .max(20),
 });
 
-/** An approved for, against or good-to-know line: its text, its support in words, the builds note and its sources. */
+/**
+ * An approved for, against or good-to-know line: its text, the builds note and its sources. How many reviews agree is
+ * kept in data/ and never exported (site audit 0.16).
+ */
 const claim = z.strictObject({
   text,
-  /** How many reviews agree, in words ("three reviews agree"). */
-  support: label,
   /** Which build the reviews covered, when not the listed one ("Also from a review of the X-Pac X50 build"). */
   buildNote: label.nullable(),
   sources: z.array(sourceRef).min(1).max(20),

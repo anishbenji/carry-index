@@ -51,7 +51,7 @@ const build: PublicBuild = {
   ],
 };
 
-const claim = { text: "Light for its size.", support: "one review", buildNote: null, sources: [source] };
+const claim = { text: "Light for its size.", buildNote: null, sources: [source] };
 
 const model: PublicModel = {
   slug: "example-pack-30l",
