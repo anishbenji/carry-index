@@ -330,13 +330,8 @@ describe("ListingPage", () => {
           "30 L",
           "○1 234 g (weakest)",
           "41.1 g/L",
-<<<<<<< HEAD
           "○$249 (weakest)",
-          '16"',
-=======
-          "$249 (weakest)",
           "16\u2033",
->>>>>>> 63cba2b (fix(web): keep numbers with their units and write ranges with one unit)
           "Clamshell",
         ],
       ]);
