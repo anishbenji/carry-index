@@ -6,7 +6,7 @@ X-Pac is a family of laminated pack fabrics from Dimension-Polyant (DP), which h
 
 - **Maker:** Dimension-Polyant, part of Sioen [^1]
 - **Made in:** Putnam, Connecticut [^2]
-- **Build:** Face + X-PLY + film, plus a taffeta backer on X4 [^3][^4]
+- **Construction:** Face + X-PLY + film, plus a taffeta backer on X4 [^3][^4]
 - **Bag styles:** 85 to 390 g/m² [^5][^6]
 
 ## How it's built {#build}
@@ -114,7 +114,7 @@ DP calls UHMWPE "Ultra-PE", and 3 groups of styles use it.
 
 DP announced hyperTEC on 26 Mar 2026. It has a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film. The "sT" styles add a polyester taffeta [^30][^37][^39][^40][^41]. On 23 Oct 2026, DP's hyperTEC pages gave no expansion of "sT" [^39][^40]. On 23 Oct 2026, DP described UX20 sT as built for strength and load-bearing rather than long-term abrasion resistance *(maker claim)* [^40].
 
-UX10 is older than the hyperTEC name. Inside Line Equipment was using it in early 2024, when it was known as "Project 85" [^42][^43]. Those early write-ups describe an aramid X-PLY and a 0.5 mil film. On 23 Oct 2026, DP's UX10 page listed an Ultra-PE X-PLY at 56% Ultra-PE and 44% polyester, and Ripstop by the Roll listed a 0.25 mil film [^5][^44]. The build seems to have changed, and the sources haven't all caught up.
+UX10 is older than the hyperTEC name. Inside Line Equipment was using it in early 2024, when it was known as "Project 85" [^42][^43]. Those early write-ups describe an aramid X-PLY and a 0.5 mil film. On 23 Oct 2026, DP's UX10 page listed an Ultra-PE X-PLY at 56% Ultra-PE and 44% polyester, and Ripstop by the Roll listed a 0.25 mil film [^5][^44]. The construction seems to have changed, and the sources haven't all caught up.
 
 ### UVX40
 

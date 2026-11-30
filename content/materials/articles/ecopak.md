@@ -6,7 +6,7 @@ ECOPAK is Challenge Outdoor's line of laminated pack fabrics made from recycled 
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** Mostly woven in Thailand, laminated in China [^2]
-- **Build:** Face + CrossPly + film, plus a ripstop backer on EPX [^3][^4]
+- **Construction:** Face + CrossPly + film, plus a ripstop backer on EPX [^3][^4]
 - **Bag styles:** 162 to 417 g/m² [^3][^4]
 
 ## How it's built {#build}
@@ -15,7 +15,7 @@ Challenge Sailcloth was founded in 1986 and is owned by the Bainbridge family. I
 
 Challenge calls ECOPAK the only durable, waterproof fabric made from 100% recycled polyester fibre and film *(maker claim)* [^6]. The woven parts are REPREVE recycled polyester [^7]. The layers are bonded with a proprietary adhesive that Challenge says contains no solvents or VOCs [^7][^8].
 
-There are two builds. EPX has a woven backer on the inside:
+There are two constructions. EPX has a woven backer on the inside:
 
 !figure ecopak-1 | Exploded view of an ECOPAK EPX laminate | EPX · woven backer | Not to scale
 
