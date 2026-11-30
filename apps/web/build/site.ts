@@ -178,6 +178,16 @@ export function needsNoteExtras(body: string): boolean {
   return /<(?:figure|code)[\s>]|\sclass="(?:[^"]*\s)?(?:glance|note|figs)(?:\s[^"]*)?"/.test(body);
 }
 
+/**
+ * Whether a page's body renders a unit label: a measurement span (`data-unit`), text shown in one unit system only
+ * (class `u-m` or `u-i`), or a units control (`data-units-set`, `data-units-select`). Such a page takes the full boot
+ * snippet, which applies the saved units before first paint; every other page takes the theme-only one (ADR-0015
+ * amendment, 2026-11-30).
+ */
+export function usesUnits(body: string): boolean {
+  return /\sdata-unit(?:s-set|s-select)?[\s=>]|\sclass="(?:[^"]*\s)?u-[mi](?:\s[^"]*)?"/.test(body);
+}
+
 export interface ListingSelector {
   selector: string;
   classes: string[];
@@ -209,7 +219,9 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * Renders every page into its document with its stylesheet: the shared one (`css`), or for the listing and bag pages
  * `listingCss` when given (the shared sheet plus the listing rules, built from `src/listing.css`, which imports
  * `src/styles.css`). `_headers` cannot give a page its own policy, and the 404 page is served for every unknown path,
- * so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot snippet. The build
+ * so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot snippets. A page that
+ * renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with `themeScript` given, every other
+ * page takes that instead (ADR-0015 amendment, 2026-11-30). The build
  * fails if a page has an inline style or script whose hash is not in that set, if the set holds a hash no page uses,
  * or if a page on the shared sheet has every class of a selector in a rule only the listing sheet has (it would
  * lose that rule). Writes
@@ -225,7 +237,10 @@ export function assembleSite(options: {
   headers: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
   assets?: ReadonlyMap<string, string>;
+  /** The full boot snippet: theme and units. */
   inlineScript?: string;
+  /** The theme-only boot snippet, for pages with no unit label; needs `inlineScript`. */
+  themeScript?: string;
   scriptSrc?: string;
   /** The hashed font file every page preloads; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
@@ -242,9 +257,13 @@ export function assembleSite(options: {
   const lite = withoutNoteExtras(options.css);
   const listingCss = options.listingCss === undefined ? undefined : withoutNoteExtras(options.listingCss);
   const given = [options.css, lite, ...(listingCss === undefined ? [] : [listingCss])];
+  if (options.themeScript !== undefined && options.inlineScript === undefined) {
+    throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
+  }
+  const snippets = [options.inlineScript, options.themeScript].filter((text) => text !== undefined);
   const site = {
     styles: [...new Set(given.map(sha256))].sort(byCodeUnit),
-    scripts: options.inlineScript === undefined ? [] : [sha256(options.inlineScript)],
+    scripts: [...new Set(snippets.map(sha256))].sort(byCodeUnit),
   };
   const used = new Set<string>();
   const listingOnly = options.listingCss === undefined ? [] : listingOnlySelectors(options.css, options.listingCss);
@@ -259,7 +278,8 @@ export function assembleSite(options: {
       body,
       css: listing && listingCss !== undefined ? listingCss : needsNoteExtras(body) ? options.css : lite,
     };
-    if (options.inlineScript !== undefined) docOptions.inlineScript = options.inlineScript;
+    const snippet = options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
+    if (snippet !== undefined) docOptions.inlineScript = snippet;
     if (options.scriptSrc !== undefined) docOptions.scriptSrc = options.scriptSrc;
     if (options.fontHref !== undefined) {
       docOptions.fontHref = options.fontHref;

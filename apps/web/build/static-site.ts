@@ -10,7 +10,7 @@ import { createRunnableDevEnvironment, resolveConfig } from "vite";
 import { listingStylesheet } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
-import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { baseAlignCss, loadDrawings } from "./drawings.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent } from "./notes.ts";
@@ -63,7 +63,8 @@ const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
  *   lists them too.
  * - The build's inputs are the two stylesheets (`src/styles.css`, and `src/listing.css` for the listing and bag pages)
  *   and the controls script. `generateBundle` takes Vite's processed CSS out of the bundle, renders every page with its
- *   stylesheet inlined (ADR-0018) and the inline boot snippet, and emits the pages, `_redirects`, `sitemap.xml`,
+ *   stylesheet inlined (ADR-0018) and an inline boot snippet (the full one on pages with unit labels, the theme-only
+ *   one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
  *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
  *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
  *   name (ADR-0050) stays in the bundle, and every page preloads it; a second font file fails the build.
@@ -259,8 +260,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         );
       }
       const [font] = fonts;
-      // Every page carries the inline boot snippet and the controls module; the controls module imports the
-      // listing island itself, and only on the listing.
+      // Every page carries an inline boot snippet (the full one on pages with unit labels, the theme-only one on the
+      // rest, ADR-0015 amendment 2026-11-30) and the controls module; the controls module imports the listing island
+      // itself, and only on the listing. The content JS budget above is checked with the larger, full snippet.
       const controls = scriptFiles.get("controls");
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const base = sitePages(catalogue, drawings.sets);
@@ -278,7 +280,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         headers,
         // The bag drawings and the fabric notes' figures, each a cleaned file served from the site's own origin.
         assets: new Map([...drawings.files, ...(notes?.figures ?? [])]),
-        ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
+        ...(controls ? { inlineScript: BOOT_SCRIPT, themeScript: THEME_BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
         ...(font ? { fontHref: `/${font}` } : {}),
       });
       const crawler = crawlerFiles(pages.map((page) => page.file));
