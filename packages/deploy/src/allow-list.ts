@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
+import { isPlainIco, isPlainPng } from "./icons.ts";
 import { hasUnknownNamedReference } from "./named-refs.ts";
 import type { Rule } from "./problems.ts";
 import { redirectsValid } from "./redirects.ts";
@@ -152,6 +153,14 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
   },
   { kind: "fixed file", path: /^_headers$/, accepts: isUtf8 },
   { kind: "favicon", path: /^favicon\.svg$/, accepts: isDrawing },
+  // The raster icons, binary: only the chunks that draw the image, at the reviewed sizes (icons.ts). An ICO with a
+  // 16 px and a 32 px PNG frame for browsers that ask for /favicon.ico; a 180 px opaque PNG for iOS home screens.
+  { kind: "favicon", path: /^favicon\.ico$/, accepts: (bytes) => isPlainIco(bytes, [16, 32]) },
+  {
+    kind: "touch icon",
+    path: /^apple-touch-icon\.png$/,
+    accepts: (bytes) => isPlainPng(bytes, { width: 180, height: 180, alpha: false }),
+  },
   {
     kind: "redirects",
     path: /^_redirects$/,
