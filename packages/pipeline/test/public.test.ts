@@ -962,25 +962,29 @@ describe("derived values", () => {
     }));
     const weights = builds.map((b) => b.weightGrams);
     const perLitre = builds.map((b) => b.gramsPerLitre);
-    const fastest = (run: () => unknown) => {
-      let best = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < 3; i++) {
-        const started = performance.now();
-        run();
-        best = Math.min(best, performance.now() - started);
-      }
-      return best;
+    // Each run is timed in the CPU time of this test's own thread, so the time other processes take on a loaded
+    // machine is not counted, and the two sides alternate. The reference is quadratic (about a third of a second of CPU
+    // a run), so it runs twice, not four times as when wall-clock time needed a warm-up and a best of three: under load
+    // four runs outlasted the 5 s test timeout. A cold first run of the reference is only slower, and the second is warm.
+    const cpu = (run: () => unknown) => {
+      const started = process.threadCpuUsage();
+      run();
+      const used = process.threadCpuUsage(started);
+      return used.user + used.system;
     };
     let ranks = new Map();
     const rank = () => {
       ranks = rankBuilds(builds);
     };
     const naive = () => builds.map((b) => [naiveRank(weights, b.weightGrams), naiveRank(perLitre, b.gramsPerLitre)]);
-    // One warm-up of each first, so neither side's best of three includes a cold start.
+    // One warm-up of the ranker first, so its fastest run is not a cold start.
     rank();
-    naive();
-    const sorted = fastest(rank);
-    const reference = fastest(naive);
+    let sorted = Number.POSITIVE_INFINITY;
+    let reference = Number.POSITIVE_INFINITY;
+    for (let round = 0; round < 2; round++) {
+      sorted = Math.min(sorted, cpu(rank));
+      reference = Math.min(reference, cpu(naive));
+    }
     expect(sorted).toBeLessThan(reference);
     expect(ranks.size).toBe(2000);
   });
@@ -1813,10 +1817,12 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
   it('scans a long run of text with an "@" but no address in linear time (35 r10)', () => {
     // The old unbounded pattern restarted a scan to the "@" from every position: 200,000 characters took minutes.
     const run = `${"a1".repeat(100_000)}@`;
-    const started = performance.now();
+    // Timed in this thread's CPU time, so other processes on a loaded machine are not counted.
+    const started = process.threadCpuUsage();
     expect(hasEmail(run)).toBe(false);
     expect(hasEmail(`${run}example.org`)).toBe(true);
-    expect(performance.now() - started).toBeLessThan(2_000);
+    const used = process.threadCpuUsage(started);
+    expect((used.user + used.system) / 1000).toBeLessThan(2_000);
   });
 
   it("still finds an email address at the end of a long word", () => {
