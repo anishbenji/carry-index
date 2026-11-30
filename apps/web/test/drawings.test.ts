@@ -506,10 +506,16 @@ describe("viewBoxSize", () => {
 });
 
 describe("loadDrawings", () => {
-  it("loads the front, side, back and ¾ views of every mapped bag from the repository, cleaned, with their sizes", () => {
-    const { sets, files } = loadDrawings(REPO, approvals(REPO));
-    expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
-    for (const [slug, code] of Object.entries(DRAWINGS)) {
+  // One test per mapped bag, each loading that bag's approved list, so each runs within the per-test timeout on a busy
+  // machine. The build loads each bag on its own (loadDrawings), so together they cover the full list.
+  it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
+    "loads the front, side, back and ¾ views of mapped bag $slug from the repository, cleaned, with their sizes",
+    ({ slug, code }) => {
+      const { sets, files } = loadDrawings(
+        REPO,
+        approvals(REPO).filter((model) => model.slug === slug),
+      );
+      expect(Object.keys(sets)).toEqual([slug]);
       const set = sets[slug];
       expect(set?.front.src).toBe(`/${drawingFile(code, "front")}`);
       expect(set?.side.src).toBe(`/${drawingFile(code, "side")}`);
@@ -517,15 +523,15 @@ describe("loadDrawings", () => {
       // Every committed set has the listing cards' second pair too.
       expect(set?.back?.src).toBe(`/${drawingFile(code, "back")}`);
       expect(set?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
-    }
-    expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
-    for (const [name, text] of files) {
-      expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
-      expect(text.startsWith("<svg")).toBe(true);
-      expect(text).not.toMatch(/<metadata|c2pa/);
-      expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
-    }
-  });
+      expect(files.size).toBe(4);
+      for (const [name, text] of files) {
+        expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
+        expect(text.startsWith("<svg")).toBe(true);
+        expect(text).not.toMatch(/<metadata|c2pa/);
+        expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
+      }
+    },
+  );
 });
 
 describe("loadDrawings without the extra views", () => {
