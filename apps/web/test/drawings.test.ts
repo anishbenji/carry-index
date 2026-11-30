@@ -507,8 +507,8 @@ describe("viewBoxSize", () => {
 
 describe("loadDrawings", () => {
   // One test per mapped bag, each loading only that bag's approved list, so each runs within the per-test timeout on a
-  // busy machine. The build itself loads every mapped bag in one call; the all-bags `files.size` checks further down
-  // stay the guard against two bags sharing a drawing code.
+  // busy machine. The build itself loads every mapped bag in one call: the multi-bag test below ("assembles every
+  // mapped bag's set …", synthetic files) and the all-bags `files.size` checks cover that call.
   it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
     "loads the front, side, back and ¾ views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, code }) => {
@@ -578,6 +578,25 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+
+  it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
+    // The build passes every approved bag to loadDrawings at once: each slug must get its own code's four views, so a
+    // dropped or misassigned set fails here even when every file is still emitted. Tiny synthetic files keep it fast.
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files } = loadDrawings(repo, approvals(repo));
+      expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
+      for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
+        const set = sets[mapped];
+        for (const view of ["front", "side", "back", "iso"] as const) {
+          expect(set?.[view]?.src, `${mapped} ${view}`).toBe(`/${drawingFile(mappedCode, view)}`);
+        }
+      }
+      expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
+    } finally {
+      done();
+    }
+  });
 
   it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
     const { repo, done } = await fullRepo();
