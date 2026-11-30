@@ -4,7 +4,8 @@
 #   deploy    main only, in environment public-production: downloads the build; the gate seals, scans, runs the
 #             dry run, uploads a version tagged with the sealed manifest's hash and no traffic, checks that version,
 #             promotes it, confirms it live, and rolls back only to a verified previous version. Then, with no token,
-#             it fetches every page from carryjournal.com and fails if one is over its size budget (live size check).
+#             it fetches every page from carryjournal.com, waits until each is this build's file, and fails if one
+#             is over its size budget (live size check).
 #   triggers  once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #             deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
 #             Worker is this build's version alone at 100% (S5-5), and uploads nothing.
@@ -116,6 +117,14 @@ jobs:
           name: public-site
           path: ${{ runner.temp }}
           digest-mismatch: error
+      # A second copy of the same artifact for the live size check below, which compares each live page with its built
+      # file. Its own folder, because no step but the downloads and the gate names the run temp folder (S2-10).
+      - name: Download the built pages the live size check compares with
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: public-site
+          path: live-size-artifact
+          digest-mismatch: error
       # A re-run keeps its run's commit (and, for failed jobs, its artifact), so re-running an older run would put an
       # older commit back live. Stop unless this run's commit is still the tip of main (security review r2, C2-2).
       # Environment variables only; the public repository is read without a token.
@@ -136,13 +145,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # Only after the gate step succeeds (site audit P-2): read-only GETs of every page on carryjournal.com, asking
-      # for Brotli and for gzip, each held to its size row's budget; fails on a page over budget, uncompressed, not 200
-      # or unreachable. No token, no rollback: a red run only. LIVE_CONCURRENCY (4) requests run at
-      # once, each limited to LIVE_REQUEST_TIMEOUT_MS (4 s); a test holds the worst case inside this step's 4 minutes.
+      # Only after the gate step succeeds (site audit P-2): read-only GETs of every page of the deployed build (live-size-artifact) from
+      # carryjournal.com, asking for Brotli and for gzip. A reply is measured only once its body is that folder's file
+      # (the deploy takes a while to reach every edge location), asked again for up to LIVE_FRESH_WINDOW_MS (90 s);
+      # then each is held to its size row's budget. Fails on a page over budget, uncompressed, never the built file or
+      # not 200 within the window, unreachable, or with no size row. No token, no rollback: a red run only.
+      # LIVE_CONCURRENCY (4) requests run at once, each limited to LIVE_REQUEST_TIMEOUT_MS (4 s); a test holds the
+      # worst case inside this step's 4 minutes.
       - name: Live size check (every page as the edge serves it, against its size budget)
         timeout-minutes: 4
-        run: node packages/checks/src/cli/live-size.ts
+        run: node packages/checks/src/cli/live-size.ts live-size-artifact/public-site
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment

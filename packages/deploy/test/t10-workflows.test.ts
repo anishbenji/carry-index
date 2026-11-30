@@ -1913,7 +1913,9 @@ describe("T10 every waiting deploy keeps its place in the queue (Sol security re
 });
 
 describe("T10 the live size check runs after a successful deploy, with nothing to deploy with (site audit P-2)", () => {
-  const LIVE = "node packages/checks/src/cli/live-size.ts";
+  // The check compares each live page with its built file, from its own copy of the deployed artifact: only the
+  // downloads and the gate step may name the run temp folder (S2-10, below).
+  const LIVE = "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site";
   const liveSteps = (jobName: string): Step[] =>
     (job("deploy-public.yml", jobName).steps ?? []).filter((step) => (step.run ?? "").includes("live-size.ts"));
 
@@ -1929,6 +1931,16 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     expect(step.env).toBeUndefined();
     expect(step.shell).toBeUndefined();
     expect(step["timeout-minutes"]).toBe(4);
+  });
+
+  test("it compares with the build's own artifact, downloaded again with a digest check before the gate step", () => {
+    const steps = job("deploy-public.yml", "deploy").steps ?? [];
+    const copies = steps.filter((step) => withPaths(step).includes("live-size-artifact"));
+    expect(copies).toHaveLength(1);
+    const copy = copies[0] as Step;
+    expect(copy.uses).toMatch(/^actions\/download-artifact@[0-9a-f]{40}$/);
+    expect(copy.with).toStrictEqual({ name: "public-site", path: "live-size-artifact", "digest-mismatch": "error" });
+    expect(steps.indexOf(copy)).toBeLessThan(gateStepIndex());
   });
 
   test("no other job runs it", () => {

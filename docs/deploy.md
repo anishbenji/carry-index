@@ -98,18 +98,33 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    printing each problem it found with the reply's HTTP status where there was one.
 
    **Live size check.** Only when the gate step succeeds, the job's last step runs
-   `node packages/checks/src/cli/live-size.ts` (no token, no environment variables; site audit P-2). It fetches
-   every page `bun run size` measures from `https://carryjournal.com`, twice: once asking for Brotli alone
-   (`Accept-Encoding: br`) and once for gzip alone. Each page and its budget come from the HTML rows of the root
-   `package.json`'s `size-limit` list (`apps/web/dist/client/fabrics/ultra.html` is `/fabrics/ultra`, held to that
-   row's limit for that encoding), so the two checks can never disagree on a number. It counts the bytes as they
-   arrive, still encoded, and fails the job, printing one line per page and encoding with the bytes and the budget,
-   if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped applying)
-   or in another encoding, does not answer 200, or cannot be fetched. Four requests run at once
-   (`LIVE_CONCURRENCY`), each with 4 seconds to finish (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order.
-   The step stops after 4 minutes. It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the
-   built files at the edge's levels; this measures what the edge actually served, which can differ by some tens of
-   bytes from run to run. To run it from a machine, with read-only GETs: `node packages/checks/src/cli/live-size.ts`.
+   `node packages/checks/src/cli/live-size.ts live-size-artifact/public-site` (no token, no environment variables;
+   site audit P-2). That folder is a second copy of the run's artifact, downloaded with the same digest check before the
+   gate step. The check fetches every HTML page in it from `https://carryjournal.com`, twice: once asking for
+   Brotli alone (`Accept-Encoding: br`) and once for gzip alone.
+
+   - **Budgets and coverage.** Each page's budget comes from the root `package.json`'s `size-limit` rows, so the two
+     checks can never disagree on a number (`apps/web/dist/client/fabrics/ultra.html` is `/fabrics/ultra`). A row may
+     name one file, a glob or a list; each page it matches is held to the row's limit on its own (the smallest, where
+     several rows match). Before any request, the check refuses the configuration if a built page has no row for
+     either encoding, a row names an HTML file that was not built, or a page row uses a `!` exclusion or has no
+     readable limit or single encoding.
+   - **Freshness.** A deploy takes a while to reach every edge location, so a reply is measured only when it answers
+     200 and its decoded body is byte for byte the built file. Pages that do not are asked for again every 5 seconds
+     (`LIVE_RETRY_DELAY_MS`), with no new round starting after 90 seconds (`LIVE_FRESH_WINDOW_MS`); a page that still
+     differs fails as `not the deployed build after 90 s`, with the reason. A change at the edge that rewrote the
+     HTML would show the same way.
+   - **Verdict.** It counts the bytes as they arrive, still encoded, and fails the job, printing one line per page and
+     encoding, if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped
+     applying) or in another encoding, never serves the built file, or cannot be fetched (a failed or timed-out
+     request is not retried).
+   - **Time.** Four requests run at once (`LIVE_CONCURRENCY`), each with 4 seconds to finish
+     (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
+
+   It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the built files at
+   the edge's levels; this measures what the edge actually served, which can differ by some tens of bytes from run to
+   run. To run it from a machine, with read-only GETs, build the commit that is live, then run
+   `node packages/checks/src/cli/live-size.ts` (the folder defaults to `apps/web/dist/client`).
 
    The reads that guard a write (step 1, step 4, and the two reads before a rollback) are single reads: if one
    fails, the gate changes nothing and stops, printing `live-api-error` with the reply's HTTP status when there
