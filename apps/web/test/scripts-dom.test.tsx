@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
 import { ListingControls, PrefsControls } from "../src/Controls.tsx";
-import { applyTheme, applyUnits, initControls } from "../src/scripts/controls-dom.ts";
+import { applyTheme, applyUnits, followSheetNav, initControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
@@ -396,5 +396,53 @@ describe("theme changes run no colour transition", () => {
     frame();
     frame();
     expect(held()).toBe(false);
+  });
+});
+
+describe("the fabric notes row", () => {
+  /** A row 0 to 300 px wide with a 20 px fade (its end padding), and its current link at `left` to `right`. */
+  function row(left: number, right: number): HTMLElement {
+    document.body.innerHTML =
+      '<nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav>';
+    const nav = document.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const box = (l: number, r: number) => () => ({ left: l, right: r }) as DOMRect;
+    nav.getBoundingClientRect = box(0, 300);
+    (nav.querySelector("[aria-current]") as HTMLElement).getBoundingClientRect = box(left, right);
+    return nav;
+  }
+
+  const scrolled = (left: number, right: number): number => {
+    const nav = row(left, right);
+    followSheetNav(document);
+    const by = nav.scrollLeft;
+    nav.remove();
+    return by;
+  };
+
+  it("scrolls an off-screen current link into view, clear of the fade", () => {
+    expect(scrolled(400, 460)).toBe(180);
+    expect(scrolled(250, 290)).toBe(10);
+  });
+
+  it("scrolls a focused link cut off at either end fully into view", () => {
+    const nav = row(100, 160);
+    followSheetNav(document);
+    const link = nav.querySelector("a") as HTMLElement;
+    const focus = (left: number, right: number): number => {
+      nav.scrollLeft = 100;
+      // The link's box moves as the row scrolls, as in a browser (earlier tests' listeners run too).
+      const moved = () => nav.scrollLeft - 100;
+      link.getBoundingClientRect = () => ({ left: left - moved(), right: right - moved() }) as DOMRect;
+      link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+      return nav.scrollLeft - 100;
+    };
+    expect(focus(-23, 37)).toBe(-23);
+    expect(focus(270, 330)).toBe(50);
+    expect(focus(0, 60)).toBe(0);
+    nav.remove();
+  });
+
+  it("leaves the row alone when the current link is already clear of the fade", () => {
+    expect(scrolled(100, 160)).toBe(0);
   });
 });

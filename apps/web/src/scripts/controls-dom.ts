@@ -95,6 +95,31 @@ export function syncPrefControls(doc: Document, theme: ThemeChoice, units: Units
 }
 
 /**
+ * Moves the fabric notes' row of pages, never the page, until `link` is wholly in view, clear of the fade the row's end
+ * padding keeps. A browser leaves a link that is partly in view where it is, cut off.
+ */
+function revealInRow(link: Element): void {
+  const row = link.closest<HTMLElement>(".sheet-nav");
+  const view = link.ownerDocument.defaultView;
+  if (!row || !view) return;
+  const edges = row.getBoundingClientRect();
+  const box = link.getBoundingClientRect();
+  const fade = Number.parseFloat(view.getComputedStyle(row).paddingRight) || 0;
+  const over = box.right - (edges.right - fade);
+  if (over > 0) row.scrollLeft += over;
+  else if (box.left < edges.left) row.scrollLeft -= edges.left - box.left;
+}
+
+/** The row opens with the current page's link in view, and keeps each focused link in view (WCAG 2.4.11). */
+export function followSheetNav(doc: Document): void {
+  const current = doc.querySelector(".sheet-nav [aria-current]");
+  if (current) revealInRow(current);
+  doc.addEventListener("focusin", (event) => {
+    if (event.target instanceof Element) revealInRow(event.target);
+  });
+}
+
+/**
  * Reveals preference controls (`[data-controls="prefs"]`), wires theme switching (the one cycling button,
  * `[data-theme-cycle]`, and any `[data-theme-set]` button or `[data-theme-select]`) and units switching, and loads the lazy
  * listing island (`[data-list="builds"]` / `table[data-sortable]`) on first interaction.
@@ -136,6 +161,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   };
 
   syncFromStorage();
+  followSheetNav(doc);
 
   for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="prefs"]')) {
     el.hidden = false;
