@@ -532,6 +532,8 @@ function buildOf(
     weightSource: checked(weight),
     priceSource: checked(priced),
     dimensionsSource: checked(measured),
+    openingSource: checked(opens),
+    laptopSource: checked(laptop),
     converted: {
       weight: variant.units?.weight?.metric.from === "converted",
       dimensions: variant.units?.dims?.metric.from === "converted",

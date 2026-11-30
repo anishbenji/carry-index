@@ -67,12 +67,16 @@ const publicBuild = bagSchema.extend({
   laptopInches: z.number().positive().max(30).nullable(),
   /** The country of manufacture and the page that states it. */
   madeIn: z.strictObject({ country: label, source: sourceRef }).nullable(),
-  /** The page the weight was read from and the date it was checked (only the weight: see the next two). */
+  /** The page the weight was read from and the date it was checked (only the weight: see the next four). */
   weightSource: checkedSource.nullable(),
   /** The page the list price was read from and the date it was checked. */
   priceSource: checkedSource.nullable(),
   /** The page the dimensions were read from and the date it was checked. */
   dimensionsSource: checkedSource.nullable(),
+  /** The page the opening was read from and the date it was checked. */
+  openingSource: checkedSource.nullable(),
+  /** The page the laptop size was read from and the date it was checked. */
+  laptopSource: checkedSource.nullable(),
   /** True where the metric figure was converted from the maker's imperial one. */
   converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
   /** Weight over capacity, to one decimal. */

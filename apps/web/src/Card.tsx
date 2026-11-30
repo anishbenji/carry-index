@@ -315,7 +315,10 @@ function Specs(props: { build: PublicBuild }) {
         {(opening) => (
           <div class="w2">
             <dt>Opening</dt>
-            <dd>{opening()}</dd>
+            <dd>
+              {opening()}
+              <Per source={b.openingSource} what="opening" build={b.name} />
+            </dd>
           </div>
         )}
       </Show>
@@ -323,7 +326,10 @@ function Specs(props: { build: PublicBuild }) {
         {(inches) => (
           <div>
             <dt>Laptop</dt>
-            <dd>{formatLaptop(inches())}</dd>
+            <dd>
+              {formatLaptop(inches())}
+              <Per source={b.laptopSource} what="laptop size" build={b.name} />
+            </dd>
           </div>
         )}
       </Show>

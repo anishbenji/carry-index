@@ -90,6 +90,74 @@ describe("a figure with no source is marked unverified (P2)", () => {
   });
 });
 
+describe("the opening and laptop size carry their own source (r19, P2)", () => {
+  const specDd = (root: HTMLElement, cardId: string, label: string) =>
+    [...(root.querySelector(cardId)?.querySelectorAll(".specs > div") ?? [])]
+      .find((d) => text(d.querySelector("dt")) === label)
+      ?.querySelector("dd");
+
+  it("links each to the page it was read from, named with what it sources and when it was checked", () => {
+    const sourced: PublicModel = {
+      ...SINGLE,
+      builds: [
+        {
+          ...SINGLE_BUILD,
+          opening: "Top-loading",
+          laptopInches: 14,
+          openingSource: { name: "Opening Page", url: "https://second.example.org/opening", checked: "2026-11-16" },
+          laptopSource: { name: "Laptop Page", url: "https://second.example.org/laptop", checked: "2026-11-17" },
+        },
+      ],
+    };
+    withModels([sourced], (root) => {
+      const opening = specDd(root, "#bag-test-bag-20l", "Opening");
+      expect(text(opening)).toBe("Top-loading per Opening Page");
+      const openingLink = opening?.querySelector("a.ext");
+      expect(openingLink?.getAttribute("href")).toBe("https://second.example.org/opening");
+      expect(openingLink?.getAttribute("aria-label")).toBe(
+        "Opening Page: opening source for the Test Bag 20L, checked 16 Nov 2026",
+      );
+      const laptop = specDd(root, "#bag-test-bag-20l", "Laptop");
+      expect(text(laptop)).toBe('14" per Laptop Page');
+      const laptopLink = laptop?.querySelector("a.ext");
+      expect(laptopLink?.getAttribute("href")).toBe("https://second.example.org/laptop");
+      expect(laptopLink?.getAttribute("aria-label")).toBe(
+        "Laptop Page: laptop size source for the Test Bag 20L, checked 17 Nov 2026",
+      );
+      expect(opening?.querySelector(".unv")).toBeNull();
+      expect(laptop?.querySelector(".unv")).toBeNull();
+      const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
+      expect(text(row?.children[6])).toBe('14"');
+      expect(text(row?.children[7])).toBe("Top-loading");
+    });
+  });
+
+  it("marks each unverified on the card and in the table when no check covers it", () => {
+    const unsourced: PublicModel = {
+      ...SINGLE,
+      builds: [
+        {
+          ...SINGLE_BUILD,
+          weightSource: SINGLE_BUILD.priceSource,
+          dimensionsSource: SINGLE_BUILD.priceSource,
+          opening: "Top-loading",
+          laptopInches: 14,
+          openingSource: null,
+          laptopSource: null,
+        },
+      ],
+    };
+    withModels([unsourced], (root) => {
+      expect(text(specDd(root, "#bag-test-bag-20l", "Opening"))).toBe("Top-loading unverified");
+      expect(text(specDd(root, "#bag-test-bag-20l", "Laptop"))).toBe('14" unverified');
+      expect(specDd(root, "#bag-test-bag-20l", "Opening")?.querySelector("a")).toBeNull();
+      const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
+      expect(text(row?.children[6])).toBe('14" unverified');
+      expect(text(row?.children[7])).toBe("Top-loading unverified");
+    });
+  });
+});
+
 describe("the chart tells the build classes apart by shape as well as colour (P2)", () => {
   const packable: PublicModel = { ...SINGLE, slug: "pack-flat", name: "Pack Flat", buildClass: "packable" };
 

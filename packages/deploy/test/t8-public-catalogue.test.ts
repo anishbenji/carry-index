@@ -43,6 +43,8 @@ const build = {
   weightSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   priceSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   dimensionsSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
+  openingSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
+  laptopSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   converted: { weight: false, dimensions: true },
   gramsPerLitre: 27.1,
   rank: {
@@ -159,8 +161,10 @@ describe("T8 check 1: the full public catalogue export", () => {
 
   test("T8 round 3: the build's sources are per figure, the old specSource is gone, and every URL needs https://", () => {
     const lines = publicSurface(module);
-    for (const key of ["weightSource", "priceSource", "dimensionsSource"]) {
+    for (const key of ["weightSource", "priceSource", "dimensionsSource", "openingSource", "laptopSource"]) {
       expect(lines).toContain(`publicCatalogueSchema.models[].builds[].${key}.url: string`);
+      expect(lines).toContain(`publicCatalogueSchema.models[].builds[].${key}.checked: string`);
+      expect(lines).toContain(`publicCatalogueSchema.models[].builds[].${key}: null`);
     }
     expect(lines).toContain("publicCatalogueSchema.models[].builds[].otherBuilds[].converted: boolean");
     expect(lines.filter((line) => line.includes("specSource"))).toEqual([]);

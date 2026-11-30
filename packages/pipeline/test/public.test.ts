@@ -455,6 +455,16 @@ describe("publicExportFrom: a model and its builds", () => {
             url: "https://maker.example/products/pack-30l-light",
             checked: "2026-11-13",
           },
+          openingSource: {
+            name: "Example Maker",
+            url: "https://maker.example/products/pack-30l-light",
+            checked: "2026-11-13",
+          },
+          laptopSource: {
+            name: "Example Maker",
+            url: "https://maker.example/products/pack-30l-light",
+            checked: "2026-11-13",
+          },
           converted: { weight: false, dimensions: true },
           gramsPerLitre: 27.1,
           rank: {
@@ -505,6 +515,8 @@ describe("publicExportFrom: a model and its builds", () => {
           },
           priceSource: null,
           dimensionsSource: null,
+          openingSource: null,
+          laptopSource: null,
           converted: { weight: true, dimensions: false },
           gramsPerLitre: 41.1,
           rank: {
@@ -1175,6 +1187,7 @@ describe("publicExportFrom: opening and laptop need a source (round 3, P2)", () 
     const withheld: Withheld[] = [];
     const build = publicExportFrom(one(text), (w) => withheld.push(w)).models[0]?.builds[0];
     expect(build?.[key as "opening" | "laptopInches"]).toBeNull();
+    expect(build?.[`${field}Source` as "openingSource" | "laptopSource"]).toBeNull();
     expect(withheld).toContainEqual({ file: "data/bags/x/model-0.yaml", field: reported, reason: "no-source" });
   });
 });
@@ -1192,6 +1205,20 @@ describe("publicExportFrom: weight, price and dimensions sources (round 3, P2)",
       checked: "2026-11-13",
     });
     expect(build?.dimensionsSource?.checked).toBe("2026-11-13");
+  });
+
+  it("takes the opening and laptop sources from the latest check covering each (r19)", () => {
+    const text = withChecks(
+      "  - date: '2026-11-16'\n    source: maker-uk-pack-30l-light\n    basis: page\n    fields: [laptop]\n",
+    );
+    const build = lightOf(text);
+    expect(build?.openingSource).toEqual({
+      name: "Example Maker",
+      url: "https://maker.example/products/pack-30l-light",
+      checked: "2026-11-13",
+    });
+    expect(build?.laptopSource?.checked).toBe("2026-11-16");
+    expect(build?.laptopSource?.url).not.toBe(build?.openingSource?.url);
   });
 
   it.each([

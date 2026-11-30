@@ -31,6 +31,8 @@ const build: PublicBuild = {
     url: "https://maker.example/products/pack-30l-light",
     checked: "2026-11-13",
   },
+  openingSource: { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" },
+  laptopSource: { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" },
   converted: { weight: false, dimensions: true },
   gramsPerLitre: 27.1,
   rank: {
@@ -119,6 +121,10 @@ describe("publicCatalogueSchema", () => {
         "a dimensions source with no date",
         { dimensionsSource: { name: "Example Maker", url: "https://maker.example/p" } },
       ],
+      ["an opening source with no date", { openingSource: { name: "Example Maker", url: "https://maker.example/p" } }],
+      ["a laptop source over http", { laptopSource: { ...build.laptopSource, url: "http://maker.example/p" } }],
+      ["an opening source left out", { openingSource: undefined }],
+      ["a laptop source left out", { laptopSource: undefined }],
       ["the old specSource key", { specSource: build.weightSource }],
       [
         "an other build with no converted flag",
@@ -149,6 +155,8 @@ describe("publicCatalogueSchema", () => {
         weightSource: null,
         priceSource: null,
         dimensionsSource: null,
+        openingSource: null,
+        laptopSource: null,
         rank: null,
         shellFabrics: [],
         otherBuilds: [],

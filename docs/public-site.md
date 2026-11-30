@@ -55,7 +55,8 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
    opening, laptop size in inches, country of manufacture with the page that states it, the page and date each of
-   the weight, the price and the dimensions was checked (`weightSource`, `priceSource`, `dimensionsSource`), and
+   the weight, the price, the dimensions, the opening and the laptop size was checked (`weightSource`,
+   `priceSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and
    whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
    entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
@@ -130,11 +131,12 @@ fabric family notes) is in `src/pages.tsx`.
   model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
-- Each figure is credited to its own source: the weight and the H × W × D each "per <source>" (`weightSource`,
-  `dimensionsSource`), and the Source row is the price's page and the date it was checked (`priceSource`). A
-  comparison build's weight converted from pounds is marked as such ("About …, converted from the maker's pounds").
-  A null field renders no row. A shown figure no check covers (its weight, price or size source is null) is marked
-  "unverified" in words wherever it shows: the spec grid, the card's price, "At a glance" and the table.
+- Each figure is credited to its own source: the weight, the H × W × D, the opening and the laptop size each "per
+  <source>" (`weightSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and the Source row is the price's
+  page and the date it was checked (`priceSource`). A comparison build's weight converted from pounds is marked as
+  such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
+  (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
+  spec grid, the card's price, "At a glance" and the table.
 - A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view

@@ -184,9 +184,9 @@ describe("ListingPage", () => {
         // The build's grade; the maker's wording for it is not shown.
         "ULTRA 200X",
         "Opening",
-        "Clamshell",
+        "Clamshell per Example Maker",
         "Laptop",
-        '15.5"',
+        '15.5" per Example Maker',
         "Made in",
         "Testland per Example Shop",
         "Source",

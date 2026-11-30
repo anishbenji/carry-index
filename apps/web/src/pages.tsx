@@ -414,8 +414,12 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 </td>
                 <td class="num" data-sort-value={b.laptopInches === null ? "" : String(b.laptopInches)}>
                   {b.laptopInches === null ? "–" : formatLaptop(b.laptopInches)}
+                  <Unverified when={b.laptopInches !== null && b.laptopSource === null} />
                 </td>
-                <td data-sort-value={b.opening ?? ""}>{b.opening ?? "–"}</td>
+                <td data-sort-value={b.opening ?? ""}>
+                  {b.opening ?? "–"}
+                  <Unverified when={b.opening !== null && b.openingSource === null} />
+                </td>
               </tr>
             );
           }}
