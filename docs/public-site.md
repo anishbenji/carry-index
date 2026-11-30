@@ -137,8 +137,8 @@ fabric family notes) is in `src/pages.tsx`.
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
   glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
-- Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit (and
-  inside "cu in") and between thousands ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
+- Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
+  thousands, and a no-break space inside "cu in" ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
   41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"). The rank lines in "At a glance" are text from
   the export and are shown as published.

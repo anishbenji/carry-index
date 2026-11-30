@@ -7,7 +7,7 @@
  * - 1 in = 25.4 mm (exact)
  * - 1 L  = 1,000,000 / 25.4^3 cu in = 61.02374409473228 cu in
  *
- * Rounding and typography rules (mirrored in `boot.ts`; a number and its unit are joined by U+202F):
+ * Rounding and typography rules (mirrored in `boot.ts`; a number and its unit are joined by U+202F, "cu in" by U+00A0):
  * - `g` below 1 lb (`< 453.59237 g`): ounces rounded to 1 decimal place (`"12.0 oz"`).
  * - `g` at or above 1 lb (`>= 453.59237 g`): pounds rounded to 2 decimal places (`"1.15 lb"`).
  * - `l`: cubic inches rounded to the nearest whole integer, thousands separated by U+202F (`"1 831 cu in"`).
@@ -46,7 +46,7 @@ export function formatImperial(unit: MeasureUnit, value: number): string {
         ? `${(Math.round((value / GRAMS_PER_OUNCE) * 10) / 10).toFixed(1)}${NNBSP}oz`
         : `${(Math.round((value / GRAMS_PER_POUND) * 100) / 100).toFixed(2)}${NNBSP}lb`;
     case "l":
-      return `${groupThousands(Math.round(value * CUBIC_INCHES_PER_LITRE))}${NNBSP}cu${NNBSP}in`;
+      return `${groupThousands(Math.round(value * CUBIC_INCHES_PER_LITRE))}${NNBSP}cu\u00a0in`;
     case "mm":
       return `${(Math.round((value / MM_PER_INCH) * 10) / 10).toFixed(1)}${NNBSP}in`;
     case "gpl":

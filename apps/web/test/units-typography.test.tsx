@@ -54,9 +54,9 @@ describe("metric values", () => {
 const IMPERIAL: readonly (readonly [MeasureUnit, number, string])[] = [
   ["g", 340, `12.0${N}oz`],
   ["g", 520, `1.15${N}lb`],
-  ["l", 10, `610${N}cu${N}in`],
-  ["l", 22, `1${N}343${N}cu${N}in`],
-  ["l", 200, `12${N}205${N}cu${N}in`],
+  ["l", 10, `610${N}cu\u00a0in`],
+  ["l", 22, `1${N}343${N}cu\u00a0in`],
+  ["l", 200, `12${N}205${N}cu\u00a0in`],
   ["mm", 480, `18.9${N}in`],
   ["gpl", 36.4, `12.5${N}L/lb`],
 ];
@@ -98,7 +98,10 @@ function ranges(view: () => JSX.Element): [string | undefined, string | undefine
 describe("ranges", () => {
   it("write a shared unit once, with a closed en dash, in both unit systems", () => {
     expect(ranges(() => <Spread range={[520, 1480]} unit="g" />)).toEqual([`520–1${N}480${N}g`, `1.15–3.26${N}lb`]);
-    expect(ranges(() => <Spread range={[22, 30]} unit="l" />)).toEqual([`22–30${N}L`, `1${N}343–1${N}831${N}cu${N}in`]);
+    expect(ranges(() => <Spread range={[22, 30]} unit="l" />)).toEqual([
+      `22–30${N}L`,
+      `1${N}343–1${N}831${N}cu\u00a0in`,
+    ]);
     expect(ranges(() => <PerLitreRange range={[20, 40]} />)).toEqual([`20.0–40.0${N}g/L`, `11.3–22.7${N}L/lb`]);
   });
 

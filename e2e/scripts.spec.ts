@@ -312,7 +312,7 @@ test("units switch converts g, l and mm, persists before first paint with zero C
   await expect(page.locator('[data-units-set="imperial"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#bag-w-small")).toHaveText("12.0 oz");
   await expect(page.locator("#bag-w-large")).toHaveText("2.72 lb");
-  await expect(page.locator("#bag-cap")).toHaveText("1\u202f098\u202fcu\u202fin");
+  await expect(page.locator("#bag-cap")).toHaveText("1\u202f098\u202fcu\u00a0in");
   await expect(page.locator("#bag-dim")).toHaveText("17.3 in");
 
   // Reload with CLS observer attached from before navigation.
@@ -333,7 +333,7 @@ test("units switch converts g, l and mm, persists before first paint with zero C
   await page.reload({ waitUntil: "load" });
   await expect(page.locator("#bag-w-small")).toHaveText("12.0 oz");
   await expect(page.locator("#bag-w-large")).toHaveText("2.72 lb");
-  await expect(page.locator("#bag-cap")).toHaveText("1\u202f098\u202fcu\u202fin");
+  await expect(page.locator("#bag-cap")).toHaveText("1\u202f098\u202fcu\u00a0in");
   await expect(page.locator("#bag-dim")).toHaveText("17.3 in");
   const cls = await page.evaluate(() => (window as Window & { __cjCls?: number }).__cjCls ?? 0);
   expect(cls).toBe(0);

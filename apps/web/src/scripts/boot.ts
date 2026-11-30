@@ -22,7 +22,7 @@
  *   `DOMContentLoaded`, writing a label only when its text changes (so the later passes write nothing), storing the
  *   original static metric text in
  *   `data-m` so switching back to metric restores it without loss. Conversion constants, rounding and typography (U+202F
- *   between thousands and before a unit) match `units.ts`.
+ *   between thousands and before a unit, U+00A0 inside "cu in") match `units.ts`.
  */
 
 export const BOOT_SCRIPT_MAX_BYTES = 1000;
@@ -38,7 +38,7 @@ const UNITS =
   "a=e.dataset;v=a.v;if(!v||!/^\\d+(?:\\.\\d+)?$/.test(v))continue;n=+v;x=a.unit;" +
   'if(a.m==null)a.m=e.textContent||"";' +
   'x=x==="g"?n<453.59237?F(n/28.349523125,10,"oz"):F(n/453.59237,100,"lb"):' +
-  'x==="l"?(""+Math.round(n*61.02374409473228)).replace(/\\B(?=(\\d{3})+$)/g,s)+s+"cu"+s+"in":' +
+  'x==="l"?(""+Math.round(n*61.02374409473228)).replace(/\\B(?=(\\d{3})+$)/g,s)+s+"cu\u00a0in":' +
   'x==="mm"?F(n/25.4,10,"in"):x==="gpl"?F(453.59237/n,10,"L/lb"):a.m;' +
   "e.textContent!==x&&(e.textContent=x)}};" +
   'var f=function(){r();D.readyState==="loading"&&requestAnimationFrame(f)};f();' +

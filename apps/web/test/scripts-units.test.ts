@@ -55,10 +55,10 @@ describe("formatImperial", () => {
   });
 
   it("converts litres to whole cubic inches rounded to the nearest integer, thousands separated by U+202F", () => {
-    expect(formatImperial("l", 0)).toBe("0\u202fcu\u202fin");
-    expect(formatImperial("l", 15)).toBe("915\u202fcu\u202fin");
-    expect(formatImperial("l", 20.5)).toBe("1\u202f251\u202fcu\u202fin");
-    expect(formatImperial("l", 30)).toBe("1\u202f831\u202fcu\u202fin");
+    expect(formatImperial("l", 0)).toBe("0\u202fcu\u00a0in");
+    expect(formatImperial("l", 15)).toBe("915\u202fcu\u00a0in");
+    expect(formatImperial("l", 20.5)).toBe("1\u202f251\u202fcu\u00a0in");
+    expect(formatImperial("l", 30)).toBe("1\u202f831\u202fcu\u00a0in");
   });
 
   it("converts millimetres to inches rounded to 1 decimal place", () => {
