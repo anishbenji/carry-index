@@ -143,16 +143,17 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
   for (const href of own) expect(href).toMatch(/^#src-\d+$/);
 });
 
-test("axe finds no WCAG 2.2 AA or best-practice violation on any content page", async ({ page }) => {
-  for (const path of CONTENT) {
+// One test per content page, so each axe run has the whole test timeout on a busy machine.
+for (const path of CONTENT) {
+  test(`axe finds no WCAG 2.2 AA or best-practice violation on ${path}`, async ({ page }) => {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(
       results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`),
       path,
     ).toEqual([]);
-  }
-});
+  });
+}
 
 test("the keyboard reaches every link and control on a note and the sources page in order, with a visible focus ring", async ({
   page,
