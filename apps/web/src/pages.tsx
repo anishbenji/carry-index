@@ -697,8 +697,10 @@ export function ListingPage(props: {
           Full comparison table
         </h2>
         <p class="lede">
-          In the weight, weight-per-volume and price columns, ● marks the best figure and ○ the weakest. On a phone the
-          table scrolls sideways and the model column stays put.
+          In the Weight, <span class="u-m">g/L</span>
+          <span class="u-i">L/lb</span>
+          {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest. On a phone
+          the table scrolls sideways and the model column stays put.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
         <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls sideways">

@@ -98,10 +98,15 @@ describe("the comparison table's best and weakest marks", () => {
 
   it("explains the glyphs above the table without relying on colour", () => {
     withListing((root) => {
-      const lede = root.querySelector("#table .lede")?.textContent ?? "";
-      expect(lede).toContain(
-        "In the weight, weight-per-volume and price columns, ● marks the best figure and ○ the weakest.",
-      );
+      const ledeEl = root.querySelector("#table .lede");
+      const lede = ledeEl?.textContent ?? "";
+      // The legend names the columns as their headings do (g/L in metric, L/lb in imperial: one shows at a time), and
+      // Price only when prices share a currency, which is when Price is marked.
+      expect(lede).toContain("In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.");
+      expect([ledeEl?.querySelector(".u-m")?.textContent, ledeEl?.querySelector(".u-i")?.textContent]).toEqual([
+        "g/L",
+        "L/lb",
+      ]);
       expect(lede).not.toMatch(/green|red/i);
     });
   });
