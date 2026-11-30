@@ -65,7 +65,9 @@ const variantShape = z.object({
       z.object({
         date: z.iso.date(),
         source: idSchema,
-        basis: z.string().min(1).optional(),
+        // As `schema/carry-journal.schema.json` has it: required, and one of the three, so a missing or mistyped
+        // basis stops the export instead of letting a check credit a field.
+        basis: z.enum(["page", "sibling", "own"]),
         fields: z.array(z.string()),
       }),
     )

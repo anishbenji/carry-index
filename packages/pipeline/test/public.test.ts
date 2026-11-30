@@ -1067,13 +1067,49 @@ describe("publicExportFrom: a check's basis and its source's kind agree (35 r15,
     expect((error as Error).message).toBe(DISAGREE);
   });
 
-  it("stops on a check of the owner's own bag whose basis is not own, or that has no basis", () => {
-    for (const basis of ["    basis: page\n", ""]) {
-      const text = MODEL.replace("    source: own-bag\n    basis: own\n", `    source: own-bag\n${basis}`);
-      const error = thrown(text);
-      expect((error as Error | undefined)?.name, basis).toBe("InputError");
-      expect((error as Error).message, basis).toBe(DISAGREE);
+  it("stops on a check of the owner's own bag whose basis is not own", () => {
+    const text = MODEL.replace("    source: own-bag\n    basis: own\n", "    source: own-bag\n    basis: page\n");
+    const error = thrown(text);
+    expect((error as Error | undefined)?.name).toBe("InputError");
+    expect((error as Error).message).toBe(DISAGREE);
+  });
+
+  it("stops on a check of the owner's own bag that has no basis, before any check is read (r19)", () => {
+    const text = MODEL.replace("    source: own-bag\n    basis: own\n", "    source: own-bag\n");
+    const error = thrown(text);
+    expect((error as Error | undefined)?.name).toBe("InputError");
+    expect((error as Error).message).toBe("data/bags/x/model-0.yaml: variants.0.checks.1.basis: invalid_value");
+  });
+});
+
+describe("publicExportFrom: a check's basis is page, sibling or own (r19, P2)", () => {
+  const MAKER_CHECK = "    source: maker-pack-30l-light\n    basis: page\n";
+  const thrown = (text: string) => {
+    try {
+      publicExportFrom(input({}, [text, SECOND]));
+    } catch (error) {
+      return error;
     }
+    return undefined;
+  };
+
+  it.each([
+    ["no basis", "", "invalid_value"],
+    ["a mistyped basis", "    basis: pager\n", "invalid_value"],
+    ["an empty basis", "    basis: ''\n", "invalid_value"],
+  ])("stops on a maker check with %s instead of crediting its fields", (_name, basis, code) => {
+    expect(MODEL).toContain(MAKER_CHECK);
+    const error = thrown(MODEL.replace(MAKER_CHECK, `    source: maker-pack-30l-light\n${basis}`));
+    expect((error as Error | undefined)?.name).toBe("InputError");
+    // The path and the problem only: never the value on file.
+    expect((error as Error).message).toBe(`data/bags/x/model-0.yaml: variants.0.checks.0.basis: ${code}`);
+    expect((error as Error).message).not.toContain("pager");
+  });
+
+  it("accepts each of page, sibling and own", () => {
+    const sibling = MODEL.replace(MAKER_CHECK, "    source: maker-pack-30l-light\n    basis: sibling\n");
+    expect(thrown(sibling)).toBeUndefined();
+    expect(thrown(MODEL)).toBeUndefined();
   });
 });
 
