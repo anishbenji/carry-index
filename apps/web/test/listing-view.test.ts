@@ -89,15 +89,15 @@ describe("dates and dimensions", () => {
   });
 
   it("shows millimetres as centimetres, rounding sizes converted from inches to the whole centimetre", () => {
-    expect(formatCm(490, false)).toBe("49 cm");
-    expect(formatCm(482, false)).toBe("48.2 cm");
-    expect(formatCm(457, true)).toBe("46 cm");
-    expect(formatCm(127, true)).toBe("13 cm");
+    expect(formatCm(490, false)).toBe("49\u202fcm");
+    expect(formatCm(482, false)).toBe("48.2\u202fcm");
+    expect(formatCm(457, true)).toBe("46\u202fcm");
+    expect(formatCm(127, true)).toBe("13\u202fcm");
   });
 
   it("writes a laptop size in inches as published", () => {
-    expect(formatLaptop(16)).toBe('16"');
-    expect(formatLaptop(15.5)).toBe('15.5"');
+    expect(formatLaptop(16)).toBe("16\u2033");
+    expect(formatLaptop(15.5)).toBe("15.5\u2033");
   });
 });
 

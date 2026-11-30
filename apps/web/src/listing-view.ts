@@ -1,5 +1,6 @@
 import type { PublicBuild, PublicCatalogue, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
+import { NNBSP } from "./format.ts";
 
 /** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];
@@ -104,12 +105,12 @@ export function isIsoDate(text: string): boolean {
  */
 export function formatCm(mm: number, converted: boolean): string {
   const cm = converted ? Math.round(mm / 10) : Math.round(mm) / 10;
-  return `${cm} cm`;
+  return `${cm}${NNBSP}cm`;
 }
 
-/** A nominal laptop size: 16 is `16"`, 15.5 is `15.5"`. */
+/** A nominal laptop size in inches, marked with a double prime (U+2033): 16 is `16″`, 15.5 is `15.5″`. */
 export function formatLaptop(inches: number): string {
-  return `${inches}"`;
+  return `${inches}\u2033`;
 }
 
 /** A page's host name without a leading "www.": what the page shows for a link to it. */

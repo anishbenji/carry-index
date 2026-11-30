@@ -137,6 +137,11 @@ fabric family notes) is in `src/pages.tsx`.
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
   glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
+- Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit (and
+  inside "cu in") and between thousands ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
+  ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
+  41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"). The rank lines in "At a glance" are text from
+  the export and are shown as published.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
@@ -385,6 +390,7 @@ contract shared with the v29 page templates:
   `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
   as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
   markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`: unit labels, the
+<<<<<<< HEAD
   title block's units line, the chart's axis label, weight ticks and rate-line labels. A grams-per-litre range is in
   the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
   the other way round).
@@ -394,6 +400,11 @@ contract shared with the v29 page templates:
   notes, compare, glossary, about, sources and 404 pages. The listing and bag pages keep the full snippet. It saves
   the notes pages 408 to 469 bytes of their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B,
   `/fabrics/ultra` 13,848 → 13,389 B at the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
+=======
+  title block's units line, the chart's axis label, weight ticks and rate-line labels. A range (weight, volume or
+  grams per litre) is likewise text in the markup twice, not a measurement span, low to high in each system (litres
+  per pound is its inverse, so the imperial copy lists the ends the other way round).
+>>>>>>> 3c7b51e (fix(web): keep numbers with their units and write ranges with one unit)
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
   (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
   theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's

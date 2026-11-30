@@ -7,13 +7,15 @@
  * - 1 in = 25.4 mm (exact)
  * - 1 L  = 1,000,000 / 25.4^3 cu in = 61.02374409473228 cu in
  *
- * Rounding rules (mirrored byte-for-byte in `boot.ts`):
+ * Rounding and typography rules (mirrored in `boot.ts`; a number and its unit are joined by U+202F):
  * - `g` below 1 lb (`< 453.59237 g`): ounces rounded to 1 decimal place (`"12.0 oz"`).
  * - `g` at or above 1 lb (`>= 453.59237 g`): pounds rounded to 2 decimal places (`"1.15 lb"`).
- * - `l`: cubic inches rounded to the nearest whole integer, no locale separators (`"1831 cu in"`).
+ * - `l`: cubic inches rounded to the nearest whole integer, thousands separated by U+202F (`"1 831 cu in"`).
  * - `mm`: inches rounded to 1 decimal place (`"18.9 in"`).
  * - `gpl` (grams per litre, always positive): litres per pound to 1 decimal place (`"12.5 L/lb"`), as v29 shows it.
  */
+
+import { groupThousands, NNBSP } from "../format.ts";
 
 export type MeasureUnit = "g" | "l" | "mm" | "gpl";
 
@@ -41,14 +43,14 @@ export function formatImperial(unit: MeasureUnit, value: number): string {
   switch (unit) {
     case "g":
       return value < GRAMS_PER_POUND
-        ? `${(Math.round((value / GRAMS_PER_OUNCE) * 10) / 10).toFixed(1)} oz`
-        : `${(Math.round((value / GRAMS_PER_POUND) * 100) / 100).toFixed(2)} lb`;
+        ? `${(Math.round((value / GRAMS_PER_OUNCE) * 10) / 10).toFixed(1)}${NNBSP}oz`
+        : `${(Math.round((value / GRAMS_PER_POUND) * 100) / 100).toFixed(2)}${NNBSP}lb`;
     case "l":
-      return `${Math.round(value * CUBIC_INCHES_PER_LITRE)} cu in`;
+      return `${groupThousands(Math.round(value * CUBIC_INCHES_PER_LITRE))}${NNBSP}cu${NNBSP}in`;
     case "mm":
-      return `${(Math.round((value / MM_PER_INCH) * 10) / 10).toFixed(1)} in`;
+      return `${(Math.round((value / MM_PER_INCH) * 10) / 10).toFixed(1)}${NNBSP}in`;
     case "gpl":
-      return `${(Math.round((GRAMS_PER_POUND / value) * 10) / 10).toFixed(1)} L/lb`;
+      return `${(Math.round((GRAMS_PER_POUND / value) * 10) / 10).toFixed(1)}${NNBSP}L/lb`;
   }
 }
 
@@ -59,12 +61,12 @@ export function formatImperial(unit: MeasureUnit, value: number): string {
 export function formatMetric(unit: MeasureUnit, value: number): string {
   switch (unit) {
     case "g":
-      return value < 1000 ? `${value} g` : `${(Math.round(value / 10) / 100).toFixed(2)} kg`;
+      return value < 1000 ? `${value}${NNBSP}g` : `${(Math.round(value / 10) / 100).toFixed(2)}${NNBSP}kg`;
     case "l":
-      return `${value} L`;
+      return `${value}${NNBSP}L`;
     case "mm":
-      return `${value} mm`;
+      return `${value}${NNBSP}mm`;
     case "gpl":
-      return `${value.toFixed(1)} g/L`;
+      return `${value.toFixed(1)}${NNBSP}g/L`;
   }
 }

@@ -19,7 +19,7 @@ describe("BagSummary", () => {
     const dispose = render(() => <BagSummary bag={bag} />, container);
     try {
       expect(container.querySelector("strong")?.textContent).toBe("Example Pack 30");
-      expect(container.textContent).toContain("by Example Brand: 812 g, 30 L, uhmwpe");
+      expect(container.textContent).toContain("by Example Brand: 812\u202fg, 30\u202fL, uhmwpe");
     } finally {
       dispose();
       container.remove();

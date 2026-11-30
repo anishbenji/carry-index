@@ -1,3 +1,5 @@
+import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
+
 /**
  * The "Weight against volume" chart's geometry, worked out at build time so the page draws it as plain SVG with no
  * script. Litres across, grams up, with lines of equal grams per litre fanning from the origin (v29's layout: an
@@ -69,16 +71,16 @@ function niceRange(values: readonly number[], step: number, margin: number): Ran
   ];
 }
 
-function ticks([low, high]: Range, step: number, at: (v: number) => number, unit: string): Tick[] {
+function ticks([low, high]: Range, step: number, at: (v: number) => number, format: (value: number) => string): Tick[] {
   const out: Tick[] = [];
-  for (let value = low; value <= high; value += step) out.push({ value, at: at(value), label: `${value} ${unit}` });
+  for (let value = low; value <= high; value += step) out.push({ value, at: at(value), label: format(value) });
   return out;
 }
 
 function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
   const out: Tick[] = [];
   for (let lb = Math.ceil(low / GRAMS_PER_POUND / LB_STEP) * LB_STEP; lb * GRAMS_PER_POUND <= high; lb += LB_STEP) {
-    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(1)} lb` });
+    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(1)}${NNBSP}lb` });
   }
   return out;
 }
@@ -113,8 +115,8 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
         y1: y(rate * x1),
         x2: end.x,
         y2: throughTop ? top : end.y,
-        label: `${rate} g/L`,
-        labelImperial: `${(Math.round((GRAMS_PER_POUND / rate) * 10) / 10).toFixed(1)} L/lb`,
+        label: `${rate}${NNBSP}g/L`,
+        labelImperial: `${(Math.round((GRAMS_PER_POUND / rate) * 10) / 10).toFixed(1)}${NNBSP}L/lb`,
         lx: throughTop ? round1(end.x + 3) : round1(width - right - 4),
         ly: throughTop ? top + 11 : round1(end.y - 5),
         anchor: throughTop ? "start" : "end",
@@ -125,8 +127,8 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     domain: { x: dx, y: dy },
     x,
     y,
-    xTicks: ticks(dx, X_STEP, x, "L"),
-    yTicks: ticks(dy, Y_STEP, y, "g"),
+    xTicks: ticks(dx, X_STEP, x, formatCapacity),
+    yTicks: ticks(dy, Y_STEP, y, formatGrams),
     yTicksLb: poundTicks(dy, y),
     rays,
   };

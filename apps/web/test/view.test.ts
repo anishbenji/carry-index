@@ -28,8 +28,8 @@ describe("gramsPerLitre", () => {
   });
 
   it("formats with one decimal and the unit", () => {
-    expect(formatGramsPerLitre(36.9)).toBe("36.9 g/L");
-    expect(formatGramsPerLitre(40)).toBe("40.0 g/L");
+    expect(formatGramsPerLitre(36.9)).toBe("36.9\u202fg/L");
+    expect(formatGramsPerLitre(40)).toBe("40.0\u202fg/L");
   });
 });
 

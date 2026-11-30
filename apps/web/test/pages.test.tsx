@@ -160,7 +160,7 @@ describe("ListingPage", () => {
         "2 packs",
         "3 builds",
         "2 brands",
-        "812 g – 1 234 g",
+        "812–1 234 g1.79–2.72 lb",
         "$150.50 – $249",
       ]);
       expect(text(root.querySelector(".pscope h2"))).toBe("What’s on this page");
@@ -232,7 +232,7 @@ describe("ListingPage", () => {
         "Opening",
         "Clamshell per Example Maker",
         "Laptop",
-        '15.5" per Example Maker',
+        "15.5\u2033 per Example Maker",
         "Made in",
         "Testland per Example Shop",
         "Source",
@@ -252,9 +252,9 @@ describe("ListingPage", () => {
     try {
       const weight = root.querySelector('.card .specs [data-unit="g"]');
       expect(weight?.getAttribute("data-v")).toBe("812");
-      expect(weight?.textContent).toBe("812 g");
+      expect(weight?.textContent).toBe("812\u202fg");
       const kg = root.querySelector('.card .specs [data-unit="g"][data-v="1234"]');
-      expect(kg?.textContent).toBe("1\u202f234 g");
+      expect(kg?.textContent).toBe("1\u202f234\u202fg");
       // v29 shows whole grams everywhere, never kilograms.
       expect(root.textContent).not.toMatch(/\bkg\b/);
       expect(root.querySelector('.card .specs [data-unit="l"]')?.getAttribute("data-v")).toBe("30");
@@ -310,7 +310,7 @@ describe("ListingPage", () => {
           "●812 g (best)",
           "●27.1 g/L (best)",
           "$199",
-          '15.5"',
+          "15.5\u2033",
           "Clamshell",
         ],
         // The fixture's Test Bag has no weight source: its weight is marked unverified.
@@ -330,8 +330,13 @@ describe("ListingPage", () => {
           "30 L",
           "○1 234 g (weakest)",
           "41.1 g/L",
+<<<<<<< HEAD
           "○$249 (weakest)",
           '16"',
+=======
+          "$249 (weakest)",
+          "16\u2033",
+>>>>>>> 63cba2b (fix(web): keep numbers with their units and write ranges with one unit)
           "Clamshell",
         ],
       ]);
@@ -495,7 +500,7 @@ describe("BagPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Example Pack 30L");
       expect(text(root.querySelector(".maker"))).toBe("Example Maker");
-      expect(text(root.querySelector(".hero .lede"))).toBe("2 builds · 812 g – 1 234 g · 30 L");
+      expect(text(root.querySelector(".hero .lede"))).toBe("2 builds · 812–1 234 g1.79–2.72 lb · 30 L");
       expect([...root.querySelectorAll(".draw img")].map((img) => img.getAttribute("src"))).toEqual([
         DRAWING.front.src,
         DRAWING.side.src,
@@ -745,12 +750,14 @@ describe("review round 5", () => {
     try {
       const values = (el: Element | null | undefined) =>
         [...(el?.querySelectorAll('[data-unit="gpl"]') ?? [])].map((s) => s.getAttribute("data-v"));
+      const copies = (el: Element | null | undefined, units: "u-m" | "u-i") =>
+        [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
       // The chart lede gives each build class's range: ultralight 27.1 to 41.1, structured a single value.
       const lede = root.querySelector("#map .lede");
-      expect(values(lede?.querySelector(".u-m"))).toEqual(["27.1", "41.1"]);
-      expect(values(lede?.querySelector(".u-i"))).toEqual(["41.1", "27.1"]);
+      expect(copies(lede, "u-m")).toEqual(["27.1 to 41.1 g/L"]);
+      expect(copies(lede, "u-i")).toEqual(["11.0 to 16.7 L/lb"]);
       expect(text(lede)).toBe(
-        "Construction, not fabric, splits the field. Ultralight builds run 27.1 g/L to 41.1 g/L41.1 g/L to 27.1 g/L. " +
+        "Construction, not fabric, splits the field. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
           "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zippers.",
       );
       // A card's spec grid shows one build, so one value, not a range.

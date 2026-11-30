@@ -1,7 +1,7 @@
-import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { formatCapacity, formatGrams } from "./format.ts";
 import { formatCm } from "./listing-view.ts";
+import { formatImperial } from "./scripts/units.ts";
 import type { Range } from "./view.ts";
 import { formatGramsPerLitre } from "./view.ts";
 
@@ -32,34 +32,58 @@ export const Length = (props: { mm: number; converted: boolean }) => (
   </span>
 );
 
-export function Spread(props: { range: Range; as: (props: { n: number }) => JSX.Element }) {
+/**
+ * Two formatted measurements as one range. A shared unit is written once, joined by a closed en dash ("520–1 480 g")
+ * or the given word; ends in different units ("12.0 oz – 1.15 lb") keep both, spaced.
+ */
+export function formatRange(low: string, high: string, join = "\u2013"): string {
+  // The unit starts at the first narrow no-break space that no digit follows (one between thousands has a digit).
+  const unit = (text: string) => text.slice(text.search(/\u202f\D/));
+  if (unit(low) === unit(high)) return `${low.slice(0, -unit(low).length)}${join}${high}`;
+  return `${low}${join === "\u2013" ? " \u2013 " : join}${high}`;
+}
+
+/** A range's text in each unit system; CSS shows the copy for the current units, so no script converts it. */
+function Both(props: { metric: string; imperial: string }) {
   return (
-    <Show when={props.range[0] !== props.range[1]} fallback={props.as({ n: props.range[0] })}>
-      {props.as({ n: props.range[0] })} – {props.as({ n: props.range[1] })}
+    <>
+      <span class="u-m nb">{props.metric}</span>
+      <span class="u-i nb">{props.imperial}</span>
+    </>
+  );
+}
+
+const SPREADS = {
+  g: { one: (v: number) => <Weight g={v} />, metric: formatGrams },
+  l: { one: (v: number) => <Litres l={v} />, metric: formatCapacity },
+} as const;
+
+/** The lowest to the highest weight or capacity; one convertible measurement when they match. */
+export function Spread(props: { range: Range; unit: keyof typeof SPREADS }) {
+  const kind = () => SPREADS[props.unit];
+  return (
+    <Show when={props.range[0] !== props.range[1]} fallback={kind().one(props.range[0])}>
+      <Both
+        metric={formatRange(kind().metric(props.range[0]), kind().metric(props.range[1]))}
+        imperial={formatRange(formatImperial(props.unit, props.range[0]), formatImperial(props.unit, props.range[1]))}
+      />
     </Show>
   );
 }
-export const asWeight = (p: { n: number }) => <Weight g={p.n} />;
-export const asLitres = (p: { n: number }) => <Litres l={p.n} />;
 
 /**
  * A grams-per-litre range, low to high in each unit system: litres per pound is its inverse, so the imperial copy
- * lists the ends the other way round. CSS shows the copy for the current units. `sep` joins the ends.
+ * lists the ends the other way round. `sep` is a word to join the ends with in place of the en dash.
  */
 export function PerLitreRange(props: { range: Range; sep?: string }) {
-  const sep = props.sep ?? " – ";
+  // `data-v` carries one decimal; the imperial figure is worked from it, as the scripts work a single one.
+  const imperial = (v: number) => formatImperial("gpl", Number(v.toFixed(1)));
   return (
     <Show when={props.range[0] !== props.range[1]} fallback={<PerLitre v={props.range[0]} />}>
-      <span class="u-m">
-        <PerLitre v={props.range[0]} />
-        {sep}
-        <PerLitre v={props.range[1]} />
-      </span>
-      <span class="u-i">
-        <PerLitre v={props.range[1]} />
-        {sep}
-        <PerLitre v={props.range[0]} />
-      </span>
+      <Both
+        metric={formatRange(formatGramsPerLitre(props.range[0]), formatGramsPerLitre(props.range[1]), props.sep)}
+        imperial={formatRange(imperial(props.range[1]), imperial(props.range[0]), props.sep)}
+      />
     </Show>
   );
 }

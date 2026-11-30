@@ -132,11 +132,11 @@ describe("units on the v29 pages", () => {
     const { root, doc } = mountListing();
     applyUnits(doc, "imperial");
     const spec = root.querySelector(".card .specs");
-    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("1.79 lb");
-    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("16.7 L/lb");
+    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("1.79\u202flb");
+    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("16.7\u202fL/lb");
     applyUnits(doc, "metric");
-    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("812 g");
-    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("27.1 g/L");
+    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("812\u202fg");
+    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("27.1\u202fg/L");
   });
 
   it("carries both unit labels, so CSS can show the one for the current units", () => {

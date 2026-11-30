@@ -13,8 +13,16 @@ describe("chartGeometry", () => {
 
   it("rounds the axes out to whole steps around the data: 5 L across, 200 g up", () => {
     expect(g.domain).toEqual({ x: [20, 35], y: [400, 1600] });
-    expect(g.xTicks.map((t) => t.label)).toEqual(["20 L", "25 L", "30 L", "35 L"]);
-    expect(g.yTicks.map((t) => t.label)).toEqual(["400 g", "600 g", "800 g", "1000 g", "1200 g", "1400 g", "1600 g"]);
+    expect(g.xTicks.map((t) => t.label)).toEqual(["20\u202fL", "25\u202fL", "30\u202fL", "35\u202fL"]);
+    expect(g.yTicks.map((t) => t.label)).toEqual([
+      "400\u202fg",
+      "600\u202fg",
+      "800\u202fg",
+      "1\u202f000\u202fg",
+      "1\u202f200\u202fg",
+      "1\u202f400\u202fg",
+      "1\u202f600\u202fg",
+    ]);
   });
 
   it("maps the domain's corners onto the plot area's corners", () => {
@@ -44,7 +52,7 @@ describe("chartGeometry", () => {
         expect(y).toBeGreaterThanOrEqual(top - 0.05);
         expect(y).toBeLessThanOrEqual(height - bottom + 0.05);
       }
-      expect(ray.label).toBe(`${ray.rate} g/L`);
+      expect(ray.label).toBe(`${ray.rate}\u202fg/L`);
     }
     // 60 g/L leaves through the top (1600 g at 26.7 L); 15 g/L enters at 26.7 L (400 g) and leaves through the right
     // edge (525 g at 35 L); 10 g/L stays under 400 g up to 35 L, so it never enters the plot and is left out.
@@ -108,14 +116,21 @@ describe("chartGeometry, imperial", () => {
   ]);
 
   it("gives pound ticks every half pound inside the gram domain, placed at their weight in grams", () => {
-    expect(g.yTicksLb.map((t) => t.label)).toEqual(["1.0 lb", "1.5 lb", "2.0 lb", "2.5 lb", "3.0 lb", "3.5 lb"]);
+    expect(g.yTicksLb.map((t) => t.label)).toEqual([
+      "1.0\u202flb",
+      "1.5\u202flb",
+      "2.0\u202flb",
+      "2.5\u202flb",
+      "3.0\u202flb",
+      "3.5\u202flb",
+    ]);
     expect(g.yTicksLb[0]?.at).toBe(g.y(453.59237));
   });
 
   it("labels each grams-per-litre line in litres per pound too", () => {
     const sixty = g.rays.find((r) => r.rate === 60);
-    expect(sixty?.labelImperial).toBe("7.6 L/lb");
-    expect(g.rays.find((r) => r.rate === 15)?.labelImperial).toBe("30.2 L/lb");
+    expect(sixty?.labelImperial).toBe("7.6\u202fL/lb");
+    expect(g.rays.find((r) => r.rate === 15)?.labelImperial).toBe("30.2\u202fL/lb");
   });
 });
 
