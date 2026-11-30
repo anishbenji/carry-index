@@ -153,6 +153,30 @@ test("the back and ¾ drawings are not fetched on load or while scrolling, only 
   await expect.poll(() => fetched.includes(src)).toBe(true);
 });
 
+test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
+  await page.goto(LISTING);
+  await page.setViewportSize({ width: 320, height: 900 });
+  // No model has a capacity range today: put the longest likely one into a half-width cell's range text.
+  const spill = await page.evaluate(() => {
+    const cell = [...document.querySelectorAll<HTMLElement>(".card .specs > div")].find(
+      (div) => div.getClientRects().length > 0 && div.getBoundingClientRect().width < 160,
+    );
+    // A real range's own element (the longest weight range), so it keeps the classes the page gives a range.
+    const real = [...document.querySelectorAll<HTMLElement>(".specs dd .u-m")].find((el) =>
+      el.textContent?.includes("\u2013"),
+    );
+    const range = real?.cloneNode() as HTMLElement | undefined;
+    const dd = cell?.querySelector("dd");
+    if (!cell || !dd || !range) return null;
+    range.textContent = "1\u202f251\u20131\u202f831\u202fcu\u00a0in";
+    dd.replaceChildren(range);
+    const inner = cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight);
+    return range.getBoundingClientRect().right - inner;
+  });
+  expect(spill).not.toBeNull();
+  expect(spill ?? 1).toBeLessThanOrEqual(0.5);
+});
+
 test("a card's spec grid has two columns on a phone and no empty cell at any width", async ({ page }) => {
   await page.goto(LISTING);
   for (const width of [320, 375, 768, 1280]) {

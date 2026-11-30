@@ -47,8 +47,8 @@ export function formatRange(low: string, high: string, join = "\u2013"): string 
 function Both(props: { metric: string; imperial: string }) {
   return (
     <>
-      <span class="u-m nb">{props.metric}</span>
-      <span class="u-i nb">{props.imperial}</span>
+      <span class="u-m rng">{props.metric}</span>
+      <span class="u-i rng">{props.imperial}</span>
     </>
   );
 }

@@ -26,6 +26,7 @@ import {
   singleCurrency,
   sourceCreditName,
   sourceLinkName,
+  sourcePageNumbers,
   supportLine,
   ultraBuildCount,
   usedBy,
@@ -220,6 +221,23 @@ describe("reference groups", () => {
     ).toEqual([
       ["Makers' own pages", ["M", "O"]],
       ["Other sources", ["N"]],
+    ]);
+  });
+});
+
+describe("source page numbers", () => {
+  it("numbers a page once when two publishers cite the same URL, so no number stands for two pages", () => {
+    const u = (n: number) => `https://example.com/p${n}`;
+    const numbers = sourcePageNumbers([
+      { name: "A", url: u(1) },
+      { name: "A", url: u(2) },
+      { name: "B", url: u(1) },
+      { name: "B", url: u(3) },
+    ]);
+    expect([...numbers]).toEqual([
+      [u(1), 1],
+      [u(2), 2],
+      [u(3), 3],
     ]);
   });
 });

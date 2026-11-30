@@ -832,6 +832,14 @@ th[aria-sort="descending"] .sort-ind::after {
 .nb {
   white-space: nowrap;
 }
+/* A range stays on one line, except in a spec cell, where it may break after its dash: the no-break spaces inside
+   still keep each number with its unit, so a half-width cell on a phone never spills. */
+.rng {
+  white-space: nowrap;
+}
+.specs dd .rng {
+  white-space: normal;
+}
 .specs > .w2,
 .specs > .wide {
   flex-basis: 100%;

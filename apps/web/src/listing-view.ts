@@ -166,7 +166,8 @@ export function sourcePageNumbers(sources: readonly Pick<SourceRef, "name" | "ur
   const numbers = new Map<string, number>();
   for (const group of groupSources(sources)) {
     if (group.urls.length === 1) continue;
-    for (const url of group.urls) numbers.set(url, numbers.size + 1);
+    // A page two publishers both cite keeps the number it got first, so no number stands for two pages.
+    for (const url of group.urls) if (!numbers.has(url)) numbers.set(url, numbers.size + 1);
   }
   return numbers;
 }
