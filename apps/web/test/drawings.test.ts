@@ -506,8 +506,9 @@ describe("viewBoxSize", () => {
 });
 
 describe("loadDrawings", () => {
-  // One test per mapped bag, each loading that bag's approved list, so each runs within the per-test timeout on a busy
-  // machine. The build loads each bag on its own (loadDrawings), so together they cover the full list.
+  // One test per mapped bag, each loading only that bag's approved list, so each runs within the per-test timeout on a
+  // busy machine. The build itself loads every mapped bag in one call; the all-bags `files.size` checks further down
+  // stay the guard against two bags sharing a drawing code.
   it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
     "loads the front, side, back and ¾ views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, code }) => {
