@@ -307,3 +307,86 @@ describe("listing DOM island", () => {
     ).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
   });
 });
+
+describe("theme changes run no colour transition", () => {
+  const HTML = `<!DOCTYPE html><html lang="en" data-theme="light"><body>
+    <div data-controls="prefs" hidden><button type="button" data-theme-cycle>Theme</button></div>
+  </body></html>`;
+
+  /** A document with a window whose animation frames and system theme the test drives by hand. */
+  function framedDoc(stored: Record<string, string>) {
+    const doc = makeDoc(HTML);
+    const queued: FrameRequestCallback[] = [];
+    const system = new EventTarget();
+    const view = Object.assign(new EventTarget(), {
+      requestAnimationFrame: (cb: FrameRequestCallback) => queued.push(cb),
+      matchMedia: vi.fn(() => system),
+    });
+    Object.defineProperty(doc, "defaultView", { value: view });
+    const store = memoryStorage(stored);
+    initControls(doc, { storage: store });
+    return {
+      doc,
+      store,
+      view,
+      system,
+      held: () => doc.documentElement.classList.contains("theme-switching"),
+      frame: () => {
+        for (const cb of queued.splice(0)) cb(0);
+      },
+      press: () => doc.querySelector<HTMLButtonElement>("[data-theme-cycle]")?.click(),
+    };
+  }
+
+  it("holds the class from before the new theme applies until two frames later", () => {
+    const { doc, held, frame, press } = framedDoc({ [THEME_KEY]: "light" });
+    expect(held()).toBe(false);
+    const root = doc.documentElement;
+    const add = vi.spyOn(root.classList, "add").mockImplementationOnce((...names) => {
+      expect(root.dataset.theme).toBe("light");
+      root.className = names.join(" ");
+    });
+    press();
+    expect(add).toHaveBeenCalledWith("theme-switching");
+    expect(root.dataset.theme).toBe("dark");
+    expect(held()).toBe(true);
+    frame();
+    expect(held()).toBe(true);
+    frame();
+    expect(held()).toBe(false);
+  });
+
+  it("restarts the two frames when the theme changes again before they pass", () => {
+    const { held, frame, press } = framedDoc({ [THEME_KEY]: "light" });
+    press();
+    frame();
+    press();
+    frame();
+    expect(held()).toBe(true);
+    frame();
+    expect(held()).toBe(false);
+  });
+
+  it("does the same when the system theme changes", () => {
+    const { view, system, held, frame } = framedDoc({});
+    expect(view.matchMedia).toHaveBeenCalledWith("(prefers-color-scheme: dark)");
+    system.dispatchEvent(new Event("change"));
+    expect(held()).toBe(true);
+    frame();
+    frame();
+    expect(held()).toBe(false);
+  });
+
+  it("does the same when a page restored from the back-forward cache takes a theme chosen elsewhere", () => {
+    const { store, view, held, frame } = framedDoc({ [THEME_KEY]: "light" });
+    const restore = () => view.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    restore();
+    expect(held()).toBe(false);
+    store.setItem(THEME_KEY, "dark");
+    restore();
+    expect(held()).toBe(true);
+    frame();
+    frame();
+    expect(held()).toBe(false);
+  });
+});

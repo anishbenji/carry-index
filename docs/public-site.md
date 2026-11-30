@@ -409,7 +409,9 @@ contract shared with the v29 page templates:
   theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
   label in `[data-theme-label]` and says the new choice in the `role="status"` line `[data-theme-status]`; a page
   may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
-  with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
+  with `aria-pressed` state and `pageshow` bfcache sync, holds `:root.theme-switching` for two animation frames on
+  every theme change (the button, a restored page or, under Auto, the system) so the stylesheet runs no colour
+  transition while the colours swap (hover and press keep their fade), and loads the listing island only on
   pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first

@@ -218,3 +218,50 @@ test("spec values stay unclipped at 320 px with 200% text size", async ({ page, 
   );
   expect(clipped).toEqual([]);
 });
+
+/** The pressed unit's fill and the theme's `--ink` as the same kind of value, both read in the first frame after `act`. */
+const pressedFillAndInk = () =>
+  new Promise<{ fill: string; ink: string }>((resolve) => {
+    requestAnimationFrame(() => {
+      const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.color = "var(--ink)";
+      const ink = getComputedStyle(probe).color;
+      probe.remove();
+      resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });
+    });
+  });
+
+const held = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("theme-switching"));
+
+test("a theme change repaints the units switch at once, from the button or the system, and the fade stays", async ({
+  page,
+  colorScheme,
+}) => {
+  await page.goto(LISTING, { waitUntil: "load" });
+  const imperial = page.locator('.seg [data-units-set="imperial"]').first();
+  await imperial.click();
+  await expect(imperial).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(0, 0);
+  const fadeOf = () => imperial.evaluate((el) => getComputedStyle(el).transitionDuration);
+  await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
+
+  // Auto, Light, Dark and back to Auto.
+  for (const choice of ["Light", "Dark", "Auto"]) {
+    await page.locator("[data-theme-cycle]").evaluate((el: HTMLElement) => el.click());
+    const { fill, ink } = await page.evaluate(pressedFillAndInk);
+    await expect(page.locator("[data-theme-label]").first()).toHaveText(choice);
+    expect(fill, choice).toBe(ink);
+    await expect.poll(() => held(page)).toBe(false);
+  }
+
+  // Under Auto, the system switches over and back.
+  const own = colorScheme === "dark" ? "dark" : "light";
+  for (const scheme of [own === "dark" ? "light" : "dark", own] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const { fill, ink } = await page.evaluate(pressedFillAndInk);
+    expect(fill, `system ${scheme}`).toBe(ink);
+    await expect.poll(() => held(page)).toBe(false);
+  }
+  await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
+});
