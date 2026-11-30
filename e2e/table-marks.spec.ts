@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /** The listing's route (ADR-0023). */
@@ -25,4 +26,13 @@ test("the comparison table marks best and weakest with a visible glyph, and weak
       .first()
       .evaluate((el) => getComputedStyle(el).color);
   expect(await colourOf("td.worst")).not.toBe(await colourOf("th a"));
+});
+
+test("axe finds no WCAG 2.2 AA violation in the comparison table's section", async ({ page }) => {
+  await page.goto(LISTING);
+  const results = await new AxeBuilder({ page })
+    .include("#table")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"])
+    .analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
