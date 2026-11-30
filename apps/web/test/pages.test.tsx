@@ -280,7 +280,7 @@ describe("ListingPage", () => {
         "example.com · price checked 14 Nov 2026",
       ]);
       expect(first.querySelectorAll(".specs")).toHaveLength(2);
-      expect(text(first.querySelector(".bsw legend"))).toBe("2 builds of the Example Pack 30L");
+      expect(text(first.querySelector(".bsw legend"))).toBe("2 versions of the Example Pack 30L");
       // A single-build model has no build switch.
       expect(cards[1]?.querySelector(".bsw")).toBeNull();
     } finally {
@@ -430,10 +430,10 @@ describe("ListingPage", () => {
       const svg = root.querySelector("#map svg");
       expect(svg?.getAttribute("role")).toBe("img");
       expect(text(svg?.querySelector("desc"))).toBe(
-        "One mark per point, volume across and weight up, its shape and colour by build class as the legend below " +
+        "One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below " +
           "shows (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per " +
-          "litre. Builds of one model share a mark where their volume and weight match; the comparison table below " +
-          "lists every build.",
+          "litre. Versions of one model share a mark where their volume and weight match; the comparison table below " +
+          "lists every version.",
       );
       // A dot per build: circles, and squares for ultralight builds (shape as well as colour per class).
       expect(svg?.querySelectorAll(".dot")).toHaveLength(3);
@@ -609,13 +609,13 @@ describe("BagPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Example Pack 30L");
       expect(text(root.querySelector(".maker"))).toBe("Example Maker");
-      expect(text(root.querySelector(".hero .lede"))).toBe("2 builds · 812–1 234 g1.79–2.7 lb · 30 L");
+      expect(text(root.querySelector(".hero .lede"))).toBe("2 versions · 812–1 234 g1.79–2.7 lb · 30 L");
       expect([...root.querySelectorAll(".draw img")].map((img) => img.getAttribute("src"))).toEqual([
         DRAWING.front.src,
         DRAWING.side.src,
       ]);
-      expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Builds"]);
-      expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Build", "Weight", "Volume", "Fabric"]);
+      expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Versions"]);
+      expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Version", "Weight", "Volume", "Fabric"]);
       // Each build's own fabric style, as the listing names it, not only "UHMWPE".
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
         ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
@@ -970,7 +970,7 @@ describe("largestView", () => {
     if (!ultralight || !structured) throw new Error("fixture has two models");
     // One packable build: named, with a singular verb, after the other classes.
     expect(lede([ultralight, { ...structured, buildClass: "packable" }])).toBe(
-      "Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+      "Ultralight packs run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
         'The one packable build, Second Maker’s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
     // One packable build with a named collaborator: credits both makers (gate r3 P3).
@@ -1010,7 +1010,7 @@ describe("largestView", () => {
       expect(text(lede)).not.toMatch(/follows build type/);
       expect(text(lede)).not.toMatch(/occupy different ranges/);
       expect(text(lede)).toBe(
-        "Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+        "Ultralight packs run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
           "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight.",
       );
       // A card's spec grid shows one build, so one value, not a range.

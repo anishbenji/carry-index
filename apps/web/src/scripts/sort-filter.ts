@@ -162,7 +162,7 @@ export function formatListingStatus(
   shown: number,
   total: number,
   sortKey: BuildSortKey,
-  noun: "builds" | "packs" = "builds",
+  noun: "backpacks" | "packs" = "backpacks",
 ): string {
   if (shown === 0) return `No ${noun} match the selected filters.`;
   return `Showing ${shown} of ${total} ${noun}, ${SORT_LABELS[sortKey]}.`;

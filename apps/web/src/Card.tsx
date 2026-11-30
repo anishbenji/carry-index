@@ -627,7 +627,7 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
         )}
       </Show>
       <Show when={b.otherBuilds.length > 0}>
-        <p class="gl-k">Compared with its other builds</p>
+        <p class="gl-k">Compared with its other versions</p>
         <For each={b.otherBuilds}>
           {(other) => {
             // "About" before a difference and the conversion note follow the figures on screen: in metric whether
@@ -754,7 +754,7 @@ export function Card(props: {
       <Show when={multi}>
         <fieldset class="bsw">
           <legend>
-            {builds.length} builds<span class="sr-only"> of the {model.name}</span>
+            {builds.length} versions<span class="sr-only"> of the {model.name}</span>
           </legend>
           <For each={builds}>
             {(build, i) => (

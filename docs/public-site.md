@@ -122,7 +122,7 @@ table and weight range), volume, fabric class and listed styles (`shellFabrics`)
    sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page built from
    the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's
    rank by weight and by grams
-   per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
+   per litre ("Heaviest of the 18 versions listed"), and the weight difference to the model's other builds,
    comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
    as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each
    model's sourcing line. Never read: `migration`, `legacy`,

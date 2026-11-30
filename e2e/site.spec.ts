@@ -204,25 +204,25 @@ test("a bag page with several builds tables them, each by its fabric style, and 
 }) => {
   await page.goto(MULTI_BUILD_BAG);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator(".hero .lede")).toContainText("3 builds");
+  await expect(page.locator(".hero .lede")).toContainText("3 versions");
   await expect(page.locator("tbody tr")).toHaveCount(3);
-  await expect(page.locator("thead th")).toHaveText(["Build", "Weight", "Volume", "Fabric"]);
+  await expect(page.locator("thead th")).toHaveText(["Version", "Weight", "Volume", "Fabric"]);
   // Each row names the build's own style, as the listing does, never only "UHMWPE". The check runs here and
   // asserts a boolean, so a failure in public CI logs never prints the rendered catalogue text.
   const fabrics = await page.locator("tbody td:last-child").allTextContents();
   expect(
     fabrics.length > 0 && fabrics.every((cell) => cell.startsWith("ULTRA ")),
-    "every Builds row names its ULTRA style",
+    "every Versions row names its ULTRA style",
   ).toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });
 
-test("a one-build bag page has no Builds table: the summary line and spec sheet carry its figures", async ({
+test("a one-version bag page has no Versions table: the summary line and spec sheet carry its figures", async ({
   page,
 }) => {
   await page.goto(ONE_BUILD_BAG);
-  await expect(page.locator(".hero .lede")).toContainText("1 build");
+  await expect(page.locator(".hero .lede")).toContainText("1 version");
   await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
   await expect(page.locator("table")).toHaveCount(0);
   const fabric = await page.locator(".specs dt:text-is('Fabric') + dd").textContent();

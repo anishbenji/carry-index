@@ -273,7 +273,7 @@ describe("the chart", () => {
         ["lg c-structured", "Structured"],
         ["lg c-ultralight", "Ultralight"],
       ]);
-      expect(text(root.querySelector("#map desc"))).toContain("its shape and colour by build class");
+      expect(text(root.querySelector("#map desc"))).toContain("its shape and colour by kind of pack");
     });
   });
 });
@@ -314,7 +314,7 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
-        "Compared with its other builds",
+        "Compared with its other versions",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
         "About the same weight as Example Pack 30L Old (812 g, converted from the maker’s pounds)",
       ]);
@@ -324,8 +324,8 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
-        "Heaviest of the 2 builds listed",
-        "Compared with its other builds",
+        "Heaviest of the 2 versions listed",
+        "Compared with its other versions",
         "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
       ]);
     });
@@ -523,7 +523,7 @@ describe("a single-build card with missing fields", () => {
       expect(c?.querySelector(".specs div:nth-child(2) dd .unv")?.closest(".u-m")).toBeNull();
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
         "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
-        "Lightest of the 2 builds listed",
+        "Lightest of the 2 versions listed",
       ]);
       expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
       // No drawing: no views switch.

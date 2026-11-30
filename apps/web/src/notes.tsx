@@ -171,10 +171,10 @@ export function ContentPageView(props: { page: ContentPage }) {
         <div class="notes">
           <h1>About Carry Journal</h1>
           <p class="lede">
-            Carry Journal is a catalogue of backpacks, with each build's weight, capacity and main fabric.
+            Carry Journal is a catalogue of backpacks, with each version's weight, capacity and main fabric.
           </p>
           <p>
-            The <a href={LISTING_PATH}>backpack listing</a> shows every build; the{" "}
+            The <a href={LISTING_PATH}>backpack listing</a> shows every version; the{" "}
             <a href={FABRICS_PATH}>fabric notes</a> explain the materials, and <a href={SOURCES_PATH}>sources</a> lists
             the makers and the references behind the notes.
           </p>

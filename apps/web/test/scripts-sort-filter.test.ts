@@ -131,9 +131,9 @@ describe("filtering and distinctOptions", () => {
   });
 
   it("formats clear screen-reader status messages", () => {
-    expect(formatListingStatus(5, 5, "weight-asc")).toBe("Showing 5 of 5 builds, lightest first.");
-    expect(formatListingStatus(1, 5, "maker-asc")).toBe("Showing 1 of 5 builds, maker A to Z.");
-    expect(formatListingStatus(0, 5, "weight-asc")).toBe("No builds match the selected filters.");
+    expect(formatListingStatus(5, 5, "weight-asc")).toBe("Showing 5 of 5 backpacks, lightest first.");
+    expect(formatListingStatus(1, 5, "maker-asc")).toBe("Showing 1 of 5 backpacks, maker A to Z.");
+    expect(formatListingStatus(0, 5, "weight-asc")).toBe("No backpacks match the selected filters.");
   });
 
   it("counts packs when the cards are one per model (data-model)", () => {
