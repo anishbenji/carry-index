@@ -635,3 +635,11 @@ test("Shift+Tab back through a scrolling site nav never hides the focused link u
     }
   }
 });
+
+test("printed, the chart fits the page instead of keeping its screen minimum width", async ({ page }) => {
+  await page.goto(LISTING);
+  await page.emulateMedia({ media: "print" });
+  expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("0px");
+  await page.emulateMedia({ media: "screen" });
+  expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("860px");
+});

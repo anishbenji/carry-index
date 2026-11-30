@@ -750,10 +750,10 @@ export function ListingPage(props: {
           In the Weight, <span class="u-m">g/L</span>
           <span class="u-i">L/lb</span>
           {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest. On a phone
-          the table scrolls sideways and the model column stays put.
+          the table scrolls both ways, and its header row and model column stay in view.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
-        <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls sideways">
+        <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls both ways">
           <ComparisonTable models={models} priced={currency !== null} />
         </section>
       </section>

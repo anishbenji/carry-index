@@ -331,6 +331,12 @@ tbody tr[hidden] {
   min-width: 860px;
   height: auto;
 }
+/* On paper there is no scrolling: the chart fits the page width instead. */
+@media print {
+  .chart {
+    min-width: 0;
+  }
+}
 .chart .grid {
   stroke: var(--line-faint);
 }
