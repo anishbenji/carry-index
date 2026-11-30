@@ -66,7 +66,7 @@ describe("the hero", () => {
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
         ["#map", "Chart"],
-        ["#packs", "Sort & filter"],
+        ["#packs", "Spec sheets & drawings"],
         ["#table", "Comparison table"],
         ["#about", "References"],
         ["#bag-example-pack-30l", expect.any(String)],

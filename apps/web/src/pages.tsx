@@ -98,8 +98,10 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
           </nav>
           <PrefsControls units={props.units === true} />
         </header>
-        {/* Not a Tab stop (tabindex -1): it takes focus from the skip link, from script or from a click inside it. */}
-        <main id="main" tabindex="-1">
+        <main>
+          {/* Where the skip link lands: focusable but not a Tab stop. On <main> itself, tabindex would let a click
+              on any text inside take focus and send the next Tab back to the top. */}
+          <div id="main" class="skip-target" tabindex="-1" />
           {props.children}
         </main>
       </div>
@@ -511,10 +513,10 @@ function ClassRange(props: { label: string; range: readonly [number, number] | u
   );
 }
 
-/** The listing's sections the jump nav links to, in page order. The sort and filter controls head the cards. */
+/** The listing's sections the jump nav links to, in page order. */
 const SECTIONS = [
   { label: "Chart", href: "#map" },
-  { label: "Sort & filter", href: "#packs" },
+  { label: "Spec sheets & drawings", href: "#packs" },
   { label: "Comparison table", href: "#table" },
   { label: "References", href: "#about" },
 ] as const;

@@ -94,9 +94,10 @@ select:focus-visible,
   outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
-/* main takes focus only as the skip link's landing point; the scroll shows where focus went, so no ring. */
-main:focus {
-  outline: none;
+/* The skip link's landing point, an empty line at the top of main that takes no room: its ring shows where focus
+   went. `:focus`, not `:focus-visible`, so every browser draws it after following the link. */
+.skip-target:focus {
+  outline: 2px solid var(--signal);
 }
 
 /* The sheet: a bordered page with a hairline inside its edge, like a drawing sheet. */

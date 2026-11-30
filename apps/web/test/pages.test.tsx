@@ -48,7 +48,7 @@ describe("SiteLayout", () => {
     expect(navCurrent("/bags/example-pack-30l", "/uhmwpe-backpacks")).toBeUndefined();
   });
 
-  it("starts with a skip link to the main landmark, which can take focus", () => {
+  it("starts with a skip link to a focus target at the start of the main landmark", () => {
     const { root, done } = mount(() => (
       <SiteLayout>
         <p>content</p>
@@ -61,7 +61,10 @@ describe("SiteLayout", () => {
         "#main",
         "Skip to content",
       ]);
-      expect(root.querySelector("main#main")?.getAttribute("tabindex")).toBe("-1");
+      const target = root.querySelector("main > :first-child");
+      expect([target?.id, target?.getAttribute("tabindex")]).toEqual(["main", "-1"]);
+      // The landmark itself is not focusable: a click on text inside it must not move the tab position.
+      expect(root.querySelector("main")?.hasAttribute("tabindex")).toBe(false);
     } finally {
       done();
     }
