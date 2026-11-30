@@ -129,16 +129,18 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
     await open(page, LISTING, theme);
     const canvas = await style(page.locator("body"), "background-color");
     const canvasText = await systemColour(page, "CanvasText");
-    // Every mark and line against the page the contrast theme paints, whichever site theme is chosen.
+    // Every shown mark and line against the page the contrast theme paints, whichever site theme is chosen. The page
+    // loads in metric; the chart keeps the hidden imperial text (`.u-i`) drawn at opacity 0 for the unit switch's
+    // crossfade, so skip `.u-i` here.
     const painted: [string, string][] = [
       [".chart .ax", "stroke"],
       [".chart .ray", "stroke"],
       [".chart .grid", "stroke"],
       [".chart .leader", "stroke"],
       [".chart .lbl", "fill"],
-      [".chart .tick", "fill"],
-      [".chart .ray-l", "fill"],
-      [".chart .axis", "fill"],
+      [".chart .tick:not(.u-i)", "fill"],
+      [".chart .ray-l:not(.u-i)", "fill"],
+      [".chart .axis:not(.u-i)", "fill"],
       [".chart .vbar.c-structured", "stroke"],
       [".chart .vbar.c-ultralight", "stroke"],
       [".chart .dot.c-structured", "fill"],
@@ -146,7 +148,12 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
       [".chart .dot.c-packable", "stroke"],
     ];
     // Text reads at 4.5:1 (WCAG 1.4.3); graphical marks at 3:1 (1.4.11).
-    const text = new Set([".chart .lbl", ".chart .tick", ".chart .ray-l", ".chart .axis"]);
+    const text = new Set([
+      ".chart .lbl",
+      ".chart .tick:not(.u-i)",
+      ".chart .ray-l:not(.u-i)",
+      ".chart .axis:not(.u-i)",
+    ]);
     for (const [selector, property] of painted) {
       // Every match, not the first: a secondary build's dot (`dot-2`) is drawn fainter than its model's first.
       const marks = await page.locator(selector).evaluateAll(

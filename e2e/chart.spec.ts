@@ -160,7 +160,9 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
     expect(contrast(painted, channels(ray.background)), `${ray.rate} g/L as painted`).toBeGreaterThanOrEqual(3);
   }
   const contrasts = await textContrasts(page);
-  expect(contrasts.filter((t) => t.ray)).toHaveLength(20);
+  // Both units' line labels are drawn (one fades in as the other fades out): one per line in each unit, metric's ten
+  // and imperial's nine on this listing.
+  expect(contrasts.filter((t) => t.ray)).toHaveLength(19);
   for (const t of contrasts) expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
   // Model labels carry a halo in the chart's background colour, painted under the ink, so a ray crossing a label
   // meets the halo, not the letters.
@@ -232,4 +234,161 @@ test("the chart draws one dot per point of each model: no small dot over another
   for (const dot of dots) expect(dot.model).toMatch(/^[a-z0-9-]+$/);
   const perModel = dots.map((d) => `${d.model} ${d.centre}`);
   expect(new Set(perModel).size).toBe(perModel.length);
+});
+
+/** The viewBox angle of each slot's line in each unit as the build set it, and the line as the browser draws it. */
+const slotLines = (page: Page) =>
+  page.locator(".chart").evaluate((svg) => {
+    const ctm = (svg as SVGSVGElement).getScreenCTM();
+    if (!ctm) throw new Error("the chart has no screen matrix");
+    const inverse = ctm.inverse();
+    const toViewBox = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(inverse);
+    return [...svg.querySelectorAll<SVGGElement>("g[class^='r']")].map((g) => {
+      const line = g.querySelector("line.ray") as SVGLineElement;
+      const at = /translate\(([-\d.]+)[ ,]([-\d.]+)\)/.exec(line.parentElement?.getAttribute("transform") ?? "");
+      const origin = { x: Number(at?.[1]), y: Number(at?.[2]) };
+      const length = Number(line.getAttribute("x2"));
+      const style = getComputedStyle(g);
+      const angle = (name: string) => Number.parseFloat(style.getPropertyValue(name));
+      // The line runs up and to the right from the origin, so its far end is its box's top-right corner.
+      const box = line.getBoundingClientRect();
+      const far = toViewBox(box.right, box.top);
+      const near = toViewBox(box.left, box.bottom);
+      return {
+        slot: g.getAttribute("class") ?? "",
+        origin,
+        length,
+        metric: angle("--a-m"),
+        imperial: angle("--a-i"),
+        near: { x: near.x, y: near.y },
+        far: { x: far.x, y: far.y },
+        drawn: (Math.atan2(far.y - origin.y, far.x - origin.x) * 180) / Math.PI,
+        opacity: Number(getComputedStyle(line).opacity),
+      };
+    });
+  });
+
+/** The line labels a reader sees: those at full opacity, in drawing order. */
+const visibleRayLabels = (page: Page) =>
+  page
+    .locator(".chart text.ray-l")
+    .evaluateAll((texts) =>
+      texts.filter((t) => getComputedStyle(t).opacity === "1").map((t) => t.textContent?.trim() ?? ""),
+    );
+
+const settle = (page: Page) =>
+  page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+
+/** Each slot's line drawn from the build's origin, at the build's angle for `unit`, to the build's length. */
+async function expectLinesIn(page: Page, unit: "metric" | "imperial"): Promise<void> {
+  const lines = await slotLines(page);
+  expect(lines.length).toBeGreaterThanOrEqual(5);
+  for (const line of lines) {
+    const angle = line[unit];
+    const radians = (angle * Math.PI) / 180;
+    const end = {
+      x: line.origin.x + line.length * Math.cos(radians),
+      y: line.origin.y + line.length * Math.sin(radians),
+    };
+    // The box includes the stroke's half-width (well under 2 viewBox units at any of the projects' sizes).
+    expect(Math.abs(line.near.x - line.origin.x), `${line.slot} start x`).toBeLessThan(2);
+    expect(Math.abs(line.near.y - line.origin.y), `${line.slot} start y`).toBeLessThan(2);
+    expect(Math.abs(line.far.x - end.x), `${line.slot} end x`).toBeLessThan(2);
+    expect(Math.abs(line.far.y - end.y), `${line.slot} end y`).toBeLessThan(2);
+    const hidden = line.slot.split(" ").includes(unit === "metric" ? "no-m" : "no-i");
+    expect(line.opacity === 0, `${line.slot} hidden in ${unit}`).toBe(hidden);
+  }
+  const labels = await visibleRayLabels(page);
+  expect(labels.length).toBeGreaterThanOrEqual(5);
+  for (const label of labels) {
+    if (unit === "metric") {
+      expect(label).toMatch(/^\d+\u202fg\/L$/);
+      expect(Number.parseInt(label, 10) % 5, label).toBe(0);
+    } else expect(label).toMatch(/^\d+\u202fL\/lb$/);
+  }
+}
+
+test("pressing Imperial turns each line to its round L/lb rate and Metric turns it back (F-3, F-4)", async ({
+  page,
+}) => {
+  await page.goto(LISTING);
+  await expectLinesIn(page, "metric");
+  expect(await visibleRayLabels(page)).toEqual([
+    "60\u202fg/L",
+    "55\u202fg/L",
+    "50\u202fg/L",
+    "45\u202fg/L",
+    "40\u202fg/L",
+    "35\u202fg/L",
+    "30\u202fg/L",
+    "25\u202fg/L",
+    "20\u202fg/L",
+    "15\u202fg/L",
+  ]);
+  await page.locator('[data-units-set="imperial"]').click();
+  await settle(page);
+  await expectLinesIn(page, "imperial");
+  expect(await visibleRayLabels(page)).toEqual([
+    "7\u202fL/lb",
+    "8\u202fL/lb",
+    "9\u202fL/lb",
+    "10\u202fL/lb",
+    "11\u202fL/lb",
+    "12\u202fL/lb",
+    "15\u202fL/lb",
+    "20\u202fL/lb",
+    "30\u202fL/lb",
+  ]);
+  await page.locator('[data-units-set="metric"]').click();
+  await settle(page);
+  await expectLinesIn(page, "metric");
+});
+
+test("halfway through the switch each line sits between its two rates", async ({ page }) => {
+  await page.goto(LISTING);
+  await page.locator('[data-units-set="imperial"]').click();
+  // Hold every running transition at 260 ms, half of the lines' 520 ms, instead of waiting on the clock.
+  const held = await page.evaluate(() => {
+    const running = document.getAnimations();
+    for (const animation of running) {
+      animation.pause();
+      animation.currentTime = 260;
+    }
+    return running.length;
+  });
+  expect(held).toBeGreaterThan(0);
+  const lines = await slotLines(page);
+  let moving = 0;
+  for (const line of lines) {
+    const [low, high] = [Math.min(line.metric, line.imperial), Math.max(line.metric, line.imperial)];
+    if (high - low < 0.5) continue;
+    moving++;
+    expect(line.drawn, line.slot).toBeGreaterThan(low + 0.1);
+    expect(line.drawn, line.slot).toBeLessThan(high - 0.1);
+  }
+  expect(moving).toBeGreaterThanOrEqual(5);
+  // At the midpoint the outgoing labels have faded out and the incoming ones have not started: none shows.
+  expect(await visibleRayLabels(page)).toEqual([]);
+});
+
+test("with reduced motion the switch is instant", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(LISTING);
+  await page.locator('[data-units-set="imperial"]').click();
+  const chartAnimations = await page.evaluate(
+    () => document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart")).length,
+  );
+  expect(chartAnimations).toBe(0);
+  await expectLinesIn(page, "imperial");
+});
+
+test("a page loaded in imperial draws the lines in place, with no transition", async ({ page }) => {
+  await page.goto(LISTING);
+  await page.locator('[data-units-set="imperial"]').click();
+  await page.reload();
+  const chartAnimations = await page.evaluate(
+    () => document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart")).length,
+  );
+  expect(chartAnimations).toBe(0);
+  await expectLinesIn(page, "imperial");
 });

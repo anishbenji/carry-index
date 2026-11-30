@@ -253,6 +253,18 @@ tbody tr[hidden] {
   stroke-width: 1.25;
   stroke-dasharray: 6 5;
   opacity: var(--ray-opacity);
+  /* Each line slot is drawn flat from the data origin and turned to its rate in the unit showing; the angles
+     (`--a-m`, `--a-i`) are written per slot by the build (`chartSlotCss` in src/chart.ts). An SVG element's
+     transform origin is its own coordinate system's origin, which the line's group puts at the data origin. */
+  transform: rotate(var(--a-m));
+}
+:root[data-units="imperial"] .chart .ray {
+  transform: rotate(var(--a-i));
+}
+/* A slot with no line in the unit showing (metric has ten, imperial nine) fades out where it sits. */
+:root:not([data-units="imperial"]) .chart .no-m .ray,
+:root[data-units="imperial"] .chart .no-i .ray {
+  opacity: 0;
 }
 .chart text {
   fill: var(--ink-soft);
@@ -1023,5 +1035,36 @@ ul.refs {
   }
   .lg::before {
     forced-color-adjust: none;
+  }
+}
+/* The chart keeps both unit systems drawn and fades between them (v29's ticks, axis label and line labels), over
+   `bag.css`'s rule that shows one: it is imported first, so these rules, of the same specificity, win. */
+:root .chart .u-m,
+:root .chart .u-i {
+  display: inline;
+}
+:root[data-units="imperial"] .chart .u-m,
+:root:not([data-units="imperial"]) .chart .u-i {
+  opacity: 0;
+}
+/* The unit switch moves the chart as v29 does: each line turns about the origin to its new rate over 520 ms, its
+   outgoing label fades over the first half and the incoming one over the second, and the weight ticks crossfade over
+   0.45 s. A transition never runs on the first style, so a page loaded in imperial draws straight in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .chart .u-m,
+  .chart .u-i {
+    transition: opacity 450ms ease-in-out;
+  }
+  .chart .ray {
+    transition:
+      transform 520ms ease-in-out,
+      opacity 520ms ease-in-out;
+  }
+  .chart .ray-l {
+    transition: opacity 260ms ease-in-out;
+  }
+  :root:not([data-units="imperial"]) .chart .ray-l.u-m,
+  :root[data-units="imperial"] .chart .ray-l.u-i {
+    transition-delay: 260ms;
   }
 }

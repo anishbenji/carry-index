@@ -312,14 +312,23 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    // The listing sheet carries the build switch rules the build writes (src/build-switch.ts) and the drawings' base
-    // alignment rules (build/drawings.ts).
+    // The listing sheet carries the build switch rules the build writes (src/build-switch.ts), the drawings' base
+    // alignment rules (build/drawings.ts) and, after them, one angle rule for each of the chart's line slots
+    // (src/chart.ts).
     const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
-    const inlined = `<style>${listingStylesheet(listingSheet.source, drawingRules)}</style>`;
-    expect(sources.get("uhmwpe-backpacks.html")).toContain(inlined);
+    const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
+    const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
+    const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
+    const head = listingStylesheet(listingSheet.source, drawingRules);
+    expect(inlined.startsWith(head)).toBe(true);
+    const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
+    expect(slots.length).toBeGreaterThanOrEqual(5);
+    for (const slot of slots)
+      expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--a-i:-[\\d.]+deg\\}`));
+    expect(inlined.slice(head.length).trim().split("\n")).toHaveLength(slots.length);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
-    expect(sources.get(bag)).toContain(inlined);
+    expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
     }
@@ -378,13 +387,21 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
     const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
-    // Both sheets carry the drawings' base alignment rules; only the listing's takes the build switch rules.
+    // Both sheets carry the drawings' base alignment rules; only the listing's takes the build switch rules and, after
+    // them, the chart's line slot angles (src/chart.ts), which the bag pages never draw.
     const bagInlined = bagStylesheet(bagSheet.source, drawingRules);
     expect(bagInlined).toBe(`${bagSheet.source}\n${drawingRules}`);
-    const listingInlined = listingStylesheet(listingSheet.source, drawingRules);
+    const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
+    const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
+    const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
+    const head = listingStylesheet(listingSheet.source, drawingRules);
+    expect(listingInlined.startsWith(head)).toBe(true);
+    const slotRules = listingInlined.slice(head.length).trim().split("\n");
+    expect(slotRules.length).toBeGreaterThanOrEqual(5);
+    for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--a-i:-[\d.]+deg\}$/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${bagInlined}</style>`);
-    expect(sources.get("uhmwpe-backpacks.html")).toContain(`<style>${listingInlined}</style>`);
+    expect(sources.get(bag)).not.toContain("--a-m:");
     // Not in the served folder: a build artefact for the size rows only.
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "listing.css", "notes.css", "shared.css"]);

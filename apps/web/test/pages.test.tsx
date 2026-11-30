@@ -404,23 +404,38 @@ describe("ListingPage", () => {
     try {
       const svg = root.querySelector("#map svg");
       const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
-      // The synthetic data's plot (20 to 35 L, 600 to 1400 g) is crossed by every line from 60 down to 20 g/L.
+      // The synthetic data's plot (20 to 35 L, 600 to 1400 g) is crossed by every metric line from 60 down to 20 g/L
+      // and every imperial line from 7 to 20 L/lb; 30 L/lb (15.1 g/L) stays under it, so slot 8 has no imperial line
+      // (`no-i`), and neither unit's tenth line crosses it, so slot 9 is left out. Each slot keeps its metric colour.
       expect(groups.map((g) => g.getAttribute("class"))).toEqual([
-        "r60",
-        "r55",
-        "r50",
-        "r45",
-        "r40",
-        "r35",
-        "r30",
-        "r25",
-        "r20",
+        "r60 s0",
+        "r55 s1",
+        "r50 s2",
+        "r45 s3",
+        "r40 s4",
+        "r35 s5",
+        "r30 s6",
+        "r25 s7",
+        "r20 s8 no-i",
       ]);
       for (const g of groups) {
         expect(g.querySelectorAll("line.ray")).toHaveLength(1);
+        // One long line from the data origin, clipped to the plot; the stylesheet turns it to its angle.
+        expect(g.querySelector("line.ray")?.parentElement?.getAttribute("clip-path")).toBe("url(#chartPlot)");
         expect(g.querySelectorAll("text.ray-l.u-m")).toHaveLength(1);
-        expect(g.querySelectorAll("text.ray-l.u-i")).toHaveLength(1);
+        expect(g.querySelectorAll("text.ray-l.u-i")).toHaveLength(g.classList.contains("no-i") ? 0 : 1);
       }
+      expect([...(svg?.querySelectorAll("text.ray-l.u-i") ?? [])].map((t) => t.textContent)).toEqual([
+        "7\u202fL/lb",
+        "8\u202fL/lb",
+        "9\u202fL/lb",
+        "10\u202fL/lb",
+        "11\u202fL/lb",
+        "12\u202fL/lb",
+        "15\u202fL/lb",
+        "20\u202fL/lb",
+      ]);
+      expect(svg?.querySelector("clipPath#chartPlot rect")).not.toBeNull();
       expect(svg?.querySelector("rect.frame")).toBeNull();
       expect(svg?.querySelectorAll("line.ax")).toHaveLength(2);
       // Example Pack 30L has two builds at 30 L: one bar behind its dots, and its heavier build's dot is the small one.
