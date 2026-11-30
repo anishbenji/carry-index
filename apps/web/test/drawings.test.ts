@@ -624,7 +624,8 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     // dropped or misassigned set fails here even when every file is still emitted. Tiny synthetic files keep it fast.
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files } = loadDrawings(repo, approvals(repo));
+      // The synthetic files have their own viewBox, so the real body boxes do not apply: no boxes, no scaled views.
+      const { sets, files } = loadDrawings(repo, approvals(repo), {}, {});
       expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
       for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
         const set = sets[mapped];
