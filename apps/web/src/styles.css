@@ -350,3 +350,8 @@ thead th {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* The skip link keeps its padding and border while hidden unless they are removed here: 1px, as `.sr-only`. */
+.skip:not(:focus) {
+  padding: 0;
+  border: 0;
+}
