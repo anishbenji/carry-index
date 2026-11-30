@@ -138,7 +138,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       # Only after the gate step succeeds (site audit P-2): read-only GETs of every page on carryjournal.com, asking
       # for Brotli and for gzip, each held to its size row's budget; fails on a page over budget, uncompressed, not 200
-      # or unreachable. No token, no rollback: a red run only. 5 s per request, so it ends well inside 4 minutes.
+      # or unreachable. No token, no rollback: a red run only. LIVE_CONCURRENCY (4) requests run at
+      # once, each limited to LIVE_REQUEST_TIMEOUT_MS (4 s); a test holds the worst case inside this step's 4 minutes.
       - name: Live size check (every page as the edge serves it, against its size budget)
         timeout-minutes: 4
         run: node packages/checks/src/cli/live-size.ts

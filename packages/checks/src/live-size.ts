@@ -75,20 +75,47 @@ export function liveTargets(pkg: unknown): { targets: LiveTarget[]; problems: st
   return { targets, problems };
 }
 
-/**
- * Fetches every target from `origin`, one request at a time, and holds each to its budget. Every target is checked
- * even after one fails, so a red run lists every page that is over or broken. Fails without fetching anything when
- * the rows have a problem.
- */
-/**
- * Each live request's time limit. The check runs the page rows one at a time, so rows x this limit must stay inside
- * the workflow step's own limit, or a slow site gets the step killed before it names a page (a test holds this).
- */
+/** Each live request's time limit. */
 export const LIVE_REQUEST_TIMEOUT_MS = 4000;
 
 /**
- * Fetches every page row from `origin` and judges it against its budget. `onLine` hears each line as soon as it is
- * known, so a run that is killed part-way still shows the pages it reached.
+ * How many live requests run at once. ceil(page rows / this) x the request limit must stay inside the workflow step's
+ * own limit, or a slow site gets the step killed before it names a page (a test holds this).
+ */
+export const LIVE_CONCURRENCY = 4;
+
+/** Fetches one target and judges the reply against its budget. */
+async function checkTarget(
+  { path, encoding, limit }: LiveTarget,
+  origin: string,
+  fetch: RawFetch,
+): Promise<{ ok: boolean; line: string }> {
+  const where = `live size: ${path} ${encoding}`;
+  const fail = (why: string) => ({ ok: false, line: `${where}: FAIL (${why}), limit ${limit} B` });
+  let reply: RawResponse;
+  try {
+    reply = await fetch(`${origin}${path}`, encoding);
+  } catch (error) {
+    return fail(`request failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (reply.status !== 200) return fail(`HTTP ${reply.status}, expected 200`);
+  const measured = `${where}: ${reply.bytes} B, limit ${limit} B`;
+  const problem =
+    reply.contentEncoding === undefined
+      ? "served uncompressed, no content-encoding; the edge's compression rule did not apply"
+      : reply.contentEncoding !== encoding
+        ? `served as ${reply.contentEncoding}, asked for ${encoding}`
+        : reply.bytes > limit
+          ? "over budget"
+          : undefined;
+  return { ok: problem === undefined, line: `${measured}: ${problem === undefined ? "pass" : `FAIL (${problem})`}` };
+}
+
+/**
+ * Fetches every page row from `origin`, `LIVE_CONCURRENCY` at a time, and holds each to its budget. Every target is
+ * checked even after one fails, so a red run lists every page that is over or broken. Lines come in row order, and
+ * `onLine` hears each as soon as it and every line before it are known, so a run that is killed part-way still shows
+ * the pages it reached. Fails without fetching anything when the rows have a problem.
  */
 export async function evaluateLiveSizes(
   pkg: unknown,
@@ -101,44 +128,24 @@ export async function evaluateLiveSizes(
     for (const problem of problems) onLine(problem);
     return { ok: false, lines: problems };
   }
-  const collected: string[] = [];
-  const lines = {
-    push(line: string): void {
-      collected.push(line);
-      onLine(line);
-    },
-  };
+  const known: (string | undefined)[] = [];
+  const lines: string[] = [];
   let ok = true;
-  for (const { path, encoding, limit } of targets) {
-    const where = `live size: ${path} ${encoding}`;
-    let reply: RawResponse;
-    try {
-      reply = await fetch(`${origin}${path}`, encoding);
-    } catch (error) {
-      ok = false;
-      lines.push(
-        `${where}: FAIL (request failed: ${error instanceof Error ? error.message : String(error)}), limit ${limit} B`,
-      );
-      continue;
+  // One iterator shared by every worker, so each target is taken once.
+  const queue = targets.entries();
+  const worker = async (): Promise<void> => {
+    for (const [index, target] of queue) {
+      const result = await checkTarget(target, origin, fetch);
+      if (!result.ok) ok = false;
+      known[index] = result.line;
+      for (let line = known[lines.length]; line !== undefined; line = known[lines.length]) {
+        lines.push(line);
+        onLine(line);
+      }
     }
-    if (reply.status !== 200) {
-      ok = false;
-      lines.push(`${where}: FAIL (HTTP ${reply.status}, expected 200), limit ${limit} B`);
-      continue;
-    }
-    const measured = `${where}: ${reply.bytes} B, limit ${limit} B`;
-    const problem =
-      reply.contentEncoding === undefined
-        ? "served uncompressed, no content-encoding; the edge's compression rule did not apply"
-        : reply.contentEncoding !== encoding
-          ? `served as ${reply.contentEncoding}, asked for ${encoding}`
-          : reply.bytes > limit
-            ? "over budget"
-            : undefined;
-    if (problem !== undefined) ok = false;
-    lines.push(`${measured}: ${problem === undefined ? "pass" : `FAIL (${problem})`}`);
-  }
-  return { ok, lines: collected };
+  };
+  await Promise.all(Array.from({ length: LIVE_CONCURRENCY }, worker));
+  return { ok, lines };
 }
 
 /** Starts a timer and returns its cancel; a seam so tests can fire a deadline without waiting for it. */
@@ -155,9 +162,14 @@ const MAX_BODY_BYTES = 5_000_000;
 /**
  * A `RawFetch` over Node's own HTTP client, which neither decodes the body nor follows redirects, so the bytes it
  * counts are the bytes the edge sent. It sends `Accept-Encoding` with the one encoding asked for. A reply that has not
- * finished within `timeoutMs` of the request is abandoned and the promise rejects.
+ * finished within `timeoutMs` of the request is abandoned and the promise rejects, as does one whose body passes
+ * `maxBytes`.
  */
-export function rawFetch(timeoutMs: number, setTimer: SetTimer = realTimer): RawFetch {
+export function rawFetch(
+  timeoutMs: number,
+  setTimer: SetTimer = realTimer,
+  maxBytes: number = MAX_BODY_BYTES,
+): RawFetch {
   return (url, encoding) =>
     new Promise<RawResponse>((resolve, reject) => {
       const send = url.startsWith("http:") ? httpRequest : httpsRequest;
@@ -168,7 +180,12 @@ export function rawFetch(timeoutMs: number, setTimer: SetTimer = realTimer): Raw
           let bytes = 0;
           res.on("data", (chunk: Buffer) => {
             bytes += chunk.length;
-            if (bytes > MAX_BODY_BYTES) req.destroy(new Error(`the reply is over ${MAX_BODY_BYTES} B`));
+            if (bytes <= maxBytes) return;
+            const large = new Error(`the reply is over ${maxBytes} B`);
+            cancel();
+            // Rejects first, as the deadline does below.
+            reject(large);
+            req.destroy(large);
           });
           res.on("end", () => {
             cancel();

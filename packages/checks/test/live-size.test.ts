@@ -6,7 +6,13 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LiveEncoding, RawFetch, RawResponse } from "../src/live-size.ts";
-import { evaluateLiveSizes, LIVE_REQUEST_TIMEOUT_MS, liveTargets, rawFetch } from "../src/live-size.ts";
+import {
+  evaluateLiveSizes,
+  LIVE_CONCURRENCY,
+  LIVE_REQUEST_TIMEOUT_MS,
+  liveTargets,
+  rawFetch,
+} from "../src/live-size.ts";
 
 const ORIGIN = "https://www.example.com";
 
@@ -155,6 +161,36 @@ describe("evaluateLiveSizes", () => {
     ]);
   });
 
+  it("keeps the set number of requests in flight and reports in row order, whatever order replies come in", async () => {
+    const names = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+    const many = {
+      "size-limit": names.map((name) => ({ path: `apps/web/dist/client/${name}.html`, brotli: true, limit: "14 kB" })),
+    };
+    const open: (() => void)[] = [];
+    let most = 0;
+    const fetch: RawFetch = (url, encoding) =>
+      new Promise((done) => {
+        // Each reply's size names its page, so a line given to the wrong page would show.
+        open.push(() => done(ok(url.charCodeAt(url.length - 1), encoding)));
+        most = Math.max(most, open.length);
+      });
+    const heard: string[] = [];
+    const run = evaluateLiveSizes(many, ORIGIN, fetch, (line) => heard.push(line));
+    expect(LIVE_CONCURRENCY).toBe(4);
+    expect(open).toHaveLength(LIVE_CONCURRENCY);
+    // Newest first, so replies arrive out of row order; a zero-delay turn lets the next request start.
+    while (open.length > 0) {
+      open.pop()?.();
+      await new Promise((turn) => setImmediate(turn));
+    }
+    const result = await run;
+    expect(most).toBe(LIVE_CONCURRENCY);
+    expect(result.lines).toEqual(
+      names.map((name) => `live size: /${name} br: ${name.charCodeAt(0)} B, limit 14000 B: pass`),
+    );
+    expect(heard).toEqual(result.lines);
+  });
+
   it("fails, fetching nothing, when the rows have a problem", async () => {
     const { fetch, asked } = stub(() => ok(1, "br"));
     const result = await evaluateLiveSizes({ "size-limit": [] }, ORIGIN, fetch);
@@ -207,6 +243,16 @@ describe("rawFetch", () => {
     expect(await rawFetch(5000)(`${base}/a`, "br")).toEqual({ status: 307, contentEncoding: undefined, bytes: 0 });
   });
 
+  it("fails a reply over the size cap as a failure of its own, not a timeout", async () => {
+    const { base } = await serve((_req, res) => {
+      res.writeHead(200, { "content-encoding": "br" });
+      res.end("x".repeat(101));
+    });
+    // A deadline that never fires, so only the cap can end this request with an error.
+    const reply = rawFetch(5000, () => () => {}, 100)(`${base}/a`, "br");
+    await expect(reply).rejects.toThrow("the reply is over 100 B");
+  });
+
   it("rejects when the reply does not finish in time", async () => {
     let wrote: () => void = () => {};
     const written = new Promise<void>((done) => {
@@ -241,20 +287,22 @@ describe("the live size check fits its workflow step", () => {
     const stepMs = Number(step?.[1]) * 60_000;
     expect(rows).toBeGreaterThan(0);
     // 20 s for Node to start and read the rows.
-    expect(rows * LIVE_REQUEST_TIMEOUT_MS + 20_000).toBeLessThan(stepMs);
+    expect(Math.ceil(rows / LIVE_CONCURRENCY) * LIVE_REQUEST_TIMEOUT_MS + 20_000).toBeLessThan(stepMs);
   });
 
   it("hands each line to the caller as soon as it is known, before the run ends", async () => {
     const pkg: unknown = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
     const heard: string[] = [];
     let calls = 0;
+    const early: number[] = [];
     const fetch: RawFetch = async () => {
       calls += 1;
-      // By the second request the first page's line has already been handed over.
-      if (calls === 2) expect(heard).toHaveLength(1);
+      // The first request past the concurrent ones starts only after an earlier one's line has been handed over.
+      if (calls === LIVE_CONCURRENCY + 1) early.push(heard.length);
       throw new Error("offline");
     };
     const result = await evaluateLiveSizes(pkg, "https://example.com", fetch, (line) => heard.push(line));
+    expect(early).toEqual([1]);
     expect(heard).toEqual(result.lines);
     expect(result.ok).toBe(false);
   });

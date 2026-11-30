@@ -5,9 +5,9 @@ import { REPO_ROOT } from "./root.ts";
 
 /**
  * The live size check, run by deploy-public.yml's deploy job after the gate has promoted and confirmed a build:
- * read-only GETs of every page on the public site (docs/deploy.md). No token, no write. Each request has
- * LIVE_REQUEST_TIMEOUT_MS to finish, so the whole check stays inside the step's limit even if every request times out
- * (a test holds this), and each line prints as soon as it is known.
+ * read-only GETs of every page on the public site (docs/deploy.md). No token, no write. LIVE_CONCURRENCY requests
+ * run at once, each with LIVE_REQUEST_TIMEOUT_MS to finish, so the whole check stays inside the step's limit even if
+ * every request times out (a test holds this), and lines print in row order as they become known.
  */
 const ORIGIN = "https://carryjournal.com";
 
