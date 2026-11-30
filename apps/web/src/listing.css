@@ -250,6 +250,12 @@ tbody tr[hidden] {
   margin-top: 1.5rem;
   font-size: 0.8125rem;
 }
+.jump .jump-sections {
+  font-weight: 700;
+}
+.jump ul + ul {
+  margin-top: 0.5rem;
+}
 /* Stacked link lists: each link at least 24 px high (WCAG 2.2 target size). */
 .jump a {
   display: inline-block;

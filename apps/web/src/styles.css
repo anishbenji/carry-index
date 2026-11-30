@@ -115,6 +115,19 @@ select:focus-visible,
   padding: 0 1.25rem 3rem;
 }
 
+/* The skip link: over the header's top corner while it has focus, otherwise hidden like screen-reader text. */
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  padding: 0.5rem 0.875rem;
+  background: var(--sheet);
+  border: 1.5px solid var(--edge);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
 /* The header (v29): the wordmark, a divider and the nav on one line that scrolls sideways when it is too long, with
    the wordmark held in place; then the controls, on the same line where they fit (a wide screen, on pages with the
    theme button alone) and right-aligned on the next line otherwise. Links and controls are 44 px high to the touch:
@@ -328,7 +341,8 @@ thead th {
     flex: 1 1 0;
   }
 }
-.sr-only {
+.sr-only,
+.skip:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;

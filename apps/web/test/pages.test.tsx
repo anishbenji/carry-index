@@ -48,6 +48,25 @@ describe("SiteLayout", () => {
     expect(navCurrent("/bags/example-pack-30l", "/uhmwpe-backpacks")).toBeUndefined();
   });
 
+  it("starts with a skip link to the main landmark, which can take focus", () => {
+    const { root, done } = mount(() => (
+      <SiteLayout>
+        <p>content</p>
+      </SiteLayout>
+    ));
+    try {
+      const first = root.querySelector("a[href], button, select, input, [tabindex]");
+      expect([first?.getAttribute("class"), first?.getAttribute("href"), first?.textContent]).toEqual([
+        "skip",
+        "#main",
+        "Skip to content",
+      ]);
+      expect(root.querySelector("main#main")?.getAttribute("tabindex")).toBe("-1");
+    } finally {
+      done();
+    }
+  });
+
   it("puts a header linking to the listing before the page's main landmark", () => {
     const { root, done } = mount(() => (
       <SiteLayout>
