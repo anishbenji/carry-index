@@ -145,7 +145,7 @@ describe("ListingPage", () => {
       />
     ));
 
-  it("opens with v29's hero: the heading, its subtitle, counts and ranges from the listed builds", () => {
+  it("opens with v29's hero: the heading, its subtitle and stat pills from the listed builds, with no count sentence", () => {
     const { root, done } = listing();
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
@@ -155,7 +155,9 @@ describe("ListingPage", () => {
       const time = root.querySelector(".hero .kicker time");
       expect(time?.getAttribute("datetime")).toBe("2026-11-18");
       expect(text(time)).toBe("18 Nov 2026");
-      expect(text(root.querySelector(".hero .lede"))).toBe("Two backpacks from two brands, 20.5 L to 30 L.");
+      // The count sentence is gone: the stat pills below carry the counts.
+      expect(root.querySelector(".hero .lede")).toBeNull();
+      expect(text(root.querySelector(".hero"))).not.toMatch(/backpacks from/);
       expect([...root.querySelectorAll(".chip")].map(text)).toEqual([
         "2 packs",
         "3 builds",

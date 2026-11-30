@@ -20,7 +20,6 @@ import {
   CLASS_NAMES,
   cardKeys,
   classRanges,
-  countWords,
   fabricGrade,
   formatDate,
   formatLaptop,
@@ -571,13 +570,6 @@ export function ListingPage(props: {
         <div class="intro">
           <p>This is my running list of EDC and travel backpacks made in UHMWPE fabrics.</p>
         </div>
-        <p class="lede">
-          {countWords(stats.models, true)} backpacks from {countWords(stats.makers)} brands,{" "}
-          <Show when={stats.capacity[0] !== stats.capacity[1]} fallback={<Litres l={stats.capacity[0]} />}>
-            <Litres l={stats.capacity[0]} /> to <Litres l={stats.capacity[1]} />
-          </Show>
-          .
-        </p>
         <p class="hero-facts">
           <span class="chip">{stats.models} packs</span>
           <span class="chip">{stats.builds} builds</span>
