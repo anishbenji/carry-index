@@ -89,7 +89,11 @@ export function noteFromMarkdown(path: string, source: string): ResearchNote {
   const written = page?.kind === "paragraph" ? DATE.exec(inlineText(page.content))?.[1] : undefined;
   if (!written) throw new Error(`${path}: the research note has no written date`);
   // Parsed here, so a day that does not exist stops the build before a page or the sitemap carries it.
-  isoFromDate(written);
+  try {
+    isoFromDate(written);
+  } catch {
+    throw new Error(`${path}: the research note's written date is not a real day (${written})`);
+  }
   return { sources: list.items, credit: credit.content, written };
 }
 

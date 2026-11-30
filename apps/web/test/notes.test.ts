@@ -75,6 +75,10 @@ describe("noteFromMarkdown", () => {
     expect(() => noteFromMarkdown("/x", NOTE.replace("Topic outline", "Outline"))).toThrow(/credit/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written soon"))).toThrow(/date/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(/date/);
+    // The error names the note, like every other error here, so the build log says which file to fix.
+    expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(
+      /^\/x: the research note's written date is not a real day \(31 Feb 2000\)/,
+    );
     expect(() => noteFromMarkdown("/x", NOTE.replace(/1\. \[Source one[^\n]*\n2\. [^\n]*\n/, ""))).toThrow(/Sources/);
   });
 });
