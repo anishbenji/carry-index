@@ -336,13 +336,15 @@ describe("cleanDrawing", () => {
   it("reads a file just under 1 MB in linear time, however it is built (no regex backtracking)", () => {
     for (const filler of [" ", "<metadata>", " xmlns:c2pa=", "<g>"]) {
       const body = filler.repeat(Math.floor(990_000 / filler.length));
-      const started = performance.now();
+      // Timed in this thread's CPU time, so other processes on a loaded machine are not counted.
+      const started = process.threadCpuUsage();
       try {
         cleanDrawing(`<svg viewBox="0 0 1 1">${body}</svg>`);
       } catch {
         // Refused or not, it must be quick.
       }
-      expect(performance.now() - started, JSON.stringify(filler)).toBeLessThan(2000);
+      const used = process.threadCpuUsage(started);
+      expect((used.user + used.system) / 1000, JSON.stringify(filler)).toBeLessThan(2000);
     }
   });
 
@@ -426,38 +428,41 @@ describe("relativePathData", () => {
 });
 
 describe("compactDrawing", () => {
-  it("changes only the path data of every committed drawing, recovering each absolute point within 0.05", () => {
-    for (const code of Object.values(DRAWINGS)) {
-      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
-        const file = drawingFile(code, view);
-        const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-        const after = compactDrawing(before);
-        const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
-        expect(strip(after), file).toBe(strip(before));
-        const [inputs, outputs] = [pathData(before), pathData(after)];
-        expect(outputs.length, file).toBe(inputs.length);
-        for (const [k, d] of inputs.entries()) {
-          // Path data with a command compaction does not rewrite (curves, H, V, arcs) must come back as drawn; the
-          // point reader below reads only M, L, Q and Z.
-          if (/[^MLQZmlqz\d\s,.eE+-]/.test(d)) {
-            expect(outputs[k], `${file} path ${k}`).toBe(d);
-            continue;
-          }
-          const want = absolutePoints(d);
-          const got = absolutePoints(outputs[k] ?? "");
-          expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
-          const worst = Math.max(
-            0,
-            ...want.flatMap((c, n) => c.pts.map((v, m) => Math.abs(v - (got[n]?.pts[m] ?? NaN)))),
-          );
-          expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
+  // One test per committed drawing, so each runs within the per-test timeout on a busy machine.
+  const committed = Object.values(DRAWINGS).flatMap((code) =>
+    [...VIEWS, ...EXTRA_VIEWS].map((view) => ({ code, view, file: drawingFile(code, view) })),
+  );
+
+  it.each(committed)(
+    "changes only the path data of the committed drawing $code $view, recovering each absolute point within 0.05",
+    ({ code, file }) => {
+      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+      const after = compactDrawing(before);
+      const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
+      expect(strip(after), file).toBe(strip(before));
+      const [inputs, outputs] = [pathData(before), pathData(after)];
+      expect(outputs.length, file).toBe(inputs.length);
+      for (const [k, d] of inputs.entries()) {
+        // Path data with a command compaction does not rewrite (curves, H, V, arcs) must come back as drawn; the
+        // point reader below reads only M, L, Q and Z.
+        if (/[^MLQZmlqz\d\s,.eE+-]/.test(d)) {
+          expect(outputs[k], `${file} path ${k}`).toBe(d);
+          continue;
         }
-        // Compaction never grows a file; a future drawing it cannot rewrite (curves, arcs, finer numbers) ships as is.
-        expect(after.length, file).toBeLessThanOrEqual(before.length);
-        if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length * 0.7);
+        const want = absolutePoints(d);
+        const got = absolutePoints(outputs[k] ?? "");
+        expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
+        const worst = Math.max(
+          0,
+          ...want.flatMap((c, n) => c.pts.map((v, m) => Math.abs(v - (got[n]?.pts[m] ?? NaN)))),
+        );
+        expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
       }
-    }
-  });
+      // Compaction never grows a file; a future drawing it cannot rewrite (curves, arcs, finer numbers) ships as is.
+      expect(after.length, file).toBeLessThanOrEqual(before.length);
+      if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length * 0.7);
+    },
+  );
 
   it("still covers every drawing set it covered when compaction was added", () => {
     expect([...COMPACTED_TODAY].filter((code) => !Object.values(DRAWINGS).includes(code))).toEqual([]);
