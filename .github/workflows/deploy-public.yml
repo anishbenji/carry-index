@@ -155,6 +155,15 @@ jobs:
       - name: Live size check (every page as the edge serves it, against its size budget)
         timeout-minutes: 4
         run: node packages/checks/src/cli/live-size.ts live-size-artifact/public-site
+      # The live site, after the gate confirmed it and the live size check passed (P-4): the same Lighthouse budgets as
+      # ci.yml, no credentials, in the runner image's own Google Chrome (nothing more is installed here). A failure
+      # names the page and the metric and fails the run; the deploy itself stands. Nine runs (three pages, three runs
+      # each) take a few minutes; a test holds this step's 10 minutes inside the job's on the gate's success path.
+      - name: Lighthouse on the live site (mobile, median of 3 runs)
+        timeout-minutes: 10
+        run: bun run lighthouse --base-url https://carryjournal.com
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment

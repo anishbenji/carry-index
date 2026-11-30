@@ -1,0 +1,308 @@
+/**
+ * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each metric's median
+ * value over three runs, and how a Lighthouse result (LHR) is read. The runner is `cli/lighthouse.ts`.
+ *
+ * Budgets, as ADR-0017 (amended by ADR-0050) and the architecture doc's quality-gate row state them:
+ * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
+ * - CLS 0 in the lab on every template.
+ * - Total blocking time at 4x CPU: 0 ms on content pages, under 50 ms on the listing.
+ * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
+ *   only as a field figure (p75 under 1.0 s), so the lab asserts this difference instead (see `readRun`).
+ * - Requests LCP needs: 2 on text-led pages (the page and the font) and 3 on image-led pages (the page, the font
+ *   and the LCP image), and no other kind of request (ADR-0050; owner decision D-4, 30 Nov 2026).
+ */
+
+/** A page the gate measures: its path on the site, and whether its largest paint is text or an image. */
+export interface LighthousePage {
+  name: string;
+  path: string;
+  lead: "text" | "image";
+  listing: boolean;
+}
+
+/** The listing, one bag page (the one ADR-0050 measured) and one fabric note. */
+export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
+  { name: "listing", path: "/uhmwpe-backpacks", lead: "text", listing: true },
+  { name: "bag page", path: "/bags/aer-travel-pack-4-28l", lead: "image", listing: false },
+  { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
+];
+
+/** Runs per page; each check is judged on the median of its runs (architecture doc, "Quality gates"). */
+export const LIGHTHOUSE_RUNS = 3;
+
+/** A request as the gate reports it. */
+export interface Request {
+  url: string;
+  resourceType: string;
+}
+
+/** What one Lighthouse run measured, read from its LHR. */
+export interface RunMetrics {
+  performance: number;
+  accessibility: number;
+  bestPractices: number;
+  seo: number;
+  cls: number;
+  tbt: number;
+  /** LCP minus TTFB: the LCP breakdown's subparts after the first byte (load delay, load time, render delay). */
+  lcpAfterTtfb: number;
+  /** The simulated LCP and TTFB (slow 4G, 4x CPU), printed for reference; no budget reads them. */
+  simulatedLcp: number;
+  simulatedTtfb: number;
+  /** The requests the largest paint needs: the document, render-blocking requests, fonts, the LCP image. */
+  neededBeforeLcp: Request[];
+  /** Every request that started before the largest paint, needed or not, printed for reference. */
+  startedBeforeLcp: Request[];
+  /** The LCP element's image URL, when the largest paint is an image. */
+  lcpImage: string | undefined;
+}
+
+type Json = Record<string, unknown>;
+
+function object(value: unknown, where: string): Json {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error(`lighthouse result: ${where} is not an object`);
+  }
+  return value as Json;
+}
+
+function number(value: unknown, where: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`lighthouse result: ${where} is not a number`);
+  }
+  return value;
+}
+
+function string(value: unknown, where: string): string {
+  if (typeof value !== "string") throw new Error(`lighthouse result: ${where} is not a string`);
+  return value;
+}
+
+function array(value: unknown, where: string): unknown[] {
+  if (!Array.isArray(value)) throw new Error(`lighthouse result: ${where} is not a list`);
+  return value;
+}
+
+function score(categories: Json, id: string): number {
+  return number(object(categories[id], `categories.${id}`).score, `categories.${id}.score`);
+}
+
+function audit(audits: Json, id: string): Json {
+  return object(audits[id], `audits.${id}`);
+}
+
+/** The items of an audit's table (`details.items`); an audit with no details has none. */
+function items(audits: Json, id: string): unknown[] {
+  const details = audit(audits, id).details;
+  if (details === undefined) return [];
+  return array(object(details, `audits.${id}.details`).items, `audits.${id}.details.items`);
+}
+
+/**
+ * Reads the measures the gate asserts from one LHR. Throws on a missing or malformed field rather than passing a
+ * run it could not read.
+ *
+ * - LCP minus TTFB is Lighthouse's LCP breakdown (`lcp-breakdown-insight`): the sum of its subparts after "time to
+ *   first byte". These are measured in the page load, which the simulated profile runs unthrottled, so they depend
+ *   on the machine. Lighthouse's simulated TTFB is an estimate built from the throttling's round-trip time, not a
+ *   measurement, so the simulated difference is printed only.
+ * - The requests the largest paint needs are the document, every render-blocking request
+ *   (`render-blocking-insight`), every font requested before the observed LCP, and, when the LCP element is an
+ *   image, that image. Requests that merely started before LCP (a favicon, a deferred module script, other
+ *   images) are listed for reference.
+ */
+export function readRun(lhr: unknown): RunMetrics {
+  const root = object(lhr, "the result");
+  if (root.runtimeError !== undefined) {
+    const error = object(root.runtimeError, "runtimeError");
+    throw new Error(`lighthouse result: runtime error ${String(error.code)}: ${String(error.message)}`);
+  }
+  const page = string(root.requestedUrl, "requestedUrl");
+  const categories = object(root.categories, "categories");
+  const audits = object(root.audits, "audits");
+  const metrics = object(items(audits, "metrics")[0], "audits.metrics.details.items[0]");
+  const observedLcp = number(metrics.observedLargestContentfulPaint, "metrics observedLargestContentfulPaint");
+
+  const breakdown = items(audits, "lcp-breakdown-insight").map((item, i) =>
+    object(item, `lcp-breakdown-insight item ${i}`),
+  );
+  const table = breakdown.find((item) => item.type === "table");
+  if (table === undefined) throw new Error("lighthouse result: lcp-breakdown-insight has no subpart table");
+  const subparts = array(table.items, "lcp-breakdown-insight table items").map((item, i) => {
+    const subpart = object(item, `lcp-breakdown-insight subpart ${i}`);
+    return { name: string(subpart.subpart, "subpart name"), ms: number(subpart.duration, "subpart duration") };
+  });
+  if (!subparts.some((subpart) => subpart.name === "timeToFirstByte")) {
+    throw new Error("lighthouse result: lcp-breakdown-insight has no timeToFirstByte subpart");
+  }
+  const node = breakdown.find((item) => item.type === "node");
+  const src = typeof node?.snippet === "string" ? /^<img\b[^>]*\ssrc="([^"]+)"/.exec(node.snippet)?.[1] : undefined;
+  const lcpImage = src === undefined ? undefined : new URL(src.replaceAll("&amp;", "&"), page).href;
+
+  const requests = items(audits, "network-requests").map((item, i) => {
+    const request = object(item, `network-requests item ${i}`);
+    return {
+      url: string(request.url, `network-requests item ${i} url`),
+      resourceType: string(request.resourceType, `network-requests item ${i} resourceType`),
+      start: number(request.networkRequestTime, `network-requests item ${i} networkRequestTime`),
+    };
+  });
+  const started = requests.filter((request) => request.start < observedLcp).sort((a, b) => a.start - b.start);
+  const blocking = new Set(
+    items(audits, "render-blocking-insight").map((item, i) =>
+      string(object(item, `render-blocking-insight item ${i}`).url, `render-blocking-insight item ${i} url`),
+    ),
+  );
+  const needed = started.filter(
+    (request) =>
+      request.resourceType === "Document" ||
+      request.resourceType === "Font" ||
+      blocking.has(request.url) ||
+      request.url === lcpImage,
+  );
+  for (const url of blocking) {
+    if (!needed.some((request) => request.url === url)) needed.push({ url, resourceType: "render-blocking", start: 0 });
+  }
+  const strip = ({ url, resourceType }: Request): Request => ({ url, resourceType });
+  return {
+    performance: score(categories, "performance"),
+    accessibility: score(categories, "accessibility"),
+    bestPractices: score(categories, "best-practices"),
+    seo: score(categories, "seo"),
+    cls: number(audit(audits, "cumulative-layout-shift").numericValue, "cumulative-layout-shift"),
+    tbt: number(audit(audits, "total-blocking-time").numericValue, "total-blocking-time"),
+    lcpAfterTtfb: subparts.filter((s) => s.name !== "timeToFirstByte").reduce((sum, s) => sum + s.ms, 0),
+    simulatedLcp: number(metrics.largestContentfulPaint, "metrics largestContentfulPaint"),
+    simulatedTtfb: number(metrics.timeToFirstByte, "metrics timeToFirstByte"),
+    neededBeforeLcp: needed.map(strip),
+    startedBeforeLcp: started.map(strip),
+    lcpImage,
+  };
+}
+
+/** One assertion on one page: its label, the budget in words, how to read the value from a run and judge it. */
+interface Check {
+  metric: string;
+  budget: string;
+  value: (run: RunMetrics) => number;
+  pass: (value: number) => boolean;
+  format: (value: number) => string;
+}
+
+const asScore = (value: number): string => String(Math.round(value * 100));
+const asMs = (value: number): string => `${Math.round(value)} ms`;
+
+/** Whether a request before LCP is one the page may make: the document, the font, or (image-led) the LCP image. */
+function allowedBeforeLcp(page: LighthousePage, run: RunMetrics, request: Request): boolean {
+  if (request.resourceType === "Document" || request.resourceType === "Font") return true;
+  return page.lead === "image" && request.url === run.lcpImage;
+}
+
+/** The checks for `page`, from the budgets in this file's header. */
+export function checksFor(page: LighthousePage): Check[] {
+  const score = (metric: string, key: "accessibility" | "bestPractices" | "seo"): Check => ({
+    metric,
+    budget: "100",
+    value: (run) => run[key],
+    pass: (value) => value >= 1,
+    format: asScore,
+  });
+  const lcpLimit = page.lead === "image" ? 300 : 100;
+  const requestLimit = page.lead === "image" ? 3 : 2;
+  return [
+    {
+      metric: "Performance",
+      budget: "95 or more",
+      value: (run) => run.performance,
+      pass: (value) => value >= 0.95,
+      format: asScore,
+    },
+    score("Accessibility", "accessibility"),
+    score("Best Practices", "bestPractices"),
+    score("SEO", "seo"),
+    {
+      metric: "cumulative layout shift",
+      budget: "0",
+      value: (run) => run.cls,
+      pass: (value) => value === 0,
+      format: (value) => String(Number(value.toFixed(4))),
+    },
+    {
+      metric: "total blocking time",
+      budget: page.listing ? "under 50 ms" : "0 ms",
+      value: (run) => run.tbt,
+      pass: (value) => (page.listing ? value < 50 : value === 0),
+      format: asMs,
+    },
+    {
+      metric: "LCP minus TTFB",
+      budget: `under ${lcpLimit} ms`,
+      value: (run) => run.lcpAfterTtfb,
+      pass: (value) => value < lcpLimit,
+      format: asMs,
+    },
+    {
+      metric: "requests LCP needs",
+      budget: `${requestLimit} or fewer`,
+      value: (run) => run.neededBeforeLcp.length,
+      pass: (value) => value <= requestLimit,
+      format: String,
+    },
+    {
+      metric: `requests LCP needs other than the page, the font${page.lead === "image" ? " and the LCP image" : ""}`,
+      budget: "0",
+      value: (run) => run.neededBeforeLcp.filter((request) => !allowedBeforeLcp(page, run, request)).length,
+      pass: (value) => value === 0,
+      format: String,
+    },
+  ];
+}
+
+/** The median of `values` (the middle one of three). */
+export function median(values: readonly number[]): number {
+  if (values.length === 0) throw new Error("lighthouse: no runs to take a median of");
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? (sorted[middle] as number)
+    : ((sorted[middle - 1] as number) + (sorted[middle] as number)) / 2;
+}
+
+/**
+ * The result for one page: each check judged on the median of its runs, a line per check with every run's value,
+ * and the failures, each naming the page and the metric.
+ */
+export function evaluatePage(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+): { ok: boolean; lines: string[]; failures: string[] } {
+  if (runs.length !== LIGHTHOUSE_RUNS) {
+    const failure = `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`;
+    return { ok: false, lines: [failure], failures: [failure] };
+  }
+  const lines = [`lighthouse: ${page.name} (${page.path}), ${page.lead}-led, median of ${runs.length} runs`];
+  const failures: string[] = [];
+  for (const check of checksFor(page)) {
+    const values = runs.map(check.value);
+    const value = median(values);
+    const runsText = values.map(check.format).join(", ");
+    const ok = check.pass(value);
+    lines.push(
+      `  ${ok ? "pass" : "FAIL"} ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`,
+    );
+    if (!ok) {
+      failures.push(
+        `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: median ${check.format(value)}, budget ${check.budget} (runs ${runsText})`,
+      );
+    }
+  }
+  runs.forEach((run, i) => {
+    const list = (requests: Request[]): string =>
+      requests.map((request) => `${request.resourceType} ${request.url}`).join(", ") || "none";
+    lines.push(`  run ${i + 1} requests LCP needs: ${list(run.neededBeforeLcp)}`);
+    lines.push(`  run ${i + 1} all requests started before LCP (not a budget): ${list(run.startedBeforeLcp)}`);
+  });
+  const simulated = runs.map((run) => `${asMs(run.simulatedLcp)} - ${asMs(run.simulatedTtfb)}`).join(", ");
+  lines.push(`  simulated LCP - TTFB, slow 4G (not a budget; LCP's 1.0 s budget is a field figure): runs ${simulated}`);
+  return { ok: failures.length === 0, lines, failures };
+}
