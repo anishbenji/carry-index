@@ -66,6 +66,13 @@ The repository is public. Private records never enter it.
 - Budgets (ADR-0017), accessibility checks, security headers and the three privacy-wall checks are never
   relaxed to meet a date. Cut scope instead.
 
+## Changelog
+
+`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every merge to `main` deploys, so every
+pull request adds its own release entry at the top in the same pull request: a heading `## [YYYY.MM.DD.N] - YYYY-MM-DD`
+(N counts that day's releases, IST), then plain-language notes a reader of the site can follow, under Added, Changed,
+Fixed, Removed or Security, and a link reference at the bottom. A change with nothing visible on the site says so.
+
 ## Things that must not move
 
 - `tools/airline-checker` runs daily from the main checkout through launchd and writes into `data/airlines/`.
