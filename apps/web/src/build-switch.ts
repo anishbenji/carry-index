@@ -1,18 +1,24 @@
 /**
  * The listing cards' build switch rules, written at build time for every build a model may have: the schema allows a
  * model up to `MAX_BUILDS` builds (`publicCatalogueSchema`, `builds: …max(20)`; a test reads the schema to keep the two
- * equal). A card marks each build's price, maker link, dimension labels and pane with `data-bp` (1 first); the first
- * build shows by default, and the checked radio (`.bsw input[value="<n>"]`) shows build n instead, through `:has()`.
+ * equal). A card marks each build's price, maker link, dimension labels or rules and pane with `data-bp` (1 first);
+ * the first build shows by default, and the checked radio (`.bsw input[value="<n>"]`) shows build n instead, through
+ * `:has()`.
  * The build appends these rules to the listing stylesheet (`listingStylesheet`), so they are inlined and hashed with it.
  */
 
 export const MAX_BUILDS = 20;
 
-/** The element kinds that carry `data-bp`, and how each one displays when its build is chosen. */
+/**
+ * The element kinds that carry `data-bp`, and how each one displays when its build is chosen. A drawing's height rule
+ * (`.dh`, a span) keeps its flex layout: `.dh[data-bp]` outranks `span[data-bp]`. A width or depth rule (`.dw`) needs
+ * no rule of its own: a flex item, it shows as a block whatever its display.
+ */
 const PARTS = [
   { selector: ".buy", display: "flex" },
   { selector: ".bp", display: "block" },
   { selector: "span", display: "inline" },
+  { selector: ".dh", display: "flex" },
 ] as const;
 
 export function buildSwitchCss(max: number = MAX_BUILDS): string {

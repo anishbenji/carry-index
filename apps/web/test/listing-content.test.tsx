@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { buildSwitchCss } from "../src/build-switch.ts";
 import { ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -258,6 +259,68 @@ describe("a multi-build card", () => {
       ]);
       expect(text(card(root, "example-pack-30l"))).not.toContain("Example ULTRA 200X shell");
     });
+  });
+});
+
+describe("the drawing's dimension rules follow the chosen build (r19, P3)", () => {
+  const [multi, single] = CATALOGUE.models;
+  if (!multi || !single) throw new Error("fixture has two models");
+  // The card lists the lightest build (Light) first and the Heavy build second.
+  const withSizes = (light: boolean, heavy: boolean) => ({
+    ...multi,
+    builds: multi.builds.map((b) =>
+      (b.slug.endsWith("-light") ? light : heavy) ? b : { ...b, dimensionsMm: null, dimensionsSource: null },
+    ),
+  });
+  const rules = (model: typeof multi) => {
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[model, single]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ "example-pack-30l": FULL_SET }}
+      />
+    ));
+    try {
+      return [...(card(root, "example-pack-30l")?.querySelectorAll(".draw .dim") ?? [])].map((d) => [
+        d.classList.contains("dh") ? "height" : "below",
+        d.getAttribute("data-bp"),
+        text(d),
+      ]);
+    } finally {
+      done();
+    }
+  };
+
+  it("draws only the second build's rules, shown when it is chosen, when the first build has no size", () => {
+    expect(rules(withSizes(false, true))).toEqual([
+      ["height", "2", "50 cm"],
+      ["below", "2", "30 cm"],
+      ["below", "2", "20 cm deep"],
+    ]);
+  });
+
+  it("draws only the first build's rules, hidden when the second is chosen, when the second has no size", () => {
+    expect(rules(withSizes(true, false))).toEqual([
+      ["height", "1", "46 cm"],
+      ["below", "1", "28 cm"],
+      ["below", "1", "13 cm deep"],
+    ]);
+  });
+
+  it("keeps one rule per dimension, its value following the switch, when every build has a size", () => {
+    expect(rules(withSizes(true, true))).toEqual([
+      ["height", null, "46 cm50 cm"],
+      ["below", null, "28 cm30 cm"],
+      ["below", null, "13 cm20 cm deep"],
+    ]);
+    expect(rules(withSizes(false, false))).toEqual([]);
+  });
+
+  it("shows a chosen build's height rule with its own layout, not as inline text", () => {
+    const css = buildSwitchCss();
+    expect(css).toMatch(/\.card:has\(\.bsw input\[value="2"\]:checked\) \.dh\[data-bp="2"\][^{]*\{\s*display: flex;/);
+    expect(css).toContain('.card:has(.bsw input[value="20"]:checked) .dh[data-bp="20"]');
   });
 });
 

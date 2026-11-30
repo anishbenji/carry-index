@@ -118,6 +118,44 @@ function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: 
   );
 }
 
+/**
+ * One dimension's rule on the drawing (`dh` the height beside the front view, `dw` a width or depth below a view).
+ * When every build has a size, one rule whose label follows the build switch (`DimLabel`); when only some do, a rule
+ * per build that has one, marked with its pane (`data-bp`), so a chosen build without a size shows no rule at all.
+ */
+function DimRule(props: {
+  builds: readonly PublicBuild[];
+  multi: boolean;
+  dim: "height" | "width" | "depth";
+  kind: "dh" | "dw";
+  suffix?: string;
+}) {
+  return (
+    <Show
+      when={props.builds.every((b) => b.dimensionsMm !== null)}
+      fallback={
+        <For each={props.builds}>
+          {(build, i) => (
+            <Show when={build.dimensionsMm}>
+              {(dims) => (
+                <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())}>
+                  <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
+                  {props.suffix}
+                </span>
+              )}
+            </Show>
+          )}
+        </For>
+      }
+    >
+      <span class={`dim ${props.kind}`}>
+        <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} />
+        {props.suffix}
+      </span>
+    </Show>
+  );
+}
+
 function DrawingPanel(props: {
   model: PublicModel;
   builds: readonly PublicBuild[];
@@ -137,22 +175,14 @@ function DrawingPanel(props: {
             <div class="dviews v-fs">
               <div class="vw">
                 <div class="im">
-                  <Show when={dims}>
-                    <span class="dim dh">
-                      <DimLabel builds={props.builds} multi={props.multi} dim="height" />
-                    </span>
-                  </Show>
+                  <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" />
                   <View
                     drawing={drawing().front}
                     heightPx={heightPx}
                     alt={`Line-art sketch of the ${props.model.name}, front view`}
                   />
                 </div>
-                <Show when={dims}>
-                  <span class="dim dw">
-                    <DimLabel builds={props.builds} multi={props.multi} dim="width" />
-                  </span>
-                </Show>
+                <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" />
                 <span class="vlab">Front</span>
               </div>
               <div class="vw">
@@ -161,11 +191,7 @@ function DrawingPanel(props: {
                   heightPx={heightPx}
                   alt={`Line-art sketch of the ${props.model.name}, side view`}
                 />
-                <Show when={dims}>
-                  <span class="dim dw">
-                    <DimLabel builds={props.builds} multi={props.multi} dim="depth" /> deep
-                  </span>
-                </Show>
+                <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
                 <span class="vlab">Side</span>
               </div>
             </div>

@@ -143,7 +143,9 @@ fabric family notes) is in `src/pages.tsx`.
   shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
   switch's rules are written by the build for every build a model may have (20, the schema's limit;
   `src/build-switch.ts`) and appended to the listing stylesheet before it is inlined and hashed. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
-  drawn by its published height, with height, width and depth lines from the card's builds.
+  drawn by its published height, with height, width and depth lines from the card's builds. When only some of a
+  card's builds have a size, each of those has its own lines, marked with its pane, so a chosen build with no size
+  shows none.
 - The chart marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
   signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
   other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
