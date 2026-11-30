@@ -68,19 +68,25 @@ The repository is public. Private records never enter it.
 
 ## Changelog
 
-`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every deployment is a release: each
-merge to `main` and the daily scheduled rebuild, when its `deploy-public` run's production deploy step runs and
-succeeds. A merge whose deploy was skipped or failed is not a release: its changes go in the entry of the release that
-first deployed them. Every pull request adds its own release entry at the top in the same pull request: a heading
-`## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date; N counts that day's deployments), then plain-language notes a reader of the
-site can follow, under Added, Changed, Fixed, Removed or Security; a release with nothing visible on the site says "No
-change to the site." Set or correct the date and N just before the merge, counting the deployments already made that
-day (scheduled rebuilds included, each with a one-line entry added by the next pull request). The heading stays
-provisional until its deploy succeeds: the next pull request (or the director) checks the previous heading's date, N,
-time and link against the real run, including a deploy that finished after midnight IST. A "Deployed HH:MM IST" time is
-when the production deploy step finished, not when the workflow started. Link references compare the previous release's
-commit with this one's; a scheduled rebuild, which has no new commit, links to its own `deploy-public` run instead. The
-newest entry points at `...main`, and the next pull request replaces that with its merged commit.
+`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every `deploy-public` run whose
+production deploy step runs and succeeds is a release, whatever triggered it: a merge to `main`, the daily schedule, a
+manual run or a re-run. A run that skips or fails that step is not one (a manual `apply_triggers` run only applies
+triggers): its changes go in the entry of the release that first deployed them. A release's changes are those between
+the previous release's commit and its own, whatever its trigger. If the commits differ, write normal notes and link
+that comparison; if they are the same, write one line and link the run.
+
+Every pull request adds its own entry at the top: a heading `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date; N counts that
+day's releases), then plain-language notes a reader of the site can follow, under Added, Changed, Fixed, Removed or
+Security; a release with nothing visible on the site says "No change to the site." An entry is provisional until it has
+a "Deployed HH:MM IST" line, giving when the production deploy step finished (not when the workflow started). Just
+before the merge, the pull request's author (or the director) does these in order:
+
+1. Wait until no `deploy-public` run on `main` is queued or in progress.
+2. Reconcile every provisional entry already on `main`, not only the latest, and every run since the last confirmed
+   entry, against the real runs: add missing releases, fold the notes of a run that did not deploy into the release
+   that first shipped them, and correct each date, N, time, note and link (a deploy may finish after midnight IST).
+3. Set the new entry's date and the next free N for that day. Its link compares the previous release's commit with
+   `main`; the next reconciliation replaces `main` with the merged commit.
 
 ## Things that must not move
 

@@ -2,10 +2,10 @@
 
 What changed on Carry Journal ([carryjournal.com](https://carryjournal.com)) with each release.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every deployment is a release: each merge
-to `main` that deploys, and the daily scheduled rebuild. Releases are named by date, `YYYY.MM.DD.N`, where `N` counts
-that day's deployments. Dates and times are India Standard Time (IST); each time is when that release's production
-deploy step finished. A release that changes nothing a reader sees says so.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every successful deployment is a
+release, whether a merge to `main`, the daily scheduled rebuild or a manual run started it. Releases are named by date,
+`YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
+when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
 ## [2026.12.01.2] - 2026-12-01
 
