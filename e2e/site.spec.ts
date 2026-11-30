@@ -277,6 +277,8 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
     expect(shown, path).toMatchObject({ clip: "none", ring: true, onTop: true });
     await page.keyboard.press("Enter");
     await expect(page.locator("main#main"), path).toBeFocused();
+    // main is a landing point, not a control: no browser ring around the whole content.
+    expect(await page.locator("main#main").evaluate((el) => getComputedStyle(el).outlineStyle), path).toBe("none");
     expect(new URL(page.url()).hash, path).toBe("#main");
     // Scrolled until main is at the top of the window, or as far as the page goes.
     await expect

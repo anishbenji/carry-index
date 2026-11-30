@@ -98,7 +98,7 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
           </nav>
           <PrefsControls units={props.units === true} />
         </header>
-        {/* Focusable by script and the skip link only, so following it moves focus here in every browser. */}
+        {/* Not a Tab stop (tabindex -1): it takes focus from the skip link, from script or from a click inside it. */}
         <main id="main" tabindex="-1">
           {props.children}
         </main>
