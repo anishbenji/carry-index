@@ -844,6 +844,13 @@ th[aria-sort="descending"] .sort-ind::after {
 .sup {
   display: block;
 }
+/* A numbered source link: a target of at least 24 px (WCAG 2.5.8). */
+.ext.pg {
+  display: inline-block;
+  min-width: 1.5rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
 /* "unverified": a figure no check covers, said in words. */
 .unv {
   letter-spacing: 0.06em;

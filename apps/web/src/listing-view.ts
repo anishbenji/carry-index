@@ -158,6 +158,26 @@ export function sourceLinkName(source: Pick<SourceRef, "name">, subject: string)
   return `${source.name} on the ${subject}`;
 }
 
+/**
+ * The card-wide number of each cited page whose publisher has more than one page cited on the card, publisher by
+ * publisher in the order first cited. A number stands for one page, so link names that carry it are unambiguous.
+ */
+export function sourcePageNumbers(sources: readonly Pick<SourceRef, "name" | "url">[]): ReadonlyMap<string, number> {
+  const numbers = new Map<string, number>();
+  for (const group of groupSources(sources)) {
+    if (group.urls.length === 1) continue;
+    for (const url of group.urls) numbers.set(url, numbers.size + 1);
+  }
+  return numbers;
+}
+
+/** Sources by publisher, in the order first cited, each publisher's pages once. */
+export function groupSources(sources: readonly Pick<SourceRef, "name" | "url">[]): { name: string; urls: string[] }[] {
+  const byName = new Map<string, Set<string>>();
+  for (const source of sources) byName.set(source.name, (byName.get(source.name) ?? new Set()).add(source.url));
+  return [...byName].map(([name, urls]) => ({ name, urls: [...urls] }));
+}
+
 /** The maker link's name: its visible text first ("View on aersf.com"), then the build it is for. */
 export function productLinkName(url: string, build: string): string {
   return `View on ${hostOf(url)}: ${build}`;
