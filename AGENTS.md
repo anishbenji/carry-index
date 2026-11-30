@@ -41,6 +41,9 @@ The repository is public. Private records never enter it.
   about page shows (ADR-0033).
 - Other people appear as roles ("partner", "friend"), never by name.
 - Fixtures are synthetic. Exports from the old Kit Watch page stay outside this folder.
+- Synthetic email addresses and URL hosts in tests use `example.com`, `example.org` or `example.net`, never a
+  bare `.example`, `.test` or `.invalid` host: CI's per-commit email scan fails a PR if any of its commits ever
+  added another.
 - `.gitignore` is an allow-list: everything is ignored unless listed. The local folders `design/`,
   `research/`, `reports/`, `handoffs/`, `_backup-*/`, `drawings/raw source images/` and
   `drawings/gemini-inputs/` are reference only and are never committed (no `git add -f`). A new top-level
