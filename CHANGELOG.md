@@ -7,13 +7,24 @@ to `main` that deploys, and the daily scheduled rebuild. Releases are named by d
 that day's deployments. Dates and times are India Standard Time (IST); each time is when that release's production
 deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.01.1] - 2026-12-01
+## [2026.12.01.2] - 2026-12-01
 
 No change to the site.
 
 ### Added
 
 - A changelog in the repository (this file), with the history of every release so far.
+
+## [2026.12.01.1] - 2026-12-01
+
+Deployed 02:43 IST.
+
+### Changed
+
+- The listing's comparison table marks the best figure with ● and the weakest with ○, in the Weight and g/L (L/lb in
+  imperial units) columns, and in Price when the prices share a currency. The marks no longer rely on colour alone.
+- The note above the table explains the two marks and names the columns that have them.
+- The red for the weakest figure is a different shade, further from the orange of links.
 
 ## [2026.11.30.6] - 2026-11-30
 
@@ -159,7 +170,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   and only allowed files go out.
 - Security headers on every response.
 
-[2026.12.01.1]: https://github.com/anishbenji/carry-index/compare/9db5995...main
+[2026.12.01.2]: https://github.com/anishbenji/carry-index/compare/9efc396...main
+[2026.12.01.1]: https://github.com/anishbenji/carry-index/compare/9db5995...9efc396
 [2026.11.30.6]: https://github.com/anishbenji/carry-index/compare/93ca8eb...9db5995
 [2026.11.30.5]: https://github.com/anishbenji/carry-index/actions/runs/46449637061
 [2026.11.30.4]: https://github.com/anishbenji/carry-index/compare/a82735a...93ca8eb
