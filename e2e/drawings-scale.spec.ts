@@ -1,5 +1,12 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { loadDrawings } from "../apps/web/build/drawings.ts";
+import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 
 /**
@@ -8,10 +15,49 @@ import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts"
  * page when they share a row (an image's body base: its drawn top plus the box's bottom share of its drawn height). The
  * back view, in the card's other pair, is compared with the side view by how far its base stands above the bottom of its
  * own layout box, as is a front view on a row of its own. Each corrected view's body (`SCALED_VIEWS`) is drawn the
- * side view's height within 1.5 %. The ¾ views carry no box and are not checked.
+ * side view's height within 1.5 %. The ¾ views carry no box and are not checked. Before any comparison, each card and
+ * bag page must draw exactly the boxed views the build gives that model, so a page that stops drawing one fails here
+ * rather than being skipped.
  */
 
 const LISTING = "/uhmwpe-backpacks";
+const REPO = fileURLToPath(new URL("../", import.meta.url));
+
+/**
+ * The models the catalogue export gives the build, each with its approved drawings: the exporter run as the build runs
+ * it, into a fresh temporary folder that is removed afterwards.
+ */
+function exportedModels(): Parameters<typeof loadDrawings>[1] {
+  const dir = mkdtempSync(join(tmpdir(), "cj-e2e-export-"));
+  try {
+    const out = join(dir, "catalogue.json");
+    const run = spawnSync("bun", [`${REPO}packages/pipeline/src/cli/export.ts`, out], {
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    if (run.status !== 0) throw new Error("the catalogue export failed (see above)");
+    return (JSON.parse(readFileSync(out, "utf8")) as { models: Parameters<typeof loadDrawings>[1] }).models;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The drawing sets the build makes: the catalogue export's approved views, read by the build's own loader. */
+const SETS = loadDrawings(REPO, exportedModels()).sets;
+
+/**
+ * Which of `views` the build gives `slug` that carry a body box, sorted: the views its card or bag page must draw and
+ * this spec measures. None for a model without a drawing set (a refused front or side view), and never a view the
+ * catalogue refuses.
+ */
+function boxedViews(slug: string, views: readonly View[]): View[] {
+  const code = DRAWINGS[slug];
+  const set = SETS[slug];
+  if (!code || !set) return [];
+  return views.filter((view) => set[view] && BODY_BOXES[code]?.[view]).sort();
+}
+
+/** The views measured, sorted, to compare with `boxedViews`. */
+const drawn = (measured: readonly Measured[]): View[] => measured.map((m) => m.view).sort();
 
 interface Measured {
   view: "front" | "side" | "back" | "iso";
@@ -53,7 +99,7 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
             : "iso";
       const box = boxes[view];
       if (!box) continue;
-      const [top, bottom, height] = box;
+      const [top, bottom, [, , , height]] = box;
       const drawn = el.getBoundingClientRect();
       // The layout box: where the image sits with its shift (a CSS translate) taken off.
       const shift = el.style.translate;
@@ -116,10 +162,14 @@ test("each card's front, side and back views stand their bodies on one base line
     if (!code) continue;
     const draw = page.locator(`#bag-${slug} .draw`);
     const frontSide = await measure(draw.locator(".v-fs"), code);
+    expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
+      boxedViews(slug, ["front", "side"]),
+    );
     const toggle = draw.locator(".vsw input");
     if ((await toggle.count()) > 0) await toggle.check();
     // The back view is compared with the side view's measurement: the switch shows one pair at a time.
     const back = (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
+    expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
     placed += check(frontSide, back, code, "card");
     // A shifted back view's translated bottom must clear the "Back" label beneath it (36 independent, P3).
     const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
@@ -141,7 +191,11 @@ test("each bag page's front and side sketches stand their bodies on one base lin
   let placed = 0;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     await page.goto(`/bags/${slug}`);
-    placed += check(await measure(page.locator(".spec-sheet .draw"), code), [], code, "bag page");
+    const sketches = await measure(page.locator(".spec-sheet .draw"), code);
+    expect(drawn(sketches), `bag page ${code}: the boxed front and side views drawn`).toEqual(
+      boxedViews(slug, ["front", "side"]),
+    );
+    placed += check(sketches, [], code, "bag page");
   }
   expect(placed).toBeGreaterThan(0);
 });
