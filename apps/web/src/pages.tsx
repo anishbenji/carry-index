@@ -51,13 +51,14 @@ const NAV = [
 ] as const;
 
 /**
- * Which nav link is current for a page's path: the link to the page itself ("page"); else, on a fabric note or the
- * glossary, "Fabrics" ("true", the current section). At most one link is marked.
+ * Which nav link is current for a page's path: the link to the page itself ("page"); else the current section
+ * ("true"): "Fabrics" on a fabric note or the glossary, "Backpacks" on a bag page. At most one link is marked.
  */
 export function navCurrent(current: string | undefined, href: string): "page" | "true" | undefined {
   if (current === href) return "page";
   const inFabrics = current === GLOSSARY_PATH || current?.startsWith(`${FABRICS_PATH}/`) === true;
-  return inFabrics && href === FABRICS_PATH ? "true" : undefined;
+  const section = inFabrics ? FABRICS_PATH : current?.startsWith("/bags/") ? LISTING_PATH : undefined;
+  return section === href ? "true" : undefined;
 }
 
 export function SiteLayout(props: {

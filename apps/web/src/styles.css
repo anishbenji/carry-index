@@ -135,7 +135,7 @@ select:focus-visible,
 
 /* The header (v29): the wordmark and the nav, then the controls, right-aligned: on one line where they fit (any
    wide screen), else the controls take the next line, and on a phone the nav's links take their own line under the
-   wordmark. Nothing scrolls sideways. Links and controls are 44 px high to the touch: the links by their padding, the
+   wordmark (and a lone theme button shares the wordmark's line). Nothing scrolls sideways. Links and controls are 44 px high to the touch: the links by their padding, the
    controls by an invisible margin around each. */
 .site {
   display: flex;
@@ -181,14 +181,18 @@ select:focus-visible,
   color: var(--ink);
 }
 /* The fabric notes' sheet nav scrolls sideways when it is too long: no scrollbar, and its last 1.25rem fades out, so
-   a link cut by the edge reads as "more this way". The row's own end padding keeps the last link clear of the fade,
-   and the controls script scrolls the current page's link into view. */
+   a link cut by the edge reads as "more this way"; once scrolled (`data-scrolled`, set by the controls script) its
+   first 1.25rem fades too. The row's own end padding keeps the last link clear of the fade, and the script scrolls the
+   current page's link into view. */
 .sheet-nav {
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
   padding-right: 1.25rem;
   mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), #0000);
+}
+.sheet-nav[data-scrolled] {
+  mask-image: linear-gradient(90deg, #0000, #000 1.25rem, #000 calc(100% - 1.25rem), #0000);
 }
 .controls {
   display: flex;
@@ -327,7 +331,10 @@ thead th {
     padding: 3rem 0 3.5rem;
   }
 }
-/* A phone's header, tighter so the four links share one line at 320 px, and both controls another. */
+/* A phone's header, tighter so the four links share one line at 320 px. Where the controls are the theme button alone,
+   it sits on the wordmark's line and the links take the next: the nav's box is dropped (`display: contents`) so the
+   wordmark, the links and the controls are items of one wrapping row, and an empty full-width item breaks it before the
+   links. Only the drawn order changes: the keyboard still goes wordmark, links, theme button. */
 @media (max-width: 519.98px) {
   .topnav {
     column-gap: 0.5rem;
@@ -342,6 +349,26 @@ thead th {
   }
   .site .theme {
     min-width: 7.25rem;
+  }
+  .site:not(:has([data-units-set])) {
+    column-gap: 0.5rem;
+  }
+  .site:not(:has([data-units-set])) .topnav {
+    display: contents;
+  }
+  .site:not(:has([data-units-set])) .wordmark {
+    flex-basis: auto;
+  }
+  .site:not(:has([data-units-set])) .controls {
+    order: 1;
+  }
+  .site:not(:has([data-units-set]))::after {
+    content: "";
+    flex-basis: 100%;
+    order: 2;
+  }
+  .site:not(:has([data-units-set])) .topnav a:not(.wordmark) {
+    order: 3;
   }
 }
 /* Room for the wordmark and the links on one line, with the divider between them. */

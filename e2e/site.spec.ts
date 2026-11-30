@@ -671,10 +671,11 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
 });
 
 // The header's rows at each width: one from 1100 px (nav left, controls right); on a phone the wordmark, the four links
-// and the controls; between, the controls drop under the nav only where the units switch leaves no room.
+// and the controls, or two rows where the theme button alone shares the wordmark's; between, the controls drop under the
+// nav only where the units switch leaves no room.
 const HEADER_ROWS = [
-  { width: 320, listing: 3, note: 3 },
-  { width: 375, listing: 3, note: 3 },
+  { width: 320, listing: 3, note: 2 },
+  { width: 375, listing: 3, note: 2 },
   { width: 768, listing: 2, note: 1 },
   { width: 1100, listing: 1, note: 1 },
   { width: 1280, listing: 1, note: 1 },
@@ -702,7 +703,11 @@ test("the header fits: four links that never scroll, in as few rows as the width
           links: links.length,
           linkRows: new Set(links.map(Math.round)).size,
           rows: middles.filter((m, i) => i === 0 || m - (middles[i - 1] ?? 0) > 4).length,
-          navOverflow: Math.max(0, nav.scrollWidth - nav.clientWidth),
+          // A phone's note header drops the nav's own box, so the header's box is measured too.
+          navOverflow: Math.max(
+            0,
+            ...[nav, nav.closest("header") as HTMLElement].map((el) => el.scrollWidth - el.clientWidth),
+          ),
           pageOverflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
         };
       });
@@ -725,6 +730,33 @@ test("printed, the chart fits the page instead of keeping its screen minimum wid
   expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("860px");
 });
 
+test("a phone's note header keeps the Site landmark, and the keyboard goes wordmark, links, theme", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/fabrics/dcf");
+  await expect(page.locator("[data-theme-cycle]")).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Site" });
+  await expect(nav.getByRole("link")).toHaveCount(5);
+  const stops = [
+    ...["Carry Journal", "Backpacks", "Fabrics", "About", "Sources"].map((name) => nav.getByRole("link", { name })),
+    page.locator("[data-theme-cycle]"),
+  ];
+  await stops[0]?.focus();
+  for (const [i, stop] of stops.entries()) {
+    if (i > 0) await page.keyboard.press("Tab");
+    await expect(stop).toBeFocused();
+    const box = await stop.boundingBox();
+    expect(box, `stop ${i}`).not.toBeNull();
+  }
+  const [wordmark, theme, first] = await Promise.all(
+    [stops[0], stops[5], stops[1]].map(async (stop) => (await stop?.boundingBox()) ?? { y: 0, height: 0 }),
+  );
+  const middle = (box: { y: number; height: number } | undefined) => (box ? box.y + box.height / 2 : 0);
+  expect(Math.abs(middle(wordmark) - middle(theme))).toBeLessThanOrEqual(4);
+  expect(middle(first)).toBeGreaterThan(middle(wordmark) + 4);
+});
+
 test("the fabric notes row opens with the current page in view, clear of the fade, without moving the page", async ({
   page,
 }) => {
@@ -735,14 +767,20 @@ test("the fabric notes row opens with the current page in view, clear of the fad
     const seen = await page.locator(".sheet-nav").evaluate((row) => {
       const current = row.querySelector("[aria-current]")?.getBoundingClientRect();
       const box = row.getBoundingClientRect();
-      // The fade covers the row's last 1.25rem.
+      // The fade covers the row's last 1.25rem, and its first while it is scrolled.
       return {
         scrolls: row.scrollLeft > 0,
-        inView: current !== undefined && current.left >= box.left - 0.5 && current.right <= box.right - 20 + 0.5,
+        startFaded: getComputedStyle(row).maskImage.startsWith("linear-gradient(90deg, rgba(0, 0, 0, 0)"),
+        inView: current !== undefined && current.left >= box.left + 20 - 0.5 && current.right <= box.right - 20 + 0.5,
         pageMoved: window.scrollX !== 0 || window.scrollY !== 0,
       };
     });
-    expect(seen, path).toEqual({ scrolls: true, inView: true, pageMoved: false });
+    expect(seen, path).toEqual({ scrolls: true, startFaded: true, inView: true, pageMoved: false });
+    // Back at its start nothing is cut off there, so that end is no longer faded.
+    await page.locator(".sheet-nav").evaluate((row) => {
+      row.scrollLeft = 0;
+    });
+    await expect(page.locator(".sheet-nav"), path).not.toHaveAttribute("data-scrolled");
   }
 });
 
@@ -765,11 +803,16 @@ for (const { name, links: selector, paths, fade } of [
           const el = document.activeElement;
           if (!(el instanceof HTMLAnchorElement)) return { link: null, covered: true, at: "" };
           const box = el.getBoundingClientRect();
-          const nav = el.closest("nav")?.getBoundingClientRect();
+          // A phone's note header drops the site nav's own box; the header's then bounds the link.
+          const own = el.closest("nav");
+          const row = own?.getClientRects().length ? own : el.closest("header");
+          const nav = row?.getBoundingClientRect();
           const atCentre = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
           // The fade covers the row's end: the focused link must end before it.
           const edge = (nav?.right ?? Number.POSITIVE_INFINITY) - fadeWidth;
-          const covered = !(atCentre && el.contains(atCentre)) || box.right > edge + 0.5;
+          // Once scrolled, the row's start is faded as wide.
+          const start = (nav?.left ?? 0) + ((row?.scrollLeft ?? 0) > 0 ? fadeWidth : 0);
+          const covered = !(atCentre && el.contains(atCentre)) || box.right > edge + 0.5 || box.left < start - 0.5;
           const at = `left ${Math.round(box.left)} right ${Math.round(box.right)} edge ${Math.round(edge)} hit ${atCentre?.className || atCentre?.tagName}`;
           return { link: el.textContent, covered, at };
         }, fade);

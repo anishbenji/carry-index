@@ -436,9 +436,33 @@ describe("the fabric notes row", () => {
       link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
       return nav.scrollLeft - 100;
     };
-    expect(focus(-23, 37)).toBe(-23);
+    // Still scrolled afterwards, so the link also clears the left end's 20 px fade.
+    expect(focus(-23, 37)).toBe(-43);
     expect(focus(270, 330)).toBe(50);
-    expect(focus(0, 60)).toBe(0);
+    // Flush with the start is still under that fade; just past it, the row stays put.
+    expect(focus(0, 60)).toBe(-20);
+    expect(focus(20, 80)).toBe(0);
+    nav.remove();
+  });
+
+  it("marks the row while it is scrolled from its start, so the stylesheet fades that end", () => {
+    const nav = row(400, 460);
+    followSheetNav(document);
+    expect(nav.hasAttribute("data-scrolled")).toBe(true);
+    // The visitor scrolls back to the start, then away again.
+    nav.scrollLeft = 0;
+    nav.dispatchEvent(new Event("scroll"));
+    expect(nav.hasAttribute("data-scrolled")).toBe(false);
+    nav.scrollLeft = 12;
+    nav.dispatchEvent(new Event("scroll"));
+    expect(nav.hasAttribute("data-scrolled")).toBe(true);
+    nav.remove();
+  });
+
+  it("does not mark a row that opens at its start", () => {
+    const nav = row(100, 160);
+    followSheetNav(document);
+    expect(nav.hasAttribute("data-scrolled")).toBe(false);
     nav.remove();
   });
 

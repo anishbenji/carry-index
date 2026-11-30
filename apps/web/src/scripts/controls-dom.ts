@@ -95,8 +95,8 @@ export function syncPrefControls(doc: Document, theme: ThemeChoice, units: Units
 }
 
 /**
- * Moves the fabric notes' row of pages, never the page, until `link` is wholly in view, clear of the fade the row's end
- * padding keeps. A browser leaves a link that is partly in view where it is, cut off.
+ * Moves the fabric notes' row of pages, never the page, until `link` is wholly in view, clear of the fade at the row's
+ * end (as wide as its end padding) and, while the row stays scrolled, of the same fade at its start. A browser leaves a link that is partly in view where it is, cut off.
  */
 function revealInRow(link: Element): void {
   const row = link.closest<HTMLElement>(".sheet-nav");
@@ -107,13 +107,25 @@ function revealInRow(link: Element): void {
   const fade = Number.parseFloat(view.getComputedStyle(row).paddingRight) || 0;
   const over = box.right - (edges.right - fade);
   if (over > 0) row.scrollLeft += over;
-  else if (box.left < edges.left) row.scrollLeft -= edges.left - box.left;
+  else if (box.left < edges.left + fade && row.scrollLeft > 0) row.scrollLeft -= edges.left + fade - box.left;
 }
 
-/** The row opens with the current page's link in view, and keeps each focused link in view (WCAG 2.4.11). */
+/** Marks a scrolled row (`data-scrolled`), so the stylesheet fades its start only while something is cut off there. */
+function markScrolled(row: Element): void {
+  row.toggleAttribute("data-scrolled", row.scrollLeft > 0);
+}
+
+/**
+ * The row opens with the current page's link in view, keeps each focused link in view (WCAG 2.4.11), and says when it
+ * is scrolled from its start.
+ */
 export function followSheetNav(doc: Document): void {
   const current = doc.querySelector(".sheet-nav [aria-current]");
   if (current) revealInRow(current);
+  for (const row of doc.querySelectorAll(".sheet-nav")) {
+    markScrolled(row);
+    row.addEventListener("scroll", () => markScrolled(row), { passive: true });
+  }
   doc.addEventListener("focusin", (event) => {
     if (event.target instanceof Element) revealInRow(event.target);
   });

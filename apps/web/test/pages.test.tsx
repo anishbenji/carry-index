@@ -56,7 +56,7 @@ describe("SiteLayout", () => {
     }
   });
 
-  it("marks one nav link per page: its own, or Fabrics on a fabric note and the glossary", () => {
+  it("marks one nav link per page: its own, or its section on a fabric note, the glossary and a bag page", () => {
     const hrefs = ["/uhmwpe-backpacks", "/fabrics", "/about", "/sources"];
     const marked = (current: string | undefined) =>
       hrefs.flatMap((href) => {
@@ -70,9 +70,9 @@ describe("SiteLayout", () => {
     }
     expect(marked("/about")).toEqual([["/about", "page"]]);
     expect(marked("/sources")).toEqual([["/sources", "page"]]);
-    // A bag page and the 404 page pass no current path.
+    expect(marked("/bags/example-pack-30l")).toEqual([["/uhmwpe-backpacks", "true"]]);
+    // The 404 page passes no current path.
     expect(marked(undefined)).toEqual([]);
-    expect(marked("/bags/example-pack-30l")).toEqual([]);
   });
 
   it("starts with a skip link to a focus target at the start of the main landmark", () => {
