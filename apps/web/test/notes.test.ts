@@ -13,6 +13,7 @@ import {
   MAX_TOTAL_FIGURE_BYTES,
   noteFromMarkdown,
   pageDates,
+  SECURITY_TXT_EXPIRES,
   SHEETS,
 } from "../build/notes.ts";
 import type { Block } from "../src/markdown.ts";
@@ -670,6 +671,30 @@ describe("crawlerFiles", () => {
 
   it("refuses a file that is not a page", () => {
     expect(() => crawlerFiles(["a/b/c.html"])).toThrow(/page/);
+  });
+
+  it("writes .well-known/security.txt (RFC 9116) with its fields in order and the fixed Expires date", () => {
+    expect(crawlerFiles(["uhmwpe-backpacks.html"]).get(".well-known/security.txt")).toBe(
+      [
+        "Contact: https://github.com/anishbenji/carry-index/security/advisories/new",
+        `Expires: ${SECURITY_TXT_EXPIRES}`,
+        "Preferred-Languages: en",
+        "Canonical: https://carryjournal.com/.well-known/security.txt",
+        "Policy: https://github.com/anishbenji/carry-index/blob/main/SECURITY.md",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("dates Expires as an RFC 3339 UTC time, so the build is the same on every run", () => {
+    expect(SECURITY_TXT_EXPIRES).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    expect(new Date(SECURITY_TXT_EXPIRES).toISOString()).toBe(SECURITY_TXT_EXPIRES.replace("Z", ".000Z"));
+  });
+
+  it("keeps Expires at least 60 days ahead and under a year (RFC 9116 section 2.5.5): move it forward when this fails", () => {
+    const daysLeft = (Date.parse(SECURITY_TXT_EXPIRES) - Date.now()) / 86_400_000;
+    expect(daysLeft).toBeGreaterThanOrEqual(60);
+    expect(daysLeft).toBeLessThan(366);
   });
 });
 

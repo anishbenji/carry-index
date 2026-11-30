@@ -99,6 +99,7 @@ describe("staticSite", () => {
     expect(emitted).toContain("sources.html");
     expect(emitted).toContain("sitemap.xml");
     expect(emitted).toContain("robots.txt");
+    expect(emitted).toContain(".well-known/security.txt");
   }, 30_000);
 
   it("builds every page from the real data and notes without research or selection narration (copy-voice)", async () => {

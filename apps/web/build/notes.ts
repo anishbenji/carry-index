@@ -503,6 +503,25 @@ export function contentPages(content: LoadedContent, catalogue: CatalogueExport)
 }
 
 /**
+ * When `.well-known/security.txt` stops being valid (RFC 9116 section 2.5.5): a fixed date, so the build is the same
+ * for a commit whenever it runs. A test fails once fewer than 60 days remain; move it forward, under a year ahead.
+ */
+export const SECURITY_TXT_EXPIRES = "2027-10-31T00:00:00Z";
+
+/** The repository, for the security contact and policy. */
+const REPOSITORY = "https://github.com/anishbenji/carry-index";
+
+/** `.well-known/security.txt` (RFC 9116): GitHub's private vulnerability reporting, the policy, and this file's URL. */
+const SECURITY_TXT = [
+  `Contact: ${REPOSITORY}/security/advisories/new`,
+  `Expires: ${SECURITY_TXT_EXPIRES}`,
+  "Preferred-Languages: en",
+  `Canonical: ${SITE_ORIGIN}/.well-known/security.txt`,
+  `Policy: ${REPOSITORY}/blob/main/SECURITY.md`,
+  "",
+].join("\n");
+
+/**
  * The date the data gives each page, by file, as `YYYY-MM-DD`: the section's `updated` for the listing and each
  * research note's written date for its fabric page, the dates those pages show. The export carries no date for a bag
  * page (only the day each source was checked), and none is on file for about or sources, so those have none.
@@ -561,10 +580,10 @@ export const CONTENT_SIGNALS_LICENCE_NOTE =
   "# These signals do not limit any licence this site grants: Carry Journal's own catalogue compilation and contributions are CC BY 4.0 (excluding third-party material, drawings and written content; see LICENSE-NOTICE.md in the source repository and https://creativecommons.org/licenses/by/4.0/).\n";
 
 /**
- * `sitemap.xml` listing every page but the 404 page, and `robots.txt` pointing to it. A page has a `lastmod` only
- * when `dates` (`pageDates`) names it: never the build's or a commit's time. `robots.txt` blocks nothing; after the
- * Content Signals preamble and a note that the signals leave the data licence intact, its signal line
- * (contentsignals.org) says yes to search and AI input, and no to model training.
+ * `sitemap.xml` listing every page but the 404 page, `robots.txt` pointing to it, and `.well-known/security.txt`
+ * (`SECURITY_TXT`). A page has a `lastmod` only when `dates` (`pageDates`) names it: never the build's or a commit's
+ * time. `robots.txt` blocks nothing; after the Content Signals preamble and a note that the signals leave the data
+ * licence intact, its signal line (contentsignals.org) says yes to search and AI input, and no to model training.
  */
 export function crawlerFiles(
   pageFiles: readonly string[],
@@ -589,5 +608,6 @@ export function crawlerFiles(
   return new Map([
     ["sitemap.xml", sitemap],
     ["robots.txt", robots],
+    [".well-known/security.txt", SECURITY_TXT],
   ]);
 }
