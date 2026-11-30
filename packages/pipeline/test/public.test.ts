@@ -1768,6 +1768,36 @@ describe("a currency amount in prose, the code or sign before or after (35 r9, P
   ])("lets ordinary text through: %j", (sentence) => {
     expect(errorOf(() => exported(one(withSourcing(sentence))))).toBe("");
   });
+
+  // Every ISO 4217 code counts after a number, not only the common ones (r19, P2).
+  it.each([
+    "The partner paid 1200 RON for it.",
+    "The partner paid 500 PLN for it.",
+    "The partner paid 300 CZK for it.",
+    "The partner paid 450 BGN for it.",
+    "The partner paid 30000 ISK for it.",
+    "The partner paid 250000 CLP for it.",
+    "The partner paid 900 PEN for it.",
+    "The partner paid 9000 UAH for it.",
+    "The partner paid 12000EGP for it.",
+    "The partner paid 30000 KES for it.",
+    "The partner paid 400 GEL for it.",
+    "The partner paid 600 TOP for it.",
+    "The partner paid 2000 MOP for it.",
+    "The partner paid 3 XAU for it.",
+  ])("stops the export on %j", (sentence) => {
+    expect(errorOf(() => exported(one(withSourcing(sentence))))).toMatch(/exported text holds a currency amount/);
+  });
+
+  it.each([
+    "The 500D and 1000D nylon builds and the 210D liner.",
+    "A 200X face, a 400TX base and an X-Pac VX21 panel.",
+    "It takes a 16 inch laptop; 2 L of bottle room.",
+    "Two Top pockets and 2 Pen loops, all YKK #10 zips.",
+    "Rated to 20 kg, with 4 mm foam.",
+  ])("still lets ordinary spec text through: %j", (sentence) => {
+    expect(errorOf(() => exported(one(withSourcing(sentence))))).toBe("");
+  });
 });
 
 describe("a build's names are bounded before any text check runs (35 r9, P2)", () => {

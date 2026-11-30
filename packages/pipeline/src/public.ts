@@ -215,42 +215,21 @@ export const hasEmail = (text: string): boolean => text.includes("@") && EMAIL.t
 /**
  * A currency amount, the sign or three-letter code before or after the number, with or without a space ("$215",
  * "215 $", "USD 215", "215USD"): prices come only from the structured price field, never from free text (35 r9).
+ * The codes are all of ISO 4217 List One (current currencies, funds, and the X codes for metals and units) plus a few
+ * withdrawn since 2023, not only the common ones, so "1200 RON" stops the export as "1200 USD" does (r19).
  */
-const CURRENCY_CODES = [
-  "AED",
-  "AUD",
-  "BRL",
-  "CAD",
-  "CHF",
-  "CNY",
-  "CZK",
-  "DKK",
-  "EUR",
-  "GBP",
-  "HKD",
-  "HUF",
-  "IDR",
-  "ILS",
-  "INR",
-  "JPY",
-  "KRW",
-  "MXN",
-  "MYR",
-  "NOK",
-  "NZD",
-  "PHP",
-  "PLN",
-  "RUB",
-  "SAR",
-  "SEK",
-  "SGD",
-  "THB",
-  "TRY",
-  "TWD",
-  "USD",
-  "VND",
-  "ZAR",
-].join("|");
+const CURRENCY_CODES = `
+  AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF
+  CHE CHF CHW CLF CLP CNY COP COU CRC CUC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD
+  GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP
+  LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN
+  PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SVC SYP SZL THB TJS
+  TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VED VES VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD
+  XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ZWL
+`
+  .trim()
+  .split(/\s+/)
+  .join("|");
 // After a number only real ISO 4217 codes count, so a part name does not ("#8 YKK zippers"); before a number any
 // three capitals still do, as before.
 // A sign is any Unicode currency symbol (\p{Sc}: $ £ € ¥ ₩ ₹ ₪ ₱ ₽ ฿ ₺ ₫ and the rest), so every code above that
