@@ -160,7 +160,12 @@ export const CATALOGUE: PublicCatalogue = {
     title: "UHMWPE backpacks",
     updated: "2026-11-18",
     revision: "AN",
-    intro: { scope: "Synthetic scope.", tests: [], disqualifier: null, approach: null },
+    intro: {
+      scope: "Synthetic scope.",
+      tests: [],
+      disqualifier: null,
+      approach: "These pages put checked specs next to what reviewers and owners broadly agree on.",
+    },
     leftOut: [{ name: "Left Out Pack", reason: "No sign of a UHMWPE build yet." }],
     priceRanges: [{ currency: "USD", min: 150.5, max: 249 }],
   },

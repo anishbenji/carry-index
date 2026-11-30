@@ -70,6 +70,35 @@ describe("the hero", () => {
   });
 });
 
+describe("the intro's approach line (r19, P3)", () => {
+  const withApproach = (approach: string | null) => {
+    const section = { ...CATALOGUE.section, intro: { ...CATALOGUE.section.intro, approach } };
+    const { root, done } = mount(() => (
+      <ListingPage models={CATALOGUE.models} section={section} references={CATALOGUE.references} drawings={{}} />
+    ));
+    try {
+      return texts(root.querySelectorAll(".hero .intro p"));
+    } finally {
+      done();
+    }
+  };
+
+  it("is the exported section's approach, as written in the data", () => {
+    const paragraphs = withApproach("A synthetic approach line, edited in the section file.");
+    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs[1]).toBe("A synthetic approach line, edited in the section file.");
+  });
+
+  it.each([
+    ["null", null],
+    ["empty", ""],
+  ])("is left out when the approach is %s", (_name, approach) => {
+    const paragraphs = withApproach(approach);
+    expect(paragraphs).toHaveLength(1);
+    expect(paragraphs[0]).toMatch(/^This is my running list of EDC and travel backpacks/);
+  });
+});
+
 describe("the fabric section", () => {
   it("counts the ULTRA builds, links the fabric notes and says which models use each fabric", () => {
     withListing((root) => {

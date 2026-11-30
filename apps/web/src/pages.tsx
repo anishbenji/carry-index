@@ -529,7 +529,7 @@ export function ListingPage(props: {
             come from reviews and owner reports, each linked to where it was said. Anything not checked is marked
             unverified.
           </p>
-          <p>These pages put checked specs next to what reviewers and owners broadly agree on.</p>
+          <Show when={section.intro.approach}>{(approach) => <p>{approach()}</p>}</Show>
         </div>
         <p class="lede">
           {countWords(stats.models, true)} backpacks from {countWords(stats.makers)} brands,{" "}
