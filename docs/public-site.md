@@ -21,6 +21,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
+| `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: the contact (GitHub private vulnerability reporting), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
@@ -28,13 +29,17 @@ The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` an
 at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
 accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
-(lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`. It also has three icon rows, at the
-site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and `apple-touch-icon.png`
-(180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR, IDAT and IEND, and
-both raster icons are pinned to their reviewed SHA-256 bytes in `allow-list.ts` as the self-hosted font is. Each page
-links `/favicon.ico` (`sizes="32x32"`) before `/favicon.svg`, plus `/apple-touch-icon.png`.
+(lower-case kebab-case names, SVG only), plus `robots.txt`, `sitemap.xml` and `.well-known/security.txt`. It also
+has three icon rows, at the site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and
+`apple-touch-icon.png` (180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR,
+IDAT and IEND, and both raster icons are pinned to their reviewed SHA-256 bytes in `allow-list.ts` as the self-hosted
+font is. Each page links `/favicon.ico` (`sizes="32x32"`) before `/favicon.svg`, plus `/apple-touch-icon.png`.
 The SVG favicon has a transparent background and no CSS (the site's `style-src` can block a style inside it): a white
 outline under the dark strokes keeps it readable on light and dark tab strips.
+
+`security.txt`'s `Expires` is the constant `SECURITY_TXT_EXPIRES` in `build/notes.ts`, not the build time, so a
+commit always builds the same file; a unit test fails once fewer than 60 days remain, and the fix is to move the date
+forward (under a year ahead).
 
 Every visible "Updated" date is a `<time datetime="YYYY-MM-DD">`; the section's revision letter stays in the data
 and is not shown. `sitemap.xml` gives a `lastmod` to the pages that show such a date, equal to it: the listing (the
@@ -512,13 +517,18 @@ edge, and the paint containment that comes with the property would clip their fo
 a browser without it draws everything at once.
 
 The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
-and same-origin fonts for the one font file). The unused-hash rule covers the scripts too: the build fails unless
-some page carries the full snippet and some page the theme-only one.
+same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
+too: the build fails unless some page carries the full snippet and some page the theme-only one.
 
 ```
 default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
-base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
 ```
+
+`require-trusted-types-for 'script'` with `trusted-types 'none'` makes the browser refuse a string at every DOM script
+sink (`innerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, a script element's `src`, and the rest) and lets no
+code create a policy to get round it. The scripts build their DOM from elements and `textContent` only, so they use no
+such sink; a new one fails the end-to-end checks, which record every CSP violation, Trusted Types included.
 
 ### Font (ADR-0050)
 
@@ -571,18 +581,20 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the two boot snippets' hashes,
-  each page's inline script is allowed by one of them, and each is used); axe (WCAG 2.2 AA and best practices) on each
-  template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the browser has not laid
-  out the listing's cards below the fold yet, so their targets would measure as false failures); the keyboard reaches
-  every link and revealed control in order with a visible focus ring, the first stop being a "Skip to content" link on
-  every page that is hidden until focused and moves focus to an empty target at the start of `main` (on a fabric note,
-  after its repeated sheet menu, so the next Tab is past that menu too), which shows a focus ring (`main` itself is not
-  focusable, so a click on its text keeps the tab position); the listing island loads only
+  each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
+  control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
+  practices) on each template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the
+  browser has not laid out the listing's cards below the fold yet, so their targets would measure as false failures);
+  the keyboard reaches every link and revealed control in order with a visible focus ring, the first stop being a
+  "Skip to content" link on every page that is hidden until focused and moves focus to an empty target at the start
+  of `main` (on a fabric note, after its repeated sheet menu, so the next Tab is past that menu too), which shows a
+  focus ring (`main` itself is not focusable, so a click on its text keeps the tab position); the listing island loads only
   after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
   `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
-  content pages, each served with 200, and `robots.txt` names it; each content page loads with only the shared header's scripts (the boot snippet inline
+  content pages, each served with 200, and `robots.txt` names it; `/.well-known/security.txt` is served as plain text
+  with its five fields in order; each content page loads with only the shared header's scripts (the boot snippet inline
   and the `controls-*.js` module it adds after the first paint), one `h1`,
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
