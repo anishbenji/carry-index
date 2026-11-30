@@ -405,8 +405,12 @@ tokens, sheet, header and nav, the header's controls, page titles and hero, gene
 `notes.css`) is inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css`
 imports it and adds the listing and bag pages' rules (their own tokens, section titles and sections, the units
 switch, hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds tables, references,
-title block, listing controls, unit labels) and is inlined into those. The fabric notes hub is within 300 bytes of
-its 14 kB budget, so a rule only the listing and bag pages use belongs in `listing.css`. The site keeps one CSP
+title block, listing controls, unit labels, and row headers in a table body, `tbody th`, which no fabric note
+writes) and is inlined into those. The fabric notes are close to their 14 kB budget (30 Nov 2026, `bun run size`:
+`/fabrics` 13,668 B and `/fabrics/ultra` 13,848 B at the larger edge level), so a rule only the listing and bag pages
+use belongs in `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`,
+`exclude`), which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media
+rule, about 300 bytes on every page. The site keeps one CSP
 hash set, written into `_headers` for every page: `style-src` lists exactly the hashes of the sheets pages are given.
 The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block

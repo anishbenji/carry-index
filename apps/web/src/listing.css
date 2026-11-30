@@ -3,6 +3,11 @@
    unit labels). The build inlines this sheet into the listing and bag pages and the shared one into every other page,
    and fails if a page on the shared sheet uses a class defined only here. */
 @import "./styles.css";
+/* Row headers in a table body: only the listing's and bag pages' tables have them, so the rule lives here (it came
+   from styles.css's generic table rules, which every fabric note carries). */
+tbody th {
+  font-weight: 700;
+}
 /* The tokens only these pages use: the fabric band, best and weakest marks, the packable class, and the
    chart's grams-per-litre line colours, v29's ramp from red (heavy for the volume) to teal (light). Light
    rays are drawn at full opacity, and 40 g/L is a shade darker than v29's, so every ray reaches 3:1 against the
