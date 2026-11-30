@@ -167,6 +167,13 @@ describe("documentHtml", () => {
     expect(html).not.toContain("<script");
   });
 
+  it("links the SVG favicon and the Apple touch icon; /favicon.ico is found by its conventional path", () => {
+    const html = documentHtml({ title: "t", description: "d", body: "", css: "" });
+    expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
+    expect(html).not.toContain("favicon.ico");
+  });
+
   it("refuses a stylesheet that would close its own style element (N7)", () => {
     for (const css of ["a{}</style><script>x()</script>", 'a::after{content:"</STYLE"}']) {
       expect(() => documentHtml({ title: "t", description: "d", body: "", css })).toThrow(/style/);

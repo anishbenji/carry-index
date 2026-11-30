@@ -170,6 +170,26 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
   expect(new Set(scriptHashes)).toEqual(used);
 });
 
+test("the icons are served with their content types and the security headers, and each page links two of them", async ({
+  page,
+}) => {
+  for (const [path, type] of [
+    ["/favicon.svg", "image/svg+xml"],
+    // The IANA-registered type, which Cloudflare's static assets send for .ico.
+    ["/favicon.ico", "image/vnd.microsoft.icon"],
+    ["/apple-touch-icon.png", "image/png"],
+  ] as const) {
+    const response = await page.request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"]?.split(";")[0], path).toBe(type);
+    expect(response.headers()["x-content-type-options"], path).toBe("nosniff");
+  }
+  // /favicon.ico has no link: browsers that want it ask for it at that path.
+  await page.goto(LISTING);
+  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+  await expect(page.locator('head link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
+});
+
 test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
   const bags = await bagPaths(page);
   for (const path of [LISTING, bags[0] ?? LISTING, "/no-such-page"]) {
