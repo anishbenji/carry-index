@@ -362,7 +362,7 @@ claims:
   - verkkokauppa-db-hugger-backpack-30-l
   observed_on: []
   from_build:
-    label: From reviews of current and earlier standard polyester Hugger 30L builds
+    label: From reviews of current and earlier standard polyester Hugger 30L versions
     generation: Standard Hugger 30L, 2019 to current
     size: Same, 30L
     fabric: Polyester
@@ -403,7 +403,7 @@ claims:
   - joris-van-der-kamp-video-db-journey-hugger-30l
   observed_on: []
   from_build:
-    label: From reviews of current and earlier standard polyester Hugger 30L builds
+    label: From reviews of current and earlier standard polyester Hugger 30L versions
     generation: Standard Hugger 30L, 2021 to current
     size: Same, 30L
     fabric: Polyester

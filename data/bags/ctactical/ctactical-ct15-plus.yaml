@@ -103,7 +103,7 @@ model:
   - source: ctactical-ct15-plus-robic-nylon-420d-ripstop
     covers: 'CT15 Plus - ROBIC Nylon 420D Ripstop, other fabric; 12 reviews (4.58/5), 5 shown, dated 06/12-07/04/2026. Discloses: Maker''s own store; each review shows ''Review collected via store invitation'''
     used_for: []
-  sourcing: Based on George DEFINED's video review of this build, an owner review on Ctactical's site, video reviews of other CT15 Plus builds from visionswell, Bagdad and PK Shiu, plus Ctactical's own pages.
+  sourcing: Based on George DEFINED's video review of this version, an owner review on Ctactical's site, video reviews of other CT15 Plus versions from visionswell, Bagdad and PK Shiu, plus Ctactical's own pages.
 variants:
 - id: ct15-plus-ultra200x
   name: CT15 Plus - ULTRA200X
@@ -246,7 +246,7 @@ claims:
     about: CT15 Plus in ROBIC 420D nylon, a different fabric; he paid for it himself; affiliate-style links
   wording_note: 'New on 13 Nov 2026, from the one owner review on Ctactical''s page for this build (undated, read through WebFetch). Not on the old page. 17 Nov 2026: support widened with George DEFINED, PK Shiu, Bagdad (research/reviews-2026-11-17/merged/ct15p.json points 0, 1); was ''one owner review''. George DEFINED (same build, about three months) calls the straps ''really freaking comfortable'' and says the back pads ''give you a lot of venting''. PK Shiu (''very, very comfortable'', ''quite thick with an air channel'') and Bagdad (''These straps are very comfortable'', ''a strip going down right here for airflow'') reviewed other fabric builds. Build label ''Also from reviews of the ROBIC nylon build; one doesn''t name its fabric'' added because the new sources cover other builds. Reworded the same day from ''Comfortable harness, and the somewhat airy back panel helps in Singapore''s weather.'' to ''Comfortable harness, and an air channel down the back panel helps airflow.''. Anish accepted ''Comfortable harness, with an air channel in the back panel.'' on 17 Nov 2026 and asked for more emphasis on the airflow (''Looks good, try to emphasis the airflow a bit more''). Only the owner mentions Singapore''s weather, so that is no longer in the line. George DEFINED alone says it gives ''a lot of venting''; the line stays with what all four back. 2 Dec 2026, F-6 copy review: reworded from ''Comfortable harness, and an air channel down the back panel helps airflow.''.'
   from_build:
-    label: Also from reviews of the ROBIC nylon build; one doesn't name its fabric
+    label: Also from reviews of the ROBIC nylon version; one doesn't name its fabric
     decided: '2026-11-17'
 - id: ct15p-pro-5
   kind: pro
@@ -277,7 +277,7 @@ claims:
   observed_on:
   - ct15-plus-ultra200x
   from_build:
-    label: Also from a review of the ROBIC nylon build
+    label: Also from a review of the ROBIC nylon version
     generation: Same generation (2026 CT15 Plus)
     size: Same model and size
     fabric: ULTRA200X (George DEFINED), ROBIC 420D nylon (Bagdad)
@@ -309,7 +309,7 @@ claims:
   - bagdad-video-c-tactical-ct15-plus-review
   observed_on: []
   from_build:
-    label: From reviews of the 1000D and ROBIC nylon builds
+    label: From reviews of the 1000D and ROBIC nylon versions
     generation: Same generation (2026 CT15 Plus)
     size: Same model and size
     fabric: 1000D nylon (visionswell), ROBIC 420D nylon (Bagdad)

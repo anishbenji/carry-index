@@ -317,7 +317,7 @@ claims:
   observed_on:
   - ct21-plus-ultra200x
   from_build:
-    label: Also from a review of the waxed canvas build
+    label: Also from a review of the waxed canvas version
     generation: Same generation (2026 CT21 Plus)
     size: Same model and size
     fabric: ULTRA200X (owner on Ctactical's page), waxed canvas (visionswell)
@@ -349,7 +349,7 @@ claims:
   - pk-shiu-video-ctactical-ct21-plus-quick-look
   observed_on: []
   from_build:
-    label: From reviews of the waxed canvas build
+    label: From reviews of the waxed canvas version
     generation: Same generation (2026 CT21 Plus)
     size: Same model and size
     fabric: Waxed canvas
@@ -382,7 +382,7 @@ claims:
   - pk-shiu-video-ctactical-ct21-plus-quick-look
   observed_on: []
   from_build:
-    label: From reviews of the waxed canvas build
+    label: From reviews of the waxed canvas version
     generation: Same generation (2026 CT21 Plus)
     size: Same model and size
     fabric: Waxed canvas
@@ -415,7 +415,7 @@ claims:
   - pk-shiu-video-ctactical-ct21-plus-quick-look
   observed_on: []
   from_build:
-    label: From reviews of the waxed canvas build
+    label: From reviews of the waxed canvas version
     generation: Same generation (2026 CT21 Plus)
     size: Same model and size
     fabric: Waxed canvas
@@ -448,7 +448,7 @@ claims:
   - pk-shiu-video-ctactical-ct21-plus-quick-look
   observed_on: []
   from_build:
-    label: From reviews of the waxed canvas build
+    label: From reviews of the waxed canvas version
     generation: Same generation (2026 CT21 Plus)
     size: Same model and size
     fabric: Waxed canvas
@@ -480,7 +480,7 @@ claims:
   - visionswell-video-ctactical-ct21-plus-review
   observed_on: []
   from_build:
-    label: From a review of the waxed canvas build
+    label: From a review of the waxed canvas version
     generation: Same generation (2026 CT21 Plus)
     size: Same model and size
     fabric: Waxed canvas
