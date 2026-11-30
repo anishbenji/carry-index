@@ -215,6 +215,19 @@ With no argument the check serves the build sealed by the deploy gate on 127.0.0
 With `--base-url https://<host>` it measures that live origin. Reports go to a temp folder that is removed when
 every check passes; when one fails, its path is printed. Run it under the heavy-job lock on this machine.
 
+## Dependency updates
+
+`.github/dependabot.yml` asks Dependabot for version updates every Monday, for the workflows' actions
+(`github-actions`) and for the Bun workspace (`bun`: the root `package.json`, each workspace's and `bun.lock`).
+Each ecosystem's updates come as one grouped pull request, with at most two open per ecosystem. Security updates
+are separate and follow the repository's Dependabot security setting.
+
+Every Dependabot pull request still needs the owner's OK before it merges: AGENTS.md allows no new dependency
+without it and keeps every version an exact pin, and `.github/**` never auto-merges. Before approving one, check
+that each version in `package.json` is still exact (no `^` or `~`), that an action stays pinned by its full commit
+SHA with the version in the comment, that a package new to the repository is one the owner has approved, and that CI
+is green. Close a pull request that fails any of these.
+
 ## Setup only the owner can do
 
 About 20 minutes, once, before the first deploy. **Create and restrict the `public-production` environment
