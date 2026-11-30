@@ -12,8 +12,10 @@ import {
   MAX_DRAWING_BYTES,
   readSvgFile,
   relativePathData,
+  viewBoxOf,
   viewBoxSize,
 } from "../build/drawings.ts";
+import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   baseDrop,
@@ -26,6 +28,20 @@ import {
 } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
+
+/** The cleaned viewBox of a committed drawing, as the build reads it. */
+const committedViewBox = (code: string, view: View): ViewBox =>
+  viewBoxOf(cleanDrawing(readFileSync(`${REPO}${drawingFile(code, view)}`, "utf8")));
+
+/** The committed body box of the `code` set's `view`, or a thrown error naming it. */
+function committedBox(code: string, view: View): BodyBox {
+  const box = BODY_BOXES[code]?.[view];
+  if (!box) throw new Error(`${code} has no ${view} body box`);
+  return box;
+}
+
+/** A synthetic viewBox `height` units high, at the origin. */
+const vb = (height: number): ViewBox => [0, 0, 100, height];
 
 /** The catalogue's name for each view the build loads (`iso` is the three-quarter view). */
 const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
@@ -512,6 +528,18 @@ describe("viewBoxSize", () => {
 
   it("throws when there is no viewBox", () => {
     expect(() => viewBoxSize("<svg>")).toThrow(/viewBox/);
+  });
+});
+
+describe("viewBoxOf", () => {
+  it("reads all four numbers of the root viewBox, the origin included", () => {
+    expect(viewBoxOf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-78 140.5 720 1012.5">')).toEqual([
+      -78, 140.5, 720, 1012.5,
+    ]);
+  });
+
+  it("throws when there is no viewBox", () => {
+    expect(() => viewBoxOf("<svg>")).toThrow(/viewBox/);
   });
 });
 
@@ -1118,28 +1146,54 @@ describe("cleanFigure", () => {
 describe("bodyScale: one body height across a bag's views", () => {
   it("scales a view so its body, as a share of the drawn height, matches the side view's", () => {
     // Side: body 100 of 1000 units high; front: body 120 of 1000. The front is drawn 100/120 of the shared height.
-    const boxes = { side: [450, 550, 1000], front: [440, 560, 1000] } as const;
-    expect(bodyScale(boxes, "front", 1000, 1000)).toBeCloseTo(100 / 120, 10);
+    const boxes = { side: [450, 550, vb(1000)], front: [440, 560, vb(1000)] } as const;
+    expect(bodyScale(boxes, "front", vb(1000), vb(1000))).toBeCloseTo(100 / 120, 10);
     // A taller viewBox holding the same share needs no correction.
-    expect(bodyScale({ side: [0, 500, 1000], back: [0, 600, 1200] }, "back", 1200, 1000)).toBe(1);
+    expect(bodyScale({ side: [0, 500, vb(1000)], back: [0, 600, vb(1200)] }, "back", vb(1200), vb(1000))).toBe(1);
   });
 
   it("leaves a view without a body box, a set without boxes, and the side view itself at 1", () => {
-    expect(bodyScale({ side: [10, 90, 100] }, "back", 100, 100)).toBe(1);
-    expect(bodyScale(undefined, "front", 100, 100)).toBe(1);
-    expect(bodyScale({ side: [10, 90, 100], front: [5, 85, 100] }, "side", 100, 100)).toBe(1);
+    expect(bodyScale({ side: [10, 90, vb(100)] }, "back", vb(100), vb(100))).toBe(1);
+    expect(bodyScale(undefined, "front", vb(100), vb(100))).toBe(1);
+    expect(bodyScale({ side: [10, 90, vb(100)], front: [5, 85, vb(100)] }, "side", vb(100), vb(100))).toBe(1);
   });
 
   it("refuses a box outside its viewBox, upside down, measured on another drawing, or with no side box", () => {
-    expect(() => bodyScale({ side: [10, 90, 100], front: [10, 120, 100] }, "front", 100, 100)).toThrow(/front/);
-    expect(() => bodyScale({ side: [10, 90, 100], front: [60, 40, 100] }, "front", 100, 100)).toThrow(/front/);
-    expect(() => bodyScale({ side: [-1, 90, 100], front: [10, 90, 100] }, "front", 100, 100)).toThrow(/side/);
-    expect(() => bodyScale({ front: [10, 90, 100] }, "front", 100, 100)).toThrow(/side/);
+    const [v100, v95, v110] = [vb(100), vb(95), vb(110)];
+    expect(() => bodyScale({ side: [10, 90, v100], front: [10, 120, v100] }, "front", v100, v100)).toThrow(/front/);
+    expect(() => bodyScale({ side: [10, 90, v100], front: [60, 40, v100] }, "front", v100, v100)).toThrow(/front/);
+    expect(() => bodyScale({ side: [-1, 90, v100], front: [10, 90, v100] }, "front", v100, v100)).toThrow(/side/);
+    expect(() => bodyScale({ front: [10, 90, v100] }, "front", v100, v100)).toThrow(/side/);
     // The owner redraws the front: its viewBox is now 110 high, so the old box no longer says where the body is.
-    expect(() => bodyScale({ side: [10, 90, 100], front: [10, 90, 100] }, "front", 110, 100)).toThrow(
-      /front.*measure it again/,
+    expect(() => bodyScale({ side: [10, 90, v100], front: [10, 90, v100] }, "front", v110, v100)).toThrow(
+      /front.*remeasure this body box/,
     );
-    expect(() => bodyScale({ side: [10, 90, 100], front: [10, 90, 100] }, "front", 100, 95)).toThrow(/side/);
+    expect(() => bodyScale({ side: [10, 90, v100], front: [10, 90, v100] }, "front", v100, v95)).toThrow(
+      /side.*remeasure this body box/,
+    );
+  });
+
+  it("refuses a box whose viewBox differs from the drawing's in any of its four numbers, not only its height", () => {
+    // A redraw that moves the artwork inside the frame changes the viewBox origin and leaves its height alone: the
+    // body sits elsewhere in the frame, so the box no longer says where it is.
+    const measured: ViewBox = [200, 100, 600, 900];
+    const boxes = { side: [10, 890, measured], front: [10, 890, measured] } as const;
+    expect(bodyScale(boxes, "front", measured, measured)).toBe(1);
+    for (const changed of [
+      [200, 110, 600, 900],
+      [190, 100, 600, 900],
+      [200, 100, 610, 900],
+    ] as const) {
+      expect(() => bodyScale(boxes, "front", changed, measured), changed.join(" ")).toThrow(
+        /the front view's body box was measured on the viewBox 200 100 600 900, not .*: remeasure this body box/,
+      );
+      expect(() => baseDrop(boxes, "front", changed, measured, 1), changed.join(" ")).toThrow(
+        /front.*remeasure this body box/,
+      );
+      expect(() => bodyScale(boxes, "front", measured, changed), changed.join(" ")).toThrow(
+        /side.*remeasure this body box/,
+      );
+    }
   });
 
   it("records boxes only for mapped drawing sets, each with the side view's box", () => {
@@ -1154,9 +1208,45 @@ describe("bodyScale: one body height across a bag's views", () => {
 
 describe("loadDrawings: body corrections", () => {
   it("stops on a body box measured on another drawing, naming the file", () => {
+    const side = committedBox("ct21p", "side");
+    const front = [79, 885.5, [214, 96, 672, 900]] as const;
+    expect(() => loadDrawings(REPO, approvals(REPO), { ct21p: { side, front } }, {})).toThrow(
+      /ct21p-sketch-front\.svg: .*remeasure this body box/,
+    );
+  });
+
+  it("stops on a body box whose drawing's viewBox moved without changing its height (36 r2, P2)", () => {
+    // The CT21 Lite front's viewBox moved 10 units down: same height, but the body base moves on the card.
+    const front = committedBox("ct21l", "front");
+    const [minX, minY, width, height] = front[2];
+    const moved = { ...BODY_BOXES.ct21l, front: [front[0], front[1], [minX, minY - 10, width, height]] as const };
+    expect(() => loadDrawings(REPO, approvals(REPO), { ...BODY_BOXES, ct21l: moved }, SCALED_VIEWS)).toThrow(
+      /ct21l-sketch-front\.svg: the front view's body box was measured on the viewBox .*: remeasure this body box/,
+    );
+  });
+
+  it("records with every box the full viewBox of the committed drawing it was measured on", () => {
+    for (const [code, boxes] of Object.entries(BODY_BOXES)) {
+      for (const [view, box] of Object.entries(boxes) as [View, (typeof boxes)[View]][]) {
+        expect(box?.[2], `${code} ${view}`).toEqual(committedViewBox(code, view));
+      }
+    }
+  });
+
+  it("checks a side box when its drawing loads, though no other approved view has a box (36 r2, P3)", () => {
+    const side = committedBox("ct21p", "side");
+    // Only the side view boxed: a top above the viewBox, then a box measured on a viewBox of another height.
+    expect(() => loadDrawings(REPO, approvals(REPO), { ct21p: { side: [-5, side[1], side[2]] } }, {})).toThrow(
+      /ct21p-sketch-side\.svg: the side view's body box/,
+    );
+    const [minX, minY, width] = side[2];
     expect(() =>
-      loadDrawings(REPO, approvals(REPO), { ct21p: { side: [64.5, 839.5, 873], front: [79, 885.5, 900] } }, {}),
-    ).toThrow(/ct21p-sketch-front\.svg: .*measure it again/);
+      loadDrawings(REPO, approvals(REPO), { ct21p: { side: [side[0], side[1], [minX, minY, width, 900]] } }, {}),
+    ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
+    // A sound side-only box loads, and moves and scales nothing.
+    const ct21p = loadDrawings(REPO, approvals(REPO), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
+    if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
+    expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([undefined, undefined, undefined]);
   });
 
   it("gives a corrected view its factor and leaves every other view without one", () => {
@@ -1169,7 +1259,8 @@ describe("loadDrawings: body corrections", () => {
         if (!drawing) continue;
         // Only the owner's approved corrections (`SCALED_VIEWS`) change a view's size; a box alone does not.
         const scaled = SCALED_VIEWS[code]?.includes(view) ?? false;
-        const expected = scaled ? bodyScale(BODY_BOXES[code], view, drawing.height, set.side.height) : 1;
+        const [own, side] = [committedViewBox(code, view), committedViewBox(code, "side")];
+        const expected = scaled ? bodyScale(BODY_BOXES[code], view, own, side) : 1;
         expect(drawing.scale, `${code} ${view}`).toBe(expected === 1 ? undefined : expected);
       }
     }
@@ -1193,30 +1284,36 @@ describe("baseDrop: every view's body base on the side view's", () => {
   it("moves a view down by the gap between its base and the side view's, as a share of its own drawn height", () => {
     // Side: base 30 units above the foot of a 1000-unit frame (3 %). Back: base 90 above (9 %). Drawn at one height,
     // the back's body stands 6 % of that height higher, so it moves down 6 % of its own height.
-    const boxes = { side: [100, 970, 1000], back: [100, 910, 1000] } as const;
-    expect(baseDrop(boxes, "back", 1000, 1000, 1)).toBeCloseTo(0.06, 10);
+    const v1000 = vb(1000);
+    const boxes = { side: [100, 970, v1000], back: [100, 910, v1000] } as const;
+    expect(baseDrop(boxes, "back", v1000, v1000, 1)).toBeCloseTo(0.06, 10);
     // Drawn 1.2 times taller, the back's own gap grows with it and the side's does not: 9 % - 3 % / 1.2.
-    expect(baseDrop(boxes, "back", 1000, 1000, 1.2)).toBeCloseTo(0.09 - 0.03 / 1.2, 10);
+    expect(baseDrop(boxes, "back", v1000, v1000, 1.2)).toBeCloseTo(0.09 - 0.03 / 1.2, 10);
     // A base lower than the side view's moves up (a negative share).
-    expect(baseDrop({ side: [0, 900, 1000], front: [0, 990, 1000] }, "front", 1000, 1000, 1)).toBeCloseTo(-0.09, 10);
+    expect(baseDrop({ side: [0, 900, v1000], front: [0, 990, v1000] }, "front", v1000, v1000, 1)).toBeCloseTo(
+      -0.09,
+      10,
+    );
   });
 
   it("leaves the side view, a view without a box and a set without boxes where they are", () => {
-    expect(baseDrop({ side: [10, 90, 100], front: [5, 85, 100] }, "side", 100, 100, 1)).toBe(0);
-    expect(baseDrop({ side: [10, 90, 100] }, "back", 100, 100, 1)).toBe(0);
-    expect(baseDrop(undefined, "front", 100, 100, 1)).toBe(0);
+    const v100 = vb(100);
+    expect(baseDrop({ side: [10, 90, v100], front: [5, 85, v100] }, "side", v100, v100, 1)).toBe(0);
+    expect(baseDrop({ side: [10, 90, v100] }, "back", v100, v100, 1)).toBe(0);
+    expect(baseDrop(undefined, "front", v100, v100, 1)).toBe(0);
   });
 
   it("refuses a box measured on another drawing, as bodyScale does", () => {
-    expect(() => baseDrop({ side: [10, 90, 100], back: [10, 80, 100] }, "back", 120, 100, 1)).toThrow(
-      /back.*measure it again/,
+    expect(() => baseDrop({ side: [10, 90, vb(100)], back: [10, 80, vb(100)] }, "back", vb(120), vb(100), 1)).toThrow(
+      /back.*remeasure this body box/,
     );
   });
 
   it("never measures a ¾ view: a box on one stops the build, for the factor and the shift alike", () => {
-    const boxes = { side: [10, 90, 100], iso: [10, 90, 100] } as const;
-    expect(() => baseDrop(boxes, "iso", 100, 100, 1)).toThrow(/¾/);
-    expect(() => bodyScale(boxes, "iso", 100, 100)).toThrow(/¾/);
+    const v100 = vb(100);
+    const boxes = { side: [10, 90, v100], iso: [10, 90, v100] } as const;
+    expect(() => baseDrop(boxes, "iso", v100, v100, 1)).toThrow(/¾/);
+    expect(() => bodyScale(boxes, "iso", v100, v100)).toThrow(/¾/);
     for (const [code, set] of Object.entries(BODY_BOXES)) expect(set.iso, code).toBeUndefined();
   });
 
@@ -1239,7 +1336,14 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     // The CT21 Plus back refused: not drawn, yet the tables must still agree (a scaled view needs its box).
     const refused = approvals(REPO, new Set(["ctactical-ct21-plus back"]));
     expect(() =>
-      loadDrawings(REPO, refused, { ...BODY_BOXES, ct21p: { side: [64.5, 839.5, 873] } }, { ct21p: ["back"] }),
+      loadDrawings(
+        REPO,
+        refused,
+        { ...BODY_BOXES, ct21p: { side: [64.5, 839.5, [1238, 1072, 583, 873]] } },
+        {
+          ct21p: ["back"],
+        },
+      ),
     ).toThrow(/ct21p-sketch-back\.svg: .*SCALED_VIEWS.*no body box/);
     // With the tables in agreement, a refused view's box and scale do nothing: the view is not loaded.
     const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
@@ -1250,7 +1354,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
   it("stops on a code in either table that is not a mapped drawing set", () => {
     expect(() =>
-      loadDrawings(REPO, approvals(REPO), { ...BODY_BOXES, nope: { side: [1, 2, 3] } }, SCALED_VIEWS),
+      loadDrawings(REPO, approvals(REPO), { ...BODY_BOXES, nope: { side: [1, 2, [0, 0, 3, 3]] } }, SCALED_VIEWS),
     ).toThrow(/BODY_BOXES.*nope.*DRAWINGS/);
     expect(() => loadDrawings(REPO, approvals(REPO), BODY_BOXES, { ...SCALED_VIEWS, nope: ["front"] })).toThrow(
       /SCALED_VIEWS.*nope.*DRAWINGS/,
@@ -1267,7 +1371,8 @@ describe("loadDrawings: base alignment", () => {
       for (const view of ["front", "side", "back", "iso"] as const) {
         const drawing = set[view];
         if (!drawing) continue;
-        const drop = baseDrop(BODY_BOXES[code], view, drawing.height, set.side.height, drawing.scale ?? 1);
+        const [own, side] = [committedViewBox(code, view), committedViewBox(code, "side")];
+        const drop = baseDrop(BODY_BOXES[code], view, own, side, drawing.scale ?? 1);
         expect(drawing.drop, `${code} ${view}`).toBe(Math.round(drop * 1e4) / 1e4 || undefined);
       }
       expect([set.side.drop, set.iso?.drop], code).toEqual([undefined, undefined]);

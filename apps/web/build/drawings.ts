@@ -1,10 +1,11 @@
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import type { BodyBox, DrawingSet, View } from "../src/drawings.ts";
+import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   baseDrop,
   bodyScale,
+  checkBodyBox,
   DRAWINGS,
   drawingFile,
   EXTRA_VIEWS,
@@ -575,11 +576,17 @@ export function compactDrawing(svg: string): string {
   return out + svg.slice(from);
 }
 
+/** The root element's viewBox, all four numbers: what each body box records it was measured on. */
+export function viewBoxOf(svg: string): ViewBox {
+  const match = /<svg\b[^>]*\sviewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
+  if (!match?.[1] || !match[2] || !match[3] || !match[4]) throw new Error("drawing has no viewBox");
+  return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
+}
+
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
 export function viewBoxSize(svg: string): { width: number; height: number } {
-  const match = /<svg\b[^>]*\sviewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
-  if (!match?.[1] || !match[2]) throw new Error("drawing has no viewBox");
-  return { width: Number(match[1]), height: Number(match[2]) };
+  const [, , width, height] = viewBoxOf(svg);
+  return { width, height };
 }
 
 /**
@@ -657,31 +664,40 @@ export function loadDrawings(
       listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
     if (!VIEWS.every(isApproved)) continue;
     const set: Partial<DrawingSet> = {};
+    // Each loaded view's cleaned viewBox, which its body box must have been measured on.
+    const viewBoxes: Partial<Record<View, ViewBox>> = {};
     for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
       if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
       let text: string;
       try {
         text = compactDrawing(cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing")));
-        set[view] = { src: `/${file}`, ...viewBoxSize(text) };
+        const viewBox = viewBoxOf(text);
+        viewBoxes[view] = viewBox;
+        set[view] = { src: `/${file}`, width: viewBox[2], height: viewBox[3] };
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
       }
       files.set(file, text);
     }
-    if (set.front && set.side) {
+    const sideViewBox = viewBoxes.side;
+    if (set.front && set.side && sideViewBox) {
       // The body correction (`SCALED_VIEWS`) and the base alignment (`BODY_BOXES`), each set only on a view it changes.
       for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
         const drawing = set[view];
-        if (!drawing) continue;
+        const viewBox = viewBoxes[view];
+        if (!drawing || !viewBox) continue;
         const boxes = bodyBoxes[code];
         const scaled = scaledViews[code]?.includes(view) ?? false;
         try {
-          const scale = scaled ? bodyScale(boxes, view, drawing.height, set.side.height) : 1;
+          // The view's own box, checked against its drawing whether or not another view is compared with it (a side
+          // box in a set whose other approved views have none).
+          checkBodyBox(boxes, view, viewBox);
+          const scale = scaled ? bodyScale(boxes, view, viewBox, sideViewBox) : 1;
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
-          if (!scaled) bodyScale(boxes, view, drawing.height, set.side.height);
-          const drop = Math.round(baseDrop(boxes, view, drawing.height, set.side.height, scale) * 1e4) / 1e4;
+          if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);
+          const drop = Math.round(baseDrop(boxes, view, viewBox, sideViewBox, scale) * 1e4) / 1e4;
           if (scale !== 1) drawing.scale = scale;
           if (drop !== 0) drawing.drop = drop;
         } catch (error) {

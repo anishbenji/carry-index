@@ -43,33 +43,83 @@ export interface Drawing {
   drop?: number;
 }
 
+/** A drawing's viewBox, its four numbers as its root `<svg>` gives them. */
+export type ViewBox = readonly [minX: number, minY: number, width: number, height: number];
+
 /**
- * A bag's body in one view: `[top, bottom, viewBoxHeight]`, the top and bottom in units down from the top of that
- * view's viewBox, and the height of the viewBox they were measured on (a redrawn view must be measured again).
+ * A bag's body in one view: `[top, bottom, viewBox]`, the top and bottom in units down from the top of that view's
+ * viewBox, and the whole viewBox they were measured on. A redraw that changes any of its four numbers (a taller frame,
+ * or artwork moved inside it, which shifts the origin) must be measured again.
  */
-export type BodyBox = readonly [top: number, bottom: number, viewBoxHeight: number];
+export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
 
 /**
  * Where the main body of the bag sits in each front, side and back view, measured on 29 Nov 2026 (brief 36) from 2x
  * renders of the committed drawings: the shell's top edge (grab handles, top straps, shoulder-strap yokes and zip-pull
  * bumps left out) to the base's lowest edge (feet loops, hanging shoulder straps, buckles and hip belts left out). The
  * ¾ views have no box: drawn in perspective, their body cannot be measured against the side view's, and a box on one
- * stops the build. The Superlite back has none either: its hip belt hides the base. The drawings themselves are the
- * owner's and are not edited.
+ * stops the build. The Superlite back has none either: its hip belt hides the base. Each box carries the whole viewBox
+ * of the drawing it was measured on (the heights recorded on 29 Nov; the four numbers read from the same files on
+ * 30 Nov), and the build stops when a drawing's viewBox no longer matches. The drawings themselves are the owner's and
+ * are not edited.
  */
 export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
-  cicada: { side: [68, 1002.5, 1032], front: [88, 1040, 1070], back: [92, 1004.5, 1073] },
-  cpp2: { side: [41, 793.5, 832], front: [73.5, 825.5, 864], back: [78.5, 822, 862] },
-  ct15l: { side: [90.5, 856.5, 887], front: [77, 870.5, 901], back: [81.5, 861.5, 916] },
-  ct15p: { side: [92.5, 858, 888], front: [77, 870.5, 901], back: [82, 861.5, 916] },
-  ct21l: { side: [90.5, 854.5, 887], front: [81, 836.5, 867], back: [76, 841, 909] },
-  ct21p: { side: [64.5, 839.5, 873], front: [79, 885.5, 916], back: [84, 874, 944] },
-  ctb26: { side: [38, 844.5, 914], front: [30.5, 857, 893], back: [29.5, 851, 902] },
-  dfly: { side: [73, 946, 976], front: [90, 958, 988], back: [133.5, 912.5, 1003] },
-  edx: { side: [70, 1008, 1039], front: [74.5, 981.5, 1012], back: [70, 1043.5, 1076] },
-  slite: { side: [54.5, 918.5, 966], front: [92, 959.5, 990] },
-  tp4: { side: [69, 879.5, 922], front: [60, 858.5, 889], back: [67, 870, 900] },
-  wlh30: { side: [30.5, 883.5, 914], front: [29.5, 883.5, 916], back: [29.5, 880.5, 912] },
+  cicada: {
+    side: [68, 1002.5, [980, 1234, 782, 1032]],
+    front: [88, 1040, [43, 38, 722, 1070]],
+    back: [92, 1004.5, [43, 1196, 850, 1073]],
+  },
+  cpp2: {
+    side: [41, 793.5, [1236, 1107, 626, 832]],
+    front: [73.5, 825.5, [312, 174, 598, 864]],
+    back: [78.5, 822, [258, 1079, 696, 862]],
+  },
+  ct15l: {
+    side: [90.5, 856.5, [1302, 1077, 546, 887]],
+    front: [77, 870.5, [290, 132, 630, 901]],
+    back: [81.5, 861.5, [296, 1072, 616, 916]],
+  },
+  ct15p: {
+    side: [92.5, 858, [1289, 1076, 559, 888]],
+    front: [77, 870.5, [290, 132, 630, 901]],
+    back: [82, 861.5, [296, 1072, 616, 916]],
+  },
+  ct21l: {
+    side: [90.5, 854.5, [1311, 1075, 551, 887]],
+    front: [81, 836.5, [276, 163, 632, 867]],
+    back: [76, 841, [266, 1087, 636, 909]],
+  },
+  ct21p: {
+    side: [64.5, 839.5, [1238, 1072, 583, 873]],
+    front: [79, 885.5, [214, 96, 672, 916]],
+    back: [84, 874, [207, 1032, 678, 944]],
+  },
+  ctb26: {
+    side: [38, 844.5, [1228, 132, 619, 914]],
+    front: [30.5, 857, [1219, 1092, 632, 893]],
+    back: [29.5, 851, [251, 1094, 698, 902]],
+  },
+  dfly: {
+    side: [73, 946, [1246, 43, 627, 976]],
+    front: [90, 958, [252, 26, 628, 988]],
+    back: [133.5, 912.5, [336, 1002, 550, 1003]],
+  },
+  edx: {
+    side: [70, 1008, [67, 1228, 757, 1039]],
+    front: [74.5, 981.5, [78, 140, 720, 1012]],
+    back: [70, 1043.5, [988, 1230, 716, 1076]],
+  },
+  slite: { side: [54.5, 918.5, [1164, 1062, 765, 966]], front: [92, 959.5, [201, 45, 704, 990]] },
+  tp4: {
+    side: [69, 879.5, [1212, 1040, 670, 922]],
+    front: [60, 858.5, [238, 139, 642, 889]],
+    back: [67, 870, [234, 1056, 653, 900]],
+  },
+  wlh30: {
+    side: [30.5, 883.5, [1218, 1045, 663, 914]],
+    front: [29.5, 883.5, [256, 116, 618, 916]],
+    back: [29.5, 880.5, [227, 1072, 680, 912]],
+  },
 };
 
 /**
@@ -92,52 +142,67 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
 };
 
 /**
- * The share of `height` units the body box `b` of the `name` view spans, after checking it: measured on a viewBox of
- * this height (else the drawing has changed: measure it again), top above bottom, within the viewBox.
+ * The body box `b` of the `name` view, after checking it against the drawing's `viewBox`: measured on that very viewBox,
+ * all four numbers (else the drawing has changed: remeasure the box), top above bottom, within the viewBox.
  */
-function checkedBox(name: View, b: BodyBox | undefined, height: number): BodyBox {
+function checkedBox(name: View, b: BodyBox | undefined, viewBox: ViewBox): BodyBox {
   if (!b) throw new Error(`the ${name} view has no body box to compare with`);
   const [top, bottom, measuredOn] = b;
-  if (measuredOn !== height) {
+  if (measuredOn.length !== 4 || measuredOn.some((n, i) => n !== viewBox[i])) {
     throw new Error(
-      `the ${name} view's body box was measured on a viewBox ${measuredOn} high, not ${height}: measure it again`,
+      `the ${name} view's body box was measured on the viewBox ${measuredOn.join(" ")}, not ${viewBox.join(" ")}: ` +
+        "remeasure this body box",
     );
   }
+  const height = viewBox[3];
   if (!(top >= 0 && top < bottom && bottom <= height)) {
     throw new Error(`the ${name} view's body box [${top}, ${bottom}] must lie within 0-${height}, top first`);
   }
   return b;
 }
 
+/**
+ * Checks the `view`'s own body box, where it has one, against its drawing's `viewBox`, as `checkedBox` does; throws on
+ * a box for a ¾ view. The build calls it for every view it loads, so a box is checked even when no other view is
+ * compared with it (a side box in a set whose other views have none).
+ */
+export function checkBodyBox(boxes: Partial<Record<View, BodyBox>> | undefined, view: View, viewBox: ViewBox): void {
+  const box = boxes?.[view];
+  if (!box) return;
+  if (view === "iso") throw new Error("the ¾ view is drawn in perspective and is never measured; remove its body box");
+  checkedBox(view, box, viewBox);
+}
+
 /** The view's box and the side view's, checked; undefined for the side view and a view without a box. */
 function boxesFor(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
-  viewHeight: number,
-  sideHeight: number,
+  viewBox: ViewBox,
+  sideViewBox: ViewBox,
 ): { box: BodyBox; side: BodyBox } | undefined {
   const box = boxes?.[view];
   if (!boxes || !box || view === "side") return undefined;
   if (view === "iso") throw new Error("the ¾ view is drawn in perspective and is never measured; remove its body box");
-  return { box: checkedBox(view, box, viewHeight), side: checkedBox("side", boxes.side, sideHeight) };
+  return { box: checkedBox(view, box, viewBox), side: checkedBox("side", boxes.side, sideViewBox) };
 }
 
 /**
  * The factor a view's drawn height is multiplied by so that its body takes the same share of the drawn height as the
  * side view's body: (side body / side viewBox height) / (view body / view viewBox height). 1 for the side view and for
  * any view without a box. Throws, naming the view, on a box upside down or outside its viewBox, on a box measured on
- * a viewBox of another height (the drawing has changed), on a box for a ¾ view, or with no side box to compare with.
+ * another viewBox (any of its four numbers differs: the drawing has changed), on a box for a ¾ view, or with no side
+ * box to compare with.
  */
 export function bodyScale(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
-  viewHeight: number,
-  sideHeight: number,
+  viewBox: ViewBox,
+  sideViewBox: ViewBox,
 ): number {
-  const found = boxesFor(boxes, view, viewHeight, sideHeight);
+  const found = boxesFor(boxes, view, viewBox, sideViewBox);
   if (!found) return 1;
-  const share = ([top, bottom]: BodyBox, height: number) => (bottom - top) / height;
-  return share(found.side, sideHeight) / share(found.box, viewHeight);
+  const share = ([top, bottom, [, , , height]]: BodyBox) => (bottom - top) / height;
+  return share(found.side) / share(found.box);
 }
 
 /**
@@ -150,14 +215,14 @@ export function bodyScale(
 export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
-  viewHeight: number,
-  sideHeight: number,
+  viewBox: ViewBox,
+  sideViewBox: ViewBox,
   scale: number,
 ): number {
-  const found = boxesFor(boxes, view, viewHeight, sideHeight);
+  const found = boxesFor(boxes, view, viewBox, sideViewBox);
   if (!found) return 0;
-  const gap = ([, bottom]: BodyBox, height: number) => (height - bottom) / height;
-  return gap(found.box, viewHeight) - gap(found.side, sideHeight) / scale;
+  const gap = ([, bottom, [, , , height]]: BodyBox) => (height - bottom) / height;
+  return gap(found.box) - gap(found.side) / scale;
 }
 
 export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
