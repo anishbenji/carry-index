@@ -99,7 +99,9 @@ describe("the comparison table's best and weakest marks", () => {
   it("explains the glyphs above the table without relying on colour", () => {
     withListing((root) => {
       const lede = root.querySelector("#table .lede")?.textContent ?? "";
-      expect(lede).toContain("● marks the best figure in each column, ○ the weakest.");
+      expect(lede).toContain(
+        "In the weight, weight-per-volume and price columns, ● marks the best figure and ○ the weakest.",
+      );
       expect(lede).not.toMatch(/green|red/i);
     });
   });
