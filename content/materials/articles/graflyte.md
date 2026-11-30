@@ -44,7 +44,7 @@ ALUULA's heavier fabric for reinforcements is Durlyte, 115 to 220 g/m² [^16]. D
 
 ## The missing numbers {#numbers}
 
-I couldn't find a single Graflyte test figure with a named method, from ALUULA or from any partner. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5]. Nothing has changed since that I can find.
+ALUULA's outdoor page gives no Graflyte test figure with a named method [^21]. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
 
 What's out there instead:
 
@@ -61,15 +61,15 @@ Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think
 - **Arc'teryx Alpha SL 30:** VA body with V trim, 444 g on its product page [^2]. Gear Patrol suggests it for minimalist EDC and travel as well as climbing [^18].
 - **Gossamer Gear:** Mirage 40 (V52), Elixir 20 and Murmur 36, plus pockets and a ditty bag [^13][^19].
 - **Lost Ponies:** bonded, unsewn pouches in V-78, plus cubes and roll-tops in Graflyte of an unstated grade. These are the nearest thing to Graflyte EDC organisers [^14][^19].
-- **Nashville Pack:** made-to-order packs [^20]. ALUULA also names PAAGO WORKS' Rush 11R SP, which I haven't confirmed on PAAGO's own site [^21].
+- **Nashville Pack:** made-to-order packs [^20]. ALUULA also names PAAGO WORKS' Rush 11R SP [^21].
 
-Graflyte reached ultralight hiking first, but it's no longer only there. I found no Graflyte backpack from an EDC-first brand yet. My search wasn't exhaustive, so treat that as "not found", not "doesn't exist".
+Graflyte reached ultralight hiking first, but it's no longer only there.
 
 ## Living with it {#living}
 
 ### Look and feel
 
-Slightly translucent, like crisp paper, thin but strong-feeling *(reviewer)* [^22]. One reviewer found it feels similar to ULTRA 100 [^23]. Another found V52 "concerningly" thin and accepted that it's meant to be *(reviewer)* [^24]. I found nothing on how much it crinkles.
+Slightly translucent, like crisp paper, thin but strong-feeling *(reviewer)* [^22]. One reviewer found it feels similar to ULTRA 100 [^23]. Another found V52 "concerningly" thin and accepted that it's meant to be *(reviewer)* [^24].
 
 ### Wear
 

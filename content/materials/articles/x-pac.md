@@ -34,11 +34,11 @@ The film is thinner on X4. X21, X42 and the recycled RX styles all use 0.5 mil f
 
 DP says the layers are laminated under high pressure with its cross-linking sailcloth adhesive. It doesn't say what the adhesive is [^14].
 
-A few styles break the pattern. The "Soft" versions of VX21 and VX07 list no film at all, to make a quieter, more compressible fabric, and VX21 Ripstop swaps the film for a PU coating [^11][^15][^16]. VX21 Soft still claims the same 13.8+ bar rating as the filmed fabric. Without a film or a stated test, I'd treat that as a *(maker claim)*.
+A few styles break the pattern. The "Soft" versions of VX21 and VX07 list no film at all, to make a quieter, more compressible fabric, and VX21 Ripstop swaps the film for a PU coating [^11][^15][^16]. VX21 Soft still claims the same 13.8+ bar rating as the filmed fabric. Without a film or a stated test, that's a *(maker claim)*.
 
 ## The families {#families}
 
-Dimension-Polyant has made sailcloth since 1966 [^1][^14]. Its factories are in Kempen, Germany and Putnam, Connecticut, and the company is now part of Sioen [^1]. X-Pac is made in Putnam [^2]. DP describes X-Pac as fabric built for packs with its sailcloth know-how, not sailcloth sold to bag makers [^14]. I couldn't find the year the first X-Pac shipped. X-Pac's own history says only that the four-layer collection arrived in the mid-2000s [^10].
+Dimension-Polyant has made sailcloth since 1966 [^1][^14]. Its factories are in Kempen, Germany and Putnam, Connecticut, and the company is now part of Sioen [^1]. X-Pac is made in Putnam [^2]. DP describes X-Pac as fabric built for packs with its sailcloth know-how, not sailcloth sold to bag makers [^14]. X-Pac's own history says only that the four-layer collection arrived in the mid-2000s [^10].
 
 "X3 or X4" is no longer the whole story. The site now lists these families [^17]:
 
@@ -110,7 +110,7 @@ Tear in newtons as DP prints it (DP gives pounds too). Weights as DP prints them
 
 ## X-Pac with UHMWPE {#ultra-pe}
 
-Dimension-Polyant calls UHMWPE "Ultra-PE". I found no Dyneema-branded X-Pac on its current sites. Three groups of styles use it.
+Dimension-Polyant calls UHMWPE "Ultra-PE". Three groups of styles use it.
 
 ### hyperTEC: UX10, UX10 sT, UX20 sT
 
@@ -140,7 +140,7 @@ The fabric is waterproof. The bag usually isn't. In hours of rain, that reviewer
 
 ### Creases and scuffs
 
-Folds stay. Extremtextil warns that X-Pac shipped folded keeps the fold marks, says they don't affect performance, and offers shipping on a roll *(retailer)* [^32]. The face scuffs like any woven face; one buyer on Ripstop by the Roll noticed scuffing on VX21 after leaning against brick and concrete walls *(owner report)* [^47]. Forums often say X-Pac creases turn white. I couldn't find a source I trust on that, so I'm leaving it as unconfirmed.
+Folds stay. Extremtextil warns that X-Pac shipped folded keeps the fold marks, says they don't affect performance, and offers shipping on a roll *(retailer)* [^32]. The face scuffs like any woven face; one buyer on Ripstop by the Roll noticed scuffing on VX21 after leaning against brick and concrete walls *(owner report)* [^47]. Forums often say X-Pac creases turn white; that is unconfirmed.
 
 ### Cleaning
 
@@ -156,7 +156,7 @@ DP publishes no heat or UV limits for X-Pac [^14]. Like every glued laminate, it
 
 ## Buying it by the metre {#myog}
 
-Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold out when I checked on 23 October 2026.
+Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold out on 23 October 2026.
 
 | Style | Ripstop by the Roll USD per half yard | Extremtextil EUR per metre, incl. VAT |
 | --- | ---: | ---: |
@@ -170,6 +170,6 @@ Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold
 | UX20 sT | 36.00 | 74.90 |
 | UVX40 | 39.00 | — |
 
-Prices from [^9][^51][^52][^53] and [^54]. A dash means I didn't find that style at that shop. Prices change; check before you plan a project around them.
+Prices from [^9][^51][^52][^53] and [^54]. A dash means the shop didn't list that style on 23 October 2026. Prices change; check before you plan a project around them.
 
 A few notes from people who've sewn it. Buyers say VX21 sews on a home machine up to four layers *(owner reports)* [^47]. On the light UX styles, Extremtextil advises backing strap anchors and daisy chains with an extra layer *(retailer)* [^38]. One buyer found glued lap joints on VX42 held less well than hoped and blamed the slick face *(owner report)* [^52]. And order it on a roll if you can.

@@ -108,7 +108,7 @@ In 2022 Backpacker reported these figures from Walcoff's own tests, without a me
 
 ## Where it came from {#history}
 
-ULTRA is closely tied to one person. Hale Walcoff was a sailor with several world championships and a Pan Am Games gold medal [^38]. His career ran through North Sails, Dimension-Polyant and other sailcloth and composites firms [^39]. Carryology credits him with much of the work behind Dimension-Polyant's pack fabrics: of the 20-plus X-Pac styles, it says, "it's likely Hale designed it" [^26]. I couldn't find his title or years there.
+ULTRA is closely tied to one person. Hale Walcoff was a sailor with several world championships and a Pan Am Games gold medal [^38]. His career ran through North Sails, Dimension-Polyant and other sailcloth and composites firms [^39]. Carryology credits him with much of the work behind Dimension-Polyant's pack fabrics: of the 20-plus X-Pac styles, it says, "it's likely Hale designed it" [^26].
 
 After a recycled-laminate project with North Sails was shut down in early 2020, he restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^26]. Backpacker dates the start of that work to 2019 and says ECOPAK came first, then ULTRA [^25]. He died on 30 September 2023, aged 67 [^38][^39].
 
@@ -146,7 +146,7 @@ Folds leave permanent marks. Extremtextil says they don't affect performance [^6
 
 ### Cleaning
 
-I found no care guidance from Challenge [^2]. SectionHiker's advice: rinse with cool water, spot clean with mild soap and a soft sponge, air dry away from heat, no machine washing and no solvents *(reviewer)* [^41].
+Challenge's FAQ gives no care guidance [^2]. SectionHiker's advice: rinse with cool water, spot clean with mild soap and a soft sponge, air dry away from heat, no machine washing and no solvents *(reviewer)* [^41].
 
 ### Heat
 
@@ -158,6 +158,6 @@ Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape fo
 
 ## Buying it by the metre {#myog}
 
-Challenge sells UltraWeave direct only in 200-yard lots per style and points smaller buyers to distributors [^3][^49]. Extremtextil's prices per metre including VAT on 23 October 2026: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^35][^36][^50]. Ripstop by the Roll lists 200X at $30 a half yard, with 400 at $25 out of stock and 800X sold out [^5][^19][^20]. I didn't find the TX styles at any shop. They seem to go only to brands.
+Challenge sells UltraWeave direct only in 200-yard lots per style and points smaller buyers to distributors [^3][^49]. Extremtextil's prices per metre including VAT on 23 October 2026: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^35][^36][^50]. Ripstop by the Roll lists 200X at $30 a half yard, with 400 at $25 out of stock and 800X sold out [^5][^19][^20].
 
 Sewing tips from buyers: scissors struggle, so buyers used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner reports)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^36]. Challenge says none of its ECOPAK fabrics can be welded, because there's no TPU film, and its FAQ counts ULTRA among the ECOPAK lines [^2].

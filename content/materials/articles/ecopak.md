@@ -105,7 +105,7 @@ I wouldn't lean on that tear gap. Challenge names ASTM D2261; Dimension-Polyant 
 
 ### Cleaning
 
-I couldn't find a care page from Challenge. Extremtextil says ECOPAK shouldn't be machine-washed or tumbled because that causes delamination; wipe it with mild soap or water and let it air dry *(retailer)* [^18].
+Challenge's FAQ gives no care guidance for ECOPAK [^2]. Extremtextil says ECOPAK shouldn't be machine-washed or tumbled because that causes delamination; wipe it with mild soap or water and let it air dry *(retailer)* [^18].
 
 ### Creases
 
@@ -121,7 +121,7 @@ Challenge describes its RUV film as "97% UV resistant" and says it lasts five ti
 
 ### Delamination
 
-ECOPAK is a glued laminate, so the same risk applies as for X-Pac and ULTRA. I found no owner reports that are specifically about ECOPAK. The [how-to-read page](/fabrics#delamination) covers delamination for all laminates.
+ECOPAK is a glued laminate, so the same risk applies as for X-Pac and ULTRA. The [how-to-read page](/fabrics#delamination) covers delamination for all laminates.
 
 ## Buying it by the metre {#myog}
 

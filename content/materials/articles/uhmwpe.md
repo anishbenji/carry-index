@@ -27,7 +27,7 @@ UHMWPE melts at 144 to 152 °C, and DSM gives a working range up to 70 °C. It s
 
 ### Creep
 
-Under a steady load the fibre slowly and permanently stretches. DSM calls this creep [^3]. Samson Rope estimates SK75 rope at 20% of its breaking load creeps about 0.1% a month [^11]. I found no measurement of creep in bag fabric, so whether it matters for a pack under a constant strap load is an open question.
+Under a steady load the fibre slowly and permanently stretches. DSM calls this creep [^3]. Samson Rope estimates SK75 rope at 20% of its breaking load creeps about 0.1% a month [^11]. That figure is for rope; whether creep matters for a pack under a constant strap load is an open question.
 
 ### Glue and dye
 
@@ -110,7 +110,7 @@ ULTRA, X-Pac's hyperTEC styles and DCF can all be bought by the metre; their pag
 1. **Woven face** 100D UHMWPE yarn, fully woven. [^29]
 2. **TPU coating** TPU on both sides, which makes it weldable. [^29][^30]
 
-The 3.9 oz Venom is 100% woven UHMWPE in 100 denier, TPU-coated on both sides. The product page says 132 g/m² and over 3,000 mm hydrostatic head. It was sold out when I checked, at $37 a half yard [^29]. The page still links its October 2020 data sheet [^30]:
+The 3.9 oz Venom is 100% woven UHMWPE in 100 denier, TPU-coated on both sides. The product page says 132 g/m² and over 3,000 mm hydrostatic head. It was sold out on 23 October 2026, at $37 a half yard [^29]. The page still links its October 2020 data sheet [^30]:
 
 | Property | Method | Value |
 | --- | --- | ---: |

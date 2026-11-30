@@ -80,7 +80,7 @@ Abrasion goes the other way. Long floats and fewer crossings wear faster. In one
 
 **Ballistic nylon** was a DuPont fabric for WWII flak jackets, meant to stop fragments, not bullets [^34]. By the end of 1943, nylon duck had replaced cotton as the backing for the steel plates in US flyers' armour [^36]. Carryology describes the 1944 fabric as a 2×2 basket weave of 1050D yarn at 18 oz [^34]. Today "ballistic" loosely means any basket-weave nylon from about 840D to 1680D [^34].
 
-**Ripstop** is usually said to come from WWII parachutes. I couldn't find a WWII-era document that shows it. The earliest primary source I found is a 1960 US Army patent that already calls rip-stop threads conventional in parachute cloth [^37]. The military parachute specification for ripstop has revisions back to 1965 [^38]. One fabric writer calls the exact origin "a bit hazy" [^39], and that seems fair.
+**Ripstop** is usually said to come from WWII parachutes. A 1960 US Army patent already calls rip-stop threads conventional in parachute cloth [^37]. The military parachute specification for ripstop has revisions back to 1965 [^38]. One fabric writer calls the exact origin "a bit hazy" [^39], and that seems fair.
 
 ## Fabric weight {#weight}
 
@@ -164,7 +164,7 @@ Yes, sometimes. A pack maker reported X-Pac panels losing their waterproof layer
 
 ### Care that helps
 
-Spot clean with mild soap and no machines. Dry the bag fully before storing it. Keep it out of hot cars. Don't fold it the same way every time. Patch damage on the film side with tape made for that fabric [^66][^67][^75]. I found no maker method for re-bonding a delaminated panel.
+Spot clean with mild soap and no machines. Dry the bag fully before storing it. Keep it out of hot cars. Don't fold it the same way every time. Patch damage on the film side with tape made for that fabric [^66][^67][^75].
 
 ## Tests {#tests}
 
@@ -183,8 +183,6 @@ Every common tear test starts with a cut and measures the force to keep the tear
 | ASTM D5587 trapezoid | A trapezoid specimen with a cut, pulled slowly | — | [^79] |
 | ISO 13937-2 trouser | Two "legs" of a cut specimen pulled apart | Some European nylons | [^48][^80] |
 | Mil-C-21189 slit | One value for the whole fabric | Dyneema composites | [^81] |
-
-I found no published conversion between any of these.
 
 ### Tensile
 
@@ -215,7 +213,7 @@ Seam strength (ASTM D1683) breaks a sewn seam [^102]. Air permeability (ASTM D73
 ## What sheets leave out {#missing}
 
 - **Hand.** How a fabric feels: stiffness, drape, crispness, texture. There are lab systems that measure parts of it, but bag-fabric sheets never report them [^105].
-- **Noise.** I found no measurement of how much a laminate crinkles. You'll have to rely on reviews, and on the makers who sell "soft" or "silent" versions.
+- **Noise.** How much a laminate crinkles comes from reviews, and from the makers who sell "soft" or "silent" versions.
 - **Real wear.** Every ASTM abrasion summary warns against reading lab cycles as wear life [^77][^90][^106].
 - **Long-term ageing.** Film life, adhesive life and UV over years. A Backpacking Light analysis notes that the long-term performance of fused laminates isn't yet established by independent testing [^107].
 - **The bag.** Zips, seams, coatings on webbing and the cut of the panels decide more about a bag's life and weatherproofing than a few hundred Taber cycles.
