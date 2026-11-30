@@ -83,6 +83,22 @@ describe("page heads", () => {
   const escaped = (text: string): string =>
     text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
+  // og:type stated page by page, not from the rule the build uses: the listing, about and sources are sites'
+  // pages; bag pages and every note (the fabric hub, compare and the glossary included) are articles.
+  it.each([
+    ["uhmwpe-backpacks.html", "website"],
+    ["about.html", "website"],
+    ["sources.html", "website"],
+    ["404.html", "website"],
+    ["bags/example-pack-30l.html", "article"],
+    ["fabrics/ultra.html", "article"],
+    ["fabrics.html", "article"],
+    ["fabrics/compare.html", "article"],
+    ["glossary.html", "article"],
+  ])("gives %s og:type %s", (file, type) => {
+    expect(metas(headOf(file), "property", "og:type")).toEqual([type]);
+  });
+
   it.each(pages.filter((p) => p.file !== "404.html"))(
     "gives $file one self-canonical and the matching sharing tags",
     (spec) => {
@@ -92,9 +108,6 @@ describe("page heads", () => {
       expect(metas(head, "property", "og:url")).toEqual([url]);
       expect(metas(head, "property", "og:title")).toEqual([escaped(spec.title)]);
       expect(metas(head, "property", "og:description")).toEqual([escaped(spec.description)]);
-      const article =
-        spec.page.kind === "bag" || (spec.page.kind === "content" && spec.page.content.kind === "article");
-      expect(metas(head, "property", "og:type")).toEqual([article ? "article" : "website"]);
       expect(metas(head, "property", "og:site_name")).toEqual(["Carry Journal"]);
       expect(metas(head, "property", "og:locale")).toEqual(["en_GB"]);
       expect(metas(head, "name", "twitter:card")).toEqual(["summary"]);
