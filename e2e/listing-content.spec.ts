@@ -154,22 +154,17 @@ test("the back and ¾ drawings are not fetched on load or while scrolling, only 
 });
 
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
-  await page.goto(LISTING);
+  // A bag page whose weight is a range between its versions, so a real range element sits in a half-width cell.
+  await page.goto("/bags/ctactical-ct21-lite");
   await page.setViewportSize({ width: 320, height: 900 });
-  // No model has a capacity range today: put the longest likely one into a half-width cell's range text.
   const spill = await page.evaluate(() => {
-    const cell = [...document.querySelectorAll<HTMLElement>(".card .specs > div")].find(
-      (div) => div.getClientRects().length > 0 && div.getBoundingClientRect().width < 160,
+    const range = [...document.querySelectorAll<HTMLElement>(".specs dd .u-m")].find(
+      (el) => el.getClientRects().length > 0 && el.textContent?.includes("\u2013"),
     );
-    // A real range's own element (the longest weight range), so it keeps the classes the page gives a range.
-    const real = [...document.querySelectorAll<HTMLElement>(".specs dd .u-m")].find((el) =>
-      el.textContent?.includes("\u2013"),
-    );
-    const range = real?.cloneNode() as HTMLElement | undefined;
-    const dd = cell?.querySelector("dd");
-    if (!cell || !dd || !range) return null;
+    const cell = range?.closest<HTMLElement>(".specs > div");
+    if (!range || !cell || cell.getBoundingClientRect().width > 160) return null;
+    // No model has a capacity range today: give the real range element the longest likely one.
     range.textContent = "1\u202f251\u20131\u202f831\u202fcu\u00a0in";
-    dd.replaceChildren(range);
     const inner = cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight);
     return range.getBoundingClientRect().right - inner;
   });
