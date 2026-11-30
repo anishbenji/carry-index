@@ -184,10 +184,39 @@ export function ContentPageView(props: { page: ContentPage }) {
           </p>
           <h2>What’s here</h2>
           <p>
-            Carry Journal covers EDC and travel backpacks whose shell is a UHMWPE fabric, the kind where UHMWPE does the
-            structural work and the maker sells it as a UHMWPE fabric, not just a ripstop grid in nylon. Specs and
-            prices come from each maker's own page and every card says when they were checked; pros and cons come from
-            reviews and owner reports, each linked, and anything not checked is marked unverified.
+            Carry Journal is my running list of EDC and travel backpacks made in UHMWPE fabrics, with notes on the
+            fabrics themselves.
+          </p>
+          <p>
+            A pack is listed when its shell is a UHMWPE fabric: UHMWPE carries the load and the maker sells the fabric
+            as UHMWPE. A nylon ripstop with a UHMWPE grid doesn't count.
+          </p>
+          <p>
+            Each pack has its own page with its versions, weight, volume, price and line drawings. The fabric notes
+            cover ULTRA, Graflyte, UHMWPE itself, DCF, X-Pac, ECOPAK, nylon and polyester, with a side-by-side
+            comparison and a glossary.
+          </p>
+          <h2>How it’s checked</h2>
+          <p>
+            Specs and prices come from each maker's own page, and every card says when they were checked. Pros and cons
+            come from reviews and owner reports, each linked to where it was said. Anything not checked is marked
+            unverified. Every source is on the <a href={SOURCES_PATH}>Sources page</a>.
+          </p>
+          <h2>Independence</h2>
+          <p>
+            There are no affiliate links, ads or sponsored posts. Nobody pays to be listed, and makers don't see a page
+            before it goes up.
+          </p>
+          <h2>Privacy</h2>
+          <p>
+            The site sets no cookies and loads nothing from other sites. Your theme and units choice stays in your own
+            browser.
+          </p>
+          {/* The owner's Contact section (the public alias, ADR-0033) goes here once the email scans allow it. */}
+          <h2>Licences</h2>
+          <p>
+            The site's code is MIT-licensed. The catalogue data is CC BY 4.0; the airline size data is not licensed for
+            reuse. The drawings and the writing are mine, all rights reserved. Quoted reviews belong to their authors.
           </p>
         </div>
       );

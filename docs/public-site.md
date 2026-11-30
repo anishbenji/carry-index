@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, intro, counts, price range, "What's on this page", the left-out bags and the jump nav (section links to the chart, the spec sheets and drawings, the comparison table and the references, then one link per card); the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, stat pills (packs, builds, brands, weight range, price range) and the jump nav (section links to the chart, the spec sheets and drawings, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
@@ -18,7 +18,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
-| `/about` | `about.html` | What the site is, with the model and maker counts from the export |
+| `/about` | `about.html` | What the site is, with the model and maker counts from the export, then the owner's text: what's here, how it's checked, independence, privacy and licences (contact waits for the email scans to allow the alias) |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap. `lastmod` comes only from the data (see below) |
 | any other path | `404.html` | "Page not found", with a link to the listing |

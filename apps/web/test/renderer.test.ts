@@ -20,17 +20,67 @@ describe("loadRenderer", () => {
 });
 
 describe("the about page", () => {
-  it("says what is here and where the specs, prices, pros and cons come from (site audit 0.16)", async () => {
+  /** The owner-approved about text (30 Nov 2026), heading by heading, word for word. */
+  const SECTIONS: [string, string[]][] = [
+    [
+      "What’s here",
+      [
+        "Carry Journal is my running list of EDC and travel backpacks made in UHMWPE fabrics, with notes on the fabrics themselves.",
+        "A pack is listed when its shell is a UHMWPE fabric: UHMWPE carries the load and the maker sells the fabric as UHMWPE. A nylon ripstop with a UHMWPE grid doesn't count.",
+        "Each pack has its own page with its versions, weight, volume, price and line drawings. The fabric notes cover ULTRA, Graflyte, UHMWPE itself, DCF, X-Pac, ECOPAK, nylon and polyester, with a side-by-side comparison and a glossary.",
+      ],
+    ],
+    [
+      "How it’s checked",
+      [
+        "Specs and prices come from each maker's own page, and every card says when they were checked. Pros and cons come from reviews and owner reports, each linked to where it was said. Anything not checked is marked unverified. Every source is on the Sources page.",
+      ],
+    ],
+    [
+      "Independence",
+      [
+        "There are no affiliate links, ads or sponsored posts. Nobody pays to be listed, and makers don't see a page before it goes up.",
+      ],
+    ],
+    [
+      "Privacy",
+      [
+        "The site sets no cookies and loads nothing from other sites. Your theme and units choice stays in your own browser.",
+      ],
+    ],
+    [
+      "Licences",
+      [
+        "The site's code is MIT-licensed. The catalogue data is CC BY 4.0; the airline size data is not licensed for reuse. The drawings and the writing are mine, all rights reserved. Quoted reviews belong to their authors.",
+      ],
+    ],
+  ];
+
+  it("gives the owner's about text under its headings, in order (site audit 0.16, 30 Nov 2026)", async () => {
     const { render } = await loadRenderer(app);
     const html = render({ kind: "content", content: { kind: "about", models: 2, makers: 2 } });
-    expect(html).toContain("<h2>What&#8217;s here</h2>");
-    const text = html.replace(/<[^>]*>/g, "").replace(/&#39;|&#x27;/g, "'");
-    expect(text).toContain(
-      "Carry Journal covers EDC and travel backpacks whose shell is a UHMWPE fabric, the kind where UHMWPE does the " +
-        "structural work and the maker sells it as a UHMWPE fabric, not just a ripstop grid in nylon. Specs and " +
-        "prices come from each maker's own page and every card says when they were checked; pros and cons come from " +
-        "reviews and owner reports, each linked, and anything not checked is marked unverified.",
-    );
+    const plain = (s: string) =>
+      s
+        .replace(/<[^>]*>/g, "")
+        .replace(/&#8217;/g, "’")
+        .replace(/&#39;|&#x27;/g, "'");
+    const headings = [...html.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => plain(m[1] ?? ""));
+    expect(headings).toEqual(SECTIONS.map(([heading]) => heading));
+    for (const [heading, paragraphs] of SECTIONS) {
+      const after = html.slice(html.indexOf(`<h2>${heading.replace("’", "&#8217;")}</h2>`));
+      const own = after.slice(0, after.indexOf("<h2>", 4) === -1 ? undefined : after.indexOf("<h2>", 4));
+      expect(
+        [...own.matchAll(/<p>(.*?)<\/p>/g)].map((m) => plain(m[1] ?? "")),
+        heading,
+      ).toEqual(paragraphs);
+    }
+  }, 30_000);
+
+  it("shows no contact address until the email scans allow the public alias (ADR-0033)", async () => {
+    const { render } = await loadRenderer(app);
+    const html = render({ kind: "content", content: { kind: "about", models: 2, makers: 2 } });
+    expect(html).not.toContain("@");
+    expect(html).not.toContain("<h2>Contact</h2>");
   }, 30_000);
 });
 

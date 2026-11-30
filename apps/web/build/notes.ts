@@ -425,7 +425,7 @@ export function contentPages(content: LoadedContent, catalogue: CatalogueExport)
     {
       file: ABOUT_FILE,
       title: `About · ${SITE}`,
-      description: "What Carry Journal is: a catalogue of backpacks with each build's weight, capacity and fabric.",
+      description: "What Carry Journal lists, how its specs and prices are checked, and how it stays independent.",
       page: { kind: "content", content: { kind: "about", models: catalogue.models.length, makers: makerList.length } },
     },
     {
