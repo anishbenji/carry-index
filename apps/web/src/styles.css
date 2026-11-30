@@ -6,9 +6,9 @@
 /* The fabric notes' rules live beside their pages and are part of this sheet. */
 @import "./notes.css";
 /* The brand face (ADR-0050): Archivo, one self-hosted variable file with the weight (300 to 900) and width (72 to 125)
-   axes, preloaded by every page. `optional`: the browser uses it if it has arrived by first paint (it holds the first
-   paint a moment for a preloaded font, and from the second page on the file is cached) and otherwise keeps the system
-   font for that page, so text never re-flows after it is shown (CLS 0, ADR-0017). */
+   axes, never preloaded (a preload holds first paint, ADR-0050 amendment). `optional`: the browser uses it if it has
+   arrived by first paint (from the second page of a visit the file is cached) and otherwise keeps the system font for
+   that page, so text never re-flows after it is shown (CLS 0, ADR-0017). */
 @font-face {
   font-family: Archivo;
   src: url("./fonts/archivo-latin.woff2") format("woff2");

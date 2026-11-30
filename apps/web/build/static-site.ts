@@ -70,7 +70,7 @@ const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
  *   with unit labels, the theme-only one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
  *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
  *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
- *   name (ADR-0050) stays in the bundle, and every page preloads it; a second font file fails the build.
+ *   name (ADR-0050) stays in the bundle, and no page preloads it; a second font file fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with
@@ -245,7 +245,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
       for (const [name, file] of Object.entries(bundle)) {
-        // The font the stylesheets name stays in the bundle, at its hashed path, and every page preloads it.
+        // The font the stylesheets name stays in the bundle, at its hashed path.
         if (file.type === "asset" && HASHED_FONT.test(name)) {
           fonts.push(name);
           continue;

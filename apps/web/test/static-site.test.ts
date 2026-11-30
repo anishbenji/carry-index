@@ -427,7 +427,7 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("keeps the one hashed font file, preloads it on every page and allows same-origin fonts (ADR-0050)", async () => {
+  it("keeps the one hashed font file, preloads it on no page and allows same-origin fonts (ADR-0050 amendment)", async () => {
     const { sources, generate } = await started();
     const font = "assets/archivo-latin-AbCd_9-z.woff2";
     const bundle: Bundle = { [sheet.fileName]: sheet, [font]: { type: "asset", fileName: font, source: "wOF2" } };
@@ -435,9 +435,8 @@ describe("staticSite", () => {
     // The font stays in the bundle at its hashed path (the immutable cache rule covers /assets/); the sheet is inlined.
     expect(Object.keys(bundle)).toEqual([font]);
     for (const page of ["uhmwpe-backpacks.html", "fabrics/ultra.html", "404.html"]) {
-      expect(sources.get(page), page).toContain(
-        `<link rel="preload" as="font" type="font/woff2" href="/${font}" crossorigin>`,
-      );
+      expect(sources.get(page), page).toContain("<style>");
+      expect(sources.get(page), page).not.toContain("preload");
     }
     expect(sources.get("_headers")).toContain("; font-src 'self';");
   }, 30_000);

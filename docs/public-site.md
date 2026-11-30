@@ -626,11 +626,11 @@ snippet loads the controls module with `import()`, which Trusted Types does not 
 `src/styles.css` names `src/fonts/archivo-latin.woff2` (Archivo, Latin subset, weight 300 to 900 and width 72 to
 125, 62,312 bytes; `src/fonts/README.md` has its source and how it was cut, `OFL.txt` its licence). Vite emits it as
 `assets/archivo-latin-<hash8>.woff2`, so the `/assets/*` immutable cache rule covers it; `build/static-site.ts` keeps
-that one file in the bundle (a second font file fails the build) and `build/site.ts` puts
-`<link rel="preload" as="font" type="font/woff2" href="/assets/…" crossorigin>` on every page and adds
-`font-src 'self'` to the policy. Bag pages give the preload `fetchpriority="low"`, so the sketch that is their
-largest element goes first on a slow connection (ADR-0050 has the numbers). The face is `font-display: optional`: it is used when it has arrived by first paint
-and never swapped in afterwards, so it cannot shift layout; a first view on a slow connection keeps the system font.
+that one file in the bundle (a second font file fails the build) and `build/site.ts` adds `font-src 'self'` to the
+policy. No page preloads the font ([ADR-0050 amendment](adr/amendments/0050-no-font-preload.md): the preload held
+first paint). The face is `font-display: optional`: it is used when it has arrived by first paint and never swapped in
+afterwards, so it cannot shift layout; the first page of a visit shows the system font and, once the file is cached,
+later pages show Archivo.
 The deploy gate's allow-list has a row for it (a hashed `.woff2` under `assets/`, pinned to the reviewed file's SHA-256, `REVIEWED_FONT_SHA256`
 in `packages/deploy/src/allow-list.ts`, because the scans cannot read a WOFF2's compressed body; a new font
 changes that line),

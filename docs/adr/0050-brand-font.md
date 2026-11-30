@@ -6,6 +6,8 @@
 - **Amends:** [ADR-0017](0017-budgets.md) (N2), two rows: "0 KB of web fonts" becomes "one font file, at most 63 kB",
   and "1 request before LCP on text-led and 2 on image-led pages" becomes "2 on text-led and 3 on image-led pages, the
   font being the extra one" (the owner's decision, 29 Nov 2026)
+- **Amended by:** [no font preload](amendments/0050-no-font-preload.md) (owner, 1 Dec 2026): no page preloads the
+  font, so what this record says about preloading no longer applies
 - **Source:** the owner's answer to the director's font question on 29 Nov 2026 ("Go ahead to achieve top 1% look"),
   relayed in brief 34
 

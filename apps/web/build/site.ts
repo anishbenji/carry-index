@@ -107,10 +107,9 @@ const isArticle = (page: StaticPage): boolean =>
 /**
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
  * ADR-0015; it loads the controls module after the first paint, ADR-0051, so the head names no script file), and the
- * rendered body. Throws if the stylesheet holds `</style`, if `inlineScript` holds `</script` or reaches 1 KB, or if
- * `fontHref` is not a hashed `/assets/*.woff2` path. `fontHref` preloads the site's font (ADR-0050): the
- * stylesheet names the same file, and `crossorigin` matches the anonymous mode fonts are fetched in, so it is fetched
- * once.
+ * rendered body. Throws if the stylesheet holds `</style`, or if `inlineScript` holds `</script` or reaches 1 KB. The
+ * head preloads nothing: the stylesheet names the site's font, and a preload would hold first paint (ADR-0050
+ * amendment).
  *
  * `file` is the page's file in the site: it gives the page its absolute self-canonical link and `og:url` on
  * `SITE_ORIGIN`, so a copy served from another host points back to the site. The 404 page, served at every unknown
@@ -125,9 +124,6 @@ export function documentHtml(options: {
   body: string;
   css: string;
   inlineScript?: string;
-  fontHref?: string;
-  /** Preload the font at low priority, behind an image-led page's largest element (bag pages' sketch). */
-  fontLowPriority?: boolean;
 }): string {
   if (/<\/style/i.test(options.css)) throw new Error("the stylesheet holds </style and cannot be inlined");
   if (options.inlineScript !== undefined) {
@@ -138,9 +134,6 @@ export function documentHtml(options: {
     if (rawBytes >= INLINE_SCRIPT_BUDGET_BYTES) {
       throw new Error(`the inline script is ${rawBytes} B, over the 1 KB inline snippet budget (ADR-0015)`);
     }
-  }
-  if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
-    throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
   }
   const url =
     options.file === undefined || options.file === NOT_FOUND_FILE
@@ -169,9 +162,6 @@ export function documentHtml(options: {
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     options.inlineScript !== undefined ? `<script>${options.inlineScript}</script>` : "",
-    options.fontHref !== undefined
-      ? `<link rel="preload" as="font" type="font/woff2" href="${options.fontHref}" crossorigin${options.fontLowPriority ? ' fetchpriority="low"' : ""}>`
-      : "",
     `<style>${options.css}</style>`,
   ].join("");
   return `<!DOCTYPE html><html lang="en"><head>${head}</head><body>${options.body}</body></html>`;
@@ -348,9 +338,12 @@ export function assembleSite(options: {
    * same-origin scripts, and the build fails unless each snippet names it.
    */
   scriptSrc?: string;
-  /** The hashed font file every page preloads; with it the policy allows same-origin fonts (ADR-0050). */
+  /** The hashed font file the stylesheets name; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
 }): { files: Map<string, string>; policy: string; served: Map<string, string> } {
+  if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
+    throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
+  }
   if (options.themeScript !== undefined && options.inlineScript === undefined) {
     throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
   }
@@ -418,11 +411,6 @@ export function assembleSite(options: {
     };
     const snippet = options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
     if (snippet !== undefined) docOptions.inlineScript = snippet;
-    if (options.fontHref !== undefined) {
-      docOptions.fontHref = options.fontHref;
-      // A bag page's sketch is its largest element; the font waits behind it (ADR-0050).
-      if (spec.page.kind === "bag") docOptions.fontLowPriority = true;
-    }
     const html = documentHtml(docOptions);
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
