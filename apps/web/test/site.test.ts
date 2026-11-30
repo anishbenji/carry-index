@@ -174,6 +174,11 @@ describe("documentHtml", () => {
     expect(html).not.toContain("favicon.ico");
   });
 
+  it("ships an SVG favicon that needs no CSS, since the site's style-src can block a style inside it", () => {
+    const svg = readFileSync(new URL("../public/favicon.svg", import.meta.url), "utf8");
+    expect(svg).not.toMatch(/<style|\sstyle=|\sclass=/);
+  });
+
   it("refuses a stylesheet that would close its own style element (N7)", () => {
     for (const css of ["a{}</style><script>x()</script>", 'a::after{content:"</STYLE"}']) {
       expect(() => documentHtml({ title: "t", description: "d", body: "", css })).toThrow(/style/);
