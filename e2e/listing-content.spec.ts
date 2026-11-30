@@ -272,15 +272,32 @@ test("a theme change repaints the units switch at once, from the button or the s
   const own = colorScheme === "dark" ? "dark" : "light";
   for (const scheme of [own === "dark" ? "light" : "dark", own] as const) {
     // Read in the first frame after the page hears of the change: a style read before then would itself start a fade.
+    // The page itself reads the colours in that frame, so a slow round trip from the test cannot let the fade finish
+    // first and hide a missing fix.
     await page.evaluate(() => {
-      const w = window as Window & { cjSystem?: Promise<unknown> };
+      const w = window as Window & { cjSystem?: Promise<{ fill: string; ink: string }> };
       w.cjSystem = new Promise((resolve) => {
-        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", resolve, { once: true });
+        const read = () => {
+          const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
+          const probe = document.body.appendChild(document.createElement("i"));
+          probe.style.color = "var(--ink)";
+          const ink = getComputedStyle(probe).color;
+          probe.remove();
+          resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });
+        };
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => requestAnimationFrame(read), {
+          once: true,
+        });
       });
     });
     await page.emulateMedia({ colorScheme: scheme });
-    await page.evaluate(() => (window as Window & { cjSystem?: Promise<unknown> }).cjSystem);
-    const { fill, ink } = await page.evaluate(pressedFillAndInk);
+    const { fill, ink } = await page.evaluate(
+      () =>
+        (window as Window & { cjSystem?: Promise<{ fill: string; ink: string }> }).cjSystem as Promise<{
+          fill: string;
+          ink: string;
+        }>,
+    );
     expect(fill, `system ${scheme}`).toBe(ink);
     await expect.poll(() => held(page)).toBe(false);
   }
