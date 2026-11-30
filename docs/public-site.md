@@ -224,6 +224,10 @@ output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, 
 is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
+The drawings' paths carry no content hash, so `public/_headers` gives `/drawings/*` its own cache rule (owner-approved
+29 Nov 2026): `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served
+from cache for up to a week while it revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
+carries it, that the security headers are unchanged, and that the deploy gate's header check accepts the file.
 
 Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
