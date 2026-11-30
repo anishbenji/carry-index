@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { staticSite } from "../build/static-site.ts";
 
 /*
- * Owner decision D-1 (30 Nov 2026): readers never see "build" or "builds" as a noun. A maker's variants of one model
+ * The owner's ruling of 30 Nov 2026 (docs/public-site.md, "Words for versions, packs and construction"): readers never see "build" or "builds" as a noun. A maker's variants of one model
  * are "versions", the bags themselves are "packs" or "backpacks", and how a fabric is made is its "construction".
  * The verb stays; the phrases below are the only uses allowed, each matched whole and ignoring case.
  */
@@ -68,7 +68,7 @@ describe("readerText and nounUses", () => {
   });
 });
 
-describe("the built site's wording (D-1)", () => {
+describe("the built site's wording", () => {
   const pages = new Map<string, string>();
   let out = "";
 

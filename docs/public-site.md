@@ -639,6 +639,13 @@ in `packages/deploy/src/allow-list.ts`, because the scans cannot read a WOFF2's 
 changes that line),
 and `bun run size` fails if the file exceeds 63 kB. No font is requested from another origin.
 
+## Words for versions, packs and construction
+
+Readers never see "build" or "builds" as a noun (owner's ruling, 30 Nov 2026). A maker's variants of one model are
+"versions" ("3 versions", "Against its other versions"), the bags themselves are "packs" or "backpacks", and how a
+fabric is made is its "construction". The verb stays ("builds to", "build with it", "builds up"). Data keys and code
+identifiers keep the old word. `apps/web/test/wording.test.ts` renders every page and fails on the noun.
+
 ## Checks
 
 - `bun run size`: two size-limit targets per built page, one gzip and one Brotli (the listing under 40 kB, each bag
