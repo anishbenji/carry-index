@@ -11,7 +11,8 @@ import { byCodeUnit, readWalkedFile, walkTree } from "./walk.ts";
 export const COPY_VOICE_PATTERNS: readonly RegExp[] = [
   /\bleft out\b/i,
   /\bleaving (?:it|them|this) out\b/i,
-  /\bI (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|confirm|open|see|locate)\w*/i,
+  /\b(?:I|we) (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|found|confirm|open|see|locate)\w*/i,
+  /\bthat I could (?:reach|open|find)\b/i,
   /\bI (?:can'?t|cannot) (?:be sure|tell)\b/i,
   /\bI found (?:no|nothing|none)\b/i,
   /\b(?:when|as of when) I checked\b/i,
@@ -33,8 +34,12 @@ export interface VoiceFinding {
   sentence: string;
 }
 
-/** Elements whose text never reaches the reader as page copy. */
-const SKIPPED = new Set(["script", "style", "template", "noscript"]);
+/**
+ * Elements whose text never reaches the reader as page copy. Their content is jumped over to the closing tag, never
+ * read as markup, so a `<!--` or `<a` inside a script cannot hide the rest of the page. `noscript` is read: readers
+ * without scripts see it.
+ */
+const SKIPPED = new Set(["script", "style", "template"]);
 
 /** Elements that start a new line of text: a phrase is never read across two of them. */
 const BLOCKS = new Set([
@@ -44,12 +49,15 @@ const BLOCKS = new Set([
   "blockquote",
   "body",
   "br",
+  "button",
   "caption",
   "dd",
+  "desc",
   "details",
   "div",
   "dl",
   "dt",
+  "fieldset",
   "figcaption",
   "figure",
   "footer",
@@ -63,24 +71,32 @@ const BLOCKS = new Set([
   "header",
   "hr",
   "html",
+  "label",
+  "legend",
   "li",
   "main",
   "nav",
   "ol",
+  "option",
   "p",
   "pre",
   "section",
+  "select",
   "summary",
   "table",
   "td",
+  "text",
   "th",
   "title",
   "tr",
   "ul",
 ]);
 
-/** Attributes whose values readers meet (read aloud, shown on hover, or shown when an image fails). */
-const READ_ATTRIBUTES = ["aria-label", "title", "alt"] as const;
+/** Attributes whose values readers meet (read aloud, shown on hover, in an empty field, or when an image fails). */
+const READ_ATTRIBUTES = ["aria-label", "title", "alt", "placeholder"] as const;
+
+/** Meta tags whose content readers meet: the description in search results and in a shared link's preview. */
+const READ_META = new Set(["description", "og:description"]);
 
 /** Marks a block boundary while the text is collected; a newline in the markup is only white space. */
 const BREAK = "\u0000";
@@ -104,8 +120,9 @@ function isCitation(name: string, attrs: string): boolean {
 /** The attribute values a reader meets on this element, and the page description, each as a line of its own. */
 function attributeText(name: string, attrs: string): string[] {
   const values: string[] = [];
-  if (name === "meta" && (attribute(attrs, "name") ?? "").toLowerCase() === "description") {
-    values.push(attribute(attrs, "content") ?? "");
+  if (name === "meta") {
+    const key = (attribute(attrs, "name") ?? attribute(attrs, "property") ?? "").toLowerCase();
+    if (READ_META.has(key)) values.push(attribute(attrs, "content") ?? "");
   }
   for (const key of READ_ATTRIBUTES) {
     const value = attribute(attrs, key);
@@ -131,30 +148,34 @@ function fold(text: string): string {
   return text.replace(/[‘’ʼ′]/g, "'").replace(/[“”″]/g, '"');
 }
 
+/** A page's reader text, and whether the whole page was read (see `readPage`). */
+interface PageText {
+  text: string;
+  /** False when the page ends inside a comment, a skipped element or an exempt link: the rest went unread. */
+  complete: boolean;
+}
+
 /**
  * The page's text as a reader gets it, one line per block, with tags, comments, scripts and styles removed, character
  * references decoded and apostrophes and quotes folded. Outbound citation links are dropped (`isCitation`); the
- * values of `aria-label`, `title` and `alt` and the meta description are read as lines of their own.
+ * values of `aria-label`, `title`, `alt` and `placeholder` and the meta and `og:` descriptions are read as lines of
+ * their own. A page that ends inside a comment, a script, style or template, or an outbound link is not complete.
  */
-export function readerText(html: string): string {
+function readPage(html: string): PageText {
   const parts: string[] = [];
   let exempt: { name: string; depth: number } | null = null;
-  let skipUntil: string | null = null;
   let last = 0;
-  const text = (chunk: string): void => {
-    if (exempt === null && skipUntil === null && chunk !== "") parts.push(chunk);
-  };
-  for (const match of html.matchAll(TOKEN)) {
-    text(html.slice(last, match.index));
+  const token = new RegExp(TOKEN.source, "g");
+  for (let match = token.exec(html); match !== null; match = token.exec(html)) {
+    if (exempt === null) parts.push(html.slice(last, match.index));
     last = match.index + match[0].length;
     const [whole, slash, rawName, attrs = ""] = match;
-    if (rawName === undefined) continue;
-    const name = rawName.toLowerCase();
-    const closing = slash === "/";
-    if (skipUntil !== null) {
-      if (closing && name === skipUntil) skipUntil = null;
+    if (rawName === undefined) {
+      if (whole.startsWith("<!--") && !whole.endsWith("-->")) return { text: "", complete: false };
       continue;
     }
+    const name = rawName.toLowerCase();
+    const closing = slash === "/";
     if (exempt !== null) {
       if (name === exempt.name && !whole.endsWith("/>")) exempt.depth += closing ? -1 : 1;
       if (exempt.depth === 0) {
@@ -164,7 +185,12 @@ export function readerText(html: string): string {
       continue;
     }
     if (!closing && SKIPPED.has(name)) {
-      skipUntil = name;
+      const end = new RegExp(`</${name}(?=[\\s/>])[^>]*>`, "gi");
+      end.lastIndex = last;
+      const close = end.exec(html);
+      if (close === null) return { text: "", complete: false };
+      last = close.index + close[0].length;
+      token.lastIndex = last;
       continue;
     }
     if (!closing && isCitation(name, attrs)) {
@@ -174,12 +200,19 @@ export function readerText(html: string): string {
     if (BLOCKS.has(name)) parts.push(BREAK);
     if (!closing) for (const value of attributeText(name, attrs)) parts.push(BREAK, value, BREAK);
   }
-  text(html.slice(last));
-  return fold(decodeReferences(parts.join("")))
+  if (exempt !== null) return { text: "", complete: false };
+  parts.push(html.slice(last));
+  const text = fold(decodeReferences(parts.join("")))
     .split(BREAK)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter((line) => line !== "")
     .join("\n");
+  return { text, complete: true };
+}
+
+/** The page's text as a reader gets it (see `readPage`); empty for a page that is not complete. */
+export function readerText(html: string): string {
+  return readPage(html).text;
 }
 
 /** The sentence around `start`..`end` in `line`: from the end of the previous sentence to the next stop. */
@@ -191,10 +224,11 @@ function sentenceAround(line: string, start: number, end: number): string {
   return line.slice(from, to).trim();
 }
 
-/** Every research or selection phrase in a built page's reader text, in page order. */
-export function findProcessVoice(html: string): VoiceFinding[] {
+/** Every research or selection phrase in a built page's reader text, in page order, and whether it read the page. */
+function voiceOfPage(html: string): { findings: VoiceFinding[]; complete: boolean } {
+  const { text, complete } = readPage(html);
   const findings: { at: number; line: number; finding: VoiceFinding }[] = [];
-  const lines = readerText(html).split("\n");
+  const lines = text.split("\n");
   lines.forEach((line, index) => {
     for (const pattern of COPY_VOICE_PATTERNS) {
       const global = new RegExp(pattern.source, "gi");
@@ -205,14 +239,22 @@ export function findProcessVoice(html: string): VoiceFinding[] {
       }
     }
   });
-  return findings.sort((a, b) => a.line - b.line || a.at - b.at).map((f) => f.finding);
+  return { findings: findings.sort((a, b) => a.line - b.line || a.at - b.at).map((f) => f.finding), complete };
+}
+
+/** Every research or selection phrase in a built page's reader text, in page order (none for an incomplete page). */
+export function findProcessVoice(html: string): VoiceFinding[] {
+  return voiceOfPage(html).findings;
 }
 
 export interface SiteVoice {
   /** How many `.html` pages were read: a caller refuses a scan that read none. */
   pages: number;
   findings: (VoiceFinding & { file: string })[];
-  /** Built pages that could not be read (a link or special file): a caller fails on any, as they went unchecked. */
+  /**
+   * Built pages that could not be read (a link or special file), or that end inside a comment, a skipped element or
+   * an outbound link: a caller fails on any, as they went unchecked.
+   */
   unread: string[];
 }
 
@@ -230,8 +272,9 @@ export function scanSiteVoice(siteDir: string): SiteVoice {
       continue;
     }
     pages += 1;
-    const html = new TextDecoder().decode(bytes);
-    for (const finding of findProcessVoice(html)) findings.push({ file: entry.path, ...finding });
+    const voice = voiceOfPage(new TextDecoder().decode(bytes));
+    if (!voice.complete) unread.push(entry.path);
+    for (const finding of voice.findings) findings.push({ file: entry.path, ...finding });
   }
   return { pages, findings, unread };
 }

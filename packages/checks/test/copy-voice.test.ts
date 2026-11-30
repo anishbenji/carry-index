@@ -36,6 +36,10 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["That may be an earlier or custom build. I can't tell.", "I can't tell"],
     ["I cant tell which is newer.", "I cant tell"],
     ["I cannot be sure of the year.", "I cannot be sure"],
+    ["I haven't found a care page.", "I haven't found"],
+    ["I have not found one.", "I have not found"],
+    ["We couldn't find it.", "We couldn't find"],
+    ["Hyosung's own pages that I could reach don't say.", "that I could reach"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });
@@ -65,6 +69,21 @@ describe("findProcessVoice: research and selection narration in body text fails"
     expect(phrases(page("<h2>Left</h2><p>out in the rain, the bag stays dry.</p>"))).toEqual([]);
   });
 
+  it.each([
+    ["label", "<label>Sort</label><span>my call</span>"],
+    ["button", "<button>Sort</button><span>my call</span>"],
+    ["legend", "<fieldset><legend>Sort</legend><span>my call</span></fieldset>"],
+    ["option", "<select><option>Sort</option><option>my call</option></select>"],
+    ["SVG text", "<svg><text>Sort</text><text>my call</text></svg>"],
+    ["SVG desc", "<svg><desc>Sort</desc><text>my call</text></svg>"],
+  ])("does not glue %s text to the text beside it, so a phrase starting an element is read", (_, body) => {
+    expect(phrases(page(body))).toEqual(["my call"]);
+  });
+
+  it("keeps control and SVG text on lines of their own in the reader text", () => {
+    expect(readerText(page("<label>Sort</label><span>my call</span>"))).toBe("Example\nSort\nmy call");
+  });
+
   it("reads a phrase in an internal link: only outbound citation links are exempt", () => {
     expect(phrases(page('<p><a href="/about">I found no sign</a> of it.</p>'))).toEqual(["I found no"]);
   });
@@ -74,6 +93,16 @@ describe("findProcessVoice: research and selection narration in body text fails"
       '<script>var s = "I found no";</script><style>.x::after{content:"left out"}</style><!-- my call --><p>Clean.</p>',
     );
     expect(findProcessVoice(html)).toEqual([]);
+  });
+
+  it("reads what a script inside a <!-- does not hide: the rest of the page after the script", () => {
+    expect(phrases(page('<p>ok</p><script>var a = "<!--";</script><p>I found no data.</p>'))).toEqual(["I found no"]);
+    expect(phrases(page("<p>ok</p><style>/* <!-- */ .x{}</style><p>I found no data.</p>"))).toEqual(["I found no"]);
+    expect(phrases(page('<script>var a = "<p>";</SCRIPT ><p>I found no data.</p>'))).toEqual(["I found no"]);
+  });
+
+  it("reads noscript text, which readers without scripts see", () => {
+    expect(phrases(page("<noscript><p>I found no data.</p></noscript>"))).toEqual(["I found no"]);
   });
 
   it("checks the page title too", () => {
@@ -159,6 +188,19 @@ describe("scanSiteVoice", () => {
 });
 
 describe("scanSiteVoice and pages it cannot read", () => {
+  it.each([
+    ["an outbound link that never closes", '<p><a href="https://example.com/x">Review<p>I found no data.</p>'],
+    ["a script that never closes", "<p>ok</p><script>var a = 1;<p>I found no data.</p>"],
+    ["a comment that never closes", "<p>ok</p><!-- note <p>I found no data.</p>"],
+  ])("lists a page with %s as unread, so the check fails instead of passing the rest unread", (_, body) => {
+    const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "broken.html": page(body) });
+    try {
+      expect(scanSiteVoice(tree.root)).toEqual({ pages: 2, findings: [], unread: ["broken.html"] });
+    } finally {
+      tree.cleanup();
+    }
+  });
+
   it("lists a built page it cannot read (a link), so the check fails instead of passing it unread", async () => {
     const { symlinkSync } = await import("node:fs");
     const { join } = await import("node:path");
@@ -180,6 +222,14 @@ describe("findProcessVoice: text readers meet in attributes and the page descrip
       '<section aria-label="Chart, left out of print"><img alt="When I checked the front" src="/a.svg">' +
       '<span title="I found no figure">x</span></section></main></body></html>';
     expect(phrases(html)).toEqual(["my call", "left out", "When I checked", "I found no"]);
+  });
+
+  it("reads placeholder values and the og:description", () => {
+    const html =
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title>' +
+      '<meta property="og:description" content="Bags in one list. Which fabrics count is my call."></head><body>' +
+      '<main><input type="search" placeholder="Left out bags"></main></body></html>';
+    expect(phrases(html)).toEqual(["my call", "Left out"]);
   });
 
   it("leaves the attributes of an outbound citation link alone", () => {
