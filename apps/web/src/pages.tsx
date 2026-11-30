@@ -290,8 +290,8 @@ function Chart(props: { models: readonly PublicModel[] }) {
       <title id="chartT">Weight against volume</title>
       <desc id="chartD">
         One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below shows
-        (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Versions of
-        one model share a mark where their volume and weight match; the comparison table below lists every version.
+        (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Versions
+        of one model share a mark where their volume and weight match; the comparison table below lists every version.
       </desc>
       <For each={g.yTicks}>
         {(t) => (
