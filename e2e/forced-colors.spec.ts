@@ -171,3 +171,26 @@ test("a pressed toggle keeps its label at AA contrast against its fill under the
     expect(contrast(await style(toggle, "color"), fill)).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("forced colours keep the focus ring on a pressed toggle and a checked pill at 3:1 against the page", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  for (const theme of SITE_THEMES) {
+    await open(page, LISTING, theme);
+    const canvas = await style(page.locator("body"), "background-color");
+    const targets: [Locator, string][] = [
+      [page.locator('.control-group button[aria-pressed="true"]').first(), "pressed toggle"],
+      [page.locator(".card .bsw").first().locator(".pill:has(input:checked) input"), "checked pill"],
+    ];
+    for (const [target, what] of targets) {
+      // A key press first, so the browser treats the focus as keyboard focus and draws :focus-visible.
+      await page.keyboard.press("Shift");
+      await target.focus();
+      expect(await target.evaluate((el) => el.matches(":focus-visible")), `${theme}: ${what} focus-visible`).toBe(true);
+      expect(await style(target, "outline-style"), `${theme}: ${what} outline`).not.toBe("none");
+      const ring = await style(target, "outline-color");
+      expect(contrast(over(ring, canvas), canvas), `${theme}: ${what} ring against the page`).toBeGreaterThanOrEqual(3);
+    }
+  }
+});

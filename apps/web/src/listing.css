@@ -1133,6 +1133,11 @@ ul.refs {
     color: HighlightText;
     border-color: Highlight;
   }
+  /* forced-color-adjust is inherited, so the focus ring inside these would keep the site's orange: use the theme's. */
+  .control-group button[aria-pressed="true"]:focus-visible,
+  .pill input:focus-visible {
+    outline-color: CanvasText;
+  }
   .views img,
   .vw img {
     forced-color-adjust: none;
