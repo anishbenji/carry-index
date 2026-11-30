@@ -323,7 +323,7 @@ const markClass = (mark: Mark): string => (mark ? `num ${mark}` : "num");
 const MarkGlyph = (props: { mark: Mark }) => (
   <Show when={props.mark}>
     <span class="mk" aria-hidden="true">
-      {props.mark === "best" ? "▲" : "▼"}
+      {props.mark === "best" ? "●" : "○"}
     </span>
   </Show>
 );
@@ -697,7 +697,7 @@ export function ListingPage(props: {
           Full comparison table
         </h2>
         <p class="lede">
-          ▲ marks the best figure in each column, ▼ the weakest. On a phone the table scrolls sideways and the model
+          ● marks the best figure in each column, ○ the weakest. On a phone the table scrolls sideways and the model
           column stays put.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}

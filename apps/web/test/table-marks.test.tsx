@@ -61,11 +61,25 @@ function hue(hex: string): number {
 }
 
 describe("the comparison table's best and weakest marks", () => {
+  it("uses glyphs that carry no direction and that no sort indicator in the table uses", () => {
+    // The headers' sort indicators draw a glyph with `content`; a best/weakest mark must never look like one.
+    const sortGlyphs = [...listingCss.matchAll(/\.sort-ind::after\s*\{[^}]*content:\s*"([^"]+)"/g)].map((m) => m[1]);
+    expect(sortGlyphs.length).toBeGreaterThan(0);
+    withListing((root) => {
+      const marks = [...root.querySelectorAll("#table td .mk")].map((m) => m.textContent ?? "");
+      expect(marks.length).toBeGreaterThan(0);
+      for (const mark of marks) {
+        expect(sortGlyphs).not.toContain(mark);
+        expect(mark).not.toMatch(/[▲▼△▽↑↓⬆⬇]/u);
+      }
+    });
+  });
+
   it("shows a glyph in every marked cell, keeps the words for screen readers, and marks no other cell", () => {
     withListing((root) => {
       for (const [kind, glyph] of [
-        ["best", "▲"],
-        ["worst", "▼"],
+        ["best", "●"],
+        ["worst", "○"],
       ] as const) {
         const cells = [...root.querySelectorAll(`#table td.${kind}`)];
         expect(cells).toHaveLength(3);
@@ -85,7 +99,7 @@ describe("the comparison table's best and weakest marks", () => {
   it("explains the glyphs above the table without relying on colour", () => {
     withListing((root) => {
       const lede = root.querySelector("#table .lede")?.textContent ?? "";
-      expect(lede).toContain("▲ marks the best figure in each column, ▼ the weakest.");
+      expect(lede).toContain("● marks the best figure in each column, ○ the weakest.");
       expect(lede).not.toMatch(/green|red/i);
     });
   });

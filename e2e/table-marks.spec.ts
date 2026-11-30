@@ -10,8 +10,8 @@ test("the comparison table marks best and weakest with a visible glyph, and weak
   await page.goto(LISTING);
   const table = page.locator("#table table");
   for (const [kind, glyph] of [
-    ["best", "▲"],
-    ["worst", "▼"],
+    ["best", "●"],
+    ["worst", "○"],
   ] as const) {
     const cells = table.locator(`td.${kind}`);
     const count = await cells.count();
