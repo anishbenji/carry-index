@@ -71,6 +71,78 @@ describe("a build-class chip clicked as the first interaction, before the island
   });
 });
 
+describe("every click while the island loads counts, not only the last (r19, P3)", () => {
+  const start = () => {
+    const doc = makeDoc();
+    const pending = deferred<{ initListing: typeof initListing }>();
+    initControls(doc, { storage: memoryStorage(), session: memoryStorage(), loadListing: () => pending.promise });
+    const click = (el: Element) => {
+      el.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    };
+    const chip = (name: string) => doc.querySelector(`[data-filter-class="${name}"]`) as HTMLElement;
+    const shown = () => [...doc.querySelectorAll<HTMLElement>("[data-build]")].filter((li) => !li.hidden).length;
+    const mount = async () => {
+      pending.resolve({ initListing });
+      await flush();
+    };
+    return { doc, click, chip, shown, mount };
+  };
+
+  it("keeps both chips selected when two different chips are clicked before it mounts", async () => {
+    const { click, chip, shown, mount } = start();
+    click(chip("framed"));
+    click(chip("frameless"));
+    // Each click shows at once, before the island arrives.
+    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
+    await mount();
+    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
+    expect(shown()).toBe(2);
+    // Mounting did not toggle either again: one click now clears just that chip.
+    chip("framed").click();
+    expect(chip("framed").getAttribute("aria-pressed")).toBe("false");
+    expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
+    expect(shown()).toBe(1);
+  });
+
+  it("leaves a chip clicked twice before it mounts unselected", async () => {
+    const { click, chip, shown, mount } = start();
+    click(chip("framed"));
+    click(chip("framed"));
+    expect(chip("framed").getAttribute("aria-pressed")).toBe("false");
+    await mount();
+    expect(chip("framed").getAttribute("aria-pressed")).toBe("false");
+    expect(chip("frameless").getAttribute("aria-pressed")).toBe("false");
+    expect(shown()).toBe(2);
+  });
+
+  it("keeps a chip and then a header clicked before it mounts: the filter and the sort", async () => {
+    const { doc, click, chip, mount } = start();
+    click(chip("framed"));
+    const th = doc.querySelector("th[data-sort-key]") as HTMLElement;
+    click(th);
+    await mount();
+    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
+    expect(doc.querySelector<HTMLElement>('[data-build="a"]')?.hidden).toBe(true);
+    expect(doc.querySelector<HTMLElement>('[data-build="b"]')?.hidden).toBe(false);
+    expect(th.getAttribute("aria-sort")).toBe("ascending");
+    expect(weights(doc)).toEqual(["500", "700"]);
+  });
+
+  it("keeps a header and then a chip clicked before it mounts: the sort and the filter", async () => {
+    const { doc, click, chip, mount } = start();
+    const th = doc.querySelector("th[data-sort-key]") as HTMLElement;
+    click(th);
+    click(chip("framed"));
+    await mount();
+    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
+    expect(doc.querySelector<HTMLElement>('[data-build="a"]')?.hidden).toBe(true);
+    expect(th.getAttribute("aria-sort")).toBe("ascending");
+  });
+});
+
 describe("a sortable header once the island has mounted", () => {
   it("sorts on a click dispatched at the header cell itself (pointerdown on the cell before mount, up on the button)", async () => {
     const doc = makeDoc();

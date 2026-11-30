@@ -209,8 +209,9 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   let loading = false;
   let mounted = false;
-  // The latest header or build-class chip click while the island loads, replayed once it mounts (a mouse's first
-  // click starts the load on pointerdown and lands before the import resolves).
+  // The latest header click while the island loads, replayed once it mounts (a mouse's first click starts the load on
+  // pointerdown and lands before the import resolves). A build-class chip is toggled at once instead, so every chip
+  // click counts and the island starts from the chips' pressed states.
   let pendingTrigger: Element | null = null;
   const triggerLoad = (): void => {
     if (loading) return;
@@ -232,7 +233,11 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
     // The table's scroll area is focusable and comes before the header buttons in tab order: focusing it starts the
     // load, so the next Tab reaches them.
     if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
-    if (event.type === "click" && target.closest("th[data-sort-key], [data-filter-class]")) pendingTrigger = target;
+    if (event.type === "click") {
+      const chip = target.closest("[data-filter-class]");
+      if (chip) chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+      else if (target.closest("th[data-sort-key]")) pendingTrigger = target;
+    }
     triggerLoad();
   };
 

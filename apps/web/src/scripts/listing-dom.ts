@@ -264,10 +264,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       (makerSelect ?? sortSelect)?.focus();
     });
 
-    // A chip clicked before the island finished loading counts as pressed now.
-    const pendingChip = pendingTrigger instanceof Element ? pendingTrigger.closest("[data-filter-class]") : null;
-    const chip = classChips.find((c) => c === pendingChip);
-    if (chip) toggleChip(chip);
+    // Chips clicked before the island finished loading were toggled as they were clicked: apply reads them as they are.
     apply();
   }
 

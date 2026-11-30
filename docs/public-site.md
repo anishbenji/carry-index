@@ -350,8 +350,9 @@ contract shared with the v29 page templates:
   pressed showing every class; cards and table rows by `data-class`),
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
   so it counts packs), and adds keyboard-accessible column sorting with
-  `aria-sort` to `<table data-sortable>`. A header or build-class chip clicked while the island loads is sorted or
-  pressed once it mounts, a header sorts on a click on its cell as well as its button, and focusing the table's
+  `aria-sort` to `<table data-sortable>`. A build-class chip clicked while the island loads is toggled at once,
+  each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
+  sorted once it mounts. A header sorts on a click on its cell as well as its button, and focusing the table's
   scroll area starts the load, so the next Tab reaches the header buttons. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
