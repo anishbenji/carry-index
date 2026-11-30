@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { chartReferenceLabelFindings } from "../src/chart-labels.ts";
+
+/** A page with one inline chart holding `inner`. */
+const page = (inner: string) =>
+  `<!DOCTYPE html><html><body><p>Weighs 1.2 kg</p><svg class="chart" role="img" viewBox="0 0 10 10">${inner}</svg></body></html>`;
+
+describe("chartReferenceLabelFindings", () => {
+  it("passes round reference labels in either unit and the half-pound ticks", () => {
+    const html = page(
+      [
+        '<text class="tick u-m">400 g</text>',
+        '<text class="tick u-i">1.0 lb</text>',
+        '<text class="tick u-i">1.5 lb</text>',
+        '<text class="tick">25 L</text>',
+        '<text class="ray-l u-m">60 g/L</text>',
+        '<text class="ray-l u-i">7 L/lb</text>',
+        '<text class="axis u-i">Volume (litres) · weight in pounds</text>',
+      ].join(""),
+    );
+    expect(chartReferenceLabelFindings(html)).toEqual([]);
+  });
+
+  it("fails a density line labelled with a converted value", () => {
+    const html = page('<text class="ray-l u-i" x="1" y="2">7.6 L/lb</text><text class="ray-l u-i">30.2 L/lb</text>');
+    expect(chartReferenceLabelFindings(html)).toEqual([
+      { label: "7.6 L/lb", match: "7.6 L/lb" },
+      { label: "30.2 L/lb", match: "30.2 L/lb" },
+    ]);
+  });
+
+  it("fails converted gridline and tick values in every unit it knows, whatever the label's class", () => {
+    const labels = ["12.5 g/L", "0.9 kg", "1.3 lb", "2.25 lb", "17.6 oz", "4.5 L", "250.5 g", "26.4L"];
+    const html = page(labels.map((label) => `<text class="whatever">${label}</text>`).join(""));
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(labels);
+  });
+
+  it("allows only exact half pounds as decimal pound ticks", () => {
+    const html = page("<text>2.0 lb</text><text>2.5 lb</text><text>2.50 lb</text><text>2.4 lb</text>");
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["2.4 lb"]);
+  });
+
+  it("reads a label's own text: nested tspans count, a tooltip title does not, entities are decoded", () => {
+    const html = page(
+      "<text><tspan>3.2</tspan> <tspan>kg</tspan></text><text>20 L<title>about 20.3 L</title></text><text>1&#46;5 oz</text>",
+    );
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["3.2 kg", "1.5 oz"]);
+  });
+
+  it("leaves data labels (class lbl) and text outside an inline SVG alone", () => {
+    const html = page('<text class="lbl">Pack 2.5 L</text>');
+    expect(chartReferenceLabelFindings(html)).toEqual([]);
+  });
+
+  it("checks every inline SVG on the page", () => {
+    const html = `${page("<text>20 L</text>")}<svg><text>1.7 kg</text></svg>`;
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["1.7 kg"]);
+  });
+});

@@ -1,0 +1,70 @@
+/**
+ * Round reference values on charts (site audit 0.18, F-3): every reference value a reader sees on a chart (gridlines,
+ * tick labels and density lines) is a round number in the unit shown, never a value converted from the other unit and
+ * printed with its decimals. This reads a built page as the reader gets it, so it catches a converted value whatever
+ * code drew the chart, future charts included.
+ *
+ * Every `<text>` inside an inline `<svg>` counts as a reference label, except data labels (`DATA_LABEL_CLASSES`, the
+ * model names beside the dots). One that shows a decimal number with a unit fails; the one exception is a pound tick at
+ * an exact half pound ("1.0 lb", "1.5 lb"), which the listing chart places every 0.5 lb at its weight in grams.
+ */
+
+/** Classes that mark a chart's data labels (a mark's name), which are not reference values. */
+export const DATA_LABEL_CLASSES: readonly string[] = ["lbl"];
+
+/** A decimal number followed by a unit: the shape of a converted reference value. */
+export const CONVERTED_VALUE = /\d+\.\d+\s*(g\/L|L\/lb|L|g|kg|lb|oz)/;
+
+/** Whether the whole label is a pound tick at an exact half pound ("1.0 lb", "2.5 lb"). */
+const isHalfPound = (label: string): boolean => {
+  const pounds = /^(\d+\.\d+) ?lb$/.exec(label)?.[1];
+  return pounds !== undefined && Number.isInteger(Number(pounds) * 2);
+};
+
+export interface ChartLabelFinding {
+  /** The label as the page shows it, whitespace collapsed. */
+  label: string;
+  /** The part of it that looks converted. */
+  match: string;
+}
+
+const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+const decode = (text: string): string =>
+  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
+    if (ref.startsWith("#x") || ref.startsWith("#X")) return String.fromCodePoint(Number.parseInt(ref.slice(2), 16));
+    if (ref.startsWith("#")) return String.fromCodePoint(Number.parseInt(ref.slice(1), 10));
+    return ENTITIES[ref.toLowerCase()] ?? whole;
+  });
+
+const classesOf = (attributes: string): string[] =>
+  (
+    /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+      .exec(attributes)
+      ?.slice(1)
+      .find((v) => v !== undefined) ?? ""
+  )
+    .split(/\s+/)
+    .filter(Boolean);
+
+/** Every reference label inside the page's inline SVGs that shows a converted value, in page order. */
+export function chartReferenceLabelFindings(html: string): ChartLabelFinding[] {
+  const findings: ChartLabelFinding[] = [];
+  for (const svg of html.matchAll(/<svg\b[^>]*>([\s\S]*?)<\/svg\s*>/gi)) {
+    for (const text of (svg[1] ?? "").matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text\s*>/gi)) {
+      if (classesOf(text[1] ?? "").some((name) => DATA_LABEL_CLASSES.includes(name))) continue;
+      // A `<title>` is a tooltip, not the drawn label; nested `<tspan>`s are part of it.
+      const label = decode(
+        (text[2] ?? "")
+          .replace(/<title\b[\s\S]*?<\/title\s*>/gi, "")
+          .replace(/<[^>]*>/g, "")
+          .replace(/\s+/g, " ")
+          .trim(),
+      );
+      const match = CONVERTED_VALUE.exec(label);
+      if (match === null || isHalfPound(label)) continue;
+      findings.push({ label, match: match[0] });
+    }
+  }
+  return findings;
+}
