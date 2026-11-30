@@ -176,7 +176,7 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
     );
     expect(rows.length, `${width} px`).toBeGreaterThan(0);
     expect(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${width} px`).toBeLessThan(1.5);
-    if (width === 375) expect(Math.max(...rows.map((row) => row.cells))).toBe(2);
+    if (width <= 375) expect(Math.max(...rows.map((row) => row.cells)), `${width} px`).toBe(2);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
   }
