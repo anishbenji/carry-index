@@ -8,9 +8,12 @@ import {
   contentPages,
   crawlerFiles,
   loadContent,
+  MAX_FIGURES,
+  MAX_TOTAL_FIGURE_BYTES,
   noteFromMarkdown,
   SHEETS,
 } from "../build/notes.ts";
+import type { Block } from "../src/markdown.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const NOTE = [
@@ -136,6 +139,254 @@ describe("loadContent", () => {
   });
 });
 
+const FIGURE = (title: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" width="40" height="20"><title>${title}</title>` +
+  '<metadata>synthetic provenance</metadata><rect width="20" height="10"/></svg>';
+
+const WITH_FIGURES = ARTICLE.replace(
+  "## How it's built {#build}\n",
+  "## How it's built {#build}\n\n!figure one | Alt one | Caption one | Not to scale\n!figure two | Alt two | Caption two\n",
+).replace("More text.", "More text.\n\n!figure one | Alt again | Caption again");
+
+/** A content folder whose ULTRA article is `article`, with the figure files given (none: no figures folder). */
+function contentDirWith(article: string, figures?: Record<string, string>): string {
+  const dir = contentDir();
+  writeFileSync(join(dir, "articles", "ultra.md"), article);
+  if (figures) {
+    mkdirSync(join(dir, "figures"));
+    for (const [name, svg] of Object.entries(figures)) writeFileSync(join(dir, "figures", `${name}.svg`), svg);
+  }
+  return dir;
+}
+
+const figureBlocks = (blocks: readonly Block[]) => blocks.filter((b) => b.kind === "figures");
+const errorOf = (run: () => unknown): string => {
+  try {
+    run();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  return "";
+};
+
+describe("figures in an article", () => {
+  it("serves each named figure from the site's own origin with its size, and ships its cleaned file once", () => {
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("Synthetic one"), two: FIGURE("Synthetic two") });
+    const loaded = loadContent(dir);
+    const ultra = loaded.articles.find((a) => a.sheet.id === "ultra");
+    const [row, single] = figureBlocks(ultra?.blocks ?? []);
+    // The first figures in the first section may be on the first screen, so they load at once; the rest lazily.
+    expect(row).toMatchObject({
+      kind: "figures",
+      items: [
+        { name: "one", alt: "Alt one", caption: "Caption one", note: "Not to scale" },
+        { name: "two", alt: "Alt two", caption: "Caption two" },
+      ],
+    });
+    expect(row?.kind === "figures" && row.items.map((f) => f.image)).toEqual([
+      { src: "/fabrics/figures/one.svg", width: 40, height: 20, eager: true },
+      { src: "/fabrics/figures/two.svg", width: 40, height: 20, eager: true },
+    ]);
+    expect(single?.kind === "figures" && single.items.map((f) => f.image)).toEqual([
+      { src: "/fabrics/figures/one.svg", width: 40, height: 20, eager: false },
+    ]);
+    expect([...loaded.figures.keys()]).toEqual(["fabrics/figures/one.svg", "fabrics/figures/two.svg"]);
+    expect(loaded.figures.get("fabrics/figures/one.svg")).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" width="40" height="20"><title>Synthetic one</title>' +
+        '<rect width="20" height="10"/></svg>',
+    );
+    expect(loaded.files.map((f) => relative(dir, f)).filter((f) => f.startsWith("figures/"))).toEqual([
+      "figures/one.svg",
+      "figures/two.svg",
+    ]);
+  });
+
+  it("loads the first figures at once only when they are in the first section, after its opening text too", () => {
+    const after = ARTICLE.replace(
+      "Text [^1][^2]. See [the hub](/fabrics#build).",
+      "Text [^1][^2]. See [the hub](/fabrics#build).\n\n!figure one | Alt | Caption\n\nMore.\n\n!figure two | Alt | Caption",
+    );
+    const first = loadContent(contentDirWith(after, { one: FIGURE("One"), two: FIGURE("Two") })).articles.find(
+      (a) => a.sheet.id === "ultra",
+    );
+    expect(figureBlocks(first?.blocks ?? []).map((b) => b.kind === "figures" && b.items[0]?.image?.eager)).toEqual([
+      true,
+      false,
+    ]);
+    const later = ARTICLE.replace("More text.", "More text.\n\n## Later {#later}\n\n!figure one | Alt | Caption");
+    const second = loadContent(contentDirWith(later, { one: FIGURE("One") })).articles.find(
+      (a) => a.sheet.id === "ultra",
+    );
+    expect(figureBlocks(second?.blocks ?? []).map((b) => b.kind === "figures" && b.items[0]?.image?.eager)).toEqual([
+      false,
+    ]);
+  });
+
+  it("reads no figures folder when no article names a figure", () => {
+    expect(loadContent(contentDir()).figures.size).toBe(0);
+  });
+
+  it("stops on a figure name with no file, naming the article file and line and the name by its length only", () => {
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("Synthetic one") });
+    const message = errorOf(() => loadContent(dir));
+    expect(message).toMatch(
+      /articles\/ultra\.md: line 13: no figure \(a name of 3 characters\) in content\/materials\/figures$/,
+    );
+    expect(message).not.toContain("two");
+  });
+
+  it("never quotes an unresolved figure name in the error (r19, P2)", () => {
+    const article = WITH_FIGURES.replace("!figure two", "!figure synthetic-unlisted-name");
+    const message = errorOf(() => loadContent(contentDirWith(article, { one: FIGURE("Synthetic one") })));
+    expect(message).toMatch(
+      /articles\/ultra\.md: line 13: no figure \(a name of 23 characters\) in content\/materials\/figures$/,
+    );
+    expect(message).not.toContain("synthetic-unlisted-name");
+    expect(message).not.toContain("unlisted");
+  });
+
+  it("stops on a malformed figure line, naming the article file and line", () => {
+    const dir = contentDirWith(WITH_FIGURES.replace("!figure two", "!figure ../two"), { one: FIGURE("One") });
+    expect(() => loadContent(dir)).toThrow(
+      /articles\/ultra\.md: markdown line 13: a figure name of 6 characters is not a base name/,
+    );
+  });
+
+  it.each([
+    [
+      "a script",
+      '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><script>x()</script></svg>',
+      /not a figure: an element not on the allow-list \(a name of 6 characters\) is not allowed/,
+    ],
+    [
+      "an external reference",
+      '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><image href="https://a.example/i.png"/></svg>',
+      /not a figure: an element not on the allow-list \(a name of 5 characters\) is not allowed/,
+    ],
+    [
+      "animation",
+      '<svg viewBox="0 0 1 1" width="1" height="1"><title>T</title><rect><animate attributeName="x"/></rect></svg>',
+      /not a figure: an element not on the allow-list \(a name of 7 characters\) is not allowed/,
+    ],
+    ["no title", '<svg viewBox="0 0 1 1" width="1" height="1"><rect/></svg>', /no <title>/],
+    ["an empty title", '<svg viewBox="0 0 1 1" width="1" height="1"><title> </title><rect/></svg>', /no <title>/],
+    ["no width and height", '<svg viewBox="0 0 1 1"><title>T</title><rect/></svg>', /width and height/],
+  ])("stops on a figure file with %s, naming the file", (_case, svg, error) => {
+    const dir = contentDirWith(WITH_FIGURES, { one: svg, two: FIGURE("Two") });
+    expect(() => loadContent(dir)).toThrow(new RegExp(`figures/one\\.svg: .*${error.source}`));
+  });
+});
+
+describe("a figure file is read within the size cap, regular files only (35 r8, P2)", () => {
+  it("refuses a figure far over 1 MB, naming the file, without decoding it whole", async () => {
+    const { truncateSync } = await import("node:fs");
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
+    // A sparse 64 MB file: fast to make, and refused by its size before it is read.
+    truncateSync(join(dir, "figures", "two.svg"), 64 * 1024 * 1024);
+    expect(() => loadContent(dir)).toThrow(/figures\/two\.svg: not a figure: it is larger than 1,000,000 bytes/);
+  });
+
+  it("refuses a figure that is a symbolic link or not a regular file", async () => {
+    const { symlinkSync, rmSync } = await import("node:fs");
+    const linked = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
+    rmSync(join(linked, "figures", "two.svg"));
+    symlinkSync(join(linked, "figures", "one.svg"), join(linked, "figures", "two.svg"));
+    // The shared reader names a link as such (35 r9); r8 reported it as "not a regular file".
+    expect(() => loadContent(linked)).toThrow(/figures\/two\.svg: not a figure: it is a link/);
+    const folder = contentDirWith(WITH_FIGURES, { one: FIGURE("One") });
+    mkdirSync(join(folder, "figures", "two.svg"));
+    expect(() => loadContent(folder)).toThrow(/figures\/two\.svg: not a figure: it is not a regular file/);
+  });
+});
+
+describe("the figures together stay within a count and a byte budget (35 r15, P2)", () => {
+  /** The ULTRA article naming `count` distinct figures, one per line, each its own block. */
+  const naming = (count: number) =>
+    ARTICLE.replace(
+      "## How it's built {#build}\n",
+      `## How it's built {#build}\n\n${Array.from({ length: count }, (_, i) => `!figure f${i} | Alt ${i} | Caption ${i}`).join("\n\n")}\n`,
+    );
+  const files = (count: number, svg: (i: number) => string) =>
+    Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, svg(i)]));
+
+  it("sets the caps well above what the notes use: 100 figures, 10 MB read", () => {
+    expect(MAX_FIGURES).toBe(100);
+    expect(MAX_TOTAL_FIGURE_BYTES).toBe(10_000_000);
+  });
+
+  it("reads up to MAX_FIGURES distinct figures, and stops on the next before reading it", () => {
+    const fits = contentDirWith(
+      naming(MAX_FIGURES),
+      files(MAX_FIGURES, (i) => FIGURE(`F${i}`)),
+    );
+    expect(loadContent(fits).figures.size).toBe(MAX_FIGURES);
+    // One more is named, and its file is not even there: the count stops the build before any read.
+    const over = contentDirWith(
+      naming(MAX_FIGURES + 1),
+      files(MAX_FIGURES, (i) => FIGURE(`F${i}`)),
+    );
+    expect(() => loadContent(over)).toThrow(/^articles\/ultra\.md: line \d+: the articles name more than 100 figures$/);
+  });
+
+  it("stops once the figure files read add up to more than MAX_TOTAL_FIGURE_BYTES, naming the file, not its text", () => {
+    // Ten files of 999,000 bytes fit; an eleventh takes the total past 10,000,000 bytes.
+    const big = (i: number) => {
+      const svg = FIGURE(`F${i}`).replace("synthetic provenance", "CJ-CANARY-");
+      return svg.replace("<metadata>", `<metadata>${"x".repeat(999_000 - svg.length)}`);
+    };
+    expect(Buffer.byteLength(big(0), "utf8")).toBe(999_000);
+    expect(loadContent(contentDirWith(naming(10), files(10, big))).figures.size).toBe(10);
+    const over = contentDirWith(naming(11), files(11, big));
+    let message = "";
+    try {
+      loadContent(over);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toBe("figures/f10.svg: the figures read add up to more than 10,000,000 bytes");
+  });
+
+  it("counts raw UTF-8 BOM bytes read before decoding toward MAX_TOTAL_FIGURE_BYTES (35 Sol r5, P3)", () => {
+    // 100 files each 100,000 decoded bytes + 3-byte UTF-8 BOM = 10,000,300 raw bytes (> 10,000,000).
+    const bomSvg = (i: number) => {
+      const svg = FIGURE(`B${i}`);
+      return `\uFEFF${svg.replace("<metadata>", `<metadata>${"x".repeat(100_000 - Buffer.byteLength(svg, "utf8"))}`)}`;
+    };
+    expect(Buffer.byteLength(bomSvg(0), "utf8")).toBe(100_003);
+    expect(() => loadContent(contentDirWith(naming(100), files(100, bomSvg)))).toThrow(
+      /^figures\/f99\.svg: the figures read add up to more than 10,000,000 bytes$/,
+    );
+  });
+});
+
+describe("the notes are read through the guarded reader (35 r9, P1)", () => {
+  it("refuses an article that is a link, naming it", async () => {
+    const { rmSync, symlinkSync } = await import("node:fs");
+    const dir = contentDir();
+    const article = join(dir, "articles", "ultra.md");
+    const elsewhere = join(dir, "research", "x.md");
+    rmSync(article);
+    symlinkSync(elsewhere, article);
+    expect(() => loadContent(dir)).toThrow(/^articles\/ultra\.md: it is a link$/);
+  });
+
+  it("refuses a figures folder that is a link", async () => {
+    const { renameSync, symlinkSync } = await import("node:fs");
+    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
+    renameSync(join(dir, "figures"), join(dir, "real-figures"));
+    symlinkSync(join(dir, "real-figures"), join(dir, "figures"));
+    expect(() => loadContent(dir)).toThrow(/figures\/one\.svg: not a figure: it is a link/);
+  });
+
+  it("refuses a link between the repository root and the notes folder", async () => {
+    const { mkdirSync, mkdtempSync, symlinkSync } = await import("node:fs");
+    const root = mkdtempSync(join(tmpdir(), "cj-content-root-"));
+    mkdirSync(join(root, "content"));
+    symlinkSync(contentDir(), join(root, "content", "materials"));
+    expect(() => loadContent(join(root, "content", "materials"), root)).toThrow(/it is a link$/);
+  });
+});
+
 describe("checkLinks", () => {
   const { articles } = loadContent(contentDir());
 
@@ -147,7 +398,9 @@ describe("checkLinks", () => {
     const broken = articles.map((a, i) =>
       i === 1 ? { ...a, lede: [{ kind: "link" as const, href: "/fabrics#src-1", content: [] }] } : a,
     );
-    expect(() => checkLinks(broken, [])).toThrow(/src-1/);
+    expect(() => checkLinks(broken, [])).toThrow(
+      "/fabrics/nylon: a same-site link of 14 characters points at nothing the site builds",
+    );
     const fine = articles.map((a, i) =>
       i === 1 ? { ...a, lede: [{ kind: "link" as const, href: "/sources#src-1", content: [] }] } : a,
     );
@@ -158,11 +411,15 @@ describe("checkLinks", () => {
     const broken = articles.map((a, i) =>
       i === 0 ? { ...a, lede: [{ kind: "link" as const, href: "/fabrics/ultra#nowhere", content: [] }] } : a,
     );
-    expect(() => checkLinks(broken, [])).toThrow(/nowhere/);
+    expect(() => checkLinks(broken, [])).toThrow(
+      "/fabrics: a same-site link of 22 characters points at nothing the site builds",
+    );
     const missing = articles.map((a, i) =>
       i === 0 ? { ...a, lede: [{ kind: "link" as const, href: "/fabrics/missing", content: [] }] } : a,
     );
-    expect(() => checkLinks(missing, [])).toThrow(/missing/);
+    expect(() => checkLinks(missing, [])).toThrow(
+      "/fabrics: a same-site link of 16 characters points at nothing the site builds",
+    );
   });
 
   const withLede = (path: string, href: string) =>
@@ -171,17 +428,112 @@ describe("checkLinks", () => {
   it("resolves a relative link against the article's own URL, as the browser does", () => {
     // From /fabrics/graflyte, `ultra#sources` is /fabrics/ultra#sources.
     expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#sources"), [])).not.toThrow();
-    expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#nowhere"), [])).toThrow(/ultra#nowhere/);
+    expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#nowhere"), [])).toThrow(
+      "/fabrics/graflyte: a same-site link of 13 characters points at nothing the site builds",
+    );
   });
 
   it("checks an absolute link to the site's own origin as same-site, and leaves other origins alone", () => {
     expect(() => checkLinks(withLede("/fabrics/graflyte", "https://carryjournal.com/fabrics/missing"), [])).toThrow(
-      /carryjournal\.com\/fabrics\/missing/,
+      "/fabrics/graflyte: a same-site link of 40 characters points at nothing the site builds",
     );
     expect(() =>
       checkLinks(withLede("/fabrics/graflyte", "https://carryjournal.com/fabrics/ultra#sources"), []),
     ).not.toThrow();
     expect(() => checkLinks(withLede("/fabrics/graflyte", "https://a.example/missing#x"), [])).not.toThrow();
+  });
+});
+
+describe("checkLinks reads every rendered link and names none (35 r12, P1)", () => {
+  const { articles } = loadContent(contentDir());
+  const CANARY = "CJ-CANARY-r12";
+  const link = (href: string) => [{ kind: "link" as const, href, content: [] }];
+  const on = (path: string, patch: (a: (typeof articles)[number]) => Partial<(typeof articles)[number]>) =>
+    articles.map((a) => (a.sheet.path === path ? { ...a, ...patch(a) } : a));
+  const messageOf = (run: () => unknown): string => {
+    try {
+      run();
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+    return "no error";
+  };
+
+  it("checks the links in an article's sources and its credit, not only its prose", () => {
+    const sources = on("/fabrics/ultra", (a) => ({ sources: [...a.sources, link(`/fabrics/${CANARY}`)] }));
+    expect(messageOf(() => checkLinks(sources, []))).toBe(
+      "/fabrics/ultra sources: a same-site link of 22 characters points at nothing the site builds",
+    );
+    const credit = on("/fabrics/ultra", () => ({ credit: link(`/fabrics/${CANARY}`) }));
+    expect(messageOf(() => checkLinks(credit, []))).toBe(
+      "/fabrics/ultra credit: a same-site link of 22 characters points at nothing the site builds",
+    );
+  });
+
+  it("checks the hub's credit on /sources too, where it shows as the thanks (35 r12, P3)", () => {
+    // `#build` is a hub heading, so it resolves on /fabrics; /sources has no such anchor.
+    const hub = on("/fabrics", () => ({ credit: link("#build") }));
+    const message = messageOf(() => checkLinks(hub, []));
+    expect(message).toBe(
+      "/fabrics credit on /sources: a same-site link of 6 characters points at nothing the site builds",
+    );
+    expect(message).not.toContain("#build");
+    expect(() =>
+      checkLinks(
+        on("/fabrics", () => ({ credit: link("/fabrics#build") })),
+        [],
+      ),
+    ).not.toThrow();
+  });
+
+  it("refuses a same-site link with a query, even to a page the site builds", () => {
+    for (const href of ["/fabrics/ultra?token=secret", "https://carryjournal.com/fabrics/ultra?token=secret"]) {
+      const message = messageOf(() =>
+        checkLinks(
+          on("/fabrics/graflyte", () => ({ lede: link(href) })),
+          [],
+        ),
+      );
+      expect(message, href).toBe(`/fabrics/graflyte: a same-site link of ${href.length} characters carries a query`);
+    }
+  });
+
+  it("names a broken link only by its length", () => {
+    const message = messageOf(() =>
+      checkLinks(
+        on("/fabrics", () => ({ lede: link(`/fabrics/ultra#${CANARY}`) })),
+        [],
+      ),
+    );
+    expect(message).toBe("/fabrics: a same-site link of 28 characters points at nothing the site builds");
+    expect(message).not.toContain(CANARY);
+  });
+});
+
+describe("loadContent names the research note a problem is in, never its text (35 r12, P1)", () => {
+  it("stops on a source link with a signed query, naming the note and line only", () => {
+    const dir = contentDir();
+    writeFileSync(
+      join(dir, "ultra.md"),
+      NOTE.replace("https://a.example/2", "https://a.example/2?X-Amz-Signature=deadbeef"),
+    );
+    let message = "no error";
+    try {
+      loadContent(dir);
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toBe(
+      "ultra.md: markdown line 14: a link target of 44 characters does not follow the public URL rule",
+    );
+    expect(message).not.toContain("deadbeef");
+  });
+
+  it("refuses a folder outside the repository root", () => {
+    const root = mkdtempSync(join(tmpdir(), "cj-content-root-"));
+    expect(() => loadContent(contentDir(), root)).toThrow(
+      /^\(a name of 2 characters\)\/cj-content-[^/]+: it is not a plain folder inside the root$/,
+    );
   });
 });
 

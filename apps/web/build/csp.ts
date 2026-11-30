@@ -18,6 +18,8 @@ export interface HashSet {
   styles: string[];
   /** Allow same-origin external scripts (`'self'`) in `script-src` when pages load hashed `/assets/*.js` files. */
   selfScripts?: boolean;
+  /** Allow same-origin fonts (`font-src 'self'`) when pages load the hashed `/assets/*.woff2` file (ADR-0050). */
+  selfFonts?: boolean;
 }
 
 /** Whether `html` contains any `<script>` element with a `src` attribute (not `data-src`). */
@@ -42,7 +44,8 @@ const sources = (hashes: readonly string[]): string => (hashes.length === 0 ? "'
 
 /**
  * The policy: nothing by default; scripts and styles only by hash (plus `'self'` for scripts when `selfScripts` is
- * true); images from the site itself (the favicon); no `<base>`, no form posts, no framing.
+ * true); images from the site itself (the favicon); fonts from the site itself only when `selfFonts` is true (the one
+ * self-hosted font file, ADR-0050), otherwise none through `default-src`; no `<base>`, no form posts, no framing.
  */
 export function cspPolicy(hashes: Readonly<HashSet>): string {
   const scriptSources = [...(hashes.selfScripts ? ["'self'"] : []), ...hashes.scripts];
@@ -51,6 +54,7 @@ export function cspPolicy(hashes: Readonly<HashSet>): string {
     `script-src ${sources(scriptSources)}`,
     `style-src ${sources(hashes.styles)}`,
     "img-src 'self'",
+    ...(hashes.selfFonts ? ["font-src 'self'"] : []),
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",

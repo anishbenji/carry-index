@@ -6,25 +6,16 @@
 import { For, Show } from "solid-js";
 
 /**
- * The theme switch on every page; the units switch unless `units` is false (pages with no measurement to convert).
+ * The header's two controls (v29): the units switch, a two-part segmented control, unless `units` is false (pages with
+ * no measurement to convert), and one theme button that cycles Auto, Light and Dark. The button's text names the
+ * current choice ("Theme: Auto"); the controls script changes it and says the new choice in the status line beside it,
+ * so a screen reader hears each change.
  */
 export function PrefsControls(props: { units?: boolean }) {
   return (
     <div class="controls prefs-controls" data-controls="prefs" hidden>
-      <fieldset class="control-group">
-        <legend class="sr-only">Theme</legend>
-        <button type="button" data-theme-set="system" aria-pressed="true">
-          System
-        </button>
-        <button type="button" data-theme-set="light" aria-pressed="false">
-          Light
-        </button>
-        <button type="button" data-theme-set="dark" aria-pressed="false">
-          Dark
-        </button>
-      </fieldset>
       <Show when={props.units !== false}>
-        <fieldset class="control-group">
+        <fieldset class="control-group seg">
           <legend class="sr-only">Units</legend>
           <button type="button" data-units-set="metric" aria-pressed="true">
             Metric
@@ -34,15 +25,27 @@ export function PrefsControls(props: { units?: boolean }) {
           </button>
         </fieldset>
       </Show>
+      <button type="button" class="theme" data-theme-cycle>
+        Theme: <span data-theme-label>Auto</span>
+      </button>
+      <span class="sr-only" role="status" data-theme-status />
     </div>
   );
 }
 
 /**
  * The sort and filter controls; the filters list `makers` and `fabrics` at build time, so they work at first open.
- * With one fabric or none, the fabric filter and the fabric sort would change nothing, so they are left out.
+ * With one fabric or none, the fabric filter and the fabric sort would change nothing, so they are left out. `price`
+ * adds the price sort (only when every listed price is in one currency), `gramsPerLitre` the grams-per-litre sort,
+ * and `classes` one toggle chip per build class (none pressed shows every class).
  */
-export function ListingControls(props: { makers?: readonly string[]; fabrics?: readonly string[] }) {
+export function ListingControls(props: {
+  makers?: readonly string[];
+  fabrics?: readonly string[];
+  price?: boolean;
+  gramsPerLitre?: boolean;
+  classes?: readonly { value: string; label: string }[];
+}) {
   const byFabric = () => props.fabrics === undefined || props.fabrics.length > 1;
   return (
     <section class="controls listing-controls" data-controls="listing" aria-label="Sort and filter backpacks" hidden>
@@ -53,6 +56,12 @@ export function ListingControls(props: { makers?: readonly string[]; fabrics?: r
           <option value="weight-desc">Weight: heaviest first</option>
           <option value="capacity-asc">Capacity: smallest first</option>
           <option value="capacity-desc">Capacity: largest first</option>
+          <Show when={props.price === true}>
+            <option value="price-asc">Price: lowest first</option>
+          </Show>
+          <Show when={props.gramsPerLitre === true}>
+            <option value="gpl-asc">Grams per litre: fewest first</option>
+          </Show>
           <option value="maker-asc">Maker: A to Z</option>
           <Show when={byFabric()}>
             <option value="fabric-asc">Fabric: A to Z</option>
@@ -74,6 +83,18 @@ export function ListingControls(props: { makers?: readonly string[]; fabrics?: r
             <For each={props.fabrics ?? []}>{(fabric) => <option value={fabric}>{fabric}</option>}</For>
           </select>
         </div>
+      </Show>
+      <Show when={(props.classes ?? []).length > 1}>
+        <fieldset class="control-group class-chips">
+          <legend class="sr-only">Build class</legend>
+          <For each={props.classes ?? []}>
+            {(c) => (
+              <button type="button" data-filter-class={c.value} aria-pressed="false">
+                {c.label}
+              </button>
+            )}
+          </For>
+        </fieldset>
       </Show>
       <button type="button" class="control-reset" data-filter-reset hidden>
         Reset filters

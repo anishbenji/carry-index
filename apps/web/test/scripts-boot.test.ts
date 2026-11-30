@@ -1,5 +1,5 @@
 import { brotliCompressSync, constants } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BOOT_SCRIPT, BOOT_SCRIPT_MAX_BYTES } from "../src/scripts/boot.ts";
 import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
@@ -68,5 +68,76 @@ describe("BOOT_SCRIPT", () => {
     expect(root.dataset.theme).toBeUndefined();
     expect(root.dataset.units).toBeUndefined();
     localStorage.clear();
+  });
+});
+
+// 35 r18, P3: while the page streams in, the last label found may hold only part of its text (`52` of `520 g`, the
+// rest still in the next network chunk). Converting it then would store the part as the metric text to restore.
+describe("BOOT_SCRIPT while the document is still loading", () => {
+  let frames: FrameRequestCallback[] = [];
+  let state: DocumentReadyState = "loading";
+
+  beforeEach(() => {
+    frames = [];
+    state = "loading";
+    Object.defineProperty(document, "readyState", { configurable: true, get: () => state });
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(document, "readyState");
+    vi.unstubAllGlobals();
+    delete document.documentElement.dataset.units;
+    localStorage.clear();
+  });
+
+  const nextFrame = () => {
+    const run = frames;
+    frames = [];
+    for (const cb of run) cb(0);
+  };
+
+  it("leaves the last label alone until something follows it", () => {
+    document.body.innerHTML =
+      '<span id="a" data-unit="g" data-v="340">340 g</span><span id="b" data-unit="g" data-v="520">52</span>';
+    localStorage.setItem(UNITS_KEY, "imperial");
+    new Function(BOOT_SCRIPT)();
+    const [a, b] = [document.getElementById("a"), document.getElementById("b")];
+    expect(a?.textContent).toBe(formatImperial("g", 340));
+    expect(b?.textContent).toBe("52");
+    expect(b?.dataset.m).toBeUndefined();
+
+    // The next chunk finishes the label and starts another.
+    if (b) b.textContent = "520 g";
+    document.body.insertAdjacentHTML("beforeend", '<span id="c" data-unit="l" data-v="30">3</span>');
+    nextFrame();
+    const c = document.getElementById("c");
+    expect(b?.textContent).toBe(formatImperial("g", 520));
+    expect(b?.dataset.m).toBe("520 g");
+    expect(c?.textContent).toBe("3");
+
+    // Once anything follows the last label it is whole, and converts on that frame, before the next paint: waiting
+    // for DOMContentLoaded (which a deferred module holds back) would paint it metric first, a layout shift.
+    if (c) c.textContent = "30 L";
+    document.body.append(" rest of the page");
+    nextFrame();
+    expect(c?.textContent).toBe(formatImperial("l", 30));
+    expect(c?.dataset.m).toBe("30 L");
+
+    state = "interactive";
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    expect(c?.textContent).toBe(formatImperial("l", 30));
+    expect(c?.dataset.m).toBe("30 L");
+  });
+
+  it("leaves a label alone while its parent is still open, though the label is the last child", () => {
+    document.body.innerHTML = '<p id="p"><span id="a" data-unit="g" data-v="340">34</span></p>';
+    localStorage.setItem(UNITS_KEY, "imperial");
+    new Function(BOOT_SCRIPT)();
+    expect(document.getElementById("a")?.textContent).toBe("34");
+    const a = document.getElementById("a");
+    if (a) a.textContent = "340 g";
+    document.getElementById("p")?.append(" g");
+    nextFrame();
+    expect(a?.textContent).toBe(formatImperial("g", 340));
   });
 });

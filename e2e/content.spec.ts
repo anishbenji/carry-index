@@ -135,11 +135,11 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
     "/fabrics/compare",
     "/glossary",
   ]);
-  const refs = await page.locator("main sup.ref a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  const refs = await page.locator("main sup a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
   expect(refs.length).toBeGreaterThan(0);
   for (const href of refs) expect(href).toMatch(/^\/sources#src-\d+$/);
   await page.goto("/fabrics/ultra");
-  const own = await page.locator("main sup.ref a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  const own = await page.locator("main sup a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
   for (const href of own) expect(href).toMatch(/^#src-\d+$/);
 });
 

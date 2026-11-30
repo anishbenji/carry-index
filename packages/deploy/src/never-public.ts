@@ -49,4 +49,11 @@ export const NEVER_PUBLIC: readonly string[] = [
   "companionNames",
   "contactName",
   "recipientName",
+  // "Ownership is a private OwnedUnit that points at the Variant", and "each note becomes an Observation" (the
+  // Private layer). Added with the owner's approval on 29 Nov 2026: no owned mark and none of the owner's own notes.
+  "owned",
+  "ownedUnit",
+  "observation",
+  "myNote",
+  "personalNote",
 ];

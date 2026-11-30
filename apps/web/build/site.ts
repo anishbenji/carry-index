@@ -1,5 +1,5 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
-import type { CatalogueExport } from "@cj/schema";
+import type { PublicCatalogue } from "@cj/schema";
 import type { DrawingSet } from "../src/drawings.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
@@ -17,6 +17,8 @@ export const CONTENT_JS_BUDGET_BYTES = 8_000;
 export const LISTING_JS_BUDGET_BYTES = 15_000;
 
 const ALLOWED_SCRIPT_SRC = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/;
+/** The site's one font file (ADR-0050): a hashed same-origin WOFF2 under `/assets/`, so the immutable cache rule applies. */
+const ALLOWED_FONT_HREF = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
 /** The larger of a text's Brotli 4 and gzip 8 sizes: what the edge may send. */
 export function edgeBytes(text: string): number {
@@ -45,7 +47,7 @@ export interface PageSpec {
  * Every page of the site: the listing, one page per model, and the 404 page. Throws on a slug used twice. `drawings`
  * holds each model's line drawings by slug; a model without one shows none.
  */
-export function sitePages(catalogue: CatalogueExport, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
+export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
   const slugs = new Set<string>();
   const bags = catalogue.models.map((model): PageSpec => {
     if (slugs.has(model.slug)) throw new Error(`two models share the slug ${model.slug}`);
@@ -63,7 +65,13 @@ export function sitePages(catalogue: CatalogueExport, drawings: Readonly<Record<
       title: `UHMWPE backpacks · ${SITE}`,
       description: "EDC and travel backpacks in UHMWPE fabrics, with each build's weight, capacity and fabric.",
       // The section's builds only (G2); every build still has its bag page.
-      page: { kind: "listing", models: catalogue.listing, drawings },
+      page: {
+        kind: "listing",
+        models: catalogue.listing,
+        section: catalogue.section,
+        references: catalogue.references,
+        drawings,
+      },
     },
     ...bags,
     {
@@ -82,7 +90,9 @@ const escapeHtml = (text: string): string =>
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
  * ADR-0015) and optional same-origin hashed module script, and the rendered body. Throws if the stylesheet holds
  * `</style`, if `inlineScript` holds `</script` or reaches 1 KB, or if `scriptSrc` is not a hashed `/assets/*.js`
- * path.
+ * path, or if `fontHref` is not a hashed `/assets/*.woff2` path. `fontHref` preloads the site's font (ADR-0050): the
+ * stylesheet names the same file, and `crossorigin` matches the anonymous mode fonts are fetched in, so it is fetched
+ * once.
  */
 export function documentHtml(options: {
   title: string;
@@ -91,6 +101,9 @@ export function documentHtml(options: {
   css: string;
   inlineScript?: string;
   scriptSrc?: string;
+  fontHref?: string;
+  /** Preload the font at low priority, behind an image-led page's largest element (bag pages' sketch). */
+  fontLowPriority?: boolean;
 }): string {
   if (/<\/style/i.test(options.css)) throw new Error("the stylesheet holds </style and cannot be inlined");
   if (options.inlineScript !== undefined) {
@@ -105,6 +118,9 @@ export function documentHtml(options: {
   if (options.scriptSrc !== undefined && !ALLOWED_SCRIPT_SRC.test(options.scriptSrc)) {
     throw new Error(`scriptSrc ${JSON.stringify(options.scriptSrc)} must be a hashed /assets/*.js path`);
   }
+  if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
+    throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
+  }
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -113,6 +129,9 @@ export function documentHtml(options: {
     `<meta name="description" content="${escapeHtml(options.description)}">`,
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     options.inlineScript !== undefined ? `<script>${options.inlineScript}</script>` : "",
+    options.fontHref !== undefined
+      ? `<link rel="preload" as="font" type="font/woff2" href="${options.fontHref}" crossorigin${options.fontLowPriority ? ' fetchpriority="low"' : ""}>`
+      : "",
     `<style>${options.css}</style>`,
     options.scriptSrc !== undefined ? `<script type="module" src="${options.scriptSrc}"></script>` : "",
   ].join("");
@@ -130,6 +149,34 @@ const rulesOf = (css: string): string[] =>
     .map((segment) => segment.split("{").slice(-2))
     .filter((parts) => parts.length === 2 && (parts[0] ?? "").trim() !== "" && !(parts[0] ?? "").trim().startsWith("@"))
     .map(([selector = "", declarations = ""]) => `${selector.trim()}{${declarations.trim()}`);
+
+/**
+ * The rules only some fabric notes use (the at-a-glance box, figures, code and notes) sit in the shared sheet inside
+ * `@supports (--note-extras: 1) { … }`, a condition every browser passes (`src/notes.css`). The build strips that block
+ * from the sheet of every page that uses none of them, so the fabric notes hub, about, sources, 404, listing and bag
+ * pages do not carry it (the hub was within 15 bytes of its 14 kB budget). Returns the sheet without the block, or the
+ * sheet as it is when it has none; throws on a block that does not close.
+ */
+export function withoutNoteExtras(css: string): string {
+  const open = /@supports\s*\(\s*--note-extras\s*:\s*1\s*\)\s*\{/.exec(css);
+  if (!open) return css;
+  let depth = 1;
+  let at = open.index + open[0].length;
+  for (; at < css.length && depth > 0; at++) {
+    if (css[at] === "{") depth++;
+    else if (css[at] === "}") depth--;
+  }
+  if (depth !== 0) throw new Error("the stylesheet's note extras block does not close");
+  return withoutNoteExtras(css.slice(0, open.index) + css.slice(at));
+}
+
+/**
+ * Whether a page's body uses any of the note extras: an element they style (`figure`, `code`) or one of their classes
+ * (`glance`, `note`, `figs`). `src/notes.css` lists the same names beside the block.
+ */
+export function needsNoteExtras(body: string): boolean {
+  return /<(?:figure|code)[\s>]|\sclass="(?:[^"]*\s)?(?:glance|note|figs)(?:\s[^"]*)?"/.test(body);
+}
 
 export interface ListingSelector {
   selector: string;
@@ -180,6 +227,8 @@ export function assembleSite(options: {
   assets?: ReadonlyMap<string, string>;
   inlineScript?: string;
   scriptSrc?: string;
+  /** The hashed font file every page preloads; with it the policy allows same-origin fonts (ADR-0050). */
+  fontHref?: string;
 }): { files: Map<string, string>; policy: string } {
   const sheets = [options.css, ...(options.listingCss === undefined ? [] : [options.listingCss])];
   for (const sheet of sheets) {
@@ -188,8 +237,13 @@ export function assembleSite(options: {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
     }
   }
+  // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), and the
+  // listing sheet without them (the listing and bag pages never use them). The budget above is on the whole sheets.
+  const lite = withoutNoteExtras(options.css);
+  const listingCss = options.listingCss === undefined ? undefined : withoutNoteExtras(options.listingCss);
+  const given = [options.css, lite, ...(listingCss === undefined ? [] : [listingCss])];
   const site = {
-    styles: [...new Set(sheets.map(sha256))].sort(byCodeUnit),
+    styles: [...new Set(given.map(sha256))].sort(byCodeUnit),
     scripts: options.inlineScript === undefined ? [] : [sha256(options.inlineScript)],
   };
   const used = new Set<string>();
@@ -203,10 +257,15 @@ export function assembleSite(options: {
     const docOptions: Parameters<typeof documentHtml>[0] = {
       ...spec,
       body,
-      css: listing && options.listingCss !== undefined ? options.listingCss : options.css,
+      css: listing && listingCss !== undefined ? listingCss : needsNoteExtras(body) ? options.css : lite,
     };
     if (options.inlineScript !== undefined) docOptions.inlineScript = options.inlineScript;
     if (options.scriptSrc !== undefined) docOptions.scriptSrc = options.scriptSrc;
+    if (options.fontHref !== undefined) {
+      docOptions.fontHref = options.fontHref;
+      // A bag page's sketch is its largest element; the font waits behind it (ADR-0050).
+      if (spec.page.kind === "bag") docOptions.fontLowPriority = true;
+    }
     const html = documentHtml(docOptions);
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
@@ -236,7 +295,11 @@ export function assembleSite(options: {
     if (files.has(file)) throw new Error(`two files write ${file}`);
     files.set(file, text);
   }
-  const policy = cspPolicy(usesSelfScripts ? { ...hashes, selfScripts: true } : hashes);
+  const policy = cspPolicy({
+    ...hashes,
+    ...(usesSelfScripts ? { selfScripts: true } : {}),
+    ...(options.fontHref !== undefined ? { selfFonts: true } : {}),
+  });
   files.set("_headers", withCsp(options.headers, policy));
   files.set("_redirects", HOME_REDIRECT);
   return { files, policy };

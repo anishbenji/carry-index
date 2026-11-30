@@ -1,0 +1,441 @@
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import { buildSwitchCss } from "../src/build-switch.ts";
+import { ListingPage } from "../src/pages.tsx";
+import { CATALOGUE } from "./fixtures.ts";
+
+/** The listing content slice: the export's fields on the listing, from the synthetic catalogue. */
+
+function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
+  const root = document.createElement("div");
+  document.body.append(root);
+  const dispose = render(view, root);
+  return {
+    root,
+    done: () => {
+      dispose();
+      root.remove();
+    },
+  };
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+const texts = (els: Iterable<Element>) => [...els].map(text);
+
+const VIEW = (code: string, view: string) => ({
+  src: `/drawings/${code}/sketch/${code}-sketch-${view}.svg`,
+  width: 300,
+  height: 400,
+});
+const FULL_SET = {
+  front: VIEW("expk", "front"),
+  side: VIEW("expk", "side"),
+  back: VIEW("expk", "back"),
+  iso: VIEW("expk", "iso"),
+};
+
+function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pack-30l": FULL_SET }): T {
+  const { root, done } = mount(() => (
+    <ListingPage
+      models={CATALOGUE.models}
+      section={CATALOGUE.section}
+      references={CATALOGUE.references}
+      drawings={drawings}
+    />
+  ));
+  try {
+    return run(root);
+  } finally {
+    done();
+  }
+}
+
+const card = (root: HTMLElement, slug: string) => root.querySelector<HTMLElement>(`#bag-${slug}`);
+
+describe("the hero", () => {
+  it("has the updated date and revision, the intro, the left-out line and a jump link to every card", () => {
+    withListing((root) => {
+      const hero = root.querySelector(".hero");
+      expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026 · Rev AN");
+      expect(texts(hero?.querySelectorAll(".intro p") ?? [])).toEqual([
+        expect.stringMatching(/^This is my running list of EDC and travel backpacks made in UHMWPE fabrics\./),
+        "These pages put checked specs next to what reviewers and owners broadly agree on.",
+      ]);
+      expect(text(hero?.querySelector(".left-out"))).toBe("Left out: Left Out Pack. No sign of a UHMWPE build yet.");
+      const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
+      expect(jumps.map((a) => a.getAttribute("href"))).toEqual(["#bag-example-pack-30l", "#bag-test-bag-20l"]);
+      for (const a of jumps) expect(root.querySelector(a.getAttribute("href") ?? "")).not.toBeNull();
+      expect(hero?.querySelector(".jump")?.getAttribute("aria-label")).toBe("Jump to a backpack");
+    });
+  });
+});
+
+describe("the intro's approach line (r19, P3)", () => {
+  const withApproach = (approach: string | null) => {
+    const section = { ...CATALOGUE.section, intro: { ...CATALOGUE.section.intro, approach } };
+    const { root, done } = mount(() => (
+      <ListingPage models={CATALOGUE.models} section={section} references={CATALOGUE.references} drawings={{}} />
+    ));
+    try {
+      return texts(root.querySelectorAll(".hero .intro p"));
+    } finally {
+      done();
+    }
+  };
+
+  it("is the exported section's approach, as written in the data", () => {
+    const paragraphs = withApproach("A synthetic approach line, edited in the section file.");
+    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs[1]).toBe("A synthetic approach line, edited in the section file.");
+  });
+
+  it.each([
+    ["null", null],
+    ["empty", ""],
+  ])("is left out when the approach is %s", (_name, approach) => {
+    const paragraphs = withApproach(approach);
+    expect(paragraphs).toHaveLength(1);
+    expect(paragraphs[0]).toMatch(/^This is my running list of EDC and travel backpacks/);
+  });
+});
+
+describe("the fabric section", () => {
+  it("counts the ULTRA builds, links the fabric notes and says which models use each fabric", () => {
+    withListing((root) => {
+      const lede = root.querySelector("#fabric .lede");
+      expect(text(lede)).toContain(
+        "waterproof PET film. Two ULTRA builds appear here. ALUULA Graflyte is the newcomer",
+      );
+      expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
+      expect(text(lede?.querySelector("a"))).toBe("fabric notes");
+      expect(
+        [...root.querySelectorAll(".fab-card")].map((c) => [
+          text(c.querySelector("h3")),
+          text(c.querySelector(".used")),
+        ]),
+      ).toEqual([
+        ["ULTRA 200X", "Used by: Example Maker Example Pack 30L"],
+        ["ULTRA 200TX / 400TX", undefined],
+        ["ULTRA 400X", "Used by: Example Maker Example Pack 30L"],
+        ["ALUULA Graflyte", undefined],
+      ]);
+    });
+  });
+});
+
+describe("the chart", () => {
+  it("colours each dot by its build class and names the classes in a legend", () => {
+    withListing((root) => {
+      const dots = [...root.querySelectorAll("#map .dot")].map((c) => c.getAttribute("class"));
+      expect(dots.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual([
+        "dot c-structured",
+        "dot c-ultralight",
+        // The heavier Example Pack build is main's smaller second dot (#17), in its model's class colour.
+        "dot dot-2 c-ultralight",
+      ]);
+      expect([...root.querySelectorAll("#map .legend .lg")].map((s) => [s.className, s.textContent])).toEqual([
+        ["lg c-structured", "Structured"],
+        ["lg c-ultralight", "Ultralight"],
+      ]);
+      expect(text(root.querySelector("#map desc"))).toContain("its shape and colour by build class");
+    });
+  });
+});
+
+describe("a multi-build card", () => {
+  it("has a build switch whose first, checked build is the lightest, and one price, link and pane per build", () => {
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      const radios = [...(c?.querySelectorAll<HTMLInputElement>(".bsw input") ?? [])];
+      expect(radios.map((r) => [r.type, r.name, r.value, r.checked])).toEqual([
+        ["radio", "b-example-pack-30l", "1", true],
+        ["radio", "b-example-pack-30l", "2", false],
+      ]);
+      expect(texts(c?.querySelectorAll(".bsw label") ?? [])).toEqual([
+        "Example Pack 30L Light",
+        "Example Pack 30L Heavy",
+      ]);
+      expect(
+        [...(c?.querySelectorAll(".buy") ?? [])].map((b) => [
+          b.getAttribute("data-bp"),
+          text(b.querySelector(".price")),
+        ]),
+      ).toEqual([
+        ["1", "$199"],
+        ["2", "$249"],
+      ]);
+      expect([...(c?.querySelectorAll(".buy a") ?? [])].map((a) => a.getAttribute("aria-label"))).toEqual([
+        "View on example.com: Example Pack 30L Light",
+        "View on example.com: Example Pack 30L Heavy",
+      ]);
+      expect([...(c?.querySelectorAll(".bp") ?? [])].map((p) => p.getAttribute("data-bp"))).toEqual(["1", "2"]);
+    });
+  });
+
+  it("puts 'At a glance' in each pane: the figures and price, the rank, and the model's other builds", () => {
+    withListing((root) => {
+      const [light, heavy] = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance") ?? [])];
+      expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
+        "At a glance",
+        "30 L · 812 g · 27.1 g/L · $199",
+        "Against its other builds",
+        "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
+        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
+      ]);
+      expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
+        "30 L · 1 234 g · 41.1 g/L · $249",
+        "Heaviest of the 2 builds listed",
+        "Against its other builds",
+        "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
+      ]);
+    });
+  });
+
+  it("follows with the sourcing sentence, For, Against and good-to-know lines with support and sources, and Maker says", () => {
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      expect(text(c?.querySelector(".sourcing"))).toBe("Based on two synthetic reviews and the maker's own pages.");
+      expect(texts(c?.querySelectorAll(".pc h4, .maker-says h4") ?? [])).toEqual([
+        "For",
+        "Against",
+        "Good to know",
+        "Maker says",
+      ]);
+      expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([
+        "Carries well when full.two reviews agree · Also from a review of the Heavy build · Example Reviews, Sample Video (YouTube)",
+        "Opens wide.one review · Example Forum",
+      ]);
+      expect(texts(c?.querySelectorAll(".pc.against li") ?? [])).toEqual([
+        "The side pocket is shallow.two reviews · Example Reviews",
+      ]);
+      expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual([
+        "Sold in two colours.one review · Sample Video (YouTube)",
+      ]);
+      expect(texts(c?.querySelectorAll(".maker-says li") ?? [])).toEqual([
+        "A frame sheet that comes out.Example Maker",
+      ]);
+      expect([...(c?.querySelectorAll(".pc.for .sup a") ?? [])].map((a) => a.getAttribute("aria-label"))).toEqual([
+        "Example Reviews on the Example Pack 30L",
+        "Sample Video (YouTube) on the Example Pack 30L",
+        "Example Forum on the Example Pack 30L",
+      ]);
+    });
+  });
+
+  it("draws the front and side views with their dimension lines, and the back and ¾ views behind a checkbox switch", () => {
+    withListing((root) => {
+      const draw = card(root, "example-pack-30l")?.querySelector(".draw");
+      expect([...(draw?.querySelectorAll(".v-fs img") ?? [])].map((i) => i.getAttribute("alt"))).toEqual([
+        "Line-art sketch of the Example Pack 30L, front view",
+        "Line-art sketch of the Example Pack 30L, side view",
+      ]);
+      expect([...(draw?.querySelectorAll(".v-bi img") ?? [])].map((i) => i.getAttribute("alt"))).toEqual([
+        "Line-art sketch of the Example Pack 30L, back view",
+        "Line-art sketch of the Example Pack 30L, three-quarter view",
+      ]);
+      // The two builds differ in size, so each dimension has one label per build, following the build switch.
+      expect(
+        [...(draw?.querySelectorAll(".dh [data-bp]") ?? [])].map((s) => [s.getAttribute("data-bp"), text(s)]),
+      ).toEqual([
+        ["1", "46 cm"],
+        ["2", "50 cm"],
+      ]);
+      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm20 cm deep"]);
+      expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
+      const toggle = draw?.querySelector<HTMLInputElement>(".vsw input");
+      expect(toggle?.type).toBe("checkbox");
+      expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views");
+      // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
+      expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
+      const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
+        [...pane.querySelectorAll(".specs > div")].find((cell) => text(cell.querySelector("dt")) === "Fabric"),
+      );
+      // Each build's own grade, linked to its fabric note; the maker's wording is not shown.
+      expect(fabricTiles.map((tile) => text(tile?.querySelector("dd")))).toEqual(["ULTRA 200X", "ULTRA 400X"]);
+      expect(fabricTiles.map((tile) => tile?.querySelector("dd a")?.getAttribute("href"))).toEqual([
+        "/fabrics/ultra",
+        "/fabrics/ultra",
+      ]);
+      expect(text(card(root, "example-pack-30l"))).not.toContain("Example ULTRA 200X shell");
+    });
+  });
+});
+
+describe("the drawing's dimension rules follow the chosen build (r19, P3)", () => {
+  const [multi, single] = CATALOGUE.models;
+  if (!multi || !single) throw new Error("fixture has two models");
+  // The card lists the lightest build (Light) first and the Heavy build second.
+  const withSizes = (light: boolean, heavy: boolean) => ({
+    ...multi,
+    builds: multi.builds.map((b) =>
+      (b.slug.endsWith("-light") ? light : heavy) ? b : { ...b, dimensionsMm: null, dimensionsSource: null },
+    ),
+  });
+  const rules = (model: typeof multi) => {
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[model, single]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ "example-pack-30l": FULL_SET }}
+      />
+    ));
+    try {
+      return [...(card(root, "example-pack-30l")?.querySelectorAll(".draw .dim") ?? [])].map((d) => [
+        d.classList.contains("dh") ? "height" : "below",
+        d.getAttribute("data-bp"),
+        text(d),
+      ]);
+    } finally {
+      done();
+    }
+  };
+
+  it("draws only the second build's rules, shown when it is chosen, when the first build has no size", () => {
+    expect(rules(withSizes(false, true))).toEqual([
+      ["height", "2", "50 cm"],
+      ["below", "2", "30 cm"],
+      ["below", "2", "20 cm deep"],
+    ]);
+  });
+
+  it("draws only the first build's rules, hidden when the second is chosen, when the second has no size", () => {
+    expect(rules(withSizes(true, false))).toEqual([
+      ["height", "1", "46 cm"],
+      ["below", "1", "28 cm"],
+      ["below", "1", "13 cm deep"],
+    ]);
+  });
+
+  it("keeps one rule per dimension, its value following the switch, when every build has a size", () => {
+    expect(rules(withSizes(true, true))).toEqual([
+      ["height", null, "46 cm50 cm"],
+      ["below", null, "28 cm30 cm"],
+      ["below", null, "13 cm20 cm deep"],
+    ]);
+    expect(rules(withSizes(false, false))).toEqual([]);
+  });
+
+  it("shows a chosen build's height rule with its own layout, not as inline text", () => {
+    const css = buildSwitchCss();
+    expect(css).toMatch(/\.card:has\(\.bsw input\[value="2"\]:checked\) \.dh\[data-bp="2"\][^{]*\{\s*display: flex;/);
+    expect(css).toContain('.card:has(.bsw input[value="20"]:checked) .dh[data-bp="20"]');
+  });
+});
+
+describe("a single-build card with missing fields", () => {
+  it("has no build switch and no pane marks, and leaves out every row and block it has no value for", () => {
+    withListing((root) => {
+      const c = card(root, "test-bag-20l");
+      expect(c?.querySelector(".bsw")).toBeNull();
+      expect(c?.querySelector("[data-bp]")).toBeNull();
+      expect(text(c?.querySelector(".price"))).toBe("$150.50");
+      expect(texts(c?.querySelectorAll(".specs dt") ?? [])).toEqual([
+        "Volume",
+        "Weight",
+        "Grams / litreLitres / pound",
+        "H × W × D",
+        // The grade from the listed shell fabric.
+        "Fabric",
+        "Source",
+      ]);
+      for (const dd of c?.querySelectorAll(".specs dd") ?? []) expect(text(dd)).not.toBe("");
+      const fabric = [...(c?.querySelectorAll(".specs > div") ?? [])].find(
+        (cell) => text(cell.querySelector("dt")) === "Fabric",
+      );
+      // A grade with no fabric note of its own is plain text.
+      expect(text(fabric?.querySelector("dd"))).toBe("Example Laminate");
+      expect(fabric?.querySelector("a")).toBeNull();
+      expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
+        "950 g converted from the maker's pounds unverified",
+      );
+      expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
+        "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
+        "Lightest of the 2 builds listed",
+      ]);
+      expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
+      // No drawing: no views switch.
+      expect(c?.querySelector(".vsw")).toBeNull();
+      expect(text(c?.querySelector(".fig-cap span"))).toBe("Drawing to follow");
+    });
+  });
+});
+
+describe("outbound links", () => {
+  it("are https only, rel=noopener, marked external, and named to make sense out of context", () => {
+    withListing((root) => {
+      const links = [...root.querySelectorAll<HTMLAnchorElement>("a[href^='http']")];
+      expect(links.length).toBeGreaterThan(10);
+      for (const a of links) {
+        expect(a.getAttribute("href")).toMatch(/^https:\/\/[^/]+\./);
+        expect(a.getAttribute("rel")).toBe("noopener");
+        expect(a.classList.contains("ext"), a.outerHTML).toBe(true);
+        const name = a.getAttribute("aria-label") ?? text(a) ?? "";
+        // The visible text is part of the name (WCAG 2.5.3), and no name is a bare arrow.
+        expect(name.startsWith(text(a) ?? "∅"), a.outerHTML).toBe(true);
+        expect(name.length).toBeGreaterThan(3);
+      }
+      const spec = card(root, "test-bag-20l")?.querySelector(".specs .wide a");
+      expect([spec?.getAttribute("aria-label"), text(spec)]).toEqual([
+        "second.example.org: price source for the Test Bag 20L",
+        "second.example.org",
+      ]);
+    });
+  });
+});
+
+describe("the listing controls", () => {
+  it("offer the price and grams-per-litre sorts and one chip per build class present, all hidden until the script runs", () => {
+    withListing((root) => {
+      const controls = root.querySelector<HTMLElement>('[data-controls="listing"]');
+      expect(controls?.hidden).toBe(true);
+      const sorts = [...root.querySelectorAll("[data-sort-select] option")].map((o) => o.getAttribute("value"));
+      expect(sorts).toEqual(expect.arrayContaining(["weight-asc", "capacity-asc", "price-asc", "gpl-asc"]));
+      expect(
+        [...root.querySelectorAll("[data-filter-class]")].map((b) => [
+          b.getAttribute("data-filter-class"),
+          b.getAttribute("aria-pressed"),
+          b.textContent,
+        ]),
+      ).toEqual([
+        ["structured", "false", "Structured"],
+        ["ultralight", "false", "Ultralight"],
+      ]);
+    });
+  });
+
+  it("keeps the table's Price column sortable when every listed price is in one currency", () => {
+    withListing((root) => {
+      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      expect(price?.getAttribute("data-sort-key")).toBe("price");
+    });
+  });
+
+  it("leaves out the price sort when the listed prices are in more than one currency", () => {
+    const [a, b] = CATALOGUE.models;
+    if (!a || !b) throw new Error("fixture has two models");
+    const euro = { ...b, builds: b.builds.map((x) => ({ ...x, listPrice: { amount: 99, currency: "EUR" } })) };
+    const { root, done } = mount(() => (
+      <ListingPage models={[a, euro]} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+    ));
+    try {
+      expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
+      // The table still shows each price but marks none best or weakest across currencies.
+      expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
+      // Nor can the table be sorted by Price: raw amounts in different currencies do not compare.
+      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      expect(price).toBeDefined();
+      expect(price?.hasAttribute("data-sort-key")).toBe(false);
+    } finally {
+      done();
+    }
+  });
+
+  it("hides duplicate per-build height lines in browsers without :has() so rotated labels never overlap (r19 Claude, P3)", () => {
+    const css = buildSwitchCss(3);
+    expect(css).toMatch(
+      /@supports not selector\(:has\(\*\)\)\s*\{\s*\.dh\[data-bp\] ~ \.dh\[data-bp\]\s*\{\s*display:\s*none;\s*\}\s*\}/,
+    );
+  });
+});

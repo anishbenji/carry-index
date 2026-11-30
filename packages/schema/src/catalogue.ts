@@ -13,7 +13,10 @@ export interface CatalogueModel {
   builds: Bag[];
 }
 
-/** The public catalogue export the site build reads (`packages/pipeline/src/cli/export.ts`). */
+/**
+ * The part of the public catalogue export (`packages/pipeline/src/cli/export.ts`) today's pages read. The file itself
+ * is a `PublicCatalogue` (`publicCatalogueSchema`), a structural superset of this type.
+ */
 export interface CatalogueExport {
   /** Every model with all its listed builds: the bag pages. */
   models: CatalogueModel[];

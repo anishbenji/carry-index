@@ -1,24 +1,569 @@
-import { readFileSync } from "node:fs";
+import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingSet } from "../src/drawings.ts";
-import { DRAWINGS, drawingFile, VIEWS } from "../src/drawings.ts";
+import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
+
+/** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
+export const MAX_DRAWING_BYTES = 1_000_000;
+
+const NUMBER = String.raw`-?(?:\d+(?:\.\d+)?|\.\d+)`;
+const ID = "[A-Za-z][A-Za-z0-9_-]*";
+const IS_NUMBER = new RegExp(`^${NUMBER}$`);
+const IS_COLOUR = /^(?:#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6}|none)$/;
+const IS_URL_ID = new RegExp(`^url\\(#${ID}\\)$`);
+/** Numbers separated by exactly one space or comma (no run of separators, so the pattern cannot backtrack). */
+const IS_NUMBER_LIST = new RegExp(`^${NUMBER}(?:[ ,]${NUMBER})*$`);
+/** Non-negative numbers separated by exactly one space or comma: a dash pattern. */
+const IS_DASHES = /^(?:\d+(?:\.\d+)?|\.\d+)(?:[ ,](?:\d+(?:\.\d+)?|\.\d+))*$/;
+const IS_TRANSFORM = new RegExp(
+  `^(?:matrix\\(${NUMBER}(?:[ ,]${NUMBER}){5}\\)|translate\\(${NUMBER}(?:[ ,]${NUMBER})?\\))$`,
+);
+
+type ValueRule = (value: string) => boolean;
+const number: ValueRule = (v) => IS_NUMBER.test(v);
+const colour: ValueRule = (v) => IS_COLOUR.test(v);
+const paint: ValueRule = (v) => IS_COLOUR.test(v) || IS_URL_ID.test(v);
+const oneOf =
+  (...words: string[]): ValueRule =>
+  (v) =>
+    words.includes(v);
 
 /**
- * A committed sketch, made ready to ship as an `<img>`: the `<metadata>` element (a C2PA provenance manifest in most
- * of them) and its namespace are dropped, so nothing rides along that the page does not show. Throws unless what is
- * left is a plain drawing: an `<svg>` root with no script, event handler, foreign content or reference to another
- * file (a same-document `#id` reference, such as a pattern fill, is allowed). (An `<img>` never runs an SVG's script; this keeps the shipped file plain anyway.)
+ * The allow-list: the elements the committed sketches use, each with the attributes it may carry and a rule for each
+ * attribute's value. Built from all 61 files under `drawings/<set>/sketch/` (29 Nov 2026), plus what the owner's
+ * corrected CT21 Plus side view uses (a `<clipPath>`, `mask`, `clip-path` and `stroke-dasharray` on a path, `id`
+ * and inherited fill and stroke on a group, a path inside a `<mask>`); anything else
+ * stops the build. References are only a literal `#id` (`href`) or `url(#id)` (`fill`, `mask`, `clip-path`), each to
+ * an id defined in the same file; there is no `style`.
+ */
+const ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
+  svg: {
+    xmlns: oneOf("http://www.w3.org/2000/svg"),
+    viewBox: (v) => new RegExp(`^${NUMBER} ${NUMBER} ${NUMBER} ${NUMBER}$`).test(v),
+    width: number,
+    height: number,
+    "data-flipped": (v) => /^[A-Za-z0-9 .,:;()-]*$/.test(v),
+  },
+  title: {},
+  g: {
+    class: (v) => new RegExp(`^${ID}(?: ${ID})*$`).test(v),
+    id: (v) => new RegExp(`^${ID}$`).test(v),
+    mask: (v) => IS_URL_ID.test(v),
+    transform: (v) => IS_TRANSFORM.test(v),
+    // Inherited by a group's paths (the CT21 Plus side view's stroked handle): no paint server, only a colour.
+    fill: colour,
+    stroke: colour,
+    "stroke-linejoin": oneOf("round", "miter", "bevel"),
+    "stroke-linecap": oneOf("round", "butt", "square"),
+  },
+  defs: {},
+  path: {
+    d: (v) => /^[MmLlHhVvCcSsQqTtAaZz0-9.,+eE \t\r\n\f-]*$/.test(v),
+    fill: paint,
+    "fill-rule": oneOf("evenodd", "nonzero"),
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linejoin": oneOf("round", "miter", "bevel"),
+    "stroke-linecap": oneOf("round", "butt", "square"),
+    mask: (v) => IS_URL_ID.test(v),
+    "clip-path": (v) => IS_URL_ID.test(v),
+    "stroke-dasharray": (v) => IS_DASHES.test(v),
+  },
+  circle: { cx: number, cy: number, r: number, fill: paint, opacity: number },
+  line: {
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linecap": oneOf("round", "butt", "square"),
+  },
+  polygon: { points: (v) => IS_NUMBER_LIST.test(v), fill: paint },
+  rect: { x: number, y: number, width: number, height: number, fill: paint },
+  pattern: {
+    id: (v) => new RegExp(`^${ID}$`).test(v),
+    width: number,
+    height: number,
+    patternUnits: oneOf("userSpaceOnUse", "objectBoundingBox"),
+    href: (v) => new RegExp(`^#${ID}$`).test(v),
+    patternTransform: (v) => IS_TRANSFORM.test(v),
+  },
+  mask: {
+    id: (v) => new RegExp(`^${ID}$`).test(v),
+    maskUnits: oneOf("userSpaceOnUse", "objectBoundingBox"),
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  },
+  clipPath: {
+    id: (v) => new RegExp(`^${ID}$`).test(v),
+    clipPathUnits: oneOf("userSpaceOnUse", "objectBoundingBox"),
+  },
+};
+
+/** What a `<clipPath>` or `<mask>` may hold: shapes only, no group, nested clip or mask, or text. */
+const CLIP_SHAPES: ReadonlySet<string> = new Set(["path", "rect", "circle", "line", "polygon"]);
+
+const LINECAP = oneOf("round", "butt", "square");
+const strokeExtras = { "stroke-opacity": number, "vector-effect": oneOf("non-scaling-stroke") };
+
+/**
+ * The fabric-note figures' allow-list (`content/materials/figures/`): the drawings' `ALLOWED` plus what the 16
+ * committed figures use and the bag drawings do not (29 Nov 2026): `<text>` and `<clipPath>`, inherited paint and
+ * font attributes on the root and groups, dashes, opacities and `vector-effect`. The same fail-closed rules hold:
+ * no `style`, script, animation, comment or reference beyond a literal `url(#id)` (`clip-path`, `fill`, `mask`).
+ */
+const FIGURE_ALLOWED: Readonly<Record<string, Readonly<Record<string, ValueRule>>>> = {
+  ...ALLOWED,
+  svg: {
+    ...ALLOWED.svg,
+    fill: paint,
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linecap": LINECAP,
+    "stroke-linejoin": oneOf("round", "miter", "bevel"),
+    "font-family": (v) => /^[A-Za-z0-9 ,-]+$/.test(v),
+    "font-size": number,
+    "font-weight": oneOf("400", "500", "600", "700", "800"),
+    "letter-spacing": number,
+    "text-anchor": oneOf("start", "middle", "end"),
+  },
+  g: {
+    ...ALLOWED.g,
+    fill: paint,
+    "fill-opacity": number,
+    stroke: colour,
+    "stroke-width": number,
+    "stroke-linecap": LINECAP,
+    "stroke-opacity": number,
+    "clip-path": (v) => IS_URL_ID.test(v),
+  },
+  path: { ...ALLOWED.path, ...strokeExtras },
+  rect: { ...ALLOWED.rect, ...strokeExtras, stroke: colour, "stroke-width": number },
+  line: { ...ALLOWED.line, ...strokeExtras },
+  circle: { ...ALLOWED.circle, stroke: colour, "stroke-width": number },
+  text: { x: number, y: number, fill: paint, stroke: colour, "font-size": number, "letter-spacing": number },
+};
+
+/**
+ * The characters beyond ASCII a figure's `<title>` or `<text>` may hold: printable Latin-1 (`µ`, `·`, `×`, `°`;
+ * not the soft hyphen), the en and em dashes, curly quotes, bullet, ellipsis, primes and the minus sign. Never in a
+ * name, an attribute value or anywhere else.
+ */
+const isFigureTextCharacter = (c: string): boolean =>
+  /^[\u00a0-\u00ac\u00ae-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u2032\u2033\u2212]$/.test(c);
+
+/** What one kind of file may hold, for `readDrawing`. */
+interface Profile {
+  /** How a refusal starts: "not a plain drawing" or "not a figure". */
+  label: string;
+  elements: Readonly<Record<string, Readonly<Record<string, ValueRule>>>>;
+  /** The elements whose text content is kept; any other text must be whitespace. */
+  text: ReadonlySet<string>;
+  /** The non-ASCII characters that text content may hold; undefined for none. */
+  textCharacter?: (c: string) => boolean;
+}
+
+const DRAWING: Profile = { label: "not a plain drawing", elements: ALLOWED, text: new Set(["title"]) };
+const FIGURE: Profile = {
+  label: "not a figure",
+  elements: FIGURE_ALLOWED,
+  text: new Set(["title", "text"]),
+  textCharacter: isFigureTextCharacter,
+};
+
+/** XML's whitespace: space, tab, CR and LF. */
+const isSpace = (c: string | undefined): boolean => c === " " || c === "\t" || c === "\n" || c === "\r";
+/** A character that ends a name: whitespace or markup. Anything else, including `:` and non-ASCII, is part of it. */
+const endsName = (c: string | undefined): boolean => c === undefined || isSpace(c) || "/>=\"'<&".includes(c);
+
+class DrawingProblem extends Error {
+  constructor(svg: string, at: number, reason: string, label = DRAWING.label) {
+    const before = svg.slice(0, at);
+    const line = before.split("\n").length;
+    const column = at - before.lastIndexOf("\n");
+    super(`${label}: ${reason} (line ${line}, column ${column})`);
+  }
+}
+
+/** Where each `<path>`'s `d` value sits in the text, for compaction. */
+interface PathData {
+  start: number;
+  end: number;
+}
+
+/** Every element and attribute name on either allow-list: the only names a refusal prints (35 r10). */
+const LISTED_ELEMENTS: ReadonlySet<string> = new Set([...Object.keys(ALLOWED), ...Object.keys(FIGURE_ALLOWED)]);
+const LISTED_ATTRIBUTES: ReadonlySet<string> = new Set(
+  [ALLOWED, FIGURE_ALLOWED].flatMap((list) => Object.values(list).flatMap((rules) => Object.keys(rules))),
+);
+
+/** Whether a refusal may print `name`: an element or attribute name on either allow-list. */
+export function isAllowListedName(kind: "element" | "attribute", name: string): boolean {
+  return (kind === "element" ? LISTED_ELEMENTS : LISTED_ATTRIBUTES).has(name);
+}
+
+/** `name` for a message: as written when it is on an allow-list, else only its length (35 r10). */
+const shownName = (kind: "element" | "attribute", name: string): string =>
+  isAllowListedName(kind, name) ? name : `(a name of ${name.length} characters)`;
+
+/**
+ * Reads a cleaned drawing once, left to right, and throws a `DrawingProblem` (with line and column) at the first
+ * thing the allow-list does not hold: an element or attribute not listed for it, a value its rule refuses, a value
+ * not in double quotes, a character or entity reference, a comment, CDATA, a processing instruction or a DOCTYPE,
+ * text outside a `<title>` (or, for a figure, a `<text>`), a non-ASCII or control character (a figure's text may
+ * hold the few `isFigureTextCharacter` allows), a nested or second `<svg>`, anything but a shape inside a
+ * `<clipPath>`, a reference (`href="#id"`, `url(#id)`) to an id the file does not define, or anything not closed. `profile` says
+ * which allow-list applies: the bag drawings' (the default) or the figures'. Returns where each path's `d` value is.
+ * Linear in the file's length.
+ */
+function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: boolean }): PathData[] {
+  const fail = (at: number, reason: string) => new DrawingProblem(svg, at, reason, profile.label);
+  if (!svg.startsWith("<svg") || !endsName(svg[4])) throw fail(0, "it has no <svg> root");
+  for (let i = 0; i < svg.length; i++) {
+    const code = svg.charCodeAt(i);
+    const c = svg[i] ?? "";
+    if ((code > 0x7e && !profile.textCharacter?.(c)) || (code < 0x20 && !isSpace(c))) {
+      throw fail(i, "a non-ASCII or control character");
+    }
+  }
+  const paths: PathData[] = [];
+  const ids = new Set<string>();
+  const references: Array<{ id: string; at: number }> = [];
+  const open: string[] = [];
+  let rootClosed = false;
+  let at = 0;
+  const readName = (from: number): string => {
+    let end = from;
+    while (!endsName(svg[end])) end++;
+    return svg.slice(from, end);
+  };
+  const skipSpace = (from: number): number => {
+    let i = from;
+    while (isSpace(svg[i])) i++;
+    return i;
+  };
+  while (at < svg.length) {
+    const c = svg[at];
+    if (c === "&") throw fail(at, "a character or entity reference");
+    if (c !== "<") {
+      let end = at;
+      while (end < svg.length && svg[end] !== "<" && svg[end] !== "&") end++;
+      const text = svg.slice(at, end);
+      const inText = profile.text.has(open.at(-1) ?? "");
+      // A title with text, noted in this one pass (35 r8: a regex over the file was quadratic on a long title).
+      if (found && open.at(-1) === "title" && /\S/.test(text)) found.title = true;
+      if (!inText && !/^[ \t\r\n]*$/.test(text)) {
+        const where = profile === DRAWING ? "a <title>" : "a <title> or <text>";
+        throw fail(at, rootClosed ? "content after the root" : `text outside ${where}`);
+      }
+      at = end;
+      continue;
+    }
+    const next = svg[at + 1];
+    if (next === "!") {
+      const reason = svg.startsWith("<!--", at)
+        ? "a comment"
+        : svg.startsWith("<![CDATA[", at)
+          ? "a CDATA section"
+          : svg.startsWith("<!DOCTYPE", at)
+            ? "a DOCTYPE"
+            : "a markup declaration";
+      throw fail(at, reason);
+    }
+    if (next === "?") throw fail(at, "a processing instruction");
+    if (next === "/") {
+      const name = readName(at + 2);
+      const close = skipSpace(at + 2 + name.length);
+      if (svg[close] !== ">") throw fail(at, `a malformed end tag </${shownName("element", name)}>`);
+      const top = open.pop();
+      if (top !== name) {
+        const end = shownName("element", name);
+        throw fail(at, top ? `</${end}> closes <${top}>` : `</${end}> has no open element`);
+      }
+      if (open.length === 0) rootClosed = true;
+      at = close + 1;
+      continue;
+    }
+    const name = readName(at + 1);
+    if (rootClosed) throw fail(at, "content after the root");
+    const rules = Object.hasOwn(profile.elements, name) ? profile.elements[name] : undefined;
+    if (!rules || (name === "svg") !== (open.length === 0)) {
+      throw fail(
+        at,
+        isAllowListedName("element", name)
+          ? `element <${name}> is not allowed`
+          : `an element not on the allow-list (a name of ${name.length} characters) is not allowed`,
+      );
+    }
+    const parent = open.at(-1);
+    // A title holds text only (35 r8).
+    if (parent === "title") throw fail(at, `element <${name}> is not allowed inside <title>`);
+    if ((parent === "clipPath" || parent === "mask") && !CLIP_SHAPES.has(name)) {
+      throw fail(at, `element <${name}> is not allowed inside <${parent}>`);
+    }
+    let i = at + 1 + name.length;
+    const seen = new Set<string>();
+    for (;;) {
+      const spaced = skipSpace(i);
+      if (svg.startsWith("/>", spaced)) {
+        if (open.length === 0) rootClosed = true;
+        i = spaced + 2;
+        break;
+      }
+      if (svg[spaced] === ">") {
+        open.push(name);
+        i = spaced + 1;
+        break;
+      }
+      if (spaced === i || spaced >= svg.length) throw fail(spaced, `a malformed <${name}> tag`);
+      const attribute = readName(spaced);
+      if (!attribute) throw fail(spaced, `a malformed <${name}> tag`);
+      const rule = Object.hasOwn(rules, attribute) ? rules[attribute] : undefined;
+      if (!rule) {
+        throw fail(
+          spaced,
+          isAllowListedName("attribute", attribute)
+            ? `attribute ${attribute} is not allowed on <${name}>`
+            : `an attribute not on the allow-list (a name of ${attribute.length} characters) is not allowed on <${name}>`,
+        );
+      }
+      if (seen.has(attribute)) {
+        throw fail(spaced, `attribute ${attribute} appears more than once on <${name}>`);
+      }
+      seen.add(attribute);
+      const equals = skipSpace(spaced + attribute.length);
+      if (svg[equals] !== "=") throw fail(spaced, `attribute ${attribute} has no value`);
+      const quote = skipSpace(equals + 1);
+      if (svg[quote] !== '"') throw fail(quote, "attribute values must be double-quoted");
+      const end = svg.indexOf('"', quote + 1);
+      if (end < 0) throw fail(quote, "an attribute value is not closed");
+      const value = svg.slice(quote + 1, end);
+      const reference = value.indexOf("&");
+      if (reference >= 0) throw fail(quote + 1 + reference, "a character or entity reference");
+      const odd = value.search(/[^\t\n\r\x20-\x7e]/);
+      if (odd >= 0) throw fail(quote + 1 + odd, "a non-ASCII or control character");
+      if (value.includes("<") || !rule(value)) {
+        // The value's length only, never its text: a refusal is printed to the public build log (35 r9).
+        throw fail(spaced, `invalid value ${attribute}= (${value.length} characters) on <${name}>`);
+      }
+      if (name === "path" && attribute === "d") paths.push({ start: quote + 1, end });
+      if (attribute === "id") ids.add(value);
+      // The value rules let a reference through only as `#id` (href) or `url(#id)`; note which id it names.
+      const target = attribute === "href" ? value.slice(1) : /^url\(#([^)]*)\)$/.exec(value)?.[1];
+      if (target !== undefined) references.push({ id: target, at: spaced });
+      i = end + 1;
+    }
+    at = i;
+  }
+  if (open.length > 0) throw fail(svg.length, `<${open.at(-1)}> is not closed`);
+  for (const { id, at: where } of references) {
+    if (!ids.has(id)) {
+      throw fail(where, `a reference to an id of ${id.length} characters that no element in the file defines`);
+    }
+  }
+  return paths;
+}
+
+/** The text without each `<metadata …>…</metadata>` element; the same matches as the regex it replaces, in linear time. */
+function stripMetadata(svg: string): string {
+  const close = "</metadata>";
+  let out = "";
+  let from = 0;
+  let search = 0;
+  for (;;) {
+    const open = svg.indexOf("<metadata", search);
+    if (open < 0) break;
+    if (/\w/.test(svg[open + 9] ?? "")) {
+      search = open + 1;
+      continue;
+    }
+    const end = svg.indexOf(close, open);
+    if (end < 0) break;
+    out += svg.slice(from, open);
+    from = end + close.length;
+    search = from;
+  }
+  return out + svg.slice(from);
+}
+
+/** The text without each ` xmlns:c2pa="…"` (one or more whitespace characters before it), in linear time. */
+function stripC2paNamespace(svg: string): string {
+  const key = 'xmlns:c2pa="';
+  let out = "";
+  let from = 0;
+  let search = 0;
+  for (;;) {
+    const at = svg.indexOf(key, search);
+    if (at < 0) break;
+    let start = at;
+    while (start > from && /\s/.test(svg[start - 1] ?? "")) start--;
+    const end = svg.indexOf('"', at + key.length);
+    if (start === at || end < 0) {
+      search = at + 1;
+      continue;
+    }
+    out += svg.slice(from, start);
+    from = end + 1;
+    search = from;
+  }
+  return out + svg.slice(from);
+}
+
+/**
+ * A committed sketch, made ready to ship as an `<img>`. A file over `MAX_DRAWING_BYTES` stops the build unread.
+ * The `<metadata>` element (a C2PA provenance manifest in most) and its `xmlns:c2pa` namespace are dropped, so
+ * nothing rides along that the page does not show; then the rest must pass the allow-list (`ALLOWED`, read by
+ * `readDrawing`), or the build stops naming the line and column of the first problem.
  */
 export function cleanDrawing(svg: string): string {
-  const cleaned = svg.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
-  const problem = !cleaned.startsWith("<svg")
-    ? "it has no <svg> root"
-    : /<script\b|<foreignObject\b|\son[a-z]+\s*=/i.test(cleaned)
-      ? "it holds a script, an event handler or foreign content"
-      : /\b(?:xlink:)?href\s*=\s*["'](?!#)/i.test(cleaned) || /url\(\s*["']?(?!#)/i.test(cleaned)
-        ? "it references another file"
-        : undefined;
-  if (problem) throw new Error(`not a plain drawing: ${problem}`);
+  return cleanAs(svg, DRAWING);
+}
+
+/** `cleanDrawing` for either profile: the size cap, the metadata strip, then the profile's allow-list. */
+function cleanAs(svg: string, profile: Profile, found?: { title: boolean }): string {
+  if (svg.length > MAX_DRAWING_BYTES || Buffer.byteLength(svg, "utf8") > MAX_DRAWING_BYTES) {
+    throw new Error(`${profile.label}: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);
+  }
+  const cleaned = stripC2paNamespace(stripMetadata(svg));
+  readDrawing(cleaned, profile, found);
   return cleaned;
+}
+
+/**
+ * A fabric-note figure (`content/materials/figures/`), made ready to ship as an `<img>`: cleaned as `cleanDrawing`
+ * cleans a sketch, but read against the figures' allow-list (`FIGURE_ALLOWED`), so it holds no CSS (no `<style>` or
+ * `style` attribute), script, animation, comment or reference to another file; with a `<title>` that says what it
+ * shows, the SVG namespace on the root, and its rendered size as whole-pixel `width` and `height` on the root, which
+ * the page's `<img>` repeats so the figure shifts nothing as it loads.
+ */
+export function cleanFigure(svg: string): { text: string; width: number; height: number } {
+  const found: { title: boolean } = { title: false };
+  const text = cleanAs(svg, FIGURE, found);
+  const root = /^<svg\b[^>]*>/.exec(text)?.[0] ?? "";
+  const width = /\swidth="([1-9]\d*)"/.exec(root)?.[1];
+  const height = /\sheight="([1-9]\d*)"/.exec(root)?.[1];
+  if (!width || !height) throw new Error("not a figure: its root needs a whole-pixel width and height");
+  if (!found.title) throw new Error("not a figure: it has no <title>");
+  // A figure is also served as a file of its own, where an SVG without its namespace renders blank.
+  if (!/\sxmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(root)) {
+    throw new Error('not a figure: its root needs xmlns="http://www.w3.org/2000/svg"');
+  }
+  return { text, width: Number(width), height: Number(height) };
+}
+
+/** How many numbers each path command this build rewrites takes (M's extra pairs are implicit lines). */
+const ARITY: Readonly<Record<string, number>> = { M: 2, L: 2, Q: 4, Z: 0 };
+/** One command letter or one number, with the separators before it (SVG path whitespace and commas only). */
+const PATH_TOKEN = /([ \t\r\n\f,]*)(?:([A-Za-z])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?))/y;
+/** A number this build can rewrite without rounding: whole, or with one decimal (the drawings' 0.1 precision). */
+const TENTHS = /^-?(?:\d+(?:\.\d)?|\.\d)$/;
+
+/** A whole number of tenths, written as short as SVG allows: `-.5`, `12`, `3.4`. */
+function tenths(n: number): string {
+  const size = Math.abs(n);
+  const whole = Math.floor(size / 10);
+  const digit = size % 10;
+  const text = digit === 0 ? String(whole) : whole === 0 ? `.${digit}` : `${whole}.${digit}`;
+  return n < 0 ? `-${text}` : text;
+}
+
+/** Path data split into commands, numbers in whole tenths, or undefined if `relativePathData` cannot rewrite it. */
+function parsePathData(d: string): Array<{ letter: string; args: number[] }> | undefined {
+  const commands: Array<{ letter: string; args: number[] }> = [];
+  PATH_TOKEN.lastIndex = 0;
+  let end = 0;
+  let afterNumber = false;
+  for (let match = PATH_TOKEN.exec(d); match; match = PATH_TOKEN.exec(d)) {
+    end = PATH_TOKEN.lastIndex;
+    const [, separator = "", letter, number] = match;
+    // SVG's grammar allows one comma, with any spaces around it, only between two numbers.
+    if (
+      separator.includes(",") &&
+      !(/^[ \t\r\n\f]*,[ \t\r\n\f]*$/.test(separator) && afterNumber && number !== undefined)
+    ) {
+      return undefined;
+    }
+    afterNumber = number !== undefined;
+    if (letter !== undefined) {
+      if (ARITY[letter] === undefined) return undefined;
+      commands.push({ letter, args: [] });
+    } else {
+      const last = commands.at(-1);
+      if (!last || number === undefined || !TENTHS.test(number)) return undefined;
+      last.args.push(Math.round(Number(number) * 10));
+    }
+  }
+  if (!/^[ \t\r\n\f]*$/.test(d.slice(end)) || commands[0]?.letter !== "M") return undefined;
+  for (const { letter, args } of commands) {
+    const arity = ARITY[letter] ?? 0;
+    if (arity === 0 ? args.length > 0 : args.length === 0 || args.length % arity !== 0) return undefined;
+  }
+  return commands;
+}
+
+/**
+ * The same path in relative commands (`m`, `l`, `q`, `z`), which are shorter because each step is small while the
+ * drawings' absolute coordinates have four digits. Coordinates stay whole tenths, so every absolute point the
+ * output describes is exactly the input's. Handles absolute M (with implicit lines), L, Q and Z with whole or
+ * one-decimal numbers, which is all the committed drawings use; any other path data, malformed path data, or a
+ * path the relative form would not shorten comes back unchanged.
+ */
+export function relativePathData(d: string): string {
+  const commands = parsePathData(d);
+  if (!commands) return d;
+  let out = "";
+  let previous = "";
+  let implicit = "";
+  const write = (letter: string, numbers: number[]): void => {
+    if (letter !== implicit) {
+      out += letter;
+      previous = "";
+    }
+    for (const n of numbers) {
+      const text = tenths(n);
+      const joined = previous === "" || text.startsWith("-") || (text.startsWith(".") && previous.includes("."));
+      out += joined ? text : ` ${text}`;
+      previous = text;
+    }
+    implicit = letter === "m" ? "l" : letter === "z" ? "" : letter;
+  };
+  let [x, y, startX, startY] = [0, 0, 0, 0];
+  for (const { letter, args } of commands) {
+    if (letter === "Z") {
+      write("z", []);
+      [x, y] = [startX, startY];
+      continue;
+    }
+    const arity = ARITY[letter] ?? 2;
+    for (let i = 0; i < args.length; i += arity) {
+      const moveto = letter === "M" && i === 0;
+      write(
+        moveto ? "m" : letter === "Q" ? "q" : "l",
+        args.slice(i, i + arity).map((v, k) => v - (k % 2 === 0 ? x : y)),
+      );
+      x = args[i + arity - 2] ?? x;
+      y = args[i + arity - 1] ?? y;
+      if (moveto) [startX, startY] = [x, y];
+    }
+  }
+  return out.length < d.length ? out : d;
+}
+
+/**
+ * The drawing with the `d` value of each `<path>` element, as `readDrawing` finds them, rewritten by
+ * `relativePathData`; nothing else changes. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
+ */
+export function compactDrawing(svg: string): string {
+  let out = "";
+  let from = 0;
+  for (const { start, end } of readDrawing(svg)) {
+    out += svg.slice(from, start) + relativePathData(svg.slice(start, end));
+    from = end;
+  }
+  return out + svg.slice(from);
 }
 
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
@@ -29,34 +574,78 @@ export function viewBoxSize(svg: string): { width: number; height: number } {
 }
 
 /**
- * Reads the front and side views of every mapped bag from the repository at `repo` and returns each bag's drawing
- * set (keyed by model slug) and the cleaned files to emit, keyed by their site path. Throws, naming the file, on a
- * missing or unusable drawing.
+ * A drawing or figure file's text, read through the repository's guarded reader (35 r8, r9): a regular file inside
+ * the reader's folder, with no link anywhere below the repository root, read no further than `MAX_DRAWING_BYTES`
+ * and one byte. A refusal names the cleaner's label and the reason ("not a figure: it is a link").
  */
-export function loadDrawings(repo: string): {
+export function readSvgFile(
+  reader: InputReader,
+  path: string,
+  kind: "drawing" | "figure",
+  missing?: () => never,
+): string {
+  try {
+    return reader.read(path, MAX_DRAWING_BYTES);
+  } catch (error) {
+    if (error instanceof RepoInputError && error.code === "missing" && missing) missing();
+    if (error instanceof RepoInputError) {
+      throw new Error(`${kind === "figure" ? FIGURE.label : DRAWING.label}: ${error.reason}`);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Reads, for every mapped bag, the views the validated catalogue approves for it (`models[].drawings`: the site's
+ * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
+ * slug) and the cleaned files to emit, keyed by their site path. A view the catalogue does not list, a refused one
+ * included, is never read, emitted or handed to a card, even when its file is on disk; a model without both an
+ * approved front and side view gets no set and no files (35 r8). Throws, naming the file, on an approved drawing
+ * that is missing or unusable.
+ */
+export function loadDrawings(
+  repo: string,
+  models: readonly { slug: string; drawings: readonly { view: string; file: string }[] }[],
+): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
   sources: string[];
 } {
   const sets: Record<string, DrawingSet> = {};
   const files = new Map<string, string>();
-  const sources: string[] = [];
+  // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
+  const drawings = inputReader(repo, "drawings");
+  const sources = drawings.files;
+  const approved = new Map(models.map((model) => [model.slug, model.drawings]));
+  // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
+  const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
+    const listed = approved.get(slug) ?? [];
+    const isApproved = (view: (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number]) =>
+      listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
+    if (!VIEWS.every(isApproved)) continue;
     const set: Partial<DrawingSet> = {};
-    for (const view of VIEWS) {
+    for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+      if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
-      const source = `${repo.replace(/\/?$/, "/")}${file}`;
       let text: string;
       try {
-        text = cleanDrawing(readFileSync(source, "utf8"));
+        text = compactDrawing(cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing")));
         set[view] = { src: `/${file}`, ...viewBoxSize(text) };
       } catch (error) {
-        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+        // The file and the reason only: no cause chain in a public build log (35 r9).
+        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
       }
       files.set(file, text);
-      sources.push(source);
     }
-    if (set.front && set.side) sets[slug] = { front: set.front, side: set.side };
+    if (set.front && set.side) {
+      sets[slug] = {
+        front: set.front,
+        side: set.side,
+        ...(set.back ? { back: set.back } : {}),
+        ...(set.iso ? { iso: set.iso } : {}),
+      };
+    }
   }
-  return { sets, files, sources };
+  return { sets, files, sources: [...sources] };
 }

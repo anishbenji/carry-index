@@ -1,4 +1,4 @@
-import type { CatalogueModel } from "@cj/schema";
+import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
 import { ABOUT_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -8,7 +8,13 @@ import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
 import { LISTING_PATH } from "./routes.ts";
 
 export type StaticPage =
-  | { kind: "listing"; models: readonly CatalogueModel[]; drawings: Readonly<Record<string, DrawingSet>> }
+  | {
+      kind: "listing";
+      models: readonly PublicModel[];
+      section: PublicCatalogue["section"];
+      references: PublicCatalogue["references"];
+      drawings: Readonly<Record<string, DrawingSet>>;
+    }
   | { kind: "bag"; model: CatalogueModel; drawing: DrawingSet | undefined }
   | { kind: "notFound" }
   | { kind: "content"; content: ContentPage };
@@ -32,7 +38,12 @@ export function renderBody(page: StaticPage): string {
     () => (
       <SiteLayout current={currentPath(page)} units={page.kind === "listing" || page.kind === "bag"}>
         {page.kind === "listing" ? (
-          <ListingPage models={page.models} drawings={page.drawings} />
+          <ListingPage
+            models={page.models}
+            section={page.section}
+            references={page.references}
+            drawings={page.drawings}
+          />
         ) : page.kind === "bag" ? (
           <BagPage model={page.model} drawing={page.drawing} />
         ) : page.kind === "content" ? (

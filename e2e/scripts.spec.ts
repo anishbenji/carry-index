@@ -151,7 +151,10 @@ function buildFixture(): FixtureServer {
   if (JSON.stringify(listingHashes) !== JSON.stringify(contentHashes)) {
     throw new Error("fixture pages must share one CSP hash set");
   }
-  const csp = cspPolicy({ ...listingHashes, selfScripts: true });
+  // The built stylesheet names the site's font file (ADR-0050), so the fixture serves it and allows it as the site does.
+  const fontAsset = readdirSync(ASSETS_DIR).find((name) => name.endsWith(".woff2"));
+  if (!fontAsset) throw new Error(`missing built font *.woff2 in ${ASSETS_DIR}`);
+  const csp = cspPolicy({ ...listingHashes, selfScripts: true, selfFonts: true });
 
   const baseHeaders = {
     "Content-Security-Policy": csp,
@@ -185,6 +188,13 @@ function buildFixture(): FixtureServer {
             status: 200,
             headers: { ...baseHeaders, "Content-Type": "text/javascript; charset=utf-8" },
             path: join(ASSETS_DIR, pathname.slice("/assets/".length)),
+          });
+        }
+        if (pathname === `/assets/${fontAsset}`) {
+          return route.fulfill({
+            status: 200,
+            headers: { ...baseHeaders, "Content-Type": "font/woff2" },
+            path: join(ASSETS_DIR, fontAsset),
           });
         }
         return route.fulfill({

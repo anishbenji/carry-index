@@ -28,6 +28,10 @@ under 40 KB compressed with everything above the fold in the first 14 KB; 1 requ
 2 on image-led pages; 0 KB of web fonts; 0 third-party requests; every page restores from the back/forward
 cache. Budgets are never relaxed to meet a date, and reset only by an explicit, recorded decision.
 
+Changed 2026-11-29 ([ADR-0050](0050-brand-font.md), the owner's decision): two rows of this table. "0 KB of web fonts"
+is now "one self-hosted font file, at most 63 kB". "1 request before LCP on text-led and 2 on image-led pages" is now
+"2 on text-led and 3 on image-led pages, the font being the extra one". Every other row stands.
+
 ## Why
 
 Accepted the recommendation.

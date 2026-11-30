@@ -1,7 +1,15 @@
 import { createHash } from "node:crypto";
 import { brotliCompressSync, constants } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { assembleSite, cataloguePath, documentHtml, listingOnlySelectors, sitePages } from "../build/site.ts";
+import {
+  assembleSite,
+  cataloguePath,
+  documentHtml,
+  listingOnlySelectors,
+  needsNoteExtras,
+  sitePages,
+  withoutNoteExtras,
+} from "../build/site.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -27,21 +35,33 @@ describe("sitePages", () => {
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
     // The listing shows the section's builds; bag pages keep every build (G2).
-    expect(pages[0]?.page).toEqual({ kind: "listing", models: CATALOGUE.listing, drawings: {} });
+    expect(pages[0]?.page).toEqual({
+      kind: "listing",
+      models: CATALOGUE.listing,
+      section: CATALOGUE.section,
+      references: CATALOGUE.references,
+      drawings: {},
+    });
   });
 
   it("hands each bag page its own drawings and the listing all of them", () => {
     const d = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 2 };
     const drawings = { "test-bag-20l": { front: d, side: d } };
     const pages = sitePages(CATALOGUE, drawings);
-    expect(pages[0]?.page).toEqual({ kind: "listing", models: CATALOGUE.listing, drawings });
+    expect(pages[0]?.page).toEqual({
+      kind: "listing",
+      models: CATALOGUE.listing,
+      section: CATALOGUE.section,
+      references: CATALOGUE.references,
+      drawings,
+    });
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
     expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[1], drawing: drawings["test-bag-20l"] });
   });
 
   it("throws when two models share a slug", () => {
     const models = [CATALOGUE.models[0], CATALOGUE.models[0]].filter((m) => m !== undefined);
-    const twice = { models, listing: models };
+    const twice = { ...CATALOGUE, models, listing: models };
     expect(() => sitePages(twice)).toThrow(/example-pack-30l/);
   });
 });
@@ -65,6 +85,71 @@ describe("documentHtml", () => {
   });
 });
 
+describe("the note extras (rules only some fabric notes use)", () => {
+  const EXTRAS =
+    "@supports (--note-extras:1){.glance{display:grid}@media (min-width:1px){.figs{gap:1rem}}.note{margin:0}}";
+
+  it("strips the marked block, nested rules included, and leaves a sheet without one unchanged", () => {
+    expect(withoutNoteExtras(`a{color:red}${EXTRAS}b{margin:0}`)).toBe("a{color:red}b{margin:0}");
+    expect(withoutNoteExtras(`a{color:red}@supports (--note-extras: 1) {.glance{display:grid}}`)).toBe("a{color:red}");
+    expect(withoutNoteExtras("a{color:red}@supports (display:grid){b{margin:0}}")).toBe(
+      "a{color:red}@supports (display:grid){b{margin:0}}",
+    );
+    expect(() => withoutNoteExtras("a{}@supports (--note-extras:1){.glance{display:grid}")).toThrow(/note extras/);
+  });
+
+  it.each([
+    '<dl class="glance"><div></div></dl>',
+    '<blockquote class="note">x</blockquote>',
+    '<div class="figs"><figure></figure></div>',
+    "<figure><img></figure>",
+    "<p>Set <code>x</code></p>",
+    '<p class="lede note wide">x</p>',
+  ])("a page with %s needs them", (body) => {
+    expect(needsNoteExtras(body)).toBe(true);
+  });
+
+  it.each([
+    '<header class="hero"><h1>x</h1></header><table><tr><td class="num">1</td></tr></table>',
+    '<ul class="note-links"><li>x</li></ul>',
+    '<p class="footnote">figures and codes in words</p>',
+    '<nav class="pager"><a class="next">x</a></nav>',
+  ])("a page with %s does not", (body) => {
+    expect(needsNoteExtras(body)).toBe(false);
+  });
+
+  it("gives each page the smaller sheet unless it uses the extras, and lists every sheet used in the policy", () => {
+    const css = `p{margin:0}${EXTRAS}`;
+    const listingCss = `p{margin:0}${EXTRAS}.card{margin:1px}`;
+    const render = (page: StaticPage) =>
+      page.kind === "notFound" ? '<main><dl class="glance"></dl></main>' : `<main>${page.kind}</main>`;
+    const plain = { file: "about.html", title: "t", description: "d", page: { kind: "notFound" } as StaticPage };
+    const pages = [...sitePages(CATALOGUE), plain];
+    const seen = new Map<string, number>();
+    const site = assembleSite({
+      pages,
+      // The 404 page stands in for a fabric note with an at-a-glance box; "about.html" is a second plain page.
+      renderBody: (page) => {
+        const n = (seen.get(page.kind) ?? 0) + 1;
+        seen.set(page.kind, n);
+        return page.kind === "notFound" && n === 2 ? "<main>plain</main>" : render(page);
+      },
+      css,
+      listingCss,
+      headers: HEADERS,
+    });
+    const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1];
+    expect(styleOf("404.html")).toBe(css);
+    expect(styleOf("about.html")).toBe("p{margin:0}");
+    // The listing and bag pages never use the extras: their sheet loses the block too.
+    expect(styleOf("uhmwpe-backpacks.html")).toBe("p{margin:0}.card{margin:1px}");
+    expect(styleOf("bags/test-bag-20l.html")).toBe("p{margin:0}.card{margin:1px}");
+    expect(site.policy).toContain(
+      `style-src ${[hash(css), hash("p{margin:0}"), hash("p{margin:0}.card{margin:1px}")].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join(" ")}`,
+    );
+  });
+});
+
 describe("assembleSite", () => {
   it("writes every page, _redirects and a _headers whose CSP holds the one stylesheet hash shared by all pages", () => {
     const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS });
@@ -81,6 +166,40 @@ describe("assembleSite", () => {
     expect(site.policy).toContain("script-src 'none'");
     expect(site.files.get("_headers")).toContain(`  Content-Security-Policy: ${site.policy}\n`);
     expect(site.files.get("bags/test-bag-20l.html")).toContain("<main>bag</main>");
+  });
+
+  it("preloads the font on every page, at low priority on bag pages, and allows same-origin fonts only when the site has one (ADR-0050)", () => {
+    const options = { pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS };
+    const fontHref = "/assets/archivo-latin-AbCd_9-z.woff2";
+    const site = assembleSite({ ...options, fontHref });
+    const preload = `<link rel="preload" as="font" type="font/woff2" href="${fontHref}" crossorigin>`;
+    // A bag page's sketch is its largest element: the font must not compete with it (ADR-0050, owner 2026-11-29).
+    const lowPreload = `<link rel="preload" as="font" type="font/woff2" href="${fontHref}" crossorigin fetchpriority="low">`;
+    for (const [file, html] of site.files) {
+      if (!file.endsWith(".html")) continue;
+      const bag = file.startsWith("bags/");
+      expect(html.split(bag ? lowPreload : preload), file).toHaveLength(2);
+      expect(html.split('rel="preload"'), file).toHaveLength(2);
+    }
+    expect(site.policy).toContain("; font-src 'self';");
+    expect(site.files.get("_headers")).toContain(`  Content-Security-Policy: ${site.policy}\n`);
+
+    const without = assembleSite(options);
+    expect(without.policy).not.toContain("font-src");
+    expect(without.files.get("404.html")).not.toContain("preload");
+  });
+
+  it.each([
+    "https://fonts.example.com/a.woff2",
+    "//fonts.example.com/assets/a-AbCd_9-z.woff2",
+    "/assets/archivo.woff2",
+    "/assets/archivo-AbCd_9-z.ttf",
+    "/fonts/archivo-AbCd_9-z.woff2",
+    '/assets/a-AbCd_9-z.woff2" onload="x',
+  ])("refuses a font that is not a hashed same-origin /assets/*.woff2 file: %s", (fontHref) => {
+    expect(() =>
+      assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS, fontHref }),
+    ).toThrow(/fontHref/);
   });
 
   it("ships the extra files as given and refuses one that would overwrite a page", () => {

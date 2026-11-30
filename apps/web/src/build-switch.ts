@@ -1,0 +1,42 @@
+/**
+ * The listing cards' build switch rules, written at build time for every build a model may have: the schema allows a
+ * model up to `MAX_BUILDS` builds (`publicCatalogueSchema`, `builds: …max(20)`; a test reads the schema to keep the two
+ * equal). A card marks each build's price, maker link, dimension labels or rules and pane with `data-bp` (1 first);
+ * the first build shows by default, and the checked radio (`.bsw input[value="<n>"]`) shows build n instead, through
+ * `:has()`.
+ * The build appends these rules to the listing stylesheet (`listingStylesheet`), so they are inlined and hashed with it.
+ */
+
+export const MAX_BUILDS = 20;
+
+/**
+ * The element kinds that carry `data-bp`, and how each one displays when its build is chosen. A drawing's height rule
+ * (`.dh`, a span) keeps its flex layout: `.dh[data-bp]` outranks `span[data-bp]`. A width or depth rule (`.dw`) needs
+ * no rule of its own: a flex item, it shows as a block whatever its display.
+ */
+const PARTS = [
+  { selector: ".buy", display: "flex" },
+  { selector: ".bp", display: "block" },
+  { selector: "span", display: "inline" },
+  { selector: ".dh", display: "flex" },
+] as const;
+
+export function buildSwitchCss(max: number = MAX_BUILDS): string {
+  const hide = `.card [data-bp]:not([data-bp="1"]),\n.card:has(.bsw input:not([value="1"]):checked) [data-bp="1"] {\n  display: none;\n}`;
+  const shows = PARTS.map((part) => {
+    const selectors = [];
+    for (let n = 2; n <= max; n++) {
+      selectors.push(`.card:has(.bsw input[value="${n}"]:checked) ${part.selector}[data-bp="${n}"]`);
+    }
+    return `${selectors.join(",\n")} {\n  display: ${part.display};\n}`;
+  });
+  // When a browser lacks `:has()`, the hiding selector above is dropped so every build shows; keep at most one
+  // absolutely positioned height rule visible so rotated labels never overlap (35 r19 Claude, P3).
+  const noHas = `@supports not selector(:has(*)) {\n  .dh[data-bp] ~ .dh[data-bp] {\n    display: none;\n  }\n}`;
+  return `${[hide, ...shows, noHas].join("\n")}\n`;
+}
+
+/** The listing and bag pages' stylesheet as inlined: the processed `src/listing.css` and the build switch rules. */
+export function listingStylesheet(css: string): string {
+  return `${css}\n${buildSwitchCss()}`;
+}

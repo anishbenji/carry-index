@@ -17,12 +17,16 @@ Challenge calls ECOPAK the only durable, waterproof fabric made from 100% recycl
 
 There are two builds. EPX has a woven backer on the inside:
 
+!figure ecopak-1 | Exploded view of an ECOPAK EPX laminate | EPX · woven backer | Not to scale
+
 1. **Face fabric** Recycled polyester, 70d to 600d, with a C0 (fluorocarbon-free) DWR. [^3]
 2. **CrossPly** Blue recycled-polyester yarns at 45°, in a diamond pattern about 17 mm across. [^3][^9]
 3. **Film** Recycled polyester film; Challenge calls ECOPAK 100% recycled fibre and film. [^6]
 4. **Backer** 70d recycled-polyester ripstop. [^3]
 
 EPLX drops the backer and leaves the film bare on the inside:
+
+!figure ecopak-2 | Exploded view of an ECOPAK EPLX laminate | EPLX · film inside | Not to scale
 
 1. **Face fabric** Recycled polyester, 200d to 1680d ballistic. [^4]
 2. **CrossPly** The same 45° CrossPly: blue on most styles, black on the re/cor™ one. [^4]

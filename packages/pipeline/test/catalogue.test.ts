@@ -94,8 +94,10 @@ describe("fabricOf", () => {
     expect(fabricOf("a", { family: "polyester" })).toBe("polyester");
   });
 
-  it("throws naming the material when it maps to no listed fabric", () => {
-    expect(() => fabricOf("test-grid", { family: "Grid", fibre: "recycled nylon with a grid" })).toThrow(/test-grid/);
+  it("throws naming the material by its key's length when it maps to no listed fabric (35 r14, P1)", () => {
+    const run = () => fabricOf("test-grid", { family: "Grid", fibre: "recycled nylon with a grid" });
+    expect(run).toThrow("material (a key of 9 characters) maps to no listed fabric");
+    expect(run).not.toThrow(/test-grid/);
   });
 });
 
@@ -156,25 +158,59 @@ describe("catalogueFrom", () => {
 
   it("throws when a build's shell fabrics map to different fabrics", () => {
     const mixed = SECOND.replace("[test-uhmwpe-b]", "[test-uhmwpe-b, test-nylon]");
-    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(mixed) })).toThrow(/test-nylon/);
+    // 35 r10: the field, not the material ids.
+    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(mixed) })).toThrow(
+      /another-bag-20l: fabric\.shell: its materials map to more than one fabric/,
+    );
   });
 
   it("throws on a maker or fabric the catalogue does not list", () => {
     const badBrand = SECOND.replace("brand: second-maker", "brand: nobody");
-    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badBrand) })).toThrow(/nobody/);
+    // 35 r10: the field, not the value.
+    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badBrand) })).toThrow(
+      /model\.brand: not in data\/brands\.yaml/,
+    );
     const badFabric = SECOND.replace("[test-uhmwpe-b]", "[test-unknown]");
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badFabric) })).toThrow(
-      /test-unknown/,
+      /fabric\.shell: not in data\/materials\.yaml/,
     );
   });
 
   it("throws on a model slug that is not lowercase kebab-case, or used twice", () => {
     const badSlug = SECOND.replace("id: another-bag-20l\n  brand", "id: ../another\n  brand");
-    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badSlug) })).toThrow(/slug/);
+    // 35 r10: the id is checked when the file is parsed, and reported by field and code.
+    expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badSlug) })).toThrow(
+      /model\.id: invalid_format/,
+    );
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(SECOND, SECOND) })).toThrow(
       /another-bag-20l.*twice/,
     );
   });
+
+  it("throws on two builds in one file with the same id, a comparison row included, naming only the file (35 r15, P2)", () => {
+    const twin = MODEL.replace("- id: example-pack-30l-nylon\n", "- id: example-pack-30l-light\n");
+    const listedTwin = MODEL.replace("- id: example-pack-30l-heavy\n", "- id: example-pack-30l-light\n");
+    for (const text of [twin, listedTwin]) {
+      let caught: unknown;
+      try {
+        catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(text) });
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error | undefined)?.name).toBe("InputError");
+      expect((caught as Error).message).toBe("data/bags/x/model-0.yaml: duplicate build id");
+    }
+  });
+
+  it.each(["comparsion", "draft"])(
+    "throws on a build record of %s rather than list it, naming the file and field (35 r18, P2)",
+    (record) => {
+      const text = MODEL.replace("record: comparison", `record: ${record}`);
+      expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(text) })).toThrow(
+        /data\/bags\/x\/model-0\.yaml.*variants\.2\.record/,
+      );
+    },
+  );
 
   it("throws on a model with no listed build", () => {
     const onlyComparison = SECOND.replace(

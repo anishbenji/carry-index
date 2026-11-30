@@ -6,9 +6,15 @@
  * `-` lists and `1.` lists (one line per item, lazy continuation lines joined), pipe tables (a header row, an
  * alignment row, then rows with as many cells) and block quotes (`> ` lines, one paragraph). Inline: links, code
  * spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]`, adjacent ones grouped) and backslash escapes of
- * ASCII punctuation. Links may be `https:` or relative only. Anything else (fenced or indented code, raw HTML,
- * images, thematic breaks, nested quotes, `*` and `+` lists) throws, so the build stops instead of shipping a
- * construct shown wrongly.
+ * ASCII punctuation. Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
+ * HTML, images, thematic breaks, nested quotes, `*` and `+` lists) throws, so the build stops instead of shipping a
+ * construct shown wrongly. A message names the line and the kind of problem, and a rejected token only by its length,
+ * never the text itself (35 r12, P1): the build log is public. Parsing a line is linear in its length (35 r12, P2).
+ *
+ * One more block, the figure: `!figure <name> | <alternative text> | <caption>`, with an optional `| <note>` (such
+ * as "Not to scale"), one per line. `<name>` is a file's base name in `content/materials/figures/` (`dcf-1` for
+ * `dcf-1.svg`), never a path or URL; the build checks the file exists (`build/notes.ts`). Consecutive figure lines
+ * form one row. The text fields are plain text, shown as written. There is no general image syntax.
  */
 
 export type Inline =
@@ -25,7 +31,29 @@ export type Block =
   | { kind: "paragraph"; content: Inline[] }
   | { kind: "list"; ordered: boolean; start: number; items: Inline[][] }
   | { kind: "table"; align: ("left" | "right")[]; head: Inline[][]; rows: Inline[][][] }
-  | { kind: "quote"; content: Inline[] };
+  | { kind: "quote"; content: Inline[] }
+  | { kind: "figures"; items: Figure[] };
+
+/** One figure from a `!figure` line. */
+export interface Figure {
+  /** The line it is on, for the build's errors. */
+  line: number;
+  /** The file's base name in `content/materials/figures/`, without `.svg`. */
+  name: string;
+  alt: string;
+  caption: string;
+  note?: string;
+  /** Where the site serves the file and its size, set by the build once it has read the file. */
+  image?: FigureImage;
+}
+
+export interface FigureImage {
+  src: string;
+  width: number;
+  height: number;
+  /** Whether it may be on the first screen, so loads at once rather than lazily. */
+  eager: boolean;
+}
 
 const HEADING = /^(#{1,6}) +(.+?)\s*$/;
 const BULLET = /^- +(.*)$/;
@@ -36,6 +64,33 @@ const HEADING_ID = /^(.*?)\s+\{#([^}]*)\}$/;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const QUOTE = /^> ?(.*)$/;
 const ALIGN_CELL = /^:?-{3,}(:?)$/;
+/** A line that means to be a figure; it must then match `FIGURE` exactly. */
+const FIGURE_LIKE = /^!figure/i;
+const FIGURE = /^!figure(?: (.*))?$/;
+const FIGURE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** A rejected token's length, the one thing a message says about it. */
+const characters = (text: string): string => (text.length === 1 ? "1 character" : `${text.length} characters`);
+
+function figure(rest: string, line: number): Figure {
+  const where = `line ${line}`;
+  const fields = rest.split("|").map((field) => field.trim());
+  const [name = "", alt = "", caption, note] = fields;
+  if (fields.length < 3 || fields.length > 4 || caption === undefined) {
+    throw new Error(
+      `markdown ${where}: a figure is "!figure name | alternative text | caption", with an optional "| note"`,
+    );
+  }
+  if (!FIGURE_NAME.test(name)) {
+    throw new Error(
+      `markdown ${where}: a figure name of ${characters(name)} is not a base name in content/materials/figures/ (no path, URL or extension)`,
+    );
+  }
+  if (alt === "") throw new Error(`markdown ${where}: figure ${name} has no alternative text`);
+  if (caption === "") throw new Error(`markdown ${where}: figure ${name} has no caption`);
+  if (note === "") throw new Error(`markdown ${where}: figure ${name} has an empty note`);
+  return note === undefined ? { line, name, alt, caption } : { line, name, alt, caption, note };
+}
 
 /** The cells of a `| a | b |` row, split on unescaped pipes; the escapes stay for `parseInline`. */
 function cells(line: string, where: string): string[] {
@@ -58,22 +113,46 @@ function cells(line: string, where: string): string[] {
   return out;
 }
 
+/** `parseInline`, with a problem reported at `line` of the Markdown source. */
+function inlineAt(text: string, line: number): Inline[] {
+  try {
+    return parseInline(text);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(message.replace(/^markdown: /, `markdown line ${line}: `));
+  }
+}
+
 export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = [];
-  let paragraph: string[] = [];
-  let list: { ordered: boolean; start: number; items: string[] } | undefined;
-  let table: { align: ("left" | "right")[]; head: string[]; rows: string[][] } | undefined;
-  let quote: string[] = [];
+  /** A block's text, by the line it starts on (a list item's, a table row's, a paragraph's or a quote's first). */
+  type Text = { text: string; line: number };
+  let paragraph: Text[] = [];
+  let list: { ordered: boolean; start: number; items: Text[] } | undefined;
+  let table: { align: ("left" | "right")[]; head: string[]; headLine: number; rows: Text[][] } | undefined;
+  let quote: Text[] = [];
+  let figures: Figure[] = [];
+  const joined = (parts: Text[]): Inline[] => inlineAt(parts.map((part) => part.text).join(" "), parts[0]?.line ?? 0);
 
   const flush = () => {
-    if (paragraph.length > 0) blocks.push({ kind: "paragraph", content: parseInline(paragraph.join(" ")) });
-    if (list) blocks.push({ ...list, kind: "list", items: list.items.map(parseInline) });
-    if (table) {
-      const { align, head, rows } = table;
-      blocks.push({ kind: "table", align, head: head.map(parseInline), rows: rows.map((r) => r.map(parseInline)) });
+    if (paragraph.length > 0) blocks.push({ kind: "paragraph", content: joined(paragraph) });
+    if (list) {
+      const { ordered, start, items } = list;
+      blocks.push({ kind: "list", ordered, start, items: items.map((item) => inlineAt(item.text, item.line)) });
     }
-    if (quote.length > 0) blocks.push({ kind: "quote", content: parseInline(quote.join(" ")) });
+    if (table) {
+      const { align, head, headLine, rows } = table;
+      blocks.push({
+        kind: "table",
+        align,
+        head: head.map((cell) => inlineAt(cell, headLine)),
+        rows: rows.map((row) => row.map((cell) => inlineAt(cell.text, cell.line))),
+      });
+    }
+    if (quote.length > 0) blocks.push({ kind: "quote", content: joined(quote) });
+    if (figures.length > 0) blocks.push({ kind: "figures", items: figures });
     paragraph = [];
+    figures = [];
     list = undefined;
     table = undefined;
     quote = [];
@@ -82,7 +161,8 @@ export function parseMarkdown(source: string): Block[] {
   const lines = source.split(/\r\n?|\n/);
   for (let index = 0; index < lines.length; index++) {
     const line = (lines[index] ?? "").replace(/\s+$/, "");
-    const where = `line ${index + 1}`;
+    const at = index + 1;
+    const where = `line ${at}`;
     if (line === "") {
       flush();
       continue;
@@ -94,10 +174,10 @@ export function parseMarkdown(source: string): Block[] {
       const anchored = HEADING_ID.exec(heading[2]);
       if (anchored) {
         const id = anchored[2] ?? "";
-        if (!ID.test(id)) throw new Error(`markdown ${where}: heading id ${JSON.stringify(id)} is not kebab-case`);
-        blocks.push({ kind: "heading", level, id, content: parseInline(anchored[1] ?? "") });
+        if (!ID.test(id)) throw new Error(`markdown ${where}: a heading id of ${characters(id)} is not kebab-case`);
+        blocks.push({ kind: "heading", level, id, content: inlineAt(anchored[1] ?? "", at) });
       } else {
-        blocks.push({ kind: "heading", level, content: parseInline(heading[2]) });
+        blocks.push({ kind: "heading", level, content: inlineAt(heading[2], at) });
       }
       continue;
     }
@@ -107,9 +187,18 @@ export function parseMarkdown(source: string): Block[] {
       if (row.length !== table.head.length) {
         throw new Error(`markdown ${where}: table row has ${row.length} cells, expected ${table.head.length}`);
       }
-      table.rows.push(row);
+      table.rows.push(row.map((text) => ({ text, line: at })));
       continue;
     }
+    if (FIGURE_LIKE.test(line)) {
+      const match = FIGURE.exec(line);
+      if (!match) throw new Error(`markdown ${where}: unsupported construct`);
+      if (figures.length === 0) flush();
+      figures.push(figure(match[1] ?? "", index + 1));
+      continue;
+    }
+    // Any other line ends a row of figures.
+    if (figures.length > 0) flush();
     if (line.startsWith("|") && paragraph.length === 0 && !list && quote.length === 0) {
       const head = cells(line, where);
       const next = (lines[index + 1] ?? "").trim();
@@ -120,14 +209,14 @@ export function parseMarkdown(source: string): Block[] {
       if (align.length !== head.length || align.some((a) => a === null)) {
         throw new Error(`markdown ${where}: a table needs an alignment row with one cell per column`);
       }
-      table = { align: align.map((a) => (a?.[1] === ":" ? "right" : "left")), head, rows: [] };
+      table = { align: align.map((a) => (a?.[1] === ":" ? "right" : "left")), head, headLine: at, rows: [] };
       index++;
       continue;
     }
     const quoted = line.startsWith(">>") ? null : QUOTE.exec(line);
     if (quoted) {
       if (paragraph.length > 0 || list) flush();
-      quote.push((quoted[1] ?? "").trim());
+      quote.push({ text: (quoted[1] ?? "").trim(), line: at });
       continue;
     }
     if (quote.length > 0) throw new Error(`markdown ${where}: a block quote ends at a blank line`);
@@ -146,16 +235,16 @@ export function parseMarkdown(source: string): Block[] {
       } else if (ordered && number !== list.start + list.items.length) {
         throw new Error(`markdown ${where}: list number ${number}, expected ${list.start + list.items.length}`);
       }
-      list.items.push(text);
+      list.items.push({ text, line: at });
       continue;
     }
-    if (UNSUPPORTED.test(line)) throw new Error(`markdown ${where}: unsupported construct: ${line.slice(0, 40)}`);
-    if (list) {
+    if (UNSUPPORTED.test(line)) throw new Error(`markdown ${where}: unsupported construct`);
+    const item = list?.items[list.items.length - 1];
+    if (item) {
       // A lazy continuation: the line belongs to the list item above it.
-      const last = list.items.length - 1;
-      list.items[last] = `${list.items[last]} ${line.trim()}`;
+      item.text = `${item.text} ${line.trim()}`;
     } else {
-      paragraph.push(line.trim());
+      paragraph.push({ text: line.trim(), line: at });
     }
   }
   flush();
@@ -174,18 +263,83 @@ function unsafeInUrl(c: string): boolean {
 const RELATIVE_BASE = "https://relative.invalid";
 
 /**
- * `https:` with a host, or relative and resolving on the page's own origin. A target holding a character
- * `unsafeInUrl` names is refused before either check.
+ * The query parameters an external link in the notes may keep, per host, with the form each value must have (a
+ * regular-expression source): only what the committed research notes cite (29 Nov 2026). The site's own copy of the
+ * rule in `packages/schema/src/public-url.ts`, which `apps/web` may not import (it imports types only).
+ */
+export const NOTE_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },
+  "cdn.shopify.com": { v: "[0-9]{1,12}" },
+  "www.hyosungtextile.com": { type: "nylon" },
+  "www.gearpatrol.com": { p: "[0-9]{1,12}" },
+  "www.carryology.com": { p: "[0-9]{1,12}" },
+  "www.heddels.com": { p: "[0-9]{1,12}" },
+  "www.testextextile.com": { p: "[0-9]{1,12}" },
+  "www.pointseast.com": { p: "[0-9]{1,12}" },
+};
+
+/** Other names for a listed host, in lower case: YouTube's bare and mobile hosts share its entry. */
+const NOTE_HOST_ALIASES: Readonly<Record<string, string>> = {
+  "youtube.com": "www.youtube.com",
+  "m.youtube.com": "www.youtube.com",
+};
+
+const DOMAIN_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+/** Names that never reach the public internet. */
+const PRIVATE_SUFFIXES = ["localhost", "invalid", "local", "internal", "home.arpa"];
+/**
+ * Preview hosts, with every subdomain (35 r15, P1): a Shopify visitor-preview link carries its preview token in the
+ * host name. The site's own copy of `PREVIEW_HOST_SUFFIXES` in `packages/schema/src/public-url.ts`.
+ */
+const PREVIEW_SUFFIXES = ["shopifypreview.com"];
+
+/**
+ * A public domain name in lower case: two or more ASCII labels, the last not numeric (so no IPv4 literal), and not
+ * a local or reserved-private name or a preview host.
+ */
+function publicHost(host: string): boolean {
+  const labels = host.split(".");
+  const top = labels[labels.length - 1] ?? "";
+  return (
+    labels.length >= 2 &&
+    labels.every((label) => DOMAIN_LABEL.test(label)) &&
+    !/^[0-9]+$/.test(top) &&
+    ![...PRIVATE_SUFFIXES, ...PREVIEW_SUFFIXES].some((suffix) => host === suffix || host.endsWith(`.${suffix}`))
+  );
+}
+
+/** Whether `query` (after the `?`) is exactly the host's one listed parameter, in its exact case and form. */
+function listedQuery(host: string, query: string): boolean {
+  const params = NOTE_QUERY_PARAMS[NOTE_HOST_ALIASES[host] ?? host] ?? {};
+  const eq = query.indexOf("=");
+  const name = query.slice(0, eq);
+  if (eq <= 0 || !Object.hasOwn(params, name)) return false;
+  return new RegExp(`^(?:${params[name]})$`).test(query.slice(eq + 1));
+}
+
+/**
+ * The public URL rule for a link (35 r12, P1). External: `https://`, a public domain name written in ASCII (any
+ * case), no credentials, no port, no fragment, and no query unless it is the host's one `NOTE_QUERY_PARAMS` entry.
+ * Same-site: relative, resolving on the page's own origin, a path with an optional `#anchor` and no query. A target
+ * holding a character `unsafeInUrl` names is refused before either check.
  */
 function allowedHref(href: string): boolean {
   if (href === "" || [...href].some(unsafeInUrl)) return false;
   try {
     if (href.startsWith("https://")) {
+      const rest = href.slice("https://".length);
+      const authority = rest.split(/[/?#]/, 1)[0] ?? "";
+      if (authority === "" || /[@:[\]%]/.test(authority) || href.includes("#")) return false;
       const url = new URL(href);
-      return /^https:\/\/[^/?#]/.test(href) && url.protocol === "https:" && url.hostname !== "";
+      const host = url.hostname;
+      if (url.protocol !== "https:" || url.username !== "" || url.password !== "" || url.port !== "") return false;
+      if (url.hash !== "" || authority.toLowerCase() !== host || !publicHost(host)) return false;
+      const mark = href.indexOf("?");
+      return mark === -1 ? url.search === "" : listedQuery(host, href.slice(mark + 1));
     }
-    if (href.startsWith("//") || /^[^/?#]*:/.test(href)) return false;
-    return new URL(href, RELATIVE_BASE).origin === RELATIVE_BASE;
+    if (href.startsWith("//") || /^[^/?#]*:/.test(href) || href.includes("?")) return false;
+    const url = new URL(href, RELATIVE_BASE);
+    return url.origin === RELATIVE_BASE && url.search === "";
   } catch {
     return false;
   }
@@ -215,6 +369,25 @@ function unescaped(text: string, token: string, from: number): number {
   return -1;
 }
 
+/**
+ * `find` (the first match at or after a position, or -1) with its last answer remembered: asked for a position at or
+ * past the last one asked and not past the match found then, the answer is the same. `parseInline` asks in
+ * increasing order, so each search scans the text once in all, however many openers never close (35 r12, P2).
+ */
+function remembered(find: (from: number) => number): (from: number) => number {
+  let asked = Number.POSITIVE_INFINITY;
+  let found = -1;
+  return (from) => {
+    if (from >= asked && (found === -1 || from <= found)) return found;
+    asked = from;
+    found = find(from);
+    return found;
+  };
+}
+
+/** A run of adjacent source references starts with one of these, read in place (`lastIndex`), never on a copy. */
+const SOURCE_REF = /\[\^([1-9]\d{0,3})\]/y;
+
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
   let plain = "";
@@ -222,6 +395,20 @@ export function parseInline(text: string): Inline[] {
     if (plain !== "") out.push({ kind: "text", text: plain });
     plain = "";
   };
+  const linkClose = remembered((from) => unescaped(text, "](", from));
+  const nextBracket = remembered((from) => {
+    for (let k = from; k < text.length; k++) if (text[k] === "[" || text[k] === "]") return k;
+    return -1;
+  });
+  const codeClose = remembered((from) => unescaped(text, "`", from));
+  const strongClose = remembered((from) => unescaped(text, "**", from));
+  const starClose = remembered((from) => unescaped(text, "*", from));
+  // `_` closes only at a word end, so snake_case stays text.
+  const underscoreClose = remembered((from) => {
+    let end = unescaped(text, "_", from);
+    while (end !== -1 && isWordChar(text[end + 1])) end = unescaped(text, "_", end + 1);
+    return end;
+  });
   let i = 0;
   while (i < text.length) {
     const c = text[i];
@@ -234,8 +421,9 @@ export function parseInline(text: string): Inline[] {
       const numbers: number[] = [];
       let at = i;
       while (text[at] === "[" && text[at + 1] === "^") {
-        const ref = /^\[\^([1-9]\d{0,3})\]/.exec(text.slice(at));
-        if (!ref) throw new Error(`markdown: source reference is not a positive number: "${text.slice(at, at + 12)}"`);
+        SOURCE_REF.lastIndex = at;
+        const ref = SOURCE_REF.exec(text);
+        if (!ref) throw new Error("markdown: a source reference is not a positive number");
         numbers.push(Number(ref[1]));
         at += ref[0].length;
       }
@@ -244,25 +432,29 @@ export function parseInline(text: string): Inline[] {
       i = at;
       continue;
     }
-    if (c === "!" && text[i + 1] === "[")
-      throw new Error(`markdown: unsupported construct: image at "${text.slice(i, i + 30)}"`);
+    if (c === "!" && text[i + 1] === "[") throw new Error("markdown: unsupported construct: an image");
     if (c === "[") {
-      const close = unescaped(text, "](", i);
-      const label = close === -1 ? "" : text.slice(i + 1, close);
-      if (close !== -1 && !label.includes("[") && !label.includes("]")) {
+      const close = linkClose(i);
+      const bracket = nextBracket(i + 1);
+      if (close !== -1 && (bracket === -1 || bracket >= close)) {
         const end = closingParen(text, close + 1);
-        const href = end === -1 ? "" : text.slice(close + 2, end - 1);
-        if (end === -1 || !allowedHref(href)) {
-          throw new Error(`markdown: link target not allowed or not closed: "${text.slice(i, i + 60)}"`);
+        if (end === -1) {
+          throw new Error(
+            "markdown: a link target is not closed, or holds whitespace, a backslash or a control character",
+          );
+        }
+        const href = text.slice(close + 2, end - 1);
+        if (!allowedHref(href)) {
+          throw new Error(`markdown: a link target of ${characters(href)} does not follow the public URL rule`);
         }
         pushText();
-        out.push({ kind: "link", href, content: parseInline(label) });
+        out.push({ kind: "link", href, content: parseInline(text.slice(i + 1, close)) });
         i = end;
         continue;
       }
     }
     if (c === "`") {
-      const end = unescaped(text, "`", i + 1);
+      const end = codeClose(i + 1);
       if (end > i + 1) {
         pushText();
         out.push({ kind: "code", text: text.slice(i + 1, end) });
@@ -271,7 +463,7 @@ export function parseInline(text: string): Inline[] {
       }
     }
     if (c === "*" && text[i + 1] === "*") {
-      const end = unescaped(text, "**", i + 2);
+      const end = strongClose(i + 2);
       if (end > i + 2 && text[i + 2] !== " " && text[end - 1] !== " ") {
         pushText();
         out.push({ kind: "strong", content: parseInline(text.slice(i + 2, end)) });
@@ -280,11 +472,10 @@ export function parseInline(text: string): Inline[] {
       }
     }
     if ((c === "*" || c === "_") && text[i + 1] !== c && text[i + 1] !== " " && text[i + 1] !== undefined) {
-      // `_` opens only at a word start and closes only at a word end, so snake_case stays text.
+      // `_` opens only at a word start.
       const opens = c === "*" || !isWordChar(text[i - 1]);
-      let end = unescaped(text, c, i + 1);
-      while (end !== -1 && c === "_" && isWordChar(text[end + 1])) end = unescaped(text, c, end + 1);
-      if (opens && end > i + 1 && text[end - 1] !== " ") {
+      const end = !opens ? -1 : c === "*" ? starClose(i + 1) : underscoreClose(i + 1);
+      if (end > i + 1 && text[end - 1] !== " ") {
         pushText();
         out.push({ kind: "em", content: parseInline(text.slice(i + 1, end)) });
         i = end + 1;

@@ -202,7 +202,8 @@ test("the chart has a variant bar behind the dots and no inline style", async ({
   expect(await svg.locator("[style]").count()).toBe(0);
   const order = await svg.evaluate((el) => [...el.children].map((child) => child.getAttribute("class") ?? ""));
   const firstDot = order.findIndex((c) => c.split(" ").includes("dot"));
-  const bars = order.flatMap((c, i) => (c === "vbar" ? [i] : []));
+  // A bar carries its model's build class too (`vbar c-<class>`), so bars are found by their class token.
+  const bars = order.flatMap((c, i) => (c.split(" ").includes("vbar") ? [i] : []));
   // The listing has models with builds of different weights at one volume, so a bar must be there to check.
   expect(bars.length).toBeGreaterThan(0);
   expect(firstDot).toBeGreaterThan(-1);
@@ -213,11 +214,16 @@ test("the chart draws one dot per point of each model: no small dot over another
   page,
 }) => {
   await page.goto(LISTING);
-  const dots = await page.locator(".chart circle.dot").evaluateAll((circles) =>
-    circles.map((d) => ({
-      model: d.getAttribute("data-m"),
-      centre: `${d.getAttribute("cx")},${d.getAttribute("cy")}`,
-    })),
+  // Dots are circles, and squares for ultralight models (feat/31); a square's centre is its corner plus half its side.
+  const dots = await page.locator(".chart .dot").evaluateAll((marks) =>
+    marks.map((d) => {
+      const at = (name: string) => Number(d.getAttribute(name));
+      const centre =
+        d.tagName.toLowerCase() === "rect"
+          ? [at("x") + at("width") / 2, at("y") + at("height") / 2]
+          : [at("cx"), at("cy")];
+      return { model: d.getAttribute("data-m"), centre: centre.map((v) => Math.round(v * 10) / 10).join(",") };
+    }),
   );
   expect(dots.length).toBeGreaterThan(0);
   // Every dot names its model; two models may share a point, one model's dots never do.

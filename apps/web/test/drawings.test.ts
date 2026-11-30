@@ -1,7 +1,139 @@
 // @vitest-environment node
+import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cleanDrawing, loadDrawings, viewBoxSize } from "../build/drawings.ts";
-import { DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
+import {
+  cleanDrawing,
+  cleanFigure,
+  compactDrawing,
+  isAllowListedName,
+  loadDrawings,
+  MAX_DRAWING_BYTES,
+  readSvgFile,
+  relativePathData,
+  viewBoxSize,
+} from "../build/drawings.ts";
+import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../src/drawings.ts";
+
+const REPO = new URL("../../../", import.meta.url).pathname;
+
+/** The catalogue's name for each view the build loads (`iso` is the three-quarter view). */
+const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
+
+/**
+ * An approved drawing list for every mapped model, as the catalogue export gives it: every view whose file is in
+ * `repo`, unless `refuse` names it (`<slug> <view>`).
+ */
+function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
+  return Object.entries(DRAWINGS).map(([slug, code]) => ({
+    slug,
+    drawings: (["front", "side", "back", "iso"] as const)
+      .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${slug} ${view}`))
+      .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })),
+  }));
+}
+
+/** The drawing sets mapped when compaction was added (29 Nov 2026): each must shrink by more than 30 %. */
+const COMPACTED_TODAY = new Set([
+  "cicada",
+  "cpp2",
+  "ct15l",
+  "ct15p",
+  "ct21l",
+  "ct21p",
+  "ctb26",
+  "dfly",
+  "edx",
+  "slite",
+  "tp4",
+  "wlh30",
+]);
+
+/**
+ * The absolute points of SVG path data, one entry per command with its letter upper-cased: M, L and Q in absolute
+ * or relative form (implicit repeats included), and Z, which returns to the subpath's start. Kept separate from the
+ * build's converter so the two cannot share a mistake.
+ */
+function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
+  const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
+  const out: Array<{ cmd: string; pts: number[] }> = [];
+  let x = 0;
+  let y = 0;
+  let startX = 0;
+  let startY = 0;
+  let cmd = "";
+  let i = 0;
+  while (i < tokens.length) {
+    const token = tokens[i] ?? "";
+    if (/[A-Za-z]/.test(token)) {
+      cmd = token;
+      i++;
+      if (cmd === "Z" || cmd === "z") {
+        out.push({ cmd: "Z", pts: [] });
+        x = startX;
+        y = startY;
+        continue;
+      }
+    } else if (cmd === "M") cmd = "L";
+    else if (cmd === "m") cmd = "l";
+    const rel = cmd === cmd.toLowerCase();
+    const count = cmd.toUpperCase() === "Q" ? 4 : 2;
+    const args = tokens.slice(i, i + count).map(Number);
+    i += count;
+    const pts = args.map((v, k) => (rel ? v + (k % 2 === 0 ? x : y) : v));
+    out.push({ cmd: cmd.toUpperCase(), pts });
+    x = pts[count - 2] ?? x;
+    y = pts[count - 1] ?? y;
+    if (cmd === "M" || cmd === "m") {
+      startX = x;
+      startY = y;
+    }
+  }
+  return out;
+}
+
+const pathData = (svg: string): string[] => [...svg.matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map((m) => m[1] ?? "");
+
+/** Every committed sketch file (the build ships the mapped front and side views; the allow-list must take all 61). */
+function committedSketches(): string[] {
+  const out: string[] = [];
+  for (const set of readdirSync(`${REPO}drawings`, { withFileTypes: true })) {
+    if (!set.isDirectory()) continue;
+    const dir = `drawings/${set.name}/sketch`;
+    if (!existsSync(`${REPO}${dir}`)) continue;
+    for (const name of readdirSync(`${REPO}${dir}`)) if (name.endsWith(".svg")) out.push(`${dir}/${name}`);
+  }
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/** Asserts that each drawing stops the build, with the reason matching its pattern. */
+function expectRefused(cases: Array<[svg: string, reason: RegExp]>): void {
+  for (const [svg, reason] of cases) {
+    let message = "";
+    try {
+      cleanDrawing(svg);
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message, svg).toMatch(/^not a plain drawing: /);
+    expect(message, svg).toMatch(reason);
+  }
+}
+
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A refused element: by name when the name is on an allow-list, else by its length only (35 r10). */
+const ELEMENT = (name: string) =>
+  isAllowListedName("element", name)
+    ? new RegExp(`element <${escapeRe(name)}> is not allowed`)
+    : new RegExp(`an element not on the allow-list \\(a name of ${name.length} characters\\) is not allowed`);
+/** A refused attribute: by name when it is on an allow-list for any element, else by its length only (35 r10). */
+const ATTRIBUTE = (name: string, on: string) =>
+  isAllowListedName("attribute", name)
+    ? new RegExp(`attribute ${escapeRe(name)} is not allowed on <${on}>`)
+    : new RegExp(
+        `an attribute not on the allow-list \\(a name of ${name.length} characters\\) is not allowed on <${on}>`,
+      );
+const REFERENCE = /character or entity reference/;
 
 describe("cleanDrawing", () => {
   it("drops the metadata element and its namespace, keeping the drawing", () => {
@@ -13,22 +145,344 @@ describe("cleanDrawing", () => {
     );
   });
 
-  it("keeps a reference within the drawing itself, such as a pattern fill", () => {
-    const svg = '<svg viewBox="0 0 1 1"><pattern id="p"/><use href="#p"/><rect fill="url(#p)"/></svg>';
+  it("takes all 61 committed sketches, changing nothing but the stripped metadata and its namespace", () => {
+    const files = committedSketches();
+    expect(files).toHaveLength(61);
+    for (const file of files) {
+      const raw = readFileSync(`${REPO}${file}`, "utf8");
+      const stripped = raw.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
+      expect(cleanDrawing(raw), file).toBe(stripped);
+    }
+  });
+
+  it("keeps a reference within the drawing itself, as a literal #id", () => {
+    const svg =
+      '<svg viewBox="0 0 1 1"><defs><pattern id="p" width="1" height="1"/><pattern id="q" href="#p"/>' +
+      '<mask id="m"/></defs><g mask="url(#m)"><rect fill="url(#p)"/></g></svg>';
     expect(cleanDrawing(svg)).toBe(svg);
   });
 
-  it("refuses anything that is not a plain drawing: a script, an event handler, embedded or linked content", () => {
-    for (const bad of [
-      "<p>not svg</p>",
-      '<svg viewBox="0 0 1 1"><script>x()</script></svg>',
-      '<svg viewBox="0 0 1 1" onload="x()"></svg>',
-      '<svg viewBox="0 0 1 1"><foreignObject></foreignObject></svg>',
-      '<svg viewBox="0 0 1 1"><image href="https://example.com/a.png"/></svg>',
-      '<svg viewBox="0 0 1 1"><use href="other.svg#a"/></svg>',
-      '<svg viewBox="0 0 1 1"><rect style="fill:url(other.svg#p)"/></svg>',
+  it("refuses an element outside the allow-list, by name as written (no case folding, no namespace prefix)", () => {
+    expectRefused([
+      // Earlier probes: scripts, foreign content, embedded and linked content.
+      ['<svg viewBox="0 0 1 1"><script>x()</script></svg>', ELEMENT("script")],
+      ['<svg viewBox="0 0 1 1"><foreignObject></foreignObject></svg>', ELEMENT("foreignObject")],
+      ['<svg viewBox="0 0 1 1"><image href="https://example.com/a.png"/></svg>', ELEMENT("image")],
+      ['<svg viewBox="0 0 1 1"><use href="other.svg#a"/></svg>', ELEMENT("use")],
+      ['<svg viewBox="0 0 1 1"><svg:script>x()</svg:script></svg>', ELEMENT("svg:script")],
+      ['<svg viewBox="0 0 1 1"><pattern id="p"/><use href="#p"/><rect fill="url(#p)"/></svg>', ELEMENT("use")],
+      // Earlier probes: animation.
+      ['<svg viewBox="0 0 1 1"><rect><animate attributeName="x" to="5"/></rect></svg>', ELEMENT("animate")],
+      ['<svg viewBox="0 0 1 1"><rect><set attributeName="fill" to="red"/></rect></svg>', ELEMENT("set")],
+      [
+        '<svg viewBox="0 0 1 1"><rect><animateTransform attributeName="transform" type="scale"/></rect></svg>',
+        ELEMENT("animateTransform"),
+      ],
+      ['<svg viewBox="0 0 1 1"><rect><animateMotion path="M0 0L1 1"/></rect></svg>', ELEMENT("animateMotion")],
+      ['<svg viewBox="0 0 1 1"><rect><ANIMATE attributeName="x"/></rect></svg>', ELEMENT("ANIMATE")],
+      ['<svg viewBox="0 0 1 1"><rect><svg:set attributeName="x"/></rect></svg>', ELEMENT("svg:set")],
+      // The fabric figures' animation probes (feat/29), refused by the allow-list as well.
+      ['<svg viewBox="0 0 1 1"><rect><animate attributeName="x" to="1"/></rect></svg>', ELEMENT("animate")],
+      ['<svg viewBox="0 0 1 1"><rect><set attributeName="x" to="1"/></rect></svg>', ELEMENT("set")],
+      [
+        '<svg viewBox="0 0 1 1"><g><animateTransform attributeName="transform"/></g></svg>',
+        ELEMENT("animateTransform"),
+      ],
+      // What only a figure may hold.
+      ['<svg viewBox="0 0 1 1"><text x="0" y="1">A</text></svg>', ELEMENT("text")],
+      [
+        '<svg viewBox="0 0 1 1"><clipPath id="a"><rect/></clipPath><g clip-path="url(#a)"/></svg>',
+        ATTRIBUTE("clip-path", "g"),
+      ],
+      // New: a Unicode namespace prefix, a C2PA element outside the stripped block, a nested root.
+      // A non-ASCII name stops the build before any name is read.
+      ['<svg viewBox="0 0 1 1"><ſvg:animate attributeName="x"/></svg>', /non-ASCII/],
+      ['<svg viewBox="0 0 1 1"><c2pa:manifest/></svg>', ELEMENT("c2pa:manifest")],
+      ['<svg viewBox="0 0 1 1"><g><svg viewBox="0 0 1 1"/></g></svg>', ELEMENT("svg")],
+      ['<svg viewBox="0 0 1 1"><metadata/></svg>', ELEMENT("metadata")],
+    ]);
+  });
+
+  it("refuses any stylesheet: a <style> element or a style attribute", () => {
+    expectRefused([
+      // Earlier probes: @import, however it was spelled, and style references to other files.
+      ['<svg viewBox="0 0 1 1"><style>@import "other.css";</style></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><style type="text/css">@IMPORT url(other.css);</style></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><style><![CDATA[ @import "a.css"; ]]></style></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><style>&#64;import "other.css";</style></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><style>&#x40;import "other.css";</style></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><style>@\\69mport "other.css";</style></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><style>@im\\port "other.css";</style></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><svg:style>@import "other.css";</svg:style></svg>', ELEMENT("svg:style")],
+      ['<svg viewBox="0 0 1 1"><style>.a{fill:#111}</style><path class="a" d="M0 0"/></svg>', ELEMENT("style")],
+      ['<svg viewBox="0 0 1 1"><style>rect{fill:u\\72l(#p)}</style><rect/></svg>', ELEMENT("style")],
+      [
+        '<svg viewBox="0 0 1 1"><style>rect{fill:u\\72l(https://x.test/a.svg#p)}</style><rect/></svg>',
+        ELEMENT("style"),
+      ],
+      [
+        '<svg viewBox="0 0 1 1"><style>rect{fill:&#117;rl(https://x.test/a.svg#p)}</style><rect/></svg>',
+        ELEMENT("style"),
+      ],
+      [
+        '<svg viewBox="0 0 1 1"><style>a{fill:"/*"}rect{fill:url(https://x.test/a.svg#p)}b{fill:"*/"}</style></svg>',
+        ELEMENT("style"),
+      ],
+      ['<svg viewBox="0 0 1 1"><rect style="fill:url(other.svg#p)"/></svg>', ATTRIBUTE("style", "rect")],
+      ['<svg viewBox="0 0 1 1"><rect style="fill:\\75 rl(https://x.test/a.svg#p)"/></svg>', ATTRIBUTE("style", "rect")],
+      [
+        "<svg viewBox=\"0 0 1 1\"><rect style=\"--a:'/*';fill:u\\72l(https://x.test/a.svg#p);--b:'*/'\"/></svg>",
+        ATTRIBUTE("style", "rect"),
+      ],
+    ]);
+  });
+
+  it("refuses an attribute outside its element's allow-list, an event handler included", () => {
+    expectRefused([
+      ['<svg viewBox="0 0 1 1" onload="x()"></svg>', ATTRIBUTE("onload", "svg")],
+      [
+        '<svg viewBox="0 0 1 1"><rect class="/*"/><use href="https://x.test/a.svg#p"/><rect class="*/"/></svg>',
+        ATTRIBUTE("class", "rect"),
+      ],
+      [
+        '<svg viewBox="0 0 1 1"><rect class="/*"/><use xlink:href="https://x.test/a.svg#p"/><rect class="*/"/></svg>',
+        ATTRIBUTE("class", "rect"),
+      ],
+      [
+        '<svg viewBox="0 0 1 1"><rect class="/*"/><rect fill="url(https://x.test/a.svg#p)"/><rect class="*/"/></svg>',
+        ATTRIBUTE("class", "rect"),
+      ],
+      ['<svg viewBox="0 0 1 1"><pattern xlink:href="#p"/></svg>', ATTRIBUTE("xlink:href", "pattern")],
+      ['<svg viewBox="0 0 1 1"><path aria-label="x" d="M0 0"/></svg>', ATTRIBUTE("aria-label", "path")],
+    ]);
+  });
+
+  it("refuses a reference to anything but a literal #id in the drawing", () => {
+    expectRefused([
+      [
+        '<svg viewBox="0 0 1 1"><pattern href="https://x.test/a.svg#p"/></svg>',
+        /invalid value href= \(22 characters\) on <pattern>/,
+      ],
+      [
+        '<svg viewBox="0 0 1 1"><pattern href="other.svg#p"/></svg>',
+        /invalid value href= \(11 characters\) on <pattern>/,
+      ],
+      ['<svg viewBox="0 0 1 1"><pattern href="#"/></svg>', /invalid value href= \(1 characters\) on <pattern>/],
+      [
+        '<svg viewBox="0 0 1 1"><rect fill="url(https://x.test/a.svg#p)"/></svg>',
+        /invalid value fill= \(27 characters\) on <rect>/,
+      ],
+      ['<svg viewBox="0 0 1 1"><rect fill="url( #p)"/></svg>', /invalid value fill= \(8 characters\)/],
+      ['<svg viewBox="0 0 1 1"><rect fill="url(\'#p\')"/></svg>', /invalid value fill= \(9 characters\)/],
+      ['<svg viewBox="0 0 1 1"><g mask="url(other.svg#m)"/></svg>', /invalid value mask= \(16 characters\)/],
+      ['<svg viewBox="0 0 1 1"><g transform="matrix(url(#a))"/></svg>', /invalid value transform= \(15 characters\)/],
+    ]);
+  });
+
+  it("refuses a character or entity reference anywhere, which is how earlier probes hid a reference", () => {
+    expectRefused([
+      ['<svg viewBox="0 0 1 1"><rect fill="&#117;rl(https://x.test/a.svg#p)"/></svg>', REFERENCE],
+      ['<svg viewBox="0 0 1 1"><rect fill="url(&#104;ttps://x.test/a.svg#p)"/></svg>', REFERENCE],
+      ['<svg viewBox="0 0 1 1"><rect fill="&#117;rl(#p)"/><use href="&#35;p"/></svg>', REFERENCE],
+      ['<svg viewBox="0 0 1 1"><pattern href="&#35;p"/></svg>', REFERENCE],
+      ['<svg viewBox="0 0 1 1"><title>a &amp; b</title></svg>', REFERENCE],
+      ['<svg viewBox="0 0 1 1"><title>&lt;script&gt;</title></svg>', REFERENCE],
+      // Earlier probes in which <use> comes before the reference: the element stops the build first.
+      ['<svg viewBox="0 0 1 1"><use href="&#104;ttps://x.test/a.svg#p"/></svg>', ELEMENT("use")],
+      ['<svg viewBox="0 0 1 1"><use h&#114;ef="https://x.test/a.svg#p"/></svg>', ELEMENT("use")],
+      ["<svg viewBox=\"0 0 1 1\"><use href='https://x.test/a.svg#p'/></svg>", ELEMENT("use")],
+      ['<svg viewBox="0 0 1 1"><use href=https://x.test/a.svg#p /></svg>', ELEMENT("use")],
+    ]);
+  });
+
+  it("refuses comments, CDATA, processing instructions and a DOCTYPE, wherever they are", () => {
+    expectRefused([
+      ['<svg viewBox="0 0 1 1"><!-- <style> --><path d="M0 0"/></svg>', /comment/],
+      ['<svg viewBox="0 0 1 1"><title><![CDATA[M0 0 L10 10]]></title></svg>', /CDATA/],
+      ['<?xml version="1.0"?><svg viewBox="0 0 1 1"/>', /no <svg> root/],
+      ['<svg viewBox="0 0 1 1"><?xml-stylesheet href="a.css"?></svg>', /processing instruction/],
+      ['<!DOCTYPE svg [<!ENTITY e "x">]><svg viewBox="0 0 1 1"/>', /no <svg> root/],
+      ['<svg viewBox="0 0 1 1"><!DOCTYPE svg></svg>', /DOCTYPE/],
+    ]);
+  });
+
+  it("refuses malformed markup: quotes, duplicates, nesting, stray text and anything after the root", () => {
+    expectRefused([
+      ["<svg viewBox='0 0 1 1'/>", /double-quoted/],
+      ['<svg viewBox="0 0 1 1" viewBox="0 0 2 2"/>', /attribute viewBox appears more than once on <svg>/],
+      ['<svg viewBox="0 0 1 1"><g></svg>', /<\/svg> closes <g>/],
+      ['<svg viewBox="0 0 1 1"><g>', /not closed/],
+      ['<svg viewBox="0 0 1 1">text</svg>', /text outside a <title>/],
+      ['<svg viewBox="0 0 1 1"/><path d="M0 0"/>', /after the root/],
+      ['<svg viewBox="0 0 1 1"><title>a <b</title></svg>', ELEMENT("b")],
+      ['<svg viewBox="0 0 1 1"><title>café</title></svg>', /non-ASCII/],
+      ['<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>', /non-ASCII/],
+      ['<svg viewBox="0 0 1 1"><circle r="1px"/></svg>', /invalid value r= \(3 characters\) on <circle>/],
+      ['<svg viewBox="0 0 1 1"><path fill="red"/></svg>', /invalid value fill= \(3 characters\) on <path>/],
+      ['<svg xmlns="http://www.w3.org/1999/xhtml"/>', /invalid value xmlns= \(28 characters\) on <svg>/],
+    ]);
+  });
+
+  it("refuses a file that is not an SVG drawing at all", () => {
+    expectRefused([["<p>not svg</p>", /no <svg> root/]]);
+  });
+
+  it("names the line and column of the first problem", () => {
+    expect(() => cleanDrawing('<svg viewBox="0 0 1 1">\n  <g>\n    <script/>\n  </g>\n</svg>')).toThrow(
+      "not a plain drawing: an element not on the allow-list (a name of 6 characters) is not allowed (line 3, column 5)",
+    );
+  });
+
+  it("reads a file just under 1 MB in linear time, however it is built (no regex backtracking)", () => {
+    for (const filler of [" ", "<metadata>", " xmlns:c2pa=", "<g>"]) {
+      const body = filler.repeat(Math.floor(990_000 / filler.length));
+      const started = performance.now();
+      try {
+        cleanDrawing(`<svg viewBox="0 0 1 1">${body}</svg>`);
+      } catch {
+        // Refused or not, it must be quick.
+      }
+      expect(performance.now() - started, JSON.stringify(filler)).toBeLessThan(2000);
+    }
+  });
+
+  it("refuses a file over 1 MB before reading it", () => {
+    expectRefused([[`<svg viewBox="0 0 1 1">${" ".repeat(1_000_000)}</svg>`, /larger than 1,000,000 bytes/]]);
+  });
+});
+
+describe("relativePathData", () => {
+  it("rewrites moveto, its implicit lines, closepath, lineto and quadratic curves as relative commands", () => {
+    expect(relativePathData("M10.0,20.0 15.5,20.0 15.5,25.0Z  M30.0,20.0 31.0,21.0Z")).toBe(
+      "m10 20 5.5 0 0 5zm20 0 1 1z",
+    );
+    expect(relativePathData("M5.0,5.0 Q5.0,1.0 9.0,1.0 L20.0,1.0 Q24.0,1.0 24.0,5.0 Z")).toBe(
+      "m5 5q0-4 4-4l11 0q4 0 4 4z",
+    );
+  });
+
+  it("writes negative and fractional steps compactly, without losing a tenth", () => {
+    expect(relativePathData("M100.5,100.5 100.0,99.9 99.4,100.0Z")).toBe("m100.5 100.5-.5-.6-.6.1z");
+  });
+
+  it("leaves path data it does not handle untouched", () => {
+    for (const d of [
+      "M0,0 C1,1 2,2 3,3",
+      "M0,0 H10 V10 Z",
+      // The CT21 Plus side view v2's handle: curves, H, V and dashes stay as drawn.
+      "M1509,1120 V1090 Q1509,1083 1516,1083 H1548",
+      "M1502,1159 C1503,1180 1517,1186 1531,1186",
+      "M0,0 A5,5 0 0 1 10,10",
+      "m0,0 1,1z",
+      "M0.25,0 1,1Z",
+      "M1e2,0 1,1Z",
+      "M0,0 1Z",
+      "M0,0 Q1,1 2Z",
+      "L1,1 2,2",
+      "M0,0 1,1 Z3",
+      "M0,0 #1,1",
+      "",
     ]) {
-      expect(() => cleanDrawing(bad), bad).toThrow(/drawing/);
+      expect(relativePathData(d), d).toBe(d);
+    }
+  });
+
+  it("leaves path data with a misplaced or doubled comma untouched", () => {
+    for (const d of [
+      "M0 0 L10,,10",
+      ",M0 0 1 1Z",
+      "M,0 0 1 1Z",
+      "M0 0 L,1 1",
+      "M0 0 1 1,Z",
+      "M0 0 1 1 ,L2 2",
+      "M0 0 1 1Z,",
+      "M0 0 1 1 , , 2 2Z",
+    ]) {
+      expect(relativePathData(d), d).toBe(d);
+    }
+  });
+
+  it("takes only SVG path whitespace (space, tab, CR, LF, form feed) as a separator", () => {
+    expect(relativePathData("M10\t10\n11\r11\f12 12Z")).toBe("m10 10 1 1 1 1z");
+    for (const d of [
+      "M0 0\u00a01 1Z",
+      "M0\u00a00 1 1Z",
+      "M0 0 1 1Z\u00a0",
+      "M0 0\u20031 1Z",
+      "M0 0\v1 1Z",
+      "M0 0 1\u00a0,1Z",
+    ]) {
+      expect(relativePathData(d), JSON.stringify(d)).toBe(d);
+    }
+  });
+
+  it("accepts one comma, with or without spaces, between two numbers", () => {
+    expect(relativePathData("M0 , 0 1,1 2 ,2Z")).toBe("m0 0 1 1 1 1z");
+  });
+
+  it("keeps the original when the relative form would not be shorter", () => {
+    expect(relativePathData("M100,100 0,0")).toBe("M100,100 0,0");
+  });
+});
+
+describe("compactDrawing", () => {
+  it("changes only the path data of every committed drawing, recovering each absolute point within 0.05", () => {
+    for (const code of Object.values(DRAWINGS)) {
+      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+        const file = drawingFile(code, view);
+        const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+        const after = compactDrawing(before);
+        const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
+        expect(strip(after), file).toBe(strip(before));
+        const [inputs, outputs] = [pathData(before), pathData(after)];
+        expect(outputs.length, file).toBe(inputs.length);
+        for (const [k, d] of inputs.entries()) {
+          // Path data with a command compaction does not rewrite (curves, H, V, arcs) must come back as drawn; the
+          // point reader below reads only M, L, Q and Z.
+          if (/[^MLQZmlqz\d\s,.eE+-]/.test(d)) {
+            expect(outputs[k], `${file} path ${k}`).toBe(d);
+            continue;
+          }
+          const want = absolutePoints(d);
+          const got = absolutePoints(outputs[k] ?? "");
+          expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
+          const worst = Math.max(
+            0,
+            ...want.flatMap((c, n) => c.pts.map((v, m) => Math.abs(v - (got[n]?.pts[m] ?? NaN)))),
+          );
+          expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
+        }
+        // Compaction never grows a file; a future drawing it cannot rewrite (curves, arcs, finer numbers) ships as is.
+        expect(after.length, file).toBeLessThanOrEqual(before.length);
+        if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length * 0.7);
+      }
+    }
+  });
+
+  it("still covers every drawing set it covered when compaction was added", () => {
+    expect([...COMPACTED_TODAY].filter((code) => !Object.values(DRAWINGS).includes(code))).toEqual([]);
+  });
+
+  it("rewrites only the d attribute of the path elements the tokenizer finds, never text elsewhere", () => {
+    const d = "M1.0,1.0 2.0,2.0Z";
+    expect(compactDrawing(`<svg viewBox="0 0 1 1"><title>d="${d}"</title><path d="${d}"/></svg>`)).toBe(
+      `<svg viewBox="0 0 1 1"><title>d="${d}"</title><path d="m1 1 1 1z"/></svg>`,
+    );
+    expect(compactDrawing(`<svg viewBox="0 0 1 1"><g><title>${d}</title><path fill="#111" d="${d}"/></g></svg>`)).toBe(
+      `<svg viewBox="0 0 1 1"><g><title>${d}</title><path fill="#111" d="m1 1 1 1z"/></g></svg>`,
+    );
+  });
+
+  it("refuses, rather than partly rewrites, a drawing the tokenizer does not accept", () => {
+    const label = `aria-label='Example: d="M0.0 0.0 L10.0 10.0"'`;
+    for (const [svg, reason] of [
+      [`<svg><path ${label} d="M1.0,1.0 2.0,2.0Z"/></svg>`, ATTRIBUTE("aria-label", "path")],
+      [`<svg><path d='M1.0,1.0 2.0,2.0Z' data-d="M1.0,1.0 2.0,2.0Z"/></svg>`, /double-quoted/],
+      [`<svg><path title="a > b" d="M1.0,1.0 2.0,2.0Z"></path></svg>`, ATTRIBUTE("title", "path")],
+      [`<svg><rect d="M1.0,1.0 2.0,2.0Z"/></svg>`, /attribute d is not allowed on <rect>/],
+      [`<svg><title><![CDATA[<path d="M1.0,1.0 2.0,2.0Z"/>]]></title></svg>`, /CDATA/],
+    ] as const) {
+      expect(() => compactDrawing(svg), svg).toThrow(reason);
     }
   });
 });
@@ -47,21 +501,571 @@ describe("viewBoxSize", () => {
 });
 
 describe("loadDrawings", () => {
-  it("loads the front and side views of every mapped bag from the repository, cleaned, with their sizes", () => {
-    const repo = new URL("../../../", import.meta.url).pathname;
-    const { sets, files } = loadDrawings(repo);
+  it("loads the front, side, back and ¾ views of every mapped bag from the repository, cleaned, with their sizes", () => {
+    const { sets, files } = loadDrawings(REPO, approvals(REPO));
     expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
       expect(set?.front.src).toBe(`/${drawingFile(code, "front")}`);
       expect(set?.side.src).toBe(`/${drawingFile(code, "side")}`);
       expect(set?.front.width).toBeGreaterThan(0);
+      // Every committed set has the listing cards' second pair too.
+      expect(set?.back?.src).toBe(`/${drawingFile(code, "back")}`);
+      expect(set?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
     }
-    expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
+    expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
     for (const [name, text] of files) {
       expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
       expect(text.startsWith("<svg")).toBe(true);
       expect(text).not.toMatch(/<metadata|c2pa/);
+      expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
     }
+  });
+});
+
+describe("loadDrawings without the extra views", () => {
+  it("builds a set from the front and side alone when the back and ¾ files are missing, and still needs both", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const repo = mkdtempSync(join(tmpdir(), "cj-drawings-"));
+    try {
+      for (const code of Object.values(DRAWINGS)) {
+        mkdirSync(join(repo, "drawings", code, "sketch"), { recursive: true });
+        for (const view of ["front", "side"] as const) {
+          writeFileSync(join(repo, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+        }
+      }
+      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`));
+      expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
+      for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
+      const [code] = Object.values(DRAWINGS);
+      // The catalogue approved the side view when it was on disk; its file gone, the build stops.
+      const approved = approvals(`${repo}/`);
+      rmSync(join(repo, drawingFile(code ?? "", "side")));
+      expect(() => loadDrawings(repo, approved)).toThrow(/side/);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)", () => {
+  const SVG = '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>';
+  /** A repository holding all four views of every mapped set. */
+  async function fullRepo(): Promise<{ repo: string; done: () => void }> {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const root = mkdtempSync(join(tmpdir(), "cj-drawings-approved-"));
+    for (const code of Object.values(DRAWINGS)) {
+      mkdirSync(join(root, "drawings", code, "sketch"), { recursive: true });
+      for (const view of ["front", "side", "back", "iso"] as const)
+        writeFileSync(join(root, drawingFile(code, view)), SVG);
+    }
+    return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
+  }
+  const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+
+  it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])));
+      const back = drawingFile(code, "back");
+      expect(files.has(back)).toBe(false);
+      expect(sources).not.toContain(`${repo}${back}`);
+      expect(sets[slug]?.back).toBeUndefined();
+      expect(sets[slug]?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
+      // Every other set keeps all four views.
+      expect(files.size).toBe(Object.keys(DRAWINGS).length * 4 - 1);
+    } finally {
+      done();
+    }
+  });
+
+  it("gives a model with a refused front or side view no drawing set and emits none of its files", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])));
+      expect(sets[slug]).toBeUndefined();
+      expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
+    } finally {
+      done();
+    }
+  });
+
+  it("emits nothing for a model the catalogue does not list", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { sets, files } = loadDrawings(
+        repo,
+        approvals(repo).filter((model) => model.slug !== slug),
+      );
+      expect(sets[slug]).toBeUndefined();
+      expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)", () => {
+  async function tempFile(): Promise<{ dir: string; done: () => void }> {
+    const { mkdtempSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = mkdtempSync(join(tmpdir(), "cj-svg-read-"));
+    return { dir, done: () => rmSync(dir, { recursive: true, force: true }) };
+  }
+
+  it("reads a drawing whole when it is within the cap", async () => {
+    const { writeFileSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 1 1"/>');
+      expect(readSvgFile(inputReader(dir, ""), "a.svg", "drawing")).toBe('<svg viewBox="0 0 1 1"/>');
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses a 64 MB file after reading at most the cap and one byte", async () => {
+    const { closeSync, openSync, truncateSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      closeSync(openSync(`${dir}/big.svg`, "w"));
+      truncateSync(`${dir}/big.svg`, 64 * 1024 * 1024);
+      let read = 0;
+      const counting = (fd: number, buffer: Uint8Array, offset: number, length: number) => {
+        const n = readSync(fd, buffer, offset, length, null);
+        read += n;
+        return n;
+      };
+      expect(() => readSvgFile(inputReader(dir, "", { read: counting }), "big.svg", "drawing")).toThrow(
+        /^not a plain drawing: it is larger than 1,000,000 bytes$/,
+      );
+      expect(read).toBeLessThanOrEqual(MAX_DRAWING_BYTES + 1);
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses a symbolic link, a folder and a missing file", async () => {
+    const { mkdirSync, symlinkSync, writeFileSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 1 1"/>');
+      symlinkSync(`${dir}/a.svg`, `${dir}/link.svg`);
+      mkdirSync(`${dir}/folder.svg`);
+      // The shared reader names a link as such (35 r9); r8 reported it as "not a regular file".
+      expect(() => readSvgFile(inputReader(dir, ""), "link.svg", "figure")).toThrow(/^not a figure: it is a link$/);
+      expect(() => readSvgFile(inputReader(dir, ""), "folder.svg", "drawing")).toThrow(
+        /^not a plain drawing: it is not a regular file$/,
+      );
+      expect(() => readSvgFile(inputReader(dir, ""), "gone.svg", "drawing")).toThrow(
+        /^not a plain drawing: there is no such file$/,
+      );
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses an approved drawing over the cap in loadDrawings, naming the file", async () => {
+    const { closeSync, mkdirSync, openSync, truncateSync, writeFileSync } = await import("node:fs");
+    const { dir, done } = await tempFile();
+    try {
+      const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+      mkdirSync(`${dir}/drawings/${code}/sketch`, { recursive: true });
+      writeFileSync(`${dir}/${drawingFile(code, "front")}`, '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+      closeSync(openSync(`${dir}/${drawingFile(code, "side")}`, "w"));
+      truncateSync(`${dir}/${drawingFile(code, "side")}`, 64 * 1024 * 1024);
+      const models = [
+        {
+          slug,
+          drawings: [
+            { view: "front", file: drawingFile(code, "front") },
+            { view: "side", file: drawingFile(code, "side") },
+          ],
+        },
+      ];
+      expect(() => loadDrawings(`${dir}/`, models)).toThrow(
+        new RegExp(`${drawingFile(code, "side")}: not a plain drawing: it is larger than 1,000,000 bytes`),
+      );
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("loadDrawings reads through the guarded reader (35 r9, P1)", () => {
+  it("refuses an approved drawing whose set folder is a link, without reading it", async () => {
+    const { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const root = mkdtempSync(join(tmpdir(), "cj-linked-set-"));
+    const elsewhere = mkdtempSync(join(tmpdir(), "cj-elsewhere-"));
+    try {
+      const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+      mkdirSync(join(elsewhere, "sketch"), { recursive: true });
+      for (const view of ["front", "side"] as const) {
+        writeFileSync(join(elsewhere, "sketch", `${code}-sketch-${view}.svg`), '<svg viewBox="0 0 10 20"/>');
+      }
+      mkdirSync(join(root, "drawings"));
+      symlinkSync(elsewhere, join(root, "drawings", code));
+      const models = [
+        {
+          slug,
+          drawings: (["front", "side"] as const).map((view) => ({ view, file: drawingFile(code, view) })),
+        },
+      ];
+      expect(() => loadDrawings(`${root}/`, models)).toThrow(
+        new RegExp(`^${drawingFile(code, "front")}: not a plain drawing: it is a link$`),
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+      rmSync(elsewhere, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("cleanDrawing: what the corrected CT21 Plus side view adds", () => {
+  const svg = (inner: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${inner}</svg>`;
+  const DEFS =
+    '<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="10" height="10"><rect width="10" height="10"' +
+    ' fill="#fff"/><polygon points="1,1 2,1 2,2" fill="#000"/></mask><clipPath id="c" clipPathUnits="userSpaceOnUse">' +
+    '<polygon points="0,0 5,0 5,5"/></clipPath></defs>';
+
+  it("keeps a path masked and clipped by ids in the file, inside a group with an id and a translate", () => {
+    const ok = svg(
+      `<path mask="url(#m)" fill="#111" fill-rule="evenodd" d="M0 0L1 1Z"/>${DEFS}` +
+        '<g id="top-handle" transform="translate(-91,-24.5)"><path clip-path="url(#c)" fill="#111" d="M0 0L1 1Z"/></g>',
+    );
+    expect(cleanDrawing(ok)).toBe(ok);
+  });
+
+  it("refuses a mask or clip-path that is not url(#id) of an id in the file", () => {
+    const cases: Array<[string, RegExp]> = [];
+    for (const attribute of ["mask", "clip-path"]) {
+      for (const value of [
+        "#c",
+        "c",
+        "url(other.svg#c)",
+        "url(https://example.com/c)",
+        "url( #c)",
+        "url(#c )",
+        "url('#c')",
+        "url(#c) ",
+        "none",
+      ]) {
+        cases.push([svg(`${DEFS}<path ${attribute}="${value}" d="M0 0"/>`), new RegExp(`invalid value ${attribute}=`)]);
+      }
+      cases.push([
+        svg(`${DEFS}<path ${attribute}="url(#missing)" d="M0 0"/>`),
+        /a reference to an id of 7 characters that no element in the file defines/,
+      ]);
+    }
+    cases.push([
+      svg('<rect fill="url(#nowhere)"/>'),
+      /a reference to an id of 7 characters that no element in the file defines/,
+    ]);
+    cases.push([
+      svg('<defs><pattern id="p" href="#gone"/></defs>'),
+      /a reference to an id of 4 characters that no element in the file defines/,
+    ]);
+    expectRefused(cases);
+  });
+
+  it("names a refused attribute value's length, never its text, so no excerpt reaches a public build log (35 r9)", () => {
+    const secret = "url(https://private.example.com/a?token=CANARY-0123456789)";
+    let message = "";
+    try {
+      cleanDrawing(svg(`<g fill="${secret}"/>`));
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(/invalid value fill= \(\d+ characters\) on <g>/);
+    expect(message).not.toContain("CANARY");
+    expect(message).not.toContain("private.example.com");
+  });
+
+  it("refuses clip-path on anything but a path, and a group id or clip unit outside their rules", () => {
+    const clip = 'clip-path="url(#c)"';
+    expectRefused([
+      [svg(`${DEFS}<g ${clip}/>`), ATTRIBUTE("clip-path", "g")],
+      [svg(`${DEFS}<rect ${clip}/>`), ATTRIBUTE("clip-path", "rect")],
+      [svg(`${DEFS}<circle ${clip}/>`), ATTRIBUTE("clip-path", "circle")],
+      [svg(`${DEFS}<line ${clip}/>`), ATTRIBUTE("clip-path", "line")],
+      [svg(`${DEFS}<polygon ${clip}/>`), ATTRIBUTE("clip-path", "polygon")],
+      [svg(`<defs><mask id="n" ${clip}/>${DEFS.slice(6)}`), ATTRIBUTE("clip-path", "mask")],
+      [svg('<g id="a b"/>'), /^not a plain drawing: invalid value id= \(3 characters\) on <g>/],
+      [svg('<g id="1a"/>'), /invalid value id= \(2 characters\) on <g>/],
+      [svg('<clipPath id="c" clipPathUnits="userspace"/>'), /invalid value clipPathUnits/],
+      [svg('<clipPath id="c" transform="translate(1,1)"/>'), ATTRIBUTE("transform", "clipPath")],
+    ]);
+  });
+
+  it("holds only shapes inside a clipPath", () => {
+    expectRefused([
+      [svg('<clipPath id="c"><g/></clipPath>'), /element <g> is not allowed inside <clipPath>/],
+      [svg('<clipPath id="c"><clipPath id="d"/></clipPath>'), /element <clipPath> is not allowed inside <clipPath>/],
+      [svg('<clipPath id="c"><mask id="d"/></clipPath>'), /element <mask> is not allowed inside <clipPath>/],
+      [svg('<clipPath id="c"><title>t</title></clipPath>'), /element <title> is not allowed inside <clipPath>/],
+    ]);
+  });
+});
+
+describe("cleanDrawing: what the CT21 Plus side view v2 adds", () => {
+  const svg = (inner: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${inner}</svg>`;
+  const handle = (attributes: string, path = '<path stroke-width="5" d="M1,1 V9"/>') =>
+    svg(`<g id="top-handle" ${attributes}>${path}</g>`);
+
+  it("keeps a stroked group, dashed paths, curve and line commands, and a path inside a mask", () => {
+    const ok = svg(
+      '<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="10" height="10">' +
+        '<rect x="0" y="0" width="10" height="10" fill="#fff"/><path fill="#000" d="M1,1 H9 V9 H1 Z"/></mask></defs>' +
+        '<path mask="url(#m)" fill="#111" d="M0 0L1 1Z"/>' +
+        '<g id="top-handle" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path stroke-width="5" d="M1,9 V2 Q1,1 2,1 H8 Q9,1 9,2 V9"/>' +
+        '<path stroke-width="2" stroke-dasharray="4 3" d="M2,2 L8,8 M8,2 l-6,6"/>' +
+        '<path stroke-width="4.8" d="M2,5 C3,8 7,8 8,5 c.5-1 1-2 1.5-2 q1 1 2 2 h1 v1"/></g>',
+    );
+    expect(cleanDrawing(ok)).toBe(ok);
+  });
+
+  it("refuses a group fill or stroke that is not a colour, and a line cap or join outside their sets", () => {
+    expectRefused([
+      [handle('fill="url(#m)"'), /invalid value fill= \(7 characters\) on <g>/],
+      [handle('fill="javascript:alert(1)"'), /invalid value fill=/],
+      [handle('fill="red"'), /invalid value fill=/],
+      [handle('stroke="url(https://example.com/p)"'), /invalid value stroke=/],
+      [handle('stroke="javascript:x"'), /invalid value stroke=/],
+      [handle('stroke-linecap="url(#m)"'), /invalid value stroke-linecap=/],
+      [handle('stroke-linejoin="arcs"'), /invalid value stroke-linejoin=/],
+      [handle('stroke-dasharray="4 3"'), ATTRIBUTE("stroke-dasharray", "g")],
+    ]);
+  });
+
+  it("refuses a dash pattern with letters, a negative dash, a unit or a run of separators", () => {
+    const dashed = (value: string) => svg(`<path stroke-dasharray="${value}" d="M0 0L1 1"/>`);
+    expect(cleanDrawing(dashed("4,3 .5 10"))).toBe(dashed("4,3 .5 10"));
+    expectRefused(
+      ["4 a", "none", "-4 3", "4 -3", "4px 3", "4  3", "4, 3", "url(#m)", "javascript:x", "", "4 3 "].map((value) => [
+        dashed(value),
+        /invalid value stroke-dasharray=/,
+      ]),
+    );
+  });
+
+  it("refuses curve and line commands with junk characters in the path data", () => {
+    expectRefused(
+      ["M0,0 C1,1 2,2 3,3;", "M0,0 Q1,1 2,2 #", "M0,0 H10 V10 x", "M0 0 L1 1 url(#m)", "M0,0 C1,1 2,2 3,3 <"].map(
+        (d) => [svg(`<path d="${d}"/>`), /invalid value d=|a malformed/],
+      ),
+    );
+  });
+
+  it("holds only shapes inside a mask", () => {
+    expectRefused([
+      [svg('<mask id="m"><g/></mask>'), /element <g> is not allowed inside <mask>/],
+      [svg('<mask id="m"><mask id="n"/></mask>'), /element <mask> is not allowed inside <mask>/],
+      [svg('<mask id="m"><title>t</title></mask>'), /element <title> is not allowed inside <mask>/],
+    ]);
+  });
+});
+
+describe("a title holds text only, checked in the tokenizer's one pass (35 r8, P2)", () => {
+  const head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20">';
+
+  it("refuses a long figure title followed by a nested element without rescanning it", () => {
+    // The old check's regex let `\S` match the `<` of one child (so `<g/>` passed) and backtracked over the title,
+    // quadratically, on a child with an end tag.
+    const svg = `${head}<title>${"a ".repeat(200_000)}<g></g></title><rect/></svg>`;
+    expect(() => cleanFigure(svg)).toThrow(/^not a figure: element <g> is not allowed inside <title>/);
+  });
+
+  it("refuses any element inside a drawing's or a figure's title", () => {
+    expect(() => cleanDrawing('<svg viewBox="0 0 1 1"><title>A<rect/></title></svg>')).toThrow(
+      /^not a plain drawing: element <rect> is not allowed inside <title>/,
+    );
+    expect(() => cleanFigure(`${head}<title>T<text x="0" y="0">B</text></title></svg>`)).toThrow(
+      /element <text> is not allowed inside <title>/,
+    );
+  });
+
+  it("still needs a title with text in a figure, and finds a long one in linear time", () => {
+    expect(() => cleanFigure(`${head}<title>${" ".repeat(200_000)}</title><rect/></svg>`)).toThrow(/no <title>/);
+    expect(() => cleanFigure(`${head}<title></title><rect/></svg>`)).toThrow(/no <title>/);
+    const long = `${head}<title>${" ".repeat(200_000)}T</title><rect/></svg>`;
+    expect(cleanFigure(long).width).toBe(40);
+  });
+});
+
+describe("a refusal prints only allow-listed names, else a name's length and place (35 r10, P3)", () => {
+  const CANARY = `CJ-CANARY-${"x".repeat(300)}`;
+  const name = CANARY.toLowerCase().replace(/[^a-z]/g, "q");
+  it.each([
+    [
+      "an element",
+      `<svg viewBox="0 0 1 1"><${name}/></svg>`,
+      /an element not on the allow-list \(a name of 310 characters\) is not allowed \(line 1, column 24\)/,
+    ],
+    [
+      "an end tag",
+      `<svg viewBox="0 0 1 1"><g></${name}></svg>`,
+      /<\/\(a name of 310 characters\)> closes <g> \(line 1, column 27\)/,
+    ],
+    [
+      "an attribute",
+      `<svg viewBox="0 0 1 1"><path ${name}="1"/></svg>`,
+      /an attribute not on the allow-list \(a name of 310 characters\) is not allowed on <path> \(line 1, column 30\)/,
+    ],
+    [
+      "a reference",
+      `<svg viewBox="0 0 1 1"><rect fill="url(#${name})"/></svg>`,
+      /a reference to an id of 310 characters that no element in the file defines/,
+    ],
+  ])("for %s: no text of the name, its length and line and column", (_case, svg, reason) => {
+    let message = "";
+    try {
+      cleanDrawing(svg);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(reason);
+    expect(message).not.toContain(name.slice(0, 20));
+  });
+
+  it("names an allow-listed element or attribute refused where it stands", () => {
+    expect(() => cleanDrawing('<svg viewBox="0 0 1 1"><rect d="M0 0"/></svg>')).toThrow(
+      /attribute d is not allowed on <rect>/,
+    );
+    expect(() => cleanDrawing('<svg viewBox="0 0 1 1"><title><g/></title></svg>')).toThrow(
+      /element <g> is not allowed inside <title>/,
+    );
+  });
+});
+
+describe("cleanFigure: the figures' allow-list", () => {
+  const root =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20" fill="#fff" stroke="#182739"' +
+    ' font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="800"' +
+    ' text-anchor="middle" letter-spacing=".38">';
+  const figure = (inner: string) => `${root}<title>T</title>${inner}</svg>`;
+
+  /** Asserts that each figure stops the build, with the reason matching its pattern. */
+  function expectFigureRefused(cases: Array<[svg: string, reason: RegExp]>): void {
+    for (const [svg, reason] of cases) {
+      let message = "";
+      try {
+        cleanFigure(svg);
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error);
+      }
+      expect(message, svg).toMatch(/^not a figure: /);
+      expect(message, svg).toMatch(reason);
+    }
+  }
+
+  it("keeps what the committed figures use: text, a clip path by url(#id), font and stroke attributes, µ and ·", () => {
+    const svg = figure(
+      '<g transform="matrix(1,0,.62,-.34,14,48.6)" fill="#eef3f6" stroke-width=".8" stroke-opacity=".6">' +
+        '<clipPath id="a"><rect width="2" height="1"/></clipPath><g clip-path="url(#a)">' +
+        '<path d="M0 0H2" vector-effect="non-scaling-stroke" stroke-dasharray="4 2.5"/></g></g>' +
+        '<line x1="0" y1="0" x2="2" y2="1" vector-effect="non-scaling-stroke" stroke-opacity="1"/>' +
+        '<circle cx="1" cy="1" r="1" stroke="#e8501a" stroke-width="1.7"/>' +
+        '<text x="1" y="1" fill="#c2410c" stroke="none" font-size="10.5" letter-spacing=".525">161 µm · 1.14</text>',
+    );
+    expect(cleanFigure(svg)).toEqual({ text: svg, width: 40, height: 20 });
+  });
+
+  it("needs the SVG namespace on the root, so the figure renders when opened on its own (r19, P3)", () => {
+    const bare = '<svg viewBox="0 0 2 1" width="40" height="20"><title>T</title><rect width="2" height="1"/></svg>';
+    expectFigureRefused([
+      [bare, /^not a figure: its root needs xmlns="http:\/\/www\.w3\.org\/2000\/svg"$/],
+      [bare.replace("<svg ", '<svg xmlns="http://www.w3.org/1999/xhtml" '), /invalid value xmlns/],
+      [bare.replace("<svg ", '<svg xmlns="" '), /invalid value xmlns/],
+      [bare.replace("<rect ", '<rect xmlns="http://www.w3.org/2000/svg" '), /xmlns/],
+    ]);
+    const namespaced = bare.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    expect(cleanFigure(namespaced)).toEqual({ text: namespaced, width: 40, height: 20 });
+  });
+
+  it("refuses CSS, script, animation, markup and references, as a drawing does", () => {
+    expectFigureRefused([
+      [figure("<style>rect{fill:red}</style>"), ELEMENT("style")],
+      [figure('<rect style="fill:red"/>'), ATTRIBUTE("style", "rect")],
+      [figure('<text x="0" y="0" style="animation:s 1s">A</text>'), ATTRIBUTE("style", "text")],
+      [figure("<script>x()</script>"), ELEMENT("script")],
+      [figure('<text x="0" y="0"><animate attributeName="x" to="1"/>A</text>'), ELEMENT("animate")],
+      [figure('<text x="0" y="0"><tspan>A</tspan></text>'), ELEMENT("tspan")],
+      [figure('<text x="0" y="0"><a href="https://example.com">A</a></text>'), ELEMENT("a")],
+      [figure('<image href="https://example.com/a.png"/>'), ELEMENT("image")],
+      [figure('<use href="#a"/>'), ELEMENT("use")],
+      [figure("<foreignObject></foreignObject>"), ELEMENT("foreignObject")],
+      [figure("<!-- a -->"), /a comment/],
+      [figure('<text x="0" y="0">A &amp; B</text>'), REFERENCE],
+      [figure('<text x="0" y="0">&#x41;</text>'), REFERENCE],
+      [figure('<text x="0" y="0" onclick="x()">A</text>'), ATTRIBUTE("onclick", "text")],
+      [figure('<g clip-path="url(other.svg#a)"/>'), /invalid value clip-path/],
+      [figure('<g clip-path="url( #a)"/>'), /invalid value clip-path/],
+      [figure('<text x="0" y="0" fill="url(https://example.com/p)">A</text>'), /invalid value fill/],
+      [figure('<clipPath id="a b"/>'), /invalid value id/],
+      [`${root.replace('font-family="system', 'font-family="url(x),system')}<title>T</title></svg>`, /font-family/],
+      [`${root.replace('font-weight="800"', 'font-weight="bold;x"')}<title>T</title></svg>`, /font-weight/],
+    ]);
+  });
+
+  it("allows a few non-ASCII characters in a title or text, never in a name, a value or between tags", () => {
+    expect(cleanFigure(figure('<text x="0" y="0">49 × 32 – 20 °C “µ”</text>')).width).toBe(40);
+    expectFigureRefused([
+      [figure('<text x="0" y="0">a‮b</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">a​b</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">a­b</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">\u{1F600}</text>'), /non-ASCII/],
+      [figure('<text x="0" y="0">a\u0007</text>'), /non-ASCII or control/],
+      [figure('<text x="0" y="0" fill="#fff·">A</text>'), /non-ASCII/],
+      [figure(" <rect/>"), /text outside a <title> or <text>/],
+      [figure("<rect/><µ:script/>"), ELEMENT("µ:script")],
+      [figure("<g>A</g>"), /text outside a <title> or <text>/],
+    ]);
+    // A drawing keeps the stricter rule: no non-ASCII character anywhere.
+    expectRefused([['<svg viewBox="0 0 1 1"><title>161 µm</title></svg>', /non-ASCII/]]);
+  });
+
+  it("refuses a figure larger than the drawings' cap before reading it", () => {
+    expectFigureRefused([[figure(`<path d="M0 0${" L1 1".repeat(250_000)}"/>`), /larger than 1,000,000 bytes/]]);
+  });
+});
+
+describe("cleanFigure", () => {
+  const figure = (inner: string, root = "") =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" width="40" height="20"${root}><title>T</title>${inner}</svg>`;
+
+  it("keeps a plain figure with its title and returns its size", () => {
+    expect(cleanFigure(figure('<rect width="2" height="1"/>'))).toEqual({
+      text: figure('<rect width="2" height="1"/>'),
+      width: 40,
+      height: 20,
+    });
+  });
+
+  // feat/29's refusals; on the allow-list, CSS inside a <desc> stops at the <desc> (or the attribute before it).
+  it.each([
+    ["a <style> element", figure("<style>rect{fill:red}</style><rect/>"), ELEMENT("style")],
+    ["a style attribute", figure('<rect style="fill:red"/>'), ATTRIBUTE("style", "rect")],
+    ["a style attribute on the root", figure("<rect/>", ' style="color:red"'), ATTRIBUTE("style", "svg")],
+    ["CSS keyframes", figure("<rect/><desc>@keyframes s{to{opacity:0}}</desc>"), ELEMENT("desc")],
+    [
+      "a CSS animation",
+      figure('<rect class="x"/><desc>rect{animation: s 1s infinite}</desc>'),
+      /attribute class is not allowed on <rect>/,
+    ],
+    [
+      "CSS keyframes in a style element",
+      figure("<style>@keyframes s{to{opacity:0}} rect{animation:s 1s}</style><rect/>"),
+      ELEMENT("style"),
+    ],
+  ])("refuses %s", (_case, svg, error) => {
+    expect(() => cleanFigure(svg)).toThrow(error);
   });
 });

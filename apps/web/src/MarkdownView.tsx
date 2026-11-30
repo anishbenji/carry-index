@@ -1,13 +1,15 @@
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
-import type { Block, Inline } from "./markdown.ts";
+import type { Block, Figure, Inline } from "./markdown.ts";
 import { inlineText } from "./markdown.ts";
 
 /**
  * Renders the tree `parseMarkdown` makes. Every value goes through Solid's escaping (text and attributes), and
  * `parseMarkdown` has already refused any link that is not `https:` or relative on the same origin. A table sits in a
  * focusable, labelled region so a keyboard can scroll it on a narrow screen; its label is the heading above it. A
- * block quote is a note (the mock's boxed asides), not a quotation.
+ * block quote is a note (the mock's boxed asides), not a quotation. A figure is an `<img>` of a file the site serves
+ * (never inlined: the page budget), sized so it shifts nothing as it loads, with its caption; a row of figures sits in
+ * one `.figs` box.
  */
 export function Markdown(props: { blocks: readonly Block[] }) {
   let heading = "";
@@ -80,6 +82,10 @@ function MarkdownBlock(props: { block: Block; label: string }): JSX.Element {
           </table>
         </section>
       );
+    case "figures": {
+      const figures = <For each={block.items}>{(figure) => <FigureView figure={figure} />}</For>;
+      return block.items.length > 1 ? <div class="figs">{figures}</div> : figures;
+    }
     case "heading": {
       const content = <InlineContent content={block.content} />;
       switch (block.level) {
@@ -98,6 +104,33 @@ function MarkdownBlock(props: { block: Block; label: string }): JSX.Element {
       }
     }
   }
+}
+
+function FigureView(props: { figure: Figure }): JSX.Element {
+  const figure = props.figure;
+  const image = figure.image;
+  if (!image) throw new Error(`figure ${figure.name} (line ${figure.line}) was not resolved to a file by the build`);
+  return (
+    <figure>
+      <img
+        src={image.src}
+        alt={figure.alt}
+        width={image.width}
+        height={image.height}
+        loading={image.eager ? undefined : "lazy"}
+        decoding="async"
+      />
+      <figcaption>
+        {figure.caption}
+        {figure.note === undefined ? undefined : (
+          <>
+            {" "}
+            <span>{figure.note}</span>
+          </>
+        )}
+      </figcaption>
+    </figure>
+  );
 }
 
 export function InlineContent(props: { content: readonly Inline[] }) {
@@ -131,7 +164,7 @@ function InlineNode(props: { inline: Inline }): JSX.Element {
       );
     case "refs":
       return (
-        <sup class="ref">
+        <sup>
           <For each={inline.numbers}>
             {(n, index) => (
               <>

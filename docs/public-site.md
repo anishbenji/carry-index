@@ -2,19 +2,20 @@
 
 `apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
-step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (two stylesheets, see
+step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (three stylesheets, see
 "Stylesheets" below).
 
 ## Pages
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with counts and "What's on this page", the two fabric families, the weight-against-volume chart, one spec-sheet card per model (sketches, spec grid, builds), the full comparison table of every listed build, and the makers |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date and revision, intro, counts, price range, "What's on this page", the left-out bags and jump links to the cards; the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
-| `/drawings/<code>/sketch/<code>-sketch-{front,side}.svg` | same path | The committed line drawings the cards show, cleaned by the build |
+| `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
@@ -26,15 +27,18 @@ The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` an
 (`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
 at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
-accepts top-level pages and pages under `bags/` and `fabrics/`, plus `robots.txt` and `sitemap.xml`.
+accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
+(lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`.
 
-The fabric notes, glossary, about and sources pages carry a plain page nav until the shared site nav lands.
+The fabric notes, glossary, about and sources pages carry the shared site header and nav, as every page does.
 
 ## Data
 
-Pages show only the public surface (`packages/deploy/public-surface.json`): a build is a `Bag` (`slug`, `name`,
-`brand`, `weightGrams`, `capacityLitres`, `fabric`), and a bag page is a model's slug, name and maker plus its
-builds.
+Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
+(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
+(`ListingPage` takes the section, the listed `PublicModel`s and the references); bag pages still read a model as the
+narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `name`, `brand`, `weightGrams`,
+`capacityLitres`, `fabric`) until the bag-page slice.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -47,9 +51,65 @@ builds.
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
    build. The decision only filters; no page shows it, so the public surface is unchanged. A section that lists no
    build still builds: the listing shows an empty state and every bag page is built as usual.
-3. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
+3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
+   product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
+   stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
+   opening, laptop size in inches, country of manufacture with the page that states it, the page and date each of
+   the weight, the price, the dimensions, the opening and the laptop size was checked (`weightSource`,
+   `priceSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and
+   whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the
+   latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
+   entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
+   check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
+   Made-in, opening and laptop size are exported only with such a check; without one the value is left out, and a
+   weight or dimensions without one has no source; each case is printed with its file and field. The list price
+   fails closed: it is exported only when the newest check covering it, of any source (the owner's own bag
+   included), read the maker's or a retailer's own page (`basis: page`, source kind `maker-page` or `retailer`);
+   otherwise the price and its source are withheld and reported, and the section's price range leaves it out. Per model:
+   the build class, the site's own drawings (`permission: own`, file on disk), the sourcing line, the approved For,
+   Against and good-to-know lines (text, support, the note on which build the reviews covered, sources) and approved
+   maker statements; the section's date, revision, intro, left-out bags and price range per currency; the makers of
+   exported models, and the review and launch-coverage sources an exported line cites, each with its `kind` from
+   `data/sources.yaml`. Derived in the pipeline: grams per litre, each listed build's rank by weight and by grams
+   per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
+   comparison builds included, each flagged when its weight was converted. Never read: `migration`, `legacy`,
+   wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
+   owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
+   statement must cover (`applies_to`) every build its model exports, or the export stops.
+   The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
+   mine, we, us, our, ours, typographic apostrophes read as plain ones) or opening on a subject-less acquisition
+   ("Owned since…", "Picked one up…") is left out whole, unless it is one of `EDITORIAL_SENTENCES` in
+   `src/public.ts`, and its file and field are printed. The export stops, naming the file and field, if any
+   exported string names the internal project name or holds an email address, or if the site's own prose (not a
+   cited page's name or title, a URL or a file path) holds such a sentence or a currency amount; prices come only
+   from the price field. Each string is checked on its own.
+   Every published URL (sources, product pages, makers' sites) follows one rule, in `packages/schema/src/public-url.ts`:
+   `https://` only, a host name in plain ASCII letters, digits, dots and hyphens (a browser maps other characters,
+   such as an ideographic full stop, a soft hyphen or `%2E`, before it looks a name up), no credentials, no
+   preview host (`shopifypreview.com` or any subdomain, in any case, as written and as a browser reads it: a Shopify
+   visitor-preview link carries its token in the host name) and no private or local host (`localhost`, `.local`,
+   `.internal`, `.home.arpa` or `.invalid`, as the site's own link check refuses them; all four stop the export), no
+   port, no fragment, and no
+   query parameter unless it is
+   allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v` and four sites' WordPress `p`, which the sources on
+   file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
+   in their exact case, so `?V=` is refused). The export
+   drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
+   an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
+   the rule, so a signed preview link cannot ship its grant.
+   An error names the file, a field path and a kind, never a value. The path is read against the schema that
+   failed: only the field names it defines and list indices are printed, and every key of a keyed file
+   (`data/sources.yaml`, `data/brands.yaml`, `data/materials.yaml`) is shown by its length
+   (`(a key of 15 characters).kind: invalid_type`), whatever the failure and however plain the key, in a Zod path and
+   in every message that names a key it found there (a material with no fabric or family, the owner's own source).
+   Ids written in a model file (a build's, a claim's, a cited source that is not on file) are still named, except
+   that two builds in one file sharing an id, comparison rows included, stop the export naming only the file
+   (`duplicate build id`). The
+   export's list caps (models, listing, builds per model, and the most builds a rank counts) are checked once the
+   builds are parsed, before any is ranked or given its public facts; ranking sorts each figure once.
+4. It writes the export atomically beside the build's output folder, `<outDir>.catalogue.json`
    (`apps/web/dist/client.catalogue.json` for the normal build), which the build reads once and removes (types
-   `CatalogueExport` and `CatalogueModel` in `packages/schema`).
+   `PublicCatalogue`, `CatalogueExport` and `CatalogueModel` in `packages/schema`).
    `apps/web` reads that file; it imports schema and pipeline types only (the import ban, `bun run lint`).
 
 ## Layout (v29)
@@ -63,6 +123,33 @@ fabric family notes) is in `src/pages.tsx`.
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
+- `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
+  centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
+  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
+  retailers' pages, makers' own pages, other sources; maker and retailer pages are never listed as reviews), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
+  "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
+  model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
+  again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
+  sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
+- Each figure is credited to its own source: the weight, the H × W × D, the opening and the laptop size each "per
+  <source>" (`weightSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and the Source row is the price's
+  page and the date it was checked (`priceSource`). A comparison build's weight converted from pounds is marked as
+  such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
+  (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
+  spec grid, the card's price, "At a glance" and the table.
+- A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;
+  CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
+  (`data-bp`) and the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
+  shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
+  switch's rules are written by the build for every build a model may have (20, the schema's limit;
+  `src/build-switch.ts`) and appended to the listing stylesheet before it is inlined and hashed. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
+  drawn by its published height, with height, width and depth lines from the card's builds. When only some of a
+  card's builds have a size, each of those has its own lines, marked with its pane, so a chosen build with no size
+  shows none.
+- The chart marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
+  signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
+  other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
+  (`vbar c-<class>`).
 - `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
   equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
   dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
@@ -76,19 +163,64 @@ fabric family notes) is in `src/pages.tsx`.
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
-  and `data-v`; cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`, `data-fabric` (and
-  `data-model`) inside `data-list="builds"`; the comparison table has `data-sortable`, `data-sort-key` and
+  and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`,
+  `data-fabric`, `data-price`, `data-gpl`, `data-class` (and `data-model`) inside `data-list="builds"`; table rows
+  carry `data-class` too; the comparison table has `data-sortable`, `data-sort-key` and
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
-- Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the site nav
-  (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About, Sources) and the theme and
-  units controls. The four fabric family cards on the listing link to their fabric notes.
+- Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
+  divider and the site nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About,
+  Sources) on one line that scrolls sideways when it is too long (the wordmark stays put and the line's end fades
+  out), then the controls: the
+  units switch (a two-part segmented control, on the listing and bag pages only) and one theme button that cycles
+  Auto, Light and Dark ("Theme: Auto"). The controls share the nav's line on a screen 1180 px or wider when the
+  theme button is alone; otherwise they take the next line, right-aligned. Eight links and both controls need about
+  1,210 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
+  are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+- A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
+  `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
+  shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,
+  Graflyte to `/fabrics/graflyte`). The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
+  the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
+  says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
+  for each build.
+- Type (ADR-0050): Archivo, one self-hosted variable font. Titles are its widest, heaviest cut (width 125, weight
+  850), subtitles its condensed cut (width 72, weight 300), card and fabric titles width 112, text and labels the
+  normal width. Small labels are one size (11 px, uppercase, tracked) everywhere.
 
 ## Drawings
 
 `src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
-`build/drawings.ts` reads the front and side views, drops the `<metadata>` element (a C2PA manifest in most) and its
-namespace, refuses any file with a script, event handler, foreign content or a reference outside itself, and reads
-the viewBox so each `<img>` has its size (no layout shift). The listing's cards load them lazily; a bag page's sketch
+`build/drawings.ts` reads only the views the validated catalogue approves for each model (`models[].drawings`, the
+site's own drawings): the front and side views, and the back and ¾ (`iso`) views where approved. A view the catalogue
+does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
+model without an approved front and side has no drawings. Every file the build and the catalogue pipeline read
+from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
+regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
+relative path inside the root is refused when the reader is made), with no link anywhere in its path below the
+repository root (a link stops the build), and read no further than 1 MB and one byte, so a larger file stops the
+build unread. The opened file must have exactly one link, so a hard link to a private file elsewhere on the volume
+stops the build, and must still be the file checked (same device and inode, at the same real path), so a file swapped
+between the check and the open does too. Its messages name only the repository path and the reason. Under
+`drawings/`, only folders with a set's kebab-case name are listed; hidden folders, `raw source images/` and
+`gemini-inputs/` are local reference material and are never opened, though a link directly in `drawings/` still
+stops the export. The catalogue
+exporter also writes the list of data files it read, which the site build hands to the build graph, so its
+private-path check sees them as it sees the drawings and notes. It drops the `<metadata>`
+element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
+allow-list that fails closed (`ALLOWED`): the 12 elements and, per element, the attributes the 61 committed sketches
+use (with the owner's corrected CT21 Plus side view: a `<clipPath>` or `<mask>` holding shapes only, `mask`,
+`clip-path` and a dash pattern of non-negative numbers on a path, `id`, a colour `fill` and `stroke` and the line cap
+and join on a group), each with a value rule (numbers, colours, keywords, `matrix(…)`/`translate(…)` of numbers, the
+SVG namespace, references only as a literal `#id` or `url(#id)`, each to an id the same file defines). Anything else stops the build with the line and column: another
+element or attribute, any `style`, comments, CDATA, processing instructions, a DOCTYPE, character or entity
+references, non-ASCII or control characters, single-quoted values, text outside a `<title>`. It reads the viewBox so
+each `<img>` has its size (no layout shift), then rewrites the `d` value of each `path` element the tokenizer found
+in relative commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which halves the files; path data using any
+other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
+form would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the
+output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
+2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the committed one by less than a 0.003 px move of it does
+(single-precision rounding of the relative steps). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
 is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
@@ -100,12 +232,69 @@ Fabric note pages are built from two tracked Markdown files per sheet, read by n
 note in `content/materials/<id>.md`, which supplies the numbered sources the article cites as `[^n]`, the series
 credit and the date (`content/materials/README.md` has the format). `apps/web/src/markdown.ts` parses the subset
 they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables, `>` notes, links, code spans,
-emphasis, source references, backslash escapes) into a tree that Solid renders escaped. The build stops on any
-other construct; on a link that is not `https:` with a host or relative on the site's own origin (no backslash,
-whitespace or control character); on a reference past the last source; and on a same-site link to a page or anchor
-the site does not build. Each link is resolved against its article's URL first, as the browser resolves it, so
-`ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
-`https://carryjournal.com/...` link is checked as same-site.
+emphasis, source references, backslash escapes) into a tree that Solid renders escaped, in time linear in its length.
+The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
+source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
+its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
+resolves it, so `ultra#sources` on `/fabrics/graflyte` is checked as `/fabrics/ultra#sources`, and an absolute
+`https://carryjournal.com/...` link is checked as same-site. The hub's credit also shows on `/sources` as the thanks,
+so its links are checked against `/fabrics` and `/sources` both.
+
+The public URL rule for a note's links (`allowedHref` in `src/markdown.ts`; the site's own copy of the export's rule
+in `packages/schema/src/public-url.ts`, since `apps/web` imports types only): no backslash, whitespace or control
+character; an external link is `https://` with a public domain name written in ASCII (two or more labels, the last
+not numeric, so no IP literal, bare host name, `localhost` or `.local`, `.invalid`, `.internal` or `.home.arpa`
+name, nor `shopifypreview.com` or a subdomain of it), no credentials, no port and no fragment, and no query unless
+it is exactly the host's one parameter on
+`NOTE_QUERY_PARAMS` (in its exact case, with a value of the listed form: YouTube's `v`, Shopify's `v`, Hyosung's
+`type=nylon` and five sites' WordPress `p`); a same-site link is relative, a path with an optional `#anchor` and no
+query. A parse or link-check message names the file (or the article's path), the line and the kind of problem, and a
+rejected link, name or id only by its length, never its text: the build log is public.
+
+### Figures
+
+The owner's diagrams are SVG files in `content/materials/figures/`, extracted from the mock and minified (shorter
+numbers, attributes moved to the group they share, runs of lines and dots merged into one path where none of them
+overlap, checked against the originals in Chromium: no pixel differs by more than 18 of 255). An article places one
+with a line of its own:
+
+```
+!figure dcf-1 | Exploded view of Dyneema Composite Fabric | Composite fabric · no weave | Not to scale
+```
+
+The fields are the file's base name, the alternative text, the caption and an optional note; consecutive figure lines
+form one row. The text fields are plain text. A name that is a path, a URL or has an extension, an empty or missing
+field, or a misspelt keyword stops the parse with the line; `build/notes.ts` then stops the build, naming the article
+file and line, on a name with no file, and names the figure file when it fails `cleanFigure` (`build/drawings.ts`:
+the drawings' tokenizer and fail-closed rules against the figures' own allow-list, `FIGURE_ALLOWED`, which is the
+drawings' list plus what the committed figures use: `<text>`, `<clipPath>` referenced as `url(#id)`, inherited
+paint and font attributes on the root and groups, dashes, opacities and `vector-effect`; a `<title>` or `<text>` may
+hold a few non-ASCII characters (printable Latin-1 such as `µ` and `·`, dashes, curly quotes, primes, the minus
+sign) and nothing else may; so no CSS at all (no `<style>` or `style` attribute), script, event handler, foreign
+content, animation, comment or reference to another file; and a non-empty `<title>`, the SVG namespace
+(`xmlns="http://www.w3.org/2000/svg"`) and a whole-pixel `width` and `height` on the root). The articles may name at most `MAX_FIGURES` (100) distinct figures between them, checked
+before the next file is read, and the figure files read may add up to at most `MAX_TOTAL_FIGURE_BYTES` (10,000,000
+bytes), checked before the file that crosses it is cleaned; past either the build stops, naming the article line or
+the figure file. There is still no general image
+syntax and no raw HTML.
+
+Each figure renders as `<figure>` with an `<img>` (its `width` and `height`, `decoding="async"`, and
+`loading="lazy"` unless it is the article's first figure line or row and sits in its first `##` section, which a
+large screen may show at once) and a `<figcaption>` (caption, then the note in a `<span>`). Each laminate figure sits
+right after the sentence that introduces its layers, before the numbered list its callouts refer to. A row (a run
+of figure lines) is a `.figs` flex box whose items start at 14rem and share the width, so a row of two laminates or
+the four weaves sits side by side on a desktop and wraps on a phone; no shipped page has a row yet. The files are served from the site's own origin (`img-src 'self'`), never inlined: the content pages' 14 kB
+budget has no room for them.
+
+The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
+`--sk-filter` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
+`:root[data-theme]`, so the theme switch works on an `<img>` too. To meet 4.5:1 for text and 3:1 for lines on the
+sheet in both themes, the extraction changed two things: the orange label text uses the site's text orange
+(`#c2410c`, as `--signal-text`), and the fibre texture strokes and dots are at least 0.6 opaque.
+`e2e/figures.spec.ts` checks every text and line colour through the image's computed filter, drawn by the browser.
+
+The six hub figures (denier, the four weaves, the coated woven section) are committed but not placed: with them
+`/fabrics` was 14,137 B at edge compression against its 14,000 B budget.
 
 ## Build
 
@@ -148,22 +337,31 @@ contract shared with the v29 page templates:
   the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
   the other way round).
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
-  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires theme
-  and units toggles with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
+  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
+  theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
+  label in `[data-theme-label]` and says the new choice in the `role="status"` line `[data-theme-status]`; a page
+  may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
+  with `aria-pressed` state and `pageshow` bfcache sync, and loads the listing island only on
   pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
   interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
-  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, filters by `data-maker` and `data-fabric`,
+  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, capacity, price
+  (`data-price`, offered only when every listed price is in one currency) and grams per litre (`data-gpl`), filters by
+  `data-maker`, `data-fabric` and the build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
+  pressed showing every class; cards and table rows by `data-class`),
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
   so it counts packs), and adds keyboard-accessible column sorting with
-  `aria-sort` to `<table data-sortable>`. A header clicked while the island loads is sorted once it mounts. A column
+  `aria-sort` to `<table data-sortable>`. A build-class chip clicked while the island loads is toggled at once,
+  each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
+  sorted once it mounts. A header sorts on a click on its cell as well as its button, and focusing the table's
+  scroll area starts the load, so the next Tab reaches the header buttons. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
   `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
 
-Every page carries `<PrefsControls />` in its header (the theme switch everywhere; the units switch only on the
+Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
 boot snippet inline and `controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
 maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
@@ -173,24 +371,47 @@ contract fixture HTML under the same CSP.
 
 ### Stylesheets
 
-Two inline stylesheets, split by source file so a rule lives in one place: `src/styles.css` (the v29 tokens, sheet,
-header and nav, type, sections, generic tables, the theme and units controls, and the fabric notes' `notes.css`) is
-inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css` imports it and adds
-the listing and bag pages' rules (hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds
-tables, references, title block, listing controls, unit labels) and is inlined into those. The site keeps one CSP
-hash set, written into `_headers` for every page: `style-src` lists exactly the two emitted stylesheets' hashes.
+Two inline stylesheets, split by source file so a rule lives in one place: `src/styles.css` (the font face, the v29
+tokens, sheet, header and nav, the header's controls, page titles and hero, generic tables, and the fabric notes'
+`notes.css`) is inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css`
+imports it and adds the listing and bag pages' rules (their own tokens, section titles and sections, the units
+switch, hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds tables, references,
+title block, listing controls, unit labels) and is inlined into those. The fabric notes hub is within 300 bytes of
+its 14 kB budget, so a rule only the listing and bag pages use belongs in `listing.css`. The site keeps one CSP
+hash set, written into `_headers` for every page: `style-src` lists exactly the hashes of the sheets pages are given.
+The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
+sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
+(`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
+about, sources and 404 pages, and the listing sheet. So there are three inline sheets in use, and the hub stays
+under its 14 kB budget.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on the shared sheet has every class of a selector in a rule only
 `listing.css` has (it would lose that rule; the check found `.table-wrap`'s overflow rule, which the notes' tables
 need, when it first moved). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
 2026-11-28".)
 
-The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, and the two stylesheets' hashes):
+The policy (the boot snippet's hash, the hashed same-origin scripts by `'self'`, the three stylesheets' hashes, and
+same-origin fonts for the one font file):
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…'; img-src 'self'; base-uri 'none';
-form-action 'none'; frame-ancestors 'none'
+default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
+base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 ```
+
+### Font (ADR-0050)
+
+`src/styles.css` names `src/fonts/archivo-latin.woff2` (Archivo, Latin subset, weight 300 to 900 and width 72 to
+125, 62,312 bytes; `src/fonts/README.md` has its source and how it was cut, `OFL.txt` its licence). Vite emits it as
+`assets/archivo-latin-<hash8>.woff2`, so the `/assets/*` immutable cache rule covers it; `build/static-site.ts` keeps
+that one file in the bundle (a second font file fails the build) and `build/site.ts` puts
+`<link rel="preload" as="font" type="font/woff2" href="/assets/…" crossorigin>` on every page and adds
+`font-src 'self'` to the policy. Bag pages give the preload `fetchpriority="low"`, so the sketch that is their
+largest element goes first on a slow connection (ADR-0050 has the numbers). The face is `font-display: optional`: it is used when it has arrived by first paint
+and never swapped in afterwards, so it cannot shift layout; a first view on a slow connection keeps the system font.
+The deploy gate's allow-list has a row for it (a hashed `.woff2` under `assets/`, pinned to the reviewed file's SHA-256, `REVIEWED_FONT_SHA256`
+in `packages/deploy/src/allow-list.ts`, because the scans cannot read a WOFF2's compressed body; a new font
+changes that line),
+and `bun run size` fails if the file exceeds 63 kB. No font is requested from another origin.
 
 ## Checks
 
@@ -200,7 +421,15 @@ form-action 'none'; frame-ancestors 'none'
   bag needs two rows in the root `package.json`. The scripts have rows too (controls, the listing island, and both
   together), and the build refuses any script chunk other than `controls` and `listing`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
-  boot snippet counted.
+  boot snippet counted. The drawings have new measures, not N2 budgets and pending the owner's confirmation: two
+  size-limit rows hold the front and side views together under 225 kB, and the root `size-limit-each-file` key (read
+  by `packages/checks/src/edge.ts`, because size-limit can only sum the files a glob matches) holds each front and side
+  view on its own under 28.5 kB, as measured when only those views shipped. The back and ¾ views have their own new
+  measures, for the owner to confirm: under 440 kB together and 65 kB each (today 436,136 B and, for the largest,
+  `slite` back, 64,722 B). Each limit sits just above the compacted size at the largest of gzip 8 and 9 and Brotli 4
+  and 11. The back and ¾ files load lazily, only once a card's views switch shows them: their `<img>` tags are
+  `loading="lazy"` inside a pair hidden until the switch is on, and `e2e/listing-content.spec.ts` checks that loading
+  and scrolling the listing fetches none of them and that turning a card's switch on fetches its back view.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
   canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every
@@ -215,19 +444,25 @@ form-action 'none'; frame-ancestors 'none'
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
   `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
-  content pages, each served with 200, and `robots.txt` names it; each content page loads with no script, one `h1`,
+  content pages, each served with 200, and `robots.txt` names it; each content page loads with only the shared header's scripts (the boot snippet inline
+  and the `controls-*.js` module), one `h1`,
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
   source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
-  sources page; no sideways scroll at 320 px, also at 200% text.
+  sources page; no sideways scroll at 320 px, also at 200% text. `e2e/figures.spec.ts` covers the figures: each
+  article shows its figures in order and the others none, each laminate figure sits right before its layer list, each
+  image loads at the size its attributes reserve with no layout shift and a clean console, the right ones load lazily,
+  a row (built in the test from two of a page's figures, as none ships yet) sits side by side at desktop width, and text and lines meet 4.5:1 and 3:1 against the
+  page in the theme the system sets and in the other one, set by the theme switch.
+- `bun run size` also has rows for the figures: the largest shipped file and all of them together (new measures,
+  set just above the first build's numbers, for the owner to confirm).
 
 ## Not in this slice
 
-The back and three-quarter sketch views, sorting the bag pages' builds table (it would load the listing island
-there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
+The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
+weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
+the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
 has no contact address yet (ADR-0033's alias is in no public data).
 
-v29 shows several things the public surface does not hold, so the pages leave them out: product photos, prices,
-dimensions (and so v29's one-scale drawing sizes), each build's fabric name (such as ULTRA 200X), the structured,
-ultralight and packable classes the chart colours by, laptop size, opening, country of manufacture, source links and
-check dates, reviews and owner posts, launch coverage, and the makers' links.
+v29 shows product photos, which the public surface does not hold, so the pages leave them out (a photo row is added
+with the first permitted photo, ADR-0013).

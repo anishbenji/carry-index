@@ -127,7 +127,17 @@ describe("sorting by weight per volume in imperial", () => {
 
   it("sorts litres per pound in the shown direction, and re-sorts the active column when the units switch", async () => {
     const doc = document.implementation.createHTMLDocument("listing");
-    dispose = render(() => <ListingPage models={CATALOGUE.models} drawings={{}} />, doc.body);
+    dispose = render(
+      () => (
+        <ListingPage
+          models={CATALOGUE.models}
+          section={CATALOGUE.section}
+          references={CATALOGUE.references}
+          drawings={{}}
+        />
+      ),
+      doc.body,
+    );
     initListing(doc);
     const rates = () =>
       [...doc.querySelectorAll('#table tbody td[data-sort-value] [data-unit="gpl"]')].map((s) =>

@@ -3,7 +3,7 @@
  * folder at test time, never committed.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { Problem } from "../src/problems.ts";
@@ -13,6 +13,9 @@ import { PUBLIC_SITE } from "../src/workers.ts";
 import type { TempDir } from "./helpers.ts";
 import { listFiles, MINIMAL_PAGE, minimalSite, PR8_EXTERNAL, PR8_INLINE, sha256, tempDir } from "./helpers.ts";
 
+const REVIEWED_FONT = new Uint8Array(
+  readFileSync(join(import.meta.dirname, "../../../apps/web/src/fonts/archivo-latin.woff2")),
+);
 const temps: TempDir[] = [];
 const sealedDirs: string[] = [];
 afterEach(() => {
@@ -39,6 +42,8 @@ async function problemsFor(files: Record<string, string | Uint8Array>): Promise<
 }
 
 const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+/** A WOFF2 file's first bytes: the `wOF2` signature and the start of its header (synthetic, not a real font). */
+const WOFF2_SIGNATURE = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0, 1, 0, 0, 0, 0, 0, 0]);
 const HTML = `${MINIMAL_PAGE}`;
 
 describe("T3 only allow-listed files upload", () => {
@@ -72,9 +77,41 @@ describe("T3 only allow-listed files upload", () => {
         "fabrics/example-fabric.html": HTML,
         "data/fit/example-pack-30.json": '{"slug":"example-pack-30"}',
         "drawings/example/sketch/example-front.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
+        "fabrics/figures/example-1.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
         "assets/example-AbCd_9-z.js": "export{};",
       }),
     ).toEqual([]);
+  });
+
+  test("T3 the reviewed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {
+    expect(await problemsFor({ "assets/example-latin-AbCd_9-z.woff2": REVIEWED_FONT })).toEqual([]);
+  });
+
+  test("T3 a hashed .woff2 with the WOFF2 signature but other bytes fails its row's content check", async () => {
+    // Its body is Brotli-compressed, so the canary and email scans cannot read it: only the reviewed file passes.
+    const path = "assets/example-latin-AbCd_9-z.woff2";
+    const tampered = Uint8Array.from(REVIEWED_FONT);
+    tampered.set([(tampered.at(-1) ?? 0) ^ 0xff], tampered.length - 1);
+    expect(await problemsFor({ [path]: WOFF2_SIGNATURE })).toEqual([{ path, rule: "bad-content" }]);
+    expect(await problemsFor({ [path]: tampered })).toEqual([{ path, rule: "bad-content" }]);
+  });
+
+  test.each([
+    ["fonts/example.woff2", "no-matching-row"],
+    ["assets/example.woff2", "no-matching-row"],
+    ["assets/example-AbCd_9-z.woff", "no-matching-row"],
+    ["assets/example-AbCd_9-z.ttf", "no-matching-row"],
+  ] as const)("T3 a font outside the hashed WOFF2 row (%s) fails with rule %s", async (path, rule) => {
+    expect(await problemsFor({ [path]: WOFF2_SIGNATURE })).toEqual([{ path, rule }]);
+  });
+
+  test.each([
+    ["text", "@font-face { }\n"],
+    ["a PNG", PNG_SIGNATURE],
+    ["an empty file", new Uint8Array()],
+  ])("T3 a hashed .woff2 that holds %s fails its row's content check", async (_name, content) => {
+    const path = "assets/example-AbCd_9-z.woff2";
+    expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
   });
 
   test.each([
@@ -94,6 +131,10 @@ describe("T3 only allow-listed files upload", () => {
     ["data/private/owned.json", "{}"],
     ["page.HTML", HTML],
     ["og/example-pack-30.png", PNG_SIGNATURE],
+    ["fabrics/figures/Example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
+    ["fabrics/figures/sub/example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
+    ["fabrics/figures/example.png", PNG_SIGNATURE],
+    ["fabrics/example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
   ])(
     "T3 %s fails the gate with rule no-matching-row (no skip list, nothing dropped quietly)",
     async (path, content) => {
@@ -106,8 +147,37 @@ describe("T3 only allow-listed files upload", () => {
     ["bags/x.html", "<html><body>no doctype</body></html>"],
     ["data/fit/x.json", "{ not json"],
     ["drawings/x/sketch/x-front.svg", "<html>not a drawing</html>"],
+    ["fabrics/figures/x.svg", "<html>not a figure</html>"],
   ])("T3 %s fails its row's content check with rule bad-content", async (path, content) => {
     expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
+  });
+
+  // 35 r18, P2: the bundle scan cannot expand a DTD's entities or decode an unknown named reference, so an SVG that
+  // holds either could ship text the scan never read. Each SVG row refuses them, as a page row refuses the second.
+  describe.each(["drawings/x/sketch/x-front.svg", "fabrics/figures/x-1.svg", "favicon.svg"])(
+    "T3 the SVG %s",
+    (path) => {
+      test.each([
+        ["a DOCTYPE with an internal subset", '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "x">]><svg>&a;</svg>'],
+        ["a lower-case doctype", '<svg xmlns="http://www.w3.org/2000/svg"><!doctype svg><text>x</text></svg>'],
+        ["an entity declaration alone", '<svg xmlns="http://www.w3.org/2000/svg"><!ENTITY a "x"></svg>'],
+        ["an unknown named reference", '<svg xmlns="http://www.w3.org/2000/svg"><text>a&custom;b</text></svg>'],
+      ])("holding %s fails its row's content check with rule bad-content", async (_name, content) => {
+        expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
+      });
+
+      test("holding only known references is accepted", async () => {
+        expect(
+          await problemsFor({ [path]: '<svg xmlns="http://www.w3.org/2000/svg"><text>a &amp; b &#215;</text></svg>' }),
+        ).toEqual([]);
+      });
+    },
+  );
+
+  test("T3 a favicon.svg that is not an SVG fails its row's content check", async () => {
+    expect(await problemsFor({ "favicon.svg": "<html>not an icon</html>" })).toEqual([
+      { path: "favicon.svg", rule: "bad-content" },
+    ]);
   });
 
   test("T3 a symlink pointing out of the site fails with rule symlink", async () => {

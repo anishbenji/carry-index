@@ -38,6 +38,18 @@ describe("cspPolicy", () => {
     expect(policy).not.toMatch(/unsafe|\*|https?:/);
   });
 
+  it("allows same-origin fonts only when asked, and nothing else changes (ADR-0050)", () => {
+    const hashes = { scripts: [], styles: ["'sha256-abc='"] };
+    const withFonts = cspPolicy({ ...hashes, selfFonts: true });
+    expect(withFonts).toBe(
+      "default-src 'none'; script-src 'none'; style-src 'sha256-abc='; img-src 'self'; font-src 'self'; " +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    );
+    expect(cspPolicy({ ...hashes, selfFonts: false })).toBe(cspPolicy(hashes));
+    expect(cspPolicy(hashes)).not.toContain("font-src");
+    expect(withFonts).not.toMatch(/unsafe|\*|https?:|data:/);
+  });
+
   it("lists script hashes when a page has inline scripts", () => {
     expect(cspPolicy({ scripts: ["'sha256-s='"], styles: [] })).toContain("script-src 'sha256-s='; style-src 'none'");
   });
