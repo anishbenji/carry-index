@@ -1116,6 +1116,46 @@ ul.refs {
 [data-unit] {
   font-variant-numeric: tabular-nums;
 }
+/* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A pressed toggle and a checked
+   pill take the theme's highlight (one rule each: a browser without :has() drops only the second). The line drawings
+   keep a white tile, uninverted. The chart and its legend take the theme's text and page colours, so the site theme
+   cannot paint dark marks on a dark theme; the classes still differ by shape. */
+@media (forced-colors: active) {
+  .control-group button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .pill:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .views img,
+  .vw img {
+    forced-color-adjust: none;
+    background: #fff;
+    filter: none;
+  }
+  .chart,
+  .legend {
+    --ink: CanvasText;
+    --ink-soft: CanvasText;
+    --sheet: Canvas;
+    --line: GrayText;
+    --line-faint: GrayText;
+    --signal: CanvasText;
+    --packable: CanvasText;
+  }
+  .chart .ray {
+    stroke: CanvasText;
+  }
+  .lg::before {
+    forced-color-adjust: none;
+  }
+}
 /* Both unit systems are in the markup where text is not a measurement span (labels, chart ticks); CSS shows one. */
 :root[data-units="imperial"] .u-m,
 :root:not([data-units="imperial"]) .u-i {
