@@ -63,8 +63,14 @@ function Sources(props: { sources: readonly SourceRef[]; subject: string; pages:
     const link = sourceLinkName({ name: publisher }, props.subject);
     return page === undefined ? link : `${link}, page ${page}`;
   };
+  // A group's links read in the order of their numbers, whatever order this line cites the pages in.
+  const groups = () =>
+    groupSources(props.sources).map((group) => ({
+      name: group.name,
+      urls: group.urls.toSorted((a, b) => (props.pages.get(a) ?? 0) - (props.pages.get(b) ?? 0)),
+    }));
   return (
-    <For each={groupSources(props.sources)}>
+    <For each={groups()}>
       {(group, i) => (
         <>
           {i() > 0 ? ", " : ""}

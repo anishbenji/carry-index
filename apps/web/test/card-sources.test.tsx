@@ -55,6 +55,18 @@ describe("a card's source list", () => {
     });
   });
 
+  it("lists a group's numbers in ascending order, whatever order the pages are cited in", () => {
+    const model: PublicModel = { ...MODEL, claims: { ...MODEL.claims, against: [claim([THREE, ONE])] } };
+    const root = document.createElement("div");
+    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    const list = root.querySelectorAll(".claims .sup")[1];
+    expect(links(list).map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["1", ONE.url],
+      ["3", THREE.url],
+    ]);
+    dispose();
+  });
+
   it("never shows two identical link texts in one list", () => {
     withCard((lists) => {
       expect(lists).toHaveLength(4);
