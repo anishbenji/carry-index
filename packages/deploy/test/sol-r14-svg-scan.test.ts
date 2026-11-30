@@ -24,6 +24,28 @@ function scan(files: Record<string, string>) {
   return scanBundle(dir.root);
 }
 
+/** The CPU time, in milliseconds, this test's own thread spends scanning `files` (the scan reads them synchronously). */
+async function scanCpuMs(files: Record<string, string>): Promise<number> {
+  const started = process.threadCpuUsage();
+  await scan(files);
+  const used = process.threadCpuUsage(started);
+  return (used.user + used.system) / 1000;
+}
+
+/**
+ * The fastest of three scans of each of `reference` and `malformed`, taken in turn. Thread CPU time leaves out the time
+ * other processes take on a busy machine, which wall-clock time counted (a busy machine once put a closed style sheet
+ * scan at 204 ms against a bound of 100 ms), and alternating the two keeps a slow spell from landing on one side only.
+ */
+async function fastestAlternating(reference: Record<string, string>, malformed: Record<string, string>) {
+  const best = { reference: Number.POSITIVE_INFINITY, malformed: Number.POSITIVE_INFINITY };
+  for (let round = 0; round < 3; round++) {
+    best.reference = Math.min(best.reference, await scanCpuMs(reference));
+    best.malformed = Math.min(best.malformed, await scanCpuMs(malformed));
+  }
+  return best;
+}
+
 const svg = (labels: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">${labels}</svg>\n`;
 const head = CANARY_MARKER.slice(0, 6);
 const tail = CANARY_MARKER.slice(6);
@@ -79,18 +101,8 @@ describe("markup with a < that never closes is read in one pass, and what follow
     ]);
   });
 
-  // The fastest of three runs of each, so a busy machine slows both alike. Before this fix the tag pattern rescanned
-  // the rest of the file at every unclosed <: 100,000 of them took seconds where plain text takes milliseconds.
-  const fastest = async (files: Record<string, string>) => {
-    let best = Number.POSITIVE_INFINITY;
-    for (let i = 0; i < 3; i++) {
-      const started = performance.now();
-      await scan(files);
-      best = Math.min(best, performance.now() - started);
-    }
-    return best;
-  };
-
+  // Before this fix the tag pattern rescanned the rest of the file at every unclosed <: 100,000 of them took seconds
+  // where plain text takes milliseconds.
   test.each([
     ["100,000 bare <", "<".repeat(100_000)],
     ["40,000 unclosed <a", "<a ".repeat(40_000)],
@@ -98,8 +110,11 @@ describe("markup with a < that never closes is read in one pass, and what follow
     ['20,000 <a x=">" whose every > is quoted', '<a x=">"'.repeat(20_000)],
     ["20,000 tags with an unclosed quote and a closed one holding >", "<a x='>' y=\"".repeat(20_000)],
   ])("%s scan within a small multiple of plain text of the same length", async (_name, markup) => {
-    const reference = await fastest({ "drawings/x/sketch/x-front.svg": "a".repeat(markup.length) });
-    const malformed = await fastest({ "drawings/x/sketch/x-front.svg": markup });
+    const path = "drawings/x/sketch/x-front.svg";
+    const { reference, malformed } = await fastestAlternating(
+      { [path]: "a".repeat(markup.length) },
+      { [path]: markup },
+    );
     expect(malformed).toBeLessThan(10 * reference + 50);
     expect(
       await scan({ "drawings/x/sketch/x-front.svg": `${markup}<text>${head}</text><text>${tail}42</text>` }),
@@ -283,16 +298,6 @@ describe("comments, CDATA and raw text read as a browser reads them (35 r18, P1/
     expect(await scan({ "bags/x.html": page(body) })).toEqual([]);
   });
 
-  const fastest = async (files: Record<string, string>) => {
-    let best = Number.POSITIVE_INFINITY;
-    for (let i = 0; i < 3; i++) {
-      const started = performance.now();
-      await scan(files);
-      best = Math.min(best, performance.now() - started);
-    }
-    return best;
-  };
-
   test.each([
     ["20,000 unclosed <!--", "<!--".repeat(20_000)],
     ["20,000 comments closed only by --!>", "<!-- a --!>".repeat(20_000)],
@@ -304,8 +309,10 @@ describe("comments, CDATA and raw text read as a browser reads them (35 r18, P1/
     ["20,000 CDATA sections each closed", "<![CDATA[a>b]]>".repeat(20_000)],
   ])("%s scan within a small multiple of plain text of the same length", async (_name, markup) => {
     for (const path of ["bags/x.html", "drawings/x/sketch/x-front.svg"]) {
-      const reference = await fastest({ [path]: "a".repeat(markup.length) });
-      const malformed = await fastest({ [path]: markup });
+      const { reference, malformed } = await fastestAlternating(
+        { [path]: "a".repeat(markup.length) },
+        { [path]: markup },
+      );
       expect(malformed).toBeLessThan(10 * reference + 50);
     }
   });
