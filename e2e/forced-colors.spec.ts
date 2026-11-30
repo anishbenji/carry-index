@@ -141,7 +141,11 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
       [".chart .dot.c-packable", "stroke"],
     ];
     for (const [selector, property] of painted) {
-      const colour = await style(page.locator(selector).first(), property);
+      const mark = page.locator(selector).first();
+      // An element's own opacity fades its stroke or fill too, so the colour is measured as painted over the page.
+      const [r, g, b] = channels(await style(mark, property));
+      const alpha = Number.parseFloat(await style(mark, "opacity"));
+      const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
       expect(contrast(colour, canvas), `${theme}: ${selector} ${property}`).toBeGreaterThanOrEqual(3);
     }
     for (const c of ["structured", "ultralight"]) {
