@@ -429,12 +429,12 @@ test("on a phone the weight column shows beside the model column, and the header
     expect(cell.onTop).toBe(true);
   }
   await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
-  // The maker stays under the model's name; the rest of that line waits for a wider screen.
-  await expect(table.locator("tbody .sub").first()).toBeVisible();
-  await expect(table.locator(".sub-more").first()).toBeHidden();
+  const note =
+    "On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.";
+  await expect(page.locator("#table").getByText(note)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Comparison table", exact: true })).toHaveAccessibleDescription(note);
 
-  // Once a key press loads the sort script, each header cell holds a button and grows: check the same again, and
-  // that the header stays shorter than the box's scroll padding, so a focused row never hides beneath it.
+  // Once a key press loads the sort script, each header cell holds a button and grows: check the same again.
   await table.evaluate((box) => {
     box.scrollTop = 0;
   });
@@ -452,11 +452,51 @@ test("on a phone the weight column shows beside the model column, and the header
     expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
     expect(cell.onTop).toBe(true);
   }
-  const fit = await table.evaluate((box) => ({
-    head: box.querySelector("thead")?.getBoundingClientRect().height ?? Number.POSITIVE_INFINITY,
-    padding: Number.parseFloat(getComputedStyle(box).scrollPaddingTop) || 0,
-  }));
-  expect(fit.head).toBeLessThanOrEqual(fit.padding);
+});
+
+test("on a phone the model column keeps the maker alone, and a wider screen shows the rest of that line", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  // A row with something to leave out: a country of origin or a build count.
+  const sub = page.locator('.table-scroll tbody tr[data-maker="Db Journey"] .sub').first();
+  const more = sub.locator(".sub-more");
+  await expect(more).toHaveText(/\S/);
+  await expect(sub).toBeVisible();
+  await expect(more).toBeHidden();
+  await page.setViewportSize({ width: 700, height: 740 });
+  await expect(more).toBeVisible();
+});
+
+test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  const table = page.locator(".table-scroll");
+  await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
+  // A key press loads the sort script first: the header is at its tallest with the buttons in it.
+  await table.focus();
+  await page.keyboard.press("Tab");
+  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  /** Whether the third row's model link is what is painted at the middle of each of its lines (it may wrap). */
+  const linkState = () =>
+    table.evaluate((box) => {
+      const link = box.querySelectorAll("tbody th > a")[2] as HTMLAnchorElement;
+      const uncovered = [...link.getClientRects()].every((r) =>
+        link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+      );
+      return { focused: document.activeElement === link, uncovered };
+    });
+  // Focus the control before that link without scrolling, then put the link just under the header's top edge.
+  await table.evaluate((box) => {
+    const link = box.querySelectorAll("tbody th > a")[2] as HTMLAnchorElement;
+    const controls = [...box.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.checkVisibility());
+    controls[controls.indexOf(link) - 1]?.focus({ preventScroll: true });
+    box.scrollTop += link.getBoundingClientRect().top - box.getBoundingClientRect().top - 4;
+  });
+  expect(await linkState()).toEqual({ focused: false, uncovered: false });
+  await page.keyboard.press("Tab");
+  expect(await linkState()).toEqual({ focused: true, uncovered: true });
 });
 
 test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
@@ -474,8 +514,11 @@ test("on a phone the chart draws its text at full size and says it scrolls sidew
   );
   expect(sizes.length).toBeGreaterThan(0);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
-  await expect(page.locator("#map").getByText("On a narrow screen the chart scrolls sideways.")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Weight against volume chart, scrolls sideways" })).toBeVisible();
+  const note = "On a narrow screen the chart scrolls sideways.";
+  await expect(page.locator("#map").getByText(note)).toBeVisible();
+  const region = page.getByRole("region", { name: "Weight against volume chart", exact: true });
+  await expect(region).toBeVisible();
+  await expect(region).toHaveAccessibleDescription(note);
   const wrap = await page.locator(".chart-wrap").evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
   expect(wrap.scroll).toBeGreaterThan(wrap.width);
 });

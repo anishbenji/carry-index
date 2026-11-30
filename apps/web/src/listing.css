@@ -1128,8 +1128,11 @@ ul.refs {
   .table-scroll {
     max-height: 75svh;
     overflow: auto;
-    /* A control focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). */
-    scroll-padding-top: 3.5rem;
+  }
+  /* A link focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). The margin sits on the link, not as
+     scroll padding on the box, which WebKit before Safari 27 ignores when it scrolls focus into view. */
+  .table-scroll tbody a {
+    scroll-margin-top: 3.5rem;
   }
   .table-scroll table {
     min-width: 44rem;
