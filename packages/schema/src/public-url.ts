@@ -38,6 +38,20 @@ const endsIn = (suffixes: readonly string[], hostname: string): boolean => {
 };
 
 /**
+ * Whether `hostname` is a public domain name: at least two non-empty labels, no private/local suffix, and a top label
+ * that is an alphabetic TLD or punycode `xn--…` label (refusing single-label intranet names and IPv4/IPv6 literals,
+ * matching `publicHost` in `apps/web/src/markdown.ts`, 35 r18 Claude, P3).
+ */
+function isPublicDomain(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  if (!host || endsIn(PRIVATE_HOST_SUFFIXES, host)) return false;
+  const labels = host.split(".");
+  if (labels.length < 2 || labels.some((label) => !/^[a-z0-9-]+$/.test(label))) return false;
+  const top = labels[labels.length - 1] ?? "";
+  return /^[a-z]{2,}$/.test(top) || /^xn--[a-z0-9-]+$/.test(top);
+}
+
+/**
  * Whether `hostname` is a preview host or a subdomain of one, compared in lower case and without a trailing dot. A name
  * not in plain ASCII is compared as written; `publicUrl` also compares the name a browser would read.
  */
@@ -54,10 +68,11 @@ export const PUBLIC_HOST_ALIASES: Readonly<Record<string, string>> = {
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A host name as a pattern that matches it in any case (`w` as `[wW]`), with no `i` flag. */
 const anyCase = (host: string) => escapeRegex(host).replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`);
-// A host name in plain ASCII letters, digits, dots and hyphens only: a browser maps other characters (an ideographic
-// full stop, a soft hyphen, `%2E`) before it looks the name up, so they could spell a preview host the pattern does
-// not see (35 r15 Claude, P3).
-const HOST = "[A-Za-z0-9.-]+";
+// A host name in plain ASCII letters, digits, dots and hyphens only, with at least two labels and an alphabetic or
+// punycode top label: a browser maps other characters (an ideographic full stop, a soft hyphen, `%2E`) before it looks
+// the name up (35 r15 Claude, P3), and single-label or IP-literal hosts never reach the public internet (35 r18 Claude, P3).
+const ANY_HOST = "[A-Za-z0-9.-]+";
+const HOST = "(?:[A-Za-z0-9-]+\\.)+(?:[A-Za-z]{2,}|[xX][nN]--[A-Za-z0-9-]+)\\.?";
 const PATH = "(?:/[^\\s?#\\\\]*)?";
 const hostsOf = (listed: string) => [
   listed,
@@ -66,7 +81,7 @@ const hostsOf = (listed: string) => [
     .map(([alias]) => alias),
 ];
 /** A host that is a preview or private host or a subdomain of one, in any case, up to where the host ends. */
-const BLOCKED_HOST = `(?:${HOST}\\.)?(?:${[...PREVIEW_HOST_SUFFIXES, ...PRIVATE_HOST_SUFFIXES].map(anyCase).join("|")})\\.?(?:[/?#]|$)`;
+const BLOCKED_HOST = `(?:${ANY_HOST}\\.)?(?:${[...PREVIEW_HOST_SUFFIXES, ...PRIVATE_HOST_SUFFIXES].map(anyCase).join("|")})\\.?(?:[/?#]|$)`;
 const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
   Object.entries(params).map(
     ([name, value]) => `(?:${hostsOf(host).map(anyCase).join("|")})${PATH}\\?${escapeRegex(name)}=(?:${value})`,
@@ -114,11 +129,13 @@ export function publicUrl(raw: string): string {
   if (!raw.startsWith("https://")) return raw;
   const authority = raw.slice("https://".length).split(/[/?#]/, 1)[0] ?? "";
   if (authority.includes("@")) throw new Error("a published URL may not carry credentials");
-  if (isPreviewHost(authority.split(":", 1)[0] ?? "") || isPreviewHost(hostnameOf(raw)))
+  const rawHost = authority.split(":", 1)[0] ?? "";
+  const parsedHost = hostnameOf(raw);
+  if (isPreviewHost(rawHost) || isPreviewHost(parsedHost))
     throw new Error("a published URL may not point at a preview host");
-  if (endsIn(PRIVATE_HOST_SUFFIXES, authority.split(":", 1)[0] ?? "") || endsIn(PRIVATE_HOST_SUFFIXES, hostnameOf(raw)))
-    throw new Error("a published URL may not point at a private or local host");
   if (/[^\x21-\x7E]/.test(authority)) throw new Error("a published URL may name its host in ASCII only");
+  if (!isPublicDomain(rawHost) || !isPublicDomain(parsedHost))
+    throw new Error("a published URL may not point at a private or local host");
   const hash = raw.indexOf("#");
   const noFragment = hash === -1 ? raw : raw.slice(0, hash);
   const mark = noFragment.indexOf("?");

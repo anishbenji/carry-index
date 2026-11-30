@@ -348,6 +348,14 @@ describe("the public URL rule (35 r9, P1)", () => {
       "https://nas.home.arpa/p",
       "https://maker.invalid",
       "https://x.localhost?p=1",
+      "https://192.168.1.1/",
+      "https://10.0.0.2/a",
+      "https://127.0.0.1/x",
+      "https://127.1/x",
+      "https://2130706433/",
+      "https://0x7f000001/",
+      "https://intranet/",
+      "https://[::1]/",
     ];
 
     it.each(privates)("the schema refuses %s", (url) => {

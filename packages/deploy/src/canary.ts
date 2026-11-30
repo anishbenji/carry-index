@@ -56,15 +56,18 @@ const MARKUP = /\.(?:html|svg)$/;
 function markupForms(markup: string): string[] {
   const joined = markup.replace(/>\s+</g, "><");
   // A CDATA section reads differently in HTML, in SVG and as a scan that drops it (35 r18): all three when there is
-  // one, and only the first otherwise, as the three are then the same.
+  // one, and only the first otherwise, as the three are then the same. When `<style` or `<script` appears, also add
+  // the `html` reading without raw-text skipping so `<style/>` in SVG or `<style>` in `<title>` never drops text
+  // before a later `</style>` (35 r18 Claude, P2).
   const cdata: readonly CdataReading[] = markup.includes("<![CDATA[") ? ["html", "svg", "dropped"] : ["html"];
-  const readings = new Set([
-    textOf(markup),
-    textOf(joined),
-    ...cdata.flatMap((reading) => [textAsParsed(markup, reading), textAsParsed(joined, reading)]),
-    textByAngle(markup),
-    textByAngle(joined),
+  const parsed = cdata.flatMap((reading) => [
+    textAsParsed(markup, reading, reading === "html"),
+    textAsParsed(joined, reading, reading === "html"),
   ]);
+  if (/<(?:style|script)[\t\n\f\r />]/i.test(markup)) {
+    parsed.push(textAsParsed(markup, "html", false), textAsParsed(joined, "html", false));
+  }
+  const readings = new Set([textOf(markup), textOf(joined), ...parsed, textByAngle(markup), textByAngle(joined)]);
   return [...readings].flatMap(decodedForms);
 }
 
@@ -150,7 +153,7 @@ function tagEnd(markup: string, open: number): { close: number; next?: never } |
  * end or a raw-text end tag starts past where the last one of its kind ended, so every character is read a fixed
  * number of times.
  */
-function textAsParsed(markup: string, cdata: CdataReading): string {
+function textAsParsed(markup: string, cdata: CdataReading, rawText = cdata === "html"): string {
   let out = "";
   let copied = 0;
   let from = 0;
@@ -192,7 +195,7 @@ function textAsParsed(markup: string, cdata: CdataReading): string {
     const bogus = second === "?" || second === "!" || (second === "/" && !/[A-Za-z]/.test(markup.charAt(open + 2)));
     let close = bogus ? nextGt : tagClose(markup, open, nextQuote);
     if (close === -1) break;
-    const raw = cdata === "html" && !bogus ? rawTextName(markup, open) : undefined;
+    const raw = rawText && !bogus ? rawTextName(markup, open) : undefined;
     if (raw !== undefined) {
       const endTag = rawTextEnd(markup, raw, close + 1, rawEnds);
       if (endTag !== -1) {

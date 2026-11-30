@@ -267,6 +267,15 @@ describe("comments, CDATA and raw text read as a browser reads them (35 r18, P1/
     expect(await scan({ "bags/x.html": page(body) })).toEqual([{ path: "bags/x.html", rule: "canary" }]);
   });
 
+  test("self-closed <style/> in SVG and <style> inside <title> do not swallow markers before a later </style> (35 r18 Claude, P2)", async () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg"><style/><text>${CANARY_MARKER.slice(0, 6)}<!-- > -->${CANARY_MARKER.slice(6)}1</text><style>.a{}</style></svg>\n`;
+    expect(await scan({ "drawings/x/sketch/x-front.svg": svg })).toEqual([
+      { path: "drawings/x/sketch/x-front.svg", rule: "canary" },
+    ]);
+    const html = `<!doctype html><head><title><style></title></head><body><p>${CANARY_MARKER.slice(0, 6)}<!-- > -->${CANARY_MARKER.slice(6)}1</p><style>p{}</style></body>\n`;
+    expect(await scan({ "bags/x.html": html })).toEqual([{ path: "bags/x.html", rule: "canary" }]);
+  });
+
   test("a stylesheet, script, comments and CDATA with nothing hidden around them are not a hit", async () => {
     const body =
       "<style>a::after{content:'@'}</style><script>if (a <b) x()</script><!-- note --!><p>Front<!--->45 cm</p>" +
