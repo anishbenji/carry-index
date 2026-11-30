@@ -141,6 +141,7 @@ describe("scanSiteVoice", () => {
       expect(scanSiteVoice(tree.root)).toEqual({
         pages: 2,
         findings: [{ file: "fabrics/ultra.html", phrase: "I found no", sentence: "I found no care guidance." }],
+        unread: [],
       });
     } finally {
       tree.cleanup();
@@ -150,7 +151,21 @@ describe("scanSiteVoice", () => {
   it("reads no page in a folder with none, so a caller can refuse an empty build", () => {
     const tree = makeTree({ "a.txt": "x" });
     try {
-      expect(scanSiteVoice(tree.root)).toEqual({ pages: 0, findings: [] });
+      expect(scanSiteVoice(tree.root)).toEqual({ pages: 0, findings: [], unread: [] });
+    } finally {
+      tree.cleanup();
+    }
+  });
+});
+
+describe("scanSiteVoice and pages it cannot read", () => {
+  it("lists a built page it cannot read (a link), so the check fails instead of passing it unread", async () => {
+    const { symlinkSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "real.txt": "I found no data." });
+    try {
+      symlinkSync(join(tree.root, "real.txt"), join(tree.root, "linked.html"));
+      expect(scanSiteVoice(tree.root)).toEqual({ pages: 1, findings: [], unread: ["linked.html"] });
     } finally {
       tree.cleanup();
     }

@@ -212,26 +212,33 @@ export interface SiteVoice {
   /** How many `.html` pages were read: a caller refuses a scan that read none. */
   pages: number;
   findings: (VoiceFinding & { file: string })[];
+  /** Built pages that could not be read (a link or special file): a caller fails on any, as they went unchecked. */
+  unread: string[];
 }
 
 /** Every built page under `siteDir`, by its path, sorted. Links and special files are left to the seal. */
 export function scanSiteVoice(siteDir: string): SiteVoice {
   let pages = 0;
   const findings: SiteVoice["findings"] = [];
-  const entries = walkTree(siteDir).filter((e) => e.kind === "file" && e.path.endsWith(".html"));
+  const unread: string[] = [];
+  const entries = walkTree(siteDir).filter((e) => e.path.endsWith(".html"));
   for (const entry of entries.sort((a, b) => byCodeUnit(a.path, b.path))) {
-    if (entry.kind !== "file") continue;
-    const bytes = readWalkedFile(entry);
-    if (!bytes) continue;
+    // A link, hard link or special file named like a page is not read here (the seal refuses it): it went unchecked.
+    const bytes = entry.kind === "file" ? readWalkedFile(entry) : undefined;
+    if (!bytes) {
+      unread.push(entry.path);
+      continue;
+    }
     pages += 1;
     const html = new TextDecoder().decode(bytes);
     for (const finding of findProcessVoice(html)) findings.push({ file: entry.path, ...finding });
   }
-  return { pages, findings };
+  return { pages, findings, unread };
 }
 
 /** The gate's form: one `copy-voice` problem per page with a finding. Pages are public, but the gate logs only paths. */
 export function copyVoiceProblems(siteDir: string): Problem[] {
-  const files = new Set(scanSiteVoice(siteDir).findings.map((f) => f.file));
+  const scan = scanSiteVoice(siteDir);
+  const files = new Set([...scan.findings.map((f) => f.file), ...scan.unread]);
   return [...files].map((path): Problem => ({ path, rule: "copy-voice" }));
 }

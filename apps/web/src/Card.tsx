@@ -286,8 +286,7 @@ function DrawingPanel(props: {
 }
 
 /**
- * The note on a shown figure no check covers (/about's promise: "anything not checked is marked unverified"), in
- * words, not colour alone.
+ * The note on a shown figure no check covers: it is marked unverified, in words, not colour alone.
  */
 export function Unverified(props: { when: boolean }) {
   return (
