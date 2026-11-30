@@ -121,6 +121,15 @@ test("each card's front, side and back views stand their bodies on one base line
     // The back view is compared with the side view's measurement: the switch shows one pair at a time.
     const back = (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
     placed += check(frontSide, back, code, "card");
+    // A shifted back view's translated bottom must clear the "Back" label beneath it (36 independent, P3).
+    const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
+      views.map((view) => {
+        const img = view.querySelector("img");
+        const label = view.querySelector(".vlab");
+        return img && label ? label.getBoundingClientRect().top - img.getBoundingClientRect().bottom : 0;
+      }),
+    );
+    for (const gap of gaps) expect(gap, `card ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
   }
   // At least one front view was compared with its side view where both are drawn, so the check is never vacuous.
   expect(placed).toBeGreaterThan(0);

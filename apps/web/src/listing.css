@@ -732,6 +732,11 @@ th[aria-sort="descending"] .sort-ind::after {
   height: auto;
   filter: var(--sk-filter);
 }
+/* Back views shifted down to stand their body on the side view's base line have no width line beneath them; leave room
+   so hanging straps clear the Back label (36 independent, P3). */
+.v-bi .vw img {
+  margin-bottom: 0.875rem;
+}
 .dim {
   font-size: 0.6875rem;
   font-weight: 700;
