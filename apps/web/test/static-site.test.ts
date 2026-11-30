@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { findProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { usesUnits } from "../build/site.ts";
@@ -86,6 +87,22 @@ describe("staticSite", () => {
     expect(emitted).toContain("sources.html");
     expect(emitted).toContain("sitemap.xml");
     expect(emitted).toContain("robots.txt");
+  }, 30_000);
+
+  it("builds every page from the real data and notes without research or selection narration (copy-voice)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const pages = [...sources.keys()].filter((file) => file.endsWith(".html"));
+    for (const page of ["uhmwpe-backpacks.html", "about.html", "fabrics/graflyte.html", "fabrics/x-pac.html"]) {
+      expect(pages).toContain(page);
+    }
+    // The real pages, not a stand-in: the listing's intro and a fabric note's body are there to be read.
+    expect(sources.get("uhmwpe-backpacks.html")).toContain("This is my running list of EDC and travel backpacks");
+    expect(sources.get("fabrics/x-pac.html")).toContain("sold out on 23 October 2026");
+    const findings = pages.flatMap((page) =>
+      findProcessVoice(sources.get(page) ?? "").map((f) => `${page}: "${f.phrase}" in: ${f.sentence}`),
+    );
+    expect(findings).toEqual([]);
   }, 30_000);
 
   it("puts the boot snippet and the controls module on every page when the controls script is built", async () => {

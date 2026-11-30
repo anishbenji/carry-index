@@ -44,6 +44,8 @@ jobs:
         run: bun run test
       - name: Build
         run: bun run build
+      - name: Copy voice (reader copy states what is, never how it was researched)
+        run: bun run copy-voice
       - name: Interim wall guard
         run: bun run wall
       - name: Size budgets

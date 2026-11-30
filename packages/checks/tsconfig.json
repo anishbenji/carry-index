@@ -5,5 +5,5 @@
     "types": ["bun"]
   },
   "include": ["src", "test"],
-  "references": [{ "path": "../pipeline" }]
+  "references": [{ "path": "../pipeline" }, { "path": "../deploy" }]
 }

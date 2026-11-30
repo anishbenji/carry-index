@@ -17,7 +17,8 @@
     "build": "bun run --filter '*' build",
     "test:e2e": "bun packages/checks/src/cli/e2e.ts",
     "size": "bun packages/checks/src/cli/size.ts",
-    "wall": "node packages/checks/src/cli/wall.ts"
+    "wall": "node packages/checks/src/cli/wall.ts",
+    "copy-voice": "node packages/checks/src/cli/copy-voice.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
