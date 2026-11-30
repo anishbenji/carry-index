@@ -575,9 +575,6 @@ describe("contentPages", () => {
   it("gives about the model and maker counts and sources every maker with its models, from the export only", () => {
     const about = pages.find((p) => p.file === "about.html")?.page;
     expect(about).toEqual({ kind: "content", content: { kind: "about", models: 2, makers: 2 } });
-    expect(pages.find((p) => p.file === "about.html")?.description).toBe(
-      "What Carry Journal lists, how its specs and prices are checked, and how it stays independent.",
-    );
     const sources = pages.find((p) => p.file === "sources.html")?.page;
     expect(sources?.kind === "content" && sources.content.kind === "sources" && sources.content.makers).toEqual([
       { brand: "Example Maker", models: [{ name: "Example Pack 30L", slug: "example-pack-30l" }] },

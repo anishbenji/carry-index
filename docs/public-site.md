@@ -18,7 +18,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
-| `/about` | `about.html` | What the site is, with the model and maker counts from the export, then the owner's text: what's here, how it's checked, independence, privacy and licences (contact waits for the email scans to allow the alias) |
+| `/about` | `about.html` | What the site is, with the model and maker counts from the export |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap. `lastmod` comes only from the data (see below) |
 | any other path | `404.html` | "Page not found", with a link to the listing |

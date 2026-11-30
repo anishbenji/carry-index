@@ -94,7 +94,7 @@ describe("the hero states what is listed, never how it was chosen (site audit 0.
     });
   });
 
-  it("shows neither the exported approach line nor the method sentences, which are on /about", () => {
+  it("shows neither the exported approach line nor the method sentences in the hero", () => {
     expect(CATALOGUE.section.intro.approach).not.toBeNull();
     withListing((root) => {
       const hero = root.querySelector(".hero")?.textContent ?? "";
