@@ -78,8 +78,8 @@ const BLOCKS = new Set([
   "ul",
 ]);
 
-/** The lists of other people's pages: the listing's references and a fabric note's numbered sources. */
-const CITATION_LISTS = new Set(["refs", "srclist"]);
+/** Attributes whose values readers meet (read aloud, shown on hover, or shown when an image fails). */
+const READ_ATTRIBUTES = ["aria-label", "title", "alt"] as const;
 
 /** Marks a block boundary while the text is collected; a newline in the markup is only white space. */
 const BREAK = "\u0000";
@@ -93,13 +93,24 @@ function attribute(attrs: string, name: string): string | undefined {
 
 /**
  * Text inside source and citation links is other people's words (a review's title, a video's name), so it is exempt
- * by element: an outbound link (`href` starting `http:` or `https:`), and every element carrying the class of a
- * citation list. Links inside the site are read like any other text.
+ * by element: an outbound link (`href` starting `http:` or `https:`), with its attributes. The site's own words beside
+ * those links, in the reference lists included, are read like any other text, as are links inside the site.
  */
 function isCitation(name: string, attrs: string): boolean {
-  if (name === "a" && /^\s*https?:/i.test(attribute(attrs, "href") ?? "")) return true;
-  const classes = (attribute(attrs, "class") ?? "").split(/\s+/);
-  return classes.some((c) => CITATION_LISTS.has(c));
+  return name === "a" && /^\s*https?:/i.test(attribute(attrs, "href") ?? "");
+}
+
+/** The attribute values a reader meets on this element, and the page description, each as a line of its own. */
+function attributeText(name: string, attrs: string): string[] {
+  const values: string[] = [];
+  if (name === "meta" && (attribute(attrs, "name") ?? "").toLowerCase() === "description") {
+    values.push(attribute(attrs, "content") ?? "");
+  }
+  for (const key of READ_ATTRIBUTES) {
+    const value = attribute(attrs, key);
+    if (value !== undefined) values.push(value);
+  }
+  return values.filter((value) => value.trim() !== "");
 }
 
 const NUMERIC = /&#(?:[xX]([0-9A-Fa-f]{1,6})|([0-9]{1,7}));/g;
@@ -121,7 +132,8 @@ function fold(text: string): string {
 
 /**
  * The page's text as a reader gets it, one line per block, with tags, comments, scripts and styles removed, character
- * references decoded and apostrophes and quotes folded. Citation links and lists are dropped (`isCitation`).
+ * references decoded and apostrophes and quotes folded. Outbound citation links are dropped (`isCitation`); the
+ * values of `aria-label`, `title` and `alt` and the meta description are read as lines of their own.
  */
 export function readerText(html: string): string {
   const parts: string[] = [];
@@ -159,6 +171,7 @@ export function readerText(html: string): string {
       continue;
     }
     if (BLOCKS.has(name)) parts.push(BREAK);
+    if (!closing) for (const value of attributeText(name, attrs)) parts.push(BREAK, value, BREAK);
   }
   text(html.slice(last));
   return fold(decodeReferences(parts.join("")))

@@ -94,13 +94,14 @@ describe("findProcessVoice: other people's words in citations pass", () => {
     expect(findProcessVoice(html)).toEqual([]);
   });
 
-  it("exempts a reference list and a numbered source list, links and the text beside them", () => {
+  it("exempts the links in a reference list and a numbered source list, but reads the site's text beside them", () => {
     const html = page(
       '<ul class="refs"><li><a href="https://video.example.com/1">Video</a>: When I checked the lightest bag</li></ul>' +
         '<ol class="srclist"><li id="src-1"><a href="https://example.org/x">I found no better pack</a> — undated</li>' +
         "<li><ol><li>nested, still my call</li></ol> and after the nested list, left out</li></ol>",
     );
-    expect(findProcessVoice(html)).toEqual([]);
+    // The linked titles are other people's words; the notes around them are the site's own and are checked.
+    expect(phrases(html)).toEqual(["When I checked", "my call", "left out"]);
   });
 
   it("reads the text after an exempt element again", () => {
@@ -144,5 +145,21 @@ describe("scanSiteVoice", () => {
     } finally {
       tree.cleanup();
     }
+  });
+});
+
+describe("findProcessVoice: text readers meet in attributes and the page description", () => {
+  it("reads aria-label, title and alt values and the meta description", () => {
+    const html =
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title>' +
+      '<meta name="description" content="Bags in one list. Which fabrics count is my call."></head><body><main>' +
+      '<section aria-label="Chart, left out of print"><img alt="When I checked the front" src="/a.svg">' +
+      '<span title="I found no figure">x</span></section></main></body></html>';
+    expect(phrases(html)).toEqual(["my call", "left out", "When I checked", "I found no"]);
+  });
+
+  it("leaves the attributes of an outbound citation link alone", () => {
+    const html = page('<p>Light.<a href="https://reviews.example.com/a" title="When I checked it">Review</a></p>');
+    expect(findProcessVoice(html)).toEqual([]);
   });
 });
