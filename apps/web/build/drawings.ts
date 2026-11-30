@@ -436,8 +436,8 @@ function cleanAs(svg: string, profile: Profile, found?: { title: boolean }): str
  * A fabric-note figure (`content/materials/figures/`), made ready to ship as an `<img>`: cleaned as `cleanDrawing`
  * cleans a sketch, but read against the figures' allow-list (`FIGURE_ALLOWED`), so it holds no CSS (no `<style>` or
  * `style` attribute), script, animation, comment or reference to another file; with a `<title>` that says what it
- * shows and its rendered size as whole-pixel `width` and `height` on the root, which the page's `<img>` repeats so
- * the figure shifts nothing as it loads.
+ * shows, the SVG namespace on the root, and its rendered size as whole-pixel `width` and `height` on the root, which
+ * the page's `<img>` repeats so the figure shifts nothing as it loads.
  */
 export function cleanFigure(svg: string): { text: string; width: number; height: number } {
   const found: { title: boolean } = { title: false };
@@ -447,6 +447,10 @@ export function cleanFigure(svg: string): { text: string; width: number; height:
   const height = /\sheight="([1-9]\d*)"/.exec(root)?.[1];
   if (!width || !height) throw new Error("not a figure: its root needs a whole-pixel width and height");
   if (!found.title) throw new Error("not a figure: it has no <title>");
+  // A figure is also served as a file of its own, where an SVG without its namespace renders blank.
+  if (!/\sxmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(root)) {
+    throw new Error('not a figure: its root needs xmlns="http://www.w3.org/2000/svg"');
+  }
   return { text, width: Number(width), height: Number(height) };
 }
 

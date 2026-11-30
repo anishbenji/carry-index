@@ -269,8 +269,8 @@ drawings' list plus what the committed figures use: `<text>`, `<clipPath>` refer
 paint and font attributes on the root and groups, dashes, opacities and `vector-effect`; a `<title>` or `<text>` may
 hold a few non-ASCII characters (printable Latin-1 such as `µ` and `·`, dashes, curly quotes, primes, the minus
 sign) and nothing else may; so no CSS at all (no `<style>` or `style` attribute), script, event handler, foreign
-content, animation, comment or reference to another file; and a non-empty `<title>` and a whole-pixel `width` and
-`height` on the root). The articles may name at most `MAX_FIGURES` (100) distinct figures between them, checked
+content, animation, comment or reference to another file; and a non-empty `<title>`, the SVG namespace
+(`xmlns="http://www.w3.org/2000/svg"`) and a whole-pixel `width` and `height` on the root). The articles may name at most `MAX_FIGURES` (100) distinct figures between them, checked
 before the next file is read, and the figure files read may add up to at most `MAX_TOTAL_FIGURE_BYTES` (10,000,000
 bytes), checked before the file that crosses it is cleaned; past either the build stops, naming the article line or
 the figure file. There is still no general image

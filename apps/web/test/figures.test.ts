@@ -39,6 +39,7 @@ describe("the committed figures", () => {
     for (const name of committed) {
       const { text, width, height } = cleanFigure(readFileSync(join(dir, "figures", name), "utf8"));
       expect(text, name).toMatch(/^<svg [^>]*><title>[^<]+<\/title>/);
+      expect(text, name).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /);
       expect(width * height, name).toBeGreaterThan(0);
     }
   });

@@ -978,6 +978,18 @@ describe("cleanFigure: the figures' allow-list", () => {
     expect(cleanFigure(svg)).toEqual({ text: svg, width: 40, height: 20 });
   });
 
+  it("needs the SVG namespace on the root, so the figure renders when opened on its own (r19, P3)", () => {
+    const bare = '<svg viewBox="0 0 2 1" width="40" height="20"><title>T</title><rect width="2" height="1"/></svg>';
+    expectFigureRefused([
+      [bare, /^not a figure: its root needs xmlns="http:\/\/www\.w3\.org\/2000\/svg"$/],
+      [bare.replace("<svg ", '<svg xmlns="http://www.w3.org/1999/xhtml" '), /invalid value xmlns/],
+      [bare.replace("<svg ", '<svg xmlns="" '), /invalid value xmlns/],
+      [bare.replace("<rect ", '<rect xmlns="http://www.w3.org/2000/svg" '), /xmlns/],
+    ]);
+    const namespaced = bare.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    expect(cleanFigure(namespaced)).toEqual({ text: namespaced, width: 40, height: 20 });
+  });
+
   it("refuses CSS, script, animation, markup and references, as a drawing does", () => {
     expectFigureRefused([
       [figure("<style>rect{fill:red}</style>"), ELEMENT("style")],
