@@ -696,8 +696,9 @@ export function ListingPage(props: {
             tail=", paying for frames, padding and heavier zippers"
           />
         </p>
+        <p class="lede">On a phone the chart scrolls sideways.</p>
         {/* Focusable so a keyboard can scroll the chart on a screen narrower than it. */}
-        <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart">
+        <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart, scrolls sideways">
           <Chart models={models} />
         </section>
         <p class="legend">

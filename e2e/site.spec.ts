@@ -380,6 +380,27 @@ test("no page scrolls sideways at 320 px wide with the text size at 200% (N12)",
   }
 });
 
+test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  // The size as drawn: the stated size times the scale from the viewBox to the screen.
+  const sizes = await page.locator("svg.chart text").evaluateAll((texts) =>
+    texts
+      .filter((el) => el.checkVisibility())
+      .map((el) => {
+        const svg = el.closest("svg") as SVGSVGElement;
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        return Number.parseFloat(getComputedStyle(el).fontSize) * scale;
+      }),
+  );
+  expect(sizes.length).toBeGreaterThan(0);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
+  await expect(page.locator("#map").getByText("On a phone the chart scrolls sideways.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Weight against volume chart, scrolls sideways" })).toBeVisible();
+  const wrap = await page.locator(".chart-wrap").evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
+  expect(wrap.scroll).toBeGreaterThan(wrap.width);
+});
+
 test("each card keeps its labels with their values at phone widths (G1)", async ({ page }) => {
   for (const width of [360, 400]) {
     await page.setViewportSize({ width, height: 800 });

@@ -326,7 +326,9 @@ tbody tr[hidden] {
 .chart {
   display: block;
   width: 100%;
-  min-width: 640px;
+  /* The viewBox's width (CHART_SIZE), so the chart's text is never drawn under its stated size: a narrower screen
+     scrolls it. */
+  min-width: 860px;
   height: auto;
 }
 .chart .grid {
