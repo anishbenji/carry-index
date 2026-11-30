@@ -497,6 +497,40 @@ describe("body corrections on the drawings", () => {
     }
   });
 
+  it("keeps a build's own height line at the published height too, when only some builds have a size", () => {
+    const [multi, ...others] = CATALOGUE.models;
+    if (!multi) throw new Error("fixture has no model");
+    // The Heavy build loses its size, so the card draws one height line for the Light build alone (`data-bp="1"`).
+    const partial = {
+      ...multi,
+      builds: multi.builds.map((b) =>
+        b.slug.endsWith("-light") ? b : { ...b, dimensionsMm: null, dimensionsSource: null },
+      ),
+    };
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[partial, ...others]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ "example-pack-30l": SCALED }}
+      />
+    ));
+    try {
+      const card = root.querySelector("ol.cards > li");
+      const lines = [...(card?.querySelectorAll(".dh") ?? [])];
+      const struts = lines.map((line) => line.querySelector("svg"));
+      expect(lines.map((line) => line.getAttribute("data-bp"))).toEqual(["1"]);
+      expect(struts.map((s) => s?.getAttribute("aria-hidden"))).toEqual(["true"]);
+      // The front view is drawn 1.05 times the strut; the strut is the published height, as on a one-rule card.
+      const front = Number(card?.querySelector(".draw img")?.getAttribute("height"));
+      const strut = Number(struts[0]?.getAttribute("height"));
+      expect(front).toBe(Math.round(strut * 1.05));
+      expect(strut).toBeLessThan(front);
+    } finally {
+      done();
+    }
+  });
+
   it("keeps an uncorrected card's height line at the drawing's height", () => {
     const { root, done } = mount(() => (
       <ListingPage
