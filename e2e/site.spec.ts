@@ -255,6 +255,9 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     expect(directives.get("default-src")).toEqual(["'none'"]);
     expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
     expect(directives.get("base-uri")).toEqual(["'none'"]);
+    // Trusted Types: every DOM script sink refuses a string, and no policy may be created to turn one into a type.
+    expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
+    expect(directives.get("trusted-types")).toEqual(["'none'"]);
     // script-src is exactly 'self' (the hashed /assets/*.js files) and the two boot snippets' hashes: the full one
     // for pages with unit labels, the theme-only one for the rest (ADR-0015 amendment, 2026-11-30).
     const scriptSources = directives.get("script-src") ?? [];
@@ -834,6 +837,24 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
     expect(response?.status(), path).toBe(200);
   }
   expect(problems).toEqual([]);
+});
+
+test("a string written to a Trusted Types sink is refused and recorded as a violation by the console watch (positive control)", async ({
+  page,
+}) => {
+  // The checks above that expect no console problem also cover Trusted Types: this shows a violation reaches them.
+  const problems = await watch(page);
+  await page.goto(LISTING);
+  const refused = await page.evaluate(() => {
+    try {
+      document.createElement("div").innerHTML = "<b>synthetic</b>";
+      return false;
+    } catch (error) {
+      return error instanceof TypeError;
+    }
+  });
+  expect(refused).toBe(true);
+  await expect.poll(() => problems).toContain("CSP violation: require-trusted-types-for");
 });
 
 // The header's rows at each width: one from 1100 px (nav left, controls right); on a phone the wordmark, the four links

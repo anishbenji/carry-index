@@ -7,11 +7,11 @@
 # boot snippets, full and theme-only), plus font-src 'self' for the one self-hosted font file (ADR-0050); the build fails if a page has an
 # inline style or script outside that set, or if the set holds a
 # hash no page uses. The line below is that policy as built with the font and with no hashes (cspPolicy with
-# selfFonts and empty hash lists). Never 'unsafe-inline'. Never auto-merged: the
-# owner merges.
+# selfFonts and empty hash lists), Trusted Types required with no policy allowed. Never 'unsafe-inline'. Never
+# auto-merged: the owner merges.
 
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'none'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'none'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
