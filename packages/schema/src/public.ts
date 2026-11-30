@@ -130,8 +130,6 @@ const publicModel = z.strictObject({
       }),
     )
     .max(4),
-  /** The one plain line on what the card is based on. */
-  sourcing: text.nullable(),
   claims: z.strictObject({
     for: z.array(claim).max(30),
     against: z.array(claim).max(30),
@@ -149,14 +147,11 @@ const publicSection = z.strictObject({
   updated: isoDate,
   /** The revision letter(s). */
   revision: z.string().regex(/^[A-Z]{1,3}$/),
-  intro: z.strictObject({
-    scope: text,
-    tests: z.array(text).max(10),
-    disqualifier: text.nullable(),
-    approach: text.nullable(),
-  }),
-  /** Bags left out of the section, and why. */
-  leftOut: z.array(z.strictObject({ name: label, reason: text })).max(50),
+  /**
+   * The section's scope line. The selection rule, the approach note, the left-out bags and each model's sourcing line
+   * stay in `data/` and are not exported: no page reads them (site audit 0.16).
+   */
+  intro: z.strictObject({ scope: text }),
   /** The listed builds' list prices, lowest and highest, one range per currency. */
   priceRanges: z
     .array(

@@ -49,14 +49,14 @@ python3 tools/airline_fit.py > reports/airline-fit.md
 - **No stock.** Availability is not recorded. Each listed build has a `link` (`url`, `kind`, `affiliate_url`). The EDX links to Carryology's page.
 - **Three voices.** Maker statements are `features` ("Maker says"). `claims` are pros and cons from reviewers and owners, each with `voice`, `support` and sources. Anish's own notes will be separate records.
 - **Other builds.** A point reported on another build carries `from_build` (label, generation, size, fabric) and `status: to-assign` until Anish decides whether it applies.
-- **Review list.** `model.reviews` lists the reviews and owner reports on file with the build each covers; `model.sourcing` is one plain line. Nothing on a card says a review was not found.
+- **Review list.** `model.reviews` lists the reviews and owner reports on file with the build each covers; `model.sourcing` is one plain line, kept as a record and not published. Nothing on a card says a review was not found.
 - **Computed, not typed.** `computed` records old-page comparisons that are now worked out from data, and whether the rule is built yet.
 - **Units.** Each build has `units`: the weight and dimensions in metric and imperial, each marked `maker` (the maker prints it) or `converted` (worked out by us). Converted grams are whole, pounds 2 decimals, centimetres and inches 1 decimal. The page's unit switch reads this; fit and sort orders always use the metric figures. The table of what each maker prints is `UNITS` in `tools/migrate/apply_decisions.py`.
 - **Own-bag checks.** A check can have `basis: own` with `source: anish-own-bag` (a source of kind `own`, which has no url). First use: how the EDX opens. The page says "from my own bag" and gives no link.
 - **Old page.** `legacy.claims` keeps every old line, what the source search found, and what happened to it.
 - **Lines added by a later search.** A line can carry `added_in`, the name of the research pass that added it (first use: `reviews-2026-11-17`). Such a line is `status: draft` until Anish has read it. The page shows a draft only when the build script names its pass (`build_v28.py` shows `reviews-2026-11-17`), and never marks it as a draft. A line whose sources cover more than the listed build names the other builds in `from_build.label` ("Also from ...", "Mostly from ...").
 - **Support.** `support` is the count of independent publishers with confirmed evidence, in words: "one review", "one owner review", "two reviews", "one review and one owner review", "three reviews agree", "four reviewers and owners agree". A maker's page cited only as a spec check is not counted; owner reviews on one store count once.
-- **What the pages are.** The section file has `approach_note`, one or two plain sentences shown under the intro.
+- **What the pages are.** The section file has `approach_note`, one or two plain sentences. It, the selection rule (`rule.tests`, `rule.disqualifier`) and `exclusions` are kept as the section's record and not published; only `scope_note`, without its first-person sentences, is exported.
 
 ## How provenance works
 

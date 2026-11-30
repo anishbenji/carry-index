@@ -19,36 +19,6 @@ export const CLASS_NAMES: Readonly<Record<BuildClass, string>> = {
   packable: "Packable",
 };
 
-const WORDS = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-  "ten",
-  "eleven",
-  "twelve",
-  "thirteen",
-  "fourteen",
-  "fifteen",
-  "sixteen",
-  "seventeen",
-  "eighteen",
-  "nineteen",
-  "twenty",
-];
-
-/** A count in words up to twenty ("seven"), in figures above it; `start` capitalises it to open a sentence. */
-export function countWords(n: number, start = false): string {
-  const word = Number.isInteger(n) && n >= 0 && n < WORDS.length ? (WORDS[n] as string) : String(n);
-  return start ? word.charAt(0).toUpperCase() + word.slice(1) : word;
-}
-
 /** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
 export function formatPrice(price: { amount: number; currency: string }): string {
   const whole = Number.isInteger(price.amount);

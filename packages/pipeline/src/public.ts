@@ -183,20 +183,34 @@ function isWithheld(sentence: string): boolean {
  */
 const SENTENCE_BREAK = /((?<=[.!?])\s+(?=["'“‘(]?[A-Z]))/;
 
+/** The text split into what is kept, as written, and the withheld sentences, in order. */
+function splitOwnership(text: string): { kept: string | null; withheld: string[] } {
+  const parts = text.split(SENTENCE_BREAK);
+  const kept: string[] = [];
+  const withheld: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const sentence = parts[i] ?? "";
+    if (isWithheld(sentence)) {
+      withheld.push(sentence.trim());
+      continue;
+    }
+    kept.push(kept.length === 0 ? sentence : `${parts[i - 1] ?? " "}${sentence}`);
+  }
+  const out = kept.join("").trim();
+  return { kept: out === "" ? null : out, withheld };
+}
+
 /**
  * The text without its withheld sentences; null when nothing is left. Whole sentences only, never a clause, so
  * what is left reads as written.
  */
 export function withoutOwnership(text: string): string | null {
-  const parts = text.split(SENTENCE_BREAK);
-  const kept: string[] = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    const sentence = parts[i] ?? "";
-    if (isWithheld(sentence)) continue;
-    kept.push(kept.length === 0 ? sentence : `${parts[i - 1] ?? " "}${sentence}`);
-  }
-  const out = kept.join("").trim();
-  return out === "" ? null : out;
+  return splitOwnership(text).kept;
+}
+
+/** The sentences `withoutOwnership` withholds from the text, in order, each trimmed. */
+export function withheldSentences(text: string): string[] {
+  return splitOwnership(text).withheld;
 }
 
 /** The internal name, in any spacing, and an email address: neither may appear in exported text. */
@@ -542,7 +556,6 @@ function modelOf(
   drawingFiles: ReadonlySet<string>,
 ): PublicModel {
   const { path, data } = file;
-  const sourcing = ctx.text(data.model.sourcing, path, "model.sourcing");
   const claims: PublicModel["claims"] = { for: [], against: [], notes: [] };
   const group = { pro: claims.for, con: claims.against, note: claims.notes } as const;
   for (const line of data.claims ?? []) {
@@ -583,7 +596,6 @@ function modelOf(
     ...base,
     buildClass: data.model.build_class,
     drawings,
-    sourcing,
     claims: { for: claims.for, against: claims.against, notes: claims.notes },
     makerSays,
     builds,
@@ -614,16 +626,9 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const scope = ctx.text(section.scope_note, SECTION_PATH, "scope_note");
   if (scope === null) throw new InputError(`${SECTION_PATH}: scope_note: nothing is left once ownership is left out`);
-  const intro = {
-    scope,
-    tests: (section.rule.tests ?? []).flatMap((t, i) => ctx.text(t, SECTION_PATH, `rule.tests[${i}]`) ?? []),
-    disqualifier: ctx.text(section.rule.disqualifier, SECTION_PATH, "rule.disqualifier"),
-    approach: ctx.text(section.approach_note, SECTION_PATH, "approach_note"),
-  };
-  const leftOut = (section.exclusions ?? []).flatMap((e, i) => {
-    const reason = ctx.text(e.reason, SECTION_PATH, `exclusions[${i}].reason`);
-    return reason === null ? [] : [{ name: e.name, reason }];
-  });
+  // The selection rule, the approach note and the exclusions stay in data/ as the section's record; no page reads
+  // them, so they are not exported (site audit 0.16).
+  const intro = { scope };
 
   const files = new Map<string, { path: string; data: ModelFile }>();
   for (const { path, text } of input.models) {
@@ -667,7 +672,6 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     updated: section.revision.date,
     revision: section.revision.letter,
     intro,
-    leftOut,
     priceRanges: [...ranges.values()].sort((a, b) => byCodeUnit(a.currency, b.currency)),
   };
   const checkedSection = sectionSchema.safeParse(sectionOut);

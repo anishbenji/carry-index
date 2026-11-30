@@ -79,13 +79,15 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    fails closed: it is exported only when the newest check covering it, of any source (the owner's own bag
    included), read the maker's or a retailer's own page (`basis: page`, source kind `maker-page` or `retailer`);
    otherwise the price and its source are withheld and reported, and the section's price range leaves it out. Per model:
-   the build class, the site's own drawings (`permission: own`, file on disk), the sourcing line, the approved For,
-   Against and good-to-know lines (text, support, the note on which build the reviews covered, sources) and approved
-   maker statements; the section's date, revision, intro, left-out bags and price range per currency; the makers of
+   the build class, the site's own drawings (`permission: own`, file on disk), the approved For, Against and
+   good-to-know lines (text, the note on which build the reviews covered, sources) and approved maker statements; the
+   section's date, revision, scope line and price range per currency; the makers of
    exported models, and the review and launch-coverage sources an exported line cites, each with its `kind` from
    `data/sources.yaml`. Derived in the pipeline: grams per litre, each listed build's rank by weight and by grams
    per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
-   comparison builds included, each flagged when its weight was converted. Never read: `migration`, `legacy`,
+   comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
+   as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each
+   model's sourcing line. Never read: `migration`, `legacy`,
    wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
    owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
    statement must cover (`applies_to`) every build its model exports, or the export stops.

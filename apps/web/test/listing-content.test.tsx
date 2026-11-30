@@ -77,8 +77,8 @@ describe("the hero", () => {
 });
 
 describe("the hero states what is listed, never how it was chosen (site audit 0.16)", () => {
-  it("shows no left-out bags, even when the exported section lists some", () => {
-    expect(CATALOGUE.section.leftOut.length).toBeGreaterThan(0);
+  it("shows no left-out bags, which the export no longer carries", () => {
+    expect(CATALOGUE.section).not.toHaveProperty("leftOut");
     withListing((root) => {
       expect(root.querySelector(".left-out")).toBeNull();
       expect(root.textContent).not.toMatch(/Left out/i);
@@ -94,11 +94,11 @@ describe("the hero states what is listed, never how it was chosen (site audit 0.
     });
   });
 
-  it("shows neither the exported approach line nor the method sentences in the hero", () => {
-    expect(CATALOGUE.section.intro.approach).not.toBeNull();
+  it("shows neither an approach line, which the export no longer carries, nor the method sentences in the hero", () => {
+    expect(CATALOGUE.section.intro).not.toHaveProperty("approach");
     withListing((root) => {
       const hero = root.querySelector(".hero")?.textContent ?? "";
-      expect(hero).not.toContain(CATALOGUE.section.intro.approach ?? "");
+      expect(hero).not.toMatch(/checked specs next to what reviewers/i);
       expect(hero).not.toMatch(/As I get to review/);
       expect(hero).not.toMatch(/Specs and prices come from/);
     });
@@ -226,11 +226,11 @@ describe("a multi-build card", () => {
 
   it("states the sources, never the research: no sourcing sentence, no count and no build note (site audit 0.16)", () => {
     const [first] = CATALOGUE.models;
-    expect(first?.sourcing).not.toBeNull();
+    expect(first).not.toHaveProperty("sourcing");
     withListing((root) => {
       const c = card(root, "example-pack-30l");
       expect(c?.querySelector(".sourcing")).toBeNull();
-      expect(c?.textContent).not.toContain(first?.sourcing ?? "");
+      expect(c?.textContent).not.toMatch(/Based on two synthetic reviews/);
       expect(c?.textContent).not.toContain("Also from a review of the Heavy build");
       expect(texts(c?.querySelectorAll(".pc .sup") ?? [])).toEqual([
         "Example Reviews, Sample Video (YouTube) (other versions)",

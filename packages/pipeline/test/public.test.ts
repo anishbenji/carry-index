@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
+import { parse as parseYaml } from "yaml";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
@@ -13,6 +14,7 @@ import {
   publicExportFrom,
   rankBuilds,
   readPublicExport,
+  withheldSentences,
   withoutOwnership,
 } from "../src/public.ts";
 
@@ -376,7 +378,6 @@ describe("publicExportFrom: a model and its builds", () => {
         { view: "front", file: "drawings/example/sketch/example-sketch-front.svg" },
         { view: "three-quarter", file: "drawings/example/sketch/example-sketch-iso.svg" },
       ],
-      sourcing: "Also the maker's own pages.",
       claims: {
         for: [
           {
@@ -736,11 +737,9 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
     const text = JSON.stringify(catalogue);
     expect(text).not.toMatch(/I own|my own bag|my own Example|they're marked/);
     expect(catalogue.section.intro.scope).toBe("Example packs with a test shell.");
-    expect(catalogue.section.intro.approach).toBe("Checked specs next to what reviewers agree on.");
+    // The approach note and the sourcing line are not exported at all, so they are never read for the export.
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
-      { file: "data/sections/uhmwpe-backpacks.yaml", field: "approach_note", reason: "ownership" },
-      { file: "data/bags/x/model-0.yaml", field: "model.sourcing", reason: "ownership" },
       { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label", reason: "ownership" },
       { file: "data/bags/x/model-1.yaml", field: "variants[another-bag-20l].price", reason: "no-source" },
     ]);
@@ -779,19 +778,13 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
 });
 
 describe("publicExportFrom: the section and the reference lists", () => {
-  it("exports the section's date, revision, intro, left-out note and price range", () => {
+  it("exports the section's date, revision, scope and price range, never the rule, approach or left-out bags", () => {
     expect(exported().section).toEqual({
       id: "example-section",
       title: "Example section",
       updated: "2026-11-18",
       revision: "AN",
-      intro: {
-        scope: "Example packs with a test shell.",
-        tests: ["The fibre does real work.", "The maker sells it as a test fabric."],
-        disqualifier: "A grid alone does not count.",
-        approach: "Checked specs next to what reviewers agree on.",
-      },
-      leftOut: [{ name: "Example Absent Pack", reason: "No test-fabric build has been released." }],
+      intro: { scope: "Example packs with a test shell." },
       // The second model's $425 has no price check, so it is withheld and left out of the range (35 r8, P1).
       priceRanges: [{ currency: "USD", min: 249.99, max: 249.99 }],
     });
@@ -1007,6 +1000,14 @@ describe("derived values", () => {
     ["Based on owner reviews, my own use, and the maker's own pages.", null],
   ])("withoutOwnership(%j) is %j", (text, expected) => {
     expect(withoutOwnership(text)).toBe(expected);
+  });
+
+  it.each([
+    ["Based on a review. Plus my own bag for how it opens.", ["Plus my own bag for how it opens."]],
+    ["Light bag. I own one. Owned since 2024. Black.", ["I own one.", "Owned since 2024."]],
+    ["Light bag.", []],
+  ])("withheldSentences(%j) is %j", (text, expected) => {
+    expect(withheldSentences(text)).toEqual(expected);
   });
 });
 
@@ -1756,9 +1757,8 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
 });
 
 describe("a currency amount in prose, the code or sign before or after (35 r9, P2)", () => {
-  const SOURCING =
-    "  sourcing: Based on Example Reviews' review, plus my own bag for how it opens. Also the maker's own pages.\n";
-  const withSourcing = (sentence: string) => MODEL.replace(SOURCING, `  sourcing: ${sentence}\n`);
+  // Probed in an exported claim line, quoted so YAML reads a "#" as text, not as the start of a comment.
+  const withSourcing = (sentence: string) => MODEL.replace("text: Light for its size.", `text: '${sentence}'`);
 
   it.each([
     "The partner paid 215 USD for it.",
@@ -1843,10 +1843,7 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
 
   it("still finds an email address at the end of a long word", () => {
     const address = `${"x".repeat(5_000)}@example.org`;
-    const text = MODEL.replace(
-      "  sourcing: Based on Example Reviews' review, plus my own bag for how it opens. Also the maker's own pages.\n",
-      `  sourcing: Write to ${address.slice(-80)} about it.\n`,
-    );
+    const text = MODEL.replace("text: Light for its size.", `text: 'Write to ${address.slice(-80)} about it.'`);
     expect(errorOf(() => exported(one(text)))).toMatch(/exported text holds an email address/);
   });
 });
@@ -2069,11 +2066,25 @@ describe("readPublicExport on the repository's data", () => {
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
-      { file: "data/sections/uhmwpe-backpacks.yaml", field: "exclusions[0].reason", reason: "ownership" },
     ]);
-    expect(catalogue.section.intro.scope).toBe("EDC and travel backpacks with a UHMWPE fabric shell.");
-    expect(catalogue.section.intro.approach).toBeNull();
-    expect(catalogue.section.leftOut).toEqual([]);
+    expect(catalogue.section.intro).toEqual({ scope: "EDC and travel backpacks with a UHMWPE fabric shell." });
+    expect(catalogue.section).not.toHaveProperty("leftOut");
+  });
+
+  // Withheld is reported once per field, so the sentences are pinned too: an ownership sentence added to either field
+  // later fails here, though the export (which no longer reads the exclusions) would not change.
+  it("withholds exactly the known selection and research sentences in the section file", () => {
+    const section = parseYaml(readFileSync(join(repo, "data/sections/uhmwpe-backpacks.yaml"), "utf8")) as {
+      scope_note: string;
+      exclusions: { reason: string }[];
+    };
+    expect(withheldSentences(section.scope_note)).toEqual([
+      "Which fabrics count is my call, fabric by fabric.",
+      "Three things I look at:",
+    ]);
+    expect(section.exclusions.map((e) => withheldSentences(e.reason))).toEqual([
+      ["I found no sign that Able Carry has released a Challenge ULTRA build"],
+    ]);
   });
 
   it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {

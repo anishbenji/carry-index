@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   cardKeys,
   classRanges,
-  countWords,
   defaultBuild,
   externalHref,
   fabricGrade,
@@ -31,16 +30,6 @@ import {
   usedBy,
 } from "../src/listing-view.ts";
 import { CATALOGUE } from "./fixtures.ts";
-
-describe("counts in words", () => {
-  it("writes counts up to twenty in words and larger ones in figures, capitalised to open a sentence", () => {
-    expect(countWords(7)).toBe("seven");
-    expect(countWords(12, true)).toBe("Twelve");
-    expect(countWords(17, true)).toBe("Seventeen");
-    expect(countWords(21)).toBe("21");
-    expect(countWords(2.5)).toBe("2.5");
-  });
-});
 
 describe("prices", () => {
   it("shows whole prices without cents and others with two decimals", () => {
