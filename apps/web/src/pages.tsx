@@ -410,20 +410,26 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <a href={bagPath(row.model.slug)}>{b.name}</a>
                   <span class="sub">
                     {row.model.brand}
-                    <Show when={b.madeIn}>
-                      {(made) => (
-                        <>
-                          {" "}
-                          · made in {made().country} · per{" "}
-                          <ExtLink href={made().source.url} name={`${made().source.name}: where the ${b.name} is made`}>
-                            {made().source.name}
-                          </ExtLink>
-                        </>
-                      )}
-                    </Show>
-                    {row.model.builds.length > 1
-                      ? ` · ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} builds`
-                      : ""}
+                    {/* Left out on a phone, where the model column stays narrow; the cards and bag pages keep both. */}
+                    <span class="sub-more">
+                      <Show when={b.madeIn}>
+                        {(made) => (
+                          <>
+                            {" "}
+                            · made in {made().country} · per{" "}
+                            <ExtLink
+                              href={made().source.url}
+                              name={`${made().source.name}: where the ${b.name} is made`}
+                            >
+                              {made().source.name}
+                            </ExtLink>
+                          </>
+                        )}
+                      </Show>
+                      {row.model.builds.length > 1
+                        ? ` · ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} builds`
+                        : ""}
+                    </span>
                   </span>
                 </th>
                 <td data-sort-value={fabricGrade(b) || formatFabric(b.fabric)}>

@@ -1115,6 +1115,53 @@ ul.refs {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+/* The comparison table on a phone: a narrow model column with the maker alone, tighter cells, so the weight shows
+   beside it, and a box no taller than the screen that scrolls both ways under a header row that stays put. Screen
+   only: print gets the whole table. */
+@media screen and (max-width: 699.98px) {
+  .table-scroll {
+    max-height: 75svh;
+    overflow: auto;
+    /* A control focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). */
+    scroll-padding-top: 3.5rem;
+  }
+  .table-scroll table {
+    min-width: 44rem;
+  }
+  .table-scroll :is(th, td) {
+    padding-inline: 0.375rem;
+  }
+  .table-scroll .sticky {
+    width: 7.5rem;
+    min-width: 7rem;
+    max-width: 9.5rem;
+  }
+  /* The fabric's name wraps; the room goes to the column of sentences. */
+  .table-scroll th[data-sort-key="fabric"] {
+    width: 4rem;
+  }
+  .table-scroll th[data-sort-key="opening"] {
+    width: 14rem;
+  }
+  .table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--sheet);
+    letter-spacing: 0.02em;
+    /* A collapsed border stays behind when its cell sticks; a shadow comes with it. */
+    box-shadow: 0 1.5px var(--edge);
+  }
+  .table-scroll thead .sticky {
+    z-index: 2;
+  }
+  .table-scroll tbody .sticky {
+    overflow-wrap: anywhere;
+  }
+  .sub-more {
+    display: none;
+  }
+}
 [data-unit] {
   font-variant-numeric: tabular-nums;
 }

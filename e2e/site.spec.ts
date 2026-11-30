@@ -380,6 +380,60 @@ test("no page scrolls sideways at 320 px wide with the text size at 200% (N12)",
   }
 });
 
+test("on a phone the weight column shows beside the model column, and the header row stays in view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  const table = page.locator(".table-scroll");
+  await table.scrollIntoViewIfNeeded();
+  /** The header cells' edges, against the scroll box's, and whether each is what is painted at its own middle. */
+  const header = () =>
+    table.evaluate((box) => {
+      const frame = box.getBoundingClientRect();
+      const cell = (key: string) => {
+        const el = box.querySelector(`thead th[data-sort-key="${key}"]`);
+        if (!el) throw new Error(`no ${key} column`);
+        const r = el.getBoundingClientRect();
+        const painted = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return {
+          left: r.left - frame.left,
+          right: r.right - frame.left,
+          top: r.top - frame.top,
+          onTop: el.contains(painted),
+        };
+      };
+      return {
+        width: box.clientWidth,
+        height: box.clientHeight,
+        scrolled: box.scrollTop,
+        name: cell("name"),
+        weight: cell("weight"),
+      };
+    });
+  await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
+  const before = await header();
+  expect(before.scrolled).toBe(0);
+  expect(before.weight.left).toBeGreaterThanOrEqual(before.name.right - 1);
+  expect(before.weight.right).toBeLessThanOrEqual(before.width);
+  await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
+  // The box is shorter than the screen, so its rows scroll under the header.
+  expect(before.height).toBeLessThan(740);
+  await table.evaluate((box) => {
+    box.scrollTop = 500;
+  });
+  const after = await header();
+  expect(after.scrolled).toBe(500);
+  for (const cell of [after.name, after.weight]) {
+    expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
+    expect(cell.onTop).toBe(true);
+  }
+  await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
+  // The maker stays under the model's name; the rest of that line waits for a wider screen.
+  await expect(table.locator("tbody .sub").first()).toBeVisible();
+  await expect(table.locator(".sub-more").first()).toBeHidden();
+});
+
 test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(LISTING);
