@@ -1408,3 +1408,22 @@ describe("baseAlignCss", () => {
     expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
   });
 });
+
+describe("SCALED_VIEWS: every boxed view left unscaled agrees with its side view", () => {
+  it("keeps each boxed front or back view not in SCALED_VIEWS within 2 % of its side view's body share", () => {
+    const checked: string[] = [];
+    for (const [code, boxes] of Object.entries(BODY_BOXES)) {
+      const side = boxes.side;
+      if (!side) continue;
+      for (const view of ["front", "back"] as const) {
+        const box = boxes[view];
+        if (!box || SCALED_VIEWS[code]?.includes(view)) continue;
+        const scale = bodyScale(boxes, view, box[2], side[2]);
+        expect(Math.abs(scale - 1), `${code} ${view}: body factor ${scale}`).toBeLessThan(0.02);
+        checked.push(`${code} ${view}`);
+      }
+    }
+    // The rule must check something: today's unscaled boxed views run from 1.42 % to 1.81 % off.
+    expect(checked.length).toBeGreaterThan(0);
+  });
+});
