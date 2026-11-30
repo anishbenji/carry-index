@@ -108,7 +108,11 @@ describe("ListingPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
       expect(text(root.querySelector(".thin"))).toBe("EDC and travel packs in Challenge ULTRA and ALUULA Graflyte");
-      expect(text(root.querySelector(".hero .kicker"))).toBe("Updated 18 Nov 2026 · Rev AN");
+      expect(text(root.querySelector(".hero .kicker"))).toBe("Updated 18 Nov 2026");
+      expect(root.querySelector(".hero .kicker")?.textContent).not.toContain("Rev");
+      const time = root.querySelector(".hero .kicker time");
+      expect(time?.getAttribute("datetime")).toBe("2026-11-18");
+      expect(text(time)).toBe("18 Nov 2026");
       expect(text(root.querySelector(".hero .lede"))).toBe("Two backpacks from two brands, 20.5 L to 30 L.");
       expect([...root.querySelectorAll(".chip")].map(text)).toEqual([
         "2 packs",

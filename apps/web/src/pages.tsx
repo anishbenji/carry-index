@@ -514,7 +514,7 @@ export function ListingPage(props: {
   const section = props.section;
   const kicker = (
     <p class="kicker">
-      Updated {formatDate(section.updated)} · Rev {section.revision}
+      Updated <time datetime={section.updated}>{formatDate(section.updated)}</time>
     </p>
   );
   // A section that lists no builds still builds: the hero says so, and nothing below it is worked out from an empty
