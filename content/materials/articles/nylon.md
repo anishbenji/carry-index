@@ -69,7 +69,7 @@ Cordura points buyers to its fabric finder for spec sheets, and offers fuller ac
 
 ## Robic {#robic}
 
-Robic is a nylon yarn brand from Hyosung in Korea, now listed as "CREORA Robic Nylon" and earlier sold as MIPAN Robic [^36][^37]. Hyosung traces its nylon business to 1966 [^38]. Ripstop by the Roll and Extremtextil both describe it as nylon 6; Hyosung's own pages that I could reach don't say [^39][^40].
+Robic is a nylon yarn brand from Hyosung in Korea, now listed as "CREORA Robic Nylon" and earlier sold as MIPAN Robic [^36][^37]. Hyosung traces its nylon business to 1966 [^38]. Ripstop by the Roll and Extremtextil both describe it as nylon 6 [^39][^40].
 
 Ripstop by the Roll claims Robic fabrics are up to 50% stronger with up to 2.5 times the tear strength of standard nylon 6 fabrics *(seller claim)* [^39].
 
