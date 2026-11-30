@@ -199,14 +199,14 @@ fabric family notes) is in `src/pages.tsx`.
   carry `data-class` too; the comparison table has `data-sortable`, `data-sort-key` and
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
-  divider and the site nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About,
-  Sources) on one line that scrolls sideways when it is too long (the wordmark stays put and the line's end fades
-  out), then the controls: the
-  units switch (a two-part segmented control, on the listing and bag pages only) and one theme button that cycles
-  Auto, Light and Dark ("Theme: Auto"). The controls share the nav's line on a screen 1180 px or wider when the
-  theme button is alone; otherwise they take the next line, right-aligned. Eight links and both controls need about
-  1,210 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
-  are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+  divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
+  segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
+  ("Theme: Auto"). "Fabrics" is marked on every fabric note and the glossary; the other fabric pages (ULTRA, Graflyte,
+  Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
+  or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
+  520 px the wordmark also has its own line, and the four links fit on one at 320 px. Nothing in the header scrolls
+  sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone, fading out at its end, and the
+  controls script scrolls the current page's link into view. Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,

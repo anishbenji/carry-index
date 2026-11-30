@@ -670,32 +670,49 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
   expect(problems).toEqual([]);
 });
 
-test("Shift+Tab back through a scrolling site nav never hides the focused link under the wordmark or the fade (WCAG 2.4.11)", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/fabrics/ultra", LISTING]) {
-    await page.goto(path);
-    const links = page.locator(".topnav a:not(.wordmark)");
-    const count = await links.count();
-    expect(count, path).toBeGreaterThan(1);
-    await links.nth(count - 1).focus();
-    for (let i = count - 1; i >= 0; i--) {
-      if (i < count - 1) await page.keyboard.press("Shift+Tab");
-      const hit = await page.evaluate(() => {
-        const el = document.activeElement;
-        if (!(el instanceof HTMLAnchorElement)) return { link: null, covered: true, at: "" };
-        const box = el.getBoundingClientRect();
-        const nav = el.closest(".topnav")?.getBoundingClientRect();
-        const atCentre = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        // The fade covers the nav's last 1.25rem: the focused link must end before it.
-        const fade = nav ? nav.right - 20 : Number.POSITIVE_INFINITY;
-        const covered = !(atCentre && el.contains(atCentre)) || box.right > fade + 0.5;
-        const at = `left ${Math.round(box.left)} right ${Math.round(box.right)} fade ${Math.round(fade)} hit ${atCentre?.className || atCentre?.tagName}`;
-        return { link: el.textContent, covered, at };
+// The header's rows at each width: one from 1100 px (nav left, controls right); on a phone the wordmark, the four links
+// and the controls; between, the controls drop under the nav only where the units switch leaves no room.
+const HEADER_ROWS = [
+  { width: 320, listing: 3, note: 3 },
+  { width: 375, listing: 3, note: 3 },
+  { width: 768, listing: 2, note: 1 },
+  { width: 1100, listing: 1, note: 1 },
+  { width: 1280, listing: 1, note: 1 },
+  { width: 1440, listing: 1, note: 1 },
+];
+
+test("the header fits: four links that never scroll, in as few rows as the width allows", async ({ page }) => {
+  for (const { width, listing, note } of HEADER_ROWS) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [path, rows] of [
+      [LISTING, listing],
+      ["/fabrics/ultra", note],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator("[data-theme-cycle]")).toBeVisible();
+      const header = await page.evaluate(() => {
+        const nav = document.querySelector(".topnav") as HTMLElement;
+        const middles = [...document.querySelectorAll("header.site :is(a, button)")]
+          .map((el) => el.getBoundingClientRect())
+          .map((box) => box.top + box.height / 2)
+          .sort((a, b) => a - b);
+        // The row of four links, without the wordmark: one line even where the wordmark takes its own.
+        const links = [...nav.querySelectorAll("a:not(.wordmark)")].map((a) => a.getBoundingClientRect().top);
+        return {
+          links: links.length,
+          linkRows: new Set(links.map(Math.round)).size,
+          rows: middles.filter((m, i) => i === 0 || m - (middles[i - 1] ?? 0) > 4).length,
+          navOverflow: Math.max(0, nav.scrollWidth - nav.clientWidth),
+          pageOverflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
+        };
       });
-      const { at, ...seen } = hit;
-      expect(seen, `${path}: link ${i}: ${at}`).toEqual({ link: await links.nth(i).textContent(), covered: false });
+      expect(header, `${path} at ${width} px`).toEqual({
+        links: 4,
+        linkRows: 1,
+        rows,
+        navOverflow: 0,
+        pageOverflow: 0,
+      });
     }
   }
 });
@@ -707,3 +724,58 @@ test("printed, the chart fits the page instead of keeping its screen minimum wid
   await page.emulateMedia({ media: "screen" });
   expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("860px");
 });
+
+test("the fabric notes row opens with the current page in view, clear of the fade, without moving the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/fabrics/dcf", "/fabrics/compare", "/glossary"]) {
+    await page.goto(path);
+    await expect(page.locator("[data-theme-cycle]")).toBeVisible();
+    const seen = await page.locator(".sheet-nav").evaluate((row) => {
+      const current = row.querySelector("[aria-current]")?.getBoundingClientRect();
+      const box = row.getBoundingClientRect();
+      // The fade covers the row's last 1.25rem.
+      return {
+        scrolls: row.scrollLeft > 0,
+        inView: current !== undefined && current.left >= box.left - 0.5 && current.right <= box.right - 20 + 0.5,
+        pageMoved: window.scrollX !== 0 || window.scrollY !== 0,
+      };
+    });
+    expect(seen, path).toEqual({ scrolls: true, inView: true, pageMoved: false });
+  }
+});
+
+// The site nav no longer scrolls, so it has no fade and no held wordmark; the fabric notes row still has the fade.
+for (const { name, links: selector, paths, fade } of [
+  { name: "the site nav", links: ".topnav a", paths: ["/fabrics/ultra", LISTING], fade: 0 },
+  { name: "the scrolling fabric notes row", links: ".sheet-nav a", paths: ["/fabrics/ultra", "/glossary"], fade: 20 },
+]) {
+  test(`Shift+Tab back through ${name} never hides the focused link (WCAG 2.4.11)`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of paths) {
+      await page.goto(path);
+      const links = page.locator(selector);
+      const count = await links.count();
+      expect(count, path).toBeGreaterThan(1);
+      await links.nth(count - 1).focus();
+      for (let i = count - 1; i >= 0; i--) {
+        if (i < count - 1) await page.keyboard.press("Shift+Tab");
+        const hit = await page.evaluate((fadeWidth) => {
+          const el = document.activeElement;
+          if (!(el instanceof HTMLAnchorElement)) return { link: null, covered: true, at: "" };
+          const box = el.getBoundingClientRect();
+          const nav = el.closest("nav")?.getBoundingClientRect();
+          const atCentre = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          // The fade covers the row's end: the focused link must end before it.
+          const edge = (nav?.right ?? Number.POSITIVE_INFINITY) - fadeWidth;
+          const covered = !(atCentre && el.contains(atCentre)) || box.right > edge + 0.5;
+          const at = `left ${Math.round(box.left)} right ${Math.round(box.right)} edge ${Math.round(edge)} hit ${atCentre?.className || atCentre?.tagName}`;
+          return { link: el.textContent, covered, at };
+        }, fade);
+        const { at, ...seen } = hit;
+        expect(seen, `${path}: link ${i}: ${at}`).toEqual({ link: await links.nth(i).textContent(), covered: false });
+      }
+    }
+  });
+}

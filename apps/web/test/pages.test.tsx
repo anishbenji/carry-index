@@ -30,23 +30,49 @@ describe("SiteLayout", () => {
     ));
     try {
       const current = [...root.querySelectorAll('nav a[aria-current="page"]')];
-      expect(current.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
-        ["/uhmwpe-backpacks", "UHMWPE backpacks"],
-      ]);
+      expect(current.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/uhmwpe-backpacks", "Backpacks"]]);
       expect(text(root.querySelector("nav a"))).toBe("Carry Journal");
     } finally {
       done();
     }
   });
 
-  it("marks one nav link per page: its own, or Fabric notes on a fabric note the nav does not list", () => {
-    expect(navCurrent("/fabrics/ultra", "/fabrics/ultra")).toBe("page");
-    expect(navCurrent("/fabrics/ultra", "/fabrics")).toBeUndefined();
-    expect(navCurrent("/fabrics/x-pac", "/fabrics")).toBe("true");
-    expect(navCurrent("/fabrics/compare", "/fabrics")).toBeUndefined();
-    expect(navCurrent("/fabrics", "/fabrics")).toBe("page");
-    expect(navCurrent(undefined, "/uhmwpe-backpacks")).toBeUndefined();
-    expect(navCurrent("/bags/example-pack-30l", "/uhmwpe-backpacks")).toBeUndefined();
+  it("has exactly four links, in order, after the wordmark", () => {
+    const { root, done } = mount(() => (
+      <SiteLayout>
+        <p>content</p>
+      </SiteLayout>
+    ));
+    try {
+      const links = [...root.querySelectorAll("nav a:not(.wordmark)")];
+      expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+        ["Backpacks", "/uhmwpe-backpacks"],
+        ["Fabrics", "/fabrics"],
+        ["About", "/about"],
+        ["Sources", "/sources"],
+      ]);
+    } finally {
+      done();
+    }
+  });
+
+  it("marks one nav link per page: its own, or Fabrics on a fabric note and the glossary", () => {
+    const hrefs = ["/uhmwpe-backpacks", "/fabrics", "/about", "/sources"];
+    const marked = (current: string | undefined) =>
+      hrefs.flatMap((href) => {
+        const mark = navCurrent(current, href);
+        return mark === undefined ? [] : [[href, mark]];
+      });
+    expect(marked("/uhmwpe-backpacks")).toEqual([["/uhmwpe-backpacks", "page"]]);
+    expect(marked("/fabrics")).toEqual([["/fabrics", "page"]]);
+    for (const note of ["/fabrics/ultra", "/fabrics/graflyte", "/fabrics/x-pac", "/fabrics/compare", "/glossary"]) {
+      expect(marked(note), note).toEqual([["/fabrics", "true"]]);
+    }
+    expect(marked("/about")).toEqual([["/about", "page"]]);
+    expect(marked("/sources")).toEqual([["/sources", "page"]]);
+    // A bag page and the 404 page pass no current path.
+    expect(marked(undefined)).toEqual([]);
+    expect(marked("/bags/example-pack-30l")).toEqual([]);
   });
 
   it("starts with a skip link to a focus target at the start of the main landmark", () => {
