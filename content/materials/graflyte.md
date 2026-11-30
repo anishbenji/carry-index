@@ -48,5 +48,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 20. [Nashville Pack — home page](https://nashvillepack.com/)
 21. [ALUULA — Outdoor](https://aluula.com/outdoor/)
 22. [Carryology — Arc'teryx Alpha SL](https://www.carryology.com/?p=116614)
-23. [Road Trail Run — Durston Gear Wapta 30 review](https://www.roadtrailrun.com/2024/08/durston-gear-wapta-30-ul-backpack.html?m=1) — Aug 2024
+23. [Road Trail Run — Durston Gear Wapta 30 review](https://www.roadtrailrun.com/2024/08/durston-gear-wapta-30-ul-backpack.html) — Aug 2024
 24. [Field Mag — Gossamer Gear Alchemy and Mirage review](https://www.fieldmag.com/articles/gossamer-gear-alchemy-mirage-backpack-review)

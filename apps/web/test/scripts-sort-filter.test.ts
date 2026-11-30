@@ -27,7 +27,9 @@ describe("parseSortKey", () => {
     expect(parseSortKey("capacity-desc")).toBe("capacity-desc");
     expect(parseSortKey("maker-asc")).toBe("maker-asc");
     expect(parseSortKey("fabric-asc")).toBe("fabric-asc");
-    for (const bad of [null, undefined, "", "price-asc", "WEIGHT-ASC"]) {
+    expect(parseSortKey("price-asc")).toBe("price-asc");
+    expect(parseSortKey("gpl-asc")).toBe("gpl-asc");
+    for (const bad of [null, undefined, "", "price-desc", "WEIGHT-ASC"]) {
       expect(parseSortKey(bad)).toBe("weight-asc");
     }
   });
@@ -159,5 +161,76 @@ describe("table sorting", () => {
     ];
     expect(sortTableRows(rows, (r) => r.value, "asc").map((r) => r.id)).toEqual(["r2", "r1", "r3"]);
     expect(sortTableRows(rows, (r) => r.value, "desc").map((r) => r.id)).toEqual(["r1", "r3", "r2"]);
+  });
+});
+
+describe("price, grams per litre and build class (listing content slice)", () => {
+  const PRICED: readonly BuildCardData[] = [
+    {
+      build: "a",
+      weightGrams: 900,
+      capacityLitres: 30,
+      maker: "M",
+      fabric: "",
+      price: 300,
+      gramsPerLitre: 30,
+      buildClass: "structured",
+    },
+    {
+      build: "b",
+      weightGrams: 500,
+      capacityLitres: 22,
+      maker: "M",
+      fabric: "",
+      price: 199.99,
+      gramsPerLitre: 22.7,
+      buildClass: "ultralight",
+    },
+    {
+      build: "c",
+      weightGrams: 700,
+      capacityLitres: 20,
+      maker: "N",
+      fabric: "",
+      price: null,
+      gramsPerLitre: 35,
+      buildClass: "packable",
+    },
+    {
+      build: "d",
+      weightGrams: 600,
+      capacityLitres: 30,
+      maker: "N",
+      fabric: "",
+      price: 199.99,
+      gramsPerLitre: 20,
+      buildClass: "ultralight",
+    },
+  ];
+  const order = (key: Parameters<typeof compareBuildCards>[2]) =>
+    [...PRICED].sort((a, b) => compareBuildCards(a, b, key)).map((c) => c.build);
+
+  it("sorts by price, lowest first, ties lightest first and an unlisted price last", () => {
+    expect(order("price-asc")).toEqual(["b", "d", "a", "c"]);
+  });
+
+  it("sorts by grams per litre, fewest first", () => {
+    expect(order("gpl-asc")).toEqual(["d", "b", "a", "c"]);
+  });
+
+  it("filters by any of the chosen build classes, and shows every class when none is chosen", () => {
+    const shown = (classes: string[]) =>
+      PRICED.filter((c) => matchesBuildFilter(c, { maker: "", fabric: "", classes })).map((c) => c.build);
+    expect(shown([])).toEqual(["a", "b", "c", "d"]);
+    expect(shown(["ultralight"])).toEqual(["b", "d"]);
+    expect(shown(["structured", "packable"])).toEqual(["a", "c"]);
+    expect(PRICED.filter((c) => matchesBuildFilter(c, { maker: "N", fabric: "", classes: ["ultralight"] }))).toEqual([
+      PRICED[3],
+    ]);
+  });
+
+  it("names the new sorts in the status line", () => {
+    expect(formatListingStatus(4, 4, "price-asc", "packs")).toBe("Showing 4 of 4 packs, lowest price first.");
+    expect(formatListingStatus(2, 4, "gpl-asc", "packs")).toBe("Showing 2 of 4 packs, fewest grams per litre first.");
   });
 });

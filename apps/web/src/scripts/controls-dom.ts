@@ -42,13 +42,20 @@ const mountedDocs = new WeakSet<Document>();
 /** The events that load the listing island on first interaction with its controls or the sortable table. */
 const INTERACTIONS = ["pointerdown", "focusin", "change", "click"] as const;
 
+/** The theme button's word for each choice, and the choice its next press makes: Auto, Light, Dark, Auto. */
+export const THEME_LABELS: Readonly<Record<ThemeChoice, string>> = { system: "Auto", light: "Light", dark: "Dark" };
+const NEXT_THEME: Readonly<Record<ThemeChoice, ThemeChoice>> = { system: "light", light: "dark", dark: "system" };
+
 /** Sets or clears `:root[data-theme]` so `"system"` lets `prefers-color-scheme` win. */
 export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
   if (choice === "light" || choice === "dark") root.dataset.theme = choice;
   else delete root.dataset.theme;
 }
 
-/** Converts every valid `<span data-unit="g|l|mm" data-v="<number>">` between metric and imperial. */
+/**
+ * Converts every valid `<span data-unit="g|l|mm" data-v="<number>">` between metric and imperial, writing a label
+ * only when its text changes (a metric page load writes none).
+ */
 export function applyUnits(doc: Document, choice: UnitsChoice): void {
   const root = doc.documentElement;
   if (choice === "imperial") root.dataset.units = "imperial";
@@ -60,12 +67,19 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
     const value = parseCanonicalValue(el.dataset.v);
     if (!unit || value === null) continue;
     if (el.dataset.m === undefined) el.dataset.m = el.textContent ?? "";
-    el.textContent = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
+    const next = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
+    if (el.textContent !== next) el.textContent = next;
   }
 }
 
-/** Synchronises button `aria-pressed` and `<select>` values with the active theme and units. */
+/**
+ * Synchronises the theme button's label (`[data-theme-label]`), button `aria-pressed` and `<select>` values with the
+ * active theme and units.
+ */
 export function syncPrefControls(doc: Document, theme: ThemeChoice, units: UnitsChoice): void {
+  for (const label of doc.querySelectorAll<HTMLElement>("[data-theme-label]")) {
+    label.textContent = THEME_LABELS[theme];
+  }
   for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]")) {
     btn.setAttribute("aria-pressed", String(parseTheme(btn.dataset.themeSet) === theme));
   }
@@ -81,7 +95,8 @@ export function syncPrefControls(doc: Document, theme: ThemeChoice, units: Units
 }
 
 /**
- * Reveals preference controls (`[data-controls="prefs"]`), wires theme and units switching, and loads the lazy
+ * Reveals preference controls (`[data-controls="prefs"]`), wires theme switching (the one cycling button,
+ * `[data-theme-cycle]`, and any `[data-theme-set]` button or `[data-theme-select]`) and units switching, and loads the lazy
  * listing island (`[data-list="builds"]` / `table[data-sortable]`) on first interaction.
  */
 export function initControls(doc: Document, options: ControlsOptions = {}): void {
@@ -119,6 +134,15 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   doc.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
+    // The header's one theme button moves to the next choice and says it (a status line, so it is announced).
+    if (target?.closest("[data-theme-cycle]")) {
+      const next = NEXT_THEME[parseTheme(root.dataset.theme)];
+      setTheme(next);
+      for (const status of doc.querySelectorAll<HTMLElement>("[data-theme-status]")) {
+        status.textContent = `Theme: ${THEME_LABELS[next]}`;
+      }
+      return;
+    }
     const themeBtn = target?.closest<HTMLElement>("[data-theme-set]");
     if (themeBtn) {
       setTheme(parseTheme(themeBtn.dataset.themeSet));
@@ -185,8 +209,9 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   let loading = false;
   let mounted = false;
-  // The latest header click while the island loads, replayed once it mounts (a mouse's first click on a sortable
-  // header starts the load on pointerdown and lands before the import resolves).
+  // The latest header click while the island loads, replayed once it mounts (a mouse's first click starts the load on
+  // pointerdown and lands before the import resolves). A build-class chip is toggled at once instead, so every chip
+  // click counts and the island starts from the chips' pressed states.
   let pendingTrigger: Element | null = null;
   const triggerLoad = (): void => {
     if (loading) return;
@@ -205,8 +230,14 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   const onInteract = (event: Event): void => {
     if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (!target?.closest('[data-controls="listing"], table[data-sortable]')) return;
-    if (event.type === "click" && target.closest("th[data-sort-key]")) pendingTrigger = target;
+    // The table's scroll area is focusable and comes before the header buttons in tab order: focusing it starts the
+    // load, so the next Tab reaches them.
+    if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
+    if (event.type === "click") {
+      const chip = target.closest("[data-filter-class]");
+      if (chip) chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+      else if (target.closest("th[data-sort-key]")) pendingTrigger = target;
+    }
     triggerLoad();
   };
 

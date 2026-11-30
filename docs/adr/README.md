@@ -26,7 +26,7 @@ the build's JPEG XL measurement.
 | [0016](0016-navigation.md) | Document navigation only on the public site | A10 | Accepted |
 | [0017](0017-budgets.md) | Performance budgets are failing CI checks | N2 | Accepted |
 | [0018](0018-inline-css.md) | Inline the site stylesheet while it stays small | N3 | Accepted, provisional |
-| [0019](0019-system-fonts.md) | System fonts only at launch | N4 | Accepted |
+| [0019](0019-system-fonts.md) | System fonts only at launch | N4 | Superseded by [0050](0050-brand-font.md) |
 | [0020](0020-jpeg-xl.md) | Test JPEG XL against AVIF | N5 | Accepted, provisional |
 | [0021](0021-no-view-transitions.md) | No animated page transitions in Release 1 | N6 | Accepted |
 | [0022](0022-no-public-service-worker.md) | No service worker on the public site | N7 | Accepted |
@@ -81,6 +81,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Decision | Status |
 |---|---|---|
 | [0049](0049-privacy-wall-seal.md) | Privacy wall: seal, not scan | Accepted (user, 2026-11-26) |
+| [0050](0050-brand-font.md) | Brand font: Archivo, one self-hosted file (supersedes 0019, amends 0017's "0 KB of web fonts") | Accepted (owner, 2026-11-29) |
 | [Amends 0045](amendments/0045-github-actions-deploys.md) | Deploys run in GitHub Actions, not Workers Builds | Accepted (user, 2026-11-26) |
 | [Amends 0045](amendments/0045-no-edge-previews.md) | No edge previews before merge on Saturday; previews in 1.1 on a separate Worker | Accepted (user, 2026-11-26) |
 | [Amends 0026](amendments/0026-scheduled-rebuild.md) | `/performance` rebuilt by a daily scheduled deploy run | Accepted (user, 2026-11-26) |

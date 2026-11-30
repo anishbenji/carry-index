@@ -74,3 +74,10 @@ Point 2 holds: there is still one hash set for the whole site, generated at buil
 "every page gives the same set" to "every inline style and script hash on every page is in the site's set, and the
 set holds no hash no page uses", and the build also fails if a page on the shared sheet has every class of a selector in
 a rule only the listing sheet has. The policy stays hash-only, with no `'unsafe-inline'`.
+
+## Changed 2026-11-30 (35 r18): three inline stylesheets
+
+The build now emits three inline stylesheets, not two: the listing sheet (listing and bag pages), the shared sheet,
+and the shared sheet with its fabric-notes extras (`src/notes.css`, inside `@supports (--note-extras: 1)`), which the
+build strips from every page that uses none of them (`withoutNoteExtras` in `apps/web/build/site.ts`). `style-src`
+lists exactly those three hashes; the rest of the 2026-11-28 change holds.

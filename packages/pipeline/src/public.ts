@@ -1,0 +1,761 @@
+import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, ReferenceRef, SourceRef } from "@cj/schema";
+import { publicCatalogueSchema } from "@cj/schema";
+import { z } from "zod";
+import { inputReader } from "../../deploy/src/repo-read.ts";
+import { publicUrl } from "../../schema/src/public-url.ts";
+import type { CatalogueInput } from "./catalogue.ts";
+import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
+import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+
+/*
+ * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
+ * `exportFrom` still decides which builds exist and which the section lists; this module adds each build's and
+ * model's public facts, the section's text, the reference lists and the derived values, then checks every model,
+ * build and the section against the strict schema, naming the file on the first failure.
+ *
+ * The stripping shapes below read only the keys the export is made from. Everything else in the files (migration
+ * notes, legacy lines, wording and evidence notes, review disclosures, photos, the owner's notes, sellers, affiliate
+ * links) is never read. Lines and maker statements are exported only when `status: approved`.
+ */
+
+const BRANDS_PATH = "data/brands.yaml";
+const MATERIALS_PATH = "data/materials.yaml";
+const SOURCES_PATH = "data/sources.yaml";
+
+const brandsFile = z.record(idSchema, z.object({ name: z.string().min(1), site: z.string().min(1) }));
+const materialsFile = z.record(idSchema, z.object({ name: z.string().min(1), family: z.string().min(1).optional() }));
+const sourcesFile = z.record(
+  idSchema,
+  z.object({
+    url: z.string().optional(),
+    kind: z.string().min(1),
+    publisher: z.string().min(1),
+    title: z.string().min(1).nullable().optional(),
+  }),
+);
+const sectionFile = z.object({
+  id: z.string(),
+  title: z.string().min(1),
+  rule: z.object({
+    tests: z.array(z.string().min(1)).optional(),
+    disqualifier: z.string().min(1).optional(),
+  }),
+  scope_note: z.string().min(1),
+  approach_note: z.string().min(1).optional(),
+  exclusions: z.array(z.object({ name: z.string().min(1), reason: z.string().min(1) })).optional(),
+  revision: z.object({ letter: z.string(), date: z.iso.date() }),
+});
+const unitFrom = z.object({ metric: z.object({ from: z.enum(["maker", "converted"]) }) }).optional();
+const variantShape = z.object({
+  id: idSchema,
+  name: z.string(),
+  record: z.literal("comparison").optional(),
+  link: z.object({ url: z.string() }).nullable().optional(),
+  price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
+  dims_cm: z
+    .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
+    .nullable()
+    .optional(),
+  fabric: z.object({ shell: z.array(idSchema), shell_as_written: z.string().min(1).optional() }).optional(),
+  opening: z.string().min(1).nullable().optional(),
+  laptop: z.object({ max_in: z.number().positive() }).nullable().optional(),
+  made_in: z.string().min(1).nullable().optional(),
+  checks: z
+    .array(
+      z.object({
+        date: z.iso.date(),
+        source: idSchema,
+        // As `schema/carry-journal.schema.json` has it: required, and one of the three, so a missing or mistyped
+        // basis stops the export instead of letting a check credit a field.
+        basis: z.enum(["page", "sibling", "own"]),
+        fields: z.array(z.string()),
+      }),
+    )
+    .optional(),
+  units: z.object({ weight: unitFrom, dims: unitFrom }).optional(),
+  weight_g: z.number().nullable().optional(),
+});
+type Variant = z.infer<typeof variantShape>;
+const lineShape = z.object({
+  id: idSchema,
+  text: z.string().min(1),
+  sources: z.array(idSchema).min(1),
+  status: z.string().min(1),
+});
+const modelFile = z.object({
+  model: z.object({
+    id: idSchema,
+    build_class: z.enum(["structured", "ultralight", "packable"]),
+    drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
+    sourcing: z.string().min(1).optional(),
+  }),
+  variants: z.array(variantShape).min(1),
+  claims: z
+    .array(
+      lineShape.extend({
+        kind: z.enum(["pro", "con", "note"]),
+        support: z.string().min(1),
+        from_build: z.object({ label: z.string().min(1).optional() }).optional(),
+      }),
+    )
+    .optional(),
+  features: z.array(lineShape.extend({ applies_to: z.array(idSchema).min(1) })).optional(),
+});
+type ModelFile = z.infer<typeof modelFile>;
+type Sources = z.infer<typeof sourcesFile>;
+
+const modelSchema = publicCatalogueSchema.shape.models.element;
+const buildSchema = modelSchema.shape.builds.element;
+const sectionSchema = publicCatalogueSchema.shape.section;
+const referencesSchema = publicCatalogueSchema.shape.references;
+const httpsUrl = referencesSchema.shape.makers.element.shape.url;
+const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
+
+/**
+ * Something the export left out, for the owner to decide on: a sentence about what the owner owns (`ownership`), or
+ * a value no check's source covers, so it cannot be shown with its source (`no-source`).
+ */
+export interface Withheld {
+  file: string;
+  field: string;
+  reason: "ownership" | "no-source";
+}
+
+export interface PublicInput extends CatalogueInput {
+  section: string;
+  sources: string;
+  /** The drawing files that exist (`drawings/<set>/sketch/<name>.svg`); a declared drawing not here is left out. */
+  drawings: ReadonlySet<string>;
+}
+
+/**
+ * A URL from `data/` in the public URL rule's form (`publicUrl`, 35 r9): the fragment dropped; any query parameter not
+ * allow-listed for its host, or credentials, stop the export, naming `where` (35 r10).
+ */
+function published(raw: string | undefined, where: string): string | undefined {
+  if (raw === undefined) return undefined;
+  try {
+    return publicUrl(raw);
+  } catch (error) {
+    throw new InputError(`${where}: ${error instanceof Error ? error.message : "it is not a public URL"}`);
+  }
+}
+
+/** Zod's issues as `field.path: code`, joined: the place and kind, never the message or value (35 r9). */
+const issues = zodProblems;
+
+function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
+  const result = schema.safeParse(readYaml(path, text));
+  if (!result.success) throw new InputError(`${path}: ${issues(result.error, schema)}`);
+  return result.data;
+}
+
+/**
+ * The editorial sentences on file that speak in the first person and may be published, each matched whole (after
+ * typographic apostrophes are folded). This is the only place they are listed; anything else in the first person is
+ * withheld (the filter fails closed). Found by running the export on `data/` on 29 Nov 2026.
+ */
+export const EDITORIAL_SENTENCES: readonly string[] = [
+  "Which fabrics count is my call, fabric by fabric.",
+  "Three things I look at:",
+  "As I get to review bags myself, I'll add my own reviews or link to them.",
+  "I found no sign that Able Carry has released a Challenge ULTRA build",
+];
+const EDITORIAL: ReadonlySet<string> = new Set(EDITORIAL_SENTENCES);
+
+/** U+2018, U+2019 and U+02BC read as a plain apostrophe. */
+const foldApostrophes = (text: string): string => text.replace(/[‘’ʼ]/g, "'");
+/** A first-person word: I (and I'm, I've, I'd, I'll), me, my, mine, we, us, our, ours. */
+const FIRST_PERSON = /\b(?:i|me|my|mine|we|us|our|ours)\b/i;
+/** A sentence that opens on an acquisition with its subject left out ("Owned since 2024.", "Picked one up."). */
+const SUBJECTLESS = /^["'“(]?(?:owned|bought|got|picked|ordered|purchased|received)\b/i;
+
+/**
+ * Whether a sentence of the site's own text must be withheld: it has a first-person word or opens on a subject-less
+ * acquisition, and it is not one of `EDITORIAL_SENTENCES`.
+ */
+function isWithheld(sentence: string): boolean {
+  const folded = foldApostrophes(sentence).trim();
+  if (EDITORIAL.has(folded)) return false;
+  return FIRST_PERSON.test(folded) || SUBJECTLESS.test(folded);
+}
+
+/**
+ * The text split into sentences, with the white space between them: a sentence ends at `.`, `!` or `?` followed by
+ * white space and a capital letter (or an opening quote or bracket before one), so "approx. 22 L" stays one sentence.
+ */
+const SENTENCE_BREAK = /((?<=[.!?])\s+(?=["'“‘(]?[A-Z]))/;
+
+/**
+ * The text without its withheld sentences; null when nothing is left. Whole sentences only, never a clause, so
+ * what is left reads as written.
+ */
+export function withoutOwnership(text: string): string | null {
+  const parts = text.split(SENTENCE_BREAK);
+  const kept: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const sentence = parts[i] ?? "";
+    if (isWithheld(sentence)) continue;
+    kept.push(kept.length === 0 ? sentence : `${parts[i - 1] ?? " "}${sentence}`);
+  }
+  const out = kept.join("").trim();
+  return out === "" ? null : out;
+}
+
+/** The internal name, in any spacing, and an email address: neither may appear in exported text. */
+const INTERNAL_NAME = /carry[\s_-]*index/i;
+/**
+ * An address shape with every part bounded at its RFC 5321 length (local part 64, label 63, at most ten labels), so
+ * a scan is linear in the text (35 r9: the unbounded form was quadratic on a long run with no "@"). Stricter than
+ * the deploy gate's scan, which also lets `icon@2x.png` through: any such shape stops the export.
+ */
+const EMAIL = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/;
+/** Whether `text` holds an address shape; linear in its length. */
+export const hasEmail = (text: string): boolean => text.includes("@") && EMAIL.test(text);
+/**
+ * A currency amount, the sign or three-letter code before or after the number, with or without a space ("$215",
+ * "215 $", "USD 215", "215USD"): prices come only from the structured price field, never from free text (35 r9).
+ * The codes are all of ISO 4217 List One (current currencies, funds, and the X codes for metals and units) plus a few
+ * withdrawn since 2023, not only the common ones, so "1200 RON" stops the export as "1200 USD" does (r19).
+ */
+const CURRENCY_CODES = `
+  AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF
+  CHE CHF CHW CLF CLP CNY COP COU CRC CUC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD
+  GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP
+  LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN
+  PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SVC SYP SZL THB TJS
+  TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VED VES VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD
+  XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ZWL
+`
+  .trim()
+  .split(/\s+/)
+  .join("|");
+// After a number only real ISO 4217 codes count, so a part name does not ("#8 YKK zippers"); before a number any
+// three capitals still do, as before.
+// A sign is any Unicode currency symbol (\p{Sc}: $ £ € ¥ ₩ ₹ ₪ ₱ ₽ ฿ ₺ ₫ and the rest), so every code above that
+// has a one-character sign is covered (35 r10); multi-letter signs ("kr", "Fr.") are not needed, as their codes are.
+const CURRENCY_AMOUNT = new RegExp(
+  `\\p{Sc}\\s?\\d|\\d\\s?\\p{Sc}|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`,
+  "u",
+);
+/** Keys whose value is an address or a file path, not prose. */
+const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"]);
+
+/**
+ * Stops the export when any exported string names the internal name or holds an email address, or when the site's
+ * own prose holds a sentence `withoutOwnership` would withhold or a currency amount. Each string leaf is read on its
+ * own, so a newline or tab between two words cannot hide them. A cited page's `name` and `title` are a third
+ * party's words ("Why I stopped carrying my old bag"), and URLs and file paths are addresses ("/en-us/"), so the
+ * first-person and currency checks are not applied to them; the other two checks are.
+ */
+function assertPublicText(value: unknown, where: string): void {
+  const visit = (node: unknown, path: string, prose: boolean): void => {
+    if (typeof node === "string") {
+      if (INTERNAL_NAME.test(node))
+        throw new InputError(`${where}: ${path}: exported text names the internal project name`);
+      if (hasEmail(node)) throw new InputError(`${where}: ${path}: exported text holds an email address`);
+      if (!prose) return;
+      if (node.split(SENTENCE_BREAK).some((part, i) => i % 2 === 0 && isWithheld(part))) {
+        throw new InputError(
+          `${where}: ${path}: exported text has a first-person sentence not on the allow-list (it may speak of what the owner owns)`,
+        );
+      }
+      if (CURRENCY_AMOUNT.test(node)) throw new InputError(`${where}: ${path}: exported text holds a currency amount`);
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const [i, item] of node.entries()) visit(item, `${path}.${i}`, prose);
+      return;
+    }
+    if (typeof node !== "object" || node === null) return;
+    const isSource = "url" in node && "name" in node;
+    for (const [key, inner] of Object.entries(node)) {
+      const thirdParty = isSource && (key === "name" || key === "title");
+      visit(inner, path === "" ? key : `${path}.${key}`, !thirdParty && !ADDRESS_KEYS.has(key));
+    }
+  };
+  visit(value, "", true);
+}
+
+/** Weight over capacity, rounded to one decimal. */
+export function gramsPerLitre(weightGrams: number, capacityLitres: number): number {
+  return Math.round((weightGrams / capacityLitres) * 10) / 10;
+}
+
+type Rank = NonNullable<PublicBuild["rank"]>["weight"];
+
+function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? "th" : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
+
+/** Where one figure stands among all of them: its place (1 is the lowest), whether another shares it, whether it is the highest. */
+interface Standing {
+  position: number;
+  tie: boolean;
+  highest: boolean;
+}
+
+/** Each distinct figure's standing among `values`, from one sort: O(n log n) (35 r14, P3). */
+function standings(values: readonly number[]): Map<number, Standing> {
+  const sorted = [...values].sort((a, b) => a - b);
+  const out = new Map<number, Standing>();
+  for (let start = 0; start < sorted.length; ) {
+    const value = sorted[start] as number;
+    let end = start + 1;
+    while (end < sorted.length && sorted[end] === value) end++;
+    out.set(value, { position: start + 1, tie: end - start > 1, highest: end === sorted.length });
+    start = end;
+  }
+  return out;
+}
+
+function rankOf(of: number, standing: Standing, words: { low: string; high: string }): Rank {
+  const { position, tie, highest } = standing;
+  if (of === 1) return { position, of, line: "The only build listed" };
+  const phrase = position === 1 ? words.low : highest ? words.high : `${ordinal(position)} ${words.low}`;
+  const said = tie ? `joint ${phrase}` : phrase;
+  return { position, of, line: `${said.charAt(0).toUpperCase()}${said.slice(1)} of the ${of} builds listed` };
+}
+
+/**
+ * Each build's place among `builds` by weight (lightest first) and by grams per litre (lowest first), with a line
+ * such as "Heaviest of the 18 builds listed". Builds with the same figure share a place and are "joint". One sort per
+ * figure, so the work grows as n log n.
+ */
+export function rankBuilds(
+  builds: readonly { slug: string; weightGrams: number; gramsPerLitre: number }[],
+): Map<string, { weight: Rank; gramsPerLitre: Rank }> {
+  const of = builds.length;
+  // Validated builds always have finite figures; anything else would sort out of order, so it stops the export.
+  if (!builds.every((b) => Number.isFinite(b.weightGrams) && Number.isFinite(b.gramsPerLitre))) {
+    throw new InputError("catalogue export: a build's weight or grams per litre is not a finite number");
+  }
+  const weights = standings(builds.map((b) => b.weightGrams));
+  const perLitre = standings(builds.map((b) => b.gramsPerLitre));
+  return new Map(
+    builds.map((b) => [
+      b.slug,
+      {
+        weight: rankOf(of, weights.get(b.weightGrams) as Standing, { low: "lightest", high: "heaviest" }),
+        gramsPerLitre: rankOf(of, perLitre.get(b.gramsPerLitre) as Standing, {
+          low: "lowest weight per litre",
+          high: "highest weight per litre",
+        }),
+      },
+    ]),
+  );
+}
+
+/**
+ * The export's list caps, from `publicCatalogueSchema` itself so the two cannot drift: at most so many models in the
+ * bag pages and in the listing, and so many builds in each. Checked on what `exportFrom` found, before any build is
+ * read or ranked (35 r14, P3).
+ */
+// An array's checks are only its length checks (`.min`, `.max`), which read no element, so they apply to any array.
+const capped = (list: z.ZodArray, element: z.ZodType) =>
+  z.array(element).check(...((list.def.checks ?? []) as z.core.$ZodCheck<unknown[]>[]));
+const cappedModels = (list: z.ZodArray) =>
+  capped(list, z.object({ builds: capped(modelSchema.shape.builds, z.unknown()) }));
+const exportCaps = z.object({
+  models: cappedModels(publicCatalogueSchema.shape.models),
+  listing: cappedModels(publicCatalogueSchema.shape.listing),
+});
+/** The most builds a rank counts (`rank.of`): the listing may hold no more. */
+const rankCount = buildSchema.shape.rank.unwrap().shape.weight.shape.of;
+
+/** A whole number of millimetres from centimetres, or an error naming the field when it is not one. */
+function millimetres(cm: number, where: string): number {
+  const mm = cm * 10;
+  // The field only, never the value (35 r10).
+  if (Math.abs(mm - Math.round(mm)) > 1e-6) throw new InputError(`${where} is not a whole number of millimetres`);
+  return Math.round(mm);
+}
+
+class Context {
+  readonly cited = new Map<string, ReferenceRef>();
+  constructor(
+    readonly sources: Sources,
+    readonly withheld: (w: Withheld) => void,
+  ) {}
+
+  /** Text with its ownership sentences removed; each removal is reported. */
+  text(value: string | undefined, file: string, field: string): string | null {
+    if (value === undefined) return null;
+    const kept = withoutOwnership(value);
+    if (kept !== value.trim()) this.withheld({ file, field, reason: "ownership" });
+    return kept;
+  }
+
+  /** A source by id, as a public reference; stops when it is not on file, has no https URL or is the owner's bag. */
+  ref(id: string, where: string): ReferenceRef {
+    const source = this.sources[id];
+    if (!source) throw new InputError(`${where}: source ${keyByLength(id)} is not in ${SOURCES_PATH}`);
+    if (source.kind === "own")
+      throw new InputError(`${where}: source ${keyByLength(id)} is the owner's own bag, never cited publicly`);
+    // The source's key in the keyed file is shown by its length, as `zodProblems` shows it (35 r14, P1).
+    const key = keyByLength(id);
+    const url = httpsUrl.safeParse(published(source.url, `${SOURCES_PATH}: ${key}.url`));
+    if (!url.success) throw new InputError(`${SOURCES_PATH}: ${key}.url: ${issues(url.error, httpsUrl)}`);
+    const kind = referenceKind.safeParse(source.kind);
+    if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${key}.kind: ${issues(kind.error, referenceKind)}`);
+    return { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
+  }
+
+  /**
+   * The latest-dated check covering `field` that is not a reading of the owner's own bag (by its basis or its
+   * source's kind), with its source; on the same
+   * date the later entry in the file wins, as the newer reading.
+   */
+  checkFor(variant: Variant, field: string, where: string): { date: string; ref: SourceRef } | undefined {
+    let latest: { date: string; source: string } | undefined;
+    for (const check of variant.checks ?? []) {
+      if (!check.fields.includes(field) || check.basis === "own" || this.sources[check.source]?.kind === "own")
+        continue;
+      if (latest === undefined || check.date >= latest.date) latest = check;
+    }
+    return latest && { date: latest.date, ref: this.ref(latest.source, where) };
+  }
+
+  /**
+   * The list price's check: the newest check covering `price` of any source, the owner's own bag included (on one
+   * date the later entry wins). The price is published only when that check read the maker's or a retailer's own
+   * page (`basis: page`, source kind `maker-page` or `retailer`); otherwise undefined, and the price is withheld, so
+   * an amount from the owner's bag, a review or a sibling build never shows as a list price (fails closed).
+   */
+  listPriceCheck(variant: Variant, where: string): { date: string; ref: SourceRef } | undefined {
+    let newest: NonNullable<Variant["checks"]>[number] | undefined;
+    for (const check of variant.checks ?? []) {
+      if (check.fields.includes("price") && (newest === undefined || check.date >= newest.date)) newest = check;
+    }
+    if (newest?.basis !== "page") return undefined;
+    const kind = this.sources[newest.source]?.kind;
+    if (kind !== "maker-page" && kind !== "retailer") return undefined;
+    return { date: newest.date, ref: this.ref(newest.source, where) };
+  }
+}
+
+const publicRef = ({ name, title, url }: SourceRef): SourceRef => ({ name, title, url });
+const referenceOf = ({ name, title, url, kind }: ReferenceRef): ReferenceRef => ({ name, title, url, kind });
+
+function buildOf(
+  ctx: Context,
+  file: { path: string; data: ModelFile },
+  bag: Bag,
+  materials: z.infer<typeof materialsFile>,
+  rank: PublicBuild["rank"],
+): PublicBuild {
+  const variant = file.data.variants.find((v) => v.id === bag.slug);
+  if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
+  const where = `${file.path}: build ${variant.id}`;
+  for (const check of variant.checks ?? []) {
+    const source = ctx.sources[check.source];
+    if (!source) throw new InputError(`${where}: check source ${keyByLength(check.source)} is not in ${SOURCES_PATH}`);
+    // A reading of the owner's own bag is `basis: own` on a source of kind `own`, and nothing else is either (35 r15,
+    // P2): a copied maker check marked `own` would otherwise publish the own-bag reading credited to the maker.
+    if ((check.basis === "own") !== (source.kind === "own")) {
+      throw new InputError(`${where}: check basis and source kind disagree`);
+    }
+  }
+  const price = variant.price ?? undefined;
+  if (price && Math.abs(price.amount * 100 - Math.round(price.amount * 100)) > 1e-6) {
+    throw new InputError(`${where}: price.amount has more than two decimals`);
+  }
+  const dims = variant.dims_cm ?? undefined;
+  // A value is shown with the latest check that covers it; one that no check from a public source covers is left
+  // out (made-in, opening, laptop) or shown without a source (weight, dimensions), and reported either way. A price
+  // follows the stricter rule in `listPriceCheck`: withheld unless its newest check is a maker or retailer page.
+  const sourced = (field: string, present: boolean) => {
+    if (!present) return undefined;
+    const check = ctx.checkFor(variant, field, where);
+    if (!check) ctx.withheld({ file: file.path, field: `variants[${variant.id}].${field}`, reason: "no-source" });
+    return check;
+  };
+  const checked = (c: { date: string; ref: SourceRef } | undefined) =>
+    c ? { name: c.ref.name, url: c.ref.url, checked: c.date } : null;
+  const weight = sourced("weight_g", true);
+  // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
+  // `listPriceCheck`); without one the amount is withheld with its source and reported.
+  const priced = price === undefined ? undefined : ctx.listPriceCheck(variant, where);
+  if (price !== undefined && !priced) {
+    ctx.withheld({ file: file.path, field: `variants[${variant.id}].price`, reason: "no-source" });
+  }
+  const measured = sourced("dims_cm", dims !== undefined);
+  const made = sourced("made_in", Boolean(variant.made_in));
+  const opens = sourced("opening", Boolean(variant.opening));
+  const laptop = sourced("laptop", variant.laptop?.max_in !== undefined);
+  const build: PublicBuild = {
+    ...bag,
+    productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
+    listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
+    dimensionsMm: dims
+      ? {
+          height: millimetres(dims.h, `${where}: dims_cm.h`),
+          width: millimetres(dims.w, `${where}: dims_cm.w`),
+          depth: millimetres(dims.d, `${where}: dims_cm.d`),
+        }
+      : null,
+    fabricAsNamed: ctx.text(
+      variant.fabric?.shell_as_written,
+      file.path,
+      `variants[${variant.id}].fabric.shell_as_written`,
+    ),
+    shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
+      const material = materials[id];
+      if (!material?.family)
+        throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
+      return { style: material.name, family: material.family };
+    }),
+    opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
+    laptopInches: laptop ? (variant.laptop?.max_in ?? null) : null,
+    madeIn: variant.made_in && made ? { country: variant.made_in, source: publicRef(made.ref) } : null,
+    weightSource: checked(weight),
+    priceSource: checked(priced),
+    dimensionsSource: checked(measured),
+    openingSource: checked(opens),
+    laptopSource: checked(laptop),
+    converted: {
+      weight: variant.units?.weight?.metric.from === "converted",
+      dimensions: variant.units?.dims?.metric.from === "converted",
+    },
+    gramsPerLitre: gramsPerLitre(bag.weightGrams, bag.capacityLitres),
+    rank,
+    otherBuilds: file.data.variants
+      .filter((other) => other.id !== variant.id && typeof other.weight_g === "number")
+      .map((other) => ({
+        slug: other.id,
+        name: other.name,
+        weightGrams: other.weight_g as number,
+        differenceGrams: bag.weightGrams - (other.weight_g as number),
+        converted: other.units?.weight?.metric.from === "converted",
+        comparisonOnly: other.record === "comparison",
+      })),
+  };
+  const result = buildSchema.safeParse(build);
+  if (!result.success) throw new InputError(`${where}: ${issues(result.error, buildSchema)}`);
+  return result.data;
+}
+
+function modelOf(
+  ctx: Context,
+  file: { path: string; data: ModelFile },
+  base: { slug: string; name: string; brand: string },
+  builds: PublicBuild[],
+  drawingFiles: ReadonlySet<string>,
+): PublicModel {
+  const { path, data } = file;
+  const sourcing = ctx.text(data.model.sourcing, path, "model.sourcing");
+  const claims: PublicModel["claims"] = { for: [], against: [], notes: [] };
+  const group = { pro: claims.for, con: claims.against, note: claims.notes } as const;
+  for (const line of data.claims ?? []) {
+    if (line.status !== "approved") continue;
+    const where = `${path}: claim ${line.id}`;
+    const sources = [...new Set(line.sources)].map((id) => ctx.ref(id, where));
+    const text = ctx.text(line.text, path, `claims[${line.id}].text`);
+    const support = ctx.text(line.support, path, `claims[${line.id}].support`);
+    if (text === null || support === null) continue;
+    for (const source of sources) ctx.cited.set(source.url, source);
+    const claim: PublicClaim = {
+      text,
+      support,
+      buildNote: ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`),
+      sources: sources.map(publicRef),
+    };
+    group[line.kind].push(claim);
+  }
+  const makerSays: PublicModel["makerSays"] = [];
+  for (const feature of data.features ?? []) {
+    if (feature.status !== "approved") continue;
+    const where = `${path}: maker statement ${feature.id}`;
+    // A statement is shown once for the whole model, so it must hold for every build the model exports.
+    const uncovered = builds.filter((b) => !feature.applies_to.includes(b.slug)).map((b) => b.slug);
+    if (uncovered.length > 0) throw new InputError(`${where}: applies_to does not cover build ${uncovered.join(", ")}`);
+    const sources = [...new Set(feature.sources)].map((id) => ctx.ref(id, where));
+    const text = ctx.text(feature.text, path, `features[${feature.id}].text`);
+    if (text === null) continue;
+    for (const source of sources) if (source.kind === "launch-coverage") ctx.cited.set(source.url, source);
+    makerSays.push({ text, sources: sources.map(publicRef) });
+  }
+  const views = new Set<string>();
+  const drawings = (data.model.drawings ?? [])
+    .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
+    .map((d) => ({ view: d.view, file: d.file }));
+  const model = {
+    ...base,
+    buildClass: data.model.build_class,
+    drawings,
+    sourcing,
+    claims: { for: claims.for, against: claims.against, notes: claims.notes },
+    makerSays,
+    builds,
+  };
+  const result = modelSchema.safeParse(model);
+  if (!result.success) throw new InputError(`${path}: ${issues(result.error, modelSchema)}`);
+  assertPublicText(result.data, path);
+  return result.data;
+}
+
+/**
+ * The full public export from the text of `data/` (see `PublicInput`). `onWithheld` hears of each ownership sentence
+ * left out. Fails on the first problem, naming the file and field.
+ */
+export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) => void = () => {}): PublicCatalogue {
+  const base = exportFrom(input);
+  const caps = exportCaps.safeParse(base);
+  if (!caps.success) throw new InputError(`catalogue export: ${issues(caps.error, exportCaps)}`);
+  const listed = base.listing.flatMap((m) => m.builds);
+  if (listed.length > 0 && !rankCount.safeParse(listed.length).success) {
+    throw new InputError("catalogue export: listing: more builds listed than a rank can count");
+  }
+  const brands = parseFile(brandsFile, BRANDS_PATH, input.brands);
+  const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials);
+  const sources = parseFile(sourcesFile, SOURCES_PATH, input.sources);
+  const section = parseFile(sectionFile, SECTION_PATH, input.section);
+  const ctx = new Context(sources, onWithheld);
+
+  const scope = ctx.text(section.scope_note, SECTION_PATH, "scope_note");
+  if (scope === null) throw new InputError(`${SECTION_PATH}: scope_note: nothing is left once ownership is left out`);
+  const intro = {
+    scope,
+    tests: (section.rule.tests ?? []).flatMap((t, i) => ctx.text(t, SECTION_PATH, `rule.tests[${i}]`) ?? []),
+    disqualifier: ctx.text(section.rule.disqualifier, SECTION_PATH, "rule.disqualifier"),
+    approach: ctx.text(section.approach_note, SECTION_PATH, "approach_note"),
+  };
+  const leftOut = (section.exclusions ?? []).flatMap((e, i) => {
+    const reason = ctx.text(e.reason, SECTION_PATH, `exclusions[${i}].reason`);
+    return reason === null ? [] : [{ name: e.name, reason }];
+  });
+
+  const files = new Map<string, { path: string; data: ModelFile }>();
+  for (const { path, text } of input.models) {
+    const data = parseFile(modelFile, path, text);
+    uniqueBuildIds(path, data.variants);
+    files.set(data.model.id, { path, data });
+  }
+
+  const slugs = new Set<string>();
+  for (const bag of base.models.flatMap((m) => m.builds)) {
+    if (slugs.has(bag.slug)) throw new InputError(`catalogue export: build ${bag.slug} appears in two models`);
+    slugs.add(bag.slug);
+  }
+  const ranks = rankBuilds(
+    listed.map((b) => ({ ...b, gramsPerLitre: gramsPerLitre(b.weightGrams, b.capacityLitres) })),
+  );
+
+  const models = base.models.map((m) => {
+    const file = files.get(m.slug);
+    if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
+    const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, ranks.get(bag.slug) ?? null));
+    return modelOf(ctx, file, m, builds, input.drawings);
+  });
+  const bySlug = new Map(models.map((m) => [m.slug, m]));
+  const listedSlugs = new Set(listed.map((b) => b.slug));
+  const listing = base.listing.map((m) => {
+    const model = bySlug.get(m.slug) as PublicModel;
+    return { ...model, builds: model.builds.filter((b) => listedSlugs.has(b.slug)) };
+  });
+
+  const ranges = new Map<string, { currency: string; min: number; max: number }>();
+  for (const build of listing.flatMap((m) => m.builds)) {
+    if (!build.listPrice) continue;
+    const { amount, currency } = build.listPrice;
+    const range = ranges.get(currency) ?? { currency, min: amount, max: amount };
+    ranges.set(currency, { currency, min: Math.min(range.min, amount), max: Math.max(range.max, amount) });
+  }
+  const sectionOut = {
+    id: section.id,
+    title: section.title,
+    updated: section.revision.date,
+    revision: section.revision.letter,
+    intro,
+    leftOut,
+    priceRanges: [...ranges.values()].sort((a, b) => byCodeUnit(a.currency, b.currency)),
+  };
+  const checkedSection = sectionSchema.safeParse(sectionOut);
+  if (!checkedSection.success) throw new InputError(`${SECTION_PATH}: ${issues(checkedSection.error, sectionSchema)}`);
+  assertPublicText(checkedSection.data, SECTION_PATH);
+
+  const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
+  const cited = [...ctx.cited.values()];
+  // Only the makers of exported models: a brand on file ahead of its bag, or a partner credited only in a product's
+  // name (Carryology, on the EDX), is not listed.
+  const exportedBrands = new Set(models.map((m) => m.brand));
+  const makers = Object.entries(brands)
+    .filter(([, brand]) => exportedBrands.has(brand.name))
+    .map(([id, brand]) => {
+      const key = keyByLength(id);
+      const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${key}.site`));
+      if (!url.success) throw new InputError(`${BRANDS_PATH}: ${key}.site: ${issues(url.error, httpsUrl)}`);
+      return { name: brand.name, url: url.data };
+    });
+  const references = {
+    makers: makers.sort((a, b) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url)),
+    reviews: cited
+      .filter((s) => s.kind !== "launch-coverage")
+      .map(referenceOf)
+      .sort(byName),
+    launchCoverage: cited
+      .filter((s) => s.kind === "launch-coverage")
+      .map(referenceOf)
+      .sort(byName),
+  };
+  const checkedReferences = referencesSchema.safeParse(references);
+  if (!checkedReferences.success)
+    throw new InputError(`catalogue export: references: ${issues(checkedReferences.error, referencesSchema)}`);
+  assertPublicText(checkedReferences.data, "catalogue export: references");
+
+  const catalogue = publicCatalogueSchema.safeParse({
+    section: checkedSection.data,
+    models,
+    listing,
+    references: checkedReferences.data,
+  });
+  // Reported as every other check is: field and issue code, never Zod's message (35 r9).
+  if (!catalogue.success) throw new InputError(`catalogue export: ${issues(catalogue.error, publicCatalogueSchema)}`);
+  return catalogue.data;
+}
+
+/** A drawing set's folder name; anything else under `drawings/` is local reference material (35 r12, P3). */
+const DRAWING_SET = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** The local reference folders under `drawings/` whose names look like a set's (AGENTS.md: never committed). */
+const REFERENCE_FOLDERS: ReadonlySet<string> = new Set(["gemini-inputs"]);
+
+/**
+ * The drawing files on disk under `root/drawings/<set>/sketch/`, listed through the guarded reader (35 r9). A link
+ * directly in `drawings/` stops the export; folders whose names are not a set's (hidden ones, and the local
+ * `raw source images/` and `gemini-inputs/`) are never opened.
+ */
+function drawingFiles(root: string): Set<string> {
+  const found = new Set<string>();
+  const drawings = inputReader(root, "drawings");
+  for (const set of drawings.list("")) {
+    if (set.kind !== "dir" || !DRAWING_SET.test(set.name) || REFERENCE_FOLDERS.has(set.name)) continue;
+    const sketch = drawings.list(set.name).find((entry) => entry.name === "sketch");
+    if (sketch?.kind !== "dir") continue;
+    for (const { name, kind } of drawings.list(`${set.name}/sketch`)) {
+      if (kind === "file" && name.endsWith(".svg")) found.add(`drawings/${set.name}/sketch/${name}`);
+    }
+  }
+  return found;
+}
+
+/**
+ * Reads `root/data` (and the drawing files under `root/drawings`) into the full public export, every file through
+ * the guarded reader (35 r9). `files`, when given, receives the real path of every data file read, for the build graph.
+ */
+export function readPublicExport(
+  root: string,
+  onWithheld?: (w: Withheld) => void,
+  files?: (paths: readonly string[]) => void,
+): PublicCatalogue {
+  const data = dataReader(root);
+  const input = {
+    ...readInput(root, data),
+    section: data.read(SECTION_PATH.slice("data/".length)),
+    sources: data.read(SOURCES_PATH.slice("data/".length)),
+    drawings: drawingFiles(root),
+  };
+  files?.(data.files);
+  return publicExportFrom(input, onWithheld);
+}

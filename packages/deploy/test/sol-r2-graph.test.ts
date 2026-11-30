@@ -335,3 +335,53 @@ describe("the gate refuses a report made with a check turned off", () => {
     }
   });
 });
+
+// 35 r8 (security-sol, P1): a raw SVG copied into the public figure or drawing folders bypassed the build's cleaner,
+// the seal accepted it by its path, and the graph check did not require it in the report. Every sealed drawing and
+// figure must now be a build output listed in the report with the sealed file's SHA-256, as pages and assets are.
+describe("deploy requires every sealed drawing and figure in the graph report (35 r8, P1)", () => {
+  const CLEAN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0L1 1"/></svg>\n';
+  const RAW =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><metadata>raw editor metadata</metadata>' +
+    '<path d="M0 0L1 1"/></svg>\n';
+  const FIGURE = "fabrics/figures/example-1.svg";
+  const DRAWING = "drawings/example/sketch/example-sketch-front.svg";
+  const withOutputs = (...paths: Array<[string, string]>) =>
+    report({ outputs: [...report().outputs, ...paths.map(([path, text]) => ({ path, sha256: sha256(text) }))] });
+
+  test("a matching report with a built drawing and figure deploys (positive control)", async () => {
+    const site = siteWithAsset(withOutputs([FIGURE, CLEAN], [DRAWING, CLEAN]), { [FIGURE]: CLEAN, [DRAWING]: CLEAN });
+    const { code } = await run("deploy", site);
+    expect(code).toBe(0);
+  });
+
+  test.each([
+    ["a raw figure with metadata", FIGURE],
+    ["a raw drawing with metadata", DRAWING],
+  ])("deploy: %s copied into the site, not in the report, stops before any spawn", async (_name, path) => {
+    const { code, fake, has } = await run("deploy", siteWithAsset(report(), { [path]: RAW }));
+    expect(code).toBe(1);
+    expect(fake.spawned).toEqual([]);
+    expect(has("module-graph-mismatch")).toBe(true);
+  });
+
+  test.each([
+    ["figure", FIGURE],
+    ["drawing", DRAWING],
+  ])("triggers: a %s whose bytes differ from the report's stops before any spawn", async (_name, path) => {
+    const { code, fake, has } = await run("triggers", siteWithAsset(withOutputs([path, CLEAN]), { [path]: RAW }));
+    expect(code).toBe(1);
+    expect(fake.spawned).toEqual([]);
+    expect(has("module-graph-mismatch")).toBe(true);
+  });
+
+  test("a site whose only built output is a figure still needs the report", async () => {
+    const site = minimalSite({ [FIGURE]: CLEAN });
+    temps.push(site);
+    extraFiles.push(graphReportPath(site.root));
+    rmSync(join(site.root, "404.html"));
+    const { code, has } = await run("deploy", site.root);
+    expect(code).toBe(1);
+    expect(has("module-graph-missing")).toBe(true);
+  });
+});

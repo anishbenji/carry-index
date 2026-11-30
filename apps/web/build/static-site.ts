@@ -3,10 +3,11 @@ import { readFileSync, rmSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CatalogueExport } from "@cj/schema";
+import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
+import { listingStylesheet } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
@@ -48,6 +49,8 @@ export interface StaticSiteOptions {
 }
 
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
+/** The site's one font file (ADR-0050), emitted by Vite from the stylesheet's `url()` with a content hash. */
+const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
 /**
  * The static-first site (ADR-0015's fallback, as spike PR 8 built it), written by the client build itself so the
@@ -62,7 +65,8 @@ const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
  *   and the controls script. `generateBundle` takes Vite's processed CSS out of the bundle, renders every page with its
  *   stylesheet inlined (ADR-0018) and the inline boot snippet, and emits the pages, `_redirects`, `sitemap.xml`,
  *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
- *   `controls` and `listing` ones; any other chunk with code fails the build.
+ *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
+ *   name (ADR-0050) stays in the bundle, and every page preloads it; a second font file fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with
@@ -128,7 +132,7 @@ export async function loadRenderer(root: string): Promise<{ render: typeof rende
 }
 
 export function staticSite(options: StaticSiteOptions): Plugin {
-  let catalogue: CatalogueExport | undefined;
+  let catalogue: PublicCatalogue | undefined;
   let drawings: ReturnType<typeof loadDrawings> | undefined;
   let render: typeof renderBody | undefined;
   let notes: LoadedContent | undefined;
@@ -144,18 +148,39 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     async buildStart() {
       // A fresh export for every build, beside this build's output folder (N4), read once and removed, so a page can
       // never be made from a stale, shared or hand-edited file.
-      const exported = spawnSync("bun", [options.exporter, exportPath], { stdio: "inherit" });
+      // The exporter also writes the data files it read, so the build graph's private-path check sees them (35 r9).
+      const inputsPath = `${exportPath}.inputs.json`;
+      const exported = spawnSync("bun", [options.exporter, exportPath, inputsPath], { stdio: "inherit" });
       if (exported.status !== 0) this.error("cj-static-site: the catalogue export failed (see above)");
+      let dataFiles: unknown;
       try {
-        catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as CatalogueExport;
+        catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as PublicCatalogue;
+        dataFiles = JSON.parse(readFileSync(inputsPath, "utf8"));
+      } catch {
+        // Its own output, but never print a parser's message or excerpt (35 r9).
+        this.error("cj-static-site: the catalogue export's output is not valid JSON");
       } finally {
         rmSync(exportPath, { force: true });
+        rmSync(inputsPath, { force: true });
+      }
+      if (!Array.isArray(dataFiles) || !dataFiles.every((file) => typeof file === "string")) {
+        this.error("cj-static-site: the catalogue export's list of data files is malformed");
       }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      drawings = options.repo ? loadDrawings(options.repo) : { sets: {}, files: new Map(), sources: [] };
-      notes = options.notes === undefined ? undefined : loadContent(options.notes);
-      for (const file of [...loaded.files, ...(notes?.files ?? []), options.headers, ...drawings.sources]) {
+      // Only the drawings the validated catalogue approves are read, emitted and shown (35 r8).
+      drawings = options.repo
+        ? loadDrawings(options.repo, catalogue.models)
+        : { sets: {}, files: new Map(), sources: [] };
+      // The notes are read through the guarded reader from the repository root down (35 r9).
+      notes = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
+      for (const file of [
+        ...loaded.files,
+        ...(notes?.files ?? []),
+        options.headers,
+        ...drawings.sources,
+        ...(dataFiles as string[]),
+      ]) {
         this.addWatchFile(file);
       }
       headers = readFileSync(options.headers, "utf8");
@@ -184,11 +209,18 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const text = (source: string | Uint8Array) =>
         (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
       const css = text(sheet.source);
-      const listingCss = listingSheet?.type === "asset" ? text(listingSheet.source) : undefined;
+      // The listing sheet takes the build switch rules, written for every build a model may have.
+      const listingCss = listingSheet?.type === "asset" ? listingStylesheet(text(listingSheet.source)) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
+      const fonts: string[] = [];
       for (const [name, file] of Object.entries(bundle)) {
+        // The font the stylesheets name stays in the bundle, at its hashed path, and every page preloads it.
+        if (file.type === "asset" && HASHED_FONT.test(name)) {
+          fonts.push(name);
+          continue;
+        }
         if (file.type === "chunk" && file.code.trim() !== "") {
           const match = HASHED_SCRIPT.exec(name);
           const base = match?.[1];
@@ -217,6 +249,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         }
       }
+      if (fonts.length > 1) {
+        this.error(
+          `cj-static-site: the site ships one font file (ADR-0050), but the build emitted ${fonts.join(", ")}`,
+        );
+      }
+      const [font] = fonts;
       // Every page carries the inline boot snippet and the controls module; the controls module imports the
       // listing island itself, and only on the listing.
       const controls = scriptFiles.get("controls");
@@ -234,8 +272,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         css,
         ...(listingCss === undefined ? {} : { listingCss }),
         headers,
-        assets: drawings.files,
+        // The bag drawings and the fabric notes' figures, each a cleaned file served from the site's own origin.
+        assets: new Map([...drawings.files, ...(notes?.figures ?? [])]),
         ...(controls ? { inlineScript: BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
+        ...(font ? { fontHref: `/${font}` } : {}),
       });
       const crawler = crawlerFiles(pages.map((page) => page.file));
       for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });

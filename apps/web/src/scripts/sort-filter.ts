@@ -5,7 +5,15 @@
  * end regardless of sort direction, and depends on no browser APIs.
  */
 
-export type BuildSortKey = "weight-asc" | "weight-desc" | "capacity-asc" | "capacity-desc" | "maker-asc" | "fabric-asc";
+export type BuildSortKey =
+  | "weight-asc"
+  | "weight-desc"
+  | "capacity-asc"
+  | "capacity-desc"
+  | "price-asc"
+  | "gpl-asc"
+  | "maker-asc"
+  | "fabric-asc";
 
 export type SortDirection = "asc" | "desc";
 
@@ -15,11 +23,19 @@ export interface BuildCardData {
   capacityLitres: number | null;
   maker: string;
   fabric: string;
+  /** The list price, in the one currency the listing's prices share (`data-price`); null or absent when not listed. */
+  price?: number | null;
+  /** Grams per litre (`data-gpl`); null or absent when unknown. */
+  gramsPerLitre?: number | null;
+  /** The build class (`data-class`: structured, ultralight or packable). */
+  buildClass?: string;
 }
 
 export interface BuildFilter {
   maker: string;
   fabric: string;
+  /** The build classes to show; empty or absent shows every class. */
+  classes?: readonly string[];
 }
 
 const VALID_SORT_KEYS: ReadonlySet<string> = new Set<BuildSortKey>([
@@ -27,6 +43,8 @@ const VALID_SORT_KEYS: ReadonlySet<string> = new Set<BuildSortKey>([
   "weight-desc",
   "capacity-asc",
   "capacity-desc",
+  "price-asc",
+  "gpl-asc",
   "maker-asc",
   "fabric-asc",
 ]);
@@ -36,6 +54,8 @@ const SORT_LABELS: Readonly<Record<BuildSortKey, string>> = {
   "weight-desc": "heaviest first",
   "capacity-asc": "smallest capacity first",
   "capacity-desc": "largest capacity first",
+  "price-asc": "lowest price first",
+  "gpl-asc": "fewest grams per litre first",
   "maker-asc": "maker A to Z",
   "fabric-asc": "fabric A to Z",
 };
@@ -74,6 +94,12 @@ export function compareBuildCards(a: BuildCardData, b: BuildCardData, key: Build
     case "capacity-desc":
       primary = compareNullableNumber(a.capacityLitres, b.capacityLitres, "desc");
       break;
+    case "price-asc":
+      primary = compareNullableNumber(a.price ?? null, b.price ?? null, "asc");
+      break;
+    case "gpl-asc":
+      primary = compareNullableNumber(a.gramsPerLitre ?? null, b.gramsPerLitre ?? null, "asc");
+      break;
     case "maker-asc":
       primary = byText(a.maker, b.maker);
       break;
@@ -84,10 +110,15 @@ export function compareBuildCards(a: BuildCardData, b: BuildCardData, key: Build
   return primary || compareNullableNumber(a.weightGrams, b.weightGrams, "asc") || byCodeUnit(a.build, b.build);
 }
 
-/** Whether a build card passes the active maker and fabric filters (`""` matches all). */
+/**
+ * Whether a build card passes the active maker and fabric filters (`""` matches all) and class filter (empty matches
+ * all; otherwise the card's class must be one of those chosen).
+ */
 export function matchesBuildFilter(card: BuildCardData, filter: BuildFilter): boolean {
   if (filter.maker !== "" && card.maker !== filter.maker) return false;
   if (filter.fabric !== "" && card.fabric !== filter.fabric) return false;
+  const classes = filter.classes ?? [];
+  if (classes.length > 0 && !classes.includes(card.buildClass ?? "")) return false;
   return true;
 }
 

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
 import { hasUnknownNamedReference } from "./named-refs.ts";
 import type { Rule } from "./problems.ts";
@@ -45,9 +46,19 @@ function isPage(bytes: Uint8Array): boolean {
   return text?.slice(0, 14).toLowerCase() === "<!doctype html" && !hasUnknownNamedReference(text);
 }
 
+/**
+ * An SVG (a drawing, a figure or the favicon): UTF-8 starting with `<svg` or `<?xml`, holding no document type or
+ * entity declaration and no named reference the bundle scan cannot decode (35 r18, P2): the scan does not expand a
+ * DTD's entities, so text they hold would ship unread.
+ */
 function isDrawing(bytes: Uint8Array): boolean {
   const text = utf8(bytes);
-  return text !== undefined && (text.startsWith("<svg") || text.startsWith("<?xml"));
+  return (
+    text !== undefined &&
+    (text.startsWith("<svg") || text.startsWith("<?xml")) &&
+    !/<!(?:doctype|entity)\b/i.test(text) &&
+    !hasUnknownNamedReference(text)
+  );
 }
 
 /** The parsed JSON, or undefined when `bytes` are not UTF-8 JSON. */
@@ -62,6 +73,19 @@ function json(bytes: Uint8Array): { value: unknown } | undefined {
 }
 
 const isJson = (bytes: Uint8Array): boolean => json(bytes) !== undefined;
+
+/**
+ * SHA-256 of the one reviewed font file, `apps/web/src/fonts/archivo-latin.woff2` (ADR-0050). A WOFF2 body is
+ * Brotli-compressed, so the canary and email scans cannot read it; the gate accepts only these exact bytes, and a
+ * new font needs this line changed, which never auto-merges.
+ */
+export const REVIEWED_FONT_SHA256 = "c3127ed8e028824aaaad39066ec78fd87b3776e72ce42af5b6e7fbe69dfa0a68";
+
+/** The reviewed WOFF2 font: the `wOF2` signature (W3C WOFF2, section 3) and the reviewed file's exact bytes. */
+function isReviewedFont(bytes: Uint8Array): boolean {
+  const signed = bytes.length > 4 && bytes[0] === 0x77 && bytes[1] === 0x4f && bytes[2] === 0x46 && bytes[3] === 0x32;
+  return signed && createHash("sha256").update(bytes).digest("hex") === REVIEWED_FONT_SHA256;
+}
 
 /**
  * Whether valid JSON `text` names a member twice in one object, at any depth. `JSON.parse` keeps the last, so an
@@ -114,7 +138,11 @@ function canonicalJson(bytes: Uint8Array): Uint8Array {
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
   { kind: "hashed asset", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/, accepts: isUtf8 },
+  // The site's one self-hosted font (ADR-0050): a hashed WOFF2 file, binary, pinned to the reviewed file's bytes.
+  { kind: "hashed font", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/, accepts: isReviewedFont },
   { kind: "drawing", path: /^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
+  // The fabric notes' diagrams (content/materials/figures, cleaned by the build as the drawings are).
+  { kind: "figure", path: /^fabrics\/figures\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
   {
     kind: "fit data",
     path: /^data\/fit\/[a-z0-9-]+\.json$/,
@@ -122,7 +150,8 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     validate: { rule: "fit-data-invalid", accepts: isFitData },
     canonical: canonicalJson,
   },
-  { kind: "fixed file", path: /^(?:_headers|favicon\.svg)$/, accepts: isUtf8 },
+  { kind: "fixed file", path: /^_headers$/, accepts: isUtf8 },
+  { kind: "favicon", path: /^favicon\.svg$/, accepts: isDrawing },
   {
     kind: "redirects",
     path: /^_redirects$/,

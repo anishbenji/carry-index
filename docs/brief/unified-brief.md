@@ -142,8 +142,8 @@ These replace the first table of the architecture doc if you accept them. Like t
 | CSS, whole site | not set | under 10 KB compressed |
 | HTML with its inlined CSS, content pages | not set | under 14 KB compressed, so the first response fits the first round trip |
 | HTML, listing page | under 60 KB | under 40 KB compressed, with everything above the fold in the first 14 KB |
-| Requests needed before LCP | not set | 1 on text-led pages, 2 on image-led pages |
-| Web fonts | system, or one subset font | 0 KB: system fonts |
+| Requests needed before LCP | not set | 1 on text-led pages, 2 on image-led pages. Changed 2026-11-29 (ADR-0050): 2 and 3, the font being the extra one |
+| Web fonts | system, or one subset font | 0 KB: system fonts. Changed 2026-11-29 (ADR-0050): one self-hosted font file, at most 63 kB |
 | Third-party requests | 0 | 0 |
 | Back and forward | not set | every page restores from the browser's back/forward cache |
 

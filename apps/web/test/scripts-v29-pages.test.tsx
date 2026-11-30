@@ -17,7 +17,17 @@ afterEach(() => {
 function mountListing(): { root: HTMLElement; doc: Document } {
   const doc = document.implementation.createHTMLDocument("listing");
   const root = doc.body;
-  dispose = render(() => <ListingPage models={CATALOGUE.models} drawings={{}} />, root);
+  dispose = render(
+    () => (
+      <ListingPage
+        models={CATALOGUE.models}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ),
+    root,
+  );
   return { root, doc };
 }
 
@@ -79,6 +89,41 @@ describe("the listing island on the v29 listing", () => {
     button?.click();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
     expect(root.querySelector("[data-listing-status]")?.textContent).toBe("Sorted by weight per volume, ascending.");
+  });
+});
+
+describe("the listing island's price sort and build-class chips (listing content slice)", () => {
+  it("sorts the cards by price and grams per litre, and filters cards and table rows by the pressed class chips", () => {
+    const { root, doc } = mountListing();
+    initListing(doc);
+    const order = () => [...root.querySelectorAll("[data-list] > li")].map((li) => li.getAttribute("data-model"));
+    const sort = root.querySelector<HTMLSelectElement>("[data-sort-select]");
+    if (!sort) throw new Error("no sort select");
+    sort.value = "price-asc";
+    sort.dispatchEvent(new Event("change", { bubbles: true }));
+    // $150.50 before $199 (the multi-build card's default, lightest build).
+    expect(order()).toEqual(["test-bag-20l", "example-pack-30l"]);
+    sort.value = "gpl-asc";
+    sort.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(order()).toEqual(["example-pack-30l", "test-bag-20l"]);
+    const status = root.querySelector("[data-listing-status]");
+    expect(status?.textContent).toBe("Showing 2 of 2 packs, fewest grams per litre first.");
+
+    const chip = root.querySelector<HTMLButtonElement>('[data-filter-class="structured"]');
+    chip?.click();
+    expect(chip?.getAttribute("aria-pressed")).toBe("true");
+    expect(visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual([
+      "test-bag-20l",
+    ]);
+    expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-build"))).toEqual([
+      "test-bag-20l",
+    ]);
+    const reset = root.querySelector<HTMLButtonElement>("[data-filter-reset]");
+    expect(reset?.hidden).toBe(false);
+    reset?.click();
+    expect(chip?.getAttribute("aria-pressed")).toBe("false");
+    expect(visible(root.querySelectorAll("[data-list] > li"))).toHaveLength(2);
+    expect(visible(root.querySelectorAll("#table tbody tr"))).toHaveLength(3);
   });
 });
 

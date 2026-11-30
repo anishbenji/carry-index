@@ -1,6 +1,7 @@
-import type { Bag, CatalogueModel } from "@cj/schema";
+import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
+import { Card, ExtLink, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
@@ -13,20 +14,29 @@ import {
 } from "./content-routes.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
-import { formatCapacity, formatFabric, formatGrams } from "./format.ts";
-import { bagPath, LISTING_PATH } from "./routes.ts";
-import type { BuildCardData } from "./scripts/sort-filter.ts";
-import { distinctOptions } from "./scripts/sort-filter.ts";
-import type { Mark, Range } from "./view.ts";
+import { formatFabric } from "./format.ts";
 import {
-  formatGramsPerLitre,
-  gramsPerLitre,
-  lightest,
-  listingStats,
-  modelSummary,
-  modelsByLightest,
-  tableRows,
-} from "./view.ts";
+  BUILD_CLASSES,
+  CLASS_NAMES,
+  cardKeys,
+  classRanges,
+  countWords,
+  fabricGrade,
+  formatDate,
+  formatLaptop,
+  formatPrice,
+  formatPriceRange,
+  groupReferences,
+  referenceName,
+  singleCurrency,
+  ultraBuildCount,
+  usedBy,
+} from "./listing-view.ts";
+import { asLitres, asWeight, Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
+import { bagPath, LISTING_PATH } from "./routes.ts";
+import { distinctOptions } from "./scripts/sort-filter.ts";
+import type { Mark } from "./view.ts";
+import { lightest, listingStats, modelSummary, modelsByLightest, rangeMark, tableRows } from "./view.ts";
 
 export { byWeight } from "./view.ts";
 
@@ -68,7 +78,8 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
   return (
     <div class="sheet">
       <div class="inner">
-        <header class="site">
+        {/* `u`: the header also holds the units switch, so its controls take their own line at every width. */}
+        <header class={props.units === true ? "site u" : "site"}>
           <nav class="topnav" aria-label="Site">
             <a class="wordmark" href={LISTING_PATH}>
               Carry Journal
@@ -86,50 +97,6 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
         <main id="main">{props.children}</main>
       </div>
     </div>
-  );
-}
-
-/* Measurements: one span per number, the canonical value in data-v, the metric text inside. */
-
-const Weight = (props: { g: number }) => (
-  <span data-unit="g" data-v={String(props.g)}>
-    {formatGrams(props.g)}
-  </span>
-);
-const Litres = (props: { l: number }) => (
-  <span data-unit="l" data-v={String(props.l)}>
-    {formatCapacity(props.l)}
-  </span>
-);
-const PerLitre = (props: { v: number }) => (
-  <span data-unit="gpl" data-v={props.v.toFixed(1)}>
-    {formatGramsPerLitre(props.v)}
-  </span>
-);
-
-function Spread(props: { range: Range; as: (props: { n: number }) => JSX.Element }) {
-  return (
-    <Show when={props.range[0] !== props.range[1]} fallback={props.as({ n: props.range[0] })}>
-      {props.as({ n: props.range[0] })} – {props.as({ n: props.range[1] })}
-    </Show>
-  );
-}
-const asWeight = (p: { n: number }) => <Weight g={p.n} />;
-const asLitres = (p: { n: number }) => <Litres l={p.n} />;
-/**
- * A grams-per-litre range, low to high in each unit system: litres per pound is its inverse, so the imperial copy
- * lists the ends the other way round. CSS shows the copy for the current units.
- */
-function PerLitreRange(props: { range: Range }) {
-  return (
-    <Show when={props.range[0] !== props.range[1]} fallback={<PerLitre v={props.range[0]} />}>
-      <span class="u-m">
-        <PerLitre v={props.range[0]} /> – <PerLitre v={props.range[1]} />
-      </span>
-      <span class="u-i">
-        <PerLitre v={props.range[1]} /> – <PerLitre v={props.range[0]} />
-      </span>
-    </Show>
   );
 }
 
@@ -166,8 +133,8 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined;
         )}
       </Show>
       <figcaption class="fig-cap">
-        <span>{props.drawing ? "line-art sketch · front and side" : "drawing to follow"}</span>
-        <span>{fabricsOf(props.model)}</span>
+        {/* The fabric is in the spec grid beside the sketch, once. */}
+        <span>{props.drawing ? "Sketch · front and side" : "Drawing to follow"}</span>
       </figcaption>
     </figure>
   );
@@ -207,73 +174,6 @@ function Specs(props: { model: CatalogueModel }) {
   );
 }
 
-const buildLine = (build: Bag) => (
-  <>
-    <Weight g={build.weightGrams} /> · <Litres l={build.capacityLitres} /> · <PerLitre v={gramsPerLitre(build)} />
-  </>
-);
-
-/**
- * What a card carries for the listing island (the markup contract): its model's lightest build. The filters' options
- * are built from the same values, so the static HTML lists exactly what the island filters on.
- */
-function cardData(model: CatalogueModel): BuildCardData & { weightGrams: number; capacityLitres: number } {
-  const first = lightest(model) as Bag;
-  return {
-    build: first.slug,
-    weightGrams: first.weightGrams,
-    capacityLitres: first.capacityLitres,
-    maker: model.brand,
-    fabric: formatFabric(first.fabric),
-  };
-}
-
-function Card(props: { model: CatalogueModel; drawing: DrawingSet | undefined }) {
-  const data = cardData(props.model);
-  const multi = props.model.builds.length > 1;
-  return (
-    <li
-      class="card"
-      id={`bag-${props.model.slug}`}
-      data-model={props.model.slug}
-      data-build={data.build}
-      data-weight-g={String(data.weightGrams)}
-      data-capacity-l={String(data.capacityLitres)}
-      data-maker={data.maker}
-      data-fabric={data.fabric}
-    >
-      <div class="card-head">
-        <span class="brand">{props.model.brand}</span>
-        <h3>
-          <a class="card-link" href={bagPath(props.model.slug)}>
-            {props.model.name}
-          </a>
-        </h3>
-      </div>
-      <div class="card-body">
-        <Sketch model={props.model} drawing={props.drawing} lazy />
-        <div class="card-info">
-          <Specs model={props.model} />
-          <Show when={multi}>
-            <div class="builds">
-              <h4>{props.model.builds.length} builds</h4>
-              <For each={props.model.builds}>
-                {(build) => (
-                  <div class="bld">
-                    <div class="bn">{build.name}</div>
-                    <div class="bfab">{formatFabric(build.fabric)}</div>
-                    <div class="bline">{buildLine(build)}</div>
-                  </div>
-                )}
-              </For>
-            </div>
-          </Show>
-        </div>
-      </div>
-    </li>
-  );
-}
-
 /** Label offsets for the chart (v29's), by drawing code; the text is the model's name. */
 const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start" | "end" }>> = {
   ctb26: { dx: 13, dy: 4, anchor: "start" },
@@ -290,25 +190,27 @@ const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start
   wlh30: { dx: 13, dy: -9, anchor: "start" },
 };
 
-function Chart(props: { models: readonly CatalogueModel[] }) {
-  const point = (build: Bag) => ({ x: build.capacityLitres, y: build.weightGrams });
+function Chart(props: { models: readonly PublicModel[] }) {
+  type Build = PublicModel["builds"][number];
+  const point = (build: Build) => ({ x: build.capacityLitres, y: build.weightGrams });
   const g = chartGeometry(props.models.flatMap((model) => model.builds.map(point)));
   const { width, height, left, right, top, bottom } = CHART_SIZE;
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
+  // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const dots = props.models.flatMap((model) => {
-    const first = lightest(model) as Bag;
+    const first = lightest(model) as Build;
     // Each dot names its model, so a check can tell two models at one point from one model drawn twice.
     return modelDots(point(first), model.builds.filter((build) => build !== first).map(point), g).map((dot) => ({
       ...dot,
       model: model.slug,
+      c: model.buildClass,
     }));
   });
-  const bars = rangeBars(
-    props.models.map((model) => model.builds.map(point)),
-    g,
+  const bars = props.models.flatMap((model) =>
+    rangeBars([model.builds.map(point)], g).map((bar) => ({ ...bar, c: model.buildClass })),
   );
   const placed = props.models.map((model) => {
-    const first = lightest(model) as Bag;
+    const first = lightest(model) as Build;
     const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
     const dot = { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 };
     return { dot, label: { text: model.name, x: dot.x + at.dx, y: dot.y + at.dy, anchor: at.anchor } };
@@ -331,8 +233,9 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
     >
       <title id="chartT">Weight against volume</title>
       <desc id="chartD">
-        One dot per point, volume across and weight up, with lines of equal grams per litre. Builds of one model share a
-        dot where their volume and weight match; the comparison table below lists every build.
+        One mark per point, volume across and weight up, its shape and colour by build class as the legend below shows
+        (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Builds of
+        one model share a mark where their volume and weight match; the comparison table below lists every build.
       </desc>
       <For each={g.yTicks}>
         {(t) => (
@@ -386,10 +289,22 @@ function Chart(props: { models: readonly CatalogueModel[] }) {
       <text class="axis u-i" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
         Volume (litres) · weight in pounds
       </text>
-      <For each={bars}>{(b) => <rect class="vbar" x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}</For>
+      <For each={bars}>
+        {(b) => <rect class={`vbar c-${b.c}`} x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}
+      </For>
       <For each={leaders}>{(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />}</For>
+      {/* Class by shape as well as colour (WCAG 1.4.1): structured a filled dot, ultralight a square on the same
+          centre and size, packable a ring; a model's other builds take the smaller size (`dot-2`). */}
       <For each={dots}>
-        {(d) => <circle class={d.r >= 6 ? "dot" : "dot dot-2"} cx={d.x} cy={d.y} r={d.r} data-m={d.model} />}
+        {(d) => {
+          const className = `${d.r >= 6 ? "dot" : "dot dot-2"} c-${d.c}`;
+          const corner = (at: number) => Math.round((at - d.r) * 10) / 10;
+          return d.c === "ultralight" ? (
+            <rect class={className} x={corner(d.x)} y={corner(d.y)} width={2 * d.r} height={2 * d.r} data-m={d.model} />
+          ) : (
+            <circle class={className} cx={d.x} cy={d.y} r={d.r} data-m={d.model} />
+          );
+        }}
       </For>
       <For each={labels}>
         {(label) => (
@@ -410,7 +325,9 @@ const MarkNote = (props: { mark: Mark }) => (
   </Show>
 );
 
-function ComparisonTable(props: { models: readonly CatalogueModel[] }) {
+function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolean }) {
+  const rows = tableRows(props.models);
+  const prices = rows.map((row) => row.build.listPrice?.amount ?? null);
   return (
     <table data-sortable="">
       <thead>
@@ -431,35 +348,81 @@ function ComparisonTable(props: { models: readonly CatalogueModel[] }) {
             <span class="u-m">g/L</span>
             <span class="u-i">L/lb</span>
           </th>
+          {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
+          <th scope="col" data-sort-key={props.priced ? "price" : undefined}>
+            Price
+          </th>
+          <th scope="col" data-sort-key="laptop">
+            Laptop
+          </th>
+          <th scope="col" data-sort-key="opening">
+            Opening
+          </th>
         </tr>
       </thead>
       <tbody>
-        <For each={tableRows(props.models)}>
-          {(row) => (
-            <tr data-build={row.build.slug} data-maker={row.model.brand} data-fabric={formatFabric(row.build.fabric)}>
-              <th scope="row" class="sticky" data-sort-value={row.build.name}>
-                <a href={bagPath(row.model.slug)}>{row.build.name}</a>
-                <span class="sub">
-                  {row.model.brand}
-                  {row.model.builds.length > 1
-                    ? ` · ${row.model.builds.indexOf(row.build) + 1} of ${row.model.builds.length} builds`
-                    : ""}
-                </span>
-              </th>
-              <td data-sort-value={formatFabric(row.build.fabric)}>{formatFabric(row.build.fabric)}</td>
-              <td class="num" data-sort-value={String(row.build.capacityLitres)}>
-                <Litres l={row.build.capacityLitres} />
-              </td>
-              <td class={markClass(row.marks.weight)} data-sort-value={String(row.build.weightGrams)}>
-                <Weight g={row.build.weightGrams} />
-                <MarkNote mark={row.marks.weight} />
-              </td>
-              <td class={markClass(row.marks.gramsPerLitre)} data-sort-value={row.gramsPerLitre.toFixed(1)}>
-                <PerLitre v={row.gramsPerLitre} />
-                <MarkNote mark={row.marks.gramsPerLitre} />
-              </td>
-            </tr>
-          )}
+        <For each={rows}>
+          {(row, i) => {
+            const b = row.build;
+            const price = props.priced ? rangeMark(prices[i()] ?? null, prices) : "";
+            return (
+              <tr
+                data-build={b.slug}
+                data-maker={row.model.brand}
+                data-fabric={formatFabric(b.fabric)}
+                data-class={row.model.buildClass}
+              >
+                <th scope="row" class="sticky" data-sort-value={b.name}>
+                  <a href={bagPath(row.model.slug)}>{b.name}</a>
+                  <span class="sub">
+                    {row.model.brand}
+                    <Show when={b.madeIn}>
+                      {(made) => (
+                        <>
+                          {" "}
+                          · made in {made().country} · per{" "}
+                          <ExtLink href={made().source.url} name={`${made().source.name}: where the ${b.name} is made`}>
+                            {made().source.name}
+                          </ExtLink>
+                        </>
+                      )}
+                    </Show>
+                    {row.model.builds.length > 1
+                      ? ` · ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} builds`
+                      : ""}
+                  </span>
+                </th>
+                <td data-sort-value={fabricGrade(b) || formatFabric(b.fabric)}>
+                  {fabricGrade(b) || formatFabric(b.fabric)}
+                </td>
+                <td class="num" data-sort-value={String(b.capacityLitres)}>
+                  <Litres l={b.capacityLitres} />
+                </td>
+                <td class={markClass(row.marks.weight)} data-sort-value={String(b.weightGrams)}>
+                  <Weight g={b.weightGrams} />
+                  <Unverified when={b.weightSource === null} />
+                  <MarkNote mark={row.marks.weight} />
+                </td>
+                <td class={markClass(row.marks.gramsPerLitre)} data-sort-value={row.gramsPerLitre.toFixed(1)}>
+                  <PerLitre v={row.gramsPerLitre} />
+                  <MarkNote mark={row.marks.gramsPerLitre} />
+                </td>
+                <td class={markClass(price)} data-sort-value={b.listPrice ? String(b.listPrice.amount) : ""}>
+                  {b.listPrice ? formatPrice(b.listPrice) : "–"}
+                  <Unverified when={b.listPrice !== null && b.priceSource === null} />
+                  <MarkNote mark={price} />
+                </td>
+                <td class="num" data-sort-value={b.laptopInches === null ? "" : String(b.laptopInches)}>
+                  {b.laptopInches === null ? "–" : formatLaptop(b.laptopInches)}
+                  <Unverified when={b.laptopInches !== null && b.laptopSource === null} />
+                </td>
+                <td data-sort-value={b.opening ?? ""}>
+                  {b.opening ?? "–"}
+                  <Unverified when={b.opening !== null && b.openingSource === null} />
+                </td>
+              </tr>
+            );
+          }}
         </For>
       </tbody>
     </table>
@@ -468,41 +431,77 @@ function ComparisonTable(props: { models: readonly CatalogueModel[] }) {
 
 /**
  * The two fabric families (v29's copy: it describes the fabrics, not any bag's owner), each linking to the fabric
- * note that sources its claims (v29's anchors).
+ * note that sources its claims (v29's anchors). `styles` are the listed fabric styles (`data/materials.yaml`) the
+ * card covers, for its "Used by" line.
  */
 export const FAMILIES = [
   {
     name: "ULTRA 200X",
     href: `${fabricPath("ultra")}#numbers`,
     text: "200-denier face. Challenge calls it its most popular style.",
+    styles: ["ULTRA 200X"],
   },
   {
     name: "ULTRA 200TX / 400TX",
     href: `${fabricPath("ultra")}#x-tx`,
     text: "The X fabric plus a 70d recycled-polyester ripstop backer, for durability and stitch-holding. Same tear and abrasion figures as X, more weight.",
+    styles: ["ULTRA 200TX", "ULTRA 400TX"],
   },
   {
     name: "ULTRA 400X",
     href: `${fabricPath("ultra")}#claims`,
     text: "400-denier face. Challenge's own claim: about 20% lighter, with four times the abrasion resistance of other 400d UHMWPE fabrics. It names no comparison fabric or test.",
+    styles: ["ULTRA 400X"],
   },
   {
     name: "ALUULA Graflyte",
     href: fabricPath("graflyte"),
     text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. No test data published yet.",
+    styles: ["ALUULA Graflyte"],
   },
 ] as const;
 
+/** The drawings' shared scale: the tallest listed bag's sketch is this many pixels high. */
+const TALLEST_SKETCH_PX = 200;
+
+/** A sentence's closing full stop, added when the text has none. */
+const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
+
+/** The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. */
+function ClassRange(props: { label: string; range: readonly [number, number] | undefined; tail?: string }) {
+  return (
+    <Show when={props.range}>
+      {(range) => (
+        <>
+          {" "}
+          {props.label} {range()[0] === range()[1] ? "sit at " : "run "}
+          <PerLitreRange range={range()} sep=" to " />
+          {props.tail ?? ""}.
+        </>
+      )}
+    </Show>
+  );
+}
+
 export function ListingPage(props: {
-  models: readonly CatalogueModel[];
+  models: readonly PublicModel[];
+  section: PublicCatalogue["section"];
+  references: PublicCatalogue["references"];
   drawings: Readonly<Record<string, DrawingSet>>;
 }) {
   const models = modelsByLightest(props.models);
+  const section = props.section;
+  const kicker = (
+    <p class="kicker">
+      Updated {formatDate(section.updated)} · Rev {section.revision}
+    </p>
+  );
   // A section that lists no builds still builds: the hero says so, and nothing below it is worked out from an empty
   // set (ranges, chart geometry), so every bag page builds as usual.
   if (models.length === 0) {
     return (
       <header class="hero">
+        {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
         <p class="thin">EDC and travel packs in Challenge ULTRA and ALUULA Graflyte</p>
         <p class="lede empty">No backpacks are listed in this section yet.</p>
@@ -510,16 +509,34 @@ export function ListingPage(props: {
     );
   }
   const stats = listingStats(models);
-  const rows = tableRows(models);
-  const rates = rows.map((r) => r.gramsPerLitre);
-  const makers = [...new Set(models.map((m) => m.brand))].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const keys = models.map(cardKeys);
+  const currency = singleCurrency(models);
+  const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
+  const ranges = classRanges(models);
+  const ultra = ultraBuildCount(models);
+  const tallest = Math.max(...models.flatMap((m) => m.builds.map((b) => b.dimensionsMm?.height ?? 0)));
+  const pxPerMm = tallest > 0 ? TALLEST_SKETCH_PX / tallest : 0;
   return (
     <>
       <header class="hero">
+        {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
         <p class="thin">EDC and travel packs in Challenge ULTRA and ALUULA Graflyte</p>
+        <div class="intro">
+          <p>
+            This is my running list of EDC and travel backpacks made in UHMWPE fabrics. Specs and prices come from each
+            maker's product page unless a card says otherwise, and each card says when they were checked. Pros and cons
+            come from reviews and owner reports, each linked to where it was said. Anything not checked is marked
+            unverified.
+          </p>
+          <Show when={section.intro.approach}>{(approach) => <p>{approach()}</p>}</Show>
+        </div>
         <p class="lede">
-          {stats.models} backpacks from {stats.makers} brands, <Spread range={stats.capacity} as={asLitres} />.
+          {countWords(stats.models, true)} backpacks from {countWords(stats.makers)} brands,{" "}
+          <Show when={stats.capacity[0] !== stats.capacity[1]} fallback={<Litres l={stats.capacity[0]} />}>
+            <Litres l={stats.capacity[0]} /> to <Litres l={stats.capacity[1]} />
+          </Show>
+          .
         </p>
         <p class="hero-facts">
           <span class="chip">{stats.models} packs</span>
@@ -528,6 +545,7 @@ export function ListingPage(props: {
           <span class="chip">
             <Spread range={stats.weight} as={asWeight} />
           </span>
+          <For each={section.priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
         </p>
         <aside class="pscope" aria-labelledby="scopeH">
           <h2 class="pscope-h" id="scopeH">
@@ -551,6 +569,25 @@ export function ListingPage(props: {
             weave.
           </p>
         </aside>
+        <For each={section.leftOut}>
+          {(left) => (
+            <p class="left-out">
+              <b>Left out:</b> {sentence(left.name)} {sentence(left.reason)}
+            </p>
+          )}
+        </For>
+        <nav class="jump" aria-label="Jump to a backpack">
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+          <ul role="list">
+            <For each={models}>
+              {(model) => (
+                <li>
+                  <a href={`#bag-${model.slug}`}>{model.name}</a>
+                </li>
+              )}
+            </For>
+          </ul>
+        </nav>
       </header>
 
       <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
@@ -560,21 +597,32 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           Challenge ULTRA weaves UHMWPE, a fibre its makers rate at up to 15 times stronger than steel weight for
-          weight, with high-tenacity polyester, then laminates it to a cross-ply and a waterproof PET film. ALUULA
-          Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial.
+          weight, with high-tenacity polyester, then laminates it to a cross-ply and a waterproof PET film.
+          {ultra > 0
+            ? ` ${countWords(ultra, true)} ULTRA ${ultra === 1 ? "build appears" : "builds appear"} here.`
+            : ""}{" "}
+          ALUULA Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these fabrics are
+          built, what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
+          <a href={FABRICS_PATH}>fabric notes</a>.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
-            {(f) => (
-              <div class="fab-card">
-                <h3>
-                  <a class="fab-link" href={f.href}>
-                    {f.name}
-                  </a>
-                </h3>
-                <p>{f.text}</p>
-              </div>
-            )}
+            {(f) => {
+              const used = usedBy(models, f.styles);
+              return (
+                <div class="fab-card">
+                  <h3>
+                    <a class="fab-link" href={f.href}>
+                      {f.name}
+                    </a>
+                  </h3>
+                  <p>{f.text}</p>
+                  <Show when={used !== ""}>
+                    <p class="used">Used by: {used}</p>
+                  </Show>
+                </div>
+              );
+            }}
           </For>
         </div>
       </section>
@@ -585,17 +633,21 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          <span class="u-m">
-            The listed builds run from <PerLitre v={Math.min(...rates)} /> to <PerLitre v={Math.max(...rates)} />.
-          </span>
-          <span class="u-i">
-            The listed builds run from <PerLitre v={Math.max(...rates)} /> to <PerLitre v={Math.min(...rates)} />.
-          </span>
+          Construction, not fabric, splits the field.
+          <ClassRange label="Ultralight builds" range={ranges.ultralight} />
+          <ClassRange
+            label="Structured packs"
+            range={ranges.structured}
+            tail=", paying for frames, padding and heavier zippers"
+          />
         </p>
         {/* Focusable so a keyboard can scroll the chart on a screen narrower than it. */}
         <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart">
           <Chart models={models} />
         </section>
+        <p class="legend">
+          <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
+        </p>
       </section>
 
       <section id="packs" aria-labelledby="packsH">
@@ -604,14 +656,26 @@ export function ListingPage(props: {
           Spec sheets &amp; drawings
         </h2>
         <p class="lede">
-          Each card shows the bag's line-art sketch, front and side, beside its weight, volume and fabric. Lightest
-          first.
+          Each card pairs front and side elevations drawn to one shared scale, so a small drawing really is a smaller
+          bag. Every bag shows a line-art sketch, with a switch to the back and three-quarter views.
         </p>
-        <ListingControls {...distinctOptions(models.map(cardData))} />
+        <ListingControls
+          {...distinctOptions(
+            models.map((m, i) => ({
+              ...(keys[i] as (typeof keys)[number]),
+              fabric: formatFabric(lightest(m)?.fabric ?? "uhmwpe"),
+            })),
+          )}
+          price={currency !== null}
+          gramsPerLitre
+          classes={classes.map((c) => ({ value: c, label: CLASS_NAMES[c] }))}
+        />
         {/* role="list": Safari drops the list role from a list styled with list-style: none (G4). */}
         {/* biome-ignore lint/a11y/noRedundantRoles: the role is not redundant in Safari, see above. */}
         <ol class="cards" role="list" data-list="builds">
-          <For each={models}>{(model) => <Card model={model} drawing={props.drawings[model.slug]} />}</For>
+          <For each={models}>
+            {(model) => <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} />}
+          </For>
         </ol>
       </section>
 
@@ -621,12 +685,12 @@ export function ListingPage(props: {
           Full comparison table
         </h2>
         <p class="lede">
-          Green marks the best value in a column, red the weakest. Scroll sideways on a phone — the model column stays
-          put.
+          Green marks the best figure in each column, red the weakest. On a phone the table scrolls sideways and the
+          model column stays put.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
         <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls sideways">
-          <ComparisonTable models={models} />
+          <ComparisonTable models={models} priced={currency !== null} />
         </section>
       </section>
 
@@ -634,11 +698,26 @@ export function ListingPage(props: {
         <h2 class="about-h" id="aboutH">
           About and references
         </h2>
-        <p class="about-p">Compiled from the makers' product pages.</p>
-        <div class="refs-g">
-          <h3>Makers</h3>
-          <p class="refs">{makers.join(" · ")}</p>
-        </div>
+        <p class="about-p">
+          Carry Journal is a hobby site. Compiled from manufacturer product pages and reviews, owner posts and owner
+          reviews on makers' sites. Some "Maker says" lines come from launch coverage. All of them are listed below.
+        </p>
+        <p class="about-p">
+          Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
+          converted sizes are rounded to the whole centimetre.
+        </p>
+        <p class="about-p">
+          For the full picture on any of these bags, go to these sites. They did the testing and the writing, and I'm
+          grateful for it.
+        </p>
+        <RefList
+          title="Makers"
+          items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
+        />
+        <For each={groupReferences(props.references.reviews)}>
+          {(group) => <RefList title={group.title} items={group.items} />}
+        </For>
+        <RefList title="Launch coverage behind “Maker says” lines" items={props.references.launchCoverage} />
       </section>
 
       <div class="titleblock">
@@ -652,6 +731,27 @@ export function ListingPage(props: {
         </div>
       </div>
     </>
+  );
+}
+
+/** One of the references' link lists; left out when it has no entry. */
+function RefList(props: { title: string; items: readonly { name: string; title: string | null; url: string }[] }) {
+  return (
+    <Show when={props.items.length > 0}>
+      <div class="refs-g">
+        <h3>{props.title}</h3>
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+        <ul class="refs" role="list">
+          <For each={props.items}>
+            {(item) => (
+              <li>
+                <ExtLink href={item.url}>{referenceName(item)}</ExtLink>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
+    </Show>
   );
 }
 
@@ -724,7 +824,8 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
 
 export function NotFoundPage() {
   return (
-    <header class="hero">
+    <header class="hero nf">
+      <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
         There is no page at this address. The <a href={LISTING_PATH}>backpack listing</a> has every bag.

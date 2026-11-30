@@ -399,6 +399,73 @@
       ],
       "brotli": true,
       "limit": "14 kB"
+    },
+    {
+      "name": "apps/web every front and side drawing combined, gzip (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, pending the owner's confirmation)",
+      "path": "apps/web/dist/client/drawings/**/*-{front,side}.svg",
+      "gzip": true,
+      "limit": "225 kB"
+    },
+    {
+      "name": "apps/web every front and side drawing combined, Brotli (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, pending the owner's confirmation)",
+      "path": "apps/web/dist/client/drawings/**/*-{front,side}.svg",
+      "brotli": true,
+      "limit": "225 kB"
+    },
+    {
+      "name": "apps/web every back and three-quarter drawing combined, gzip (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, loaded only when a card's switch shows them; owner to confirm)",
+      "path": "apps/web/dist/client/drawings/**/*-{back,iso}.svg",
+      "gzip": true,
+      "limit": "440 kB"
+    },
+    {
+      "name": "apps/web every back and three-quarter drawing combined, Brotli (new measure, not an N2 budget: just above the compacted size at the largest of gzip 8 and 9 and Brotli 4 and 11, loaded only when a card's switch shows them; owner to confirm)",
+      "path": "apps/web/dist/client/drawings/**/*-{back,iso}.svg",
+      "brotli": true,
+      "limit": "440 kB"
+    },
+    {
+      "name": "apps/web fabric note figure, the largest (uhmwpe-1), gzip (new measure, set just above this build's 2,328 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/uhmwpe-1.svg",
+      "gzip": true,
+      "limit": "2.4 kB"
+    },
+    {
+      "name": "apps/web fabric note figure, the largest (uhmwpe-1), Brotli (new measure, set just above this build's 2,328 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/uhmwpe-1.svg",
+      "brotli": true,
+      "limit": "2.4 kB"
+    },
+    {
+      "name": "apps/web fabric note figures, all shipped together, gzip (new measure, set just above this build's 15,619 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/*.svg",
+      "gzip": true,
+      "limit": "16 kB"
+    },
+    {
+      "name": "apps/web fabric note figures, all shipped together, Brotli (new measure, set just above this build's 15,619 B at edge levels; owner to confirm)",
+      "path": "apps/web/dist/client/fabrics/figures/*.svg",
+      "brotli": true,
+      "limit": "16 kB"
+    },
+    {
+      "name": "apps/web brand font: the one self-hosted WOFF2 file, uncompressed (ADR-0050: Archivo, Latin subset, weight and width axes, 62,312 B when added; the limit sits just above it)",
+      "path": "apps/web/dist/client/assets/*.woff2",
+      "gzip": false,
+      "brotli": false,
+      "limit": "63 kB"
+    }
+  ],
+  "size-limit-each-file": [
+    {
+      "name": "apps/web each front and side drawing on its own, at the largest of gzip 8 and 9 and Brotli 4 and 11 (new measure, not an N2 budget: just above the largest compacted drawing, tp4 side view, pending the owner's confirmation)",
+      "path": "apps/web/dist/client/drawings/**/*-{front,side}.svg",
+      "limit": "28.5 kB"
+    },
+    {
+      "name": "apps/web each back and three-quarter drawing on its own, at the largest of gzip 8 and 9 and Brotli 4 and 11 (new measure, not an N2 budget: just above the largest compacted one, slite back view, loaded only when a card's switch shows them; owner to confirm)",
+      "path": "apps/web/dist/client/drawings/**/*-{back,iso}.svg",
+      "limit": "65 kB"
     }
   ]
 }

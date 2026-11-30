@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { relative, sep } from "node:path";
 import type { CatalogueExport } from "@cj/schema";
+import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import {
   ABOUT_FILE,
   ABOUT_PATH,
@@ -10,6 +10,7 @@ import {
   FABRICS_PATH,
   fabricFile,
   fabricPath,
+  figureFile,
   GLOSSARY_FILE,
   GLOSSARY_PATH,
   HUB_SOURCES_ID,
@@ -22,6 +23,7 @@ import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Sheet } from "../src/notes.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
+import { cleanFigure, readSvgFile } from "./drawings.ts";
 import type { PageSpec } from "./site.ts";
 
 /**
@@ -102,6 +104,8 @@ function blockInlines(block: Block): Inline[][] {
       return block.items;
     case "table":
       return [...block.head, ...block.rows.flat()];
+    case "figures":
+      return [];
     default:
       return [block.content];
   }
@@ -195,6 +199,8 @@ function rebaseBlock(block: Block, base: string): Block {
         head: block.head.map((cell) => rebase(cell, base)),
         rows: block.rows.map((row) => row.map((cell) => rebase(cell, base))),
       };
+    case "figures":
+      return block;
     default:
       return { ...block, content: rebase(block.content, base) };
   }
@@ -215,33 +221,125 @@ function withSourcesOn(article: Article, path: string): Article {
   };
 }
 
+/**
+ * The most distinct figures the articles may name together, and the most bytes their files may hold together, read
+ * across one `loadContent` (35 r15, P2): each file is capped at 1 MB, but without these an article under its own cap
+ * could name thousands. 16 figures of under 15 kB each are on file (30 Nov 2026).
+ */
+export const MAX_FIGURES = 100;
+export const MAX_TOTAL_FIGURE_BYTES = 10_000_000;
+
 export interface LoadedContent {
   articles: Article[];
   /** Every file read, so the build can record them in its module graph. */
   files: string[];
-}
-
-/** Reads each sheet's research note and article from `dir` (`content/materials`), by name, in sheet order. */
-export function loadContent(dir: string): LoadedContent {
-  const files: string[] = [];
-  const read = (file: string): string => {
-    files.push(file);
-    return readFileSync(file, "utf8");
-  };
-  const articles = SHEETS.map((sheet, i) => {
-    const note = noteFromMarkdown(sheet.path, read(join(dir, `${sheet.id}.md`)));
-    const article = articleFromMarkdown(sheet, read(join(dir, "articles", `${sheet.id}.md`)), note);
-    const placed = sheet.id === "index" ? withSourcesOn(article, SOURCES_PATH) : article;
-    return { ...placed, prev: SHEETS[i - 1], next: SHEETS[i + 1] };
-  });
-  return { articles, files };
+  /** The cleaned figure files the articles show, by site path (`fabrics/figures/<name>.svg`), to ship as they are. */
+  figures: Map<string, string>;
 }
 
 /**
- * Fails the build on a same-site link to a page the site does not build, or to an anchor its target lacks. Each link
- * is resolved against its article's URL first, so relative and absolute (`https://carryjournal.com/...`) links are
- * checked as the browser follows them. `pages` are the other built paths (the listing and the bag pages), which have
- * no anchors.
+ * The article with each figure resolved to its file in `content/materials/figures/`: where the site serves it, its
+ * size, and whether it loads at once (the first figure line or row, when it is in the first `##` section, may be on a
+ * large screen's first view; every other figure loads lazily). `figure(name)` reads and cleans the file, or throws.
+ */
+function withFigures(
+  article: Article,
+  figure: (name: string, line: number) => { width: number; height: number },
+): Article {
+  const h2 = (block: Block) => block.kind === "heading" && block.level === 2;
+  const second = article.blocks.findIndex((block, index) => index > 0 && h2(block));
+  const firstSection = second === -1 ? article.blocks.length : second;
+  const eagerBlock = article.blocks.findIndex((block) => block.kind === "figures");
+  const blocks = article.blocks.map((block, index): Block => {
+    if (block.kind !== "figures") return block;
+    const eager = index === eagerBlock && index < firstSection;
+    return {
+      ...block,
+      items: block.items.map((item) => {
+        const { width, height } = figure(item.name, item.line);
+        return { ...item, image: { src: `/${figureFile(item.name)}`, width, height, eager } };
+      }),
+    };
+  });
+  return { ...article, blocks };
+}
+
+/**
+ * Reads each sheet's research note and article from `dir` (`content/materials`), by name, in sheet order, and each
+ * figure an article names from `dir/figures/`, by name. A problem in an article or a figure file stops the build,
+ * naming the file (and, for an article, the line). Every file is read through the repository's guarded reader (35
+ * r9): `root` is the repository root `dir` sits in (the build passes it; by default `dir` itself), and a link
+ * anywhere below it, a file that is not regular or one over the size cap stops the build.
+ */
+export function loadContent(dir: string, root: string = dir): LoadedContent {
+  const folder = relative(root, dir).split(sep).join("/");
+  const reader = inputReader(root, folder);
+  const files = reader.files;
+  const shown = (path: string) => (folder === "" ? path : `${folder}/${path}`);
+  const read = (path: string): string => reader.read(path);
+  const figures = new Map<string, string>();
+  const sizes = new Map<string, { width: number; height: number }>();
+  let figureBytes = 0;
+  const articles = SHEETS.map((sheet, i) => {
+    const noteFile = shown(`${sheet.id}.md`);
+    const noteText = read(`${sheet.id}.md`);
+    let note: ResearchNote;
+    try {
+      note = noteFromMarkdown(sheet.path, noteText);
+    } catch (error) {
+      throw new Error(`${noteFile}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    const articleFile = shown(`articles/${sheet.id}.md`);
+    const articleText = read(`articles/${sheet.id}.md`);
+    let article: Article;
+    try {
+      article = articleFromMarkdown(sheet, articleText, note);
+    } catch (error) {
+      throw new Error(`${articleFile}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    const figure = (name: string, line: number) => {
+      const known = sizes.get(name);
+      if (known) return known;
+      if (sizes.size >= MAX_FIGURES) {
+        throw new Error(`${articleFile}: line ${line}: the articles name more than ${MAX_FIGURES} figures`);
+      }
+      const file = shown(`figures/${name}.svg`);
+      try {
+        // Through the guarded reader: a regular file, no link, read up to the size cap and no further (35 r8, r9).
+        const before = reader.bytesRead;
+        const svg = readSvgFile(reader, `figures/${name}.svg`, "figure", () => {
+          // The name by its length only: an unresolved name is article text, never echoed into a build log.
+          const missing = `no figure (a name of ${name.length} characters) in content/materials/figures`;
+          throw new Error(`line ${line}: ${missing}`, { cause: "missing" });
+        });
+        figureBytes += reader.bytesRead - before;
+        if (figureBytes > MAX_TOTAL_FIGURE_BYTES) {
+          throw new Error(`the figures read add up to more than ${MAX_TOTAL_FIGURE_BYTES.toLocaleString("en")} bytes`);
+        }
+        const { text, width, height } = cleanFigure(svg);
+        figures.set(figureFile(name), text);
+        sizes.set(name, { width, height });
+        return { width, height };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(
+          error instanceof Error && error.cause === "missing" ? `${articleFile}: ${message}` : `${file}: ${message}`,
+        );
+      }
+    };
+    const resolved = withFigures(article, figure);
+    const placed = sheet.id === "index" ? withSourcesOn(resolved, SOURCES_PATH) : resolved;
+    return { ...placed, prev: SHEETS[i - 1], next: SHEETS[i + 1] };
+  });
+  return { articles, files: [...files], figures };
+}
+
+/**
+ * Fails the build on a same-site link with a query, to a page the site does not build, or to an anchor its target
+ * lacks, in an article's prose, its sources or its credit. Each link is resolved against the URL of the page it shows
+ * on first, so relative and absolute (`https://carryjournal.com/...`) links are checked as the browser follows them.
+ * `pages` are the other built paths (the listing and the bag pages), which have no anchors. A message names the
+ * article and the link's length, never the link (35 r12, P1).
  */
 export function checkLinks(articles: readonly Article[], pages: readonly string[]): void {
   const anchors = new Map<string, Set<string>>();
@@ -257,18 +355,30 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
     for (const [i] of article.sources.entries()) listed?.add(`src-${i + 1}`);
   }
   for (const article of articles) {
-    for (const content of articleInlines(article)) {
-      for (const inline of inlines(content)) {
-        if (inline.kind !== "link") continue;
-        // Resolved against the article's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
-        // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
-        const url = new URL(inline.href, `${SITE_ORIGIN}${article.sheet.path}`);
-        if (url.origin !== SITE_ORIGIN) continue;
-        const target = url.pathname;
-        const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
-        const ids = anchors.get(target);
-        if (!ids || (anchor !== undefined && !ids.has(anchor))) {
-          throw new Error(`${article.sheet.path}: the link ${inline.href} points at nothing the site builds`);
+    const parts: [where: string, page: string, contents: Inline[][]][] = [
+      [article.sheet.path, article.sheet.path, articleInlines(article)],
+      [`${article.sheet.path} sources`, article.sourcesPath, article.sources],
+      [`${article.sheet.path} credit`, article.sheet.path, [article.credit]],
+    ];
+    // The hub's credit also shows on /sources as the thanks, so its links must resolve there as well.
+    if (article.sourcesPath === SOURCES_PATH) {
+      parts.push([`${article.sheet.path} credit on ${SOURCES_PATH}`, SOURCES_PATH, [article.credit]]);
+    }
+    for (const [where, page, contents] of parts) {
+      for (const content of contents) {
+        for (const inline of inlines(content)) {
+          if (inline.kind !== "link") continue;
+          // Resolved against the page's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
+          // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
+          const url = new URL(inline.href, `${SITE_ORIGIN}${page}`);
+          if (url.origin !== SITE_ORIGIN) continue;
+          const link = `a same-site link of ${inline.href.length} characters`;
+          if (url.search !== "" || inline.href.includes("?")) throw new Error(`${where}: ${link} carries a query`);
+          const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
+          const ids = anchors.get(url.pathname);
+          if (!ids || (anchor !== undefined && !ids.has(anchor))) {
+            throw new Error(`${where}: ${link} points at nothing the site builds`);
+          }
         }
       }
     }

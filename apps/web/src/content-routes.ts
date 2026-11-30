@@ -29,6 +29,12 @@ function checked(id: string): string {
 export const fabricPath = (id: string): string => `${FABRICS_PATH}/${checked(id)}`;
 export const fabricFile = (id: string): string => `fabrics/${checked(id)}.html`;
 
+/** A fabric-note figure's file in the site (`content/materials/figures/<name>.svg`), served at `/<file>`. */
+export function figureFile(name: string): string {
+  if (!ID.test(name)) throw new Error(`figure name ${JSON.stringify(name)} is not allowed`);
+  return `fabrics/figures/${name}.svg`;
+}
+
 /** A page file's public path: `fabrics/ultra.html` is served at `/fabrics/ultra`. */
 export function pagePath(file: string): string {
   if (!/^(?:[a-z0-9-]+\/)?[a-z0-9-]+\.html$/.test(file)) throw new Error(`not a page file: ${JSON.stringify(file)}`);

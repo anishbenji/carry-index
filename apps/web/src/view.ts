@@ -66,10 +66,11 @@ export function modelSummary(model: CatalogueModel): ModelSummary {
 }
 
 /** A model's lightest build; undefined for a model with none. */
-export const lightest = (model: CatalogueModel): Bag | undefined => [...model.builds].sort(byWeight)[0];
+export const lightest = <M extends CatalogueModel>(model: M): M["builds"][number] | undefined =>
+  [...model.builds].sort(byWeight)[0];
 
 /** Models with at least one build, by their lightest build (v29's default card order), then name and slug. */
-export function modelsByLightest(models: readonly CatalogueModel[]): CatalogueModel[] {
+export function modelsByLightest<M extends CatalogueModel>(models: readonly M[]): M[] {
   return models
     .flatMap((model) => {
       const first = lightest(model);
@@ -86,9 +87,9 @@ export function modelsByLightest(models: readonly CatalogueModel[]): CatalogueMo
 
 export type Mark = "best" | "worst" | "";
 
-export interface TableRow {
-  model: CatalogueModel;
-  build: Bag;
+export interface TableRow<M extends CatalogueModel = CatalogueModel> {
+  model: M;
+  build: M["builds"][number];
   gramsPerLitre: number;
   marks: { weight: Mark; gramsPerLitre: Mark };
 }
@@ -99,10 +100,21 @@ function mark(value: number, [low, high]: Range): Mark {
   return value === low ? "best" : value === high ? "worst" : "";
 }
 
+/**
+ * A value's mark among `values` (lowest best, highest weakest); a missing value, or a column with fewer than two
+ * distinct values, marks nothing.
+ */
+export function rangeMark(value: number | null, values: readonly (number | null)[]): Mark {
+  const known = values.filter((v): v is number => v !== null);
+  return value === null || known.length === 0 ? "" : mark(value, rangeOf(known));
+}
+
 /** The comparison table: one row per listed build, lightest first, with the best and weakest marked per column. */
-export function tableRows(models: readonly CatalogueModel[]): TableRow[] {
+export function tableRows<M extends CatalogueModel>(models: readonly M[]): TableRow<M>[] {
   const rows = models
-    .flatMap((model) => model.builds.map((build) => ({ model, build, gramsPerLitre: gramsPerLitre(build) })))
+    .flatMap((model) =>
+      model.builds.map((build: M["builds"][number]) => ({ model, build, gramsPerLitre: gramsPerLitre(build) })),
+    )
     .sort((a, b) => byWeight(a.build, b.build));
   const weights = rangeOf(rows.map((r) => r.build.weightGrams));
   const rates = rangeOf(rows.map((r) => r.gramsPerLitre));
