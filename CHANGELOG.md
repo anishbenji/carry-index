@@ -6,11 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eve
 so every merge is a release. Releases are named by date, `YYYY.MM.DD.N`, where `N` counts that day's releases. Dates
 and times are India Standard Time (IST). A release that changes nothing a reader sees says so.
 
-## [2026.11.30.5] - 2026-11-30
+## [2026.11.30.6] - 2026-11-30
 
 ### Added
 
 - This changelog, with the history of every release so far.
+
+## [2026.11.30.5] - 2026-11-30
+
+Deployed 22:12 IST.
+
+### Fixed
+
+- Every view of a bag is now drawn with its body at the same height, so the front, side and back drawings of one bag
+  compare at true scale on the listing cards and bag pages.
+- The front and back views stand on the same base line as the side view, and the straps of a back view no longer run
+  into its "Back" label.
 
 ## [2026.11.30.4] - 2026-11-30
 
@@ -137,7 +148,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   and only allowed files go out.
 - Security headers on every response.
 
-[2026.11.30.5]: https://github.com/anishbenji/carry-index/compare/93ca8eb...main
+[2026.11.30.6]: https://github.com/anishbenji/carry-index/compare/9db5995...main
+[2026.11.30.5]: https://github.com/anishbenji/carry-index/commit/9db5995
 [2026.11.30.4]: https://github.com/anishbenji/carry-index/commit/93ca8eb
 [2026.11.30.3]: https://github.com/anishbenji/carry-index/commit/a82735a
 [2026.11.30.2]: https://github.com/anishbenji/carry-index/commit/e8a79bf
