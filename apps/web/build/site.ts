@@ -1,5 +1,6 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
+import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
@@ -27,6 +28,9 @@ export function edgeBytes(text: string): number {
 }
 
 const SITE = "Carry Journal";
+
+/** The page background in each theme (`--paper` in `src/styles.css`), for the browser's own `theme-color`. */
+export const PAGE_COLOURS = { light: "#f3f5f4", dark: "#0b1117" } as const;
 
 /**
  * Where a build's catalogue export goes: beside its output folder, as the build-graph report is
@@ -86,6 +90,9 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const isArticle = (page: StaticPage): boolean =>
+  page.kind === "bag" || (page.kind === "content" && page.content.kind === "article");
+
 /**
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
  * ADR-0015) and optional same-origin hashed module script, and the rendered body. Throws if the stylesheet holds
@@ -93,8 +100,15 @@ const escapeHtml = (text: string): string =>
  * path, or if `fontHref` is not a hashed `/assets/*.woff2` path. `fontHref` preloads the site's font (ADR-0050): the
  * stylesheet names the same file, and `crossorigin` matches the anonymous mode fonts are fetched in, so it is fetched
  * once.
+ *
+ * `file` is the page's file in the site: it gives the page its absolute self-canonical link and `og:url` on
+ * `SITE_ORIGIN`, so a copy served from another host points back to the site. The 404 page, served at every unknown
+ * path, gets neither. Throws if `file` is not a page file. `page` sets `og:type`: `article` for bag pages and fabric
+ * notes, else `website`.
  */
 export function documentHtml(options: {
+  file?: string;
+  page?: StaticPage;
   title: string;
   description: string;
   body: string;
@@ -121,12 +135,29 @@ export function documentHtml(options: {
   if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
   }
+  const url =
+    options.file === undefined || options.file === NOT_FOUND_FILE
+      ? undefined
+      : escapeHtml(`${SITE_ORIGIN}${pagePath(options.file)}`);
+  const title = escapeHtml(options.title);
+  const description = escapeHtml(options.description);
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="color-scheme" content="light dark">',
-    `<title>${escapeHtml(options.title)}</title>`,
-    `<meta name="description" content="${escapeHtml(options.description)}">`,
+    ...Object.entries(PAGE_COLOURS).map(
+      ([scheme, colour]) => `<meta name="theme-color" media="(prefers-color-scheme: ${scheme})" content="${colour}">`,
+    ),
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}">`,
+    url === undefined ? "" : `<link rel="canonical" href="${url}">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    url === undefined ? "" : `<meta property="og:url" content="${url}">`,
+    `<meta property="og:type" content="${options.page && isArticle(options.page) ? "article" : "website"}">`,
+    `<meta property="og:site_name" content="${SITE}">`,
+    '<meta property="og:locale" content="en_GB">',
+    '<meta name="twitter:card" content="summary">',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     options.inlineScript !== undefined ? `<script>${options.inlineScript}</script>` : "",
     options.fontHref !== undefined
