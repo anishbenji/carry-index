@@ -57,6 +57,9 @@ export function cspPolicy(hashes: Readonly<HashSet>): string {
     `style-src ${sources(hashes.styles)}`,
     "img-src 'self'",
     ...(hashes.selfFonts ? ["font-src 'self'"] : []),
+    // Requests to the site's own origin only: the site makes none today, but tools that read it (Lighthouse's
+    // robots.txt check) and the planned first-party metrics beacon (ADR-0035) need it. Owner, 30 Nov 2026.
+    "connect-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",

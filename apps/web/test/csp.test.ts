@@ -38,8 +38,9 @@ describe("cspPolicy", () => {
   it("denies everything by default and allows inline code only by hash", () => {
     const policy = cspPolicy({ scripts: [], styles: ["'sha256-abc='"] });
     expect(policy).toBe(
-      "default-src 'none'; script-src 'none'; style-src 'sha256-abc='; img-src 'self'; base-uri 'none'; " +
-        "form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'",
+      "default-src 'none'; script-src 'none'; style-src 'sha256-abc='; img-src 'self'; connect-src 'self'; " +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; " +
+        "trusted-types 'none'",
     );
     expect(policy).not.toMatch(/unsafe|\*|https?:/);
   });
@@ -49,8 +50,8 @@ describe("cspPolicy", () => {
     const withFonts = cspPolicy({ ...hashes, selfFonts: true });
     expect(withFonts).toBe(
       "default-src 'none'; script-src 'none'; style-src 'sha256-abc='; img-src 'self'; font-src 'self'; " +
-        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; " +
-        "trusted-types 'none'",
+        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
+        "require-trusted-types-for 'script'; trusted-types 'none'",
     );
     expect(cspPolicy({ ...hashes, selfFonts: false })).toBe(cspPolicy(hashes));
     expect(cspPolicy(hashes)).not.toContain("font-src");

@@ -522,10 +522,11 @@ too: the build fails unless some page carries the full snippet and some page the
 
 ```
 default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
-base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
 ```
 
-`require-trusted-types-for 'script'` with `trusted-types 'none'` makes the browser refuse a string at every DOM script
+`connect-src 'self'` allows requests to the site's own origin only (Lighthouse's robots.txt fetch, the planned
+metrics beacon; owner, 30 Nov 2026). `require-trusted-types-for 'script'` with `trusted-types 'none'` makes the browser refuse a string at every DOM script
 sink (`innerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, a script element's `src`, and the rest) and lets no
 code create a policy to get round it. The scripts build their DOM from elements and `textContent` only, so they use no
 such sink; a new one fails the end-to-end checks, which record every CSP violation, Trusted Types included.
