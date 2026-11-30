@@ -431,4 +431,11 @@ describe("the listing controls", () => {
       done();
     }
   });
+
+  it("hides duplicate per-build height lines in browsers without :has() so rotated labels never overlap (r19 Claude, P3)", () => {
+    const css = buildSwitchCss(3);
+    expect(css).toMatch(
+      /@supports not selector\(:has\(\*\)\)\s*\{\s*\.dh\[data-bp\] ~ \.dh\[data-bp\]\s*\{\s*display:\s*none;\s*\}\s*\}/,
+    );
+  });
 });

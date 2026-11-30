@@ -30,7 +30,10 @@ export function buildSwitchCss(max: number = MAX_BUILDS): string {
     }
     return `${selectors.join(",\n")} {\n  display: ${part.display};\n}`;
   });
-  return `${[hide, ...shows].join("\n")}\n`;
+  // When a browser lacks `:has()`, the hiding selector above is dropped so every build shows; keep at most one
+  // absolutely positioned height rule visible so rotated labels never overlap (35 r19 Claude, P3).
+  const noHas = `@supports not selector(:has(*)) {\n  .dh[data-bp] ~ .dh[data-bp] {\n    display: none;\n  }\n}`;
+  return `${[hide, ...shows, noHas].join("\n")}\n`;
 }
 
 /** The listing and bag pages' stylesheet as inlined: the processed `src/listing.css` and the build switch rules. */
