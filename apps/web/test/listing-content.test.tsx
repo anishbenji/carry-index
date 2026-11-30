@@ -54,15 +54,13 @@ function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pac
 const card = (root: HTMLElement, slug: string) => root.querySelector<HTMLElement>(`#bag-${slug}`);
 
 describe("the hero", () => {
-  it("has the updated date, the intro, the left-out line and jump links to each section and card", () => {
+  it("has the updated date, the intro's one sentence and jump links to each section and card", () => {
     withListing((root) => {
       const hero = root.querySelector(".hero");
       expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026");
       expect(texts(hero?.querySelectorAll(".intro p") ?? [])).toEqual([
-        expect.stringMatching(/^This is my running list of EDC and travel backpacks made in UHMWPE fabrics\./),
-        "These pages put checked specs next to what reviewers and owners broadly agree on.",
+        "This is my running list of EDC and travel backpacks made in UHMWPE fabrics.",
       ]);
-      expect(text(hero?.querySelector(".left-out"))).toBe("Left out: Left Out Pack. No sign of a UHMWPE build yet.");
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
         ["#map", "Chart"],
@@ -78,42 +76,41 @@ describe("the hero", () => {
   });
 });
 
-describe("the intro's approach line (r19, P3)", () => {
-  const withApproach = (approach: string | null) => {
-    const section = { ...CATALOGUE.section, intro: { ...CATALOGUE.section.intro, approach } };
-    const { root, done } = mount(() => (
-      <ListingPage models={CATALOGUE.models} section={section} references={CATALOGUE.references} drawings={{}} />
-    ));
-    try {
-      return texts(root.querySelectorAll(".hero .intro p"));
-    } finally {
-      done();
-    }
-  };
-
-  it("is the exported section's approach, as written in the data", () => {
-    const paragraphs = withApproach("A synthetic approach line, edited in the section file.");
-    expect(paragraphs).toHaveLength(2);
-    expect(paragraphs[1]).toBe("A synthetic approach line, edited in the section file.");
+describe("the hero states what is listed, never how it was chosen (site audit 0.16)", () => {
+  it("shows no left-out bags, even when the exported section lists some", () => {
+    expect(CATALOGUE.section.leftOut.length).toBeGreaterThan(0);
+    withListing((root) => {
+      expect(root.querySelector(".left-out")).toBeNull();
+      expect(root.textContent).not.toMatch(/Left out/i);
+      expect(root.textContent).not.toContain("Left Out Pack");
+    });
   });
 
-  it.each([
-    ["null", null],
-    ["empty", ""],
-  ])("is left out when the approach is %s", (_name, approach) => {
-    const paragraphs = withApproach(approach);
-    expect(paragraphs).toHaveLength(1);
-    expect(paragraphs[0]).toMatch(/^This is my running list of EDC and travel backpacks/);
+  it("has no scope box with the selection tests", () => {
+    withListing((root) => {
+      expect(root.querySelector(".pscope, #scopeH")).toBeNull();
+      expect(root.textContent).not.toContain("What’s on this page");
+      expect(root.textContent).not.toMatch(/A fabric is out if/);
+    });
+  });
+
+  it("shows neither the exported approach line nor the method sentences, which are on /about", () => {
+    expect(CATALOGUE.section.intro.approach).not.toBeNull();
+    withListing((root) => {
+      const hero = root.querySelector(".hero")?.textContent ?? "";
+      expect(hero).not.toContain(CATALOGUE.section.intro.approach ?? "");
+      expect(hero).not.toMatch(/As I get to review/);
+      expect(hero).not.toMatch(/Specs and prices come from/);
+    });
   });
 });
 
 describe("the fabric section", () => {
-  it("counts the ULTRA builds, links the fabric notes and says which models use each fabric", () => {
+  it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain(
-        "waterproof PET film. Two ULTRA builds appear here. ALUULA Graflyte is the newcomer",
-      );
+      expect(text(lede)).toContain("waterproof PET film. ALUULA Graflyte is the newcomer");
+      expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
       expect(text(lede?.querySelector("a"))).toBe("fabric notes");
       expect(

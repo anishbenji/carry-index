@@ -738,12 +738,11 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
     const catalogue = publicExportFrom(input(), (w) => withheld.push(w));
     const text = JSON.stringify(catalogue);
     expect(text).not.toMatch(/I own|my own bag|my own Example|they're marked/);
-    expect(catalogue.section.intro.scope).toBe("Example packs with a test shell. Three things I look at:");
-    expect(catalogue.section.intro.approach).toBe(
-      "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.",
-    );
+    expect(catalogue.section.intro.scope).toBe("Example packs with a test shell.");
+    expect(catalogue.section.intro.approach).toBe("Checked specs next to what reviewers agree on.");
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
+      { file: "data/sections/uhmwpe-backpacks.yaml", field: "approach_note", reason: "ownership" },
       { file: "data/bags/x/model-0.yaml", field: "model.sourcing", reason: "ownership" },
       { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label", reason: "ownership" },
       { file: "data/bags/x/model-1.yaml", field: "variants[another-bag-20l].price", reason: "no-source" },
@@ -776,11 +775,10 @@ describe("publicExportFrom: the section and the reference lists", () => {
       updated: "2026-11-18",
       revision: "AN",
       intro: {
-        scope: "Example packs with a test shell. Three things I look at:",
+        scope: "Example packs with a test shell.",
         tests: ["The fibre does real work.", "The maker sells it as a test fabric."],
         disqualifier: "A grid alone does not count.",
-        approach:
-          "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.",
+        approach: "Checked specs next to what reviewers agree on.",
       },
       leftOut: [{ name: "Example Absent Pack", reason: "No test-fabric build has been released." }],
       // The second model's $425 has no price check, so it is withheld and left out of the range (35 r8, P1).
@@ -993,7 +991,7 @@ describe("derived values", () => {
     ["Based on a review. Plus my own bag for how it opens.", "Based on a review."],
     ["From a review; same on my own bag", null],
     ["Hard to stand up (approx. 22 L build I own); bottom isn't flat.", null],
-    ["I own three of these bags (they're marked). Three things I look at:", "Three things I look at:"],
+    ["I own three of these bags (they're marked). Three things I look at:", null],
     ["I'll add my own reviews.", null],
     ["Based on owner reviews, my own use, and the maker's own pages.", null],
   ])("withoutOwnership(%j) is %j", (text, expected) => {
@@ -1169,17 +1167,24 @@ describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", ()
   });
 
   it("allows exactly the editorial sentences on file, each as a whole sentence", () => {
-    expect(EDITORIAL_SENTENCES).toEqual([
-      "Which fabrics count is my call, fabric by fabric.",
-      "Three things I look at:",
-      "As I get to review bags myself, I'll add my own reviews or link to them.",
-      "I found no sign that Able Carry has released a Challenge ULTRA build",
-    ]);
+    expect(EDITORIAL_SENTENCES).toEqual([]);
     for (const sentence of EDITORIAL_SENTENCES)
       expect(withoutOwnership(`Light bag. ${sentence}`)).toBe(`Light bag. ${sentence}`);
     expect(
       withoutOwnership("I found no sign that Able Carry has released a Challenge ULTRA build, and I own one."),
     ).toBeNull();
+  });
+
+  // Reader copy states what is, never how it was chosen or researched (site audit 0.16): the sentences that once
+  // published the selection and the research are withheld like any other first-person sentence.
+  it.each([
+    "Which fabrics count is my call, fabric by fabric.",
+    "Three things I look at:",
+    "As I get to review bags myself, I'll add my own reviews or link to them.",
+    "I found no sign that Able Carry has released a Challenge ULTRA build",
+  ])("withholds the former editorial sentence %j", (sentence) => {
+    expect(withoutOwnership(`Light bag. ${sentence}`)).toBe("Light bag.");
+    expect(withoutOwnership(sentence)).toBeNull();
   });
 
   it.each([
@@ -2046,11 +2051,18 @@ describe("readPublicExport on the repository's data", () => {
     expect(missing).toEqual([]);
   });
 
-  // The three ownership sentences once on file were reworded in data/ (PR #15), so none is left to withhold.
-  it("leaves out no ownership sentence, since none is left on file", () => {
+  // The three ownership sentences once on file were reworded in data/ (PR #15). What is left to withhold is the
+  // section's selection and research narration, kept in data/ as an internal record (site audit 0.16).
+  it("leaves out only the section's selection and research sentences", () => {
     const withheld: Withheld[] = [];
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
-    expect(withheld).toEqual([]);
+    expect(withheld).toEqual([
+      { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
+      { file: "data/sections/uhmwpe-backpacks.yaml", field: "exclusions[0].reason", reason: "ownership" },
+    ]);
+    expect(catalogue.section.intro.scope).toBe("EDC and travel backpacks with a UHMWPE fabric shell.");
+    expect(catalogue.section.intro.approach).toBeNull();
+    expect(catalogue.section.leftOut).toEqual([]);
   });
 
   it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {

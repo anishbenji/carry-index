@@ -182,6 +182,13 @@ export function ContentPageView(props: { page: ContentPage }) {
             <a href={FABRICS_PATH}>fabric notes</a> explain the materials, and <a href={SOURCES_PATH}>sources</a> lists
             the makers and the references behind the notes.
           </p>
+          <h2>What’s here</h2>
+          <p>
+            Carry Journal covers EDC and travel backpacks whose shell is a UHMWPE fabric, the kind where UHMWPE does the
+            structural work and the maker sells it as a UHMWPE fabric, not just a ripstop grid in nylon. Specs and
+            prices come from each maker's own page and every card says when they were checked; pros and cons come from
+            reviews and owner reports, each linked, and anything not checked is marked unverified.
+          </p>
         </div>
       );
     case "sources":

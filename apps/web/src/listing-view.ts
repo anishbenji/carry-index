@@ -236,13 +236,6 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
   return out;
 }
 
-/** How many listed builds have a Challenge ULTRA shell fabric (a family named "ULTRA …"). */
-export function ultraBuildCount(models: readonly PublicModel[]): number {
-  return models
-    .flatMap((model) => model.builds)
-    .filter((build) => build.shellFabrics.some((fabric) => /^ULTRA\b/.test(fabric.family))).length;
-}
-
 /**
  * The fabric strip's "Used by" line for a fabric card covering `styles`: the listed models with a build in one of
  * them, grouped by maker in listing order ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical CT21 Lite").

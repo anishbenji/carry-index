@@ -28,7 +28,6 @@ import {
   sourceLinkName,
   sourcePageNumbers,
   supportLine,
-  ultraBuildCount,
   usedBy,
 } from "../src/listing-view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -174,8 +173,7 @@ describe("chart and fabric figures", () => {
     expect(classRanges([])).toEqual({});
   });
 
-  it("counts the listed builds with an ULTRA shell and names the models using a fabric, by maker", () => {
-    expect(ultraBuildCount(CATALOGUE.models)).toBe(2);
+  it("names the models using a fabric, by maker", () => {
     expect(usedBy(CATALOGUE.models, ["ULTRA 200X"])).toBe("Example Maker Example Pack 30L");
     expect(usedBy(CATALOGUE.models, ["ULTRA 200X", "ULTRA 400X"])).toBe(
       "Example Maker Example Pack 30L (ULTRA 200X, ULTRA 400X)",

@@ -139,7 +139,6 @@ tbody tr[hidden] {
 .vlab,
 .fig-cap,
 .control-field label,
-.left-out b,
 .unv,
 .back a {
   font-size: 0.6875rem;
@@ -171,19 +170,12 @@ tbody tr[hidden] {
   }
 }
 
-/* The hero: intro, counts, the page's scope with the left-out bags, and jump links, in one 36rem column. */
-.intro,
-.pscope,
-.left-out {
+/* The hero: intro, counts and jump links, in one 36rem column. */
+.intro {
   max-width: 36rem;
   color: var(--ink-soft);
-}
-.intro {
   margin-top: 1.25rem;
   text-wrap: pretty;
-}
-.intro > * + * {
-  margin-top: 0.625rem;
 }
 .hero-facts {
   display: flex;
@@ -197,45 +189,6 @@ tbody tr[hidden] {
   font-size: 0.78125rem;
   font-weight: 600;
   background: var(--sheet);
-}
-.pscope,
-.left-out {
-  border: 1px solid var(--line);
-  padding: 0.875rem 1rem;
-  font-size: 0.84375rem;
-  line-height: 1.5;
-}
-.pscope {
-  margin-top: 1.5rem;
-}
-.pscope > * + * {
-  margin-top: 0.375rem;
-}
-.pscope-h {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.pscope .pt {
-  padding-left: 1rem;
-  position: relative;
-}
-.pscope .pt::before {
-  content: "–";
-  position: absolute;
-  left: 0;
-  font-weight: 800;
-  color: var(--signal-text);
-}
-/* The left-out bags close the scope box: the same box, under a rule. */
-.left-out {
-  border-top: 0;
-  padding-block: 0.625rem;
-}
-.left-out b {
-  margin-right: 0.375rem;
 }
 .jump ul,
 .claims,

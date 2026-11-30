@@ -19,6 +19,21 @@ describe("loadRenderer", () => {
   }, 30_000);
 });
 
+describe("the about page", () => {
+  it("says what is here and where the specs, prices, pros and cons come from (site audit 0.16)", async () => {
+    const { render } = await loadRenderer(app);
+    const html = render({ kind: "content", content: { kind: "about", models: 2, makers: 2 } });
+    expect(html).toContain("<h2>What&#8217;s here</h2>");
+    const text = html.replace(/<[^>]*>/g, "").replace(/&#39;|&#x27;/g, "'");
+    expect(text).toContain(
+      "Carry Journal covers EDC and travel backpacks whose shell is a UHMWPE fabric, the kind where UHMWPE does the " +
+        "structural work and the maker sells it as a UHMWPE fabric, not just a ripstop grid in nylon. Specs and " +
+        "prices come from each maker's own page and every card says when they were checked; pros and cons come from " +
+        "reviews and owner reports, each linked, and anything not checked is marked unverified.",
+    );
+  }, 30_000);
+});
+
 describe("an empty section", () => {
   it("still builds every bag page, and the listing shows its empty state", async () => {
     const { render } = await loadRenderer(app);

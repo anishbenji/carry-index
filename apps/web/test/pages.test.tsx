@@ -163,7 +163,7 @@ describe("ListingPage", () => {
         "812–1 234 g1.79–2.72 lb",
         "$150.50 – $249",
       ]);
-      expect(text(root.querySelector(".pscope h2"))).toBe("What’s on this page");
+      expect(root.querySelector(".pscope")).toBeNull();
     } finally {
       done();
     }
@@ -173,7 +173,6 @@ describe("ListingPage", () => {
     const { root, done } = listing();
     try {
       expect([...root.querySelectorAll("h2")].map(text)).toEqual([
-        "What’s on this page",
         "Two UHMWPE fabric families",
         "Weight against volume",
         "Spec sheets & drawings",

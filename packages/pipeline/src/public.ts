@@ -153,14 +153,11 @@ function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): 
 /**
  * The editorial sentences on file that speak in the first person and may be published, each matched whole (after
  * typographic apostrophes are folded). This is the only place they are listed; anything else in the first person is
- * withheld (the filter fails closed). Found by running the export on `data/` on 29 Nov 2026.
+ * withheld (the filter fails closed). Found by running the export on `data/` on 29 Nov 2026; the four found then
+ * narrated the selection or the research, so since 30 Nov 2026 (site audit 0.16) they are withheld too and the list
+ * is empty.
  */
-export const EDITORIAL_SENTENCES: readonly string[] = [
-  "Which fabrics count is my call, fabric by fabric.",
-  "Three things I look at:",
-  "As I get to review bags myself, I'll add my own reviews or link to them.",
-  "I found no sign that Able Carry has released a Challenge ULTRA build",
-];
+export const EDITORIAL_SENTENCES: readonly string[] = [];
 const EDITORIAL: ReadonlySet<string> = new Set(EDITORIAL_SENTENCES);
 
 /** U+2018, U+2019 and U+02BC read as a plain apostrophe. */
