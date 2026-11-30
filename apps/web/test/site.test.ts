@@ -175,7 +175,7 @@ describe("documentHtml", () => {
   });
 
   it("ships an SVG favicon that needs no CSS, since the site's style-src can block a style inside it", () => {
-    const svg = readFileSync(new URL("../public/favicon.svg", import.meta.url), "utf8");
+    const svg = readFileSync(join(import.meta.dirname, "../public/favicon.svg"), "utf8");
     expect(svg).not.toMatch(/<style|\sstyle=|\sclass=/);
   });
 
