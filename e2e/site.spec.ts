@@ -236,6 +236,7 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
     }
     expected = await focusables();
   }
+  expect(reached[0], `${path}: first tab stop`).toBe("#main");
   expect(reached, path).toEqual(expected);
 }
 
@@ -253,12 +254,96 @@ test("the keyboard reaches every link and revealed control in page order on a ba
   await expectKeyboardWalk(page, bags[0] ?? LISTING);
 });
 
+test("the first Tab shows the skip link, which moves focus and the scroll to the main content", async ({ page }) => {
+  const bags = await bagPaths(page);
+  for (const path of [LISTING, bags[0] ?? LISTING, "/fabrics/ultra"]) {
+    await page.goto(path);
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    expect((await skip.boundingBox())?.width ?? 0, `${path}: hidden until focused`).toBeLessThanOrEqual(1);
+    await page.keyboard.press("Tab");
+    await expect(skip, path).toBeFocused();
+    await expect(skip, path).toBeInViewport({ ratio: 1 });
+    const shown = await skip.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        height: box.height,
+        clip: style.clipPath,
+        ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
+        onTop: document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el,
+      };
+    });
+    expect(shown.height, path).toBeGreaterThanOrEqual(24);
+    expect(shown, path).toMatchObject({ clip: "none", ring: true, onTop: true });
+    await page.keyboard.press("Enter");
+    // At the start of main, or on a fabric note just after its repeated sheet menu.
+    const target = page.locator(path.startsWith("/fabrics/") ? "main .sheet-nav + #main" : "main > #main:first-child");
+    await expect(target, path).toBeFocused();
+    const ringed = await target.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2;
+    });
+    expect(ringed, `${path}: focus ring on the target`).toBe(true);
+    expect(new URL(page.url()).hash, path).toBe("#main");
+    // Scrolled until the target (the top of main, or on a fabric note the point after its menu) is at the top of the
+    // window, or as far as the page goes.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const top = document.getElementById("main")?.getBoundingClientRect().top ?? Number.NaN;
+            const root = document.documentElement;
+            return Math.abs(top) < 2 || (scrollY > 0 && scrollY >= root.scrollHeight - root.clientHeight - 1);
+          }),
+        { message: path },
+      )
+      .toBe(true);
+    await page.keyboard.press("Tab");
+    // The next Tab lands inside main and past any repeated navigation the skip link bypasses.
+    expect(
+      await page.evaluate(() => {
+        const focused = document.activeElement;
+        return focused?.closest("main") != null && focused.closest("nav.sheet-nav") == null;
+      }),
+      path,
+    ).toBe(true);
+  }
+});
+
+test("after a click on text inside main, Tab carries on from there, not from the top of main", async ({ page }) => {
+  await page.goto(LISTING);
+  const heading = page.getByRole("heading", { name: "Full comparison table" });
+  await heading.click();
+  await page.keyboard.press("Tab");
+  const where = await heading.evaluate((el) => {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body) return "nothing";
+    if (focused.closest(".hero")) return "the hero";
+    return el.compareDocumentPosition(focused) & Node.DOCUMENT_POSITION_FOLLOWING ? "after the heading" : "before it";
+  });
+  expect(where).toBe("after the heading");
+});
+
+test("the listing's jump nav links to its four sections, and each exists", async ({ page }) => {
+  await page.goto(LISTING);
+  const nav = page.getByRole("navigation", { name: "Jump to a section or backpack" });
+  for (const [name, id] of [
+    ["Chart", "map"],
+    ["Spec sheets & drawings", "packs"],
+    ["Comparison table", "table"],
+    ["References", "about"],
+  ] as const) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", `#${id}`);
+    await expect(page.locator(`main section#${id}`)).toHaveCount(1);
+  }
+});
+
 test("the listing island loads only after interaction, and only on the listing", async ({ page }) => {
   const requested: string[] = [];
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   const bags = await bagPaths(page);
   await page.goto(bags[0] ?? LISTING);
-  await page.locator("#main").click({ position: { x: 1, y: 1 } });
+  await page.locator("main").click({ position: { x: 1, y: 1 } });
   await page.goto(LISTING);
   await page.waitForTimeout(500);
   expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);

@@ -94,6 +94,11 @@ select:focus-visible,
   outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
+/* The skip link's landing point, an empty line at the top of main that takes no room: its ring shows where focus
+   went. `:focus`, not `:focus-visible`, so every browser draws it after following the link. */
+.skip-target:focus {
+  outline: 2px solid var(--signal);
+}
 
 /* The sheet: a bordered page with a hairline inside its edge, like a drawing sheet. */
 .sheet {
@@ -113,6 +118,19 @@ select:focus-visible,
 .inner {
   position: relative;
   padding: 0 1.25rem 3rem;
+}
+
+/* The skip link: over the header's top corner while it has focus, otherwise hidden like screen-reader text. */
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  padding: 0.5rem 0.875rem;
+  background: var(--sheet);
+  border: 1.5px solid var(--edge);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 /* The header (v29): the wordmark, a divider and the nav on one line that scrolls sideways when it is too long, with
@@ -328,11 +346,17 @@ thead th {
     flex: 1 1 0;
   }
 }
-.sr-only {
+.sr-only,
+.skip:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* The skip link keeps its padding and border while hidden unless they are removed here: 1px, as `.sr-only`. */
+.skip:not(:focus) {
+  padding: 0;
+  border: 0;
 }

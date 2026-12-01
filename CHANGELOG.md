@@ -7,7 +7,18 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.01.4] - 2026-12-01
+
+### Added
+
+- Every page now opens with a "Skip to content" link for keyboard readers, hidden until focused, that jumps past the
+  site header (and past the fabric menu on fabric notes) straight to the main content.
+- The UHMWPE listing's jump navigation now starts with section links to the chart, the spec sheets and drawings, the
+  comparison table and the references, before the links to each backpack.
+
 ## [2026.12.01.3] - 2026-12-01
+
+Deployed 14:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46612676683/attempts/1)).
 
 ### Changed
 
@@ -193,7 +204,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.01.3]: https://github.com/anishbenji/carry-index/compare/2ffc536...main
+[2026.12.01.4]: https://github.com/anishbenji/carry-index/compare/5ba1239...main
+[2026.12.01.3]: https://github.com/anishbenji/carry-index/compare/2ffc536...5ba1239
 [2026.12.01.2]: https://github.com/anishbenji/carry-index/compare/9efc396...2ffc536
 [2026.12.01.1]: https://github.com/anishbenji/carry-index/compare/9db5995...9efc396
 [2026.11.30.6]: https://github.com/anishbenji/carry-index/compare/93ca8eb...9db5995

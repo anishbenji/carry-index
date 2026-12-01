@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { SkipTarget } from "../src/SkipTarget.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
@@ -46,6 +47,47 @@ describe("SiteLayout", () => {
     expect(navCurrent("/fabrics", "/fabrics")).toBe("page");
     expect(navCurrent(undefined, "/uhmwpe-backpacks")).toBeUndefined();
     expect(navCurrent("/bags/example-pack-30l", "/uhmwpe-backpacks")).toBeUndefined();
+  });
+
+  it("starts with a skip link to a focus target at the start of the main landmark", () => {
+    const { root, done } = mount(() => (
+      <SiteLayout>
+        <p>content</p>
+      </SiteLayout>
+    ));
+    try {
+      const first = root.querySelector("a[href], button, select, input, [tabindex]");
+      expect([first?.getAttribute("class"), first?.getAttribute("href"), first?.textContent]).toEqual([
+        "skip",
+        "#main",
+        "Skip to content",
+      ]);
+      const target = root.querySelector("main > :first-child");
+      expect([target?.id, target?.getAttribute("tabindex")]).toEqual(["main", "-1"]);
+      // The landmark itself is not focusable: a click on text inside it must not move the tab position.
+      expect(root.querySelector("main")?.hasAttribute("tabindex")).toBe(false);
+    } finally {
+      done();
+    }
+  });
+
+  it("leaves the skip target to the page when asked, so it can follow the page's own repeated navigation", () => {
+    const { root, done } = mount(() => (
+      <SiteLayout skipTarget="page">
+        <nav class="sheet-nav">
+          <a href="/fabrics/ultra">ULTRA</a>
+        </nav>
+        <SkipTarget />
+        <p>content</p>
+      </SiteLayout>
+    ));
+    try {
+      expect(root.querySelectorAll("#main")).toHaveLength(1);
+      expect(root.querySelector("main > :first-child")?.id).not.toBe("main");
+      expect(root.querySelector(".sheet-nav + #main")?.getAttribute("tabindex")).toBe("-1");
+    } finally {
+      done();
+    }
   });
 
   it("puts a header linking to the listing before the page's main landmark", () => {

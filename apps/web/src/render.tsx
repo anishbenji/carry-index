@@ -36,7 +36,11 @@ export function currentPath(page: StaticPage): string | undefined {
 export function renderBody(page: StaticPage): string {
   return renderToString(
     () => (
-      <SiteLayout current={currentPath(page)} units={page.kind === "listing" || page.kind === "bag"}>
+      <SiteLayout
+        current={currentPath(page)}
+        units={page.kind === "listing" || page.kind === "bag"}
+        skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
+      >
         {page.kind === "listing" ? (
           <ListingPage
             models={page.models}

@@ -242,6 +242,7 @@ test("the keyboard reaches every link and control on a note and the sources page
       expect(focused?.ring, `${path}: focus ring on ${focused?.href}`).toBe(true);
       reached.push(focused?.href ?? null);
     }
+    expect(reached[0], `${path}: first tab stop`).toBe("#main");
     expect(reached, path).toEqual(expected);
   }
 });

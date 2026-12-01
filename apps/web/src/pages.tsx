@@ -34,6 +34,7 @@ import {
 } from "./listing-view.ts";
 import { asLitres, asWeight, Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
 import { bagPath, LISTING_PATH } from "./routes.ts";
+import { SkipTarget } from "./SkipTarget.tsx";
 import { distinctOptions } from "./scripts/sort-filter.ts";
 import type { Mark } from "./view.ts";
 import { lightest, listingStats, modelSummary, modelsByLightest, rangeMark, tableRows } from "./view.ts";
@@ -74,10 +75,20 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return !own && href === FABRICS_PATH && current.startsWith(`${FABRICS_PATH}/`) ? "true" : undefined;
 }
 
-export function SiteLayout(props: { current?: string | undefined; units?: boolean; children: JSX.Element }) {
+export function SiteLayout(props: {
+  current?: string | undefined;
+  units?: boolean;
+  /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
+  skipTarget?: "start" | "page";
+  children: JSX.Element;
+}) {
   return (
     <div class="sheet">
       <div class="inner">
+        {/* The first thing Tab reaches, shown only while it has focus (WCAG 2.4.1). */}
+        <a class="skip" href="#main">
+          Skip to content
+        </a>
         {/* `u`: the header also holds the units switch, so its controls take their own line at every width. */}
         <header class={props.units === true ? "site u" : "site"}>
           <nav class="topnav" aria-label="Site">
@@ -94,7 +105,12 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
           </nav>
           <PrefsControls units={props.units === true} />
         </header>
-        <main id="main">{props.children}</main>
+        <main>
+          <Show when={props.skipTarget !== "page"}>
+            <SkipTarget />
+          </Show>
+          {props.children}
+        </main>
       </div>
     </div>
   );
@@ -504,6 +520,14 @@ function ClassRange(props: { label: string; range: readonly [number, number] | u
   );
 }
 
+/** The listing's sections the jump nav links to, in page order. */
+const SECTIONS = [
+  { label: "Chart", href: "#map" },
+  { label: "Spec sheets & drawings", href: "#packs" },
+  { label: "Comparison table", href: "#table" },
+  { label: "References", href: "#about" },
+] as const;
+
 export function ListingPage(props: {
   models: readonly PublicModel[];
   section: PublicCatalogue["section"];
@@ -597,7 +621,17 @@ export function ListingPage(props: {
             </p>
           )}
         </For>
-        <nav class="jump" aria-label="Jump to a backpack">
+        <nav class="jump" aria-label="Jump to a section or backpack">
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+          <ul class="jump-sections" role="list">
+            <For each={SECTIONS}>
+              {(section) => (
+                <li>
+                  <a href={section.href}>{section.label}</a>
+                </li>
+              )}
+            </For>
+          </ul>
           {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
           <ul role="list">
             <For each={models}>

@@ -54,7 +54,7 @@ function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pac
 const card = (root: HTMLElement, slug: string) => root.querySelector<HTMLElement>(`#bag-${slug}`);
 
 describe("the hero", () => {
-  it("has the updated date, the intro, the left-out line and a jump link to every card", () => {
+  it("has the updated date, the intro, the left-out line and jump links to each section and card", () => {
     withListing((root) => {
       const hero = root.querySelector(".hero");
       expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026");
@@ -64,9 +64,16 @@ describe("the hero", () => {
       ]);
       expect(text(hero?.querySelector(".left-out"))).toBe("Left out: Left Out Pack. No sign of a UHMWPE build yet.");
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
-      expect(jumps.map((a) => a.getAttribute("href"))).toEqual(["#bag-example-pack-30l", "#bag-test-bag-20l"]);
+      expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
+        ["#map", "Chart"],
+        ["#packs", "Spec sheets & drawings"],
+        ["#table", "Comparison table"],
+        ["#about", "References"],
+        ["#bag-example-pack-30l", expect.any(String)],
+        ["#bag-test-bag-20l", expect.any(String)],
+      ]);
       for (const a of jumps) expect(root.querySelector(a.getAttribute("href") ?? "")).not.toBeNull();
-      expect(hero?.querySelector(".jump")?.getAttribute("aria-label")).toBe("Jump to a backpack");
+      expect(hero?.querySelector(".jump")?.getAttribute("aria-label")).toBe("Jump to a section or backpack");
     });
   });
 });
