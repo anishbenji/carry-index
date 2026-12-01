@@ -571,9 +571,9 @@ export function ListingPage(props: {
           <p>This is my running list of EDC and travel backpacks made in UHMWPE fabrics.</p>
         </div>
         <p class="hero-facts">
-          <span class="chip">{stats.models} packs</span>
-          <span class="chip">{stats.builds} builds</span>
-          <span class="chip">{stats.makers} brands</span>
+          <span class="chip">
+            <Spread range={stats.capacity} as={asLitres} />
+          </span>
           <span class="chip">
             <Spread range={stats.weight} unit="g" />
           </span>
