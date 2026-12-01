@@ -96,8 +96,13 @@ const modelFile = z.object({
         kind: z.enum(["pro", "con", "note"]),
         support: z.string().min(1),
         from_build: z.object({ label: z.string().min(1).optional() }).optional(),
-        /** Per source, which build it covered; only `version`, the short label the card shows, is exported. */
-        source_notes: z.array(z.object({ source: idSchema, version: z.string().min(1).optional() })).optional(),
+        /**
+         * Per source, which build it covered; only `version`, the short label the card shows, is exported. `version:
+         * null`, written on purpose, says the data does not know which version the source covered: no label is shown.
+         */
+        source_notes: z
+          .array(z.object({ source: idSchema, version: z.string().min(1).nullable().optional() }))
+          .optional(),
       }),
     )
     .optional(),
@@ -571,8 +576,10 @@ function modelOf(
     const support = ctx.text(line.support, path, `claims[${line.id}].support`);
     if (text === null || support === null) continue;
     for (const source of sources) ctx.cited.set(source.url, source);
-    // A source's version is shown after that source on the card; a note's other text stays in data/.
+    // A source's version is shown after that source on the card; a note's other text stays in data/. A note that
+    // marks the version unknown (`version: null`) counts as stated, but shows nothing.
     const versions = new Map<string, string>();
+    let stated = false;
     for (const [i, note] of (line.source_notes ?? []).entries()) {
       if (note.version === undefined) continue;
       if (!ids.includes(note.source)) {
@@ -580,13 +587,18 @@ function modelOf(
           `${where}: source_notes[${i}] names a version but its source is not one of the line's sources`,
         );
       }
+      stated = true;
+      if (note.version === null) continue;
       const version = ctx.text(note.version, path, `claims[${line.id}].source_notes[${i}].version`);
       if (version) versions.set(note.source, version);
     }
     const buildNote = ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`);
-    // The card shows a line's other versions only on its sources, so a build note with none named would be lost.
-    if (buildNote !== null && versions.size === 0) {
-      throw new InputError(`${where}: from_build is set but no source note names a version`);
+    // The card shows a line's other versions only on its sources, so a build note whose sources neither name a
+    // version nor say on purpose that it is unknown would drop the version silently.
+    if (buildNote !== null && !stated) {
+      throw new InputError(
+        `${where}: from_build is set but no source note names a version or marks it unknown (version: null)`,
+      );
     }
     const claim: PublicClaim = {
       text,

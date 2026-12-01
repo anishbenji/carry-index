@@ -239,7 +239,7 @@ claims:
   - source: george-defined-video-ctactical-ct15-plus
     about: same build ('Ultra 200'); about three months of use; affiliate-style links, does not say how he got the bag
   - source: pk-shiu-video-ctactical-ct15-plus-deep-dive
-    version: fabric not named
+    version: null
     about: 2026 CT15 Plus, fabric not named in the video (the description points to the ROBIC nylon build); no sample or sponsor statement
   - source: bagdad-video-c-tactical-ct15-plus-review
     version: ROBIC 420D nylon version

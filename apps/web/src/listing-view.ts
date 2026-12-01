@@ -119,12 +119,13 @@ export function fabricNotePath(style: string): string | undefined {
 }
 
 /**
- * The tag after one of a claim's sources when it covered another version of the bag (" (first EDX)"), else empty. It
- * follows that source only, so no other source reads as covering another version (voice review, rule 2). The build
- * note stays in the export; the card states the sources, never how many agree (site audit 0.16).
+ * The tag after one of a claim's sources when it covered another version of the bag (" – first EDX", an en dash
+ * the owner chose on 1 Dec 2026), else empty. It follows that source only, so no other source reads as covering
+ * another version (voice review, rule 2). The build note stays in the export; the card states the sources, never how
+ * many agree (site audit 0.16).
  */
 export function sourceVersion(source: Pick<ClaimSourceRef, "version">): string {
-  return source.version === null ? "" : ` (${source.version})`;
+  return source.version === null ? "" : ` – ${source.version}`;
 }
 
 /** A cited source's link name, which makes sense out of context: "Pack Hacker on the Travel Pack 4 28L". */

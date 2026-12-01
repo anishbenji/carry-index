@@ -575,6 +575,15 @@ describe("publicExportFrom: a model and its builds", () => {
     expect(model?.claims.for[0]?.buildNote).toBe("Also from a review of the nylon build");
   });
 
+  it("shows a source plain when its note says on purpose that the version is unknown (version: null)", () => {
+    const [model] = exported(one(MODEL.replace("    version: nylon version\n", "    version: null\n"))).models;
+    expect(model?.claims.for[0]?.sources.map((s) => [s.name, s.version])).toEqual([
+      ["Example Reviews", null],
+      ["Example Channel", null],
+    ]);
+    expect(model?.claims.for[0]?.buildNote).toBe("Also from a review of the nylon build");
+  });
+
   it("passes the strict public schema", () => {
     const catalogue = exported();
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
@@ -606,9 +615,9 @@ describe("publicExportFrom: a model and its builds", () => {
 describe("publicExportFrom: malformed input stops the build, naming the file and field", () => {
   it.each([
     [
-      "a line from another build whose sources name no version",
+      "a line from another build whose sources neither name a version nor mark it unknown",
       MODEL.replace("    version: nylon version\n", ""),
-      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version$/,
+      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
     ],
     [
       "a version on a note for a source the line does not cite",
@@ -617,6 +626,19 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
         "  - source: unused-review\n    about: x",
       ),
       /model-0\.yaml.*example-pro-1.*source_notes\[1\].*not one of the line's sources/,
+    ],
+    [
+      "an unknown version marked on a note for a source the line does not cite",
+      MODEL.replace(
+        "  - source: example-video\n    about: CJ-CANARY-source-note-nylon\n    version: nylon version",
+        "  - source: unused-review\n    about: x\n    version: null",
+      ),
+      /model-0\.yaml.*example-pro-1.*source_notes\[1\].*not one of the line's sources/,
+    ],
+    [
+      "an empty version label",
+      MODEL.replace("    version: nylon version\n", '    version: ""\n'),
+      /^data\/bags\/x\/model-0\.yaml: claims\.0\.source_notes\.1\.version: too_small$/,
     ],
     [
       "a dimension in part millimetres",

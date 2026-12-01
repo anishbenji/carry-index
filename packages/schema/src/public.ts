@@ -104,15 +104,16 @@ const publicBuild = bagSchema.extend({
 
 /**
  * A claim's cited page, with the version of the bag it covered when that is not the listed build ("first EDX",
- * "Cordura ballistic nylon version"); null when it covered the listed build. The card shows it after that source only.
+ * "Cordura ballistic nylon version"); null when it covered the listed build or the data does not know which version it
+ * covered. The card shows it after that source only.
  */
 const claimSource = sourceRef.extend({ version: label.nullable() });
 
 /**
  * An approved for, against or good-to-know line: its text, the builds note and its sources. How many reviews agree is
- * kept in data/ and never exported (site audit 0.16). The pipeline stops on a line with a build note and no source
- * version, so the card never drops that the line comes from another version; that rule is not a refinement here, as
- * the deploy gate refuses any callback check in a public schema (`schema-rewrite`).
+ * kept in data/ and never exported (site audit 0.16). The pipeline stops on a line with a build note whose source notes
+ * neither name a version nor mark it unknown, so a version is never dropped silently; that rule is not a refinement
+ * here, as the deploy gate refuses any callback check in a public schema (`schema-rewrite`).
  */
 const claim = z.strictObject({
   text,

@@ -141,8 +141,8 @@ describe("support lines", () => {
     }
   });
 
-  it("tags a source that covered another version with that version, and any other source with nothing", () => {
-    expect(sourceVersion({ version: "first EDX" })).toBe(" (first EDX)");
+  it("tags a source that covered another version with a dash and that version, and any other source with nothing", () => {
+    expect(sourceVersion({ version: "first EDX" })).toBe(" – first EDX");
     expect(sourceVersion({ version: null })).toBe("");
   });
 

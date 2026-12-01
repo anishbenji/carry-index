@@ -153,8 +153,9 @@ fabric family notes) is in `src/pages.tsx`.
   retailers' pages, makers' own pages, other sources; maker and retailer pages are never listed as reviews), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
   model and `src/measures.tsx` the measurement spans. A For, Against or good-to-know line ends with its sources'
-  links, comma-separated; a source that covered another version of the bag is followed by that version, outside its
-  link ("JB Outside (first EDX)"), and only that source. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
+  links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,
+  outside its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does
+  not know shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
   A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,

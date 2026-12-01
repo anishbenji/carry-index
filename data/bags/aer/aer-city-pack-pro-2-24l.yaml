@@ -330,7 +330,7 @@ claims:
   - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
     about: same build; about three months of use; bag supplied by Aer
   - source: the-z-standard-video-aer-city-pack-pro-2
-    version: fabric not named
+    version: null
     about: City Pack Pro 2 24L, fabric not stated (weight given matches the nylon build); owner who bought it himself
   other_builds:
   - source: t3-i-tested-5-of-the-best-high-end-edc-backpack
@@ -494,7 +494,7 @@ claims:
   status: approved
   source_notes:
   - source: the-z-standard-video-aer-city-pack-pro-2
-    version: fabric not named
+    version: null
     about: City Pack Pro 2 24L, fabric not stated (weight given matches the nylon build); owner who bought it himself
   - source: pack-hacker-city-pack-pro-2
     version: Cordura ballistic nylon version
