@@ -428,7 +428,9 @@ class Context {
     const ref: ReferenceRef = { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
     if (source.archived === undefined || source.archived === null) return ref;
     const field = `${SOURCES_PATH}: ${key}.archived`;
-    const archived = archivedUrl.safeParse(published(source.archived, field));
+    // The public URL rule applies to the archived page's address: its query is that host's, not the archive's.
+    const prefix = SNAPSHOT_PREFIX.exec(source.archived)?.[0] ?? "";
+    const archived = archivedUrl.safeParse(prefix + published(source.archived.slice(prefix.length), field));
     if (!archived.success) throw new InputError(`${field}: ${issues(archived.error, archivedUrl)}`);
     // The copy must be of the page cited, so the second link shows what was checked, not some other page.
     if (archived.data.replace(SNAPSHOT_PREFIX, "") !== url.data) {

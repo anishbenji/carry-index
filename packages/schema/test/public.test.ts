@@ -317,6 +317,11 @@ describe("publicCatalogueSchema", () => {
       expect(parse(sample).success).toBe(true);
     });
 
+    it("accepts a copy of a page whose host keeps a listed query parameter, written as the Wayback Machine does", () => {
+      const copy = "https://web.archive.org/web/20261201093000/https://www.youtube.com/watch?v=abcdefghijk";
+      expect(parse(everywhere(copy)).success).toBe(true);
+    });
+
     it.each([
       ["another archive", "https://archive.ph/abcde"],
       ["the Wayback Machine over http", `http://web.archive.org/web/20261201093000/${page}`],
@@ -326,6 +331,28 @@ describe("publicCatalogueSchema", () => {
       ["a host that only starts like the archive's", `https://web.archive.org.example.com/web/20261201093000/${page}`],
       ["the archive's host in another case", `https://WEB.archive.org/web/20261201093000/${page}`],
       ["a snapshot of a page over another scheme", "https://web.archive.org/web/20261201093000/ftp://example.com/x"],
+      [
+        "a snapshot of a preview-token host",
+        "https://web.archive.org/web/20261201093000/https://tok123.shopifypreview.com/products/x",
+      ],
+      [
+        "a snapshot of a page with credentials over http",
+        "https://web.archive.org/web/20261201093000/http://user:pw@example.com/p",
+      ],
+      [
+        "a snapshot of a page with credentials",
+        "https://web.archive.org/web/20261201093000/https://user:pw@example.com/p",
+      ],
+      ["a snapshot of a page over http", "https://web.archive.org/web/20261201093000/http://example.com/p"],
+      ["a snapshot of localhost", "https://web.archive.org/web/20261201093000/https://localhost/p"],
+      ["a snapshot of an IP address", "https://web.archive.org/web/20261201093000/https://10.0.0.1/p"],
+      ["a snapshot of a page with a port", "https://web.archive.org/web/20261201093000/https://example.com:8080/p"],
+      ["a snapshot of a page with a fragment", `https://web.archive.org/web/20261201093000/${page}#reviews`],
+      ["a snapshot of a page with an unlisted query", `https://web.archive.org/web/20261201093000/${page}?token=abc`],
+      [
+        "a snapshot of a listed host with another parameter",
+        "https://web.archive.org/web/20261201093000/https://www.youtube.com/watch?v=abcdefghijk&t=1",
+      ],
       ["an empty address", ""],
       ["a null in place of leaving it out", null],
     ])("rejects %s, wherever the source is", (_name, copy) => {

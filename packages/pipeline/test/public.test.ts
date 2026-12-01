@@ -2133,10 +2133,11 @@ describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", (
   const COLLAB = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: third-maker\n");
 
   it("lists the collaborator among the makers, by name with the rest, with its site", () => {
-    expect(exported(input({}, [MODEL, COLLAB])).references.makers).toEqual([
-      { name: "Example Maker", url: "https://maker.example" },
-      { name: "Second Maker", url: "https://second.example" },
-      { name: "Third Maker", url: "https://third.example" },
+    const brands = BRANDS.replace(/https:\/\/(\w+)\.\w+/g, "https://$1.example.com");
+    expect(exported(input({ brands }, [MODEL, COLLAB])).references.makers).toEqual([
+      { name: "Example Maker", url: "https://maker.example.com" },
+      { name: "Second Maker", url: "https://second.example.com" },
+      { name: "Third Maker", url: "https://third.example.com" },
     ]);
   });
 
@@ -2174,10 +2175,10 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   const PAGE = "https://www.example.com/products/pack-30l-light";
   const COPY = `https://web.archive.org/web/20261201093000/${PAGE}`;
   /** The light build's maker page moved to an example.com address, with `archived` set to `copy` when given. */
-  const sourcesWith = (copy?: string) =>
+  const sourcesWith = (copy?: string, page = PAGE) =>
     SOURCES.replace(
-      "maker-pack-30l-light:\n  url: https://maker.example/products/pack-30l-light\n",
-      `maker-pack-30l-light:\n  url: ${PAGE}\n${copy === undefined ? "" : `  archived: ${copy}\n`}`,
+      /maker-pack-30l-light:\n {2}url: \S+\n/,
+      `maker-pack-30l-light:\n  url: ${page}\n${copy === undefined ? "" : `  archived: ${copy}\n`}`,
     );
 
   it("carries the copy with the source everywhere the export cites it", () => {
@@ -2219,6 +2220,47 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     expect(errorOf(() => exported(input({ sources: sourcesWith(copy) })))).toMatch(
       /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
     );
+  });
+
+  it("carries a copy of a page whose host keeps a listed query parameter", () => {
+    const page = "https://www.youtube.com/watch?v=abcdefghijk";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, page) }));
+    expect(catalogue.references.reviews.find((r) => r.url === page)?.archived).toBe(copy);
+  });
+
+  it("drops the fragment of the archived page's address, as it does the source's own", () => {
+    const catalogue = exported(input({ sources: sourcesWith(`${COPY}#reviews`) }));
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
+  });
+
+  it.each([
+    ["a preview host", "https://tok123.shopifypreview.com/p", "may not point at a preview host"],
+    ["credentials", "https://user:pw@www.example.com/p", "may not carry credentials"],
+    ["a private host", "https://localhost/p", "may not point at a private or local host"],
+    ["an unlisted query", `${PAGE}?token=abc`, "may keep only its host's listed query parameter"],
+  ])("stops the export when the copy's page has %s", (_name, page, reason) => {
+    const sources = sourcesWith(`https://web.archive.org/web/20261201093000/${page}`);
+    const message = errorOf(() => exported(input({ sources })));
+    expect(message).toContain("data/sources.yaml: (a key of 20 characters).archived: ");
+    expect(message).toContain(reason);
+    expect(message).not.toContain(page);
+  });
+
+  it("keeps the JSON schema of data/sources.yaml to the same pattern", () => {
+    const file = new URL("../../../schema/carry-journal.schema.json", import.meta.url);
+    const found: string[] = [];
+    JSON.parse(readFileSync(file, "utf8"), (key, value) => {
+      if (key === "archived" && typeof value?.pattern === "string") found.push(value.pattern);
+      return value;
+    });
+    const shape = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived.unwrap();
+    const patterns = (shape.def.checks ?? []).flatMap((check) => {
+      const def = check._zod.def as { pattern?: RegExp };
+      return def.pattern === undefined ? [] : [def.pattern.source];
+    });
+    expect(found).toHaveLength(1);
+    expect(patterns).toContain(found[0]);
   });
 
   it("stops the export when the copy is of another page", () => {

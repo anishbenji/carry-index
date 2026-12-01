@@ -28,12 +28,23 @@ const httpsUrl = z
   .regex(PUBLIC_URL_PATTERN);
 const isoDate = z.iso.date();
 /**
- * A saved copy of a cited page in the Wayback Machine, as its snapshot address:
- * `https://web.archive.org/web/<14-digit timestamp>/<the page's http(s) URL>`. Pages show it as a second link,
- * "archived copy", after the source's own. Anything else (another archive, a Save Page Now address, a short
- * timestamp) is refused.
+ * A snapshot address whose archived page follows the public URL rule too: the snapshot prefix, then
+ * `PUBLIC_URL_PATTERN` itself (its source without the leading `^`, keeping its `$`).
  */
-const archivedUrl = httpsUrl.regex(/^https:\/\/web\.archive\.org\/web\/\d{14}\/https?:\/\/[^\s/?#]+/);
+const ARCHIVED_PATTERN = new RegExp(`^https://web\\.archive\\.org/web/[0-9]{14}/${PUBLIC_URL_PATTERN.source.slice(1)}`);
+/**
+ * A saved copy of a cited page in the Wayback Machine, as its snapshot address:
+ * `https://web.archive.org/web/<14-digit timestamp>/<the page's URL>`. The page's URL is written unescaped, as the
+ * Wayback Machine writes it, and must itself be a published URL: `https://`, a public host, no credentials, port or
+ * fragment, and no query but its host's listed one. So a preview token or credential cannot ride inside a copy.
+ * Pages show it as a second link, "archived copy", after the source's own. Anything else (another archive, a Save
+ * Page Now address, a short timestamp) is refused. `PUBLIC_URL_PATTERN` cannot apply to the whole address: it would
+ * judge the archived page's query as the archive's.
+ */
+const archivedUrl = z
+  .url({ protocol: /^https$/, hostname: z.regexes.domain })
+  .max(2048)
+  .regex(ARCHIVED_PATTERN);
 /**
  * The page a figure was read from and the date of that check: the latest-dated check covering the field. `archived`,
  * left out when there is none, is the page's saved copy.

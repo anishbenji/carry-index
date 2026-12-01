@@ -1195,7 +1195,7 @@
               "string",
               "null"
             ],
-            "pattern": "^https://web\\.archive\\.org/web/[0-9]{14}/https?://",
+            "pattern": "^https:\\/\\/web\\.archive\\.org\\/web\\/[0-9]{14}\\/https:\\/\\/(?!(?:[A-Za-z0-9.-]+\\.)?(?:[sS][hH][oO][pP][iI][fF][yY][pP][rR][eE][vV][iI][eE][wW]\\.[cC][oO][mM]|[lL][oO][cC][aA][lL][hH][oO][sS][tT]|[iI][nN][vV][aA][lL][iI][dD]|[lL][oO][cC][aA][lL]|[iI][nN][tT][eE][rR][nN][aA][lL]|[hH][oO][mM][eE]\\.[aA][rR][pP][aA])\\.?(?:[/?#]|$))(?:(?:[A-Za-z0-9-]+\\.)+(?:[A-Za-z]{2,}|[xX][nN]--[A-Za-z0-9-]+)\\.?(?:\\/[^\\s?#\\\\]*)?|(?:[wW][wW][wW]\\.[yY][oO][uU][tT][uU][bB][eE]\\.[cC][oO][mM]|[yY][oO][uU][tT][uU][bB][eE]\\.[cC][oO][mM]|[mM]\\.[yY][oO][uU][tT][uU][bB][eE]\\.[cC][oO][mM])(?:\\/[^\\s?#\\\\]*)?\\?v=(?:[A-Za-z0-9_-]{11})|(?:[wW][wW][wW]\\.[sS][tT][oO][kK][eE][dD][fF][oO][rR][tT][rR][aA][vV][eE][lL]\\.[cC][oO][mM])(?:\\/[^\\s?#\\\\]*)?\\?p=(?:[0-9]{1,12})|(?:[bB][rR][oO][oO][kK][sS][rR][eE][vV][iI][eE][wW]\\.[nN][eE][tT])(?:\\/[^\\s?#\\\\]*)?\\?p=(?:[0-9]{1,12})|(?:[wW][wW][wW]\\.[uU][lL][aA]-[eE][qQ][uU][iI][pP][mM][eE][nN][tT]\\.[cC][oO][mM])(?:\\/[^\\s?#\\\\]*)?\\?p=(?:[0-9]{1,12})|(?:[nN][oO][mM][aA][dD][sS][nN][aA][tT][iI][oO][nN]\\.[cC][oO][mM])(?:\\/[^\\s?#\\\\]*)?\\?p=(?:[0-9]{1,12}))$",
             "description": "A Wayback Machine snapshot of the page, shown as \"archived copy\" beside its link."
           },
           "last_ok": {
