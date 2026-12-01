@@ -101,7 +101,8 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    `node packages/checks/src/cli/live-size.ts live-size-artifact/public-site` (no token, no environment variables;
    site audit P-2). That folder is a second copy of the run's artifact, downloaded with the same digest check before the
    gate step. The check fetches every HTML page in it from `https://carryjournal.com`, twice: once asking for
-   Brotli alone (`Accept-Encoding: br`) and once for gzip alone.
+   Brotli alone (`Accept-Encoding: br`) and once for gzip alone. The not-found page is fetched as readers get it, at a
+   path no page has (`/carry-journal-live-size-missing-page`), and must answer 404 (ADR-0046), not 200.
 
    - **Budgets and coverage.** Each page's budget comes from the root `package.json`'s `size-limit` rows, so the two
      checks can never disagree on a number (`apps/web/dist/client/fabrics/ultra.html` is `/fabrics/ultra`). A row may

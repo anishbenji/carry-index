@@ -35,6 +35,8 @@ export type RawFetch = (url: string, encoding: LiveEncoding) => Promise<RawRespo
 export interface LiveTarget {
   /** The page's path on the site (the built file `fabrics/ultra.html` is `/fabrics/ultra`). */
   path: string;
+  /** The status the page answers with when it is not 200: the not-found page's 404. */
+  status?: number;
   encoding: LiveEncoding;
   limit: number;
   /** The SHA-256 of the built file, which the live body must match before it is measured. */
@@ -53,6 +55,10 @@ const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).dig
 
 /** The path a built page is served at (`html_handling: drop-trailing-slash`). */
 const sitePath = (file: string): string => encodeURI(`/${file.replace(/\.html$/, "").replace(/(^|\/)index$/, "")}`);
+
+/** The built not-found page, and a path no page has: the not-found handler answers it with that page and a 404. */
+const NOT_FOUND_FILE = "404.html";
+export const NOT_FOUND_PROBE = "/carry-journal-live-size-missing-page";
 
 /**
  * The pages to check: every HTML file in the built site at `siteDir`, each at both encodings, with the limit the root
@@ -114,7 +120,12 @@ export function liveTargets(pkg: unknown, siteDir: string): { targets: LiveTarge
       if (known) known.limit = Math.min(known.limit, max);
       else {
         const hash = sha256(readFileSync(join(siteDir, file)));
-        targets.set(key, { path: sitePath(file), encoding, limit: max, sha256: hash });
+        targets.set(
+          key,
+          file === NOT_FOUND_FILE
+            ? { path: NOT_FOUND_PROBE, status: 404, encoding, limit: max, sha256: hash }
+            : { path: sitePath(file), encoding, limit: max, sha256: hash },
+        );
       }
     }
   }
@@ -174,7 +185,8 @@ async function checkTarget(target: LiveTarget, origin: string, fetch: RawFetch):
   } catch (error) {
     return failed(target, `request failed: ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (reply.status !== 200) return { stale: `HTTP ${reply.status}, expected 200` };
+  const expected = target.status ?? 200;
+  if (reply.status !== expected) return { stale: `HTTP ${reply.status}, expected ${expected}` };
   const measured = `${where(target)}: ${reply.bytes} B, limit ${limit} B`;
   const wrongEncoding =
     reply.contentEncoding !== undefined && reply.contentEncoding !== encoding

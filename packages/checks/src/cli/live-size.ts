@@ -23,4 +23,5 @@ if (!result.ok) {
     `live size: FAIL: a page on ${ORIGIN} is over its size budget, uncompressed, not the deployed build, did not load, or has no size row (lines above)`,
   );
 }
-process.exit(result.ok ? 0 : 1);
+// Set the code and let Node exit on its own, so every verdict line reaches a backed-up pipe first.
+process.exitCode = result.ok ? 0 : 1;

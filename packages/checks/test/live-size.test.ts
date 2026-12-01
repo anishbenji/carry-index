@@ -15,6 +15,7 @@ import {
   LIVE_REQUEST_TIMEOUT_MS,
   LIVE_RETRY_DELAY_MS,
   liveTargets,
+  NOT_FOUND_PROBE,
   rawFetch,
 } from "../src/live-size.ts";
 
@@ -205,7 +206,9 @@ describe("liveTargets", () => {
     expect(targets).toHaveLength(rows);
     expect(targets).toContainEqual({ path: "/uhmwpe-backpacks", encoding: "br", limit: 40000, sha256 });
     expect(targets).toContainEqual({ path: "/fabrics/ultra", encoding: "gzip", limit: 14000, sha256 });
-    expect(targets).toContainEqual({ path: "/404", encoding: "br", limit: 14000, sha256 });
+    // The not-found page is measured as readers get it: a missing URL, answered 404 by the not-found handler (ADR-0046).
+    expect(targets).toContainEqual({ path: NOT_FOUND_PROBE, status: 404, encoding: "br", limit: 14000, sha256 });
+    expect(targets.some((t) => t.path === "/404")).toBe(false);
     for (const path of new Set(targets.map((t) => t.path))) {
       expect(
         targets.filter((t) => t.path === path).map((t) => t.encoding),
@@ -266,6 +269,25 @@ describe("evaluateLiveSizes", () => {
     expect(result.lines).toContain(
       "live size: /a gzip: FAIL (not the deployed build after 90 s: HTTP 404, expected 200), limit 14000 B",
     );
+  });
+
+  it("judges the not-found page by its 404 reply, and treats a 200 there as not yet the deployed build", async () => {
+    const notFound = {
+      "size-limit": [
+        { name: "404, gzip", path: "apps/web/dist/client/404.html", gzip: true, limit: "14 kB" },
+        { name: "404, Brotli", path: "apps/web/dist/client/404.html", brotli: true, limit: "14 kB" },
+      ],
+    };
+    const built = site("404.html");
+    const answering = (status: number) =>
+      stub((_url, encoding) => ({ status, contentEncoding: encoding, bytes: 3000, sha256: sha(BUILT) }));
+    const missing = answering(404);
+    const passed = await evaluateLiveSizes(notFound, built, ORIGIN, missing.fetch, () => {}, fakeClock());
+    expect(passed.ok).toBe(true);
+    expect(missing.asked).toEqual([`${ORIGIN}${NOT_FOUND_PROBE} gzip`, `${ORIGIN}${NOT_FOUND_PROBE} br`]);
+    const failed = await evaluateLiveSizes(notFound, built, ORIGIN, answering(200).fetch, () => {}, fakeClock());
+    expect(failed.ok).toBe(false);
+    expect(failed.lines.join("\n")).toContain("HTTP 200, expected 404");
   });
 
   it("asks again until the edge serves the deployed build, then judges that reply", async () => {
