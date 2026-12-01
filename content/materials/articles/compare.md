@@ -146,7 +146,7 @@ Quieter than a laminate, and easier to repair than ULTRA, ULA says [^34][^44]. P
 
 ### X-Pac and ECOPAK
 
-A waterproof fabric that holds its shape, at a modest price: on 23 Oct 2026 Extremtextil had VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. In exchange: crinkle, stiffness, permanent creases, and a glued laminate that can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
+Both fabrics are waterproof, hold their shape and are modestly priced. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. In exchange: crinkle, stiffness, permanent creases, and a glued laminate that can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
 
 ### ULTRA
 

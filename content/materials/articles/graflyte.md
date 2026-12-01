@@ -44,7 +44,7 @@ ALUULA's heavier fabric for reinforcements is Durlyte, 115 to 220 g/m² [^16]. D
 
 ## The missing numbers {#numbers}
 
-ALUULA's outdoor page gives no Graflyte test figure with a named method [^21]. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
+On 23 Oct 2026, ALUULA's outdoor page gave no Graflyte test figures with a named method [^21]. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
 
 What's out there instead:
 
@@ -61,9 +61,10 @@ Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think
 - **Arc'teryx Alpha SL 30:** VA body with V trim, 444 g on its product page [^2]. Gear Patrol suggests it for minimalist EDC and travel as well as climbing [^18].
 - **Gossamer Gear:** Mirage 40 (V52), Elixir 20 and Murmur 36, plus pockets and a ditty bag [^13][^19].
 - **Lost Ponies:** bonded, unsewn pouches in V-78, plus cubes and roll-tops in Graflyte of an unstated grade. These are the nearest thing to Graflyte EDC organisers [^14][^19].
-- **Nashville Pack:** made-to-order packs [^20]. ALUULA also names PAAGO WORKS' Rush 11R SP [^21].
+- **Nashville Pack:** made-to-order packs [^20].
+- **PAAGO WORKS:** on 23 Oct 2026, ALUULA listed the Rush 11R SP as a pack made with Graflyte [^21].
 
-Graflyte reached ultralight hiking first, but it's no longer only there.
+Graflyte first appeared in ultralight hiking packs. It's now also in climbing packs, duffels and organisers.
 
 ## Living with it {#living}
 

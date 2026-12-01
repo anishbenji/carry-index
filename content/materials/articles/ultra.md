@@ -40,7 +40,7 @@ TX is the X fabric with a fourth layer added inside:
 
 Challenge's description of each TX style is the same: the technical properties of the X version, "plus a ripstop backing for improved durability and stitch-holding". Each TX lists exactly the same tear and abrasion figures as its X [^3]. So TX isn't stronger on the spec sheet. It's heavier, it holds stitches better, and the inside of the bag is fabric instead of bare film.
 
-Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily, and Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker forum posts)* [^11]. ULA also lists its 400TX differently from Challenge: a white taffeta backing, 244 g/m² and 148+ / 162+ lb tear [^12]. That may be an earlier or custom build.
+Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily, and Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker forum posts)* [^11]. On 23 Oct 2026, ULA listed its 400TX with a white taffeta backing, 244 g/m² and 148+ / 162+ lb tear. Those figures differ from Challenge's [^12].
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 
