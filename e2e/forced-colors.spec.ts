@@ -133,24 +133,40 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
       [".chart .ax", "stroke"],
       [".chart .ray", "stroke"],
       [".chart .grid", "stroke"],
+      [".chart .leader", "stroke"],
       [".chart .lbl", "fill"],
       [".chart .tick", "fill"],
       [".chart .ray-l", "fill"],
+      [".chart .axis", "fill"],
       [".chart .vbar.c-structured", "stroke"],
       [".chart .vbar.c-ultralight", "stroke"],
       [".chart .dot.c-structured", "fill"],
       [".chart .dot.c-ultralight", "fill"],
       [".chart .dot.c-packable", "stroke"],
     ];
+    // Text reads at 4.5:1 (WCAG 1.4.3); graphical marks at 3:1 (1.4.11).
+    const text = new Set([".chart .lbl", ".chart .tick", ".chart .ray-l", ".chart .axis"]);
     for (const [selector, property] of painted) {
-      const mark = page.locator(selector).first();
-      // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
-      if (selector.includes(".vbar")) expect(await style(mark, "fill"), `${theme}: ${selector} fill`).toBe("none");
-      // An element's own opacity fades its stroke or fill too, so the colour is measured as painted over the page.
-      const [r, g, b] = channels(await style(mark, property));
-      const alpha = Number.parseFloat(await style(mark, "opacity"));
-      const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
-      expect(contrast(colour, canvas), `${theme}: ${selector} ${property}`).toBeGreaterThanOrEqual(3);
+      // Every match, not the first: a secondary build's dot (`dot-2`) is drawn fainter than its model's first.
+      const marks = await page.locator(selector).evaluateAll(
+        (els, name) =>
+          els.map((el) => {
+            const s = getComputedStyle(el);
+            return { paint: s.getPropertyValue(name), fill: s.fill, opacity: s.opacity };
+          }),
+        property,
+      );
+      expect(marks.length, `${theme}: ${selector} drawn`).toBeGreaterThan(0);
+      for (const [i, mark] of marks.entries()) {
+        // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
+        if (selector.includes(".vbar")) expect(mark.fill, `${theme}: ${selector} #${i} fill`).toBe("none");
+        // An element's own opacity fades its stroke or fill too, so the colour is measured as painted over the page.
+        const [r, g, b] = channels(mark.paint);
+        const colour = over(`rgba(${r}, ${g}, ${b}, ${Number.parseFloat(mark.opacity)})`, canvas);
+        expect(contrast(colour, canvas), `${theme}: ${selector} #${i} ${property}`).toBeGreaterThanOrEqual(
+          text.has(selector) ? 4.5 : 3,
+        );
+      }
     }
     for (const c of ["structured", "ultralight"]) {
       const swatch = await style(page.locator(`.lg.c-${c}`), "background-color", "::before");
@@ -162,10 +178,16 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
   }
 });
 
-/** The colour of the solid inset ring drawn by a control's box shadow, or null when it has none. */
-async function insetRing(target: Locator): Promise<string | null> {
+/** The colours of a control's two-band inset ring (the 1.5 px edge band, then the 3 px one), or null when it has none. */
+async function insetBands(target: Locator): Promise<{ edge: string; inner: string } | null> {
   const shadow = await style(target, "box-shadow");
-  return /^(rgba?\([^)]+\)) 0px 0px 0px 3px inset$/.exec(shadow)?.[1] ?? null;
+  const bands = /^(rgba?\([^)]+\)) 0px 0px 0px 1\.5px inset, (rgba?\([^)]+\)) 0px 0px 0px 3px inset$/.exec(shadow);
+  return bands ? { edge: bands[1] as string, inner: bands[2] as string } : null;
+}
+
+/** The colour of the 3 px band of a control's inset ring, the one in the theme's text colour, or null. */
+async function insetRing(target: Locator): Promise<string | null> {
+  return (await insetBands(target))?.inner ?? null;
 }
 
 /** What a system colour keyword resolves to under the emulated contrast theme. */
@@ -211,6 +233,14 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
       expect(ring, `${theme}: ${what} ring`).toBe(await systemColour(page, keyword));
       expect(ring, `${theme}: ${what} ring is not Highlight`).not.toBe(await systemColour(page, "Highlight"));
       expect(await insetRing(off), `${theme}: ${what} unchosen has no ring`).toBeNull();
+      // The edge band is HighlightText, which the theme pairs with Highlight, so the ring shows on the fill even where
+      // the text colour is close to Highlight.
+      const highlightText = await systemColour(page, "HighlightText");
+      expect((await insetBands(on))?.edge, `${theme}: ${what} edge band`).toBe(highlightText);
+      expect(
+        contrast(highlightText, await systemColour(page, "Highlight")),
+        `${theme}: ${what} edge band on Highlight`,
+      ).toBeGreaterThanOrEqual(3);
       // Playwright cannot set a contrast theme's palette, so the chosen control's Highlight fill and border are
       // replaced here by what they would resolve to in a theme where Highlight equals the page or button colour.
       for (const match of ["Canvas", "ButtonFace"]) {

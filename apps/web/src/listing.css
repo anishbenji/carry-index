@@ -1117,8 +1117,9 @@ ul.refs {
   font-variant-numeric: tabular-nums;
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A pressed toggle and a checked
-   pill take the theme's highlight (one rule each: a browser without :has() drops only the second), and an inset ring
-   in the theme's text colour, which still marks them where the highlight matches the page or button colour. The line
+   pill take the theme's highlight (one rule each: a browser without :has() drops only the second) and an inset ring of
+   two bands: HighlightText at the edge, which the theme pairs with Highlight so it always shows on the fill, and the
+   theme's text colour inside it, which still marks them where the highlight matches the page or button colour. The line
    drawings keep a white tile, uninverted. The chart and its legend take the theme's text and page colours, so the site
    theme cannot paint dark marks on a dark theme; the classes still differ by shape. The range bars, faint fills
    elsewhere, are full-strength outlines under the dots. */
@@ -1128,14 +1129,18 @@ ul.refs {
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
-    box-shadow: inset 0 0 0 3px ButtonText;
+    box-shadow:
+      inset 0 0 0 1.5px HighlightText,
+      inset 0 0 0 3px ButtonText;
   }
   .pill:has(input:checked) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
-    box-shadow: inset 0 0 0 3px CanvasText;
+    box-shadow:
+      inset 0 0 0 1.5px HighlightText,
+      inset 0 0 0 3px CanvasText;
   }
   /* forced-color-adjust is inherited, so the focus ring inside these would keep the site's orange: use the theme's. */
   .control-group button[aria-pressed="true"]:focus-visible,
@@ -1158,7 +1163,9 @@ ul.refs {
     --signal: CanvasText;
     --packable: CanvasText;
   }
-  .chart .ray {
+  /* The rays, and the leaders tying a moved label to its dot, in the text colour; the grid stays subdued. */
+  .chart .ray,
+  .chart .leader {
     stroke: CanvasText;
   }
   /* The attribute outweighs the per-class fills above. */
