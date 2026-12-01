@@ -22,7 +22,7 @@ const source = { name: "Example Reviews", title: "Example review", url: "https:/
 const claim = {
   text: "Light for its size.",
   buildNote: "Also from the nylon build",
-  sources: [source],
+  sources: [{ ...source, version: "nylon version" }],
 };
 const build = {
   slug: "example-pack-30l",

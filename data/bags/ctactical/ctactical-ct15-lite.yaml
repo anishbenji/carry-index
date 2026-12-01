@@ -236,6 +236,7 @@ claims:
   status: approved
   source_notes:
   - source: ctactical-ct15-plus-ultra200x
+    version: CT15 Plus - ULTRA200X
     about: CT15 Plus - ULTRA200X; one owner review on the page, undated
   wording_note: New on 13 Nov 2026. Not on the old page.
 - id: ct15l-pro-6
@@ -258,6 +259,7 @@ claims:
   status: approved
   source_notes:
   - source: pk-shiu-video-ctactical-ct15-lite-waxed-canvas
+    version: waxed canvas version
     about: CT15 Lite in waxed canvas (same 2026 design, different fabric); a first-look packing video filmed indoors; no sponsor or gift statement
   evidence:
     status: supported
@@ -286,6 +288,7 @@ claims:
   status: approved
   source_notes:
   - source: pk-shiu-video-ctactical-ct15-lite-waxed-canvas
+    version: waxed canvas version
     about: CT15 Lite in waxed canvas (same 2026 design, different fabric); a first-look packing video filmed indoors; no sponsor or gift statement
   evidence:
     status: supported

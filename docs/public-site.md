@@ -80,7 +80,8 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    included), read the maker's or a retailer's own page (`basis: page`, source kind `maker-page` or `retailer`);
    otherwise the price and its source are withheld and reported, and the section's price range leaves it out. Per model:
    the build class, the site's own drawings (`permission: own`, file on disk), the approved For, Against and
-   good-to-know lines (text, the note on which build the reviews covered, sources) and approved maker statements; the
+   good-to-know lines (text, the note on which build the reviews covered, sources, each source with the version of the
+   bag it covered when not the listed build, from the line's `source_notes[].version`) and approved maker statements; the
    section's date, revision, scope line and price range per currency; the makers of
    exported models, and the review and launch-coverage sources an exported line cites, each with its `kind` from
    `data/sources.yaml`. Derived in the pipeline: grams per litre, each listed build's rank by weight and by grams
@@ -90,7 +91,9 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    model's sourcing line. Never read: `migration`, `legacy`,
    wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
    owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
-   statement must cover (`applies_to`) every build its model exports, or the export stops.
+   statement must cover (`applies_to`) every build its model exports, or the export stops. A line with a build note
+   (`from_build`) must name a `version` on at least one of its source notes, and a `version` must be on a note for one
+   of the line's own sources, or the export stops.
    The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
    mine, we, us, our, ours, typographic apostrophes read as plain ones) or opening on a subject-less acquisition
    ("Owned since…", "Picked one up…") is left out whole, unless it is one of `EDITORIAL_SENTENCES` in
@@ -149,7 +152,9 @@ fabric family notes) is in `src/pages.tsx`.
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
   retailers' pages, makers' own pages, other sources; maker and retailer pages are never listed as reviews), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
-  model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
+  model and `src/measures.tsx` the measurement spans. A For, Against or good-to-know line ends with its sources'
+  links, comma-separated; a source that covered another version of the bag is followed by that version, outside its
+  link ("JB Outside (first EDX)"), and only that source. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
   A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,

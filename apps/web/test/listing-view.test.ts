@@ -19,7 +19,6 @@ import {
   isoFromDate,
   joinAnd,
   madeInLinkName,
-  otherVersions,
   priceSourceLinkName,
   productLinkName,
   referenceName,
@@ -27,6 +26,7 @@ import {
   sourceCreditName,
   sourceLinkName,
   sourcePageNumbers,
+  sourceVersion,
   usedBy,
 } from "../src/listing-view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -141,10 +141,9 @@ describe("support lines", () => {
     }
   });
 
-  it("tags a line taken from another version with a short note, and any other line with nothing", () => {
-    expect(otherVersions({ buildNote: "Also from a review of the X build" })).toBe(" (other versions)");
-    expect(otherVersions({ buildNote: null })).toBe("");
-    expect(otherVersions({ buildNote: "" })).toBe("");
+  it("tags a source that covered another version with that version, and any other source with nothing", () => {
+    expect(sourceVersion({ version: "first EDX" })).toBe(" (first EDX)");
+    expect(sourceVersion({ version: null })).toBe("");
   });
 
   it("joins names with commas and a last 'and'", () => {

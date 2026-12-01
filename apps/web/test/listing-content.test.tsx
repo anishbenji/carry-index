@@ -208,7 +208,7 @@ describe("a multi-build card", () => {
         "Maker says",
       ]);
       expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([
-        "Carries well when full.Example Reviews, Sample Video (YouTube) (other versions)",
+        "Carries well when full.Example Reviews, Sample Video (YouTube) (Heavy version)",
         "Opens wide.Example Forum",
       ]);
       expect(texts(c?.querySelectorAll(".pc.against li") ?? [])).toEqual([
@@ -235,12 +235,24 @@ describe("a multi-build card", () => {
       expect(c?.textContent).not.toMatch(/Based on two synthetic reviews/);
       expect(c?.textContent).not.toContain("Also from a review of the Heavy build");
       expect(texts(c?.querySelectorAll(".pc .sup") ?? [])).toEqual([
-        "Example Reviews, Sample Video (YouTube) (other versions)",
+        "Example Reviews, Sample Video (YouTube) (Heavy version)",
         "Example Forum",
         "Example Reviews",
         "Sample Video (YouTube)",
       ]);
       expect(c?.textContent).not.toMatch(/\b(?:one|two|three|four) (?:reviews?|reviewers)\b/);
+    });
+  });
+
+  it("names another version after the source that covered it only, never a blanket '(other versions)' (voice review)", () => {
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      expect(c?.textContent).not.toContain("other versions");
+      const line = c?.querySelector(".pc.for li .sup");
+      // The version follows its own source's link, outside it; the other source has none.
+      expect(texts(line?.querySelectorAll("a") ?? [])).toEqual(["Example Reviews", "Sample Video (YouTube)"]);
+      expect(line?.lastChild?.textContent).toBe(" (Heavy version)");
+      expect(line?.textContent?.indexOf("Example Reviews (")).toBe(-1);
     });
   });
 

@@ -322,10 +322,13 @@ claims:
   status: approved
   source_notes:
   - source: better-trail-aer-travel-pack-4-review
+    version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L
   - source: stranded-variable-review-aer-travel-pack-4-35l
+    version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L
   - source: pack-hacker-travel-pack-4-28l
+    version: 28L X-Pac VX-42 version
     about: 28L in X-Pac VX-42, not Ultra (updated 2026-10-19)
   - source: everyday-carry-and-tech-video-aer-travel-pack-4-ultra-28l
     about: same build; about two months of use; no sample, sponsor or affiliate statement
@@ -353,8 +356,10 @@ claims:
   status: approved
   source_notes:
   - source: better-trail-aer-travel-pack-4-review
+    version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L
   - source: stranded-variable-review-aer-travel-pack-4-35l
+    version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L; bag sent by Aer before release, no payment, no affiliate links
   replaces: tp4-pro-3
   wording_note: 'Split from pro-3. Better Trail''s 25 lb carry was on the 35L Cordura; no Ultra 28L load test exists. 17 Nov 2026: support widened with Stranded Variable (research/reviews-2026-11-17/merged/tp4.json point 1); was ''one review''. Stranded Variable (35L in 1680D Cordura) carried 21 lb on a two-hour walk and says the load lifters and sternum strap ''help distribute weight extremely well''. Reworded the same day from ''Load lifters and framesheet kept a 25 lb (11 kg) load comfortable.'' to ''Load lifters and comfortable straps help keep a heavy load comfortable.''. Anish wrote this wording on 17 Nov 2026 (''Load lifters, comfortable straps help keep a heavy load comfortable.''; ''and'' added for grammar). Better Trail''s review, opened again through WebFetch the same day, credits the load lifters and ''generously padded shoulder straps'' with upwards of 25 pounds; the 25 lb figure and the framesheet are no longer in the line.'
@@ -375,6 +380,7 @@ claims:
   - source: visionswell-aer-travel-pack-4-ultra
     about: same build; hands-on with packing demo (page also shows 2026-11-05)
   - source: nomads-nation-aer-travel-pack-4-28l-vs-35l-review
+    version: 28L and 35L 1680D Cordura versions
     about: 28L and 35L in 1680D Cordura, not Ultra; affiliate links, and the author runs his own bag brand
   other_builds:
   - source: nomads-nation-aer-travel-pack-4-28l-vs-35l-review
@@ -402,8 +408,10 @@ claims:
   - source: the-modern-xplorer-aer-travel-pack-4-ultra-review
     about: same build; ten-day trip report
   - source: nomads-nation-aer-travel-pack-4-28l-vs-35l-review
+    version: 28L and 35L 1680D Cordura versions
     about: 28L and 35L in 1680D Cordura, not Ultra; affiliate links, and the author runs his own bag brand
   - source: desy-cheng-video-aer-travel-pack-4-honest-review
+    version: 28L and 35L, fabric not named
     about: 28L and 35L, fabric not stated; bags sent by Aer, not paid, affiliate links
   replaces: tp4-con-2
   wording_note: 'No source ties this to a stiff shell or says stiffness protects contents. Keeps the Modern Xplorer finding only. 17 Nov 2026: support widened with Nomads Nation, Desy Cheng (research/reviews-2026-11-17/merged/tp4.json point 6); was ''one review''. Nomads Nation (28L Cordura) says it ''does not feel overly spacious once everything is loaded in''; Desy Cheng (28L, fabric not stated) found it ''crammed to its max'' with a larger loadout. Build label ''Also from a 28L 1680D Cordura review and one that doesn''t name its fabric'' added because the new sources cover other builds.'
@@ -436,10 +444,13 @@ claims:
   - source: everyday-carry-and-tech-video-aer-travel-pack-4-ultra-28l
     about: same build; about two months of use; no sample, sponsor or affiliate statement
   - source: nomads-nation-aer-travel-pack-4-28l-vs-35l-review
+    version: 28L and 35L 1680D Cordura versions
     about: 28L and 35L in 1680D Cordura, not Ultra; affiliate links, and the author runs his own bag brand
   - source: pack-hacker-travel-pack-4-28l
+    version: 28L X-Pac VX-42 version
     about: 28L in X-Pac VX-42, not Ultra; affiliate links, sample status not stated
   - source: stranded-variable-review-aer-travel-pack-4-35l
+    version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L; bag sent by Aer before release, no payment, no affiliate links
   evidence:
     status: supported
@@ -473,8 +484,10 @@ claims:
   - source: the-modern-xplorer-aer-travel-pack-4-ultra-review
     about: same build; ten-day trip; the author bought it himself
   - source: better-trail-aer-travel-pack-4-review
+    version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L; week-long trip; affiliate links
   - source: desy-cheng-video-aer-travel-pack-4-honest-review
+    version: 28L and 35L, fabric not named
     about: 28L and 35L, fabric not stated; bags sent by Aer, not paid, affiliate links
   evidence:
     status: supported
@@ -563,6 +576,7 @@ claims:
   - source: george-defined-video-aer-travel-pack-4
     about: same build (shows the 28L and 35L, both in Ultra); bags sent by Aer, affiliate links
   - source: stranded-variable-review-aer-travel-pack-4-35l
+    version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L; bag sent by Aer before release, no payment, no affiliate links
   evidence:
     status: supported
@@ -593,6 +607,7 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-28l
+    version: 28L X-Pac VX-42 version
     about: 28L in X-Pac VX-42, not Ultra; affiliate links, sample status not stated
   - source: the-modern-xplorer-aer-travel-pack-4-ultra-review
     about: same build; ten-day trip; the author bought it himself

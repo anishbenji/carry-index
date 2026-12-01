@@ -103,14 +103,22 @@ const publicBuild = bagSchema.extend({
 });
 
 /**
+ * A claim's cited page, with the version of the bag it covered when that is not the listed build ("first EDX",
+ * "Cordura ballistic nylon version"); null when it covered the listed build. The card shows it after that source only.
+ */
+const claimSource = sourceRef.extend({ version: label.nullable() });
+
+/**
  * An approved for, against or good-to-know line: its text, the builds note and its sources. How many reviews agree is
- * kept in data/ and never exported (site audit 0.16).
+ * kept in data/ and never exported (site audit 0.16). The pipeline stops on a line with a build note and no source
+ * version, so the card never drops that the line comes from another version; that rule is not a refinement here, as
+ * the deploy gate refuses any callback check in a public schema (`schema-rewrite`).
  */
 const claim = z.strictObject({
   text,
   /** Which build the reviews covered, when not the listed one ("Also from a review of the X-Pac X50 build"). */
   buildNote: label.nullable(),
-  sources: z.array(sourceRef).min(1).max(20),
+  sources: z.array(claimSource).min(1).max(20),
 });
 
 const publicModel = z.strictObject({
@@ -184,5 +192,6 @@ export type PublicModel = PublicCatalogue["models"][number];
 export type PublicBuild = PublicModel["builds"][number];
 export type PublicClaim = PublicModel["claims"]["for"][number];
 export type PublicSection = PublicCatalogue["section"];
-export type SourceRef = PublicClaim["sources"][number];
+export type SourceRef = PublicModel["makerSays"][number]["sources"][number];
+export type ClaimSourceRef = PublicClaim["sources"][number];
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];

@@ -300,8 +300,10 @@ claims:
   - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
     about: same build; about three months of use; bag supplied by Aer
   - source: john-scott-video-aer-city-pack-pro-2-review
+    version: Cordura ballistic nylon version
     about: 1680D Cordura ballistic nylon build, not Ultra; two months of daily use; bag sent by Aer, no payment
   - source: gearbywomen-video-aer-city-pack-pro-2-24l-review
+    version: Cordura ballistic nylon version
     about: Cordura ballistic nylon build, not Ultra; channel purchase links, says some products are sent free by brands
   other_builds:
   - source: pack-hacker-city-pack-pro-2
@@ -328,6 +330,7 @@ claims:
   - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
     about: same build; about three months of use; bag supplied by Aer
   - source: the-z-standard-video-aer-city-pack-pro-2
+    version: fabric not named
     about: City Pack Pro 2 24L, fabric not stated (weight given matches the nylon build); owner who bought it himself
   other_builds:
   - source: t3-i-tested-5-of-the-best-high-end-edc-backpack
@@ -458,8 +461,10 @@ claims:
   status: approved
   source_notes:
   - source: aidil-azeman-video-aer-city-pack-pro-2-x-pac-24l
+    version: X-Pac version
     about: X-Pac build, not Ultra; owner's first impressions after carrying it about twice
   - source: t3-i-tested-5-of-the-best-high-end-edc-backpack
+    version: EcoPak version
     about: EcoPak build, not Ultra; short group test; Aer offered to send the bag, affiliate links; quotes confirmed through WebFetch only
   evidence:
     status: supported
@@ -489,8 +494,10 @@ claims:
   status: approved
   source_notes:
   - source: the-z-standard-video-aer-city-pack-pro-2
+    version: fabric not named
     about: City Pack Pro 2 24L, fabric not stated (weight given matches the nylon build); owner who bought it himself
   - source: pack-hacker-city-pack-pro-2
+    version: Cordura ballistic nylon version
     about: 1680D CORDURA ballistic nylon build, not Ultra; affiliate links, sample status not stated
   evidence:
     status: supported

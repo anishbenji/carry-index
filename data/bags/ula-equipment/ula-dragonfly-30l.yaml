@@ -519,6 +519,7 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-dragonfly
+    version: 2022 X-Pac X50 version
     about: 30L Dragonfly in X50 X-Pac, earlier generation (not Ultra); 32 oz bottle fits, travel tripod fits, a regular tripod needs the compression straps
   - source: the-mountainborn-video-ula-dragonfly-ultra-30
     about: same build (30L Ultra Dragonfly, ULTRA 400TX); a couple of months of use; bought with his own money
@@ -672,6 +673,7 @@ claims:
   status: approved
   source_notes:
   - source: carryology-ula-ultra-dragonfly-review
+    version: earlier ULTRA 800 version
     about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric); also steers very light packers elsewhere
   replaces: dfly-con-3
   wording_note: 'Split out after review: only Carryology, on an earlier build, says this.'
@@ -703,6 +705,7 @@ claims:
   - source: nomads-nation-ula-dragonfly-pass-thru-review
     about: same build (30L Dragonfly Pass Thru, ULTRA 400TX); a couple of weeks of use; price links, and the site runs its own bag brand
   - source: carryology-ula-ultra-dragonfly-review
+    version: earlier ULTRA 800 version
     about: earlier ULTRA 800 build of the 30L Ultra Dragonfly; affiliate links
   evidence:
     status: supported

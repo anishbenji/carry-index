@@ -96,6 +96,8 @@ const modelFile = z.object({
         kind: z.enum(["pro", "con", "note"]),
         support: z.string().min(1),
         from_build: z.object({ label: z.string().min(1).optional() }).optional(),
+        /** Per source, which build it covered; only `version`, the short label the card shows, is exported. */
+        source_notes: z.array(z.object({ source: idSchema, version: z.string().min(1).optional() })).optional(),
       }),
     )
     .optional(),
@@ -561,17 +563,35 @@ function modelOf(
   for (const line of data.claims ?? []) {
     if (line.status !== "approved") continue;
     const where = `${path}: claim ${line.id}`;
-    const sources = [...new Set(line.sources)].map((id) => ctx.ref(id, where));
+    const ids = [...new Set(line.sources)];
+    const sources = ids.map((id) => ctx.ref(id, where));
     const text = ctx.text(line.text, path, `claims[${line.id}].text`);
     // The support count stays in data/ (site audit 0.16: pages never count the evidence), but a line whose support
     // speaks of the owner's own bag is still left out whole.
     const support = ctx.text(line.support, path, `claims[${line.id}].support`);
     if (text === null || support === null) continue;
     for (const source of sources) ctx.cited.set(source.url, source);
+    // A source's version is shown after that source on the card; a note's other text stays in data/.
+    const versions = new Map<string, string>();
+    for (const [i, note] of (line.source_notes ?? []).entries()) {
+      if (note.version === undefined) continue;
+      if (!ids.includes(note.source)) {
+        throw new InputError(
+          `${where}: source_notes[${i}] names a version but its source is not one of the line's sources`,
+        );
+      }
+      const version = ctx.text(note.version, path, `claims[${line.id}].source_notes[${i}].version`);
+      if (version) versions.set(note.source, version);
+    }
+    const buildNote = ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`);
+    // The card shows a line's other versions only on its sources, so a build note with none named would be lost.
+    if (buildNote !== null && versions.size === 0) {
+      throw new InputError(`${where}: from_build is set but no source note names a version`);
+    }
     const claim: PublicClaim = {
       text,
-      buildNote: ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`),
-      sources: sources.map(publicRef),
+      buildNote,
+      sources: sources.map((source, i) => ({ ...publicRef(source), version: versions.get(ids[i] ?? "") ?? null })),
     };
     group[line.kind].push(claim);
   }

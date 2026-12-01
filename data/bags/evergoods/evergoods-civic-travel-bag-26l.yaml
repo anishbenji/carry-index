@@ -339,14 +339,18 @@ claims:
   status: approved
   source_notes:
   - source: evergoods-civic-travel-bag-26l
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   - source: pack-hacker-civic-travel-bag-26l-ctb26
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, sample status not stated
   - source: rushfaster-reviews-io-evergoods-ctb26
+    version: earlier version
     about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: mukama-evergoods-civic-travel-bag-26-l-ultra
     about: same build; one verified customer review on a retailer's page
   - source: danny-packs-video-evergoods-ctb26-revisited
+    version: X-Pac version
     about: X-Pac build (Carryology Phoenix 2 collaboration), same design; affiliate links, no sample statement
   replaces: ctb26-pro-1
   wording_note: 'One 420D owner, not a repeated line. Yoke, stash and security detail unsupported; second owner''s point split to -b. 17 Nov 2026: support widened with Pack Hacker, Rushfaster, Mukama, Danny Packs (research/reviews-2026-11-17/merged/ctb26.json points 0, 1); was ''one owner review''. Pack Hacker (420D nylon), a Rushfaster owner (earlier build) and a Mukama owner (ULTRA) all confirm lots of pockets and good organisation. Danny Packs (X-Pac build) says the front pocket adds space ''without eating into the main compartment''. Build label changed from ''From reviews of the 420D nylon build'' to ''Also from reviews of the 420D nylon, X-Pac and earlier builds'' to fit the wider sources. Reworded the same day from ''Plenty of pockets, with some left spare.'' to ''Plenty of well-organised pockets, none eating into each other or the main compartment.''. Anish asked on 17 Nov 2026 for his two pocket lines to be one. No single source states the whole line: Pack Hacker, a Rushfaster owner
@@ -394,10 +398,13 @@ claims:
   - source: evergoods-civic-travel-bag-ultra
     about: same build; an owner review on the ULTRA page, read 13 Nov 2026
   - source: nomads-nation-evergoods-ctb26-review
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
   - source: danny-packs-video-evergoods-ctb26-revisited
+    version: X-Pac version
     about: X-Pac build (Carryology Phoenix 2 collaboration), same design; affiliate links, no sample statement
   - source: ryan-bowman-video-evergoods-ctb26-full-review
+    version: 2023 nylon version
     about: 2023 nylon build, not ULTRA; about three weeks of use, no affiliate links or sample statement
   replaces: ctb26-pro-2
   wording_note: 'Re-sourced on 13 Nov 2026 to an owner review of the ULTRA build, at Anish''s call. 17 Nov 2026: support widened with Nomads Nation, Danny Packs, Ryan Bowman (research/reviews-2026-11-17/merged/ctb26.json point 2); was ''one owner review''. Nomads Nation (420D), Danny Packs (X-Pac) and Ryan Bowman (2023 nylon) all praise the bottle pockets. Build label ''Also from reviews of the nylon and X-Pac builds'' added because the new sources cover other builds.'
@@ -428,6 +435,7 @@ claims:
   status: approved
   source_notes:
   - source: evergoods-civic-travel-bag-26l
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-pro-3
   wording_note: One 420D owner. Cross-shopping half names other brands (Tom Bihn, GoRuck, GR2) and is dropped.
@@ -453,6 +461,7 @@ claims:
   status: approved
   source_notes:
   - source: evergoods-civic-travel-bag-26l
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-con-2
   wording_note: Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. 'Hot days' not in sources. Pack Hacker disagrees.
@@ -473,6 +482,7 @@ claims:
   - source: evergoods-civic-travel-bag-ultra
     about: same build; maker specs plus 7 owner reviews dated 2026-09 to 2026-11
   - source: nomads-nation-evergoods-ctb26-review
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
   other_builds:
   - source: evergoods-civic-travel-bag-26l
@@ -501,6 +511,7 @@ claims:
   - source: evergoods-civic-travel-bag-ultra
     about: same build; an owner review on the ULTRA page, read 13 Nov 2026
   - source: nomads-nation-evergoods-ctb26-review
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
   my_note: note-ctb26-back-panel
   wording_note: 'New on 13 Nov 2026, added at Anish''s call. Not on the old page. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 6); was ''one owner review''. Nomads Nation (420D) says a small share of users feel the curved back panel press into the lower back. A Mukama ULTRA owner found the back pad more comfortable than expected. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds.'
@@ -530,10 +541,12 @@ claims:
   status: approved
   source_notes:
   - source: rushfaster-reviews-io-evergoods-ctb26
+    version: earlier version
     about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: mukama-evergoods-civic-travel-bag-26-l-ultra
     about: same build; one verified customer review on a retailer's page
   - source: nomads-nation-evergoods-ctb26-review
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
   evidence:
     status: supported
@@ -563,8 +576,10 @@ claims:
   status: approved
   source_notes:
   - source: rushfaster-reviews-io-evergoods-ctb26
+    version: earlier version
     about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: danny-packs-video-evergoods-ctb26-revisited
+    version: X-Pac version
     about: X-Pac build (Carryology Phoenix 2 collaboration), same design; affiliate links, no sample statement
   evidence:
     status: supported

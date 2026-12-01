@@ -633,6 +633,11 @@
               "about": {
                 "type": "string",
                 "description": "'same build' or which other build the source covers."
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Set when the source covers another build: a short label for it, taken from 'about' ('first EDX', 'Cordura ballistic nylon version'). The card shows it after this source. A line with from_build names it on at least one source."
               }
             }
           }

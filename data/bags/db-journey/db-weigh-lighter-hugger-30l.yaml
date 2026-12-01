@@ -338,10 +338,13 @@ claims:
   status: approved
   source_notes:
   - source: dream-big-travel-far-db-hugger-backpack-review
+    version: standard polyester version
     about: standard polyester Db Hugger 30L (Black Out); date is last-updated
   - source: toms-lode-video-db-the-hugger-backpack-review
+    version: standard polyester version
     about: current standard polyester Hugger 30L, not the Weigh Lighter build; one week of use; he bought it himself
   - source: stoked-for-travel-p-9462
+    version: 2021 standard version
     about: older standard Hugger 30L (2021), not the Weigh Lighter build; affiliate links, sample status not stated
   replaces: wlh30-con-2
   wording_note: 'Split. Sternum strap rests on one review; Stoked For Travel also notes no bottle pouch. Db''s page lists neither. 17 Nov 2026: support widened with Toms Lode, Stoked For Travel (research/reviews-2026-11-17/merged/wlh30.json points 0, 1); was ''one review''. Toms Lode (current standard Hugger 30L) misses both a bottle holder and a middle strap; Stoked For Travel (2021) says the Hugger lacks a side bottle pouch.'
@@ -368,12 +371,16 @@ claims:
   status: approved
   source_notes:
   - source: dream-big-travel-far-db-hugger-backpack-review
+    version: standard polyester version
     about: standard polyester Hugger 30L, not the Weigh Lighter build; affiliate links, sample status not stated
   - source: stoked-for-travel-p-9462
+    version: 2021 standard version
     about: older standard Hugger 30L (2021), not the Weigh Lighter build; affiliate links, sample status not stated
   - source: pack-hacker-the-hugger-30l
+    version: 2019 standard version
     about: older-generation standard Hugger 30L (2019), not the Weigh Lighter build; a short usage note; affiliate links
   - source: verkkokauppa-db-hugger-backpack-30-l
+    version: standard version
     about: current standard Hugger 30L, not the Weigh Lighter build; customer reviews on a retailer's page, mostly in Finnish
   evidence:
     status: supported
@@ -405,12 +412,16 @@ claims:
   status: approved
   source_notes:
   - source: worn-wound-hands-on-d-b-journey-hugger-30l-backpack
+    version: standard polyester version
     about: standard polyester Hugger 30L, not the Weigh Lighter build; a few months of use; no disclosure, the author chose the bag himself
   - source: stoked-for-travel-p-9462
+    version: 2021 standard version
     about: older standard Hugger 30L (2021), not the Weigh Lighter build; affiliate links, sample status not stated
   - source: toms-lode-video-db-the-hugger-backpack-review
+    version: standard polyester version
     about: current standard polyester Hugger 30L, not the Weigh Lighter build; one week of use; he bought it himself
   - source: joris-van-der-kamp-video-db-journey-hugger-30l
+    version: standard polyester version
     about: current standard polyester Hugger 30L, not the Weigh Lighter build; two months of use; no sponsor statement
   evidence:
     status: supported

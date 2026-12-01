@@ -119,12 +119,15 @@ const MODELS: PublicModel[] = [
         {
           text: "Carries well when full.",
           buildNote: "Also from a review of the Heavy build",
-          sources: [SOURCE_A, SOURCE_B],
+          sources: [
+            { ...SOURCE_A, version: null },
+            { ...SOURCE_B, version: "Heavy version" },
+          ],
         },
-        { text: "Opens wide.", buildNote: null, sources: [SOURCE_C] },
+        { text: "Opens wide.", buildNote: null, sources: [{ ...SOURCE_C, version: null }] },
       ],
-      against: [{ text: "The side pocket is shallow.", buildNote: null, sources: [SOURCE_A] }],
-      notes: [{ text: "Sold in two colours.", buildNote: null, sources: [SOURCE_B] }],
+      against: [{ text: "The side pocket is shallow.", buildNote: null, sources: [{ ...SOURCE_A, version: null }] }],
+      notes: [{ text: "Sold in two colours.", buildNote: null, sources: [{ ...SOURCE_B, version: null }] }],
     },
     makerSays: [
       {

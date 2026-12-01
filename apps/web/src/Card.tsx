@@ -1,4 +1,4 @@
-import type { PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { Drawing, DrawingSet } from "./drawings.ts";
@@ -16,12 +16,12 @@ import {
   groupSources,
   hostOf,
   madeInLinkName,
-  otherVersions,
   priceSourceLinkName,
   productLinkName,
   sourceCreditName,
   sourceLinkName,
   sourcePageNumbers,
+  sourceVersion,
 } from "./listing-view.ts";
 import { Length, Litres, PerLitre, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
@@ -70,13 +70,30 @@ const pane = (multi: boolean, index: number): string | undefined => (multi ? Str
 
 /**
  * A line's sources, each publisher named once: a publisher cited for one page is the link, one cited for several is
- * followed by a numbered link to each. `pages` numbers the card's pages whose publisher alone does not tell them apart.
+ * followed by a numbered link to each. A claim's source that covered another version is followed by that version,
+ * outside the link. `pages` numbers the card's pages whose publisher alone does not tell them apart.
  */
-function Sources(props: { sources: readonly SourceRef[]; subject: string; pages: ReadonlyMap<string, number> }) {
+function Sources(props: {
+  sources: readonly (SourceRef | ClaimSourceRef)[];
+  subject: string;
+  pages: ReadonlyMap<string, number>;
+}) {
   const name = (publisher: string, url: string) => {
     const page = props.pages.get(url);
     const link = sourceLinkName({ name: publisher }, props.subject);
     return page === undefined ? link : `${link}, source ${page}`;
+  };
+  const byUrl = () => {
+    const map = new Map<string, SourceRef | ClaimSourceRef>();
+    for (const source of props.sources) {
+      const prev = map.get(source.url);
+      if (!prev || ("version" in source && source.version !== null)) map.set(source.url, source);
+    }
+    return map;
+  };
+  const version = (url: string) => {
+    const source = byUrl().get(url);
+    return source && "version" in source ? sourceVersion(source) : "";
   };
   // A group's links read in the order of their numbers, whatever order this line cites the pages in.
   const groups = () =>
@@ -92,9 +109,12 @@ function Sources(props: { sources: readonly SourceRef[]; subject: string; pages:
           <Show
             when={group.urls.length > 1}
             fallback={
-              <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
-                {group.name}
-              </ExtLink>
+              <>
+                <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
+                  {group.name}
+                </ExtLink>
+                {version(group.urls[0] as string)}
+              </>
             }
           >
             {group.name} ({group.urls.length} pages)
@@ -105,6 +125,7 @@ function Sources(props: { sources: readonly SourceRef[]; subject: string; pages:
                   <ExtLink href={url} name={name(group.name, url)} numbered>
                     {props.pages.get(url)}
                   </ExtLink>
+                  {version(url)}
                 </>
               )}
             </For>
@@ -125,7 +146,6 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
             {claim.text}
             <span class="sup">
               <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
-              {otherVersions(claim)}
             </span>
           </li>
         )}

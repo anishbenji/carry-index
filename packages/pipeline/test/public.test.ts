@@ -272,6 +272,9 @@ claims:
   source_notes:
   - source: example-review
     about: CJ-CANARY-source-note
+  - source: example-video
+    about: CJ-CANARY-source-note-nylon
+    version: nylon version
   evidence:
     note: CJ-CANARY-evidence
   wording_note: CJ-CANARY-wording-note
@@ -385,11 +388,17 @@ describe("publicExportFrom: a model and its builds", () => {
             text: "Light for its size.",
             buildNote: "Also from a review of the nylon build",
             sources: [
-              { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
+              {
+                name: "Example Reviews",
+                title: "Example Pack 30L review",
+                url: "https://reviews.example/pack-30",
+                version: null,
+              },
               {
                 name: "Example Channel",
                 title: "Example Pack 30L, two weeks in",
                 url: "https://video.example/watch-1",
+                version: "nylon version",
               },
             ],
           },
@@ -399,7 +408,12 @@ describe("publicExportFrom: a model and its builds", () => {
             text: "The front pocket is shallow.",
             buildNote: null,
             sources: [
-              { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
+              {
+                name: "Example Reviews",
+                title: "Example Pack 30L review",
+                url: "https://reviews.example/pack-30",
+                version: null,
+              },
             ],
           },
         ],
@@ -407,7 +421,14 @@ describe("publicExportFrom: a model and its builds", () => {
           {
             text: "A 16-inch laptop fits.",
             buildNote: null,
-            sources: [{ name: "Example Maker", title: null, url: "https://maker.example/products/pack-30l-light" }],
+            sources: [
+              {
+                name: "Example Maker",
+                title: null,
+                url: "https://maker.example/products/pack-30l-light",
+                version: null,
+              },
+            ],
           },
         ],
       },
@@ -545,6 +566,15 @@ describe("publicExportFrom: a model and its builds", () => {
     });
   });
 
+  it("names a source's version from the line's note on that source, on that source only", () => {
+    const [model] = exported().models;
+    expect(model?.claims.for[0]?.sources.map((s) => [s.name, s.version])).toEqual([
+      ["Example Reviews", null],
+      ["Example Channel", "nylon version"],
+    ]);
+    expect(model?.claims.for[0]?.buildNote).toBe("Also from a review of the nylon build");
+  });
+
   it("passes the strict public schema", () => {
     const catalogue = exported();
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
@@ -575,6 +605,19 @@ describe("publicExportFrom: a model and its builds", () => {
 
 describe("publicExportFrom: malformed input stops the build, naming the file and field", () => {
   it.each([
+    [
+      "a line from another build whose sources name no version",
+      MODEL.replace("    version: nylon version\n", ""),
+      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version$/,
+    ],
+    [
+      "a version on a note for a source the line does not cite",
+      MODEL.replace(
+        "  - source: example-video\n    about: CJ-CANARY-source-note-nylon",
+        "  - source: unused-review\n    about: x",
+      ),
+      /model-0\.yaml.*example-pro-1.*source_notes\[1\].*not one of the line's sources/,
+    ],
     [
       "a dimension in part millimetres",
       MODEL.replace("h: 45.7", "h: 45.75"),
@@ -750,7 +793,12 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
     const catalogue = exported();
     const claims = catalogue.models.flatMap((m) => [...m.claims.for, ...m.claims.against, ...m.claims.notes]);
     expect(claims.length).toBeGreaterThan(0);
-    for (const claim of claims) expect(new Set(Object.keys(claim))).toEqual(new Set(["text", "buildNote", "sources"]));
+    for (const claim of claims) {
+      expect(new Set(Object.keys(claim))).toEqual(new Set(["text", "buildNote", "sources"]));
+      for (const source of claim.sources) {
+        expect(new Set(Object.keys(source))).toEqual(new Set(["name", "title", "url", "version"]));
+      }
+    }
     expect(JSON.stringify(catalogue)).not.toMatch(/two reviews|one owner review/);
   });
 

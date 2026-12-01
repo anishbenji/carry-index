@@ -51,7 +51,9 @@ const build: PublicBuild = {
   ],
 };
 
-const claim = { text: "Light for its size.", buildNote: null, sources: [source] };
+// A claim's source also says which version of the bag it covered, when not the listed one (null when it is).
+const claimSource = { ...source, version: null };
+const claim = { text: "Light for its size.", buildNote: null, sources: [claimSource] };
 
 const model: PublicModel = {
   slug: "example-pack-30l",
@@ -176,7 +178,16 @@ describe("publicCatalogueSchema", () => {
       ["a claim with no source", { claims: { ...model.claims, for: [{ ...claim, sources: [] }] } }],
       [
         "a claim source over http",
-        { claims: { ...model.claims, for: [{ ...claim, sources: [{ ...source, url: "http://x.example" }] }] } },
+        { claims: { ...model.claims, for: [{ ...claim, sources: [{ ...claimSource, url: "http://x.example" }] }] } },
+      ],
+      ["a claim source with no version key", { claims: { ...model.claims, for: [{ ...claim, sources: [source] }] } }],
+      [
+        "a claim source with an empty version",
+        { claims: { ...model.claims, for: [{ ...claim, sources: [{ ...claimSource, version: "" }] }] } },
+      ],
+      [
+        "a maker statement source with a version",
+        { makerSays: [{ text: "x", sources: [{ ...source, version: "first version" }] }] },
       ],
       ["a claim with an unknown key", { claims: { ...model.claims, for: [{ ...claim, wordingNote: "x" }] } }],
       ["a claim group outside the three", { claims: { ...model.claims, held: [] } }],
@@ -185,6 +196,18 @@ describe("publicCatalogueSchema", () => {
       ["an unknown key", { photos: [] }],
     ])("rejects %s", (_name, patch) => {
       expect(parse(withModel(patch)).success).toBe(false);
+    });
+
+    it("accepts a claim from another build with the version named on the sources that cover it", () => {
+      const other = { ...claimSource, name: "Example Channel", url: "https://video.example.com/watch-1" };
+      const mixed = {
+        ...claim,
+        buildNote: "Also from a video review of the nylon build",
+        sources: [claimSource, { ...other, version: "nylon version" }],
+      };
+      const value = withModel({ claims: { ...model.claims, for: [mixed] } });
+      expect(parse(value).success).toBe(true);
+      expect(publicCatalogueSchema.parse(value).models[0]?.claims.for[0]?.sources[1]?.version).toBe("nylon version");
     });
   });
 
