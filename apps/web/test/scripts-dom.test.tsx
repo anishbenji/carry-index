@@ -259,7 +259,8 @@ describe("listing DOM island", () => {
 
     expect([...maker.options].map((o) => o.value)).toEqual(["", "Alpha", "Beta"]);
     expect([...fabric.options].map((o) => o.value)).toEqual(["", "UHMWPE", "X-Pac"]);
-    expect(status.textContent).toBe("Showing 3 of 3 builds, lightest first.");
+    // Mounting announces nothing: the page is as it was (A-9).
+    expect(status.textContent).toBe("");
 
     // Sort heaviest first.
     sort.value = "weight-desc";

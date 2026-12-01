@@ -1,0 +1,151 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+/**
+ * Table semantics and screen-reader checks from the 30 Nov site audit (A-4 to A-12, A-15 to A-18), on the built site
+ * in every project: sort buttons and `aria-sort` before and after the island loads, the status lines, captions naming
+ * the scroll regions, row and group headers, and scroll boxes that are tab stops only while they scroll.
+ */
+
+const LISTING = "/uhmwpe-backpacks";
+const COMPARE = "/fabrics/compare";
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
+const READY = "[data-controls='listing'][data-ready]";
+
+/** Each `aria-sort` in the comparison table's head, by sort key. */
+const sortStates = (page: import("@playwright/test").Page) =>
+  page
+    .locator("#table thead th[aria-sort]")
+    .evaluateAll((ths) => ths.map((th) => [th.getAttribute("data-sort-key"), th.getAttribute("aria-sort")]));
+
+test("the comparison table's sort buttons are there before the island loads, and a keyboard sort is said in the table's own status", async ({
+  page,
+}) => {
+  const requested: string[] = [];
+  page.on("request", (request) => requested.push(new URL(request.url()).pathname));
+  await page.goto(LISTING, { waitUntil: "load" });
+  const table = page.locator("#table table");
+  const model = table.getByRole("button", { name: "Model", exact: true });
+  await expect(model).toBeVisible();
+  // Every sortable column is a button in the HTML; its plain-text twin, for a page without scripts, is hidden.
+  const sortable = await table.locator("th[data-sort-key]").count();
+  await expect(table.locator("th[data-sort-key] button.sort-btn:visible")).toHaveCount(sortable);
+  await expect(table.locator(".sort-txt:visible")).toHaveCount(0);
+  expect(await sortStates(page)).toEqual([["weight", "ascending"]]);
+  expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);
+
+  await model.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#table [data-table-status]")).toHaveText("Sorted by Model, ascending.");
+  expect(await sortStates(page)).toEqual([["name", "ascending"]]);
+  await expect(page.locator("[data-listing-status]")).toHaveText("");
+  const names = await table
+    .locator("tbody th[scope='row']")
+    .evaluateAll((ths) => ths.map((th) => th.getAttribute("data-sort-value") ?? ""));
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+
+  const results = await new AxeBuilder({ page }).include("#table").withTags(AXE_TAGS).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+});
+
+test("loading the island says nothing; choosing a sort does", async ({ page }) => {
+  await page.goto(LISTING, { waitUntil: "load" });
+  const sort = page.locator("[data-sort-select]");
+  await sort.focus();
+  await expect(page.locator(READY).first()).toBeAttached();
+  await expect(page.locator("[data-listing-status]")).toHaveText("");
+  await sort.selectOption("weight-desc");
+  await expect(page.locator("[data-listing-status]")).toContainText("heaviest first.");
+  await expect(page.locator("#table [data-table-status]")).toHaveText("");
+});
+
+test("the comparison table is a region named by its caption, with one short row header per row and a Class column", async ({
+  page,
+}) => {
+  await page.goto(LISTING);
+  const region = page.getByRole("region", { name: "UHMWPE backpacks side by side" });
+  await expect(region).toHaveCount(1);
+  const rows = page.locator("#table tbody tr");
+  const count = await rows.count();
+  expect(count).toBeGreaterThan(0);
+  // The row header holds the model link alone; maker, origin and source are in the Maker cell.
+  await expect(page.locator("#table tbody th[scope='row'] a")).toHaveCount(count);
+  await expect(page.locator("#table tbody th[scope='row'] .sub")).toHaveCount(0);
+  const heads = await page
+    .locator("#table thead th")
+    .evaluateAll((ths) => ths.map((th) => (th.querySelector(".sort-txt") ?? th).textContent?.trim()));
+  expect(heads.slice(0, 3)).toEqual(["Model", "Maker", "Class"]);
+});
+
+test("each fabric comparison table is named by its caption, with row headers and group headers", async ({ page }) => {
+  await page.goto(COMPARE);
+  const captions = await page.locator("table > caption").allTextContents();
+  expect(captions.map((c) => c.trim())).toEqual(["Weight", "Tear", "Abrasion", "Waterproofing", "The full table"]);
+  for (const caption of captions) {
+    await expect(page.getByRole("region", { name: caption.trim(), exact: true })).toHaveCount(1);
+  }
+  expect(await page.locator("th[scope='rowgroup']").count()).toBeGreaterThan(0);
+  const rows = await page.locator("tbody tr:not(:has(th[scope='rowgroup']))").count();
+  await expect(page.locator("tbody th[scope='row']")).toHaveCount(rows);
+  const results = await new AxeBuilder({ page }).include("main").withTags(AXE_TAGS).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+});
+
+test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
+  for (const path of [LISTING, COMPARE]) {
+    await page.goto(path, { waitUntil: "load" });
+    // The controls script checks each box once it runs, and again on a resize.
+    await expect
+      .poll(() =>
+        page
+          .locator(".table-scroll, .table-wrap, .chart-wrap")
+          .evaluateAll((boxes) =>
+            boxes.filter((box) => box.hasAttribute("tabindex") !== box.scrollWidth > box.clientWidth),
+          )
+          .then((wrong) => wrong.length),
+      )
+      .toBe(0);
+  }
+});
+
+test("a card's build switch says the chosen build's price and weight, and its heading carries the maker", async ({
+  page,
+}) => {
+  await page.goto(LISTING, { waitUntil: "load" });
+  const card = page.locator("ol.cards > li:has(.bsw)").first();
+  const radio = card.locator(".bsw input").nth(1);
+  const name = ((await card.locator(".bsw label").nth(1).textContent()) ?? "").trim();
+  await radio.focus();
+  await page.keyboard.press("Space");
+  await expect(radio).toBeChecked();
+  const weight = ((await card.locator(`.bp[data-bp="2"] [data-unit="g"]`).first().textContent()) ?? "").trim();
+  await expect(card.locator("[data-bsw-status]")).toContainText(`${name}: `);
+  await expect(card.locator("[data-bsw-status]")).toContainText(`${weight}.`);
+
+  const brand = ((await card.locator("h3 .brand").textContent()) ?? "").trim();
+  expect(brand.length).toBeGreaterThan(0);
+  await expect(card.getByRole("heading", { level: 3 })).toContainText(brand);
+  await expect(card.locator(".vsw")).toContainText("of the");
+});
+
+test("outbound links carry the same mark on the listing, the sources page and the fabric notes", async ({ page }) => {
+  for (const path of [LISTING, "/sources", COMPARE]) {
+    await page.goto(path);
+    const marks = await page
+      .locator("main a[href^='https:']")
+      .evaluateAll((links) => links.map((a) => getComputedStyle(a, "::after").content));
+    expect(marks.length, path).toBeGreaterThan(0);
+    expect(new Set(marks), path).toEqual(new Set(['"↗" / ""']));
+  }
+});
+
+test.describe("without scripts", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the table's headers are plain text, not buttons that do nothing", async ({ page }) => {
+    await page.goto(LISTING);
+    await expect(page.locator("#table th button:visible")).toHaveCount(0);
+    await expect(page.locator("#table .sort-txt").first()).toBeVisible();
+    await expect(page.locator("#table th[aria-sort='ascending'] .sort-txt")).toHaveText("Weight");
+  });
+});

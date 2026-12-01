@@ -73,6 +73,37 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
 }
 
 /**
+ * Says a card's chosen build in its status line under the build switch, when the switch changes the price, maker link
+ * and spec grid around it: "<build>: <price>, <weight>." (the price left out when the build has none), in the units
+ * shown.
+ */
+export function sayBuild(input: HTMLInputElement): void {
+  const card = input.closest(".card");
+  const status = card?.querySelector("[data-bsw-status]");
+  if (!card || !status) return;
+  const pane = (sel: string) => card.querySelector(`${sel}[data-bp="${input.value}"]`);
+  const words = [
+    pane(".buy")?.querySelector(".price")?.textContent,
+    pane(".bp")?.querySelector('[data-unit="g"]')?.textContent,
+  ].filter((w): w is string => !!w);
+  status.textContent = `${input.closest("label")?.textContent?.trim()}: ${words.join(", ")}.`;
+}
+
+/** The scroll boxes `syncScrollBoxes` keeps in or out of the tab order. */
+const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
+
+/**
+ * Takes each scroll box (the tables' and the chart's) out of the tab order while its content fits, and puts it back
+ * once it scrolls, so a keyboard stops only where there is something to scroll.
+ */
+export function syncScrollBoxes(doc: Document): void {
+  for (const box of doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)) {
+    if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+    else box.removeAttribute("tabindex");
+  }
+}
+
+/**
  * Synchronises the theme button's label (`[data-theme-label]`), button `aria-pressed` and `<select>` values with the
  * active theme and units.
  */
@@ -276,6 +307,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   doc.addEventListener("change", (event) => {
     const target = event.target;
+    if (target instanceof HTMLInputElement && target.closest(".bsw")) sayBuild(target);
     if (!(target instanceof HTMLSelectElement)) return;
     if (target.hasAttribute("data-theme-select")) {
       setTheme(parseTheme(target.value));
@@ -283,6 +315,17 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
       setUnits(parseUnits(target.value));
     }
   });
+
+  // A box's size follows the window, and its content's the units and the font: check again whenever either resizes.
+  syncScrollBoxes(doc);
+  const Resize = view?.ResizeObserver;
+  if (Resize) {
+    const observer = new Resize(() => syncScrollBoxes(doc));
+    for (const box of doc.querySelectorAll(SCROLL_BOXES)) {
+      observer.observe(box);
+      if (box.firstElementChild) observer.observe(box.firstElementChild);
+    }
+  }
 
   view?.addEventListener("pageshow", (event) => {
     if ((event as PageTransitionEvent).persisted) syncFromStorage();

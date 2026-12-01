@@ -38,7 +38,8 @@ describe("the listing island on the v29 listing", () => {
     const { root, doc } = mountListing();
     initListing(doc);
     const status = root.querySelector("[data-listing-status]");
-    expect(status?.textContent).toBe("Showing 2 of 2 packs, lightest first.");
+    // Mounting announces nothing: the page is as it was (A-9).
+    expect(status?.textContent).toBe("");
 
     const maker = root.querySelector<HTMLSelectElement>("[data-filter-maker]");
     if (!maker) throw new Error("no maker filter");
@@ -88,7 +89,8 @@ describe("the listing island on the v29 listing", () => {
     expect([...(button?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent)).toEqual(["g/L", "L/lb"]);
     button?.click();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
-    expect(root.querySelector("[data-listing-status]")?.textContent).toBe("Sorted by weight per volume, ascending.");
+    // The table's own status line says it, not the filter bar's (A-9).
+    expect(root.querySelector("[data-table-status]")?.textContent).toBe("Sorted by weight per volume, ascending.");
   });
 });
 
@@ -145,7 +147,13 @@ describe("units on the v29 pages", () => {
     expect(label?.querySelector(".u-m")?.textContent).toBe("Grams / litre");
     expect(label?.querySelector(".u-i")?.textContent).toBe("Litres / pound");
     const head = root.querySelector('#table th[data-sort-key="gpl"]');
-    expect([...(head?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent)).toEqual(["g/L", "L/lb"]);
+    // Once in its sort button and once in its plain text for a page without scripts.
+    expect([...(head?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent)).toEqual([
+      "g/L",
+      "L/lb",
+      "g/L",
+      "L/lb",
+    ]);
     const chart = root.querySelector("#map svg");
     expect(chart?.querySelectorAll("text.tick.u-i").length).toBeGreaterThan(0);
     expect(chart?.querySelector("text.ray-l .u-i, text.ray-l.u-i")).not.toBeNull();

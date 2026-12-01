@@ -6,8 +6,10 @@ sup {
   font-size: 0.7em;
   line-height: 0;
 }
+/* A wider target for a one-digit link (beyond WCAG 2.5.8's inline exception). A min-width as well would not fit the
+   ULTRA note's 14 kB budget. */
 sup a {
-  padding: 0 0.1em;
+  padding: 0 0.2em;
 }
 /* The sheet nav: the fabric notes' own pages, one quiet row under the header, one scrolling line on a phone. */
 .sheet-nav,

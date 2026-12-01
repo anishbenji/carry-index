@@ -372,7 +372,9 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
   await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 builds, lightest first.");
+  // The island marks the controls ready and announces nothing on mounting: the page is as it was (A-9).
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
+  await expect(page.locator("[data-listing-status]")).toHaveText("");
   expect(requested).toContain(`/assets/${fixture.listingAsset}`);
 
   // Sort cards heaviest first and verify DOM order matches visual order.
@@ -425,7 +427,7 @@ test("controls are keyboard operable, respect reduced motion, fit 320 px, and pa
   await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   // The listing island loads on first interaction.
   await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-listing-status]")).toContainText("Showing 4 of 4");
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 
   // Reduced motion disables control button transitions.
   const transitionDuration = await page

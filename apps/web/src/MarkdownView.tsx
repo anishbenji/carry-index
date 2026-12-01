@@ -1,27 +1,46 @@
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
-import type { Block, Figure, Inline } from "./markdown.ts";
+import type { Block, Figure, Inline, TableGroup } from "./markdown.ts";
 import { inlineText } from "./markdown.ts";
 
 /**
  * Renders the tree `parseMarkdown` makes. Every value goes through Solid's escaping (text and attributes), and
- * `parseMarkdown` has already refused any link that is not `https:` or relative on the same origin. A table sits in a
- * focusable, labelled region so a keyboard can scroll it on a narrow screen; its label is the heading above it. A
- * block quote is a note (the mock's boxed asides), not a quotation. A figure is an `<img>` of a file the site serves
- * (never inlined: the page budget), sized so it shifts nothing as it loads, with its caption; a row of figures sits in
- * one `.figs` box.
+ * `parseMarkdown` has already refused any link that is not `https:` or relative on the same origin (the shared
+ * stylesheet marks an outbound one, as on every page). A table's caption is the heading above it (hidden: the heading shows it), so
+ * every table needs a heading of its own. The table sits in a focusable region named by that caption, so a keyboard
+ * can scroll it on a narrow screen (the controls script takes it out of the tab order while it does not scroll). Its
+ * first column holds row headers, and each group row heads its own `<tbody>`. A block quote is a note (the mock's
+ * boxed asides), not a quotation. A figure is an `<img>` of a file the site serves (never inlined: the page budget),
+ * sized so it shifts nothing as it loads, with its caption; a row of figures sits in one `.figs` box.
  */
 export function Markdown(props: { blocks: readonly Block[] }) {
-  let heading = "";
+  let heading: string | undefined;
   let tables = 0;
   const labelled = props.blocks.map((block) => {
     if (block.kind === "heading") heading = inlineText(block.content);
-    return { block, label: block.kind === "table" ? `${heading} table ${++tables}` : "" };
+    if (block.kind !== "table") return { block, caption: "", id: "" };
+    if (heading === undefined) throw new Error("markdown: a table needs a heading of its own above it, to name it");
+    const caption = heading;
+    heading = undefined;
+    return { block, caption, id: `tcap-${++tables}` };
   });
-  return <For each={labelled}>{(item) => <MarkdownBlock block={item.block} label={item.label} />}</For>;
+  return (
+    <For each={labelled}>{(item) => <MarkdownBlock block={item.block} caption={item.caption} id={item.id} />}</For>
+  );
 }
 
-function MarkdownBlock(props: { block: Block; label: string }): JSX.Element {
+/** A table's rows split at its group rows: the rows before the first group (if any), then each group's. */
+function sections(rows: readonly Inline[][][], groups: readonly TableGroup[] = []) {
+  const starts = [0, ...groups.map((group) => group.before)];
+  return starts
+    .map((start, i) => ({
+      group: i === 0 ? undefined : groups[i - 1],
+      rows: rows.slice(start, starts[i + 1] ?? rows.length),
+    }))
+    .filter((section) => section.group !== undefined || section.rows.length > 0);
+}
+
+function MarkdownBlock(props: { block: Block; caption: string; id: string }): JSX.Element {
   const block = props.block;
   switch (block.kind) {
     case "paragraph":
@@ -50,9 +69,11 @@ function MarkdownBlock(props: { block: Block; label: string }): JSX.Element {
     }
     case "table":
       return (
-        // Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page.
-        <section class="table-wrap" aria-label={props.label} tabindex="0">
+        <section class="table-wrap" tabindex="0" aria-labelledby={props.id}>
           <table>
+            <caption id={props.id} class="sr-only">
+              {props.caption}
+            </caption>
             <thead>
               <tr>
                 <For each={block.head}>
@@ -64,21 +85,38 @@ function MarkdownBlock(props: { block: Block; label: string }): JSX.Element {
                 </For>
               </tr>
             </thead>
-            <tbody>
-              <For each={block.rows}>
-                {(row) => (
-                  <tr>
-                    <For each={row}>
-                      {(cell, index) => (
-                        <td class={block.align[index()] === "right" ? "num" : undefined}>
-                          <InlineContent content={cell} />
-                        </td>
-                      )}
-                    </For>
-                  </tr>
-                )}
-              </For>
-            </tbody>
+            <For each={sections(block.rows, block.groups)}>
+              {(section) => (
+                <tbody>
+                  {section.group && (
+                    <tr>
+                      <th scope="rowgroup" colspan={block.head.length}>
+                        <InlineContent content={section.group.content} />
+                      </th>
+                    </tr>
+                  )}
+                  <For each={section.rows}>
+                    {(row) => (
+                      <tr>
+                        <For each={row}>
+                          {(cell, index) => {
+                            const num = block.align[index()] === "right" ? "num" : undefined;
+                            const content = <InlineContent content={cell} />;
+                            return index() === 0 ? (
+                              <th scope="row" class={num}>
+                                {content}
+                              </th>
+                            ) : (
+                              <td class={num}>{content}</td>
+                            );
+                          }}
+                        </For>
+                      </tr>
+                    )}
+                  </For>
+                </tbody>
+              )}
+            </For>
           </table>
         </section>
       );

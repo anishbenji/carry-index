@@ -398,7 +398,7 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
     // Focusing the listing controls loads the island, which adds the table's sort buttons further on. Wait for it
     // to mount before tabbing on, so the walk does not outrun the import and pass the headers before they exist.
     if (await page.evaluate(() => document.activeElement?.closest("[data-controls='listing']") != null)) {
-      await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+      await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
     }
     expected = await focusables();
   }
@@ -514,7 +514,7 @@ test("the listing island loads only after interaction, and only on the listing",
   await page.waitForTimeout(500);
   expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);
   await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
 });
 

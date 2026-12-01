@@ -4,9 +4,10 @@
  *
  * Blocks: ATX headings (`#` to `######`, with an optional `{#id}` anchor), paragraphs (lines joined with a space),
  * `-` lists and `1.` lists (one line per item, lazy continuation lines joined), pipe tables (a header row, an
- * alignment row, then rows with as many cells) and block quotes (`> ` lines, one paragraph). Inline: links, code
- * spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]`, adjacent ones grouped) and backslash escapes of
- * ASCII punctuation. Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
+ * alignment row, then rows with as many cells; a row whose first cell is all bold and whose other cells are empty, such
+ * as `| **X-Pac** | | |`, heads the rows under it, up to the next such row) and block quotes (`> ` lines, one
+ * paragraph). Inline: links, code spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]`, adjacent ones
+ * grouped) and backslash escapes of ASCII punctuation. Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
  * HTML, images, thematic breaks, nested quotes, `*` and `+` lists) throws, so the build stops instead of shipping a
  * construct shown wrongly. A message names the line and the kind of problem, and a rejected token only by its length,
  * never the text itself (35 r12, P1): the build log is public. Parsing a line is linear in its length (35 r12, P2).
@@ -31,9 +32,22 @@ export type Block =
   | { kind: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; id?: string; content: Inline[] }
   | { kind: "paragraph"; content: Inline[] }
   | { kind: "list"; ordered: boolean; start: number; items: Inline[][] }
-  | { kind: "table"; align: ("left" | "right")[]; head: Inline[][]; rows: Inline[][][] }
+  | {
+      kind: "table";
+      align: ("left" | "right")[];
+      head: Inline[][];
+      rows: Inline[][][];
+      /** The group rows, if any: each heads the rows from `rows[before]` up to the next group's. */
+      groups?: TableGroup[];
+    }
   | { kind: "quote"; content: Inline[] }
   | { kind: "figures"; items: Figure[] };
+
+/** A table's group row: its heading, and the index in `rows` of the first row under it. */
+export interface TableGroup {
+  before: number;
+  content: Inline[];
+}
 
 /** One figure from a `!figure` line. */
 export interface Figure {
@@ -128,9 +142,14 @@ export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = [];
   /** A block's text, by the line it starts on (a list item's, a table row's, a paragraph's or a quote's first). */
   type Text = { text: string; line: number };
+  /** A table's group row: its heading, the line it is on, and the index of the first row under it. */
+  type Group = TableGroup & { line: number };
+  const noRowsUnder = (group: Group) => new Error(`markdown line ${group.line}: a group row has no rows under it`);
   let paragraph: Text[] = [];
   let list: { ordered: boolean; start: number; items: Text[] } | undefined;
-  let table: { align: ("left" | "right")[]; head: string[]; headLine: number; rows: Text[][] } | undefined;
+  let table:
+    | { align: ("left" | "right")[]; head: string[]; headLine: number; rows: Text[][]; groups: Group[] }
+    | undefined;
   let quote: Text[] = [];
   let figures: Figure[] = [];
   const joined = (parts: Text[]): Inline[] => inlineAt(parts.map((part) => part.text).join(" "), parts[0]?.line ?? 0);
@@ -142,12 +161,15 @@ export function parseMarkdown(source: string): Block[] {
       blocks.push({ kind: "list", ordered, start, items: items.map((item) => inlineAt(item.text, item.line)) });
     }
     if (table) {
-      const { align, head, headLine, rows } = table;
+      const { align, head, headLine, rows, groups } = table;
+      const last = groups[groups.length - 1];
+      if (last && last.before === rows.length) throw noRowsUnder(last);
       blocks.push({
         kind: "table",
         align,
         head: head.map((cell) => inlineAt(cell, headLine)),
         rows: rows.map((row) => row.map((cell) => inlineAt(cell.text, cell.line))),
+        ...(groups.length > 0 ? { groups: groups.map(({ before, content }) => ({ before, content })) } : {}),
       });
     }
     if (quote.length > 0) blocks.push({ kind: "quote", content: joined(quote) });
@@ -188,6 +210,13 @@ export function parseMarkdown(source: string): Block[] {
       if (row.length !== table.head.length) {
         throw new Error(`markdown ${where}: table row has ${row.length} cells, expected ${table.head.length}`);
       }
+      const first = row[0] === undefined ? [] : inlineAt(row[0], at);
+      if (first.length === 1 && first[0]?.kind === "strong" && row.slice(1).every((cell) => cell === "")) {
+        const previous = table.groups[table.groups.length - 1];
+        if (previous && previous.before === table.rows.length) throw noRowsUnder(previous);
+        table.groups.push({ before: table.rows.length, content: first[0].content, line: at });
+        continue;
+      }
       table.rows.push(row.map((text) => ({ text, line: at })));
       continue;
     }
@@ -210,7 +239,13 @@ export function parseMarkdown(source: string): Block[] {
       if (align.length !== head.length || align.some((a) => a === null)) {
         throw new Error(`markdown ${where}: a table needs an alignment row with one cell per column`);
       }
-      table = { align: align.map((a) => (a?.[1] === ":" ? "right" : "left")), head, headLine: at, rows: [] };
+      table = {
+        align: align.map((a) => (a?.[1] === ":" ? "right" : "left")),
+        head,
+        headLine: at,
+        rows: [],
+        groups: [],
+      };
       index++;
       continue;
     }

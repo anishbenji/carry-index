@@ -144,7 +144,7 @@ describe("sorting by weight per volume in imperial", () => {
         Number(s.getAttribute("data-v")),
       );
     const head = doc.querySelector<HTMLElement>('#table th[data-sort-key="gpl"]');
-    const status = doc.querySelector("[data-listing-status]");
+    const status = doc.querySelector("[data-table-status]");
 
     applyUnits(doc, "imperial");
     head?.querySelector("button")?.click();

@@ -278,7 +278,7 @@ describe("a multi-build card", () => {
       expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
       const toggle = draw?.querySelector<HTMLInputElement>(".vsw input");
       expect(toggle?.type).toBe("checkbox");
-      expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views");
+      expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views of the Example Pack 30L");
       // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
       expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
       const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
@@ -440,7 +440,9 @@ describe("the listing controls", () => {
 
   it("keeps the table's Price column sortable when every listed price is in one currency", () => {
     withListing((root) => {
-      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      const price = [...root.querySelectorAll("#table thead th")].find(
+        (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
+      );
       expect(price?.getAttribute("data-sort-key")).toBe("price");
     });
   });
@@ -455,9 +457,11 @@ describe("the listing controls", () => {
     try {
       expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
       // The table still shows each price but marks none best or weakest across currencies.
-      expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
+      expect(root.querySelector("#table td.best:nth-child(8), #table td.worst:nth-child(8)")).toBeNull();
       // Nor can the table be sorted by Price: raw amounts in different currencies do not compare.
-      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      const price = [...root.querySelectorAll("#table thead th")].find(
+        (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
+      );
       expect(price).toBeDefined();
       expect(price?.hasAttribute("data-sort-key")).toBe(false);
     } finally {
