@@ -85,12 +85,20 @@ describe("CSP and documentHtml script support", () => {
   });
 });
 
+/** The text between the first `<script>` and the next `</script>`, without a regular expression over HTML. */
+const firstInlineScript = (html: string): string | undefined => {
+  const start = html.indexOf("<script>");
+  if (start < 0) return undefined;
+  const end = html.indexOf("</script>", start);
+  return end < 0 ? undefined : html.slice(start + "<script>".length, end);
+};
+
 // ADR-0015 amendment (2026-11-30): pages with no unit label carry the theme-only boot snippet.
 describe("the two boot snippets", () => {
   const LABEL = '<span data-unit="g" data-v="340">340 g</span>';
   /** Bag pages and the listing render a measurement; the 404 page renders none. */
   const render = (page: StaticPage) => `<main>${page.kind === "notFound" ? "Not found" : LABEL}</main>`;
-  const snippetOf = (html: string) => /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  const snippetOf = firstInlineScript;
   const scriptSrc = (policy: string) => /script-src ([^;]*)/.exec(policy)?.[1]?.split(" ") ?? [];
 
   it("tells pages with unit labels from pages without, by what they render", () => {
@@ -135,11 +143,11 @@ describe("the two boot snippets", () => {
     };
     // No page without unit labels: the theme-only hash would be unused.
     expect(() => assembleSite({ ...base, renderBody: () => `<main>${LABEL}</main>` })).toThrow(
-      new RegExp(`hashes no page uses: ${hash(THEME_BOOT_SCRIPT).replace(/[+/]/g, "\\$&")}`),
+      `hashes no page uses: ${hash(THEME_BOOT_SCRIPT)}`,
     );
     // No page with unit labels: the full snippet's hash would be unused.
     expect(() => assembleSite({ ...base, renderBody: () => "<main>Notes</main>" })).toThrow(
-      new RegExp(`hashes no page uses: ${hash(BOOT_SCRIPT).replace(/[+/]/g, "\\$&")}`),
+      `hashes no page uses: ${hash(BOOT_SCRIPT)}`,
     );
   });
 

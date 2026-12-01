@@ -116,7 +116,12 @@ describe("staticSite", () => {
       "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
       "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
     });
-    const snippet = (html: string) => /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
+    // The page's inline script, found without a regular expression over HTML.
+    const snippet = (html: string): string | undefined => {
+      const start = html.indexOf("<script>");
+      const end = start < 0 ? -1 : html.indexOf("</script>", start);
+      return end < 0 ? undefined : html.slice(start + "<script>".length, end);
+    };
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const counts = { full: 0, theme: 0 };
     for (const [file, html] of pages) {

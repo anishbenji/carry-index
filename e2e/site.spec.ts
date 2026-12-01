@@ -139,7 +139,14 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
       expect(source, "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
     scriptHashes = scriptSources.slice(1);
     // The page's one inline script is allowed by one of them.
-    const inline = [...(await response.text()).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "");
+    // Every inline script in the page, found without a regular expression over HTML.
+    const inline: string[] = [];
+    const body = await response.text();
+    for (let at = body.indexOf("<script>"); at >= 0; at = body.indexOf("<script>", at + 1)) {
+      const end = body.indexOf("</script>", at);
+      if (end < 0) break;
+      inline.push(body.slice(at + "<script>".length, end));
+    }
     expect(inline, path).toHaveLength(1);
     const own = `'sha256-${createHash("sha256")
       .update(inline[0] ?? "", "utf8")
