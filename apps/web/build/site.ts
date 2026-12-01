@@ -159,7 +159,7 @@ export function documentHtml(options: {
     '<meta property="og:locale" content="en_GB">',
     '<meta name="twitter:card" content="summary">',
     '<link rel="icon" href="/favicon.ico" sizes="32x32">',
-    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     options.inlineScript !== undefined ? `<script>${options.inlineScript}</script>` : "",
     options.fontHref !== undefined

@@ -191,6 +191,7 @@ test("the icons are served with their content types and the security headers, an
   await expect(icons.nth(0)).toHaveAttribute("sizes", "32x32");
   await expect(icons.nth(1)).toHaveAttribute("href", "/favicon.svg");
   await expect(icons.nth(1)).toHaveAttribute("type", "image/svg+xml");
+  await expect(icons.nth(1)).toHaveAttribute("sizes", "any");
   await expect(page.locator('head link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
 });
 

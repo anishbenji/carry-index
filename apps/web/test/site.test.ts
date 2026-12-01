@@ -170,7 +170,7 @@ describe("documentHtml", () => {
   it("links the ICO fallback before the SVG favicon, plus the Apple touch icon", () => {
     const html = documentHtml({ title: "t", description: "d", body: "", css: "" });
     const ico = '<link rel="icon" href="/favicon.ico" sizes="32x32">';
-    const svg = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+    const svg = '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">';
     expect(html).toContain(ico);
     expect(html).toContain(svg);
     expect(html.indexOf(ico)).toBeLessThan(html.indexOf(svg));
