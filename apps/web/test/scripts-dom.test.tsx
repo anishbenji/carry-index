@@ -367,14 +367,22 @@ describe("theme changes run no colour transition", () => {
     expect(held()).toBe(false);
   });
 
-  it("does the same when the system theme changes", () => {
+  it("does the same when the system theme changes under Auto, and ignores system changes under a fixed theme", () => {
     const { view, system, held, frame } = framedDoc({});
     expect(view.matchMedia).toHaveBeenCalledWith("(prefers-color-scheme: dark)");
+    // Flush the initial sync hold so the assertion below proves the media-query listener itself triggers it.
+    frame();
+    frame();
+    expect(held()).toBe(false);
     system.dispatchEvent(new Event("change"));
     expect(held()).toBe(true);
     frame();
     frame();
     expect(held()).toBe(false);
+
+    const fixed = framedDoc({ [THEME_KEY]: "light" });
+    fixed.system.dispatchEvent(new Event("change"));
+    expect(fixed.held()).toBe(false);
   });
 
   it("does the same when a page restored from the back-forward cache takes a theme chosen elsewhere", () => {

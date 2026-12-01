@@ -245,6 +245,15 @@ test("a theme change repaints the units switch at once, from the button or the s
   await page.mouse.move(0, 0);
   const fadeOf = () => imperial.evaluate((el) => getComputedStyle(el).transitionDuration);
   await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
+  // Let any setup fades from clicking Imperial or moving the pointer finish before counting theme fades.
+  await page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await Promise.all(
+      [...document.querySelectorAll(".seg, .seg *")].flatMap((el) =>
+        el.getAnimations().map((a) => a.finished.catch(() => {})),
+      ),
+    );
+  });
   // Every fade the browser starts on the switch is counted.
   await page.evaluate(() => {
     const w = window as Window & { cjFades?: number };

@@ -121,8 +121,10 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
       }),
     );
   };
-  // Under Auto the system changes the theme, with no call to setTheme.
-  view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", holdTransitions);
+  // Under Auto the system changes the theme, with no call to setTheme; fixed Light/Dark ignores system changes.
+  view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (parseTheme(root.dataset.theme) === "system") holdTransitions();
+  });
 
   const syncFromStorage = (): void => {
     const theme = storage ? readTheme(storage) : parseTheme(root.dataset.theme);
