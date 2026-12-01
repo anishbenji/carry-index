@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { cspPolicy, inlineHashes } from "../apps/web/build/csp.ts";
-import { BOOT_SCRIPT } from "../apps/web/src/scripts/boot.ts";
+import { bootScript } from "../apps/web/src/scripts/boot.ts";
 import { THEME_KEY, UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
@@ -54,7 +54,7 @@ const PREFS_CONTROLS_HTML = `
   </div>`;
 
 function buildListingFixture(css: string, controlsAsset: string): string {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Fixture Listing · Carry Journal</title><script>${BOOT_SCRIPT}</script><style>${css}</style><script type="module" src="/assets/${controlsAsset}"></script></head><body>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Fixture Listing · Carry Journal</title><script>${bootScript(`/assets/${controlsAsset}`)}</script><style>${css}</style></head><body>
   <header class="site"><a class="home" href="/fixture-listing">Carry Journal</a>${PREFS_CONTROLS_HTML}</header>
   <main id="main">
     <h1>Backpacks</h1>
@@ -130,7 +130,7 @@ function buildListingFixture(css: string, controlsAsset: string): string {
 }
 
 function buildContentFixture(css: string, controlsAsset: string): string {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Alpha Feather 18 · Carry Journal</title><script>${BOOT_SCRIPT}</script><style>${css}</style><script type="module" src="/assets/${controlsAsset}"></script></head><body>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Alpha Feather 18 · Carry Journal</title><script>${bootScript(`/assets/${controlsAsset}`)}</script><style>${css}</style></head><body>
   <header class="site"><a class="home" href="/fixture-listing">Carry Journal</a>${PREFS_CONTROLS_HTML}</header>
   <main id="main">
     <h1>Alpha Feather 18</h1>
@@ -369,6 +369,8 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
 
   // Listing page loads the listing island on first interaction.
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
+  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
+  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 builds, lightest first.");
   expect(requested).toContain(`/assets/${fixture.listingAsset}`);
@@ -419,6 +421,8 @@ test("controls are keyboard operable, respect reduced motion, fit 320 px, and pa
   const problems = await watchErrors(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
+  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
+  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   // The listing island loads on first interaction.
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-listing-status]")).toContainText("Showing 4 of 4");

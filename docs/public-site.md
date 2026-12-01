@@ -2,7 +2,7 @@
 
 `apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
-step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (three stylesheets, see
+step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (four stylesheets, see
 "Stylesheets" below).
 
 ## Pages
@@ -252,7 +252,10 @@ form would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recove
 output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
 2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the committed one by less than a 0.003 px move of it does
 (single-precision rounding of the relative steps). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
-is its largest element on a phone (LCP), so it loads at once, with `fetchpriority="high"` on the front view. The cleaned files ship at their repository paths, which
+is its largest element on a phone (LCP), so both views load at once, and the one drawn largest gets
+`fetchpriority="high"` and is decoded with the page (`largestView` in `src/pages.tsx` compares the areas the two are
+drawn at, their body corrections below included; the other view keeps the normal priority and `decoding="async"`).
+On the Dragonfly and Travel Pack 4 pages that is the side view, which Chromium also reports as their LCP element. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
 The drawings' paths carry no content hash, so `public/_headers` gives `/drawings/*` its own cache rule (owner-approved
@@ -269,7 +272,7 @@ plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a facto
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
-appended to the inlined, hashed listing stylesheet (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
+appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
@@ -378,9 +381,10 @@ build makes its pages from a fresh export:
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
   and writes `_headers` from `public/_headers` with the CSP line replaced. It supports the two inline boot snippets
   (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash; a page takes the full one only if it
-  renders a unit label) and an optional hashed same-origin module script
-  (`script-src 'self' 'sha256-…' 'sha256-…'`), and fails if the stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's
-  edge compression levels.
+  renders a unit label) that load an optional hashed same-origin module script after the first paint
+  (`script-src 'self' 'sha256-…' 'sha256-…'`; no page names the module in its markup, ADR-0051; the build fails unless
+  each snippet loads the module it is given), and fails if the stylesheet is over the 10 KB whole-site CSS budget at
+  Cloudflare's edge compression levels.
 
 ## Small scripts (ADR-0015)
 
@@ -397,13 +401,20 @@ contract shared with the v29 page templates:
   markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`: unit labels, the
   title block's units line, the chart's axis label, weight ticks and rate-line labels. A range (weight, volume or
   grams per litre) is likewise text in the markup twice, not a measurement span, low to high in each system (litres
-  per pound is its inverse, so the imperial copy lists the ends the other way round).
-- **Theme-only boot snippet (`THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme part alone (163 B), built
-  from the same source parts so the two cannot drift. `build/site.ts` gives it to every page whose rendered body has
-  no unit label (`usesUnits`: no `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric
-  notes, compare, glossary, about, sources and 404 pages. The listing and bag pages keep the full snippet. It saves
-  the notes pages 408 to 469 bytes of their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B,
-  `/fabrics/ultra` 13,848 → 13,389 B at the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
+  per pound is its inverse, so the imperial copy lists the ends the other way round). The build writes the controls
+  module's hashed path into the snippet (`bootScript`): at the window's load event, or 3 s after the page is parsed if
+  that is held back (a stalled image or font), the snippet waits for the next frame and then, after that frame has
+  painted, appends `<script type="module">` for it to `<head>`, once, so the module is not requested before the first
+  paint (on Slow 4G, after the largest paint; on a hidden page, which runs no frames, it is appended at once; ADR-0051:
+  the listing makes 2 requests before LCP, the page and the font; a bag page 3 counted, the page, the font and its LCP
+  sketch). With the controls path in it the full snippet is 983 bytes (787 bytes without).
+- **Theme-only boot snippet (`themeBootScript` / `THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme and
+  controls-loader parts alone (371 B with the controls path, 151 B without), built from the same source parts so the
+  two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no
+  `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric notes, compare, glossary, about,
+  sources and 404 pages. The listing and bag pages keep the full snippet. It saves the notes pages over 400 bytes of
+  their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B, `/fabrics/ultra` 13,848 → 13,389 B at
+  the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
   (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
   theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
@@ -433,8 +444,8 @@ contract shared with the v29 page templates:
 
 Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
-boot snippet inline (the full one where the page renders a unit label, the theme-only one elsewhere) and
-`controls-*.js` as a module; the listing adds `<ListingControls />` above the cards, with every
+boot snippet inline (the full one where the page renders a unit label, the theme-only one elsewhere), which loads
+`controls-*.js` as a module after the first paint; the listing adds `<ListingControls />` above the cards, with every
 maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
 fabric filter and the fabric sort are left out while the cards carry one fabric or none (today every listed build is
 `uhmwpe`), since they would change nothing. `e2e/scripts.spec.ts` also checks the built scripts against
@@ -442,35 +453,53 @@ contract fixture HTML under the same CSP.
 
 ### Stylesheets
 
-Two inline stylesheets, split by source file so a rule lives in one place: `src/styles.css` (the font face, the v29
-tokens, sheet, header and nav, the header's controls, page titles and hero, generic tables, and the fabric notes'
-`notes.css`) is inlined into the fabric notes, compare, glossary, about, sources and 404 pages; `src/listing.css`
-imports it and adds the listing and bag pages' rules (their own tokens, section titles and sections, the units
-switch, hero facts, page scope, fabric band, chart, spec-sheet cards, comparison and builds tables, references,
-title block, listing controls, unit labels, and row headers in a table body, `tbody th`, which no fabric note
-writes) and is inlined into those. The fabric notes are close to their 14 kB budget (30 Nov 2026, `bun run size`,
-with the theme-only boot snippet: `/fabrics` 13,232 B and `/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages
-use belongs in `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`,
-`exclude`), which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media
-rule, about 300 bytes on every page. The site keeps one CSP
-hash set, written into `_headers` for every page: `style-src` lists exactly the hashes of the sheets pages are given.
+Three inline stylesheets, split by source file so a rule lives in one place, each importing the one before:
+`src/styles.css` (the font face, the v29 tokens, sheet, header and nav, the header's controls, page titles and hero,
+generic tables, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
+sources and 404 pages; `src/bag.css` imports it and adds the rules a bag page uses (section titles and sections, the
+header's units switch, the small uppercase label, the spec-sheet card with its sketch and spec grid, the builds
+table and its row headers, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages;
+`src/listing.css` imports `bag.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
+chart, the cards' heads, switches and drawings, listing controls, comparison table and its row headers, references,
+title block) and is inlined into the listing, with the build switch rules (`src/build-switch.ts`) after it. The bag
+sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
+283 rules matching nothing there). Because `listing.css` comes after `bag.css`, a rule both use lives in `bag.css`,
+and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
+their 14 kB budget (30 Nov 2026, `bun run size`, with the theme-only boot snippet: `/fabrics` 13,232 B and
+`/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages use belongs in `bag.css`
+or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
+which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media rule, about 300
+bytes on every page. The site keeps one CSP hash set, written into `_headers` for every page: `style-src` lists
+exactly the hashes of the sheets pages are given.
 The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
-about, sources and 404 pages, and the listing sheet. So there are three inline sheets in use, and the hub stays
-under its 14 kB budget.
+about, sources and 404 pages, and the bag and listing sheets. So there are four inline sheets in use, and the hub
+stays under its 14 kB budget.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
-holds a hash no page uses, or if a page on the shared sheet has every class of a selector in a rule only
-`listing.css` has (it would lose that rule; the check found `.table-wrap`'s overflow rule, which the notes' tables
-need, when it first moved). The CSS budget applies to each sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed
-2026-11-28".)
+holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
+selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
+which the notes' tables need, when it first moved; an attribute or id named only inside `:not(…)` is not required, so
+the build switch rules, which need `data-bp`, and the cards' `#packs .card` rules do not match bag pages, which have
+neither). The CSS budget applies to each
+sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes.css` and `shared.css`, the hub,
+about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
+10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
-The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the three stylesheets' hashes,
+On the listing, the cards and the comparison table's scroll box (2,526 of the page's 3,011 elements) take
+`content-visibility: auto`, so the browser lays them out and paints them only as they near the viewport (site audit
+P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <median height>` as measured at 390,
+768, 1024 and 1280 px (`auto` keeps a box's real height once drawn). The about section does not: its links sit on its
+edge, and the paint containment that comes with the property would clip their focus rings. It is an extra (ADR-0027):
+a browser without it draws everything at once.
+
+The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
 and same-origin fonts for the one font file). The unused-hash rule covers the scripts too: the build fails unless
 some page carries the full snippet and some page the theme-only one.
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
+default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
 base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 ```
 
@@ -522,18 +551,22 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
-  In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module, one `h1` and headings
+  In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the two boot snippets' hashes,
-  each page's inline script is allowed by one of them, and each is used); axe (WCAG 2.2 AA and best practices) on each template; the
-  keyboard reaches every link and revealed control in order with a visible focus ring, the first stop being a "Skip to content"
-  link on every page that is hidden until focused and moves focus to an empty target at the start of `main` (on a fabric note, after its repeated sheet menu, so the next Tab is past that menu too), which shows a focus ring (`main` itself is not focusable, so a click on its text keeps the tab position); the listing island loads only
+  each page's inline script is allowed by one of them, and each is used); axe (WCAG 2.2 AA and best practices) on each
+  template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the browser has not laid
+  out the listing's cards below the fold yet, so their targets would measure as false failures); the keyboard reaches
+  every link and revealed control in order with a visible focus ring, the first stop being a "Skip to content" link on
+  every page that is hidden until focused and moves focus to an empty target at the start of `main` (on a fabric note,
+  after its repeated sheet menu, so the next Tab is past that menu too), which shows a focus ring (`main` itself is not
+  focusable, so a click on its text keeps the tab position); the listing island loads only
   after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
   `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
   content pages, each served with 200, and `robots.txt` names it; each content page loads with only the shared header's scripts (the boot snippet inline
-  and the `controls-*.js` module), one `h1`,
+  and the `controls-*.js` module it adds after the first paint), one `h1`,
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
   source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,11 +9,11 @@ import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { usesUnits } from "../build/site.ts";
 import { staticSite } from "../build/static-site.ts";
-import { listingStylesheet } from "../src/build-switch.ts";
+import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { formatDate } from "../src/listing-view.ts";
-import { BOOT_SCRIPT, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
+import { bootScript, themeBootScript } from "../src/scripts/boot.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -55,12 +55,24 @@ async function started(allowedScripts?: readonly string[]) {
   (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
   await (plugin.buildStart as Hook).call(context);
   const generate = (bundle: Bundle) => (plugin.generateBundle as Hook).call(context, {}, bundle);
-  return { emitted, sources, generate };
+  return { emitted, sources, generate, out };
 }
 
 const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
+
+/** The base alignment rules for the drawings a build emitted (those the catalogue approved). */
+function emittedDrawingRules(emitted: readonly string[]): string {
+  const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
+  const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
+    slug,
+    drawings: (["front", "side", "back", "iso"] as const)
+      .filter((v) => emitted.includes(drawingFile(code, v)))
+      .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
+  }));
+  return baseAlignCss(loadDrawings(repo, approved).sets);
+}
 
 describe("staticSite", () => {
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
@@ -88,9 +100,11 @@ describe("staticSite", () => {
     expect(emitted).toContain("robots.txt");
   }, 30_000);
 
-  it("puts the boot snippet and the controls module on every page when the controls script is built", async () => {
+  it("puts the boot snippet, which loads the controls module after the first paint, on every page when the controls script is built", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
+    const full = bootScript(`/${controls}`);
+    const theme = themeBootScript(`/${controls}`);
     const bundle: Bundle = {
       [sheet.fileName]: sheet,
       [controls]: { type: "chunk", code: "go();\n" },
@@ -98,24 +112,32 @@ describe("staticSite", () => {
     };
     generate(bundle);
     expect(new Set(Object.keys(bundle))).toEqual(new Set([controls, "assets/listing-AbCdEfGh.js"]));
-    for (const page of ["uhmwpe-backpacks.html", "404.html"]) {
+    for (const [page, expected] of [
+      ["uhmwpe-backpacks.html", full],
+      ["404.html", theme],
+    ] as const) {
       const html = sources.get(page) ?? "";
       expect(
         [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]),
         page,
-      ).toEqual(["<script>", `<script type="module" src="/${controls}">`]);
+      ).toEqual(["<script>"]);
+      // ADR-0051: no script file is named in the markup; the inline snippet requests it once the page has painted.
+      expect(html, page).toContain(`<script>${expected}</script>`);
     }
     // Both boot snippets' hashes and nothing else (ADR-0015 amendment, 2026-11-30).
     const scriptSrc = /script-src ([^;]*);/.exec(sources.get("_headers") ?? "")?.[1]?.split(" ");
-    expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(BOOT_SCRIPT), sha(THEME_BOOT_SCRIPT)]));
+    expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(full), sha(theme)]));
     expect(scriptSrc).toHaveLength(3);
   }, 30_000);
 
   it("gives the full boot snippet to every page with a unit label and the theme-only one to every other", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
+    const controls = "assets/controls-AbCdEfGh.js";
+    const full = bootScript(`/${controls}`);
+    const theme = themeBootScript(`/${controls}`);
     generate({
       [sheet.fileName]: sheet,
-      "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
+      [controls]: { type: "chunk", code: "go();\n" },
       "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
     });
     // The page's inline script, found without a regular expression over HTML.
@@ -128,16 +150,16 @@ describe("staticSite", () => {
     const counts = { full: 0, theme: 0 };
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
-      const full = usesUnits(body);
-      expect(snippet(html), file).toBe(full ? BOOT_SCRIPT : THEME_BOOT_SCRIPT);
-      counts[full ? "full" : "theme"]++;
+      const hasUnits = usesUnits(body);
+      expect(snippet(html), file).toBe(hasUnits ? full : theme);
+      counts[hasUnits ? "full" : "theme"]++;
     }
     expect(counts.full).toBeGreaterThan(0);
     expect(counts.theme).toBeGreaterThan(0);
     // Named pages: the listing and a bag page show measurements; the notes, glossary, compare, about, sources and 404
     // pages do not.
     const bag = pages.find(([file]) => file.startsWith("bags/"))?.[0] ?? "";
-    for (const file of ["uhmwpe-backpacks.html", bag]) expect(snippet(sources.get(file) ?? ""), file).toBe(BOOT_SCRIPT);
+    for (const file of ["uhmwpe-backpacks.html", bag]) expect(snippet(sources.get(file) ?? ""), file).toBe(full);
     for (const file of [
       "fabrics.html",
       "fabrics/ultra.html",
@@ -147,7 +169,7 @@ describe("staticSite", () => {
       "sources.html",
       "404.html",
     ]) {
-      expect(snippet(sources.get(file) ?? ""), file).toBe(THEME_BOOT_SCRIPT);
+      expect(snippet(sources.get(file) ?? ""), file).toBe(theme);
     }
   }, 30_000);
 
@@ -237,15 +259,7 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
     // The listing sheet carries the build switch rules the build writes (src/build-switch.ts) and the drawings' base
     // alignment rules (build/drawings.ts).
-    // The drawings the build emitted are the ones the catalogue approved; load the same ones for the expected rules.
-    const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
-    const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
-      slug,
-      drawings: (["front", "side", "back", "iso"] as const)
-        .filter((v) => emitted.includes(drawingFile(code, v)))
-        .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
-    }));
-    const drawingRules = baseAlignCss(loadDrawings(repo, approved).sets);
+    const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
     const inlined = `<style>${listingStylesheet(listingSheet.source, drawingRules)}</style>`;
     expect(sources.get("uhmwpe-backpacks.html")).toContain(inlined);
@@ -290,5 +304,49 @@ describe("staticSite", () => {
     dirs.push(site);
     writeFileSync(join(site, "_headers"), built);
     expect(checkHeaders(site, { requireFile: true })).toEqual([]);
+  }, 30_000);
+
+  it("inlines the bag sheet into bag pages and writes every sheet as served beside the output folder (P-8)", async () => {
+    const { emitted, sources, generate, out } = await started();
+    const bagSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-bag-AbCdEfGh.css",
+      source: "p{margin:0}.card{margin:1px}",
+      names: ["styles-bag.css"],
+    };
+    const listingSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-listing-AbCdEfGh.css",
+      source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
+      names: ["styles-listing.css"],
+    };
+    generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
+    const drawingRules = emittedDrawingRules(emitted);
+    expect(drawingRules).not.toBe("");
+    // Both sheets carry the drawings' base alignment rules; only the listing's takes the build switch rules.
+    const bagInlined = bagStylesheet(bagSheet.source, drawingRules);
+    expect(bagInlined).toBe(`${bagSheet.source}\n${drawingRules}`);
+    const listingInlined = listingStylesheet(listingSheet.source, drawingRules);
+    const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
+    expect(sources.get(bag)).toContain(`<style>${bagInlined}</style>`);
+    expect(sources.get("uhmwpe-backpacks.html")).toContain(`<style>${listingInlined}</style>`);
+    // Not in the served folder: a build artefact for the size rows only.
+    const dir = join(out, "client.sheets");
+    expect(readdirSync(dir).sort()).toEqual(["bag.css", "listing.css", "notes.css", "shared.css"]);
+    expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagInlined);
+    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
+    expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
+  }, 30_000);
+
+  it("replaces only known sheet files in <outDir>.sheets and leaves pre-existing unrelated files untouched", async () => {
+    const { generate, out } = await started();
+    const dir = join(out, "client.sheets");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "unrelated.txt"), "keep me", "utf8");
+    // A stale generated sheet from an earlier build should still be cleaned when the new build omits it.
+    writeFileSync(join(dir, "bag.css"), "stale{}", "utf8");
+    generate({ [sheet.fileName]: sheet });
+    expect(readdirSync(dir).sort()).toEqual(["notes.css", "shared.css", "unrelated.txt"]);
+    expect(readFileSync(join(dir, "unrelated.txt"), "utf8")).toBe("keep me");
   }, 30_000);
 });

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { gotoReady } from "./ready.ts";
 
 /** The listing's route (ADR-0023); `/` redirects to it. */
 const LISTING = "/uhmwpe-backpacks";
@@ -67,15 +68,139 @@ test("the listing and every bag page load with only the boot snippet and control
     expect(response?.status(), path).toBe(200);
     // Exactly the boot snippet (inline) and the controls module (hashed, same origin) on every page; the listing
     // island is a dynamic import, never a <script> element (USER 28 Nov: full v29 parity, slice C).
-    expect(await scriptsOf(page), path).toEqual([
-      { src: null, type: null },
-      { src: CONTROLS, type: "module" },
-    ]);
+    // The boot snippet adds the module once the page has loaded and painted (ADR-0051), so wait for it.
+    await expect
+      .poll(() => scriptsOf(page), { message: path })
+      .toEqual([
+        { src: null, type: null },
+        { src: CONTROLS, type: "module" },
+      ]);
     expectHeadingsInOrder(await headingLevels(page));
     titles.add(await page.title());
   }
   expect(titles.size).toBe(bags.length + 1);
   expect(problems).toEqual([]);
+});
+
+test("the controls module is requested after the load event, and after the largest paint on Slow 4G (ADR-0051)", async ({
+  page,
+}) => {
+  const [bag] = await bagPaths(page);
+  // The page's largest-paint entries, recorded from the first byte.
+  await page.addInitScript(() => {
+    const w = window as unknown as { cjLcp: number };
+    w.cjLcp = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) w.cjLcp = entry.startTime;
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  });
+  const timing = () =>
+    page.evaluate(() => ({
+      load: performance.getEntriesByType("navigation")[0]?.toJSON().loadEventStart as number,
+      paint: performance.getEntriesByName("first-paint")[0]?.startTime ?? 0,
+      lcp: (window as unknown as { cjLcp: number }).cjLcp,
+      controls: performance
+        .getEntriesByType("resource")
+        .find((entry) => /\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))?.startTime,
+    }));
+  for (const path of [LISTING, bag ?? "/"]) {
+    // Unthrottled: never before the load event, so never before a resource the first paint needs has arrived.
+    await page.goto(path);
+    await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+    const fast = await timing();
+    expect(fast.load, path).toBeGreaterThan(0);
+    expect(fast.controls, path).toBeGreaterThanOrEqual(fast.load);
+  }
+  // Slow 4G (1.6 Mbps, 150 ms round trip, 4x CPU), cold cache: after the first paint and the largest paint.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (1.6 * 1024 * 1024) / 8,
+    uploadThroughput: (750 * 1024) / 8,
+  });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  try {
+    for (const path of [LISTING, bag ?? "/"]) {
+      await page.goto(path);
+      await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible({ timeout: 15_000 });
+      const slow = await timing();
+      expect(slow.paint, path).toBeGreaterThan(0);
+      expect(slow.lcp, path).toBeGreaterThan(0);
+      expect(slow.controls, path).toBeGreaterThan(Math.max(slow.paint, slow.lcp));
+    }
+  } finally {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await cdp.detach();
+  }
+});
+
+test("a stalled sketch does not hold the controls back, and their module still comes after the first paint", async ({
+  page,
+}) => {
+  const [bag = ""] = await bagPaths(page);
+  // One of the bag page's sketches is held back, as on a stalled connection, so the load event cannot fire.
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let held: string | undefined;
+  await page.route(/\/drawings\/.*\.svg$/, async (route) => {
+    if (held === undefined) {
+      held = route.request().url();
+      await gate;
+    }
+    await route.continue();
+  });
+  const finished: string[] = [];
+  page.on("requestfinished", (request) => finished.push(request.url()));
+  const controls = page.waitForRequest(/\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+  try {
+    await page.goto(bag, { waitUntil: "domcontentloaded" });
+    await controls;
+    expect(held, "a sketch was held back").toBeDefined();
+    expect(finished).not.toContain(held);
+    await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+    const seen = await page.evaluate(() => ({
+      state: document.readyState,
+      paint: performance.getEntriesByName("first-paint")[0]?.startTime ?? 0,
+      controls: performance.getEntriesByType("resource").find((entry) => /\/assets\/controls-/.test(entry.name))
+        ?.startTime,
+    }));
+    expect(seen.state, "the load event has not fired").toBe("interactive");
+    expect(seen.paint).toBeGreaterThan(0);
+    expect(seen.controls).toBeGreaterThan(seen.paint);
+  } finally {
+    release();
+  }
+});
+
+test("a page opened hidden requests the controls module before it is shown", async ({ page }) => {
+  // Headless pages are always visible, so the hidden state is stood in for: `document.hidden` is true and animation
+  // frames are held, as in a background tab, until the page is "shown".
+  await page.addInitScript(() => {
+    const real = window.requestAnimationFrame.bind(window);
+    const frames: FrameRequestCallback[] = [];
+    let hidden = true;
+    Object.defineProperty(Document.prototype, "hidden", { configurable: true, get: () => hidden });
+    window.requestAnimationFrame = (callback) => (hidden ? frames.push(callback) : real(callback));
+    (window as unknown as { cjShow: () => void }).cjShow = () => {
+      hidden = false;
+      for (const callback of frames.splice(0)) real(callback);
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+  });
+  const controls = page.waitForRequest(/\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+  await page.goto(LISTING);
+  await controls;
+  expect(await page.evaluate(() => document.hidden)).toBe(true);
+  await page.evaluate(() => (window as unknown as { cjShow: () => void }).cjShow());
+  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
+  // The controls are already there, so using them costs the one request for the listing island.
+  await page.locator("[data-sort-select]").focus();
+  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
 });
 
 test("a bag page lists its builds and links back to the listing", async ({ page }) => {
@@ -170,10 +295,26 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
   expect(new Set(scriptHashes)).toEqual(used);
 });
 
+/**
+ * Turns `content-visibility` off across the page, so every element is laid out. The listing's cards and table take
+ * `content-visibility: auto` (site audit P-7), and the browser does not lay out one until it nears the viewport; axe
+ * measures boxes (its `target-size` rule among them), so on an unrendered card it measures a placeholder and reports
+ * false failures. A constructed stylesheet is used because the page's CSP forbids injected `<style>` elements.
+ */
+async function layOutEverything(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync("* { content-visibility: visible !important; }");
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  });
+}
+
 test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
   const bags = await bagPaths(page);
   for (const path of [LISTING, bags[0] ?? LISTING, "/no-such-page"]) {
-    await page.goto(path);
+    await gotoReady(page, path);
+    // Only for the axe step: axe should check content as it is once laid out (see layOutEverything).
+    await layOutEverything(page);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(
       results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`),
@@ -187,7 +328,7 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
  * come in page order.
  */
 async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
-  await page.goto(path);
+  await gotoReady(page, path);
   // Recomputed after every step: focusing the listing controls loads the island, which turns the comparison
   // table's headers into sort buttons further down the page.
   // The cards' switches are native inputs: Tab enters a radio group once, at its checked radio, so unchecked radios
@@ -356,7 +497,7 @@ test("no page scrolls sideways at 320 px wide", async ({ page }) => {
   const bags = await bagPaths(page);
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of [LISTING, ...bags, "/no-such-page"]) {
-    await page.goto(path);
+    await gotoReady(page, path);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width, path).toBeLessThanOrEqual(320);
   }
@@ -370,7 +511,7 @@ test("no page scrolls sideways at 320 px wide with the text size at 200% (N12)",
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   for (const path of [LISTING, ...bags, "/no-such-page"]) {
-    await page.goto(path);
+    await gotoReady(page, path);
     const { width, rootFont } = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
       rootFont: getComputedStyle(document.documentElement).fontSize,

@@ -78,6 +78,8 @@ test("the keyboard operates a multi-build card's build switch and its views swit
 test("sort by price and the build-class chips work on the cards and the table", async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
+  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
+  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   const sort = page.locator("[data-sort-select]");
   await sort.focus();
   await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
@@ -115,6 +117,8 @@ test("loading the listing island shifts no layout", async ({ page }) => {
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto(LISTING, { waitUntil: "load" });
+  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
+  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));

@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { BagPage, byWeight, ListingPage, largestView, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -630,7 +630,7 @@ describe("NotFoundPage", () => {
 });
 
 describe("review round 5", () => {
-  it("lazy-loads the listing cards' sketches but not the bag page's, whose front view is fetched first (LCP)", () => {
+  it("lazy-loads the listing cards' sketches but not the bag page's, whose largest view on a phone is fetched first (LCP)", () => {
     const listing = mount(() => (
       <ListingPage
         models={CATALOGUE.models}
@@ -653,13 +653,63 @@ describe("review round 5", () => {
     const bag = mount(() => <BagPage model={model} drawing={DRAWING} />);
     try {
       const imgs = [...bag.root.querySelectorAll(".draw img")];
-      expect(imgs.map((img) => [img.getAttribute("loading"), img.getAttribute("fetchpriority")])).toEqual([
-        [null, "high"],
-        [null, null],
+      // The fixture's front view (3:4) is drawn wider than its side view (3:10) at the same height: it is the LCP.
+      expect(
+        imgs.map((img) => [
+          img.getAttribute("loading"),
+          img.getAttribute("fetchpriority"),
+          img.getAttribute("decoding"),
+        ]),
+      ).toEqual([
+        [null, "high", null],
+        [null, null, "async"],
       ]);
     } finally {
       bag.done();
     }
+  });
+
+  it("gives the bag page's side view the high priority when it is drawn larger on a phone (P-9)", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const drawing = {
+      front: { src: "/drawings/expk/sketch/expk-sketch-front.svg", width: 628, height: 988 },
+      side: { src: "/drawings/expk/sketch/expk-sketch-side.svg", width: 627, height: 976 },
+    };
+    const bag = mount(() => <BagPage model={model} drawing={drawing} />);
+    try {
+      const imgs = [...bag.root.querySelectorAll(".draw img")];
+      expect(
+        imgs.map((img) => [
+          img.getAttribute("loading"),
+          img.getAttribute("fetchpriority"),
+          img.getAttribute("decoding"),
+        ]),
+      ).toEqual([
+        [null, null, "async"],
+        [null, "high", null],
+      ]);
+    } finally {
+      bag.done();
+    }
+  });
+});
+
+describe("largestView", () => {
+  const view = (width: number, height: number) => ({ src: "/x.svg", width, height });
+
+  it("picks the view drawn wider at the shared height, the front on a tie", () => {
+    expect(largestView({ front: view(628, 988), side: view(627, 976) })).toBe("side");
+    expect(largestView({ front: view(630, 901), side: view(546, 887) })).toBe("front");
+    expect(largestView({ front: view(600, 900), side: view(400, 600) })).toBe("front");
+  });
+
+  it("counts a view's body correction, which draws it larger or smaller than the shared height", () => {
+    const front = view(600, 900);
+    const side = view(630, 900);
+    expect(largestView({ front, side })).toBe("side");
+    expect(largestView({ front: { ...front, scale: 1.1 }, side })).toBe("front");
+    expect(largestView({ front, side: { ...side, scale: 0.9 } })).toBe("front");
   });
 
   it("renders every maker and fabric filter option in the static HTML, as the island would list them", () => {

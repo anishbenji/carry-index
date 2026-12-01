@@ -37,9 +37,14 @@ export function buildSwitchCss(max: number = MAX_BUILDS): string {
 }
 
 /**
- * The listing and bag pages' stylesheet as inlined: the processed `src/listing.css`, the build switch rules and the
- * drawings' base alignment rules (`baseAlignCss` in `build/drawings.ts`), when given.
+ * The listing's stylesheet as inlined: the processed `src/listing.css`, the build switch rules and the drawings' base
+ * alignment rules (`baseAlignCss` in `build/drawings.ts`), when given.
  */
 export function listingStylesheet(css: string, drawingRules = ""): string {
   return `${css}\n${buildSwitchCss()}${drawingRules}`;
+}
+
+/** The bag pages' stylesheet as inlined: the processed `src/bag.css` and the drawings' base alignment rules. */
+export function bagStylesheet(css: string, drawingRules = ""): string {
+  return drawingRules === "" ? css : `${css}\n${drawingRules}`;
 }

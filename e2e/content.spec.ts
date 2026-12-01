@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { gotoReady } from "./ready.ts";
 
 /**
  * The fabric notes, glossary, about and sources pages, and the crawler files. Every run covers both colour schemes
@@ -72,10 +73,12 @@ test("each content page loads with only the shared header's scripts, one h1, hea
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     // The shared v29 header brings the boot snippet (inline) and the controls module (hashed, same origin).
-    const scripts = await page
-      .locator("script")
-      .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
-    expect(scripts, path).toEqual([
+    // The boot snippet adds the module once the page has loaded and painted (ADR-0051), so wait for it.
+    const scripts = () =>
+      page
+        .locator("script")
+        .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
+    await expect.poll(scripts, { message: path }).toEqual([
       { src: null, type: null },
       { src: expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/), type: "module" },
     ]);
@@ -207,7 +210,7 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
 // One test per content page, so each axe run has the whole test timeout on a busy machine.
 for (const path of CONTENT) {
   test(`axe finds no WCAG 2.2 AA or best-practice violation on ${path}`, async ({ page }) => {
-    await page.goto(path);
+    await gotoReady(page, path);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(
       results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`),
@@ -220,7 +223,7 @@ test("the keyboard reaches every link and control on a note and the sources page
   page,
 }) => {
   for (const path of ["/fabrics/graflyte", "/sources"]) {
-    await page.goto(path);
+    await gotoReady(page, path);
     const expected = await page.locator("a[href], [tabindex='0'], button, select").evaluateAll((els) =>
       els
         // The shared header's theme and units controls, revealed by the controls script, are in the order too.
@@ -250,7 +253,7 @@ test("the keyboard reaches every link and control on a note and the sources page
 test("no content page scrolls sideways at 320 px wide", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of CONTENT) {
-    await page.goto(path);
+    await gotoReady(page, path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });
@@ -264,7 +267,7 @@ test("no content page scrolls sideways at 320 px wide with the text size at 200%
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   for (const path of CONTENT) {
-    await page.goto(path);
+    await gotoReady(page, path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });

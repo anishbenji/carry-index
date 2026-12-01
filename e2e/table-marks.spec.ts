@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { gotoReady } from "./ready.ts";
 
 /** The listing's route (ADR-0023). */
 const LISTING = "/uhmwpe-backpacks";
@@ -51,7 +52,7 @@ function hueGap(a: [number, number, number], b: [number, number, number]): numbe
 }
 
 test("axe finds no WCAG 2.2 AA violation in the comparison table's section", async ({ page }) => {
-  await page.goto(LISTING);
+  await gotoReady(page, LISTING);
   const results = await new AxeBuilder({ page })
     .include("#table")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"])

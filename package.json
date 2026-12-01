@@ -454,6 +454,54 @@
       "gzip": false,
       "brotli": false,
       "limit": "63 kB"
+    },
+    {
+      "name": "apps/web CSS served to the listing's sheet (shared, bag and listing rules, with the build switch rules), gzip (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/listing.css",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to the listing's sheet (shared, bag and listing rules, with the build switch rules), Brotli (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/listing.css",
+      "brotli": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to a bag page's sheet (shared and bag rules), gzip (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/bag.css",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to a bag page's sheet (shared and bag rules), Brotli (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/bag.css",
+      "brotli": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to a fabric note's sheet (the shared sheet with the note extras), gzip (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/notes.css",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to a fabric note's sheet (the shared sheet with the note extras), Brotli (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/notes.css",
+      "brotli": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to the hub, about, sources and 404 pages' sheet (the shared sheet without the note extras), gzip (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/shared.css",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to the hub, about, sources and 404 pages' sheet (the shared sheet without the note extras), Brotli (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/shared.css",
+      "brotli": true,
+      "limit": "10 kB"
     }
   ],
   "size-limit-each-file": [

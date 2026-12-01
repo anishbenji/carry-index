@@ -2,18 +2,20 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
+import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { contentPages, loadContent } from "../build/notes.ts";
 import {
   assembleSite,
   cataloguePath,
   documentHtml,
-  listingOnlySelectors,
+  largerOnlySelectors,
   needsNoteExtras,
   PAGE_COLOURS,
   sitePages,
   withoutNoteExtras,
 } from "../build/site.ts";
+import { BagPage } from "../src/pages.tsx";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -403,16 +405,48 @@ describe("assembleSite with two stylesheets", () => {
   });
 });
 
-describe("listingOnlySelectors", () => {
+describe("largerOnlySelectors", () => {
   it("lists the class sets of every selector in a rule only the listing sheet has, ignoring values", () => {
     const shared =
       ".hero,.sheet .inner{color:red}.article .table-wrap{margin:0}@media (min-width:700px){.inner{padding:0}}";
     const listing = `${shared}.table-scroll,.table-wrap{overflow-x:auto}.chart .dot{stroke-width:.5px}@media (min-width:860px){.draw{background:url(a.b)}}`;
-    expect(listingOnlySelectors(shared, listing)).toEqual([
-      { selector: ".table-scroll", classes: ["table-scroll"] },
-      { selector: ".table-wrap", classes: ["table-wrap"] },
-      { selector: ".chart .dot", classes: ["chart", "dot"] },
-      { selector: ".draw", classes: ["draw"] },
+    expect(largerOnlySelectors(shared, listing)).toEqual([
+      { selector: ".table-scroll", classes: ["table-scroll"], attributes: [], ids: [] },
+      { selector: ".table-wrap", classes: ["table-wrap"], attributes: [], ids: [] },
+      { selector: ".chart .dot", classes: ["chart", "dot"], attributes: [], ids: [] },
+      { selector: ".draw", classes: ["draw"], attributes: [], ids: [] },
+    ]);
+  });
+
+  it("lists the attributes a selector requires, but not one named only inside :not()", () => {
+    const listing =
+      '.card [data-bp]:not([data-bp="1"]){display:none}.card:has(.bsw input:not([value="1"]):checked) [data-bp="1"]{display:none}';
+    expect(largerOnlySelectors("", listing)).toEqual([
+      { selector: '.card [data-bp]:not([data-bp="1"])', classes: ["card"], attributes: ["data-bp"], ids: [] },
+      {
+        selector: '.card:has(.bsw input:not([value="1"]):checked) [data-bp="1"]',
+        classes: ["card", "bsw"],
+        attributes: ["data-bp"],
+        ids: [],
+      },
+    ]);
+  });
+
+  it("lists the ids a selector requires, but not one named only inside :not()", () => {
+    expect(largerOnlySelectors("", "#packs .card:not(#bag-x){content-visibility:auto}")).toEqual([
+      { selector: "#packs .card:not(#bag-x)", classes: ["card"], attributes: [], ids: ["packs"] },
+    ]);
+  });
+});
+
+describe("largerOnlySelectors and attributes set after load", () => {
+  it("does not require attributes on :root or html, or ones the scripts set later, so those rules still count", () => {
+    const listing =
+      ':root[data-units="imperial"] .u-i{display:inline}.control-group button[aria-pressed="true"]{color:red}.part[hidden]{display:none}';
+    expect(largerOnlySelectors("", listing)).toEqual([
+      { selector: ':root[data-units="imperial"] .u-i', classes: ["u-i"], attributes: [], ids: [] },
+      { selector: '.control-group button[aria-pressed="true"]', classes: ["control-group"], attributes: [], ids: [] },
+      { selector: ".part[hidden]", classes: ["part"], attributes: [], ids: [] },
     ]);
   });
 });
@@ -432,5 +466,146 @@ describe("assembleSite, a rule only the listing sheet has", () => {
         headers: HEADERS,
       }),
     ).toThrow(/404\.html.*\.table-wrap/);
+  });
+});
+
+// P-8 (site audit, 30 Nov 2026): bag pages get their own sheet, the shared one plus the rules they use, not the
+// listing's.
+describe("assembleSite, the bag pages' sheet", () => {
+  const sorted = (xs: string[]) => [...xs].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+  const shared = ".hero{}";
+  const bag = `${shared}.specs{margin:0}`;
+  const listing = `${bag}.chart .dot{fill:red}.card-head{padding:0}`;
+  const pages = sitePages(CATALOGUE);
+  const bagFile = pages.find((p) => p.page.kind === "bag")?.file ?? "";
+  const render = (page: StaticPage) =>
+    page.kind === "listing"
+      ? '<main class="card-head"><svg class="chart"><circle class="dot"/></svg></main>'
+      : page.kind === "bag"
+        ? '<main><dl class="specs"></dl></main>'
+        : '<main class="hero"></main>';
+
+  it("inlines the bag sheet into bag pages, the listing sheet into the listing and the shared one elsewhere", () => {
+    const site = assembleSite({
+      pages,
+      renderBody: render,
+      css: shared,
+      bagCss: bag,
+      listingCss: listing,
+      headers: HEADERS,
+    });
+    expect(site.files.get(bagFile)).toContain(`<style>${bag}</style>`);
+    expect(site.files.get("uhmwpe-backpacks.html")).toContain(`<style>${listing}</style>`);
+    expect(site.files.get("404.html")).toContain(`<style>${shared}</style>`);
+    expect(site.policy).toContain(`style-src ${sorted([hash(shared), hash(bag), hash(listing)]).join(" ")};`);
+    // The sheets as pages get them, for the size rows.
+    expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing });
+  });
+
+  it("fails a bag page that uses a rule only the listing sheet has", () => {
+    const misplaced = (page: StaticPage) =>
+      page.kind === "bag" ? '<main><svg class="chart"><circle class="dot"/></svg></main>' : render(page);
+    expect(() =>
+      assembleSite({ pages, renderBody: misplaced, css: shared, bagCss: bag, listingCss: listing, headers: HEADERS }),
+    ).toThrow(
+      new RegExp(`${bagFile.replace(/[./]/g, "\\$&")} is on the bag stylesheet .*\\.chart \\.dot \\(listing\\)`),
+    );
+  });
+
+  it("fails a shared-sheet page that uses a rule only the bag sheet has", () => {
+    const misplaced = (page: StaticPage) =>
+      page.kind === "notFound" ? '<main><dl class="specs"></dl></main>' : render(page);
+    expect(() =>
+      assembleSite({ pages, renderBody: misplaced, css: shared, bagCss: bag, listingCss: listing, headers: HEADERS }),
+    ).toThrow(/404\.html is on the shared stylesheet .*\.specs \(bag\)/);
+  });
+
+  it("fails a bag page with every class and attribute of a listing-only rule, and passes one without the attribute", () => {
+    const switches = `${listing}.specs [data-bp]:not([data-bp="1"]){display:none}`;
+    const withAttribute = (page: StaticPage) =>
+      page.kind === "bag" ? '<main><dl class="specs"><dd data-bp="2"></dd></dl></main>' : render(page);
+    expect(() =>
+      assembleSite({
+        pages,
+        renderBody: withAttribute,
+        css: shared,
+        bagCss: bag,
+        listingCss: switches,
+        headers: HEADERS,
+      }),
+    ).toThrow(/is on the bag stylesheet .*\[data-bp\]/);
+    expect(() =>
+      assembleSite({ pages, renderBody: render, css: shared, bagCss: bag, listingCss: switches, headers: HEADERS }),
+    ).not.toThrow();
+  });
+
+  it("fails a bag page with every class and id of a listing-only rule, and passes one without the id", () => {
+    const scoped = `${listing}#packs .specs{content-visibility:auto}`;
+    const withId = (page: StaticPage) =>
+      page.kind === "bag" ? '<main><section id="packs"><dl class="specs"></dl></section></main>' : render(page);
+    expect(() =>
+      assembleSite({ pages, renderBody: withId, css: shared, bagCss: bag, listingCss: scoped, headers: HEADERS }),
+    ).toThrow(/is on the bag stylesheet .*#packs \.specs/);
+    expect(() =>
+      assembleSite({ pages, renderBody: render, css: shared, bagCss: bag, listingCss: scoped, headers: HEADERS }),
+    ).not.toThrow();
+  });
+
+  it("gives bag pages the listing sheet when no bag sheet is built", () => {
+    const site = assembleSite({ pages, renderBody: render, css: shared, listingCss: listing, headers: HEADERS });
+    expect(site.files.get(bagFile)).toContain(`<style>${listing}</style>`);
+  });
+
+  it("assembles a bag page without a drawing (.no-draw) cleanly against the real bag and listing stylesheets", () => {
+    const readSheet = (name: string) =>
+      readFileSync(join(import.meta.dirname, `../src/${name}`), "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^@import .*;\n?/gm, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    const realShared = `${readSheet("notes.css")} ${readSheet("styles.css")}`;
+    const realBag = `${realShared} ${readSheet("bag.css")}`;
+    const realListing = `${realBag} ${readSheet("listing.css")}`;
+    const renderBag = (page: Extract<StaticPage, { kind: "bag" }>): string => {
+      const box = document.createElement("div");
+      const dispose = mount(() => BagPage({ model: page.model, drawing: undefined }), box);
+      try {
+        return box.innerHTML;
+      } finally {
+        dispose();
+      }
+    };
+    let renderedNoDraw = false;
+    let firstShared = true;
+    const site = assembleSite({
+      pages: [
+        ...pages,
+        {
+          file: "fabrics/sample.html",
+          title: "Sample",
+          description: "Sample note with figure.",
+          page: { kind: "notFound" },
+        },
+      ],
+      renderBody: (page) => {
+        if (page.kind === "bag") {
+          const html = renderBag({ ...page, drawing: undefined });
+          if (html.includes('class="no-draw"')) renderedNoDraw = true;
+          return `<main>${html}</main>`;
+        }
+        if (page.kind === "listing") return "<main></main>";
+        if (firstShared) {
+          firstShared = false;
+          return "<main></main>";
+        }
+        return "<main><figure></figure></main>";
+      },
+      css: realShared,
+      bagCss: realBag,
+      listingCss: realListing,
+      headers: HEADERS,
+    });
+    expect(renderedNoDraw).toBe(true);
+    expect(site.files.get(bagFile)).toContain('class="no-draw"');
   });
 });

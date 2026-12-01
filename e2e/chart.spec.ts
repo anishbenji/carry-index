@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { gotoReady } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
 /**
@@ -187,7 +188,8 @@ test("the chart's rays take their colour tokens, its text reads at 4.5:1 and its
 });
 
 test("the chart follows an explicit theme either way", async ({ page }) => {
-  await page.goto(LISTING);
+  // The controls start after the first paint and apply the stored theme; set ours once they have.
+  await gotoReady(page, LISTING);
   for (const theme of ["light", "dark"] as const) {
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value;
