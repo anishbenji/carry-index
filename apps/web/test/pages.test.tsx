@@ -320,13 +320,13 @@ describe("ListingPage", () => {
       expect(table?.hasAttribute("data-sortable")).toBe(true);
       expect([...(table?.querySelectorAll("thead th") ?? [])].map((th) => th.getAttribute("data-sort-key"))).toEqual([
         "name",
-        "maker",
-        "class",
         "fabric",
         "capacity",
         "weight",
         "gpl",
         "price",
+        "maker",
+        "class",
         "laptop",
         "opening",
       ]);
@@ -334,38 +334,38 @@ describe("ListingPage", () => {
       expect(rows.map((tr) => [...tr.children].map(text))).toEqual([
         [
           "Example Pack 30L Light",
-          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 2 of 2 in this comparison",
-          "Ultralight",
           "ULTRA 200X",
           "30 L",
           "●812 g (best)",
           "●27.1 g/L (best)",
           "$199",
+          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 2 of 2 in this comparison",
+          "Ultralight",
           "15.5\u2033",
           "Clamshell",
         ],
         // The fixture's Test Bag has no weight source: its weight is marked unverified.
         [
           "Test Bag 20L",
-          "Second Maker",
-          "Structured",
           "Example Laminate",
           "20.5 L",
           "950 g unverified",
           "○46.3 g/L (weakest)",
           "●$150.50 (best)",
+          "Second Maker",
+          "Structured",
           "–",
           "–",
         ],
         [
           "Example Pack 30L Heavy",
-          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 1 of 2 in this comparison",
-          "Ultralight",
           "ULTRA 400X",
           "30 L",
           "○1 234 g (weakest)",
           "41.1 g/L",
           "○$249 (weakest)",
+          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 1 of 2 in this comparison",
+          "Ultralight",
           "16\u2033",
           "Clamshell",
         ],
@@ -373,34 +373,34 @@ describe("ListingPage", () => {
       expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-value")))).toEqual([
         [
           "Example Pack 30L Light",
-          "Example Maker",
-          "Ultralight",
           "ULTRA 200X",
           "30",
           "812",
           "27.1",
           "199",
+          "Example Maker",
+          "Ultralight",
           "15.5",
           "Clamshell",
         ],
-        ["Test Bag 20L", "Second Maker", "Structured", "Example Laminate", "20.5", "950", "46.3", "150.5", "", ""],
+        ["Test Bag 20L", "Example Laminate", "20.5", "950", "46.3", "150.5", "Second Maker", "Structured", "", ""],
         [
           "Example Pack 30L Heavy",
-          "Example Maker",
-          "Ultralight",
           "ULTRA 400X",
           "30",
           "1234",
           "41.1",
           "249",
+          "Example Maker",
+          "Ultralight",
           "16",
           "Clamshell",
         ],
       ]);
       expect(rows.map((tr) => tr.getAttribute("data-class"))).toEqual(["ultralight", "structured", "ultralight"]);
-      expect(rows[1]?.children[7]?.className).toBe("num best");
-      expect(rows[0]?.children[5]?.className).toBe("num best");
-      expect(rows[2]?.children[5]?.className).toBe("num worst");
+      expect(rows[1]?.children[5]?.className).toBe("num best");
+      expect(rows[0]?.children[3]?.className).toBe("num best");
+      expect(rows[2]?.children[3]?.className).toBe("num worst");
       expect(rows[0]?.querySelector("th a")?.getAttribute("href")).toBe("/bags/example-pack-30l");
     } finally {
       done();

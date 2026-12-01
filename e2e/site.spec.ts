@@ -599,7 +599,9 @@ test("on a phone the weight column shows beside the model column, and the header
   const note =
     "On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.";
   await expect(page.locator("#table").getByText(note)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Comparison table", exact: true })).toHaveAccessibleDescription(note);
+  await expect(
+    page.getByRole("region", { name: "UHMWPE backpacks side by side", exact: true }),
+  ).toHaveAccessibleDescription(note);
 
   // Once a key press loads the sort script, each header cell holds a button and grows: check the same again.
   await table.evaluate((box) => {
@@ -637,16 +639,18 @@ test("on a phone the weight column shows beside the model column, and the header
   expect(boxH).toBeGreaterThan(headH * 2);
 });
 
-test("on a phone the model column keeps the maker alone, and a wider screen shows the rest of that line", async ({
+test("on a phone the maker column keeps the maker alone, and a wider screen shows the rest of that line", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(LISTING);
   // A row with something to leave out: a country of origin or a build count.
-  const sub = page.locator('.table-scroll tbody tr[data-maker="Db Journey"] .sub').first();
-  const more = sub.locator(".sub-more");
+  const maker = page
+    .locator('.table-scroll tbody tr[data-maker="Db Journey"] td[data-sort-value="Db Journey"]')
+    .first();
+  const more = maker.locator(".sub-more");
   await expect(more).toHaveText(/\S/);
-  await expect(sub).toBeVisible();
+  await expect(maker).toBeVisible();
   await expect(more).toBeHidden();
   await page.setViewportSize({ width: 700, height: 740 });
   await expect(more).toBeVisible();

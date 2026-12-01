@@ -84,7 +84,9 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
   it("keeps each row header to the model's name and moves maker, origin and source to a Maker column", () => {
     const { root } = listing();
     const heads = [...root.querySelectorAll("#table thead th")].map(headText);
-    expect(heads.slice(0, 3)).toEqual(["Model", "Maker", "Class"]);
+    expect(heads).toContain("Maker");
+    expect(heads).toContain("Class");
+    const makerCol = heads.indexOf("Maker");
     const rows = [...root.querySelectorAll("#table tbody tr")];
     expect(rows.map((tr) => text(tr.querySelector('th[scope="row"]')))).toEqual([
       "Example Pack 30L Light",
@@ -92,21 +94,23 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
       "Example Pack 30L Heavy",
     ]);
     for (const tr of rows) expect(tr.querySelectorAll('th[scope="row"] a')).toHaveLength(1);
-    expect(rows.map((tr) => text(tr.children[1]))).toEqual([
+    expect(rows.map((tr) => text(tr.children[makerCol]))).toEqual([
       "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 2 of 2 in this comparison",
       "Second Maker",
       "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 1 of 2 in this comparison",
     ]);
-    expect(rows[0]?.children[1]?.querySelector("a")?.getAttribute("aria-label")).toBe(
+    expect(rows[0]?.children[makerCol]?.querySelector("a")?.getAttribute("aria-label")).toBe(
       "Example Shop: where the Example Pack 30L Light is made, checked 17 Nov 2026",
     );
   });
 
   it("adds a sortable Class column, so the table carries the chart's build class too", () => {
     const { root } = listing();
-    const head = [...root.querySelectorAll("#table thead th")].find((th) => headText(th) === "Class");
+    const heads = [...root.querySelectorAll("#table thead th")].map(headText);
+    const classCol = heads.indexOf("Class");
+    const head = [...root.querySelectorAll("#table thead th")][classCol];
     expect(head?.getAttribute("data-sort-key")).toBe("class");
-    expect([...root.querySelectorAll("#table tbody tr")].map((tr) => text(tr.children[2]))).toEqual([
+    expect([...root.querySelectorAll("#table tbody tr")].map((tr) => text(tr.children[classCol]))).toEqual([
       "Ultralight",
       "Structured",
       "Ultralight",

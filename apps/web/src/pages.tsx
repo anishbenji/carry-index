@@ -407,8 +407,6 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
       <thead>
         <tr>
           <SortHead sortKey="name" sticky content={() => "Model"} />
-          <SortHead sortKey="maker" content={() => "Maker"} />
-          <SortHead sortKey="class" content={() => "Class"} />
           <SortHead sortKey="fabric" content={() => "Fabric"} />
           <SortHead sortKey="capacity" content={() => "Volume"} />
           {/* The table is built lightest first. */}
@@ -427,6 +425,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
           />
           {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
           <SortHead sortKey={props.priced ? "price" : undefined} content={() => "Price"} />
+          <SortHead sortKey="maker" content={() => "Maker"} />
+          <SortHead sortKey="class" content={() => "Class"} />
           <SortHead sortKey="laptop" content={() => "Laptop"} />
           <SortHead sortKey="opening" content={() => "Opening"} />
         </tr>
@@ -447,28 +447,6 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 <th scope="row" class="sticky" data-sort-value={b.name}>
                   <a href={bagPath(row.model.slug)}>{b.name}</a>
                 </th>
-                <td data-sort-value={row.model.brand}>
-                  {row.model.brand}
-                  <Show when={b.madeIn}>
-                    {(made) => (
-                      <>
-                        {" "}
-                        · made in {made().country} (
-                        <ExtLink
-                          href={made().source.url}
-                          name={`${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`}
-                        >
-                          {made().source.name}
-                        </ExtLink>
-                        , {formatDate(made().checked)})
-                      </>
-                    )}
-                  </Show>
-                  {row.model.builds.length > 1
-                    ? ` · version ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} in this comparison`
-                    : ""}
-                </td>
-                <td data-sort-value={CLASS_NAMES[row.model.buildClass]}>{CLASS_NAMES[row.model.buildClass]}</td>
                 <td data-sort-value={fabricGrade(b) || formatFabric(b.fabric)}>
                   {fabricGrade(b) || formatFabric(b.fabric)}
                 </td>
@@ -492,6 +470,31 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <Unverified when={b.listPrice !== null && b.priceSource === null} />
                   <MarkNote mark={price} />
                 </td>
+                <td data-sort-value={row.model.brand}>
+                  {row.model.brand}
+                  {/* Left out on a phone so the Maker column stays narrow; wider screens show origin and version count. */}
+                  <span class="sub-more">
+                    <Show when={b.madeIn}>
+                      {(made) => (
+                        <>
+                          {" "}
+                          · made in {made().country} (
+                          <ExtLink
+                            href={made().source.url}
+                            name={`${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`}
+                          >
+                            {made().source.name}
+                          </ExtLink>
+                          , {formatDate(made().checked)})
+                        </>
+                      )}
+                    </Show>
+                    {row.model.builds.length > 1
+                      ? ` · version ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} in this comparison`
+                      : ""}
+                  </span>
+                </td>
+                <td data-sort-value={CLASS_NAMES[row.model.buildClass]}>{CLASS_NAMES[row.model.buildClass]}</td>
                 <td class="num" data-sort-value={b.laptopInches === null ? "" : String(b.laptopInches)}>
                   {b.laptopInches === null ? "–" : formatLaptop(b.laptopInches)}
                   <Unverified when={b.laptopInches !== null && b.laptopSource === null} />

@@ -110,7 +110,9 @@ test("the comparison table is a region named by its caption, with one short row 
   const heads = await page
     .locator("#table thead th")
     .evaluateAll((ths) => ths.map((th) => (th.querySelector(".sort-txt") ?? th).textContent?.trim()));
-  expect(heads.slice(0, 3)).toEqual(["Model", "Maker", "Class"]);
+  expect(heads).toContain("Model");
+  expect(heads).toContain("Maker");
+  expect(heads).toContain("Class");
 });
 
 test("each fabric comparison table is named by its caption, with row headers and group headers", async ({ page }) => {
@@ -161,8 +163,7 @@ test("a card's build switch says the chosen build's price and weight, and its he
   await page.keyboard.press("Space");
   await expect(radio).toBeChecked();
   const weight = ((await card.locator(`.bp[data-bp="2"] [data-unit="g"]`).first().textContent()) ?? "").trim();
-  await expect(card.locator("[data-bsw-status]")).toContainText(`${name}: `);
-  await expect(card.locator("[data-bsw-status]")).toContainText(`${weight}.`);
+  await expect(card.locator("[data-bsw-status]")).toContainText(`${name} weighs ${weight}.`);
 
   const brand = ((await card.locator("h3 .brand").textContent()) ?? "").trim();
   expect(brand.length).toBeGreaterThan(0);
