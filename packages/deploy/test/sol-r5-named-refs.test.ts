@@ -7,6 +7,7 @@
 import { rmSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { scanBundle } from "../src/canary.ts";
+import { decodeNamedReferences } from "../src/named-refs.ts";
 import { seal } from "../src/seal.ts";
 import { PUBLIC_SITE } from "../src/workers.ts";
 import type { TempDir } from "./helpers.ts";
@@ -57,5 +58,11 @@ describe("named HTML references (S5-7)", () => {
       "<!doctype html><p>Tom &amp; Jerry &mdash; 30&nbsp;L &copy; 2026 &lt;b&gt; &quot;x&quot; &rarr;</p>" +
       "<script>if(a&&b&&c){}</script>";
     expect(await sealPage(page)).toEqual([]);
+  });
+
+  test("a name that is only an inherited object key is left as written, never decoded to a function's text", () => {
+    const text = "a&constructor;b&toString;c&hasOwnProperty;d&__proto__;e";
+    expect(decodeNamedReferences(text)).toBe(text);
+    expect(decodeNamedReferences("&amp;constructor;")).toBe("&constructor;");
   });
 });
