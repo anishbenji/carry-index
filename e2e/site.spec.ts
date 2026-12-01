@@ -276,7 +276,8 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
     expect(shown.height, path).toBeGreaterThanOrEqual(24);
     expect(shown, path).toMatchObject({ clip: "none", ring: true, onTop: true });
     await page.keyboard.press("Enter");
-    const target = page.locator("main > #main:first-child");
+    // At the start of main, or on a fabric note just after its repeated sheet menu.
+    const target = page.locator(path.startsWith("/fabrics/") ? "main .sheet-nav + #main" : "main > #main:first-child");
     await expect(target, path).toBeFocused();
     const ringed = await target.evaluate((el) => {
       const style = getComputedStyle(el);
@@ -297,7 +298,14 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
       )
       .toBe(true);
     await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => document.activeElement?.closest("main") != null), path).toBe(true);
+    // The next Tab lands inside main and past any repeated navigation the skip link bypasses.
+    expect(
+      await page.evaluate(() => {
+        const focused = document.activeElement;
+        return focused?.closest("main") != null && focused.closest("nav.sheet-nav") == null;
+      }),
+      path,
+    ).toBe(true);
   }
 });
 

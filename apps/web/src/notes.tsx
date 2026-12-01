@@ -4,6 +4,7 @@ import { isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { bagPath, LISTING_PATH } from "./routes.ts";
+import { SkipTarget } from "./SkipTarget.tsx";
 
 /**
  * The fabric notes (an article per sheet, ported from the mock's `materials/v1` pages into
@@ -89,6 +90,7 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
           )}
         </For>
       </nav>
+      <SkipTarget />
       <header class="hero">
         <p class="kicker">
           Fabric notes · Updated <time datetime={isoFromDate(article.updated)}>{article.updated}</time>

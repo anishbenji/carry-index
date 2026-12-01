@@ -34,6 +34,7 @@ import {
 } from "./listing-view.ts";
 import { asLitres, asWeight, Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
 import { bagPath, LISTING_PATH } from "./routes.ts";
+import { SkipTarget } from "./SkipTarget.tsx";
 import { distinctOptions } from "./scripts/sort-filter.ts";
 import type { Mark } from "./view.ts";
 import { lightest, listingStats, modelSummary, modelsByLightest, rangeMark, tableRows } from "./view.ts";
@@ -74,7 +75,13 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return !own && href === FABRICS_PATH && current.startsWith(`${FABRICS_PATH}/`) ? "true" : undefined;
 }
 
-export function SiteLayout(props: { current?: string | undefined; units?: boolean; children: JSX.Element }) {
+export function SiteLayout(props: {
+  current?: string | undefined;
+  units?: boolean;
+  /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
+  skipTarget?: "start" | "page";
+  children: JSX.Element;
+}) {
   return (
     <div class="sheet">
       <div class="inner">
@@ -99,9 +106,9 @@ export function SiteLayout(props: { current?: string | undefined; units?: boolea
           <PrefsControls units={props.units === true} />
         </header>
         <main>
-          {/* Where the skip link lands: focusable but not a Tab stop. On <main> itself, tabindex would let a click
-              on any text inside take focus and send the next Tab back to the top. */}
-          <div id="main" class="skip-target" tabindex="-1" />
+          <Show when={props.skipTarget !== "page"}>
+            <SkipTarget />
+          </Show>
           {props.children}
         </main>
       </div>

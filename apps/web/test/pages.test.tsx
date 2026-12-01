@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { SkipTarget } from "../src/SkipTarget.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
@@ -65,6 +66,25 @@ describe("SiteLayout", () => {
       expect([target?.id, target?.getAttribute("tabindex")]).toEqual(["main", "-1"]);
       // The landmark itself is not focusable: a click on text inside it must not move the tab position.
       expect(root.querySelector("main")?.hasAttribute("tabindex")).toBe(false);
+    } finally {
+      done();
+    }
+  });
+
+  it("leaves the skip target to the page when asked, so it can follow the page's own repeated navigation", () => {
+    const { root, done } = mount(() => (
+      <SiteLayout skipTarget="page">
+        <nav class="sheet-nav">
+          <a href="/fabrics/ultra">ULTRA</a>
+        </nav>
+        <SkipTarget />
+        <p>content</p>
+      </SiteLayout>
+    ));
+    try {
+      expect(root.querySelectorAll("#main")).toHaveLength(1);
+      expect(root.querySelector("main > :first-child")?.id).not.toBe("main");
+      expect(root.querySelector(".sheet-nav + #main")?.getAttribute("tabindex")).toBe("-1");
     } finally {
       done();
     }

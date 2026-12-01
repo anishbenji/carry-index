@@ -501,7 +501,7 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the two boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used); axe (WCAG 2.2 AA and best practices) on each template; the
   keyboard reaches every link and revealed control in order with a visible focus ring, the first stop being a "Skip to content"
-  link on every page that is hidden until focused and moves focus to an empty target at the start of `main`, which shows a focus ring (`main` itself is not focusable, so a click on its text keeps the tab position); the listing island loads only
+  link on every page that is hidden until focused and moves focus to an empty target at the start of `main` (on a fabric note, after its repeated sheet menu, so the next Tab is past that menu too), which shows a focus ring (`main` itself is not focusable, so a click on its text keeps the tab position); the listing island loads only
   after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
