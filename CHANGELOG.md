@@ -7,7 +7,18 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.01.5] - 2026-12-01
+
+### Fixed
+
+- In Windows contrast themes (forced colours), active unit and filter toggles, build pills, bag drawings, fabric
+  figures and every chart line, grid, ray, range bar and legend swatch stay clearly visible and distinct in both site
+  themes.
+- Hovering over a pressed unit or filter toggle keeps its label readable against its fill.
+
 ## [2026.12.01.4] - 2026-12-01
+
+Deployed 17:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46645945491/attempts/1)).
 
 ### Added
 
@@ -204,7 +215,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.01.4]: https://github.com/anishbenji/carry-index/compare/5ba1239...main
+[2026.12.01.5]: https://github.com/anishbenji/carry-index/compare/0900049...main
+[2026.12.01.4]: https://github.com/anishbenji/carry-index/compare/5ba1239...0900049
 [2026.12.01.3]: https://github.com/anishbenji/carry-index/compare/2ffc536...5ba1239
 [2026.12.01.2]: https://github.com/anishbenji/carry-index/compare/9efc396...2ffc536
 [2026.12.01.1]: https://github.com/anishbenji/carry-index/compare/9db5995...9efc396

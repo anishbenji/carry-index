@@ -331,7 +331,8 @@ budget has no room for them.
 
 The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
 `--sk-filter` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
-`:root[data-theme]`, so the theme switch works on an `<img>` too. To meet 4.5:1 for text and 3:1 for lines on the
+`:root[data-theme]`, so the theme switch works on an `<img>` too. Under forced colours (Windows contrast themes) every drawing and figure sits on a white tile with no
+filter, so its dark lines show on any contrast theme. To meet 4.5:1 for text and 3:1 for lines on the
 sheet in both themes, the extraction changed two things: the orange label text uses the site's text orange
 (`#c2410c`, as `--signal-text`), and the fibre texture strokes and dots are at least 0.6 opaque.
 `e2e/figures.spec.ts` checks every text and line colour through the image's computed filter, drawn by the browser.
@@ -494,6 +495,12 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every
   page and asset listed at the sealed file's SHA-256.
+- `e2e/forced-colors.spec.ts` (forced colours emulated, both site themes): pressed toggles and checked pills differ from
+  the others by at least 3:1 and keep AA labels under the pointer; each also carries a two-band inset ring, HighlightText
+  at the edge (3:1 on Highlight) and the theme's text colour inside it, which keeps 3:1 when its highlight fill is
+  replaced by the page or button colour (a stand-in: Playwright cannot set a theme's palette); their focus rings reach
+  3:1 against the page, drawings and figures sit on opaque white tiles, and every chart mark (paint alpha and opacity
+  included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
   In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module, one `h1` and headings

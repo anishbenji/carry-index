@@ -240,7 +240,8 @@ select:focus-visible,
   position: absolute;
   inset: -0.5625rem 0;
 }
-.controls button:hover {
+/* A pressed toggle keeps its own colours under the pointer, whatever the rules' order. */
+.controls button:not([aria-pressed="true"]):hover {
   color: var(--ink);
   border-color: var(--ink-soft);
 }
