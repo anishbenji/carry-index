@@ -105,10 +105,31 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
   const root = doc.documentElement;
+  const view = doc.defaultView;
+
+  // A theme change swaps the colour variables at once, so a colour transition would trail the rest of the page: the
+  // stylesheet turns transitions off under `theme-switching`, held for two frames (the styles are recalculated in
+  // between). A change that follows before then starts the two frames again.
+  let themeSwitches = 0;
+  const holdTransitions = (): void => {
+    if (!view) return;
+    const latest = ++themeSwitches;
+    root.classList.add("theme-switching");
+    view.requestAnimationFrame(() =>
+      view.requestAnimationFrame(() => {
+        if (latest === themeSwitches) root.classList.remove("theme-switching");
+      }),
+    );
+  };
+  // Under Auto the system changes the theme, with no call to setTheme; fixed Light/Dark ignores system changes.
+  view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (parseTheme(root.dataset.theme) === "system") holdTransitions();
+  });
 
   const syncFromStorage = (): void => {
     const theme = storage ? readTheme(storage) : parseTheme(root.dataset.theme);
     const units = storage ? readUnits(storage) : parseUnits(root.dataset.units);
+    if (theme !== parseTheme(root.dataset.theme)) holdTransitions();
     applyTheme(root, theme);
     applyUnits(doc, units);
     syncPrefControls(doc, theme, units);
@@ -121,6 +142,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   }
 
   const setTheme = (choice: ThemeChoice): void => {
+    holdTransitions();
     applyTheme(root, choice);
     saveTheme(storage, choice);
     syncPrefControls(doc, choice, parseUnits(root.dataset.units));
@@ -164,7 +186,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
     }
   });
 
-  doc.defaultView?.addEventListener("pageshow", (event) => {
+  view?.addEventListener("pageshow", (event) => {
     if ((event as PageTransitionEvent).persisted) syncFromStorage();
   });
 

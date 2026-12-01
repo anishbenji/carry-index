@@ -7,7 +7,17 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.01.8] - 2026-12-01
+
+### Fixed
+
+- Switching themes (from the theme button, when returning to a cached page, or when your device changes appearance
+  under Auto) now repaints controls at once instead of letting their colour fade lag behind the rest of the page, while
+  hover and button-press transitions stay smooth.
+
 ## [2026.12.01.7] - 2026-12-01
+
+Deployed 21:01 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46679611714/attempts/1)).
 
 ### Changed
 
@@ -239,7 +249,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.01.7]: https://github.com/anishbenji/carry-index/compare/2f2f5fa...main
+[2026.12.01.8]: https://github.com/anishbenji/carry-index/compare/5df12cc...main
+[2026.12.01.7]: https://github.com/anishbenji/carry-index/compare/2f2f5fa...5df12cc
 [2026.12.01.6]: https://github.com/anishbenji/carry-index/compare/279fdaa...2f2f5fa
 [2026.12.01.5]: https://github.com/anishbenji/carry-index/compare/0900049...279fdaa
 [2026.12.01.4]: https://github.com/anishbenji/carry-index/compare/5ba1239...0900049

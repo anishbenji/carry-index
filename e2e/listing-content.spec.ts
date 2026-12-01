@@ -218,3 +218,101 @@ test("spec values stay unclipped at 320 px with 200% text size", async ({ page, 
   );
   expect(clipped).toEqual([]);
 });
+
+/** The pressed unit's fill and the theme's `--ink` as the same kind of value, both read in the first frame after `act`. */
+const pressedFillAndInk = () =>
+  new Promise<{ fill: string; ink: string }>((resolve) => {
+    requestAnimationFrame(() => {
+      const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.color = "var(--ink)";
+      const ink = getComputedStyle(probe).color;
+      probe.remove();
+      resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });
+    });
+  });
+
+const held = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("theme-switching"));
+
+test("a theme change repaints the units switch at once, from the button or the system, and the fade stays", async ({
+  page,
+  colorScheme,
+}) => {
+  await page.goto(LISTING, { waitUntil: "load" });
+  const imperial = page.locator('.seg [data-units-set="imperial"]').first();
+  await imperial.click();
+  await expect(imperial).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(0, 0);
+  const fadeOf = () => imperial.evaluate((el) => getComputedStyle(el).transitionDuration);
+  await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
+  // Let any setup fades from clicking Imperial or moving the pointer finish before counting theme fades.
+  await page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await Promise.all(
+      [...document.querySelectorAll(".seg, .seg *")].flatMap((el) =>
+        el.getAnimations().map((a) => a.finished.catch(() => {})),
+      ),
+    );
+  });
+  // Every fade the browser starts on the switch is counted.
+  await page.evaluate(() => {
+    const w = window as Window & { cjFades?: number };
+    w.cjFades = 0;
+    document.addEventListener("transitionrun", (event) => {
+      if ((event.target as Element).closest(".seg")) w.cjFades = (w.cjFades ?? 0) + 1;
+    });
+  });
+
+  // Auto, Light, Dark and back to Auto.
+  for (const choice of ["Light", "Dark", "Auto"]) {
+    await page.locator("[data-theme-cycle]").evaluate((el: HTMLElement) => el.click());
+    const { fill, ink } = await page.evaluate(pressedFillAndInk);
+    await expect(page.locator("[data-theme-label]").first()).toHaveText(choice);
+    expect(fill, choice).toBe(ink);
+    await expect.poll(() => held(page)).toBe(false);
+  }
+
+  // The button's changes start none at all.
+  const fades = () => page.evaluate(() => (window as Window & { cjFades?: number }).cjFades ?? 0);
+  expect(await fades()).toBe(0);
+
+  // Under Auto, the system switches over and back. The browser may start a fade, and paint one frame of it, before the
+  // page hears of the change; the class then cuts it short, so what counts here is the first frame after it hears.
+  const own = colorScheme === "dark" ? "dark" : "light";
+  for (const scheme of [own === "dark" ? "light" : "dark", own] as const) {
+    // Read in the first frame after the page hears of the change: a style read before then would itself start a fade.
+    // The page itself reads the colours in that frame, so a slow round trip from the test cannot let the fade finish
+    // first and hide a missing fix.
+    await page.evaluate(() => {
+      const w = window as Window & { cjSystem?: Promise<{ fill: string; ink: string }> };
+      w.cjSystem = new Promise((resolve) => {
+        const read = () => {
+          const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
+          const probe = document.body.appendChild(document.createElement("i"));
+          probe.style.color = "var(--ink)";
+          const ink = getComputedStyle(probe).color;
+          probe.remove();
+          resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });
+        };
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => requestAnimationFrame(read), {
+          once: true,
+        });
+      });
+    });
+    await page.emulateMedia({ colorScheme: scheme });
+    const { fill, ink } = await page.evaluate(
+      () =>
+        (window as Window & { cjSystem?: Promise<{ fill: string; ink: string }> }).cjSystem as Promise<{
+          fill: string;
+          ink: string;
+        }>,
+    );
+    expect(fill, `system ${scheme}`).toBe(ink);
+    await expect.poll(() => held(page)).toBe(false);
+  }
+  // The fade still runs for a change that is not the theme's: pressing the other unit.
+  await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
+  const before = await fades();
+  await page.locator('.seg [data-units-set="metric"]').first().click();
+  await expect.poll(fades).toBeGreaterThan(before);
+});
