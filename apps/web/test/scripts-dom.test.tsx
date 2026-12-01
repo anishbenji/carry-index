@@ -495,4 +495,73 @@ describe("the fabric notes row", () => {
     expect(nav.scrollLeft).toBe(40);
     nav.remove();
   });
+
+  it("leaves a pointer-focused link in place if pressed before startup", () => {
+    const doc = makeDoc(
+      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+    );
+    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const first = nav.querySelector("a") as HTMLElement;
+    const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
+    nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    first.getBoundingClientRect = () => ({ left: 260 - nav.scrollLeft, right: 320 - nav.scrollLeft }) as DOMRect;
+    current.getBoundingClientRect = () => ({ left: 640 - nav.scrollLeft, right: 692 - nav.scrollLeft }) as DOMRect;
+    const origMatches = first.matches.bind(first);
+    first.matches = ((sel: string) => (sel === ":focus-visible" ? false : origMatches(sel))) as typeof first.matches;
+    Object.defineProperty(doc, "activeElement", { configurable: true, value: first });
+    followSheetNav(doc);
+    expect(nav.scrollLeft).toBe(0);
+    // Contrast: when the same pre-startup focus is keyboard focus (:focus-visible), reveal it without jumping to current.
+    first.matches = ((sel: string) => (sel === ":focus-visible" ? true : origMatches(sel))) as typeof first.matches;
+    followSheetNav(doc);
+    expect(nav.scrollLeft).toBe(40);
+  });
+
+  it("re-checks the initial reveal after fonts settle unless the visitor already scrolled", async () => {
+    let settle!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const doc = makeDoc(
+      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+    );
+    Object.defineProperty(doc, "fonts", { configurable: true, value: { ready } });
+    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
+    let right = 270;
+    nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    current.getBoundingClientRect = () =>
+      ({ left: right - 60 - nav.scrollLeft, right: right - nav.scrollLeft }) as DOMRect;
+    followSheetNav(doc);
+    expect(nav.scrollLeft).toBe(0);
+    // Webfont loads wider, pushing the current link past the 20 px fade.
+    right = 310;
+    settle();
+    await ready;
+    expect(nav.scrollLeft).toBe(30);
+  });
+
+  it("does not override visitor scrolling when fonts settle", async () => {
+    let settle!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const doc = makeDoc(
+      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+    );
+    Object.defineProperty(doc, "fonts", { configurable: true, value: { ready } });
+    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
+    let right = 270;
+    nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    current.getBoundingClientRect = () =>
+      ({ left: right - 60 - nav.scrollLeft, right: right - nav.scrollLeft }) as DOMRect;
+    followSheetNav(doc);
+    nav.scrollLeft = 50;
+    nav.dispatchEvent(new Event("scroll"));
+    right = 310;
+    settle();
+    await ready;
+    expect(nav.scrollLeft).toBe(50);
+  });
 });

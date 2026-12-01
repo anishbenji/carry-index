@@ -115,18 +115,42 @@ function markScrolled(row: Element): void {
   row.toggleAttribute("data-scrolled", row.scrollLeft > 0);
 }
 
+/** Whether `el` carries keyboard-style focus (`:focus-visible`), falling back to true if unsupported. */
+function isKeyboardFocused(el: Element): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
+
 /**
  * The row opens with the current page's link in view, keeps each focused link in view (WCAG 2.4.11), and says when it
  * is scrolled from its start.
  */
 export function followSheetNav(doc: Document): void {
-  // Keep an already-focused link in view if the visitor tabbed in before controls loaded; otherwise reveal current.
+  // Keep an already-focused link in view if the visitor tabbed in before controls loaded; leave an in-progress pointer
+  // press in place so mouseup still lands on the link; otherwise reveal the current page's link.
   const focused = doc.activeElement instanceof Element ? doc.activeElement.closest(".sheet-nav a") : null;
-  const initial = focused ?? doc.querySelector(".sheet-nav [aria-current]");
+  const initial = focused
+    ? isKeyboardFocused(focused)
+      ? focused
+      : null
+    : doc.querySelector(".sheet-nav [aria-current]");
+  const initialRow = initial?.closest<HTMLElement>(".sheet-nav") ?? null;
   if (initial) revealInRow(initial);
-  for (const row of doc.querySelectorAll(".sheet-nav")) {
+  const ownScroll = initialRow?.scrollLeft ?? 0;
+  let userMoved = false;
+  for (const row of doc.querySelectorAll<HTMLElement>(".sheet-nav")) {
     markScrolled(row);
-    row.addEventListener("scroll", () => markScrolled(row), { passive: true });
+    row.addEventListener(
+      "scroll",
+      () => {
+        if (row === initialRow && Math.abs(row.scrollLeft - ownScroll) > 1) userMoved = true;
+        markScrolled(row);
+      },
+      { passive: true },
+    );
   }
   // Reveal keyboard-focused links, but do not move the row mid-click when a pointer press focuses a link in the fade.
   let pointer = false;
@@ -137,15 +161,34 @@ export function followSheetNav(doc: Document): void {
     "pointerdown",
     () => {
       pointer = true;
+      userMoved = true;
     },
     true,
   );
   doc.addEventListener("pointerup", clearPointer, true);
   doc.addEventListener("pointercancel", clearPointer, true);
-  doc.addEventListener("keydown", clearPointer, true);
+  doc.addEventListener(
+    "keydown",
+    () => {
+      clearPointer();
+      userMoved = true;
+    },
+    true,
+  );
   doc.addEventListener("focusin", (event) => {
+    userMoved = true;
     if (!pointer && event.target instanceof Element) revealInRow(event.target);
   });
+  // Re-check the initial reveal once webfont metrics settle, unless the visitor has already scrolled or interacted.
+  if (initial && initialRow && doc.fonts?.ready) {
+    void doc.fonts.ready.then(() => {
+      if (userMoved) return;
+      if (focused && doc.activeElement !== focused) return;
+      if (!focused && doc.activeElement instanceof Element && doc.activeElement.closest(".sheet-nav")) return;
+      revealInRow(initial);
+      markScrolled(initialRow);
+    });
+  }
 }
 
 /**

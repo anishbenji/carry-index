@@ -732,29 +732,33 @@ test("printed, the chart fits the page instead of keeping its screen minimum wid
 test("a phone's note header keeps the Site landmark, and the keyboard goes wordmark, links, theme", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/fabrics/dcf");
-  await expect(page.locator("[data-theme-cycle]")).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Site" });
-  await expect(nav.getByRole("link")).toHaveCount(5);
-  const stops = [
-    ...["Carry Journal", "Backpacks", "Fabrics", "About", "Sources"].map((name) => nav.getByRole("link", { name })),
-    page.locator("[data-theme-cycle]"),
-  ];
-  await stops[0]?.focus();
-  for (const [i, stop] of stops.entries()) {
-    if (i > 0) await page.keyboard.press("Tab");
-    await expect(stop).toBeFocused();
-    const box = await stop.boundingBox();
-    expect(box, `stop ${i}`).not.toBeNull();
-  }
-  const boxes = await Promise.all(stops.map(async (stop) => (await stop?.boundingBox()) ?? { x: 0, y: 0, height: 0 }));
-  // Visual reading order (top-to-bottom, then left-to-right) matches Tab order: wordmark, links, theme.
-  for (let i = 1; i < boxes.length; i++) {
-    const prev = boxes[i - 1] as { x: number; y: number; height: number };
-    const curr = boxes[i] as { x: number; y: number; height: number };
-    const sameRow = Math.abs(curr.y + curr.height / 2 - (prev.y + prev.height / 2)) <= 4;
-    expect(sameRow ? curr.x > prev.x : curr.y > prev.y, `visual order at stop ${i}`).toBe(true);
+  for (const width of [320, 510]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/fabrics/dcf");
+    await expect(page.locator("[data-theme-cycle]")).toBeVisible();
+    const nav = page.getByRole("navigation", { name: "Site" });
+    await expect(nav.getByRole("link")).toHaveCount(5);
+    const stops = [
+      ...["Carry Journal", "Backpacks", "Fabrics", "About", "Sources"].map((name) => nav.getByRole("link", { name })),
+      page.locator("[data-theme-cycle]"),
+    ];
+    await stops[0]?.focus();
+    for (const [i, stop] of stops.entries()) {
+      if (i > 0) await page.keyboard.press("Tab");
+      await expect(stop).toBeFocused();
+      const box = await stop.boundingBox();
+      expect(box, `${width} px stop ${i}`).not.toBeNull();
+    }
+    const boxes = await Promise.all(
+      stops.map(async (stop) => (await stop?.boundingBox()) ?? { x: 0, y: 0, height: 0 }),
+    );
+    // Visual reading order (top-to-bottom, then left-to-right) matches Tab order: wordmark, links, theme.
+    for (let i = 1; i < boxes.length; i++) {
+      const prev = boxes[i - 1] as { x: number; y: number; height: number };
+      const curr = boxes[i] as { x: number; y: number; height: number };
+      const sameRow = Math.abs(curr.y + curr.height / 2 - (prev.y + prev.height / 2)) <= 4;
+      expect(sameRow ? curr.x > prev.x : curr.y > prev.y, `${width} px visual order at stop ${i}`).toBe(true);
+    }
   }
 });
 

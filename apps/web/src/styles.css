@@ -335,6 +335,7 @@ thead th {
    (wordmark, links, controls). */
 @media (max-width: 519.98px) {
   .topnav {
+    flex: 1 0 100%;
     column-gap: 0.5rem;
     letter-spacing: 0.05em;
   }
