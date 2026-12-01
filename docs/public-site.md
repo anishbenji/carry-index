@@ -137,6 +137,11 @@ fabric family notes) is in `src/pages.tsx`.
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
   glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
+- Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
+  thousands, and a no-break space inside "cu in" ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
+  ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
+  41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"). The rank lines in "At a glance" are text from
+  the export and are shown as published.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
@@ -145,6 +150,11 @@ fabric family notes) is in `src/pages.tsx`.
   model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
+  A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,
+  several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a card cites more than one page of
+  a publisher, each of those pages has one number on that card, and its link names end ", source 2".
+- A card's spec grid has two columns from 320 px (four in the card at 1100 px and up). Wide cells take a row of their
+  own (two columns of four), and a cell with no partner grows to fill its row, so no cell is ever empty.
 - Each figure is credited to its own source: the weight, the H × W × D, the opening and the laptop size each "per
   <source>" (`weightSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and the Source row is the price's
   page and the date it was checked (`priceSource`). A comparison build's weight converted from pounds is marked as
@@ -385,9 +395,9 @@ contract shared with the v29 page templates:
   `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
   as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
   markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`: unit labels, the
-  title block's units line, the chart's axis label, weight ticks and rate-line labels. A grams-per-litre range is in
-  the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
-  the other way round).
+  title block's units line, the chart's axis label, weight ticks and rate-line labels. A range (weight, volume or
+  grams per litre) is likewise text in the markup twice, not a measurement span, low to high in each system (litres
+  per pound is its inverse, so the imperial copy lists the ends the other way round).
 - **Theme-only boot snippet (`THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme part alone (163 B), built
   from the same source parts so the two cannot drift. `build/site.ts` gives it to every page whose rendered body has
   no unit label (`usesUnits`: no `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric

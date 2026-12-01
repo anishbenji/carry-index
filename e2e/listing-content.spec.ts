@@ -152,3 +152,69 @@ test("the back and ¾ drawings are not fetched on load or while scrolling, only 
   await expect(back).toBeVisible();
   await expect.poll(() => fetched.includes(src)).toBe(true);
 });
+
+test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
+  // A bag page whose weight is a range between its versions, so a real range element sits in a half-width cell.
+  await page.goto("/bags/ctactical-ct21-lite");
+  await page.setViewportSize({ width: 320, height: 900 });
+  const spill = await page.evaluate(() => {
+    const range = [...document.querySelectorAll<HTMLElement>(".specs dd .u-m")].find(
+      (el) => el.getClientRects().length > 0 && el.textContent?.includes("\u2013"),
+    );
+    const cell = range?.closest<HTMLElement>(".specs > div");
+    if (!range || !cell || cell.getBoundingClientRect().width > 160) return null;
+    // No model has a capacity range today: give the real range element the longest likely one.
+    range.textContent = "1\u202f251\u20131\u202f831\u202fcu\u00a0in";
+    const inner = cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight);
+    return range.getBoundingClientRect().right - inner;
+  });
+  expect(spill).not.toBeNull();
+  expect(spill ?? 1).toBeLessThanOrEqual(0.5);
+});
+
+test("a card's spec grid has two columns on a phone and no empty cell at any width", async ({ page }) => {
+  await page.goto(LISTING);
+  for (const width of [320, 375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Every shown grid's rows: how many cells each holds, and how much of the row's width they leave uncovered.
+    const rows = await page.locator(".card .specs").evaluateAll((grids) =>
+      grids
+        .filter((grid) => grid.getClientRects().length > 0)
+        .flatMap((grid) => {
+          const byTop = new Map<number, DOMRect[]>();
+          for (const cell of grid.children) {
+            const box = cell.getBoundingClientRect();
+            byTop.set(Math.round(box.top), [...(byTop.get(Math.round(box.top)) ?? []), box]);
+          }
+          return [...byTop.values()].map((cells) => ({
+            cells: cells.length,
+            // The 1 px gaps between cells are the grid's rules, not empty space.
+            uncovered: grid.clientWidth - cells.reduce((sum, box) => sum + box.width, 0) - (cells.length - 1),
+          }));
+        }),
+    );
+    expect(rows.length, `${width} px`).toBeGreaterThan(0);
+    expect(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${width} px`).toBeLessThan(1.5);
+    if (width <= 375) expect(Math.max(...rows.map((row) => row.cells)), `${width} px`).toBe(2);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("spec values stay unclipped at 320 px with 200% text size", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "text size is set through the Chromium DevTools protocol");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  await page.goto(LISTING);
+  const clipped = await page.locator(".card .specs > div").evaluateAll((cells) =>
+    cells
+      .filter((c) => c.getClientRects().length > 0)
+      .flatMap((c) => {
+        const limit = c.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(c).paddingRight) + 1;
+        return [...c.querySelectorAll<HTMLElement>("dd .nb")]
+          .filter((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().right > limit)
+          .map((el) => el.textContent);
+      }),
+  );
+  expect(clipped).toEqual([]);
+});

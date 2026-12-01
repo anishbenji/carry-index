@@ -13,12 +13,14 @@ import {
   formatDate,
   formatLaptop,
   formatPrice,
+  groupSources,
   hostOf,
   madeInLinkName,
   priceSourceLinkName,
   productLinkName,
   sourceCreditName,
   sourceLinkName,
+  sourcePageNumbers,
   supportLine,
 } from "./listing-view.ts";
 import { Length, Litres, PerLitre, Weight } from "./measures.tsx";
@@ -34,9 +36,9 @@ import { bagPath } from "./routes.ts";
  */
 
 /** An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS, with a name that stands alone. */
-export function ExtLink(props: { href: string; name?: string; children: JSX.Element }) {
+export function ExtLink(props: { href: string; name?: string; numbered?: boolean; children: JSX.Element }) {
   return (
-    <a class="ext" href={externalHref(props.href)} rel="noopener" aria-label={props.name}>
+    <a class={props.numbered ? "ext pg" : "ext"} href={externalHref(props.href)} rel="noopener" aria-label={props.name}>
       {props.children}
     </a>
   );
@@ -51,22 +53,54 @@ export function cardBuilds(model: PublicModel): PublicBuild[] {
 /** Each pane of a multi-build card is marked with its build's place in the switch, 1 first; a one-build card none. */
 const pane = (multi: boolean, index: number): string | undefined => (multi ? String(index + 1) : undefined);
 
-function Sources(props: { sources: readonly SourceRef[]; subject: string }) {
+/**
+ * A line's sources, each publisher named once: a publisher cited for one page is the link, one cited for several is
+ * followed by a numbered link to each. `pages` numbers the card's pages whose publisher alone does not tell them apart.
+ */
+function Sources(props: { sources: readonly SourceRef[]; subject: string; pages: ReadonlyMap<string, number> }) {
+  const name = (publisher: string, url: string) => {
+    const page = props.pages.get(url);
+    const link = sourceLinkName({ name: publisher }, props.subject);
+    return page === undefined ? link : `${link}, source ${page}`;
+  };
+  // A group's links read in the order of their numbers, whatever order this line cites the pages in.
+  const groups = () =>
+    groupSources(props.sources).map((group) => ({
+      name: group.name,
+      urls: group.urls.toSorted((a, b) => (props.pages.get(a) ?? 0) - (props.pages.get(b) ?? 0)),
+    }));
   return (
-    <For each={props.sources}>
-      {(source, i) => (
+    <For each={groups()}>
+      {(group, i) => (
         <>
           {i() > 0 ? ", " : ""}
-          <ExtLink href={source.url} name={sourceLinkName(source, props.subject)}>
-            {source.name}
-          </ExtLink>
+          <Show
+            when={group.urls.length > 1}
+            fallback={
+              <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
+                {group.name}
+              </ExtLink>
+            }
+          >
+            {group.name} ({group.urls.length} pages)
+            <For each={group.urls}>
+              {(url) => (
+                <>
+                  {" "}
+                  <ExtLink href={url} name={name(group.name, url)} numbered>
+                    {props.pages.get(url)}
+                  </ExtLink>
+                </>
+              )}
+            </For>
+          </Show>
         </>
       )}
     </For>
   );
 }
 
-function Claims(props: { claims: readonly PublicClaim[]; subject: string }) {
+function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages: ReadonlyMap<string, number> }) {
   return (
     // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4).
     <ul class="claims" role="list">
@@ -75,7 +109,7 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string }) {
           <li>
             {claim.text}
             <span class="sup">
-              {supportLine(claim)} · <Sources sources={claim.sources} subject={props.subject} />
+              {supportLine(claim)} · <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
             </span>
           </li>
         )}
@@ -480,6 +514,9 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
   const multi = builds.length > 1;
   const first = builds[0] as PublicBuild;
   const claims = model.claims;
+  const pages = sourcePageNumbers(
+    [...claims.for, ...claims.against, ...claims.notes, ...model.makerSays].flatMap((line) => line.sources),
+  );
   return (
     <li class="card" id={`bag-${model.slug}`} {...cardAttributes(model)}>
       <div class="card-head">
@@ -548,13 +585,13 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
               <Show when={claims.for.length > 0}>
                 <div class="pc for">
                   <h4>For</h4>
-                  <Claims claims={claims.for} subject={model.name} />
+                  <Claims claims={claims.for} subject={model.name} pages={pages} />
                 </div>
               </Show>
               <Show when={claims.against.length > 0}>
                 <div class="pc against">
                   <h4>Against</h4>
-                  <Claims claims={claims.against} subject={model.name} />
+                  <Claims claims={claims.against} subject={model.name} pages={pages} />
                 </div>
               </Show>
             </div>
@@ -562,7 +599,7 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
           <Show when={claims.notes.length > 0}>
             <div class="pc good">
               <h4>Good to know</h4>
-              <Claims claims={claims.notes} subject={model.name} />
+              <Claims claims={claims.notes} subject={model.name} pages={pages} />
             </div>
           </Show>
           <Show when={model.makerSays.length > 0}>
@@ -575,7 +612,7 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
                     <li>
                       {said.text}
                       <span class="sup">
-                        <Sources sources={said.sources} subject={model.name} />
+                        <Sources sources={said.sources} subject={model.name} pages={pages} />
                       </span>
                     </li>
                   )}

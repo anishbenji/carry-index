@@ -1,5 +1,6 @@
 import type { PublicBuild, PublicCatalogue, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
+import { NNBSP } from "./format.ts";
 
 /** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];
@@ -104,12 +105,12 @@ export function isIsoDate(text: string): boolean {
  */
 export function formatCm(mm: number, converted: boolean): string {
   const cm = converted ? Math.round(mm / 10) : Math.round(mm) / 10;
-  return `${cm} cm`;
+  return `${cm}${NNBSP}cm`;
 }
 
-/** A nominal laptop size: 16 is `16"`, 15.5 is `15.5"`. */
+/** A nominal laptop size in inches, marked with a double prime (U+2033): 16 is `16″`, 15.5 is `15.5″`. */
 export function formatLaptop(inches: number): string {
-  return `${inches}"`;
+  return `${inches}\u2033`;
 }
 
 /** A page's host name without a leading "www.": what the page shows for a link to it. */
@@ -155,6 +156,27 @@ export function supportLine(claim: Pick<PublicClaim, "support" | "buildNote">): 
 /** A cited source's link name, which makes sense out of context: "Pack Hacker on the Travel Pack 4 28L". */
 export function sourceLinkName(source: Pick<SourceRef, "name">, subject: string): string {
   return `${source.name} on the ${subject}`;
+}
+
+/**
+ * The card-wide number of each cited page whose publisher has more than one page cited on the card, publisher by
+ * publisher in the order first cited. A number stands for one page, so link names that carry it are unambiguous.
+ */
+export function sourcePageNumbers(sources: readonly Pick<SourceRef, "name" | "url">[]): ReadonlyMap<string, number> {
+  const numbers = new Map<string, number>();
+  for (const group of groupSources(sources)) {
+    if (group.urls.length === 1) continue;
+    // A page two publishers both cite keeps the number it got first, so no number stands for two pages.
+    for (const url of group.urls) if (!numbers.has(url)) numbers.set(url, numbers.size + 1);
+  }
+  return numbers;
+}
+
+/** Sources by publisher, in the order first cited, each publisher's pages once. */
+export function groupSources(sources: readonly Pick<SourceRef, "name" | "url">[]): { name: string; urls: string[] }[] {
+  const byName = new Map<string, Set<string>>();
+  for (const source of sources) byName.set(source.name, (byName.get(source.name) ?? new Set()).add(source.url));
+  return [...byName].map(([name, urls]) => ({ name, urls: [...urls] }));
 }
 
 /** The maker link's name: its visible text first ("View on aersf.com"), then the build it is for. */

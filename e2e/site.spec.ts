@@ -554,7 +554,11 @@ test("each card keeps its labels with their values at phone widths (G1)", async 
           const d = dd.getBoundingClientRect();
           const sameLine = Math.abs(d.top - t.top) < 2 && d.left >= t.right - 1;
           const below = d.top >= t.bottom - 1 && Math.abs(d.left - t.left) < 2;
-          const next = terms[i + 1]?.getBoundingClientRect();
+          // In the two-column spec grid the next cell's label sits beside this cell; only a label in the same
+          // cell (or a grid with no cells) must start below this pair.
+          const nextTerm = terms[i + 1];
+          const sameCell = nextTerm && (nextTerm.parentElement === dt.parentElement || dt.parentElement === dl);
+          const next = sameCell ? nextTerm.getBoundingClientRect() : undefined;
           const out: string[] = [];
           if (!sameLine && !below) out.push(`${dt.textContent}: value neither beside nor directly below its label`);
           if (next && next.top < Math.max(t.bottom, d.bottom) - 1)

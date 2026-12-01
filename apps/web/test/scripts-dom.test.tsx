@@ -96,10 +96,10 @@ describe("controls DOM layer", () => {
     expect(doc.documentElement.dataset.units).toBe("imperial");
     expect(doc.querySelector('[data-theme-set="dark"]')?.getAttribute("aria-pressed")).toBe("true");
     expect(doc.querySelector('[data-units-set="imperial"]')?.getAttribute("aria-pressed")).toBe("true");
-    expect(doc.getElementById("w-small")?.textContent).toBe("12.0 oz");
-    expect(doc.getElementById("w-large")?.textContent).toBe("2.72 lb");
-    expect(doc.getElementById("cap")?.textContent).toBe("1831 cu in");
-    expect(doc.getElementById("dim")?.textContent).toBe("18.9 in");
+    expect(doc.getElementById("w-small")?.textContent).toBe("12.0\u202foz");
+    expect(doc.getElementById("w-large")?.textContent).toBe("2.72\u202flb");
+    expect(doc.getElementById("cap")?.textContent).toBe("1\u202f831\u202fcu\u00a0in");
+    expect(doc.getElementById("dim")?.textContent).toBe("18.9\u202fin");
     expect(loadListing).not.toHaveBeenCalled();
 
     // Switch back to system theme and metric units.
@@ -206,7 +206,7 @@ describe("controls DOM layer", () => {
     applyTheme(doc.documentElement, "system");
     expect(doc.documentElement.dataset.theme).toBeUndefined();
     applyUnits(doc, "imperial");
-    expect(doc.getElementById("cap")?.textContent).toBe("1831 cu in");
+    expect(doc.getElementById("cap")?.textContent).toBe("1\u202f831\u202fcu\u00a0in");
     applyUnits(doc, "metric");
     expect(doc.getElementById("cap")?.textContent).toBe("30 L");
   });

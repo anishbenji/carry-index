@@ -7,7 +7,19 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.01.7] - 2026-12-01
+
+### Changed
+
+- Card source lines now name each publisher once, followed by numbered links when several of its pages are cited,
+  keeping every source link while removing repeated publisher names.
+- Numbers stay joined to their units with narrow no-break spaces, imperial capacities format with spaces and `cu in`,
+  laptop sizes use inch marks (`″`), and weight, volume and rate ranges show the unit once at the end.
+- Card spec sheets stay in two columns from 320 px wide and reflow cleanly to full-width rows at 200% text size.
+
 ## [2026.12.01.6] - 2026-12-01
+
+Deployed 18:32 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46652034634/attempts/1)).
 
 ### Changed
 
@@ -227,7 +239,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.01.6]: https://github.com/anishbenji/carry-index/compare/279fdaa...main
+[2026.12.01.7]: https://github.com/anishbenji/carry-index/compare/2f2f5fa...main
+[2026.12.01.6]: https://github.com/anishbenji/carry-index/compare/279fdaa...2f2f5fa
 [2026.12.01.5]: https://github.com/anishbenji/carry-index/compare/0900049...279fdaa
 [2026.12.01.4]: https://github.com/anishbenji/carry-index/compare/5ba1239...0900049
 [2026.12.01.3]: https://github.com/anishbenji/carry-index/compare/2ffc536...5ba1239

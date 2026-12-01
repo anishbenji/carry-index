@@ -32,7 +32,7 @@ import {
   ultraBuildCount,
   usedBy,
 } from "./listing-view.ts";
-import { asLitres, asWeight, Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
+import { Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
 import { bagPath, LISTING_PATH } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { distinctOptions } from "./scripts/sort-filter.ts";
@@ -173,13 +173,13 @@ function Specs(props: { model: CatalogueModel }) {
       <div>
         <dt>Volume</dt>
         <dd>
-          <Spread range={s.capacity} as={asLitres} />
+          <Spread range={s.capacity} unit="l" />
         </dd>
       </div>
       <div>
         <dt>Weight</dt>
         <dd>
-          <Spread range={s.weight} as={asWeight} />
+          <Spread range={s.weight} unit="g" />
         </dd>
       </div>
       <div>
@@ -594,7 +594,7 @@ export function ListingPage(props: {
           <span class="chip">{stats.builds} builds</span>
           <span class="chip">{stats.makers} brands</span>
           <span class="chip">
-            <Spread range={stats.weight} as={asWeight} />
+            <Spread range={stats.weight} unit="g" />
           </span>
           <For each={section.priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
         </p>
@@ -832,8 +832,8 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
         <p class="maker kicker">{props.model.brand}</p>
         <h1 class="display">{props.model.name}</h1>
         <p class="lede">
-          {n === 1 ? "1 build" : `${n} builds`} · <Spread range={s.weight} as={asWeight} /> ·{" "}
-          <Spread range={s.capacity} as={asLitres} />
+          {n === 1 ? "1 build" : `${n} builds`} · <Spread range={s.weight} unit="g" /> ·{" "}
+          <Spread range={s.capacity} unit="l" />
         </p>
       </header>
       <section class="spec-sheet" aria-labelledby="specH">

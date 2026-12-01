@@ -21,7 +21,8 @@
  *   the next network chunk) for the next, and once more on
  *   `DOMContentLoaded`, writing a label only when its text changes (so the later passes write nothing), storing the
  *   original static metric text in
- *   `data-m` so switching back to metric restores it without loss. Conversion constants and rounding match `units.ts`.
+ *   `data-m` so switching back to metric restores it without loss. Conversion constants, rounding and typography (U+202F
+ *   between thousands and before a unit, U+00A0 inside "cu in") match `units.ts`.
  */
 
 export const BOOT_SCRIPT_MAX_BYTES = 1000;
@@ -32,13 +33,13 @@ const READ_UNITS = ',u=l.getItem("cj-units")';
 const THEME = 'if(t==="light"||t==="dark")d.dataset.theme=t;';
 const UNITS =
   'if(u==="imperial"){d.dataset.units=u;' +
-  'var r=function(){for(var L=D.readyState==="loading",q=d.querySelectorAll("[data-unit][data-v]"),i=0,e,a,v,n,x,p;i<q.length;i++){' +
+  'var s="\u202f",F=(y,k,w)=>(Math.round(y*k)/k).toFixed(k>10?2:1)+s+w,r=function(){for(var L=D.readyState==="loading",q=d.querySelectorAll("[data-unit][data-v]"),i=0,e,a,v,n,x,p;i<q.length;i++){' +
   "e=q[i];if(L){for(p=e;p&&!p.nextSibling;p=p.parentNode);if(!p)continue}" +
   "a=e.dataset;v=a.v;if(!v||!/^\\d+(?:\\.\\d+)?$/.test(v))continue;n=+v;x=a.unit;" +
   'if(a.m==null)a.m=e.textContent||"";' +
-  'x=x==="g"?n<453.59237?(Math.round(n/28.349523125*10)/10).toFixed(1)+" oz":' +
-  '(Math.round(n/453.59237*100)/100).toFixed(2)+" lb":x==="l"?Math.round(n*61.02374409473228)+" cu in":' +
-  'x==="mm"?(Math.round(n/25.4*10)/10).toFixed(1)+" in":x==="gpl"?(Math.round(453.59237/n*10)/10).toFixed(1)+" L/lb":a.m;' +
+  'x=x==="g"?n<453.59237?F(n/28.349523125,10,"oz"):F(n/453.59237,100,"lb"):' +
+  'x==="l"?(""+Math.round(n*61.02374409473228)).replace(/\\B(?=(\\d{3})+$)/g,s)+s+"cu\u00a0in":' +
+  'x==="mm"?F(n/25.4,10,"in"):x==="gpl"?F(453.59237/n,10,"L/lb"):a.m;' +
   "e.textContent!==x&&(e.textContent=x)}};" +
   'var f=function(){r();D.readyState==="loading"&&requestAnimationFrame(f)};f();' +
   'D.addEventListener("DOMContentLoaded",r,{once:true})}';

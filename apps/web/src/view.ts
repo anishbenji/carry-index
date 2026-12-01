@@ -1,4 +1,5 @@
 import type { Bag, CatalogueModel, Fabric } from "@cj/schema";
+import { NNBSP } from "./format.ts";
 
 /**
  * The figures the listing and bag pages show, worked out from the public catalogue only (a `Bag`'s weight, capacity
@@ -22,7 +23,7 @@ export function gramsPerLitre(bag: Bag): number {
 }
 
 export function formatGramsPerLitre(value: number): string {
-  return `${value.toFixed(1)} g/L`;
+  return `${value.toFixed(1)}${NNBSP}g/L`;
 }
 
 const rangeOf = (values: readonly number[]): Range => [Math.min(...values), Math.max(...values)];
