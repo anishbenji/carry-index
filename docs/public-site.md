@@ -147,6 +147,8 @@ fabric family notes) is in `src/pages.tsx`.
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
   glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
+  Its hidden caption names the scroll region around it; each row header is the model link alone, with maker, origin,
+  source and place among the model's builds in a Maker column, then a Class column (the chart's build class).
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
   thousands, and a no-break space inside "cu in" ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
@@ -313,6 +315,12 @@ note in `content/materials/<id>.md`, which supplies the numbered sources the art
 credit and the date (`content/materials/README.md` has the format). `apps/web/src/markdown.ts` parses the subset
 they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables, `>` notes, links, code spans,
 emphasis, source references, backslash escapes) into a tree that Solid renders escaped, in time linear in its length.
+A table row whose first cell is all bold and whose other cells are empty (`| **X-Pac** | | |`) heads the rows under
+it: it renders as its own `<tbody>` with a `<th scope="rowgroup">`, and a group row with no rows under it stops the
+build. A table's first column is row headers, and its caption (hidden) is the heading above it, so every table needs
+a heading of its own; the caption names the table's scroll region. Every page marks an outbound link (`https:`, not
+`https://carryjournal.com`) with "↗" from one rule in the shared sheet, kept out of the link's name (`content: "↗" /
+""`; a browser without that syntax shows no mark); the listing's `.ext` class adds only its link colour.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
@@ -439,7 +447,10 @@ contract shared with the v29 page templates:
   may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
   with `aria-pressed` state and `pageshow` bfcache sync, holds `:root.theme-switching` for two animation frames on
   every theme change (the button, a restored page or, under Auto, the system) so the stylesheet runs no colour
-  transition while the colours swap (hover and press keep their fade), and loads the listing island only on
+  transition while the colours swap (hover and press keep their fade), says a card's chosen build in the hidden
+  `role="status"` line `[data-bsw-status]` under its build switch, takes each scroll box
+  (`.table-scroll`, `.table-wrap`, `.chart-wrap`) out of the tab order while its content fits and back in once it
+  scrolls (a `ResizeObserver`), and loads the listing island only on
   pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
@@ -449,8 +460,12 @@ contract shared with the v29 page templates:
   `data-maker`, `data-fabric` and the build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
   pressed showing every class; cards and table rows by `data-class`),
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
-  so it counts packs), and adds keyboard-accessible column sorting with
-  `aria-sort` to `<table data-sortable>`. A build-class chip clicked while the island loads is toggled at once,
+  so it counts packs) when a control changes (mounting announces nothing unless a control was changed before it, and
+  marks the controls `data-ready`), and wires column sorting on `<table data-sortable>`. The comparison table ships its
+  sort buttons in the HTML, shown once the boot snippet sets `:root[data-js]` (its plain-text twin shows otherwise),
+  with `aria-sort="ascending"` on Weight at build time and on no other column; a sort moves `aria-sort` to the column
+  sorted and says it in the table's own hidden status line (`[data-table-status]`, after the table), never in the
+  filter bar's. A build-class chip clicked while the island loads is toggled at once,
   each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
   sorted once it mounts. A header sorts on a click on its cell as well as its button, and focusing the table's
   scroll area starts the load, so the next Tab reaches the header buttons. A column
