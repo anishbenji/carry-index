@@ -1158,14 +1158,18 @@ ul.refs {
     --ink: CanvasText;
     --ink-soft: CanvasText;
     --sheet: Canvas;
-    --line: GrayText;
-    --line-faint: GrayText;
+    --line: CanvasText;
+    --line-faint: CanvasText;
     --signal: CanvasText;
     --packable: CanvasText;
+    --ray-opacity: 1;
   }
-  /* The rays, and the leaders tying a moved label to its dot, in the text colour; the grid stays subdued. */
-  .chart .ray,
-  .chart .leader {
+  /* Grid keeps CanvasText (GrayText can sit close to Canvas) and separates from axes by width and dash. */
+  .chart .grid {
+    stroke-width: 0.6;
+    stroke-dasharray: 2 3;
+  }
+  .chart .ray {
     stroke: CanvasText;
   }
   /* The attribute outweighs the per-class fills above. */

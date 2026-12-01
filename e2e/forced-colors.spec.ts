@@ -128,6 +128,7 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
   for (const theme of SITE_THEMES) {
     await open(page, LISTING, theme);
     const canvas = await style(page.locator("body"), "background-color");
+    const canvasText = await systemColour(page, "CanvasText");
     // Every mark and line against the page the contrast theme paints, whichever site theme is chosen.
     const painted: [string, string][] = [
       [".chart .ax", "stroke"],
@@ -152,7 +153,8 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         (els, name) =>
           els.map((el) => {
             const s = getComputedStyle(el);
-            return { paint: s.getPropertyValue(name), fill: s.fill, opacity: s.opacity };
+            const po = name === "stroke" ? s.strokeOpacity : name === "fill" ? s.fillOpacity : "1";
+            return { paint: s.getPropertyValue(name), fill: s.fill, opacity: s.opacity, po, dash: s.strokeDasharray };
           }),
         property,
       );
@@ -160,9 +162,15 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
       for (const [i, mark] of marks.entries()) {
         // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
         if (selector.includes(".vbar")) expect(mark.fill, `${theme}: ${selector} #${i} fill`).toBe("none");
-        // An element's own opacity fades its stroke or fill too, so the colour is measured as painted over the page.
-        const [r, g, b] = channels(mark.paint);
-        const colour = over(`rgba(${r}, ${g}, ${b}, ${Number.parseFloat(mark.opacity)})`, canvas);
+        if (selector === ".chart .grid") {
+          expect(mark.paint, `${theme}: grid colour`).toBe(canvasText);
+          expect(mark.dash, `${theme}: grid dash`).not.toBe("none");
+        }
+        if (selector === ".chart .ray") expect(Number.parseFloat(mark.opacity), `${theme}: ray opacity`).toBe(1);
+        // Paint alpha, stroke/fill-opacity and element opacity all fade the mark over the page.
+        const [r, g, b, a] = channels(mark.paint);
+        const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
+        const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
         expect(contrast(colour, canvas), `${theme}: ${selector} #${i} ${property}`).toBeGreaterThanOrEqual(
           text.has(selector) ? 4.5 : 3,
         );
