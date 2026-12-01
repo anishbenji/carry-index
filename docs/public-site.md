@@ -30,7 +30,9 @@ gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/all
 accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
 (lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`. It also has three icon rows, at the
 site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and `apple-touch-icon.png`
-(180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR, IDAT and IEND.
+(180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR, IDAT and IEND, and
+both raster icons are pinned to their reviewed SHA-256 bytes in `allow-list.ts` as the self-hosted font is. Each page
+links `/favicon.ico` (`sizes="32x32"`) before `/favicon.svg`, plus `/apple-touch-icon.png`.
 The SVG favicon has a transparent background and no CSS (the site's `style-src` can block a style inside it): a white
 outline under the dark strokes keeps it readable on light and dark tab strips.
 

@@ -167,11 +167,14 @@ describe("documentHtml", () => {
     expect(html).not.toContain("<script");
   });
 
-  it("links the SVG favicon and the Apple touch icon; /favicon.ico is found by its conventional path", () => {
+  it("links the ICO fallback before the SVG favicon, plus the Apple touch icon", () => {
     const html = documentHtml({ title: "t", description: "d", body: "", css: "" });
-    expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+    const ico = '<link rel="icon" href="/favicon.ico" sizes="32x32">';
+    const svg = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+    expect(html).toContain(ico);
+    expect(html).toContain(svg);
+    expect(html.indexOf(ico)).toBeLessThan(html.indexOf(svg));
     expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
-    expect(html).not.toContain("favicon.ico");
   });
 
   it("ships an SVG favicon that needs no CSS, since the site's style-src can block a style inside it", () => {

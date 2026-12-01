@@ -8,6 +8,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { afterEach, describe, expect, test } from "vitest";
+import { isPlainIco, isPlainPng } from "../src/icons.ts";
 import type { Problem } from "../src/problems.ts";
 import { seal } from "../src/seal.ts";
 import { PUBLIC_SITE } from "../src/workers.ts";
@@ -109,22 +110,35 @@ const METADATA_CHUNKS: [string, Uint8Array][] = [
   ["iCCP", concat(ascii("synthetic\0\0"), deflateSync(ascii("profile")))],
 ];
 
-describe("apple-touch-icon.png: a 180 x 180 opaque PNG holding only IHDR, IDAT and IEND", () => {
+describe("apple-touch-icon.png: a 180 x 180 opaque PNG holding only IHDR, IDAT and IEND, pinned to reviewed bytes", () => {
   const path = "apple-touch-icon.png";
+  const shape = { width: 180, height: 180, alpha: false };
 
   test("the shipped file seals", async () => {
+    expect(isPlainPng(SHIPPED_APPLE, shape)).toBe(true);
     expect(await problemsFor({ [path]: SHIPPED_APPLE })).toEqual([]);
   });
 
-  test("a synthetic 180 x 180 RGB PNG seals (positive control for the refusals below)", async () => {
-    expect(await problemsFor({ [path]: png(180) })).toEqual([]);
+  test("a synthetic 180 x 180 RGB PNG passes the format check but fails the gate's reviewed-byte pin", async () => {
+    const valid = png(180);
+    expect(isPlainPng(valid, shape)).toBe(true);
+    expect(await problemsFor({ [path]: valid })).toEqual([{ path, rule: "bad-content" }]);
   });
 
-  test.each(METADATA_CHUNKS)("the shipped file with a %s chunk fails with rule bad-content", async (type, data) => {
-    expect(await problemsFor({ [path]: afterIhdr(SHIPPED_APPLE, chunk(type, data)) })).toEqual([
-      { path, rule: "bad-content" },
-    ]);
+  test("a one-byte change to the shipped file fails with rule bad-content", async () => {
+    const tampered = Uint8Array.from(SHIPPED_APPLE);
+    tampered.set([(tampered.at(-1) ?? 0) ^ 0xff], tampered.length - 1);
+    expect(await problemsFor({ [path]: tampered })).toEqual([{ path, rule: "bad-content" }]);
   });
+
+  test.each(METADATA_CHUNKS)(
+    "the shipped file with a %s chunk fails format check and seals bad-content",
+    async (type, data) => {
+      const tagged = afterIhdr(SHIPPED_APPLE, chunk(type, data));
+      expect(isPlainPng(tagged, shape)).toBe(false);
+      expect(await problemsFor({ [path]: tagged })).toEqual([{ path, rule: "bad-content" }]);
+    },
+  );
 
   test.each([
     ["a different size (192 x 192)", png(192)],
@@ -146,15 +160,17 @@ describe("apple-touch-icon.png: a 180 x 180 opaque PNG holding only IHDR, IDAT a
     ["a palette chunk", afterIhdr(png(180), chunk("PLTE", new Uint8Array(3)))],
     ["the PNG signature only", SIGNATURE],
     ["SVG text", ascii('<svg xmlns="http://www.w3.org/2000/svg"/>')],
-  ])("a file with %s fails with rule bad-content", async (_name, bytes) => {
+  ])("a file with %s fails format check and seals bad-content", async (_name, bytes) => {
+    expect(isPlainPng(bytes, shape)).toBe(false);
     expect(await problemsFor({ [path]: bytes })).toEqual([{ path, rule: "bad-content" }]);
   });
 });
 
-describe("favicon.ico: exactly a 16 px and a 32 px PNG frame, each holding only IHDR, IDAT and IEND", () => {
+describe("favicon.ico: a 16 px and a 32 px PNG frame holding only IHDR, IDAT and IEND, pinned to reviewed bytes", () => {
   const path = "favicon.ico";
 
   test("the shipped file seals", async () => {
+    expect(isPlainIco(SHIPPED_ICO, [16, 32])).toBe(true);
     expect(await problemsFor({ [path]: SHIPPED_ICO })).toEqual([]);
   });
 
@@ -162,22 +178,28 @@ describe("favicon.ico: exactly a 16 px and a 32 px PNG frame, each holding only 
     ["RGBA", 6],
     ["RGB", 2],
   ] as const)(
-    "a synthetic ICO with %s frames seals (positive control for the refusals below)",
+    "a synthetic ICO with %s frames passes the format check but fails the gate's reviewed-byte pin",
     async (_name, colourType) => {
-      expect(await problemsFor({ [path]: icoOf([16, 32], colourType) })).toEqual([]);
+      const valid = icoOf([16, 32], colourType);
+      expect(isPlainIco(valid, [16, 32])).toBe(true);
+      expect(await problemsFor({ [path]: valid })).toEqual([{ path, rule: "bad-content" }]);
     },
   );
 
-  test.each(METADATA_CHUNKS)("a frame with a %s chunk fails with rule bad-content", async (type, data) => {
+  test("a one-byte change to the shipped file fails with rule bad-content", async () => {
+    const tampered = Uint8Array.from(SHIPPED_ICO);
+    tampered.set([(tampered.at(-1) ?? 0) ^ 0xff], tampered.length - 1);
+    expect(await problemsFor({ [path]: tampered })).toEqual([{ path, rule: "bad-content" }]);
+  });
+
+  test.each(METADATA_CHUNKS)("a frame with a %s chunk fails format check and seals bad-content", async (type, data) => {
     const tagged = afterIhdr(png(32, { colourType: 6 }), chunk(type, data));
-    expect(
-      await problemsFor({
-        [path]: ico([
-          { size: 16, png: png(16, { colourType: 6 }) },
-          { size: 32, png: tagged },
-        ]),
-      }),
-    ).toEqual([{ path, rule: "bad-content" }]);
+    const file = ico([
+      { size: 16, png: png(16, { colourType: 6 }) },
+      { size: 32, png: tagged },
+    ]);
+    expect(isPlainIco(file, [16, 32])).toBe(false);
+    expect(await problemsFor({ [path]: file })).toEqual([{ path, rule: "bad-content" }]);
   });
 
   test.each([
@@ -238,7 +260,8 @@ describe("favicon.ico: exactly a 16 px and a 32 px PNG frame, each holding only 
     ],
     ["a truncated directory", SHIPPED_ICO.subarray(0, 20)],
     ["a PNG in place of the ICO", png(32, { colourType: 6 })],
-  ])("a file with %s fails with rule bad-content", async (_name, bytes) => {
+  ])("a file with %s fails format check and seals bad-content", async (_name, bytes) => {
+    expect(isPlainIco(bytes, [16, 32])).toBe(false);
     expect(await problemsFor({ [path]: bytes })).toEqual([{ path, rule: "bad-content" }]);
   });
 });

@@ -170,7 +170,7 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
   expect(new Set(scriptHashes)).toEqual(used);
 });
 
-test("the icons are served with their content types and the security headers, and each page links two of them", async ({
+test("the icons are served with their content types and the security headers, and each page links all three", async ({
   page,
 }) => {
   for (const [path, type] of [
@@ -184,9 +184,13 @@ test("the icons are served with their content types and the security headers, an
     expect(response.headers()["content-type"]?.split(";")[0], path).toBe(type);
     expect(response.headers()["x-content-type-options"], path).toBe("nosniff");
   }
-  // /favicon.ico has no link: browsers that want it ask for it at that path.
   await page.goto(LISTING);
-  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+  const icons = page.locator('head link[rel="icon"]');
+  await expect(icons).toHaveCount(2);
+  await expect(icons.nth(0)).toHaveAttribute("href", "/favicon.ico");
+  await expect(icons.nth(0)).toHaveAttribute("sizes", "32x32");
+  await expect(icons.nth(1)).toHaveAttribute("href", "/favicon.svg");
+  await expect(icons.nth(1)).toHaveAttribute("type", "image/svg+xml");
   await expect(page.locator('head link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
 });
 
