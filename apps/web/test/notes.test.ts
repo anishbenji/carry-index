@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   articleFromMarkdown,
+  CONTENT_SIGNALS_PREAMBLE,
   checkLinks,
   contentPages,
   crawlerFiles,
@@ -597,7 +598,19 @@ describe("crawlerFiles", () => {
         "",
       ].join("\n"),
     );
-    expect(files.get("robots.txt")).toBe("User-agent: *\nAllow: /\n\nSitemap: https://carryjournal.com/sitemap.xml\n");
+    expect(files.get("robots.txt")).toBe(
+      `${CONTENT_SIGNALS_PREAMBLE}# These signals do not limit any licence this site grants: the catalogue data is CC BY 4.0 (see https://carryjournal.com/about).\n\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n\nSitemap: https://carryjournal.com/sitemap.xml\n`,
+    );
+    expect(files.get("robots.txt")).not.toMatch(/disallow/i);
+  });
+
+  it("opens robots.txt with the Content Signals preamble, every line a comment, reserving rights under the EU directive", () => {
+    const lines = CONTENT_SIGNALS_PREAMBLE.trimEnd().split("\n");
+    expect(lines[0]).toBe("# As a condition of accessing this website, you agree to");
+    for (const line of lines) expect(line === "" || line.startsWith("# ")).toBe(true);
+    expect(CONTENT_SIGNALS_PREAMBLE).toContain(
+      "# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS\n# RESERVATIONS OF RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN\n# UNION DIRECTIVE 2019/790",
+    );
   });
 
   it("adds lastmod to exactly the pages given a date", () => {
