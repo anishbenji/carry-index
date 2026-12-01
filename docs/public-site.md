@@ -395,21 +395,15 @@ contract shared with the v29 page templates:
   `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
   as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
   markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`: unit labels, the
-<<<<<<< HEAD
-  title block's units line, the chart's axis label, weight ticks and rate-line labels. A grams-per-litre range is in
-  the markup twice, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends
-  the other way round).
+  title block's units line, the chart's axis label, weight ticks and rate-line labels. A range (weight, volume or
+  grams per litre) is likewise text in the markup twice, not a measurement span, low to high in each system (litres
+  per pound is its inverse, so the imperial copy lists the ends the other way round).
 - **Theme-only boot snippet (`THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme part alone (163 B), built
   from the same source parts so the two cannot drift. `build/site.ts` gives it to every page whose rendered body has
   no unit label (`usesUnits`: no `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric
   notes, compare, glossary, about, sources and 404 pages. The listing and bag pages keep the full snippet. It saves
   the notes pages 408 to 469 bytes of their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B,
   `/fabrics/ultra` 13,848 → 13,389 B at the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
-=======
-  title block's units line, the chart's axis label, weight ticks and rate-line labels. A range (weight, volume or
-  grams per litre) is likewise text in the markup twice, not a measurement span, low to high in each system (litres
-  per pound is its inverse, so the imperial copy lists the ends the other way round).
->>>>>>> 3c7b51e (fix(web): keep numbers with their units and write ranges with one unit)
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
   (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
   theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
