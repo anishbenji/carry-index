@@ -2068,8 +2068,11 @@ describe("readPublicExport on the repository's data", () => {
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
     ]);
-    expect(catalogue.section.intro).toEqual({ scope: "EDC and travel backpacks with a UHMWPE fabric shell." });
-    expect(catalogue.section).not.toHaveProperty("leftOut");
+    // Compared exactly, but asserted as booleans with fixed messages: a failure diff would print the section's text, or
+    // the exclusions if `leftOut` came back, to a public log (security review r5).
+    const intro = { scope: "EDC and travel backpacks with a UHMWPE fabric shell." };
+    expect(isDeepStrictEqual(catalogue.section.intro, intro), "the section's exported intro changed").toBe(true);
+    expect("leftOut" in catalogue.section, "the section exports leftOut again").toBe(false);
   });
 
   // Withheld is reported once per field, so the sentences are pinned too: an ownership sentence added to either field
