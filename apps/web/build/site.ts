@@ -2,6 +2,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import type { DrawingSet } from "../src/drawings.ts";
+import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
@@ -64,10 +65,12 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   const bags = catalogue.models.map((model): PageSpec => {
     if (slugs.has(model.slug)) throw new Error(`two models share the slug ${model.slug}`);
     slugs.add(model.slug);
+    // A collaboration names both makers, as the listing's maker line does (F-8).
+    const name = `${makerLine(model)} ${model.name}`;
     return {
       file: bagFile(model.slug),
-      title: `${model.brand} ${model.name} · ${SITE}`,
-      description: `Weight, capacity and fabric of every build of the ${model.brand} ${model.name}.`,
+      title: `${name} · ${SITE}`,
+      description: `Weight, capacity and fabric of every build of the ${name}.`,
       page: { kind: "bag", model, drawing: drawings[model.slug] },
     };
   });
