@@ -76,6 +76,29 @@ export function formatDate(iso: string): string {
 }
 
 /**
+ * A shown date back as an ISO date, for `<time datetime>` and the sitemap: "23 Oct 2026" is "2026-10-23". Throws on
+ * anything else, a day the month does not have included.
+ */
+export function isoFromDate(shown: string): string {
+  const [, day = "", name = "", year] = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(shown) ?? [];
+  const month = String(MONTHS.indexOf(name) + 1).padStart(2, "0");
+  const iso = `${year}-${month}-${day.padStart(2, "0")}`;
+  if (!isIsoDate(iso)) throw new Error(`not a date: ${shown}`);
+  return iso;
+}
+
+/** Whether the text is a real day written `YYYY-MM-DD`, in year 1 or later (HTML and sitemaps have no year zero). */
+export function isIsoDate(text: string): boolean {
+  const time = Date.parse(`${text}T00:00:00Z`);
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(text) &&
+    !text.startsWith("0000") &&
+    !Number.isNaN(time) &&
+    new Date(time).toISOString().startsWith(text)
+  );
+}
+
+/**
  * Millimetres as centimetres: "49 cm", "48.2 cm". A size converted from the maker's inches is rounded to the whole
  * centimetre, as the about text says.
  */

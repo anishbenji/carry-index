@@ -3,11 +3,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { staticSite } from "../build/static-site.ts";
 import { listingStylesheet } from "../src/build-switch.ts";
+import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { formatDate } from "../src/listing-view.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -128,6 +130,47 @@ describe("staticSite", () => {
     expect(() => two.generate(bundle)).toThrow(/one font file/);
     expect(two.emitted).toEqual([]);
   }, 60_000);
+
+  it("shows every Updated date as <time>, and gives the sitemap those data dates, whatever the day", async () => {
+    const { sources, generate } = await started();
+    const build = (day: string) => {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(day) });
+      try {
+        generate({ [sheet.fileName]: { ...sheet } });
+        return new Map(sources);
+      } finally {
+        vi.useRealTimers();
+      }
+    };
+    const first = build("2030-01-01T00:00:00Z");
+    const later = build("2031-06-15T12:00:00Z");
+    expect(later.get("sitemap.xml")).toBe(first.get("sitemap.xml"));
+
+    // Each page that shows an updated date: its one <time> after "Updated", and the same day in the sitemap.
+    const shown = new Map<string, string>();
+    for (const [file, html] of first) {
+      if (!file.endsWith(".html")) continue;
+      expect(html, file).not.toMatch(/Rev [A-Z]{1,3}\b/);
+      const updated = [...html.matchAll(/Updated (?:<!--[^>]*-->)*(<time datetime="([^"]*)">([^<]*)<\/time>)?/g)];
+      for (const [, time, iso, label] of updated) {
+        expect(time, file).toBeDefined();
+        expect(label, file).toBe(formatDate(iso ?? ""));
+        const path = pagePath(file);
+        shown.set(`https://carryjournal.com${path}`, iso ?? "");
+      }
+    }
+    const entries = [...(first.get("sitemap.xml") ?? "").matchAll(/<url>(.*?)<\/url>/g)].map((m) => m[1] ?? "");
+    const dated = new Map<string, string>();
+    for (const entry of entries) {
+      const match = /^<loc>([^<]*)<\/loc>(?:<lastmod>([^<]*)<\/lastmod>)?$/.exec(entry);
+      expect(match, entry).not.toBeNull();
+      if (match?.[2] !== undefined) dated.set(match[1] ?? "", match[2]);
+    }
+    // The listing and the eleven fabric notes pages; bag, about and sources pages have no date of their own.
+    expect(shown.size).toBe(12);
+    expect(dated).toEqual(shown);
+    expect(entries.length).toBeGreaterThan(dated.size);
+  }, 30_000);
 
   it("fails when the controls script is allowed but was not built", async () => {
     const { generate } = await started(["controls"]);
