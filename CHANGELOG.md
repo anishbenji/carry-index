@@ -166,8 +166,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
 
 ### Added
 
-- Automatic deployment: every merge to `main` builds the site and deploys it, after a gate that checks no private data
-  and only allowed files go out.
+- Automatic deployment: every merge to `main` starts a build that deploys the site, after a gate that checks no private
+  data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
 [2026.12.01.2]: https://github.com/anishbenji/carry-index/compare/9efc396...main

@@ -82,9 +82,11 @@ a "Deployed HH:MM IST" line, giving when the production deploy step finished (no
 before the merge, the pull request's author (or the director) does these in order:
 
 1. Wait until no `deploy-public` run on `main` is queued or in progress.
-2. Reconcile every provisional entry already on `main`, not only the latest, and every run since the last confirmed
-   entry, against the real runs: add missing releases, fold the notes of a run that did not deploy into the release
-   that first shipped them, and correct each date, N, time, note and link (a deploy may finish after midnight IST).
+2. Reconcile every provisional entry already on `main`, not only the latest, and every deploy attempt whose production
+   deploy step finished after the last confirmed entry's, by run ID and attempt number (a re-run of an older run counts
+   when it deploys): add missing releases, fold the notes of an attempt that did not deploy into the release that
+   first shipped them, and correct each date, N, time, note and link (a deploy may finish after midnight IST). Link a
+   run's specific attempt.
 3. Set the new entry's date and the next free N for that day. Its link compares the previous release's commit with
    `main`; the next reconciliation replaces `main` with the merged commit.
 
