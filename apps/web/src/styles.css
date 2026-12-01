@@ -331,10 +331,8 @@ thead th {
     padding: 3rem 0 3.5rem;
   }
 }
-/* A phone's header, tighter so the four links share one line at 320 px. Where the controls are the theme button alone,
-   it sits on the wordmark's line and the links take the next: the nav's box is dropped (`display: contents`) so the
-   wordmark, the links and the controls are items of one wrapping row, and an empty full-width item breaks it before the
-   links. Only the drawn order changes: the keyboard still goes wordmark, links, theme button. */
+/* A phone's header, tighter so the four links share one line at 320 px; visual order matches HTML and Tab order
+   (wordmark, links, controls). */
 @media (max-width: 519.98px) {
   .topnav {
     column-gap: 0.5rem;
@@ -349,26 +347,6 @@ thead th {
   }
   .site .theme {
     min-width: 7.25rem;
-  }
-  .site:not(:has([data-units-set])) {
-    column-gap: 0.5rem;
-  }
-  .site:not(:has([data-units-set])) .topnav {
-    display: contents;
-  }
-  .site:not(:has([data-units-set])) .wordmark {
-    flex-basis: auto;
-  }
-  .site:not(:has([data-units-set])) .controls {
-    order: 1;
-  }
-  .site:not(:has([data-units-set]))::after {
-    content: "";
-    flex-basis: 100%;
-    order: 2;
-  }
-  .site:not(:has([data-units-set])) .topnav a:not(.wordmark) {
-    order: 3;
   }
 }
 /* Room for the wordmark and the links on one line, with the divider between them. */

@@ -671,11 +671,10 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
 });
 
 // The header's rows at each width: one from 1100 px (nav left, controls right); on a phone the wordmark, the four links
-// and the controls, or two rows where the theme button alone shares the wordmark's; between, the controls drop under the
-// nav only where the units switch leaves no room.
+// and the controls stack in HTML/Tab order (3 rows); between, the controls drop under the nav only where needed.
 const HEADER_ROWS = [
-  { width: 320, listing: 3, note: 2 },
-  { width: 375, listing: 3, note: 2 },
+  { width: 320, listing: 3, note: 3 },
+  { width: 375, listing: 3, note: 3 },
   { width: 768, listing: 2, note: 1 },
   { width: 1100, listing: 1, note: 1 },
   { width: 1280, listing: 1, note: 1 },
@@ -749,12 +748,14 @@ test("a phone's note header keeps the Site landmark, and the keyboard goes wordm
     const box = await stop.boundingBox();
     expect(box, `stop ${i}`).not.toBeNull();
   }
-  const [wordmark, theme, first] = await Promise.all(
-    [stops[0], stops[5], stops[1]].map(async (stop) => (await stop?.boundingBox()) ?? { y: 0, height: 0 }),
-  );
-  const middle = (box: { y: number; height: number } | undefined) => (box ? box.y + box.height / 2 : 0);
-  expect(Math.abs(middle(wordmark) - middle(theme))).toBeLessThanOrEqual(4);
-  expect(middle(first)).toBeGreaterThan(middle(wordmark) + 4);
+  const boxes = await Promise.all(stops.map(async (stop) => (await stop?.boundingBox()) ?? { x: 0, y: 0, height: 0 }));
+  // Visual reading order (top-to-bottom, then left-to-right) matches Tab order: wordmark, links, theme.
+  for (let i = 1; i < boxes.length; i++) {
+    const prev = boxes[i - 1] as { x: number; y: number; height: number };
+    const curr = boxes[i] as { x: number; y: number; height: number };
+    const sameRow = Math.abs(curr.y + curr.height / 2 - (prev.y + prev.height / 2)) <= 4;
+    expect(sameRow ? curr.x > prev.x : curr.y > prev.y, `visual order at stop ${i}`).toBe(true);
+  }
 });
 
 test("the fabric notes row opens with the current page in view, clear of the fade, without moving the page", async ({

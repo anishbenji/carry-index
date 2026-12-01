@@ -469,4 +469,30 @@ describe("the fabric notes row", () => {
   it("leaves the row alone when the current link is already clear of the fade", () => {
     expect(scrolled(100, 160)).toBe(0);
   });
+
+  it("reveals an already-focused fabric link on load instead of scrolling it off-screen to current", () => {
+    const nav = row(640, 692);
+    const first = nav.querySelector("a") as HTMLElement;
+    first.getBoundingClientRect = () => ({ left: 0, right: 56 }) as DOMRect;
+    first.focus();
+    followSheetNav(document);
+    expect(nav.scrollLeft).toBe(0);
+    nav.remove();
+  });
+
+  it("does not scroll a fabric link out from under a pointer press", () => {
+    const nav = row(100, 160);
+    followSheetNav(document);
+    const link = nav.querySelector("a") as HTMLElement;
+    nav.scrollLeft = 0;
+    link.getBoundingClientRect = () => ({ left: 260 - nav.scrollLeft, right: 320 - nav.scrollLeft }) as DOMRect;
+    document.dispatchEvent(new Event("pointerdown"));
+    link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    expect(nav.scrollLeft).toBe(0);
+    document.dispatchEvent(new Event("pointerup"));
+    document.dispatchEvent(new Event("keydown"));
+    link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    expect(nav.scrollLeft).toBe(40);
+    nav.remove();
+  });
 });

@@ -204,11 +204,11 @@ fabric family notes) is in `src/pages.tsx`.
   ("Theme: Auto"). "Fabrics" is marked on every fabric note and the glossary, and "Backpacks" on every bag page; the other fabric pages (ULTRA, Graflyte,
   Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
   or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
-  520 px the wordmark also has its own line on the listing and bag pages; on every other page, where the theme button is
-  the only control, the button shares the wordmark's line and the links take the next (two rows). Only the drawn order
-  changes there: the keyboard still goes wordmark, links, theme button. The four links fit on one line at 320 px.
+  520 px the wordmark also has its own line, so visual order matches HTML and keyboard order (wordmark, links,
+  controls) on every page. The four links fit on one line at 320 px.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
-  fading out at its end, and at its start once scrolled; the controls script scrolls the current page's link into view.
+  fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
+  current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
   Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a

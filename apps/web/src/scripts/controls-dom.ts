@@ -120,14 +120,31 @@ function markScrolled(row: Element): void {
  * is scrolled from its start.
  */
 export function followSheetNav(doc: Document): void {
-  const current = doc.querySelector(".sheet-nav [aria-current]");
-  if (current) revealInRow(current);
+  // Keep an already-focused link in view if the visitor tabbed in before controls loaded; otherwise reveal current.
+  const focused = doc.activeElement instanceof Element ? doc.activeElement.closest(".sheet-nav a") : null;
+  const initial = focused ?? doc.querySelector(".sheet-nav [aria-current]");
+  if (initial) revealInRow(initial);
   for (const row of doc.querySelectorAll(".sheet-nav")) {
     markScrolled(row);
     row.addEventListener("scroll", () => markScrolled(row), { passive: true });
   }
+  // Reveal keyboard-focused links, but do not move the row mid-click when a pointer press focuses a link in the fade.
+  let pointer = false;
+  const clearPointer = () => {
+    pointer = false;
+  };
+  doc.addEventListener(
+    "pointerdown",
+    () => {
+      pointer = true;
+    },
+    true,
+  );
+  doc.addEventListener("pointerup", clearPointer, true);
+  doc.addEventListener("pointercancel", clearPointer, true);
+  doc.addEventListener("keydown", clearPointer, true);
   doc.addEventListener("focusin", (event) => {
-    if (event.target instanceof Element) revealInRow(event.target);
+    if (!pointer && event.target instanceof Element) revealInRow(event.target);
   });
 }
 
