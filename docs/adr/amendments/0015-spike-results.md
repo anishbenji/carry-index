@@ -90,3 +90,27 @@ Accepted at the gate, 2026-11-28: **confirm ADR-0015, with the fallback as the b
 
 Not verified: anything at the edge, Firefox and WebKit, back/forward cache restore, and the metrics beacon (not
 built; on the static build it has 7.6 KB of the bag page's 8 KB left).
+
+## Changed 2026-11-30 (owner, option A): a theme-only inline snippet on pages without unit labels
+
+The proposed change above said content pages carry "only the shared inline snippet". The fabric notes were within
+about 150 bytes of their 14 kB HTML budget (`bun run size`, the larger of gzip 8 and Brotli 4: `/fabrics/ultra`
+13,848 B), and the edge's Brotli output varies by about 70 bytes between requests, so the live size check after each
+deploy could fail on a page the build passed. The notes show no unit labels, so the units part of the snippet does
+nothing there.
+
+- **Pages without unit labels carry a theme-only inline snippet** (`THEME_BOOT_SCRIPT` in
+  `apps/web/src/scripts/boot.ts`): the fabric notes, compare, glossary, about, sources and 404 pages today, and any
+  later page that renders no unit label. `build/site.ts` decides per page from the rendered body (`usesUnits`: a
+  `data-unit` span, `.u-m` or `.u-i` text, or a units control), not from a list of pages.
+- **Pages with unit labels keep the shared snippet** (`BOOT_SCRIPT`, theme and units): the listing and bag pages.
+  Both snippets are built from the same source parts, so their theme logic cannot drift, and each is under the 1 KB
+  inline-script budget.
+- **The CSP gains one more `script-src` hash.** There is still one hash set for the whole site, written into
+  `_headers` for every page; `script-src` lists `'self'` and exactly the two snippets' hashes. The build fails if a
+  page's inline script is not in the set or if either hash is used by no page.
+
+Page data still never goes into an inline script. The reason is the 14 kB budget's headroom. Measured with
+`bun run size` (gzip 8 / Brotli 4) before and after: `/fabrics` 13,668 / 13,640 B → 13,199 / 13,232 B;
+`/fabrics/ultra` 13,718 / 13,848 B → 13,247 / 13,389 B (611 B of headroom); bag pages unchanged
+(`/bags/aer-city-pack-pro-2-24l` 7,876 / 8,039 B).

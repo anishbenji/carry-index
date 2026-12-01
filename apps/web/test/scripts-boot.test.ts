@@ -1,6 +1,6 @@
 import { brotliCompressSync, constants } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BOOT_SCRIPT, BOOT_SCRIPT_MAX_BYTES } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT, BOOT_SCRIPT_MAX_BYTES, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
 import { formatImperial } from "../src/scripts/units.ts";
@@ -139,5 +139,71 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     document.getElementById("p")?.append(" g");
     nextFrame();
     expect(a?.textContent).toBe(formatImperial("g", 340));
+  });
+});
+
+// ADR-0015 amendment (2026-11-30): pages with no unit label carry the theme part of the boot snippet alone.
+describe("THEME_BOOT_SCRIPT", () => {
+  afterEach(() => {
+    const root = document.documentElement;
+    delete root.dataset.theme;
+    delete root.dataset.units;
+    delete root.dataset.js;
+    localStorage.clear();
+  });
+
+  it("stays under 1 KB raw and brotli and contains no </script or eval", () => {
+    const raw = Buffer.byteLength(THEME_BOOT_SCRIPT, "utf8");
+    const brotli = brotliCompressSync(THEME_BOOT_SCRIPT, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
+    expect(raw).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+    expect(brotli).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+    expect(THEME_BOOT_SCRIPT).not.toMatch(/<\/script/i);
+    expect(THEME_BOOT_SCRIPT).not.toMatch(/\beval\b|\bFunction\b/);
+  });
+
+  it("is the full snippet without its units part", () => {
+    expect(THEME_BOOT_SCRIPT).not.toContain("cj-units");
+    expect(THEME_BOOT_SCRIPT).not.toContain("data-unit");
+    expect(Buffer.byteLength(THEME_BOOT_SCRIPT, "utf8")).toBeLessThan(Buffer.byteLength(BOOT_SCRIPT, "utf8") - 400);
+  });
+
+  it("sets the theme exactly as the full snippet does for every saved value", () => {
+    const root = document.documentElement;
+    for (const saved of ["light", "dark", "auto", "neon", "", null]) {
+      const outcome = (script: string) => {
+        delete root.dataset.theme;
+        delete root.dataset.js;
+        localStorage.clear();
+        if (saved !== null) localStorage.setItem(THEME_KEY, saved);
+        new Function(script)();
+        return { theme: root.dataset.theme, js: root.dataset.js };
+      };
+      const full = outcome(BOOT_SCRIPT);
+      expect(outcome(THEME_BOOT_SCRIPT), String(saved)).toEqual(full);
+    }
+    expect(root.dataset.js).toBe("1");
+  });
+
+  it("leaves units and unit labels alone", () => {
+    document.body.innerHTML = '<span id="w" data-unit="g" data-v="340">340 g</span>';
+    localStorage.setItem(THEME_KEY, "dark");
+    localStorage.setItem(UNITS_KEY, "imperial");
+    new Function(THEME_BOOT_SCRIPT)();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.units).toBeUndefined();
+    expect(document.getElementById("w")?.textContent).toBe("340 g");
+  });
+
+  it("sets nothing but data-js when storage throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    try {
+      expect(() => new Function(THEME_BOOT_SCRIPT)()).not.toThrow();
+      expect(document.documentElement.dataset.theme).toBeUndefined();
+      expect(document.documentElement.dataset.js).toBe("1");
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

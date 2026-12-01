@@ -14,6 +14,15 @@ const repo = fileURLToPath(new URL("../../", import.meta.url).href);
  * inline boot snippet and the hashed controls module (with the listing island it imports), built from `src/scripts`.
  */
 export default defineConfig({
+  css: {
+    lightningcss: {
+      // Lightning CSS's light-dark() fallback (Features.LightDark, 1 << 20 in lightningcss 1.33): with it on, every
+      // `color-scheme` declaration also writes two --lightningcss-light/-dark variables, and the sheet gains one more
+      // media rule, about 300 bytes on every page, for a function no stylesheet here uses. Minification only; the
+      // rules and their order are unchanged.
+      exclude: 1 << 20,
+    },
+  },
   // moduleGraph: the build fails on any private module it resolved, and writes the report the deploy gate requires
   // beside the output folder (packages/deploy, security-sol r2 S2-4).
   plugins: [

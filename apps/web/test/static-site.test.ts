@@ -1,15 +1,19 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
+import { usesUnits } from "../build/site.ts";
 import { staticSite } from "../build/static-site.ts";
 import { listingStylesheet } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { formatDate } from "../src/listing-view.ts";
+import { BOOT_SCRIPT, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -53,6 +57,8 @@ async function started(allowedScripts?: readonly string[]) {
   const generate = (bundle: Bundle) => (plugin.generateBundle as Hook).call(context, {}, bundle);
   return { emitted, sources, generate };
 }
+
+const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
 
@@ -99,7 +105,50 @@ describe("staticSite", () => {
         page,
       ).toEqual(["<script>", `<script type="module" src="/${controls}">`]);
     }
-    expect(sources.get("_headers")).toMatch(/script-src 'self' 'sha256-[A-Za-z0-9+/]+={0,2}';/);
+    // Both boot snippets' hashes and nothing else (ADR-0015 amendment, 2026-11-30).
+    const scriptSrc = /script-src ([^;]*);/.exec(sources.get("_headers") ?? "")?.[1]?.split(" ");
+    expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(BOOT_SCRIPT), sha(THEME_BOOT_SCRIPT)]));
+    expect(scriptSrc).toHaveLength(3);
+  }, 30_000);
+
+  it("gives the full boot snippet to every page with a unit label and the theme-only one to every other", async () => {
+    const { sources, generate } = await started(["controls", "listing"]);
+    generate({
+      [sheet.fileName]: sheet,
+      "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
+      "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
+    });
+    // The page's inline script, found without a regular expression over HTML.
+    const snippet = (html: string): string | undefined => {
+      const start = html.indexOf("<script>");
+      const end = start < 0 ? -1 : html.indexOf("</script>", start);
+      return end < 0 ? undefined : html.slice(start + "<script>".length, end);
+    };
+    const pages = [...sources].filter(([file]) => file.endsWith(".html"));
+    const counts = { full: 0, theme: 0 };
+    for (const [file, html] of pages) {
+      const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
+      const full = usesUnits(body);
+      expect(snippet(html), file).toBe(full ? BOOT_SCRIPT : THEME_BOOT_SCRIPT);
+      counts[full ? "full" : "theme"]++;
+    }
+    expect(counts.full).toBeGreaterThan(0);
+    expect(counts.theme).toBeGreaterThan(0);
+    // Named pages: the listing and a bag page show measurements; the notes, glossary, compare, about, sources and 404
+    // pages do not.
+    const bag = pages.find(([file]) => file.startsWith("bags/"))?.[0] ?? "";
+    for (const file of ["uhmwpe-backpacks.html", bag]) expect(snippet(sources.get(file) ?? ""), file).toBe(BOOT_SCRIPT);
+    for (const file of [
+      "fabrics.html",
+      "fabrics/ultra.html",
+      "fabrics/compare.html",
+      "glossary.html",
+      "about.html",
+      "sources.html",
+      "404.html",
+    ]) {
+      expect(snippet(sources.get(file) ?? ""), file).toBe(THEME_BOOT_SCRIPT);
+    }
   }, 30_000);
 
   it("keeps the one hashed font file, preloads it on every page and allows same-origin fonts (ADR-0050)", async () => {
@@ -205,5 +254,41 @@ describe("staticSite", () => {
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
     }
+  }, 30_000);
+
+  it("ships the drawings' cache rule, keeps every security header as it was, and passes the deploy gate's header check", async () => {
+    const { sources, generate } = await started(["controls", "listing"]);
+    const font = "assets/archivo-latin-AbCd_9-z.woff2";
+    generate({
+      [sheet.fileName]: sheet,
+      "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
+      "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
+      [font]: { type: "asset", fileName: font, source: "wOF2" },
+    });
+    const built = sources.get("_headers") ?? "";
+    // Owner-approved 29 Nov: a day fresh, then served stale for up to a week while the edge revalidates.
+    expect(built).toContain("\n/drawings/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n");
+    expect(built).toContain("\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n");
+    // The security headers, every one but the CSP (which the build writes), exactly as they were before.
+    const root = /^\/\*\n((?: {2}.+\n)+)/m.exec(built)?.[1] ?? "";
+    expect(root.split("\n").filter((line) => line !== "" && !line.includes("Content-Security-Policy:"))).toEqual([
+      "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
+      "  X-Content-Type-Options: nosniff",
+      "  Referrer-Policy: strict-origin-when-cross-origin",
+      "  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()",
+      "  Cross-Origin-Opener-Policy: same-origin",
+      "  Cross-Origin-Resource-Policy: same-origin",
+    ]);
+    expect(built.match(/^[^\s#].*$/gm)).toEqual([
+      "/*",
+      "https://:version.:subdomain.workers.dev/*",
+      "https://:subdomain.workers.dev/*",
+      "/assets/*",
+      "/drawings/*",
+    ]);
+    const site = mkdtempSync(join(tmpdir(), "cj-static-site-headers-"));
+    dirs.push(site);
+    writeFileSync(join(site, "_headers"), built);
+    expect(checkHeaders(site, { requireFile: true })).toEqual([]);
   }, 30_000);
 });

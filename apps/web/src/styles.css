@@ -310,9 +310,6 @@ thead th {
   border-bottom: 1.5px solid var(--edge);
   vertical-align: bottom;
 }
-tbody th {
-  font-weight: 700;
-}
 
 @media (min-width: 700px) {
   .sheet {

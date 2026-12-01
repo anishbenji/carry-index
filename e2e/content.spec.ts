@@ -87,6 +87,67 @@ test("each content page loads with only the shared header's scripts, one h1, hea
   expect(problems).toEqual([]);
 });
 
+/** The relative luminance (0 to 1) of the body's background. */
+const bodyLuminance = async (page: Page): Promise<number> => {
+  const [r = 0, g = 0, b = 0] = await page.evaluate(() =>
+    (getComputedStyle(document.body).backgroundColor.match(/\d+/g) ?? []).map(Number),
+  );
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+};
+
+// ADR-0015 amendment (2026-11-30): the notes pages carry the theme-only boot snippet.
+test("on a fabric note the theme-only snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off", async ({
+  browser,
+  page,
+}, testInfo) => {
+  const NOTE = "/fabrics/ultra";
+  const systemDark = testInfo.project.name.endsWith("-dark");
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  await page.goto(NOTE);
+  const inline = await page.locator("script:not([src])").textContent();
+  expect(inline).toContain("cj-theme");
+  expect(inline).not.toContain("cj-units");
+
+  // No saved choice: no data-theme, and the system colour scheme wins.
+  expect(await theme()).toBeUndefined();
+  expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
+
+  // The header's one theme button cycles Auto, Light, Dark; pick the one the system is not.
+  const wanted = systemDark ? "light" : "dark";
+  for (let press = 0; press < 3 && (await theme()) !== wanted; press++)
+    await page.locator("[data-theme-cycle]").click();
+  expect(await theme()).toBe(wanted);
+  expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
+
+  // The snippet applies the saved choice by DOMContentLoaded, on this note and on another notes page.
+  for (const path of [NOTE, "/glossary"]) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    expect(await theme(), path).toBe(wanted);
+  }
+  await page.goto(NOTE);
+  expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
+
+  // Back to Auto: the choice is cleared and the system colour scheme wins again.
+  for (let press = 0; press < 3 && (await theme()) !== undefined; press++) {
+    await page.locator("[data-theme-cycle]").click();
+  }
+  expect(await theme()).toBeUndefined();
+  await page.reload();
+  expect(await theme()).toBeUndefined();
+  expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
+
+  // Scripts off: the same text, in the system colour scheme.
+  const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: systemDark ? "dark" : "light" });
+  try {
+    const off = await context.newPage();
+    await off.goto(new URL(NOTE, page.url()).href);
+    expect(await off.locator("main").textContent()).toBe(await page.locator("main").textContent());
+    expect((await bodyLuminance(off)) < 0.2).toBe(systemDark);
+  } finally {
+    await context.close();
+  }
+});
+
 test("every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https", async ({
   page,
 }) => {

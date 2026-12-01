@@ -133,7 +133,7 @@ export function evaluateEachFileSizes(root: string): EdgeResult {
 }
 
 /** Parses a size-limit limit the way size-limit does: kB is 1,000 bytes, KiB 1,024. */
-function parseLimit(limit: string): number | undefined {
+export function parseLimit(limit: string): number | undefined {
   const match = /^(\d+(?:\.\d+)?)\s*(?:([kmg])?(i)?b)?$/i.exec(limit.trim());
   if (!match) return undefined;
   const [, number, prefix, iec] = match;

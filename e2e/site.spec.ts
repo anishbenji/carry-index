@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
@@ -114,7 +115,9 @@ test("a page address with a trailing slash redirects to the one without", async 
 
 test("every page sends the security headers, with a hash-only CSP", async ({ page }) => {
   const bags = await bagPaths(page);
-  for (const path of [LISTING, bags[0] ?? LISTING, "/no-such-page"]) {
+  const used = new Set<string>();
+  let scriptHashes: string[] = [];
+  for (const path of [LISTING, bags[0] ?? LISTING, "/fabrics/ultra", "/no-such-page"]) {
     const response = await page.request.get(path);
     const headers = response.headers();
     const csp = headers["content-security-policy"] ?? "";
@@ -127,11 +130,29 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     expect(directives.get("default-src")).toEqual(["'none'"]);
     expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
     expect(directives.get("base-uri")).toEqual(["'none'"]);
-    // script-src is exactly 'self' (the hashed /assets/*.js files) and the boot snippet's hash.
+    // script-src is exactly 'self' (the hashed /assets/*.js files) and the two boot snippets' hashes: the full one
+    // for pages with unit labels, the theme-only one for the rest (ADR-0015 amendment, 2026-11-30).
     const scriptSources = directives.get("script-src") ?? [];
-    expect(scriptSources, "script-src").toHaveLength(2);
+    expect(scriptSources, "script-src").toHaveLength(3);
     expect(scriptSources[0], "script-src").toBe("'self'");
-    expect(scriptSources[1], "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
+    for (const source of scriptSources.slice(1))
+      expect(source, "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
+    scriptHashes = scriptSources.slice(1);
+    // The page's one inline script is allowed by one of them.
+    // Every inline script in the page, found without a regular expression over HTML.
+    const inline: string[] = [];
+    const body = await response.text();
+    for (let at = body.indexOf("<script>"); at >= 0; at = body.indexOf("<script>", at + 1)) {
+      const end = body.indexOf("</script>", at);
+      if (end < 0) break;
+      inline.push(body.slice(at + "<script>".length, end));
+    }
+    expect(inline, path).toHaveLength(1);
+    const own = `'sha256-${createHash("sha256")
+      .update(inline[0] ?? "", "utf8")
+      .digest("base64")}'`;
+    expect(scriptHashes, path).toContain(own);
+    used.add(own);
     for (const name of ["style-src"]) {
       const sources = directives.get(name) ?? [];
       expect(sources.length, name).toBeGreaterThan(0);
@@ -145,6 +166,8 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
     expect(headers["permissions-policy"]).toContain("camera=()");
   }
+  // Each hash is used: the listing and bag page carry the full snippet, the fabric note and 404 the theme-only one.
+  expect(new Set(scriptHashes)).toEqual(used);
 });
 
 test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
