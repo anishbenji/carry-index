@@ -27,7 +27,7 @@ The brands that use Graflyte describe it in slightly different terms:
 - **ALUULA's launch release** (January 2024): no added polyester film, and the fabric can be heat-bonded instead of sewn [^11].
 - **A retailer's copy** for Db's pack calls it an HDPE mono-material and describes it as translucent *(retailer)* [^12].
 
-They agree on the essentials: a woven UHMWPE face, a polyethylene film, no glue and no polyester. They disagree on how many layers there are and what kind of polyethylene the film is. ALUULA could settle it, but hasn't published a layup. That's why there's no layer drawing on this page.
+They agree on the essentials: a woven UHMWPE face, a polyethylene film, no glue and no polyester. They disagree on how many layers there are and what kind of polyethylene the film is. As of 23 Oct 2026, ALUULA had published no Graflyte layup.
 
 ## Grades and weights {#grades}
 
