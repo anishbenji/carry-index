@@ -4,7 +4,7 @@
  * fixture build is generated at test time and is synthetic.
  */
 import { afterEach, describe, expect, test } from "vitest";
-import { CANARY_MARKER, PUBLIC_MARKER, scanBundle } from "../src/canary.ts";
+import { CANARY_MARKER, PUBLIC_CONTACT_ALIAS, PUBLIC_MARKER, scanBundle } from "../src/canary.ts";
 import { main } from "../src/cli.ts";
 import { checkHeaders } from "../src/headers.ts";
 import { expectReportedPrivately, fakeIo } from "./gate-io.ts";
@@ -112,6 +112,489 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule }]);
   });
 
+  // The site's one public contact alias (ADR-0033) may ship, written exactly; nothing near it may.
+  const alias = at("hello", "carryjournal.com");
+
+  test("T9 the public contact alias is hello at carryjournal.com, lower case", () => {
+    expect(PUBLIC_CONTACT_ALIAS).toBe(alias);
+  });
+
+  test.each([
+    ["on /about", "about.html", `<!doctype html><p>Write to <a href="mailto:${alias}">${alias}</a>.</p>`],
+    [
+      ".well-known/security.txt",
+      ".well-known/security.txt",
+      `Contact: mailto:${alias}\nExpires: 2027-11-30T00:00:00Z\n`,
+    ],
+    ["as HTML entities", "about.html", `<!doctype html><p>${htmlEntities(alias, false)}</p>`],
+    ["JSON-escaped", "data/site.json", `{"contact":"${jsonEscaped(alias)}"}`],
+  ])("T9 the public contact alias %s passes the heuristic scan", async (_name, path, content) => {
+    expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([]);
+  });
+
+  test.each([
+    ["another address at the alias's domain", at("owner", "carryjournal.com")],
+    ["an address at a subdomain of it", at("hello", "kit.carryjournal.com")],
+    ["the alias with a longer local part", at("xhello", "carryjournal.com")],
+    ["the alias as a prefix of a longer domain", at("hello", "carryjournal.com.example.net")],
+    ["the alias with a longer last label", at("hello", "carryjournal.community")],
+    ["an upper-case local part", at("HELLO", "carryjournal.com")],
+    ["an upper-case domain", at("hello", "CarryJournal.com")],
+    ["an ordinary address", at("someone", "mail-provider.example.net")],
+  ])("T9 %s fails the heuristic scan, near the alias or not", async (_name, address) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><p>write to ${address}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // The real /about layouts: a label in the element before the alias. The tag-stripped readings join the two
+  // (`Contacthello@…`), so the alias passes only because each standalone one is blanked first (site audit 66, P2).
+  test.each([
+    ["after a heading", `<h2>Contact</h2><p>${alias}</p>`],
+    ["after a heading, white space between", `<h2>Contact</h2>\n  <p>${alias}</p>`],
+    ["in a description list, linked", `<dl><dt>Email</dt><dd><a href="mailto:${alias}">${alias}</a></dd></dl>`],
+    ["after a line break", `<p>Email:<br>${alias}</p>`],
+  ])("T9 the public contact alias %s passes the heuristic scan", async (_name, body) => {
+    const content = `<!doctype html><title>About</title>${body}`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+  });
+
+  test("T9 the public contact alias as security.txt writes it passes the heuristic scan", async () => {
+    const content = `Contact: mailto:${alias}\n`;
+    expect(await scanBundle(fixtureBuild({ ".well-known/security.txt": content }).root)).toEqual([]);
+  });
+
+  // A character the email standard allows in a local part before it, or a domain that goes on after it, makes a
+  // different address that contains the alias: it is allowed only standing alone (site audit 66, security P2).
+  const notStandalone = [
+    ["an apostrophe before it", `o'${alias}`],
+    ["an equals sign before it", `bounce=${alias}`],
+    ["an exclamation mark before it", `x!${alias}`],
+    ["a label glued to it", `Contact${alias}`],
+    ["two more labels after it", `${alias}.a.b`],
+    ["a punycode label after it", `${alias}.xn--p1ai`],
+  ];
+
+  test.each(notStandalone)("T9 the alias with %s fails the heuristic scan in a page", async (_name, address) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${address}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each(notStandalone)("T9 the alias with %s fails the heuristic scan in a text file", async (_name, address) => {
+    const path = ".well-known/security.txt";
+    const build = fixtureBuild({ [path]: `Contact: mailto:${address}\n` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // A non-ASCII character before the alias makes an internationalised mailbox (RFC 6531) that ends in it (site audit
+  // 66 r3, P3).
+  test.each([
+    ["in a page", "about.html", `<!doctype html><p>é${alias}</p>`],
+    ["in a page, written as an entity", "about.html", `<!doctype html><p>&#233;${alias}</p>`],
+    ["in a text file", ".well-known/security.txt", `Contact: mailto:é${alias}\n`],
+  ])("T9 the alias after a non-ASCII letter fails the heuristic scan %s", async (_name, path, content) => {
+    expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // A non-ASCII character straight after the alias goes on with the domain (an internationalised label, `.рф`) or is
+  // glued to it, so the alias does not stand alone (owner decision, 1 Dec 2026): copy must not glue non-ASCII
+  // punctuation (a curly quote, an em dash, a no-break space) to the address.
+  const nonAsciiAfter = [
+    ["an internationalised label after it", `${alias}.рф`],
+    ["a non-ASCII letter after it", `${alias}é`],
+    ["a closing curly quote after it", `${alias}\u201d`],
+    ["an em dash after it", `${alias}\u2014`],
+    ["a no-break space after it", `${alias}\u00a0`],
+  ];
+
+  test.each(nonAsciiAfter)("T9 the alias with %s fails the heuristic scan in a page", async (_name, address) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${address}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each(nonAsciiAfter)("T9 the alias with %s fails the heuristic scan in a text file", async (_name, address) => {
+    const path = ".well-known/security.txt";
+    const build = fixtureBuild({ [path]: `Contact: mailto:${address}\n` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each([
+    ["a no-break space entity after it", `${alias}&nbsp;`],
+    ["<wbr> and a non-ASCII letter after it", `${alias}<wbr>é`],
+    ["a dot, <wbr> and an internationalised label after it", `${alias}.<wbr>рф`],
+  ])("T9 the alias with %s fails the heuristic scan in a page", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${body}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each([
+    ["a full stop", `<p>Write to ${alias}.</p>`],
+    ["a comma", `<p>Write to ${alias}, or not.</p>`],
+    ["a closing bracket", `<p>(Write to ${alias})</p>`],
+    ["a space before the end tag", `<h2>Contact</h2><p>${alias} </p>`],
+    ["a line break", `<h2>Contact</h2><p>${alias}<br>next</p>`],
+  ])("T9 the public contact alias followed by %s passes the heuristic scan", async (_name, body) => {
+    const content = `<!doctype html><title>About</title>${body}`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+  });
+
+  // Tags a browser may ignore are walked past, failing closed (site audit 66 r5): before the alias only the start tag
+  // of a block element or a line break counts, after it only `</p>`, a line break or such a start tag, and no table
+  // part does (a stray `<td>` is dropped, and text inside a `<table>` is moved out before it).
+  test.each([
+    ["a stray end tag before it", `owner.</div>${alias}`],
+    ["a stray table cell before it", `x.<td>${alias}`],
+    ["a table around it", `owner.<table>${alias}</table>`],
+    ["a stray table cell after it", `${alias}<td>.example.org`],
+    ["a stray end tag after it", `${alias}</div>.example.org`],
+    ["a stray list end tag and letters after it", `${alias}</li>x`],
+    // An element whose content a browser does not show joins the text on each side of it (66 r5).
+    ["a script before it", `o'<script>x=1;</script>${alias}`],
+    ["a style after it", `${alias}<style>p{}</style>.example.org`],
+    ["a no-script block after it", `${alias}<noscript>;</noscript>.example.org`],
+  ])("T9 the alias with %s fails the heuristic scan in a page", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${body}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // Table cells side by side are not joined in a browser, but a table part is never a boundary, so the alias next to
+  // one fails closed (site audit 66 r5).
+  test("T9 the public contact alias in a table cell beside a label fails the heuristic scan, closed", async () => {
+    const path = "about.html";
+    const body = `<table><tr><th>Email</th><td>${alias}</td><td>next</td></tr></table>`;
+    const build = fixtureBuild({ [path]: `<!doctype html><title>About</title>${body}` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // A character reference straight after the alias may go on with the domain even without its `;` (`&eacute`), and
+  // one straight before it may join the local part, so the alias beside one is never allowed (site audit 66 r5).
+  const referenceBeside = [
+    ["a named reference with no semicolon after it", `${alias}&eacute`],
+    ["a no-break space with no semicolon after it", `${alias}&nbsp`],
+    ["a numeric reference with no semicolon after it", `${alias}&#46example.org`],
+    ["a greater-than reference after it", `&lt;${alias}&gt;`],
+    ["an unknown named reference before it", `x&eacute;${alias}`],
+  ];
+
+  test.each(referenceBeside)("T9 the alias with %s fails the heuristic scan in a page", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${body}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test("T9 the alias after an unknown reference and <wbr> fails the heuristic scan in a page", async () => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>x&eacute;<wbr>${alias}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each(referenceBeside)("T9 the alias with %s fails the heuristic scan in a text file", async (_name, text) => {
+    const path = ".well-known/security.txt";
+    const build = fixtureBuild({ [path]: `Contact: ${text}\n` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // A quoted local part (`"hello@…"@other`) or a second `@` makes the alias part of another address (site audit 66
+  // r5).
+  const quotedOrSecondAt = [
+    ["in a quoted local part", at(`"${alias}"`, "example.org")],
+    ["in a quoted local part after a letter", at(`x"${alias}"`, "example.org")],
+    ["followed by another domain", at(alias, "example.org")],
+  ];
+
+  test.each(quotedOrSecondAt)("T9 the alias %s fails the heuristic scan in a page", async (_name, address) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${address}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each(quotedOrSecondAt)("T9 the alias %s fails the heuristic scan in a text file", async (_name, address) => {
+    const path = ".well-known/security.txt";
+    const build = fixtureBuild({ [path]: `Contact: ${address}\n` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // A character reference may stand for the @ of a quoted local part or the start of a label (66 r5, automated
+  // security review), so after a quote or a dot it counts as either.
+  test.each([
+    ["the @ written as a reference after <wbr>", `"${alias}"<wbr>&#64;example.org`],
+    ["the @ written as a named reference after <wbr>", `"${alias}"<wbr>&commat;example.org`],
+    ["a label written as a reference after a dot and <wbr>", `${alias}.<wbr>&#101;xample.org`],
+  ])("T9 the alias with %s fails the heuristic scan in a page", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${body}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // A quoted local part that holds the alias and more text is another mailbox: the alias is allowed only as the
+  // complete mailbox (66 r6).
+  const quotedWithMore = [
+    ["followed by more text in a quoted local part", at(`"${alias} x"`, "example.org")],
+    ["between other text in a quoted local part", at(`"x ${alias} y"`, "example.org")],
+  ];
+
+  test.each(quotedWithMore)("T9 the alias %s fails the heuristic scan in a page", async (_name, address) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${address}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each(quotedWithMore)("T9 the alias %s fails the heuristic scan in a text file", async (_name, address) => {
+    const path = ".well-known/security.txt";
+    const build = fixtureBuild({ [path]: `Contact: ${address}\n` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each([
+    ["more text and a tag in a quoted local part", `"${alias} <b>x</b>"${at("", "example.org")}`],
+    ["more text in a local part quoted with references", `&quot;${alias} x&quot;${at("", "example.org")}`],
+    ["more text in a quoted local part, a tag before the @", `"${alias} x"<wbr>${at("", "example.org")}`],
+  ])("T9 the alias with %s fails the heuristic scan in a page", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${body}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each([
+    ["in quotes, then a sentence", `<p>Write to "${alias}" or "the desk" at any time.</p>`],
+    ["in quotes, then a quoted word", `<p>"${alias}" and "x"</p>`],
+  ])("T9 the public contact alias %s passes the heuristic scan", async (_name, body) => {
+    const content = `<!doctype html><title>About</title><h2>Contact</h2>${body}`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+  });
+
+  // A quote and an @ later on are a quoted local part only as a complete quoted mailbox: a quote before the alias, a
+  // quote after it, an @ and a domain (site audit 66 r7, P2). About-page copy that names the alias and then quotes a
+  // social handle with no domain is not one.
+  const aliasThenHandle = [
+    ["then a quoted handle", `Write to ${alias} or find us as "@handle".`],
+    ["after quoted text, then a quoted handle", `"Hi": write to ${alias} or find us as "@handle".`],
+    ["then a quoted handle with a second @", `Write to ${alias} or "@handle@social".`],
+  ];
+
+  test.each(aliasThenHandle)("T9 the public contact alias %s passes in a page", async (_name, copy) => {
+    const content = `<!doctype html><title>About</title><h2>Contact</h2><p>${copy}</p>`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+  });
+
+  test.each(aliasThenHandle)("T9 the public contact alias %s passes in a text file", async (_name, copy) => {
+    expect(await scanBundle(fixtureBuild({ "notes.txt": `${copy}\n` }).root)).toEqual([]);
+  });
+
+  // A quoted local part holds at most 64 characters (RFC 5321), so the quotes are looked for within 40 characters on
+  // each side of the alias (64, less the alias and the two quotes), as the CI step does (site audit 66 r7, P3).
+  test.each([
+    ["40 characters before it", at(`"${"x ".repeat(20)}${alias}"`, "example.org")],
+    ["40 characters after it", at(`"${alias}${" x".repeat(20)}"`, "example.org")],
+    ["an escaped quote after it", at(`"${alias} \\" x"`, "example.org")],
+  ])("T9 the alias in a quoted local part with %s fails the heuristic scan", async (_name, address) => {
+    for (const [path, content] of [
+      ["about.html", `<!doctype html><h2>Contact</h2><p>${address}</p>`],
+      ["notes.txt", `${address}\n`],
+    ] as const) {
+      expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
+    }
+  });
+
+  test.each([
+    ["41 characters before it", `" ${"x ".repeat(20)}${alias} x"`],
+    ["41 characters after it", `"${alias}${" x".repeat(20)} "`],
+  ])("T9 the alias between quotes with %s, no longer a local part, passes", async (_name, quoted) => {
+    for (const [path, content] of [
+      ["about.html", `<!doctype html><h2>Contact</h2><p>${at(quoted, "example.org")}</p>`],
+      ["notes.txt", `${at(quoted, "example.org")}\n`],
+    ] as const) {
+      expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([]);
+    }
+  });
+
+  // A tag name runs to white space, `/` or `>`: `<svg-icon>` is not `<svg>` and `<p-x>` is not `<p>` (66 r6).
+  test("T9 the public contact alias after a custom element named svg-icon passes the heuristic scan", async () => {
+    const content = `<!doctype html><svg-icon></svg-icon><h2>Contact</h2><p>${alias}</p>`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+  });
+
+  test.each([
+    ["a custom element named p-x before it", `o'<p-x></p-x>${alias}`],
+    ["a custom element named br-x before it", `o'<br-x>${alias}`],
+    ["a custom element named div-x after it", `${alias}<div-x></div-x>.example.org`],
+  ])("T9 the alias with %s fails the heuristic scan in a page", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${body}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // The alias written with character references is the same alias to a browser: on /about after a heading it passes
+  // as the plain one does, and glued to other text it fails as the plain one does (66 r6).
+  const encodedAlias = [
+    ["plain", alias],
+    ["with its @ as a decimal reference", alias.replace("@", "&#64;")],
+    ["with its @ and dot as named references", alias.replace("@", "&commat;").replace(".", "&period;")],
+    ["entirely as decimal references", htmlEntities(alias, false)],
+    ["entirely as hex references", htmlEntities(alias, true)],
+  ];
+
+  test.each(encodedAlias)("T9 the public contact alias %s passes on /about after a heading", async (_name, written) => {
+    for (const body of [`<p>${written}</p>`, `<p>Write to ${written}.</p>`]) {
+      const content = `<!doctype html><title>About</title><h2>Contact</h2>${body}`;
+      expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+    }
+  });
+
+  test.each(encodedAlias)("T9 the public contact alias %s fails glued to a letter by <wbr>", async (_name, written) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>o'<wbr>${written}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test("T9 the alias in a quoted local part, <wbr> before the @, fails the heuristic scan in a page", async () => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><p>"${alias}"<wbr>${at("", "example.org")}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  test.each([
+    ["in double quotes", `<p>Write to "${alias}".</p>`],
+    ["in a description", `<dl><dt>Email</dt><dd>${alias}</dd></dl>`],
+    ["in a list item", `<ul><li>${alias}</li></ul>`],
+  ])("T9 the public contact alias %s passes the heuristic scan", async (_name, body) => {
+    const content = `<!doctype html><title>About</title>${body}`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+  });
+
+  test.each([".", ",", ")", " "])("T9 the public contact alias followed by %j passes in a text file", async (end) => {
+    const content = `Contact: mailto:${alias}${end}\n`;
+    expect(await scanBundle(fixtureBuild({ ".well-known/security.txt": content }).root)).toEqual([]);
+  });
+
+  // An inline tag or comment next to the alias is not a boundary: a browser shows the text on each side joined, so
+  // the alias is part of a longer address and the page fails (site audit 66 r3, pre-claude P2 and security P3).
+  test.each([
+    ["an apostrophe and <wbr> before it", `o'<wbr>${alias}`],
+    ["an equals sign and an empty span before it", `bounce=<span></span>${alias}`],
+    ["a letter and an empty <b> before it", `x<b></b>${alias}`],
+    ["a dot and an empty comment before it", `owner.<!---->${alias}`],
+    ["an apostrophe entity and <wbr> before it", `o&#39;<wbr>${alias}`],
+    ["a non-ASCII letter and <wbr> before it", `é<wbr>${alias}`],
+    ["a letter in a link before it", `<a href="/">x</a>${alias}`],
+    ["a quoted > in a span before it", `x<span title=">">${alias}</span>`],
+    ["<wbr> and another domain after it", `${alias}<wbr>.example.org`],
+    ["<wbr> and a longer domain after it", `${alias}<wbr>.mail.example.net`],
+    ["a dot, <wbr> and a label after it", `${alias}.<wbr>example.org`],
+    ["an empty comment and more of a label after it", `${alias}<!---->mx`],
+    ["<wbr> and a dot entity after it", `${alias}<wbr>&#46;example.org`],
+  ])("T9 the alias with %s fails the heuristic scan in a page", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2><p>${body}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // Where an element name does not make a line of its own, it is not a boundary either (site audit 66 r3, automated
+  // security review): in SVG, inside inline <svg> or <math>, an element a browser does not show (<title>) or ignores
+  // in a body (<body>, <html>, <head>). Beside a CDATA section, whose text SVG shows, the alias is never blanked.
+  test.each([
+    [
+      "an SVG drawing, a <p> between",
+      "drawing.svg",
+      `<svg xmlns="http://www.w3.org/2000/svg"><text>o'<p/>${alias}</text></svg>`,
+    ],
+    [
+      "an SVG drawing, a CDATA section before",
+      "drawing.svg",
+      `<svg xmlns="http://www.w3.org/2000/svg"><text><![CDATA[o']]>${alias}</text></svg>`,
+    ],
+    [
+      "an SVG drawing, a CDATA section after",
+      "drawing.svg",
+      `<svg xmlns="http://www.w3.org/2000/svg"><text>${alias}<![CDATA[.example.org]]></text></svg>`,
+    ],
+    [
+      "a page, a <p> inside inline SVG",
+      "about.html",
+      `<!doctype html><h2>Contact</h2><svg><text>o'<p></p>${alias}</text></svg>`,
+    ],
+    [
+      "a page, a <br> inside inline MathML",
+      "about.html",
+      `<!doctype html><h2>Contact</h2><math><mi>o'<br>${alias}</mi></math>`,
+    ],
+    [
+      "a page, an empty <title> between",
+      "about.html",
+      `<!doctype html><h2>Contact</h2><p>o'<title></title>${alias}</p>`,
+    ],
+    ["a page, a stray <body> between", "about.html", `<!doctype html><h2>Contact</h2><p>o'<body>${alias}</p>`],
+    [
+      "a page, a stray </html> after",
+      "about.html",
+      `<!doctype html><h2>Contact</h2><p>${alias}</html>.example.org</p>`,
+    ],
+  ])("T9 the alias in %s fails the heuristic scan", async (_name, path, content) => {
+    expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // Where foreign content ends is not worked out: from the first <svg> or <math> start tag on, no element is a
+  // boundary, so `<svg a=/>` (not self-closing in HTML) or a `</svg>` in a script cannot end it early (66 r3).
+  test.each([
+    ["after an inline SVG drawing", `<svg><text>Mail</text></svg><p>o'<p></p>${alias}</p>`],
+    ["after an SVG start tag that looks self-closing", `<svg a=/><p>o'<p></p>${alias}</p>`],
+    ["after an SVG end tag in a script", `<svg><script>"</svg>"</script><p>o'<p></p>${alias}</p>`],
+    ["after a heading, following an inline SVG drawing", `<svg><text>Mail</text></svg><h2>Contact</h2><p>${alias}</p>`],
+  ])("T9 the alias %s fails the heuristic scan, closed", async (_name, body) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><h2>Contact</h2>${body}` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // Adjacent SVG labels on separate lines are also read with the white space between tags dropped (35 r14), which
+  // joins them: the alias is blanked in that reading only where it stands alone in it too, so a label before it
+  // cannot make a different mailbox that passes (site audit 66 r7, P2).
+  test.each([
+    [
+      "an SVG drawing, labels on separate lines",
+      "drawing.svg",
+      `<svg xmlns="http://www.w3.org/2000/svg"><text x="0">owner</text>\n<text x="40">${alias}</text></svg>`,
+    ],
+    [
+      "an SVG drawing, indented labels",
+      "drawing.svg",
+      `<svg xmlns="http://www.w3.org/2000/svg">\n  <text>bounce=</text>\n  <text>${alias}</text>\n</svg>`,
+    ],
+    [
+      "a page, labels of an inline drawing",
+      "about.html",
+      `<!doctype html><svg><text>x</text>\n<text>${alias}</text></svg>`,
+    ],
+  ])("T9 the alias after a label in %s fails the heuristic scan", async (_name, path, content) => {
+    expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
+  });
+
+  // A block-level or line-breaking element between the alias and the text beside it is a boundary in a browser too.
+  test.each([
+    ["linked in a description", `<dd><a href="mailto:${alias}">${alias}</a></dd>`],
+    ["in a paragraph after a heading", `<h2>Contact</h2><p>${alias}</p>`],
+    ["in a description after its term", `<dl><dt>Email</dt><dd>${alias}</dd></dl>`],
+    ["in a list item", `<ul><li>Contact</li><li>${alias}</li><li>next</li></ul>`],
+    ["before a line break", `<p>${alias}<br>next</p>`],
+    ["in a div after a comment", `<div>Contact</div><!-- x --><div>${alias}</div>`],
+  ])("T9 the public contact alias %s passes the heuristic scan", async (_name, body) => {
+    const content = `<!doctype html><title>About</title>${body}`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+  });
+
+  test.each([
+    ["after", `${alias} ${at("someone", "mail-provider.example.net")}`],
+    ["before", `${at("someone", "mail-provider.example.net")} ${alias}`],
+  ])("T9 a file holding the alias and another address %s it fails the heuristic scan", async (_order, text) => {
+    const path = "about.html";
+    const build = fixtureBuild({ [path]: `<!doctype html><p>${text}</p>` });
+    expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
+  });
+
   test("T9 a canary planted in a bundle fails the gate, which reports the rule and an opaque reference", async () => {
     const build = fixtureBuild({ "bags/example-pack-30.html": `<!doctype html><p>${canary}</p>` });
     const fake = fakeIo();
@@ -144,6 +627,29 @@ describe("T9 check 2: the heuristic scan stays linear (security review r1, P3)",
       "assets/blob-IjKlMnOp.js": `export const b="${"a".repeat(200_000)}@${"a.".repeat(100_000)}1";`,
     });
     expect(await scanBundle(build.root)).toEqual([]);
+  });
+
+  // The check for a quoted local part around the alias looks at most a local part's length on each side of it, so a
+  // file of many standalone aliases is scanned in time linear in its size (site audit 66 r7, P3: the check once read
+  // the rest of the file for every alias, 1.4 s for 8,000). One file of 8,000 aliases must take about as long as four
+  // of 2,000; a quadratic scan takes four times as long. Each is timed in this thread's CPU time, the fastest of three
+  // runs taken in turn, so a busy machine does not count (child rule 7, 30 Nov).
+  test("T9 a file of 8,000 standalone aliases is scanned in about the time of four files of 2,000", async () => {
+    const aliases = (count: number) => `${`${PUBLIC_CONTACT_ALIAS} `.repeat(count)}\n`;
+    const one = fixtureBuild({ "notes.txt": aliases(8000) });
+    const four = fixtureBuild(Object.fromEntries([1, 2, 3, 4].map((n) => [`notes-${n}.txt`, aliases(2000)])));
+    const cpuMs = async (root: string) => {
+      const started = process.threadCpuUsage();
+      expect(await scanBundle(root)).toEqual([]);
+      const used = process.threadCpuUsage(started);
+      return (used.user + used.system) / 1000;
+    };
+    const best = { one: Number.POSITIVE_INFINITY, four: Number.POSITIVE_INFINITY };
+    for (let round = 0; round < 3; round++) {
+      best.one = Math.min(best.one, await cpuMs(one.root));
+      best.four = Math.min(best.four, await cpuMs(four.root));
+    }
+    expect(best.one).toBeLessThan(2 * best.four + 5);
   });
 });
 
