@@ -84,7 +84,8 @@ const rays = (page: Page) =>
       const line = g.querySelector("line.ray") as SVGLineElement;
       const style = getComputedStyle(line);
       return {
-        rate: Number(g.getAttribute("class")?.slice(1)),
+        // The first class is the density (`r60`); a slot class (`s0`) and `no-i` may follow it.
+        rate: Number(g.classList[0]?.slice(1)),
         stroke: style.stroke,
         width: style.strokeWidth,
         dash: style.strokeDasharray,
