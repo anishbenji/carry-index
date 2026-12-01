@@ -407,6 +407,16 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ "notes.txt": content }).root)).toEqual([]);
   });
 
+  test.each([
+    ["a newline after the alias", `<p>"${alias}\nx"${at("", "example.org")}</p>`],
+    ["a newline before the alias", `<p>"x\n${alias}"${at("", "example.org")}</p>`],
+  ])("T9 a quoted mailbox in HTML with %s still fails (HTML folds newlines to spaces)", async (_name, body) => {
+    const content = `<!doctype html><h2>Contact</h2>${body}`;
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([
+      { path: "about.html", rule: "email" },
+    ]);
+  });
+
   test("T9 an alias with an unterminated numeric reference still blanks in markup (66 r8, P3)", async () => {
     for (const encoded of [alias.replace("@", "&#64"), alias.replace("@", "&#x40")]) {
       const content = `<!doctype html><title>About</title><h2>Contact</h2><p>${encoded}</p>`;

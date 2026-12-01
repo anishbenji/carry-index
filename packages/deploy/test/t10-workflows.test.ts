@@ -759,7 +759,7 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     // gate's inQuotedLocalPart reads one (site audit 66 r7).
     const span = `(\\\\"|[^"]){0,${QUOTED_SPAN}}`;
     expect(run.match(/^\s*quoted='([^']*)'$/m)?.[1]).toBe(
-      `"${span}${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}${span}"@(\\[[^]]+\\]|([A-Za-z0-9]|${HIGH_BYTE})([A-Za-z0-9-]|${HIGH_BYTE})*\\.([A-Za-z0-9]|${HIGH_BYTE}))`,
+      `"${span}${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}${span}"@(\\[[^]]{1,128}]|([A-Za-z0-9]|${HIGH_BYTE})([A-Za-z0-9-]|${HIGH_BYTE})*\\.([A-Za-z0-9]|${HIGH_BYTE}))`,
     );
     expect(QUOTED_SPAN).toBe(40);
     expect(PUBLIC_CONTACT_ALIAS).toBe(alias);

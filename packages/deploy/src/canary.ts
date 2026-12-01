@@ -41,12 +41,13 @@ export async function scanBundle(dir: string, options: ScanOptions = {}): Promis
       // The public contact alias is blanked first wherever it stands alone as a browser shows it, so joining text
       // across tags cannot glue it to a label before it (`<h2>Contact</h2><p>hello@…`) and fail every deploy of
       // /about (site audit 66, P2); an inline tag next to it is not a boundary (66 r3).
-      const forms = MARKUP.test(entry.path)
+      const isMarkup = MARKUP.test(entry.path);
+      const forms = isMarkup
         ? [...decodedForms(text), ...markupForms(text, entry.path.endsWith(".svg"))]
         : decodedForms(text);
       // The path is the public URL: it gets the canary and email scans too (sol security r4, S6-7).
-      const pathRules = hits(decodedForms(entry.path)).filter((rule) => rule === "canary" || rule === "email");
-      for (const rule of new Set([...hits(forms), ...pathRules])) problems.push({ path: entry.path, rule });
+      const pathRules = hits(decodedForms(entry.path), true).filter((rule) => rule === "canary" || rule === "email");
+      for (const rule of new Set([...hits(forms, !isMarkup), ...pathRules])) problems.push({ path: entry.path, rule });
       sawPublicMarker ||= forms.some((form) => form.includes(PUBLIC_MARKER));
     }
   }
@@ -435,9 +436,10 @@ const STANDALONE_ALIAS = new RegExp(
 /**
  * The markup with each alias that stands alone as a browser shows it replaced by a space, so a tag-stripped reading
  * cannot join it to a label in the element before or after it (`<h2>Contact</h2><p>hello@…`). Tags and comments next
- * to the alias are looked through (site audit 66 r3): only the start or end of the file, or a tag that always starts
- * a new line in a browser, separates it from the text beside it. Before it that is the start tag of a block element
- * or a line break (`BLOCK_START`); after it, such a start tag, `</p>` or `</br>` (site audit 66 r5). Any other tag is
+ * to the alias are looked through (site audit 66 r3): only the start or end of the file, or an attribute-free tag that
+ * starts a new line in a browser, separates it from the text beside it. Before it that is a bare start tag of a block
+ * element or a line break (`BLOCK_START`); after it, such a start tag, `</p>` or `</br>` (site audit 66 r5 and r8).
+ * Any tag with attributes (`hidden`, `style`, `class`, `id`) or any other tag is
  * walked past, failing closed: an inline tag (`<a>`, `<span>`, `<wbr>`, `<b>`), a comment, an end tag a browser may
  * drop as stray (`owner.</div>hello@…`) and every table part (a stray `<td>` is dropped, and text inside a `<table>`
  * is moved out before it). So `o'<wbr>hello@…` and `hello@…<wbr>.example.org` keep the alias and fail as the longer
@@ -521,7 +523,7 @@ function inQuotedLocalPart(shown: Shown, start: number, end: number, stopAtNewli
     const c = shown(i);
     if (c === undefined || (stopAtNewline && (c === "\n" || c === "\r"))) return false;
     if (c === null || c === '"') {
-      if (atDomain(shown, i + 1)) return true;
+      if (atDomain(shown, i + 1, stopAtNewline)) return true;
       if (c === '"') {
         const before = i > end ? shown(i - 1) : undefined;
         if (before !== "\\" && before !== null) return false;
@@ -532,12 +534,16 @@ function inQuotedLocalPart(shown: Shown, start: number, end: number, stopAtNewli
   }
 }
 
+/** Max length of a bracketed SMTP address literal matched by `atDomain` and the CI `quoted` pattern. */
+const ADDRESS_LITERAL_SPAN = 128;
+
 /**
  * Whether an `@` and a domain or SMTP address literal start at `i`: either a bracketed literal (`@[127.0.0.1]`,
- * `@[IPv6:…]`) or a label's first character (`LABEL_START`), more of it (`DOMAIN_CHAR`), a `.` and the next label's
- * first character. A character that may be any (`null`) is taken as whatever fails closed.
+ * `@[IPv6:…]`, up to `ADDRESS_LITERAL_SPAN` characters) or a label's first character (`LABEL_START`), more of it
+ * (`DOMAIN_CHAR`), a `.` and the next label's first character. A character that may be any (`null`) is taken as
+ * whatever fails closed.
  */
-function atDomain(shown: Shown, i: number): boolean {
+function atDomain(shown: Shown, i: number, stopAtNewline = false): boolean {
   const at = shown(i);
   if (at !== "@" && at !== null) return false;
   let c = shown(i + 1);
@@ -545,10 +551,10 @@ function atDomain(shown: Shown, i: number): boolean {
   if (c === undefined) return false;
   if (c === "[") {
     let len = 0;
-    for (let j = i + 2; len <= 64; j++, len++) {
+    for (let j = i + 2; len <= ADDRESS_LITERAL_SPAN; j++, len++) {
       const ch = shown(j);
       if (ch === null) return true;
-      if (ch === undefined || ch === "\n" || ch === "\r") return false;
+      if (ch === undefined || (stopAtNewline && (ch === "\n" || ch === "\r"))) return false;
       if (ch === "]") return len > 0;
     }
     return false;
@@ -630,8 +636,9 @@ interface TagSpan {
 /**
  * Every tag, comment and CDATA section in the markup, found by their end and by their start, read as `textAsParsed`
  * reads them (a CDATA section to its `]]>`). A tag is a boundary only in a page (`svg` false), before any `<svg>` or
- * `<math>` start tag: before the alias, the start tag of one of `BLOCK_START`, or `</br>` (which HTML reads as `<br>`);
- * after it, those or `</p>` (which HTML reads as an empty paragraph when stray).
+ * `<math>` start tag, and only when bare (no attributes, so `hidden`, `style`, `class` and `id` fail closed): before
+ * the alias, the start tag of one of `BLOCK_START`, or `</br>` (which HTML reads as `<br>`); after it, those or `</p>`
+ * (which HTML reads as an empty paragraph when stray).
  */
 function tagSpans(markup: string, svg: boolean): { byEnd: Map<number, TagSpan>; byStart: Map<number, TagSpan> } {
   const byEnd = new Map<number, TagSpan>();
@@ -752,18 +759,18 @@ function nextShown(
 }
 
 /** Whether the address `EMAIL` matched at `index` is the alias standing alone in `text`, the complete mailbox. */
-function isStandaloneAlias(text: string, match: string, index: number): boolean {
+function isStandaloneAlias(text: string, match: string, index: number, plainText: boolean): boolean {
   if (match !== PUBLIC_CONTACT_ALIAS) return false;
   STANDALONE_ALIAS.lastIndex = index;
   if (!STANDALONE_ALIAS.test(text)) return false;
   const shown: Shown = (i) => (i >= 0 && i < text.length ? text.charAt(i) : undefined);
-  return !inQuotedLocalPart(shown, index, index + match.length, true);
+  return !inQuotedLocalPart(shown, index, index + match.length, plainText);
 }
 
-function hasEmail(text: string): boolean {
+function hasEmail(text: string, plainText: boolean): boolean {
   if (!text.includes("@")) return false;
   for (const match of text.matchAll(EMAIL)) {
-    if (isStandaloneAlias(text, match[0], match.index)) continue;
+    if (isStandaloneAlias(text, match[0], match.index, plainText)) continue;
     const [, first, last] = match;
     if (first && /[A-Za-z]/.test(first)) return true;
     if (last && !FILE_EXTENSIONS.has(last.toLowerCase())) return true;
@@ -778,13 +785,13 @@ function hasEmail(text: string): boolean {
 const LOCAL_PATH = /(?<![\w.-])\/(?:Users|home)\/[^/\s]|\b[A-Za-z]:\\{1,2}Users\\{1,2}/;
 
 /** The rules a file's text breaks, each at most once. */
-function hits(forms: readonly string[]): Rule[] {
+function hits(forms: readonly string[], plainText = false): Rule[] {
   const found: Rule[] = [];
   const canary = CANARY_MARKER.toLowerCase();
   if (forms.some((f) => f.toLowerCase().includes(canary) || CANARY_BASE64.some((b) => f.includes(b)))) {
     found.push("canary");
   }
-  if (forms.some(hasEmail)) found.push("email");
+  if (forms.some((f) => hasEmail(f, plainText))) found.push("email");
   if (forms.some((f) => LOCAL_PATH.test(f))) found.push("local-path");
   return found;
 }
