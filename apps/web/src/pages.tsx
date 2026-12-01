@@ -569,7 +569,7 @@ export function ListingPage(props: {
         <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="hero-facts">
           <span class="chip">
-            <Spread range={stats.capacity} as={asLitres} />
+            <Spread range={stats.capacity} unit="l" />
           </span>
           <span class="chip">
             <Spread range={stats.weight} unit="g" />

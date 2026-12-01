@@ -52,7 +52,7 @@ What's out there instead:
 - Arc'teryx claims unmatched tear strength for the weight and eight times the strength-to-weight of steel *(maker claim)* [^2].
 - Durston also says, to its credit, that the Wapta 30 hasn't been tested to a waterproofness standard and isn't guaranteed waterproof [^8].
 
-Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. But nobody has published a number that shows it, so this site doesn't put Graflyte in any comparison chart. If ALUULA or a partner publishes a data sheet, it goes in.
+Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. But nobody has published a number that shows it, so this site doesn't put Graflyte in any comparison chart.
 
 ## Who uses it {#bags}
 

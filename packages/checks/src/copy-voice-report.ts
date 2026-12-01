@@ -1,9 +1,13 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { scanSiteVoice, siteVoiceFailures } from "../../deploy/src/copy-voice.ts";
 import { byCodeUnit } from "../../deploy/src/walk.ts";
+
+/** The repository checkout root, resolved from this file so diagnostics are never written into the checkout. */
+const DEFAULT_REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 /** What `bun run copy-voice` prints and the exit code it ends with. */
 export interface VoiceReport {
@@ -16,6 +20,8 @@ export interface VoiceReportOptions {
   ci: boolean;
   /** Where a local run makes the folder for its private diagnostics file; the system temp folder by default. */
   tempDir?: string;
+  /** The repository checkout root diagnostics must stay outside of; this checkout by default. */
+  repoRoot?: string;
 }
 
 /**
@@ -66,7 +72,7 @@ export function copyVoiceReport(siteDir: string, options: VoiceReportOptions): V
   }
   lines.push(`copy-voice: ${pages} built page(s) read, ${findings.length} finding(s), ${unread.length} unread`);
   if (diagnostics.length > 0) {
-    const dir = mkdtempSync(join(resolve(options.tempDir?.trim() || tmpdir()), "cj-copy-voice-"));
+    const dir = mkdtempSync(join(diagnosticsParent(siteDir, options), "cj-copy-voice-"));
     const file = join(dir, "diagnostics.txt");
     writeFileSync(file, `key ${key.toString("hex")}\n${diagnostics.join("\n")}\n`, { flag: "wx", mode: 0o600 });
     lines.push(
@@ -75,6 +81,40 @@ export function copyVoiceReport(siteDir: string, options: VoiceReportOptions): V
   }
   if (pages === 0) lines.push("FAIL copy-voice: no built page was found; run the build first");
   return { lines, exitCode: pages > 0 && findings.length === 0 && unread.length === 0 ? 0 : 1 };
+}
+
+function isInside(path: string, dir: string): boolean {
+  const rel = relative(dir, path);
+  return rel === "" || !(rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel));
+}
+
+function forbiddenRoots(siteDir: string, repoRoot: string): string[] {
+  const roots: string[] = [];
+  for (const raw of [siteDir, repoRoot]) {
+    const abs = resolve(raw);
+    roots.push(abs);
+    try {
+      const real = realpathSync(abs);
+      if (real !== abs) roots.push(real);
+    } catch {
+      // A dangling or removed root still keeps its lexical path guarded above.
+    }
+  }
+  return roots;
+}
+
+/**
+ * Resolves the diagnostics parent folder and refuses any destination inside the repository checkout or built site,
+ * following symlinks so `TMPDIR` (or a link inside it) can never place private diagnostics where a preview or commit
+ * could expose them (security-sol P2).
+ */
+function diagnosticsParent(siteDir: string, options: VoiceReportOptions): string {
+  const parent = realpathSync(resolve(options.tempDir?.trim() || tmpdir()));
+  const forbidden = forbiddenRoots(siteDir, options.repoRoot ?? DEFAULT_REPO_ROOT);
+  if (forbidden.some((root) => isInside(parent, root))) {
+    throw new Error("copy-voice: the diagnostics temp folder must not be inside the repository or built site");
+  }
+  return parent;
 }
 
 /** Control characters (C0, DEL, C1), format characters (bidirectional overrides among them) and line separators. */

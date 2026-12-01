@@ -576,8 +576,9 @@ function modelOf(
     const support = ctx.text(line.support, path, `claims[${line.id}].support`);
     if (text === null || support === null) continue;
     for (const source of sources) ctx.cited.set(source.url, source);
-    // A source's version is shown after that source on the card; a note's other text stays in data/. A note that
-    // marks the version unknown (`version: null`) counts as stated, but shows nothing.
+    // A source's version is shown after that source on the card; a note's other text stays in data/. Only a usable
+    // non-blank public label or an explicit `version: null` (unknown version) counts as stated: whitespace or a
+    // version removed by the ownership filter does not.
     const versions = new Map<string, string>();
     let stated = false;
     for (const [i, note] of (line.source_notes ?? []).entries()) {
@@ -587,15 +588,21 @@ function modelOf(
           `${where}: source_notes[${i}] names a version but its source is not one of the line's sources`,
         );
       }
-      stated = true;
-      if (note.version === null) continue;
+      if (note.version === null) {
+        stated = true;
+        continue;
+      }
       const version = ctx.text(note.version, path, `claims[${line.id}].source_notes[${i}].version`);
-      if (version) versions.set(note.source, version);
+      if (version !== null && version.trim() !== "") {
+        versions.set(note.source, version);
+        stated = true;
+      }
     }
     const buildNote = ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`);
-    // The card shows a line's other versions only on its sources, so a build note whose sources neither name a
-    // version nor say on purpose that it is unknown would drop the version silently.
-    if (buildNote !== null && !stated) {
+    // The card shows a line's other versions only on its sources, so any cross-build claim (even if its label was
+    // removed by the ownership filter) whose sources neither name a usable version nor say on purpose that it is
+    // unknown would drop the version silently.
+    if (line.from_build !== undefined && !stated) {
       throw new InputError(
         `${where}: from_build is set but no source note names a version or marks it unknown (version: null)`,
       );

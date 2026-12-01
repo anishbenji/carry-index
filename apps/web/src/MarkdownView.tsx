@@ -134,8 +134,9 @@ function FigureView(props: { figure: Figure }): JSX.Element {
 }
 
 /**
- * Inline content. With `cite`, its links are quoted citation titles (a source list's entries, other publishers' words)
- * and carry `data-cite`, the mark that exempts their text from the copy-voice check; every other link's text is read.
+ * Inline content. An outbound link carries `data-cite`, the mark that exempts a quoted citation title from the
+ * copy-voice check, only when `cite` is passed down or the link itself was marked as a quoted title when the source
+ * list was parsed (`inline.cite`); every other link's text is read.
  */
 export function InlineContent(props: { content: readonly Inline[]; cite?: boolean }) {
   return <For each={props.content}>{(inline) => <InlineNode inline={inline} cite={props.cite === true} />}</For>;
@@ -151,18 +152,21 @@ function InlineNode(props: { inline: Inline; cite: boolean }): JSX.Element {
     case "em":
       return (
         <em>
-          <InlineContent content={inline.content} />
+          <InlineContent content={inline.content} cite={props.cite} />
         </em>
       );
     case "strong":
       return (
         <strong>
-          <InlineContent content={inline.content} />
+          <InlineContent content={inline.content} cite={props.cite} />
         </strong>
       );
     case "link":
       return (
-        <a href={inline.href} data-cite={props.cite ? "" : undefined}>
+        <a
+          href={inline.href}
+          data-cite={(props.cite || inline.cite === true) && inline.href.startsWith("https://") ? "" : undefined}
+        >
           <InlineContent content={inline.content} />
         </a>
       );

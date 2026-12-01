@@ -8,6 +8,7 @@ import {
   scanSiteVoice,
   siteVoiceFailures,
 } from "../../deploy/src/copy-voice.ts";
+import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { makeTree } from "./helpers.ts";
 
 /** A synthetic built page: the body as given, inside the shell every page has. */
@@ -43,10 +44,18 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["Which fabrics count is my call.", "my call"],
     ["As I get to review bags myself, more follow.", "As I get to"],
     ["I'll add my own reviews.", "I'll add"],
+    ["We will add more builds.", "We will add"],
+    ["If ALUULA or a partner publishes a data sheet, it goes in.", "it goes in"],
+    ["When a maker publishes figures, they go in.", "they go in"],
+    ["If a lab publishes results, it goes into the chart.", "it goes into the chart"],
+    ["A data sheet will be added later.", "will be added"],
     ["There is no sign that a new build exists.", "no sign that"],
     ["We looked everywhere for it.", "We looked everywhere"],
     ["I searched for a data sheet.", "I searched for"],
     ["Four reviewers and owners agree.", "Four reviewers and owners agree"],
+    ["Three owner reviews agree.", "Three owner reviews agree"],
+    ["2 owner reviews agree on the strap.", "2 owner reviews agree"],
+    ["One owner review agrees.", "One owner review agree"],
     ["three reviews agree", "three reviews agree"],
     ["12 sources agree on this.", "12 sources agree"],
     ["Challenge's page is the better bet, but I can't be sure from an undated page.", "I can't be sure"],
@@ -144,7 +153,8 @@ describe("findProcessVoice: research and selection narration in body text fails"
       "<p>Challenge's FAQ gives no care guidance. Most colours were sold out on 23 Oct 2026. Owner reviews agree " +
         "the strap is short. The cleft outline shows. My calculation, not the maker's. Only X is shown in grey. " +
         "The sources are listed below. I opened the bag on 4 May 2026. The figures come from Challenge [^1]. " +
-        "Every figure on this page links to one of these. Dates are the page's own where it shows one.</p>",
+        "Every figure on this page links to one of these. Dates are the page's own where it shows one. " +
+        "It will go in the overhead compartment.</p>",
     );
     expect(findProcessVoice(html)).toEqual([]);
   });
@@ -271,6 +281,41 @@ describe("scanSiteVoice and pages it cannot read", () => {
       expect(scanSiteVoice(tree.root)).toEqual({ pages: 1, findings: [], unread: ["linked.html"] });
     } finally {
       tree.cleanup();
+    }
+  });
+
+  it("enforces the seal's entry-count, per-file and total-byte caps before reading pages (security-sol P2)", () => {
+    const clean = page("<p>Clean.</p>");
+    const big = page(`<p>${"a".repeat(500)}</p>`);
+    const tree = makeTree({
+      "a.html": clean,
+      "b.html": clean,
+      "big.html": big,
+    });
+    try {
+      // Entry-count cap stops the walk before any page is read.
+      expect(scanSiteVoice(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, findings: [], unread: ["."] });
+      expect(siteVoiceFailures(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, failing: [], unread: ["."] });
+      // Per-file cap refuses the oversized page unread while still scanning pages under the cap.
+      expect(scanSiteVoice(tree.root, { maxFileBytes: 200 })).toEqual({ pages: 2, findings: [], unread: ["big.html"] });
+      expect(siteVoiceFailures(tree.root, { maxFileBytes: 200 })).toEqual({
+        pages: 2,
+        failing: [],
+        unread: ["big.html"],
+      });
+      // Total-byte cap refuses the build before reading any page.
+      expect(scanSiteVoice(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, findings: [], unread: ["."] });
+      expect(siteVoiceFailures(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, failing: [], unread: ["."] });
+    } finally {
+      tree.cleanup();
+    }
+    // Default per-file cap matches the seal's MAX_FILE_BYTES without any override.
+    const huge = makeTree({ "huge.html": page(`<p>${"x".repeat(MAX_FILE_BYTES + 1)}</p>`) });
+    try {
+      expect(scanSiteVoice(huge.root)).toEqual({ pages: 0, findings: [], unread: ["huge.html"] });
+      expect(siteVoiceFailures(huge.root)).toEqual({ pages: 0, failing: [], unread: ["huge.html"] });
+    } finally {
+      huge.cleanup();
     }
   });
 });

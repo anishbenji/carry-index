@@ -108,7 +108,7 @@ describe("staticSite", () => {
     expect(failing, "pages that narrate the research or the selection; run bun run copy-voice locally").toBe(0);
   }, 30_000);
 
-  it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4)", async () => {
+  it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const links = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
@@ -117,30 +117,27 @@ describe("staticSite", () => {
       return start === -1 ? "" : html.slice(start, html.indexOf(close, start));
     };
     const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
-    // A fabric note's numbered sources and the listing's reference lists are other publishers' titles: all marked.
+    // Ordinary unquoted links in a fabric note's source list are NOT marked data-cite, so copy-voice scans them.
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
-    expect(sourceList.every(cited)).toBe(true);
+    expect(sourceList.some(cited)).toBe(false);
+    // The listing's reference lists carry structured titles from data/sources.yaml: all marked.
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
     const refs = links(within(listing, '<ul class="refs"', "</ul>"));
     expect(refs.length).toBeGreaterThan(0);
     expect(refs.every(cited)).toBe(true);
-    // Everything else is the site's own words and is read: no other link on any page carries the mark.
+    // Everything else (ordinary unquoted source links included) is read: only structured reference lists carry data-cite.
     const marked = [...sources.entries()]
       .filter(([file]) => file.endsWith(".html"))
       .flatMap(([, html]) => links(html).filter(cited)).length;
     const sourcePages = [...sources.entries()].filter(([file]) => file.endsWith(".html"));
     const expected = sourcePages
       .map(([, html]) => {
-        const lists = html
-          .split('<ol class="srclist">')
-          .slice(1)
-          .map((part) => part.slice(0, part.indexOf("</ol>")));
         const refLists = html
           .split('<ul class="refs"')
           .slice(1)
           .map((part) => part.slice(0, part.indexOf("</ul>")));
-        return [...lists, ...refLists].flatMap(links).length;
+        return refLists.flatMap(links).length;
       })
       .reduce((a, b) => a + b, 0);
     expect(marked).toBe(expected);

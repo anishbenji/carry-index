@@ -71,6 +71,40 @@ describe("noteFromMarkdown", () => {
     expect(note.written).toBe("1 Jan 2000");
   });
 
+  it("marks only explicitly quoted outbound titles in the numbered sources list, leaving ordinary links unmarked", () => {
+    const withSources = NOTE.replace(
+      /1\. \[Source one[^\n]*\n2\. [^\n]*/,
+      [
+        "1. [Ordinary commentary link](https://maker.example.com/1)",
+        '2. ["I found no lighter bag"](https://reviews.example.com/2)',
+        '3. Example Reviews — *["I found no lighter bag"](https://reviews.example.com/3)*',
+        "4. “*[I found no lighter bag](https://reviews.example.com/4)*”",
+        "5. **[“I found no lighter bag”](https://reviews.example.com/5)**",
+        '6. [When I checked — "Quoted part"](https://maker.example.com/6)',
+        '7. ["I found no"](/about)',
+      ].join("\n"),
+    );
+    const note = noteFromMarkdown("/fabrics/example", withSources);
+    const linkCited = (item: (typeof note.sources)[number] | undefined): boolean[] => {
+      const out: boolean[] = [];
+      const walk = (nodes: (typeof note.sources)[number] | undefined) => {
+        for (const n of nodes ?? []) {
+          if (n.kind === "link") out.push(n.cite === true);
+          else if ("content" in n) walk(n.content);
+        }
+      };
+      walk(item);
+      return out;
+    };
+    expect(linkCited(note.sources[0])).toEqual([false]);
+    expect(linkCited(note.sources[1])).toEqual([true]);
+    expect(linkCited(note.sources[2])).toEqual([true]);
+    expect(linkCited(note.sources[3])).toEqual([true]);
+    expect(linkCited(note.sources[4])).toEqual([true]);
+    expect(linkCited(note.sources[5])).toEqual([false]);
+    expect(linkCited(note.sources[6])).toEqual([false]);
+  });
+
   it("refuses a note with no credit, no written date or no numbered sources", () => {
     expect(() => noteFromMarkdown("/x", NOTE.replace("Topic outline", "Outline"))).toThrow(/credit/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written soon"))).toThrow(/date/);

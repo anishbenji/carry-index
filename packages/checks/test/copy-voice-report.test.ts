@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COPY_VOICE_SCAN_FAILED, copyVoiceReport, inCi, runCopyVoice } from "../src/copy-voice-report.ts";
 import { makeTree } from "./helpers.ts";
@@ -132,6 +133,43 @@ describe("copyVoiceReport on a local run: opaque references on the terminal, det
     } finally {
       clean.cleanup();
       temp.cleanup();
+    }
+  });
+
+  it("refuses to write diagnostics inside the built site or repository checkout, even through a symlink (security-sol P2)", () => {
+    const tree = failingSite();
+    const repo = scratch();
+    const linkHost = scratch();
+    const nested = join(tree.root, "nested");
+    const repoSub = join(repo.root, "apps", "web", "dist", "client");
+    const toSite = join(linkHost.root, "to-site");
+    const toRepo = join(linkHost.root, "to-repo");
+    const checkoutDir = fileURLToPath(new URL("../../..", import.meta.url));
+    mkdirSync(nested, { recursive: true });
+    mkdirSync(repoSub, { recursive: true });
+    symlinkSync(nested, toSite);
+    symlinkSync(repoSub, toRepo);
+    try {
+      for (const tempDir of [tree.root, nested, toSite, repo.root, repoSub, toRepo]) {
+        expect(() => copyVoiceReport(tree.root, { ci: false, tempDir, repoRoot: repo.root })).toThrow(
+          /must not be inside/,
+        );
+      }
+      expect(readdirSync(nested)).toEqual([]);
+      expect(readdirSync(repoSub)).toEqual([]);
+      expect(readdirSync(tree.root).filter((name) => name.startsWith("cj-copy-voice-"))).toEqual([]);
+      // And through the default repoRoot (the real checkout) when repoRoot is omitted.
+      expect(() => copyVoiceReport(tree.root, { ci: false, tempDir: checkoutDir })).toThrow(/must not be inside/);
+      // Through the CLI boundary, the refusal prints only the fixed line and exits 1.
+      const printed: string[] = [];
+      expect(runCopyVoice(tree.root, { ci: false, tempDir: toSite, repoRoot: repo.root }, (l) => printed.push(l))).toBe(
+        1,
+      );
+      expect(printed).toEqual([COPY_VOICE_SCAN_FAILED]);
+    } finally {
+      tree.cleanup();
+      repo.cleanup();
+      linkHost.cleanup();
     }
   });
 });

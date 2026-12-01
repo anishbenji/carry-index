@@ -1,6 +1,8 @@
 import { decodeNamedReferences } from "./named-refs.ts";
 import type { Problem } from "./problems.ts";
-import { byCodeUnit, readWalkedFile, walkTree } from "./walk.ts";
+import { MAX_FILE_BYTES, MAX_SITE_BYTES, MAX_SITE_FILES } from "./seal.ts";
+import type { WalkEntry } from "./walk.ts";
+import { byCodeUnit, readWalkedEntry, WalkLimitExceeded, walkTree } from "./walk.ts";
 
 /**
  * `copy-voice`: reader copy states what is, never how it was found, chosen or checked (site audit 0.16, AGENTS.md
@@ -26,13 +28,18 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "treat-as-not-found", pattern: /\btreat (?:that|this) as "?not found/i },
   { id: "my-call", pattern: /\bmy call\b/i },
   { id: "as-i-get-to", pattern: /\bas I get to\b/i },
-  { id: "ill-add", pattern: /\bI'll add\b/i },
+  { id: "ill-add", pattern: /\b(?:I'll|I will|we'll|we will) add\b/i },
+  {
+    id: "goes-in",
+    pattern:
+      /\b(?:it|they) (?:will )?go(?:es)? in(?:to (?:the|this) (?:chart|table|list|page|site))?(?=[.!?;]|$)|\bwill be added\b/i,
+  },
   { id: "no-sign-that", pattern: /\bno sign that\b/i },
   { id: "looked-for", pattern: /\b(?:we|I) (?:looked|searched) (?:for|everywhere)\b/i },
   {
     id: "sources-agree",
     pattern:
-      /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:reviews|reviewers|owners|sources)(?: and owners)? agree/i,
+      /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:(?:owner )?reviews?|reviewers|owners|sources)(?: and owners)? agree/i,
   },
   // Voice review r4: a table's selection rationale, agreement claimed for the cited sources, the page's own sourcing.
   { id: "only-shown", pattern: /\bso only\b[^.!?\n]{1,60}\bis shown\b/i },
@@ -439,22 +446,76 @@ export interface SiteVoice {
   unread: string[];
 }
 
-/** Each built page under `siteDir` in path order, with its text, or `undefined` for one that could not be read. */
-function* builtPages(siteDir: string): Generator<{ path: string; html: string | undefined }> {
-  const entries = walkTree(siteDir).filter((e) => e.path.endsWith(".html"));
-  for (const entry of entries.sort((a, b) => byCodeUnit(a.path, b.path))) {
+export interface SiteVoiceLimits {
+  /** Lower the entry-count limit (tests); never raises it above `MAX_SITE_FILES`. */
+  maxFiles?: number;
+  /** Lower the per-file size limit (tests); never raises it above `MAX_FILE_BYTES`. */
+  maxFileBytes?: number;
+  /** Lower the total-size limit (tests); never raises it above `MAX_SITE_BYTES`. */
+  maxTotalBytes?: number;
+}
+
+/**
+ * Each built page under `siteDir` in path order, with its text, or `undefined` for one that could not be read.
+ * Enforces the seal's entry-count, per-file and total-byte caps before allocating buffers so the standalone scanner
+ * cannot be exhausted by an oversized build tree (security-sol P2).
+ */
+function* builtPages(
+  siteDir: string,
+  limits: SiteVoiceLimits = {},
+): Generator<{ path: string; html: string | undefined }> {
+  const maxFiles = Math.min(limits.maxFiles ?? MAX_SITE_FILES, MAX_SITE_FILES);
+  const maxFileBytes = Math.min(limits.maxFileBytes ?? MAX_FILE_BYTES, MAX_FILE_BYTES);
+  const maxTotalBytes = Math.min(limits.maxTotalBytes ?? MAX_SITE_BYTES, MAX_SITE_BYTES);
+  let entries: WalkEntry[];
+  try {
+    entries = walkTree(siteDir, {}, { maxEntries: maxFiles });
+  } catch (error) {
+    if (error instanceof WalkLimitExceeded) {
+      yield { path: ".", html: undefined };
+      return;
+    }
+    throw error;
+  }
+  const [root] = entries;
+  if (entries.length === 1 && root?.path === "." && root.kind !== "file") {
+    yield { path: ".", html: undefined };
+    return;
+  }
+  const files = entries.filter((e) => e.kind === "file");
+  if (files.length > maxFiles || files.reduce((n, f) => n + f.stat.size, 0) > maxTotalBytes) {
+    yield { path: ".", html: undefined };
+    return;
+  }
+  let total = 0;
+  const htmlEntries = entries.filter((e) => e.path.endsWith(".html")).sort((a, b) => byCodeUnit(a.path, b.path));
+  for (const entry of htmlEntries) {
     // A link, hard link or special file named like a page is not read here (the seal refuses it): it went unchecked.
-    const bytes = entry.kind === "file" ? readWalkedFile(entry) : undefined;
-    yield { path: entry.path, html: bytes ? new TextDecoder().decode(bytes) : undefined };
+    if (entry.kind !== "file") {
+      yield { path: entry.path, html: undefined };
+      continue;
+    }
+    const budget = Math.min(maxFileBytes, maxTotalBytes - total);
+    if (entry.stat.size > budget) {
+      yield { path: entry.path, html: undefined };
+      continue;
+    }
+    const read = readWalkedEntry(entry, budget);
+    if (!read.ok) {
+      yield { path: entry.path, html: undefined };
+      continue;
+    }
+    total += read.bytes.length;
+    yield { path: entry.path, html: new TextDecoder().decode(read.bytes) };
   }
 }
 
 /** Every built page under `siteDir`, by its path, sorted, with each sentence found. For local runs. */
-export function scanSiteVoice(siteDir: string): SiteVoice {
+export function scanSiteVoice(siteDir: string, limits?: SiteVoiceLimits): SiteVoice {
   let pages = 0;
   const findings: SiteVoice["findings"] = [];
   const unread: string[] = [];
-  for (const { path, html } of builtPages(siteDir)) {
+  for (const { path, html } of builtPages(siteDir, limits)) {
     if (html === undefined) {
       unread.push(path);
       continue;
@@ -471,11 +532,14 @@ export function scanSiteVoice(siteDir: string): SiteVoice {
  * The pages that fail, without their text: each page is read once and stops at its first phrase. For the gate and CI,
  * whose logs are public: a caller prints these paths only through its own opaque references, or counts them.
  */
-export function siteVoiceFailures(siteDir: string): { pages: number; failing: string[]; unread: string[] } {
+export function siteVoiceFailures(
+  siteDir: string,
+  limits?: SiteVoiceLimits,
+): { pages: number; failing: string[]; unread: string[] } {
   let pages = 0;
   const failing: string[] = [];
   const unread: string[] = [];
-  for (const { path, html } of builtPages(siteDir)) {
+  for (const { path, html } of builtPages(siteDir, limits)) {
     if (html === undefined) {
       unread.push(path);
       continue;

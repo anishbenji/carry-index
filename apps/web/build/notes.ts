@@ -72,6 +72,61 @@ export interface ResearchNote {
   written: string;
 }
 
+/** A label whose whole text is wrapped in one matching pair of quotes (no unquoted text beside or between quotes). */
+const QUOTED_TITLE = /^(?:"([^"]+)"|“([^“”]+)”)$/;
+
+function isQuotedTitle(text: string): boolean {
+  const match = QUOTED_TITLE.exec(text.trim());
+  return match !== null && (match[1] ?? match[2] ?? "").trim() !== "";
+}
+
+function wrappedInQuotes(prev: Inline | undefined, next: Inline | undefined): boolean {
+  if (prev?.kind !== "text" || next?.kind !== "text") return false;
+  return (
+    (prev.text.endsWith('"') && next.text.startsWith('"')) || (prev.text.endsWith("“") && next.text.startsWith("”"))
+  );
+}
+
+/**
+ * If `node` is a single outbound `https:` link (optionally wrapped in `em` or `strong`), returns a copy with
+ * `cite: true` on that link; otherwise undefined so commentary beside a link is never marked as a quoted title.
+ */
+function citeSingleLink(node: Inline): Inline | undefined {
+  if (node.kind === "link") {
+    return node.href.startsWith("https://") ? { ...node, cite: true } : undefined;
+  }
+  if ((node.kind === "em" || node.kind === "strong") && node.content.length === 1) {
+    const inner = node.content[0];
+    const cited = inner ? citeSingleLink(inner) : undefined;
+    return cited ? { ...node, content: [cited] } : undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Marks outbound links in a numbered Sources item that are explicitly quoted titles: either the link's own text is
+ * wrapped in matching quotes (`["Title"](https://…)` or `[“Title”](https://…)`), or a single outbound link (plain or
+ * emphasised with `*…*`/`**…**`) sits directly between matching quotes (`"[Title](https://…)"`,
+ * `“*[Title](https://…)*”`). Ordinary unquoted links stay unmarked so `copy-voice` scans their labels (security-sol P2).
+ */
+export function markCitedTitles(content: readonly Inline[]): Inline[] {
+  return content.map((node, i) => {
+    if (wrappedInQuotes(content[i - 1], content[i + 1])) {
+      const cited = citeSingleLink(node);
+      if (cited) return cited;
+    }
+    if (node.kind === "link") {
+      return node.href.startsWith("https://") && isQuotedTitle(inlineText(node.content))
+        ? { ...node, cite: true }
+        : node;
+    }
+    if (node.kind === "em" || node.kind === "strong") {
+      return { ...node, content: markCitedTitles(node.content) };
+    }
+    return node;
+  });
+}
+
 /**
  * The parts of a research note the site shows: its numbered "Sources" list, its credit paragraph ("Topic outline
  * started from ...") and the date on its `Page:` line. Throws when any is missing.
@@ -94,7 +149,7 @@ export function noteFromMarkdown(path: string, source: string): ResearchNote {
   } catch {
     throw new Error(`${path}: the research note's written date is not a real day (${written})`);
   }
-  return { sources: list.items, credit: credit.content, written };
+  return { sources: list.items.map(markCitedTitles), credit: credit.content, written };
 }
 
 /** Every inline node in the content, depth first. */

@@ -68,7 +68,7 @@ function SourceList(props: { sources: readonly Inline[][] }) {
       <For each={props.sources}>
         {(source, index) => (
           <li id={`src-${index() + 1}`}>
-            <InlineContent content={source} cite />
+            <InlineContent content={source} />
           </li>
         )}
       </For>

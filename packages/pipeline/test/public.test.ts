@@ -287,6 +287,9 @@ claims:
   status: approved
   from_build:
     label: From a video review of the first version; same on my own Example Pack
+  source_notes:
+  - source: example-review
+    version: null
 - id: example-note-1
   kind: note
   text: A 16-inch laptop fits.
@@ -618,6 +621,21 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       "a line from another build whose sources neither name a version nor mark it unknown",
       MODEL.replace("    version: nylon version\n", ""),
       /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
+    ],
+    [
+      "a line from another build whose version label is only whitespace (security-sol + gate P2)",
+      MODEL.replace("    version: nylon version\n", '    version: "   "\n'),
+      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
+    ],
+    [
+      "a line from another build whose version label is removed by the ownership filter (security-sol + gate P2)",
+      MODEL.replace("    version: nylon version\n", "    version: my own nylon version\n"),
+      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
+    ],
+    [
+      "a line whose from_build label is removed by the ownership filter and has no stated source version (gate P2)",
+      MODEL.replace("  source_notes:\n  - source: example-review\n    version: null\n", ""),
+      /^data\/bags\/x\/model-0\.yaml: claim example-con-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
     ],
     [
       "a version on a note for a source the line does not cite",
