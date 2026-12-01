@@ -54,10 +54,10 @@ function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pac
 const card = (root: HTMLElement, slug: string) => root.querySelector<HTMLElement>(`#bag-${slug}`);
 
 describe("the hero", () => {
-  it("has the updated date and revision, the intro, the left-out line and a jump link to every card", () => {
+  it("has the updated date, the intro, the left-out line and a jump link to every card", () => {
     withListing((root) => {
       const hero = root.querySelector(".hero");
-      expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026 · Rev AN");
+      expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026");
       expect(texts(hero?.querySelectorAll(".intro p") ?? [])).toEqual([
         expect.stringMatching(/^This is my running list of EDC and travel backpacks made in UHMWPE fabrics\./),
         "These pages put checked specs next to what reviewers and owners broadly agree on.",

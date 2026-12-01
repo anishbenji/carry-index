@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date and revision, intro, counts, price range, "What's on this page", the left-out bags and jump links to the cards; the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, intro, counts, price range, "What's on this page", the left-out bags and jump links to the cards; the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
@@ -20,7 +20,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
-| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap |
+| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap. `lastmod` comes only from the data (see below) |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
@@ -30,7 +30,20 @@ gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/all
 accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
 (lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`.
 
+Every visible "Updated" date is a `<time datetime="YYYY-MM-DD">`; the section's revision letter stays in the data
+and is not shown. `sitemap.xml` gives a `lastmod` to the pages that show such a date, equal to it: the listing (the
+section's `updated`) and each fabric note and the glossary (the research note's written date). Bag pages, `/about`
+and `/sources` have none: the export carries no date for a bag page (only the day each source was checked), and no
+date is on file for the other two. The build's and the commits' times are never used. These dates are the ones on
+file, so a later edit to a page shows only when its date in the data is changed.
+
 The fabric notes, glossary, about and sources pages carry the shared site header and nav, as every page does.
+
+Every page's head (`documentHtml` in `apps/web/build/site.ts`) carries text-only sharing tags (`og:title`,
+`og:description`, `og:type`, `og:site_name`, `og:locale` `en_GB`, `twitter:card` `summary`; no image) and a
+`theme-color` for each system theme, the stylesheet's page background (it follows the system setting, not the header's
+theme button). Every page but the 404 page also has an absolute canonical link and the same `og:url` on
+`https://carryjournal.com`. `og:type` is `article` on bag pages and fabric notes, else `website`.
 
 ## Data
 
@@ -121,7 +134,8 @@ fabric family notes) is in `src/pages.tsx`.
 
 - `src/view.ts` works out the figures: counts and ranges for the hero, each model's ranges (weight, volume, grams per
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
-  listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`.
+  listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
+  glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
@@ -515,7 +529,7 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
 
 The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
-the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page. `sitemap.xml` has no `lastmod` dates; the about page
+the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page. The about page
 has no contact address yet (ADR-0033's alias is in no public data).
 
 v29 shows product photos, which the public surface does not hold, so the pages leave them out (a photo row is added

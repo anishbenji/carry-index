@@ -13,7 +13,7 @@ import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { baseAlignCss, loadDrawings } from "./drawings.ts";
 import type { LoadedContent } from "./notes.ts";
-import { checkLinks, contentPages, crawlerFiles, loadContent } from "./notes.ts";
+import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
 import {
   assembleSite,
   CONTENT_JS_BUDGET_BYTES,
@@ -283,7 +283,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(controls ? { inlineScript: BOOT_SCRIPT, themeScript: THEME_BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
         ...(font ? { fontHref: `/${font}` } : {}),
       });
-      const crawler = crawlerFiles(pages.map((page) => page.file));
+      const crawler = crawlerFiles(
+        pages.map((page) => page.file),
+        pageDates(catalogue, notes?.articles ?? []),
+      );
       for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });
     },
   };

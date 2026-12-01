@@ -108,7 +108,11 @@ describe("ListingPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
       expect(text(root.querySelector(".thin"))).toBe("EDC and travel packs in Challenge ULTRA and ALUULA Graflyte");
-      expect(text(root.querySelector(".hero .kicker"))).toBe("Updated 18 Nov 2026 · Rev AN");
+      expect(text(root.querySelector(".hero .kicker"))).toBe("Updated 18 Nov 2026");
+      expect(root.querySelector(".hero .kicker")?.textContent).not.toContain("Rev");
+      const time = root.querySelector(".hero .kicker time");
+      expect(time?.getAttribute("datetime")).toBe("2026-11-18");
+      expect(text(time)).toBe("18 Nov 2026");
       expect(text(root.querySelector(".hero .lede"))).toBe("Two backpacks from two brands, 20.5 L to 30 L.");
       expect([...root.querySelectorAll(".chip")].map(text)).toEqual([
         "2 packs",
@@ -261,8 +265,8 @@ describe("ListingPage", () => {
           "Example Pack 30L LightExample Maker · made in Testland · per Example Shop · 2 of 2 builds",
           "ULTRA 200X",
           "30 L",
-          "812 g (best)",
-          "27.1 g/L (best)",
+          "●812 g (best)",
+          "●27.1 g/L (best)",
           "$199",
           '15.5"',
           "Clamshell",
@@ -273,8 +277,8 @@ describe("ListingPage", () => {
           "Example Laminate",
           "20.5 L",
           "950 g unverified",
-          "46.3 g/L (weakest)",
-          "$150.50 (best)",
+          "○46.3 g/L (weakest)",
+          "●$150.50 (best)",
           "–",
           "–",
         ],
@@ -282,9 +286,9 @@ describe("ListingPage", () => {
           "Example Pack 30L HeavyExample Maker · made in Testland · per Example Shop · 1 of 2 builds",
           "ULTRA 400X",
           "30 L",
-          "1 234 g (weakest)",
+          "○1 234 g (weakest)",
           "41.1 g/L",
-          "$249 (weakest)",
+          "○$249 (weakest)",
           '16"',
           "Clamshell",
         ],

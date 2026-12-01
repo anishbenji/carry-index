@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 import { FABRICS_PATH, HUB_SOURCES_ID, SOURCES_PATH } from "./content-routes.ts";
+import { isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { bagPath, LISTING_PATH } from "./routes.ts";
@@ -89,7 +90,9 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </For>
       </nav>
       <header class="hero">
-        <p class="kicker">Fabric notes · Updated {article.updated}</p>
+        <p class="kicker">
+          Fabric notes · Updated <time datetime={isoFromDate(article.updated)}>{article.updated}</time>
+        </p>
         <h1>
           {article.title}
           <span class="thin">{article.subtitle}</span>

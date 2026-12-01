@@ -328,6 +328,15 @@ function Chart(props: { models: readonly PublicModel[] }) {
 }
 
 const markClass = (mark: Mark): string => (mark ? `num ${mark}` : "num");
+/** Before the figure, so a column's right-set digits stay in line; a shape, so the mark does not rest on colour. */
+const MarkGlyph = (props: { mark: Mark }) => (
+  <Show when={props.mark}>
+    <span class="mk" aria-hidden="true">
+      {props.mark === "best" ? "●" : "○"}
+    </span>
+  </Show>
+);
+/** The glyph's words, for screen readers. */
 const MarkNote = (props: { mark: Mark }) => (
   <Show when={props.mark}>
     <span class="vh">{props.mark === "best" ? " (best)" : " (weakest)"}</span>
@@ -408,15 +417,18 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <Litres l={b.capacityLitres} />
                 </td>
                 <td class={markClass(row.marks.weight)} data-sort-value={String(b.weightGrams)}>
+                  <MarkGlyph mark={row.marks.weight} />
                   <Weight g={b.weightGrams} />
                   <Unverified when={b.weightSource === null} />
                   <MarkNote mark={row.marks.weight} />
                 </td>
                 <td class={markClass(row.marks.gramsPerLitre)} data-sort-value={row.gramsPerLitre.toFixed(1)}>
+                  <MarkGlyph mark={row.marks.gramsPerLitre} />
                   <PerLitre v={row.gramsPerLitre} />
                   <MarkNote mark={row.marks.gramsPerLitre} />
                 </td>
                 <td class={markClass(price)} data-sort-value={b.listPrice ? String(b.listPrice.amount) : ""}>
+                  <MarkGlyph mark={price} />
                   {b.listPrice ? formatPrice(b.listPrice) : "–"}
                   <Unverified when={b.listPrice !== null && b.priceSource === null} />
                   <MarkNote mark={price} />
@@ -502,7 +514,7 @@ export function ListingPage(props: {
   const section = props.section;
   const kicker = (
     <p class="kicker">
-      Updated {formatDate(section.updated)} · Rev {section.revision}
+      Updated <time datetime={section.updated}>{formatDate(section.updated)}</time>
     </p>
   );
   // A section that lists no builds still builds: the hero says so, and nothing below it is worked out from an empty
@@ -694,8 +706,10 @@ export function ListingPage(props: {
           Full comparison table
         </h2>
         <p class="lede">
-          Green marks the best figure in each column, red the weakest. On a phone the table scrolls sideways and the
-          model column stays put.
+          In the Weight, <span class="u-m">g/L</span>
+          <span class="u-i">L/lb</span>
+          {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest. On a phone
+          the table scrolls sideways and the model column stays put.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
         <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls sideways">

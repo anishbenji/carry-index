@@ -66,6 +66,30 @@ The repository is public. Private records never enter it.
 - Budgets (ADR-0017), accessibility checks, security headers and the three privacy-wall checks are never
   relaxed to meet a date. Cut scope instead.
 
+## Changelog
+
+`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every `deploy-public` run whose
+production deploy step runs and succeeds is a release, whatever triggered it: a merge to `main`, the daily schedule, a
+manual run or a re-run. A run that skips or fails that step is not one (a manual `apply_triggers` run only applies
+triggers): its changes go in the entry of the release that first deployed them. A release's changes are those between
+the previous release's commit and its own, whatever its trigger. If the commits differ, write normal notes and link
+that comparison; if they are the same, write one line and link the run.
+
+Every pull request adds its own entry at the top: a heading `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date; N counts that
+day's releases), then plain-language notes a reader of the site can follow, under Added, Changed, Fixed, Removed or
+Security; a release with nothing visible on the site says "No change to the site." An entry is provisional until it has
+a "Deployed HH:MM IST" line, giving when the production deploy step finished (not when the workflow started). Just
+before the merge, the pull request's author (or the director) does these in order:
+
+1. Wait until no `deploy-public` run on `main` is queued or in progress.
+2. Reconcile every provisional entry already on `main`, not only the latest, and every deploy attempt whose production
+   deploy step finished after the last confirmed entry's, by run ID and attempt number (a re-run of an older run counts
+   when it deploys): add missing releases, fold the notes of an attempt that did not deploy into the release that
+   first shipped them, and correct each date, N, time, note and link (a deploy may finish after midnight IST). Link a
+   run's specific attempt.
+3. Set the new entry's date and the next free N for that day. Its link compares the previous release's commit with
+   `main`; the next reconciliation replaces `main` with the merged commit.
+
 ## Things that must not move
 
 - `tools/airline-checker` runs daily from the main checkout through launchd and writes into `data/airlines/`.
