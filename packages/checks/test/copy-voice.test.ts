@@ -3,6 +3,7 @@ import {
   findProcessVoice,
   hasProcessVoice,
   readerText,
+  readingSteps,
   scanSiteVoice,
   siteVoiceFailures,
 } from "../../deploy/src/copy-voice.ts";
@@ -250,6 +251,35 @@ describe("scanSiteVoice and pages it cannot read", () => {
     } finally {
       tree.cleanup();
     }
+  });
+});
+
+describe("a malformed page is read in one forward pass and reported unread (security review r5, P2)", () => {
+  /** Under the seal's 2 MiB limit, which accepts any UTF-8 page with a doctype: the page ends in `tail` repeated. */
+  const REPEATS = 20_000;
+  const head = "<!doctype html><title>Example</title><p>I found no data.</p>";
+
+  it.each([
+    ["tag starts with no `>` after them", `${head}${"<a ".repeat(REPEATS)}`],
+    ["a quoted value that never closes", `${head}<a title="x ${"<a ".repeat(REPEATS)}`],
+    ["declarations with no `>` after them", `${head}${"<!x ".repeat(REPEATS)}`],
+    ["a script whose end tags never finish", `${head}<script>${"</script ".repeat(REPEATS)}`],
+  ])("a page ending in %s is unread, and reading it examines each character a bounded number of times", (_, html) => {
+    expect(readingSteps(html)).toBeLessThanOrEqual(4 * html.length);
+    expect(readerText(html)).toBe("");
+    expect(findProcessVoice(html)).toEqual([]);
+    const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "broken.html": html });
+    try {
+      expect(siteVoiceFailures(tree.root)).toEqual({ pages: 2, failing: [], unread: ["broken.html"] });
+    } finally {
+      tree.cleanup();
+    }
+  });
+
+  it("reads a large well-formed page within the same bound", () => {
+    const html = page(`<p class="x" title='a > b'>I found no data. <b>Bold</b> text.</p>`.repeat(REPEATS));
+    expect(readingSteps(html)).toBeLessThanOrEqual(4 * html.length);
+    expect(findProcessVoice(html)).toHaveLength(REPEATS);
   });
 });
 

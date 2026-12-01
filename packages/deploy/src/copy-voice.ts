@@ -109,7 +109,92 @@ const READ_META = new Set(["description", "og:description"]);
 /** Marks a block boundary while the text is collected; a newline in the markup is only white space. */
 const BREAK = "\u0000";
 
-const TOKEN = /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<(\/?)([A-Za-z][A-Za-z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+/** The end tag of each skipped element: its name in any case, then white space, `/` or `>`. */
+const SKIPPED_END: Readonly<Record<string, RegExp>> = Object.fromEntries(
+  [...SKIPPED].map((name) => [name, new RegExp(`</${name}(?=[\\s/>])`, "gi")]),
+);
+
+/** One token of markup found at a `<`, or why the `<` opens none. */
+type Token =
+  /** A `<` that opens no tag (`5 < 6`, `</ x>`): it is text, and the search goes on from the next character. */
+  | { kind: "text" }
+  /** A tag, comment or declaration that the page ends inside (no `>`, `-->` or closing quote after it). */
+  | { kind: "incomplete" }
+  /** A comment or declaration, which holds no reader text; `end` is the index just past it. */
+  | { kind: "other"; end: number }
+  /** A start or end tag; `end` is the index just past its `>`. */
+  | { kind: "tag"; end: number; closing: boolean; name: string; rawAttrs: string; selfClosing: boolean };
+
+/** What a page's reading has examined so far: each character it compared, so a test can bound the work. */
+interface Meter {
+  steps: number;
+}
+
+/** The index of `needle` at or after `at` in `html`, or -1; the characters searched are added to `meter`. */
+function find(html: string, needle: string, at: number, meter: Meter): number {
+  const found = html.indexOf(needle, at);
+  meter.steps += (found === -1 ? html.length : found) - at + 1;
+  return found;
+}
+
+const NAME_START = /[A-Za-z]/;
+const NAME_CHAR = /[A-Za-z0-9-]/;
+
+/**
+ * The token at the `<` at `open`. A comment runs to its first `-->` and a declaration (`<!…`) to its first `>`. A tag
+ * is `<`, an optional `/`, a name (a letter, then letters, digits and `-`), then everything to the first `>` outside a
+ * quoted value: any quote in a tag opens a value that runs to the same quote. Reads forward only and stops at the
+ * first `>`, `-->` or quote it needs, so it never examines a character past where the token ends; when the page ends
+ * first, the token is incomplete and the reading stops there (security review r5, P2: the regular expression this
+ * replaced retried from every later `<`, so a tail of unterminated tag starts took time quadratic in its length).
+ */
+function tokenAt(html: string, open: number, meter: Meter): Token {
+  if (html.startsWith("<!--", open)) {
+    const close = find(html, "-->", open + 4, meter);
+    return close === -1 ? { kind: "incomplete" } : { kind: "other", end: close + 3 };
+  }
+  if (html.charAt(open + 1) === "!") {
+    const close = find(html, ">", open + 2, meter);
+    return close === -1 ? { kind: "incomplete" } : { kind: "other", end: close + 1 };
+  }
+  const closing = html.charAt(open + 1) === "/";
+  const nameStart = open + (closing ? 2 : 1);
+  if (!NAME_START.test(html.charAt(nameStart))) return { kind: "text" };
+  let i = nameStart + 1;
+  while (i < html.length && NAME_CHAR.test(html.charAt(i))) i++;
+  meter.steps += i - nameStart;
+  const name = html.slice(nameStart, i).toLowerCase();
+  const attrsStart = i;
+  for (; i < html.length; i++) {
+    meter.steps += 1;
+    const c = html.charAt(i);
+    if (c === ">") {
+      const rawAttrs = html.slice(attrsStart, i);
+      return { kind: "tag", end: i + 1, closing, name, rawAttrs, selfClosing: rawAttrs.endsWith("/") };
+    }
+    if (c === '"' || c === "'") {
+      const quote = find(html, c, i + 1, meter);
+      if (quote === -1) return { kind: "incomplete" };
+      i = quote;
+    }
+  }
+  return { kind: "incomplete" };
+}
+
+/**
+ * Where the skipped element `name` whose start tag ended at `at` ends: the index just past its end tag's `>`, or -1 when
+ * the page ends first. Searches forward once for the end tag and once for its `>`.
+ */
+function skippedEnd(html: string, name: string, at: number, meter: Meter): number {
+  const pattern = SKIPPED_END[name];
+  if (pattern === undefined) return -1;
+  pattern.lastIndex = at;
+  const tag = pattern.exec(html)?.index ?? -1;
+  meter.steps += (tag === -1 ? html.length : tag) - at + 1;
+  if (tag === -1) return -1;
+  const close = find(html, ">", tag + 2 + name.length, meter);
+  return close === -1 ? -1 : close + 1;
+}
 
 /** One attribute: its name, then an optional value, double-quoted, single-quoted or bare (HTML's attribute syntax). */
 const ATTRIBUTE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
@@ -181,37 +266,48 @@ function lines(raw: string): string[] {
 /** A page's reader text, and whether the whole page was read (see `readPage`). */
 interface PageText {
   text: string;
-  /** False when the page ends inside a comment, a skipped element or an exempt link: the rest went unread. */
+  /**
+   * False when the page ends inside a tag, a comment, a declaration, a skipped element or an exempt link: the rest
+   * went unread.
+   */
   complete: boolean;
 }
+
+const INCOMPLETE: PageText = { text: "", complete: false };
 
 /**
  * The page's text as a reader gets it, one line per block, with tags, comments, scripts and styles removed, character
  * references decoded and apostrophes and quotes folded. The text of marked citation links is dropped (`isCitation`).
  * The values of `aria-label`, `title`, `alt` and `placeholder` and the meta and `og:` descriptions follow the body
- * text, one line each, collected apart from it so they never split a visible sentence. A page that ends inside a
- * comment, a script, style or template, or a citation link is not complete.
+ * text, one line each, collected apart from it so they never split a visible sentence. A page that ends inside a tag,
+ * a comment or declaration, a script, style or template, or a citation link is not complete.
+ *
+ * One forward pass (security review r5, P2): each search for a `<`, a token's end or a skipped element's end tag starts
+ * where the last one ended, so every character is examined a bounded number of times (`readingSteps`).
  */
-function readPage(html: string): PageText {
+function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
   const parts: string[] = [];
   const attributeLines: string[] = [];
   let exempt: { name: string; depth: number } | null = null;
+  // The end of the last token, where the text not yet copied starts; and where the search for the next `<` starts.
   let last = 0;
-  const token = new RegExp(TOKEN.source, "g");
-  for (let match = token.exec(html); match !== null; match = token.exec(html)) {
-    if (exempt === null) parts.push(html.slice(last, match.index));
-    last = match.index + match[0].length;
-    const [whole, slash, rawName, rawAttrs = ""] = match;
-    if (rawName === undefined) {
-      if (whole.startsWith("<!--") && !whole.endsWith("-->")) return { text: "", complete: false };
+  let from = 0;
+  for (let open = find(html, "<", from, meter); open !== -1; open = find(html, "<", from, meter)) {
+    const token = tokenAt(html, open, meter);
+    if (token.kind === "incomplete") return INCOMPLETE;
+    if (token.kind === "text") {
+      from = open + 1;
       continue;
     }
-    const name = rawName.toLowerCase();
-    const closing = slash === "/";
-    const attrs = closing ? new Map<string, string>() : attributes(rawAttrs);
+    if (exempt === null) parts.push(html.slice(last, open));
+    last = from = token.end;
+    if (token.kind === "other") continue;
+    const { name, closing } = token;
+    meter.steps += token.rawAttrs.length;
+    const attrs = closing ? new Map<string, string>() : attributes(token.rawAttrs);
     if (!closing) attributeLines.push(...attributeText(name, attrs));
     if (exempt !== null) {
-      if (name === exempt.name && !whole.endsWith("/>")) exempt.depth += closing ? -1 : 1;
+      if (name === exempt.name && !token.selfClosing) exempt.depth += closing ? -1 : 1;
       if (exempt.depth === 0) {
         exempt = null;
         parts.push(" ");
@@ -219,12 +315,9 @@ function readPage(html: string): PageText {
       continue;
     }
     if (!closing && SKIPPED.has(name)) {
-      const end = new RegExp(`</${name}(?=[\\s/>])[^>]*>`, "gi");
-      end.lastIndex = last;
-      const close = end.exec(html);
-      if (close === null) return { text: "", complete: false };
-      last = close.index + close[0].length;
-      token.lastIndex = last;
+      const end = skippedEnd(html, name, last, meter);
+      if (end === -1) return INCOMPLETE;
+      last = from = end;
       continue;
     }
     if (!closing && isCitation(name, attrs)) {
@@ -233,7 +326,7 @@ function readPage(html: string): PageText {
     }
     if (BLOCKS.has(name)) parts.push(BREAK);
   }
-  if (exempt !== null) return { text: "", complete: false };
+  if (exempt !== null) return INCOMPLETE;
   parts.push(html.slice(last));
   const text = [...lines(parts.join("")), ...lines(attributeLines.join(BREAK))].join("\n");
   return { text, complete: true };
@@ -242,6 +335,16 @@ function readPage(html: string): PageText {
 /** The page's text as a reader gets it (see `readPage`); empty for a page that is not complete. */
 export function readerText(html: string): string {
   return readPage(html).text;
+}
+
+/**
+ * How many characters reading `html` examined: the work bound that tests hold the reader to, as a count rather than a
+ * time (security review r5, P2). It counts the tokenizer's searches and scans, not the phrase matching after it.
+ */
+export function readingSteps(html: string): number {
+  const meter = { steps: 0 };
+  readPage(html, meter);
+  return meter.steps;
 }
 
 /**
