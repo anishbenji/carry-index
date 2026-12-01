@@ -102,11 +102,14 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    named on a model among them (a collaborator is a maker: Carryology, on the EDX), and the review and launch-coverage
    sources an exported line cites, each with its `kind` from `data/sources.yaml`. A source's `archived` copy goes with
    it wherever it is cited: it must be a Wayback Machine snapshot of that same page
-   (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops; pages show it as a
-   second link, `archived copy`, right after the source's own, and never say why it is there. The maker line reads
-   "Matador × Carryology" on such a model's card, comparison row and bag page; sorting by maker uses the model's own
-   brand, and the maker filter finds it under either maker. No page counts the makers. Derived in the pipeline: grams
-   per litre, each listed build's rank by weight and by grams
+   (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops. The page's address in
+   it is unescaped and follows the published URL rule itself (`https://`, a public host, no credentials or port, only
+   its host's listed query parameter; a fragment is dropped), which the schema checks too. Pages show the copy as a
+   second link, `archived copy`, right after the source's own, named "archived copy of" and that link's name, and
+   never say why it is there. The maker line reads "Matador × Carryology" on such a model's card, comparison row and
+   bag page; sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page
+   built from the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's
+   rank by weight and by grams
    per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
    comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
    as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each

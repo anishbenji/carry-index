@@ -199,16 +199,17 @@ describe("staticSite", () => {
     expect(copies.length).toBeGreaterThan(0);
     for (const copy of copies) expect(copy).toMatch(new RegExp(`^https://web\\.archive\\.org/web/\\d{14}/${page}$`));
     expect(listing).not.toMatch(/redirects|in India|unavailable/i);
-    // No count of the catalogue's makers on a page built from the catalogue: a count could disagree with the Makers
+    // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
     // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
     const cataloguePages = emitted.filter((f) =>
       /^(?:uhmwpe-backpacks|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
     );
     expect(cataloguePages.length).toBeGreaterThan(10);
     for (const file of cataloguePages) {
-      const text = (sources.get(file) ?? "").replace(/<[^>]+>/g, " ");
+      const html = sources.get(file) ?? "";
+      const text = html.replace(/<!--.*?-->/gs, "").replace(/<[^>]+>/g, " ");
       expect(text, file).not.toMatch(
-        /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+makers\b/i,
+        /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:makers|brands)\b/i,
       );
     }
   }, 60_000);
