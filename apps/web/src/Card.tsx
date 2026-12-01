@@ -63,17 +63,18 @@ export function ExtLink(props: {
 
 /**
  * A source's saved copy, as a second link right after the source's own: "(archived copy)". Nothing when the source
- * has none. The page never says why a copy is there. `cite` marks it as part of a quoted citation, as a reference
- * list marks every link it holds (`data-cite`); only the fixed words "archived copy" are then left unread.
+ * has none. Its accessible name is the source link's own (`name`), after "archived copy of", so two copies differ as
+ * their sources do. The page never says why a copy is there. `cite` marks it as part of a quoted citation, as a
+ * reference list marks every link it holds (`data-cite`); only the fixed words "archived copy" are then left unread.
  */
-export function ArchivedCopy(props: { source: { name: string; archived?: string | undefined }; cite?: boolean }) {
+export function ArchivedCopy(props: { href: string | undefined; name: string; cite?: boolean }) {
   return (
-    <Show when={props.source.archived}>
+    <Show when={props.href}>
       {(href) => (
         <>
           {" "}
           (
-          <ExtLink href={href()} name={`archived copy of the ${props.source.name} page`} cite={props.cite === true}>
+          <ExtLink href={href()} name={`archived copy of ${props.name}`} cite={props.cite === true}>
             archived copy
           </ExtLink>
           )
@@ -115,11 +116,8 @@ function Sources(props: {
     }
     return map;
   };
-  /** The page at `url` with its saved copy, from any citation of it that has one: the copy follows the page's link. */
-  const copy = (publisher: string, url: string) => ({
-    name: publisher,
-    archived: props.sources.find((source) => source.url === url && source.archived)?.archived,
-  });
+  /** The saved copy of the page at `url`, from any citation of it that has one: it follows the page's link. */
+  const copy = (url: string) => props.sources.find((source) => source.url === url && source.archived)?.archived;
   const version = (url: string) => {
     const source = byUrl().get(url);
     return source && "version" in source ? sourceVersion(source) : "";
@@ -142,7 +140,7 @@ function Sources(props: {
                 <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
                   {group.name}
                 </ExtLink>
-                <ArchivedCopy source={copy(group.name, group.urls[0] as string)} />
+                <ArchivedCopy href={copy(group.urls[0] as string)} name={name(group.name, group.urls[0] as string)} />
                 {version(group.urls[0] as string)}
               </>
             }
@@ -155,7 +153,7 @@ function Sources(props: {
                   <ExtLink href={url} name={name(group.name, url)} numbered>
                     {props.pages.get(url)}
                   </ExtLink>
-                  <ArchivedCopy source={copy(group.name, url)} />
+                  <ArchivedCopy href={copy(url)} name={name(group.name, url)} />
                   {version(url)}
                 </>
               )}
@@ -387,7 +385,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
             <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
               {src().name}
             </ExtLink>
-            <ArchivedCopy source={src()} />
+            <ArchivedCopy href={src().archived} name={sourceCreditName(src(), props.what, props.build)} />
           </span>
         </>
       )}
@@ -499,7 +497,7 @@ function Specs(props: { build: PublicBuild }) {
                 <ExtLink href={made().source.url} name={madeInLinkName(made().source, b.name)}>
                   {made().source.name}
                 </ExtLink>
-                <ArchivedCopy source={made().source} />
+                <ArchivedCopy href={made().source.archived} name={madeInLinkName(made().source, b.name)} />
               </span>
             </dd>
           </div>
@@ -513,7 +511,8 @@ function Specs(props: { build: PublicBuild }) {
               <ExtLink href={src().url} name={priceSourceLinkName(src().url, b.name)}>
                 {hostOf(src().url)}
               </ExtLink>
-              <ArchivedCopy source={src()} /> <span class="sub-i">· price checked {formatDate(src().checked)}</span>
+              <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, b.name)} />{" "}
+              <span class="sub-i">· price checked {formatDate(src().checked)}</span>
             </dd>
           </div>
         )}

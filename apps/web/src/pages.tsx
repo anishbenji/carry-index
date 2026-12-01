@@ -497,20 +497,20 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   {/* Left out on a phone so the Maker column stays narrow; wider screens show origin and version count. */}
                   <span class="sub-more">
                     <Show when={b.madeIn}>
-                      {(made) => (
-                        <>
-                          {" "}
-                          · made in {made().country} (
-                          <ExtLink
-                            href={made().source.url}
-                            name={`${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`}
-                          >
-                            {made().source.name}
-                          </ExtLink>
-                          <span aria-hidden="true">, {formatDate(made().checked)}</span>)
-                          <ArchivedCopy source={made().source} />
-                        </>
-                      )}
+                      {(made) => {
+                        const name = () => `${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`;
+                        return (
+                          <>
+                            {" "}
+                            · made in {made().country} (
+                            <ExtLink href={made().source.url} name={name()}>
+                              {made().source.name}
+                            </ExtLink>
+                            <span aria-hidden="true">, {formatDate(made().checked)}</span>)
+                            <ArchivedCopy href={made().source.archived} name={name()} />
+                          </>
+                        );
+                      }}
                     </Show>
                     {row.model.builds.length > 1
                       ? ` · version ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} in this comparison`
@@ -833,7 +833,7 @@ function RefList(props: {
                 <ExtLink href={item.url} cite>
                   {referenceName(item)}
                 </ExtLink>
-                <ArchivedCopy source={item} cite />
+                <ArchivedCopy href={item.archived} name={referenceName(item)} cite />
               </li>
             )}
           </For>

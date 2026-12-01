@@ -157,12 +157,37 @@ describe("an archived copy of a source (F-8)", () => {
         expect(own?.tagName).toBe("A");
         expect(own?.getAttribute("href")).toBe(copy.getAttribute("href")?.slice(SNAPSHOT.length));
         expect(copy.getAttribute("rel")).toBe("noopener");
-        expect(copy.getAttribute("aria-label")).toMatch(/^archived copy of the .+ page$/);
+        expect(copy.getAttribute("aria-label")).toBe(
+          `archived copy of ${own?.getAttribute("aria-label") ?? text(own)}`,
+        );
       }
       // Sources with no copy get no second link.
       const second = root.querySelector("#bag-test-bag-20l");
       expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");
     });
+  });
+
+  it("names the copies of two pages from one publisher differently", () => {
+    const pages = ["https://reviews.example.com/one", "https://reviews.example.com/two"];
+    const reviews = pages.map((url, i) => ({
+      name: "Example Reviews",
+      title: `Review ${i + 1}`,
+      url,
+      kind: "review" as const,
+      archived: copyOf(url),
+    }));
+    const { root, done } = mount(() => (
+      <ListingPage models={LISTING} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
+    ));
+    try {
+      const names = pages.map((url) => root.querySelector(`a[href="${copyOf(url)}"]`)?.getAttribute("aria-label"));
+      expect(names).toEqual([
+        "archived copy of Example Reviews: Review 1",
+        "archived copy of Example Reviews: Review 2",
+      ]);
+    } finally {
+      done();
+    }
   });
 
   it("never says why the copy is there", () => {
