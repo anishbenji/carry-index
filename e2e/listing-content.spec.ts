@@ -200,3 +200,21 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
     expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
   }
 });
+
+test("spec values stay unclipped at 320 px with 200% text size", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "text size is set through the Chromium DevTools protocol");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  await page.goto(LISTING);
+  const clipped = await page.locator(".card .specs > div").evaluateAll((cells) =>
+    cells
+      .filter((c) => c.getClientRects().length > 0)
+      .flatMap((c) => {
+        const limit = c.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(c).paddingRight) + 1;
+        return [...c.querySelectorAll<HTMLElement>("dd .nb")]
+          .filter((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().right > limit)
+          .map((el) => el.textContent);
+      }),
+  );
+  expect(clipped).toEqual([]);
+});

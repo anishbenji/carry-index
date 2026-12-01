@@ -795,11 +795,11 @@ th[aria-sort="descending"] .sort-ind::after {
   font-weight: 600;
 }
 .card-info {
-  padding: 1.25rem;
+  padding: 1.25rem min(1.25rem, 20px);
   font-size: 0.875rem;
 }
-/* Two cells a row from the narrowest phone up (four on a wide screen). A cell with no partner on its row grows to fill
-   it, so the grid never shows an empty cell. */
+/* Two cells a row from the narrowest phone up (four on a wide screen), reflowing to full rows at 200% text size. A
+   cell with no partner on its row grows to fill it, so the grid never shows an empty cell. */
 .specs {
   display: flex;
   flex-wrap: wrap;
@@ -809,9 +809,9 @@ th[aria-sort="descending"] .sort-ind::after {
   font-size: 0.84375rem;
 }
 .specs > div {
-  flex: 1 1 calc(50% - 1px);
+  flex: 1 1 max(calc(50% - 1px), 7rem);
   background: var(--sheet);
-  padding: 0.5625rem 0.75rem 0.625rem;
+  padding: 0.5625rem min(0.75rem, 12px) 0.625rem;
 }
 .specs dd {
   font-weight: 700;
@@ -1132,7 +1132,7 @@ ul.refs {
     grid-template-columns: repeat(4, 1fr);
   }
   .card-info .specs > div {
-    flex-basis: calc(25% - 1px);
+    flex-basis: max(calc(25% - 1px), 7rem);
   }
   .card-info .specs > .w2 {
     flex-basis: calc(50% - 1px);

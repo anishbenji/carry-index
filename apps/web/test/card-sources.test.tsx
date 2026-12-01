@@ -84,6 +84,7 @@ describe("a card's source list", () => {
         const name = a.getAttribute("aria-label") ?? "";
         expect(name).toContain(a.textContent);
         expect(name).toContain(` on the ${MODEL.name}`);
+        if (/^\d+$/.test(a.textContent ?? "")) expect(name).toMatch(/, source \d+$/);
         byName.set(name, (byName.get(name) ?? new Set()).add(a.getAttribute("href") ?? ""));
       }
       expect([...byName.values()].every((urls) => urls.size === 1)).toBe(true);

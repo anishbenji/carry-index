@@ -152,7 +152,7 @@ fabric family notes) is in `src/pages.tsx`.
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
   A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,
   several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a card cites more than one page of
-  a publisher, each of those pages has one number on that card, and its link names end ", page 2".
+  a publisher, each of those pages has one number on that card, and its link names end ", source 2".
 - A card's spec grid has two columns from 320 px (four in the card at 1100 px and up). Wide cells take a row of their
   own (two columns of four), and a cell with no partner grows to fill its row, so no cell is ever empty.
 - Each figure is credited to its own source: the weight, the H × W × D, the opening and the laptop size each "per
