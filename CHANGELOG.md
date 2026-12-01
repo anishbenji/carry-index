@@ -7,13 +7,36 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.01.2] - 2026-12-01
+## [2026.12.01.3] - 2026-12-01
 
-No change to the site.
+### Changed
+
+- The fabric notes pages, and other pages that show no units, load a smaller start-up script, which brings the
+  Ultra note back under its 14 kB size limit.
+- Bag drawings are kept by your browser for a day, so pages you have already visited show them without
+  downloading them again.
 
 ### Added
 
+- After each release, every page's real compressed size on carryjournal.com is checked against its size limit.
+
+## [2026.12.01.2] - 2026-12-01
+
+Deployed 14:11 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46609064912/attempts/1)).
+The Ultra fabric note shipped 18 bytes over its 14 kB size limit in this release; 2026.12.01.3 brings it back under.
+
+### Added
+
+- Every page names its own address on carryjournal.com, so search engines treat it as the one copy to show.
+- Link previews in messaging and social apps show each page's own title and description.
+- The browser's address bar takes the site's background colour, light or dark to match your system setting.
 - A changelog in the repository (this file), with the history of every release so far.
+
+### Changed
+
+- The listing's "Updated" line shows only the date; the old revision letter ("Rev AN") is gone.
+- Updated dates on the listing and the fabric notes are marked up as dates, and the sitemap tells search engines
+  when the listing and each note last changed.
 
 ## [2026.12.01.1] - 2026-12-01
 
@@ -170,7 +193,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.01.2]: https://github.com/anishbenji/carry-index/compare/9efc396...main
+[2026.12.01.3]: https://github.com/anishbenji/carry-index/compare/2ffc536...main
+[2026.12.01.2]: https://github.com/anishbenji/carry-index/compare/9efc396...2ffc536
 [2026.12.01.1]: https://github.com/anishbenji/carry-index/compare/9db5995...9efc396
 [2026.11.30.6]: https://github.com/anishbenji/carry-index/compare/93ca8eb...9db5995
 [2026.11.30.5]: https://github.com/anishbenji/carry-index/actions/runs/46449637061
