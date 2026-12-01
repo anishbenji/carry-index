@@ -21,7 +21,10 @@ export interface BuildCardData {
   build: string;
   weightGrams: number | null;
   capacityLitres: number | null;
+  /** The model's own brand (`data-maker`): what "maker A to Z" sorts by. */
   maker: string;
+  /** The maker the model was made with (`data-collab`), when it has one: the maker filter matches it as well. */
+  collab?: string;
   fabric: string;
   /** The list price, in the one currency the listing's prices share (`data-price`); null or absent when not listed. */
   price?: number | null;
@@ -112,22 +115,24 @@ export function compareBuildCards(a: BuildCardData, b: BuildCardData, key: Build
 
 /**
  * Whether a build card passes the active maker and fabric filters (`""` matches all) and class filter (empty matches
- * all; otherwise the card's class must be one of those chosen).
+ * all; otherwise the card's class must be one of those chosen). A card matches the maker filter by its brand or by the
+ * maker it was made with.
  */
 export function matchesBuildFilter(card: BuildCardData, filter: BuildFilter): boolean {
-  if (filter.maker !== "" && card.maker !== filter.maker) return false;
+  if (filter.maker !== "" && card.maker !== filter.maker && card.collab !== filter.maker) return false;
   if (filter.fabric !== "" && card.fabric !== filter.fabric) return false;
   const classes = filter.classes ?? [];
   if (classes.length > 0 && !classes.includes(card.buildClass ?? "")) return false;
   return true;
 }
 
-/** Sorted distinct non-empty makers and fabrics from the listing cards. */
+/** Sorted distinct non-empty makers (brands and the makers models were made with) and fabrics from the listing cards. */
 export function distinctOptions(cards: readonly BuildCardData[]): { makers: string[]; fabrics: string[] } {
   const makers = new Set<string>();
   const fabrics = new Set<string>();
   for (const card of cards) {
     if (card.maker !== "") makers.add(card.maker);
+    if (card.collab !== undefined && card.collab !== "") makers.add(card.collab);
     if (card.fabric !== "") fabrics.add(card.fabric);
   }
   return {

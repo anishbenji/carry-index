@@ -159,6 +159,60 @@ describe("staticSite", () => {
     expect(marked).toBe(expected);
   }, 30_000);
 
+  it("lists Carryology as a maker of the EDX, gives Matador's page its archived copy and counts no makers (F-8)", async () => {
+    const { emitted, sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const listing = sources.get("uhmwpe-backpacks.html") ?? "";
+    // The listing's Makers list: every exported model's brand and collaborator, by name.
+    const makersList = /<h3>Makers<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s.exec(listing)?.[1] ?? "";
+    const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
+    expect(makers.map(([name]) => name)).toEqual([
+      "Aer",
+      "Carryology",
+      "Ctactical",
+      "Db Journey",
+      "Evergoods",
+      "Matador",
+      "Tortuga",
+      "ULA Equipment",
+    ]);
+    // Links are written in the URL parser's form, so the bare site gains its "/".
+    expect(makers).toContainEqual(["Carryology", "https://www.carryology.com/"]);
+    // The EDX's maker line on its card and its bag page.
+    expect(listing).toMatch(/<span class="brand"[^>]*>Matador × Carryology · /);
+    expect(sources.get("bags/matador-edx.html")).toMatch(/<p class="maker kicker"[^>]*>Matador × Carryology<\/p>/);
+    // /sources lists the EDX under both makers.
+    const sourcesPage = sources.get("sources.html") ?? "";
+    const makerItems = /<ul class="makers"[^>]*>(.*?)<\/ul>/s.exec(sourcesPage)?.[1] ?? "";
+    for (const maker of ["Matador", "Carryology"]) {
+      const item = makerItems.split("<li").find((li) =>
+        li
+          .replace(/<[^>]+>/g, "")
+          .trimStart()
+          .startsWith(`>${maker}:`),
+      );
+      expect(item, maker).toContain('href="/bags/matador-edx"');
+    }
+    // Matador's EDX page is followed by its archived copy, with that link text exactly, and no reason given.
+    const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
+    const copies = [...listing.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>archived copy<\/a>/g)].map((m) => m[1]);
+    expect(copies.length).toBeGreaterThan(0);
+    for (const copy of copies) expect(copy).toMatch(new RegExp(`^https://web\\.archive\\.org/web/\\d{14}/${page}$`));
+    expect(listing).not.toMatch(/redirects|in India|unavailable/i);
+    // No count of the catalogue's makers on a page built from the catalogue: a count could disagree with the Makers
+    // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
+    const cataloguePages = emitted.filter((f) =>
+      /^(?:uhmwpe-backpacks|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
+    );
+    expect(cataloguePages.length).toBeGreaterThan(10);
+    for (const file of cataloguePages) {
+      const text = (sources.get(file) ?? "").replace(/<[^>]+>/g, " ");
+      expect(text, file).not.toMatch(
+        /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+makers\b/i,
+      );
+    }
+  }, 60_000);
+
   it("puts the boot snippet, which loads the controls module after the first paint, on every page when the controls script is built", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";

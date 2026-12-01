@@ -16,6 +16,7 @@ import {
   groupSources,
   hostOf,
   madeInLinkName,
+  makerLine,
   priceSourceLinkName,
   productLinkName,
   sourceCreditName,
@@ -60,6 +61,28 @@ export function ExtLink(props: {
   );
 }
 
+/**
+ * A source's saved copy, as a second link right after the source's own: "(archived copy)". Nothing when the source
+ * has none. The page never says why a copy is there. `cite` marks it as part of a quoted citation, as a reference
+ * list marks every link it holds (`data-cite`); only the fixed words "archived copy" are then left unread.
+ */
+export function ArchivedCopy(props: { source: { name: string; archived?: string | undefined }; cite?: boolean }) {
+  return (
+    <Show when={props.source.archived}>
+      {(href) => (
+        <>
+          {" "}
+          (
+          <ExtLink href={href()} name={`archived copy of the ${props.source.name} page`} cite={props.cite === true}>
+            archived copy
+          </ExtLink>
+          )
+        </>
+      )}
+    </Show>
+  );
+}
+
 /** The builds in the order the switch lists them: the card's default (lightest) build first, then the rest. */
 export function cardBuilds(model: PublicModel): PublicBuild[] {
   const first = defaultBuild(model);
@@ -92,6 +115,11 @@ function Sources(props: {
     }
     return map;
   };
+  /** The page at `url` with its saved copy, from any citation of it that has one: the copy follows the page's link. */
+  const copy = (publisher: string, url: string) => ({
+    name: publisher,
+    archived: props.sources.find((source) => source.url === url && source.archived)?.archived,
+  });
   const version = (url: string) => {
     const source = byUrl().get(url);
     return source && "version" in source ? sourceVersion(source) : "";
@@ -114,6 +142,7 @@ function Sources(props: {
                 <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
                   {group.name}
                 </ExtLink>
+                <ArchivedCopy source={copy(group.name, group.urls[0] as string)} />
                 {version(group.urls[0] as string)}
               </>
             }
@@ -126,6 +155,7 @@ function Sources(props: {
                   <ExtLink href={url} name={name(group.name, url)} numbered>
                     {props.pages.get(url)}
                   </ExtLink>
+                  <ArchivedCopy source={copy(group.name, url)} />
                   {version(url)}
                 </>
               )}
@@ -357,6 +387,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
             <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
               {src().name}
             </ExtLink>
+            <ArchivedCopy source={src()} />
           </span>
         </>
       )}
@@ -468,6 +499,7 @@ function Specs(props: { build: PublicBuild }) {
                 <ExtLink href={made().source.url} name={madeInLinkName(made().source, b.name)}>
                   {made().source.name}
                 </ExtLink>
+                <ArchivedCopy source={made().source} />
               </span>
             </dd>
           </div>
@@ -480,8 +512,8 @@ function Specs(props: { build: PublicBuild }) {
             <dd>
               <ExtLink href={src().url} name={priceSourceLinkName(src().url, b.name)}>
                 {hostOf(src().url)}
-              </ExtLink>{" "}
-              <span class="sub-i">· price checked {formatDate(src().checked)}</span>
+              </ExtLink>
+              <ArchivedCopy source={src()} /> <span class="sub-i">· price checked {formatDate(src().checked)}</span>
             </dd>
           </div>
         )}
@@ -546,6 +578,7 @@ function cardAttributes(model: PublicModel) {
     "data-weight-g": String(keys.weightGrams),
     "data-capacity-l": String(keys.capacityLitres),
     "data-maker": keys.maker,
+    "data-collab": keys.collab,
     "data-fabric": formatFabric(first.fabric),
     "data-price": keys.price === null ? undefined : String(keys.price),
     "data-gpl": keys.gramsPerLitre.toFixed(1),
@@ -569,7 +602,7 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
           {/* The maker and class open the heading, above the name, so heading navigation hears them in visual order. */}
           <h3>
             <span class="brand">
-              {model.brand} · {CLASS_NAMES[model.buildClass]}
+              {makerLine(model)} · {CLASS_NAMES[model.buildClass]}
             </span>{" "}
             <a class="card-link" href={bagPath(model.slug)}>
               {multi ? model.name : first.name}

@@ -229,6 +229,14 @@ export function usedBy(models: readonly PublicModel[], styles: readonly string[]
   return [...byMaker].map(([maker, names]) => `${maker} ${joinAnd(names)}`).join("; ");
 }
 
+/**
+ * The model's maker line: its brand, then the maker it was made with after "×" when it has one ("Matador ×
+ * Carryology"). A collaborator named on a model is a maker of it (F-8).
+ */
+export function makerLine(model: { brand: string; collab?: string | undefined }): string {
+  return model.collab === undefined ? model.brand : `${model.brand} × ${model.collab}`;
+}
+
 /** "a", "a and b", "a, b and c". */
 export function joinAnd(items: readonly string[]): string {
   if (items.length <= 1) return items.join("");
@@ -261,7 +269,10 @@ export interface CardKeys {
   build: string;
   weightGrams: number;
   capacityLitres: number;
+  /** The model's own brand: the sort key for "maker A to Z". */
   maker: string;
+  /** The maker the model was made with, when it has one: the maker filter matches it too. */
+  collab?: string;
   price: number | null;
   gramsPerLitre: number;
   buildClass: BuildClass;
@@ -274,6 +285,7 @@ export function cardKeys(model: PublicModel): CardKeys {
     weightGrams: build.weightGrams,
     capacityLitres: build.capacityLitres,
     maker: model.brand,
+    ...(model.collab === undefined ? {} : { collab: model.collab }),
     price: build.listPrice?.amount ?? null,
     gramsPerLitre: build.gramsPerLitre,
     buildClass: model.buildClass,

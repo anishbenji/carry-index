@@ -1,7 +1,7 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
-import { Card, ExtLink, Unverified } from "./Card.tsx";
+import { ArchivedCopy, Card, ExtLink, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
@@ -19,6 +19,7 @@ import {
   formatPrice,
   formatPriceRange,
   groupReferences,
+  makerLine,
   referenceName,
   singleCurrency,
   usedBy,
@@ -460,6 +461,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
               <tr
                 data-build={b.slug}
                 data-maker={row.model.brand}
+                data-collab={row.model.collab}
                 data-fabric={formatFabric(b.fabric)}
                 data-class={row.model.buildClass}
               >
@@ -491,7 +493,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <MarkNote mark={price} />
                 </td>
                 <td data-sort-value={row.model.brand}>
-                  {row.model.brand}
+                  {makerLine(row.model)}
                   {/* Left out on a phone so the Maker column stays narrow; wider screens show origin and version count. */}
                   <span class="sub-more">
                     <Show when={b.madeIn}>
@@ -506,6 +508,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                             {made().source.name}
                           </ExtLink>
                           <span aria-hidden="true">, {formatDate(made().checked)}</span>)
+                          <ArchivedCopy source={made().source} />
                         </>
                       )}
                     </Show>
@@ -813,8 +816,11 @@ export function ListingPage(props: {
   );
 }
 
-/** One of the references' link lists; left out when it has no entry. */
-function RefList(props: { title: string; items: readonly { name: string; title: string | null; url: string }[] }) {
+/** One of the references' link lists, each entry followed by its archived copy when it has one; left out when empty. */
+function RefList(props: {
+  title: string;
+  items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
+}) {
   return (
     <Show when={props.items.length > 0}>
       <div class="refs-g">
@@ -827,6 +833,7 @@ function RefList(props: { title: string; items: readonly { name: string; title: 
                 <ExtLink href={item.url} cite>
                   {referenceName(item)}
                 </ExtLink>
+                <ArchivedCopy source={item} cite />
               </li>
             )}
           </For>
@@ -842,7 +849,7 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
   return (
     <>
       <header class="hero bag-hero">
-        <p class="maker kicker">{props.model.brand}</p>
+        <p class="maker kicker">{makerLine(props.model)}</p>
         <h1 class="display">{props.model.name}</h1>
         <p class="lede">
           {n === 1 ? "1 build" : `${n} builds`} · <Spread range={s.weight} unit="g" /> ·{" "}

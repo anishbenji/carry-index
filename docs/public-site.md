@@ -96,10 +96,17 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    otherwise the price and its source are withheld and reported, and the section's price range leaves it out. Per model:
    the build class, the site's own drawings (`permission: own`, file on disk), the approved For, Against and
    good-to-know lines (text, the note on which build the reviews covered, sources, each source with the version of the
-   bag it covered when not the listed build, from the line's `source_notes[].version`) and approved maker statements; the
-   section's date, revision, scope line and price range per currency; the makers of
-   exported models, and the review and launch-coverage sources an exported line cites, each with its `kind` from
-   `data/sources.yaml`. Derived in the pipeline: grams per litre, each listed build's rank by weight and by grams
+   bag it covered when not the listed build, from the line's `source_notes[].version`) and approved maker statements,
+   and the maker it was made with (`collab`, by its name in `data/brands.yaml`; left out when there is none); the
+   section's date, revision, scope line and price range per currency; the makers of exported models, a collaborator
+   named on a model among them (a collaborator is a maker: Carryology, on the EDX), and the review and launch-coverage
+   sources an exported line cites, each with its `kind` from `data/sources.yaml`. A source's `archived` copy goes with
+   it wherever it is cited: it must be a Wayback Machine snapshot of that same page
+   (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops; pages show it as a
+   second link, `archived copy`, right after the source's own, and never say why it is there. The maker line reads
+   "Matador × Carryology" on such a model's card, comparison row and bag page; sorting by maker uses the model's own
+   brand, and the maker filter finds it under either maker. No page counts the makers. Derived in the pipeline: grams
+   per litre, each listed build's rank by weight and by grams
    per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
    comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
    as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each

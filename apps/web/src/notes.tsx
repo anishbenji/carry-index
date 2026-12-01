@@ -51,7 +51,7 @@ export interface Maker {
 
 export type ContentPage =
   | { kind: "article"; article: Article; sheets: Sheet[] }
-  | { kind: "about"; models: number; makers: number }
+  | { kind: "about" }
   | {
       kind: "sources";
       makers: Maker[];
@@ -170,8 +170,7 @@ export function ContentPageView(props: { page: ContentPage }) {
         <div class="notes">
           <h1>About Carry Journal</h1>
           <p class="lede">
-            Carry Journal is a catalogue of backpacks: {page.models} bags from {page.makers} makers, with each build's
-            weight, capacity and main fabric.
+            Carry Journal is a catalogue of backpacks, with each build's weight, capacity and main fabric.
           </p>
           <p>
             The <a href={LISTING_PATH}>backpack listing</a> shows every build; the{" "}
