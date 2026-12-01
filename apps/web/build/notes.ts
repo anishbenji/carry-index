@@ -498,10 +498,12 @@ export const CONTENT_SIGNALS_PREAMBLE = `${[
 ].join("\n")}\n`;
 
 /**
- * Follows the preamble: its "condition of accessing" wording must not read as narrowing the CC BY 4.0 licence the
- * catalogue data already carries (ADR-0044), so robots.txt says so (owner, 1 Dec 2026, option A).
+ * Follows the preamble: its "condition of accessing" wording must not read as narrowing the CC BY 4.0 licence Carry
+ * Journal's own catalogue compilation carries (ADR-0044, LICENSE-NOTICE.md), so robots.txt says so (owner, 1 Dec 2026,
+ * option A; gate r2 P2).
  */
-export const CONTENT_SIGNALS_LICENCE_NOTE = `# These signals do not limit any licence this site grants: the catalogue data is CC BY 4.0 (see ${SITE_ORIGIN}${ABOUT_PATH}).\n`;
+export const CONTENT_SIGNALS_LICENCE_NOTE =
+  "# These signals do not limit any licence this site grants: Carry Journal's own catalogue compilation and contributions are CC BY 4.0 (excluding third-party material, drawings and written content; see LICENSE-NOTICE.md in the source repository and https://creativecommons.org/licenses/by/4.0/).\n";
 
 /**
  * `sitemap.xml` listing every page but the 404 page, and `robots.txt` pointing to it. A page has a `lastmod` only

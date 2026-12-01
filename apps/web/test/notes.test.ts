@@ -599,7 +599,7 @@ describe("crawlerFiles", () => {
       ].join("\n"),
     );
     expect(files.get("robots.txt")).toBe(
-      `${CONTENT_SIGNALS_PREAMBLE}# These signals do not limit any licence this site grants: the catalogue data is CC BY 4.0 (see https://carryjournal.com/about).\n\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n\nSitemap: https://carryjournal.com/sitemap.xml\n`,
+      `${CONTENT_SIGNALS_PREAMBLE}# These signals do not limit any licence this site grants: Carry Journal's own catalogue compilation and contributions are CC BY 4.0 (excluding third-party material, drawings and written content; see LICENSE-NOTICE.md in the source repository and https://creativecommons.org/licenses/by/4.0/).\n\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n\nSitemap: https://carryjournal.com/sitemap.xml\n`,
     );
     expect(files.get("robots.txt")).not.toMatch(/disallow/i);
   });
