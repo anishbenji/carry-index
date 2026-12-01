@@ -1194,7 +1194,9 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "pattern": "^https://web\\.archive\\.org/web/[0-9]{14}/https?://",
+            "description": "A Wayback Machine snapshot of the page, shown as \"archived copy\" beside its link."
           },
           "last_ok": {
             "anyOf": [

@@ -2128,6 +2128,107 @@ describe("a key of a keyed file is shown by its length in every message, whateve
   });
 });
 
+describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", () => {
+  // The second model, made with the third maker: before F-8 only a model's own brand was a maker.
+  const COLLAB = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: third-maker\n");
+
+  it("lists the collaborator among the makers, by name with the rest, with its site", () => {
+    expect(exported(input({}, [MODEL, COLLAB])).references.makers).toEqual([
+      { name: "Example Maker", url: "https://maker.example" },
+      { name: "Second Maker", url: "https://second.example" },
+      { name: "Third Maker", url: "https://third.example" },
+    ]);
+  });
+
+  it("exports the collaborator's name with the model, on its bag page and in the listing", () => {
+    const catalogue = exported(input({}, [MODEL, COLLAB]));
+    const of = (models: typeof catalogue.models) => models.find((m) => m.slug === "another-bag-20l");
+    expect(of(catalogue.models)?.collab).toBe("Third Maker");
+    expect(of(catalogue.listing)?.collab).toBe("Third Maker");
+    // The model's own brand stays its maker and its sort key.
+    expect(of(catalogue.models)?.brand).toBe("Second Maker");
+    expect(catalogue.models.find((m) => m.slug === "example-pack-30l")).not.toHaveProperty("collab");
+  });
+
+  it("keeps a brand with no exported model out, collaborator or not", () => {
+    expect(exported().references.makers.map((m) => m.name)).not.toContain("Third Maker");
+    expect(exported(one(MODEL)).references.makers.map((m) => m.name)).toEqual(["Example Maker"]);
+  });
+
+  it("stops the export, naming the field, when the collaborator is not in data/brands.yaml", () => {
+    const unknown = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: no-such-maker\n");
+    expect(errorOf(() => exported(input({}, [MODEL, unknown])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
+    );
+  });
+
+  it("stops the export when a model names its own brand as its collaborator", () => {
+    const self = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: second-maker\n");
+    expect(errorOf(() => exported(input({}, [MODEL, self])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: names the model's own brand",
+    );
+  });
+});
+
+describe("publicExportFrom: an archived copy of a source (F-8)", () => {
+  const PAGE = "https://www.example.com/products/pack-30l-light";
+  const COPY = `https://web.archive.org/web/20261201093000/${PAGE}`;
+  /** The light build's maker page moved to an example.com address, with `archived` set to `copy` when given. */
+  const sourcesWith = (copy?: string) =>
+    SOURCES.replace(
+      "maker-pack-30l-light:\n  url: https://maker.example/products/pack-30l-light\n",
+      `maker-pack-30l-light:\n  url: ${PAGE}\n${copy === undefined ? "" : `  archived: ${copy}\n`}`,
+    );
+
+  it("carries the copy with the source everywhere the export cites it", () => {
+    const catalogue = exported(input({ sources: sourcesWith(COPY) }));
+    const model = catalogue.models.find((m) => m.slug === "example-pack-30l");
+    const light = model?.builds.find((b) => b.slug === "example-pack-30l-light");
+    for (const checked of [light?.weightSource, light?.priceSource, light?.dimensionsSource, light?.openingSource]) {
+      expect(checked).toEqual({ name: "Example Maker", url: PAGE, checked: "2026-11-13", archived: COPY });
+    }
+    expect(model?.claims.notes[0]?.sources).toEqual([
+      { name: "Example Maker", title: null, url: PAGE, archived: COPY, version: null },
+    ]);
+    expect(model?.makerSays[0]?.sources[0]).toEqual({ name: "Example Maker", title: null, url: PAGE, archived: COPY });
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)).toEqual({
+      name: "Example Maker",
+      title: null,
+      url: PAGE,
+      kind: "maker-page",
+      archived: COPY,
+    });
+  });
+
+  it("leaves the copy out when the source has none, or null", () => {
+    for (const sources of [sourcesWith(), sourcesWith("null")]) {
+      const catalogue = exported(input({ sources }));
+      const light = catalogue.models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+      expect(light?.weightSource).not.toHaveProperty("archived");
+      expect(catalogue.references.reviews.find((r) => r.url === PAGE)).not.toHaveProperty("archived");
+    }
+  });
+
+  it.each([
+    ["another archive", "https://archive.ph/abcde"],
+    ["a Save Page Now address", `https://web.archive.org/save/${PAGE}`],
+    ["the Wayback Machine over http", `http://web.archive.org/web/20261201093000/${PAGE}`],
+    ["a timestamp that is not fourteen digits", `https://web.archive.org/web/2026/${PAGE}`],
+  ])("stops the export, naming the source by its key's length, on %s", (_name, copy) => {
+    // The field and Zod's issue codes only, never the value (35 r9).
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy) })))).toMatch(
+      /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
+    );
+  });
+
+  it("stops the export when the copy is of another page", () => {
+    const other = "https://web.archive.org/web/20261201093000/https://www.example.com/products/another-pack";
+    expect(errorOf(() => exported(input({ sources: sourcesWith(other) })))).toBe(
+      "data/sources.yaml: (a key of 20 characters).archived: is not a copy of the source's own page",
+    );
+  });
+});
+
 describe("readPublicExport on the repository's data", () => {
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const catalogue = readPublicExport(repo);
@@ -2197,9 +2298,10 @@ describe("readPublicExport on the repository's data", () => {
     ]);
   });
 
-  it("lists the seven makers with an exported model, not Carryology", () => {
+  it("lists the eight makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {
     expect(catalogue.references.makers.map((m) => m.name)).toEqual([
       "Aer",
+      "Carryology",
       "Ctactical",
       "Db Journey",
       "Evergoods",
@@ -2227,6 +2329,24 @@ describe("readPublicExport on the repository's data", () => {
       url: "https://aersf.co.uk/products/travel-pack-4-ultra-28l",
       checked: "2026-11-15",
     });
+  });
+
+  it("lists Carryology among the makers as the EDX's collaborator, and the EDX as made with it (F-8)", () => {
+    const makers = catalogue.references.makers;
+    expect(makers.find((m) => m.name === "Carryology")).toEqual({
+      name: "Carryology",
+      url: "https://www.carryology.com",
+    });
+    const edx = catalogue.models.find((m) => m.slug === "matador-edx");
+    expect(edx).toMatchObject({ brand: "Matador", collab: "Carryology" });
+  });
+
+  it("gives the EDX's Matador page an archived copy of that page (F-8)", () => {
+    const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
+    const weight = catalogue.models.find((m) => m.slug === "matador-edx")?.builds[0]?.weightSource;
+    expect(weight?.url).toBe(page);
+    expect(weight?.archived).toMatch(/^https:\/\/web\.archive\.org\/web\/\d{14}\//);
+    expect(weight?.archived?.replace(/^https:\/\/web\.archive\.org\/web\/\d{14}\//, "")).toBe(page);
   });
 
   it("carries no ownership sentence, no internal name and nothing from the owner's private files", () => {

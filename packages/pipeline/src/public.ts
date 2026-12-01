@@ -31,6 +31,8 @@ const sourcesFile = z.record(
     kind: z.string().min(1),
     publisher: z.string().min(1),
     title: z.string().min(1).nullable().optional(),
+    /** A saved copy of the page in the Wayback Machine; checked against `archivedUrl` when the source is cited. */
+    archived: z.string().nullable().optional(),
   }),
 );
 const sectionFile = z.object({
@@ -85,6 +87,8 @@ const lineShape = z.object({
 const modelFile = z.object({
   model: z.object({
     id: idSchema,
+    brand: idSchema,
+    collab: idSchema.optional(),
     build_class: z.enum(["structured", "ultralight", "packable"]),
     drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
     sourcing: z.string().min(1).optional(),
@@ -117,6 +121,9 @@ const sectionSchema = publicCatalogueSchema.shape.section;
 const referencesSchema = publicCatalogueSchema.shape.references;
 const httpsUrl = referencesSchema.shape.makers.element.shape.url;
 const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
+const archivedUrl = referencesSchema.shape.reviews.element.shape.archived.unwrap();
+/** A Wayback Machine snapshot address up to the archived page's own URL. */
+const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/\d{14}\//;
 
 /**
  * Something the export left out, for the owner to decide on: a sentence about what the owner owns (`ownership`), or
@@ -418,7 +425,16 @@ class Context {
     if (!url.success) throw new InputError(`${SOURCES_PATH}: ${key}.url: ${issues(url.error, httpsUrl)}`);
     const kind = referenceKind.safeParse(source.kind);
     if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${key}.kind: ${issues(kind.error, referenceKind)}`);
-    return { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
+    const ref: ReferenceRef = { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
+    if (source.archived === undefined || source.archived === null) return ref;
+    const field = `${SOURCES_PATH}: ${key}.archived`;
+    const archived = archivedUrl.safeParse(published(source.archived, field));
+    if (!archived.success) throw new InputError(`${field}: ${issues(archived.error, archivedUrl)}`);
+    // The copy must be of the page cited, so the second link shows what was checked, not some other page.
+    if (archived.data.replace(SNAPSHOT_PREFIX, "") !== url.data) {
+      throw new InputError(`${field}: is not a copy of the source's own page`);
+    }
+    return { ...ref, archived: archived.data };
   }
 
   /**
@@ -454,8 +470,16 @@ class Context {
   }
 }
 
-const publicRef = ({ name, title, url }: SourceRef): SourceRef => ({ name, title, url });
-const referenceOf = ({ name, title, url, kind }: ReferenceRef): ReferenceRef => ({ name, title, url, kind });
+/** A source's archived copy as a field to spread in: nothing when it has none. */
+const copyOf = (archived: string | undefined) => (archived === undefined ? {} : { archived });
+const publicRef = ({ name, title, url, archived }: SourceRef): SourceRef => ({ name, title, url, ...copyOf(archived) });
+const referenceOf = ({ name, title, url, kind, archived }: ReferenceRef): ReferenceRef => ({
+  name,
+  title,
+  url,
+  kind,
+  ...copyOf(archived),
+});
 
 function buildOf(
   ctx: Context,
@@ -491,7 +515,7 @@ function buildOf(
     return check;
   };
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
-    c ? { name: c.ref.name, url: c.ref.url, checked: c.date } : null;
+    c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
   // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
   // `listPriceCheck`); without one the amount is withheld with its source and reported.
@@ -559,7 +583,7 @@ function buildOf(
 function modelOf(
   ctx: Context,
   file: { path: string; data: ModelFile },
-  base: { slug: string; name: string; brand: string },
+  base: { slug: string; name: string; brand: string; collab?: string | undefined },
   builds: PublicBuild[],
   drawingFiles: ReadonlySet<string>,
 ): PublicModel {
@@ -647,6 +671,22 @@ function modelOf(
 }
 
 /**
+ * The model's collaborator (`model.collab`) by its name in `data/brands.yaml`, as a field to spread in: nothing when it
+ * names none. Stops when the collaborator is not on file or is the model's own brand.
+ */
+function collabOf(
+  { path, data }: { path: string; data: ModelFile },
+  brands: z.infer<typeof brandsFile>,
+): { collab?: string } {
+  const id = data.model.collab;
+  if (id === undefined) return {};
+  if (id === data.model.brand) throw new InputError(`${path}: model.collab: names the model's own brand`);
+  const brand = brands[id];
+  if (!brand) throw new InputError(`${path}: model.collab: not in ${BRANDS_PATH}`);
+  return { collab: brand.name };
+}
+
+/**
  * The full public export from the text of `data/` (see `PublicInput`). `onWithheld` hears of each ownership sentence
  * left out. Fails on the first problem, naming the file and field.
  */
@@ -690,7 +730,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     const file = files.get(m.slug);
     if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
     const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, ranks.get(bag.slug) ?? null));
-    return modelOf(ctx, file, m, builds, input.drawings);
+    return modelOf(ctx, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
   });
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const listedSlugs = new Set(listed.map((b) => b.slug));
@@ -720,9 +760,9 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
   const cited = [...ctx.cited.values()];
-  // Only the makers of exported models: a brand on file ahead of its bag, or a partner credited only in a product's
-  // name (Carryology, on the EDX), is not listed.
-  const exportedBrands = new Set(models.map((m) => m.brand));
+  // Only the makers of exported models, a brand on file ahead of its bag left out. A collaborator named on a model
+  // (`collab`: Carryology, on the EDX) is a maker of it, listed with the rest.
+  const exportedBrands = new Set(models.flatMap((m) => (m.collab === undefined ? [m.brand] : [m.brand, m.collab])));
   const makers = Object.entries(brands)
     .filter(([, brand]) => exportedBrands.has(brand.name))
     .map(([id, brand]) => {
