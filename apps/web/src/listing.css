@@ -170,13 +170,7 @@ tbody tr[hidden] {
   }
 }
 
-/* The hero: intro, counts and jump links, in one 36rem column. */
-.intro {
-  max-width: 36rem;
-  color: var(--ink-soft);
-  margin-top: 1.25rem;
-  text-wrap: pretty;
-}
+/* The hero: counts and jump links. */
 .hero-facts {
   display: flex;
   flex-wrap: wrap;

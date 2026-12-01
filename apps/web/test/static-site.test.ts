@@ -96,9 +96,9 @@ describe("staticSite", () => {
     for (const page of ["uhmwpe-backpacks.html", "about.html", "fabrics/graflyte.html", "fabrics/x-pac.html"]) {
       expect(pages).toContain(page);
     }
-    // The real pages, not a stand-in: the listing's intro and a fabric note's body are there to be read.
-    expect(sources.get("uhmwpe-backpacks.html")).toContain("This is my running list of EDC and travel backpacks");
-    expect(sources.get("fabrics/x-pac.html")).toContain("sold out on 23 October 2026");
+    // The real pages, not a stand-in: the listing's subtitle and a fabric note's body are there to be read.
+    expect(sources.get("uhmwpe-backpacks.html")).toContain("My running list of EDC and travel packs");
+    expect(sources.get("fabrics/x-pac.html")).toContain("sold out on 23 Oct 2026");
     const findings = pages.flatMap((page) =>
       findProcessVoice(sources.get(page) ?? "").map((f) => `${page}: "${f.phrase}" in: ${f.sentence}`),
     );

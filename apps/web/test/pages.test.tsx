@@ -149,7 +149,9 @@ describe("ListingPage", () => {
     const { root, done } = listing();
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
-      expect(text(root.querySelector(".thin"))).toBe("EDC and travel packs in Challenge ULTRA and ALUULA Graflyte");
+      expect(text(root.querySelector(".thin"))).toBe(
+        "My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.",
+      );
       expect(text(root.querySelector(".hero .kicker"))).toBe("Updated 18 Nov 2026");
       expect(root.querySelector(".hero .kicker")?.textContent).not.toContain("Rev");
       const time = root.querySelector(".hero .kicker time");

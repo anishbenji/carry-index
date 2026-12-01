@@ -62,7 +62,7 @@ The exception is ALUULA's Graflyte, which is sold as all polyethylene [^32].
 
 ## Is the reputation fair? {#reputation}
 
-Partly. For budget weaves like 1680D, the maker opinion cited here is consistent: polyester costs less and wears faster [^8]. But that's opinion, not a controlled test. And the same Carryology piece credits polyester with built-in UV resistance and near-zero water uptake [^8].
+Partly. In a Carryology interview published 23 Apr 2019, an EVERGOODS co-founder said 1680D polyester costs less and wears faster than the ballistic nylon it resembles [^8]. The interview gives no controlled test for that comparison. It also credits polyester with built-in UV resistance and near-zero water uptake [^8].
 
 For the polyester inside premium laminates, the reputation doesn't apply. Nobody picks a PET film or a polyester scrim because it's cheap. They're there because PET is stable, waterproof as a film and barely takes up water. "Polyester" on a label tells you very little until you know where in the fabric it is *(my view)*.
 

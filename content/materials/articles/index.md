@@ -126,7 +126,7 @@ Silicone soaks into the weave instead of sitting on top, doesn't go sticky, and 
 
 DWR, durable water repellent, is a finish on the face that helps water bead up and roll off [^55]. The waterproofing, if there is any, comes from the coating or film behind it. The fluorinated finishes are being phased out: Mammut dropped long-chain C8 in 2015 and started moving off shorter-chain C6 in 2016, aiming to be PFC-free by 2025 [^56]. Fabric makers label the fluorine-free finish "C0" [^57]. Mammut says PFC-free DWR doesn't stand up to washing and wear as well, so it needs refreshing [^56].
 
-The law is pushing too. California's AB 1817 explicitly covers backpacks. Since 1 January 2025 it has banned regulated PFAS at 100 ppm total organic fluorine, falling to 50 ppm from 1 January 2027 [^58][^59]. The EU's PFHxA restriction applies from 10 October 2026 for consumer clothing, accessories and footwear, and from October 2027 for other textiles [^59]. That's why newer fabric listings make a point of saying "C0".
+The law is pushing too. California's AB 1817 explicitly covers backpacks. Since 1 Jan 2025 it has banned regulated PFAS at 100 ppm total organic fluorine, falling to 50 ppm from 1 Jan 2027 [^58][^59]. The EU's PFHxA restriction applies from 10 Oct 2026 for consumer clothing, accessories and footwear, and from October 2027 for other textiles [^59]. That's why newer fabric listings make a point of saying "C0".
 
 ## Laminates {#laminates}
 
@@ -213,7 +213,7 @@ Seam strength (ASTM D1683) breaks a sewn seam [^102]. Air permeability (ASTM D73
 ## What sheets leave out {#missing}
 
 - **Hand.** How a fabric feels: stiffness, drape, crispness, texture. There are lab systems that measure parts of it, but bag-fabric sheets never report them [^105].
-- **Noise.** How much a laminate crinkles comes from reviews, and from the makers who sell "soft" or "silent" versions.
+- **Noise.** Reviews describe how much laminates crinkle. Some makers sell versions they call "soft" or "silent".
 - **Real wear.** Every ASTM abrasion summary warns against reading lab cycles as wear life [^77][^90][^106].
 - **Long-term ageing.** Film life, adhesive life and UV over years. A Backpacking Light analysis notes that the long-term performance of fused laminates isn't yet established by independent testing [^107].
 - **The bag.** Zips, seams, coatings on webbing and the cut of the panels decide more about a bag's life and weatherproofing than a few hundred Taber cycles.

@@ -68,7 +68,7 @@ function SourceList(props: { sources: readonly Inline[][] }) {
       <For each={props.sources}>
         {(source, index) => (
           <li id={`src-${index() + 1}`}>
-            <InlineContent content={source} />
+            <InlineContent content={source} cite />
           </li>
         )}
       </For>
@@ -128,15 +128,11 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         fallback={
           <p>
             Every figure on this page links to one of its {article.sources.length} sources, listed on the{" "}
-            <a href={`${article.sourcesPath}#${HUB_SOURCES_ID}`}>sources page</a>. I opened each one on{" "}
-            {article.updated}.
+            <a href={`${article.sourcesPath}#${HUB_SOURCES_ID}`}>sources page</a>.
           </p>
         }
       >
-        <p>
-          Every figure on this page links to one of these. I opened each one on {article.updated}. Dates are the page's
-          own where it shows one.
-        </p>
+        <p>Every figure on this page links to one of these. Dates are the page's own where it shows one.</p>
         <SourceList sources={article.sources} />
       </Show>
       <p class="credit">
@@ -219,7 +215,7 @@ export function ContentPageView(props: { page: ContentPage }) {
             </For>
           </ul>
           <h2 id={HUB_SOURCES_ID}>Sources for {page.hubTitle}</h2>
-          <p>Numbered as that page cites them. I opened each one on the date the page gives.</p>
+          <p>Numbered as that page cites them.</p>
           <SourceList sources={page.hubSources} />
           <h2>Thanks</h2>
           <p>

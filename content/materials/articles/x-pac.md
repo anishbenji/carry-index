@@ -114,7 +114,7 @@ Dimension-Polyant calls UHMWPE "Ultra-PE". Three groups of styles use it.
 
 ### hyperTEC: UX10, UX10 sT, UX20 sT
 
-Announced on 26 March 2026: a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film, with a polyester taffeta added on the "sT" styles [^30][^37][^39][^40][^41]. DP doesn't say what "sT" stands for. It does say UX20 sT was built for strength and load-bearing, not long-term abrasion resistance [^40]. That's an honest line, and worth remembering before putting one on the bottom of a bag.
+Announced on 26 Mar 2026: a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film, with a polyester taffeta added on the "sT" styles [^30][^37][^39][^40][^41]. DP doesn't say what "sT" stands for. It does say UX20 sT was built for strength and load-bearing, not long-term abrasion resistance [^40]. That's an honest line, and worth remembering before putting one on the bottom of a bag.
 
 UX10 is older than the hyperTEC name. Inside Line Equipment was using it in early 2024, when it was known as "Project 85" [^42][^43]. Those early write-ups describe an aramid X-PLY and a 0.5 mil film. DP's current page lists an Ultra-PE X-PLY and puts it at 56% Ultra-PE and 44% polyester, and Ripstop by the Roll lists a 0.25 mil film [^5][^44]. The build seems to have changed, and the sources haven't all caught up.
 
@@ -140,7 +140,7 @@ The fabric is waterproof. The bag usually isn't. In hours of rain, that reviewer
 
 ### Creases and scuffs
 
-Folds stay. Extremtextil warns that X-Pac shipped folded keeps the fold marks, says they don't affect performance, and offers shipping on a roll *(retailer)* [^32]. The face scuffs like any woven face; one buyer on Ripstop by the Roll noticed scuffing on VX21 after leaning against brick and concrete walls *(owner report)* [^47]. Forums often say X-Pac creases turn white; that is unconfirmed.
+Folds stay. Extremtextil warns that X-Pac shipped folded keeps the fold marks, says they don't affect performance, and offers shipping on a roll *(retailer)* [^32]. The face scuffs like any woven face; one buyer on Ripstop by the Roll noticed scuffing on VX21 after leaning against brick and concrete walls *(owner report)* [^47].
 
 ### Cleaning
 
@@ -156,7 +156,7 @@ DP publishes no heat or UV limits for X-Pac [^14]. Like every glued laminate, it
 
 ## Buying it by the metre {#myog}
 
-Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold out on 23 October 2026.
+Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold out on 23 Oct 2026.
 
 | Style | Ripstop by the Roll USD per half yard | Extremtextil EUR per metre, incl. VAT |
 | --- | ---: | ---: |
@@ -170,6 +170,6 @@ Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold
 | UX20 sT | 36.00 | 74.90 |
 | UVX40 | 39.00 | — |
 
-Prices from [^9][^51][^52][^53] and [^54]. A dash means the shop didn't list that style on 23 October 2026. Prices change; check before you plan a project around them.
+Prices from [^9][^51][^52][^53] and [^54]. A dash means there was no price listed for that shop and style on 23 Oct 2026. Prices change; check before you plan a project around them.
 
 A few notes from people who've sewn it. Buyers say VX21 sews on a home machine up to four layers *(owner reports)* [^47]. On the light UX styles, Extremtextil advises backing strap anchors and daisy chains with an extra layer *(retailer)* [^38]. One buyer found glued lap joints on VX42 held less well than hoped and blamed the slick face *(owner report)* [^52]. And order it on a roll if you can.

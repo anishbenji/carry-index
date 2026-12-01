@@ -39,8 +39,8 @@ The fibre makers call it UV-resistant without giving numbers [^1][^3]. One data 
 
 ## Who makes it {#brands}
 
-- **Dyneema** was developed by DSM in the Netherlands. Its timeline runs from an experiment in the 1960s to a gel-spinning patent in the 1970s and commercial fibre in the 1980s [^17]. Avient bought the business, brand included, on 1 September 2022 [^4]. You'll still read "DSM's Dyneema" in older articles. The current site carries Avient's name [^18].
-- **Spectra** was Honeywell's. Since 30 October 2025 it belongs to Solstice Advanced Materials, which Honeywell spun off [^5][^6].
+- **Dyneema** was developed by DSM in the Netherlands. Its timeline runs from an experiment in the 1960s to a gel-spinning patent in the 1970s and commercial fibre in the 1980s [^17]. Avient bought the business, brand included, on 1 Sep 2022 [^4]. You'll still read "DSM's Dyneema" in older articles. The current site carries Avient's name [^18].
+- **Spectra** was Honeywell's. Since 30 Oct 2025 it belongs to Solstice Advanced Materials, which Honeywell spun off [^5][^6].
 - **Unbranded.** Garage Grown Gear reported in 2022 that the fibre in ULTRA is unbranded [^7]. Dimension-Polyant just calls its fibre "Ultra-PE" [^19]. "Similar to Dyneema" on a product page usually means exactly that: similar, not Dyneema.
 
 ## How fabrics use it {#ways}
@@ -110,7 +110,7 @@ ULTRA, X-Pac's hyperTEC styles and DCF can all be bought by the metre; their pag
 1. **Woven face** 100D UHMWPE yarn, fully woven. [^29]
 2. **TPU coating** TPU on both sides, which makes it weldable. [^29][^30]
 
-The 3.9 oz Venom is 100% woven UHMWPE in 100 denier, TPU-coated on both sides. The product page says 132 g/m² and over 3,000 mm hydrostatic head. It was sold out on 23 October 2026, at $37 a half yard [^29]. The page still links its October 2020 data sheet [^30]:
+The 3.9 oz Venom is 100% woven UHMWPE in 100 denier, TPU-coated on both sides. The product page says 132 g/m² and over 3,000 mm hydrostatic head. It was sold out on 23 Oct 2026, at $37 a half yard [^29]. The page still links its October 2020 data sheet [^30]:
 
 | Property | Method | Value |
 | --- | --- | ---: |

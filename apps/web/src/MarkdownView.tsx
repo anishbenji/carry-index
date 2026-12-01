@@ -133,11 +133,15 @@ function FigureView(props: { figure: Figure }): JSX.Element {
   );
 }
 
-export function InlineContent(props: { content: readonly Inline[] }) {
-  return <For each={props.content}>{(inline) => <InlineNode inline={inline} />}</For>;
+/**
+ * Inline content. With `cite`, its links are quoted citation titles (a source list's entries, other publishers' words)
+ * and carry `data-cite`, the mark that exempts their text from the copy-voice check; every other link's text is read.
+ */
+export function InlineContent(props: { content: readonly Inline[]; cite?: boolean }) {
+  return <For each={props.content}>{(inline) => <InlineNode inline={inline} cite={props.cite === true} />}</For>;
 }
 
-function InlineNode(props: { inline: Inline }): JSX.Element {
+function InlineNode(props: { inline: Inline; cite: boolean }): JSX.Element {
   const inline = props.inline;
   switch (inline.kind) {
     case "text":
@@ -158,7 +162,7 @@ function InlineNode(props: { inline: Inline }): JSX.Element {
       );
     case "link":
       return (
-        <a href={inline.href}>
+        <a href={inline.href} data-cite={props.cite ? "" : undefined}>
           <InlineContent content={inline.content} />
         </a>
       );

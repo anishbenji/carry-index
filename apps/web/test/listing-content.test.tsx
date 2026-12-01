@@ -54,13 +54,15 @@ function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pac
 const card = (root: HTMLElement, slug: string) => root.querySelector<HTMLElement>(`#bag-${slug}`);
 
 describe("the hero", () => {
-  it("has the updated date, the intro's one sentence and jump links to each section and card", () => {
+  it("has the updated date, the subtitle in the owner's voice and jump links to each section and card", () => {
     withListing((root) => {
       const hero = root.querySelector(".hero");
       expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026");
-      expect(texts(hero?.querySelectorAll(".intro p") ?? [])).toEqual([
-        "This is my running list of EDC and travel backpacks made in UHMWPE fabrics.",
-      ]);
+      expect(text(hero?.querySelector(".thin"))).toBe(
+        "My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.",
+      );
+      // The subtitle carries the intro: no second paragraph repeats the title and subtitle (voice review r4).
+      expect(hero?.querySelector(".intro")).toBeNull();
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
         ["#map", "Chart"],

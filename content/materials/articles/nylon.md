@@ -65,7 +65,7 @@ Both, depending on what you count. Secondary sources say DuPont trademarked "Cor
 
 INVISTA, a Koch subsidiary since 2004. In July 2025, after reviewing its options, INVISTA said it would keep Cordura and invest more than US$500 million over five years [^34][^35].
 
-Cordura points buyers to its fabric finder for spec sheets, and offers fuller access through MyCORDURA, an account you request [^16]. The numbers on this page come from shops and buyers' specifications.
+Cordura points buyers to its fabric finder for spec sheets, and offers fuller access through MyCORDURA, an account you request [^16].
 
 ## Robic {#robic}
 
@@ -109,4 +109,4 @@ Easy, by comparison with laminates. Tenacious Tape covers small rips [^58]. GEAR
 
 ## Buying it by the metre {#myog}
 
-Nylon is the easiest of all to find. Ripstop by the Roll sells 500D Cordura (sold out in every colour on 23 October 2026, at $26 a yard) and Robic ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated Cordura 500 and Robic [^23][^40]. Rockywoods carries 500D and 1000D Cordura and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^60].
+Nylon is the easiest of all to find. Ripstop by the Roll sells 500D Cordura (sold out in every colour on 23 Oct 2026, at $26 a yard) and Robic ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated Cordura 500 and Robic [^23][^40]. Rockywoods carries 500D and 1000D Cordura and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^60].

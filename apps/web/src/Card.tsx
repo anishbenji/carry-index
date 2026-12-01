@@ -35,10 +35,25 @@ import { bagPath } from "./routes.ts";
  * build and view shows at once, which is complete too.
  */
 
-/** An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS, with a name that stands alone. */
-export function ExtLink(props: { href: string; name?: string; numbered?: boolean; children: JSX.Element }) {
+/**
+ * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS, with a name that stands alone. `cite`
+ * marks its text as a quoted citation title (`data-cite`), which the copy-voice check leaves alone.
+ */
+export function ExtLink(props: {
+  href: string;
+  name?: string;
+  numbered?: boolean;
+  cite?: boolean;
+  children: JSX.Element;
+}) {
   return (
-    <a class={props.numbered ? "ext pg" : "ext"} href={externalHref(props.href)} rel="noopener" aria-label={props.name}>
+    <a
+      class={props.numbered ? "ext pg" : "ext"}
+      href={externalHref(props.href)}
+      rel="noopener"
+      aria-label={props.name}
+      data-cite={props.cite === true ? "" : undefined}
+    >
       {props.children}
     </a>
   );

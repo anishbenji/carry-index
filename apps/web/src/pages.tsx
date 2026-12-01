@@ -549,7 +549,7 @@ export function ListingPage(props: {
       <header class="hero">
         {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
-        <p class="thin">EDC and travel packs in Challenge ULTRA and ALUULA Graflyte</p>
+        <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="lede empty">No backpacks are listed in this section yet.</p>
       </header>
     );
@@ -566,10 +566,7 @@ export function ListingPage(props: {
       <header class="hero">
         {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
-        <p class="thin">EDC and travel packs in Challenge ULTRA and ALUULA Graflyte</p>
-        <div class="intro">
-          <p>This is my running list of EDC and travel backpacks made in UHMWPE fabrics.</p>
-        </div>
+        <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="hero-facts">
           <span class="chip">
             <Spread range={stats.capacity} as={asLitres} />
@@ -762,7 +759,9 @@ function RefList(props: { title: string; items: readonly { name: string; title: 
           <For each={props.items}>
             {(item) => (
               <li>
-                <ExtLink href={item.url}>{referenceName(item)}</ExtLink>
+                <ExtLink href={item.url} cite>
+                  {referenceName(item)}
+                </ExtLink>
               </li>
             )}
           </For>
