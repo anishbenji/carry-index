@@ -1,12 +1,16 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { contentPages, loadContent } from "../build/notes.ts";
 import {
   assembleSite,
   cataloguePath,
   documentHtml,
   listingOnlySelectors,
   needsNoteExtras,
+  PAGE_COLOURS,
   sitePages,
   withoutNoteExtras,
 } from "../build/site.ts";
@@ -66,7 +70,92 @@ describe("sitePages", () => {
   });
 });
 
+describe("page heads", () => {
+  const content = contentPages(loadContent(join(import.meta.dirname, "../../../content/materials")), CATALOGUE);
+  const pages = [...sitePages(CATALOGUE), ...content];
+  const { files } = assembleSite({ pages, renderBody: fakeRender, css: "p{}", headers: HEADERS });
+  const headOf = (file: string): string => /<head>(.*?)<\/head>/s.exec(files.get(file) ?? "")?.[1] ?? "";
+  /** Every value of the metas named by `attribute="key"`. */
+  const metas = (head: string, attribute: "name" | "property", key: string): string[] =>
+    [...head.matchAll(new RegExp(`<meta ${attribute}="${key}"[^>]* content="([^"]*)">`, "g"))].map((m) => m[1] ?? "");
+  const canonicals = (head: string): string[] =>
+    [...head.matchAll(/<link rel="canonical" href="([^"]*)">/g)].map((m) => m[1] ?? "");
+  const escaped = (text: string): string =>
+    text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+  // og:type stated page by page, not from the rule the build uses: the listing, about and sources are sites'
+  // pages; bag pages and every note (the fabric hub, compare and the glossary included) are articles.
+  it.each([
+    ["uhmwpe-backpacks.html", "website"],
+    ["about.html", "website"],
+    ["sources.html", "website"],
+    ["404.html", "website"],
+    ["bags/example-pack-30l.html", "article"],
+    ["fabrics/ultra.html", "article"],
+    ["fabrics.html", "article"],
+    ["fabrics/compare.html", "article"],
+    ["glossary.html", "article"],
+  ])("gives %s og:type %s", (file, type) => {
+    expect(metas(headOf(file), "property", "og:type")).toEqual([type]);
+  });
+
+  it.each(pages.filter((p) => p.file !== "404.html"))(
+    "gives $file one self-canonical and the matching sharing tags",
+    (spec) => {
+      const head = headOf(spec.file);
+      const url = `https://carryjournal.com/${spec.file.replace(/\.html$/, "")}`;
+      expect(canonicals(head)).toEqual([url]);
+      expect(metas(head, "property", "og:url")).toEqual([url]);
+      expect(metas(head, "property", "og:title")).toEqual([escaped(spec.title)]);
+      expect(metas(head, "property", "og:description")).toEqual([escaped(spec.description)]);
+      expect(metas(head, "property", "og:site_name")).toEqual(["Carry Journal"]);
+      expect(metas(head, "property", "og:locale")).toEqual(["en_GB"]);
+      expect(metas(head, "name", "twitter:card")).toEqual(["summary"]);
+      expect(head).not.toContain("og:image");
+      expect(head).not.toContain("Carry Index");
+    },
+  );
+
+  it("gives the 404 page, served at any unknown path, no canonical and no og:url", () => {
+    const head = headOf("404.html");
+    expect(canonicals(head)).toEqual([]);
+    expect(head).not.toContain('rel="canonical"');
+    expect(metas(head, "property", "og:url")).toEqual([]);
+    expect(metas(head, "property", "og:title")).toEqual(["Page not found · Carry Journal"]);
+    expect(metas(head, "name", "twitter:card")).toEqual(["summary"]);
+  });
+
+  it("gives every page a theme colour for each system theme, the stylesheet's page background", () => {
+    const sheet = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8");
+    const papers = [...sheet.matchAll(/--paper:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]);
+    // `:root`, the system dark block and the chosen dark theme.
+    expect(papers).toEqual([PAGE_COLOURS.light, PAGE_COLOURS.dark, PAGE_COLOURS.dark]);
+    for (const { file } of pages) {
+      const head = headOf(file);
+      expect(head.split('name="theme-color"'), file).toHaveLength(3);
+      for (const scheme of ["light", "dark"] as const) {
+        expect(head, file).toContain(
+          `<meta name="theme-color" media="(prefers-color-scheme: ${scheme})" content="${PAGE_COLOURS[scheme]}">`,
+        );
+      }
+    }
+  });
+});
+
 describe("documentHtml", () => {
+  it("escapes every sharing value written into an attribute", () => {
+    const html = documentHtml({ title: 'A "q" <b> & c', description: 'x"><script>', body: "", css: "p{}" });
+    expect(html).toContain('<meta property="og:title" content="A &quot;q&quot; &lt;b&gt; &amp; c">');
+    expect(html).toContain('<meta property="og:description" content="x&quot;&gt;&lt;script&gt;">');
+    expect(html).not.toContain("<script>");
+  });
+
+  it("refuses a canonical path that is not a page file's", () => {
+    for (const file of ['a"b.html', "//example.com/a.html", "../a.html"]) {
+      expect(() => documentHtml({ title: "t", description: "d", body: "", css: "p{}", file })).toThrow(/page file/);
+    }
+  });
+
   it("wraps a body in a complete document with escaped metadata, the inline stylesheet and no script", () => {
     const html = documentHtml({ title: 'A <b> & "c"', description: "d < e", body: "<main>x</main>", css: "p{}" });
     expect(html.startsWith('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">')).toBe(true);

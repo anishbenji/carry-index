@@ -39,6 +39,12 @@ file, so a later edit to a page shows only when its date in the data is changed.
 
 The fabric notes, glossary, about and sources pages carry the shared site header and nav, as every page does.
 
+Every page's head (`documentHtml` in `apps/web/build/site.ts`) carries text-only sharing tags (`og:title`,
+`og:description`, `og:type`, `og:site_name`, `og:locale` `en_GB`, `twitter:card` `summary`; no image) and a
+`theme-color` for each system theme, the stylesheet's page background (it follows the system setting, not the header's
+theme button). Every page but the 404 page also has an absolute canonical link and the same `og:url` on
+`https://carryjournal.com`. `og:type` is `article` on bag pages and fabric notes, else `website`.
+
 ## Data
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
