@@ -74,7 +74,8 @@ reasons, no selection checklists, no "I couldn't find / I found no / when I chec
 exhaustive", no promises of future work, no counts of how many sources agree. Write the fact about the
 source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026") or cut it. The
 reasons and the gaps belong in data notes, plans and handoffs. First person is fine for the owner's own
-voice; quoted review and video titles stay as published. `copy-voice` in CI enforces the phrase list.
+voice; quoted review and video titles stay as published. The deploy gate's `check`, which CI runs on every
+build, enforces the phrase list; only link text the renderer marks `data-cite` (a quoted citation title) is exempt.
 
 ## Changelog
 

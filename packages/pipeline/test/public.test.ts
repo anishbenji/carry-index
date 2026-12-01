@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
@@ -2078,13 +2079,16 @@ describe("readPublicExport on the repository's data", () => {
       scope_note: string;
       exclusions: { reason: string }[];
     };
-    expect(withheldSentences(section.scope_note)).toEqual([
-      "Which fabrics count is my call, fabric by fabric.",
-      "Three things I look at:",
-    ]);
-    expect(section.exclusions.map((e) => withheldSentences(e.reason))).toEqual([
-      ["I found no sign that Able Carry has released a Challenge ULTRA build"],
-    ]);
+    // Compared exactly, but asserted as a boolean with a fixed message naming the field: a failure diff would print a
+    // newly withheld sentence, which may be private, to a public log (security review r4).
+    const scopeNote = withheldSentences(section.scope_note);
+    const scopeNoteKnown = ["Which fabrics count is my call, fabric by fabric.", "Three things I look at:"];
+    expect(isDeepStrictEqual(scopeNote, scopeNoteKnown), "scope_note's withheld sentences changed").toBe(true);
+    const exclusions = section.exclusions.map((e) => withheldSentences(e.reason));
+    const exclusionsKnown = [["I found no sign that Able Carry has released a Challenge ULTRA build"]];
+    expect(isDeepStrictEqual(exclusions, exclusionsKnown), "exclusions[].reason's withheld sentences changed").toBe(
+      true,
+    );
   });
 
   it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {
