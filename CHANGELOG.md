@@ -7,7 +7,19 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.01.6] - 2026-12-01
+
+### Changed
+
+- On narrow screens, the comparison table keeps the header row and a narrower model column (maker name only) in view so
+  the weight column shows beside it right away, even at 320 px, and scrolls both ways with a note describing how to use
+  it.
+- On narrow screens, the weight-against-volume chart keeps its text at full size and scrolls sideways, with a note above
+  it, while fitting the page when printed.
+
 ## [2026.12.01.5] - 2026-12-01
+
+Deployed 18:11 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46648506492/attempts/1)).
 
 ### Fixed
 
@@ -215,7 +227,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.01.5]: https://github.com/anishbenji/carry-index/compare/0900049...main
+[2026.12.01.6]: https://github.com/anishbenji/carry-index/compare/279fdaa...main
+[2026.12.01.5]: https://github.com/anishbenji/carry-index/compare/0900049...279fdaa
 [2026.12.01.4]: https://github.com/anishbenji/carry-index/compare/5ba1239...0900049
 [2026.12.01.3]: https://github.com/anishbenji/carry-index/compare/2ffc536...5ba1239
 [2026.12.01.2]: https://github.com/anishbenji/carry-index/compare/9efc396...2ffc536

@@ -176,6 +176,13 @@ fabric family notes) is in `src/pages.tsx`.
   share a point). The rate-line labels stay in the readable text colour: the
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
+- On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
+  below its stated size; it scrolls sideways inside its box, and a line above it says so (the box is labelled
+  "Weight against volume chart" and described by that line). On paper it fits the page. On a phone (under 700 px) the
+  comparison table narrows its sticky model column to the name and maker (the rest of that line returns at 700 px and
+  wider), and scrolls inside a box at most 75 % of the screen tall, with its header row and model column kept in view;
+  a link focused there has a scroll margin that keeps it clear of the header row. The box is labelled "Comparison
+  table" and described by the line above it, which says how to scroll it on a narrow screen.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
   and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`,
   `data-fabric`, `data-price`, `data-gpl`, `data-class` (and `data-model`) inside `data-list="builds"`; table rows

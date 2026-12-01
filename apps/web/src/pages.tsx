@@ -410,20 +410,26 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <a href={bagPath(row.model.slug)}>{b.name}</a>
                   <span class="sub">
                     {row.model.brand}
-                    <Show when={b.madeIn}>
-                      {(made) => (
-                        <>
-                          {" "}
-                          · made in {made().country} · per{" "}
-                          <ExtLink href={made().source.url} name={`${made().source.name}: where the ${b.name} is made`}>
-                            {made().source.name}
-                          </ExtLink>
-                        </>
-                      )}
-                    </Show>
-                    {row.model.builds.length > 1
-                      ? ` · ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} builds`
-                      : ""}
+                    {/* Left out on a phone, where the model column stays narrow; the cards and bag pages keep both. */}
+                    <span class="sub-more">
+                      <Show when={b.madeIn}>
+                        {(made) => (
+                          <>
+                            {" "}
+                            · made in {made().country} · per{" "}
+                            <ExtLink
+                              href={made().source.url}
+                              name={`${made().source.name}: where the ${b.name} is made`}
+                            >
+                              {made().source.name}
+                            </ExtLink>
+                          </>
+                        )}
+                      </Show>
+                      {row.model.builds.length > 1
+                        ? ` · ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} builds`
+                        : ""}
+                    </span>
                   </span>
                 </th>
                 <td data-sort-value={fabricGrade(b) || formatFabric(b.fabric)}>
@@ -696,8 +702,11 @@ export function ListingPage(props: {
             tail=", paying for frames, padding and heavier zippers"
           />
         </p>
+        <p class="lede" id="chartNote">
+          On a narrow screen the chart scrolls sideways.
+        </p>
         {/* Focusable so a keyboard can scroll the chart on a screen narrower than it. */}
-        <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart">
+        <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart" aria-describedby="chartNote">
           <Chart models={models} />
         </section>
         <p class="legend">
@@ -742,11 +751,13 @@ export function ListingPage(props: {
         <p class="lede">
           In the Weight, <span class="u-m">g/L</span>
           <span class="u-i">L/lb</span>
-          {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest. On a phone
-          the table scrolls sideways and the model column stays put.
+          {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest.
+        </p>
+        <p class="lede" id="tableNote">
+          On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
-        <section class="table-scroll" tabindex="0" aria-label="Comparison table, scrolls sideways">
+        <section class="table-scroll" tabindex="0" aria-label="Comparison table" aria-describedby="tableNote">
           <ComparisonTable models={models} priced={currency !== null} />
         </section>
       </section>

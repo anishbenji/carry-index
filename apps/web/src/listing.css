@@ -326,8 +326,16 @@ tbody tr[hidden] {
 .chart {
   display: block;
   width: 100%;
-  min-width: 640px;
+  /* The viewBox's width (CHART_SIZE), so the chart's text is never drawn under its stated size: a narrower screen
+     scrolls it. */
+  min-width: 860px;
   height: auto;
+}
+/* On paper there is no scrolling: the chart fits the page width instead. */
+@media print {
+  .chart {
+    min-width: 0;
+  }
 }
 .chart .grid {
   stroke: var(--line-faint);
@@ -1111,6 +1119,76 @@ ul.refs {
   .fabric-grid,
   .card-info .specs {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+/* The comparison table on a phone: a narrow model column with the maker alone, tighter cells, so the weight shows
+   beside it, and a box no taller than the screen that scrolls both ways under a header row that stays put. Screen
+   only: print gets the whole table. */
+@media screen and (max-width: 699.98px) {
+  .table-scroll {
+    max-height: max(75svh, 14rem);
+    overflow: auto;
+  }
+  /* A link focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). The margin sits on the link, not as
+     scroll padding on the box, which WebKit before Safari 27 ignores when it scrolls focus into view. */
+  .table-scroll tbody a {
+    scroll-margin-top: 3.5rem;
+  }
+  .table-scroll table {
+    min-width: 44rem;
+  }
+  .table-scroll :is(th, td) {
+    padding-inline: 0.375rem;
+  }
+  .table-scroll .sticky {
+    width: 7.5rem;
+    min-width: 7rem;
+    max-width: 9.5rem;
+  }
+  /* The fabric's name wraps; the room goes to the column of sentences. */
+  .table-scroll th[data-sort-key="fabric"] {
+    width: 4rem;
+  }
+  .table-scroll th[data-sort-key="opening"] {
+    width: 14rem;
+  }
+  .table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--sheet);
+    letter-spacing: 0.02em;
+    /* A collapsed border stays behind when its cell sticks; a shadow comes with it. */
+    box-shadow: 0 1.5px var(--edge);
+  }
+  .table-scroll thead .sticky {
+    z-index: 2;
+  }
+  .table-scroll tbody .sticky {
+    overflow-wrap: anywhere;
+  }
+  .sub-more {
+    display: none;
+  }
+}
+@media screen and (max-width: 399.98px) {
+  .table-scroll table {
+    min-width: 39rem;
+    font-size: 0.78125rem;
+  }
+  .table-scroll :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+  .table-scroll .sticky {
+    width: 5.25rem;
+    min-width: 5rem;
+  }
+  .table-scroll th[data-sort-key="fabric"] {
+    width: 3.5rem;
+  }
+  .table-scroll thead th {
+    font-size: 0.625rem;
+    letter-spacing: 0;
   }
 }
 [data-unit] {

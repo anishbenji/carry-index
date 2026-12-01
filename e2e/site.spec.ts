@@ -380,6 +380,166 @@ test("no page scrolls sideways at 320 px wide with the text size at 200% (N12)",
   }
 });
 
+test("on a phone the weight column shows beside the model column, and the header row stays in view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  const table = page.locator(".table-scroll");
+  await table.scrollIntoViewIfNeeded();
+  /** The header cells' edges, against the scroll box's, and whether each is what is painted at its own middle. */
+  const header = () =>
+    table.evaluate((box) => {
+      const frame = box.getBoundingClientRect();
+      const cell = (key: string) => {
+        const el = box.querySelector(`thead th[data-sort-key="${key}"]`);
+        if (!el) throw new Error(`no ${key} column`);
+        const r = el.getBoundingClientRect();
+        const painted = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return {
+          left: r.left - frame.left,
+          right: r.right - frame.left,
+          top: r.top - frame.top,
+          onTop: el.contains(painted),
+        };
+      };
+      return {
+        width: box.clientWidth,
+        height: box.clientHeight,
+        scrolled: box.scrollTop,
+        name: cell("name"),
+        weight: cell("weight"),
+      };
+    });
+  // Centre the scroll box in the viewport so a subpixel border offset at y = 0 cannot clip the header's top edge.
+  await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
+  const before = await header();
+  expect(before.scrolled).toBe(0);
+  expect(before.weight.left).toBeGreaterThanOrEqual(before.name.right - 1);
+  expect(before.weight.right).toBeLessThanOrEqual(before.width);
+  await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
+  // The box is shorter than the screen, so its rows scroll under the header.
+  expect(before.height).toBeLessThan(740);
+  await table.evaluate((box) => {
+    box.scrollTop = 500;
+  });
+  const after = await header();
+  expect(after.scrolled).toBe(500);
+  for (const cell of [after.name, after.weight]) {
+    expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
+    expect(cell.onTop).toBe(true);
+  }
+  await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
+  const note =
+    "On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.";
+  await expect(page.locator("#table").getByText(note)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Comparison table", exact: true })).toHaveAccessibleDescription(note);
+
+  // Once a key press loads the sort script, each header cell holds a button and grows: check the same again.
+  await table.evaluate((box) => {
+    box.scrollTop = 0;
+  });
+  await table.focus();
+  await page.keyboard.press("Tab");
+  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  const sorted = await header();
+  expect(sorted.weight.left).toBeGreaterThanOrEqual(sorted.name.right - 1);
+  expect(sorted.weight.right).toBeLessThanOrEqual(sorted.width);
+  await table.evaluate((box) => {
+    box.scrollTop = 500;
+  });
+  const sortedAfter = await header();
+  for (const cell of [sortedAfter.name, sortedAfter.weight]) {
+    expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
+    expect(cell.onTop).toBe(true);
+  }
+
+  // At 320 px Weight still fits beside Model after sort buttons load; short enlarged viewports keep rows visible.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await table.evaluate((b) => b.scrollTo(0, 0));
+  const narrow = await header();
+  expect(narrow.weight.left).toBeGreaterThanOrEqual(narrow.name.right - 1);
+  expect(narrow.weight.right).toBeLessThanOrEqual(narrow.width);
+  await page.setViewportSize({ width: 375, height: 130 });
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  const [boxH, headH, rootFont] = await table.evaluate((b) => [
+    b.clientHeight,
+    b.querySelector("thead")?.getBoundingClientRect().height ?? 0,
+    getComputedStyle(document.documentElement).fontSize,
+  ]);
+  expect(rootFont).toBe("32px");
+  expect(boxH).toBeGreaterThan(headH * 2);
+});
+
+test("on a phone the model column keeps the maker alone, and a wider screen shows the rest of that line", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  // A row with something to leave out: a country of origin or a build count.
+  const sub = page.locator('.table-scroll tbody tr[data-maker="Db Journey"] .sub').first();
+  const more = sub.locator(".sub-more");
+  await expect(more).toHaveText(/\S/);
+  await expect(sub).toBeVisible();
+  await expect(more).toBeHidden();
+  await page.setViewportSize({ width: 700, height: 740 });
+  await expect(more).toBeVisible();
+});
+
+test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  const table = page.locator(".table-scroll");
+  await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
+  // A key press loads the sort script first: the header is at its tallest with the buttons in it.
+  await table.focus();
+  await page.keyboard.press("Tab");
+  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  /** Whether the third row's model link is what is painted at the middle of each of its lines (it may wrap). */
+  const linkState = () =>
+    table.evaluate((box) => {
+      const link = box.querySelectorAll("tbody th > a")[2] as HTMLAnchorElement;
+      const uncovered = [...link.getClientRects()].every((r) =>
+        link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+      );
+      return { focused: document.activeElement === link, uncovered };
+    });
+  // Focus the control before that link without scrolling, then put the link just under the header's top edge.
+  await table.evaluate((box) => {
+    const link = box.querySelectorAll("tbody th > a")[2] as HTMLAnchorElement;
+    const controls = [...box.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.checkVisibility());
+    controls[controls.indexOf(link) - 1]?.focus({ preventScroll: true });
+    box.scrollTop += link.getBoundingClientRect().top - box.getBoundingClientRect().top - 4;
+  });
+  expect(await linkState()).toEqual({ focused: false, uncovered: false });
+  await page.keyboard.press("Tab");
+  expect(await linkState()).toEqual({ focused: true, uncovered: true });
+});
+
+test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(LISTING);
+  // The size as drawn: the stated size times the scale from the viewBox to the screen.
+  const sizes = await page.locator("svg.chart text").evaluateAll((texts) =>
+    texts
+      .filter((el) => el.checkVisibility())
+      .map((el) => {
+        const svg = el.closest("svg") as SVGSVGElement;
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        return Number.parseFloat(getComputedStyle(el).fontSize) * scale;
+      }),
+  );
+  expect(sizes.length).toBeGreaterThan(0);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
+  const note = "On a narrow screen the chart scrolls sideways.";
+  await expect(page.locator("#map").getByText(note)).toBeVisible();
+  const region = page.getByRole("region", { name: "Weight against volume chart", exact: true });
+  await expect(region).toBeVisible();
+  await expect(region).toHaveAccessibleDescription(note);
+  const wrap = await page.locator(".chart-wrap").evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
+  expect(wrap.scroll).toBeGreaterThan(wrap.width);
+});
+
 test("each card keeps its labels with their values at phone widths (G1)", async ({ page }) => {
   for (const width of [360, 400]) {
     await page.setViewportSize({ width, height: 800 });
@@ -534,4 +694,12 @@ test("Shift+Tab back through a scrolling site nav never hides the focused link u
       expect(seen, `${path}: link ${i}: ${at}`).toEqual({ link: await links.nth(i).textContent(), covered: false });
     }
   }
+});
+
+test("printed, the chart fits the page instead of keeping its screen minimum width", async ({ page }) => {
+  await page.goto(LISTING);
+  await page.emulateMedia({ media: "print" });
+  expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("0px");
+  await page.emulateMedia({ media: "screen" });
+  expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("860px");
 });
