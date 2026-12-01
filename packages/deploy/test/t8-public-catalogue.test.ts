@@ -19,7 +19,7 @@ const SNAPSHOT = JSON.parse(
 const module = { publicCatalogueSchema };
 
 const archived = "https://web.archive.org/web/20261201093000/https://reviews.example.com/a";
-const source = { name: "Example Reviews", title: "Example review", url: "https://reviews.example/a", archived };
+const source = { name: "Example Reviews", title: "Example review", url: "https://reviews.example.com/a", archived };
 const claim = {
   text: "Light for its size.",
   buildNote: "Also from the nylon build",
@@ -32,7 +32,7 @@ const build = {
   weightGrams: 812,
   capacityLitres: 30,
   fabric: "uhmwpe",
-  productUrl: "https://maker.example/p",
+  productUrl: "https://maker.example.com/p",
   listPrice: { amount: 249.99, currency: "USD" },
   dimensionsMm: { height: 457, width: 279, depth: 127 },
   fabricAsNamed: "TEST 400A",
@@ -40,11 +40,11 @@ const build = {
   opening: "Front-loading",
   laptopInches: 15.5,
   madeIn: { country: "Testland", source, checked: "2026-11-17" },
-  weightSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
-  priceSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
-  dimensionsSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
-  openingSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
-  laptopSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
+  weightSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
+  priceSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
+  dimensionsSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
+  openingSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
+  laptopSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
   converted: { weight: false, dimensions: true },
   gramsPerLitre: 27.1,
   rank: {
