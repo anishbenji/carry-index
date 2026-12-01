@@ -256,6 +256,93 @@ describe("publicCatalogueSchema", () => {
     }
   });
 
+  describe("a model's collaborator, named as a maker (F-8)", () => {
+    it("accepts a model with a collaborating maker, and one without", () => {
+      const withCollab = withModel({ collab: "Partner Maker" });
+      expect(parse(withCollab).success).toBe(true);
+      expect(publicCatalogueSchema.parse(withCollab).models[0]?.collab).toBe("Partner Maker");
+      expect(parse(sample).success).toBe(true);
+    });
+
+    it.each([
+      ["an empty name", ""],
+      ["a name that is not text", 7],
+      ["a null in place of leaving it out", null],
+    ])("rejects %s", (_name, collab) => {
+      expect(parse(withModel({ collab })).success).toBe(false);
+    });
+  });
+
+  describe("an archived copy of a source (F-8)", () => {
+    const archived = "https://web.archive.org/web/20261201093000/https://www.example.com/products/pack-30l-light";
+    const page = "https://www.example.com/products/pack-30l-light";
+    const sourced = { ...source, url: page, archived };
+    const checked = { name: "Example Maker", url: page, checked: "2026-11-13", archived };
+    const everywhere = (copy: unknown) => {
+      const claimed = { ...claim, sources: [{ ...sourced, archived: copy, version: null }] };
+      const one = { ...checked, archived: copy };
+      return {
+        ...sample,
+        models: [
+          {
+            ...model,
+            claims: { for: [claimed], against: [], notes: [] },
+            makerSays: [{ text: "Stands up on its own.", sources: [{ ...sourced, archived: copy }] }],
+            builds: [
+              {
+                ...build,
+                madeIn: { country: "Testland", source: { ...sourced, archived: copy } },
+                weightSource: one,
+                priceSource: one,
+                dimensionsSource: one,
+                openingSource: one,
+                laptopSource: one,
+              },
+            ],
+          },
+        ],
+        references: {
+          ...sample.references,
+          reviews: [{ ...sourced, archived: copy, kind: "maker-page" }],
+          launchCoverage: [{ ...sourced, archived: copy, kind: "launch-coverage" }],
+        },
+      };
+    };
+
+    it("accepts a Wayback Machine copy on every kind of source, and a source without one", () => {
+      const result = parse(everywhere(archived));
+      expect(result.success).toBe(true);
+      expect(result.data?.models[0]?.builds[0]?.weightSource?.archived).toBe(archived);
+      expect(result.data?.references.reviews[0]?.archived).toBe(archived);
+      expect(parse(sample).success).toBe(true);
+    });
+
+    it.each([
+      ["another archive", "https://archive.ph/abcde"],
+      ["the Wayback Machine over http", `http://web.archive.org/web/20261201093000/${page}`],
+      ["a Save Page Now address, not a snapshot", `https://web.archive.org/save/${page}`],
+      ["a timestamp that is not fourteen digits", `https://web.archive.org/web/2026/${page}`],
+      ["a snapshot with no page after it", "https://web.archive.org/web/20261201093000/"],
+      ["a host that only starts like the archive's", `https://web.archive.org.example.com/web/20261201093000/${page}`],
+      ["the archive's host in another case", `https://WEB.archive.org/web/20261201093000/${page}`],
+      ["a snapshot of a page over another scheme", "https://web.archive.org/web/20261201093000/ftp://example.com/x"],
+      ["an empty address", ""],
+      ["a null in place of leaving it out", null],
+    ])("rejects %s, wherever the source is", (_name, copy) => {
+      const all = everywhere(copy);
+      const places: unknown[] = [
+        { ...sample, references: { ...sample.references, reviews: all.references.reviews } },
+        { ...sample, references: { ...sample.references, launchCoverage: all.references.launchCoverage } },
+        withModel({ claims: all.models[0]?.claims }),
+        withModel({ makerSays: all.models[0]?.makerSays }),
+        withBuild({ madeIn: all.models[0]?.builds[0]?.madeIn }),
+        withBuild({ weightSource: all.models[0]?.builds[0]?.weightSource }),
+        withBuild({ priceSource: all.models[0]?.builds[0]?.priceSource }),
+      ];
+      for (const [i, value] of places.entries()) expect(parse(value).success, `place ${i}`).toBe(false);
+    });
+  });
+
   it("infers the types from the schema", () => {
     expectTypeOf<PublicBuild["dimensionsMm"]>().toEqualTypeOf<{
       height: number;

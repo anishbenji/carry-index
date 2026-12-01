@@ -18,7 +18,8 @@ const SNAPSHOT = JSON.parse(
 ) as string[];
 const module = { publicCatalogueSchema };
 
-const source = { name: "Example Reviews", title: "Example review", url: "https://reviews.example/a" };
+const archived = "https://web.archive.org/web/20261201093000/https://reviews.example.com/a";
+const source = { name: "Example Reviews", title: "Example review", url: "https://reviews.example/a", archived };
 const claim = {
   text: "Light for its size.",
   buildNote: "Also from the nylon build",
@@ -39,11 +40,11 @@ const build = {
   opening: "Front-loading",
   laptopInches: 15.5,
   madeIn: { country: "Testland", source, checked: "2026-11-17" },
-  weightSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
-  priceSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
-  dimensionsSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
-  openingSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
-  laptopSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
+  weightSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
+  priceSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
+  dimensionsSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
+  openingSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
+  laptopSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13", archived },
   converted: { weight: false, dimensions: true },
   gramsPerLitre: 27.1,
   rank: {
@@ -65,6 +66,7 @@ const model = {
   slug: "example-pack-30l",
   name: "Example Pack 30L",
   brand: "Example Maker",
+  collab: "Partner Maker",
   buildClass: "ultralight",
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
   claims: { for: [claim], against: [claim], notes: [claim] },
