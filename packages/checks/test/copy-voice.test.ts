@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  COPY_VOICE_RULES,
   findProcessVoice,
   hasProcessVoice,
   readerText,
@@ -14,6 +15,15 @@ const page = (body: string): string =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body><main>${body}</main></body></html>`;
 
 const phrases = (html: string): string[] => findProcessVoice(html).map((f) => f.phrase);
+
+describe("COPY_VOICE_RULES", () => {
+  it("gives each rule a distinct fixed id that a report can print", () => {
+    const ids = COPY_VOICE_RULES.map((rule) => rule.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
+    expect(ids).not.toContain("unread");
+  });
+});
 
 describe("findProcessVoice: research and selection narration in body text fails", () => {
   it.each([
@@ -63,7 +73,11 @@ describe("findProcessVoice: research and selection narration in body text fails"
   it("reports the matched phrase and the sentence it sits in, not the whole paragraph", () => {
     const html = page("<p>Spot clean only. Most were sold out when I checked, at $26 a yard. Prices change.</p>");
     expect(findProcessVoice(html)).toEqual([
-      { phrase: "when I checked", sentence: "Most were sold out when I checked, at $26 a yard." },
+      {
+        rule: "when-i-checked",
+        phrase: "when I checked",
+        sentence: "Most were sold out when I checked, at $26 a yard.",
+      },
     ]);
   });
 
@@ -189,7 +203,14 @@ describe("scanSiteVoice", () => {
     try {
       expect(scanSiteVoice(tree.root)).toEqual({
         pages: 2,
-        findings: [{ file: "fabrics/ultra.html", phrase: "I found no", sentence: "I found no care guidance." }],
+        findings: [
+          {
+            file: "fabrics/ultra.html",
+            rule: "found-none",
+            phrase: "I found no",
+            sentence: "I found no care guidance.",
+          },
+        ],
         unread: [],
       });
     } finally {
@@ -310,7 +331,9 @@ describe("findProcessVoice: text readers meet in attributes and the page descrip
 
   it("reads an attribute without splitting the visible sentence around its element", () => {
     const html = page('<p>I <span title="Technical note">couldn’t</span> find a care page.</p>');
-    expect(findProcessVoice(html)).toEqual([{ phrase: "I couldn't find", sentence: "I couldn't find a care page." }]);
+    expect(findProcessVoice(html)).toEqual([
+      { rule: "could-not-find", phrase: "I couldn't find", sentence: "I couldn't find a care page." },
+    ]);
     expect(readerText(html)).toBe("Example\nI couldn't find a care page.\nTechnical note");
   });
 });
@@ -338,15 +361,15 @@ describe("findProcessVoice: ordinary outbound links are the site's own words", (
 describe("findProcessVoice: one finding per sentence", () => {
   it("reports a sentence with two phrases once, by its first phrase", () => {
     expect(findProcessVoice(page("<p>Clean. My call: I found no data, so left out. Fine.</p>"))).toEqual([
-      { phrase: "My call", sentence: "My call: I found no data, so left out." },
+      { rule: "my-call", phrase: "My call", sentence: "My call: I found no data, so left out." },
     ]);
   });
 
   it("reports each matching sentence of a paragraph, in order", () => {
     expect(findProcessVoice(page("<p>I found no data. Fine. Left out here! And my call?</p>"))).toEqual([
-      { phrase: "I found no", sentence: "I found no data." },
-      { phrase: "Left out", sentence: "Left out here!" },
-      { phrase: "my call", sentence: "And my call?" },
+      { rule: "found-none", phrase: "I found no", sentence: "I found no data." },
+      { rule: "left-out", phrase: "Left out", sentence: "Left out here!" },
+      { rule: "my-call", phrase: "my call", sentence: "And my call?" },
     ]);
   });
 });

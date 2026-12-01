@@ -1,5 +1,7 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { copyVoiceReport, inCi } from "../src/copy-voice-report.ts";
+import { COPY_VOICE_SCAN_FAILED, copyVoiceReport, inCi, runCopyVoice } from "../src/copy-voice-report.ts";
 import { makeTree } from "./helpers.ts";
 
 const page = (body: string): string =>
@@ -48,20 +50,117 @@ describe("copyVoiceReport in CI: counts only, as the log is public (security rev
   });
 });
 
-describe("copyVoiceReport on a local run: the detail needed for the fix", () => {
-  it("prints each finding's file, phrase and sentence, and each unread page", () => {
+describe("copyVoiceReport on a local run: opaque references on the terminal, detail in a private file (security review r5)", () => {
+  /** A fresh folder for the diagnostics file, apart from the site. */
+  const scratch = () => makeTree({});
+
+  it("prints each failing page by an opaque reference and a fixed rule id, never its name, phrase or sentence", () => {
     const tree = failingSite();
+    const temp = scratch();
     try {
-      expect(copyVoiceReport(tree.root, { ci: false })).toEqual({
-        lines: [
-          'FAIL fabrics/private-name.html: "I found no" in: I found no reply from person@example.com about it.',
-          "FAIL broken.html: a built page that could not be read, so it went unchecked",
-          "copy-voice: 3 built page(s) read, 1 finding(s), 1 unread",
-        ],
-        exitCode: 1,
-      });
+      const report = copyVoiceReport(tree.root, { ci: false, tempDir: temp.root });
+      expect(report.exitCode).toBe(1);
+      const printed = report.lines.join("\n");
+      for (const secret of ["person@example.com", "I found no", "reply from", "private-name", "broken", tree.root]) {
+        expect(printed.includes(secret), "a page's name or text reached the terminal").toBe(false);
+      }
+      expect(report.lines.slice(0, 3)).toEqual([
+        expect.stringMatching(/^FAIL #1 [0-9a-f]{8}: copy-voice\/unread$/),
+        expect.stringMatching(/^FAIL #2 [0-9a-f]{8}: copy-voice\/found-none$/),
+        "copy-voice: 3 built page(s) read, 1 finding(s), 1 unread",
+      ]);
+      expect(report.lines[3]).toMatch(
+        /^copy-voice: file names, phrases and sentences for the #references above are in .+ \(private: never paste or upload it\)$/,
+      );
+      expect(report.lines).toHaveLength(4);
     } finally {
       tree.cleanup();
+      temp.cleanup();
+    }
+  });
+
+  it("writes each finding's file, phrase and sentence to an owner-only file outside the site", () => {
+    const tree = failingSite();
+    const temp = scratch();
+    try {
+      copyVoiceReport(tree.root, { ci: false, tempDir: temp.root });
+      const [folder] = readdirSync(temp.root);
+      const file = join(temp.root, folder ?? "", "diagnostics.txt");
+      expect(statSync(file).mode & 0o777).toBe(0o600);
+      const lines = readFileSync(file, "utf8").trimEnd().split("\n");
+      expect(lines[0]).toMatch(/^key [0-9a-f]{64}$/);
+      expect(lines.slice(1)).toEqual([
+        expect.stringMatching(/^#1 [0-9a-f]{8} copy-voice\/unread file="broken.html"$/),
+        expect.stringMatching(
+          /^#2 [0-9a-f]{8} copy-voice\/found-none file="fabrics\/private-name.html" phrase="I found no" sentence="I found no reply from person@example.com about it."$/,
+        ),
+      ]);
+    } finally {
+      tree.cleanup();
+      temp.cleanup();
+    }
+  });
+
+  it("escapes control and format characters in the diagnostics file", () => {
+    const tree = makeTree({ "index.html": page("<p>I found no \u001b[31mred\u009b text\u202e here.</p>") });
+    const temp = scratch();
+    try {
+      copyVoiceReport(tree.root, { ci: false, tempDir: temp.root });
+      const [folder] = readdirSync(temp.root);
+      const text = readFileSync(join(temp.root, folder ?? "", "diagnostics.txt"), "utf8");
+      const raw = [...text].filter((c) => {
+        const code = c.codePointAt(0) ?? 0;
+        return (code < 0x20 && code !== 0x0a) || (code >= 0x7f && code <= 0x9f) || code === 0x202e;
+      });
+      expect(raw.length, "a raw control character was written").toBe(0);
+      expect(text).toContain('sentence="I found no \\u001b[31mred\\u009b text\\u202e here."');
+    } finally {
+      tree.cleanup();
+      temp.cleanup();
+    }
+  });
+
+  it("passes a clean site and writes no diagnostics file", () => {
+    const clean = makeTree({ "index.html": page("<p>Clean.</p>") });
+    const temp = scratch();
+    try {
+      expect(copyVoiceReport(clean.root, { ci: false, tempDir: temp.root })).toEqual({
+        lines: ["copy-voice: 1 built page(s) read, 0 finding(s), 0 unread"],
+        exitCode: 0,
+      });
+      expect(readdirSync(temp.root)).toEqual([]);
+    } finally {
+      clean.cleanup();
+      temp.cleanup();
+    }
+  });
+});
+
+describe("runCopyVoice: the standalone command's boundary (security review r5, P3)", () => {
+  it("prints a fixed message and exits 1 when the scan throws, without the error's path or stack", () => {
+    const temp = makeTree({});
+    const missing = join(temp.root, "private-name", "dist");
+    try {
+      for (const ci of [true, false]) {
+        const printed: string[] = [];
+        const code = runCopyVoice(missing, { ci, tempDir: temp.root }, (line) => printed.push(line));
+        expect(code).toBe(1);
+        expect(printed).toEqual([COPY_VOICE_SCAN_FAILED]);
+        expect(printed.join("\n").includes("private-name"), "the error's path reached the log").toBe(false);
+      }
+    } finally {
+      temp.cleanup();
+    }
+  });
+
+  it("prints the report and returns its exit code when the scan completes", () => {
+    const clean = makeTree({ "index.html": page("<p>Clean.</p>") });
+    try {
+      const printed: string[] = [];
+      expect(runCopyVoice(clean.root, { ci: true }, (line) => printed.push(line))).toBe(0);
+      expect(printed).toEqual(["copy-voice: 1 built page(s) read, 0 with a finding, 0 unread"]);
+    } finally {
+      clean.cleanup();
     }
   });
 });

@@ -6,36 +6,53 @@ import { byCodeUnit, readWalkedFile, walkTree } from "./walk.ts";
  * `copy-voice`: reader copy states what is, never how it was found, chosen or checked (site audit 0.16, AGENTS.md
  * "Reader copy states what is"). Reads the built pages as a reader gets them, so page code, data and fabric notes
  * are all covered. Each pattern is matched case-insensitively after typographic apostrophes and quotes are folded.
- * When a review finds a new phrasing, add it here.
+ * When a review finds a new phrasing, add it here with a new id. An id is fixed once given: a report names the rule by
+ * it, never by the page's words (security review r5).
  */
-export const COPY_VOICE_PATTERNS: readonly RegExp[] = [
-  /\bleft out\b/i,
-  /\bleaving (?:it|them|this) out\b/i,
-  /\b(?:I|we) (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|found|confirm|open|see|locate)\w*/i,
-  /\bthat I could (?:reach|open|find)\b/i,
-  /\bI (?:can'?t|cannot) (?:be sure|tell)\b/i,
-  /\bI found (?:no|nothing|none)\b/i,
-  /\b(?:when|as of when) I checked\b/i,
-  /\bmy (?:search|research)\b/i,
-  /\bnot exhaustive\b/i,
-  /\btreat (?:that|this) as "?not found/i,
-  /\bmy call\b/i,
-  /\bas I get to\b/i,
-  /\bI'll add\b/i,
-  /\bno sign that\b/i,
-  /\b(?:we|I) (?:looked|searched) (?:for|everywhere)\b/i,
-  /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:reviews|reviewers|owners|sources)(?: and owners)? agree/i,
+export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
+  { id: "left-out", pattern: /\bleft out\b/i },
+  { id: "leaving-out", pattern: /\bleaving (?:it|them|this) out\b/i },
+  {
+    id: "could-not-find",
+    pattern:
+      /\b(?:I|we) (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|found|confirm|open|see|locate)\w*/i,
+  },
+  { id: "that-i-could", pattern: /\bthat I could (?:reach|open|find)\b/i },
+  { id: "cannot-be-sure", pattern: /\bI (?:can'?t|cannot) (?:be sure|tell)\b/i },
+  { id: "found-none", pattern: /\bI found (?:no|nothing|none)\b/i },
+  { id: "when-i-checked", pattern: /\b(?:when|as of when) I checked\b/i },
+  { id: "my-search", pattern: /\bmy (?:search|research)\b/i },
+  { id: "not-exhaustive", pattern: /\bnot exhaustive\b/i },
+  { id: "treat-as-not-found", pattern: /\btreat (?:that|this) as "?not found/i },
+  { id: "my-call", pattern: /\bmy call\b/i },
+  { id: "as-i-get-to", pattern: /\bas I get to\b/i },
+  { id: "ill-add", pattern: /\bI'll add\b/i },
+  { id: "no-sign-that", pattern: /\bno sign that\b/i },
+  { id: "looked-for", pattern: /\b(?:we|I) (?:looked|searched) (?:for|everywhere)\b/i },
+  {
+    id: "sources-agree",
+    pattern:
+      /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:reviews|reviewers|owners|sources)(?: and owners)? agree/i,
+  },
   // Voice review r4: a table's selection rationale, agreement claimed for the cited sources, the page's own sourcing.
-  /\bso only\b[^.!?\n]{1,60}\bis shown\b/i,
-  /\b(?:maker opinion|sources?|evidence) cited here (?:is|are) consistent\b/i,
-  /\b(?:the )?(?:numbers|figures|specs) on this page come from\b/i,
+  { id: "only-shown", pattern: /\bso only\b[^.!?\n]{1,60}\bis shown\b/i },
+  { id: "cited-consistent", pattern: /\b(?:maker opinion|sources?|evidence) cited here (?:is|are) consistent\b/i },
+  { id: "page-sources", pattern: /\b(?:the )?(?:numbers|figures|specs) on this page come from\b/i },
   // Gate r4: how the sources were checked ("I opened each one on 23 Oct 2026").
-  /\bI (?:opened|read|visited|checked) (?:each|every|all)\b/i,
+  { id: "opened-each", pattern: /\bI (?:opened|read|visited|checked) (?:each|every|all)\b/i },
   // The house date form is "23 Oct 2026": a full month name marks copy written outside it (May is the same in both).
-  /\b\d{1,2} (?:January|February|March|April|June|July|August|September|October|November|December) \d{4}\b/i,
+  {
+    id: "full-month-date",
+    pattern: /\b\d{1,2} (?:January|February|March|April|June|July|August|September|October|November|December) \d{4}\b/i,
+  },
 ];
 
+/** The rules' patterns, in rule order. */
+export const COPY_VOICE_PATTERNS: readonly RegExp[] = COPY_VOICE_RULES.map((rule) => rule.pattern);
+
 export interface VoiceFinding {
+  /** The id of the rule that matched (`COPY_VOICE_RULES`). */
+  rule: string;
   /** The matched words, as the page shows them (apostrophes and quotes folded). */
   phrase: string;
   /** The sentence the phrase sits in, so the fix is obvious. */
@@ -378,10 +395,10 @@ function voiceOfPage(html: string): { findings: VoiceFinding[]; complete: boolea
   const { text, complete } = readPage(html);
   const findings: VoiceFinding[] = [];
   for (const line of text.split("\n")) {
-    const hits: { at: number; phrase: string }[] = [];
-    for (const pattern of COPY_VOICE_PATTERNS) {
+    const hits: { at: number; rule: string; phrase: string }[] = [];
+    for (const { id, pattern } of COPY_VOICE_RULES) {
       for (const match of line.matchAll(new RegExp(pattern.source, "gi")))
-        hits.push({ at: match.index, phrase: match[0] });
+        hits.push({ at: match.index, rule: id, phrase: match[0] });
     }
     if (hits.length === 0) continue;
     const ends = sentenceEnds(line);
@@ -391,7 +408,7 @@ function voiceOfPage(html: string): { findings: VoiceFinding[]; complete: boolea
       if (seen.has(index)) continue;
       seen.add(index);
       const sentence = line.slice(index === 0 ? 0 : (ends[index - 1] ?? 0), ends[index]).trim();
-      findings.push({ phrase: hit.phrase, sentence });
+      findings.push({ rule: hit.rule, phrase: hit.phrase, sentence });
     }
   }
   return { findings, complete };
