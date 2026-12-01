@@ -391,6 +391,8 @@ describe("T9 check 2: the canary", () => {
     ["40 characters before it", at(`"${"x ".repeat(20)}${alias}"`, "example.org")],
     ["40 characters after it", at(`"${alias}${" x".repeat(20)}"`, "example.org")],
     ["an escaped quote after it", at(`"${alias} \\" x"`, "example.org")],
+    ["an IPv4 address literal after it", at(`"${alias} x"`, "[127.0.0.1]")],
+    ["an IPv6 address literal after it", at(`"${alias} x"`, "[IPv6:2001:db8::1]")],
   ])("T9 the alias in a quoted local part with %s fails the heuristic scan", async (_name, address) => {
     for (const [path, content] of [
       ["about.html", `<!doctype html><h2>Contact</h2><p>${address}</p>`],
@@ -398,6 +400,28 @@ describe("T9 check 2: the canary", () => {
     ] as const) {
       expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
     }
+  });
+
+  test("T9 plain-text quoted-mailbox scans stop at line breaks (66 r8, P3)", async () => {
+    const content = `Reach our "desk"\n${alias}\nFollow "@site.example.org".\n`;
+    expect(await scanBundle(fixtureBuild({ "notes.txt": content }).root)).toEqual([]);
+  });
+
+  test("T9 an alias with an unterminated numeric reference still blanks in markup (66 r8, P3)", async () => {
+    for (const encoded of [alias.replace("@", "&#64"), alias.replace("@", "&#x40")]) {
+      const content = `<!doctype html><title>About</title><h2>Contact</h2><p>${encoded}</p>`;
+      expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
+    }
+  });
+
+  test.each([
+    ["a hidden block tag", `<!doctype html>owner.<div hidden></div>${alias}`],
+    ["a block tag with inline style", `<!doctype html>owner.<div style="display:inline"></div>${alias}`],
+    ["a block tag with a class attribute", `<!doctype html>owner.<p class="inline">${alias}</p>`],
+  ])("T9 an attributed block tag (%s) is never treated as a boundary (66 r8, P2)", async (_name, content) => {
+    expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([
+      { path: "about.html", rule: "email" },
+    ]);
   });
 
   test.each([

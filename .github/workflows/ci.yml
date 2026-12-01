@@ -341,7 +341,7 @@ jobs:
           # file too.
           alias="hello@carryjournal.com"
           continued='hello@carryjournal\.com([A-Za-z0-9-]|[^[:cntrl:][:print:]]|\.([A-Za-z0-9]|[^[:cntrl:][:print:]])|@|"@)'
-          quoted='"(\\"|[^"]){0,40}hello@carryjournal\.com(\\"|[^"]){0,40}"@([A-Za-z0-9]|[^[:cntrl:][:print:]])([A-Za-z0-9-]|[^[:cntrl:][:print:]])*\.([A-Za-z0-9]|[^[:cntrl:][:print:]])'
+          quoted='"(\\"|[^"]){0,40}hello@carryjournal\.com(\\"|[^"]){0,40}"@(\[[^]]+\]|([A-Za-z0-9]|[^[:cntrl:][:print:]])([A-Za-z0-9-]|[^[:cntrl:][:print:]])*\.([A-Za-z0-9]|[^[:cntrl:][:print:]]))'
           # The addresses in standard input that are not allowed, one per line, each after a colon.
           addresses() {
             { LC_ALL=C grep -aoiE -e "$pattern" -e "$continued" -e "$quoted" || test $? = 1; } | LC_ALL=C sed 's/^/:/' |

@@ -469,9 +469,9 @@ function withoutStandaloneAlias(markup: string, svg: boolean): string {
 }
 
 /**
- * The alias as markup may write it: each character as itself or as a character reference with its `;` (`&#64;`,
- * `&#x40;`, `&commat;`), all of which a browser shows as the same alias (site audit 66 r6). Blanking only the plain
- * spelling left an encoded alias to be joined to a heading before it.
+ * The alias as markup may write it: each character as itself or as a character reference (`&#64;`, `&#64`, `&#x40;`,
+ * `&commat;`), all of which a browser shows as the same alias (site audit 66 r6 and r8). Numeric references without a
+ * trailing semicolon match only when not followed by another digit of the same radix, matching `decodeEntities`.
  */
 const ALIAS_IN_MARKUP = new RegExp(
   [...PUBLIC_CONTACT_ALIAS]
@@ -481,7 +481,7 @@ const ALIAS_IN_MARKUP = new RegExp(
       const names = Object.entries(NAMED_REFERENCES)
         .filter(([, value]) => value === c)
         .map(([name]) => `&${name};`);
-      return `(?:${[c === "." ? "\\." : c, `&#0*${code};`, `&#[xX]0*${hex};`, ...names].join("|")})`;
+      return `(?:${[c === "." ? "\\." : c, `&#0*${code}(?:;|(?![0-9]))`, `&#[xX]0*${hex}(?:;|(?![0-9A-Fa-f]))`, ...names].join("|")})`;
     })
     .join(""),
   "g",
@@ -508,18 +508,18 @@ type Shown = (i: number) => string | null | undefined;
  * as a possible closing one. Copy that names the alias and then quotes a handle with no domain (`"@handle"`) is not
  * one. Looks at most about twice `QUOTED_SPAN` characters and one domain label: linear in the file.
  */
-function inQuotedLocalPart(shown: Shown, start: number, end: number): boolean {
+function inQuotedLocalPart(shown: Shown, start: number, end: number, stopAtNewline = false): boolean {
   let opened = false;
   for (let i = start - 1; i >= start - 1 - QUOTED_SPAN && !opened; i--) {
     const c = shown(i);
-    if (c === undefined) return false;
+    if (c === undefined || (stopAtNewline && (c === "\n" || c === "\r"))) return false;
     opened = c === null || c === '"';
   }
   if (!opened) return false;
   let units = 0;
   for (let i = end; ; i++) {
     const c = shown(i);
-    if (c === undefined) return false;
+    if (c === undefined || (stopAtNewline && (c === "\n" || c === "\r"))) return false;
     if (c === null || c === '"') {
       if (atDomain(shown, i + 1)) return true;
       if (c === '"') {
@@ -533,15 +533,27 @@ function inQuotedLocalPart(shown: Shown, start: number, end: number): boolean {
 }
 
 /**
- * Whether an `@` and a domain start at `i`: a label's first character (`LABEL_START`), more of it (`DOMAIN_CHAR`), a
- * `.` and the next label's first character. A character that may be any (`null`) is taken as whatever fails closed.
+ * Whether an `@` and a domain or SMTP address literal start at `i`: either a bracketed literal (`@[127.0.0.1]`,
+ * `@[IPv6:…]`) or a label's first character (`LABEL_START`), more of it (`DOMAIN_CHAR`), a `.` and the next label's
+ * first character. A character that may be any (`null`) is taken as whatever fails closed.
  */
 function atDomain(shown: Shown, i: number): boolean {
   const at = shown(i);
   if (at !== "@" && at !== null) return false;
   let c = shown(i + 1);
   if (c === null) return true;
-  if (c === undefined || !LABEL_START.test(c)) return false;
+  if (c === undefined) return false;
+  if (c === "[") {
+    let len = 0;
+    for (let j = i + 2; len <= 64; j++, len++) {
+      const ch = shown(j);
+      if (ch === null) return true;
+      if (ch === undefined || ch === "\n" || ch === "\r") return false;
+      if (ch === "]") return len > 0;
+    }
+    return false;
+  }
+  if (!LABEL_START.test(c)) return false;
   let j = i + 2;
   for (c = shown(j); c !== undefined && c !== null && DOMAIN_CHAR.test(c); c = shown(++j));
   if (c === null) return true;
@@ -669,7 +681,9 @@ function tagSpans(markup: string, svg: boolean): { byEnd: Map<number, TagSpan>; 
     // Where foreign content ends is not worked out (a `/>` or `</svg>` can mislead a scan this simple): from the first
     // `<svg` or `<math` start tag on, no element is a boundary.
     if (second !== "/" && FOREIGN_ELEMENTS.has(name)) foreign = true;
-    const counted = !svg && !foreign;
+    const tagBody = markup.slice(open + 1, close);
+    const bare = /^\/?[A-Za-z][A-Za-z0-9]*\s*\/?$/.test(tagBody);
+    const counted = !svg && !foreign && bare;
     const before = counted && (second === "/" ? name === "br" : BLOCK_START.has(name));
     add(open, close + 1, before, before || (counted && second === "/" && name === "p"), HIDDEN_CONTENT.has(name));
     from = close + 1;
@@ -743,7 +757,7 @@ function isStandaloneAlias(text: string, match: string, index: number): boolean 
   STANDALONE_ALIAS.lastIndex = index;
   if (!STANDALONE_ALIAS.test(text)) return false;
   const shown: Shown = (i) => (i >= 0 && i < text.length ? text.charAt(i) : undefined);
-  return !inQuotedLocalPart(shown, index, index + match.length);
+  return !inQuotedLocalPart(shown, index, index + match.length, true);
 }
 
 function hasEmail(text: string): boolean {

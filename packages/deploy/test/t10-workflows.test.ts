@@ -759,7 +759,7 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     // gate's inQuotedLocalPart reads one (site audit 66 r7).
     const span = `(\\\\"|[^"]){0,${QUOTED_SPAN}}`;
     expect(run.match(/^\s*quoted='([^']*)'$/m)?.[1]).toBe(
-      `"${span}${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}${span}"@([A-Za-z0-9]|${HIGH_BYTE})([A-Za-z0-9-]|${HIGH_BYTE})*\\.([A-Za-z0-9]|${HIGH_BYTE})`,
+      `"${span}${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}${span}"@(\\[[^]]+\\]|([A-Za-z0-9]|${HIGH_BYTE})([A-Za-z0-9-]|${HIGH_BYTE})*\\.([A-Za-z0-9]|${HIGH_BYTE}))`,
     );
     expect(QUOTED_SPAN).toBe(40);
     expect(PUBLIC_CONTACT_ALIAS).toBe(alias);
@@ -832,6 +832,8 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     ["40 characters before it in a quoted local part", at(`"${"x ".repeat(20)}${alias}"`, "example.org")],
     ["40 characters after it in a quoted local part", at(`"${alias}${" x".repeat(20)}"`, "example.org")],
     ["an escaped quote after it in a quoted local part", at(`"${alias} \\" x"`, "example.org")],
+    ["an IPv4 address literal after a quoted local part", at(`"${alias} x"`, "[127.0.0.1]")],
+    ["an IPv6 address literal after a quoted local part", at(`"${alias} x"`, "[IPv6:2001:db8::1]")],
   ])("fails on the alias with %s", (_shape, address) => {
     const text = `write to ${address}\n`;
     const { status, output } = runIn({ "readme.txt": text });
