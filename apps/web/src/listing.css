@@ -1126,7 +1126,7 @@ ul.refs {
    only: print gets the whole table. */
 @media screen and (max-width: 699.98px) {
   .table-scroll {
-    max-height: 75svh;
+    max-height: max(75svh, 14rem);
     overflow: auto;
   }
   /* A link focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). The margin sits on the link, not as
@@ -1169,6 +1169,26 @@ ul.refs {
   }
   .sub-more {
     display: none;
+  }
+}
+@media screen and (max-width: 399.98px) {
+  .table-scroll table {
+    min-width: 39rem;
+    font-size: 0.78125rem;
+  }
+  .table-scroll :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+  .table-scroll .sticky {
+    width: 5.25rem;
+    min-width: 5rem;
+  }
+  .table-scroll th[data-sort-key="fabric"] {
+    width: 3.5rem;
+  }
+  .table-scroll thead th {
+    font-size: 0.625rem;
+    letter-spacing: 0;
   }
 }
 [data-unit] {

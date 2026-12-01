@@ -452,6 +452,22 @@ test("on a phone the weight column shows beside the model column, and the header
     expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
     expect(cell.onTop).toBe(true);
   }
+
+  // At 320 px Weight still fits beside Model after sort buttons load; short enlarged viewports keep rows visible.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await table.evaluate((b) => b.scrollTo(0, 0));
+  const narrow = await header();
+  expect(narrow.weight.left).toBeGreaterThanOrEqual(narrow.name.right - 1);
+  expect(narrow.weight.right).toBeLessThanOrEqual(narrow.width);
+  await page.setViewportSize({ width: 375, height: 130 });
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  const [boxH, headH, rootFont] = await table.evaluate((b) => [
+    b.clientHeight,
+    b.querySelector("thead")?.getBoundingClientRect().height ?? 0,
+    getComputedStyle(document.documentElement).fontSize,
+  ]);
+  expect(rootFont).toBe("32px");
+  expect(boxH).toBeGreaterThan(headH * 2);
 });
 
 test("on a phone the model column keeps the maker alone, and a wider screen shows the rest of that line", async ({
