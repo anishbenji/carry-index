@@ -200,7 +200,8 @@ fabric family notes) is in `src/pages.tsx`.
   plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--a-i`,
   worked out at build time (`chartSlotCss`) and appended to the listing stylesheet, because the Content Security
   Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
-  rate over 520 ms (ease-in-out), fades its outgoing label over the first half and the incoming one over the second,
+  rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
+  switch, which changes only `opacity`, does not animate the lines), fades its outgoing label over the first half and the incoming one over the second,
   and crossfades the weight ticks and axis label over 0.45 s, as v29 does, with no script; under
   `prefers-reduced-motion: reduce` the switch is instant, and a page loaded in imperial draws in place (a transition
   never runs on the first style). The reference values follow one rule: every reference value a reader sees on a

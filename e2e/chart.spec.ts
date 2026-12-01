@@ -264,7 +264,8 @@ const slotLines = (page: Page) =>
         near: { x: near.x, y: near.y },
         far: { x: far.x, y: far.y },
         drawn: (Math.atan2(far.y - origin.y, far.x - origin.x) * 180) / Math.PI,
-        opacity: Number(getComputedStyle(line).opacity),
+        // As painted: the theme's opacity times the unit fade's stroke-opacity.
+        opacity: Number(getComputedStyle(line).opacity) * Number(getComputedStyle(line).strokeOpacity),
       };
     });
   });
