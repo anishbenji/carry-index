@@ -165,7 +165,7 @@ function blockInlines(block: Block): Inline[][] {
     case "list":
       return block.items;
     case "table":
-      return [...block.head, ...block.rows.flat()];
+      return [...block.head, ...(block.groups?.map((group) => group.content) ?? []), ...block.rows.flat()];
     case "figures":
       return [];
     default:
@@ -260,6 +260,9 @@ function rebaseBlock(block: Block, base: string): Block {
         ...block,
         head: block.head.map((cell) => rebase(cell, base)),
         rows: block.rows.map((row) => row.map((cell) => rebase(cell, base))),
+        ...(block.groups
+          ? { groups: block.groups.map((group) => ({ ...group, content: rebase(group.content, base) })) }
+          : {}),
       };
     case "figures":
       return block;

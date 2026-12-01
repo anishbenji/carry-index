@@ -364,6 +364,7 @@ function SortHead(props: {
   sortKey?: string | undefined;
   sorted?: boolean;
   label?: string;
+  imperialLabel?: string;
   inverse?: boolean;
   sticky?: boolean;
   content: () => JSX.Element;
@@ -375,6 +376,7 @@ function SortHead(props: {
       data-sort-key={props.sortKey}
       aria-sort={props.sorted ? "ascending" : undefined}
       data-sort-label={props.label}
+      data-sort-imperial-label={props.imperialLabel}
       data-sort-imperial={props.inverse ? "inverse" : undefined}
     >
       <Show when={props.sortKey} fallback={props.content()}>
@@ -413,7 +415,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
           <SortHead sortKey="weight" sorted content={() => "Weight"} />
           <SortHead
             sortKey="gpl"
-            label="weight per volume"
+            label="Grams per litre"
+            imperialLabel="Litres per pound"
             inverse
             content={() => (
               <>
@@ -450,15 +453,19 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                     {(made) => (
                       <>
                         {" "}
-                        · made in {made().country} · per{" "}
-                        <ExtLink href={made().source.url} name={`${made().source.name}: where the ${b.name} is made`}>
+                        · made in {made().country} (
+                        <ExtLink
+                          href={made().source.url}
+                          name={`${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`}
+                        >
                           {made().source.name}
                         </ExtLink>
+                        , {formatDate(made().checked)})
                       </>
                     )}
                   </Show>
                   {row.model.builds.length > 1
-                    ? ` · ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} builds`
+                    ? ` · version ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} in this comparison`
                     : ""}
                 </td>
                 <td data-sort-value={CLASS_NAMES[row.model.buildClass]}>{CLASS_NAMES[row.model.buildClass]}</td>

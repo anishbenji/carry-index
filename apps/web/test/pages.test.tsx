@@ -334,7 +334,7 @@ describe("ListingPage", () => {
       expect(rows.map((tr) => [...tr.children].map(text))).toEqual([
         [
           "Example Pack 30L Light",
-          "Example Maker · made in Testland · per Example Shop · 2 of 2 builds",
+          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 2 of 2 in this comparison",
           "Ultralight",
           "ULTRA 200X",
           "30 L",
@@ -359,7 +359,7 @@ describe("ListingPage", () => {
         ],
         [
           "Example Pack 30L Heavy",
-          "Example Maker · made in Testland · per Example Shop · 1 of 2 builds",
+          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 1 of 2 in this comparison",
           "Ultralight",
           "ULTRA 400X",
           "30 L",

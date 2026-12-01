@@ -114,7 +114,7 @@ Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStre
 
 The laminates' 13.8 bar is far beyond anything rain does. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar, which is where DCF's 2 bar sits [^42]. Coated nylon's 1,000 mm (about 0.1 bar) is below the 2 psi, about 1,400 mm, that Kwon and Nam give as the bottom of the rain-resistant range, and far below what sitting in a puddle applies [^42]. In practice these numbers matter less than the bag around them, because zips and seams leak first (see the [tests section](/fabrics#tests)).
 
-## The full table {#master}
+## Fabric test figures by family {#master}
 
 One representative style per family, each number with its test. Use the family pages for the full ranges.
 

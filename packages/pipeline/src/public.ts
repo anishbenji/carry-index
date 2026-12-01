@@ -527,7 +527,8 @@ function buildOf(
     }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
     laptopInches: laptop ? (variant.laptop?.max_in ?? null) : null,
-    madeIn: variant.made_in && made ? { country: variant.made_in, source: publicRef(made.ref) } : null,
+    madeIn:
+      variant.made_in && made ? { country: variant.made_in, source: publicRef(made.ref), checked: made.date } : null,
     weightSource: checked(weight),
     priceSource: checked(priced),
     dimensionsSource: checked(measured),

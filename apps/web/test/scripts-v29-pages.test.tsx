@@ -90,7 +90,7 @@ describe("the listing island on the v29 listing", () => {
     button?.click();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
     // The table's own status line says it, not the filter bar's (A-9).
-    expect(root.querySelector("[data-table-status]")?.textContent).toBe("Sorted by weight per volume, ascending.");
+    expect(root.querySelector("[data-table-status]")?.textContent).toBe("Grams per litre, lowest first.");
   });
 });
 

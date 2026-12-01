@@ -44,7 +44,7 @@ Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 
-## The numbers {#numbers}
+## ULTRA weight, tear and abrasion {#numbers}
 
 > **How these were tested** Challenge publishes no ULTRA data sheet, only undated product pages at challenge-outdoor.com. Watch for the hyphen: the unhyphenated domain now leads to a domain-sale page [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
 

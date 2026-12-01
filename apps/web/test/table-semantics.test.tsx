@@ -20,7 +20,8 @@ const css = (name: string) => readFileSync(resolve(process.cwd(), "src", name), 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 
 /** The shared sheet's selector for an outbound link, which it marks "↗". */
-const EXTERNAL = 'a[href^="https:"]:not([href^="https://carryjournal.com"])';
+const EXTERNAL =
+  'a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https://carryjournal.com/" i]):not([href^="https://carryjournal.com?" i]):not([href^="https://carryjournal.com#" i])';
 
 /** A column header's words: a sortable one says them twice, in its button and as plain text for a page without scripts. */
 const headText = (th: Element) => text(th.querySelector(".sort-txt") ?? th);
@@ -92,10 +93,13 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     ]);
     for (const tr of rows) expect(tr.querySelectorAll('th[scope="row"] a')).toHaveLength(1);
     expect(rows.map((tr) => text(tr.children[1]))).toEqual([
-      "Example Maker · made in Testland · per Example Shop · 2 of 2 builds",
+      "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 2 of 2 in this comparison",
       "Second Maker",
-      "Example Maker · made in Testland · per Example Shop · 1 of 2 builds",
+      "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 1 of 2 in this comparison",
     ]);
+    expect(rows[0]?.children[1]?.querySelector("a")?.getAttribute("aria-label")).toBe(
+      "Example Shop: where the Example Pack 30L Light is made, checked 17 Nov 2026",
+    );
   });
 
   it("adds a sortable Class column, so the table carries the chart's build class too", () => {
@@ -187,7 +191,7 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
 });
 
 describe("the build switch's status line (A-8)", () => {
-  it("says the chosen build's price and weight, in the units shown", () => {
+  it("says the chosen version's weight and list price in the units shown, omitting price when unavailable", () => {
     const { root, doc } = listing();
     initControls(doc, { storage: null, session: null });
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
@@ -195,7 +199,12 @@ describe("the build switch's status line (A-8)", () => {
     radio.checked = true;
     radio.dispatchEvent(new Event("change", { bubbles: true }));
     expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe(
-      "Example Pack 30L Heavy: $249, 1 234 g.",
+      "Example Pack 30L Heavy weighs 1 234 g. List price $249.",
+    );
+    root.querySelector('#bag-example-pack-30l .buy[data-bp="2"] .price')?.remove();
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe(
+      "Example Pack 30L Heavy weighs 1 234 g.",
     );
   });
 });
@@ -336,12 +345,12 @@ describe("Markdown tables (A-6, A-7, A-16, A-18)", () => {
     expect(root.querySelectorAll("tbody td")).toHaveLength(8);
   });
 
-  it("gives every caption on a page its own id", () => {
-    const blocks = parseMarkdown(`${source}\n\n## Tear\n\n| a | b |\n| --- | --- |\n| x | 1 |`);
+  it("gives every caption on a page its own id outside the authored heading-id namespace", () => {
+    const blocks = parseMarkdown(`${source}\n\n## Tear {#tcap-1}\n\n| a | b |\n| --- | --- |\n| x | 1 |`);
     const { root } = mount(() => <Markdown blocks={blocks} />);
     const ids = [...root.querySelectorAll("caption")].map((c) => c.id);
-    expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
+    expect(ids).toEqual(["tcap_1", "tcap_2"]);
+    expect(root.querySelector("h2#tcap-1")?.id).toBe("tcap-1");
     expect([...root.querySelectorAll("caption")].map(text)).toEqual(["Weight", "Tear"]);
   });
 
@@ -352,19 +361,25 @@ describe("Markdown tables (A-6, A-7, A-16, A-18)", () => {
     expect(() => mount(() => <Markdown blocks={twice} />)).toThrow(/heading/);
   });
 
-  it("leaves outbound links to the shared sheet's mark, and the site's own links unmarked", () => {
-    const blocks = parseMarkdown(`${source}\n\nSee [this page](https://carryjournal.com/fabrics/ultra).`);
+  it("leaves outbound links to the shared sheet's mark, matching exact origin case-insensitively", () => {
+    const blocks = parseMarkdown(
+      `${source}\n\nSee [this page](https://carryjournal.com/fabrics/ultra), [home](https://carryjournal.com), [mixed case](https://CarryJournal.com/fabrics) and [lookalike](https://carryjournal.com.example.org/a).`,
+    );
     const { root } = mount(() => <Markdown blocks={blocks} />);
     const marked = (href: string) => root.querySelector(`a[href="${href}"]`)?.matches(EXTERNAL) ?? null;
     expect(marked("https://www.example.com/a")).toBe(true);
+    expect(marked("https://carryjournal.com.example.org/a")).toBe(true);
     expect(marked("/fabrics/x-pac")).toBe(false);
     expect(marked("https://carryjournal.com/fabrics/ultra")).toBe(false);
+    expect(marked("https://carryjournal.com")).toBe(false);
+    expect(marked("https://CarryJournal.com/fabrics")).toBe(false);
   });
 });
 
 describe("the stylesheets (A-17, A-18)", () => {
   it("marks outbound links in the shared sheet, so every page carries the mark, kept out of the link's name", () => {
-    expect(css("styles.css")).toContain(`${EXTERNAL}::after {\n  content: "↗" / "";`);
+    const collapsed = css("styles.css").replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+    expect(collapsed).toContain(`${EXTERNAL}::after { content: "↗" / "";`);
     // One rule, so no browser shows a mark it reads out: no plain `content: "↗"` fallback anywhere.
     for (const sheet of ["styles.css", "listing.css", "notes.css"]) expect(css(sheet)).not.toMatch(/content: "↗";/);
   });

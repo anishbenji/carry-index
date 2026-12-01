@@ -24,7 +24,11 @@ const HEAVY: PublicBuild = {
   shellFabrics: [{ style: "ULTRA 400X", family: "ULTRA X" }],
   opening: "Clamshell",
   laptopInches: 16,
-  madeIn: { country: "Testland", source: { name: "Example Shop", title: null, url: "https://shop.example.com/heavy" } },
+  madeIn: {
+    country: "Testland",
+    source: { name: "Example Shop", title: null, url: "https://shop.example.com/heavy" },
+    checked: "2026-11-17",
+  },
   weightSource: { name: "Example Maker", url: "https://www.example.com/products/heavy", checked: "2026-11-13" },
   priceSource: { name: "Example Maker", url: "https://www.example.com/products/heavy", checked: "2026-11-13" },
   dimensionsSource: { name: "Example Size Guide", url: "https://www.example.com/size-guide", checked: "2026-11-12" },

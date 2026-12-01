@@ -142,6 +142,21 @@ describe("articleFromMarkdown", () => {
     expect(() => articleFromMarkdown(sheet, ARTICLE.replace("{#detail}", "{#src-1}"), note)).toThrow(/reserved/);
   });
 
+  it("checks citations and links inside Markdown table group headings, and rebases hub group citations", () => {
+    const withGroup = (groupHeading: string) =>
+      `${ARTICLE}\n\n## Table {#tbl}\n\n| A | B |\n| --- | --- |\n| **${groupHeading}** | |\n| x | 1 |\n`;
+    expect(() => articleFromMarkdown(sheet, withGroup("Group [^3]"), note)).toThrow(/source 3/);
+    const dir = contentDir();
+    writeFileSync(join(dir, "articles", "index.md"), withGroup("Group [^1]").replace("# Example", "# Synthetic index"));
+    const loaded = loadContent(dir);
+    const hub = loaded.articles[0];
+    const table = hub?.blocks.find((b) => b.kind === "table");
+    expect(table?.kind === "table" && JSON.stringify(table.groups)).toContain('"base":"/sources"');
+    const broken = withGroup("Group [missing](/fabrics/missing)");
+    const badArticle = articleFromMarkdown(sheet, broken, note);
+    expect(() => checkLinks([badArticle], [])).toThrow(/points at nothing the site builds/);
+  });
+
   it("refuses an article without its subtitle and lede, or an at-a-glance item without a bold term", () => {
     expect(() => articleFromMarkdown(sheet, "# T\n\n## A {#a}\n", note)).toThrow(/subtitle/);
     expect(() => articleFromMarkdown(sheet, ARTICLE.replace("- **Maker:** ", "- "), note)).toThrow(/term/);

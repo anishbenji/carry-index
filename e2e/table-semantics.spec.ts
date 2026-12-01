@@ -116,7 +116,13 @@ test("the comparison table is a region named by its caption, with one short row 
 test("each fabric comparison table is named by its caption, with row headers and group headers", async ({ page }) => {
   await page.goto(COMPARE);
   const captions = await page.locator("table > caption").allTextContents();
-  expect(captions.map((c) => c.trim())).toEqual(["Weight", "Tear", "Abrasion", "Waterproofing", "The full table"]);
+  expect(captions.map((c) => c.trim())).toEqual([
+    "Weight",
+    "Tear",
+    "Abrasion",
+    "Waterproofing",
+    "Fabric test figures by family",
+  ]);
   for (const caption of captions) {
     await expect(page.getByRole("region", { name: caption.trim(), exact: true })).toHaveCount(1);
   }

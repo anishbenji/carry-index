@@ -73,7 +73,7 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
 3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
    product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
-   opening, laptop size in inches, country of manufacture with the page that states it, the page and date each of
+   opening, laptop size in inches, country of manufacture with the page that states it and the date it was checked, the page and date each of
    the weight, the price, the dimensions, the opening and the laptop size was checked (`weightSource`,
    `priceSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and
    whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the

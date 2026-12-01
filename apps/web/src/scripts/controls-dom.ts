@@ -73,20 +73,23 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
 }
 
 /**
- * Says a card's chosen build in its status line under the build switch, when the switch changes the price, maker link
- * and spec grid around it: "<build>: <price>, <weight>." (the price left out when the build has none), in the units
- * shown.
+ * Says a card's chosen version in its status line under the build switch, when the switch changes the price, maker link
+ * and spec grid around it: "<version> weighs <weight>. List price <price>." (the price sentence omitted when none is
+ * available), in the units shown.
  */
 export function sayBuild(input: HTMLInputElement): void {
   const card = input.closest(".card");
   const status = card?.querySelector("[data-bsw-status]");
   if (!card || !status) return;
   const pane = (sel: string) => card.querySelector(`${sel}[data-bp="${input.value}"]`);
-  const words = [
-    pane(".buy")?.querySelector(".price")?.textContent,
-    pane(".bp")?.querySelector('[data-unit="g"]')?.textContent,
-  ].filter((w): w is string => !!w);
-  status.textContent = `${input.closest("label")?.textContent?.trim()}: ${words.join(", ")}.`;
+  const name = input.closest("label")?.textContent?.trim();
+  const weight = pane(".bp")?.querySelector('[data-unit="g"]')?.textContent?.trim();
+  const price = pane(".buy")?.querySelector(".price")?.textContent?.trim();
+  const parts: string[] = [];
+  if (name && weight) parts.push(`${name} weighs ${weight}.`);
+  else if (name) parts.push(`${name}.`);
+  if (price) parts.push(`List price ${price}.`);
+  status.textContent = parts.join(" ");
 }
 
 /** The scroll boxes `syncScrollBoxes` keeps in or out of the tab order. */

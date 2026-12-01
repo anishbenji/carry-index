@@ -105,7 +105,8 @@ function enhanceTable(
         if (other.th === th) other.th.setAttribute("aria-sort", ariaState);
         else other.th.removeAttribute("aria-sort");
       }
-      const inverse = th.dataset.sortImperial === "inverse" && doc.documentElement.dataset.units === "imperial";
+      const imperial = doc.documentElement.dataset.units === "imperial";
+      const inverse = th.dataset.sortImperial === "inverse" && imperial;
       const { rows } = tableBodyRows(table);
       const sorted = sortTableRows(
         rows,
@@ -119,7 +120,12 @@ function enhanceTable(
       const fragment = doc.createDocumentFragment();
       for (const row of sorted) fragment.append(row);
       tbody.append(fragment);
-      statusEl.textContent = `Sorted by ${label}, ${ariaState}.`;
+      if (th.dataset.sortImperialLabel) {
+        const measure = imperial ? th.dataset.sortImperialLabel : label;
+        statusEl.textContent = `${measure}, ${direction === "asc" ? "lowest first" : "highest first"}.`;
+      } else {
+        statusEl.textContent = `Sorted by ${label}, ${ariaState}.`;
+      }
     };
     const sortColumn = (): void => {
       applySort(th.getAttribute("aria-sort") === "ascending" ? "desc" : "asc");

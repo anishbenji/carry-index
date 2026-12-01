@@ -22,7 +22,8 @@ export function Markdown(props: { blocks: readonly Block[] }) {
     if (heading === undefined) throw new Error("markdown: a table needs a heading of its own above it, to name it");
     const caption = heading;
     heading = undefined;
-    return { block, caption, id: `tcap-${++tables}` };
+    // Underscores are forbidden in authored heading IDs (`markdown.ts` `ID`), so caption IDs never collide with anchors.
+    return { block, caption, id: `tcap_${++tables}` };
   });
   return (
     <For each={labelled}>{(item) => <MarkdownBlock block={item.block} caption={item.caption} id={item.id} />}</For>

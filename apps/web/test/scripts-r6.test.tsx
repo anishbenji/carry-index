@@ -151,11 +151,19 @@ describe("sorting by weight per volume in imperial", () => {
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
     // Litres per pound ascending is grams per litre descending.
     expect(rates()).toEqual([46.3, 41.1, 27.1]);
+    expect(status?.textContent).toBe("Litres per pound, lowest first.");
+
+    head?.querySelector("button")?.click();
+    expect(head?.getAttribute("aria-sort")).toBe("descending");
+    expect(status?.textContent).toBe("Litres per pound, highest first.");
+
+    head?.querySelector("button")?.click();
+    expect(head?.getAttribute("aria-sort")).toBe("ascending");
 
     applyUnits(doc, "metric");
     await flush();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
     expect(rates()).toEqual([27.1, 41.1, 46.3]);
-    expect(status?.textContent).toBe("Sorted by weight per volume, ascending.");
+    expect(status?.textContent).toBe("Grams per litre, lowest first.");
   });
 });

@@ -65,8 +65,8 @@ const publicBuild = bagSchema.extend({
   opening: text.nullable(),
   /** The largest laptop the maker says fits, as a nominal screen size in inches (a designation, not a measurement). */
   laptopInches: z.number().positive().max(30).nullable(),
-  /** The country of manufacture and the page that states it. */
-  madeIn: z.strictObject({ country: label, source: sourceRef }).nullable(),
+  /** The country of manufacture, the page that states it and the date it was checked. */
+  madeIn: z.strictObject({ country: label, source: sourceRef, checked: isoDate }).nullable(),
   /** The page the weight was read from and the date it was checked (only the weight: see the next four). */
   weightSource: checkedSource.nullable(),
   /** The page the list price was read from and the date it was checked. */

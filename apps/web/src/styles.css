@@ -361,8 +361,10 @@ thead th {
 }
 /* An outbound link, on every page: marked "↗", the mark kept out of its accessible name. A browser that cannot give
    generated content empty alternative text drops the whole declaration, so shows no mark rather than reading it out.
-   The site's own absolute URLs are not outbound. */
-a[href^="https:"]:not([href^="https://carryjournal.com"])::after {
+   The site's own absolute URLs are not outbound (exact host boundary, case-insensitive). */
+a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https://carryjournal.com/" i]):not(
+  [href^="https://carryjournal.com?" i]
+):not([href^="https://carryjournal.com#" i])::after {
   content: "↗" / "";
   /* An inline block takes no underline from its link. */
   display: inline-block;
