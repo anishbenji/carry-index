@@ -134,9 +134,9 @@ select:focus-visible,
 }
 
 /* The header (v29): the wordmark and the nav, then the controls, right-aligned: on one line where they fit (any
-   wide screen), else the controls take the next line, and on a phone the nav's links take their own line under the
-   wordmark (and a lone theme button shares the wordmark's line). Nothing scrolls sideways. Links and controls are 44 px high to the touch: the links by their padding, the
-   controls by an invisible margin around each. */
+   wide screen), else the controls take the next line; under 520 px the nav's links sit below the wordmark and the
+   controls sit on the row below the links. Nothing scrolls sideways. Links and controls are 44 px high to the touch:
+   the links by their padding, the controls by an invisible margin around each. */
 .site {
   display: flex;
   flex-wrap: wrap;
