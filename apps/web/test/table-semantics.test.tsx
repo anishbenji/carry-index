@@ -65,6 +65,10 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
       expect(button?.getAttribute("type"), th.dataset.sortKey).toBe("button");
       expect(button?.querySelector(".sort-ind")?.getAttribute("aria-hidden")).toBe("true");
       expect(text(th.querySelector(".sort-txt")), th.dataset.sortKey).toBe(text(button));
+      // Hidden until the controls script reveals it, so a page whose script never runs offers no dead button.
+      expect(button?.hasAttribute("hidden"), th.dataset.sortKey).toBe(true);
+      expect(button?.getAttribute("data-controls")).toBe("listing");
+      expect(th.querySelector(".sort-txt .sort-ind")?.getAttribute("aria-hidden")).toBe("true");
     }
   });
 
@@ -287,6 +291,15 @@ describe("Markdown tables (A-6, A-7, A-16, A-18)", () => {
     ]);
   });
 
+  it("keeps a bold cell in a one-column table as an ordinary row, last or not", () => {
+    const table = parseMarkdown("| a |\n| --- |\n| **Note** |\n| plain |\n| **Last** |").find(
+      (block) => block.kind === "table",
+    );
+    expect(table?.kind === "table" && table.rows).toHaveLength(3);
+    // A table with no group row carries no `groups` at all.
+    expect(table?.kind === "table" && table.groups).toBeUndefined();
+  });
+
   it("refuses a group heading with no row under it", () => {
     expect(() => parseMarkdown("| a | b |\n| --- | --- |\n| **G** | |")).toThrow(/line 3: a group row/);
     expect(() => parseMarkdown("| a | b |\n| --- | --- |\n| **G** | |\n| **H** | |\n| x | 1 |")).toThrow(
@@ -362,9 +375,12 @@ describe("the stylesheets (A-17, A-18)", () => {
     expect(css("notes.css")).toMatch(/sup a \{\s*padding: 0 0\.2em;/);
   });
 
-  it("shows the static sort buttons only when scripts run, and their plain text otherwise", () => {
+  it("shows a sort button only once revealed, and its plain text until then, at the same size", () => {
     const sheet = css("listing.css");
-    expect(sheet).toMatch(/:root:not\(\[data-js\]\) \.sort-btn,\s*\.sort-btn\[hidden\] \{\s*display: none;/);
-    expect(sheet).toMatch(/:root\[data-js\] \.sort-btn:not\(\[hidden\]\) \+ \.sort-txt \{\s*display: none;/);
+    expect(sheet).toMatch(/\.sort-btn\[hidden\],\s*\.sort-btn:not\(\[hidden\]\) \+ \.sort-txt \{\s*display: none;/);
+    // One rule sizes both, so revealing the button moves nothing.
+    expect(sheet).toMatch(/\.sort-btn,\s*\.sort-txt \{[^}]*min-height: 2rem;/);
+    // The boot snippet's mark is not enough: it is set whether or not the controls script ever loads.
+    expect(sheet).not.toMatch(/data-js\][^{]*\.sort-/);
   });
 });

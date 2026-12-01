@@ -354,10 +354,11 @@ const MarkNote = (props: { mark: Mark }) => (
 );
 
 /**
- * A comparison table column's header. A sortable one ships its sort button in the HTML, shown once the boot snippet
- * marks scripts as running (`:root[data-js]`), with the same words as plain text for a page without them (and for a
- * page whose island failed to load, which hides the button); a click before the island loads is replayed once it
- * mounts (`controls-dom.ts`). `content` is called once per copy.
+ * A comparison table column's header. A sortable one ships its sort button in the HTML, `hidden`, with the same words
+ * as plain text beside it at the same size. The controls script reveals the button, so a page without scripts, or whose
+ * controls script never loads, shows the text and offers no dead button (as does a failed island load, which hides the
+ * button again). A click on a revealed button before the island loads is replayed once it mounts (`controls-dom.ts`).
+ * `content` is called once per copy.
  */
 function SortHead(props: {
   sortKey?: string | undefined;
@@ -377,11 +378,14 @@ function SortHead(props: {
       data-sort-imperial={props.inverse ? "inverse" : undefined}
     >
       <Show when={props.sortKey} fallback={props.content()}>
-        <button type="button" class="sort-btn" data-controls="listing">
+        <button type="button" class="sort-btn" data-controls="listing" hidden>
           {props.content()}
           <span class="sort-ind" aria-hidden="true" />
         </button>
-        <span class="sort-txt">{props.content()}</span>
+        <span class="sort-txt">
+          {props.content()}
+          <span class="sort-ind" aria-hidden="true" />
+        </span>
       </Show>
     </th>
   );

@@ -48,6 +48,42 @@ test("the comparison table's sort buttons are there before the island loads, and
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
 
+test("a sort button clicked before the island loads is sorted once it mounts", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/assets\/listing-[^/]*\.js$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(LISTING, { waitUntil: "load" });
+  const island = page.waitForRequest(/\/assets\/listing-[^/]*\.js$/);
+  await page.locator("#table").getByRole("button", { name: "Model", exact: true }).click();
+  await island;
+  // Nothing has sorted yet: the click is waiting for the island.
+  expect(await sortStates(page)).toEqual([["weight", "ascending"]]);
+  release();
+  await expect(page.locator("#table [data-table-status]")).toHaveText("Sorted by Model, ascending.");
+  expect(await sortStates(page)).toEqual([["name", "ascending"]]);
+});
+
+test("a blocked controls script leaves the headers as plain text, not dead buttons", async ({ page }) => {
+  let blocked = 0;
+  await page.route(/\/assets\/controls-[^/]*\.js$/, async (route) => {
+    blocked++;
+    await route.abort();
+  });
+  await page.goto(LISTING, { waitUntil: "load" });
+  expect(blocked).toBeGreaterThan(0);
+  // The boot snippet ran, so scripts are on; only the controls script is missing.
+  await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+  await expect(page.locator("#table th button:visible")).toHaveCount(0);
+  const sortable = await page.locator("#table th[data-sort-key]").count();
+  await expect(page.locator("#table .sort-txt:visible")).toHaveCount(sortable);
+  await expect(page.locator("#table th[aria-sort='ascending'] .sort-txt")).toHaveText("Weight");
+});
+
 test("loading the island says nothing; choosing a sort does", async ({ page }) => {
   await page.goto(LISTING, { waitUntil: "load" });
   const sort = page.locator("[data-sort-select]");

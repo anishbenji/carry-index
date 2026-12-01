@@ -462,7 +462,8 @@ contract shared with the v29 page templates:
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
   so it counts packs) when a control changes (mounting announces nothing unless a control was changed before it, and
   marks the controls `data-ready`), and wires column sorting on `<table data-sortable>`. The comparison table ships its
-  sort buttons in the HTML, shown once the boot snippet sets `:root[data-js]` (its plain-text twin shows otherwise),
+  sort buttons in the HTML, `hidden`: the controls script reveals them, and until it does (or if it never loads) each
+  header shows its plain-text twin at the same size,
   with `aria-sort="ascending"` on Weight at build time and on no other column; a sort moves `aria-sort` to the column
   sorted and says it in the table's own hidden status line (`[data-table-status]`, after the table), never in the
   filter bar's. A build-class chip clicked while the island loads is toggled at once,

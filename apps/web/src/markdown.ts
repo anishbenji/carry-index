@@ -211,7 +211,8 @@ export function parseMarkdown(source: string): Block[] {
         throw new Error(`markdown ${where}: table row has ${row.length} cells, expected ${table.head.length}`);
       }
       const first = row[0] === undefined ? [] : inlineAt(row[0], at);
-      if (first.length === 1 && first[0]?.kind === "strong" && row.slice(1).every((cell) => cell === "")) {
+      const restEmpty = row.length > 1 && row.slice(1).every((cell) => cell === "");
+      if (restEmpty && first.length === 1 && first[0]?.kind === "strong") {
         const previous = table.groups[table.groups.length - 1];
         if (previous && previous.before === table.rows.length) throw noRowsUnder(previous);
         table.groups.push({ before: table.rows.length, content: first[0].content, line: at });

@@ -362,12 +362,17 @@ tbody tr[hidden] {
   color: var(--ink-soft);
   text-align: right;
 }
-.sort-btn {
+/* A sort button and its plain-text twin take the same room, so revealing the button moves nothing. */
+.sort-btn,
+.sort-txt {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   min-height: 2rem;
   padding: 0.125rem 0;
+  font-weight: 700;
+}
+.sort-btn {
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
@@ -380,13 +385,10 @@ tbody tr[hidden] {
 .sort-btn:hover {
   color: var(--ink);
 }
-/* The sort buttons are in the HTML; they show once the boot snippet marks scripts as running, and the header's
-   plain text shows instead without scripts or when the island failed to load (the controls script hides them). */
-:root:not([data-js]) .sort-btn,
-.sort-btn[hidden] {
-  display: none;
-}
-:root[data-js] .sort-btn:not([hidden]) + .sort-txt {
+/* The sort buttons are in the HTML, hidden: the controls script reveals them, and the header's plain text shows until
+   then, without scripts, and when the island failed to load (the controls script hides them again). */
+.sort-btn[hidden],
+.sort-btn:not([hidden]) + .sort-txt {
   display: none;
 }
 th[aria-sort="ascending"] .sort-ind::after {
