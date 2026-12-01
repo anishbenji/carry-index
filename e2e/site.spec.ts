@@ -285,12 +285,13 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
     });
     expect(ringed, `${path}: focus ring on the target`).toBe(true);
     expect(new URL(page.url()).hash, path).toBe("#main");
-    // Scrolled until main is at the top of the window, or as far as the page goes.
+    // Scrolled until the target (the top of main, or on a fabric note the point after its menu) is at the top of the
+    // window, or as far as the page goes.
     await expect
       .poll(
         () =>
           page.evaluate(() => {
-            const top = document.querySelector("main")?.getBoundingClientRect().top ?? Number.NaN;
+            const top = document.getElementById("main")?.getBoundingClientRect().top ?? Number.NaN;
             const root = document.documentElement;
             return Math.abs(top) < 2 || (scrollY > 0 && scrollY >= root.scrollHeight - root.clientHeight - 1);
           }),
