@@ -411,7 +411,8 @@ test("on a phone the weight column shows beside the model column, and the header
         weight: cell("weight"),
       };
     });
-  await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
+  // Centre the scroll box in the viewport so a subpixel border offset at y = 0 cannot clip the header's top edge.
+  await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
   const before = await header();
   expect(before.scrolled).toBe(0);
   expect(before.weight.left).toBeGreaterThanOrEqual(before.name.right - 1);
