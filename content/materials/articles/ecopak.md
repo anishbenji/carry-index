@@ -127,4 +127,4 @@ ECOPAK is a glued laminate, so the same risk applies as for X-Pac and ULTRA. The
 
 Extremtextil carries the widest range. Prices per metre including VAT on 23 Oct 2026: EPX70 RS €31.90, EPX200 €33.40, EPX400 €37.40, EPX600 €37.90, EPLX200 €29.90, EPLX400 €33.40, EPLX840 €36.90, EPLX1680 €39.90 [^17]. In the US, Ripstop by the Roll lists EPX200 at $13.50 a half yard with most colours sold out, and Rockywoods lists EPLX400 ($26.99/yd) and EPLX840 ($30.74/yd), both sold out [^20][^21][^22]. Buying direct from Challenge means at least 10 yards per style and colour and 50 yards per order [^3].
 
-One buyer on Ripstop by the Roll found EPX200 stiff but easy to sew on a home machine, and noted that it holds a crease *(owner report)* [^21]. The shop suggests Tera 80 or Mara 70 thread and an 80/12 to 90/14 needle *(retailer)* [^21].
+In a Ripstop by the Roll review available on 23 Oct 2026, a buyer described EPX200 as stiff, easy to sew on a home machine and able to hold a crease *(owner report)* [^21]. The shop suggests Tera 80 or Mara 70 thread and an 80/12 to 90/14 needle *(retailer)* [^21].

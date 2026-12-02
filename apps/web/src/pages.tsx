@@ -566,7 +566,7 @@ export const FAMILIES = [
   {
     name: "ALUULA Graflyte",
     href: fabricPath("graflyte"),
-    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. No test results with a stated method published yet.",
+    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },
 ] as const;
@@ -675,9 +675,9 @@ export function ListingPage(props: {
           Two UHMWPE fabric families
         </h2>
         <p class="lede">
-          Challenge ULTRA weaves UHMWPE, a fibre its makers rate at up to 15 times stronger than steel weight for
-          weight, with high-tenacity polyester, then laminates it to a cross-ply (X and TX styles only) and a waterproof
-          PET film. ALUULA Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these
+          Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
+          styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for the
+          same weight. ALUULA Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these
           fabrics are built, what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
           <a href={FABRICS_PATH}>fabric notes</a>.
         </p>

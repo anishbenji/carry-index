@@ -2,12 +2,12 @@
 
 ALUULA's all-polyethylene fabric
 
-Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyethylene film without glue, so the whole sheet is polyethylene. It is light, and the brands using it say it's very strong. What's missing is data: ALUULA publishes no grade weights, and the tear and abrasion figures it has shown name no test method [^25]. Almost everything known comes from the brands that build with it. The [Db Weigh Lighter Hugger 30L](/bags/db-weigh-lighter-hugger-30l) is made from it [^17].
+Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyethylene film without glue, so the whole sheet is polyethylene. It is light, and the brands using it say it's very strong. ALUULA's outdoor materials page listed Graflyte grades without weights on 23 Oct 2026 [^7]. The brands that use Graflyte supply most of its published specifications. ALUULA's May 2024 tear and abrasion figures give no test method [^25]. The [Db Weigh Lighter Hugger 30L](/bags/db-weigh-lighter-hugger-30l) is made from it [^17].
 
 - **Maker:** ALUULA; fabric origin Canada per Arc'teryx [^1][^2]
 - **Build:** Woven UHMWPE fused to a PE film, no adhesive [^3][^4]
 - **Fabric weight:** 52 to 130 g/m² [^2][^15]
-- **Test data:** No stated test method [^5][^25]
+- **Test data:** ALUULA's May 2024 figures give no test method [^5][^25]
 
 ## What ALUULA says {#aluula}
 
@@ -38,7 +38,7 @@ They agree on the essentials: a woven UHMWPE face, a polyethylene film, no glue 
 | V-98 | 100% UHMWPE weave | 98 | Durston Wapta 30 | [^8] |
 | VA | 200d weave | 130 | Arc'teryx Alpha SL 30 (body) | [^2] |
 
-Weights from partner brands; ALUULA publishes no grade weights. On 18 Dec 2024, Garage Grown Gear listed Graflyte at 52, 78 and 98 g/m² [^15]. ALUULA's own page lists a "97" where partners write V-98. Carryology gives the Graflyte range as 52–125 g/m², which Arc'teryx's 130 g/m² VA sits just above [^7][^16].
+Partner brands publish grade weights. ALUULA's outdoor materials page listed Graflyte grades without weights on 23 Oct 2026 [^7]. On 18 Dec 2024, Garage Grown Gear listed Graflyte at 52, 78 and 98 g/m² [^15]. ALUULA's own page lists a "97" where partners write V-98. Carryology gives the Graflyte range as 52–125 g/m², which Arc'teryx's 130 g/m² VA sits just above [^7][^16].
 
 ALUULA's heavier fabric for reinforcements is Durlyte, 115 to 220 g/m² [^16]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8].
 
@@ -52,7 +52,7 @@ What's out there instead:
 - Arc'teryx claims unmatched tear strength for the weight and eight times the strength-to-weight of steel *(maker claim)* [^2].
 - Durston also says, to its credit, that the Wapta 30 hasn't been tested to a waterproofness standard and isn't guaranteed waterproof [^8].
 
-Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. As of 23 Oct 2026, no figures from a standard test showed it. The [comparison tables](/fabrics/compare) give Graflyte's weight and list its tear and abrasion as not published to a standard and its waterproofing as not tested.
+Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. As of 23 Oct 2026, no figures from a standard test showed it. Graflyte V-98 weighs 98 g/m². ALUULA's May 2024 tear and abrasion figures give no test method or unit [^25]. On 23 Oct 2026, Durston said the Wapta 30 had not been tested to a waterproofness standard [^8]. See the [fabric comparison](/fabrics/compare).
 
 ## Who uses it {#bags}
 

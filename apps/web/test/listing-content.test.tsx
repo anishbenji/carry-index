@@ -112,7 +112,7 @@ describe("the fabric section", () => {
   it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain("waterproof PET film. ALUULA Graflyte is the newcomer");
+      expect(text(lede)).toContain("for the same weight. ALUULA Graflyte is the newcomer");
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
       expect(text(lede?.querySelector("a"))).toBe("fabric notes");
@@ -134,7 +134,11 @@ describe("the fabric section", () => {
   it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
     withListing((root) => {
       const lede = text(root.querySelector("#fabric .lede"));
-      expect(lede).toContain("then laminates it to a cross-ply (X and TX styles only) and a waterproof PET film.");
+      expect(lede).toContain(
+        "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
+          "styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for " +
+          "the same weight.",
+      );
       const card = (name: string) =>
         text(
           [...root.querySelectorAll(".fab-card")]
@@ -146,7 +150,7 @@ describe("the fabric section", () => {
           "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed it at 415 g/m² and described it as ULTRA " +
           "800X with a 70d backer.",
       );
-      expect(card("ALUULA Graflyte")).toMatch(/No test results with a stated method published yet\.$/);
+      expect(card("ALUULA Graflyte")).toMatch(/ ALUULA’s May 2024 abrasion and tear figures give no test method\.$/);
     });
   });
 
