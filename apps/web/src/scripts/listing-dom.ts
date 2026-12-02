@@ -63,6 +63,9 @@ function rowCellAt(row: HTMLTableRowElement, index: number): HTMLElement | undef
   return cells[index];
 }
 
+/** The units the page shows now. */
+const units = (doc: Document): string => doc.documentElement.dataset.units ?? "metric";
+
 function enhanceTable(
   doc: Document,
   table: HTMLTableElement,
@@ -98,9 +101,20 @@ function enhanceTable(
       th.append(button);
     }
 
+    // The units the column's arrow was last set in.
+    let sortedIn = units(doc);
+    const announce = (ariaState: "ascending" | "descending"): void => {
+      if (th.dataset.sortImperialLabel) {
+        const measure = units(doc) === "imperial" ? th.dataset.sortImperialLabel : label;
+        statusEl.textContent = `${measure}, ${ariaState === "ascending" ? "lowest first" : "highest first"}.`;
+      } else {
+        statusEl.textContent = `Sorted by ${label}, ${ariaState}.`;
+      }
+    };
     // Sorts by the column's data-sort-value in the direction shown. A column marked data-sort-imperial="inverse"
     // (grams per litre, shown as litres per pound in imperial) sorts its values the other way round in imperial.
     const applySort = (direction: SortDirection): void => {
+      sortedIn = units(doc);
       const ariaState = direction === "asc" ? "ascending" : "descending";
       for (const other of sortableHeaders) {
         if (other.th === th) other.th.setAttribute("aria-sort", ariaState);
@@ -121,21 +135,25 @@ function enhanceTable(
       const fragment = doc.createDocumentFragment();
       for (const row of sorted) fragment.append(row);
       tbody.append(fragment);
-      if (th.dataset.sortImperialLabel) {
-        const measure = imperial ? th.dataset.sortImperialLabel : label;
-        statusEl.textContent = `${measure}, ${direction === "asc" ? "lowest first" : "highest first"}.`;
-      } else {
-        statusEl.textContent = `Sorted by ${label}, ${ariaState}.`;
-      }
+      announce(ariaState);
     };
     const sortColumn = (): void => {
       applySort(th.getAttribute("aria-sort") === "ascending" ? "desc" : "asc");
     };
+    // Units rule 3: the switch never changes an order. An active column shown the other way round in imperial keeps
+    // its rows; its arrow and announcement turn round instead, once per actual change of units.
     resorts.push(() => {
       const state = th.getAttribute("aria-sort");
-      if (th.dataset.sortImperial === "inverse" && (state === "ascending" || state === "descending")) {
-        applySort(state === "ascending" ? "asc" : "desc");
+      const now = units(doc);
+      if (th.dataset.sortImperial !== "inverse" || (state !== "ascending" && state !== "descending")) {
+        sortedIn = now;
+        return;
       }
+      if (now === sortedIn) return;
+      sortedIn = now;
+      const flipped = state === "ascending" ? "descending" : "ascending";
+      th.setAttribute("aria-sort", flipped);
+      announce(flipped);
     });
 
     // On the cell, not the button: a click whose press landed on the cell before the island mounted and whose
@@ -170,8 +188,8 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       tableTriggers.set(th, run);
     }
   }
-  // When the units switch, re-sort an active column whose order depends on them, so rows, arrow and announcement
-  // agree with what is shown.
+  // When the units switch, turn round the arrow and announcement of an active column whose direction depends on them;
+  // the rows stay where they are (units rule 3).
   const Observer = doc.defaultView?.MutationObserver ?? globalThis.MutationObserver;
   if (resorts.length > 0 && Observer) {
     new Observer(() => {

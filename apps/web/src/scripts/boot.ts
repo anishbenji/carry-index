@@ -1,3 +1,5 @@
+import { US_TIME_ZONE } from "./prefs.ts";
+
 /**
  * Inline boot snippets placed in `<head>` to apply saved theme and units choices before first paint (ADR-0015), and to
  * load the controls module after it (ADR-0051).
@@ -10,20 +12,25 @@
  *   bytes of their 14 kB budget (ADR-0015 amendment, 2026-11-30).
  *
  * Budget: each strictly under 1 KB (`BOOT_SCRIPT_MAX_BYTES = 1000`, ADR-0015 / ADR-0017), the controls path included.
- * Security: self-contained, no `eval`, no external origin, all `localStorage` access in `try/catch`, allowed in the
- * site CSP by their SHA-256 hashes (the build hashes each snippet with the controls path written into it).
+ * Security: self-contained, no `eval`, no external origin, all `localStorage` and `Intl` access in `try/catch`, allowed
+ * in the site CSP by their SHA-256 hashes (the build hashes each snippet with the controls path written into it).
  *
  * Behaviour:
  * - Both set `:root[data-js="1"]`, and `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
- * - The full snippet also sets `:root[data-units="imperial"]` synchronously if saved and converts every
- *   `<span data-unit data-v>` (g, l, mm and gpl) on every animation frame while the document is still parsing (so no
- *   paint shows a metric value the snippet has not yet converted: a deferred module can hold `DOMContentLoaded` past
- *   the first paint), each such pass leaving a label the parser has not closed yet (nothing follows it or any of its
- *   ancestors: its text may still be arriving in the next network chunk) for the next, and once more on
- *   `DOMContentLoaded`, writing a label only when its text changes (so the later passes write nothing), storing the
- *   original static metric text in `data-m` so switching back to metric restores it without loss. Conversion constants,
- *   rounding and typography (U+202F between thousands and before a unit, U+00A0 inside "cu in") match `units.ts`.
+ * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
+ *   browser's time zone is in the United States (`US_TIME_ZONE` in `prefs.ts`) and metric anywhere else.
+ * - When the units are imperial, it sets `:root[data-units="imperial"]` synchronously and swaps every
+ *   `<span data-unit data-i>` to its imperial text (`data-i`, written at build time from the maker's own figures
+ *   where they exist, rule 1), skipping the spans `applyUnits` skips (a unit other than `g`, `mm` or `gpl`, or an
+ *   empty `data-i`) so the controls can always switch back what the snippet switched, on every animation frame
+ *   while the document is still parsing (so no paint shows a metric value the snippet has not yet swapped: a
+ *   deferred module can hold `DOMContentLoaded` past the first paint), each such pass leaving a label the parser has
+ *   not closed yet (nothing follows it or any of its ancestors: its text may still be arriving in the next network
+ *   chunk) for the next, and once more when the ready state changes (to "interactive" once the document is parsed,
+ *   just before `DOMContentLoaded`), writing a label only when its text changes (so the later passes write nothing),
+ *   storing the original static metric text in `data-m` so switching back to metric restores it without loss. Volume
+ *   is never converted (rule 5): its spans carry no `data-unit` and no `data-i`.
  * - With a controls path, both load that module with `import(path)`, once, in a task after the next painted frame,
  *   starting from the window's load event or, if that is held back (a stalled image or font), 3 s after the page is
  *   parsed, whichever comes first; so the module is not requested before the first paint (ADR-0051), and the theme
@@ -45,17 +52,22 @@ const LOAD_CAP = "3e3";
 
 const THEME = 'try{l=localStorage;t=l.getItem("cj-theme");if(t=="light"||t=="dark")S.theme=t;';
 
-const UNITS =
-  'u=l.getItem("cj-units");if(u=="imperial"){S.units=u;' +
-  'r=()=>{for(e of D.querySelectorAll("[data-unit]")){' +
-  "for(p=e;L()&&p&&!p.nextSibling;p=p.parentNode);" +
-  "if(!p||!/^\\d+(\\.\\d+)?$/.test((a=e.dataset).v))continue;n=+a.v;x=a.unit;c=e.textContent;a.m??=c;" +
-  'x=x=="g"?n<P?F(n*16/P,"oz"):F(n/P,"lb",2):' +
-  'x=="l"?F(n*1e6/25.4**3,"cu\u00a0in",0):' +
-  'x=="mm"?F(n/25.4,"in"):x=="gpl"?F(P/n,"L/lb"):a.m;' +
-  "c!=x&&(e.textContent=x)}};" +
-  "(f=()=>{r();L()&&A(f)})();" +
-  'D.addEventListener("DOMContentLoaded",r)}';
+// The saved units are read inside the theme's `try`; the rest runs in a `try` of its own, so a storage error still
+// leaves the time zone default (rule 7) and an `Intl` error leaves metric. `f` swaps every closed label, then, while
+// the document is still parsing, again on the next frame. The last pass runs when the ready state changes (to
+// "interactive", just before `DOMContentLoaded`): `composeBoot` writes that handler, as the controls loader shares it.
+function unitsPart(hasPath: boolean): string {
+  return (
+    'u=l.getItem("cj-units")}catch{}try{' +
+    `if(u!="metric"&&(u=="imperial"||/${US_TIME_ZONE.source}/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))){` +
+    'S.units="imperial";' +
+    '(f=()=>{for(e of D.querySelectorAll("[data-i]")){' +
+    "for(p=e;L()&&p&&!p.nextSibling;p=p.parentNode);" +
+    "a=e.dataset;p&&/^(g|mm|gpl)$/.test(a.unit)&&a.i&&(c=e.textContent)!=a.i&&(a.m??=c,e.textContent=a.i)}" +
+    "L()&&A(f)})()" +
+    (hasPath ? "}" : ";D.onreadystatechange=f}")
+  );
+}
 
 const TAIL = "}catch{}})();";
 
@@ -74,28 +86,14 @@ function composeBoot(units: boolean, controlsPath?: string): string {
     ...(hasPath
       ? ["T=setTimeout", "s", `g=()=>s||(s=import("${controlsPath}"))`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
       : []),
-    ...(units
-      ? [
-          "P=453.59237",
-          'L=()=>D.readyState>"k"',
-          'F=(v,w,p=1,k=10**p)=>(Math.round(v*k)/k).toFixed(p).replace(/\\B(?=(\\d{3})+$)/g,"\u202f")+"\u202f"+w',
-          "u",
-          "r",
-          "f",
-          "e",
-          "a",
-          "n",
-          "x",
-          "p",
-          "c",
-        ]
-      : []),
+    ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "e", "a", "p", "c"] : []),
     "l",
     "t",
   ];
   const head = `(()=>{var ${vars.join(",")};S.js=1;`;
-  const load = hasPath ? `D.onreadystatechange=()=>T(h,${LOAD_CAP});` : "";
-  return `${head}${load}${THEME}${units ? UNITS : ""}${TAIL}`;
+  // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
+  const load = hasPath ? `D.onreadystatechange=()=>${units ? `{f&&f();T(h,${LOAD_CAP})}` : `T(h,${LOAD_CAP})`};` : "";
+  return `${head}${load}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;
 }
 
 /**

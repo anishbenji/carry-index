@@ -1,7 +1,8 @@
 /**
  * Saved visitor preferences for theme and measurement units.
  *
- * All parsing rejects malformed values and falls back to the static HTML defaults (`system` theme, `metric` units).
+ * All parsing rejects malformed values and falls back to the defaults: the `system` theme, and metric units, or
+ * imperial when the browser's time zone is in the United States (docs/units.md, rule 7).
  * Every `localStorage` call is wrapped in `try/catch` so restricted storage (private mode, disabled storage, quota
  * errors) leaves the static default untouched without throwing.
  */
@@ -16,6 +17,29 @@ export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+}
+
+/**
+ * The IANA time zones of the United States (the `US` rows of the tz database's `zone.tab`), with the older names some
+ * browsers still report (`America/Indianapolis`, `America/Louisville`, `US/Eastern`). Territories with their own
+ * country code, such as Puerto Rico or Guam, are not in it. The boot snippet carries the same pattern, inside its
+ * 1 KB budget, so it lists only names a browser reports.
+ */
+export const US_TIME_ZONE =
+  /^(America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Indianapolis|Louisville|(Indiana|Kentucky|North_Dakota)\/\w+)|Pacific\/Honolulu|US\/.+)$/;
+
+/** The units a reader sees before choosing (rule 7): imperial in a United States time zone, metric anywhere else. */
+export function defaultUnits(timeZone: string | undefined): UnitsChoice {
+  return timeZone !== undefined && US_TIME_ZONE.test(timeZone) ? "imperial" : "metric";
+}
+
+/** The browser's time zone, or undefined when it cannot be read. */
+export function browserTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Parses a stored or attribute theme value; anything other than exact `"light"` or `"dark"` yields `"system"`. */
@@ -70,14 +94,15 @@ export function saveTheme(storage: StorageLike | null | undefined, choice: Theme
   return choice === "system" ? removeStorage(storage, THEME_KEY) : writeStorage(storage, THEME_KEY, choice);
 }
 
-/** Reads the saved units choice, falling back to `"metric"`. */
-export function readUnits(storage: StorageLike | null | undefined): UnitsChoice {
-  return parseUnits(readStorage(storage, UNITS_KEY));
+/** Reads the saved units choice; with none (or a malformed one), the default for `timeZone` (rule 7). */
+export function readUnits(storage: StorageLike | null | undefined, timeZone?: string): UnitsChoice {
+  const saved = readStorage(storage, UNITS_KEY);
+  return saved === "metric" || saved === "imperial" ? saved : defaultUnits(timeZone);
 }
 
-/** Saves the units choice; `"metric"` removes the stored override so the static metric default wins. */
+/** Saves the units choice, metric included: the reader's own choice wins over the time zone's default (rule 7). */
 export function saveUnits(storage: StorageLike | null | undefined, choice: UnitsChoice): boolean {
-  return choice === "metric" ? removeStorage(storage, UNITS_KEY) : writeStorage(storage, UNITS_KEY, choice);
+  return writeStorage(storage, UNITS_KEY, choice);
 }
 
 /** Returns `window.localStorage` when accessible, or `null` when blocked by browser security policy. */

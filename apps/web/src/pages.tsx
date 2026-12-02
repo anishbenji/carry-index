@@ -1,13 +1,13 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
-import { Card, ExtLink, Unverified } from "./Card.tsx";
+import { Card, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
-import { formatFabric } from "./format.ts";
+import { formatFabric, formatGrams } from "./format.ts";
 import {
   BUILD_CLASSES,
   CLASS_NAMES,
@@ -23,10 +23,11 @@ import {
   singleCurrency,
   usedBy,
 } from "./listing-view.ts";
-import { Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
+import { Litres, PerLitre, PerLitreRange, poundsOf, Spread, Weight } from "./measures.tsx";
 import { bagPath, LISTING_PATH } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { distinctOptions } from "./scripts/sort-filter.ts";
+import { formatPounds } from "./scripts/units.ts";
 import type { Mark } from "./view.ts";
 import { lightest, listingStats, modelSummary, modelsByLightest, rangeMark, tableRows } from "./view.ts";
 
@@ -160,7 +161,7 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
 }
 
 /** The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. */
-function Specs(props: { model: CatalogueModel }) {
+function Specs(props: { model: PublicModel }) {
   const s = modelSummary(props.model);
   return (
     <dl class="specs">
@@ -173,7 +174,7 @@ function Specs(props: { model: CatalogueModel }) {
       <div>
         <dt>Weight</dt>
         <dd>
-          <Spread range={s.weight} unit="g" />
+          <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} />
         </dd>
       </div>
       <div>
@@ -418,6 +419,8 @@ const TABLE_CAPTION_ID = "table-cap";
 function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolean }) {
   const rows = tableRows(props.models);
   const prices = rows.map((row) => row.build.listPrice?.amount ?? null);
+  // A mark is a verdict from the grams (units rule 3): where tied builds' own pounds differ, it carries the grams.
+  const tied = tiedAcrossUnits(rows.map((row) => row.build));
   return (
     <table data-sortable="">
       <caption id={TABLE_CAPTION_ID} class="sr-only">
@@ -475,7 +478,11 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 </td>
                 <td class={markClass(row.marks.weight)} data-sort-value={String(b.weightGrams)}>
                   <MarkGlyph mark={row.marks.weight} />
-                  <Weight g={b.weightGrams} />
+                  <Weight g={b.weightGrams} imperial={formatPounds(b.imperialWeight)} />
+                  <Show when={row.marks.weight && tied.has(b.weightGrams)}>
+                    {" "}
+                    <span class="u-i">({formatGrams(b.weightGrams)} each)</span>
+                  </Show>
                   <Unverified when={b.weightSource === null} />
                   <MarkNote mark={row.marks.weight} />
                 </td>
@@ -617,6 +624,7 @@ export function ListingPage(props: {
     );
   }
   const stats = listingStats(models);
+  const tied = tiedAcrossUnits(models.flatMap((m) => m.builds));
   const keys = models.map(cardKeys);
   const currency = singleCurrency(models);
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
@@ -634,7 +642,7 @@ export function ListingPage(props: {
             <Spread range={stats.capacity} unit="l" />
           </span>
           <span class="chip">
-            <Spread range={stats.weight} unit="g" />
+            <Spread range={stats.weight} unit="g" pounds={poundsOf(models.flatMap((m) => m.builds))} />
           </span>
           <For each={section.priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
         </p>
@@ -746,7 +754,7 @@ export function ListingPage(props: {
         {/* biome-ignore lint/a11y/noRedundantRoles: the role is not redundant in Safari, see above. */}
         <ol class="cards" role="list" data-list="builds">
           <For each={models}>
-            {(model) => <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} />}
+            {(model) => <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} tied={tied} />}
           </For>
         </ol>
       </section>
@@ -806,7 +814,7 @@ export function ListingPage(props: {
         <div>
           <b>Units</b>
           <span class="u-m">litres · grams</span>
-          <span class="u-i">cubic inches · pounds</span>
+          <span class="u-i">litres · pounds</span>
         </div>
       </div>
     </>
@@ -836,7 +844,7 @@ function RefList(props: { title: string; items: readonly { name: string; title: 
   );
 }
 
-export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | undefined }) {
+export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undefined }) {
   const n = props.model.builds.length;
   const s = modelSummary(props.model);
   return (
@@ -845,7 +853,8 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
         <p class="maker kicker">{props.model.brand}</p>
         <h1 class="display">{props.model.name}</h1>
         <p class="lede">
-          {n === 1 ? "1 build" : `${n} builds`} · <Spread range={s.weight} unit="g" /> ·{" "}
+          {n === 1 ? "1 build" : `${n} builds`} ·{" "}
+          <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} /> ·{" "}
           <Spread range={s.capacity} unit="l" />
         </p>
       </header>
@@ -886,7 +895,7 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
                   <tr>
                     <th scope="row">{build.name}</th>
                     <td class="num">
-                      <Weight g={build.weightGrams} />
+                      <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
                     </td>
                     <td class="num">
                       <Litres l={build.capacityLitres} />

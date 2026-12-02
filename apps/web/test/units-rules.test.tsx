@@ -1,0 +1,333 @@
+import type { PublicModel } from "@cj/schema";
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import { BagPage, ListingPage } from "../src/pages.tsx";
+import { applyUnits } from "../src/scripts/controls-dom.ts";
+import {
+  differenceFromGrams,
+  formatCardWeight,
+  formatInches,
+  formatPounds,
+  formatWeightDifference,
+} from "../src/scripts/units.ts";
+import { CATALOGUE } from "./fixtures.ts";
+
+/*
+ * The owner's units rules (docs/units.md), one block per rule the pages enforce. Rule 3 (sort order) is pinned in
+ * scripts-v29-pages.test.tsx, rule 5 (volume, laptop size and prices) in scripts-v29-pages.test.tsx and
+ * scripts-units.test.ts, and rule 7 (the default) in scripts-prefs.test.ts and scripts-boot.test.ts. The chart's round
+ * reference values (F-3) are applied by the chart branch (site audit row 0.18).
+ */
+
+function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
+  const root = document.createElement("div");
+  document.body.append(root);
+  const dispose = render(view, root);
+  return {
+    root,
+    done: () => {
+      dispose();
+      root.remove();
+      delete document.documentElement.dataset.units;
+    },
+  };
+}
+
+const listing = () =>
+  mount(() => (
+    <ListingPage
+      models={CATALOGUE.models}
+      section={CATALOGUE.section}
+      references={CATALOGUE.references}
+      drawings={{}}
+    />
+  ));
+const bagPage = (i: number) => mount(() => <BagPage model={CATALOGUE.models[i] as PublicModel} drawing={undefined} />);
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+/** The imperial text the scripts write into each matching span. */
+const imperial = (root: ParentNode, selector: string) =>
+  [...root.querySelectorAll(selector)].map((el) => el.getAttribute("data-i"));
+/** A build's pane on its card: the specs and the at-a-glance lines. */
+const pane = (root: ParentNode, grams: number) =>
+  [...root.querySelectorAll(".card .bp")].find((bp) =>
+    bp.querySelector(`.specs [data-unit="g"][data-v="${grams}"]`),
+  ) as HTMLElement;
+
+describe("rule 1: the maker's own imperial figure is shown as printed", () => {
+  it("shows the maker's ounces with our pounds on the card, and pounds alone in the tables", () => {
+    const { root, done } = listing();
+    try {
+      // The light build's maker prints 28.6 oz: "27.4 oz (1.71 lb)" on the card, as the rounding table has it.
+      expect(imperial(pane(root, 812), '.specs [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
+      expect(imperial(pane(root, 812), '.gl-line [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
+      expect(imperial(root, '#table tr[data-build="example-pack-30l-light"] [data-unit="g"]')).toEqual([
+        "1.79\u202flb",
+      ]);
+      // The heavy build's maker prints 2.7 lb, though 1234 g alone would read 2.72 lb.
+      expect(imperial(pane(root, 1234), '.specs [data-unit="g"]')).toEqual(["2.7\u202flb"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("shows the maker's own inches as printed, not inches worked out from the centimetres", () => {
+    const { root, done } = listing();
+    try {
+      // The light build's maker prints 18 × 11 × 5 in; 457 mm alone would read 18.0 in.
+      expect(imperial(pane(root, 812), '.specs [data-unit="mm"]')).toEqual(["18\u202fin", "11\u202fin", "5\u202fin"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("writes the maker's figures into the page when the units switch to imperial", () => {
+    const { root, done } = listing();
+    try {
+      applyUnits(document, "imperial");
+      expect(text(pane(root, 812).querySelector('.specs [data-unit="g"]'))).toBe("28.6 oz (1.79 lb)");
+      expect(text(pane(root, 812).querySelector('.specs [data-unit="mm"]'))).toBe("18 in");
+      applyUnits(document, "metric");
+      expect(text(pane(root, 812).querySelector('.specs [data-unit="g"]'))).toBe("812 g");
+      // Converted from the maker's inches, so to the whole centimetre (rounding table).
+      expect(text(pane(root, 812).querySelector('.specs [data-unit="mm"]'))).toBe("46 cm");
+    } finally {
+      done();
+    }
+  });
+
+  it("shows the maker's pounds on a bag page's builds table", () => {
+    const { root, done } = bagPage(0);
+    try {
+      expect(imperial(root, '.table-wrap [data-unit="g"]')).toEqual(["2.7\u202flb", "1.79\u202flb"]);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("rule 2: only what is missing is converted, and it is marked converted in the system on screen", () => {
+  it("marks the metric figures converted from the maker's inches or pounds in metric only", () => {
+    const { root, done } = listing();
+    try {
+      const light = pane(root, 812);
+      expect(text(light.querySelector(".specs .u-m.sub"))).toBe("converted from the maker's inches");
+      expect(light.querySelector(".specs .u-i.sub")).toBeNull();
+      const single = pane(root, 950);
+      expect(text(single.querySelector(".specs .u-m.sub"))).toBe("converted from the maker's pounds");
+    } finally {
+      done();
+    }
+  });
+
+  it("marks the inches converted from the maker's centimetres in imperial only, and gives them to one decimal", () => {
+    const { root, done } = listing();
+    try {
+      const heavy = pane(root, 1234);
+      expect(imperial(heavy, '.specs [data-unit="mm"]')).toEqual(["19.7\u202fin", "11.8\u202fin", "7.9\u202fin"]);
+      expect(text(heavy.querySelector(".specs .u-i.sub"))).toBe("converted from the maker's centimetres");
+      expect(heavy.querySelector(".specs .u-m.sub")).toBeNull();
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("rule 4: sourced wording is never converted", () => {
+  it("leaves pros, cons, good-to-know and maker lines as written in imperial", () => {
+    const { root, done } = listing();
+    try {
+      const before = [...root.querySelectorAll(".pros, .pc, .maker-says")].map(text);
+      expect(before.length).toBeGreaterThan(0);
+      expect(root.querySelector(".pros [data-i], .pc [data-i], .maker-says [data-i]")).toBeNull();
+      applyUnits(document, "imperial");
+      expect([...root.querySelectorAll(".pros, .pc, .maker-says")].map(text)).toEqual(before);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("rule 6: weight per litre is g/L in metric and L/lb in imperial, to one decimal", () => {
+  it("gives every grams-per-litre span its litres per pound", () => {
+    const { root, done } = listing();
+    try {
+      const spans = [...root.querySelectorAll('[data-unit="gpl"]')];
+      expect(spans.length).toBeGreaterThan(0);
+      for (const span of spans) {
+        expect(span.textContent).toMatch(/^\d+\.\d\u202fg\/L$/);
+        expect(span.getAttribute("data-i")).toMatch(/^\d+\.\d\u202fL\/lb$/);
+      }
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("the rounding table", () => {
+  it("shows a maker's pounds as printed and ours to two decimals", () => {
+    expect(formatPounds({ pounds: 2.6, asPrinted: null, converted: false })).toBe("2.6\u202flb");
+    expect(formatPounds({ pounds: 2.57, asPrinted: null, converted: false })).toBe("2.57\u202flb");
+    expect(formatPounds({ pounds: 2.7, asPrinted: null, converted: true })).toBe("2.70\u202flb");
+    // Pounds from a maker's ounces are ours: two decimals.
+    expect(formatPounds({ pounds: 3.5, asPrinted: "3 lb 8 oz", converted: false })).toBe("3.50\u202flb");
+  });
+
+  it('shows a maker\'s ounces as "27.4 oz (1.71 lb)" on the card', () => {
+    expect(formatCardWeight({ pounds: 1.71, asPrinted: "27.4 oz", converted: false })).toBe(
+      "27.4\u202foz (1.71\u202flb)",
+    );
+    expect(formatCardWeight({ pounds: 3.22, asPrinted: "3 lb 3.5 oz", converted: false })).toBe(
+      "3\u202flb 3.5\u202foz (3.22\u202flb)",
+    );
+    expect(formatCardWeight({ pounds: 2.57, asPrinted: null, converted: false })).toBe("2.57\u202flb");
+  });
+
+  it("shows a maker's inches as printed and ours to one decimal", () => {
+    expect(formatInches(19.25, false)).toBe("19.25\u202fin");
+    expect(formatInches(18, false)).toBe("18\u202fin");
+    expect(formatInches(18, true)).toBe("18.0\u202fin");
+    expect(formatInches(20.5, true)).toBe("20.5\u202fin");
+  });
+
+  it("gives a difference between two builds in ounces to one decimal under a pound, else pounds to two decimals", () => {
+    const maker = (pounds: number, asPrinted: string | null = null) => ({ pounds, asPrinted, converted: false });
+    // From the makers' own figures when both have them: 31 oz against 27.4 oz is 3.6 oz.
+    expect(formatWeightDifference(maker(1.94, "31 oz"), maker(1.71, "27.4 oz"), 103)).toBe("3.6\u202foz");
+    // 2.62 lb against 2.54 lb is 0.08 lb, 1.3 oz (40 g alone would read 1.4 oz).
+    expect(formatWeightDifference(maker(2.62), maker(2.54), 40)).toBe("1.3\u202foz");
+    // A pound or more: pounds to two decimals.
+    expect(formatWeightDifference(maker(3.28), maker(2.2), 480)).toBe("1.08\u202flb");
+    // Otherwise from the gram difference.
+    expect(formatWeightDifference(maker(1.15), { pounds: 2.71, asPrinted: null, converted: true }, 710)).toBe(
+      "1.57\u202flb",
+    );
+    expect(formatWeightDifference(maker(1.15), { pounds: 1.3, asPrinted: null, converted: true }, 70)).toBe(
+      "2.5\u202foz",
+    );
+  });
+
+  it("works out the imperial difference on the card from the makers' own figures", () => {
+    const { root, done } = listing();
+    try {
+      const light = pane(root, 812);
+      // 2.7 lb is 43.2 oz, against 28.6 oz: 14.6 oz (422 g alone would read 14.9 oz).
+      expect(imperial(light, '.gl-o [data-unit="g"]').slice(0, 3)).toEqual([
+        "14.6\u202foz",
+        "1.79\u202flb",
+        "2.7\u202flb",
+      ]);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("rule 3: a verdict from the grams reads the same in both systems", () => {
+  it("gives a joint rank the deciding metric figure in imperial when the tied builds' own pounds differ", () => {
+    // Two listed builds of 812 g whose makers print different imperial figures (28.6 oz and 1.8 lb).
+    const [first, second] = CATALOGUE.models;
+    if (!first || !second) throw new Error("fixture models");
+    const tiedSingle = {
+      ...(second.builds[0] as PublicModel["builds"][number]),
+      weightGrams: 812,
+      imperialWeight: { pounds: 1.8, asPrinted: null, converted: false },
+      rank: {
+        weight: { position: 1, of: 3, line: "Joint lightest of the 3 builds listed" },
+        gramsPerLitre: { position: 3, of: 3, line: "Highest of the 3" },
+      },
+    };
+    const models = [first, { ...second, builds: [tiedSingle] }];
+    const { root, done } = mount(() => (
+      <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+    ));
+    try {
+      const rank = root.querySelector("#bag-test-bag-20l .gl-rank");
+      expect(text(rank?.querySelector(".u-i"))).toBe("(812 g each)");
+      expect(rank?.querySelector(".u-m")).toBeNull();
+      // The table marks both builds best: in imperial each mark carries the grams too, beside 1.79 lb and 1.8 lb.
+      const cells = [...root.querySelectorAll('table td[data-sort-value="812"]')];
+      expect(cells.map((td) => td.classList.contains("best"))).toEqual([true, true]);
+      expect(cells.map((td) => imperial(td, '[data-unit="g"]')[0])).toEqual(["1.79\u202flb", "1.8\u202flb"]);
+      expect(cells.map((td) => text(td.querySelector(".u-i")))).toEqual(["(812 g each)", "(812 g each)"]);
+    } finally {
+      done();
+    }
+    // No tie, or a tie whose pounds agree, adds nothing.
+    const plain = listing();
+    try {
+      expect(plain.root.querySelector(".gl-rank .u-i")).toBeNull();
+      expect(plain.root.querySelector("table td .u-i")).toBeNull();
+    } finally {
+      plain.done();
+    }
+  });
+
+  it("works an imperial difference out from the grams when the makers' own figures give none or point the other way", () => {
+    const maker = (pounds: number) => ({ pounds, asPrinted: null, converted: false });
+    // 800 g against 805 g, both printed 1.76 lb: the printed figures give no difference ("0.0 oz lighter").
+    expect(formatWeightDifference(maker(1.76), maker(1.76), -5)).toBe("0.2\u202foz");
+    expect(differenceFromGrams(maker(1.76), maker(1.76), -5)).toBe(true);
+    // 1.78 lb against 1.77 lb, but 3 g lighter by the grams: the printed figures say heavier.
+    expect(formatWeightDifference(maker(1.78), maker(1.77), -3)).toBe("0.1\u202foz");
+    expect(differenceFromGrams(maker(1.78), maker(1.77), -3)).toBe(true);
+    expect(formatWeightDifference(maker(2.6), maker(2.59), -5)).toBe("0.2\u202foz");
+    // When they agree with the grams, the makers' own figures; when either is ours, the grams.
+    expect(differenceFromGrams(maker(2.62), maker(2.54), 40)).toBe(false);
+    expect(differenceFromGrams(maker(1.15), { pounds: 2.71, asPrinted: null, converted: true }, 710)).toBe(true);
+  });
+
+  /** The listing with the 812 g build's comparison against `slug` changed by `change`. */
+  const withOther = (slug: string, change: Partial<PublicModel["builds"][number]["otherBuilds"][number]>) => {
+    const [first, ...rest] = CATALOGUE.models;
+    if (!first) throw new Error("fixture model");
+    const builds = first.builds.map((b) =>
+      b.weightGrams !== 812
+        ? b
+        : { ...b, otherBuilds: b.otherBuilds.map((o) => (o.slug === slug ? { ...o, ...change } : o)) },
+    );
+    const models = [{ ...first, builds }, ...rest];
+    return mount(() => (
+      <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+    ));
+  };
+  const line = (root: ParentNode, name: string) =>
+    [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes(name));
+
+  it("puts About before an imperial difference worked out from the grams", () => {
+    // 28.6 oz against 1.78 lb (28.48 oz) says heavier; the grams, 812 g against 815 g, say lighter.
+    const { root, done } = withOther("example-pack-30l-heavy", {
+      weightGrams: 815,
+      differenceGrams: -3,
+      imperialWeight: { pounds: 1.78, asPrinted: null, converted: false },
+    });
+    try {
+      const heavy = line(root, "Heavy");
+      expect(text(heavy?.querySelector(".u-i"))).toBe("About");
+      expect(imperial(heavy as Element, '[data-unit="g"]')[0]).toBe("0.1\u202foz");
+      expect(text(heavy)).toContain("lighter than Example Pack 30L Heavy");
+    } finally {
+      done();
+    }
+  });
+
+  it("gives a same-weight line the grams in imperial when the two builds' pounds differ", () => {
+    const { root, done } = withOther("example-pack-30l-old", {
+      imperialWeight: { pounds: 1.8, asPrinted: null, converted: false },
+    });
+    try {
+      const old = line(root, "Old");
+      expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["1.8\u202flb"]);
+      expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
+    } finally {
+      done();
+    }
+    // When the pounds agree, nothing is added.
+    const plain = listing();
+    try {
+      expect(line(plain.root, "Old")?.querySelector(".u-i")).toBeNull();
+    } finally {
+      plain.done();
+    }
+  });
+});

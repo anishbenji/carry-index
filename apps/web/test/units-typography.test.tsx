@@ -4,11 +4,17 @@ import { describe, expect, it } from "vitest";
 import { chartGeometry } from "../src/chart.ts";
 import { formatCapacity, formatGrams, formatWeight } from "../src/format.ts";
 import { formatCm, formatLaptop } from "../src/listing-view.ts";
-import { PerLitreRange, Spread } from "../src/measures.tsx";
+import { Length, Litres, PerLitre, PerLitreRange, Spread, Weight } from "../src/measures.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
-import { formatImperial, formatMetric } from "../src/scripts/units.ts";
+import {
+  formatCardWeight,
+  formatImperial,
+  formatInches,
+  formatPounds,
+  formatWeightDifference,
+} from "../src/scripts/units.ts";
 import { formatGramsPerLitre } from "../src/view.ts";
 
 /** U+202F, the narrow no-break space between a number and its unit, and between thousands. */
@@ -23,11 +29,12 @@ describe("metric values", () => {
     expect(formatCapacity(20.5)).toBe(`20.5${N}L`);
     expect(formatCm(482, false)).toBe(`48.2${N}cm`);
     expect(formatGramsPerLitre(27.1)).toBe(`27.1${N}g/L`);
-    expect(formatMetric("g", 520)).toBe(`520${N}g`);
-    expect(formatMetric("g", 1234)).toBe(`1.23${N}kg`);
-    expect(formatMetric("l", 30)).toBe(`30${N}L`);
-    expect(formatMetric("mm", 480)).toBe(`480${N}mm`);
-    expect(formatMetric("gpl", 36.4)).toBe(`36.4${N}g/L`);
+    // The metric text of each unit label (formatMetric went with the controls' data-v fallback, units rule 1).
+    expect(formatWeight(520)).toBe(`520${N}g`);
+    expect(formatWeight(1234)).toBe(`1.23${N}kg`);
+    expect(formatCapacity(30)).toBe(`30${N}L`);
+    expect(formatCm(480, false)).toBe(`48${N}cm`);
+    expect(formatGramsPerLitre(36.4)).toBe(`36.4${N}g/L`);
   });
 
   it("writes a laptop size with a double prime", () => {
@@ -55,28 +62,56 @@ describe("metric values", () => {
 const IMPERIAL: readonly (readonly [MeasureUnit, number, string])[] = [
   ["g", 340, `12.0${N}oz`],
   ["g", 520, `1.15${N}lb`],
-  ["l", 10, `610${N}cu\u00a0in`],
-  ["l", 22, `1${N}343${N}cu\u00a0in`],
-  ["l", 200, `12${N}205${N}cu\u00a0in`],
   ["mm", 480, `18.9${N}in`],
   ["gpl", 36.4, `12.5${N}L/lb`],
 ];
 
 describe("imperial values", () => {
-  it("separate thousands and keep every number on one line with its unit", () => {
+  it("keep every number on one line with its unit", () => {
     for (const [unit, value, expected] of IMPERIAL) expect(formatImperial(unit, value)).toBe(expected);
   });
 
-  it("are written the same way by the boot snippet", () => {
-    document.body.innerHTML = IMPERIAL.map(
-      ([unit, value], i) => `<span id="t-${i}" data-unit="${unit}" data-v="${value}">metric</span>`,
-    ).join("");
+  it("keep the maker's own figures and the differences on one line with their units too (units rule 1)", () => {
+    const printedPounds = { pounds: 2.6, asPrinted: null, converted: false };
+    const printedOunces = { pounds: 3.22, asPrinted: "3 lb 3.5 oz", converted: false };
+    expect(formatPounds(printedPounds)).toBe(`2.6${N}lb`);
+    expect(formatPounds({ pounds: 1.71, asPrinted: null, converted: true })).toBe(`1.71${N}lb`);
+    expect(formatCardWeight(printedPounds)).toBe(`2.6${N}lb`);
+    expect(formatCardWeight(printedOunces)).toBe(`3${N}lb 3.5${N}oz (3.22${N}lb)`);
+    expect(formatInches(19.25, false)).toBe(`19.25${N}in`);
+    expect(formatInches(20.5, true)).toBe(`20.5${N}in`);
+    const a = { pounds: 1.94, asPrinted: "31 oz", converted: false };
+    const b = { pounds: 1.71, asPrinted: "27.4 oz", converted: false };
+    expect(formatWeightDifference(a, b, 102)).toBe(`3.6${N}oz`);
+  });
+
+  it("never convert a volume: there are no cubic inches (units rule 5)", () => {
+    // @ts-expect-error "l" is not a MeasureUnit: a volume reads in litres in both unit systems.
+    expect(() => formatImperial("l", 22)).toThrow();
+  });
+
+  it("are written the same way by the boot snippet, from the build's own markup", () => {
+    const root = document.createElement("div");
+    const dispose = render(
+      () => (
+        <>
+          <Weight g={340} />
+          <Weight g={520} />
+          <Length mm={480} converted={false} />
+          <PerLitre v={36.4} />
+          <Litres l={22} />
+        </>
+      ),
+      root,
+    );
+    document.body.innerHTML = root.innerHTML;
+    dispose();
     localStorage.setItem(UNITS_KEY, "imperial");
     try {
       new Function(BOOT_SCRIPT)();
-      for (const [i, [, , expected]] of IMPERIAL.entries()) {
-        expect(document.getElementById(`t-${i}`)?.textContent).toBe(expected);
-      }
+      const spans = [...document.body.querySelectorAll("span")];
+      expect(spans.slice(0, IMPERIAL.length).map((el) => el.textContent)).toEqual(IMPERIAL.map(([, , text]) => text));
+      expect(spans[IMPERIAL.length]?.textContent).toBe(`22${N}L`);
     } finally {
       localStorage.clear();
       delete document.documentElement.dataset.units;
@@ -99,11 +134,18 @@ function ranges(view: () => JSX.Element): [string | undefined, string | undefine
 describe("ranges", () => {
   it("write a shared unit once, with a closed en dash, in both unit systems", () => {
     expect(ranges(() => <Spread range={[520, 1480]} unit="g" />)).toEqual([`520–1${N}480${N}g`, `1.15–3.26${N}lb`]);
-    expect(ranges(() => <Spread range={[22, 30]} unit="l" />)).toEqual([
-      `22–30${N}L`,
-      `1${N}343–1${N}831${N}cu\u00a0in`,
-    ]);
+    expect(
+      ranges(() => <Spread range={[520, 1480]} unit="g" pounds={(g) => (g === 520 ? `1.1${N}lb` : undefined)} />),
+    ).toEqual([`520–1${N}480${N}g`, `1.1–3.26${N}lb`]);
     expect(ranges(() => <PerLitreRange range={[20, 40]} />)).toEqual([`20.0–40.0${N}g/L`, `11.3–22.7${N}L/lb`]);
+  });
+
+  it("write a volume range once, in litres, the same in both unit systems (units rule 5)", () => {
+    const root = document.createElement("div");
+    const dispose = render(() => <Spread range={[22, 30]} unit="l" />, root);
+    expect(root.querySelector(".litres")?.textContent).toBe(`22–30${N}L`);
+    expect(root.querySelector(".u-m, .u-i, [data-unit]")).toBeNull();
+    dispose();
   });
 
   it("keep both units, spaced, when the ends differ in unit", () => {

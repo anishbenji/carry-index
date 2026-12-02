@@ -2,7 +2,7 @@ import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef }
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { Drawing, DrawingSet } from "./drawings.ts";
-import { formatFabric } from "./format.ts";
+import { formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -23,8 +23,15 @@ import {
   sourcePageNumbers,
   sourceVersion,
 } from "./listing-view.ts";
-import { Length, Litres, PerLitre, Weight } from "./measures.tsx";
+import { ByUnits, Length, Litres, PerLitre, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
+import {
+  differenceFromGrams,
+  formatCardWeight,
+  formatInches,
+  formatPounds,
+  formatWeightDifference,
+} from "./scripts/units.ts";
 
 /**
  * One listing card per model (v29's card anatomy, items 1 to 7): the header with the price and maker link, the
@@ -165,9 +172,16 @@ function View(props: { drawing: Drawing; heightPx: number; alt: string }) {
   return <img src={props.drawing.src} width={width} height={height} alt={props.alt} loading="lazy" decoding="async" />;
 }
 
+/** A dimension's imperial text: the maker's own inches as printed, or ours to one decimal (docs/units.md). */
+function inchesOf(build: PublicBuild, dim: "height" | "width" | "depth"): string | undefined {
+  const inches = build.dimensionsInches;
+  return inches ? formatInches(inches[dim], inches.converted) : undefined;
+}
+
 /** A dimension's value for each build that has one, one label when every build agrees. */
 function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: "height" | "width" | "depth" }) {
-  const values = props.builds.map((b) => b.dimensionsMm?.[props.dim]);
+  // One label only when every build reads the same in both unit systems.
+  const values = props.builds.map((b) => `${b.dimensionsMm?.[props.dim]} ${inchesOf(b, props.dim)}`);
   const same = values.every((v) => v === values[0]);
   return (
     <For each={same ? props.builds.slice(0, 1) : props.builds}>
@@ -175,7 +189,11 @@ function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: 
         <Show when={build.dimensionsMm}>
           {(dims) => (
             <span data-bp={same ? undefined : pane(props.multi, i())}>
-              <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
+              <Length
+                mm={dims()[props.dim]}
+                converted={build.converted.dimensions}
+                imperial={inchesOf(build, props.dim)}
+              />
             </span>
           )}
         </Show>
@@ -227,7 +245,11 @@ function DimRule(props: {
               {(dims) => (
                 <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())} aria-hidden="true">
                   <RuleBody strutPx={props.strutPx}>
-                    <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
+                    <Length
+                      mm={dims()[props.dim]}
+                      converted={build.converted.dimensions}
+                      imperial={inchesOf(build, props.dim)}
+                    />
                     {props.suffix}
                   </RuleBody>
                 </span>
@@ -378,10 +400,15 @@ function Specs(props: { build: PublicBuild }) {
       <div>
         <dt>Weight</dt>
         <dd>
-          <Weight g={b.weightGrams} />
+          <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
+          {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. */}
           <Show when={b.converted.weight}>
             {" "}
-            <span class="sub">converted from the maker's pounds</span>
+            <span class="sub u-m">converted from the maker's pounds</span>
+          </Show>
+          <Show when={b.imperialWeight.converted}>
+            {" "}
+            <span class="sub u-i">converted from the maker's grams</span>
           </Show>
           <Per source={b.weightSource} what="weight" build={b.name} />
         </dd>
@@ -401,15 +428,19 @@ function Specs(props: { build: PublicBuild }) {
             <dt>H × W × D</dt>
             <dd>
               <span class="nb">
-                <Length mm={d().height} converted={b.converted.dimensions} /> ×
+                <Length mm={d().height} converted={b.converted.dimensions} imperial={inchesOf(b, "height")} /> ×
               </span>{" "}
               <span class="nb">
-                <Length mm={d().width} converted={b.converted.dimensions} /> ×
+                <Length mm={d().width} converted={b.converted.dimensions} imperial={inchesOf(b, "width")} /> ×
               </span>{" "}
-              <Length mm={d().depth} converted={b.converted.dimensions} />
+              <Length mm={d().depth} converted={b.converted.dimensions} imperial={inchesOf(b, "depth")} />
               <Show when={b.converted.dimensions}>
                 {" "}
-                <span class="sub">converted from the maker's inches</span>
+                <span class="sub u-m">converted from the maker's inches</span>
+              </Show>
+              <Show when={b.dimensionsInches?.converted}>
+                {" "}
+                <span class="sub u-i">converted from the maker's centimetres</span>
               </Show>
               <Per source={b.dimensionsSource} what="size" build={b.name} />
             </dd>
@@ -490,13 +521,27 @@ function Specs(props: { build: PublicBuild }) {
   );
 }
 
-function Glance(props: { build: PublicBuild }) {
+/**
+ * The listed weights (grams) shared by builds whose makers' own imperial figures differ: their joint rank, a verdict
+ * from the grams (units rule 3), carries the deciding metric figure in imperial, "(520 g each)".
+ */
+export function tiedAcrossUnits(builds: readonly PublicBuild[]): ReadonlySet<number> {
+  const pounds = new Map<number, Set<string>>();
+  for (const b of builds) {
+    const seen = pounds.get(b.weightGrams) ?? new Set<string>();
+    seen.add(formatPounds(b.imperialWeight));
+    pounds.set(b.weightGrams, seen);
+  }
+  return new Set([...pounds].filter(([, seen]) => seen.size > 1).map(([grams]) => grams));
+}
+
+function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
   const b = props.build;
   return (
     <div class="ataglance">
       <h4>At a glance</h4>
       <p class="gl-line">
-        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} />
+        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
         <Unverified when={b.weightSource === null} /> · <PerLitre v={b.gramsPerLitre} />
         <Show when={b.listPrice}>
           {(price) => (
@@ -508,28 +553,57 @@ function Glance(props: { build: PublicBuild }) {
           )}
         </Show>
       </p>
-      <Show when={b.rank}>{(rank) => <p class="gl-rank">{rank().weight.line}</p>}</Show>
+      <Show when={b.rank}>
+        {(rank) => (
+          <p class="gl-rank">
+            {rank().weight.line}
+            <Show when={props.tied.has(b.weightGrams)}>
+              {" "}
+              <span class="u-i">({formatGrams(b.weightGrams)} each)</span>
+            </Show>
+          </p>
+        )}
+      </Show>
       <Show when={b.otherBuilds.length > 0}>
         <p class="gl-k">Against its other builds</p>
         <For each={b.otherBuilds}>
-          {(other) => (
-            <p class="gl-o">
-              {other.differenceGrams === 0 ? (
-                <>
-                  {other.converted ? "About the same weight as" : "Same weight as"} {other.name} (
-                  <Weight g={other.weightGrams} />
-                  {other.converted ? ", converted from the maker's pounds" : ""})
-                </>
-              ) : (
-                <>
-                  {other.converted ? "About " : ""}
-                  <Weight g={Math.abs(other.differenceGrams)} /> {other.differenceGrams < 0 ? "lighter" : "heavier"}{" "}
-                  than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />
-                  {other.converted ? ", converted from the maker's pounds" : ""})
-                </>
-              )}
-            </p>
-          )}
+          {(other) => {
+            // "About" before a difference and the conversion note follow the figures on screen: in metric whether the
+            // other build's grams are converted from its maker's pounds, in imperial whether the difference is worked
+            // out from the grams (either build's pounds converted, or the makers' pounds giving none or the other way).
+            const aboutI = differenceFromGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams);
+            const noteM = other.converted ? ", converted from the maker's pounds" : "";
+            const noteI = other.imperialWeight.converted ? ", converted from the maker's grams" : "";
+            return (
+              <p class="gl-o">
+                {other.differenceGrams === 0 ? (
+                  <>
+                    {/* The verdict comes from the grams (rule 3), so it reads the same in both unit systems. */}
+                    {other.converted ? "About the same weight as" : "Same weight as"} {other.name} (
+                    <Weight g={other.weightGrams} imperial={formatPounds(other.imperialWeight)} />
+                    <ByUnits metric={noteM} imperial={noteI} />
+                    {/* The same grams with different pounds: the deciding figure, as on a joint rank. */}
+                    <Show when={formatPounds(other.imperialWeight) !== formatPounds(b.imperialWeight)}>
+                      <span class="u-i">, {formatGrams(b.weightGrams)} each</span>
+                    </Show>
+                    )
+                  </>
+                ) : (
+                  <>
+                    <ByUnits metric={other.converted ? "About " : ""} imperial={aboutI ? "About " : ""} />
+                    <Weight
+                      g={Math.abs(other.differenceGrams)}
+                      imperial={formatWeightDifference(b.imperialWeight, other.imperialWeight, other.differenceGrams)}
+                    />{" "}
+                    {other.differenceGrams < 0 ? "lighter" : "heavier"} than {other.name} (
+                    <Weight g={b.weightGrams} imperial={formatPounds(b.imperialWeight)} /> against{" "}
+                    <Weight g={other.weightGrams} imperial={formatPounds(other.imperialWeight)} />
+                    <ByUnits metric={noteM} imperial={noteI} />)
+                  </>
+                )}
+              </p>
+            );
+          }}
         </For>
       </Show>
     </div>
@@ -553,7 +627,13 @@ function cardAttributes(model: PublicModel) {
   };
 }
 
-export function Card(props: { model: PublicModel; drawing: DrawingSet | undefined; pxPerMm: number }) {
+export function Card(props: {
+  model: PublicModel;
+  drawing: DrawingSet | undefined;
+  pxPerMm: number;
+  /** `tiedAcrossUnits` of the listed builds. */
+  tied?: ReadonlySet<number>;
+}) {
   const model = props.model;
   const builds = cardBuilds(model);
   const multi = builds.length > 1;
@@ -623,7 +703,7 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
             {(build, i) => (
               <div class="bp" data-bp={pane(multi, i())}>
                 <Specs build={build} />
-                <Glance build={build} />
+                <Glance build={build} tied={props.tied ?? new Set()} />
               </div>
             )}
           </For>

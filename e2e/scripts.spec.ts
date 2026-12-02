@@ -76,33 +76,33 @@ function buildListingFixture(css: string, controlsAsset: string): string {
       <li class="card" data-build="feather-18" data-weight-g="340" data-capacity-l="18" data-maker="Alpha Packs" data-fabric="UHMWPE">
         <h2><a href="/fixture-bag">Alpha Feather 18</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-v="340">340 g</span></dd></div>
-          <div><dt>Capacity</dt><dd><span data-unit="l" data-v="18">18 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-v="440">440 mm</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-unit="g" data-v="340" data-i="12.0 oz">340 g</span></dd></div>
+          <div><dt>Capacity</dt><dd><span class="litres">18 L</span></dd></div>
+          <div><dt>Height</dt><dd><span data-unit="mm" data-v="440" data-i="17.3 in">440 mm</span></dd></div>
         </dl>
       </li>
       <li class="card" data-build="day-24" data-weight-g="520" data-capacity-l="24" data-maker="Beta Gear" data-fabric="X-Pac">
         <h2><a href="/fixture-bag">Beta Day 24</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-v="520">520 g</span></dd></div>
-          <div><dt>Capacity</dt><dd><span data-unit="l" data-v="24">24 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-v="480">480 mm</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-unit="g" data-v="520" data-i="1.15 lb">520 g</span></dd></div>
+          <div><dt>Capacity</dt><dd><span class="litres">24 L</span></dd></div>
+          <div><dt>Height</dt><dd><span data-unit="mm" data-v="480" data-i="18.9 in">480 mm</span></dd></div>
         </dl>
       </li>
       <li class="card" data-build="trail-30" data-weight-g="812" data-capacity-l="30" data-maker="Alpha Packs" data-fabric="UHMWPE">
         <h2><a href="/fixture-bag">Alpha Trail 30</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-v="812">812 g</span></dd></div>
-          <div><dt>Capacity</dt><dd><span data-unit="l" data-v="30">30 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-v="510">510 mm</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-unit="g" data-v="812" data-i="1.79 lb">812 g</span></dd></div>
+          <div><dt>Capacity</dt><dd><span class="litres">30 L</span></dd></div>
+          <div><dt>Height</dt><dd><span data-unit="mm" data-v="510" data-i="20.1 in">510 mm</span></dd></div>
         </dl>
       </li>
       <li class="card" data-build="haul-35" data-weight-g="1234" data-capacity-l="35" data-maker="Gamma Works" data-fabric="EcoPak">
         <h2><a href="/fixture-bag">Gamma Haul 35</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-v="1234">1.23 kg</span></dd></div>
-          <div><dt>Capacity</dt><dd><span data-unit="l" data-v="35">35 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-v="540">540 mm</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-unit="g" data-v="1234" data-i="2.72 lb">1.23 kg</span></dd></div>
+          <div><dt>Capacity</dt><dd><span class="litres">35 L</span></dd></div>
+          <div><dt>Height</dt><dd><span data-unit="mm" data-v="540" data-i="21.3 in">540 mm</span></dd></div>
         </dl>
       </li>
     </ol>
@@ -118,10 +118,10 @@ function buildListingFixture(css: string, controlsAsset: string): string {
           </tr>
         </thead>
         <tbody>
-          <tr data-build="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-unit="g" data-v="1234">1.23 kg</span></td><td data-sort-value="35"><span data-unit="l" data-v="35">35 L</span></td><td data-sort-value="EcoPak">EcoPak</td></tr>
-          <tr data-build="feather-18"><th scope="row" data-sort-value="Alpha Feather 18">Alpha Feather 18</th><td data-sort-value="340"><span data-unit="g" data-v="340">340 g</span></td><td data-sort-value="18"><span data-unit="l" data-v="18">18 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
-          <tr data-build="trail-30"><th scope="row" data-sort-value="Alpha Trail 30">Alpha Trail 30</th><td data-sort-value="812"><span data-unit="g" data-v="812">812 g</span></td><td data-sort-value="30"><span data-unit="l" data-v="30">30 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
-          <tr data-build="day-24"><th scope="row" data-sort-value="Beta Day 24">Beta Day 24</th><td data-sort-value="520"><span data-unit="g" data-v="520">520 g</span></td><td data-sort-value="24"><span data-unit="l" data-v="24">24 L</span></td><td data-sort-value="X-Pac">X-Pac</td></tr>
+          <tr data-build="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-unit="g" data-v="1234" data-i="2.72 lb">1.23 kg</span></td><td data-sort-value="35"><span class="litres">35 L</span></td><td data-sort-value="EcoPak">EcoPak</td></tr>
+          <tr data-build="feather-18"><th scope="row" data-sort-value="Alpha Feather 18">Alpha Feather 18</th><td data-sort-value="340"><span data-unit="g" data-v="340" data-i="12.0 oz">340 g</span></td><td data-sort-value="18"><span class="litres">18 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
+          <tr data-build="trail-30"><th scope="row" data-sort-value="Alpha Trail 30">Alpha Trail 30</th><td data-sort-value="812"><span data-unit="g" data-v="812" data-i="1.79 lb">812 g</span></td><td data-sort-value="30"><span class="litres">30 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
+          <tr data-build="day-24"><th scope="row" data-sort-value="Beta Day 24">Beta Day 24</th><td data-sort-value="520"><span data-unit="g" data-v="520" data-i="1.15 lb">520 g</span></td><td data-sort-value="24"><span class="litres">24 L</span></td><td data-sort-value="X-Pac">X-Pac</td></tr>
         </tbody>
       </table>
     </section>
@@ -134,8 +134,8 @@ function buildContentFixture(css: string, controlsAsset: string): string {
   <header class="site"><a class="home" href="/fixture-listing">Carry Journal</a>${PREFS_CONTROLS_HTML}</header>
   <main id="main">
     <h1>Alpha Feather 18</h1>
-    <p>Weight: <span id="bag-w-small" data-unit="g" data-v="340">340 g</span>; loaded: <span id="bag-w-large" data-unit="g" data-v="1234">1.23 kg</span>.</p>
-    <p>Capacity: <span id="bag-cap" data-unit="l" data-v="18">18 L</span>; height: <span id="bag-dim" data-unit="mm" data-v="440">440 mm</span>.</p>
+    <p>Weight: <span id="bag-w-small" data-unit="g" data-v="340" data-i="12.0\u202foz">340 g</span>; loaded: <span id="bag-w-large" data-unit="g" data-v="1234" data-i="2.72\u202flb">1.23 kg</span>.</p>
+    <p>Capacity: <span id="bag-cap" class="litres">18 L</span>; height: <span id="bag-dim" data-unit="mm" data-v="440" data-i="17.3\u202fin">440 mm</span>.</p>
   </main>
 </body></html>`;
 }
@@ -298,7 +298,7 @@ test("theme switch applies before first paint, persists across reload, and ignor
   expect(problems).toEqual([]);
 });
 
-test("units switch converts g, l and mm, persists before first paint with zero CLS, and restores metric", async ({
+test("units switch converts g and mm, keeps litres, persists before first paint with zero CLS, and restores metric", async ({
   page,
 }) => {
   const problems = await watchErrors(page);
@@ -312,8 +312,10 @@ test("units switch converts g, l and mm, persists before first paint with zero C
   await expect(page.locator('[data-units-set="imperial"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#bag-w-small")).toHaveText("12.0 oz");
   await expect(page.locator("#bag-w-large")).toHaveText("2.72 lb");
-  // toHaveText folds every space, U+202F and U+00A0 included, so the exact characters are read from the DOM.
-  await expect.poll(() => page.locator("#bag-cap").textContent()).toBe("1\u202f098\u202fcu\u00a0in");
+  // toHaveText folds every space, U+202F included, so the exact characters are read from the DOM: the imperial text
+  // is the build's data-i as written, and the volume stays in litres (units rule 5).
+  await expect.poll(() => page.locator("#bag-w-large").textContent()).toBe("2.72\u202flb");
+  await expect.poll(() => page.locator("#bag-cap").textContent()).toBe("18 L");
   await expect(page.locator("#bag-dim")).toHaveText("17.3 in");
 
   // Reload with CLS observer attached from before navigation.
@@ -334,8 +336,10 @@ test("units switch converts g, l and mm, persists before first paint with zero C
   await page.reload({ waitUntil: "load" });
   await expect(page.locator("#bag-w-small")).toHaveText("12.0 oz");
   await expect(page.locator("#bag-w-large")).toHaveText("2.72 lb");
-  // toHaveText folds every space, U+202F and U+00A0 included, so the exact characters are read from the DOM.
-  await expect.poll(() => page.locator("#bag-cap").textContent()).toBe("1\u202f098\u202fcu\u00a0in");
+  // toHaveText folds every space, U+202F included, so the exact characters are read from the DOM: the imperial text
+  // is the build's data-i as written, and the volume stays in litres (units rule 5).
+  await expect.poll(() => page.locator("#bag-w-large").textContent()).toBe("2.72\u202flb");
+  await expect.poll(() => page.locator("#bag-cap").textContent()).toBe("18 L");
   await expect(page.locator("#bag-dim")).toHaveText("17.3 in");
   const cls = await page.evaluate(() => (window as Window & { __cjCls?: number }).__cjCls ?? 0);
   expect(cls).toBe(0);
@@ -352,6 +356,30 @@ test("units switch converts g, l and mm, persists before first paint with zero C
   await page.reload({ waitUntil: "load" });
   await expect(page.locator("#bag-w-small")).toHaveText("340 g");
   expect(problems).toEqual([]);
+});
+
+test.describe("in a United States time zone (units rule 7)", () => {
+  test.use({ timezoneId: "America/New_York" });
+
+  test("shows imperial before first paint when nothing is saved, and keeps a reader's choice of metric", async ({
+    page,
+  }) => {
+    const problems = await watchErrors(page);
+    await page.goto(`${fixture.origin}/fixture-bag`);
+    await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
+    await page.reload({ waitUntil: "load" });
+    expect(await page.evaluate(() => document.documentElement.dataset.units)).toBe("imperial");
+    await expect(page.locator("#bag-w-small")).toHaveText("12.0 oz");
+    await expect(page.locator('[data-units-set="imperial"]')).toHaveAttribute("aria-pressed", "true");
+
+    await page.locator('[data-units-set="metric"]').click();
+    await expect(page.locator("#bag-w-small")).toHaveText("340 g");
+    await page.reload({ waitUntil: "load" });
+    expect(await page.evaluate(() => document.documentElement.dataset.units)).toBeUndefined();
+    await expect(page.locator("#bag-w-small")).toHaveText("340 g");
+    await expect(page.locator('[data-units-set="metric"]')).toHaveAttribute("aria-pressed", "true");
+    expect(problems).toEqual([]);
+  });
 });
 
 test("listing island stays unloaded on content pages and sorts/filters cards and table on the listing", async ({

@@ -1,33 +1,37 @@
 import { Show } from "solid-js";
 import { formatCapacity, formatGrams } from "./format.ts";
 import { formatCm } from "./listing-view.ts";
-import { formatImperial } from "./scripts/units.ts";
+import type { ImperialWeight } from "./scripts/units.ts";
+import { formatImperial, formatPounds } from "./scripts/units.ts";
 import type { Range } from "./view.ts";
 import { formatGramsPerLitre } from "./view.ts";
 
 /*
- * Measurements: one span per number, the canonical value in data-v, the metric text inside (the scripts slice's
- * markup contract; the boot snippet and controls script convert them to imperial).
+ * Measurements: one span per number, the canonical value in data-v, the metric text inside and the imperial text in
+ * data-i (the scripts slice's markup contract; the boot snippet and controls script swap the two). The imperial text
+ * is worked out here, at build time: the maker's own figure where the export carries one (docs/units.md, rule 1),
+ * passed in as `imperial`, else a conversion of the metric figure. Volume is the exception: it reads in litres in
+ * both unit systems (rule 5), so its span has no data-unit and no data-i.
  */
 
-export const Weight = (props: { g: number }) => (
-  <span data-unit="g" data-v={String(props.g)}>
+/** A weight in grams; `imperial` is its imperial text when the maker's own figure gives it. */
+export const Weight = (props: { g: number; imperial?: string | undefined }) => (
+  <span data-unit="g" data-v={String(props.g)} data-i={props.imperial ?? formatImperial("g", props.g)}>
     {formatGrams(props.g)}
   </span>
 );
-export const Litres = (props: { l: number }) => (
-  <span data-unit="l" data-v={String(props.l)}>
-    {formatCapacity(props.l)}
-  </span>
-);
+export const Litres = (props: { l: number }) => <span class="litres">{formatCapacity(props.l)}</span>;
 export const PerLitre = (props: { v: number }) => (
-  <span data-unit="gpl" data-v={props.v.toFixed(1)}>
+  <span data-unit="gpl" data-v={props.v.toFixed(1)} data-i={formatImperial("gpl", props.v)}>
     {formatGramsPerLitre(props.v)}
   </span>
 );
-/** A length in whole millimetres, shown in centimetres (rounded to the centimetre when converted from inches). */
-export const Length = (props: { mm: number; converted: boolean }) => (
-  <span data-unit="mm" data-v={String(props.mm)}>
+/**
+ * A length in whole millimetres, shown in centimetres (rounded to the centimetre when converted from inches);
+ * `imperial` is its imperial text when the maker's own inches give it.
+ */
+export const Length = (props: { mm: number; converted: boolean; imperial?: string | undefined }) => (
+  <span data-unit="mm" data-v={String(props.mm)} data-i={props.imperial ?? formatImperial("mm", props.mm)}>
     {formatCm(props.mm, props.converted)}
   </span>
 );
@@ -53,20 +57,65 @@ function Both(props: { metric: string; imperial: string }) {
   );
 }
 
-const SPREADS = {
-  g: { one: (v: number) => <Weight g={v} />, metric: formatGrams },
-  l: { one: (v: number) => <Litres l={v} />, metric: formatCapacity },
-} as const;
-
-/** The lowest to the highest weight or capacity; one convertible measurement when they match. */
-export function Spread(props: { range: Range; unit: keyof typeof SPREADS }) {
-  const kind = () => SPREADS[props.unit];
+/**
+ * The lowest to the highest weight or capacity; one measurement, convertible by the scripts, when they match. A
+ * weight range has a copy in each unit system, its ends in imperial from `pounds` (the builds' own figures,
+ * `poundsOf`) where it gives them, else converted; a capacity reads in litres in both (rule 5), so it has one copy.
+ */
+export function Spread(props: { range: Range; unit: "g" | "l"; pounds?: (grams: number) => string | undefined }) {
+  const imperial = (g: number) => props.pounds?.(g) ?? formatImperial("g", g);
   return (
-    <Show when={props.range[0] !== props.range[1]} fallback={kind().one(props.range[0])}>
-      <Both
-        metric={formatRange(kind().metric(props.range[0]), kind().metric(props.range[1]))}
-        imperial={formatRange(formatImperial(props.unit, props.range[0]), formatImperial(props.unit, props.range[1]))}
-      />
+    <Show
+      when={props.range[0] !== props.range[1]}
+      fallback={
+        props.unit === "g" ? (
+          <Weight g={props.range[0]} imperial={props.pounds?.(props.range[0])} />
+        ) : (
+          <Litres l={props.range[0]} />
+        )
+      }
+    >
+      <Show
+        when={props.unit === "g"}
+        fallback={
+          <span class="litres rng">{formatRange(formatCapacity(props.range[0]), formatCapacity(props.range[1]))}</span>
+        }
+      >
+        <Both
+          metric={formatRange(formatGrams(props.range[0]), formatGrams(props.range[1]))}
+          imperial={formatRange(imperial(props.range[0]), imperial(props.range[1]))}
+        />
+      </Show>
+    </Show>
+  );
+}
+
+/**
+ * The builds' own pounds for a weight, for `Spread`: where every build of that weight has the same figure (rule 1),
+ * else undefined, so the grams are converted.
+ */
+export function poundsOf(
+  builds: readonly { weightGrams: number; imperialWeight: ImperialWeight }[],
+): (grams: number) => string | undefined {
+  const pounds = new Map<number, string | null>();
+  for (const b of builds) {
+    const text = formatPounds(b.imperialWeight);
+    const seen = pounds.get(b.weightGrams);
+    pounds.set(b.weightGrams, seen === undefined || seen === text ? text : null);
+  }
+  return (grams) => pounds.get(grams) ?? undefined;
+}
+
+/** Text that reads differently in each unit system: one copy when the two agree, else both and CSS shows one. */
+export function ByUnits(props: { metric: string; imperial: string }) {
+  return (
+    <Show when={props.metric !== props.imperial} fallback={props.metric}>
+      <Show when={props.metric}>
+        <span class="u-m">{props.metric}</span>
+      </Show>
+      <Show when={props.imperial}>
+        <span class="u-i">{props.imperial}</span>
+      </Show>
     </Show>
   );
 }
