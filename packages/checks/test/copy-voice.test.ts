@@ -89,6 +89,13 @@ describe("COPY_VOICE_RULES", () => {
     expect(unboundedQuantifiers(pattern("could-not-find"))).toEqual(["\\w*"]);
     expect(pattern("could-not-find").endsWith("\\w*")).toBe(true);
     expect(unboundedQuantifiers(pattern("sources-agree"))).toEqual(["\\d+"]);
+    // Pinned as reviewed: any change to either pattern (such as the `\b` before `\d+` going) needs a fresh review.
+    expect(pattern("could-not-find")).toBe(
+      String.raw`\b(?:I|we) (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|found|confirm|open|see|locate)\w*`,
+    );
+    expect(pattern("sources-agree")).toBe(
+      String.raw`\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:(?:owner )?reviews?|reviewers|owners|sources)(?: and owners)? agree`,
+    );
   });
 
   it("refuses a rule that repeats an atom without a bound, as the line scan would then backtrack", () => {
@@ -595,14 +602,17 @@ describe("scanning work grows in step with the page (security review P2)", () =>
     return (used.user + used.system) / 1000;
   };
 
-  // The counts leave out the regular-expression engine's own backtracking. Both forms scan the large clean page in tens
+  // The counts leave out the regular-expression engine's own backtracking. Both forms scan each large page in tens
   // of milliseconds, and one pattern that backtracks along the line takes seconds, so this generous ceiling of thread
   // CPU time (never wall-clock time) catches such a pattern, or an uncounted quadratic step, without failing on a busy
   // machine.
   const CPU_CEILING_MS = 1_500;
 
-  it("scans a large clean page in both forms well inside a generous CPU-time ceiling", () => {
-    const html = clean(LARGE);
+  it.each([
+    ["clean", clean],
+    ["crowded", crowded],
+  ])("scans a large %s page in both forms well inside a generous CPU-time ceiling", (_name, page) => {
+    const html = page(LARGE);
     expect(cpuMs(() => findProcessVoice(html))).toBeLessThan(CPU_CEILING_MS);
     expect(cpuMs(() => hasProcessVoice(html))).toBeLessThan(CPU_CEILING_MS);
   });

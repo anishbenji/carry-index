@@ -604,8 +604,8 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   first sentence that the first rule matches, add no matching work. The counts bound the scanner's loops on the
   assumption that every rule pattern is linear; a test of `COPY_VOICE_RULES` enforces that by refusing any unbounded
   quantifier (`*`, `+`, `{n,}`) except the trailing `\w*` in `could-not-find` and the `\d+` in `sources-agree`, and one
-  generous thread CPU-time ceiling (1,500 ms for each form on the 16,000-sentence clean page) catches what the counts
-  miss. A check that covers every
+  generous thread CPU-time ceiling (1,500 ms for each form on each 16,000-sentence page, clean and crowded) catches
+  what the counts miss. A check that covers every
   drawing, bag or content page runs as one test per item (`it.each`, one Playwright test per page), with the item list
   still taken from the same source, so a new drawing or page is covered and each test's timeout covers one item.
 - `bun run size` also has rows for the figures: the largest shipped file and all of them together (new measures,
