@@ -310,9 +310,44 @@ claims:
   wording_note: 'Both hands-on reviews found the harness comfortable; flourish and weight (a data field) removed. ''Dual-density'' is maker-only, split to -b. 17 Nov 2026: support widened with Hafu Way There, Away Together w/ Nik and Allie, visionswell, One Bag Travels, The Perfect Bag, Kickstarter backer comments (research/reviews-2026-11-17/merged/slite.json point 0; research/reviews-2026-11-17/merged/slite2.json point 0); was ''reviewers agree''. Hafu Way There, Away Together, visionswell, One Bag Travels, The Perfect Bag and a Kickstarter backer all call the harness or carry comfortable. Pack Hacker''s video repeats its written review and is not counted again.'
 - id: slite-pro-3
   kind: pro
-  text: Clamshell opens flat like a suitcase, and the laptop sleeve has a suspended false bottom.
+  text: The clamshell opens flat like a suitcase.
   voice: reviewers
-  support: seven reviews agree
+  support: five reviews agree
+  scope: design
+  basis: review
+  sources:
+  - tortuga-superlite-backpack
+  - pack-hacker-superlite-backpack
+  - nomads-nation-tortuga-superlite-review
+  - outen-the-lights-video-tortuga-superlite-pack-with-me
+  - away-together-video-tortuga-superlite-review
+  - the-perfect-bag-video-tortuga-superlite
+  observed_on:
+  - superlite-backpack
+  status: approved
+  source_notes:
+  - source: tortuga-superlite-backpack
+    about: same build
+  - source: pack-hacker-superlite-backpack
+    about: same build; tested with a 16-inch MacBook Pro, notes the false bottom
+  - source: nomads-nation-tortuga-superlite-review
+    about: same build; suitcase-style opening and suspended false bottom
+  - source: outen-the-lights-video-tortuga-superlite-pack-with-me
+    about: same build (black); a launch-day packing demo; purchase links, sample status not stated
+  - source: away-together-video-tortuga-superlite-review
+    about: same build; bag sent by Tortuga; affiliate links
+  - source: the-perfect-bag-video-tortuga-superlite
+    about: same build (white prototype); used on a four-day trip; prototype lent by Tortuga
+  other_builds:
+  - source: tortuga-fastest-person-at-airport
+    about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell and suspended 16-inch sleeve
+  replaces: slite-pro-3
+  wording_note: '''Familiar Tortuga layout'' compares with another bag, removed. Both reviews confirm the opening and suspended sleeve. Laptop size is a data field. 17 Nov 2026: support widened with Hafu Way There, One Bag Travels, outen the lights, Away Together w/ Nik and Allie, The Perfect Bag (research/reviews-2026-11-17/merged/slite.json points 2, 3; research/reviews-2026-11-17/merged/slite2.json points 2, 5); was ''reviewers agree''. Away Together, outen the lights and The Perfect Bag describe the suitcase-style clamshell; Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom. 2 Dec 2026, F-6 copy review: split in two so each point carries its own sources; was ''Clamshell opens flat like a suitcase, and the laptop sleeve has a suspended false bottom.''. This half: Pack Hacker, Nomads Nation, outen the lights, Away Together and The Perfect Bag describe the suitcase-style opening, as does Tortuga''s page.'
+- id: slite-pro-3-b
+  kind: pro
+  text: The laptop sleeve has a suspended false bottom.
+  voice: reviewers
+  support: five reviews agree
   scope: design
   basis: review
   sources:
@@ -322,8 +357,6 @@ claims:
   - hafu-way-there-video-tortuga-superlite
   - one-bag-travels-video-tortuga-superlite-ultra-review
   - outen-the-lights-video-tortuga-superlite-pack-with-me
-  - away-together-video-tortuga-superlite-review
-  - the-perfect-bag-video-tortuga-superlite
   observed_on:
   - superlite-backpack
   status: approved
@@ -340,18 +373,14 @@ claims:
     about: same build; taken on a couple of trips; affiliate link, sample status not stated
   - source: outen-the-lights-video-tortuga-superlite-pack-with-me
     about: same build (black); a launch-day packing demo; purchase links, sample status not stated
-  - source: away-together-video-tortuga-superlite-review
-    about: same build; bag sent by Tortuga; affiliate links
-  - source: the-perfect-bag-video-tortuga-superlite
-    about: same build (white prototype); used on a four-day trip; prototype lent by Tortuga
   other_builds:
   - source: tortuga-fastest-person-at-airport
     about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell and suspended 16-inch sleeve
   replaces: slite-pro-3
-  wording_note: '''Familiar Tortuga layout'' compares with another bag, removed. Both reviews confirm the opening and suspended sleeve. Laptop size is a data field. 17 Nov 2026: support widened with Hafu Way There, One Bag Travels, outen the lights, Away Together w/ Nik and Allie, The Perfect Bag (research/reviews-2026-11-17/merged/slite.json points 2, 3; research/reviews-2026-11-17/merged/slite2.json points 2, 5); was ''reviewers agree''. Away Together, outen the lights and The Perfect Bag describe the suitcase-style clamshell; Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom.'
+  wording_note: 'Split from slite-pro-3 on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Travel Pack Pro 40L''s suspended 16-inch sleeve.'
 - id: slite-pro-5
   kind: pro
-  text: Snug fit holds the weight close to the body (tester 5 ft 6 in, 16.5 in torso).
+  text: Snug fit holds the weight close to the body (tester 5 ft 6 in or 168 cm, 16.5 in or 42 cm torso).
   voice: reviewers
   support: one review
   scope: design
@@ -365,10 +394,10 @@ claims:
   - source: pack-hacker-superlite-backpack
     about: same build; tester 5'6" with a 16.5-inch torso
   replaces: slite-con-1
-  wording_note: Only Pack Hacker says 'snug fit', as praise, so moved to pros. Broad-shoulder caution was inference.
+  wording_note: 'Only Pack Hacker says ''snug fit'', as praise, so moved to pros. Broad-shoulder caution was inference. 2 Dec 2026, F-6 copy review: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in, 16.5 in torso).''.'
 - id: slite-con-2
   kind: con
-  text: Single bottle pocket and no luggage pass-through
+  text: Single bottle pocket and no luggage pass-through.
   voice: reviewers
   support: six reviewers and owners agree
   scope: design
@@ -400,7 +429,7 @@ claims:
   - source: outen-the-lights-video-tortuga-superlite-pack-with-me
     about: same build (black); a launch-day packing demo; purchase links, sample status not stated
   replaces: slite-con-2
-  wording_note: 'Both hands-on reviews note one bottle pocket and no pass-through; Tortuga''s page agrees. 17 Nov 2026: support widened with Hafu Way There, The Perfect Bag, Kickstarter backer comments, outen the lights (research/reviews-2026-11-17/merged/slite.json points 5, 6; research/reviews-2026-11-17/merged/slite2.json points 8, 9); was ''reviewers agree''. Hafu Way There, The Perfect Bag and a Kickstarter backer note the single bottle pocket (two of them say they can live with it); outen the lights and Pack Hacker''s video confirm there is no luggage pass-through.'
+  wording_note: 'Both hands-on reviews note one bottle pocket and no pass-through; Tortuga''s page agrees. 17 Nov 2026: support widened with Hafu Way There, The Perfect Bag, Kickstarter backer comments, outen the lights (research/reviews-2026-11-17/merged/slite.json points 5, 6; research/reviews-2026-11-17/merged/slite2.json points 8, 9); was ''reviewers agree''. Hafu Way There, The Perfect Bag and a Kickstarter backer note the single bottle pocket (two of them say they can live with it); outen the lights and Pack Hacker''s video confirm there is no luggage pass-through. 2 Dec 2026, F-6 copy review: reworded from ''Single bottle pocket and no luggage pass-through''.'
 - id: slite-con-3
   kind: con
   text: Does not stand fully upright on its own.
@@ -429,7 +458,7 @@ claims:
   wording_note: 'The two reviews disagree, so the flat con becomes both findings side by side. 17 Nov 2026: support widened with UnPack''D, The Perfect Bag (research/reviews-2026-11-17/merged/slite.json point 7; research/reviews-2026-11-17/merged/slite2.json point 11); was ''reviewers agree''. UnPack''D says it tends to lean forward even fully packed, and The Perfect Bag says it does not stand up on its own.'
 - id: slite-pro-6
   kind: pro
-  text: The uncoated YKK zippers run smoothly.
+  text: The uncoated YKK zips run smoothly.
   voice: reviewers
   support: three reviewers and owners agree
   scope: design
@@ -453,7 +482,7 @@ claims:
     note: 'Confirmed quotes. UnPack''D: "they are buttery smooth"; nitpacker: "You get a smooth smooth smooth zipper experience."; Kickstarter backer comments: "Non-PU YKK coated zippers run smooth (interior/exterior)"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree to all (on the Superlite heading)''). research/reviews-2026-11-17/merged/slite2.json point 20.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree to all (on the Superlite heading)''). research/reviews-2026-11-17/merged/slite2.json point 20. 2 Dec 2026, F-6 copy review: reworded from ''The uncoated YKK zippers run smoothly.''.'
   added_in: reviews-2026-11-17
 - id: slite-pro-7
   kind: pro
@@ -510,7 +539,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: slite-con-6
   kind: con
-  text: Admin and main zipper tracks sit together, so the wrong one often gets opened.
+  text: Admin and main zip tracks sit together, so the wrong one often gets opened.
   voice: reviewers
   support: two reviews
   scope: design
@@ -531,7 +560,7 @@ claims:
     note: 'Confirmed quotes. UnPack''D: "I would accidentally open the main compartment and vice versa"; The Perfect Bag: "almost every time I accidentally open the main compartment"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree to all (on the Superlite heading)''). research/reviews-2026-11-17/merged/slite2.json point 22.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree to all (on the Superlite heading)''). research/reviews-2026-11-17/merged/slite2.json point 22. 2 Dec 2026, F-6 copy review: reworded from ''Admin and main zipper tracks sit together, so the wrong one often gets opened.''.'
   added_in: reviews-2026-11-17
 - id: slite-con-7
   kind: con
