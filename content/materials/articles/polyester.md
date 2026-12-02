@@ -2,7 +2,7 @@
 
 The fibre in budget bags, sailcloth films and most laminates
 
-Polyester has a cheap reputation in bags, and some of it is earned. Polyester is the film in nearly every laminate on this site, the backer in most of them and part of ULTRA's face. ECOPAK is mostly polyester, with nylon in some hybrid faces. A "UHMWPE bag" is usually a polyester bag too. This page sorts out which polyester is which.
+Polyester has a cheap reputation in bags, and some of it is earned. It's also the film in nearly every laminate on this site, the backer in most of them and part of ULTRA's face. ECOPAK is mostly polyester, with nylon in some hybrid faces. A "UHMWPE bag" is usually a polyester bag too.
 
 - **Polymer:** PET, the same plastic as bottles [^1]
 - **Density:** 1.38 g/cm³ [^2]
@@ -25,28 +25,28 @@ Polyester in bags is PET, polyethylene terephthalate. It's the same polymer that
 | Sunlight | Resists UV better, still degrades | Weakens with long exposure | [^4][^8] |
 | Static | Builds up a charge | — | [^4] |
 
-Two things follow. Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. At break, polyester stretches by 12–18%, compared with 15–28% for nylon [^6]. Low stretch is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9].
+Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. At break, polyester stretches by 12–18%, compared with 15–28% for nylon [^6]. Low stretch is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9].
 
 At the same denier, a polyester yarn is about 9% thinner than a nylon one because the fibre is denser (see [denier](/fabrics#denier)).
 
 ### Abrasion and tear
 
-This is where nylon is usually said to win. The loudest number comes from a nylon maker: Ascend says nylon 6,6 fabric lasts about 40,000 rubs against about 20,000 for polyester, and needs 15% more force to break at the same denier. No method is given, and Ascend sells nylon *(maker claim)* [^10]. Carryology calls polyester "generally less durable" [^8]. There's at least one counter-example in published data: X-Pac's RX15, with a 150D polyester face, out-tears X21's 210D nylon [^11][^12].
+This is where nylon is usually said to win. The loudest number comes from a nylon maker. Ascend says nylon 6,6 fabric lasts about 40,000 rubs against about 20,000 for polyester, and needs 15% more force to break at the same denier. No method is given, and Ascend sells nylon *(maker claim)* [^10]. Carryology calls polyester "generally less durable" [^8]. There's at least one counter-example in published data: X-Pac's RX15, with a 150D polyester face, out-tears X21's 210D nylon [^11][^12].
 
 ## Bag polyesters {#types}
 
-- **Budget weaves.** Budget bags lean on PVC coatings, which are heavier and more waterproof [^9]. The same Carryology piece describes cheap Oxford weaves in nylon, with an enormous quality range at the same denier [^9].
-- **1680D polyester.** Looks just like nylon, costs less, wears out faster, according to EVERGOODS' co-founder in a Carryology interview [^8].
-- **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all Cordura is nylon.
+- **Budget weaves.** Budget bags lean on PVC coatings, which are heavier and more waterproof [^9]. Carryology's 2026 history piece also describes cheap Oxford weaves in nylon, with an enormous quality range at the same denier [^9].
+- **1680D polyester.** Looks just like nylon, costs less, wears out faster, according to EVERGOODS' co-founder in a 2019 Carryology piece [^8].
+- **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}
 
-Most recycled bag polyester starts as bottles: Cordura's re/cor RPET, Hyosung's regen polyester, X-Pac's RX faces and Challenge's REPREVE yarns in ECOPAK [^15][^17][^18][^19][^20].
+Most recycled bag polyester starts as bottles: CORDURA's re/cor RPET, Hyosung's regen polyester, X-Pac's RX faces and Challenge's REPREVE yarns in ECOPAK [^15][^17][^18][^19][^20].
 
-"Recycled" on a label doesn't say how much. Cordura's re/cor polyester fabrics need only 40% recycled yarn by weight, not counting the coating [^21]. Challenge, by contrast, claims 100% recycled fibre and film for ECOPAK [^20].
+"Recycled" on a label doesn't say how much. CORDURA's re/cor polyester fabrics need only 40% recycled yarn by weight, not counting the coating [^21]. Challenge, by contrast, claims 100% recycled fibre and film for ECOPAK [^20].
 
 ## Hidden polyester {#hidden}
 
@@ -62,12 +62,12 @@ The exception is ALUULA's Graflyte, which is sold as all polyethylene [^32].
 
 ## Polyester and nylon {#reputation}
 
-In a Carryology interview published 23 Apr 2019, an EVERGOODS co-founder said 1680D polyester costs less and wears faster than the nylon it resembles [^8]. The interview gives no controlled test for that comparison. It also credits polyester with built-in UV resistance and near-zero water uptake [^8].
+In a Carryology piece published 23 Apr 2019, an EVERGOODS co-founder said 1680D polyester costs less and wears faster than the nylon it resembles [^8]. The piece gives no controlled test for that comparison. It also credits polyester with built-in UV resistance and near-zero water uptake [^8].
 
-For the polyester inside premium laminates, the reputation doesn't apply. Nobody picks a PET film or a polyester scrim because it's cheap. They're there because PET is stable, waterproof as a film and barely takes up water. "Polyester" on a label tells you very little until you know where in the fabric it is *(my view)*.
+For the polyester inside premium laminates, the reputation doesn't apply. PET films and polyester scrims are there because PET is stable, waterproof as a film and barely takes up water. "Polyester" on a label tells you very little until you know where in the fabric it is *(my view)*.
 
 ## Living with it {#living}
 
-Woven polyester behaves much like woven nylon in use. It's coated the same way, so its PU coating ages the same way (see [coatings](/fabrics#coatings)). It can be cleaned the same way and patched with the same tapes. The differences: it holds less water, resists UV better, and builds up static [^4][^8].
+Woven polyester behaves much like woven nylon in use. It takes the same PU coating, which ages the same way (see [coatings](/fabrics#coatings)), and it cleans and patches the same. It differs in holding less water, resisting UV better and building up static [^4][^8].
 
 For home makers, CORDURA HP is sold by Rockywoods and Sailrite [^13][^14]. Recycled-polyester laminates are on the [ECOPAK](/fabrics/ecopak#myog) and [X-Pac](/fabrics/x-pac#myog) pages.
