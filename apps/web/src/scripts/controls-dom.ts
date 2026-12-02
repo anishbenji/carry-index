@@ -73,18 +73,23 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
 }
 
 /**
- * Says a card's chosen version in its status line under the build switch, when the switch changes the price, maker link
- * and spec grid around it: "<version> weighs <weight>. List price <price>." (the price sentence omitted when none is
- * available), in the units shown.
+ * Says a card's chosen version in its status line under the build switch, when the switch changes the weight and list
+ * price around it: "<version> weighs <weight>. List price <price>." (with " unverified" when `.unv` sits beside a
+ * figure, and the price sentence omitted when none is available), in the units shown.
  */
 export function sayBuild(input: HTMLInputElement): void {
   const card = input.closest(".card");
   const status = card?.querySelector("[data-bsw-status]");
   if (!card || !status) return;
   const pane = (sel: string) => card.querySelector(`${sel}[data-bp="${input.value}"]`);
+  const figure = (el: Element | null | undefined): string | undefined => {
+    const value = el?.textContent?.trim();
+    if (!value) return undefined;
+    return el?.parentElement?.querySelector(".unv") ? `${value} unverified` : value;
+  };
   const name = input.closest("label")?.textContent?.trim();
-  const weight = pane(".bp")?.querySelector('[data-unit="g"]')?.textContent?.trim();
-  const price = pane(".buy")?.querySelector(".price")?.textContent?.trim();
+  const weight = figure(pane(".bp")?.querySelector('[data-unit="g"]'));
+  const price = figure(pane(".buy")?.querySelector(".price"));
   const parts: string[] = [];
   if (name && weight) parts.push(`${name} weighs ${weight}.`);
   else if (name) parts.push(`${name}.`);
@@ -101,7 +106,7 @@ const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
  */
 export function syncScrollBoxes(doc: Document): void {
   for (const box of doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)) {
-    if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+    if (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight) box.tabIndex = 0;
     else box.removeAttribute("tabindex");
   }
 }
@@ -396,8 +401,8 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   const onInteract = (event: Event): void => {
     if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
-    // The table's scroll area is focusable and comes before the header buttons in tab order: focusing it starts the
-    // load, so the next Tab reaches them.
+    // The sort buttons ship in the static HTML and are revealed by controls.ts; focusing or clicking a header button
+    // or `.table-scroll` (while it scrolls) starts the listing island load.
     if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
     if (event.type === "click") {
       const chip = target.closest("[data-filter-class]");

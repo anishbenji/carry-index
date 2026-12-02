@@ -319,6 +319,9 @@ thead th {
   border-bottom: 1.5px solid var(--edge);
   vertical-align: bottom;
 }
+tbody th[scope="row"] {
+  font-weight: inherit;
+}
 
 @media (min-width: 700px) {
   .sheet {

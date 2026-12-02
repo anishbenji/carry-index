@@ -102,6 +102,7 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     expect(rows[0]?.children[makerCol]?.querySelector("a")?.getAttribute("aria-label")).toBe(
       "Example Shop: where the Example Pack 30L Light is made, checked 17 Nov 2026",
     );
+    expect(text(rows[0]?.children[makerCol]?.querySelector('span[aria-hidden="true"]'))).toBe(", 17 Nov 2026");
   });
 
   it("adds a sortable Class column, so the table carries the chart's build class too", () => {
@@ -129,12 +130,24 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     expect(box?.getAttribute("aria-labelledby")).toBe(caption?.id);
   });
 
-  it("gives the table its own hidden status line, after the table, apart from the filter bar's", () => {
+  it("gives the table its own hidden status line, outside .table-scroll inside #table, apart from the filter bar's", () => {
     const { root } = listing();
     const status = root.querySelector("#table [data-table-status]");
     expect(status?.getAttribute("role")).toBe("status");
     expect(status?.classList.contains("sr-only")).toBe(true);
-    expect(status?.previousElementSibling?.tagName).toBe("TABLE");
+    expect(root.querySelector("#table .table-scroll [data-table-status]")).toBeNull();
+    expect(status?.parentElement?.id).toBe("table");
+    expect(status?.previousElementSibling?.classList.contains("table-scroll")).toBe(true);
+  });
+
+  it("inserts a missing table status line after .table-scroll rather than inside it", () => {
+    const { root, doc } = listing();
+    root.querySelector("[data-table-status]")?.remove();
+    initListing(doc);
+    const status = root.querySelector("#table [data-table-status]");
+    expect(status).not.toBeNull();
+    expect(root.querySelector("#table .table-scroll [data-table-status]")).toBeNull();
+    expect(status?.previousElementSibling?.classList.contains("table-scroll")).toBe(true);
   });
 });
 
@@ -211,6 +224,33 @@ describe("the build switch's status line (A-8)", () => {
       "Example Pack 30L Heavy weighs 1 234 g.",
     );
   });
+
+  it("includes 'unverified' when weight or price carries .unv in the active pane", () => {
+    const [multi, single] = CATALOGUE.models;
+    if (!multi || !single) throw new Error("missing fixture models");
+    const unverifiedModel = {
+      ...multi,
+      builds: multi.builds.map((b) =>
+        b.slug.endsWith("-heavy") ? { ...b, weightSource: null, priceSource: null } : b,
+      ),
+    };
+    const { root, doc } = mount(() => (
+      <ListingPage
+        models={[unverifiedModel, single]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    initControls(doc, { storage: null, session: null });
+    const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
+    if (!radio) throw new Error("no second build");
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe(
+      "Example Pack 30L Heavy weighs 1 234 g unverified. List price $249 unverified.",
+    );
+  });
 });
 
 describe("the sort buttons and status lines once the island mounts (A-4, A-9)", () => {
@@ -273,6 +313,57 @@ describe("scroll boxes that do not scroll (A-16)", () => {
     expect(box.getAttribute("tabindex")).toBe("0");
     const chart = root.querySelector<HTMLElement>(".chart-wrap");
     expect(chart?.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("stay a tab stop when a box overflows vertically only", () => {
+    const { root, doc } = listing();
+    const box = root.querySelector<HTMLElement>("#table .table-scroll");
+    if (!box) throw new Error("no scroll box");
+    Object.defineProperty(box, "scrollWidth", { configurable: true, value: 320 });
+    Object.defineProperty(box, "clientWidth", { configurable: true, value: 320 });
+    Object.defineProperty(box, "scrollHeight", { configurable: true, value: 800 });
+    Object.defineProperty(box, "clientHeight", { configurable: true, value: 400 });
+    initControls(doc, { storage: null, session: null });
+    expect(box.getAttribute("tabindex")).toBe("0");
+  });
+
+  it("updates tabindex when ResizeObserver fires after a box starts or stops overflowing", () => {
+    const { root, doc } = listing();
+    const box = root.querySelector<HTMLElement>("#table .table-scroll");
+    if (!box) throw new Error("no scroll box");
+    let width = 320;
+    Object.defineProperty(box, "scrollWidth", { configurable: true, get: () => width });
+    Object.defineProperty(box, "clientWidth", { configurable: true, value: 320 });
+    const observed: Element[] = [];
+    let onResize: (() => void) | undefined;
+    class StubResizeObserver {
+      constructor(cb: () => void) {
+        onResize = cb;
+      }
+      observe(el: Element): void {
+        observed.push(el);
+      }
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    const view = Object.assign(new EventTarget(), {
+      requestAnimationFrame: (cb: FrameRequestCallback) => cb(0),
+      matchMedia: () => new EventTarget(),
+      ResizeObserver: StubResizeObserver,
+    });
+    Object.defineProperty(doc, "defaultView", { configurable: true, value: view });
+    initControls(doc, { storage: null, session: null });
+
+    expect(observed).toContain(box);
+    expect(box.hasAttribute("tabindex")).toBe(false);
+
+    width = 960;
+    onResize?.();
+    expect(box.getAttribute("tabindex")).toBe("0");
+
+    width = 320;
+    onResize?.();
+    expect(box.hasAttribute("tabindex")).toBe(false);
   });
 });
 
@@ -401,5 +492,10 @@ describe("the stylesheets (A-17, A-18)", () => {
     expect(sheet).toMatch(/\.sort-btn,\s*\.sort-txt \{[^}]*min-height: 2rem;/);
     // The boot snippet's mark is not enough: it is set whether or not the controls script ever loads.
     expect(sheet).not.toMatch(/data-js\][^{]*\.sort-/);
+  });
+
+  it("renders fabric-note data row headers at normal weight while keeping listing and bag row headers bold", () => {
+    expect(css("styles.css")).toMatch(/tbody th\[scope="row"\] \{\s*font-weight: inherit;\s*\}/);
+    expect(css("listing.css")).toMatch(/\.table-scroll tbody th,\s*\.builds-sec tbody th \{\s*font-weight: 700;\s*\}/);
   });
 });

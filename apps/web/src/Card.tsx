@@ -614,7 +614,7 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
             )}
           </For>
         </fieldset>
-        {/* The price and maker link above change with the switch: the controls script says them here. */}
+        {/* The weight and list price change with the switch: the controls script says them here. */}
         <span class="sr-only" role="status" data-bsw-status />
       </Show>
       <div class="card-body">

@@ -414,6 +414,13 @@ describe("outbound links", () => {
         "second.example.org: price source for the Test Bag 20L",
         "second.example.org",
       ]);
+      // The Maker cell's checked date is in the source link's accessible name, and hidden from linear reading visually.
+      const madeSource = root.querySelector('#table tbody td[data-sort-value="Example Maker"] a');
+      expect(madeSource?.getAttribute("aria-label")).toBe(
+        "Example Shop: where the Example Pack 30L Light is made, checked 17 Nov 2026",
+      );
+      expect(madeSource?.nextElementSibling?.getAttribute("aria-hidden")).toBe("true");
+      expect(text(madeSource?.nextElementSibling)).toBe(", 17 Nov 2026");
     });
   });
 });

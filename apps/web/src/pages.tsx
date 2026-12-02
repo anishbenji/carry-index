@@ -488,7 +488,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                           >
                             {made().source.name}
                           </ExtLink>
-                          , {formatDate(made().checked)})
+                          <span aria-hidden="true">, {formatDate(made().checked)}</span>)
                         </>
                       )}
                     </Show>
@@ -748,11 +748,12 @@ export function ListingPage(props: {
           On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.
         </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
-            controls script takes it out of the tab order while it does not scroll. The status line says each sort. */}
+            controls script takes it out of the tab order while it does not scroll. The status line sits after the box
+            (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
         <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID} aria-describedby="tableNote">
           <ComparisonTable models={models} priced={currency !== null} />
-          <p class="sr-only" role="status" data-table-status />
         </section>
+        <p class="sr-only" role="status" data-table-status />
       </section>
 
       <section id="about" class="about" aria-labelledby="aboutH">

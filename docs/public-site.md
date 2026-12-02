@@ -205,7 +205,8 @@ fabric family notes) is in `src/pages.tsx`.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box, and a line above it says so (the box is labelled
   "Weight against volume chart" and described by that line). On paper it fits the page. On a phone (under 700 px) the
-  comparison table keeps its sticky model column (name alone) beside Weight and hides the Maker column's `.sub-more`
+  comparison table keeps its sticky model column (name alone) narrow enough for Weight to show alongside it and hides
+  the Maker column's `.sub-more`
   detail (which returns at 700 px and wider); it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side") and described by the line above it, which says how
@@ -466,11 +467,12 @@ contract shared with the v29 page templates:
   sort buttons in the HTML, `hidden`: the controls script reveals them, and until it does (or if it never loads) each
   header shows its plain-text twin at the same size,
   with `aria-sort="ascending"` on Weight at build time and on no other column; a sort moves `aria-sort` to the column
-  sorted and says it in the table's own hidden status line (`[data-table-status]`, after the table), never in the
+  sorted and says it in the table's own hidden status line (`[data-table-status]`, after `.table-scroll`), never in the
   filter bar's. A build-class chip clicked while the island loads is toggled at once,
   each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
-  sorted once it mounts. A header sorts on a click on its cell as well as its button, and focusing the table's
-  scroll area starts the load, so the next Tab reaches the header buttons. A column
+  sorted once it mounts. A header sorts on a click on its cell as well as its button; because the sort buttons ship in
+  the static HTML and are revealed by `controls.ts`, focusing or clicking a header button — or `.table-scroll` while it
+  scrolls — starts the listing island load. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
@@ -489,12 +491,14 @@ contract fixture HTML under the same CSP.
 
 Three inline stylesheets, split by source file so a rule lives in one place, each importing the one before:
 `src/styles.css` (the font face, the v29 tokens, sheet, header and nav, the header's controls, page titles and hero,
-generic tables, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
+generic tables where fabric-note tables style `tbody th[scope="row"]` at normal weight and leave `th[scope="rowgroup"]`
+bold, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
 sources and 404 pages; `src/bag.css` imports it and adds the rules a bag page uses (section titles and sections, the
 header's units switch, the small uppercase label, the spec-sheet card with its sketch and spec grid, the builds
-table and its row headers, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages;
+table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages;
 `src/listing.css` imports `bag.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
-chart, the cards' heads, switches and drawings, listing controls, comparison table and its row headers, references,
+chart, the cards' heads, switches and drawings, listing controls, comparison table and its bold row headers scoped to
+`.table-scroll tbody th`, references,
 title block) and is inlined into the listing, with the build switch rules (`src/build-switch.ts`) after it. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
 283 rules matching nothing there). Because `listing.css` comes after `bag.css`, a rule both use lives in `bag.css`,

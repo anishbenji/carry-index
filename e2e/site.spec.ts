@@ -603,13 +603,13 @@ test("on a phone the weight column shows beside the model column, and the header
     page.getByRole("region", { name: "UHMWPE backpacks side by side", exact: true }),
   ).toHaveAccessibleDescription(note);
 
-  // Once a key press loads the sort script, each header cell holds a button and grows: check the same again.
+  // Focus and tab into the table so the listing island mounts, then check the sticky header stays clear.
   await table.evaluate((box) => {
     box.scrollTop = 0;
   });
   await table.focus();
   await page.keyboard.press("Tab");
-  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   const sorted = await header();
   expect(sorted.weight.left).toBeGreaterThanOrEqual(sorted.name.right - 1);
   expect(sorted.weight.right).toBeLessThanOrEqual(sorted.width);
@@ -661,10 +661,10 @@ test("on a phone, tabbing to a model link under the held header scrolls it clear
   await page.goto(LISTING);
   const table = page.locator(".table-scroll");
   await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
-  // A key press loads the sort script first: the header is at its tallest with the buttons in it.
+  // Focus and tab into the table so the listing island mounts before checking keyboard focus scrolling.
   await table.focus();
   await page.keyboard.press("Tab");
-  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   /** Whether the third row's model link is what is painted at the middle of each of its lines (it may wrap). */
   const linkState = () =>
     table.evaluate((box) => {

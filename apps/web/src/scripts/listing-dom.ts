@@ -36,8 +36,9 @@ function populateSelect(select: HTMLSelectElement | null, values: readonly strin
 
 /**
  * The table's own status line, which says each sort: the page's `[data-table-status]` (the listing renders one after
- * its table, so it is in the page before anything is written to it), or a hidden one made after the table. Never the
- * filter bar's status, which may be far above the table and holds the card count.
+ * its table's scroll box, so it is in the page before anything is written to it), or a hidden one made after the
+ * table's scroll box (or the table itself). Never the filter bar's status, which may be far above the table and holds
+ * the card count.
  */
 function ensureTableStatus(doc: Document, table: HTMLTableElement): HTMLElement {
   const existing = doc.querySelector<HTMLElement>("[data-table-status]");
@@ -47,7 +48,7 @@ function ensureTableStatus(doc: Document, table: HTMLTableElement): HTMLElement 
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
   status.dataset.tableStatus = "";
-  table.after(status);
+  (table.closest(".table-scroll, .table-wrap") ?? table).after(status);
   return status;
 }
 

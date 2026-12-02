@@ -4,8 +4,9 @@
    the shared one into every other page, and fails if a page on a smaller sheet uses a class defined only in a larger
    one. */
 @import "./bag.css";
-/* Row headers in a table body: the listing's comparison table has them (the bag pages' versions table has its rule in
-   `bag.css`), scoped to its wrapper so the build's guard sees it if another page ever uses it. */
+/* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
+   `th[scope="rowgroup"]` stays bold), whereas the listing's comparison table (here) and the bag pages' versions table
+   (in `bag.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
 .table-scroll tbody th {
   font-weight: 700;
 }
@@ -871,9 +872,9 @@ ul.refs {
     flex-basis: 100%;
   }
 }
-/* The comparison table on a phone: a narrow model column with the maker alone, tighter cells, so the weight shows
-   beside it, and a box no taller than the screen that scrolls both ways under a header row that stays put. Screen
-   only: print gets the whole table. */
+/* The comparison table on a phone: a narrow model column, tighter cells, so the weight shows beside it, and a box no
+   taller than the screen that scrolls both ways under a header row that stays put. Screen only: print gets the whole
+   table. */
 @media screen and (max-width: 699.98px) {
   .table-scroll {
     max-height: max(75svh, 14rem);

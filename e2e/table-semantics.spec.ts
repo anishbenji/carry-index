@@ -144,7 +144,11 @@ test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
         page
           .locator(".table-scroll, .table-wrap, .chart-wrap")
           .evaluateAll((boxes) =>
-            boxes.filter((box) => box.hasAttribute("tabindex") !== box.scrollWidth > box.clientWidth),
+            boxes.filter(
+              (box) =>
+                box.hasAttribute("tabindex") !==
+                (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight),
+            ),
           )
           .then((wrong) => wrong.length),
       )
