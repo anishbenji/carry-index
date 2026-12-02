@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { CHART_SIZE } from "../src/chart.ts";
 import { BagPage, byWeight, ListingPage, largestView, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { CATALOGUE } from "./fixtures.ts";
@@ -406,7 +407,8 @@ describe("ListingPage", () => {
       const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
       // The synthetic data's plot (20 to 35 L, 600 to 1400 g) is crossed by every metric line from 60 down to 20 g/L
       // and every imperial line from 7 to 20 L/lb; 30 L/lb (15.1 g/L) stays under it, so slot 8 has no imperial line
-      // (`no-i`), and neither unit's tenth line crosses it, so slot 9 is left out. Each slot keeps its metric colour.
+      // (`no-i`). Metric's tenth line (15 g/L) stays under the plot too and imperial has only nine lines, so slot 9
+      // has a line in neither unit and is left out. Each slot keeps its metric colour.
       expect(groups.map((g) => g.getAttribute("class"))).toEqual([
         "r60 s0",
         "r55 s1",
@@ -435,7 +437,21 @@ describe("ListingPage", () => {
         "15\u202fL/lb",
         "20\u202fL/lb",
       ]);
-      expect(svg?.querySelector("clipPath#chartPlot rect")).not.toBeNull();
+      // The clip box is given relative to the origin each line's group is moved to: with that move it is the plot.
+      const clip = svg?.querySelector("clipPath#chartPlot rect");
+      expect(clip).not.toBeNull();
+      const { width, height, left, right, top, bottom } = CHART_SIZE;
+      const box = (name: string) => Number(clip?.getAttribute(name));
+      for (const g of groups) {
+        const moved = /^translate\(([-\d.]+) ([-\d.]+)\)$/.exec(
+          g.querySelector("line.ray")?.parentElement?.getAttribute("transform") ?? "",
+        );
+        expect(moved).not.toBeNull();
+        expect(Number(moved?.[1]) + box("x")).toBeCloseTo(left, 6);
+        expect(Number(moved?.[2]) + box("y")).toBeCloseTo(top, 6);
+      }
+      expect(box("width")).toBe(width - left - right);
+      expect(box("height")).toBe(height - top - bottom);
       expect(svg?.querySelector("rect.frame")).toBeNull();
       expect(svg?.querySelectorAll("line.ax")).toHaveLength(2);
       // Example Pack 30L has two builds at 30 L: one bar behind its dots, and its heavier build's dot is the small one.

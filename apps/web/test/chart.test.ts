@@ -277,6 +277,17 @@ describe("chartGeometry, slot angles (F-4)", () => {
     }
   });
 
+  it("clips each line to the plot box, given relative to the origin the line's group is moved to", () => {
+    for (const plot of PLOTS) {
+      const { origin, plotClip } = chartGeometry(plot);
+      // The group is translated to the origin, so the clip box plus the origin is the plot box on the page.
+      expect(origin.x + plotClip.x).toBeCloseTo(left, 6);
+      expect(origin.y + plotClip.y).toBeCloseTo(top, 6);
+      expect(plotClip.width).toBe(width - left - right);
+      expect(plotClip.height).toBe(height - top - bottom);
+    }
+  });
+
   it("writes each slot's two angles as one stylesheet rule", () => {
     const css = chartSlotCss(g);
     expect(css.split("\n")).toHaveLength(g.slots.length);
