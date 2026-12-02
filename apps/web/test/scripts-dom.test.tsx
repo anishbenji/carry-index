@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
 import { ListingControls, PrefsControls } from "../src/Controls.tsx";
-import { applyTheme, applyUnits, initControls } from "../src/scripts/controls-dom.ts";
+import { applyTheme, applyUnits, followSheetNav, initControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
@@ -396,5 +396,172 @@ describe("theme changes run no colour transition", () => {
     frame();
     frame();
     expect(held()).toBe(false);
+  });
+});
+
+describe("the fabric notes row", () => {
+  /** A row 0 to 300 px wide with a 20 px fade (its end padding), and its current link at `left` to `right`. */
+  function row(left: number, right: number): HTMLElement {
+    document.body.innerHTML =
+      '<nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav>';
+    const nav = document.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const box = (l: number, r: number) => () => ({ left: l, right: r }) as DOMRect;
+    nav.getBoundingClientRect = box(0, 300);
+    (nav.querySelector("[aria-current]") as HTMLElement).getBoundingClientRect = box(left, right);
+    return nav;
+  }
+
+  const scrolled = (left: number, right: number): number => {
+    const nav = row(left, right);
+    followSheetNav(document);
+    const by = nav.scrollLeft;
+    nav.remove();
+    return by;
+  };
+
+  it("scrolls an off-screen current link into view, clear of the fade", () => {
+    expect(scrolled(400, 460)).toBe(180);
+    expect(scrolled(250, 290)).toBe(10);
+  });
+
+  it("scrolls a focused link cut off at either end fully into view", () => {
+    const nav = row(100, 160);
+    followSheetNav(document);
+    const link = nav.querySelector("a") as HTMLElement;
+    const focus = (left: number, right: number): number => {
+      nav.scrollLeft = 100;
+      // The link's box moves as the row scrolls, as in a browser (earlier tests' listeners run too).
+      const moved = () => nav.scrollLeft - 100;
+      link.getBoundingClientRect = () => ({ left: left - moved(), right: right - moved() }) as DOMRect;
+      link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+      return nav.scrollLeft - 100;
+    };
+    // Still scrolled afterwards, so the link also clears the left end's 20 px fade.
+    expect(focus(-23, 37)).toBe(-43);
+    expect(focus(270, 330)).toBe(50);
+    // Flush with the start is still under that fade; just past it, the row stays put.
+    expect(focus(0, 60)).toBe(-20);
+    expect(focus(20, 80)).toBe(0);
+    nav.remove();
+  });
+
+  it("marks the row while it is scrolled from its start, so the stylesheet fades that end", () => {
+    const nav = row(400, 460);
+    followSheetNav(document);
+    expect(nav.hasAttribute("data-scrolled")).toBe(true);
+    // The visitor scrolls back to the start, then away again.
+    nav.scrollLeft = 0;
+    nav.dispatchEvent(new Event("scroll"));
+    expect(nav.hasAttribute("data-scrolled")).toBe(false);
+    nav.scrollLeft = 12;
+    nav.dispatchEvent(new Event("scroll"));
+    expect(nav.hasAttribute("data-scrolled")).toBe(true);
+    nav.remove();
+  });
+
+  it("does not mark a row that opens at its start", () => {
+    const nav = row(100, 160);
+    followSheetNav(document);
+    expect(nav.hasAttribute("data-scrolled")).toBe(false);
+    nav.remove();
+  });
+
+  it("leaves the row alone when the current link is already clear of the fade", () => {
+    expect(scrolled(100, 160)).toBe(0);
+  });
+
+  it("reveals an already-focused fabric link on load instead of scrolling it off-screen to current", () => {
+    const nav = row(640, 692);
+    const first = nav.querySelector("a") as HTMLElement;
+    first.getBoundingClientRect = () => ({ left: 0, right: 56 }) as DOMRect;
+    first.focus();
+    followSheetNav(document);
+    expect(nav.scrollLeft).toBe(0);
+    nav.remove();
+  });
+
+  it("does not scroll a fabric link out from under a pointer press", () => {
+    const nav = row(100, 160);
+    followSheetNav(document);
+    const link = nav.querySelector("a") as HTMLElement;
+    nav.scrollLeft = 0;
+    link.getBoundingClientRect = () => ({ left: 260 - nav.scrollLeft, right: 320 - nav.scrollLeft }) as DOMRect;
+    document.dispatchEvent(new Event("pointerdown"));
+    link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    expect(nav.scrollLeft).toBe(0);
+    document.dispatchEvent(new Event("pointerup"));
+    document.dispatchEvent(new Event("keydown"));
+    link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    expect(nav.scrollLeft).toBe(40);
+    nav.remove();
+  });
+
+  it("leaves a pointer-focused link in place if pressed before startup", () => {
+    const doc = makeDoc(
+      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+    );
+    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const first = nav.querySelector("a") as HTMLElement;
+    const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
+    nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    first.getBoundingClientRect = () => ({ left: 260 - nav.scrollLeft, right: 320 - nav.scrollLeft }) as DOMRect;
+    current.getBoundingClientRect = () => ({ left: 640 - nav.scrollLeft, right: 692 - nav.scrollLeft }) as DOMRect;
+    const origMatches = first.matches.bind(first);
+    first.matches = ((sel: string) => (sel === ":focus-visible" ? false : origMatches(sel))) as typeof first.matches;
+    Object.defineProperty(doc, "activeElement", { configurable: true, value: first });
+    followSheetNav(doc);
+    expect(nav.scrollLeft).toBe(0);
+    // Contrast: when the same pre-startup focus is keyboard focus (:focus-visible), reveal it without jumping to current.
+    first.matches = ((sel: string) => (sel === ":focus-visible" ? true : origMatches(sel))) as typeof first.matches;
+    followSheetNav(doc);
+    expect(nav.scrollLeft).toBe(40);
+  });
+
+  it("re-checks the initial reveal after fonts settle unless the visitor already scrolled", async () => {
+    let settle!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const doc = makeDoc(
+      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+    );
+    Object.defineProperty(doc, "fonts", { configurable: true, value: { ready } });
+    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
+    let right = 270;
+    nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    current.getBoundingClientRect = () =>
+      ({ left: right - 60 - nav.scrollLeft, right: right - nav.scrollLeft }) as DOMRect;
+    followSheetNav(doc);
+    expect(nav.scrollLeft).toBe(0);
+    // Webfont loads wider, pushing the current link past the 20 px fade.
+    right = 310;
+    settle();
+    await ready;
+    expect(nav.scrollLeft).toBe(30);
+  });
+
+  it("does not override visitor scrolling when fonts settle", async () => {
+    let settle!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const doc = makeDoc(
+      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+    );
+    Object.defineProperty(doc, "fonts", { configurable: true, value: { ready } });
+    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
+    let right = 270;
+    nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    current.getBoundingClientRect = () =>
+      ({ left: right - 60 - nav.scrollLeft, right: right - nav.scrollLeft }) as DOMRect;
+    followSheetNav(doc);
+    nav.scrollLeft = 50;
+    nav.dispatchEvent(new Event("scroll"));
+    right = 310;
+    settle();
+    await ready;
+    expect(nav.scrollLeft).toBe(50);
   });
 });

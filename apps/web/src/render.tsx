@@ -5,7 +5,7 @@ import type { DrawingSet } from "./drawings.ts";
 import type { ContentPage } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
-import { LISTING_PATH } from "./routes.ts";
+import { bagPath, LISTING_PATH } from "./routes.ts";
 
 export type StaticPage =
   | {
@@ -25,9 +25,10 @@ export type StaticPage =
  * in its non-hydratable mode, so the output has no hydration keys; `noScripts` keeps Solid from adding a script. The
  * plugin wraps the result in the document.
  */
-/** The page's own path, for the nav's current link; undefined for pages the nav does not list (bags, 404). */
+/** The page's own path, for the nav's current link; undefined for the 404 page, which is in no section. */
 export function currentPath(page: StaticPage): string | undefined {
   if (page.kind === "listing") return LISTING_PATH;
+  if (page.kind === "bag") return bagPath(page.model.slug);
   if (page.kind !== "content") return undefined;
   const content = page.content;
   return content.kind === "article" ? content.article.sheet.path : content.kind === "about" ? ABOUT_PATH : SOURCES_PATH;
