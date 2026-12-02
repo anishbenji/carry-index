@@ -168,6 +168,16 @@ describe("chart and fabric figures", () => {
     expect(usedBy(CATALOGUE.models, ["Example Laminate"])).toBe('Second Maker Test Bag <20L> & "Co"');
     expect(usedBy(CATALOGUE.models, ["Nothing"])).toBe("");
   });
+
+  it("groups a model made with a second maker under its maker line, apart from its brand's own models", () => {
+    const [first, second] = CATALOGUE.models;
+    if (!first || !second) throw new Error("fixture has two models");
+    const ownBrand = { ...second, slug: "own-bag", name: "Own Bag" };
+    const collab = { ...second, collab: "Partner Maker" };
+    expect(usedBy([first, collab, ownBrand], ["Example Laminate"])).toBe(
+      'Second Maker × Partner Maker Test Bag <20L> & "Co"; Second Maker Own Bag',
+    );
+  });
 });
 
 describe("card keys", () => {

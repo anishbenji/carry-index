@@ -4,7 +4,7 @@ import { publicCatalogueSchema } from "../src/index.ts";
 import { PUBLIC_QUERY_PARAMS, PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
 
 // The WHATWG URL parser the tests run on; the package's type settings name no runtime (as in `public-url.ts`).
-declare const URL: new (input: string) => { readonly hostname: string };
+declare const URL: new (input: string) => { readonly hostname: string; readonly href: string };
 
 // Synthetic: made-up makers, bags, fabrics and sources in the shape the pipeline exports.
 const source = { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" };
@@ -317,6 +317,17 @@ describe("publicCatalogueSchema", () => {
       expect(parse(sample).success).toBe(true);
     });
 
+    it.each([
+      ["a path segment that starts with a dot", "https://www.example.com/.well-known/x"],
+      ["a path segment with two dots inside it", "https://www.example.com/a..b"],
+      ["a path segment of three dots", "https://www.example.com/..."],
+    ])("accepts a copy of a page with %s, an address a browser opens as written", (_name, target) => {
+      const copy = `https://web.archive.org/web/20261201093000/${target}`;
+      expect(parse(everywhere(copy)).success).toBe(true);
+      // Not a dot segment: the browser keeps the whole address, so the link opens the snapshot that was checked.
+      expect(new URL(copy).href).toBe(copy);
+    });
+
     it("accepts a copy of a page whose host keeps a listed query parameter, written as the Wayback Machine does", () => {
       const copy = "https://web.archive.org/web/20261201093000/https://www.youtube.com/watch?v=abcdefghijk";
       expect(parse(everywhere(copy)).success).toBe(true);
@@ -352,6 +363,46 @@ describe("publicCatalogueSchema", () => {
       [
         "a snapshot of a listed host with another parameter",
         "https://web.archive.org/web/20261201093000/https://www.youtube.com/watch?v=abcdefghijk&t=1",
+      ],
+      [
+        "a snapshot of a page with a parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/a/../p",
+      ],
+      [
+        "a snapshot of a page with a current segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/./p",
+      ],
+      [
+        "a snapshot of a page ending in a parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/a/..",
+      ],
+      [
+        "a snapshot of a page ending in a current segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/a/.",
+      ],
+      [
+        "a snapshot of a page with a parent segment before its query",
+        "https://web.archive.org/web/20261201093000/https://www.youtube.com/a/..?v=abcdefghijk",
+      ],
+      [
+        "a snapshot of a page with an encoded parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/%2e%2e/p",
+      ],
+      [
+        "a snapshot of a page with a half-encoded parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/.%2E/p",
+      ],
+      [
+        "a snapshot of a page with an encoded current segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/%2E/p",
+      ],
+      [
+        "a snapshot whose dot segments climb to a preview-token page",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/../../../https://tok.shopifypreview.com/x",
+      ],
+      [
+        "a snapshot whose dot segments climb to a Save Page Now address",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/../../../../../save/https://www.example.com/p",
       ],
       ["an empty address", ""],
       ["a null in place of leaving it out", null],

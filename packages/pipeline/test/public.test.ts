@@ -2263,6 +2263,42 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     expect(patterns).toContain(found[0]);
   });
 
+  it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {
+    // The copy is of the page cited, so only the archived address's pattern can refuse it: a browser would remove the
+    // dot segments from the whole snapshot address and open another page of the archive.
+    const page = "https://www.example.com/products/../../../save/https://www.example.com/p";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(
+      /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
+    );
+  });
+
+  it("carries a copy of a page whose address has a locale path such as /en-us/", () => {
+    // An address is not prose: "us" in a path is not a first-person sentence, for the copy as for the source's own.
+    const page = "https://www.example.com/en-us/products/pack";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, page) }));
+    expect(catalogue.references.reviews.find((r) => r.url === page)?.archived).toBe(copy);
+    const light = catalogue.models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+    expect(light?.weightSource?.archived).toBe(copy);
+  });
+
+  it.each([
+    [
+      "the internal name",
+      "https://www.example.com/carry-index/products/pack",
+      /exported text names the internal project name/,
+    ],
+    [
+      "an email address",
+      "https://www.example.com/products/someone@example.org",
+      /exported text holds an email address/,
+    ],
+  ])("still stops the export on %s in a copy's address", (_name, page, reason) => {
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(reason);
+  });
+
   it("stops the export when the copy is of another page", () => {
     const other = "https://web.archive.org/web/20261201093000/https://www.example.com/products/another-pack";
     expect(errorOf(() => exported(input({ sources: sourcesWith(other) })))).toBe(

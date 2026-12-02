@@ -2,6 +2,7 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { Card } from "../src/Card.tsx";
 import { ContentPageView } from "../src/notes.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
@@ -67,6 +68,24 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+
+/** A link's accessible name: the text of the elements its `aria-labelledby` lists, else its `aria-label`, else its text. */
+function nameOf(link: Element): string | undefined {
+  const ids = link.getAttribute("aria-labelledby");
+  if (ids === null) return link.getAttribute("aria-label") ?? text(link);
+  return ids
+    .split(" ")
+    .map((id) => text(link.ownerDocument.getElementById(id)))
+    .join(" ");
+}
+
+/** Every id `aria-labelledby` names in the root is on exactly one element there. */
+function expectLabelsResolveOnce(root: HTMLElement): void {
+  const named = [...root.querySelectorAll("[aria-labelledby]")].flatMap(
+    (el) => el.getAttribute("aria-labelledby")?.split(" ") ?? [],
+  );
+  for (const id of named) expect(root.querySelectorAll(`[id="${id}"]`), id).toHaveLength(1);
+}
 
 function withListing<T>(run: (root: HTMLElement) => T): T {
   const { root, done } = mount(() => (
@@ -158,10 +177,19 @@ describe("an archived copy of a source (F-8)", () => {
         expect(own?.tagName).toBe("A");
         expect(own?.getAttribute("href")).toBe(copy.getAttribute("href")?.slice(SNAPSHOT.length));
         expect(copy.getAttribute("rel")).toBe("noopener");
-        expect(copy.getAttribute("aria-label")).toBe(
-          `archived copy of ${own?.getAttribute("aria-label") ?? text(own)}`,
-        );
+        if (copy.closest("ul.refs") === null) {
+          expect(copy.getAttribute("aria-label")).toBe(
+            `archived copy of ${own?.getAttribute("aria-label") ?? text(own)}`,
+          );
+        } else {
+          // In a reference list the copy is named by its own text and the source link's, never by an aria-label
+          // that would repeat the quoted title as the site's words.
+          expect(copy.hasAttribute("aria-label")).toBe(false);
+          expect(nameOf(copy)).toBe(`archived copy ${text(own)}`);
+        }
       }
+      expect(copies.filter((copy) => copy.closest("ul.refs") !== null)).toHaveLength(1);
+      expectLabelsResolveOnce(root);
       // Sources with no copy get no second link.
       const second = root.querySelector("#bag-test-bag-20l");
       expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");
@@ -181,11 +209,12 @@ describe("an archived copy of a source (F-8)", () => {
       <ListingPage models={LISTING} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
     ));
     try {
-      const names = pages.map((url) => root.querySelector(`a[href="${copyOf(url)}"]`)?.getAttribute("aria-label"));
-      expect(names).toEqual([
-        "archived copy of Example Reviews: Review 1",
-        "archived copy of Example Reviews: Review 2",
+      const copies = pages.map((url) => root.querySelector(`a[href="${copyOf(url)}"]`));
+      expect(copies.map((copy) => copy && nameOf(copy))).toEqual([
+        "archived copy Example Reviews: Review 1",
+        "archived copy Example Reviews: Review 2",
       ]);
+      expectLabelsResolveOnce(root);
     } finally {
       done();
     }
@@ -242,12 +271,41 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
-  it("marks a copy in a reference list as part of the citation, as every link in that list is", () => {
+  it("marks only a reference list's quoted citation links, never a copy, which is the site's own words", () => {
     withListing((root) => {
       const inRefs = [...root.querySelectorAll("ul.refs a")];
-      expect(inRefs.some((a) => text(a) === "archived copy")).toBe(true);
-      for (const a of inRefs) expect(a.hasAttribute("data-cite"), text(a)).toBe(true);
+      const copies = inRefs.filter((a) => text(a) === "archived copy");
+      expect(copies.length).toBeGreaterThan(0);
+      for (const a of copies) expect(a.hasAttribute("data-cite"), "a copy").toBe(false);
+      const titles = inRefs.filter((a) => !copies.includes(a));
+      expect(titles.length).toBeGreaterThan(0);
+      for (const a of titles) expect(a.hasAttribute("data-cite"), text(a)).toBe(true);
     });
+  });
+
+  it("keeps a quoted title that reads like research narration out of the copy-voice check, copy and all", () => {
+    // A third party's title stays as published, even when it reads like the narration the check refuses.
+    const reviews = ["I couldn't find a lighter bag", "Sold out on 23 October 2026, as when I checked"].map(
+      (title, i) => ({
+        name: "Example Reviews",
+        title,
+        url: `https://reviews.example.com/narrated-${i + 1}`,
+        kind: "review" as const,
+        archived: copyOf(`https://reviews.example.com/narrated-${i + 1}`),
+      }),
+    );
+    const { root, done } = mount(() => (
+      <ListingPage models={LISTING} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
+    ));
+    try {
+      const html = `<!doctype html><html lang="en"><title>Example</title><body>${root.innerHTML}</body></html>`;
+      expect([...root.querySelectorAll("ul.refs")].map(text).join(" ")).toContain("I couldn't find a lighter bag");
+      expect(hasProcessVoice(html)).toBe(false);
+      // The check does read the same words when nothing marks them as a quoted title.
+      expect(hasProcessVoice(html.replaceAll(' data-cite=""', ""))).toBe(true);
+    } finally {
+      done();
+    }
   });
 
   it("never says why the copy is there", () => {

@@ -18,7 +18,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
-| `/about` | `about.html` | What the site is, with the model and maker counts from the export |
+| `/about` | `about.html` | What the site is, and links to the listing, the fabric notes and the sources page; it counts no models or makers |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
@@ -65,8 +65,8 @@ theme button). Every page but the 404 page also has an absolute canonical link a
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
 (`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
 (`ListingPage` takes the section, the listed `PublicModel`s and the references); bag pages still read a model as the
-narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `name`, `brand`, `weightGrams`,
-`capacityLitres`, `fabric`) until the bag-page slice.
+narrower `CatalogueModel` (slug, name, maker, the optional `collab` (the second maker it was made with) and its builds
+as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`) until the bag-page slice.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -105,10 +105,14 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops. The page's address in
    it is unescaped and follows the published URL rule itself (`https://`, a public host, no credentials or port, only
    its host's listed query parameter; a fragment is dropped), which the schema checks too. Pages show the copy as a
-   second link, `archived copy`, right after the source's own, named "archived copy of" and that link's name, and
-   never say why it is there. The maker line reads "Matador × Carryology" on such a model's card, comparison row and
-   bag page; sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page
-   built from the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's
+   second link, `archived copy`, right after the source's own, and never say why it is there. On a card or in the
+   comparison table the copy is named "archived copy of" and the source link's name (`aria-label`); in a reference
+   list it is named by its own text and the source link's (`aria-labelledby`, ids unique on the page), so the quoted
+   title stays only in the source link, the one marked `data-cite`. The copy is never marked `data-cite`: "archived
+   copy" is the site's own words, which the copy-voice check reads. The maker line reads "Matador × Carryology" on
+   such a model's card, comparison row and bag page, and the fabric strip's "Used by" line lists the model under it;
+   sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page built from
+   the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's
    rank by weight and by grams
    per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
    comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
@@ -252,10 +256,10 @@ fabric family notes) is in `src/pages.tsx`.
   The box is named by its caption ("UHMWPE backpacks side by side") and described by the line above it, which says how
   to scroll it on a narrow screen.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
-  and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`,
-  `data-fabric`, `data-price`, `data-gpl`, `data-class` (and `data-model`) inside `data-list="builds"`; table rows
-  carry `data-class` too; the comparison table has `data-sortable`, `data-sort-key` and
-  `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
+  and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`
+  (and `data-collab`, the second maker, when the model has one), `data-fabric`, `data-price`, `data-gpl`, `data-class`
+  (and `data-model`) inside `data-list="builds"`; table rows carry `data-maker` (and `data-collab`) and `data-class`
+  too; the comparison table has `data-sortable`, `data-sort-key` and `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
   segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
@@ -503,7 +507,8 @@ contract shared with the v29 page templates:
   interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
   changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, capacity, price
   (`data-price`, offered only when every listed price is in one currency) and grams per litre (`data-gpl`), filters by
-  `data-maker`, `data-fabric` and the build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
+  `data-maker` or `data-collab` (a model made with a second maker is found under either), `data-fabric` and the
+  build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
   pressed showing every class; cards and table rows by `data-class`),
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
   so it counts packs) when a control changes (mounting announces nothing unless a control was changed before it, and

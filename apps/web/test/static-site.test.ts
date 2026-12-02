@@ -133,16 +133,28 @@ describe("staticSite", () => {
       return start === -1 ? "" : html.slice(start, html.indexOf(close, start));
     };
     const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
+    // A link with its closing tag, so a source's archived copy ("archived copy", the site's own words) is told apart.
+    const anchors = (html: string) => [...html.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)];
+    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.trim() === "archived copy";
     // Ordinary unquoted links in a fabric note's source list are NOT marked data-cite, so copy-voice scans them.
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
     expect(sourceList.some(cited)).toBe(false);
-    // The listing's reference lists carry structured titles from data/sources.yaml: all marked.
+    // The listing's reference lists carry structured titles from data/sources.yaml: every title link marked, and
+    // never a source's archived copy, whose text is the site's own.
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
-    const refs = links(within(listing, '<ul class="refs"', "</ul>"));
-    expect(refs.length).toBeGreaterThan(0);
-    expect(refs.every(cited)).toBe(true);
-    // Everything else (ordinary unquoted source links included) is read: only structured reference lists carry data-cite.
+    const refLinks = listing
+      .split('<ul class="refs"')
+      .slice(1)
+      .flatMap((part) => anchors(part.slice(0, part.indexOf("</ul>"))));
+    const copies = refLinks.filter(isCopy);
+    const titles = refLinks.filter((anchor) => !isCopy(anchor));
+    expect(titles.length).toBeGreaterThan(0);
+    expect(titles.every((anchor) => cited(anchor[1] ?? ""))).toBe(true);
+    // (No reference-list entry on file has a copy yet; edx-makers.test.tsx renders one.)
+    expect(copies.some((anchor) => cited(anchor[1] ?? ""))).toBe(false);
+    // Everything else (ordinary unquoted source links and archived copies included) is read: only the title links of
+    // structured reference lists carry data-cite.
     const marked = [...sources.entries()]
       .filter(([file]) => file.endsWith(".html"))
       .flatMap(([, html]) => links(html).filter(cited)).length;
@@ -153,7 +165,7 @@ describe("staticSite", () => {
           .split('<ul class="refs"')
           .slice(1)
           .map((part) => part.slice(0, part.indexOf("</ul>")));
-        return refLists.flatMap(links).length;
+        return refLists.flatMap(anchors).filter((anchor) => !isCopy(anchor)).length;
       })
       .reduce((a, b) => a + b, 0);
     expect(marked).toBe(expected);

@@ -88,6 +88,9 @@ def main():
         for key in ('brand', 'collab'):
             if key in m and m[key] not in brands:
                 errors.append(f'{label}: model.{key} "{m[key]}" is not in brands.yaml')
+        # A collaborator is a second maker: naming the model's own brand would credit one maker twice.
+        if 'collab' in m and m['collab'] == m.get('brand'):
+            errors.append(f'{label}: model.collab "{m["collab"]}" names the model\'s own brand')
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from

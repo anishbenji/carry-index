@@ -1,3 +1,4 @@
+import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { ListingPage } from "../src/pages.tsx";
@@ -14,18 +15,11 @@ afterEach(() => {
 });
 
 /** The listing in a fresh document each time: the island mounts once per document. */
-function mountListing(): { root: HTMLElement; doc: Document } {
+function mountListing(models: readonly PublicModel[] = CATALOGUE.models): { root: HTMLElement; doc: Document } {
   const doc = document.implementation.createHTMLDocument("listing");
   const root = doc.body;
   dispose = render(
-    () => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
-    ),
+    () => <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />,
     root,
   );
   return { root, doc };
@@ -91,6 +85,44 @@ describe("the listing island on the v29 listing", () => {
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
     // The table's own status line says it, not the filter bar's (A-9).
     expect(root.querySelector("[data-table-status]")?.textContent).toBe("Grams per litre, lowest first.");
+  });
+});
+
+describe("the listing island's maker filter on a model made with a second maker (F-8)", () => {
+  it("finds the model, both its cards' builds and every table row, under either of its makers", () => {
+    const [first, second] = CATALOGUE.models as [PublicModel, PublicModel];
+    // A copy of the multi-build model with a collaborator; the shared fixture stays as it is.
+    const collab: PublicModel = { ...first, collab: "Partner Maker" };
+    for (const pick of ["Partner Maker", "Example Maker"]) {
+      const { root, doc } = mountListing([collab, second]);
+      initListing(doc);
+      const reset = root.querySelector<HTMLButtonElement>("[data-filter-reset]");
+      expect(reset?.hidden, pick).toBe(true);
+      const maker = root.querySelector<HTMLSelectElement>("[data-filter-maker]");
+      if (!maker) throw new Error("no maker filter");
+      expect([...maker.options].map((o) => o.value)).toEqual(["", "Example Maker", "Partner Maker", "Second Maker"]);
+      maker.value = pick;
+      maker.dispatchEvent(new Event("change", { bubbles: true }));
+
+      expect(
+        visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model")),
+        pick,
+      ).toEqual(["example-pack-30l"]);
+      // The default build's row follows its card; the other build's row is matched on its own data-maker and
+      // data-collab. Both stay; the other model's row hides.
+      const card = root.querySelector<HTMLElement>('[data-list] > li[data-model="example-pack-30l"]');
+      expect(card?.dataset.build).toBe("example-pack-30l-light");
+      expect(card?.dataset.collab).toBe("Partner Maker");
+      const rows = visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-build"));
+      expect(rows, pick).toHaveLength(2);
+      expect(new Set(rows), pick).toEqual(new Set(["example-pack-30l-light", "example-pack-30l-heavy"]));
+      expect(reset?.hidden, pick).toBe(false);
+      expect(root.querySelector("[data-listing-status]")?.textContent, pick).toBe(
+        "Showing 1 of 2 packs, lightest first.",
+      );
+      dispose?.();
+      dispose = undefined;
+    }
   });
 });
 

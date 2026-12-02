@@ -9,8 +9,9 @@ import { SkipTarget } from "./SkipTarget.tsx";
 /**
  * The fabric notes (an article per sheet, ported from the mock's `materials/v1` pages into
  * `content/materials/articles/`), the glossary, and the about and sources pages. Each article's numbered sources and
- * series credit come from its research note in `content/materials/`, so the two never drift apart. The about and
- * sources pages show only the public catalogue export's models and makers. Static, no script.
+ * series credit come from its research note in `content/materials/`, so the two never drift apart. The about page
+ * describes the site without reading the catalogue; the sources page shows only the public catalogue export's models
+ * and makers. Static, no script.
  */
 
 /** One page of the fabric notes, in the mock's sheet order. */

@@ -39,13 +39,16 @@ import { bagPath } from "./routes.ts";
 /**
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
- * citation title (`data-cite`), which the copy-voice check leaves alone.
+ * citation title (`data-cite`), which the copy-voice check leaves alone. `labelledBy` names it by the text of other
+ * elements on the page (`aria-labelledby`) in place of `name`.
  */
 export function ExtLink(props: {
   href: string;
-  name?: string;
+  name?: string | undefined;
   numbered?: boolean;
   cite?: boolean;
+  id?: string | undefined;
+  labelledBy?: string | undefined;
   children: JSX.Element;
 }) {
   return (
@@ -53,7 +56,9 @@ export function ExtLink(props: {
       class={props.numbered ? "ext pg" : "ext"}
       href={externalHref(props.href)}
       rel="noopener"
-      aria-label={props.name}
+      id={props.id}
+      aria-label={props.labelledBy === undefined ? props.name : undefined}
+      aria-labelledby={props.labelledBy}
       data-cite={props.cite === true ? "" : undefined}
     >
       {props.children}
@@ -63,18 +68,27 @@ export function ExtLink(props: {
 
 /**
  * A source's saved copy, as a second link right after the source's own: "(archived copy)". Nothing when the source
- * has none. Its accessible name is the source link's own (`name`), after "archived copy of", so two copies differ as
- * their sources do. The page never says why a copy is there. `cite` marks it as part of a quoted citation, as a
- * reference list marks every link it holds (`data-cite`); only the fixed words "archived copy" are then left unread.
+ * has none. Its accessible name is the source link's own after "archived copy", so two copies differ as their sources
+ * do: given `name`, "archived copy of <name>" (`aria-label`); given `id` and `labelledBy`, the text of the elements
+ * `labelledBy` lists (`aria-labelledby`), its own "archived copy" and the source link's, so a quoted citation title
+ * never becomes the site's own words in an attribute the copy-voice check reads. The page never says why a copy is
+ * there. The copy's link is never marked `data-cite`: "archived copy" is the site's words, and the check reads it.
  */
-export function ArchivedCopy(props: { href: string | undefined; name: string; cite?: boolean }) {
+export function ArchivedCopy(
+  props: { href: string | undefined } & ({ name: string } | { id: string; labelledBy: string }),
+) {
   return (
     <Show when={props.href}>
       {(href) => (
         <>
           {" "}
           (
-          <ExtLink href={href()} name={`archived copy of ${props.name}`} cite={props.cite === true}>
+          <ExtLink
+            href={href()}
+            name={"name" in props ? `archived copy of ${props.name}` : undefined}
+            id={"id" in props ? props.id : undefined}
+            labelledBy={"labelledBy" in props ? props.labelledBy : undefined}
+          >
             archived copy
           </ExtLink>
           )

@@ -263,15 +263,16 @@ const CURRENCY_AMOUNT = new RegExp(
   `\\p{Sc}\\s?\\d|\\d\\s?\\p{Sc}|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`,
   "u",
 );
-/** Keys whose value is an address or a file path, not prose. */
-const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"]);
+/** Keys whose value is an address or a file path, not prose: a source's archived copy is an address too. */
+const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file", "archived"]);
 
 /**
  * Stops the export when any exported string names the internal name or holds an email address, or when the site's
  * own prose holds a sentence `withoutOwnership` would withhold or a currency amount. Each string leaf is read on its
  * own, so a newline or tab between two words cannot hide them. A cited page's `name` and `title` are a third
- * party's words ("Why I stopped carrying my old bag"), and URLs and file paths are addresses ("/en-us/"), so the
- * first-person and currency checks are not applied to them; the other two checks are.
+ * party's words ("Why I stopped carrying my old bag"), and URLs (a source's own and its archived copy's) and file
+ * paths are addresses ("/en-us/"), so the first-person and currency checks are not applied to them; the other two
+ * checks are.
  */
 function assertPublicText(value: unknown, where: string): void {
   const visit = (node: unknown, path: string, prose: boolean): void => {

@@ -793,13 +793,18 @@ export function ListingPage(props: {
           grateful for it.
         </p>
         <RefList
+          id="ref-makers"
           title="Makers"
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
         <For each={groupReferences(props.references.reviews)}>
-          {(group) => <RefList title={group.title} items={group.items} />}
+          {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
         </For>
-        <RefList title="Launch coverage behind “Maker says” lines" items={props.references.launchCoverage} />
+        <RefList
+          id="ref-launch"
+          title="Launch coverage behind “Maker says” lines"
+          items={props.references.launchCoverage}
+        />
       </section>
 
       <div class="titleblock">
@@ -816,8 +821,14 @@ export function ListingPage(props: {
   );
 }
 
-/** One of the references' link lists, each entry followed by its archived copy when it has one; left out when empty. */
+/**
+ * One of the references' link lists, each entry followed by its archived copy when it has one; left out when empty.
+ * `id` is unique to the list on its page and starts the ids of an entry with a copy (`<id>-<n>-src`, `<id>-<n>-copy`),
+ * so the copy is named by its own text and the source link's (`aria-labelledby`): the quoted title stays in a link
+ * marked `data-cite` and never enters an attribute the copy-voice check reads.
+ */
 function RefList(props: {
+  id: string;
   title: string;
   items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
 }) {
@@ -828,14 +839,21 @@ function RefList(props: {
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
         <ul class="refs" role="list">
           <For each={props.items}>
-            {(item) => (
-              <li>
-                <ExtLink href={item.url} cite>
-                  {referenceName(item)}
-                </ExtLink>
-                <ArchivedCopy href={item.archived} name={referenceName(item)} cite />
-              </li>
-            )}
+            {(item, i) => {
+              const entry = () => `${props.id}-${i() + 1}`;
+              return (
+                <li>
+                  <ExtLink href={item.url} id={item.archived === undefined ? undefined : `${entry()}-src`} cite>
+                    {referenceName(item)}
+                  </ExtLink>
+                  <ArchivedCopy
+                    href={item.archived}
+                    id={`${entry()}-copy`}
+                    labelledBy={`${entry()}-copy ${entry()}-src`}
+                  />
+                </li>
+              );
+            }}
           </For>
         </ul>
       </div>

@@ -85,7 +85,7 @@ const SAMPLE = {
   models: [model],
   listing: [model],
   references: {
-    makers: [{ name: "Example Maker", url: "https://maker.example" }],
+    makers: [{ name: "Example Maker", url: "https://maker.example.com" }],
     reviews: [{ ...source, kind: "maker-page" }],
     launchCoverage: [{ ...source, kind: "launch-coverage" }],
   },
@@ -167,7 +167,7 @@ describe("T8 check 1: the full public catalogue export", () => {
     }
     expect(lines).toContain("publicCatalogueSchema.models[].builds[].otherBuilds[].converted: boolean");
     expect(lines.filter((line) => line.includes("specSource"))).toEqual([]);
-    for (const url of ["https:maker.example/p", "https:/maker.example/p"]) {
+    for (const url of ["https:maker.example.com/p", "https:/maker.example.com/p"]) {
       const bad = { ...SAMPLE, models: [{ ...model, builds: [{ ...build, productUrl: url }] }] };
       expect(publicCatalogueSchema.safeParse(bad).success, url).toBe(false);
     }

@@ -29,9 +29,15 @@ const httpsUrl = z
 const isoDate = z.iso.date();
 /**
  * A snapshot address whose archived page follows the public URL rule too: the snapshot prefix, then
- * `PUBLIC_URL_PATTERN` itself (its source without the leading `^`, keeping its `$`).
+ * `PUBLIC_URL_PATTERN` itself (its source without the leading `^`, keeping its `$`). Between them, a lookahead refuses
+ * a dot segment (`/./`, `/../`, a trailing `/..`, or the same written `%2e`) anywhere in the archived page's path: a
+ * browser removes those from the whole address, so `.../web/<timestamp>/https://host/../../../<another page>` would
+ * open a snapshot of another page, or another part of the archive, than the one checked. A name that only contains
+ * dots (`/.well-known/`, `/a..b`, `/...`) is not a dot segment and stays allowed.
  */
-const ARCHIVED_PATTERN = new RegExp(`^https://web\\.archive\\.org/web/[0-9]{14}/${PUBLIC_URL_PATTERN.source.slice(1)}`);
+const ARCHIVED_PATTERN = new RegExp(
+  `^https://web\\.archive\\.org/web/[0-9]{14}/(?![^?#]*/(?:\\.|%2[eE]){1,2}(?:[/?#]|$))${PUBLIC_URL_PATTERN.source.slice(1)}`,
+);
 /**
  * A saved copy of a cited page in the Wayback Machine, as its snapshot address:
  * `https://web.archive.org/web/<14-digit timestamp>/<the page's URL>`. The page's URL is written unescaped, as the
