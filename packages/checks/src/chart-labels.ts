@@ -12,8 +12,11 @@
 /** Classes that mark a chart's data labels (a mark's name), which are not reference values. */
 export const DATA_LABEL_CLASSES: readonly string[] = ["lbl"];
 
-/** A decimal number followed by a unit: the shape of a converted reference value. */
-export const CONVERTED_VALUE = /\d+\.\d+\s*(g\/L|L\/lb|L|g|kg|lb|oz)/;
+/**
+ * A decimal number followed by a unit, as a whole word: the shape of a converted reference value. The unit must not run
+ * on into another letter, so "v2.0 Layout" and "1.5 gsm" are not units, while "2.2 lbs" and "1.5 grams" are.
+ */
+export const CONVERTED_VALUE = /\d+\.\d+\s*(g\/L|L\/lb|L|kg|lbs?|grams?|g|oz)(?![A-Za-z])/;
 
 /** Whether the whole label is a pound tick at an exact half pound ("1.0 lb", "2.5 lb"). */
 const isHalfPound = (label: string): boolean => {
@@ -30,10 +33,14 @@ export interface ChartLabelFinding {
 
 const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
+/** A character reference's character, or the reference as written when it names no Unicode code point. */
+const fromCode = (whole: string, code: number): string =>
+  code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+
 const decode = (text: string): string =>
   text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
-    if (ref.startsWith("#x") || ref.startsWith("#X")) return String.fromCodePoint(Number.parseInt(ref.slice(2), 16));
-    if (ref.startsWith("#")) return String.fromCodePoint(Number.parseInt(ref.slice(1), 10));
+    if (ref.startsWith("#x") || ref.startsWith("#X")) return fromCode(whole, Number.parseInt(ref.slice(2), 16));
+    if (ref.startsWith("#")) return fromCode(whole, Number.parseInt(ref.slice(1), 10));
     return ENTITIES[ref.toLowerCase()] ?? whole;
   });
 
@@ -53,14 +60,11 @@ export function chartReferenceLabelFindings(html: string): ChartLabelFinding[] {
   for (const svg of html.matchAll(/<svg\b[^>]*>([\s\S]*?)<\/svg\s*>/gi)) {
     for (const text of (svg[1] ?? "").matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text\s*>/gi)) {
       if (classesOf(text[1] ?? "").some((name) => DATA_LABEL_CLASSES.includes(name))) continue;
-      // A `<title>` is a tooltip, not the drawn label; nested `<tspan>`s are part of it.
-      const label = decode(
-        (text[2] ?? "")
-          .replace(/<title\b[\s\S]*?<\/title\s*>/gi, "")
-          .replace(/<[^>]*>/g, "")
-          .replace(/\s+/g, " ")
-          .trim(),
-      );
+      // A `<title>` is a tooltip, not the drawn label; nested `<tspan>`s are part of it. Entities are decoded before
+      // spaces are collapsed, so an encoded narrow space ("&#8239;") reads as the raw one does.
+      const label = decode((text[2] ?? "").replace(/<title\b[\s\S]*?<\/title\s*>/gi, "").replace(/<[^>]*>/g, ""))
+        .replace(/\s+/g, " ")
+        .trim();
       const match = CONVERTED_VALUE.exec(label);
       if (match === null || isHalfPound(label)) continue;
       findings.push({ label, match: match[0] });

@@ -47,6 +47,33 @@ describe("chartReferenceLabelFindings", () => {
     expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["3.2 kg", "1.5 oz"]);
   });
 
+  it("decodes entities before it collapses spaces, so an encoded narrow space reads as the page shows it", () => {
+    // The listing writes its half-pound ticks with a raw U+202F; the same tick written as an entity is the same label.
+    const html = page(
+      "<text>1.5&#8239;lb</text><text>1.5&#x202f;lb</text><text>1.5 lb</text><text>1.3&#x202F;lb</text>",
+    );
+    expect(chartReferenceLabelFindings(html)).toEqual([{ label: "1.3 lb", match: "1.3 lb" }]);
+  });
+
+  it("reads a malformed numeric entity as written instead of throwing", () => {
+    const html = page("<text>&#x110000; 2.2 kg</text><text>&#0;</text><text>&#99999999999;</text>");
+    expect(chartReferenceLabelFindings(html)).toEqual([{ label: "&#x110000; 2.2 kg", match: "2.2 kg" }]);
+  });
+
+  it("matches a unit only as a whole word, plural pounds and spelled-out grams included", () => {
+    const html = page(
+      ["v2.0 Layout", "1.5 gsm", "0.5 lbsx", "2.2 lbs", "1.5 grams", "3.3 gram", "1.2 kg."]
+        .map((label) => `<text>${label}</text>`)
+        .join(""),
+    );
+    expect(chartReferenceLabelFindings(html).map((f) => f.match)).toEqual([
+      "2.2 lbs",
+      "1.5 grams",
+      "3.3 gram",
+      "1.2 kg",
+    ]);
+  });
+
   it("leaves data labels (class lbl) and text outside an inline SVG alone", () => {
     const html = page('<text class="lbl">Pack 2.5 L</text>');
     expect(chartReferenceLabelFindings(html)).toEqual([]);
