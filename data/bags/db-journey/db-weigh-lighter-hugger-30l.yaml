@@ -350,7 +350,7 @@ claims:
   wording_note: 'Split. Sternum strap rests on one review; Stoked For Travel also notes no bottle pouch. Db''s page lists neither. 17 Nov 2026: support widened with Toms Lode, Stoked For Travel (research/reviews-2026-11-17/merged/wlh30.json points 0, 1); was ''one review''. Toms Lode (current standard Hugger 30L) misses both a bottle holder and a middle strap; Stoked For Travel (2021) says the Hugger lacks a side bottle pouch.'
 - id: wlh30-pro-5
   kind: pro
-  text: The quick-access top pocket is easy to reach and really useful.
+  text: The quick-access top pocket is handy and easy to reach.
   voice: reviewers
   support: four reviewers and owners agree
   scope: design
@@ -387,7 +387,7 @@ claims:
     note: 'Confirmed quotes. Dream Big, Travel Far: "The top pocket is very easily accessible and separate from the main compartment."; Stoked For Travel: "One of my favourite features of this bag though is the top compartment"; Pack Hacker: "The top pocket comes in really useful"; Verkkokauppa.com: "Päällä olevaan helposti käytettävään taskuun mahtuu aurinkolasikotelo"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree (on the Hugger heading)''). research/reviews-2026-11-17/merged/wlh30.json point 7.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree (on the Hugger heading)''). research/reviews-2026-11-17/merged/wlh30.json point 7. 2 Dec 2026, F-6 copy review: reworded from ''The quick-access top pocket is easy to reach and really useful.''.'
   added_in: reviews-2026-11-17
 - id: wlh30-pro-6
   kind: pro
