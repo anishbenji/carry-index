@@ -16,16 +16,22 @@ const slug = z
   .max(120)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 /**
+ * Zod's URL check, run last in each URL's checks: it trims white space and strips tabs and line breaks from the value
+ * before it parses it, so the patterns before it read the address as written (75 security r1, P2).
+ */
+const urlCheck = () => z.url({ protocol: /^https$/, hostname: z.regexes.domain });
+/**
  * An `https://` URL with a host name (a dotted domain): never another scheme, a bare host or a local name. The
  * literal `https://` is required: Zod accepts `https:host` and `https:/host`, which a browser resolves against this
- * site. (Zod's URL check trims surrounding white space from the value it returns.) It must also follow the public URL
- * rule (`PUBLIC_URL_PATTERN`, 35 r9): no credentials, port or fragment, and no query but an allow-listed one.
+ * site. It must also follow the public URL rule (`PUBLIC_URL_PATTERN`, 35 r9): no control character, credentials,
+ * port or fragment, and no query but an allow-listed one.
  */
 const httpsUrl = z
-  .url({ protocol: /^https$/, hostname: z.regexes.domain })
+  .string()
   .max(2048)
   .regex(/^https:\/\//)
-  .regex(PUBLIC_URL_PATTERN);
+  .regex(PUBLIC_URL_PATTERN)
+  .check(urlCheck());
 const isoDate = z.iso.date();
 /**
  * A snapshot address whose archived page follows the public URL rule too: the snapshot prefix, then
@@ -47,10 +53,7 @@ const ARCHIVED_PATTERN = new RegExp(
  * Page Now address, a short timestamp) is refused. `PUBLIC_URL_PATTERN` cannot apply to the whole address: it would
  * judge the archived page's query as the archive's.
  */
-const archivedUrl = z
-  .url({ protocol: /^https$/, hostname: z.regexes.domain })
-  .max(2048)
-  .regex(ARCHIVED_PATTERN);
+const archivedUrl = z.string().max(2048).regex(ARCHIVED_PATTERN).check(urlCheck());
 /**
  * The page a figure was read from and the date of that check: the latest-dated check covering the field. `archived`,
  * left out when there is none, is the page's saved copy.

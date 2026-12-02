@@ -2384,6 +2384,34 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(reason);
   });
 
+  it.each([
+    ["a null", "\\0"],
+    ["a start of heading", "\\x01"],
+    ["a unit separator", "\\x1f"],
+    ["a delete", "\\x7f"],
+    ["a tab", "\\t"],
+    ["a line feed", "\\n"],
+  ])(
+    "stops the export on a copy that ends in a parent segment and %s, before the URL parser drops it",
+    (_name, esc) => {
+      // The URL parser drops a control character at the end, so the copy's own page reads as the site's home page,
+      // while a browser drops it from the whole snapshot address and climbs out of the page (75 security r1, P2).
+      const copy = `"https://web.archive.org/web/20261201093000/https://www.example.com/a/..${esc}"`;
+      expect(errorOf(() => exported(input({ sources: sourcesWith(copy, "https://www.example.com") })))).toBe(
+        "data/sources.yaml: (a key of 20 characters).archived: a published URL may not hold a control character",
+      );
+    },
+  );
+
+  it("stops the export on a source address with a control character, before the URL parser reads it", () => {
+    const message = errorOf(() =>
+      exported(input({ sources: sourcesWith(undefined, `"https://www.example.com/products/a/..\\x01"`) })),
+    );
+    expect(message).toBe(
+      "data/sources.yaml: (a key of 20 characters).url: a published URL may not hold a control character",
+    );
+  });
+
   it("stops the export when the copy is of another page", () => {
     const other = "https://web.archive.org/web/20261201093000/https://www.example.com/products/another-pack";
     expect(errorOf(() => exported(input({ sources: sourcesWith(other) })))).toBe(

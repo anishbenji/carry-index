@@ -134,8 +134,11 @@ as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`) u
    cited page's name or title, a URL or a file path) holds such a sentence or a currency amount; prices come only
    from the price field. Each string is checked on its own.
    Every published URL (sources, product pages, makers' sites) follows one rule, in `packages/schema/src/public-url.ts`:
-   `https://` only, a host name in plain ASCII letters, digits, dots and hyphens (a browser maps other characters,
-   such as an ideographic full stop, a soft hyphen or `%2E`, before it looks a name up), no credentials, no
+   no ASCII control character anywhere, refused as written before any URL parser reads the address (a parser drops
+   one at either end, so a snapshot address ending `/..` and a control character would be checked as one page and
+   open another), `https://` only, a host name in plain ASCII letters, digits, dots and hyphens (a browser maps
+   other characters, such as an ideographic full stop, a soft hyphen or `%2E`, before it looks a name up), no
+   credentials, no
    preview host (`shopifypreview.com` or any subdomain, in any case, as written and as a browser reads it: a Shopify
    visitor-preview link carries its token in the host name) and no private or local host (`localhost`, `.local`,
    `.internal`, `.home.arpa` or `.invalid`, as the site's own link check refuses them; all four stop the export), no

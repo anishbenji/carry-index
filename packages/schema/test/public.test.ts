@@ -404,6 +404,26 @@ describe("publicCatalogueSchema", () => {
         "a snapshot whose dot segments climb to a Save Page Now address",
         "https://web.archive.org/web/20261201093000/https://www.example.com/../../../../../save/https://www.example.com/p",
       ],
+      // The Zod URL check trims and strips some of these, and the URL parser drops a control character at either end,
+      // so each is refused as written, before either reads the address (75 security r1, P2).
+      ...[
+        ["a tab", "\t"],
+        ["a line feed", "\n"],
+        ["a carriage return", "\r"],
+        ["a null", "\x00"],
+        ["a start of heading", "\x01"],
+        ["a unit separator", "\x1f"],
+        ["a delete", "\x7f"],
+      ].flatMap(([name = "", char = ""]): [string, string][] => [
+        [
+          `a snapshot of a page ending in a parent segment and ${name}`,
+          `https://web.archive.org/web/20261201093000/https://www.example.com/a/..${char}`,
+        ],
+        [
+          `a snapshot of a page with ${name} in its path`,
+          `https://web.archive.org/web/20261201093000/${page}${char}/p`,
+        ],
+      ]),
       ["an empty address", ""],
       ["a null in place of leaving it out", null],
     ])("rejects %s, wherever the source is", (_name, copy) => {
@@ -456,6 +476,21 @@ describe("the public URL rule (35 r9, P1)", () => {
     ["a port", "https://maker.example:8443/p"],
   ])("rejects a URL with %s", (_name, url) => {
     expect(parse(withUrl(url)).success).toBe(false);
+  });
+
+  it.each([
+    ["a tab", "\t"],
+    ["a line feed", "\n"],
+    ["a carriage return", "\r"],
+    ["a null", "\x00"],
+    ["a start of heading", "\x01"],
+    ["a unit separator", "\x1f"],
+    ["a delete", "\x7f"],
+  ])("rejects a URL with %s, at its end or in its path, as written (75 security r1, P2)", (_name, char) => {
+    for (const url of [`https://www.example.com/p${char}`, `https://www.example.com/a${char}b`]) {
+      expect(PUBLIC_URL_PATTERN.test(url), JSON.stringify(url)).toBe(false);
+      expect(parse(withUrl(url)).success, JSON.stringify(url)).toBe(false);
+    }
   });
 
   it("compares only the host names without regard to case, never a parameter name or the scheme (35 r11)", () => {
@@ -669,6 +704,17 @@ describe("the public URL rule (35 r9, P1)", () => {
     it("refuses credentials instead of dropping them, and leaves anything but https for the schema to refuse", () => {
       expect(() => publicUrl("https://user:secret@maker.example.com/p")).toThrow(/credentials/);
       expect(publicUrl("http://maker.example/p?x=1")).toBe("http://maker.example/p?x=1");
+    });
+
+    it.each([
+      ["a null at the end, after a parent segment", "https://www.example.com/a/..\x00"],
+      ["a delete at the end", "https://www.example.com/p\x7f"],
+      ["a tab in the path", "https://www.example.com/a\tb"],
+      ["a line feed in the fragment it would drop", "https://www.example.com/p#a\nb"],
+      ["a unit separator before the scheme", "\x1fhttps://www.example.com/p"],
+      ["a carriage return in an address that is not https", "http://www.example.com/p\r"],
+    ])("refuses %s before any URL parser reads it (75 security r1, P2)", (_name, url) => {
+      expect(() => publicUrl(url), JSON.stringify(url)).toThrow(/^a published URL may not hold a control character$/);
     });
   });
 });
