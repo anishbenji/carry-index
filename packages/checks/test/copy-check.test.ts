@@ -289,6 +289,12 @@ const TELLS: [string, string, string][] = [
   ["The maker's inches per pound.", "idiom-maker-inches", "maker's inches per"],
   ["The maker's pounds per inch.", "idiom-maker-inches", "maker's pounds per"],
   ["Against its other builds, it is light.", "idiom-other-builds", "Against its other builds"],
+  [
+    "You'll sometimes read that only RX30 has the thicker film.",
+    "idiom-correction-frame",
+    "You'll sometimes read that",
+  ],
+  ["You’ll often read that polyester tears more easily.", "idiom-correction-frame", "You'll often read that"],
   ["It is not not waterproof.", DOUBLED_WORD_RULE, "not not"],
   ["The the pack is light.", DOUBLED_WORD_RULE, "The the"],
   ["The pack is light — about 900 g.", EM_DASH_RULE, "—"],
@@ -326,7 +332,7 @@ describe("findCopyProblems: the AI idiom group", () => {
     const html = page(
       "<p>ULTRA 200X weighs 155 g/m². Denier is weight per length, not thickness. The pack is light, about 900 g. " +
         "The film is a 0.75 mil PET layer. Owners report the zip sticks. It stands at 50 cm. Its catch is a G-hook. " +
-        "The out-of-stock colours return in May.</p>",
+        "The out-of-stock colours return in May. You'll read the weight on the tag. Reviews often read that way.</p>",
     );
     expectClean(html);
   });

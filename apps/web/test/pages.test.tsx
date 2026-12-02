@@ -587,7 +587,7 @@ describe("ListingPage", () => {
         "/fabrics/ultra#x-tx",
         "/fabrics/ultra#claims",
         "/fabrics/ultra#generations",
-        "/fabrics/graflyte",
+        "/fabrics/graflyte#numbers",
       ]);
       // Lists styled without markers keep their role in Safari only with role="list" (G4).
       const lists = [...root.querySelectorAll("ol, ul")];

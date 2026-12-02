@@ -2,7 +2,7 @@
 
 The terms these pages use, in plain words
 
-Each entry links to the page that covers it in full, and to a source where the definition isn't common knowledge.
+Where a fabric note covers a term in full, its entry links there.
 
 ## Yarn and weave {#yarn}
 
@@ -146,7 +146,7 @@ A continuous plastic sheet, usually PET, that makes a laminate waterproof [^27][
 
 ### RUV {#g-ruv}
 
-Challenge's name for the matte film on EPLX ECOPAK and on ULTRA; Challenge doesn't spell out the letters [^30][^54][^66]. It calls the film 97% UV resistant *(maker claim)* [^67].
+Challenge's name for the matte film on EPLX ECOPAK and on ULTRA; on 23 Oct 2026, Challenge gave no expansion of the letters [^30][^54][^66]. It calls the film 97% UV resistant *(maker claim)* [^67].
 
 ### Mil {#g-mil}
 

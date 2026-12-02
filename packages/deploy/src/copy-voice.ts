@@ -62,7 +62,11 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   // Voice review r4: a table's selection rationale, agreement claimed for the cited sources, the page's own sourcing.
   { id: "only-shown", pattern: /\bso only\b[^.!?\n]{1,60}\bis shown\b/i },
   { id: "cited-consistent", pattern: /\b(?:maker opinion|sources?|evidence) cited here (?:is|are) consistent\b/i },
-  { id: "page-sources", pattern: /\b(?:the )?(?:numbers|figures|specs) on this page come from\b/i },
+  {
+    id: "page-sources",
+    pattern:
+      /\b(?:the )?(?:numbers|figures|specs) on this page come from\b|\bthe figures are DP's own, from\b|\bthat's covered once, for all\b/i,
+  },
   // Gate r4: how the sources were checked ("I opened each one on 23 Oct 2026").
   { id: "opened-each", pattern: /\bI (?:opened|read|visited|checked) (?:each|every|all)\b/i },
   // The house date form is "23 Oct 2026": a full month name marks copy written outside it (May is the same in both).
@@ -73,6 +77,13 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   // Settle-r1 (71@voice-sol): how the figures were checked, and why a table lists what it lists.
   { id: "every-number-checked", pattern: /\bevery (?:number|figure|claim) was checked against\b/i },
   { id: "so-tables-list", pattern: /\bso (?:the comparison tables? (?:lists?|shows?)|its other cells read)\b/i },
+  // 73@voice-sol r1: which fabrics share a table, where the known facts came from, what gave the notes their topics.
+  {
+    id: "table-selection",
+    pattern: /\bfabrics share a table only where\b|\bwhere two sources disagree, both are shown\b/i,
+  },
+  { id: "everything-known-from", pattern: /\bso almost everything known comes from\b/i },
+  { id: "topic-outline", pattern: /\bgave (?:these|the) notes their topic outline\b/i },
 ];
 
 /** The rules' patterns, in rule order. */

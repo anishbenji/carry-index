@@ -188,7 +188,7 @@ Every common tear test starts with a cut and measures the force to keep the tear
 
 Grab tests (ASTM D5034) clamp the middle of a wider strip; strip tests (D5035) pull the full width. ASTM says the two can't be directly compared, because the unclamped yarns in a grab test help carry load [^82][^83]. A grab result printed "per inch" is ambiguous for the same reason.
 
-### Abrasion
+### Abrasion {#abrasion}
 
 | Test | How it works | Unit | Source |
 | --- | --- | --- | --- |
@@ -198,7 +198,7 @@ Grab tests (ASTM D5034) clamp the middle of a wider strip; strip tests (D5035) p
 
 These don't convert. The Association for Contract Textiles says there's no correlation between Wyzenbeek and Martindale results [^91], and a fabric-finish maker says the results aren't directly comparable or convertible [^92]. Even within Taber, the wheel and load must match before two results mean anything together [^84].
 
-Bag-fabric marketing is weakest here. DP and Challenge both print abrasion as "ASTM 3884" with no wheel, load or end point [^63][^93]. Within one maker's range the numbers probably compare fairly. Across makers, a gap of several times means something; a small one may not. ASTM itself says D3884 results don't predict wear life unless they're tied to real-use data [^77].
+Bag-fabric marketing is weakest here. On 23 Oct 2026, DP and Challenge printed abrasion as "ASTM 3884" with no wheel, load or end point [^63][^93]. Without matching settings, their cycle counts are reported results, not a direct comparison. ASTM itself says D3884 results don't predict wear life unless they're tied to real-use data [^77].
 
 ### Waterproofing
 

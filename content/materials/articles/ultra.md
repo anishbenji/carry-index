@@ -2,7 +2,7 @@
 
 Challenge's woven UHMWPE laminates: X, TX and the rest of the family
 
-ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the build: X has three layers and TX adds a ripstop backer. Challenge sells TX "for improved durability", but each TX lists the same tear and abrasion figures as its X.
+ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the build: X styles have 3 layers and TX styles add a ripstop backer. Challenge sells TX styles "for improved durability", but each TX style lists the same tear and abrasion figures as its X equivalent.
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** China [^2]
@@ -13,9 +13,9 @@ ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. T
 
 Challenge sells its woven pack fabrics as UltraWeave™ and the wider family as ULTRA™ [^4]. Its own pages run each style name into one word; most bag makers write ULTRA 200X, and so do I.
 
-The X styles have three layers:
+The X styles have 3 layers:
 
-!figure ultra-1 | Exploded view of a Challenge ULTRA X laminate | ULTRA X · three layers | Not to scale
+!figure ultra-1 | Exploded view of a Challenge ULTRA X laminate | ULTRA X · 3 layers | Not to scale
 
 1. **Face fabric** A weave of Ultra-PE (UHMWPE) and high-tenacity polyester, 100d to 800d. [^3]
 2. **CrossPly** Black Ultra-PE yarns at 45°. Ripstop by the Roll says it adds bias strength. [^3][^5]
@@ -52,16 +52,16 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 | --- | --- | ---: | ---: | ---: | --- |
 | Ultra100X | 100d face, CrossPly, 0.75 mil film | 122 | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 | Ultra200X | 200d face, CrossPly, 0.75 mil film | 155 | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
-| Ultra200TX | 200X + 70-denier ripstop backer | 255 (printed with 5.9 oz/yd² ≈ 200 g/m²) | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
+| Ultra200TX | 200X + 70d ripstop backer | 255 (printed with 5.9 oz/yd² ≈ 200 g/m²) | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
 | Ultra400X | 400d face, CrossPly, 0.75 mil film | 208 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
-| Ultra400TX | 400X + 70-denier ripstop backer | 315 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
+| Ultra400TX | 400X + 70d ripstop backer | 315 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
 | Ultra800X | 800d face, CrossPly, 0.75 mil film | 335 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
-| Ultra800TX | 800X + 70-denier ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
+| Ultra800TX | 800X + 70d ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
 | ULTRA 100 PSA | older build: 100d face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 
 Challenge's figures as printed on 23 Oct 2026. ULTRA 200TX's two weight figures don't agree with each other.
 
-Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Against X-Pac VX21 the gap is large on paper: ULTRA 200X tears at 459 / 592 N to VX21's 108.5 / 76.5 N, and scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026, so trust the gap more than the ratio. The [comparison page](/fabrics/compare) groups every fabric by the test behind its numbers.
+Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Against X-Pac VX21 the gap is large on paper: ULTRA 200X tears at 459 / 592 N to VX21's 108.5 / 76.5 N, and scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026. The [comparison page](/fabrics/compare) groups every fabric by the test behind its numbers.
 
 ## The weight puzzle {#weights}
 
@@ -148,7 +148,7 @@ On 23 Oct 2026, Challenge's FAQ gave no care guidance for ULTRA [^2]. SectionHik
 
 ### Heat
 
-Keep it away from dryers, irons and heat guns. Dyneema's fibre data gives a working limit of 70 °C and a melting range of 144 to 152 °C [^22]. Those are fibre figures, not an ULTRA rating, but they're the closest guide.
+Keep it away from dryers, irons and heat guns. Dyneema's fibre data gives a working limit of 70 °C and a melting range of 144 to 152 °C. These limits apply to Dyneema fibre [^22].
 
 ### Repair
 

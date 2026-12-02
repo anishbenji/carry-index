@@ -75,6 +75,8 @@ export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "idiom-ultra-run-together", pattern: /\bUltra\d{3}/ },
   { id: "idiom-maker-inches", pattern: /\bmaker'?s (?:inches|pounds) per\b/i },
   { id: "idiom-other-builds", pattern: /\bAgainst its other builds\b/i },
+  // 73@voice-sol r1: a misconception set up only to be knocked down; state the fact.
+  { id: "idiom-correction-frame", pattern: /\byou'll (?:sometimes|often) read that\b/i },
 ];
 
 /** The rule ids of the two checks that are scans rather than patterns, and of the claim-tag allow-list. */

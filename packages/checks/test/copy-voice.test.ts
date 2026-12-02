@@ -45,6 +45,18 @@ describe("COPY_VOICE_RULES", () => {
     expect(ids).toContain("so-tables-list");
   });
 
+  it("leaves the reworded fabric-note lines that replaced the selection narration alone (73@voice-sol r1)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>Fabric weight is comparable across test methods. DP specifications by style. Like every glued laminate, " +
+            "it can delaminate. Thanks to u/strandedvariable for the r/ManyBaggers series. Two sources disagree on " +
+            "weight. The figures are DP specifications. Almost everything known about it is in the deck.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("leaves the fabric hub's plain sourcing line and a table that lists alone", () => {
     expect(phrases(page("<p>Every figure links to its source. The comparison tables list weight first.</p>"))).toEqual(
       [],
@@ -153,6 +165,17 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["No method is given, so the comparison tables list it by weight only.", "so the comparison tables list"],
     ["So the comparison table shows its weight.", "So the comparison table shows"],
     ['ALUULA publishes no figures, so its other cells read "not published".', "so its other cells read"],
+    // 73@voice-sol r1: how a table, a note's figures or its topics were assembled.
+    ["After that, fabrics share a table only where their tests match.", "fabrics share a table only where"],
+    ["Where two sources disagree, both are shown.", "Where two sources disagree, both are shown"],
+    [
+      "The deck names no method, so almost everything known comes from the brands.",
+      "so almost everything known comes from",
+    ],
+    ["The figures are DP's own, from each style's page.", "The figures are DP's own, from"],
+    ["That’s covered once, for all laminates, on the hub.", "That's covered once, for all"],
+    ["His series gave these notes their topic outline.", "gave these notes their topic outline"],
+    ["A series that gave the notes their topic outline.", "gave the notes their topic outline"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

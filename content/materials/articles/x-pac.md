@@ -11,9 +11,9 @@ X-Pac is a family of laminated pack fabrics from Dimension-Polyant (DP), which h
 
 ## How it's built {#build}
 
-A standard X-Pac style has three layers bonded into one sheet. DP calls this X3.
+A standard X-Pac style has 3 layers bonded into one sheet. DP calls this X3.
 
-!figure x-pac-1 | Exploded view of a three-layer X-Pac (X3) laminate | X3 · three layers | Not to scale
+!figure x-pac-1 | Exploded view of a 3-layer X-Pac (X3) laminate | X3 · 3 layers | Not to scale
 
 1. **Face fabric** Woven nylon on most styles (210D–500D), CORDURA among them; also polyester, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
 2. **X-PLY** Black recycled-polyester yarns laid at 22° to the warp. [^7]
@@ -30,7 +30,7 @@ X4 adds a fourth layer on the inside.
 3. **Film** Thinner here: 0.25 mil PET. [^11][^12]
 4. **Backer** 50D polyester taffeta, which X-Pac says is there for stitch-hold. It also covers the film. [^4][^12]
 
-X21, X42 and the recycled RX styles all use 0.5 mil film; the four-layer VX styles use 0.25 mil [^7][^8][^11][^12][^13]. You'll sometimes read that only RX30 has the thicker film. DP's own pages say otherwise.
+X21, X42 and the recycled RX styles all use 0.5 mil film; the 4-layer VX styles use 0.25 mil [^7][^8][^11][^12][^13].
 
 DP says the layers are laminated under high pressure with its cross-linking sailcloth adhesive. It doesn't say what the adhesive is [^14].
 
@@ -49,7 +49,7 @@ X-Pac's own history says only that the four-layer collection arrived in the mid-
 
 ## Reading the names {#names}
 
-DP doesn't publish a key to its style codes, and neither its FAQ nor its X4 article explains the letters [^10][^14]. A DP sales manager once said the number reflects the face denier [^25]. This is my reading of the pattern across DP's product pages:
+On 23 Oct 2026, DP's FAQ and X4 article gave no key to its style codes [^10][^14]. A DP sales manager once said the number reflects the face denier [^25]. Across DP's product pages:
 
 - **The digits** are usually the face denier divided by ten. X21 is 210D, X42 is 420D, VX07 is 70D, RX30 is 300D.
 - **V** shows up on every style with a taffeta backer: VX21, VX42, RVX25, UVX40.
@@ -66,9 +66,9 @@ And the exceptions, which is why I wouldn't lean on the pattern too hard [^6][^2
 
 ## X-Pac weight, tear and abrasion {#numbers}
 
-The figures are DP's own, from each style's page.
+DP specifications by style.
 
-> **How these were tested** DP names no tear method. Extremtextil lists ASTM D2261 (tongue tear) for VX21 Ocean Edition and the UX styles [^31][^32]. Abrasion is printed "ASTM 3884", the Taber rotary test, with no wheel, load or end point [^33]. Every style claims 13.8+ bar (200+ psi) waterproofing, also with no method; LS07 Soft is the exception at 11 bar [^21]. Styles within this table compare fairly; against another maker's numbers it's shakier, and the [comparison page](/fabrics/compare) explains why.
+> **How these were tested** On 23 Oct 2026, DP named no tear method. Extremtextil lists ASTM D2261 (tongue tear) for VX21 Ocean Edition and the UX styles [^31][^32]. Abrasion is printed "ASTM 3884", the Taber rotary test, with no wheel, load or end point [^33]. Every style claims 13.8+ bar (200+ psi) waterproofing, also with no method; LS07 Soft is the exception at 11 bar [^21]. See [abrasion tests](/fabrics#abrasion) before setting these against another maker's figures.
 
 | Style | Layers | Face | Weight g/m² | Tear warp / fill, N | Taber cycles | Source |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -100,11 +100,11 @@ Tear in newtons as DP prints it (DP gives pounds too). Weights as DP prints them
 
 **It doesn't help abrasion.** Standard VX21 scores 500 Taber cycles to X21's 900 [^7][^11]. The abrasion wheels only work on the face, so the face finish matters more than the backing: VX21 Ciré, with a face conditioned for abrasion, scores 2,000 [^11].
 
-**Polyester faces aren't automatically weaker.** You'll often read that polyester tears more easily than nylon. RX15, with a 150D polyester face, out-tears X21's 210D nylon at 110.4 / 80.5 N against 71.2 / 53.4 N [^7][^35].
+**Polyester faces aren't automatically weaker.** RX15, with a 150D polyester face, out-tears X21's 210D nylon at 110.4 / 80.5 N against 71.2 / 53.4 N [^7][^35].
 
 **The Ultra-PE styles get far more tear strength per gram.** UX10 weighs less than half of VX21 and needs about 2.5 times the force to tear in the warp and 2.9 times in the fill. Its abrasion figure is the same 500 cycles [^5][^11].
 
-**DP's own pages disagree in places.** RX30's tear figures differ between its product page and the RX line page [^13][^36], and the hyperTEC weights in the March 2026 press release don't match the product pages [^37][^40]. The table shows both.
+**DP's own pages disagree in places.** RX30's tear figures differ between its product page and the RX line page [^13][^36], and the hyperTEC weights in the March 2026 press release don't match the product pages [^37][^40].
 
 ## X-Pac with UHMWPE {#ultra-pe}
 
@@ -112,13 +112,13 @@ DP calls UHMWPE "Ultra-PE". Three groups of styles use it.
 
 ### hyperTEC: UX10, UX10 sT, UX20 sT
 
-DP announced hyperTEC on 26 Mar 2026. It has a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film. The "sT" styles add a polyester taffeta [^30][^37][^39][^40][^41]. DP doesn't say what "sT" stands for. It does say UX20 sT was built for strength and load-bearing, not long-term abrasion resistance [^40]. Bear that in mind before putting it on the bottom of a bag.
+DP announced hyperTEC on 26 Mar 2026. It has a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film. The "sT" styles add a polyester taffeta [^30][^37][^39][^40][^41]. DP doesn't say what "sT" stands for. On 23 Oct 2026, DP described UX20 sT as built for strength and load-bearing rather than long-term abrasion resistance *(maker claim)* [^40].
 
 UX10 is older than the hyperTEC name. Inside Line Equipment was using it in early 2024, when it was known as "Project 85" [^42][^43]. Those early write-ups describe an aramid X-PLY and a 0.5 mil film. DP's current page lists an Ultra-PE X-PLY and puts it at 56% Ultra-PE and 44% polyester, and Ripstop by the Roll lists a 0.25 mil film [^5][^44]. The build seems to have changed, and the sources haven't all caught up.
 
 ### UVX40
 
-A four-layer style whose ripstop face is 40% Ultra-PE and 60% polyester, on a 0.25 mil film and 50D taffeta. At 242 g/m² it sits between VX21 and VX42 in weight [^29].
+A 4-layer style whose ripstop face is 40% Ultra-PE and 60% polyester, on a 0.25 mil film and 50D taffeta. At 242 g/m² it sits between VX21 and VX42 in weight [^29].
 
 ### MANTA
 
@@ -150,7 +150,7 @@ DP's pages just say "DWR". Retailers list C6 DWR on some stock and fluorocarbon-
 
 ### Heat, sun and delamination
 
-DP publishes no heat or UV limits for X-Pac [^14]. Like every glued laminate, it can delaminate: the face and film come apart. That's covered once, for all laminates, on the [how-to-read page](/fabrics#delamination). In a 2017 forum post, a pack maker described the waterproof layer breaking down on the X21 panels of a pack it made, with X-PLY fibres pushing through the film *(maker claim)* [^50]. In the same thread, another poster reported a lamination flaw on new fabric *(owner report)* [^50].
+On 23 Oct 2026, DP gave no heat or UV limits for X-Pac [^14]. Like every glued laminate, it can [delaminate](/fabrics#delamination): the face and film come apart. In a 2017 forum post, a pack maker described the waterproof layer breaking down on the X21 panels of a pack it made, with X-PLY fibres pushing through the film *(maker claim)* [^50]. In the same thread, another poster reported a lamination flaw on new fabric *(owner report)* [^50].
 
 ## Buying it by the metre {#myog}
 

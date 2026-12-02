@@ -20,7 +20,11 @@ Reader copy says what was selected and what is true. It never narrates the resea
 - no "I couldn't find", "I found no", "when I checked", "my search", "that I could reach";
 - no exclusion lists or reasons ("left out", "isn't in the table because"), no selection checklists;
 - no promises of future work ("it goes in", "will be added");
-- no counts of how many sources agree.
+- no counts of how many sources agree;
+- no account of how a page was assembled: which fabrics "share a table only where" their tests match, that "where
+  two sources disagree, both are shown", that "the figures are DP's own, from" a page, that something is "covered
+  once, for all" laminates, that "almost everything known comes from" partner brands, or what "gave these notes their
+  topic outline".
 
 Write the fact about the source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026"),
 or cut the sentence. Reasons and gaps belong in data notes, plans and handoffs. `AGENTS.md` (Reader copy) holds
@@ -51,6 +55,7 @@ the exact rules):
   heading.
 - Errors: a question answered at once ("? Yes,"), doubled words ("not not"), "-ish", "Ultra200X" for an ULTRA style
   name, "maker's inches per" (or "pounds per"), "Against its other builds", an em dash in prose.
+- Correction frames: "you'll sometimes read that" or "you'll often read that". State the fact instead.
 
 ### How `copy-check` reads a page
 

@@ -117,8 +117,11 @@ describe("the fabric section", () => {
           "monomaterial.",
       );
       expect(text(lede)).not.toMatch(/builds? appears? here/);
-      expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
-      expect(text(lede?.querySelector("a"))).toBe("fabric notes");
+      // The steel claim links to its dated fibre discussion (73@voice-sol r1); the notes link closes the paragraph.
+      expect([...(lede?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
+        ["/fabrics/uhmwpe#fibre", "15 times stronger than steel by weight"],
+        ["/fabrics", "fabric notes"],
+      ]);
       expect(
         [...root.querySelectorAll(".fab-card")].map((c) => [
           text(c.querySelector("h3")),
@@ -143,16 +146,20 @@ describe("the fabric section", () => {
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
           "styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times " +
-          "stronger than steel by weight. On 23 Oct 2026, Solstice's Spectra page put its fibre at 15 times the " +
-          "strength of steel by weight. DSM's brochure gave an upper limit of 15 times on the same date.",
+          "stronger than steel by weight (maker claim). As of 23 Oct 2026, Solstice's Spectra page made the same " +
+          'claim, and DSM\'s brochure qualified the figure with "up to".',
       );
-      expect(lede).not.toMatch(/made the same claim|qualified the figure/);
       // The drawings share one height scale; width and depth come from the dimension labels (gate r3 P2).
       expect(text(root.querySelector("#packs .lede"))).toBe(
         "The front and side drawings share one height scale across all cards; read the dimension labels for width " +
           "and depth. A switch shows the back and three-quarter views.",
       );
       expect(lede).not.toMatch(/On 23 Oct 2026, Avient/);
+      // The claim links to the UHMWPE note's dated fibre discussion and carries its tag (73@voice-sol r1).
+      const steel = root.querySelector("#fabric .lede a[href$='/uhmwpe#fibre']");
+      expect(text(steel)).toBe("15 times stronger than steel by weight");
+      expect(text(steel?.nextElementSibling)).toBe("(maker claim)");
+      expect(steel?.nextElementSibling?.tagName).toBe("EM");
       const card = (name: string) =>
         text(
           [...root.querySelectorAll(".fab-card")]
@@ -171,10 +178,14 @@ describe("the fabric section", () => {
           "backer adds weight.",
       );
       expect(card("ULTRA 400X")).toBe(
-        "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter than other 400-denier " +
-          "UHMWPE fabrics, with four times the abrasion resistance. Challenge named neither a specific comparison " +
-          "fabric nor a test method.",
+        "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter, with 4 times the " +
+          "abrasion resistance of other 400D UHMWPE fabrics (maker claim). It named no comparison fabric or test.",
       );
+      const tags = [...root.querySelectorAll(".fab-card em")].map((em) => [
+        text(em.closest(".fab-card")?.querySelector("h3")),
+        text(em),
+      ]);
+      expect(tags).toEqual([["ULTRA 400X", "(maker claim)"]]);
       expect(card("ALUULA Graflyte")).toBe(
         "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, " +
           "water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",

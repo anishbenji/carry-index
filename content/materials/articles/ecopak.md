@@ -49,7 +49,7 @@ Two names that aren't ECOPAK, though they turn up next to it:
 
 ## Reading the names {#names}
 
-Like Dimension-Polyant (DP), Challenge doesn't define the letters. Its 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. On every style page the number matches the face denier, and "RS" only appears on ripstop faces [^3][^4].
+On 23 Oct 2026, Challenge gave no key to the letters, and Dimension-Polyant (DP) gave none for X-Pac. Its 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. On every style page the number matches the face denier, and "RS" only appears on ripstop faces [^3][^4].
 
 In 2021 a pack maker on the Backpacking Light forum offered a reading, noting that Challenge hadn't published one *(maker claim)* [^15]:
 
@@ -99,7 +99,7 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 EPX200's nearest X-Pac match is VX21: both have a 200d or 210D face, a diagonal scrim, a film and a woven backer, at 216 and 210 g/m². Both score 500 Taber cycles. On paper EPX200 tears at 147 / 154 N against VX21's 108.5 / 76.5 N [^3][^19].
 
-That tear gap proves little. Challenge names ASTM D2261; DP doesn't name a method, and neither publishes the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. The clearer differences are recycled content and the matte film. X-Pac VX21 is nylon-faced; ECOPAK's EPX and EPLX lines are recycled polyester, apart from a CORDURA re/cor™ face option whose fibre Challenge doesn't state [^4][^6][^19].
+That tear gap proves little. On 23 Oct 2026, Challenge named ASTM D2261 and DP named no method; neither gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. The clearer differences are recycled content and the matte film. X-Pac VX21 is nylon-faced; ECOPAK's EPX and EPLX lines are recycled polyester, apart from a CORDURA re/cor™ face option whose fibre Challenge did not state on 23 Oct 2026 [^4][^6][^19].
 
 ## Living with it {#living}
 

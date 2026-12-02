@@ -92,8 +92,18 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
 
   it("date ALUULA's missing grade weights and test methods instead of framing them as research findings (voice-sol r1, r2)", () => {
     const graflyte = article("/fabrics/graflyte");
-    expect(/\bwhat(?:'s| is) missing is (?:the )?(?:data|figures|numbers)\s*:/i.test(graflyte), "a reveal colon").toBe(
-      false,
+    expect(graflyte).not.toMatch(/\bwhat(?:'s| is) missing is (?:the )?(?:data|figures|numbers)\s*:/i);
+    expect(graflyte).not.toMatch(/ALUULA publishes no grade weights|supply most of its published/);
+    // Dated once in the lede, under the source's own name (the Outdoor page, [^21], is another ALUULA page); the
+    // weights paragraph no longer repeats it (73@voice-sol r1).
+    expect(graflyte.match(/On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights/g)).toHaveLength(1);
+    expect(graflyte).not.toMatch(/ALUULA's outdoor page gave no grade weights/);
+    expect(graflyte).toContain("On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m²");
+    expect(graflyte).toContain("and Arc'teryx listed Graflyte VA at 130 g/m²");
+    // The recap after the missing-numbers list keeps only its conclusion (fix/71 voice-sol r4).
+    expect(graflyte).toContain(
+      "ALUULA's May 2024 figures give no test method or unit, so they cannot show how Graflyte compares with ULTRA at " +
+        "the same weight",
     );
     expect(/ALUULA publishes no grade weights|supply most of its published/.test(graflyte), "an undated gap").toBe(
       false,
