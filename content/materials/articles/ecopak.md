@@ -2,7 +2,7 @@
 
 Challenge's recycled-polyester laminates
 
-ECOPAK is Challenge's line of laminated pack fabrics made from recycled polyester. It's built the same way as X-Pac: a woven face, diagonal reinforcing yarns and a waterproof film, with or without a fabric backer.
+ECOPAK is Challenge's line of laminated pack fabrics made from recycled polyester. Like standard X-Pac laminates, ECOPAK has a woven face, diagonal reinforcing yarns and a waterproof film. Some styles add a fabric backer.
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** Mostly woven in Thailand, laminated in China [^2]

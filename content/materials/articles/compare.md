@@ -68,9 +68,9 @@ Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are 
 
 Fill tear ranks the fabrics much the same as warp tear. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. ULTRA 800X is printed as "250+ lb" and listed at 250 lb (1,112 N).
 
-### ULTRA and hyperTEC tear hardest for the weight
+### Warp tear at similar weights
 
-At 155 and 161 g/m², ULTRA 200X and X-Pac UX20 sT tear far harder than ECOPAK for their weight, at 459 and 533 N in the warp [^2][^11]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
+ULTRA 200X takes 459 N to tear in the warp at 155 g/m², and X-Pac UX20 sT takes 533 N at 161 g/m² [^2][^11]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
 
 Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3][^4][^5][^6]. DP's sheets gave no tear test method on 23 Oct 2026 [^5]. Dyneema composites use a single-value slit test [^17]. Venom uses the Elmendorf test [^27]. ALPAKA listed Ultradyne at 65 / 80 lb without a test method on 23 Oct 2026 [^31]. ALUULA's May 2024 investor deck gives Graflyte tear figures without a unit or test method [^57].
 
@@ -96,7 +96,7 @@ DP and Challenge both print abrasion as "ASTM 3884", the Taber test. On 23 Oct 2
 
 The figures published as of 23 Oct 2026 put ULTRA 800X at 16,000+ abrasion cycles, more than 3½ times ECOPAK EPLX840's 4,400. Both weigh about 335 g/m². The published figures put ULTRA 400X at about 18 times the abrasion cycles of X-Pac VX21 and ECOPAK EPX200 as of 23 Oct 2026. All three weigh about 210 g/m². Field reports are more mixed. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light wasn't impressed next to plain CORDURA *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
 
-Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStretch claims 20,000+ Martindale cycles [^37]. Dyneema publishes no abrasion figures for any composite [^38].
+Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStretch claims 20,000+ Martindale cycles [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
 
 ## Waterproofing {#water}
 
@@ -110,7 +110,7 @@ Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStre
 | Coated CORDURA 500D | 1,000 mm (≈0.1 bar) | not stated | [^41] |
 | Graflyte (Durston Wapta 30) | not tested | — | [^20] |
 
-The laminates' 13.8 bar is far beyond anything rain does. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar, which is where DCF's 2 bar sits [^42]. Coated CORDURA's 1,000 mm (about 0.1 bar) is far below what sitting in a puddle applies [^42]. It's even under the 2 psi (about 1,400 mm) that Kwon and Nam give as the bottom of the rain-resistant range [^42]. Zips and seams leak first, so the bag matters more than these numbers (see the [tests section](/fabrics#tests)).
+The laminates' 13.8 bar is far beyond anything rain does. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar, which is where DCF's 2 bar sits [^42]. Coated CORDURA's 1,000 mm (about 0.1 bar) is far below what sitting in a puddle applies [^42]. It's even under the 2 psi (about 1,400 mm) that Kwon and Nam give as the bottom of the rain-resistant range [^42]. Laminate pack reviews report leaks at zips and other closures. Fabric pressure ratings describe the fabric, not the finished pack ([waterproofing tests](/fabrics#tests)).
 
 ## The full table {#master}
 
@@ -146,11 +146,11 @@ Both fabrics are waterproof, hold their shape and are modestly priced. On 23 Oct
 
 ### ULTRA
 
-The highest published abrasion figures of the laminates for the weight, and tear on a par with X-Pac hyperTEC. It costs more (Extremtextil: €67.90 a metre for 200X), it is stiff and rustles, the fibre can't take high heat, and the weights differ between Challenge and the shops [^13][^34][^52]. [ULTRA](/fabrics/ultra)
+The highest published abrasion figures of the laminates for the weight, and tear on a par with X-Pac hyperTEC. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. Challenge lists higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
 
 ### DCF
 
-The lightest by a long way, and waterproof. The film face scuffs and won't stay waterproof once damaged, unless you pay weight for a woven face. Creases whiten, and there are no published abrasion figures [^38][^53][^54]. [DCF](/fabrics/dcf)
+The lightest by a long way, and waterproof. The exposed film scuffs, and damage to the film can let water through. A woven face protects the film and adds weight [^53][^54]. DCF creases whiten [^53][^54]. On 23 Oct 2026, Dyneema gave [no abrasion figures](#abrasion) for its composites [^38]. [DCF](/fabrics/dcf)
 
 ### Graflyte
 

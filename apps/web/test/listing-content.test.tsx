@@ -171,12 +171,6 @@ describe("the fabric section", () => {
           "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
           "ULTRA 800X with a 70-denier backer.",
       );
-      // The match is between Challenge's published figures, so the card names the maker and the date (voice-sol r3).
-      expect(card("ULTRA 200TX / 400TX")).toBe(
-        "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. On 23 Oct " +
-          "2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The " +
-          "backer adds weight.",
-      );
       expect(card("ULTRA 400X")).toBe(
         "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter, with 4 times the " +
           "abrasion resistance of other 400D UHMWPE fabrics (maker claim). It named no comparison fabric or test.",
@@ -185,10 +179,21 @@ describe("the fabric section", () => {
         text(em.closest(".fab-card")?.querySelector("h3")),
         text(em),
       ]);
-      expect(tags).toEqual([["ULTRA 400X", "(maker claim)"]]);
+      expect(tags).toEqual([
+        ["ULTRA 200TX / 400TX", "(maker claim)"],
+        ["ULTRA 400X", "(maker claim)"],
+        ["ALUULA Graflyte", "(maker claim)"],
+      ]);
+      // The match is between Challenge's published figures, so the card names the maker and the date (72 voice-sol r3).
+      expect(card("ULTRA 200TX / 400TX")).toBe(
+        "ULTRA TX adds a 70-denier recycled-polyester ripstop backer. Challenge says it improves durability and helps " +
+          "hold stitches (maker claim). On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX " +
+          "style and its X counterpart. The backer adds weight.",
+      );
       expect(card("ALUULA Graflyte")).toBe(
         "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, " +
-          "water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+          "water-resistant and ready to recycle (maker claim). ALUULA’s May 2024 abrasion and tear figures give no " +
+          "test method.",
       );
       for (const c of root.querySelectorAll(".fab-card")) expect(text(c)).not.toMatch(/\b\d+d\b|\bpublished yet\b/);
     });

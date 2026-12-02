@@ -26,7 +26,7 @@ The Hybrid fixes that by putting a woven face on one side:
 
 !figure dcf-2 | Exploded view of a Dyneema Composite Hybrid | Composite Hybrid · woven face | Not to scale
 
-1. **Woven face** 50d polyester (3.2, 3.8), 70d nylon (5.0) or 150d polyester (5.1, 5.9). [^6][^8][^9][^10][^11]
+1. **Woven face** 50-denier polyester (3.2, 3.8), 70-denier nylon (5.0) or 150-denier polyester (5.1, 5.9). [^6][^8][^9][^10][^11]
 2. **Dyneema fibre core** Unwoven 0° and 90° Dyneema fibre. [^8]
 3. **Film** Polyester film on the inside. [^8]
 
@@ -46,7 +46,7 @@ Dyneema has regrouped the range as "Dyneema® Composites" and now names each gra
 
 From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has no Woven Composite 5.0; its Woven Composites are 3.1 and 3.9, and its 5.0 is a Hybrid with a nylon face [^4].
 
-> **Two traps** Shops still sell by the old weights. Ripstop by the Roll's "2.92 oz Hybrid" is the fabric Dyneema now lists as Hybrid 3.2, at 108 g/m² [^8][^14]. Its "5.0 oz Hybrid" has a 150d polyester face; Dyneema calls that Hybrid 5.1 [^11][^15]. Dyneema's own Hybrid 5.0 is a different fabric with a 70d nylon face [^10]. If a spec matters, check the product code (CT9HK.18/wov.6 and so on), not the weight in the name.
+> **Two traps** Shops still sell by the old weights. Ripstop by the Roll's "2.92 oz Hybrid" is the fabric Dyneema now lists as Hybrid 3.2, at 108 g/m² [^8][^14]. Its "5.0 oz Hybrid" has a 150D polyester face; Dyneema calls that Hybrid 5.1 [^11][^15]. Dyneema's own Hybrid 5.0 is a different fabric with a 70D nylon face [^10]. If a spec matters, check the product code (CT9HK.18/wov.6 and so on), not the weight in the name.
 
 ## Dyneema composite weight, tear, puncture and hydrostatic head {#numbers}
 
@@ -61,14 +61,14 @@ From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has 
 | 1.3 | — | 43 | 27 | 4.2 | >20,000 | [^21] |
 | 1.6 | — | 53 | 34 | 5.2 | >20,000 | [^3] |
 | **Composite Hybrid · woven face** | | | | | | |
-| Hybrid 3.2 | 50d polyester | 108 | 42 | 7.3 | >20,000 | [^8] |
-| Hybrid 3.8 | 50d polyester | 128 | 43 | 9.1 | >20,000 | [^9] |
-| Hybrid 5.0 | 70d nylon | 170 | 61 | 11 | >20,000 | [^10] |
-| Hybrid 5.1 | 150d polyester | 174 | 43 | 9.1 | >20,000 | [^11] |
-| Hybrid 5.9 | 150d polyester | 200 | 68 | 9.1 | >20,000 | [^6] |
+| Hybrid 3.2 | 50D polyester | 108 | 42 | 7.3 | >20,000 | [^8] |
+| Hybrid 3.8 | 50D polyester | 128 | 43 | 9.1 | >20,000 | [^9] |
+| Hybrid 5.0 | 70D nylon | 170 | 61 | 11 | >20,000 | [^10] |
+| Hybrid 5.1 | 150D polyester | 174 | 43 | 9.1 | >20,000 | [^11] |
+| Hybrid 5.9 | 150D polyester | 200 | 68 | 9.1 | >20,000 | [^6] |
 | **Woven Composite · woven Dyneema face · developmental** | | | | | | |
-| Woven 3.1 | 100d Dyneema | 107 | 174 | 10.6 | 20,000 | [^5] |
-| Woven 3.9 | 200d Dyneema | 132 | 250 | 11.4 | 20,000 | [^22] |
+| Woven 3.1 | 100D Dyneema | 107 | 174 | 10.6 | 20,000 | [^5] |
+| Woven 3.9 | 200D Dyneema | 132 | 250 | 11.4 | 20,000 | [^22] |
 
 Dyneema's Fabric Finder pages, undated (©2025 Avient). Hybrid 3.8 and 5.1 show the same tear and puncture figures despite different faces and weights, which may be a copy error on Dyneema's side. 20,000 mm of water is about 2 bar, roughly a seventh of the 13.8 bar that X-Pac and ULTRA claim [^23][^24]. Both are far beyond rain; the [how-to-read page](/fabrics#tests) explains why kneeling on a wet pack is another matter.
 
@@ -78,13 +78,13 @@ Don't line these tear numbers up against ULTRA's or X-Pac's. The slit method giv
 
 !figure dcf-3 | Exploded view of Dyneema Woven Composite | Woven Composite · Dyneema face | Not to scale
 
-1. **Woven face** 100% woven Dyneema: 100d on 3.1, 200d on 3.9. [^5][^22]
+1. **Woven face** 100% woven Dyneema: 100-denier on 3.1, 200-denier on 3.9. [^5][^22]
 2. **Dyneema fibre core** Unwoven 0° and 90° Dyneema. [^25]
 3. **Film** Polyester film inside. [^22]
 
-Dyneema launched it with Hyperlite Mountain Gear in July 2025. It comes in 3.1 (100d face, 107 g/m²) and 3.9 (200d face, 132 g/m²), and Dyneema still labels both developmental [^5][^22][^26]. Avient claims up to 10 times the abrasion resistance and 5 times the tear resistance of its existing composites at 34% less weight *(maker claim)* [^27]. Hyperlite says its 3.9 has 10 times the abrasion resistance of Hybrid 3.8 and twice that of Hybrid 5.1 while 25% lighter *(maker claim)* [^13].
+Dyneema launched it with Hyperlite Mountain Gear in July 2025. It comes in 3.1 (100D face, 107 g/m²) and 3.9 (200D face, 132 g/m²), and Dyneema still labels both developmental [^5][^22][^26]. Avient claims up to 10 times the abrasion resistance and 5 times the tear resistance of its existing composites at 34% less weight *(maker claim)* [^27]. Hyperlite says its 3.9 has 10 times the abrasion resistance of Hybrid 3.8 and twice that of Hybrid 5.1 while 25% lighter *(maker claim)* [^13].
 
-Hyperlite now uses it for its core packs. The Junction 40 in size M weighs 832.7 g in white [^28]. Dyneema Woven Composite 3.9 weighs 132 g/m². Its woven face is 200d pure UHMWPE. Graflyte, X-Pac hyperTEC, ULTRA 80 X and ULTRA TEN X also have pure-UHMWPE faces.
+Hyperlite now uses it for its core packs. The Junction 40 in size M weighs 832.7 g in white [^28]. Dyneema Woven Composite 3.9 weighs 132 g/m². Its woven face is pure 200D UHMWPE. Graflyte, X-Pac hyperTEC, ULTRA 80 X and ULTRA TEN X also have pure-UHMWPE faces.
 
 ## Where it fits {#fit}
 
@@ -92,7 +92,7 @@ Plain Composite Fabric is for ultralight gear that won't be dragged over rock. E
 
 SectionHiker points out that sewing on straps and pockets punches holes that leak unless sealed, which is why most DCF pack makers no longer call their packs watertight *(reviewer)* [^29]. Hyperlite tapes the side seams and the backs of sewn features and calls its packs "nearly waterproof" with stuff sacks inside [^30].
 
-Garage Grown Gear ran an informal nine-month test of two identical Zpacks packs, one in Hybrid with a 50d polyester face and one in ULTRA 100 with ULTRA 200 accents. Both wore at the bottom corners, the ULTRA slightly slower, and neither tore or delaminated *(reviewer)* [^31].
+Garage Grown Gear ran an informal nine-month test of two identical Zpacks packs, one in Hybrid with a 50D polyester face and one in ULTRA 100 with ULTRA 200 accents. Both wore at the bottom corners, the ULTRA slightly slower, and neither tore or delaminated *(reviewer)* [^31].
 
 ## Living with it {#living}
 

@@ -6,7 +6,7 @@ A bag fabric is a stack of choices: the fibre, how thick the yarn is, how it's w
 
 ## The fabric classes {#map}
 
-These pages sort bag fabrics by how they're put together, because that decides most of how they behave. The grouping is mine, but the standards bodies draw a similar line: they treat coated and laminated fabrics separately from plain weaves [^1][^2].
+A fabric's construction shapes how it behaves. Textile standards treat coated and laminated fabrics separately from plain weaves [^1][^2].
 
 ### Woven and coated
 

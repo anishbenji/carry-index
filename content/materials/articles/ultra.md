@@ -11,7 +11,7 @@ ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. T
 
 ## How it's built {#build}
 
-Challenge sells its woven pack fabrics as UltraWeave™ and the wider family as ULTRA™ [^4]. Its own pages run each style name into one word; most bag makers write ULTRA 200X, and so do I.
+Challenge sells its woven pack fabrics as UltraWeave™ and the wider family as ULTRA™ [^4]. Challenge uses one-word style names. Bag makers generally write them with a space, as in ULTRA 200X.
 
 The X styles have 3 layers:
 

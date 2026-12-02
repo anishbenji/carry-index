@@ -57,6 +57,20 @@ describe("COPY_VOICE_RULES", () => {
     ).toEqual([]);
   });
 
+  it("leaves the reworded fabric-note lines that replaced the r2 selection narration alone (73@voice-sol r2)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>A fabric's construction shapes how it behaves. Textile standards treat coated and laminated fabrics " +
+            "separately from plain weaves. Venom uses different test methods from Challenge ULTRA and DP's X-Pac, so " +
+            "their results aren't directly comparable. Challenge uses one-word style names. Bag makers generally write " +
+            "them with a space, as in ULTRA 200X. The weights above 200 g/m² are for the X styles. I write, and so do " +
+            "they.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("leaves the fabric hub's plain sourcing line and a table that lists alone", () => {
     expect(phrases(page("<p>Every figure links to its source. The comparison tables list weight first.</p>"))).toEqual(
       [],
@@ -176,6 +190,18 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["That’s covered once, for all laminates, on the hub.", "That's covered once, for all"],
     ["His series gave these notes their topic outline.", "gave these notes their topic outline"],
     ["A series that gave the notes their topic outline.", "gave the notes their topic outline"],
+    // 73@voice-sol r2: why the hub groups fabrics as it does, where a table's figures can sit, whose spelling is used.
+    ["These pages sort bag fabrics by how they're put together.", "These pages sort bag fabrics"],
+    ["The grouping is mine, but the standards agree.", "The grouping is mine"],
+    [
+      "So none of these numbers can sit in the same column as ULTRA's.",
+      "none of these numbers can sit in the same column",
+    ],
+    ["None of these results can sit in the same column.", "None of these results can sit in the same column"],
+    ["The weights above come from partner brands.", "The weights above come from"],
+    ["The figures above were taken from shop pages.", "The figures above were taken from"],
+    ["Most bag makers write ULTRA 200X, and so do I.", "write ULTRA 200X, and so do I"],
+    ["Shops spell it X-Pac, and so do I.", "spell it X-Pac, and so do I"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

@@ -45,7 +45,7 @@ The fibre makers call it UV-resistant without giving numbers [^1][^3]. From sail
 
 ## How fabrics use it {#ways}
 
-"UHMWPE fabric" covers six constructions. How much UHMWPE is in the fabric, and where it sits, matters more than the label.
+UHMWPE is used in 6 fabric constructions. How much UHMWPE is in the fabric, and where it sits, matters more than the label.
 
 ### Blended face, laminated
 
@@ -121,7 +121,7 @@ The 3.9 oz Venom is 100% woven UHMWPE in 100 denier, TPU-coated on both sides. T
 | Hydrostatic head | AATCC 127 | 3,000+ mm (after washing: not tested) |
 | Air permeability | ASTM D737 | zero |
 
-Every method here differs from the ones Challenge and DP use, so none of these numbers can sit in the same column as ULTRA's or X-Pac's (see the [comparison page](/fabrics/compare)).
+Venom uses different test methods from Challenge ULTRA and DP's X-Pac, so their results aren't directly comparable ([test comparison](/fabrics/compare)).
 
 The TPU makes it heat-weldable, with care over temperature. Don't iron it; wipe it clean [^29][^30]. Buyers say it sews easily but defeats scissors and rotary cutters (a fresh razor works), seams can pull on the slick yarn, and it wrinkles heavily *(owner report)* [^29]. One owner's abraded offcut lost its coating while the fibres stayed whole *(owner report)* [^40].
 

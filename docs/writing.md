@@ -23,8 +23,10 @@ Reader copy says what was selected and what is true. It never narrates the resea
 - no counts of how many sources agree;
 - no account of how a page was assembled: which fabrics "share a table only where" their tests match, that "where
   two sources disagree, both are shown", that "the figures are DP's own, from" a page, that something is "covered
-  once, for all" laminates, that "almost everything known comes from" partner brands, or what "gave these notes their
-  topic outline".
+  once, for all" laminates, that "almost everything known comes from" partner brands, what "gave these notes their
+  topic outline", why "these pages sort bag fabrics" as they do ("the grouping is mine"), that a fabric's figures
+  "can sit in the same column" as another's or not, that "the weights above come from" a source, or whose spelling a
+  page follows ("and so do I").
 
 Write the fact about the source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026"),
 or cut the sentence. Reasons and gaps belong in data notes, plans and handoffs. `AGENTS.md` (Reader copy) holds

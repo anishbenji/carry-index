@@ -84,6 +84,11 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   },
   { id: "everything-known-from", pattern: /\bso almost everything known comes from\b/i },
   { id: "topic-outline", pattern: /\bgave (?:these|the) notes their topic outline\b/i },
+  // 73@voice-sol r2: why the hub groups fabrics as it does, where a table's figures can sit, whose spelling is used.
+  { id: "fabric-grouping", pattern: /\b(?:these pages sort bag fabrics|the grouping is mine)\b/i },
+  { id: "same-column", pattern: /\bnone of these (?:numbers|figures|results) can sit in the same column\b/i },
+  { id: "above-come-from", pattern: /\bthe (?:weights|figures|numbers) above (?:come from|were taken from)\b/i },
+  { id: "and-so-do-i", pattern: /\b(?:write|spell) [^.!?\n]{1,45}, and so do I\b/i },
 ];
 
 /** The rules' patterns, in rule order. */

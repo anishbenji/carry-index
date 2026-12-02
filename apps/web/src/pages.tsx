@@ -603,7 +603,9 @@ export const FAMILIES = [
   {
     name: "ULTRA 200TX / 400TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The backer adds weight.",
+    text: "ULTRA TX adds a 70-denier recycled-polyester ripstop backer. Challenge says it improves durability and helps hold stitches",
+    afterClaim:
+      ". On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The backer adds weight.",
     styles: ["ULTRA 200TX", "ULTRA 400TX"],
   },
   {
@@ -623,7 +625,8 @@ export const FAMILIES = [
   {
     name: "ALUULA Graflyte",
     href: `${fabricPath("graflyte")}#numbers`,
-    text: "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    text: "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, water-resistant and ready to recycle",
+    afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },
 ] as const;

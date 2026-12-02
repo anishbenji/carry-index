@@ -49,7 +49,7 @@ X-Pac's own history says only that the four-layer collection arrived in the mid-
 
 ## Reading the names {#names}
 
-On 23 Oct 2026, DP's FAQ and X4 article gave no key to its style codes [^10][^14]. A DP sales manager once said the number reflects the face denier [^25]. Across DP's product pages:
+On 23 Oct 2026, DP's FAQ and X4 article gave no key to its style codes [^10][^14]. In an ALPAKA interview published 1 Aug 2022, a DP sales manager said the number reflects the face denier [^25].
 
 - **The digits** are usually the face denier divided by ten. X21 is 210D, X42 is 420D, VX07 is 70D, RX30 is 300D.
 - **V** shows up on every style with a taffeta backer: VX21, VX42, RVX25, UVX40.
@@ -112,7 +112,7 @@ DP calls UHMWPE "Ultra-PE". Three groups of styles use it.
 
 ### hyperTEC: UX10, UX10 sT, UX20 sT
 
-DP announced hyperTEC on 26 Mar 2026. It has a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film. The "sT" styles add a polyester taffeta [^30][^37][^39][^40][^41]. DP doesn't say what "sT" stands for. On 23 Oct 2026, DP described UX20 sT as built for strength and load-bearing rather than long-term abrasion resistance *(maker claim)* [^40].
+DP announced hyperTEC on 26 Mar 2026. It has a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film. The "sT" styles add a polyester taffeta [^30][^37][^39][^40][^41]. On 23 Oct 2026, DP's hyperTEC pages gave no expansion of "sT" [^39][^40]. On 23 Oct 2026, DP described UX20 sT as built for strength and load-bearing rather than long-term abrasion resistance *(maker claim)* [^40].
 
 UX10 is older than the hyperTEC name. Inside Line Equipment was using it in early 2024, when it was known as "Project 85" [^42][^43]. Those early write-ups describe an aramid X-PLY and a 0.5 mil film. DP's current page lists an Ultra-PE X-PLY and puts it at 56% Ultra-PE and 44% polyester, and Ripstop by the Roll lists a 0.25 mil film [^5][^44]. The build seems to have changed, and the sources haven't all caught up.
 

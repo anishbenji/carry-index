@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { checkLinks, loadContent, SHEETS } from "../build/notes.ts";
@@ -256,6 +257,95 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     expect(/\(210D–500D\)/.test(xpac), "denier shorthand in the face layer").toBe(false);
     expect(/\b\d{2,4}[–-]\d{2,4} denier (?:woven|nylon|polyester)\b/i.test(xpac), "an open denier modifier").toBe(
       false,
+    );
+  });
+});
+
+describe("the fabric notes after 73@voice-sol r2", () => {
+  // The Markdown as written: claim tags and footnote markers stay visible, so a tag's position can be asserted.
+  const note = (id: string) => readFileSync(`${repo}content/materials/articles/${id}.md`, "utf8");
+
+  it("state facts where the hub, the Venom note and the ULTRA note explained the author's choices", () => {
+    const hub = note("index");
+    expect(hub).toContain(
+      "A fabric's construction shapes how it behaves. Textile standards treat coated and laminated fabrics separately " +
+        "from plain weaves [^1][^2].",
+    );
+    expect(hub).not.toMatch(/these pages sort bag fabrics|the grouping is mine/i);
+    const uhmwpe = note("uhmwpe");
+    expect(uhmwpe).toContain(
+      "Venom uses different test methods from Challenge ULTRA and DP's X-Pac, so their results aren't directly " +
+        "comparable ([test comparison](/fabrics/compare)).",
+    );
+    expect(uhmwpe).not.toMatch(/sit in the same column/);
+    expect(uhmwpe).toContain("UHMWPE is used in 6 fabric constructions.");
+    const ultra = note("ultra");
+    expect(ultra).toContain(
+      "Challenge uses one-word style names. Bag makers generally write them with a space, as in ULTRA 200X.",
+    );
+    expect(ultra).not.toMatch(/and so do I/);
+  });
+
+  it("keep the Graflyte construction, name table and claims to what the sources say", () => {
+    const graflyte = note("graflyte");
+    expect(graflyte).not.toMatch(/All of them describe|catalogue-to-family matches are estimates|seven months/);
+    expect(graflyte).toContain(
+      "Graflyte joins a woven UHMWPE face to polyethylene film without glue or a polyester layer. The exact layer " +
+        "count and film grade vary across the descriptions above. As of 23 Oct 2026, ALUULA had published no " +
+        "Graflyte layup.",
+    );
+    expect(graflyte).toContain("| Family and partner names | Likely ALUULA catalogue equivalent | g/m² | Source |");
+    expect(graflyte).toContain("| V-98 | 100% UHMWPE weave | 98 (Durston) |");
+    expect(graflyte).toContain("| VA | 200d weave | 130 (Arc'teryx) |");
+    expect(graflyte).toContain(
+      "Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither " +
+        "ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7].",
+    );
+    expect(graflyte).toContain(
+      "Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance " +
+        "*(maker claim)* [^8]. It gave no test method or data.",
+    );
+    expect(graflyte).toContain("an athlete's account of 7 months of near-daily alpine use");
+  });
+
+  it("date Compare's source gaps and keep its tear, waterproofing and trade-off lines to the evidence", () => {
+    const compare = note("compare");
+    expect(compare).not.toMatch(
+      /publishes no abrasion|tear hardest|tear far harder|Zips and seams leak first|It costs more|won't stay waterproof/,
+    );
+    expect(compare).toContain("### Warp tear at similar weights");
+    expect(compare).toContain(
+      "ULTRA 200X takes 459 N to tear in the warp at 155 g/m², and X-Pac UX20 sT takes 533 N at 161 g/m² [^2][^11].",
+    );
+    expect(compare).toContain(
+      "On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].",
+    );
+    expect(compare).toContain("Laminate pack reviews report leaks at zips and other closures.");
+    expect(compare).toContain(
+      "On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. " +
+        "High heat can damage its UHMWPE fibre [^52].",
+    );
+    expect(compare).toContain(
+      "The exposed film scuffs, and damage to the film can let water through. A woven face protects the film and " +
+        "adds weight [^53][^54]. DCF creases whiten [^53][^54].",
+    );
+  });
+
+  it("date X-Pac's naming sources, write generic DCF deniers in the house form and qualify ECOPAK's likeness", () => {
+    const xpac = note("x-pac");
+    expect(xpac).toContain(
+      "In an ALPAKA interview published 1 Aug 2022, a DP sales manager said the number reflects the face denier " +
+        "[^25].\n\n- **The digits**",
+    );
+    expect(xpac).toContain('On 23 Oct 2026, DP\'s hyperTEC pages gave no expansion of "sT" [^39][^40].');
+    expect(xpac).not.toMatch(/once said|Across DP's product pages|doesn't say what "sT" stands for/);
+    const dcf = note("dcf");
+    // Dyneema's grade names carry no denier, so every denier on the page is the site's own: one form (S-1).
+    expect(dcf).not.toMatch(/\b\d+d\b/);
+    expect(dcf).toContain("50-denier polyester (3.2, 3.8), 70-denier nylon (5.0) or 150-denier polyester (5.1, 5.9)");
+    expect(note("ecopak")).toContain(
+      "Like standard X-Pac laminates, ECOPAK has a woven face, diagonal reinforcing yarns and a waterproof film. " +
+        "Some styles add a fabric backer.",
     );
   });
 });

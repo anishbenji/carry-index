@@ -27,7 +27,7 @@ The brands that use Graflyte describe it in slightly different terms:
 - **ALUULA's launch release** (January 2024): no added polyester film, and the fabric can be heat-bonded instead of sewn [^11].
 - **A retailer's copy** for Db's pack calls it an HDPE mono-material and describes it as translucent *(retailer)* [^12].
 
-All of them describe a woven UHMWPE face, a polyethylene film, no glue and no polyester. They disagree on how many layers there are and what kind of polyethylene the film is. As of 23 Oct 2026, ALUULA had published no Graflyte layup.
+Graflyte joins a woven UHMWPE face to polyethylene film without glue or a polyester layer. The exact layer count and film grade vary across the descriptions above. As of 23 Oct 2026, ALUULA had published no Graflyte layup.
 
 ## Grades and weights {#grades}
 
@@ -35,16 +35,16 @@ All of them describe a woven UHMWPE face, a polyethylene film, no glue and no po
 | --- | --- | ---: | --- | --- |
 | V52 / "V" | 50d plain weave | 52 | Gossamer Gear Mirage 40; Arc'teryx Alpha SL 30 (trim) | [^2][^13][^15] |
 | V-78 | not stated | 78 | Lost Ponies pouches | [^14][^15] |
-| V-98 | 100% UHMWPE weave | 98 | Durston Wapta 30 | [^8] |
-| VA | 200d weave | 130 | Arc'teryx Alpha SL 30 (body) | [^2] |
+| V-98 | 100% UHMWPE weave | 98 (Durston) | Durston Wapta 30 | [^8] |
+| VA | 200d weave | 130 (Arc'teryx) | Arc'teryx Alpha SL 30 (body) | [^2] |
 
 On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m² [^8] and Arc'teryx listed Graflyte VA at 130 g/m² [^2]. On 18 Dec 2024, Garage Grown Gear listed Graflyte at 52, 78 and 98 g/m² [^15].
 
 ## Names {#names}
 
-Packs and reviews name ALUULA's outdoor fabrics by family. Carryology names 3 families: Graflyte at 52–125 g/m², Durlyte at 115–220 g/m² and Aeris at 24–98 g/m² [^16]. ALUULA's press release and its Outdoor page both use the Graflyte name [^11][^21], and the Outdoor page also uses Durlyte [^21]. Its outdoor materials page instead lists numbered grades in 3 groups, "Soft handfeel and unique look", "Extra durable reinforcements" and "Light as a feather", and on 23 Oct 2026 gave no weights and no mapping to the families [^7]. The catalogue-to-family matches are estimates based on grade groups and weights.
+Packs and reviews name ALUULA's outdoor fabrics by family. Carryology names 3 families: Graflyte at 52–125 g/m², Durlyte at 115–220 g/m² and Aeris at 24–98 g/m² [^16]. ALUULA's press release and its Outdoor page both use the Graflyte name [^11][^21], and the Outdoor page also uses Durlyte [^21]. Its outdoor materials page instead lists numbered grades in 3 groups, "Soft handfeel and unique look", "Extra durable reinforcements" and "Light as a feather", and on 23 Oct 2026 gave no weights and no mapping to the families [^7].
 
-| Family and partner names | ALUULA's catalogue | g/m² | Source |
+| Family and partner names | Likely ALUULA catalogue equivalent | g/m² | Source |
 | --- | --- | ---: | --- |
 | Graflyte V52 (Gossamer Gear Mirage 40); Graflyte V (Arc'teryx trim) | ALUULA 52 | 52 | [^2][^7][^13][^15] |
 | Graflyte V-78 (Lost Ponies) | ALUULA 78 | 78 | [^7][^14][^15] |
@@ -53,7 +53,7 @@ Packs and reviews name ALUULA's outdoor fabrics by family. Carryology names 3 fa
 | Durlyte | ALUULA 115, 155, 175, 220 | 115–220 (Carryology) | [^7][^16] |
 | Aeris | ALUULA 24, 34 | 24–98 across the family (Carryology) | [^7][^16] |
 
-ALUULA's image file for its 97 is named V98 [^7]. ALUULA 24X and 46X also sit with the reinforcements, though their numbers fall below Durlyte's range [^7][^16]. Arc'teryx's Graflyte VA, at 130 g/m², sits just above Carryology's range, and neither ALUULA nor Arc'teryx ties it to a catalogue number [^2][^7]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8].
+ALUULA's image file for its 97 is named V98 [^7]. ALUULA 24X and 46X also sit with the reinforcements, though their numbers fall below Durlyte's range [^7][^16]. Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8].
 
 ## The missing numbers {#numbers}
 
@@ -61,7 +61,7 @@ On 23 Oct 2026, ALUULA's Outdoor page gave no Graflyte test figures with a named
 
 Instead there are claims:
 
-- On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². It said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance. It gave no test method or data *(maker claim)* [^8].
+- On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance *(maker claim)* [^8]. It gave no test method or data.
 - Arc'teryx claims unmatched tear strength for the weight and 8 times the strength-to-weight of steel *(maker claim)* [^2].
 - On 23 Oct 2026, Durston also said the Wapta 30 had no standard waterproofing test and was not guaranteed waterproof [^8].
 
@@ -87,7 +87,7 @@ Slightly translucent, like crisp paper, thin but strong-feeling *(reviewer)* [^2
 
 ### Wear
 
-Reviewers reported no visible fabric damage after scraping on rock and a fall on talus, and in one review the mesh failed first *(reviewer)* [^23][^24]. Arc'teryx relays an athlete's account of seven months of near-daily alpine use with the fabric in excellent condition *(maker claim)* [^10].
+Reviewers reported no visible fabric damage after scraping on rock and a fall on talus, and in one review the mesh failed first *(reviewer)* [^23][^24]. Arc'teryx relays an athlete's account of 7 months of near-daily alpine use with the fabric in excellent condition *(maker claim)* [^10].
 
 ### Water
 
