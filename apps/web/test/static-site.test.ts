@@ -178,7 +178,9 @@ describe("staticSite", () => {
     // The listing's Makers list: every exported model's brand and collaborator, by name.
     const makersList = /<h3>Makers<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s.exec(listing)?.[1] ?? "";
     const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
-    expect(makers.map(([name]) => name)).toEqual([
+    // Each check is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built
+    // page is read here before the privacy-wall checks have seen it.
+    const expectedMakers = [
       "Aer",
       "Carryology",
       "Ctactical",
@@ -187,12 +189,25 @@ describe("staticSite", () => {
       "Matador",
       "Tortuga",
       "ULA Equipment",
-    ]);
+    ];
+    expect(
+      makers.length === expectedMakers.length && makers.every(([name], i) => name === expectedMakers[i]),
+      `the listing's Makers list should name exactly: ${expectedMakers.join(", ")}`,
+    ).toBe(true);
     // Links are written in the URL parser's form, so the bare site gains its "/".
-    expect(makers).toContainEqual(["Carryology", "https://www.carryology.com/"]);
+    expect(
+      makers.some(([name, url]) => name === "Carryology" && url === "https://www.carryology.com/"),
+      "the Makers list should link Carryology to https://www.carryology.com/",
+    ).toBe(true);
     // The EDX's maker line on its card and its bag page.
-    expect(listing).toMatch(/<span class="brand"[^>]*>Matador × Carryology · /);
-    expect(sources.get("bags/matador-edx.html")).toMatch(/<p class="maker kicker"[^>]*>Matador × Carryology<\/p>/);
+    expect(
+      /<span class="brand"[^>]*>Matador × Carryology · /.test(listing),
+      "the listing's EDX card should show Matador × Carryology",
+    ).toBe(true);
+    expect(
+      /<p class="maker kicker"[^>]*>Matador × Carryology<\/p>/.test(sources.get("bags/matador-edx.html") ?? ""),
+      "the EDX bag page should show Matador × Carryology",
+    ).toBe(true);
     // /sources lists the EDX under both makers.
     const sourcesPage = sources.get("sources.html") ?? "";
     const makerItems = /<ul class="makers"[^>]*>(.*?)<\/ul>/s.exec(sourcesPage)?.[1] ?? "";
@@ -203,22 +218,38 @@ describe("staticSite", () => {
           .trimStart()
           .startsWith(`>${maker}:`),
       );
-      expect(item, maker).toContain('href="/bags/matador-edx"');
+      expect(item?.includes('href="/bags/matador-edx"') === true, `/sources should list the EDX under ${maker}`).toBe(
+        true,
+      );
     }
     // Every link to Matador's EDX page is followed by its archived copy, with that link text exactly, and no reason
     // given. Only the links that follow the EDX page are read, so another source's archived copy does not count here.
     const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
     const pagePattern = page.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-    const followers = [...listing.matchAll(new RegExp(`<a\\b[^>]*href="${pagePattern}"[^>]*>[^<]*</a>`, "g"))].map(
-      (m) =>
-        listing.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 1000).replace(/<!--.*?-->/gs, ""),
+    const citations = [...listing.matchAll(new RegExp(`<a\\b[^>]*href="${pagePattern}"[^>]*>[^<]*</a>`, "g"))].map(
+      (m) => {
+        const after = listing
+          .slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 1000)
+          .replace(/<!--.*?-->/gs, "");
+        return { link: m[0], after };
+      },
     );
-    expect(followers.length).toBeGreaterThan(0);
-    for (const after of followers) {
+    expect(citations.length).toBeGreaterThan(0);
+    const snapshot = new RegExp(`^https://web\\.archive\\.org/web/\\d{14}/${pagePattern}$`);
+    for (const { link, after } of citations) {
       const copy = /^ \(<a\b[^>]*href="([^"]+)"[^>]*>archived copy<\/a>\)/.exec(after)?.[1];
-      expect(copy).toMatch(new RegExp(`^https://web\\.archive\\.org/web/\\d{14}/${pagePattern}$`));
+      expect(
+        copy !== undefined && snapshot.test(copy),
+        "each link to Matador's EDX page should be followed by its Wayback Machine copy",
+      ).toBe(true);
+      // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
+      // follows them up to the end of the citation's element, never the rest of the listing.
+      const citation = link + (after.split(/<\/(?:span|dd|li)>/)[0] ?? "");
+      expect(
+        /redirects|in India|unavailable/i.test(citation),
+        "an archived copy of Matador's EDX page should give no reason for itself",
+      ).toBe(false);
     }
-    expect(listing).not.toMatch(/redirects|in India|unavailable/i);
     // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
     // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
     const cataloguePages = emitted.filter((f) =>
@@ -228,9 +259,10 @@ describe("staticSite", () => {
     for (const file of cataloguePages) {
       const html = sources.get(file) ?? "";
       const text = html.replace(/<!--.*?-->/gs, "").replace(/<[^>]+>/g, " ");
-      expect(text, file).not.toMatch(
-        /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:makers|brands)\b/i,
-      );
+      expect(
+        /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:makers|brands)\b/i.test(text),
+        `${file} should not count makers or brands`,
+      ).toBe(false);
     }
   }, 60_000);
 

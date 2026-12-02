@@ -2266,6 +2266,18 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   it("drops the fragment of the archived page's address, as it does the source's own", () => {
     const catalogue = exported(input({ sources: sourcesWith(`${COPY}#reviews`) }));
     expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
+    // The exported address itself may never carry a fragment: only data/sources.yaml may (its JSON schema below).
+    const archived = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived;
+    expect(archived.safeParse(COPY).success).toBe(true);
+    expect(archived.safeParse(`${COPY}#reviews`).success).toBe(false);
+  });
+
+  it("carries a copy whose page differs from the source's own only in the URL parser's form", () => {
+    // The bare site and the site with its "/" are one page; the copy is written as the snapshot address on file.
+    const site = "https://www.example.com";
+    const copy = `https://web.archive.org/web/20261201093000/${site}/`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, site) }));
+    expect(catalogue.references.reviews.find((r) => r.url === site)?.archived).toBe(copy);
   });
 
   it.each([
@@ -2294,7 +2306,16 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
       return def.pattern === undefined ? [] : [def.pattern.source];
     });
     expect(found).toHaveLength(1);
-    expect(patterns).toContain(found[0]);
+    expect(patterns).toHaveLength(1);
+    // The file's pattern is the exported one plus an optional fragment at the end, which the export drops: a snapshot
+    // address pasted with its "#reviews" passes the validator, while the exported address never carries one.
+    const outputRule = patterns[0] ?? "";
+    expect(outputRule.endsWith("$")).toBe(true);
+    expect(found[0]).toBe(`${outputRule.slice(0, -1)}(?:#[^\\s]*)?$`);
+    const fileRule = new RegExp(found[0] ?? "");
+    expect(fileRule.test(`${COPY}#reviews`)).toBe(true);
+    expect(fileRule.test(`${COPY}#a b`)).toBe(false);
+    expect(new RegExp(outputRule).test(`${COPY}#reviews`)).toBe(false);
   });
 
   it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {

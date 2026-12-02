@@ -433,8 +433,10 @@ class Context {
     const prefix = SNAPSHOT_PREFIX.exec(source.archived)?.[0] ?? "";
     const archived = archivedUrl.safeParse(prefix + published(source.archived.slice(prefix.length), field));
     if (!archived.success) throw new InputError(`${field}: ${issues(archived.error, archivedUrl)}`);
-    // The copy must be of the page cited, so the second link shows what was checked, not some other page.
-    if (archived.data.replace(SNAPSHOT_PREFIX, "") !== url.data) {
+    // The copy must be of the page cited, so the second link shows what was checked, not some other page. Both are
+    // compared in the URL parser's form (the bare site and the site with its "/" are one page); the copy keeps the
+    // snapshot address as validated.
+    if (new URL(archived.data.replace(SNAPSHOT_PREFIX, "")).href !== new URL(url.data).href) {
       throw new InputError(`${field}: is not a copy of the source's own page`);
     }
     return { ...ref, archived: archived.data };
