@@ -2,6 +2,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { checkLinks, loadContent, SHEETS } from "../build/notes.ts";
+import { inlineText } from "../src/markdown.ts";
 import { FAMILIES } from "../src/pages.tsx";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -45,22 +46,73 @@ describe("the committed fabric notes (35 r12, P1)", () => {
     const { articles } = loadContent(`${repo}content/materials`, repo);
     const unsigned = articles.filter((a) => {
       const last = a.credit.at(-1);
-      return last?.kind !== "text" || last.text !== "). Carry Journal wrote these notes.";
+      return last?.kind !== "text" || last.text !== ". Carry Journal wrote these notes.";
     }).length;
     expect(unsigned, "fabric notes whose credit does not end with the shared authorship line").toBe(0);
     const narrating = articles.filter((a) => /checked|Text is original/.test(JSON.stringify(a.credit))).length;
     expect(narrating, "fabric notes whose credit narrates checking").toBe(0);
   });
 
-  it("thank the series' author by name, without the deep-dive label or a defensive contrast (F-6)", () => {
+  it("thank the series' author by name, without the deep-dive label, a defensive contrast or the topic outline (F-6, voice-sol r1)", () => {
     const { articles } = loadContent(`${repo}content/materials`, repo);
     for (const article of articles) {
-      const credit = article.credit.map((node) => (node.kind === "text" ? node.text : "")).join("");
-      expect(credit, article.sheet.path).toMatch(
-        /^Thanks to u\/strandedvariable, whose series on r\/ManyBaggers gave these notes their topic outline \(/,
+      const credit = inlineText(article.credit);
+      expect(credit, article.sheet.path).toBe(
+        "Thanks to u/strandedvariable for the r/ManyBaggers series on Nylon, X-Pac and ULTRA. Carry Journal wrote " +
+          "these notes.",
       );
-      expect(credit, article.sheet.path).toMatch(/\)\. Carry Journal wrote these notes\.$/);
+      expect(
+        article.credit.flatMap((node) => (node.kind === "link" ? [node.href] : [])),
+        article.sheet.path,
+      ).toHaveLength(3);
+      expect(credit, article.sheet.path).not.toMatch(
+        /\b(?:gave|provided) (?:these|the) notes (?:with )?(?:their|a) topic outline\b/i,
+      );
       expect(credit, article.sheet.path).not.toMatch(/deep[- ]dive|not taken from/i);
     }
+  });
+});
+
+describe("the Graflyte and comparison notes", () => {
+  const article = (path: string) => {
+    const found = loadContent(`${repo}content/materials`, repo).articles.find((a) => a.sheet.path === path);
+    if (!found) throw new Error(`no article at ${path}`);
+    return JSON.stringify(found);
+  };
+
+  it("date ALUULA's missing grade weights and test methods instead of framing them as research findings (voice-sol r1)", () => {
+    const graflyte = article("/fabrics/graflyte");
+    expect(graflyte).not.toMatch(/\bwhat(?:'s| is) missing is (?:the )?(?:data|figures|numbers)\s*:/i);
+    expect(graflyte).not.toMatch(/ALUULA publishes no grade weights|supply most of its published/);
+    expect(graflyte.match(/On 23 Oct 2026, ALUULA's outdoor page gave no grade weights/g)).toHaveLength(2);
+    expect(graflyte).toContain(
+      "published results from standard tests did not establish whether Graflyte beats ULTRA for tear strength or " +
+        "abrasion resistance at the same weight.",
+    );
+    expect(graflyte).not.toMatch(/no figures from a standard test showed it/);
+  });
+
+  it("put the comparison link on the Graflyte weight and keep the Wapta 30 waterproofing limit dated (voice-sol r1)", () => {
+    const graflyte = loadContent(`${repo}content/materials`, repo).articles.find(
+      (a) => a.sheet.path === "/fabrics/graflyte",
+    );
+    const links: { href: string; text: string }[] = [];
+    const walk = (value: unknown): void => {
+      if (Array.isArray(value)) value.forEach(walk);
+      else if (value && typeof value === "object") {
+        const node = value as Record<string, unknown>;
+        if (node.kind === "link" && typeof node.href === "string") {
+          links.push({ href: node.href, text: inlineText(node.content as Parameters<typeof inlineText>[0]) });
+        }
+        Object.values(node).forEach(walk);
+      }
+    };
+    walk(graflyte?.blocks);
+    expect(links.filter((l) => l.href.startsWith("/fabrics/compare")).map((l) => l.text)).toEqual([
+      "Graflyte V-98 weighs 98 g/m²",
+    ]);
+    const compare = article("/fabrics/compare");
+    expect(compare).toContain("Wapta 30: no standard test as of 23 Oct 2026");
+    expect(compare).not.toMatch(/ALUULA publishes none|pack not tested to a standard/);
   });
 });

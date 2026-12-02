@@ -114,7 +114,7 @@ After a recycled-laminate project with North Sails was shut down in early 2020, 
 
 ### Two generations {#generations}
 
-The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker forum post)* [^11]. Extremtextil now lists the old styles as discontinued [^7]. Older reviews, and older field reports, are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70d ripstop backer [^3].
+The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker forum post)* [^11]. Extremtextil now lists the old styles as discontinued [^7]. Older reviews, and older field reports, are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier ripstop backer [^3].
 
 ## Field reports {#field}
 

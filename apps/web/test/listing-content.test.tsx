@@ -112,7 +112,10 @@ describe("the fabric section", () => {
   it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain("for the same weight. ALUULA Graflyte is the newer family; Db Journey describes it");
+      expect(text(lede)).toContain(
+        "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene " +
+          "monomaterial.",
+      );
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
       expect(text(lede?.querySelector("a"))).toBe("fabric notes");
@@ -134,10 +137,12 @@ describe("the fabric section", () => {
   it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
     withListing((root) => {
       const lede = text(root.querySelector("#fabric .lede"));
+      // Each maker's steel claim carries the date it was read, and "up to" stays with DSM, whose brochure says it
+      // (voice-sol r1).
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
-          "styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for " +
-          "the same weight.",
+          "styles add a cross-ply. On 23 Oct 2026, Avient and Solstice described their UHMWPE fibres as 15 times " +
+          'stronger than steel by weight. DSM\'s brochure qualified the figure with "up to".',
       );
       const card = (name: string) =>
         text(
@@ -148,9 +153,18 @@ describe("the fabric section", () => {
       expect(card("ULTRA 800 / 800TX")).toBe(
         "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
           "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
-          "ULTRA 800X with a 70d backer.",
+          "ULTRA 800X with a 70-denier backer.",
       );
-      expect(card("ALUULA Graflyte")).toMatch(/ ALUULA’s May 2024 abrasion and tear figures give no test method\.$/);
+      expect(card("ULTRA 400X")).toBe(
+        "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter than other 400-denier " +
+          "UHMWPE fabrics, with four times the abrasion resistance. Challenge named neither a specific comparison " +
+          "fabric nor a test method.",
+      );
+      expect(card("ALUULA Graflyte")).toBe(
+        "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, " +
+          "water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+      );
+      for (const c of root.querySelectorAll(".fab-card")) expect(text(c)).not.toMatch(/\b\d+d\b|\bpublished yet\b/);
     });
   });
 

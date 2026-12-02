@@ -117,7 +117,10 @@ describe("the sources page", () => {
       expect(heading?.nextElementSibling?.tagName).toBe("OL");
       expect(root.textContent).not.toMatch(/Numbered as that page cites them/);
       // The one line about where sources sit is the one over the notes' list.
-      expect(root.textContent).toContain("Each fabric note lists its sources at the end; the hub's are below.");
+      expect(root.textContent).toContain(
+        "The main fabric notes page's sources are below. The other notes list their sources at the end.",
+      );
+      expect(root.textContent).not.toMatch(/\bthe hub's\b/);
     } finally {
       dispose();
     }

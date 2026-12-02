@@ -383,7 +383,7 @@ claims:
   wording_note: 'Split from slite-pro-3 on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Tortuga Travel Backpack Pro 40L''s suspended 16-inch sleeve. 2 Dec 2026, settle-r1: each review''s used_for list and each source note now name the half it supports.'
 - id: slite-pro-5
   kind: pro
-  text: Snug fit holds the weight close to the body of a 5 ft 6 in (168 cm) tester with a 16.5 in (42 cm) torso.
+  text: The bag fitted snugly and held the weight close to the tester's back. The tester was 5 ft 6 in (168 cm) tall with a 16.5 in (42 cm) torso.
   voice: reviewers
   support: one review
   scope: design
@@ -397,7 +397,7 @@ claims:
   - source: pack-hacker-superlite-backpack
     about: same build; tester 5'6" with a 16.5-inch torso
   replaces: slite-con-1
-  wording_note: 'Only Pack Hacker says ''snug fit'', as praise, so moved to pros. Broad-shoulder caution was inference. 2 Dec 2026, F-6 copy review: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in, 16.5 in torso).''. 2 Dec 2026, settle-r1: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in or 168 cm, 16.5 in or 42 cm torso).'' so each metric figure sits in brackets, as on other lines.'
+  wording_note: 'Only Pack Hacker says ''snug fit'', as praise, so moved to pros. Broad-shoulder caution was inference. 2 Dec 2026, F-6 copy review: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in, 16.5 in torso).''. 2 Dec 2026, settle-r1: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in or 168 cm, 16.5 in or 42 cm torso).'' so each metric figure sits in brackets, as on other lines. 2 Dec 2026, voice-sol r1: reworded from ''Snug fit holds the weight close to the body of a 5 ft 6 in (168 cm) tester with a 16.5 in (42 cm) torso.''.'
 - id: slite-con-2
   kind: con
   text: Single bottle pocket and no luggage pass-through.

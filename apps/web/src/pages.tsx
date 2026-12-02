@@ -596,20 +596,20 @@ export const FAMILIES = [
   {
     name: "ULTRA 400X",
     href: `${fabricPath("ultra")}#claims`,
-    text: "400-denier face. Challenge says it is about 20% lighter, with four times the abrasion resistance of other 400D UHMWPE fabrics, but names no comparison fabric or test.",
+    text: "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter than other 400-denier UHMWPE fabrics, with four times the abrasion resistance. Challenge named neither a specific comparison fabric nor a test method.",
     styles: ["ULTRA 400X"],
   },
   {
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
     name: "ULTRA 800 / 800TX",
     href: `${fabricPath("ultra")}#generations`,
-    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70d backer.",
+    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier backer.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },
   {
     name: "ALUULA Graflyte",
     href: fabricPath("graflyte"),
-    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and, unlike a laminate of mixed polymers, ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    text: "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },
 ] as const;
@@ -633,7 +633,7 @@ function packableLabel(models: readonly PublicModel[]): string {
 
 /**
  * The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. `one` is a
- * single build ("sits at"); several builds "sit at" one figure or "run" a spread.
+ * single build ("sits at"); several builds "sit at" one figure or "run" a spread. `tail` is a sentence that follows.
  */
 function ClassRange(props: {
   label: string;
@@ -647,8 +647,7 @@ function ClassRange(props: {
         <>
           {" "}
           {props.label} {range()[0] === range()[1] ? (props.one ? "sits at " : "sit at ") : "run "}
-          <PerLitreRange range={range()} sep=" to " />
-          {props.tail ?? ""}.
+          <PerLitreRange range={range()} sep=" to " />.{props.tail ?? ""}
         </>
       )}
     </Show>
@@ -742,10 +741,11 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
-          styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for the
-          same weight. ALUULA Graflyte is the newer family; Db Journey describes it as a 100% polyethylene monomaterial.
-          The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with
-          X-Pac, ECOPAK, DCF and nylon.
+          styles add a cross-ply. On 23 Oct 2026, Avient and Solstice described their UHMWPE fibres as 15 times stronger
+          than steel by weight. DSM's brochure qualified the figure with "up to". ALUULA Graflyte is the newer family.
+          On 13 Nov 2026, Db Journey described it as a 100% polyethylene monomaterial. The{" "}
+          <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with X-Pac,
+          ECOPAK, DCF and nylon.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -781,7 +781,7 @@ export function ListingPage(props: {
           <ClassRange
             label="Structured packs"
             range={ranges.structured}
-            tail=", paying for frames, padding and heavier zips"
+            tail=" Frames, padding and heavier zips add weight."
           />
           <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
         </p>
@@ -853,9 +853,8 @@ export function ListingPage(props: {
           About and references
         </h2>
         <p class="about-p">
-          Carry Journal is a hobby site. The cards draw on makers' product pages, published reviews, owner posts, and
-          owner reviews on makers' and retailers' sites; some "Maker says" lines come from launch coverage. Every source
-          is listed below.
+          Carry Journal is a hobby site. The references below include makers' product pages, published reviews, owner
+          posts, owner reviews on makers' and retailers' sites, and launch coverage linked from some "Maker says" lines.
         </p>
         <p class="about-p">
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,

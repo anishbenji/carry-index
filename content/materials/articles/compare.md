@@ -2,7 +2,7 @@
 
 Every class in one table, grouped by test method
 
-This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, a direct comparison requires the same test method and units. The tables give the methods where they're stated. As of 23 Oct 2026, ALUULA had published abrasion and tear figures for four Graflyte grades, in a May 2024 investor deck, without a test method or unit [^57]. ASTM D3884 measures abrasion and ASTM D2261 measures tear. Graflyte V-98 weighs 98 g/m². Durston's Wapta 30 FAQ said on 23 Oct 2026 that the pack had not been tested to a waterproofness standard [^20].
+This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, a direct comparison requires the same test method and units. The tables give the methods where they're stated. As of 23 Oct 2026, ALUULA had published abrasion and tear figures for four Graflyte grades, in a May 2024 investor deck, without a test method or unit [^57]. ASTM D3884 measures abrasion and ASTM D2261 measures tear. Durston lists Graflyte V-98 at 98 g/m². Durston's Wapta 30 FAQ said on 23 Oct 2026 that the pack had not been tested to a waterproofness standard [^20].
 
 ## Weight {#weight}
 
@@ -38,8 +38,8 @@ Everyone reports weight the same way, so this table can put every class together
 | Dyneema Woven Composite 3.9 | 132 | Dyneema: 132 g/m² (developmental) |
 | DCF Hybrid 5.1 | 174 | Dyneema: 174 g/m² |
 | **Graflyte** | | |
-| Graflyte V-98 | 98 | Durston's figure; ALUULA publishes none |
-| Graflyte VA | 130 | Arc'teryx's figure; ALUULA publishes none |
+| Graflyte V-98 | 98 | Durston's figure; ALUULA gave none on 23 Oct 2026 |
+| Graflyte VA | 130 | Arc'teryx's figure; ALUULA gave none on 23 Oct 2026 |
 
 Sources: X-Pac [^1][^2][^3][^4][^5][^6][^7]; ECOPAK [^8][^9][^10]; ULTRA [^11][^12][^13][^14][^15]; Dyneema [^16][^17][^18][^19]; Graflyte [^20][^21]; coated weaves [^22][^23][^24][^25][^26][^27].
 

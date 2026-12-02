@@ -564,6 +564,13 @@ describe("ListingPage", () => {
         "Owner reviews on retailers' pages",
         "Launch coverage behind “Maker says” lines",
       ]);
+      // The paragraph points at the references; it does not narrate how the cards were put together (voice-sol r1).
+      const about = text(root.querySelector("#about .about-p"));
+      expect(about).toBe(
+        "Carry Journal is a hobby site. The references below include makers' product pages, published reviews, owner " +
+          "posts, owner reviews on makers' and retailers' sites, and launch coverage linked from some \"Maker says\" lines.",
+      );
+      expect(about).not.toMatch(/\bthe cards draw on\b/i);
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([
         ["Example Maker", "Second Maker"],
         ["Example Reviews: Example Pack 30L, a long test"],
@@ -963,7 +970,7 @@ describe("largestView", () => {
     // Two packable builds: the class and its range, no name.
     expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
       "Weight per litreVolume per pound follows build type more than fabric. " +
-        "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zips. " +
+        "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight. " +
         "Packable builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
     );
     // No packable build: no packable sentence.
@@ -991,7 +998,7 @@ describe("largestView", () => {
       expect(copies(lede, "u-i")).toEqual(["Volume per pound", "11.0 to 16.7 L/lb"]);
       expect(text(lede)).toBe(
         "Weight per litreVolume per pound follows build type more than fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
-          "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zips.",
+          "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight.",
       );
       // A card's spec grid shows one build, so one value, not a range.
       const spec = root.querySelector(".card .specs div:nth-child(3) dd");

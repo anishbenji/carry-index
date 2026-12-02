@@ -2,7 +2,7 @@
 
 Page: `design/materials/v1/ultra.html` · written 23 Oct 2026 · sources opened 23 Oct 2026.
 
-Thanks to u/strandedvariable, whose series on r/ManyBaggers gave these notes their topic outline ([Nylon](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/), [X-Pac](https://www.reddit.com/r/ManyBaggers/comments/1t8242k/deepdive_xpac/), [ULTRA](https://www.reddit.com/r/ManyBaggers/comments/1tdvnd5/deepdive_ultra/)). Carry Journal wrote these notes.
+Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/), [X-Pac](https://www.reddit.com/r/ManyBaggers/comments/1t8242k/deepdive_xpac/) and [ULTRA](https://www.reddit.com/r/ManyBaggers/comments/1tdvnd5/deepdive_ultra/). Carry Journal wrote these notes.
 
 ## Research files
 
