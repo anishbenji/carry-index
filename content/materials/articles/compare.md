@@ -2,7 +2,7 @@
 
 Every class in one table, grouped by test method
 
-This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, fabrics are only compared where their tests match, and the rest are listed with the test they used. Graflyte appears only in the weight table, because nobody publishes its strength figures.
+This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, fabrics are only compared where their tests match, and the rest are listed with the test they used. Graflyte appears in the tables by weight only: ALUULA publishes no test figures, so its other cells read "not published" or "not tested".
 
 ## Weight {#weight}
 
@@ -96,7 +96,7 @@ Dimension-Polyant and Challenge both print abrasion as "ASTM 3884", the Taber te
 | ECOPAK EPLX840 | 334 | 4,400 | [^9] |
 | ULTRA 800X | 335 | 16,000+ | [^11] |
 
-At similar weight, ULTRA's published figures run from about 3½ times ECOPAK's (800X against EPLX840, both around 335 g/m²) to about 18 times (400X against VX21 and EPX200, all around 210 g/m²). That's large enough that unknown test settings probably don't erase it. Owners and reviewers are more mixed than the lab numbers suggest, though: one reviewer found woven UHMWPE extremely tough against scuffs and granite [^34], while a desert hiker on Backpacking Light wasn't impressed next to plain Cordura *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
+At similar weight, ULTRA's published figures are about 3½ times ECOPAK's (800X against EPLX840, both around 335 g/m²) and about 18 times X-Pac's and ECOPAK's (400X against VX21 and EPX200, all around 210 g/m²). That's large enough that unknown test settings probably don't erase it. Owners and reviewers are more mixed than the lab numbers suggest, though: one reviewer found woven UHMWPE extremely tough against scuffs and granite [^34], while a desert hiker on Backpacking Light wasn't impressed next to plain Cordura *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
 
 Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStretch claims 20,000+ Martindale cycles [^37]. Dyneema publishes no abrasion figures for any composite [^38]. None of these can go in the table above.
 

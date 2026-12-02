@@ -2,7 +2,7 @@
 
 The fibre in budget bags, sailcloth films and most laminates
 
-Polyester has a cheap reputation in bags, and some of it is earned. It's also the film in nearly every laminate on this site, the backer in most of them, the whole of ECOPAK, and part of ULTRA's face. A "UHMWPE bag" is usually a polyester bag too. This page sorts out which polyester is which.
+Polyester has a cheap reputation in bags, and some of it is earned. It's also the film in nearly every laminate on this site, the backer in most of them, nearly all of ECOPAK, and part of ULTRA's face. A "UHMWPE bag" is usually a polyester bag too. This page sorts out which polyester is which.
 
 - **Polymer:** PET, the same plastic as bottles [^1]
 - **Density:** 1.38 g/cm³ [^2]
@@ -25,7 +25,7 @@ Polyester in bags is PET, polyethylene terephthalate. It's the same polymer that
 | Sunlight | Resists UV better, still degrades | Weakens with long exposure | [^4][^8] |
 | Static | Builds up a charge | — | [^4] |
 
-Two things follow. Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. And it stretches less, which is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9]. "Doesn't stretch" overstates it, though: it stretches less, not not at all [^6].
+Two things follow. Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. And it stretches less, which is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9]. "Doesn't stretch" overstates it, though: it still stretches, only less [^6].
 
 At the same denier, a polyester yarn is about 9% thinner than a nylon one because the fibre is denser (see [denier](/fabrics#denier)).
 

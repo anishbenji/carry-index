@@ -27,4 +27,13 @@ describe("the committed fabric notes (35 r12, P1)", () => {
       .map((quoted) => JSON.parse(quoted) as string);
     expect(() => checkLinks(articles, ["/uhmwpe-backpacks", ...bags])).not.toThrow();
   });
+
+  it("credit the series without placing the sources below the credit, which renders after them or on /sources", () => {
+    const { articles } = loadContent(`${repo}content/materials`, repo);
+    for (const article of articles) {
+      const credit = JSON.stringify(article.credit);
+      expect(credit, article.sheet.path).toContain("checked against the cited sources");
+      expect(credit, article.sheet.path).not.toMatch(/sources (below|above)/);
+    }
+  });
 });
