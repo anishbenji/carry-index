@@ -426,12 +426,14 @@ contract shared with the v29 page templates:
   per pound is its inverse, so the imperial copy lists the ends the other way round). The build writes the controls
   module's hashed path into the snippet (`bootScript`): at the window's load event, or 3 s after the page is parsed if
   that is held back (a stalled image or font), the snippet waits for the next frame and then, after that frame has
-  painted, appends `<script type="module">` for it to `<head>`, once, so the module is not requested before the first
-  paint (on Slow 4G, after the largest paint; on a hidden page, which runs no frames, it is appended at once; ADR-0051:
-  the listing makes 2 requests before LCP, the page and the font; a bag page 3 counted, the page, the font and its LCP
-  sketch). With the controls path in it the full snippet is 983 bytes (787 bytes without).
+  painted, loads it with `import()`, once, so the module is not requested before the first paint (on Slow 4G, after
+  the largest paint; on a hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2
+  requests before LCP, the page and the font; a bag page 3 counted, the page, the font and its LCP sketch). It uses
+  `import()`, not an appended `<script type="module">` as ADR-0051 describes, because a script element's `src` is a
+  Trusted Types sink the policy refuses (see the policy under "Stylesheets" below); the timing is the same. With the
+  controls path in it the full snippet is 926 bytes (787 bytes without).
 - **Theme-only boot snippet (`themeBootScript` / `THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme and
-  controls-loader parts alone (371 B with the controls path, 151 B without), built from the same source parts so the
+  controls-loader parts alone (314 B with the controls path, 151 B without), built from the same source parts so the
   two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no
   `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric notes, compare, glossary, about,
   sources and 404 pages. The listing and bag pages keep the full snippet. It saves the notes pages over 400 bytes of
@@ -528,8 +530,8 @@ connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none';
 `connect-src 'self'` allows requests to the site's own origin only (Lighthouse's robots.txt fetch, the planned
 metrics beacon; owner, 30 Nov 2026). `require-trusted-types-for 'script'` with `trusted-types 'none'` makes the browser refuse a string at every DOM script
 sink (`innerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, a script element's `src`, and the rest) and lets no
-code create a policy to get round it. The scripts build their DOM from elements and `textContent` only, so they use no
-such sink; a new one fails the end-to-end checks, which record every CSP violation, Trusted Types included.
+code create a policy to get round it. The scripts build their DOM from elements and `textContent` only, and the boot
+snippet loads the controls module with `import()`, which Trusted Types does not guard, so they use no such sink; a new one fails the end-to-end checks, which record every CSP violation, Trusted Types included.
 
 ### Font (ADR-0050)
 

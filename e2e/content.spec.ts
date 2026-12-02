@@ -82,15 +82,22 @@ test("each content page loads with only the shared header's scripts, one h1, hea
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     // The shared v29 header brings the boot snippet (inline) and the controls module (hashed, same origin).
-    // The boot snippet adds the module once the page has loaded and painted (ADR-0051), so wait for it.
-    const scripts = () =>
-      page
-        .locator("script")
-        .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
-    await expect.poll(scripts, { message: path }).toEqual([
-      { src: null, type: null },
-      { src: expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/), type: "module" },
-    ]);
+    // The boot snippet imports the module once the page has loaded and painted (ADR-0051), so wait for it; it uses
+    // `import()`, not a <script> element, whose `src` Trusted Types refuses, so the page keeps one script element.
+    const scriptFiles = () =>
+      page.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .map((entry) => new URL(entry.name).pathname)
+          .filter((file) => file.endsWith(".js")),
+      );
+    await expect
+      .poll(scriptFiles, { message: path })
+      .toEqual([expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/)]);
+    const scripts = await page
+      .locator("script")
+      .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
+    expect(scripts, path).toEqual([{ src: null, type: null }]);
     expectHeadingsInOrder(await headingLevels(page));
     await expect(page.locator("nav[aria-label='Site'] a[aria-current]"), path).toHaveCount(1);
     titles.add(await page.title());

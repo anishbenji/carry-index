@@ -45,6 +45,15 @@ const scriptsOf = (page: Page) =>
     .locator("script")
     .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
 
+/** The path of every script file the page has requested so far, `import()`ed modules included, in order. */
+const scriptFilesOf = (page: Page) =>
+  page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((entry) => new URL(entry.name).pathname)
+      .filter((path) => path.endsWith(".js")),
+  );
+
 /** Heading levels in document order. */
 const headingLevels = (page: Page) =>
   page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((hs) => hs.map((h) => Number(h.tagName.slice(1))));
@@ -68,13 +77,10 @@ test("the listing and every bag page load with only the boot snippet and control
     expect(response?.status(), path).toBe(200);
     // Exactly the boot snippet (inline) and the controls module (hashed, same origin) on every page; the listing
     // island is a dynamic import, never a <script> element (USER 28 Nov: full v29 parity, slice C).
-    // The boot snippet adds the module once the page has loaded and painted (ADR-0051), so wait for it.
-    await expect
-      .poll(() => scriptsOf(page), { message: path })
-      .toEqual([
-        { src: null, type: null },
-        { src: CONTROLS, type: "module" },
-      ]);
+    // The boot snippet imports the module once the page has loaded and painted (ADR-0051), so wait for it; it uses
+    // `import()`, not a <script> element, whose `src` Trusted Types refuses, so the page keeps one script element.
+    await expect.poll(() => scriptFilesOf(page), { message: path }).toEqual([CONTROLS]);
+    expect(await scriptsOf(page), path).toEqual([{ src: null, type: null }]);
     expectHeadingsInOrder(await headingLevels(page));
     titles.add(await page.title());
   }
