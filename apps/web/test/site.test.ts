@@ -508,7 +508,9 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(() =>
       assembleSite({ pages, renderBody: misplaced, css: shared, bagCss: bag, listingCss: listing, headers: HEADERS }),
     ).toThrow(
-      new RegExp(`${bagFile.replace(/[./]/g, "\\$&")} is on the bag stylesheet .*\\.chart \\.dot \\(listing\\)`),
+      new RegExp(
+        `${bagFile.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} is on the bag stylesheet .*\\.chart \\.dot \\(listing\\)`,
+      ),
     );
   });
 
