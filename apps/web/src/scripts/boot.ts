@@ -31,7 +31,8 @@
  *   whether or not storage works. `import()` rather than an appended `<script type="module">`: a script element's
  *   `src` is a Trusted Types sink, which the site's `require-trusted-types-for 'script'; trusted-types 'none'`
  *   refuses with no policy to get round it, and `import()` is not one; the CSP's `script-src 'self'` still allows the
- *   module.
+ *   module. The `import()` promise's rejection is deliberately left unhandled (no `.catch`): a module that fails to
+ *   load or evaluate then surfaces as a `pageerror` in the end-to-end tests, and visitors keep the controls hidden.
  */
 
 export const BOOT_SCRIPT_MAX_BYTES = 1000;

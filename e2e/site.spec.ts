@@ -2,29 +2,13 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { gotoReady } from "./ready.ts";
+import { gotoReady, watch } from "./ready.ts";
 
 /** The listing's route (ADR-0023); `/` redirects to it. */
 const LISTING = "/uhmwpe-backpacks";
 
 /** WCAG 2.2 AA (unified brief) plus axe's best practices, which include heading order and landmarks. */
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
-
-/** Console errors, page errors and CSP violations, recorded from before the page's first byte is parsed. */
-async function watch(page: Page): Promise<string[]> {
-  const problems: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error" || /content security policy/i.test(message.text())) problems.push(message.text());
-  });
-  page.on("pageerror", (error) => problems.push(error.message));
-  // Injected by the browser's debugging protocol, so the page's CSP does not apply to it.
-  await page.addInitScript(() => {
-    document.addEventListener("securitypolicyviolation", (event) => {
-      console.error(`CSP violation: ${event.effectiveDirective}`);
-    });
-  });
-  return problems;
-}
 
 /** Every bag page the listing links to, in listing order, each once. */
 async function bagPaths(page: Page): Promise<string[]> {
@@ -259,6 +243,8 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
       }),
     );
     expect(directives.get("default-src")).toEqual(["'none'"]);
+    // Requests from a page may go to the site itself and nowhere else.
+    expect(directives.get("connect-src")).toEqual(["'self'"]);
     expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
     expect(directives.get("base-uri")).toEqual(["'none'"]);
     // Trusted Types: every DOM script sink refuses a string, and no policy may be created to turn one into a type.
@@ -839,13 +825,19 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
   await cdp.send("Log.enable");
   const [bag = LISTING] = await bagPaths(page);
   for (const path of [LISTING, bag, "/fabrics/ultra"]) {
-    const response = await page.goto(path, { waitUntil: "load" });
+    // Wait for the deferred controls module to run (ADR-0051), so its errors and violations are recorded too.
+    const response = await gotoReady(page, path);
     expect(response?.status(), path).toBe(200);
+    if (path === LISTING) {
+      // Using the listing controls loads the lazy listing island; wait for it to mount.
+      await page.locator("[data-sort-select]").focus();
+      await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+    }
   }
   expect(problems).toEqual([]);
 });
 
-test("a string written to a Trusted Types sink is refused and recorded as a violation by the console watch (positive control)", async ({
+test("a string written to a Trusted Types sink and a new Trusted Types policy are refused and recorded as violations by the console watch (positive control)", async ({
   page,
 }) => {
   // The checks above that expect no console problem also cover Trusted Types: this shows a violation reaches them.
@@ -861,6 +853,20 @@ test("a string written to a Trusted Types sink is refused and recorded as a viol
   });
   expect(refused).toBe(true);
   await expect.poll(() => problems).toContain("CSP violation: require-trusted-types-for");
+  // `trusted-types 'none'`: no policy may be created, so no script can turn a string into a trusted type.
+  const policyRefused = await page.evaluate(() => {
+    const factory = (window as unknown as { trustedTypes?: { createPolicy: (name: string, rules: object) => unknown } })
+      .trustedTypes;
+    if (factory === undefined) return "no trustedTypes";
+    try {
+      factory.createPolicy("test", {});
+      return "created";
+    } catch (error) {
+      return error instanceof TypeError ? "TypeError" : String(error);
+    }
+  });
+  expect(policyRefused).toBe("TypeError");
+  await expect.poll(() => problems).toContain("CSP violation: trusted-types");
 });
 
 // The header's rows at each width: one from 1100 px (nav left, controls right); on a phone the wordmark, the four links

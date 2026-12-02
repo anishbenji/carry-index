@@ -697,6 +697,36 @@ describe("crawlerFiles", () => {
     expect(daysLeft).toBeGreaterThanOrEqual(60);
     expect(daysLeft).toBeLessThan(366);
   });
+
+  it("stops the build once fewer than 60 days remain before Expires, so the daily rebuild never ships a stale security.txt", () => {
+    const expires = Date.parse(SECURITY_TXT_EXPIRES);
+    const day = 86_400_000;
+    for (const now of [
+      expires - 60 * day + 1,
+      expires - day,
+      expires,
+      expires + 365 * day,
+      new Date(expires),
+      Number.NaN,
+    ]) {
+      expect(() => crawlerFiles(["uhmwpe-backpacks.html"], new Map(), now), String(now)).toThrow(
+        /security\.txt.*SECURITY_TXT_EXPIRES/,
+      );
+    }
+    for (const now of [expires - 60 * day, expires - 61 * day, new Date(expires - 61 * day)]) {
+      expect(crawlerFiles(["uhmwpe-backpacks.html"], new Map(), now).get(".well-known/security.txt")).toContain(
+        `Expires: ${SECURITY_TXT_EXPIRES}\n`,
+      );
+    }
+  });
+
+  it("writes the same bytes whatever the clock reads, as long as Expires is far enough ahead", () => {
+    const expires = Date.parse(SECURITY_TXT_EXPIRES);
+    const day = 86_400_000;
+    expect(crawlerFiles(["uhmwpe-backpacks.html"], new Map(), expires - 61 * day)).toEqual(
+      crawlerFiles(["uhmwpe-backpacks.html"], new Map(), expires - 300 * day),
+    );
+  });
 });
 
 describe("pageDates", () => {

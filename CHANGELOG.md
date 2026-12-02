@@ -16,10 +16,15 @@ when that release's production deploy step finished. A release that changes noth
   researchers look for: it says how to report a problem privately (through GitHub, or by email to
   hello@carryjournal.com) and links the site's security policy.
 
+### Changed
+
+- Pages may now send requests to the site itself; before, they could send none. Requests to any other site are still
+  blocked.
+
 ### Security
 
 - Tightened the browser's script protections: pages now tell the browser to refuse any code that turns plain text
-  into page markup or a script (Trusted Types), and to let a page send requests only to the site itself.
+  into page markup or a script (Trusted Types).
 
 ## [2026.12.02.7] - 2026-12-02
 

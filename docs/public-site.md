@@ -38,9 +38,11 @@ The SVG favicon has a transparent background and no CSS (the site's `style-src` 
 outline under the dark strokes keeps it readable on light and dark tab strips.
 
 `security.txt`'s `Expires` is the constant `SECURITY_TXT_EXPIRES` in `build/notes.ts`, not the build time, so a
-commit always builds the same file; a unit test fails once fewer than 60 days remain, and the fix is to move the date
-forward (under a year ahead). Its one email address is the public contact alias hello@carryjournal.com (ADR-0033),
-written after `mailto:` and standing alone, as the address scans (CI's and the deploy gate's) require; the gate's own
+commit always builds the same file; once fewer than 60 days remain, the build fails (`crawlerFiles` checks it against
+the clock, so the daily scheduled rebuild, which runs no unit test, stops too) and so does a unit test, and the fix is
+to move the date forward (under a year ahead). Only whether the build passes depends on the clock, never the file.
+Its one email address is the public contact alias hello@carryjournal.com (ADR-0033), written after `mailto:` and
+standing alone, as the address scans (CI's and the deploy gate's) require; the gate's own
 test (`packages/deploy/test/t9-canary.test.ts`) passes that line in a `security.txt`.
 
 Every visible "Updated" date is a `<time datetime="YYYY-MM-DD">`; the section's revision letter stays in the data
@@ -432,7 +434,8 @@ contract shared with the v29 page templates:
   the largest paint; on a hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2
   requests before LCP, the page and the font; a bag page 3 counted, the page, the font and its LCP sketch). It uses
   `import()`, not an appended `<script type="module">` as ADR-0051 describes, because a script element's `src` is a
-  Trusted Types sink the policy refuses (see the policy under "Stylesheets" below); the timing is the same. With the
+  Trusted Types sink the policy refuses (see the policy under "Stylesheets" below); the timing is the same
+  ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the
   controls path in it the full snippet is 926 bytes (787 bytes without).
 - **Theme-only boot snippet (`themeBootScript` / `THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme and
   controls-loader parts alone (314 B with the controls path, 151 B without), built from the same source parts so the
@@ -598,8 +601,9 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
   `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
-  content pages, each served with 200, and `robots.txt` names it; `/.well-known/security.txt` is served as plain text
-  with its six fields in order; each content page loads with only the shared header's scripts (the boot snippet inline
+  content pages, each served with 200, and `robots.txt` names it; `/.well-known/security.txt` is served as UTF-8 plain
+  text (`text/plain; charset=utf-8`, RFC 9116 section 3) with its six fields in order and both contacts, its canonical
+  URL and the policy as written; each content page loads with only the shared header's scripts (the boot snippet inline
   and the `controls-*.js` module it adds after the first paint), one `h1`,
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
@@ -624,7 +628,8 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
 The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
 the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page. The about page
-has no contact address yet (ADR-0033's alias is in no public data).
+has no contact address yet: ADR-0033's public contact alias is published only in `/.well-known/security.txt` and
+`SECURITY.md`, not in the catalogue data or on the about page.
 
 v29 shows product photos, which the public surface does not hold, so the pages leave them out (a photo row is added
 with the first permitted photo, ADR-0013).

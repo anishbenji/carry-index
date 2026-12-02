@@ -504,9 +504,13 @@ export function contentPages(content: LoadedContent, catalogue: CatalogueExport)
 
 /**
  * When `.well-known/security.txt` stops being valid (RFC 9116 section 2.5.5): a fixed date, so the build is the same
- * for a commit whenever it runs. A test fails once fewer than 60 days remain; move it forward, under a year ahead.
+ * for a commit whenever it runs. The build (`crawlerFiles`) and a test fail once fewer than 60 days remain; move it
+ * forward, under a year ahead.
  */
 export const SECURITY_TXT_EXPIRES = "2027-10-31T00:00:00Z";
+
+/** The least time `SECURITY_TXT_EXPIRES` may be ahead of the build's clock: 60 days. */
+const SECURITY_TXT_MIN_AHEAD_MS = 60 * 86_400_000;
 
 /** The repository, for the security contact and policy. */
 const REPOSITORY = "https://github.com/anishbenji/carry-index";
@@ -594,11 +598,21 @@ export const CONTENT_SIGNALS_LICENCE_NOTE =
  * (`SECURITY_TXT`). A page has a `lastmod` only when `dates` (`pageDates`) names it: never the build's or a commit's
  * time. `robots.txt` blocks nothing; after the Content Signals preamble and a note that the signals leave the data
  * licence intact, its signal line (contentsignals.org) says yes to search and AI input, and no to model training.
+ * Throws when `SECURITY_TXT_EXPIRES` is fewer than 60 days after `now`, so the daily scheduled rebuild, which runs no
+ * unit test, cannot ship a stale security.txt: only whether the build passes depends on the clock, never its bytes.
  */
 export function crawlerFiles(
   pageFiles: readonly string[],
   dates: ReadonlyMap<string, string> = new Map(),
+  now: Date | number = Date.now(),
 ): Map<string, string> {
+  const nowMs = typeof now === "number" ? now : now.getTime();
+  // Written so that an unparsable date or clock (NaN) fails too.
+  if (!(Date.parse(SECURITY_TXT_EXPIRES) - nowMs >= SECURITY_TXT_MIN_AHEAD_MS)) {
+    throw new Error(
+      `.well-known/security.txt: SECURITY_TXT_EXPIRES (${SECURITY_TXT_EXPIRES}) is fewer than 60 days after ${Number.isFinite(nowMs) ? new Date(nowMs).toISOString() : "an invalid clock"}; move it forward in apps/web/build/notes.ts, under a year ahead (RFC 9116 section 2.5.5)`,
+    );
+  }
   const urls = pageFiles
     .filter((file) => file !== NOT_FOUND_FILE)
     .map((file) => {
