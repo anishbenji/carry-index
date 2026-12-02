@@ -9,6 +9,27 @@ when that release's production deploy step finished. A release that changes noth
 
 ## [2026.12.03.5] - 2026-12-03
 
+### Changed
+
+- The backpack listing reads more plainly. The fabric section says what ULTRA is made of and how strong UHMWPE's
+  makers rate it in two sentences, and calls Graflyte the newer family. The chart says weight per litre follows build
+  type more than fabric, and gives the packable EDX's figure beside the ultralight and structured ranges. The cards'
+  section is headed "Specs, drawings and reviews", and the table's heading no longer shares "Side by side" with the
+  Compare note.
+- On each card, "Compared with its other builds" replaces "Against its other builds", so it no longer reads as more
+  points against, and "Notes" replaces "Good to know". The sort menu says "Volume" and "Grams per litre: lowest
+  first".
+- For and Against lines lose stock phrases ("a big plus", "a strong point", "an excellent pick if you want") and
+  colon reveals, and say "zip" rather than "zipper". Imperial-only figures gain their metric equivalent (a 64 oz or
+  1.9 L bottle, a 168 cm tester). The Tortuga Superlite's clamshell and laptop sleeve are now two lines, each with
+  its own sources.
+- Bag pages name each build's fabric style (ULTRA 400X, ULTRA 200TX, ALUULA Graflyte) instead of "UHMWPE". A bag with
+  one build no longer repeats its weight and volume in a Builds table; bags with several builds keep the table, with
+  a Volume column.
+- The sources page and every fabric note thank u/strandedvariable for the series that gave the notes their outline,
+  and the sources page drops a line that repeated the one above it. The 404 page points to the UHMWPE backpacks page
+  by name.
+
 ### Fixed
 
 - The fabric notes now agree with each other and with their sources. Compare and the Graflyte note cite ALUULA's May

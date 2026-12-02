@@ -9,9 +9,9 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the spec sheets and drawings, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with its other builds", For, Against and Notes, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume), its spec sheet (sketches and spec grid, whose Fabric names each build's listed style, such as ULTRA 400X, not only "UHMWPE") and, for a model with more than one build, a table of its builds (weight, volume, fabric style). A one-build page has no table: the summary line and spec sheet already give its figures (F-6, 2 Dec 2026) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
@@ -19,7 +19,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/about` | `about.html` | What the site is, and links to the listing, the fabric notes and the sources page; it counts no models or makers |
-| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
+| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable, whose series ...") |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
 | any other path | `404.html` | "Page not found", with a link to the listing |
@@ -65,9 +65,10 @@ theme button). Every page but the 404 page also has an absolute canonical link a
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
 (`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
 (`ListingPage` takes the section, the listed `PublicModel`s and the references); a bag page takes its `PublicModel`
-too (`BagPage`), for each build's `imperialWeight` (the maker's own pounds in its builds table and weight range), and
-reads the rest through the narrower `CatalogueModel` (slug, name, maker, the optional `collab` — the second maker it
-was made with — and its builds as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`).
+too (`BagPage`), reading its builds' weight (with each build's `imperialWeight`, the maker's own pounds, in its builds
+table and weight range), volume, fabric class and listed styles (`shellFabrics`); its sketches read the narrower
+`CatalogueModel` (slug, name, maker, the optional `collab` — the second maker it was made with — and its builds as
+`Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`).
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -200,7 +201,7 @@ fabric family notes) is in `src/pages.tsx`.
   not know shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (shared-sheet rule on external `https://` links), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
-  A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,
+  A line under For, Against, Notes or Maker says names each publisher once: one page is a link on the name,
   several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a card cites more than one page of
   a publisher, each of those pages has one number on that card, and its link names end ", source 2".
 - A card's spec grid has two columns from 320 px (four in the card at 1100 px and up). Wide cells take a row of their
@@ -528,7 +529,7 @@ contract shared with the v29 page templates:
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
   interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
-  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, capacity, price
+  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, volume, price
   (`data-price`, offered only when every listed price is in one currency) and grams per litre (`data-gpl`), filters by
   `data-maker` or `data-collab` (a model made with a second maker is found under either), `data-fabric` and the
   build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
