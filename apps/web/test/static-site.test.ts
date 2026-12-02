@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
@@ -128,19 +129,18 @@ describe("staticSite", () => {
   it("puts every fabric grade a built card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const parser = new Window().DOMParser;
     const tiles = [...sources.entries()]
       .filter(([file]) => file.endsWith(".html"))
-      .flatMap(([, html]) => [...html.matchAll(/<dt>Fabric<\/dt><dd>(.*?)<\/dd>/g)].map((m) => m[1] ?? ""));
+      .flatMap(([, html]) => {
+        const doc = new parser().parseFromString(html, "text/html");
+        return [...doc.querySelectorAll("dt")]
+          .filter((dt) => dt.textContent === "Fabric" && dt.nextElementSibling?.tagName === "DD")
+          .map((dt) => dt.nextElementSibling?.textContent ?? "");
+      });
     // The real catalogue's cards, on the listing and the bag pages.
     expect(tiles.length).toBeGreaterThan(1);
-    const grades = new Set(
-      tiles.flatMap((dd) =>
-        dd
-          .replace(/<[^>]*>/g, "")
-          .split(" · ")
-          .map((grade) => grade.trim()),
-      ),
-    );
+    const grades = new Set(tiles.flatMap((text) => text.split(" · ").map((grade) => grade.trim())));
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
     const linked = [...grades].filter((grade) => fabricNotePath(grade));
     expect(linked.length).toBeGreaterThan(0);
