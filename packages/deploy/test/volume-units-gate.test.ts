@@ -35,6 +35,17 @@ describe("volume units in the deploy gate", () => {
     expect(fake.lines).toContain("gate: bundle scan failed with 1 problem(s); nothing was uploaded");
   });
 
+  // Security-sol r2 F2: the gate needs one problem per page, however many mentions the page holds.
+  test("a page full of mentions, spelt only in its visible text, is one problem", async () => {
+    const build = site({
+      "bags/example.html": `<!doctype html><title>Example</title><p>${"1 in<sup>3</sup> ".repeat(100_000)}</p>`,
+    });
+    const fake = fakeIo();
+    expect(await main(["check", build.root], fake.io)).toBe(1);
+    expectReportedPrivately(fake, fake.lines.join("\n"), "bags/example.html", "volume-units", build.root);
+    expect(fake.lines).toContain("gate: bundle scan failed with 1 problem(s); nothing was uploaded");
+  });
+
   test("the same page in litres passes check (positive control)", async () => {
     const build = site({
       "bags/example.html": "<!doctype html><title>Example</title><p>A roomy pack, 22 L.</p>",

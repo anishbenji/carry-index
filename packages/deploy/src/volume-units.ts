@@ -1,9 +1,10 @@
 /**
  * Units rule 5 (docs/units.md, ADR-0052): volume is never switched. It reads in litres in both unit systems, so no
  * built page may name cubic inches anywhere: in its text, an attribute or an inline script (the boot snippet once
- * converted litres to cubic inches). `findCubicInches` reads one built page; `volumeUnitProblems` is the deploy gate's
- * form, run with check 2 on the sealed site (security-sol r1 F2); `bun run size` runs the local and CI report
- * (`packages/checks/src/volume-units.ts`) after the build.
+ * converted litres to cubic inches). `findCubicInches` lists one built page's mentions and `hasCubicInches` answers
+ * whether it has any; `volumeUnitProblems` is the deploy gate's form, run with check 2 on the sealed site
+ * (security-sol r1 F2); `bun run size` runs the local and CI report (`packages/checks/src/volume-units.ts`) after the
+ * build.
  */
 
 import { builtPages } from "./copy-voice.ts";
@@ -170,10 +171,37 @@ function visibleText(html: string): { text: string; at: number[]; attributes: Ar
   return { text: parts.join(""), at, attributes };
 }
 
-/** Every mention of cubic inches in a built page, in page order. An empty list means the page passes. */
-export function findCubicInches(html: string): VolumeUnitFinding[] {
-  // References never span a line, so decoding them keeps every line number.
-  const page = REFERENCES.reduce((acc, [pattern, char]) => acc.replace(pattern, char), html);
+/** `html` with the space and superscript references decoded; references never span a line, so line numbers hold. */
+const decodeReferences = (html: string) =>
+  REFERENCES.reduce((acc, [pattern, char]) => acc.replace(pattern, char), html);
+
+/** The text a reader sees, then the text in each attribute that holds it (`data-i="1343 in3"` is shown in imperial). */
+function readableTexts(page: string): Array<{ text: string; at: number[] }> {
+  const visible = visibleText(page);
+  return [
+    foldMapped(visible.text, (k) => visible.at[k] ?? 0),
+    ...visible.attributes.map((attribute) => foldMapped(attribute.value, (k) => attribute.at + k)),
+  ];
+}
+
+/**
+ * Whether a built page names cubic inches: the same answer as `findCubicInches(html).length > 0`, but it stops at the
+ * first mention and keeps none, so a page of many mentions costs no more than one (security-sol r2 F2). CI and the
+ * deploy gate need only this.
+ */
+export function hasCubicInches(html: string): boolean {
+  const page = decodeReferences(html);
+  return (
+    page.search(CUBIC_INCHES) !== -1 || readableTexts(page).some(({ text }) => text.search(CUBIC_INCHES_IN_TEXT) !== -1)
+  );
+}
+
+/**
+ * The first `limit` mentions of cubic inches in a built page (every one by default), in page order. An empty list means
+ * the page passes. Only the mentions returned are given a line and an excerpt.
+ */
+export function findCubicInches(html: string, limit = Number.POSITIVE_INFINITY): VolumeUnitFinding[] {
+  const page = decodeReferences(html);
   const found: Array<{ start: number; end: number; phrase: string }> = [];
   // The characters the whole-page pass matched, so a mention it found already (`1343 cu in` in the text or in an
   // attribute) is reported once; reading a match's own characters keeps the check linear in the page.
@@ -183,13 +211,7 @@ export function findCubicInches(html: string): VolumeUnitFinding[] {
     seen.fill(1, match.index, match.index + match[0].length);
   }
   const fresh = (start: number, end: number) => !seen.subarray(start, end).includes(1);
-  const visible = visibleText(page);
-  const readable = [
-    foldMapped(visible.text, (k) => visible.at[k] ?? 0),
-    // The text a reader hears or sees in an attribute: `data-i="1343 in3"` becomes the text on screen in imperial.
-    ...visible.attributes.map((attribute) => foldMapped(attribute.value, (k) => attribute.at + k)),
-  ];
-  for (const { text, at } of readable) {
+  for (const { text, at } of readableTexts(page)) {
     for (const match of text.matchAll(CUBIC_INCHES_IN_TEXT)) {
       const start = at[match.index] ?? 0;
       const end = (at[match.index + match[0].length - 1] ?? start) + 1;
@@ -201,6 +223,7 @@ export function findCubicInches(html: string): VolumeUnitFinding[] {
   let counted = 0;
   return found
     .sort((a, b) => a.start - b.start)
+    .slice(0, limit)
     .map(({ start, end, phrase }) => {
       for (; counted < start; counted++) if (page.charCodeAt(counted) === 10) line++;
       return {
@@ -218,7 +241,7 @@ export function findCubicInches(html: string): VolumeUnitFinding[] {
 export function volumeUnitProblems(siteDir: string): Problem[] {
   const problems: Problem[] = [];
   for (const { path, html } of builtPages(siteDir)) {
-    if (html === undefined || findCubicInches(html).length > 0) problems.push({ path, rule: "volume-units" });
+    if (html === undefined || hasCubicInches(html)) problems.push({ path, rule: "volume-units" });
   }
   return problems;
 }

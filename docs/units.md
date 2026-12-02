@@ -166,9 +166,12 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
   it, so `1343    cubic in` fails like `1343 cubic in`. Pages are read as the deploy gate reads them: a link is never
   followed, and a special file, a page replaced while it is read or one over the seal's size caps fails the check
   unread. In CI it prints the counts of failing and unread pages and a fixed hint only, as the CI log is public and
-  the pages' words are not yet checked; run `bun run size` locally for each page, line, phrase and excerpt. The deploy
-  gate runs the same scan on the sealed site with check 2 (`volume-units`), so a production deploy stops before upload
-  on any such page.
+  the pages' words are not yet checked, and stops reading a page at its first mention. A local `bun run size` prints
+  each failing or unread page by an opaque reference (`#<n> <ref8>`, as `bun run copy-voice` does) and writes each
+  page's name, line, phrase and excerpt to an owner-only `diagnostics.txt` in a fresh folder under the temp folder,
+  outside the checkout and the build (never paste or upload it); it lists at most 5 mentions per page and 50 per
+  build. The deploy gate runs the same scan on the sealed site with check 2 (`volume-units`), stopping at a page's
+  first mention, so a production deploy stops before upload on any such page.
 - Rule 7: `apps/web/test/scripts-prefs.test.ts`, `apps/web/test/scripts-boot.test.ts` and
   `apps/web/test/scripts-dom.test.tsx`.
 - F-3: applied by the chart branch (0.18), with its tests.
