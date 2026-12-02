@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { usesUnits } from "../build/site.ts";
@@ -98,6 +99,60 @@ describe("staticSite", () => {
     expect(emitted).toContain("sources.html");
     expect(emitted).toContain("sitemap.xml");
     expect(emitted).toContain("robots.txt");
+  }, 30_000);
+
+  it("builds every page from the real data and notes without research or selection narration (copy-voice)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const pages = [...sources.keys()].filter((file) => file.endsWith(".html"));
+    for (const page of ["uhmwpe-backpacks.html", "about.html", "fabrics/graflyte.html", "fabrics/x-pac.html"]) {
+      expect(pages).toContain(page);
+    }
+    // The real pages, not a stand-in: the listing's subtitle and a fabric note's body are there to be read. Each check
+    // is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built page is read
+    // here before the privacy-wall checks have seen it. `bun run copy-voice` prints the detail locally.
+    const has = (page: string, words: string) => (sources.get(page) ?? "").includes(words);
+    expect(has("uhmwpe-backpacks.html", "My running list of EDC and travel packs"), "the listing's subtitle").toBe(
+      true,
+    );
+    expect(has("fabrics/x-pac.html", "sold out on 23 Oct 2026"), "the X-Pac note's body").toBe(true);
+    const failing = pages.filter((page) => hasProcessVoice(sources.get(page) ?? "")).length;
+    expect(failing, "pages that narrate the research or the selection; run bun run copy-voice locally").toBe(0);
+  }, 30_000);
+
+  it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const links = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
+    const within = (html: string, open: string, close: string) => {
+      const start = html.indexOf(open);
+      return start === -1 ? "" : html.slice(start, html.indexOf(close, start));
+    };
+    const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
+    // Ordinary unquoted links in a fabric note's source list are NOT marked data-cite, so copy-voice scans them.
+    const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
+    expect(sourceList.length).toBeGreaterThan(0);
+    expect(sourceList.some(cited)).toBe(false);
+    // The listing's reference lists carry structured titles from data/sources.yaml: all marked.
+    const listing = sources.get("uhmwpe-backpacks.html") ?? "";
+    const refs = links(within(listing, '<ul class="refs"', "</ul>"));
+    expect(refs.length).toBeGreaterThan(0);
+    expect(refs.every(cited)).toBe(true);
+    // Everything else (ordinary unquoted source links included) is read: only structured reference lists carry data-cite.
+    const marked = [...sources.entries()]
+      .filter(([file]) => file.endsWith(".html"))
+      .flatMap(([, html]) => links(html).filter(cited)).length;
+    const sourcePages = [...sources.entries()].filter(([file]) => file.endsWith(".html"));
+    const expected = sourcePages
+      .map(([, html]) => {
+        const refLists = html
+          .split('<ul class="refs"')
+          .slice(1)
+          .map((part) => part.slice(0, part.indexOf("</ul>")));
+        return refLists.flatMap(links).length;
+      })
+      .reduce((a, b) => a + b, 0);
+    expect(marked).toBe(expected);
   }, 30_000);
 
   it("puts the boot snippet, which loads the controls module after the first paint, on every page when the controls script is built", async () => {

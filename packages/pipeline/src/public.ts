@@ -96,6 +96,13 @@ const modelFile = z.object({
         kind: z.enum(["pro", "con", "note"]),
         support: z.string().min(1),
         from_build: z.object({ label: z.string().min(1).optional() }).optional(),
+        /**
+         * Per source, which build it covered; only `version`, the short label the card shows, is exported. `version:
+         * null`, written on purpose, says the data does not know which version the source covered: no label is shown.
+         */
+        source_notes: z
+          .array(z.object({ source: idSchema, version: z.string().min(1).nullable().optional() }))
+          .optional(),
       }),
     )
     .optional(),
@@ -153,14 +160,11 @@ function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): 
 /**
  * The editorial sentences on file that speak in the first person and may be published, each matched whole (after
  * typographic apostrophes are folded). This is the only place they are listed; anything else in the first person is
- * withheld (the filter fails closed). Found by running the export on `data/` on 29 Nov 2026.
+ * withheld (the filter fails closed). Found by running the export on `data/` on 29 Nov 2026; the four found then
+ * narrated the selection or the research, so since 30 Nov 2026 (site audit 0.16) they are withheld too and the list
+ * is empty.
  */
-export const EDITORIAL_SENTENCES: readonly string[] = [
-  "Which fabrics count is my call, fabric by fabric.",
-  "Three things I look at:",
-  "As I get to review bags myself, I'll add my own reviews or link to them.",
-  "I found no sign that Able Carry has released a Challenge ULTRA build",
-];
+export const EDITORIAL_SENTENCES: readonly string[] = [];
 const EDITORIAL: ReadonlySet<string> = new Set(EDITORIAL_SENTENCES);
 
 /** U+2018, U+2019 and U+02BC read as a plain apostrophe. */
@@ -186,20 +190,34 @@ function isWithheld(sentence: string): boolean {
  */
 const SENTENCE_BREAK = /((?<=[.!?])\s+(?=["'“‘(]?[A-Z]))/;
 
+/** The text split into what is kept, as written, and the withheld sentences, in order. */
+function splitOwnership(text: string): { kept: string | null; withheld: string[] } {
+  const parts = text.split(SENTENCE_BREAK);
+  const kept: string[] = [];
+  const withheld: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const sentence = parts[i] ?? "";
+    if (isWithheld(sentence)) {
+      withheld.push(sentence.trim());
+      continue;
+    }
+    kept.push(kept.length === 0 ? sentence : `${parts[i - 1] ?? " "}${sentence}`);
+  }
+  const out = kept.join("").trim();
+  return { kept: out === "" ? null : out, withheld };
+}
+
 /**
  * The text without its withheld sentences; null when nothing is left. Whole sentences only, never a clause, so
  * what is left reads as written.
  */
 export function withoutOwnership(text: string): string | null {
-  const parts = text.split(SENTENCE_BREAK);
-  const kept: string[] = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    const sentence = parts[i] ?? "";
-    if (isWithheld(sentence)) continue;
-    kept.push(kept.length === 0 ? sentence : `${parts[i - 1] ?? " "}${sentence}`);
-  }
-  const out = kept.join("").trim();
-  return out === "" ? null : out;
+  return splitOwnership(text).kept;
+}
+
+/** The sentences `withoutOwnership` withholds from the text, in order, each trimmed. */
+export function withheldSentences(text: string): string[] {
+  return splitOwnership(text).withheld;
 }
 
 /** The internal name, in any spacing, and an email address: neither may appear in exported text. */
@@ -545,22 +563,54 @@ function modelOf(
   drawingFiles: ReadonlySet<string>,
 ): PublicModel {
   const { path, data } = file;
-  const sourcing = ctx.text(data.model.sourcing, path, "model.sourcing");
   const claims: PublicModel["claims"] = { for: [], against: [], notes: [] };
   const group = { pro: claims.for, con: claims.against, note: claims.notes } as const;
   for (const line of data.claims ?? []) {
     if (line.status !== "approved") continue;
     const where = `${path}: claim ${line.id}`;
-    const sources = [...new Set(line.sources)].map((id) => ctx.ref(id, where));
+    const ids = [...new Set(line.sources)];
+    const sources = ids.map((id) => ctx.ref(id, where));
     const text = ctx.text(line.text, path, `claims[${line.id}].text`);
+    // The support count stays in data/ (site audit 0.16: pages never count the evidence), but a line whose support
+    // speaks of the owner's own bag is still left out whole.
     const support = ctx.text(line.support, path, `claims[${line.id}].support`);
     if (text === null || support === null) continue;
     for (const source of sources) ctx.cited.set(source.url, source);
+    // A source's version is shown after that source on the card; a note's other text stays in data/. Only a usable
+    // non-blank public label or an explicit `version: null` (unknown version) counts as stated: whitespace or a
+    // version removed by the ownership filter does not.
+    const versions = new Map<string, string>();
+    let stated = false;
+    for (const [i, note] of (line.source_notes ?? []).entries()) {
+      if (note.version === undefined) continue;
+      if (!ids.includes(note.source)) {
+        throw new InputError(
+          `${where}: source_notes[${i}] names a version but its source is not one of the line's sources`,
+        );
+      }
+      if (note.version === null) {
+        stated = true;
+        continue;
+      }
+      const version = ctx.text(note.version, path, `claims[${line.id}].source_notes[${i}].version`);
+      if (version !== null && version.trim() !== "") {
+        versions.set(note.source, version);
+        stated = true;
+      }
+    }
+    const buildNote = ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`);
+    // The card shows a line's other versions only on its sources, so any cross-build claim (even if its label was
+    // removed by the ownership filter) whose sources neither name a usable version nor say on purpose that it is
+    // unknown would drop the version silently.
+    if (line.from_build !== undefined && !stated) {
+      throw new InputError(
+        `${where}: from_build is set but no source note names a version or marks it unknown (version: null)`,
+      );
+    }
     const claim: PublicClaim = {
       text,
-      support,
-      buildNote: ctx.text(line.from_build?.label, path, `claims[${line.id}].from_build.label`),
-      sources: sources.map(publicRef),
+      buildNote,
+      sources: sources.map((source, i) => ({ ...publicRef(source), version: versions.get(ids[i] ?? "") ?? null })),
     };
     group[line.kind].push(claim);
   }
@@ -585,7 +635,6 @@ function modelOf(
     ...base,
     buildClass: data.model.build_class,
     drawings,
-    sourcing,
     claims: { for: claims.for, against: claims.against, notes: claims.notes },
     makerSays,
     builds,
@@ -616,16 +665,9 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const scope = ctx.text(section.scope_note, SECTION_PATH, "scope_note");
   if (scope === null) throw new InputError(`${SECTION_PATH}: scope_note: nothing is left once ownership is left out`);
-  const intro = {
-    scope,
-    tests: (section.rule.tests ?? []).flatMap((t, i) => ctx.text(t, SECTION_PATH, `rule.tests[${i}]`) ?? []),
-    disqualifier: ctx.text(section.rule.disqualifier, SECTION_PATH, "rule.disqualifier"),
-    approach: ctx.text(section.approach_note, SECTION_PATH, "approach_note"),
-  };
-  const leftOut = (section.exclusions ?? []).flatMap((e, i) => {
-    const reason = ctx.text(e.reason, SECTION_PATH, `exclusions[${i}].reason`);
-    return reason === null ? [] : [{ name: e.name, reason }];
-  });
+  // The selection rule, the approach note and the exclusions stay in data/ as the section's record; no page reads
+  // them, so they are not exported (site audit 0.16).
+  const intro = { scope };
 
   const files = new Map<string, { path: string; data: ModelFile }>();
   for (const { path, text } of input.models) {
@@ -669,7 +711,6 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     updated: section.revision.date,
     revision: section.revision.letter,
     intro,
-    leftOut,
     priceRanges: [...ranges.values()].sort((a, b) => byCodeUnit(a.currency, b.currency)),
   };
   const checkedSection = sectionSchema.safeParse(sectionOut);

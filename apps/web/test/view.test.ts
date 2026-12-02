@@ -34,19 +34,11 @@ describe("gramsPerLitre", () => {
 });
 
 describe("listingStats", () => {
-  it("counts models, builds and makers and gives the weight and capacity ranges of the listed builds", () => {
+  it("gives the weight and capacity ranges of the listed builds, and no counts", () => {
     expect(listingStats(CATALOGUE.listing)).toEqual({
-      models: 2,
-      builds: 2,
-      makers: 2,
       weight: [950, 1234],
       capacity: [20.5, 30],
     });
-  });
-
-  it("counts a maker once however many models it has", () => {
-    const models = [model("a", "Maker", [build({})]), model("b", "Maker", [build({ slug: "b" })])];
-    expect(listingStats(models).makers).toBe(1);
   });
 });
 

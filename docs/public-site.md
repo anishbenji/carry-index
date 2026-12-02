@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, intro, counts, price range, "What's on this page", the left-out bags and the jump nav (section links to the chart, the spec sheets and drawings, the comparison table and the references, then one link per card); the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the spec sheets and drawings, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
@@ -20,7 +20,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
-| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap. `lastmod` comes only from the data (see below) |
+| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
@@ -28,7 +28,13 @@ The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` an
 at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
 accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
-(lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`.
+(lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`. It also has three icon rows, at the
+site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and `apple-touch-icon.png`
+(180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR, IDAT and IEND, and
+both raster icons are pinned to their reviewed SHA-256 bytes in `allow-list.ts` as the self-hosted font is. Each page
+links `/favicon.ico` (`sizes="32x32"`) before `/favicon.svg`, plus `/apple-touch-icon.png`.
+The SVG favicon has a transparent background and no CSS (the site's `style-src` can block a style inside it): a white
+outline under the dark strokes keeps it readable on light and dark tab strips.
 
 Every visible "Updated" date is a `<time datetime="YYYY-MM-DD">`; the section's revision letter stays in the data
 and is not shown. `sitemap.xml` gives a `lastmod` to the pages that show such a date, equal to it: the listing (the
@@ -79,16 +85,21 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    fails closed: it is exported only when the newest check covering it, of any source (the owner's own bag
    included), read the maker's or a retailer's own page (`basis: page`, source kind `maker-page` or `retailer`);
    otherwise the price and its source are withheld and reported, and the section's price range leaves it out. Per model:
-   the build class, the site's own drawings (`permission: own`, file on disk), the sourcing line, the approved For,
-   Against and good-to-know lines (text, support, the note on which build the reviews covered, sources) and approved
-   maker statements; the section's date, revision, intro, left-out bags and price range per currency; the makers of
+   the build class, the site's own drawings (`permission: own`, file on disk), the approved For, Against and
+   good-to-know lines (text, the note on which build the reviews covered, sources, each source with the version of the
+   bag it covered when not the listed build, from the line's `source_notes[].version`) and approved maker statements; the
+   section's date, revision, scope line and price range per currency; the makers of
    exported models, and the review and launch-coverage sources an exported line cites, each with its `kind` from
    `data/sources.yaml`. Derived in the pipeline: grams per litre, each listed build's rank by weight and by grams
    per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
-   comparison builds included, each flagged when its weight was converted. Never read: `migration`, `legacy`,
+   comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
+   as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each
+   model's sourcing line. Never read: `migration`, `legacy`,
    wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
    owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
-   statement must cover (`applies_to`) every build its model exports, or the export stops.
+   statement must cover (`applies_to`) every build its model exports, or the export stops. A line with a build note
+   (`from_build`) must name a `version` on at least one of its source notes, and a `version` must be on a note for one
+   of the line's own sources, or the export stops.
    The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
    mine, we, us, our, ours, typographic apostrophes read as plain ones) or opening on a subject-less acquisition
    ("Owned since…", "Picked one up…") is left out whole, unless it is one of `EDITORIAL_SENTENCES` in
@@ -132,7 +143,7 @@ private records). Its layout, colours, type scale and section order are carried 
 notes and scripts are not. Everything a page shows comes from the export; fixed copy (headings, short intros, the
 fabric family notes) is in `src/pages.tsx`.
 
-- `src/view.ts` works out the figures: counts and ranges for the hero, each model's ranges (weight, volume, grams per
+- `src/view.ts` works out the figures: ranges for the hero (no counts), each model's ranges (weight, volume, grams per
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
   glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
@@ -147,7 +158,10 @@ fabric family notes) is in `src/pages.tsx`.
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
   retailers' pages, makers' own pages, other sources; maker and retailer pages are never listed as reviews), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
-  model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
+  model and `src/measures.tsx` the measurement spans. A For, Against or good-to-know line ends with its sources'
+  links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,
+  outside its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does
+  not know shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
   A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,
@@ -199,14 +213,17 @@ fabric family notes) is in `src/pages.tsx`.
   carry `data-class` too; the comparison table has `data-sortable`, `data-sort-key` and
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
-  divider and the site nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About,
-  Sources) on one line that scrolls sideways when it is too long (the wordmark stays put and the line's end fades
-  out), then the controls: the
-  units switch (a two-part segmented control, on the listing and bag pages only) and one theme button that cycles
-  Auto, Light and Dark ("Theme: Auto"). The controls share the nav's line on a screen 1180 px or wider when the
-  theme button is alone; otherwise they take the next line, right-aligned. Eight links and both controls need about
-  1,210 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
-  are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+  divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
+  segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
+  ("Theme: Auto"). "Fabrics" is marked on every fabric note and the glossary, and "Backpacks" on every bag page; the other fabric pages (ULTRA, Graflyte,
+  Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
+  or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
+  520 px the wordmark also has its own line, so visual order matches HTML and keyboard order (wordmark, links,
+  controls) on every page. The four links fit on one line at 320 px.
+  Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
+  fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
+  current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
+  Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,

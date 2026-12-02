@@ -2,8 +2,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
+import { parse as parseYaml } from "yaml";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
@@ -13,6 +15,7 @@ import {
   publicExportFrom,
   rankBuilds,
   readPublicExport,
+  withheldSentences,
   withoutOwnership,
 } from "../src/public.ts";
 
@@ -269,6 +272,9 @@ claims:
   source_notes:
   - source: example-review
     about: CJ-CANARY-source-note
+  - source: example-video
+    about: CJ-CANARY-source-note-nylon
+    version: nylon version
   evidence:
     note: CJ-CANARY-evidence
   wording_note: CJ-CANARY-wording-note
@@ -281,6 +287,9 @@ claims:
   status: approved
   from_build:
     label: From a video review of the first version; same on my own Example Pack
+  source_notes:
+  - source: example-review
+    version: null
 - id: example-note-1
   kind: note
   text: A 16-inch laptop fits.
@@ -376,19 +385,23 @@ describe("publicExportFrom: a model and its builds", () => {
         { view: "front", file: "drawings/example/sketch/example-sketch-front.svg" },
         { view: "three-quarter", file: "drawings/example/sketch/example-sketch-iso.svg" },
       ],
-      sourcing: "Also the maker's own pages.",
       claims: {
         for: [
           {
             text: "Light for its size.",
-            support: "two reviews",
             buildNote: "Also from a review of the nylon build",
             sources: [
-              { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
+              {
+                name: "Example Reviews",
+                title: "Example Pack 30L review",
+                url: "https://reviews.example/pack-30",
+                version: null,
+              },
               {
                 name: "Example Channel",
                 title: "Example Pack 30L, two weeks in",
                 url: "https://video.example/watch-1",
+                version: "nylon version",
               },
             ],
           },
@@ -396,19 +409,29 @@ describe("publicExportFrom: a model and its builds", () => {
         against: [
           {
             text: "The front pocket is shallow.",
-            support: "one review",
             buildNote: null,
             sources: [
-              { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" },
+              {
+                name: "Example Reviews",
+                title: "Example Pack 30L review",
+                url: "https://reviews.example/pack-30",
+                version: null,
+              },
             ],
           },
         ],
         notes: [
           {
             text: "A 16-inch laptop fits.",
-            support: "one owner review",
             buildNote: null,
-            sources: [{ name: "Example Maker", title: null, url: "https://maker.example/products/pack-30l-light" }],
+            sources: [
+              {
+                name: "Example Maker",
+                title: null,
+                url: "https://maker.example/products/pack-30l-light",
+                version: null,
+              },
+            ],
           },
         ],
       },
@@ -546,6 +569,24 @@ describe("publicExportFrom: a model and its builds", () => {
     });
   });
 
+  it("names a source's version from the line's note on that source, on that source only", () => {
+    const [model] = exported().models;
+    expect(model?.claims.for[0]?.sources.map((s) => [s.name, s.version])).toEqual([
+      ["Example Reviews", null],
+      ["Example Channel", "nylon version"],
+    ]);
+    expect(model?.claims.for[0]?.buildNote).toBe("Also from a review of the nylon build");
+  });
+
+  it("shows a source plain when its note says on purpose that the version is unknown (version: null)", () => {
+    const [model] = exported(one(MODEL.replace("    version: nylon version\n", "    version: null\n"))).models;
+    expect(model?.claims.for[0]?.sources.map((s) => [s.name, s.version])).toEqual([
+      ["Example Reviews", null],
+      ["Example Channel", null],
+    ]);
+    expect(model?.claims.for[0]?.buildNote).toBe("Also from a review of the nylon build");
+  });
+
   it("passes the strict public schema", () => {
     const catalogue = exported();
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
@@ -576,6 +617,47 @@ describe("publicExportFrom: a model and its builds", () => {
 
 describe("publicExportFrom: malformed input stops the build, naming the file and field", () => {
   it.each([
+    [
+      "a line from another build whose sources neither name a version nor mark it unknown",
+      MODEL.replace("    version: nylon version\n", ""),
+      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
+    ],
+    [
+      "a line from another build whose version label is only whitespace (security-sol + gate P2)",
+      MODEL.replace("    version: nylon version\n", '    version: "   "\n'),
+      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
+    ],
+    [
+      "a line from another build whose version label is removed by the ownership filter (security-sol + gate P2)",
+      MODEL.replace("    version: nylon version\n", "    version: my own nylon version\n"),
+      /^data\/bags\/x\/model-0\.yaml: claim example-pro-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
+    ],
+    [
+      "a line whose from_build label is removed by the ownership filter and has no stated source version (gate P2)",
+      MODEL.replace("  source_notes:\n  - source: example-review\n    version: null\n", ""),
+      /^data\/bags\/x\/model-0\.yaml: claim example-con-1: from_build is set but no source note names a version or marks it unknown \(version: null\)$/,
+    ],
+    [
+      "a version on a note for a source the line does not cite",
+      MODEL.replace(
+        "  - source: example-video\n    about: CJ-CANARY-source-note-nylon",
+        "  - source: unused-review\n    about: x",
+      ),
+      /model-0\.yaml.*example-pro-1.*source_notes\[1\].*not one of the line's sources/,
+    ],
+    [
+      "an unknown version marked on a note for a source the line does not cite",
+      MODEL.replace(
+        "  - source: example-video\n    about: CJ-CANARY-source-note-nylon\n    version: nylon version",
+        "  - source: unused-review\n    about: x\n    version: null",
+      ),
+      /model-0\.yaml.*example-pro-1.*source_notes\[1\].*not one of the line's sources/,
+    ],
+    [
+      "an empty version label",
+      MODEL.replace("    version: nylon version\n", '    version: ""\n'),
+      /^data\/bags\/x\/model-0\.yaml: claims\.0\.source_notes\.1\.version: too_small$/,
+    ],
     [
       "a dimension in part millimetres",
       MODEL.replace("h: 45.7", "h: 45.75"),
@@ -738,16 +820,32 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
     const catalogue = publicExportFrom(input(), (w) => withheld.push(w));
     const text = JSON.stringify(catalogue);
     expect(text).not.toMatch(/I own|my own bag|my own Example|they're marked/);
-    expect(catalogue.section.intro.scope).toBe("Example packs with a test shell. Three things I look at:");
-    expect(catalogue.section.intro.approach).toBe(
-      "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.",
-    );
+    expect(catalogue.section.intro.scope).toBe("Example packs with a test shell.");
+    // The approach note and the sourcing line are not exported at all, so they are never read for the export.
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
-      { file: "data/bags/x/model-0.yaml", field: "model.sourcing", reason: "ownership" },
       { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label", reason: "ownership" },
       { file: "data/bags/x/model-1.yaml", field: "variants[another-bag-20l].price", reason: "no-source" },
     ]);
+  });
+
+  it("never exports a line's support count, which stays in data/ (site audit 0.16)", () => {
+    const catalogue = exported();
+    const claims = catalogue.models.flatMap((m) => [...m.claims.for, ...m.claims.against, ...m.claims.notes]);
+    expect(claims.length).toBeGreaterThan(0);
+    for (const claim of claims) {
+      expect(new Set(Object.keys(claim))).toEqual(new Set(["text", "buildNote", "sources"]));
+      for (const source of claim.sources) {
+        expect(new Set(Object.keys(source))).toEqual(new Set(["name", "title", "url", "version"]));
+      }
+    }
+    expect(JSON.stringify(catalogue)).not.toMatch(/two reviews|one owner review/);
+  });
+
+  it("still drops a line whose support is about the owner's bags, though the support is not exported", () => {
+    const owned = MODEL.replace("  support: two reviews\n", "  support: two reviews and my own bag\n");
+    const [model] = exported(one(owned)).models;
+    expect(model?.claims.for).toEqual([]);
   });
 
   it("drops a line whose own text is about the owner's bags", () => {
@@ -769,20 +867,13 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
 });
 
 describe("publicExportFrom: the section and the reference lists", () => {
-  it("exports the section's date, revision, intro, left-out note and price range", () => {
+  it("exports the section's date, revision, scope and price range, never the rule, approach or left-out bags", () => {
     expect(exported().section).toEqual({
       id: "example-section",
       title: "Example section",
       updated: "2026-11-18",
       revision: "AN",
-      intro: {
-        scope: "Example packs with a test shell. Three things I look at:",
-        tests: ["The fibre does real work.", "The maker sells it as a test fabric."],
-        disqualifier: "A grid alone does not count.",
-        approach:
-          "Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.",
-      },
-      leftOut: [{ name: "Example Absent Pack", reason: "No test-fabric build has been released." }],
+      intro: { scope: "Example packs with a test shell." },
       // The second model's $425 has no price check, so it is withheld and left out of the range (35 r8, P1).
       priceRanges: [{ currency: "USD", min: 249.99, max: 249.99 }],
     });
@@ -993,11 +1084,19 @@ describe("derived values", () => {
     ["Based on a review. Plus my own bag for how it opens.", "Based on a review."],
     ["From a review; same on my own bag", null],
     ["Hard to stand up (approx. 22 L build I own); bottom isn't flat.", null],
-    ["I own three of these bags (they're marked). Three things I look at:", "Three things I look at:"],
+    ["I own three of these bags (they're marked). Three things I look at:", null],
     ["I'll add my own reviews.", null],
     ["Based on owner reviews, my own use, and the maker's own pages.", null],
   ])("withoutOwnership(%j) is %j", (text, expected) => {
     expect(withoutOwnership(text)).toBe(expected);
+  });
+
+  it.each([
+    ["Based on a review. Plus my own bag for how it opens.", ["Plus my own bag for how it opens."]],
+    ["Light bag. I own one. Owned since 2024. Black.", ["I own one.", "Owned since 2024."]],
+    ["Light bag.", []],
+  ])("withheldSentences(%j) is %j", (text, expected) => {
+    expect(withheldSentences(text)).toEqual(expected);
   });
 });
 
@@ -1169,17 +1268,24 @@ describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", ()
   });
 
   it("allows exactly the editorial sentences on file, each as a whole sentence", () => {
-    expect(EDITORIAL_SENTENCES).toEqual([
-      "Which fabrics count is my call, fabric by fabric.",
-      "Three things I look at:",
-      "As I get to review bags myself, I'll add my own reviews or link to them.",
-      "I found no sign that Able Carry has released a Challenge ULTRA build",
-    ]);
+    expect(EDITORIAL_SENTENCES).toEqual([]);
     for (const sentence of EDITORIAL_SENTENCES)
       expect(withoutOwnership(`Light bag. ${sentence}`)).toBe(`Light bag. ${sentence}`);
     expect(
       withoutOwnership("I found no sign that Able Carry has released a Challenge ULTRA build, and I own one."),
     ).toBeNull();
+  });
+
+  // Reader copy states what is, never how it was chosen or researched (site audit 0.16): the sentences that once
+  // published the selection and the research are withheld like any other first-person sentence.
+  it.each([
+    "Which fabrics count is my call, fabric by fabric.",
+    "Three things I look at:",
+    "As I get to review bags myself, I'll add my own reviews or link to them.",
+    "I found no sign that Able Carry has released a Challenge ULTRA build",
+  ])("withholds the former editorial sentence %j", (sentence) => {
+    expect(withoutOwnership(`Light bag. ${sentence}`)).toBe("Light bag.");
+    expect(withoutOwnership(sentence)).toBeNull();
   });
 
   it.each([
@@ -1740,9 +1846,8 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
 });
 
 describe("a currency amount in prose, the code or sign before or after (35 r9, P2)", () => {
-  const SOURCING =
-    "  sourcing: Based on Example Reviews' review, plus my own bag for how it opens. Also the maker's own pages.\n";
-  const withSourcing = (sentence: string) => MODEL.replace(SOURCING, `  sourcing: ${sentence}\n`);
+  // Probed in an exported claim line, quoted so YAML reads a "#" as text, not as the start of a comment.
+  const withSourcing = (sentence: string) => MODEL.replace("text: Light for its size.", `text: '${sentence}'`);
 
   it.each([
     "The partner paid 215 USD for it.",
@@ -1827,10 +1932,7 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
 
   it("still finds an email address at the end of a long word", () => {
     const address = `${"x".repeat(5_000)}@example.org`;
-    const text = MODEL.replace(
-      "  sourcing: Based on Example Reviews' review, plus my own bag for how it opens. Also the maker's own pages.\n",
-      `  sourcing: Write to ${address.slice(-80)} about it.\n`,
-    );
+    const text = MODEL.replace("text: Light for its size.", `text: 'Write to ${address.slice(-80)} about it.'`);
     expect(errorOf(() => exported(one(text)))).toMatch(/exported text holds an email address/);
   });
 });
@@ -2046,11 +2148,38 @@ describe("readPublicExport on the repository's data", () => {
     expect(missing).toEqual([]);
   });
 
-  // The three ownership sentences once on file were reworded in data/ (PR #15), so none is left to withhold.
-  it("leaves out no ownership sentence, since none is left on file", () => {
+  // The three ownership sentences once on file were reworded in data/ (PR #15). What is left to withhold is the
+  // section's selection and research narration, kept in data/ as an internal record (site audit 0.16).
+  it("leaves out only the section's selection and research sentences", () => {
     const withheld: Withheld[] = [];
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
-    expect(withheld).toEqual([]);
+    expect(withheld).toEqual([
+      { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
+    ]);
+    // Compared exactly, but asserted as booleans with fixed messages: a failure diff would print the section's text, or
+    // the exclusions if `leftOut` came back, to a public log (security review r5).
+    const intro = { scope: "EDC and travel backpacks with a UHMWPE fabric shell." };
+    expect(isDeepStrictEqual(catalogue.section.intro, intro), "the section's exported intro changed").toBe(true);
+    expect("leftOut" in catalogue.section, "the section exports leftOut again").toBe(false);
+  });
+
+  // Withheld is reported once per field, so the sentences are pinned too: an ownership sentence added to either field
+  // later fails here, though the export (which no longer reads the exclusions) would not change.
+  it("withholds exactly the known selection and research sentences in the section file", () => {
+    const section = parseYaml(readFileSync(join(repo, "data/sections/uhmwpe-backpacks.yaml"), "utf8")) as {
+      scope_note: string;
+      exclusions: { reason: string }[];
+    };
+    // Compared exactly, but asserted as a boolean with a fixed message naming the field: a failure diff would print a
+    // newly withheld sentence, which may be private, to a public log (security review r4).
+    const scopeNote = withheldSentences(section.scope_note);
+    const scopeNoteKnown = ["Which fabrics count is my call, fabric by fabric.", "Three things I look at:"];
+    expect(isDeepStrictEqual(scopeNote, scopeNoteKnown), "scope_note's withheld sentences changed").toBe(true);
+    const exclusions = section.exclusions.map((e) => withheldSentences(e.reason));
+    const exclusionsKnown = [["I found no sign that Able Carry has released a Challenge ULTRA build"]];
+    expect(isDeepStrictEqual(exclusions, exclusionsKnown), "exclusions[].reason's withheld sentences changed").toBe(
+      true,
+    );
   });
 
   it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {

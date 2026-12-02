@@ -169,6 +169,21 @@ describe("documentHtml", () => {
     expect(html).not.toContain("<script");
   });
 
+  it("links the ICO fallback before the SVG favicon, plus the Apple touch icon", () => {
+    const html = documentHtml({ title: "t", description: "d", body: "", css: "" });
+    const ico = '<link rel="icon" href="/favicon.ico" sizes="32x32">';
+    const svg = '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">';
+    expect(html).toContain(ico);
+    expect(html).toContain(svg);
+    expect(html.indexOf(ico)).toBeLessThan(html.indexOf(svg));
+    expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
+  });
+
+  it("ships an SVG favicon that needs no CSS, since the site's style-src can block a style inside it", () => {
+    const svg = readFileSync(join(import.meta.dirname, "../public/favicon.svg"), "utf8");
+    expect(svg).not.toMatch(/<style|\sstyle=|\sclass=/);
+  });
+
   it("refuses a stylesheet that would close its own style element (N7)", () => {
     for (const css of ["a{}</style><script>x()</script>", 'a::after{content:"</STYLE"}']) {
       expect(() => documentHtml({ title: "t", description: "d", body: "", css })).toThrow(/style/);

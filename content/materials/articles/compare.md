@@ -68,19 +68,13 @@ Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are 
 | ECOPAK EPLX840 | 334 | 228 |
 | ECOPAK EPLX1680 | 417 | 508 |
 
-Warp tear is shown; fill tear tells a similar story. ULTRA TX styles are left out, because Challenge lists the same tear for each TX as for its X. ULTRA 800X is printed as "250+ lb" and listed at 250 lb (1,112 N).
+Warp tear is shown; fill tear tells a similar story. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. ULTRA 800X is printed as "250+ lb" and listed at 250 lb (1,112 N).
 
 ### What it shows
 
 **For the weight, ULTRA and hyperTEC sit well above ECOPAK.** ULTRA 200X and X-Pac UX20 sT are close: 155 and 161 g/m², 459 and 533 N in the warp [^2][^11]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
 
-**Left out of the table:**
-
-- Standard X-Pac (X21, VX21, X42, VX42), because Dimension-Polyant doesn't name its tear method [^5]. Its figures run from 71 to 238 N, which would put it among ECOPAK if the methods matched. That's a big if.
-- Dyneema composites, which use a single-value slit test [^17].
-- Venom, which uses Elmendorf [^27].
-- ALPAKA's Ultradyne (65 / 80 lb), with no method given [^31].
-- Graflyte, with no figures at all.
+Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3][^4][^5][^6]. Dimension-Polyant's sheets gave no tear test method on 23 Oct 2026 [^5]. Dyneema composites use a single-value slit test [^17]. Venom uses the Elmendorf test [^27]. ALPAKA listed Ultradyne at 65 / 80 lb without a test method on 23 Oct 2026 [^31]. Graflyte had no published tear figures on that date.
 
 ## Abrasion {#abrasion}
 
@@ -152,7 +146,7 @@ Quieter than a laminate, and easier to repair than ULTRA, ULA says [^34][^44]. P
 
 ### X-Pac and ECOPAK
 
-A waterproof fabric that holds its shape, at a modest price: on 23 October 2026 Extremtextil had VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. In exchange: crinkle, stiffness, permanent creases, and a glued laminate that can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
+Both fabrics are waterproof, hold their shape and are modestly priced. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. In exchange: crinkle, stiffness, permanent creases, and a glued laminate that can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
 
 ### ULTRA
 

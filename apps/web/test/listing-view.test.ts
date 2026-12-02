@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   cardKeys,
   classRanges,
-  countWords,
   defaultBuild,
   externalHref,
   fabricGrade,
@@ -27,21 +26,10 @@ import {
   sourceCreditName,
   sourceLinkName,
   sourcePageNumbers,
-  supportLine,
-  ultraBuildCount,
+  sourceVersion,
   usedBy,
 } from "../src/listing-view.ts";
 import { CATALOGUE } from "./fixtures.ts";
-
-describe("counts in words", () => {
-  it("writes counts up to twenty in words and larger ones in figures, capitalised to open a sentence", () => {
-    expect(countWords(7)).toBe("seven");
-    expect(countWords(12, true)).toBe("Twelve");
-    expect(countWords(17, true)).toBe("Seventeen");
-    expect(countWords(21)).toBe("21");
-    expect(countWords(2.5)).toBe("2.5");
-  });
-});
 
 describe("prices", () => {
   it("shows whole prices without cents and others with two decimals", () => {
@@ -153,11 +141,9 @@ describe("support lines", () => {
     }
   });
 
-  it("joins how many reviews agree with the build note, leaving out a missing note", () => {
-    expect(supportLine({ support: "three reviews agree", buildNote: "Also from a review of the X build" })).toBe(
-      "three reviews agree · Also from a review of the X build",
-    );
-    expect(supportLine({ support: "two reviews", buildNote: null })).toBe("two reviews");
+  it("tags a source that covered another version with a dash and that version, and any other source with nothing", () => {
+    expect(sourceVersion({ version: "first EDX" })).toBe(" – first EDX");
+    expect(sourceVersion({ version: null })).toBe("");
   });
 
   it("joins names with commas and a last 'and'", () => {
@@ -174,8 +160,7 @@ describe("chart and fabric figures", () => {
     expect(classRanges([])).toEqual({});
   });
 
-  it("counts the listed builds with an ULTRA shell and names the models using a fabric, by maker", () => {
-    expect(ultraBuildCount(CATALOGUE.models)).toBe(2);
+  it("names the models using a fabric, by maker", () => {
     expect(usedBy(CATALOGUE.models, ["ULTRA 200X"])).toBe("Example Maker Example Pack 30L");
     expect(usedBy(CATALOGUE.models, ["ULTRA 200X", "ULTRA 400X"])).toBe(
       "Example Maker Example Pack 30L (ULTRA 200X, ULTRA 400X)",

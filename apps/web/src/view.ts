@@ -29,20 +29,14 @@ export function formatGramsPerLitre(value: number): string {
 const rangeOf = (values: readonly number[]): Range => [Math.min(...values), Math.max(...values)];
 
 export interface ListingStats {
-  models: number;
-  builds: number;
-  makers: number;
   weight: Range;
   capacity: Range;
 }
 
-/** Counts and ranges across the listed builds, for the hero. */
+/** Ranges across the listed builds, for the hero. It shows no counts (owner, 1 Dec 2026). */
 export function listingStats(models: readonly CatalogueModel[]): ListingStats {
   const builds = models.flatMap((model) => model.builds);
   return {
-    models: models.length,
-    builds: builds.length,
-    makers: new Set(models.map((model) => model.brand)).size,
     weight: rangeOf(builds.map((b) => b.weightGrams)),
     capacity: rangeOf(builds.map((b) => b.capacityLitres)),
   };

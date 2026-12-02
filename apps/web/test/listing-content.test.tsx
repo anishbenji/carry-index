@@ -54,15 +54,15 @@ function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pac
 const card = (root: HTMLElement, slug: string) => root.querySelector<HTMLElement>(`#bag-${slug}`);
 
 describe("the hero", () => {
-  it("has the updated date, the intro, the left-out line and jump links to each section and card", () => {
+  it("has the updated date, the subtitle in the owner's voice and jump links to each section and card", () => {
     withListing((root) => {
       const hero = root.querySelector(".hero");
       expect(text(hero?.querySelector(".kicker"))).toBe("Updated 18 Nov 2026");
-      expect(texts(hero?.querySelectorAll(".intro p") ?? [])).toEqual([
-        expect.stringMatching(/^This is my running list of EDC and travel backpacks made in UHMWPE fabrics\./),
-        "These pages put checked specs next to what reviewers and owners broadly agree on.",
-      ]);
-      expect(text(hero?.querySelector(".left-out"))).toBe("Left out: Left Out Pack. No sign of a UHMWPE build yet.");
+      expect(text(hero?.querySelector(".thin"))).toBe(
+        "My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.",
+      );
+      // The subtitle carries the intro: no second paragraph repeats the title and subtitle (voice review r4).
+      expect(hero?.querySelector(".intro")).toBeNull();
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
         ["#map", "Chart"],
@@ -78,42 +78,41 @@ describe("the hero", () => {
   });
 });
 
-describe("the intro's approach line (r19, P3)", () => {
-  const withApproach = (approach: string | null) => {
-    const section = { ...CATALOGUE.section, intro: { ...CATALOGUE.section.intro, approach } };
-    const { root, done } = mount(() => (
-      <ListingPage models={CATALOGUE.models} section={section} references={CATALOGUE.references} drawings={{}} />
-    ));
-    try {
-      return texts(root.querySelectorAll(".hero .intro p"));
-    } finally {
-      done();
-    }
-  };
-
-  it("is the exported section's approach, as written in the data", () => {
-    const paragraphs = withApproach("A synthetic approach line, edited in the section file.");
-    expect(paragraphs).toHaveLength(2);
-    expect(paragraphs[1]).toBe("A synthetic approach line, edited in the section file.");
+describe("the hero states what is listed, never how it was chosen (site audit 0.16)", () => {
+  it("shows no left-out bags, which the export no longer carries", () => {
+    expect(CATALOGUE.section).not.toHaveProperty("leftOut");
+    withListing((root) => {
+      expect(root.querySelector(".left-out")).toBeNull();
+      expect(root.textContent).not.toMatch(/Left out/i);
+      expect(root.textContent).not.toContain("Left Out Pack");
+    });
   });
 
-  it.each([
-    ["null", null],
-    ["empty", ""],
-  ])("is left out when the approach is %s", (_name, approach) => {
-    const paragraphs = withApproach(approach);
-    expect(paragraphs).toHaveLength(1);
-    expect(paragraphs[0]).toMatch(/^This is my running list of EDC and travel backpacks/);
+  it("has no scope box with the selection tests", () => {
+    withListing((root) => {
+      expect(root.querySelector(".pscope, #scopeH")).toBeNull();
+      expect(root.textContent).not.toContain("What’s on this page");
+      expect(root.textContent).not.toMatch(/A fabric is out if/);
+    });
+  });
+
+  it("shows neither an approach line, which the export no longer carries, nor the method sentences in the hero", () => {
+    expect(CATALOGUE.section.intro).not.toHaveProperty("approach");
+    withListing((root) => {
+      const hero = root.querySelector(".hero")?.textContent ?? "";
+      expect(hero).not.toMatch(/checked specs next to what reviewers/i);
+      expect(hero).not.toMatch(/As I get to review/);
+      expect(hero).not.toMatch(/Specs and prices come from/);
+    });
   });
 });
 
 describe("the fabric section", () => {
-  it("counts the ULTRA builds, links the fabric notes and says which models use each fabric", () => {
+  it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain(
-        "waterproof PET film. Two ULTRA builds appear here. ALUULA Graflyte is the newcomer",
-      );
+      expect(text(lede)).toContain("waterproof PET film. ALUULA Graflyte is the newcomer");
+      expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
       expect(text(lede?.querySelector("a"))).toBe("fabric notes");
       expect(
@@ -199,10 +198,9 @@ describe("a multi-build card", () => {
     });
   });
 
-  it("follows with the sourcing sentence, For, Against and good-to-know lines with support and sources, and Maker says", () => {
+  it("follows with For, Against and good-to-know lines with their sources, and Maker says", () => {
     withListing((root) => {
       const c = card(root, "example-pack-30l");
-      expect(text(c?.querySelector(".sourcing"))).toBe("Based on two synthetic reviews and the maker's own pages.");
       expect(texts(c?.querySelectorAll(".pc h4, .maker-says h4") ?? [])).toEqual([
         "For",
         "Against",
@@ -210,15 +208,13 @@ describe("a multi-build card", () => {
         "Maker says",
       ]);
       expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([
-        "Carries well when full.two reviews agree · Also from a review of the Heavy build · Example Reviews, Sample Video (YouTube)",
-        "Opens wide.one review · Example Forum",
+        "Carries well when full.Example Reviews, Sample Video (YouTube) – Heavy version",
+        "Opens wide.Example Forum",
       ]);
       expect(texts(c?.querySelectorAll(".pc.against li") ?? [])).toEqual([
-        "The side pocket is shallow.two reviews · Example Reviews",
+        "The side pocket is shallow.Example Reviews",
       ]);
-      expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual([
-        "Sold in two colours.one review · Sample Video (YouTube)",
-      ]);
+      expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual(["Sold in two colours.Sample Video (YouTube)"]);
       expect(texts(c?.querySelectorAll(".maker-says li") ?? [])).toEqual([
         "A frame sheet that comes out.Example Maker",
       ]);
@@ -227,6 +223,36 @@ describe("a multi-build card", () => {
         "Sample Video (YouTube) on the Example Pack 30L",
         "Example Forum on the Example Pack 30L",
       ]);
+    });
+  });
+
+  it("states the sources, never the research: no sourcing sentence, no count and no build note (site audit 0.16)", () => {
+    const [first] = CATALOGUE.models;
+    expect(first).not.toHaveProperty("sourcing");
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      expect(c?.querySelector(".sourcing")).toBeNull();
+      expect(c?.textContent).not.toMatch(/Based on two synthetic reviews/);
+      expect(c?.textContent).not.toContain("Also from a review of the Heavy build");
+      expect(texts(c?.querySelectorAll(".pc .sup") ?? [])).toEqual([
+        "Example Reviews, Sample Video (YouTube) – Heavy version",
+        "Example Forum",
+        "Example Reviews",
+        "Sample Video (YouTube)",
+      ]);
+      expect(c?.textContent).not.toMatch(/\b(?:one|two|three|four) (?:reviews?|reviewers)\b/);
+    });
+  });
+
+  it("names another version after the source that covered it only, never a blanket '(other versions)' (voice review)", () => {
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      expect(c?.textContent).not.toContain("other versions");
+      const line = c?.querySelector(".pc.for li .sup");
+      // The version follows its own source's link, outside it; the other source has none.
+      expect(texts(line?.querySelectorAll("a") ?? [])).toEqual(["Example Reviews", "Sample Video (YouTube)"]);
+      expect(line?.lastChild?.textContent).toBe(" – Heavy version");
+      expect(line?.textContent?.indexOf("Example Reviews –")).toBe(-1);
     });
   });
 

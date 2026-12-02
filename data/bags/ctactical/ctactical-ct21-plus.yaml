@@ -326,6 +326,7 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
     about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
   - source: ctactical-ct21-plus-ultra200x
     about: same build (CT21 Plus - ULTRA200X); one owner review on Ctactical's own page, collected by store invitation
@@ -357,8 +358,10 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
     about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
   - source: pk-shiu-video-ctactical-ct21-plus-quick-look
+    version: waxed canvas version
     about: 2026 CT21 Plus in waxed canvas, not an Ultra build; a five-minute walkthrough; no sample statement
   evidence:
     status: supported
@@ -388,8 +391,10 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
     about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
   - source: pk-shiu-video-ctactical-ct21-plus-quick-look
+    version: waxed canvas version
     about: 2026 CT21 Plus in waxed canvas, not an Ultra build; a five-minute walkthrough; no sample statement
   evidence:
     status: supported
@@ -419,8 +424,10 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
     about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
   - source: pk-shiu-video-ctactical-ct21-plus-quick-look
+    version: waxed canvas version
     about: 2026 CT21 Plus in waxed canvas, not an Ultra build; a five-minute walkthrough; no sample statement
   evidence:
     status: supported
@@ -450,8 +457,10 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
     about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
   - source: pk-shiu-video-ctactical-ct21-plus-quick-look
+    version: waxed canvas version
     about: 2026 CT21 Plus in waxed canvas, not an Ultra build; a five-minute walkthrough; no sample statement
   evidence:
     status: supported
@@ -480,6 +489,7 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
     about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
   evidence:
     status: supported

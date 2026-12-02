@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
+import { isPlainIco, isPlainPng } from "./icons.ts";
 import { hasUnknownNamedReference } from "./named-refs.ts";
 import type { Rule } from "./problems.ts";
 import { redirectsValid } from "./redirects.ts";
@@ -88,6 +89,28 @@ function isReviewedFont(bytes: Uint8Array): boolean {
 }
 
 /**
+ * SHA-256 of the two reviewed raster icons, `apps/web/public/favicon.ico` and `apps/web/public/apple-touch-icon.png`.
+ * A PNG's pixel data is zlib-compressed, so the canary and email scans cannot read it; the gate checks the image
+ * structure (`icons.ts`) and accepts only these exact bytes, so changing either icon needs this line updated, which
+ * never auto-merges.
+ */
+export const REVIEWED_FAVICON_ICO_SHA256 = "8caea8b4c98a53006c7e9ae8caff2f9108f0e9439a191120ec6fc4684c588a1b";
+export const REVIEWED_APPLE_TOUCH_ICON_SHA256 = "860260ca74a6ea49dd336cd43e034a58931ab7210f63cdbb98d5349d15af784f";
+
+function isReviewedFaviconIco(bytes: Uint8Array): boolean {
+  return (
+    isPlainIco(bytes, [16, 32]) && createHash("sha256").update(bytes).digest("hex") === REVIEWED_FAVICON_ICO_SHA256
+  );
+}
+
+function isReviewedAppleTouchIcon(bytes: Uint8Array): boolean {
+  return (
+    isPlainPng(bytes, { width: 180, height: 180, alpha: false }) &&
+    createHash("sha256").update(bytes).digest("hex") === REVIEWED_APPLE_TOUCH_ICON_SHA256
+  );
+}
+
+/**
  * Whether valid JSON `text` names a member twice in one object, at any depth. `JSON.parse` keeps the last, so an
  * earlier member would ship unvalidated in the original bytes (sol security r3, S5-1). Keys compare decoded, so
  * `"slug"` and `"\u0073lug"` are the same key.
@@ -152,6 +175,10 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
   },
   { kind: "fixed file", path: /^_headers$/, accepts: isUtf8 },
   { kind: "favicon", path: /^favicon\.svg$/, accepts: isDrawing },
+  // The raster icons, binary: checked structurally (icons.ts) and pinned to the reviewed files' exact bytes. An ICO
+  // with a 16 px and a 32 px PNG frame for /favicon.ico; a 180 px opaque PNG for iOS home screens.
+  { kind: "favicon", path: /^favicon\.ico$/, accepts: isReviewedFaviconIco },
+  { kind: "touch icon", path: /^apple-touch-icon\.png$/, accepts: isReviewedAppleTouchIcon },
   {
     kind: "redirects",
     path: /^_redirects$/,

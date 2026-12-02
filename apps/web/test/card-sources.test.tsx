@@ -15,11 +15,10 @@ const SHOP_B = page("Example Shop", "shop.example.com/b");
 const REVIEW = page("Example Reviews", "reviews.example.com/a");
 
 const base = CATALOGUE.models[0] as PublicModel;
-const claim = (sources: SourceRef[]) => ({
+const claim = (sources: SourceRef[], versions: Record<string, string> = {}) => ({
   text: "A synthetic line.",
-  support: "two reviews",
   buildNote: null,
-  sources,
+  sources: sources.map((s) => ({ ...s, version: versions[s.url] ?? null })),
 });
 const MODEL: PublicModel = {
   ...base,
@@ -46,9 +45,7 @@ const links = (list: Element | undefined) => [...(list?.querySelectorAll("a") ??
 describe("a card's source list", () => {
   it("groups a publisher's pages under its name, with numbered links, and keeps every page", () => {
     withCard(([first]) => {
-      expect(first?.textContent).toBe(
-        "two reviews · Example Maker (2 pages) 1 2, Example Reviews, Example Shop (2 pages) 4 5",
-      );
+      expect(first?.textContent).toBe("Example Maker (2 pages) 1 2, Example Reviews, Example Shop (2 pages) 4 5");
       expect(links(first).map((a) => a.getAttribute("href"))).toEqual(
         [ONE, TWO, REVIEW, SHOP_A, SHOP_B].map((s) => s.url),
       );

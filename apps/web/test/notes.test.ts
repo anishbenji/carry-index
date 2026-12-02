@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   articleFromMarkdown,
+  CONTENT_SIGNALS_PREAMBLE,
   checkLinks,
   contentPages,
   crawlerFiles,
@@ -69,6 +70,40 @@ describe("noteFromMarkdown", () => {
     ]);
     expect(note.credit[0]).toEqual({ kind: "text", text: "Topic outline started from a synthetic series (" });
     expect(note.written).toBe("1 Jan 2000");
+  });
+
+  it("marks only explicitly quoted outbound titles in the numbered sources list, leaving ordinary links unmarked", () => {
+    const withSources = NOTE.replace(
+      /1\. \[Source one[^\n]*\n2\. [^\n]*/,
+      [
+        "1. [Ordinary commentary link](https://maker.example.com/1)",
+        '2. ["I found no lighter bag"](https://reviews.example.com/2)',
+        '3. Example Reviews — *["I found no lighter bag"](https://reviews.example.com/3)*',
+        "4. “*[I found no lighter bag](https://reviews.example.com/4)*”",
+        "5. **[“I found no lighter bag”](https://reviews.example.com/5)**",
+        '6. [When I checked — "Quoted part"](https://maker.example.com/6)',
+        '7. ["I found no"](/about)',
+      ].join("\n"),
+    );
+    const note = noteFromMarkdown("/fabrics/example", withSources);
+    const linkCited = (item: (typeof note.sources)[number] | undefined): boolean[] => {
+      const out: boolean[] = [];
+      const walk = (nodes: (typeof note.sources)[number] | undefined) => {
+        for (const n of nodes ?? []) {
+          if (n.kind === "link") out.push(n.cite === true);
+          else if ("content" in n) walk(n.content);
+        }
+      };
+      walk(item);
+      return out;
+    };
+    expect(linkCited(note.sources[0])).toEqual([false]);
+    expect(linkCited(note.sources[1])).toEqual([true]);
+    expect(linkCited(note.sources[2])).toEqual([true]);
+    expect(linkCited(note.sources[3])).toEqual([true]);
+    expect(linkCited(note.sources[4])).toEqual([true]);
+    expect(linkCited(note.sources[5])).toEqual([false]);
+    expect(linkCited(note.sources[6])).toEqual([false]);
   });
 
   it("refuses a note with no credit, no written date or no numbered sources", () => {
@@ -597,7 +632,19 @@ describe("crawlerFiles", () => {
         "",
       ].join("\n"),
     );
-    expect(files.get("robots.txt")).toBe("User-agent: *\nAllow: /\n\nSitemap: https://carryjournal.com/sitemap.xml\n");
+    expect(files.get("robots.txt")).toBe(
+      `${CONTENT_SIGNALS_PREAMBLE}# These signals do not limit any licence this site grants: Carry Journal's own catalogue compilation and contributions are CC BY 4.0 (excluding third-party material, drawings and written content; see LICENSE-NOTICE.md in the source repository and https://creativecommons.org/licenses/by/4.0/).\n\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n\nSitemap: https://carryjournal.com/sitemap.xml\n`,
+    );
+    expect(files.get("robots.txt")).not.toMatch(/disallow/i);
+  });
+
+  it("opens robots.txt with the Content Signals preamble, every line a comment, reserving rights under the EU directive", () => {
+    const lines = CONTENT_SIGNALS_PREAMBLE.trimEnd().split("\n");
+    expect(lines[0]).toBe("# As a condition of accessing this website, you agree to");
+    for (const line of lines) expect(line === "" || line.startsWith("# ")).toBe(true);
+    expect(CONTENT_SIGNALS_PREAMBLE).toContain(
+      "# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS\n# RESERVATIONS OF RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN\n# UNION DIRECTIVE 2019/790",
+    );
   });
 
   it("adds lastmod to exactly the pages given a date", () => {

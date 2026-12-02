@@ -1,0 +1,95 @@
+import { render } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import { findProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { articleFromMarkdown, noteFromMarkdown } from "../build/notes.ts";
+import { InlineContent } from "../src/MarkdownView.tsx";
+import { parseInline } from "../src/markdown.ts";
+import { ContentPageView } from "../src/notes.tsx";
+
+function renderHtml(view: () => unknown): string {
+  const root = document.createElement("div");
+  const dispose = render(() => view() as never, root);
+  try {
+    return `<!doctype html><html lang="en"><title>Example</title><body>${root.innerHTML}</body></html>`;
+  } finally {
+    dispose();
+  }
+}
+
+const SHEET = { id: "ultra", path: "/fabrics/ultra", label: "ULTRA" };
+const ARTICLE = [
+  "# Example",
+  "",
+  "A synthetic subtitle",
+  "",
+  "The lede [^1].",
+  "",
+  "## Details {#details}",
+  "",
+  "Clean copy [^1].",
+  "",
+].join("\n");
+
+function noteWithSources(items: readonly string[]): string {
+  return [
+    "# Research notes: Example",
+    "",
+    "Page: `design/materials/v1/example.html` · written 23 Oct 2026 · sources opened 23 Oct 2026.",
+    "",
+    "Topic outline started from a synthetic series ([One](https://example.com/one)).",
+    "",
+    "## Sources",
+    "",
+    ...items.map((item, i) => `${i + 1}. ${item}`),
+    "",
+  ].join("\n");
+}
+
+describe("data-cite scope and emphasis (security-sol P2 + gate P2)", () => {
+  it("preserves cite through em and strong in InlineContent for outbound links", () => {
+    const html = renderHtml(() => (
+      <p>
+        <InlineContent
+          content={parseInline(
+            "*[I found no lighter bag](https://reviews.example.com/a)* and **[When I checked the zip](https://reviews.example.com/b)**",
+          )}
+          cite
+        />
+      </p>
+    ));
+    expect(html).toContain('<em><a href="https://reviews.example.com/a" data-cite="">I found no lighter bag</a></em>');
+    expect(html).toContain(
+      '<strong><a href="https://reviews.example.com/b" data-cite="">When I checked the zip</a></strong>',
+    );
+    expect(findProcessVoice(html)).toEqual([]);
+  });
+
+  it("exempts an italicized or bolded quoted title in a numbered Sources list from copy-voice", () => {
+    const note = noteFromMarkdown(
+      SHEET.path,
+      noteWithSources([
+        'Example Reviews — *["I found no lighter bag"](https://reviews.example.com/a)*',
+        "Example Reviews — “*[I found no lighter bag](https://reviews.example.com/b)*”",
+        'Example Reviews — **"[I found no lighter bag](https://reviews.example.com/c)"**',
+      ]),
+    );
+    const article = articleFromMarkdown(SHEET, ARTICLE, note);
+    const html = renderHtml(() => <ContentPageView page={{ kind: "article", article, sheets: [SHEET] }} />);
+    expect(html).toContain('data-cite=""');
+    expect(findProcessVoice(html)).toEqual([]);
+  });
+
+  it("scans an ordinary unquoted commentary link in a numbered Sources list with copy-voice", () => {
+    const note = noteFromMarkdown(
+      SHEET.path,
+      noteWithSources([
+        "[When I checked the care page](https://maker.example.com/care)",
+        '[Example Reviews — "Quoted" when I checked](https://reviews.example.com/d)',
+      ]),
+    );
+    const article = articleFromMarkdown(SHEET, ARTICLE, note);
+    const html = renderHtml(() => <ContentPageView page={{ kind: "article", article, sheets: [SHEET] }} />);
+    expect(html).not.toContain("data-cite");
+    expect(findProcessVoice(html).map((f) => f.phrase)).toEqual(["When I checked", "when I checked"]);
+  });
+});
