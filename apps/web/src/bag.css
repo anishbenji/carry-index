@@ -189,8 +189,9 @@ main > section,
 .builds-sec tr:last-child > * {
   border-bottom: 0;
 }
-/* Row headers in a table body: only the bag pages' versions table (here) and the listing's comparison table have them,
-   scoped to their wrappers so the build's guard sees it if another page ever uses it. */
+/* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
+   `th[scope="rowgroup"]` stays bold), whereas the bag pages' versions table (here) and the listing's comparison table
+   (in `listing.css`) set explicit `font-weight: 700`, scoped to their wrappers so the build's guard sees them. */
 .builds-sec tbody th {
   font-weight: 700;
 }

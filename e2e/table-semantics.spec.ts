@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { gotoReady } from "./ready.ts";
 
 /**
  * Table semantics and screen-reader checks from the 30 Nov site audit (A-4 to A-12, A-15 to A-18), on the built site
@@ -57,7 +58,7 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
     await held;
     await route.continue();
   });
-  await page.goto(LISTING, { waitUntil: "load" });
+  await gotoReady(page, LISTING);
   const island = page.waitForRequest(/\/assets\/listing-[^/]*\.js$/);
   await page.locator("#table").getByRole("button", { name: "Model", exact: true }).click();
   await island;
@@ -75,7 +76,8 @@ test("a blocked controls script leaves the headers as plain text, not dead butto
     await route.abort();
   });
   await page.goto(LISTING, { waitUntil: "load" });
-  expect(blocked).toBeGreaterThan(0);
+  // The boot snippet requests the controls module after the page has loaded and painted (ADR-0051); wait for it.
+  await expect.poll(() => blocked).toBeGreaterThan(0);
   // The boot snippet ran, so scripts are on; only the controls script is missing.
   await expect(page.locator("html")).toHaveAttribute("data-js", "1");
   await expect(page.locator("#table th button:visible")).toHaveCount(0);
@@ -85,7 +87,7 @@ test("a blocked controls script leaves the headers as plain text, not dead butto
 });
 
 test("loading the island says nothing; choosing a sort does", async ({ page }) => {
-  await page.goto(LISTING, { waitUntil: "load" });
+  await gotoReady(page, LISTING);
   const sort = page.locator("[data-sort-select]");
   await sort.focus();
   await expect(page.locator(READY).first()).toBeAttached();
@@ -116,7 +118,7 @@ test("the comparison table is a region named by its caption, with one short row 
 });
 
 test("each fabric comparison table is named by its caption, with row headers and group headers", async ({ page }) => {
-  await page.goto(COMPARE);
+  await gotoReady(page, COMPARE);
   const captions = await page.locator("table > caption").allTextContents();
   expect(captions.map((c) => c.trim())).toEqual([
     "Weight",
@@ -137,7 +139,9 @@ test("each fabric comparison table is named by its caption, with row headers and
 
 test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
   for (const path of [LISTING, COMPARE]) {
-    await page.goto(path, { waitUntil: "load" });
+    await gotoReady(page, path);
+    // `.table-scroll` uses `content-visibility: auto`: bring it into view so its laid-out size is checked.
+    if (path === LISTING) await page.locator(".table-scroll").scrollIntoViewIfNeeded();
     // The controls script checks each box once it runs, and again on a resize.
     await expect
       .poll(() =>
@@ -159,7 +163,7 @@ test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
 test("a card's build switch says the chosen build's price and weight, and its heading carries the maker", async ({
   page,
 }) => {
-  await page.goto(LISTING, { waitUntil: "load" });
+  await gotoReady(page, LISTING);
   const card = page.locator("ol.cards > li:has(.bsw)").first();
   const radio = card.locator(".bsw input").nth(1);
   const name = ((await card.locator(".bsw label").nth(1).textContent()) ?? "").trim();

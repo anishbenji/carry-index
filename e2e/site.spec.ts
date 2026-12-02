@@ -197,10 +197,10 @@ test("a page opened hidden requests the controls module before it is shown", asy
   await controls;
   expect(await page.evaluate(() => document.hidden)).toBe(true);
   await page.evaluate(() => (window as unknown as { cjShow: () => void }).cjShow());
-  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
+  await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   // The controls are already there, so using them costs the one request for the listing island.
   await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 });
 
 test("a bag page lists its builds and links back to the listing", async ({ page }) => {
@@ -550,7 +550,7 @@ test("on a phone the weight column shows beside the model column, and the header
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto(LISTING);
+  await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table.scrollIntoViewIfNeeded();
   /** The header cells' edges, against the scroll box's, and whether each is what is painted at its own middle. */
@@ -607,6 +607,7 @@ test("on a phone the weight column shows beside the model column, and the header
   await table.evaluate((box) => {
     box.scrollTop = 0;
   });
+  await expect(table).toHaveAttribute("tabindex", "0");
   await table.focus();
   await page.keyboard.press("Tab");
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
@@ -658,9 +659,11 @@ test("on a phone the maker column keeps the maker alone, and a wider screen show
 
 test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto(LISTING);
+  await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
+  // Wait for ResizeObserver to restore tabindex once content-visibility: auto lays out the table on screen.
+  await expect(table).toHaveAttribute("tabindex", "0");
   // Focus and tab into the table so the listing island mounts before checking keyboard focus scrolling.
   await table.focus();
   await page.keyboard.press("Tab");
