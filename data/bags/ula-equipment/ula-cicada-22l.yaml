@@ -498,7 +498,7 @@ features:
 claims:
 - id: cicada-pro-2
   kind: pro
-  text: 'Self-stands very well: one owner says better than any bag they have used.'
+  text: Stands up well on its own; one owner says better than any other bag they have used.
   voice: owners
   support: one owner review
   scope: design
@@ -515,7 +515,7 @@ claims:
   - source: ula-equipment-p-536810
     about: pre-launch Cicada, standard version (before the EWP existed); maker statement that it stands on its own
   replaces: cicada-pro-2
-  wording_note: Anish asked for "general consensus is that it self stands very well". The sources on file are one owner review and ULA's own launch Q&A; Pack Hacker and The Brooks Review do not mention it. So the line says one owner, and ULA's statement is a "Maker says" line. He agreed to both.
+  wording_note: 'Anish asked for "general consensus is that it self stands very well". The sources on file are one owner review and ULA''s own launch Q&A; Pack Hacker and The Brooks Review do not mention it. So the line says one owner, and ULA''s statement is a "Maker says" line. He agreed to both. 2 Dec 2026, F-6 copy review: reworded from ''Self-stands very well: one owner says better than any bag they have used.''.'
 - id: cicada-pro-4
   kind: pro
   text: The EWP's water bottle pockets sit flush with the sides and disappear when empty.
@@ -540,7 +540,7 @@ claims:
   wording_note: 'Anish''s wording, with "the sides" for "the body". The owner review says the pockets are nearly invisible when empty. "Flush" was checked by Claude on 13 Nov 2026 against ULA''s front and left-side photos of the ULTRA Cicada EWP, opened in the browser: the mesh pockets lie flat against the side panels and do not break the bag''s outline.'
 - id: cicada-note-1
   kind: note
-  text: A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.
+  text: A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell does not.
   voice: owners
   support: two owner reviews
   scope: design
@@ -561,7 +561,7 @@ claims:
   - source: pack-hacker-cicada
     about: standard Cicada; tested only a 15-inch laptop, which fit
   replaces: cicada-con-1
-  wording_note: 'Anish: neither a pro nor a con, since few bags take laptops much bigger than a 16-inch MacBook Pro. Filed as a "Good to know" note beside the laptop sleeve spec (15.5 x 10 in, 10 in opening, by ULA''s page).'
+  wording_note: 'Anish: neither a pro nor a con, since few bags take laptops much bigger than a 16-inch MacBook Pro. Filed as a "Good to know" note beside the laptop sleeve spec (15.5 x 10 in, 10 in opening, by ULA''s page). 2 Dec 2026, F-6 copy review: reworded from ''A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.''.'
   about: laptop
 - id: cicada-pro-7
   kind: pro
