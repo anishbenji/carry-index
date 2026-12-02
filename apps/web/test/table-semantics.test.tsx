@@ -9,7 +9,7 @@ import { Markdown } from "../src/MarkdownView.tsx";
 import type { Block } from "../src/markdown.ts";
 import { parseMarkdown } from "../src/markdown.ts";
 import { BagPage, ListingPage } from "../src/pages.tsx";
-import { initControls } from "../src/scripts/controls-dom.ts";
+import { applyUnits, initControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -166,15 +166,15 @@ describe("the bag page's builds table (A-6, A-16)", () => {
 });
 
 describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
-  it("puts the maker and class inside the card's heading, after the name", () => {
+  it("puts the maker and class inside the card's heading, before the name", () => {
     const { root } = listing();
     const heads = [...root.querySelectorAll("ol.cards > li .card-head")];
     for (const head of heads) {
       expect([...head.querySelectorAll(".brand")].map((brand) => brand.parentElement?.tagName)).toEqual(["H3"]);
     }
     expect(heads.map((head) => text(head.querySelector("h3")))).toEqual([
-      "Example Pack 30L Example Maker · Ultralight",
-      "Test Bag 20L Second Maker · Structured",
+      "Example Maker · Ultralight Example Pack 30L",
+      "Second Maker · Structured Test Bag 20L",
     ]);
     expect(heads.map((head) => text(head.querySelector("h3 a")))).toEqual(["Example Pack 30L", "Test Bag 20L"]);
   });
@@ -223,6 +223,8 @@ describe("the build switch's status line (A-8)", () => {
     expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe(
       "Example Pack 30L Heavy weighs 1 234 g.",
     );
+    applyUnits(doc, "imperial");
+    expect(root.querySelector("#bag-example-pack-30l [data-bsw-status]")?.textContent).toBe("");
   });
 
   it("includes 'unverified' when weight or price carries .unv in the active pane", () => {

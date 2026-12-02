@@ -70,6 +70,8 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
     const next = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
     if (el.textContent !== next) el.textContent = next;
   }
+  // A build status names a weight in the old units, so it goes quiet until the next switch.
+  for (const status of doc.querySelectorAll("[data-bsw-status]")) status.textContent = "";
 }
 
 /**

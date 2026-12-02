@@ -566,15 +566,14 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
     <li class="card" id={`bag-${model.slug}`} {...cardAttributes(model)}>
       <div class="card-head">
         <div>
-          {/* The maker and class are in the heading, after the name, so heading navigation hears them; CSS shows them
-              above it. */}
+          {/* The maker and class open the heading, above the name, so heading navigation hears them in visual order. */}
           <h3>
-            <a class="card-link" href={bagPath(model.slug)}>
-              {multi ? model.name : first.name}
-            </a>{" "}
             <span class="brand">
               {model.brand} · {CLASS_NAMES[model.buildClass]}
-            </span>
+            </span>{" "}
+            <a class="card-link" href={bagPath(model.slug)}>
+              {multi ? model.name : first.name}
+            </a>
           </h3>
         </div>
         <For each={builds}>
