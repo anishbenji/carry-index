@@ -940,8 +940,7 @@ test("the fabric notes row opens with the current page in view, clear of the fad
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of ["/fabrics/dcf", "/fabrics/compare", "/glossary"]) {
-    await page.goto(path);
-    await expect(page.locator("[data-theme-cycle]")).toBeVisible();
+    await gotoReady(page, path);
     const seen = await page.locator(".sheet-nav").evaluate((row) => {
       const current = row.querySelector("[aria-current]")?.getBoundingClientRect();
       const box = row.getBoundingClientRect();
@@ -970,7 +969,7 @@ for (const { name, links: selector, paths, fade } of [
   test(`Shift+Tab back through ${name} never hides the focused link (WCAG 2.4.11)`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const path of paths) {
-      await page.goto(path);
+      await gotoReady(page, path);
       const links = page.locator(selector);
       const count = await links.count();
       expect(count, path).toBeGreaterThan(1);
