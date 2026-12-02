@@ -5,12 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { usesUnits } from "../build/site.ts";
 import { staticSite } from "../build/static-site.ts";
 import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
+import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { formatDate } from "../src/listing-view.ts";
@@ -331,6 +333,79 @@ describe("staticSite", () => {
     expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
+    }
+  }, 30_000);
+
+  it("draws every built chart with round reference values (site audit 0.18, F-3)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const pages = [...sources].filter(([file]) => file.endsWith(".html"));
+    expect(pages.length).toBeGreaterThan(5);
+    // Counts and booleans with fixed messages only, as above: a failure prints no page text. Run
+    // `chartReferenceLabelFindings` from packages/checks over the built page locally to see which label failed.
+    const failing = pages.filter(([, html]) => chartReferenceLabelFindings(html).length > 0).length;
+    expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
+    // Not vacuous: the listing's chart is scanned, its pound ticks include a half pound written with the raw narrow
+    // space (the allowed decimal), and the same tick moved off the half pound is caught.
+    const listing = sources.get("uhmwpe-backpacks.html") ?? "";
+    const halfPound = /(<text class="tick u-i"[^>]*>)\d+\.5\u202flb(<\/text>)/.exec(listing);
+    expect(halfPound !== null, "the listing chart has a half-pound tick").toBe(true);
+    const off = listing.replace(halfPound?.[0] ?? "", `${halfPound?.[1]}1.3\u202flb${halfPound?.[2]}`);
+    expect(chartReferenceLabelFindings(off).length, "a tick off the half pound is caught").toBe(1);
+  }, 30_000);
+
+  it("gives each chart line slot the angles of the chart the listing page draws", async () => {
+    const { sources, generate } = await started();
+    const listingSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-listing-AbCdEfGh.css",
+      source: "p{margin:0}",
+      names: ["styles-listing.css"],
+    };
+    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    const html = sources.get("uhmwpe-backpacks.html") ?? "";
+    const svgStart = html.indexOf('class="chart"');
+    expect(svgStart).toBeGreaterThan(-1);
+    const svg = html.slice(svgStart, html.indexOf("</svg>", svgStart));
+    // The scale as the page draws it, read from its own tick labels: the first and last ticks sit on the plot's edges.
+    const attr = (attributes: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
+    const ticks = (kind: string, unit: string, coordinate: "x" | "y", offset: number) =>
+      [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
+        .filter(([, attributes = ""]) => attr(attributes, "class") === kind)
+        .flatMap(([, attributes = "", label = ""]) => {
+          const value = new RegExp(`^([\\d\u202f]+)\u202f${unit}$`).exec(label)?.[1];
+          return value === undefined
+            ? []
+            : [{ value: Number(value.replaceAll("\u202f", "")), at: Number(attr(attributes, coordinate)) - offset }];
+        });
+    const scale = (list: { value: number; at: number }[]) => {
+      expect(list.length).toBeGreaterThanOrEqual(2);
+      const [first, last] = [list[0], list[list.length - 1]] as [
+        { value: number; at: number },
+        { value: number; at: number },
+      ];
+      return Math.abs((last.at - first.at) / (last.value - first.value));
+    };
+    const pxPerLitre = scale(ticks("tick", "L", "x", 0));
+    // A weight tick's text sits 4 units below its gridline.
+    const pxPerGram = scale(ticks("tick u-m", "g", "y", 4));
+    const angle = (gramsPerLitre: number) => (-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI;
+    const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+    const slots = svg.split('<g class="r').slice(1);
+    expect(slots.length).toBeGreaterThanOrEqual(5);
+    for (const part of slots) {
+      const [, metric = "", index = ""] = /^(\d+) s(\d+)/.exec(part) ?? [];
+      const litresPerPound =
+        /class="ray-l u-i"[^>]*>(\d+)\u202fL\/lb</.exec(part)?.[1] ??
+        IMPERIAL_RATES[Number(index)] ??
+        IMPERIAL_RATES[IMPERIAL_RATES.length - 1];
+      const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--a-i:(-[\\d.]+)deg\\}`).exec(style);
+      expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
+      expect(Math.abs(Number(rule?.[1]) - angle(Number(metric))), `slot ${index} metric angle`).toBeLessThan(0.01);
+      expect(
+        Math.abs(Number(rule?.[2]) - angle(GRAMS_PER_POUND / Number(litresPerPound))),
+        `slot ${index} imperial angle`,
+      ).toBeLessThan(0.01);
     }
   }, 30_000);
 

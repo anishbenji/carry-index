@@ -13,8 +13,8 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * density lines) is a round number in the unit shown. A value is never converted from the other unit and printed with
  * its decimals. Each unit gets its own round set. Metric: multiples of 5 g/L. Imperial: whole numbers of L/lb, spaced
  * so the lines sit about as evenly as the metric ones. The pound ticks already follow this: every 0.5 lb, placed at
- * its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; no
- * build or CI step runs it yet: it joins the built-page checker when that lands.)
+ * its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
+ * runs it over every page the web app builds, in `test/static-site.test.ts`. It is not part of the deploy gate.)
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
  * ladder widens as the values grow. Lines are slots, as in v29: slot i is the i-th line in whichever unit is showing,
