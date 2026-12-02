@@ -16,7 +16,7 @@ when that release's production deploy step finished. A release that changes noth
 
 ## [2026.12.02.4] - 2026-12-02
 
-Deployed 00:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46780087420/attempts/1)).
+Deployed 06:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46780087420/attempts/1)).
 
 ### Added
 
