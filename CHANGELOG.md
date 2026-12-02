@@ -7,7 +7,23 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.02.8] - 2026-12-02
+
+### Added
+
+- A security contact page at
+  [`/.well-known/security.txt`](https://carryjournal.com/.well-known/security.txt), in the standard format security
+  researchers look for: it says how to report a problem privately (through GitHub, or by email to
+  hello@carryjournal.com) and links the site's security policy.
+
+### Security
+
+- Tightened the browser's script protections: pages now tell the browser to refuse any code that turns plain text
+  into page markup or a script (Trusted Types), and to let a page send requests only to the site itself.
+
 ## [2026.12.02.7] - 2026-12-02
+
+Deployed 07:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46790707029/attempts/1)).
 
 ### Changed
 
@@ -309,7 +325,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...main
+[2026.12.02.8]: https://github.com/anishbenji/carry-index/compare/05513dc...main
+[2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...05513dc
 [2026.12.02.6]: https://github.com/anishbenji/carry-index/compare/da1ab13...f104fb6
 [2026.12.02.5]: https://github.com/anishbenji/carry-index/compare/dce5eb7...da1ab13
 [2026.12.02.4]: https://github.com/anishbenji/carry-index/compare/294cb9d...dce5eb7
