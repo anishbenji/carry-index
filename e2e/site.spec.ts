@@ -20,6 +20,9 @@ async function bagPaths(page: Page): Promise<string[]> {
   return [...new Set(hrefs)];
 }
 
+/** A bag page with several builds, so a Builds table (a one-build page has none). */
+const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
+
 /** The controls module's path: hashed, same origin. */
 const CONTROLS = expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
 
@@ -193,12 +196,28 @@ test("a page opened hidden requests the controls module before it is shown", asy
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 });
 
-test("a bag page lists its builds and links back to the listing", async ({ page }) => {
-  const [first] = await bagPaths(page);
-  await page.goto(first ?? "/");
+test("a bag page with several builds tables them, each by its fabric style, and links back to the listing", async ({
+  page,
+}) => {
+  await page.goto(MULTI_BUILD_BAG);
   await expect(page.locator("h1")).toHaveCount(1);
-  expect(await page.locator("tbody tr").count()).toBeGreaterThan(0);
-  await expect(page.locator("thead th")).toHaveText(["Build", "Weight", "Capacity", "Fabric"]);
+  await expect(page.locator(".hero .lede")).toContainText("3 builds");
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+  await expect(page.locator("thead th")).toHaveText(["Build", "Weight", "Volume", "Fabric"]);
+  // Each row names the build's own style, as the listing does, never only "UHMWPE".
+  for (const cell of await page.locator("tbody td:last-child").allTextContents()) expect(cell).toMatch(/^ULTRA /);
+  await page.getByRole("link", { name: "All backpacks" }).click();
+  await expect(page).toHaveURL(LISTING);
+});
+
+test("a one-build bag page has no Builds table: the summary line and spec sheet carry its figures", async ({
+  page,
+}) => {
+  await page.goto("/bags/matador-edx");
+  await expect(page.locator(".hero .lede")).toContainText("1 build");
+  await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
+  await expect(page.locator("table")).toHaveCount(0);
+  await expect(page.locator(".specs dt:text-is('Fabric') + dd")).toHaveText("ULTRA 200TX");
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });
@@ -331,7 +350,8 @@ async function layOutEverything(page: Page): Promise<void> {
 
 test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
   const bags = await bagPaths(page);
-  for (const path of [LISTING, bags[0] ?? LISTING, "/no-such-page"]) {
+  // The first bag page has one build and so no Builds table; the Dragonfly's three builds keep the table checked.
+  for (const path of [LISTING, bags[0] ?? LISTING, MULTI_BUILD_BAG, "/no-such-page"]) {
     await gotoReady(page, path);
     // Only for the axe step: axe should check content as it is once laid out (see layOutEverything).
     await layOutEverything(page);
@@ -413,6 +433,12 @@ test("the keyboard reaches every link and revealed control in page order on a ba
 }) => {
   const bags = await bagPaths(page);
   await expectKeyboardWalk(page, bags[0] ?? LISTING);
+});
+
+test("the keyboard reaches the Builds table on a bag page with several builds, with a visible focus ring", async ({
+  page,
+}) => {
+  await expectKeyboardWalk(page, MULTI_BUILD_BAG);
 });
 
 test("the first Tab shows the skip link, which moves focus and the scroll to the main content", async ({ page }) => {

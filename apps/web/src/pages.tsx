@@ -14,6 +14,7 @@ import {
   cardKeys,
   classRanges,
   fabricGrade,
+  fabricGrades,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -101,7 +102,17 @@ export function SiteLayout(props: {
   );
 }
 
-const fabricsOf = (model: CatalogueModel): string => modelSummary(model).fabrics.map(formatFabric).join(", ");
+/** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
+const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
+
+/**
+ * A model's fabrics on its bag page: each build's styles in build order, each named once, with the listing's separator
+ * ("ULTRA 200X · ULTRA 400X").
+ */
+const fabricsOf = (model: PublicModel): string =>
+  [
+    ...new Set(model.builds.flatMap((b) => (b.shellFabrics.length > 0 ? fabricGrades(b) : [formatFabric(b.fabric)]))),
+  ].join(" · ");
 
 /** A bag page sketch's height in CSS pixels, before a view's body correction. */
 const SKETCH_PX = 200;
@@ -161,7 +172,10 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
   );
 }
 
-/** The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. */
+/**
+ * The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. The
+ * fabric names each build's listed style, as the listing does, not only its class.
+ */
 function Specs(props: { model: PublicModel }) {
   const s = modelSummary(props.model);
   return (
@@ -933,6 +947,10 @@ function RefList(props: {
   );
 }
 
+/**
+ * A bag page: the summary line, the spec sheet and, for a model with more than one build, the Builds table. A
+ * one-build page has no table: its one build's weight and volume are already in the summary line and the spec sheet.
+ */
 export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undefined }) {
   const n = props.model.builds.length;
   const s = modelSummary(props.model);
@@ -960,44 +978,46 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
           </div>
         </div>
       </section>
-      <div class="builds-sec">
-        <h2 class="display" id="builds">
-          Builds
-        </h2>
-        {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
-        <section class="table-wrap" tabindex="0" aria-labelledby="builds-cap">
-          <table>
-            <caption id="builds-cap" class="sr-only">
-              Versions of the {props.model.name}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Build</th>
-                <th scope="col">Weight</th>
-                <th scope="col">Capacity</th>
-                <th scope="col">Fabric</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={props.model.builds}>
-                {(build) => (
-                  <tr>
-                    <th scope="row">{build.name}</th>
-                    <td class="num">
-                      <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
-                      <ConvertedWeight build={build} />
-                    </td>
-                    <td class="num">
-                      <Litres l={build.capacityLitres} />
-                    </td>
-                    <td>{formatFabric(build.fabric)}</td>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-          </table>
-        </section>
-      </div>
+      <Show when={n > 1}>
+        <div class="builds-sec">
+          <h2 class="display" id="builds">
+            Builds
+          </h2>
+          {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
+          <section class="table-wrap" tabindex="0" aria-labelledby="builds-cap">
+            <table>
+              <caption id="builds-cap" class="sr-only">
+                Versions of the {props.model.name}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Build</th>
+                  <th scope="col">Weight</th>
+                  <th scope="col">Volume</th>
+                  <th scope="col">Fabric</th>
+                </tr>
+              </thead>
+              <tbody>
+                <For each={props.model.builds}>
+                  {(build) => (
+                    <tr>
+                      <th scope="row">{build.name}</th>
+                      <td class="num">
+                        <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
+                        <ConvertedWeight build={build} />
+                      </td>
+                      <td class="num">
+                        <Litres l={build.capacityLitres} />
+                      </td>
+                      <td>{buildFabric(build)}</td>
+                    </tr>
+                  )}
+                </For>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </Show>
       <p class="back">
         <a href={LISTING_PATH}>All backpacks</a>
       </p>

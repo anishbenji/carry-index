@@ -21,6 +21,13 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
 
 /** Text with every run of white space (the narrow no-break space in "1 150 g" included) as one space. */
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+/** The spec sheet's Fabric value on a bag page. */
+const specFabric = (root: Element): string | undefined =>
+  text(
+    [...root.querySelectorAll(".specs > div")]
+      .find((d) => text(d.querySelector("dt")) === "Fabric")
+      ?.querySelector("dd"),
+  );
 
 describe("SiteLayout", () => {
   it("marks the current section in the nav", () => {
@@ -595,13 +602,46 @@ describe("BagPage", () => {
         DRAWING.side.src,
       ]);
       expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Builds"]);
-      expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Build", "Weight", "Capacity", "Fabric"]);
+      expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Build", "Weight", "Volume", "Fabric"]);
+      // Each build's own fabric style, as the listing names it, not only "UHMWPE".
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
-        ["Example Pack 30L Heavy", "1 234 g", "30 L", "UHMWPE"],
-        ["Example Pack 30L Light", "812 g", "30 L", "UHMWPE"],
+        ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
+        ["Example Pack 30L Light", "812 g", "30 L", "ULTRA 200X"],
       ]);
+      // The spec sheet names every build's style once, in build order.
+      expect(specFabric(root)).toBe("ULTRA 400X · ULTRA 200X");
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("BagPage with one build", () => {
+  const single = CATALOGUE.models[1];
+  if (!single) throw new Error("fixture has a one-build model");
+
+  it("drops the Builds table, keeping the summary line and the spec sheet", () => {
+    const { root, done } = mount(() => <BagPage model={single} drawing={undefined} />);
+    try {
+      expect(text(root.querySelector(".hero .lede"))).toBe("1 build · 950 g · 20.5 L");
+      expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet"]);
+      expect(root.querySelector("table")).toBeNull();
+      expect(root.querySelector(".builds-sec")).toBeNull();
+      expect(root.querySelector("#builds")).toBeNull();
+      expect(specFabric(root)).toBe("Example Laminate");
+      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+    } finally {
+      done();
+    }
+  });
+
+  it("falls back to the fabric class where a build lists no style", () => {
+    const bare = { ...single, builds: single.builds.map((b) => ({ ...b, shellFabrics: [] })) };
+    const { root, done } = mount(() => <BagPage model={bare} drawing={undefined} />);
+    try {
+      expect(specFabric(root)).toBe("X-Pac");
     } finally {
       done();
     }
