@@ -498,7 +498,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <span class="sub-more">
                     <Show when={b.madeIn}>
                       {(made) => {
-                        const name = () => `${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`;
+                        const name = () =>
+                          `${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`;
                         return (
                           <>
                             {" "}
@@ -506,8 +507,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                             <ExtLink href={made().source.url} name={name()}>
                               {made().source.name}
                             </ExtLink>
-                            <span aria-hidden="true">, {formatDate(made().checked)}</span>)
                             <ArchivedCopy href={made().source.archived} name={name()} />
+                            <span aria-hidden="true">, {formatDate(made().checked)}</span>)
                           </>
                         );
                       }}

@@ -113,7 +113,7 @@ as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`) u
    pages of one publisher), each of those source links ends ", source 2" in text only assistive technology reads, so
    they and their copies differ. The copy is never marked `data-cite`: "archived copy" is the site's own words, which
    the copy-voice check reads. The maker line reads "Matador × Carryology" on
-   such a model's card, comparison row and bag page, and the fabric strip's "Used by" line lists the model under it;
+   such a model's card, in its comparison rows' Maker column and on its bag page, and the fabric strip's "Used by" line lists the model under it;
    sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page built from
    the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's
    rank by weight and by grams

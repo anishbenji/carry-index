@@ -291,7 +291,7 @@ describe("publicCatalogueSchema", () => {
             builds: [
               {
                 ...build,
-                madeIn: { country: "Testland", source: { ...sourced, archived: copy } },
+                madeIn: { country: "Testland", source: { ...sourced, archived: copy }, checked: "2026-11-17" },
                 weightSource: one,
                 priceSource: one,
                 dimensionsSource: one,

@@ -104,8 +104,12 @@ describe("a model made with a second maker (F-8)", () => {
       const card = root.querySelector("#bag-test-bag-20l");
       expect(text(card?.querySelector(".card-head .brand"))).toBe("Second Maker × Partner Maker · Structured");
       expect(text(root.querySelector("#bag-example-pack-30l .card-head .brand"))).toBe("Example Maker · Ultralight");
+      const makerCol = [...root.querySelectorAll("#table thead th")].findIndex(
+        (th) => text(th.querySelector(".sort-txt") ?? th) === "Maker",
+      );
+      expect(makerCol).toBeGreaterThan(0);
       const row = root.querySelector('tr[data-build="test-bag-20l"]');
-      expect(text(row?.querySelector("th .sub"))).toMatch(/^Second Maker × Partner Maker\b/);
+      expect(text(row?.children[makerCol])).toMatch(/^Second Maker × Partner Maker\b/);
     });
   });
 
