@@ -2,7 +2,7 @@
 
 Challenge's recycled-polyester laminates
 
-ECOPAK is Challenge's line of laminated pack fabrics made from recycled polyester. It's built the same way as X-Pac: a woven face, diagonal reinforcing yarns and a waterproof film, with or without a fabric backer. Challenge Sailcloth set up an outdoor-fabric company in 2020 to make it, and ECOPAK came before ULTRA.
+ECOPAK is Challenge's line of laminated pack fabrics made from recycled polyester. It's built the same way as X-Pac: a woven face, diagonal reinforcing yarns and a waterproof film, with or without a fabric backer.
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** Mostly woven in Thailand, laminated in China [^2]
@@ -21,7 +21,7 @@ There are two builds. EPX has a woven backer on the inside:
 
 1. **Face fabric** Recycled polyester, 70d to 600d, with a C0 (fluorocarbon-free) DWR. [^3]
 2. **CrossPly** Blue recycled-polyester yarns at 45°, in a diamond pattern about 17 mm across. [^3][^9]
-3. **Film** Recycled polyester film; Challenge calls ECOPAK 100% recycled fibre and film. [^6]
+3. **Film** Recycled polyester film. [^6]
 4. **Backer** 70d recycled-polyester ripstop. [^3]
 
 EPLX drops the backer and leaves the film bare on the inside:
@@ -34,12 +34,12 @@ EPLX drops the backer and leaves the film bare on the inside:
 
 You'll see EPX called a four-layer laminate. Challenge doesn't use that phrase. It calls EPX "multi-ply" with a woven backing [^8]. Extremtextil lists the face, the CrossPly, the ripstop lining and a "membrane", without saying where the membrane sits [^9]. The layer order in the list above is my reading.
 
-Challenge calls the EPLX film "RUV™" and says the matte finish resists abrasion better and wrinkles less than shiny-film laminates *(maker claim)* [^6]. It never spells out what RUV stands for. Leaving out the backer saves weight: on Challenge's own figures EPLX200 is 162 g/m² against 216 for EPX200 [^3][^4].
+Challenge calls the EPLX film "RUV™" and says the matte finish resists abrasion better and wrinkles less than shiny-film laminates *(maker claim)* [^6]. It never spells out what RUV stands for. Leaving out the backer saves weight [^3][^4].
 
 ## The families {#families}
 
 - **EPX.** Woven ripstop backer. EPX70RS, EPX200, EPX300RS, EPX400 and EPX600 [^3].
-- **EPLX.** Film inside. EPLX200, EPLX200RS, EPLX400, EPLX450RS, EPLX600, an EPLX600 with a Cordura re/cor™ face, and two ballistic weaves, EPLX840 and EPLX1680 [^4].
+- **EPLX.** Film inside. EPLX200, EPLX200RS, EPLX400, EPLX450RS, EPLX600, an EPLX600 with a CORDURA re/cor™ face, and two ballistic weaves, EPLX840 and EPLX1680 [^4].
 - **Hybrid.** Not 100% recycled. EPX70HH and EPX400HH have "heather" faces of recycled polyester and nylon, about half recycled. There's also an EPX240 Denim and an EPLX600 in MultiCam® [^10].
 
 Two names that aren't ECOPAK, though they turn up next to it:
@@ -49,9 +49,9 @@ Two names that aren't ECOPAK, though they turn up next to it:
 
 ## Reading the names {#names}
 
-Challenge doesn't define the letters either. Its 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. On every style page the number matches the face denier, and "RS" only appears on ripstop faces [^3][^4].
+Like Dimension-Polyant (DP), Challenge doesn't define the letters. Its 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. On every style page the number matches the face denier, and "RS" only appears on ripstop faces [^3][^4].
 
-In 2021 a pack maker on the Backpacking Light forum offered a reading, noting that Challenge hadn't published one *(forum post)* [^15]:
+In 2021 a pack maker on the Backpacking Light forum offered a reading, noting that Challenge hadn't published one *(owner report)* [^15]:
 
 - **EP** : EcoPak
 - **X** : the cross-ply
@@ -59,7 +59,7 @@ In 2021 a pack maker on the Backpacking Light forum offered a reading, noting th
 - **The number** : face denier
 - **RS** : ripstop
 
-It fits the line-up. It just isn't official.
+It fits the line-up but isn't official.
 
 ## ECOPAK weight, tear and abrasion {#numbers}
 
@@ -79,7 +79,7 @@ It fits the line-up. It just isn't official.
 | EPLX400 | 400d | 244 | 36.6 / 36.9 (163 / 164) | 3,000 | [^4] |
 | EPLX450RS | 450d ripstop | 267 | 36.8 / 42.4 (164 / 189) | 1,500 | [^4] |
 | EPLX600 | 600d | 300 | 38.4 / 30.7 (171 / 137) | 2,000 | [^4] |
-| EPLX600 re/cor™ | 600d Cordura re/cor™ | 332 | 38.8 / 41.1 (173 / 183) | 3,000 | [^4] |
+| EPLX600 re/cor™ | 600d CORDURA re/cor™ | 332 | 38.8 / 41.1 (173 / 183) | 3,000 | [^4] |
 | EPLX840 | 840d ballistic | 334 | 51.3 / 49.5 (228 / 220) | 4,400 | [^4][^18] |
 | EPLX1680 | 1680d ballistic | 417 | 114.1 / 107.3 (508 / 477) | 10,200 | [^4] |
 | **Hybrid · part recycled** | | | | | |
@@ -97,9 +97,9 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 ## Next to X-Pac {#vs-xpac}
 
-EPX200 and X-Pac VX21 are the obvious pair: both have a 200-ish denier face, a diagonal scrim, a film and a woven backer, at 216 and 210 g/m². Both score 500 Taber cycles. On paper EPX200 tears at 147 / 154 N against VX21's 108.5 / 76.5 N [^3][^19].
+EPX200's nearest X-Pac match is VX21: both have a 200d or 210D face, a diagonal scrim, a film and a woven backer, at 216 and 210 g/m². Both score 500 Taber cycles. On paper EPX200 tears at 147 / 154 N against VX21's 108.5 / 76.5 N [^3][^19].
 
-I wouldn't lean on that tear gap. Challenge names ASTM D2261; Dimension-Polyant doesn't name a method, and neither publishes the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(reported quote)* [^12]. The clearer differences are recycled content and the matte film. X-Pac VX21 is nylon-faced; ECOPAK's EPX and EPLX lines are recycled polyester, apart from a Cordura re/cor™ face option whose fibre Challenge doesn't state [^4][^6][^19].
+That tear gap proves little. Challenge names ASTM D2261; DP doesn't name a method, and neither publishes the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. The clearer differences are recycled content and the matte film. X-Pac VX21 is nylon-faced; ECOPAK's EPX and EPLX lines are recycled polyester, apart from a CORDURA re/cor™ face option whose fibre Challenge doesn't state [^4][^6][^19].
 
 ## Living with it {#living}
 
