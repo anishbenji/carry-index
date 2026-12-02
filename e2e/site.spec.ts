@@ -838,7 +838,7 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
     if (path === LISTING) {
       // Using the listing controls loads the lazy listing island; wait for it to mount.
       await page.locator("[data-sort-select]").focus();
-      await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+      await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
     }
   }
   expect(problems).toEqual([]);
