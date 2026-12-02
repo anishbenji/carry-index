@@ -348,7 +348,7 @@ claims:
   wording_note: '''Familiar Tortuga layout'' compares with another bag, removed. Both reviews confirm the opening and suspended sleeve. Laptop size is a data field. 17 Nov 2026: support widened with Hafu Way There, One Bag Travels, outen the lights, Away Together w/ Nik and Allie, The Perfect Bag (research/reviews-2026-11-17/merged/slite.json points 2, 3; research/reviews-2026-11-17/merged/slite2.json points 2, 5); was ''reviewers agree''. Away Together, outen the lights and The Perfect Bag describe the suitcase-style clamshell; Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom. 2 Dec 2026, F-6 copy review: split in two so each point carries its own sources; was ''Clamshell opens flat like a suitcase, and the laptop sleeve has a suspended false bottom.''. This half: Pack Hacker, Nomads Nation, outen the lights, Away Together and The Perfect Bag describe the suitcase-style opening, as does Tortuga''s page.'
 - id: slite-pro-3-b
   kind: pro
-  text: The laptop sleeve has a suspended false bottom.
+  text: The laptop sleeve has a false bottom.
   voice: reviewers
   support: five reviews agree
   scope: design
@@ -380,7 +380,7 @@ claims:
   - source: tortuga-fastest-person-at-airport
     about: Tortuga Travel Backpack Pro 40L (different bag); same suspended 16-inch sleeve
   replaces: slite-pro-3
-  wording_note: 'Split from slite-pro-3 on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Tortuga Travel Backpack Pro 40L''s suspended 16-inch sleeve. 2 Dec 2026, settle-r1: each review''s used_for list and each source note now name the half it supports.'
+  wording_note: 'Split from slite-pro-3 on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Tortuga Travel Backpack Pro 40L''s suspended 16-inch sleeve. 2 Dec 2026, settle-r1: each review''s used_for list and each source note now name the half it supports. 3 Dec 2026, 73 voice-sol r3: ''suspended'' dropped, as it said the false bottom twice.'
 - id: slite-pro-5
   kind: pro
   text: The bag fitted snugly and held the weight close to the tester's back. The tester was 5 ft 6 in (168 cm) tall with a 16.5 in (42 cm) torso.

@@ -2,7 +2,7 @@
 
 Fibre, yarn, weave, coating, laminate, and the tests behind the numbers
 
-A bag fabric is a stack of choices: the fibre, how thick the yarn is, how it's woven, what goes on the back. Spec sheets put numbers on some of those choices and say nothing about others. Below are those parts, and the tests behind the numbers on the other pages. If you only read one section, read the one on [tests](#tests).
+A bag fabric is a stack of choices: the fibre, how thick the yarn is, how it's woven, what goes on the back. Spec sheets put numbers on some of those choices and say nothing about others. Fabric figures depend on the [test](#tests) used to measure them.
 
 ## The fabric classes {#map}
 
@@ -32,7 +32,7 @@ A weave and a film joined by heat with no glue, all polyethylene [^3][^4].
 
 Read more: [Graflyte](/fabrics/graflyte).
 
-The fibre cuts across all four. The [UHMWPE page](/fabrics/uhmwpe) covers the fibre most of the catalogue is built on. The [comparison page](/fabrics/compare) puts every class in one table, and the [glossary](/glossary) has the terms.
+The fibre cuts across all four. Most bags in the catalogue use [UHMWPE](/fabrics/uhmwpe). [Compare the 4 fabric classes](/fabrics/compare) or [look up a term](/glossary).
 
 ## Fibres {#fibre}
 
@@ -59,7 +59,7 @@ Denier is weight per length, not thickness. A denser fibre packs the same weight
 | Polyester | 1.38 | 147 µm |
 | UHMWPE | 0.97 | 175 µm |
 
-The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ density) µm [^24]. It treats the yarn as one solid strand. Real yarns are fatter, because the filaments don't pack solid [^19], but the ratios hold. At the same denier a polyester yarn is about 9% thinner than nylon, and UHMWPE about 9% fatter. A 400D UHMWPE yarn is about as thick as a 470D nylon one *(my calculation)*. So denier alone can't rank fabrics of different fibres.
+The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ density) µm [^24]. It treats the yarn as one solid strand. Real yarns are fatter, because the filaments don't pack solid [^19], but the ratios hold. At the same denier a polyester yarn is about 9% thinner than nylon, and UHMWPE about 9% fatter. A 400-denier UHMWPE yarn is about as thick as a 470-denier nylon one *(my calculation)*. So denier alone can't rank fabrics of different fibres.
 
 ## Weaves {#weave}
 
@@ -96,12 +96,12 @@ The US Army's specification for 500D textured nylon duck asks for at least 48 by
 
 | Step | g/m² | Note |
 | --- | ---: | --- |
-| Yarn only, no crimp | 182 | (18.9 + 13.8) × 500 ÷ 90 |
-| + 10% crimp | 200 | an assumption, not a measured figure |
-| + PU back coat | 225–234 | 0.75–1.0 oz/yd² of PU, about 25–34 g/m² [^43] |
+| Yarn only, no crimp | 182 | (18.9 + 13.8) × 500 ÷ 90 *(my calculation)* [^41][^42] |
+| + 10% crimp | 200 | an assumption, not a measured figure *(my calculation)* |
+| + PU back coat | 225–234 | 0.75–1.0 oz/yd² of PU, about 25–34 g/m² *(my calculation)* [^43] |
 | Coated 500D as sold | 220–271 | Army coated class: 237–271 [^42]. Shops: 220–271 [^44][^45][^46][^47] |
 
-The first three rows are my arithmetic; the formula is from the lecture notes, the counts and coating from the sources shown. A shop selling 500D CORDURA at 240 g/m² lists its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
+A shop selling 500D CORDURA at 240 g/m² lists its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
 
 u/strandedvariable's [nylon post on r/ManyBaggers](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/) works this example with 12 by 12 yarns per cm, which gives only about 133 g/m² before crimp and can't reach a real 500D weight. Real 500D bag fabric is woven much tighter than that.
 
@@ -150,13 +150,13 @@ The word covers two different failures:
 
 ### What holds a laminate together
 
-Glue. DP uses a "cross-linking sailcloth adhesive system" and doesn't name the chemistry [^67]. Challenge says its proprietary adhesive contains no toxic solvents or VOCs [^68]. ALUULA's Graflyte has no adhesive at all [^3]. Even so, Arc'teryx's care label for its Graflyte pack warns of delamination after long exposure to high heat [^69].
+Glue. On 23 Oct 2026, DP described a "cross-linking sailcloth adhesive system" without naming its chemistry [^67]. Challenge says its proprietary adhesive contains no toxic solvents or VOCs [^68]. ALUULA's Graflyte has no adhesive at all [^3]. Even so, Arc'teryx's care label for its Graflyte pack warns of delamination after long exposure to high heat [^69].
 
 ### Causes
 
 - **Washing machines and dryers.** X-Pac forbids both, and Extremtextil says machine washing or tumbling causes delamination [^67][^70].
 - **Creasing in the same place.** Film wear shows first at edges and hard creases, so roll the fabric rather than folding it on one line *(reviewer)* [^71].
-- **Heat.** Neither DP nor Challenge publishes a heat limit. Tom Bihn warns that heat weakens the bond of PU coatings, which is a fair caution for any glued fabric [^66].
+- **Heat.** On 23 Oct 2026, DP and Challenge gave no heat limit for their pack laminates. Tom Bihn warns that heat weakens the bond of PU coatings, which is a fair caution for any glued fabric [^66].
 
 ### Reported cases
 
@@ -170,7 +170,7 @@ Spot clean with mild soap and no machines. Dry the bag fully before storing it. 
 
 Every number on a fabric sheet comes from a test. There's no reliable formula for converting one test's results into another's. ASTM's own summaries describe tear and abrasion results as comparative: good for ranking similar fabrics tested the same way, not absolute properties [^76][^77]. The Elmendorf tear standard adds that technicians may not get good agreement on some fabrics [^78].
 
-So first ask which test produced a number. Bag makers often don't say.
+A fabric figure needs a named test method for comparison. On 23 Oct 2026, DP named no tear method and Challenge gave no Taber wheel, load or end point [^63][^93].
 
 ### Tear
 

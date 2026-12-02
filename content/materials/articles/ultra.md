@@ -61,7 +61,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 Challenge's figures as printed on 23 Oct 2026. ULTRA 200TX's two weight figures don't agree with each other.
 
-Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Against X-Pac VX21 the gap is large on paper: ULTRA 200X tears at 459 / 592 N to VX21's 108.5 / 76.5 N, and scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026. The [comparison page](/fabrics/compare) groups every fabric by the test behind its numbers.
+Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Against X-Pac VX21 the gap is large on paper: ULTRA 200X tears at 459 / 592 N to VX21's 108.5 / 76.5 N, and scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026. See [tear and abrasion results by test method](/fabrics/compare).
 
 ## The weight puzzle {#weights}
 
@@ -82,15 +82,15 @@ The gap isn't a constant offset: 10 g on 100X, 22 on 200X, 30 on 400X, 5 on 800X
 
 ### "15 times stronger than steel"
 
-DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient, which now makes Dyneema, said 15 times "by weight" on 15 Apr 2026, as did Solstice's Spectra page as of 23 Oct 2026 [^22][^23][^24]. Challenge applies the same figure to UHMWPE [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, Challenge had published no steel comparison for ULTRA itself, which is part polyester and part film.
+DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient, which now makes Dyneema, said 15 times "by weight" on 15 Apr 2026, as did Solstice's Spectra page as of 23 Oct 2026 *(maker claim)* [^22][^23][^24]. On 23 Oct 2026, Challenge applied the same figure to UHMWPE *(maker claim)* [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, Challenge had published no steel comparison for ULTRA itself, which is part polyester and part film.
 
 ### "About 20% lighter, with four times the abrasion resistance"
 
-Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. It doesn't name the fabric it beat, the weights or the test. ULA repeats it nearly word for word *(maker claim)* [^12].
+Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. ULA repeats it nearly word for word *(maker claim)* [^12].
 
 ### "Double the tear strength of 500d CORDURA"
 
-Challenge says ULTRA 100X has double the tear strength and almost double the abrasion resistance of 500d 8 oz CORDURA® [^3]. Again, no comparison data is shown.
+Challenge says ULTRA 100X has twice the tear strength and nearly twice the abrasion resistance of its "500d 8 oz CORDURA®" comparison fabric *(maker claim)* [^3]. On 23 Oct 2026, Challenge gave no comparison data [^3].
 
 ### "Three times DCF's tear, seven times its abrasion"
 
@@ -102,7 +102,7 @@ In 2022 Backpacker reported these figures from Walcoff's own tests, without a me
 - **UltraGrid™.** A recycled 210d nylon with a double 200d Ultra grid every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^28][^29]. It's the lining in Ctactical's packs [^30][^31].
 - **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^32].
 - **UltraTNT™.** Two 0.25 mil PET films with Ultra yarns at 0° and ±45° between them, at 32 g/m². It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^33][^34].
-- **ULTRA 80 X and ULTRA TEN X.** Listed by Extremtextil but not on Challenge's site. Both have 100% UHMWPE faces with a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. No tear or abrasion figures are published [^35][^36]. Zpacks makes packs in "Ultra TenX" [^37]. Graflyte no longer has the only pure-UHMWPE face.
+- **ULTRA 80 X and ULTRA TEN X.** Both have 100% UHMWPE faces with a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. Challenge's site listed neither [^35][^36]. Zpacks makes packs in "Ultra TenX" [^37]. Graflyte no longer has the only pure-UHMWPE face.
 
 ## Where it came from {#history}
 
@@ -126,11 +126,11 @@ SectionHiker found ULTRA slides over rock and bark without fuzzing as quickly as
 
 ### Owners
 
-On Backpacking Light, one owner reports about three years of ULTRA 100/200/400 on a Long Haul pack, "proven plenty durable". A desert hiker says its abrasion resistance hasn't impressed compared with plain CORDURA *(owner report)* [^44][^45].
+On Backpacking Light, one owner reports about 3 years of ULTRA 100/200/400 on a Long Haul pack, "proven plenty durable". A desert hiker says its abrasion resistance hasn't impressed compared with plain CORDURA *(owner report)* [^44][^45].
 
 ### Delamination
 
-Most reports concern the first generation. One, relayed from Reddit, describes a pack in ULTRA 200 delaminating at the seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^46]. In 2023 Mountain Laurel Designs said some regular-ULTRA packs showed delamination after a year with no structural failures, and expected the X fabric to resist it better *(maker claim)* [^11]. One pack maker ran its own test on first-generation 400: 12 hours at −12 °C then crumpled, a 40-minute wash and an hour in a hot dryer, with no delamination. That's a home test, not a lab one [^9].
+A report from Reddit describes first-generation ULTRA 200 delaminating at the seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^46]. In 2023 Mountain Laurel Designs said some regular-ULTRA packs showed delamination after a year with no structural failures, and expected the X fabric to resist it better *(maker claim)* [^11]. One pack maker ran its own test on first-generation 400: 12 hours at −12 °C then crumpled, a 40-minute wash and an hour in a hot dryer, with no delamination. That's a home test, not a lab one [^9].
 
 ## Living with it {#living}
 

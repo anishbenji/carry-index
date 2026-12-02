@@ -2,7 +2,7 @@
 
 Dyneema Composite Fabric, Hybrid and Woven Composite
 
-Dyneema Composite Fabric isn't woven. Straight Dyneema fibres are laid in a grid and sealed between two polyester films. That makes it light (from 19 g/m²) and waterproof, but easy to scuff. The Hybrid and Woven Composite versions add a woven face to deal with that. ULTRA was built to compete with it.
+Dyneema Composite Fabric isn't woven. Straight Dyneema fibres are laid in a grid and sealed between two polyester films. That makes it light (from 19 g/m²) and waterproof, but easy to scuff. The Hybrid and Woven Composite versions add a woven face to protect the film from scuffs. ULTRA was built to compete with it.
 
 - **Maker:** Dyneema, owned by Avient [^1]
 - **Made in:** Mesa, Arizona [^2]
@@ -20,7 +20,7 @@ The fabric started in the 1990s as Cuben Fiber. It passed through Cubic Tech and
 3. **Dyneema fibre, 90°** A second set across the first, so the fibres form a grid. [^3]
 4. **Film** A second polyester film. [^3]
 
-Colour comes from coloured fibres rather than dye on the film, which is why black DCF looks grey [^7]. With no weave, the fibres don't bend over and under each other, so there's no crimp to straighten out before they take load. The surface is the weak point: only a thin film sits between a rock and the fibres.
+Colour comes from coloured fibres rather than dye on the film, which is why black DCF looks grey [^7]. With no weave, the fibres don't bend over and under each other, so there's no crimp to straighten out before they take load. Only a thin film protects the fibres from rock.
 
 The Hybrid fixes that by putting a woven face on one side:
 
@@ -72,7 +72,7 @@ From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has 
 
 Dyneema's Fabric Finder pages, undated (©2025 Avient). Hybrid 3.8 and 5.1 show the same tear and puncture figures despite different faces and weights, which may be a copy error on Dyneema's side. 20,000 mm of water is about 2 bar, roughly a seventh of the 13.8 bar that X-Pac and ULTRA claim [^23][^24]. Both are far beyond rain; the [how-to-read page](/fabrics#tests) explains why kneeling on a wet pack is another matter.
 
-Don't line these tear numbers up against ULTRA's or X-Pac's. The slit method gives one number for the whole fabric; tongue tear gives warp and fill separately. Within Dyneema's own table they compare fine, and Woven Composite 3.9 takes 6 times the tear force of Hybrid 3.2 [^8][^22].
+Don't line these tear numbers up against ULTRA's or X-Pac's. The slit method gives one number for the whole fabric; tongue tear gives warp and fill separately. In Dyneema's slit test, Woven Composite 3.9 took about 6 times the force to tear as Hybrid 3.2 [^8][^22].
 
 ## Woven Composite {#woven}
 

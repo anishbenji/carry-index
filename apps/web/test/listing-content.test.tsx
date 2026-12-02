@@ -113,9 +113,11 @@ describe("the fabric section", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
       expect(text(lede)).toContain(
-        "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene " +
-          "monomaterial.",
+        "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% " +
+          "polyethylene monomaterial (maker claim).",
       );
+      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3).
+      expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual(["(maker claim)", "(maker claim)"]);
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       // The steel claim links to its dated fibre discussion (73@voice-sol r1); the notes link closes the paragraph.
       expect([...(lede?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)])).toEqual([

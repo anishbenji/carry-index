@@ -566,13 +566,14 @@ describe("ListingPage", () => {
         "Owner reviews on retailers' pages",
         "Launch coverage behind “Maker says” lines",
       ]);
-      // The paragraph points at the references; it does not narrate how the cards were put together (voice-sol r1).
+      // The paragraph points at the references; it does not narrate how the cards were put together (voice-sol r1),
+      // nor which sources supplied the "Maker says" lines (73 voice-sol r3).
       const about = text(root.querySelector("#about .about-p"));
       expect(about).toBe(
-        "Carry Journal is a hobby site. The references below include makers' product pages, published reviews, owner " +
-          "posts, owner reviews on makers' and retailers' sites, and launch coverage linked from some \"Maker says\" lines.",
+        "Carry Journal is a hobby site. See makers' product pages, published reviews, owner posts, owner reviews on " +
+          "makers' and retailers' sites, and launch coverage below.",
       );
-      expect(about).not.toMatch(/\bthe cards draw on\b/i);
+      expect(about).not.toMatch(/\bthe cards draw on\b|\blinked from some\b/i);
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([
         ["Example Maker", "Second Maker"],
         ["Example Reviews: Example Pack 30L, a long test"],

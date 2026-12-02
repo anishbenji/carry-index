@@ -31,7 +31,7 @@ At the same denier, a polyester yarn is about 9% thinner than a nylon one becaus
 
 ### Abrasion and tear
 
-This is where nylon is usually said to win. The loudest number comes from a nylon maker. Ascend says nylon 6,6 fabric lasts about 40,000 rubs against about 20,000 for polyester, and needs 15% more force to break at the same denier. No method is given, and Ascend sells nylon *(maker claim)* [^10]. Carryology calls polyester "generally less durable" [^8]. There's at least one counter-example in published data: X-Pac's RX15, with a 150D polyester face, out-tears X21's 210D nylon [^11][^12].
+Ascend, a nylon maker, says nylon 6,6 fabric lasts about 40,000 rubs against about 20,000 for polyester and needs 15% more force to break at the same denier. Ascend's 2024 article gives no test method *(maker claim)* [^10]. Carryology calls polyester "generally less durable" [^8]. There's at least one counter-example in published data: X-Pac's RX15, with a 150D polyester face, out-tears X21's 210D nylon [^11][^12].
 
 ## Bag polyesters {#types}
 

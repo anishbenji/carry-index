@@ -59,8 +59,6 @@ ALUULA's image file for its 97 is named V98 [^7]. ALUULA 24X and 46X also sit wi
 
 On 23 Oct 2026, ALUULA's Outdoor page gave no Graflyte test figures with a named method [^21]. ALUULA's May 2024 investor deck charts abrasion and tear figures for 4 grades (V-120, V-98, V-78 and V-52) against unnamed competitors [^25]. In January 2024 The Inertia reported that ALUULA's figure of 8 times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
 
-Instead there are claims:
-
 - On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance *(maker claim)* [^8]. It gave no test method or data.
 - Arc'teryx claims unmatched tear strength for the weight and 8 times the strength-to-weight of steel *(maker claim)* [^2].
 - On 23 Oct 2026, Durston also said the Wapta 30 had no standard waterproofing test and was not guaranteed waterproof [^8].
@@ -83,7 +81,7 @@ Graflyte first appeared in ultralight hiking packs. It's now also in climbing pa
 
 ### Look and feel
 
-Slightly translucent, like crisp paper, thin but strong-feeling *(reviewer)* [^22]. One reviewer found it feels similar to ULTRA 100 [^23]. Another found V52 "concerningly" thin and accepted that it's meant to be *(reviewer)* [^24].
+Slightly translucent, like crisp paper, thin but strong-feeling *(reviewer)* [^22]. One reviewer found it feels similar to ULTRA 100 *(reviewer)* [^23]. Another found V52 "concerningly" thin and accepted that it's meant to be *(reviewer)* [^24].
 
 ### Wear
 
@@ -91,7 +89,7 @@ Reviewers reported no visible fabric damage after scraping on rock and a fall on
 
 ### Water
 
-Reviewers report leaks at closures and zips, not through the fabric. Contents stayed dry through an afternoon of drizzly storm in one review, but the reviewer still recommends a liner [^24]. Carryology found water can get in at the Alpha SL's closure [^22]. A buyer of Db's pack reports a front zip that isn't watertight *(owner report)* [^12].
+A reviewer's contents stayed dry through an afternoon of drizzle, and they recommend a liner *(reviewer)* [^24]. The reported leaks were at the Alpha SL's closure, in Carryology's review *(reviewer)* [^22], and at the Db pack's front zip, in a buyer's report *(owner report)* [^12].
 
 ### Cleaning and heat
 

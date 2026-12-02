@@ -51,15 +51,13 @@ Two names that aren't ECOPAK, though they turn up next to it:
 
 On 23 Oct 2026, Challenge gave no key to the letters, and Dimension-Polyant (DP) gave none for X-Pac. Its 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. On every style page the number matches the face denier, and "RS" only appears on ripstop faces [^3][^4].
 
-In 2021 a pack maker on the Backpacking Light forum offered a reading, noting that Challenge hadn't published one *(maker claim)* [^15]:
+In 2021, a pack maker on the Backpacking Light forum proposed a reading that fits the style names *(maker claim)* [^15]:
 
 - **EP** : EcoPak
 - **X** : the cross-ply
 - **L** : perhaps "laminate" (his question mark)
 - **The number** : face denier
 - **RS** : ripstop
-
-It fits the line-up but isn't official.
 
 ## ECOPAK weight, tear and abrasion {#numbers}
 

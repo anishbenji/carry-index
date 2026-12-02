@@ -2,7 +2,7 @@
 
 CORDURA, Robic, ballistic, ripstop and makers' own weaves
 
-Nylon is the default bag fabric. CORDURA, ballistic, ripstop and packcloth are usually nylon, most with a coating on the back to keep water out. It's tough and easy to sew. Everything else gets compared with it.
+Nylon is the default bag fabric. CORDURA, ballistic, ripstop and packcloth are usually nylon, most with a coating on the back to keep water out. It's tough and easy to sew. Coated nylon is a common benchmark for bag fabrics.
 
 - **Polymer:** Nylon 6 or nylon 6,6 [^1]
 - **Density:** 1.14 g/cm³ [^2]
@@ -63,7 +63,7 @@ Secondary sources say DuPont trademarked "CORDURA" in 1929 for a rayon tyre cord
 
 ### Who owns it
 
-INVISTA, a Koch subsidiary since 2004. In July 2025, after reviewing its options, INVISTA said it would keep CORDURA and invest more than US$500 million over five years [^34][^35].
+INVISTA, a Koch subsidiary since 2004. In July 2025, after reviewing its options, INVISTA said it would keep CORDURA and invest more than US$500 million over 5 years [^34][^35].
 
 CORDURA points buyers to its fabric finder for spec sheets, and offers fuller access through MyCORDURA, an account you request [^16].
 

@@ -761,9 +761,9 @@ export function ListingPage(props: {
           styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as{" "}
           <a href={`${fabricPath("uhmwpe")}#fibre`}>15 times stronger than steel by weight</a> <em>(maker claim)</em>.
           As of 23 Oct 2026, Solstice's Spectra page made the same claim, and DSM's brochure qualified the figure with
-          "up to". ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene
-          monomaterial. The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they
-          compare with X-Pac, ECOPAK, DCF and nylon.
+          "up to". ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100%
+          polyethylene monomaterial <em>(maker claim)</em>. The <a href={FABRICS_PATH}>fabric notes</a> explain how
+          these fabrics are built and how they compare with X-Pac, ECOPAK, DCF and nylon.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -882,8 +882,8 @@ export function ListingPage(props: {
           About and references
         </h2>
         <p class="about-p">
-          Carry Journal is a hobby site. The references below include makers' product pages, published reviews, owner
-          posts, owner reviews on makers' and retailers' sites, and launch coverage linked from some "Maker says" lines.
+          Carry Journal is a hobby site. See makers' product pages, published reviews, owner posts, owner reviews on
+          makers' and retailers' sites, and launch coverage below.
         </p>
         <p class="about-p">
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,

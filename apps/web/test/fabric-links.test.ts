@@ -213,9 +213,10 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
       .replace(/ ([.,])/g, "$1");
     // Counts and booleans with fixed messages keep note text out of the public CI log on failure.
     // 73@voice-sol r1 names the source "outdoor materials page" ([^21], the Outdoor page, is another ALUULA page).
-    expect(lede.includes("On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights"), "ALUULA's dated gap").toBe(
-      true,
-    );
+    expect(
+      lede.includes("On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights"),
+      "ALUULA's dated gap",
+    ).toBe(true);
     expect(
       lede.includes(
         "On the same day, Durston listed Graflyte V-98 at 98 g/m² and Arc'teryx listed Graflyte VA at 130 g/m².",

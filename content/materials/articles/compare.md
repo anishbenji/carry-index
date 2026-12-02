@@ -52,7 +52,7 @@ Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are 
 | ULTRA 100X | 122 | 309 |
 | ULTRA 200X | 155 | 459 |
 | ULTRA 400X | 208 | 835 |
-| ULTRA 800X (250+ lb) | 335 | 1112 |
+| ULTRA 800X | 335 | 1,112+ |
 | X-Pac UX10 | 85 | 273 |
 | X-Pac UX10 sT | 116 | 281 |
 | X-Pac UX20 sT | 161 | 533 |
@@ -66,7 +66,7 @@ Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are 
 | ECOPAK EPLX840 | 334 | 228 |
 | ECOPAK EPLX1680 | 417 | 508 |
 
-Fill tear ranks the fabrics much the same as warp tear. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. ULTRA 800X is printed as "250+ lb" and listed at 250 lb (1,112 N).
+Fill tear ranks the fabrics much the same as warp tear. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. On 23 Oct 2026, Challenge gave ULTRA 800X's tear strength as 250+ lb, or about 1,112 N or more [^11].
 
 ### Warp tear at similar weights
 
@@ -96,7 +96,7 @@ DP and Challenge both print abrasion as "ASTM 3884", the Taber test. On 23 Oct 2
 
 In the figures published by 23 Oct 2026, ULTRA 800X reached 16,000+ abrasion cycles, more than 3½ times ECOPAK EPLX840's 4,400. Both fabrics weigh about 335 g/m². At around 210 g/m², ULTRA 400X reached about 18 times as many cycles as X-Pac VX21 and ECOPAK EPX200, which are both in the same weight range. Field reports are more mixed. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light wasn't impressed next to plain CORDURA *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
 
-Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStretch claims 20,000+ Martindale cycles [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
+Ripstop by the Roll reports 10,000+ Martindale rubs for Venom [^27]. Challenge reports 20,000+ Martindale cycles for UltraStretch [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
 
 ## Waterproofing {#water}
 
@@ -138,19 +138,19 @@ Newtons converted from pounds where the source printed pounds (1 lbf = 4.448 N).
 
 ### Coated nylon and polyester
 
-Quieter than a laminate, and easier to repair than ULTRA, ULA says [^34][^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
+SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. ULA Equipment says its Robic nylon is easier to repair than ULTRA *(maker claim)* [^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
 
 ### X-Pac and ECOPAK
 
-Both fabrics are waterproof, hold their shape and are modestly priced. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. They also crinkle, stay stiff, crease for good and, as glued laminates, can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
+VX21 and EPX200 are waterproof fabrics that hold their shape. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. They also crinkle, stay stiff, crease for good and, as glued laminates, can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
 
 ### ULTRA
 
-The highest published abrasion figures of the laminates for the weight, and tear on a par with X-Pac hyperTEC. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. Challenge lists higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
+At about 210 g/m², ULTRA 400X has a published result of 8,800 Taber cycles [^11]. DP and Challenge list VX21 and EPX200 at 500 cycles each [^4][^8]. None of the 3 sheets gave the test settings on 23 Oct 2026. At 155 and 161 g/m² respectively, ULTRA 200X and X-Pac UX20 sT take 459 and 533 N to tear in the warp [^2][^11]. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. Challenge lists higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
 
 ### DCF
 
-The lightest by a long way, and waterproof. The exposed film scuffs, and damage to the film can let water through. A woven face protects the film and adds weight [^53][^54]. DCF creases whiten [^53][^54]. On 23 Oct 2026, Dyneema gave [no abrasion figures](#abrasion) for its composites [^38]. [DCF](/fabrics/dcf)
+Waterproof DCF Composite Fabric 1.3 weighs 43 g/m². X-Pac UX10 weighs 85 g/m² [^1][^16]. The exposed film scuffs, and damage to the film can let water through. A woven face protects the film and adds weight [^53][^54]. DCF creases whiten [^53][^54]. On 23 Oct 2026, Dyneema gave [no abrasion figures](#abrasion) for its composites [^38]. [DCF](/fabrics/dcf)
 
 ### Graflyte
 

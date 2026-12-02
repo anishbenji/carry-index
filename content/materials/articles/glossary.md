@@ -2,7 +2,7 @@
 
 The terms these pages use, in plain words
 
-Where a fabric note covers a term in full, its entry links there.
+Definitions and links to the fabric notes.
 
 ## Yarn and weave {#yarn}
 
@@ -40,7 +40,7 @@ Strength for a given yarn weight, in grams per denier or cN/dtex [^6].
 
 ### Regain {#g-regain}
 
-Moisture regain: the water a dried fibre takes up from air at 65% relative humidity and 22 °C, as a percentage of its dry weight [^63]. These pages call it water uptake in normal air. See [fibres](/fabrics#fibre).
+Moisture regain is water uptake in normal air, measured at 65% relative humidity and 22 °C as a percentage of the fibre's dry weight [^63]. See [fibres](/fabrics#fibre).
 
 ### g/m², oz/yd² {#g-gsm}
 
@@ -60,7 +60,7 @@ Usually described as a 2×1 basket weave, sometimes 2×2; in bags, used loosely 
 
 ### Packcloth {#g-packcloth}
 
-A shop term for pack-weight woven fabric. Rockywoods lists lightweight nylon packcloth at 210D and 420D, and textured nylon or polyester packcloth at 300D, 500D and 1000D [^64].
+A shop term for pack-weight woven fabric. Rockywoods lists lightweight nylon packcloth at 210- and 420-denier, and textured nylon or polyester packcloth at 300-, 500- and 1000-denier [^64].
 
 ### Twill {#g-twill}
 
@@ -68,7 +68,7 @@ A weave with diagonal lines, made by stepping the floats [^2].
 
 ### Taffeta {#g-taffeta}
 
-On these pages, the light woven backer on four-layer X-Pac, such as VX21's 50D polyester taffeta [^28][^62]. See [backer](#g-backer).
+A plain-weave fabric. Four-layer X-Pac uses a light taffeta backer. VX21 uses 50-denier polyester taffeta [^28][^62]. See [backer](#g-backer).
 
 ### Ripstop {#g-ripstop}
 
