@@ -147,8 +147,8 @@ describe("the fabric section", () => {
         );
       expect(card("ULTRA 800 / 800TX")).toBe(
         "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
-          "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed it at 415 g/m² and described it as ULTRA " +
-          "800X with a 70d backer.",
+          "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
+          "ULTRA 800X with a 70d backer.",
       );
       expect(card("ALUULA Graflyte")).toMatch(/ ALUULA’s May 2024 abrasion and tear figures give no test method\.$/);
     });

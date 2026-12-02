@@ -560,7 +560,7 @@ export const FAMILIES = [
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
     name: "ULTRA 800 / 800TX",
     href: `${fabricPath("ultra")}#generations`,
-    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed it at 415 g/m² and described it as ULTRA 800X with a 70d backer.",
+    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70d backer.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },
   {

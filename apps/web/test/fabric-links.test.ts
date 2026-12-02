@@ -36,19 +36,19 @@ describe("the committed fabric notes (35 r12, P1)", () => {
 
   it("credit the series without placing the sources below the credit, which renders after them or on /sources", () => {
     const { articles } = loadContent(`${repo}content/materials`, repo);
-    for (const article of articles) {
-      const credit = JSON.stringify(article.credit);
-      expect(credit, article.sheet.path).not.toMatch(/sources (below|above)/);
-    }
+    // Counts with fixed messages keep source-derived credit text out of the public CI log on failure.
+    const placed = articles.filter((a) => /sources (below|above)/.test(JSON.stringify(a.credit))).length;
+    expect(placed, "fabric notes whose credit places the sources below or above it").toBe(0);
   });
 
   it("end the series credit with the shared authorship line, without narrating any checking (voice-sol P1)", () => {
     const { articles } = loadContent(`${repo}content/materials`, repo);
-    for (const article of articles) {
-      const last = article.credit.at(-1);
-      expect(last?.kind, article.sheet.path).toBe("text");
-      expect(last?.kind === "text" ? last.text : "", article.sheet.path).toBe("). Carry Journal wrote these notes.");
-      expect(JSON.stringify(article.credit), article.sheet.path).not.toMatch(/checked|Text is original/);
-    }
+    const unsigned = articles.filter((a) => {
+      const last = a.credit.at(-1);
+      return last?.kind !== "text" || last.text !== "). Carry Journal wrote these notes.";
+    }).length;
+    expect(unsigned, "fabric notes whose credit does not end with the shared authorship line").toBe(0);
+    const narrating = articles.filter((a) => /checked|Text is original/.test(JSON.stringify(a.credit))).length;
+    expect(narrating, "fabric notes whose credit narrates checking").toBe(0);
   });
 });

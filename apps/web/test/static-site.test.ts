@@ -144,7 +144,9 @@ describe("staticSite", () => {
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
     const linked = [...grades].filter((grade) => fabricNotePath(grade));
     expect(linked.length).toBeGreaterThan(0);
-    expect(linked.filter((grade) => !covered.has(grade))).toEqual([]);
+    // A count with a fixed message: a raw grade label would reach the public CI log before the deploy privacy scan.
+    const uncovered = linked.filter((grade) => !covered.has(grade)).length;
+    expect(uncovered, "linked fabric grades missing from FAMILIES styles in src/pages.tsx").toBe(0);
   }, 30_000);
 
   it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
