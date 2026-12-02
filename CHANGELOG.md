@@ -7,7 +7,19 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.02.8] - 2026-12-02
+
+### Changed
+
+- In pounds, the weight-against-volume chart's density lines now sit at round values in litres per pound (7, 8, 9,
+  10, 11, 12, 15, 20 and 30 L/lb) instead of the metric lines converted to decimals, so every value on the chart is a
+  round number in the unit shown.
+- Switching between metric and imperial now turns each chart line smoothly to its new value and crossfades the line
+  labels and weight ticks; with reduced motion turned on, the switch is instant.
+
 ## [2026.12.02.7] - 2026-12-02
+
+Deployed 07:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46790707029/attempts/1)).
 
 ### Changed
 
@@ -309,7 +321,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...main
+[2026.12.02.8]: https://github.com/anishbenji/carry-index/compare/05513dc...main
+[2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...05513dc
 [2026.12.02.6]: https://github.com/anishbenji/carry-index/compare/da1ab13...f104fb6
 [2026.12.02.5]: https://github.com/anishbenji/carry-index/compare/dce5eb7...da1ab13
 [2026.12.02.4]: https://github.com/anishbenji/carry-index/compare/294cb9d...dce5eb7
