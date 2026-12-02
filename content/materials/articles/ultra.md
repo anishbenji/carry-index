@@ -48,7 +48,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 > **How these were tested** Challenge publishes no ULTRA data sheet, only undated product pages at challenge-outdoor.com. Watch for the hyphen: the unhyphenated domain now leads to a domain-sale page [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
 
-| Style (as Challenge writes it) | Build | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
+| Style (as Challenge writes it) {quoted} | Build | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
 | Ultra100X | 100d face, CrossPly, 0.75 mil film | 122 | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 | Ultra200X | 200d face, CrossPly, 0.75 mil film | 155 | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |

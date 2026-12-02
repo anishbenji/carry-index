@@ -2,8 +2,8 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { findProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { articleFromMarkdown, noteFromMarkdown } from "../build/notes.ts";
-import { InlineContent } from "../src/MarkdownView.tsx";
-import { parseInline } from "../src/markdown.ts";
+import { InlineContent, Markdown } from "../src/MarkdownView.tsx";
+import { parseInline, parseMarkdown } from "../src/markdown.ts";
 import { ContentPageView } from "../src/notes.tsx";
 
 function renderHtml(view: () => unknown): string {
@@ -124,5 +124,33 @@ describe("the sources page", () => {
     } finally {
       dispose();
     }
+  });
+});
+
+describe("a table column marked {quoted}", () => {
+  const TABLE = [
+    "## Styles",
+    "",
+    "| Style (as Challenge writes it) {quoted} | g/m² |",
+    "| --- | ---: |",
+    "| Ultra200X | 155 |",
+    "",
+  ].join("\n");
+
+  it("marks only that column's body cells data-quoted", () => {
+    const html = renderHtml(() => <Markdown blocks={parseMarkdown(TABLE)} />);
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    const body = [...root.querySelectorAll("tbody th, tbody td")];
+    expect(body.map((cell) => cell.hasAttribute("data-quoted"))).toEqual([true, false]);
+    const head = root.querySelector("thead th");
+    expect(head?.textContent).toBe("Style (as Challenge writes it)");
+    expect(head?.hasAttribute("data-quoted")).toBe(false);
+  });
+
+  it("marks no cell in an unmarked table (refusal path)", () => {
+    const root = document.createElement("div");
+    root.innerHTML = renderHtml(() => <Markdown blocks={parseMarkdown(TABLE.replace(" {quoted}", ""))} />);
+    expect(root.querySelectorAll("[data-quoted]")).toHaveLength(0);
   });
 });

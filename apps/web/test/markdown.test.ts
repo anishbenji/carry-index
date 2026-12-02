@@ -162,6 +162,28 @@ describe("parseMarkdown, article constructs", () => {
     ]);
   });
 
+  it("reads a header cell ending {quoted} as a quoted column, and drops the mark from the header", () => {
+    expect(
+      parseMarkdown("| Style (as Challenge writes it) {quoted} | g/m² |\n| --- | ---: |\n| Ultra200X | 155 |"),
+    ).toEqual([
+      {
+        kind: "table",
+        align: ["left", "right"],
+        head: [[{ kind: "text", text: "Style (as Challenge writes it)" }], [{ kind: "text", text: "g/m²" }]],
+        rows: [[[{ kind: "text", text: "Ultra200X" }], [{ kind: "text", text: "155" }]]],
+        quoted: [true, false],
+      },
+    ]);
+  });
+
+  it("reads {quoted} only as a whole closing mark after white space", () => {
+    const [glued] = parseMarkdown("| Style{quoted} | b |\n| --- | --- |\n| x | y |");
+    expect(glued).toMatchObject({ head: [[{ kind: "text", text: "Style{quoted}" }], [{ kind: "text", text: "b" }]] });
+    expect(glued).not.toHaveProperty("quoted");
+    const [inner] = parseMarkdown("| a {quoted} b | c |\n| --- | --- |\n| x | y |");
+    expect(inner).not.toHaveProperty("quoted");
+  });
+
   it("refuses a table row with the wrong number of cells, or a table without its alignment row", () => {
     expect(() => parseMarkdown("| a | b |\n| --- | --- |\n| 1 |")).toThrow(/cells/);
     expect(() => parseMarkdown("| a | b |\n| 1 | 2 |")).toThrow(/alignment/);
