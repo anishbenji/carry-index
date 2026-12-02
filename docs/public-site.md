@@ -182,8 +182,10 @@ fabric family notes) is in `src/pages.tsx`.
   own (two columns of four), and a cell with no partner grows to fill its row, so no cell is ever empty.
 - Each figure is credited to its own source: the weight, the H × W × D, the opening and the laptop size each "per
   <source>" (`weightSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and the Source row is the price's
-  page and the date it was checked (`priceSource`). A comparison build's weight converted from pounds is marked as
-  such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
+  page and the date it was checked (`priceSource`). A weight or size converted from the maker's pounds or inches says
+  so after its source, on the same line ("per ULA Equipment, converted from the maker's inches"), so it never reads as
+  a rate; with no source, the conversion note sits above "unverified". A comparison build's weight converted from
+  pounds is marked as such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
   (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
   spec grid, the card's price, "At a glance" and the table.
 - A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;
@@ -257,7 +259,8 @@ fabric family notes) is in `src/pages.tsx`.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
-  Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+  Links and controls are 44 px high to the touch. The five fabric family cards on the listing link to their fabric notes;
+  every ULTRA or Graflyte grade a card names belongs to one of them (ULTRA 800 / 800TX has its own, D-12).
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,

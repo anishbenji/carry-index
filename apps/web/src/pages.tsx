@@ -557,6 +557,13 @@ export const FAMILIES = [
     styles: ["ULTRA 400X"],
   },
   {
+    // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
+    name: "ULTRA 800 / 800TX",
+    href: `${fabricPath("ultra")}#history`,
+    text: "800-denier face. ULTRA 800 is the first-generation style, on a thinner film with no cross-ply; 800TX is 800X with a 70d ripstop backer.",
+    styles: ["ULTRA 800", "ULTRA 800TX"],
+  },
+  {
     name: "ALUULA Graflyte",
     href: fabricPath("graflyte"),
     text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. No test data published yet.",

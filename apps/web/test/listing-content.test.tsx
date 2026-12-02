@@ -2,7 +2,8 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { buildSwitchCss } from "../src/build-switch.ts";
-import { ListingPage } from "../src/pages.tsx";
+import { fabricNotePath } from "../src/listing-view.ts";
+import { FAMILIES, ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
 /** The listing content slice: the export's fields on the listing, from the synthetic catalogue. */
@@ -124,9 +125,56 @@ describe("the fabric section", () => {
         ["ULTRA 200X", "Used by: Example Maker Example Pack 30L"],
         ["ULTRA 200TX / 400TX", undefined],
         ["ULTRA 400X", "Used by: Example Maker Example Pack 30L"],
+        ["ULTRA 800 / 800TX", undefined],
         ["ALUULA Graflyte", undefined],
       ]);
     });
+  });
+
+  it("gives every ULTRA or Graflyte grade a card names a family card, ULTRA 800 and 800TX included (D-12)", () => {
+    const [first, ...rest] = CATALOGUE.models;
+    if (!first) throw new Error("fixture has a model");
+    // A Dragonfly-like model: one build in four grades, one in two.
+    const grades = [
+      [
+        { style: "ULTRA 400X", family: "ULTRA X" },
+        { style: "ULTRA 400TX", family: "ULTRA TX" },
+        { style: "ULTRA 800TX", family: "ULTRA TX" },
+        { style: "ULTRA 800", family: "ULTRA" },
+      ],
+      [
+        { style: "ULTRA 400TX", family: "ULTRA TX" },
+        { style: "ULTRA 800TX", family: "ULTRA TX" },
+      ],
+    ];
+    const mixed = { ...first, builds: first.builds.map((b, i) => ({ ...b, shellFabrics: grades[i % 2] ?? [] })) };
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[mixed, ...rest]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    try {
+      const shown = new Set([...root.querySelectorAll(".specs .w2 dd")].flatMap((dd) => (text(dd) ?? "").split(" · ")));
+      expect([...shown].filter((g) => g.startsWith("ULTRA 8")).sort((a, b) => a.localeCompare(b))).toEqual([
+        "ULTRA 800",
+        "ULTRA 800TX",
+      ]);
+      const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
+      for (const grade of shown) {
+        if (fabricNotePath(grade)) expect(covered.has(grade), grade).toBe(true);
+      }
+      const eight = [...root.querySelectorAll(".fab-card")].find(
+        (c) => text(c.querySelector("h3")) === "ULTRA 800 / 800TX",
+      );
+      expect(text(eight?.querySelector(".used"))).toBe(
+        "Used by: Example Maker Example Pack 30L (ULTRA 800, ULTRA 800TX)",
+      );
+    } finally {
+      done();
+    }
   });
 });
 
@@ -486,5 +534,40 @@ describe("the listing controls", () => {
     expect(css).toMatch(
       /@supports not selector\(:has\(\*\)\)\s*\{\s*\.dh\[data-bp\] ~ \.dh\[data-bp\]\s*\{\s*display:\s*none;\s*\}\s*\}/,
     );
+  });
+});
+
+describe("converted figures", () => {
+  it("name the source first and the conversion after it, on one line, so neither reads as a rate", () => {
+    const [first, ...rest] = CATALOGUE.models;
+    if (!first) throw new Error("fixture has a model");
+    const converted = {
+      ...first,
+      builds: first.builds.map((b) => ({ ...b, converted: { weight: true, dimensions: true } })),
+    };
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[converted, ...rest]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    try {
+      const spec = (term: string) =>
+        [...(card(root, "example-pack-30l")?.querySelectorAll(".specs > div") ?? [])].find(
+          (cell) => text(cell.querySelector("dt")) === term,
+        );
+      const weight = spec("Weight")?.querySelector("dd");
+      const size = spec("H × W × D")?.querySelector("dd");
+      expect(text(weight)).toBe("812 g per Example Maker, converted from the maker's pounds");
+      expect(text(size)).toBe("46 cm × 28 cm × 13 cm per Example Size Guide, converted from the maker's inches");
+      // The source and the conversion share one line (`.sub` is a block).
+      expect(weight?.querySelectorAll(".sub")).toHaveLength(1);
+      expect(size?.querySelectorAll(".sub")).toHaveLength(1);
+      expect(root.textContent).not.toMatch(/(inches|pounds) per /);
+    } finally {
+      done();
+    }
   });
 });

@@ -344,11 +344,30 @@ export function Unverified(props: { when: boolean }) {
 
 /**
  * A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked; "unverified"
- * when no check covers the figure.
+ * when no check covers the figure. A figure converted from the maker's imperial one says so after its source, on the
+ * same line ("per ULA Equipment ↗, converted from the maker's inches"), so the two never read as a rate ("inches per
+ * ULA Equipment"); with no source, the conversion note keeps its own line above "unverified".
  */
-function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string }) {
+function Per(props: {
+  source: PublicBuild["weightSource"];
+  what: string;
+  build: string;
+  converted?: "pounds" | "inches" | undefined;
+}) {
+  const note = () => (props.converted ? `converted from the maker's ${props.converted}` : "");
   return (
-    <Show when={props.source} fallback={<Unverified when />}>
+    <Show
+      when={props.source}
+      fallback={
+        <>
+          <Show when={note()}>
+            {" "}
+            <span class="sub">{note()}</span>
+          </Show>
+          <Unverified when />
+        </>
+      }
+    >
       {(src) => (
         <>
           {" "}
@@ -357,6 +376,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
             <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
               {src().name}
             </ExtLink>
+            {note() ? `, ${note()}` : ""}
           </span>
         </>
       )}
@@ -379,11 +399,12 @@ function Specs(props: { build: PublicBuild }) {
         <dt>Weight</dt>
         <dd>
           <Weight g={b.weightGrams} />
-          <Show when={b.converted.weight}>
-            {" "}
-            <span class="sub">converted from the maker's pounds</span>
-          </Show>
-          <Per source={b.weightSource} what="weight" build={b.name} />
+          <Per
+            source={b.weightSource}
+            what="weight"
+            build={b.name}
+            converted={b.converted.weight ? "pounds" : undefined}
+          />
         </dd>
       </div>
       <div>
@@ -407,11 +428,12 @@ function Specs(props: { build: PublicBuild }) {
                 <Length mm={d().width} converted={b.converted.dimensions} /> ×
               </span>{" "}
               <Length mm={d().depth} converted={b.converted.dimensions} />
-              <Show when={b.converted.dimensions}>
-                {" "}
-                <span class="sub">converted from the maker's inches</span>
-              </Show>
-              <Per source={b.dimensionsSource} what="size" build={b.name} />
+              <Per
+                source={b.dimensionsSource}
+                what="size"
+                build={b.name}
+                converted={b.converted.dimensions ? "inches" : undefined}
+              />
             </dd>
           </div>
         )}
