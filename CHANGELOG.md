@@ -7,7 +7,23 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.02.8] - 2026-12-02
+
+### Changed
+
+- Every comparison and fabric table now carries a screen-reader caption naming its scrollable region, concise row
+  headers (moving Maker and Class into their own sortable columns after Price so Weight stays beside Model on narrow
+  screens), and proper row-group headings on fabric tables.
+- Sortable column headers now show active sort buttons only once the page's controls script loads (leaving clean plain
+  text when scripts are off or blocked), report accurate `aria-sort` state, and announce table sorts in their own
+  status line while card build switches announce the chosen build's weight and price.
+- Scrollable tables and charts are keyboard tab stops only when their contents actually scroll, outbound links carry
+  one consistent `↗` mark across every page without reading it aloud, and card source and footnote links have more
+  breathing room for touch.
+
 ## [2026.12.02.7] - 2026-12-02
+
+Deployed 07:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46790707029/attempts/1)).
 
 ### Changed
 
@@ -309,7 +325,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...main
+[2026.12.02.8]: https://github.com/anishbenji/carry-index/compare/05513dc...main
+[2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...05513dc
 [2026.12.02.6]: https://github.com/anishbenji/carry-index/compare/da1ab13...f104fb6
 [2026.12.02.5]: https://github.com/anishbenji/carry-index/compare/dce5eb7...da1ab13
 [2026.12.02.4]: https://github.com/anishbenji/carry-index/compare/294cb9d...dce5eb7
