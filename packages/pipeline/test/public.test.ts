@@ -895,6 +895,60 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     });
   });
 
+  // Sol gate r3 F1: the rounding table limits our converted inches; a maker's own inches are kept as printed.
+  describe("a maker's inches with more than two decimals", () => {
+    const taller = (metricFrom: "maker" | "converted") =>
+      MODEL.replace("h: 45.7", "h: 45.4").replace(
+        CONVERTED_DIMS_FROM,
+        `        cm: [45.4, 27.9, 12.7]\n        from: ${metricFrom}\n      imperial:\n        in: [17.875, 11, 5]\n        from: maker`,
+      );
+
+    it("carries 17.875 in as printed when the centimetres are converted from it (45.4 cm)", () => {
+      expect(MODEL).toContain(CONVERTED_DIMS_FROM);
+      expect(light(input({}, [taller("converted"), SECOND]))?.dimensionsInches).toEqual({
+        height: 17.875,
+        width: 11,
+        depth: 5,
+        converted: false,
+      });
+    });
+
+    it("carries 17.875 in as printed beside the maker's own centimetres", () => {
+      expect(light(input({}, [taller("maker"), SECOND]))?.dimensionsInches).toMatchObject({
+        height: 17.875,
+        converted: false,
+      });
+    });
+
+    it("still stops on converted inches with three decimals", () => {
+      const model = MODEL.replace("h: 45.7", "h: 45.4").replace(
+        CONVERTED_DIMS_FROM,
+        CONVERTED_DIMS_TO("[17.874, 11, 5]").replace("cm: [45.7, 27.9, 12.7]", "cm: [45.4, 27.9, 12.7]"),
+      );
+      expect(errorOf(() => light(input({}, [model, SECOND])))).toMatch(
+        /example-pack-30l-light.*units\.dims\.imperial\.in has more than one decimal/,
+      );
+    });
+  });
+
+  // Sol gate r3 F4: 754 g is 3.03% under 27.4 oz (776.78 g) but only 2.89% under its rounded 1.71 lb (775.64 g).
+  it("checks a maker's grams against its printed ounces, not the pounds rounded off them", () => {
+    const at = (grams: number) =>
+      MODEL.replace("  weight_g: 812\n", `  weight_g: ${grams}\n`).replace(
+        "        g: 812\n        from: maker\n      imperial:\n        lb: 1.79\n        shown: 28.6 oz\n",
+        `        g: ${grams}\n        from: maker\n      imperial:\n        lb: 1.71\n        shown: 27.4 oz\n`,
+      );
+    expect(MODEL).toContain("  weight_g: 812\n");
+    expect(light(input({}, [at(755), SECOND]))?.imperialWeight).toEqual({
+      pounds: 1.71,
+      asPrinted: "27.4 oz",
+      converted: false,
+    });
+    expect(errorOf(() => light(input({}, [at(754), SECOND])))).toMatch(
+      /example-pack-30l-light.*units\.weight\.imperial\.shown is far from weight_g/,
+    );
+  });
+
   it("carries the maker's own pounds, ounces and inches as printed (rule 1)", () => {
     expect(light()).toMatchObject({
       imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
@@ -936,7 +990,8 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       /example-pack-30l-light.*units\.dims/,
     ],
     [
-      "inches with more than two decimals",
+      // Sol gate r3 F1: no longer for its decimals (a maker's inches stay as printed) but as 5.125 in is not 12.7 cm.
+      "a maker's inches with three decimals that the centimetres are not converted from",
       ["in: [18, 11, 5]", "in: [18, 11, 5.125]"],
       /example-pack-30l-light.*units\.dims/,
     ],

@@ -79,8 +79,9 @@ The publish export (`packages/pipeline/src/public.ts`) carries each build's `imp
 ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsInches`, and each other build's
 `imperialWeight`. Where the data holds no imperial figure, the export works one out from the metric one (pounds to
 two decimals, inches to one) and marks it converted. It stops the build when a `units` block disagrees with
-`weight_g` or `dims_cm`, when a maker's figure has more than two decimals, when two figures the maker printed sit more
-than 3% apart, when a figure marked `converted` is not the other system's figure converted and rounded as the table
+`weight_g` or `dims_cm`, when pounds have more than two decimals or converted inches more than one (a maker's own
+inches stay as printed: 17.875 in), when two figures the maker printed sit more than 3% apart (the grams and its ounces
+where it prints them, so 754 g and 27.4 oz stop the build, though its 1.71 lb is within 3%), when a figure marked `converted` is not the other system's figure converted and rounded as the table
 above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal; grams from the
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
@@ -158,8 +159,9 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
   reader sees (tags removed, white space inside them too, so `in<sup>3</sup>`, `in<sup\n class="unit">3</sup>` and
   `cu <abbr>in</abbr>` count, while a block, table cell, line break or link keeps the text either side apart, so `<li>13 in</li><li>3 pockets</li>` and a footnote link after `58 in` do
   not) and in the attributes that hold text (`data-i`, `data-m`, `aria-label` and the other ARIA text, `title`, `alt`,
-  `content`, `placeholder`, `label`; not URLs or asset names), on `cu-in`, `cu ins`, `cubic in.` and `in3` or
-  `inches³` just after a number. Spaces written as character references (no-break, narrow no-break,
+  `content`, `placeholder`, `label`; not URLs or asset names), on `cu-in`, `cu ins`, `cubic in.`, and `cubic in`, `in3`
+  or `inches³` just after a number ("cubic in shape" passes). A `>` inside a quoted attribute value does not end a tag,
+  so `in<sup title="3 > 2">3</sup>` still counts. Spaces written as character references (no-break, narrow no-break,
   thin) count as spaces. In CI it prints the count of failing pages and a fixed hint only, as the CI log is public and
   the pages' words are not yet checked; run `bun run size` locally for each page, line, phrase and excerpt.
 - Rule 7: `apps/web/test/scripts-prefs.test.ts`, `apps/web/test/scripts-boot.test.ts` and

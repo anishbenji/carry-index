@@ -467,15 +467,16 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
       const from = asPrinted === null ? "pounds" : "ounces";
       throw new InputError(`${field}.metric.g is not the maker's ${from} converted to the whole gram`);
     }
-  } else if (!near(imperial.lb * GRAMS_PER_POUND, grams)) {
-    throw new InputError(`${field}.imperial.lb is far from weight_g`);
+  } else if (!near(makerPounds * GRAMS_PER_POUND, grams)) {
+    // The two figures the maker printed: its ounces when printed, never the pounds rounded off them (docs/units.md).
+    throw new InputError(`${field}.imperial.${asPrinted === null ? "lb" : "shown"} is far from weight_g`);
   }
   return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
 }
 
 /**
  * The build's size in inches, height by width by depth, as `imperialWeightOf` does for the weight: the maker's own
- * inches when on file (up to two decimals, as printed: 19.25), else ours from the millimetres to one decimal; inches
+ * inches when on file (as printed: 19.25, 17.875), else ours from the millimetres to one decimal; inches
  * on file marked converted are ours too, so they may carry one decimal only and must be the centimetres converted,
  * as centimetres marked converted must be the maker's inches converted, both to one decimal. A size in `units.dims` on
  * a build with no `dims_cm` stops the build.
@@ -504,10 +505,9 @@ function dimensionsInchesOf(
   if (imperial.from === "converted" && units.metric.from === "converted") {
     throw new InputError(`${field} marks both systems converted`);
   }
-  // The maker's own inches up to two decimals, as printed; ours, converted from the centimetres, to one (rounding table).
-  const places = imperial.from === "converted" ? 1 : 2;
-  if (imperial.in.some((v) => !decimals(v, places))) {
-    throw new InputError(`${field}.imperial.in has more than ${places === 1 ? "one decimal" : "two decimals"}`);
+  // The rounding table limits our inches, converted from the centimetres, to one decimal; the maker's stay as printed.
+  if (imperial.from === "converted" && imperial.in.some((v) => !decimals(v, 1))) {
+    throw new InputError(`${field}.imperial.in has more than one decimal`);
   }
   if (imperial.from === "converted") {
     if (imperial.in.some((v, i) => !convertedTo(v, ((cm[i] as number) * 10) / MM_PER_INCH, 1))) {

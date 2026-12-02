@@ -29,11 +29,12 @@ const CUBIC_INCHES =
 /**
  * Looser spellings, read only in the page's visible text (tags removed, so `in<sup>3</sup>` reads `in3` and
  * `cu <abbr>in</abbr>` reads `cu in`) and in the attributes that hold text (`TEXT_ATTRIBUTE`), where a URL slug
- * (`/cu-in`) or a hashed file name (`app-9in3.js`) cannot be: `cu-in`, `cu ins`, `cubic in.`, and `in3` or `inches³`
- * just after a number (`1343 in3`; `1 in 3` is not one).
+ * (`/cu-in`) or a hashed file name (`app-9in3.js`) cannot be: `cu-in`, `cu ins`, `cubic in.`, `cubic in` just after a
+ * number (`1343 cubic in`; "cubic in shape" is not one), and `in3` or `inches³` just after a number (`1343 in3`; `1 in 3`
+ * is not one).
  */
 const CUBIC_INCHES_IN_TEXT =
-  /(?<![A-Za-z])cu[\s.-]+in(?:s|ch(?:es)?)?\b\.?|\bcubic[\s-]+in(?:ch(?:es)?)?\b\.?|(?<=\d\s{0,3})in(?:ch(?:es)?)?\.?(?:\s*(?:³|\^3)|3\b)/gi;
+  /(?<![A-Za-z])cu[\s.-]+in(?:s|ch(?:es)?)?\b\.?|\bcubic[\s-]+inch(?:es)?\b\.?|\bcubic[\s-]+in\.|(?<=\d[\s-]{0,3})cubic[\s-]+in\b|(?<=\d\s{0,3})in(?:ch(?:es)?)?\.?(?:\s*(?:³|\^3)|3\b)/gi;
 
 /** The character references that can spell those words: the spaces (no-break, narrow, thin) and the superscript three. */
 const REFERENCES: ReadonlyArray<[RegExp, string]> = [
@@ -50,6 +51,35 @@ const HIDDEN_CONTENT = /^<(script|style)\b/i;
 
 /** A tag's name, opening or closing. */
 const TAG_NAME = /^<\/?([a-z][a-z0-9]*)/i;
+
+const HTML_SPACE = " \t\n\f\r";
+
+/**
+ * The offset of the `>` that ends the tag opened at `open`, or -1. In an element's tag a quote opens a value only just
+ * after `=` (white space allowed), and a `>` inside a quoted value does not end the tag (`<sup title="3 > 2">`); in a
+ * comment or a doctype a quote opens nothing (`<!-- don't -->`).
+ */
+function tagEnd(html: string, open: number): number {
+  if (!TAG_NAME.test(html.slice(open, open + 3))) return html.indexOf(">", open);
+  let quote = "";
+  let afterEquals = false;
+  for (let k = open + 1; k < html.length; k++) {
+    const c = html[k] as string;
+    if (quote !== "") {
+      if (c === quote) quote = "";
+    } else if (c === ">") {
+      return k;
+    } else if (afterEquals && (c === '"' || c === "'")) {
+      quote = c;
+      afterEquals = false;
+    } else if (c === "=") {
+      afterEquals = true;
+    } else if (!HTML_SPACE.includes(c)) {
+      afterEquals = false;
+    }
+  }
+  return -1;
+}
 
 /**
  * Elements that start or end a separate run of text: blocks, table cells, line breaks, and links, so a footnote link
@@ -92,7 +122,7 @@ function visibleText(html: string): { text: string; at: number[]; attributes: Ar
     parts.push(html.slice(i, textEnd));
     for (let k = i; k < textEnd; k++) at.push(k);
     if (open === -1) break;
-    const close = html.indexOf(">", open);
+    const close = tagEnd(html, open);
     let end = close === -1 ? html.length : close + 1;
     const tag = html.slice(open, end);
     for (const match of tag.matchAll(TEXT_ATTRIBUTE)) {

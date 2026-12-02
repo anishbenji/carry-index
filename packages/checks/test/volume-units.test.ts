@@ -145,6 +145,37 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     }
   });
 
+  // Sol gate r3 F2: unpunctuated "cubic in" is a volume only after a number; "cubic in." is one anywhere.
+  it("fails cubic in after a number or with its period, and passes cubic in as an ordinary word", () => {
+    for (const [text, phrase] of [
+      ["1343 cubic in", "cubic in"],
+      ["about 1,700 cubic in of room", "cubic in"],
+      ["1343 cubic-in", "cubic-in"],
+      ["a 1,700-cubic-in pack", "cubic-in"],
+      ["Volume in cubic in.", "cubic in."],
+    ] as const) {
+      expect(findCubicInches(page(`<p>${text}</p>`)).map((f) => f.phrase)).toEqual([phrase]);
+    }
+    for (const text of ["The pack is nearly cubic in shape.", "Cubic in form, it stands up", "a cubic interior"]) {
+      expect(findCubicInches(page(`<p>${text}</p>`))).toEqual([]);
+    }
+    expect(findCubicInches(page('<span title="Nearly cubic in shape">30 L</span>'))).toEqual([]);
+  });
+
+  // Sol gate r3 F3: a ">" inside a quoted attribute value does not end the tag.
+  it("reads past a > inside a quoted attribute, so the superscript still joins", () => {
+    for (const markup of [
+      '1343 in<sup title="3 > 2">3</sup>',
+      "1343 in<sup title='3 > 2'>3</sup>",
+      "1343 in<sup data-x = '\"a>b\"'>3</sup>",
+      // An apostrophe outside a quoted value, or in a comment, opens no quote.
+      "1343 in<sup class=it's>3</sup>",
+      "1343 in<!-- don't -->3",
+    ]) {
+      expect(findCubicInches(page(`<p>${markup}</p>`)).map((f) => f.phrase)).toEqual(["in3"]);
+    }
+  });
+
   it("quotes the text around each finding so the fix is obvious", () => {
     const [finding] = findCubicInches(page("<p>Twelve backpacks from seven brands, 1343 cu in to 2075 cu in.</p>"));
     expect(finding?.excerpt).toContain("seven brands, 1343 cu in to 2075");
