@@ -78,7 +78,7 @@ Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3
 
 ## Abrasion {#abrasion}
 
-DP and Challenge both print abrasion as "ASTM 3884", the Taber test. Neither says which wheel, what load or what end point [^5][^11], and Taber says test settings, including wheel and load, must be the same before two materials compare [^32]. Treat this as a rough ranking: small differences mean nothing, but a gap of several times probably does.
+DP and Challenge both print abrasion as "ASTM 3884", the Taber test. Neither says which wheel, what load or what end point [^5][^11], and Taber says test settings, including wheel and load, must be the same before two materials compare [^32]. Treat this as a rough ranking: small differences mean nothing, while a gap of several times probably means something.
 
 | Fabric | g/m² | "ASTM 3884" cycles | Source |
 | --- | ---: | ---: | --- |

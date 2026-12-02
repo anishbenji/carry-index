@@ -28,7 +28,7 @@ X4 adds a fourth layer on the inside.
 1. **Face fabric** Same idea as X3: 210D or 420D nylon on VX21 and VX42. [^11][^12]
 2. **X-PLY** Recycled-polyester diagonals at 22°. [^12]
 3. **Film** Thinner here: 0.25 mil PET. [^11][^12]
-4. **Backer** 50-denier polyester taffeta, which X-Pac says is there for stitch-hold. It also covers the film. [^4][^12]
+4. **Backer** 50D polyester taffeta, which X-Pac says is there for stitch-hold. It also covers the film. [^4][^12]
 
 X21, X42 and the recycled RX styles all use 0.5 mil film; the four-layer VX styles use 0.25 mil [^7][^8][^11][^12][^13]. You'll sometimes read that only RX30 has the thicker film. DP's own pages say otherwise.
 

@@ -40,17 +40,17 @@ the exact rules):
 - Intensifiers: notably, crucially, essentially, genuinely, truly.
 - Chatbot vocabulary, in any form (delves, elevated, unlocking, boasted, landscapes, tapestries): seamless, robust,
   elevate, unlock, delve, tapestry, myriad, landscape, boast, testament to, speaks to, a nod to, in a class of its own,
-  stacks up against, sweet spot, punch above, best of both worlds, strike a balance, stand out (stands, standing and
+  stacks up against (or up to), sweet spot, punch above, best of both worlds, strike a balance, stand out (stands, standing and
   stood out too).
 - Throat-clearing and signposting: in short, ultimately, at the end of the day, when it comes to, whether you're
   (or you are),
-  isn't just, not just … but, let's look, in this section, This page covers / sorts out / explains / looks at,
-  deep dive, harder than it looks, most of what you need to know, one thing makes, The short version:, Two things
-  follow, the whole reason, similar, not the same, so it belongs here.
+  isn't just, not just … but, let's look / dive / take, in this section, This page covers / sorts out / explains /
+  looks at, deep dive, harder than it looks, most of what you need to know, one thing makes / does / is, The short
+  version:, Two things follow, the whole reason, similar (or different), not the same, so it belongs here.
 - Stock review phrases: a big plus, a strong point, just the right amount, an excellent pick, a "Good to know"
   heading.
 - Errors: a question answered at once ("? Yes,"), doubled words ("not not"), "-ish", "Ultra200X" for an ULTRA style
-  name, "maker's inches per", "Against its other builds", an em dash in prose.
+  name, "maker's inches per" (or "pounds per"), "Against its other builds", an em dash in prose.
 
 ### How `copy-check` reads a page
 
@@ -72,7 +72,8 @@ as their own step and inside the deploy gate's `check` (check 2), which `deploy-
 3. **Claim tags**: an italic element (`<em>` or `<i>`) whose whole text is a parenthetical is a claim tag, wherever it
    sits (in the notes, next to a footnote), and must be one of the six tags under "Claim tags" below, exactly as
    written: `(forum)` and `(Maker claim)` fail. A footnote number inside the italics, straight after the closing
-   bracket (`<em>(forum)<sup>3</sup></em>`), is read as outside them. Sourced elements, as in 2, are left out.
+   bracket (`<em>(forum)<sup>3</sup></em>`), is read as outside them, and so is a group of them (`<sup>3,4</sup>`, up
+   to ten numbers of up to four digits each). Sourced elements, as in 2, are left out.
 
 Details that decide edge cases:
 
@@ -102,9 +103,10 @@ These need a reader's judgement, because each has legitimate uses on a precision
   is weight per length, not thickness"); at most one per section.
 - **Colon reveals.** A short setup clause, then a colon, then the payoff ("What's missing is data:", "The
   differences:"). Fine before a list; a tell before a punchline.
-- **Teaser openers.** "One thing does line up." "ULTRA is closely tied to one person." Start with the fact.
+- **Teaser openers.** "The answer is in the backer." "ULTRA is closely tied to one person." Start with the fact.
 - **Questions.** Question headings answered in one word, and question marks in body prose.
-- **Self-justifying frames.** "so it belongs here", "so its comparison is useful", "so it's worth knowing well".
+- **Self-justifying frames.** "so it earns a place", "so its comparison is useful", "which makes it the one to
+  learn". (The fixed "so it belongs here" is in the list above.)
 - **Repeated lead-ins** in parallel blocks ("In exchange:" five times). Fine in navigation, not in prose.
 - **Reflexive triplets** ("tough, easy to sew and reasonably priced"). Keep a triplet only when each item is sourced.
 - **Editorial asides about makers** ("to its credit", "clearly think so", "an honest line").

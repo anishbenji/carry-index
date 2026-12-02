@@ -9,6 +9,7 @@ import {
   IDIOM_RULES,
   idiomHits,
   maskQuoted,
+  withoutFootnote,
 } from "../../deploy/src/copy-idiom.ts";
 import {
   COPY_VOICE_RULES,
@@ -30,7 +31,88 @@ const rules = (html: string): string[] => findCopyProblems(html).map((f) => f.ru
 const found = (html: string): { rule: string; phrase: string }[] =>
   findCopyProblems(html).map(({ rule, phrase }) => ({ rule, phrase }));
 
+/**
+ * An expected-clean check that cannot pass by accident: the page must read whole (an unread page has no reader text and
+ * no findings, so it would pass any exemption test), and then have no finding in any group.
+ */
+function expectClean(html: string): void {
+  expect(readerText(html), "the page read whole").not.toBe("");
+  expect(findCopyProblems(html)).toEqual([]);
+}
+
 const ROOT = new URL("../../../", import.meta.url);
+
+/**
+ * The two process-voice patterns that predate the shape rule, by id, with the one breach each may keep. Both are linear
+ * all the same: `\w*` ends the pattern, so nothing after it can make it give characters back, and `\d+` sits after
+ * `\b` and before a space, so it starts only at a run's first digit and stops at the run's end.
+ */
+const VOICE_SHAPE_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
+  "could-not-find": [String.raw`\w*`],
+  "sources-agree": [String.raw`\d+`],
+};
+
+/** The atom a closing bracket leaves: a whole group. */
+const GROUP = "(…)";
+
+/**
+ * Why a pattern's source is not linear by shape, one entry per breach (the repeated atom and its quantifier): an empty
+ * list is a pass. Linear by shape means no `*`; no `+` but `\s+`; no open-ended `{n,}`; no quantifier but `?` on a
+ * group, so no repeat can nest inside a repeat; and at most one `{m,n}` range in any one path through an alternation,
+ * so no two bounded gaps can trade characters. A fixed `{n}` is no range. The source is read token by token: an escape
+ * (`\\` included) is one atom, and a character class is one atom whose `*` and `+` are literal.
+ */
+function shapeBreaches(source: string): string[] {
+  const breaches: string[] = [];
+  // One frame per open group: the ranges on the current branch so far, and the most on any finished branch.
+  const frames = [{ current: 0, most: 0 }];
+  const top = () => frames[frames.length - 1] ?? { current: 0, most: 0 };
+  let atom = "";
+  let i = 0;
+  while (i < source.length) {
+    const rest = source.slice(i);
+    const quantifier = /^(?:[*+?]|\{\d+(?:,\d*)?\})\??/.exec(rest)?.[0];
+    if (quantifier !== undefined && atom !== "") {
+      const base = quantifier.replace(/(?<=.)\?$/, "");
+      if (atom === GROUP && base !== "?") breaches.push(`${atom}${base}`);
+      else if (base === "*" || (base === "+" && atom !== "\\s") || /^\{\d+,\}$/.test(base))
+        breaches.push(`${atom}${base}`);
+      if (/^\{\d+,\d+\}$/.test(base)) {
+        top().current += 1;
+        if (top().current > 1) breaches.push(`second range ${atom}${base}`);
+      }
+      atom = "";
+      i += quantifier.length;
+    } else if (rest.startsWith("\\")) {
+      atom = rest.slice(0, 2);
+      i += 2;
+    } else if (rest.startsWith("[")) {
+      let end = 1;
+      while (end < rest.length && rest[end] !== "]") end += rest[end] === "\\" ? 2 : 1;
+      atom = rest.slice(0, end + 1);
+      i += end + 1;
+    } else if (rest.startsWith("(")) {
+      frames.push({ current: 0, most: 0 });
+      atom = "";
+      i += /^\((?:\?(?::|=|!|<=|<!|<[A-Za-z]\w*>))?/.exec(rest)?.[0].length ?? 1;
+    } else if (rest.startsWith(")")) {
+      const group = frames.pop() ?? { current: 0, most: 0 };
+      top().current += Math.max(group.current, group.most);
+      if (top().current > 1) breaches.push("second range after a group");
+      atom = GROUP;
+      i += 1;
+    } else if (rest.startsWith("|")) {
+      top().most = Math.max(top().most, top().current);
+      top().current = 0;
+      atom = "";
+      i += 1;
+    } else {
+      atom = rest.charAt(0);
+      i += 1;
+    }
+  }
+  return breaches;
+}
 
 describe("IDIOM_RULES", () => {
   it("gives each rule a distinct fixed id, apart from the process voice ids and the scans", () => {
@@ -45,18 +127,60 @@ describe("IDIOM_RULES", () => {
     expect(ids).not.toContain("unread");
   });
 
-  it("keeps every pattern linear by shape: no `*`, no `+` but `\\s+`, no open-ended `{n,}` (beside the timing tests)", () => {
-    for (const { id, pattern } of IDIOM_RULES) {
-      const source = pattern.source.replaceAll("\\s+", "");
-      expect(source, id).not.toMatch(/(?<!\\)[*+]/);
-      expect(source, id).not.toMatch(/(?<!\\)\{\d*,\}/);
-    }
-  });
-
   it("matches case-insensitively except the ULTRA spelling rule", () => {
     for (const { id, pattern } of IDIOM_RULES) {
       expect(pattern.flags.includes("i"), id).toBe(id !== "idiom-ultra-run-together");
     }
+  });
+
+  it("keeps every pattern linear by shape (beside the timing tests): see shapeBreaches", () => {
+    for (const { id, pattern } of IDIOM_RULES) expect(shapeBreaches(pattern.source), id).toEqual([]);
+  });
+
+  it("holds process voice to the same shape, apart from its two documented exceptions, each still needed", () => {
+    for (const { id, pattern } of COPY_VOICE_RULES) {
+      const allowed = VOICE_SHAPE_EXCEPTIONS[id] ?? [];
+      const breaches = shapeBreaches(pattern.source);
+      expect(
+        breaches.filter((b) => !allowed.includes(b)),
+        id,
+      ).toEqual([]);
+      for (const exception of allowed) expect(breaches, `${id} no longer needs ${exception}`).toContain(exception);
+    }
+    expect(Object.keys(VOICE_SHAPE_EXCEPTIONS).every((id) => COPY_VOICE_RULES.some((r) => r.id === id))).toBe(true);
+  });
+});
+
+describe("shapeBreaches: the linear-shape guard itself", () => {
+  it.each([
+    ["a bounded repeat of a group holding a bounded repeat", String.raw`(?:\w{1,20} ){1,20}`],
+    ["a bounded repeat of a bounded repeat", String.raw`(?:.{1,40}){1,40}`],
+    ["an escaped backslash, then a repeat", String.raw`a\\+b`],
+    ["a group repeated with +", String.raw`(?:ab)+`],
+    ["a group repeated with *", String.raw`(ab)*`],
+    ["a group repeated a fixed number of times", String.raw`(?:ab){2}`],
+    ["two bounded gaps in one branch", String.raw`a.{1,40}b.{1,40}c`],
+    ["two bounded gaps, one inside a group", String.raw`a.{1,40}(?:b[^.]{1,9})c`],
+    ["a star", String.raw`a\w*`],
+    ["a plus other than \\s+", String.raw`a\d+`],
+    ["a lazy star", String.raw`a.*?b`],
+    ["an open-ended repeat", String.raw`a.{2,}`],
+  ])("refuses %s", (_, source) => {
+    expect(shapeBreaches(source)).not.toEqual([]);
+  });
+
+  it.each([
+    ["an escaped plus", String.raw`a\+b`],
+    ["an escaped star and brace", String.raw`a\*\{1,\}`],
+    ["a plus inside a character class", String.raw`a[+*]b`],
+    ["\\s+", String.raw`\?\s+(?:Yes|No)`],
+    ["an optional group", String.raw`elevat(?:e[sd]?|ing)`],
+    ["one bounded gap in each of two branches", String.raw`a.{1,40}b|c.{1,40}d`],
+    ["one bounded gap in each branch of a group", String.raw`(?:a.{1,9}|b.{1,9})c`],
+    ["a fixed count", String.raw`\bUltra\d{3}`],
+    ["lookarounds", String.raw`(?<=^|\s)a(?=[.!?;]|$)(?<!b)(?!c)`],
+  ])("accepts %s", (_, source) => {
+    expect(shapeBreaches(source)).toEqual([]);
   });
 });
 
@@ -110,6 +234,7 @@ const TELLS: [string, string, string][] = [
   ["A nod to sailcloth.", "idiom-testament", "A nod to"],
   ["It is in a class of its own.", "idiom-testament", "in a class of its own"],
   ["How it stacks up against nylon.", "idiom-testament", "stacks up against"],
+  ["How it stacks up to nylon.", "idiom-testament", "stacks up to"],
   ["The sweet spot is 200d.", "idiom-sweet-spot", "sweet spot"],
   ["It punches above its weight.", "idiom-sweet-spot", "punches above"],
   ["They punch above their weight.", "idiom-sweet-spot", "punch above"],
@@ -135,6 +260,7 @@ const TELLS: [string, string, string][] = [
   ["Not just lighter, but stronger.", "idiom-not-just", "Not just lighter, but"],
   ["Let's look at film.", "idiom-lets-look", "Let's look"],
   ["Lets dive in.", "idiom-lets-look", "Lets dive"],
+  ["Let's take a look.", "idiom-lets-look", "Let's take"],
   ["In this section, film.", "idiom-lets-look", "In this section"],
   ["This page covers film.", "idiom-lets-look", "This page covers"],
   ["This page sorts out the names.", "idiom-lets-look", "This page sorts out"],
@@ -143,11 +269,14 @@ const TELLS: [string, string, string][] = [
   ["It is harder than it looks.", "idiom-deep-dive", "harder than it looks"],
   ["Most of what you need to know.", "idiom-deep-dive", "Most of what you need to know"],
   ["One thing makes it light.", "idiom-deep-dive", "One thing makes"],
+  ["One thing does line up.", "idiom-deep-dive", "One thing does"],
+  ["One thing is clear.", "idiom-deep-dive", "One thing is"],
   ["The short version: it is light.", "idiom-short-version", "The short version:"],
   ["Two things follow from that.", "idiom-short-version", "Two things follow"],
   ["That is the whole reason.", "idiom-short-version", "the whole reason"],
   ["The tests bear that out.", "idiom-short-version", "bear that out"],
   ["Similar, not the same.", "idiom-not-the-same", "Similar, not the same"],
+  ["Different, not the same.", "idiom-not-the-same", "Different, not the same"],
   ["It is ULTRA, so it belongs here.", "idiom-not-the-same", "so it belongs here"],
   ["The zip is a big plus.", "idiom-stock-praise", "a big plus"],
   ["The zip is a strong point.", "idiom-stock-praise", "a strong point"],
@@ -158,6 +287,7 @@ const TELLS: [string, string, string][] = [
   ["It is green-ish.", "idiom-ish", "-ish"],
   ["The pack uses Ultra200X.", "idiom-ultra-run-together", "Ultra200"],
   ["The maker's inches per pound.", "idiom-maker-inches", "maker's inches per"],
+  ["The maker's pounds per inch.", "idiom-maker-inches", "maker's pounds per"],
   ["Against its other builds, it is light.", "idiom-other-builds", "Against its other builds"],
   ["It is not not waterproof.", DOUBLED_WORD_RULE, "not not"],
   ["The the pack is light.", DOUBLED_WORD_RULE, "The the"],
@@ -179,7 +309,7 @@ describe("findCopyProblems: the AI idiom group", () => {
 
   it("reads a heading of its own as the stock 'Good to know' heading, but not the words inside a sentence", () => {
     expect(rules(page("<h3>Good to know</h3><p>Fine.</p>"))).toEqual(["idiom-stock-praise"]);
-    expect(rules(page("<p>It is good to know the weight.</p>"))).toEqual([]);
+    expectClean(page("<p>It is good to know the weight.</p>"));
   });
 
   it("reports the phrase and the sentence it sits in", () => {
@@ -198,7 +328,7 @@ describe("findCopyProblems: the AI idiom group", () => {
         "The film is a 0.75 mil PET layer. Owners report the zip sticks. It stands at 50 cm. Its catch is a G-hook. " +
         "The out-of-stock colours return in May.</p>",
     );
-    expect(findCopyProblems(html)).toEqual([]);
+    expectClean(html);
   });
 
   it("checks attribute text and the page description too", () => {
@@ -233,14 +363,12 @@ describe("idiom-em-dash: prose only", () => {
   });
 
   it("passes the dash that stands for an empty table cell, written or as a reference", () => {
-    expect(
-      rules(
-        page(
-          '<table><tr><th>A</th><th>B</th></tr><tr><td>—</td><td class="num"> — </td></tr>' +
-            "<tr><td>&mdash;</td><td>&#8212;</td></tr></table>",
-        ),
+    expectClean(
+      page(
+        '<table><tr><th>A</th><th>B</th></tr><tr><td>—</td><td class="num"> — </td></tr>' +
+          "<tr><td>&mdash;</td><td>&#8212;</td></tr></table>",
       ),
-    ).toEqual([]);
+    );
   });
 
   it("passes dashes in reference and source lists", () => {
@@ -248,11 +376,11 @@ describe("idiom-em-dash: prose only", () => {
       '<ul class="refs" role="list"><li><a href="https://example.com/a">Maker — Page</a></li></ul>' +
         '<ol class="srclist"><li id="src-1"><a href="https://example.org/x">Shop — Fabric</a> — undated</li></ol>',
     );
-    expect(findCopyProblems(html)).toEqual([]);
+    expectClean(html);
   });
 
   it("does not count an en dash or a hyphen", () => {
-    expect(rules(page("<p>Light – very, and 50-60 g.</p>"))).toEqual([]);
+    expectClean(page("<p>Light – very, and 50-60 g.</p>"));
   });
 });
 
@@ -289,7 +417,7 @@ describe("idiom-doubled-word: a forward scan over whole words", () => {
   });
 
   it("never reads a word across two blocks", () => {
-    expect(findCopyProblems(page("<h2>Nylon</h2><p>Nylon is a polyamide.</p>"))).toEqual([]);
+    expectClean(page("<h2>Nylon</h2><p>Nylon is a polyamide.</p>"));
   });
 });
 
@@ -307,7 +435,7 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
     ["a reference list", '<ul class="refs"><li><a href="https://example.com/a">The whole story</a></li></ul>'],
     ["a source list", '<ol class="srclist"><li>Forum — SWD Long Haul in Ultra400X</li></ol>'],
   ])("skips the words in %s", (_, body) => {
-    expect(findCopyProblems(page(`${body}<p>Fine.</p>`))).toEqual([]);
+    expectClean(page(`${body}<p>Fine.</p>`));
   });
 
   it("reads the site's own words right after a sourced element", () => {
@@ -328,7 +456,7 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
   });
 
   it("closes an italic sourced element for the claim-tag reader too, so a stray end tag reads nothing (F4)", () => {
-    expect(rules(page("<p><em data-quoted>(forum)</em>(retail)</em> dry.</p>"))).toEqual([]);
+    expectClean(page("<p><em data-quoted>(forum)</em>(retail)</em> dry.</p>"));
     expect(rules(page("<p><em data-quoted>(forum)</em> dry <em>(forum)</em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
   });
 
@@ -349,9 +477,9 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
 
   it("reads a dropped citation title as a gap, not as nothing, so the words around it are not doubled (F5)", () => {
     const html = page('<p>Published in <a data-cite="" href="https://example.com/">Gear Guide</a> in 2025.</p>');
-    expect(findCopyProblems(html)).toEqual([]);
+    expectClean(html);
     expect(hasCopyProblem(html)).toBe(false);
-    expect(rules(page("<p>Published in <q>Gear Guide</q> in 2025.</p>"))).toEqual([]);
+    expectClean(page("<p>Published in <q>Gear Guide</q> in 2025.</p>"));
     // The reader text is unchanged: process voice still reads the line as the reader does.
     expect(readerText(html)).toBe("Example\nPublished in in 2025.");
   });
@@ -410,10 +538,10 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
 
 describe("quoted words inside a sentence", () => {
   it("skips words inside straight or curly double quotation marks", () => {
-    expect(rules(page('<p>It called EPX200 "essentially equal" to X-Pac in performance.</p>'))).toEqual([]);
-    expect(rules(page("<p>It called EPX200 “essentially equal” to X-Pac.</p>"))).toEqual([]);
-    expect(rules(page("<p>It called EPX200 &ldquo;essentially equal&rdquo; to X-Pac.</p>"))).toEqual([]);
-    expect(rules(page('<p>The maker says ("truly waterproof") on its page.</p>'))).toEqual([]);
+    expectClean(page('<p>It called EPX200 "essentially equal" to X-Pac in performance.</p>'));
+    expectClean(page("<p>It called EPX200 “essentially equal” to X-Pac.</p>"));
+    expectClean(page("<p>It called EPX200 &ldquo;essentially equal&rdquo; to X-Pac.</p>"));
+    expectClean(page('<p>The maker says ("truly waterproof") on its page.</p>'));
   });
 
   it("reads the unquoted words of the same sentence", () => {
@@ -423,9 +551,7 @@ describe("quoted words inside a sentence", () => {
   });
 
   it("masks quoted words followed straight away by a footnote number (F13)", () => {
-    expect(
-      rules(page('<p>It called EPX200 "essentially equal"<sup><a href="#src-3">3</a></sup> to X-Pac.</p>')),
-    ).toEqual([]);
+    expectClean(page('<p>It called EPX200 "essentially equal"<sup><a href="#src-3">3</a></sup> to X-Pac.</p>'));
     expect(maskQuoted('"essentially equal"3 to X-Pac')).not.toContain("essentially");
     expect(idiomHits('It is "essentially equal"12.')).toEqual([]);
   });
@@ -456,9 +582,7 @@ describe("quoted words inside a sentence", () => {
 
 describe("the claim-tag allow-list", () => {
   it.each(CLAIM_TAGS.map((tag) => [tag]))("allows %s after a claim and before its footnote", (tag) => {
-    expect(findCopyProblems(page(`<p>It stays dry <em>${tag}</em> <sup><a href="#src-3">3</a></sup>.</p>`))).toEqual(
-      [],
-    );
+    expectClean(page(`<p>It stays dry <em>${tag}</em> <sup><a href="#src-3">3</a></sup>.</p>`));
   });
 
   it.each([
@@ -488,22 +612,41 @@ describe("the claim-tag allow-list", () => {
     expect(rules(page('<p>Dry <em>(forum)<sup><a href="#src-3">3</a></sup></em>.</p>'))).toEqual([CLAIM_TAG_RULE]);
     expect(rules(page("<p>Dry <em>(forum) <sup>12</sup></em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
     expect(hasCopyProblem(page("<p>Dry <em>(forum)<sup>3</sup></em>.</p>"))).toBe(true);
-    expect(rules(page("<p>Dry <em>(maker claim)<sup>3</sup></em>.</p>"))).toEqual([]);
+    expectClean(page("<p>Dry <em>(maker claim)<sup>3</sup></em>.</p>"));
+  });
+
+  it("reads past a grouped or four-digit footnote inside the italics too (G2)", () => {
+    expect(
+      findCopyProblems(page('<p>Dry <em>(forum) <sup><a href="#src-3">3</a>,<a href="#src-4">4</a></sup></em>.</p>')),
+    ).toEqual([{ rule: CLAIM_TAG_RULE, phrase: "(forum)", sentence: "(forum)" }]);
+    expect(rules(page("<p>Dry <em>(forum)<sup>1000</sup></em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
+    expect(rules(page("<p>Dry <em>(forum)<sup>3, 4, 12</sup></em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
+    expect(hasCopyProblem(page("<p>Dry <em>(forum)<sup>1000</sup></em>.</p>"))).toBe(true);
+    expectClean(page("<p>Dry <em>(maker claim)<sup>3,4</sup></em>.</p>"));
+    expectClean(page('<p>Dry <em>(my view) <sup><a href="#src-3">3</a>,<a href="#src-4">4</a></sup></em>.</p>'));
+  });
+
+  it("strips only footnote numbers: other text after the bracket keeps it from reading as a tag (G2)", () => {
+    expect(withoutFootnote("(forum) 3,4")).toBe("(forum)");
+    expect(withoutFootnote("(forum)1000")).toBe("(forum)");
+    expect(withoutFootnote("(forum)10000")).toBe("(forum)10000");
+    expect(withoutFootnote("(forum) 3,4,")).toBe("(forum) 3,4,");
+    expect(withoutFootnote("(forum) 3 4")).toBe("(forum) 3 4");
+    expect(withoutFootnote("(forum) x")).toBe("(forum) x");
   });
 
   it("leaves italics that are not a whole parenthetical alone", () => {
-    expect(
-      rules(page("<p>The <em>Hybrid</em> range (2024) and <em>(maker claim)</em>, then <em>see (a)</em>.</p>")),
-    ).toEqual([]);
+    expectClean(page("<p>The <em>Hybrid</em> range (2024) and <em>(maker claim)</em>, then <em>see (a)</em>.</p>"));
   });
 
   it("skips a tag inside quoted or cited text", () => {
-    expect(rules(page('<p><a data-cite="" href="https://example.com/">Title <em>(forum)</em></a></p>'))).toEqual([]);
-    expect(rules(page("<blockquote>It is dry <em>(forum)</em>.</blockquote>"))).toEqual([]);
+    expectClean(page('<p><a data-cite="" href="https://example.com/">Title <em>(forum)</em></a></p>'));
+    expectClean(page("<blockquote>It is dry <em>(forum)</em>.</blockquote>"));
   });
 
   it("fails a page in the gate's form", () => {
     expect(hasCopyProblem(page("<p>Dry <em>(forum)</em>.</p>"))).toBe(true);
+    expectClean(page("<p>Dry <em>(owner report)</em>.</p>"));
     expect(hasCopyProblem(page("<p>Dry <em>(owner report)</em>.</p>"))).toBe(false);
   });
 

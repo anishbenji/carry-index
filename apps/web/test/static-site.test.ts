@@ -174,15 +174,37 @@ describe("staticSite", () => {
     expect(onCells === marks, "data-quoted on an element other than a table cell").toBe(true);
   }, 30_000);
 
-  it("reads only the linked grades in a card's Fabric row, not plain-text grades (gate r2 P3)", () => {
-    const html =
-      '<dl><div><dt>Fabric</dt><dd><a href="/fabrics/ultra">ULTRA 400X</a> · Synthetic plain</dd></div>' +
-      '<div><dt>Opening</dt><dd><a href="/fabrics/ultra">Not a fabric</a></dd></div></dl>' +
-      "<dl><div><dt>Fabric</dt><dd>ULTRA 100X</dd></div></dl>";
-    expect(fabricLinks(html)).toEqual(["ULTRA 400X"]);
-  });
+  it("keeps the other sourced classes on the one element each is made for, and renders no quotation element (G8)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
+    // Counts and booleans only, with fixed messages: a failure prints no page name or text.
+    const tagsWithClass = (token: string): string[] =>
+      html.flatMap((page) =>
+        [...page.matchAll(/\sclass="([^"]*)"/g)]
+          .filter((m) => (m[1] ?? "").split(/\s+/).includes(token))
+          // Built pages escape `<` in attribute values, so the last `<` before the attribute opens its tag.
+          .map(
+            (m) => /^<([a-z][a-z0-9-]*)/i.exec(page.slice(page.lastIndexOf("<", m.index)))?.[1]?.toLowerCase() ?? "",
+          ),
+      );
+    for (const [token, tag] of [
+      ["refs", "ul"],
+      ["srclist", "ol"],
+      ["maker-says", "div"],
+    ] as const) {
+      const tags = tagsWithClass(token);
+      expect(tags.length > 0, `the built pages use the ${token} class`).toBe(true);
+      expect(
+        tags.every((t) => t === tag),
+        `the ${token} class on an element other than ${tag}`,
+      ).toBe(true);
+    }
+    const quotations = html.reduce((n, page) => n + (page.match(/<(?:blockquote|q)[\s>/]/gi) ?? []).length, 0);
+    expect(quotations === 0, "a built page renders a blockquote or q element").toBe(true);
+  }, 30_000);
 
-  it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
+  it("puts every fabric grade a built card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     // The listing page only: bag pages keep builds the section rule leaves off the listing (docs/public-site.md,

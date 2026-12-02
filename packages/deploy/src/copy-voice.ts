@@ -25,8 +25,9 @@ import { byCodeUnit, readWalkedEntry, WalkLimitExceeded, walkTree } from "./walk
  * "Reader copy states what is"). Reads the built pages as a reader gets them, so page code, data and fabric notes
  * are all covered. Each pattern is matched case-insensitively after typographic apostrophes and quotes are folded.
  * When a review finds a new phrasing, add it here with a new id. An id is fixed once given: a report names the rule by
- * it, never by the page's words (security review r5). Keep each pattern linear: no unbounded quantifier (`*`, `+`,
- * `{n,}`) beyond the two the rules use now, as the scan's step counts assume (`VoiceSteps`); a test enforces it.
+ * it, never by the page's words (security review r5). A test holds every pattern to the AI idiom group's linear shape
+ * (`copy-idiom.ts`), apart from two older, still linear exceptions: the trailing `\w*` of `could-not-find` and the
+ * `\d+` of `sources-agree`. The scan's step counts assume that linearity (`VoiceSteps`).
  */
 export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "left-out", pattern: /\bleft out\b/i },

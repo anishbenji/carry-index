@@ -665,7 +665,7 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   `docs/writing.md` ("How `copy-check` reads a page") sets out. The rules are in `packages/deploy/src/copy-voice.ts` and
   `copy-idiom.ts`, the report in `packages/checks/src/copy-check-report.ts`. A local run prints opaque references and
   rule ids, with the detail in a private temp file; with `CI` set it prints counts only. CI runs it as its own step
-  after the gate check.
+  before the gate check, so a copy failure is named by its own step before the gate fails.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
   canary and email scans, headers, and `copy-check`'s three rule groups on the pages (reported by opaque
   reference). It does not run the build-graph check: `deploy` and `triggers` do, and since

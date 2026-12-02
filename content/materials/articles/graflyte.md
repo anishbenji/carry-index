@@ -38,7 +38,7 @@ All of them describe a woven UHMWPE face, a polyethylene film, no glue and no po
 | V-98 | 100% UHMWPE weave | 98 | Durston Wapta 30 | [^8] |
 | VA | 200d weave | 130 | Arc'teryx Alpha SL 30 (body) | [^2] |
 
-On 23 Oct 2026, ALUULA's outdoor page gave no grade weights [^7]. On the same day, Durston listed Graflyte V-98 at 98 g/m² [^8] and Arc'teryx listed Graflyte VA at 130 g/m² [^2]. On 18 Dec 2024, Garage Grown Gear listed Graflyte at 52, 78 and 98 g/m² [^15]. Carryology gives the Graflyte range as 52–125 g/m², which Arc'teryx's 130 g/m² VA sits just above [^16].
+On 23 Oct 2026, ALUULA's outdoor page gave no grade weights [^7]. On the same day, Durston listed Graflyte V-98 at 98 g/m² [^8] and Arc'teryx listed Graflyte VA at 130 g/m² [^2]. On 18 Dec 2024, Garage Grown Gear listed Graflyte at 52, 78 and 98 g/m² [^15].
 
 ## Names {#names}
 
@@ -65,7 +65,7 @@ Instead there are claims:
 - Arc'teryx claims unmatched tear strength for the weight and eight times the strength-to-weight of steel *(maker claim)* [^2].
 - Durston also says that the Wapta 30 hasn't been tested to a waterproofness standard and isn't guaranteed waterproof [^8].
 
-Graflyte may well beat ULTRA for its weight, as Durston and Arc'teryx say. On 23 Oct 2026, Durston's Graflyte V-98 comparison with ULTRA 200X gave no test method or data [^8]. [Graflyte V-98 weighs 98 g/m²](/fabrics/compare#weight) [^8]. As of 23 Oct 2026, ALUULA's May 2024 figures gave no test method or unit for Graflyte's tear strength or abrasion resistance [^25]. The figures cannot show how Graflyte compares with ULTRA at the same weight. On 23 Oct 2026, Durston said the Wapta 30 had not been tested to a waterproofness standard [^8].
+Graflyte may well beat ULTRA for its weight, as Durston claims. On 23 Oct 2026, Durston's Graflyte V-98 comparison with ULTRA 200X gave no test method or data [^8]. [Graflyte V-98 weighs 98 g/m²](/fabrics/compare#weight) [^8]. As of 23 Oct 2026, ALUULA's May 2024 figures gave no test method or unit for Graflyte's tear strength or abrasion resistance [^25]. The figures cannot show how Graflyte compares with ULTRA at the same weight. On 23 Oct 2026, Durston said the Wapta 30 had not been tested to a waterproofness standard [^8].
 
 ## Who uses it {#bags}
 

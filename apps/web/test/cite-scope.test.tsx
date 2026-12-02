@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { findCopyProblems, findProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { findCopyProblems, findProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { articleFromMarkdown, noteFromMarkdown } from "../build/notes.ts";
 import { InlineContent, Markdown } from "../src/MarkdownView.tsx";
 import { parseInline, parseMarkdown } from "../src/markdown.ts";
@@ -14,6 +14,20 @@ function renderHtml(view: () => unknown): string {
   } finally {
     dispose();
   }
+}
+
+/**
+ * Expected-clean checks that cannot pass by accident: the page must read whole first (an unread page has no reader text
+ * and no findings, so it would pass any exemption test).
+ */
+function expectVoiceClean(html: string): void {
+  expect(readerText(html), "the page read whole").not.toBe("");
+  expect(findProcessVoice(html)).toEqual([]);
+}
+
+function expectClean(html: string): void {
+  expect(readerText(html), "the page read whole").not.toBe("");
+  expect(findCopyProblems(html)).toEqual([]);
 }
 
 const SHEET = { id: "ultra", path: "/fabrics/ultra", label: "ULTRA" };
@@ -61,7 +75,7 @@ describe("data-cite scope and emphasis (security-sol P2 + gate P2)", () => {
     expect(html).toContain(
       '<strong><a href="https://reviews.example.com/b" data-cite="">When I checked the zip</a></strong>',
     );
-    expect(findProcessVoice(html)).toEqual([]);
+    expectVoiceClean(html);
   });
 
   it("exempts an italicized or bolded quoted title in a numbered Sources list from copy-voice", () => {
@@ -76,7 +90,7 @@ describe("data-cite scope and emphasis (security-sol P2 + gate P2)", () => {
     const article = articleFromMarkdown(SHEET, ARTICLE, note);
     const html = renderHtml(() => <ContentPageView page={{ kind: "article", article, sheets: [SHEET] }} />);
     expect(html).toContain('data-cite=""');
-    expect(findProcessVoice(html)).toEqual([]);
+    expectVoiceClean(html);
   });
 
   it("scans an ordinary unquoted commentary link in a numbered Sources list with copy-voice", () => {
@@ -146,7 +160,7 @@ describe("a table column marked {quoted}", () => {
     const head = root.querySelector("thead th");
     expect(head?.textContent).toBe("Style (as Challenge writes it)");
     expect(head?.hasAttribute("data-quoted")).toBe(false);
-    expect(findCopyProblems(html)).toEqual([]);
+    expectClean(html);
   });
 
   it("leaves the same spelling in an unmarked table to the check (refusal path)", () => {

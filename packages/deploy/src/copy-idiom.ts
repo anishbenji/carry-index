@@ -7,8 +7,9 @@
  *
  * Every pattern is matched after typographic apostrophes and quotes are folded to plain ones, case-insensitively unless
  * its rule says otherwise. Each is linear in the line: a fixed phrase, a bounded gap (`.{1,40}`) or a single `\s+` run;
- * none nests a repeat inside a repeat or backtracks over the line, and none uses `*`, another `+` or an open-ended
- * `{n,}` (a test holds every pattern to that shape).
+ * none nests a repeat inside a repeat or backtracks over the line: none uses `*`, another `+`, an open-ended `{n,}`,
+ * a quantifier other than `?` on a group, or two `{m,n}` ranges on one branch (a test holds every pattern, and the
+ * process voice patterns, to that shape).
  *
  * Where sourced text sat inside a line (an inline quotation or citation title), the line holds `GAP` instead: a word
  * boundary that keeps the sentence on one line but never lets the words either side of it read as adjacent. Doubled words and the em dash are found by a forward
@@ -200,11 +201,13 @@ export function hasIdiom(line: string): boolean {
 }
 
 /**
- * An italic element's text without a footnote number straight after its closing bracket: `(forum)3`, from
- * `<em>(forum)<sup>3</sup></em>`, reads `(forum)`, so a number inside the italics cannot hide a tag from the allow-list.
+ * An italic element's text without the footnote numbers straight after its closing bracket: `(forum)3`, from
+ * `<em>(forum)<sup>3</sup></em>`, reads `(forum)`, and so do a group (`(forum) 3,4`) and a four-digit number
+ * (`(forum)1000`), so no number inside the italics can hide a tag from the allow-list. Up to ten numbers of up to four
+ * digits each: the pattern is bounded, so each try is short and the whole is linear in the text.
  */
 export function withoutFootnote(text: string): string {
-  return text.replace(/\) ?\d{1,3}$/, ")");
+  return text.replace(/\) ?\d{1,4}(?:,\s?\d{1,4}){0,9}$/, ")");
 }
 
 /** Whether an italic element's text is a claim tag: a whole parenthetical. */

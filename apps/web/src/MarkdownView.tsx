@@ -11,7 +11,8 @@ import { inlineText } from "./markdown.ts";
  * can scroll it on a narrow screen (the controls script takes it out of the tab order while it does not scroll). Its
  * first column holds row headers, and each group row heads its own `<tbody>`. A block quote is a note (the mock's
  * boxed asides), not a quotation. A table column marked `{quoted}` holds another publisher's words as written, so its
- * body cells carry `data-quoted`, which the copy check skips. A figure is an `<img>` of a file the site serves (never inlined: the page budget),
+ * body cells carry `data-quoted`, which `copy-check`'s AI idiom and claim-tag groups skip (process voice still
+ * reads them). A figure is an `<img>` of a file the site serves (never inlined: the page budget),
  * sized so it shifts nothing as it loads, with its caption; a row of figures sits in one `.figs` box.
  */
 export function Markdown(props: { blocks: readonly Block[] }) {

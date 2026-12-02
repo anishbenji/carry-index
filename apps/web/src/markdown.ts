@@ -42,7 +42,8 @@ export type Block =
       groups?: TableGroup[];
       /**
        * Present only when a header cell ends ` {quoted}`: marks each column whose body cells hold another publisher's
-       * words as written (the renderer marks them `data-quoted`, so the copy check skips them).
+       * words as written (the renderer marks them `data-quoted`, so `copy-check`'s AI idiom and claim-tag
+       * groups skip them; process voice still reads them).
        */
       quoted?: boolean[];
     }
