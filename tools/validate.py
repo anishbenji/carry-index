@@ -45,8 +45,8 @@ def resolve(variant):
 
 def schema_error(e):
     """The field and the failed rule, built from the schema side only. `e.message` quotes the rejected value, and a
-    pasted address can carry a signed query or a token, so no string from the data is ever echoed. A number cannot
-    hold one, so it is still shown."""
+    pasted address can carry a signed query or a token, so no rejected value is ever echoed, except a number: it
+    cannot hold one."""
     where = '/'.join(map(str, e.absolute_path)) or '(root)'
     text = f'{where}: fails the "{e.validator}" rule'
     if e.validator == 'type':
