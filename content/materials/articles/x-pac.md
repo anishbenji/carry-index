@@ -15,7 +15,7 @@ A standard X-Pac style has 3 layers bonded into one sheet. DP calls this X3.
 
 !figure x-pac-1 | Exploded view of a 3-layer X-Pac (X3) laminate | X3 · 3 layers | Not to scale
 
-1. **Face fabric** Woven nylon on most styles (210D–500D), CORDURA among them; also polyester, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
+1. **Face fabric** Most styles use 210–500 denier woven nylon, including CORDURA. Other styles use polyester, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
 2. **X-PLY** Black recycled-polyester yarns laid at 22° to the warp. [^7]
 3. **Film** Polyester (PET) film, 0.5 mil (13 µm) on X3 styles. This is the waterproof layer. [^8][^9]
 

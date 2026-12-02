@@ -112,7 +112,7 @@ Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStre
 
 The laminates' 13.8 bar is far beyond anything rain does. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar, which is where DCF's 2 bar sits [^42]. Coated CORDURA's 1,000 mm (about 0.1 bar) is far below what sitting in a puddle applies [^42]. It's even under the 2 psi (about 1,400 mm) that Kwon and Nam give as the bottom of the rain-resistant range [^42]. Laminate pack reviews report leaks at zips and other closures. Fabric pressure ratings describe the fabric, not the finished pack ([waterproofing tests](/fabrics#tests)).
 
-## The full table {#master}
+## Fabric test figures by family {#master}
 
 | Fabric | g/m² | Tear | Abrasion | Water | Source |
 | --- | ---: | --- | --- | --- | --- |
@@ -154,4 +154,4 @@ The lightest by a long way, and waterproof. The exposed film scuffs, and damage 
 
 ### Graflyte
 
-Light, glue-free and all polyethylene. The Inertia's 18 Jan 2024 report gives ALUULA's strength-to-weight claim without a test method [^55]. ALUULA's May 2024 deck gives no method for its Graflyte tear or abrasion figures [^57]. On 23 Oct 2026, home sewers could not buy Graflyte by the metre [^55][^56]. [Graflyte](/fabrics/graflyte)
+Light, glue-free and all polyethylene. The Inertia's 18 Jan 2024 report gives ALUULA's strength-to-weight claim without a test method [^55]. ALUULA's May 2024 deck gives no method for its Graflyte tear or abrasion figures [^57]. As of 23 Oct 2026, ALUULA sold Graflyte through brand partners, with no direct sales by the metre to home sewers [^55][^56]. [Graflyte](/fabrics/graflyte)

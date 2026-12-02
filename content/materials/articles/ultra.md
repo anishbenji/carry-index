@@ -82,7 +82,7 @@ The gap isn't a constant offset: 10 g on 100X, 22 on 200X, 30 on 400X, 5 on 800X
 
 ### "15 times stronger than steel"
 
-DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient and Solstice, which now make Dyneema and Spectra, say 15 times "by weight" [^22][^23][^24]. Challenge applies the same figure to UHMWPE [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, Challenge had published no steel comparison for ULTRA itself, which is part polyester and part film.
+DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient, which now makes Dyneema, said 15 times "by weight" on 15 Apr 2026, as did Solstice's Spectra page as of 23 Oct 2026 [^22][^23][^24]. Challenge applies the same figure to UHMWPE [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, Challenge had published no steel comparison for ULTRA itself, which is part polyester and part film.
 
 ### "About 20% lighter, with four times the abrasion resistance"
 
