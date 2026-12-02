@@ -180,6 +180,8 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
   afterEach(() => {
     Reflect.deleteProperty(document, "readyState");
     vi.unstubAllGlobals();
+    document.onreadystatechange = null;
+    window.onload = null;
     delete document.documentElement.dataset.units;
     localStorage.clear();
   });
@@ -221,10 +223,56 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     expect(c?.textContent).toBe(formatImperial("mm", 480));
     expect(c?.dataset.m).toBe("480 mm");
 
+    // Parsing ends: the last pass runs on the ready state change and writes nothing more. The controls then switch
+    // the page to metric, and neither the change to "complete" nor a frame still queued swaps it back.
     state = "interactive";
-    document.dispatchEvent(new Event("DOMContentLoaded"));
+    document.dispatchEvent(new Event("readystatechange"));
     expect(c?.textContent).toBe(formatImperial("mm", 480));
     expect(c?.dataset.m).toBe("480 mm");
+    applyUnits(document, "metric");
+    state = "complete";
+    document.dispatchEvent(new Event("readystatechange"));
+    nextFrame();
+    expect([a, b, c].map((el) => el?.textContent)).toEqual(["340 g", "520 g", "480 mm"]);
+    expect(document.documentElement.dataset.units).toBeUndefined();
+  });
+
+  // settle-r1 F1: the controls can load before the document is complete (3 s after it is parsed, when an image or
+  // font holds the load event back). A pass on the change to "complete", or on a frame queued while it was still
+  // loading, would put back the imperial text the reader has just switched away from.
+  it("never swaps again once the document is parsed, so a switch to metric holds through 'complete' (both snippets)", () => {
+    vi.stubGlobal("setTimeout", () => 0);
+    for (const [name, snippet] of [
+      ["without a controls path", BOOT_SCRIPT],
+      ["with a controls path", bootScript("/assets/controls-AbCd_9-z.js")],
+    ] as const) {
+      frames = [];
+      state = "loading";
+      delete document.documentElement.dataset.units;
+      document.body.innerHTML =
+        '<span id="a" data-unit="g" data-v="340" data-i="12.0\u202foz">340 g</span> ' +
+        '<span id="b" data-unit="mm" data-v="480" data-i="18.9\u202fin">480 mm</span>';
+      localStorage.setItem(UNITS_KEY, "imperial");
+      new Function(snippet)();
+      const [a, b] = [document.getElementById("a"), document.getElementById("b")];
+      expect(a?.textContent, name).toBe("12.0\u202foz");
+      expect(b?.textContent, name).toBe("480 mm");
+      expect(frames, name).toHaveLength(1);
+
+      state = "interactive";
+      document.dispatchEvent(new Event("readystatechange"));
+      expect([a?.textContent, b?.textContent], name).toEqual(["12.0\u202foz", "18.9\u202fin"]);
+
+      applyUnits(document, "metric");
+      state = "complete";
+      document.dispatchEvent(new Event("readystatechange"));
+      nextFrame();
+      expect([a?.textContent, b?.textContent], name).toEqual(["340 g", "480 mm"]);
+      expect(document.documentElement.dataset.units, name).toBeUndefined();
+      expect(frames, name).toHaveLength(0);
+      document.onreadystatechange = null;
+      window.onload = null;
+    }
   });
 
   it("leaves a label alone while its parent is still open, though the label is the last child", () => {

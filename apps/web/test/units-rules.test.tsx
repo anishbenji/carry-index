@@ -2,10 +2,12 @@ import type { PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { formatRange, Spread } from "../src/measures.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import {
   differenceFromGrams,
+  differenceInGrams,
   formatCardWeight,
   formatInches,
   formatPounds,
@@ -329,5 +331,168 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     } finally {
       plain.done();
     }
+  });
+});
+
+// settle-r1 F3 and F12: "About" follows the figures on screen, and no difference reads "0.0 oz".
+describe("the difference between two builds", () => {
+  /** The listing with the 812 g build changed by `build` and its comparison against `slug` by `change`. */
+  const withBuild = (
+    build: Partial<PublicModel["builds"][number]>,
+    slug: string,
+    change: Partial<PublicModel["builds"][number]["otherBuilds"][number]>,
+  ) => {
+    const [first, ...rest] = CATALOGUE.models;
+    if (!first) throw new Error("fixture model");
+    const builds = first.builds.map((b) =>
+      b.weightGrams !== 812
+        ? b
+        : {
+            ...b,
+            ...build,
+            otherBuilds: b.otherBuilds.map((o) => (o.slug === slug ? { ...o, ...change } : o)),
+          },
+    );
+    const models = [{ ...first, builds }, ...rest];
+    return mount(() => (
+      <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+    ));
+  };
+  const line = (root: ParentNode, name: string) =>
+    [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes(name));
+
+  it("puts About before a metric difference when this build's grams are converted, though the other's are not", () => {
+    const { root, done } = withBuild({ converted: { weight: true, dimensions: true } }, "example-pack-30l-old", {
+      converted: false,
+    });
+    try {
+      const heavy = line(root, "Heavy");
+      // 28.6 oz against 2.7 lb: the makers' own figures give the imperial difference, so only metric says About.
+      expect(text(heavy?.querySelector(".u-m"))).toBe("About");
+      expect(heavy?.querySelector(".u-i")).toBeNull();
+      expect(text(line(root, "Old"))).toMatch(/^About the same weight as Example Pack 30L Old/);
+    } finally {
+      done();
+    }
+    // Neither build converted: no About in metric.
+    const plain = withBuild({}, "example-pack-30l-old", { converted: false });
+    try {
+      expect(line(plain.root, "Heavy")?.querySelector(".u-m")).toBeNull();
+      expect(text(line(plain.root, "Old"))).toMatch(/^Same weight as Example Pack 30L Old/);
+    } finally {
+      plain.done();
+    }
+  });
+
+  it("gives a difference too small for a tenth of an ounce in grams, never 0.0 oz", () => {
+    const maker = (pounds: number, asPrinted: string | null = null) => ({ pounds, asPrinted, converted: false });
+    const ours = { pounds: 1.79, asPrinted: null, converted: true };
+    // 1 g is 0.04 oz: "1 g" in imperial too.
+    expect(formatWeightDifference(maker(1.76), maker(1.76), -1)).toBe("1\u202fg");
+    expect(formatWeightDifference(maker(1.79), ours, 1)).toBe("1\u202fg");
+    expect(differenceInGrams(maker(1.76), maker(1.76), -1)).toBe(true);
+    // Printed figures 0.02 oz apart round to 0.0 oz: the grams decide, 2 g is 0.1 oz.
+    expect(formatWeightDifference(maker(1.79, "28.62 oz"), maker(1.79, "28.6 oz"), 2)).toBe("0.1\u202foz");
+    expect(differenceFromGrams(maker(1.79, "28.62 oz"), maker(1.79, "28.6 oz"), 2)).toBe(true);
+    expect(differenceInGrams(maker(1.79, "28.62 oz"), maker(1.79, "28.6 oz"), 2)).toBe(false);
+    // A printed difference of a tenth of an ounce still stands.
+    expect(formatWeightDifference(maker(1.79, "28.7 oz"), maker(1.79, "28.6 oz"), 2)).toBe("0.1\u202foz");
+    expect(differenceFromGrams(maker(1.79, "28.7 oz"), maker(1.79, "28.6 oz"), 2)).toBe(false);
+  });
+
+  it("drops About from a difference shown in grams in imperial unless either build's grams are converted", () => {
+    // 812 g against 813 g; 28.6 oz against 1.79 lb (28.64 oz) is 0.04 oz, under a tenth.
+    const change = {
+      weightGrams: 813,
+      differenceGrams: -1,
+      imperialWeight: { pounds: 1.79, asPrinted: null, converted: false },
+    };
+    const exact = withBuild({}, "example-pack-30l-heavy", { ...change, converted: false });
+    try {
+      const heavy = line(exact.root, "Heavy");
+      expect(imperial(heavy as Element, '[data-unit="g"]')[0]).toBe("1\u202fg");
+      expect(heavy?.querySelector(".u-i, .u-m")).toBeNull();
+      expect(text(heavy)).toMatch(/^1 g lighter than Example Pack 30L Heavy/);
+    } finally {
+      exact.done();
+    }
+    const converted = withBuild({}, "example-pack-30l-heavy", { ...change, converted: true });
+    try {
+      const heavy = line(converted.root, "Heavy");
+      // "About" in both systems: plain text, not a copy per system.
+      expect(heavy?.firstChild?.nodeType).toBe(Node.TEXT_NODE);
+      expect(heavy?.firstChild?.textContent).toBe("About ");
+      expect(heavy?.querySelector(".u-i")).toBeNull();
+      expect(text(heavy)).toMatch(/^About 1 g lighter than Example Pack 30L Heavy/);
+    } finally {
+      converted.done();
+    }
+  });
+});
+
+// settle-r1 F8: a weight range never reads "1.76–1.76 lb" or runs high to low.
+describe("a weight range in imperial", () => {
+  const spread = (range: readonly [number, number], pounds: Record<number, string>) => {
+    const { root, done } = mount(() => <Spread range={range} unit="g" pounds={(g) => pounds[g]} />);
+    try {
+      return [text(root.querySelector(".u-m")), text(root.querySelector(".u-i"))];
+    } finally {
+      done();
+    }
+  };
+
+  it("writes ends that read the same once", () => {
+    expect(formatRange("1.76\u202flb", "1.76\u202flb")).toBe("1.76\u202flb");
+    expect(spread([800, 805], { 800: "1.76\u202flb", 805: "1.76\u202flb" })).toEqual(["800–805 g", "1.76 lb"]);
+  });
+
+  it("converts both ends from the grams when the makers' own figures run the other way", () => {
+    expect(spread([800, 805], { 800: "1.78\u202flb", 805: "1.77\u202flb" })).toEqual(["800–805 g", "1.76–1.77 lb"]);
+    // Ounces against pounds compare by weight, not by the number: 12.0 oz is under 1.2 lb.
+    expect(spread([340, 545], { 545: "1.2\u202flb" })).toEqual(["340–545 g", "12.0 oz – 1.2 lb"]);
+    expect(spread([800, 1234], { 800: "1.76\u202flb", 1234: "2.7\u202flb" })).toEqual(["800–1 234 g", "1.76–2.7 lb"]);
+  });
+});
+
+// settle-r1 F4: one drawing label only when every build reads the same, as shown, in both unit systems.
+describe("the drawing's size labels", () => {
+  const DRAWING = {
+    front: { src: "/drawings/expk/sketch/expk-sketch-front.svg", width: 300, height: 400 },
+    side: { src: "/drawings/expk/sketch/expk-sketch-side.svg", width: 120, height: 400 },
+  };
+  const heights = (converted: [boolean, boolean]) => {
+    const model = CATALOGUE.models[0] as PublicModel;
+    const builds = model.builds.map((b, i) => ({
+      ...b,
+      dimensionsMm: { height: 457, width: 279, depth: 127 },
+      dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
+      converted: { weight: false, dimensions: converted[i] ?? false },
+    }));
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[{ ...model, builds }]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ [model.slug]: DRAWING }}
+      />
+    ));
+    try {
+      return [...root.querySelectorAll(`#bag-${model.slug} .dim.dh [data-unit="mm"]`)].map((el) => [
+        text(el),
+        el.getAttribute("data-i"),
+      ]);
+    } finally {
+      done();
+    }
+  };
+
+  it("keeps a label per build when the same millimetres read differently in centimetres", () => {
+    // 457 mm measured is 45.7 cm; converted from the maker's inches it is rounded to 46 cm. The heavy build is
+    // measured, the light one converted; the card lists the light build first.
+    expect(heights([false, true])).toEqual([
+      ["46 cm", "18\u202fin"],
+      ["45.7 cm", "18\u202fin"],
+    ]);
+    expect(heights([true, true])).toEqual([["46 cm", "18\u202fin"]]);
   });
 });

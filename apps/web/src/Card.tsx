@@ -10,6 +10,7 @@ import {
   externalHref,
   fabricGrades,
   fabricNotePath,
+  formatCm,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -27,6 +28,7 @@ import { ByUnits, Length, Litres, PerLitre, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
 import {
   differenceFromGrams,
+  differenceInGrams,
   formatCardWeight,
   formatInches,
   formatPounds,
@@ -180,8 +182,12 @@ function inchesOf(build: PublicBuild, dim: "height" | "width" | "depth"): string
 
 /** A dimension's value for each build that has one, one label when every build agrees. */
 function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: "height" | "width" | "depth" }) {
-  // One label only when every build reads the same in both unit systems.
-  const values = props.builds.map((b) => `${b.dimensionsMm?.[props.dim]} ${inchesOf(b, props.dim)}`);
+  // One label only when every build reads the same in both unit systems: the centimetres as shown (a size converted
+  // from inches is rounded to the centimetre, so equal millimetres can read differently) and the inches.
+  const values = props.builds.map(
+    (b) =>
+      `${b.dimensionsMm ? formatCm(b.dimensionsMm[props.dim], b.converted.dimensions) : undefined} ${inchesOf(b, props.dim)}`,
+  );
   const same = values.every((v) => v === values[0]);
   return (
     <For each={same ? props.builds.slice(0, 1) : props.builds}>
@@ -568,10 +574,15 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
         <p class="gl-k">Against its other builds</p>
         <For each={b.otherBuilds}>
           {(other) => {
-            // "About" before a difference and the conversion note follow the figures on screen: in metric whether the
-            // other build's grams are converted from its maker's pounds, in imperial whether the difference is worked
-            // out from the grams (either build's pounds converted, or the makers' pounds giving none or the other way).
-            const aboutI = differenceFromGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams);
+            // "About" before a difference and the conversion note follow the figures on screen: in metric whether
+            // either build's grams are converted from its maker's pounds (the difference is then worked out from a
+            // converted figure), in imperial whether the difference is worked out from the grams (either build's
+            // pounds converted, or the makers' pounds giving none or the other way). A difference too small for a
+            // tenth of an ounce shows in grams in imperial too, as exact as in metric, so it follows the metric rule.
+            const aboutM = b.converted.weight || other.converted;
+            const aboutI = differenceInGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams)
+              ? aboutM
+              : differenceFromGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams);
             const noteM = other.converted ? ", converted from the maker's pounds" : "";
             const noteI = other.imperialWeight.converted ? ", converted from the maker's grams" : "";
             return (
@@ -579,7 +590,7 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
                 {other.differenceGrams === 0 ? (
                   <>
                     {/* The verdict comes from the grams (rule 3), so it reads the same in both unit systems. */}
-                    {other.converted ? "About the same weight as" : "Same weight as"} {other.name} (
+                    {aboutM ? "About the same weight as" : "Same weight as"} {other.name} (
                     <Weight g={other.weightGrams} imperial={formatPounds(other.imperialWeight)} />
                     <ByUnits metric={noteM} imperial={noteI} />
                     {/* The same grams with different pounds: the deciding figure, as on a joint rank. */}
@@ -590,7 +601,7 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
                   </>
                 ) : (
                   <>
-                    <ByUnits metric={other.converted ? "About " : ""} imperial={aboutI ? "About " : ""} />
+                    <ByUnits metric={aboutM ? "About " : ""} imperial={aboutI ? "About " : ""} />
                     <Weight
                       g={Math.abs(other.differenceGrams)}
                       imperial={formatWeightDifference(b.imperialWeight, other.imperialWeight, other.differenceGrams)}

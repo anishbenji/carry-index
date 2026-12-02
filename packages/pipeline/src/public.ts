@@ -414,7 +414,7 @@ const near = (value: number, target: number): boolean => Math.abs(value - target
  * The build's weight in pounds (docs/units.md, rules 1 and 2). The maker's own figure from `units.weight.imperial`
  * when the data has one, else ours from the grams, to two decimals, marked converted. Stops the build when the block
  * disagrees with `weight_g`, when the pounds are more than two decimals or far from the grams, when the maker's
- * ounces are not its pounds, or when both systems, or the metric one with no imperial figure on file, are marked
+ * ounces are not its pounds or are given for converted pounds, or when both systems, or the metric one with no imperial figure on file, are marked
  * converted. Messages name the field only, never a value (35 r10).
  */
 function imperialWeightOf(variant: Variant, grams: number, where: string): PublicBuild["imperialWeight"] {
@@ -432,6 +432,10 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
   if (!decimals(imperial.lb, 2)) throw new InputError(`${field}.imperial.lb has more than two decimals`);
   if (!near(imperial.lb * GRAMS_PER_POUND, grams)) throw new InputError(`${field}.imperial.lb is far from weight_g`);
   let asPrinted: string | null = null;
+  // `shown` is the maker's own wording: pounds converted from the grams have none.
+  if (imperial.shown !== undefined && imperial.from === "converted") {
+    throw new InputError(`${field}.imperial.shown is on a converted weight`);
+  }
   if (imperial.shown !== undefined) {
     const match = OUNCES_AS_PRINTED.exec(imperial.shown);
     if (!match) throw new InputError(`${field}.imperial.shown is malformed`);
@@ -446,7 +450,8 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
 
 /**
  * The build's size in inches, height by width by depth, as `imperialWeightOf` does for the weight: the maker's own
- * inches when on file (up to two decimals, as printed: 19.25), else ours from the millimetres to one decimal.
+ * inches when on file (up to two decimals, as printed: 19.25), else ours from the millimetres to one decimal; inches
+ * on file marked converted are ours too, so they may carry one decimal only.
  */
 function dimensionsInchesOf(
   variant: Variant,
@@ -469,7 +474,11 @@ function dimensionsInchesOf(
   if (imperial.from === "converted" && units.metric.from === "converted") {
     throw new InputError(`${field} marks both systems converted`);
   }
-  if (imperial.in.some((v) => !decimals(v, 2))) throw new InputError(`${field}.imperial.in has more than two decimals`);
+  // The maker's own inches up to two decimals, as printed; ours, converted from the centimetres, to one (rounding table).
+  const places = imperial.from === "converted" ? 1 : 2;
+  if (imperial.in.some((v) => !decimals(v, places))) {
+    throw new InputError(`${field}.imperial.in has more than ${places === 1 ? "one decimal" : "two decimals"}`);
+  }
   if (imperial.in.some((v, i) => !near(v * MM_PER_INCH, (cm[i] as number) * 10))) {
     throw new InputError(`${field}.imperial.in is far from dims_cm`);
   }

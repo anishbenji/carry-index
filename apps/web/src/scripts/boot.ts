@@ -28,7 +28,8 @@ import { US_TIME_ZONE } from "./prefs.ts";
  *   deferred module can hold `DOMContentLoaded` past the first paint), each such pass leaving a label the parser has
  *   not closed yet (nothing follows it or any of its ancestors: its text may still be arriving in the next network
  *   chunk) for the next, and once more when the ready state changes (to "interactive" once the document is parsed,
- *   just before `DOMContentLoaded`), writing a label only when its text changes (so the later passes write nothing),
+ *   just before `DOMContentLoaded`; after that pass the snippet never swaps again, so a later ready state change cannot
+ *   undo a switch to metric made by the controls), writing a label only when its text changes,
  *   storing the original static metric text in `data-m` so switching back to metric restores it without loss. Volume
  *   is never converted (rule 5): its spans carry no `data-unit` and no `data-i`.
  * - With a controls path, both load that module with `import(path)`, once, in a task after the next painted frame,
@@ -56,16 +57,20 @@ const THEME = 'try{l=localStorage;t=l.getItem("cj-theme");if(t=="light"||t=="dar
 // leaves the time zone default (rule 7) and an `Intl` error leaves metric. `f` swaps every closed label, then, while
 // the document is still parsing, again on the next frame. The last pass runs when the ready state changes (to
 // "interactive", just before `DOMContentLoaded`): `composeBoot` writes that handler, as the controls loader shares it.
+// That pass, the first run once the document is parsed, disarms `f` (`f=0`, and every run checks `f` first), so the
+// change to "complete", or a frame still queued, never runs it again: by then the controls may have switched the page to
+// metric, and a later pass would put the imperial text back. Once the theme part is done, `l` and `t` are free, so the
+// pass reuses them for the dataset and the metric text (the budget has no bytes for two more names).
 function unitsPart(hasPath: boolean): string {
   return (
     'u=l.getItem("cj-units")}catch{}try{' +
     `if(u!="metric"&&(u=="imperial"||/${US_TIME_ZONE.source}/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))){` +
     'S.units="imperial";' +
-    '(f=()=>{for(e of D.querySelectorAll("[data-i]")){' +
+    '(f=()=>{if(f)for(e of D.querySelectorAll("[data-i]")){' +
     "for(p=e;L()&&p&&!p.nextSibling;p=p.parentNode);" +
-    "a=e.dataset;p&&/^(g|mm|gpl)$/.test(a.unit)&&a.i&&(c=e.textContent)!=a.i&&(a.m??=c,e.textContent=a.i)}" +
-    "L()&&A(f)})()" +
-    (hasPath ? "}" : ";D.onreadystatechange=f}")
+    "l=e.dataset;p&&/^(g|mm|gpl)$/.test(l.unit)&&l.i&&(t=e.textContent)!=l.i&&(l.m??=t,e.textContent=l.i)}" +
+    "L()?A(f):f=0})()" +
+    (hasPath ? "}" : ";D.onreadystatechange=()=>f&&f()}")
   );
 }
 
@@ -86,7 +91,7 @@ function composeBoot(units: boolean, controlsPath?: string): string {
     ...(hasPath
       ? ["T=setTimeout", "s", `g=()=>s||(s=import("${controlsPath}"))`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
       : []),
-    ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "e", "a", "p", "c"] : []),
+    ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "e", "p"] : []),
     "l",
     "t",
   ];

@@ -64,9 +64,10 @@ theme button). Every page but the 404 page also has an absolute canonical link a
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
 (`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
-(`ListingPage` takes the section, the listed `PublicModel`s and the references); bag pages still read a model as the
-narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `name`, `brand`, `weightGrams`,
-`capacityLitres`, `fabric`) until the bag-page slice.
+(`ListingPage` takes the section, the listed `PublicModel`s and the references); a bag page takes its `PublicModel`
+too (`BagPage`), for each build's `imperialWeight` (the maker's own pounds in its builds table and weight range), and
+reads the rest through the narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `name`,
+`brand`, `weightGrams`, `capacityLitres`, `fabric`).
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -163,10 +164,11 @@ fabric family notes) is in `src/pages.tsx`.
   source and place among the model's builds in a Maker column, then a Class column (the chart's build class).
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
-  thousands, and a no-break space inside "cu in" ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
+  thousands; a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
-  41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"). The rank lines in "At a glance" are text from
-  the export and are shown as published.
+  41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"); ends that read the same are one figure ("1.76
+  lb", never "1.76–1.76 lb"), and where the makers' own pounds run the other way from the grams, both ends are
+  converted from the grams. The rank lines in "At a glance" are text from the export and are shown as published.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
@@ -475,8 +477,11 @@ contract shared with the v29 page templates:
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the controls
-  path in it the full snippet is 935 bytes (810 bytes without); its last units pass shares the controls
-  loader's ready-state handler.
+  path in it the full snippet is 939 bytes (823 bytes without; `Buffer.byteLength`, 3 Dec 2026); its last units pass
+  shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
+  (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
+  meantime. The build stops if either snippet it ships, with its controls path, is not under 1000 bytes
+  (`bootSnippetsOverBudget` in `build/static-site.ts`).
 - **Theme-only boot snippet (`themeBootScript` / `THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme and
   controls-loader parts alone (314 B with the controls path, 151 B without), built from the same source parts so the
   two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no

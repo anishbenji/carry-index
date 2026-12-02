@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanSiteVoice, siteVoiceFailures } from "../../deploy/src/copy-voice.ts";
 import { byCodeUnit } from "../../deploy/src/walk.ts";
+import { escapeControls } from "./ci-log.ts";
 
 /** The repository checkout root, resolved from this file so diagnostics are never written into the checkout. */
 const DEFAULT_REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -16,7 +17,7 @@ export interface VoiceReport {
 }
 
 export interface VoiceReportOptions {
-  /** Counts only, as a CI log in a public repository is public (see `inCi`). */
+  /** Counts only, as a CI log in a public repository is public (see `inCi` in `ci-log.ts`). */
   ci: boolean;
   /** Where a local run makes the folder for its private diagnostics file; the system temp folder by default. */
   tempDir?: string;
@@ -117,14 +118,6 @@ function diagnosticsParent(siteDir: string, options: VoiceReportOptions): string
   return parent;
 }
 
-/** Control characters (C0, DEL, C1), format characters (bidirectional overrides among them) and line separators. */
-const CONTROLS = /[\p{Cc}\p{Cf}\u2028\u2029]/gu;
-
-/** `text` with each control or format character written as a `\uXXXX` escape, so it cannot change what a terminal shows. */
-function escapeControls(text: string): string {
-  return text.replace(CONTROLS, (c) => `\\u${(c.codePointAt(0) ?? 0).toString(16).padStart(4, "0")}`);
-}
-
 /** A JSON string with every control or format character escaped: one line, shown as written. */
 function quote(text: string): string {
   return escapeControls(JSON.stringify(text));
@@ -149,9 +142,4 @@ export function runCopyVoice(siteDir: string, options: VoiceReportOptions, log: 
   }
   for (const line of report.lines) log(line);
   return report.exitCode;
-}
-
-/** Whether this run is in CI: `CI` set to anything but an empty string (GitHub Actions sets `CI=true`). */
-export function inCi(env: Readonly<Record<string, string | undefined>>): boolean {
-  return (env.CI ?? "") !== "";
 }

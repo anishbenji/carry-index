@@ -38,9 +38,11 @@ export const Length = (props: { mm: number; converted: boolean; imperial?: strin
 
 /**
  * Two formatted measurements as one range. A shared unit is written once, joined by a closed en dash ("520–1 480 g")
- * or the given word; ends in different units ("12.0 oz – 1.15 lb") keep both, spaced.
+ * or the given word; ends in different units ("12.0 oz – 1.15 lb") keep both, spaced. Ends that read the same (two
+ * weights a few grams apart can print the same pounds) are one figure, never "1.76–1.76 lb".
  */
 export function formatRange(low: string, high: string, join = "\u2013"): string {
+  if (low === high) return low;
   // The unit starts at the first narrow no-break space that no digit follows (one between thousands has a digit).
   const unit = (text: string) => text.slice(text.search(/\u202f\D/));
   if (unit(low) === unit(high)) return `${low.slice(0, -unit(low).length)}${join}${high}`;
@@ -57,13 +59,22 @@ function Both(props: { metric: string; imperial: string }) {
   );
 }
 
+/** An imperial weight's text ("12.0 oz", "1.15 lb") in pounds, to compare two ends of a range. */
+function inPounds(text: string): number {
+  return Number.parseFloat(text) / (text.endsWith("oz") ? 16 : 1);
+}
+
 /**
  * The lowest to the highest weight or capacity; one measurement, convertible by the scripts, when they match. A
  * weight range has a copy in each unit system, its ends in imperial from `pounds` (the builds' own figures,
  * `poundsOf`) where it gives them, else converted; a capacity reads in litres in both (rule 5), so it has one copy.
+ * Where the makers' own figures run the other way from the grams (the lighter build printed 1.78 lb, the heavier
+ * 1.77 lb), both ends are converted from the grams, so the range still runs low to high (rule 3).
  */
 export function Spread(props: { range: Range; unit: "g" | "l"; pounds?: (grams: number) => string | undefined }) {
-  const imperial = (g: number) => props.pounds?.(g) ?? formatImperial("g", g);
+  const own = (g: number) => props.pounds?.(g) ?? formatImperial("g", g);
+  const inverted = () => inPounds(own(props.range[0])) > inPounds(own(props.range[1]));
+  const imperial = (g: number) => (inverted() ? formatImperial("g", g) : own(g));
   return (
     <Show
       when={props.range[0] !== props.range[1]}

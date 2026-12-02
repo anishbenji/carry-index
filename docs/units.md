@@ -111,9 +111,9 @@ and CSS shows one.
 | Measure | Metric | Imperial | Switched |
 |---|---|---|---|
 | Volume | litres as published: `28 L` | the same: `28 L` | **No** (rule 5) |
-| Weight of a build | whole grams, a narrow no-break space between thousands: `812 g`, `1 150 g` | the maker's own pounds as printed (`2.57 lb`, `2.6 lb`); where the maker prints ounces, `27.4 oz (1.71 lb)` on the card and `1.71 lb` in tables; ours, from grams, to two decimals | Yes |
+| Weight of a build | whole grams, a narrow no-break space between thousands: `812 g`, `1 150 g` | the maker's own pounds as printed (`2.57 lb`, `2.6 lb`; pounds and inches are stored as numbers, so a printed `2.60 lb` shows as `2.6 lb`); where the maker prints ounces, `27.4 oz (1.71 lb)` on the card and `1.71 lb` in tables; ours, from grams, to two decimals | Yes |
 | Weight range (hero, bag page) | whole grams | the builds' own pounds where every build of that weight has the same figure, else the grams converted | Yes |
-| Difference between builds | whole grams | ounces to one decimal under a pound (`3.6 oz`), else pounds to two decimals, from the makers' own figures when both builds have them and they agree with the grams, else from the gram difference (with "About") | Yes |
+| Difference between builds | whole grams | ounces to one decimal under a pound (`3.6 oz`), else pounds to two decimals, from the makers' own figures when both builds have them and they agree with the grams (and differ by a tenth of an ounce or more), else from the gram difference (with "About"); a gram difference under a twentieth of an ounce stays in grams (`1 g`, never `0.0 oz`), with "About" only where either build's grams are converted, as in metric | Yes |
 | Weight for volume | grams per litre to 1 decimal: `27.1 g/L` | litres per pound to 1 decimal, worked out from the grams per litre: `16.7 L/lb` (the inverse, so a range lists its ends the other way round) | Yes |
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
 | Laptop size | inches as the maker gives it: `16"`, `15.5"` | the same | **No** (rule 5) |
@@ -148,12 +148,17 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
 - Rule 5: `apps/web/test/scripts-units.test.ts`, `apps/web/test/scripts-v29-pages.test.tsx` and
   `apps/web/test/scripts-boot.test.ts`; on built pages, `bun run size` (run after the build, as CI does) reads every
   HTML page under `apps/web/dist` with `findCubicInches` (`packages/checks/src/volume-units.ts`) and fails on `cu in`,
-  `cu. in`, `in³` or `cubic inch` anywhere in one: text, attributes or inline scripts.
+  `cu. in`, `in³` or `cubic inch` (`cubic-inch`) anywhere in one: text, attributes or inline scripts; and, in the text a
+  reader sees (tags removed, so `in<sup>3</sup>` and `cu <abbr>in</abbr>` count), on `cu-in`, `cu ins`, `cubic in.`
+  and `in3` or `inches³` just after a number. Spaces written as character references (no-break, narrow no-break,
+  thin) count as spaces. In CI it prints the count of failing pages and a fixed hint only, as the CI log is public and
+  the pages' words are not yet checked; run `bun run size` locally for each page, line, phrase and excerpt.
 - Rule 7: `apps/web/test/scripts-prefs.test.ts`, `apps/web/test/scripts-boot.test.ts` and
   `apps/web/test/scripts-dom.test.tsx`.
 - F-3: applied by the chart branch (0.18), with its tests.
 - The export: `packages/pipeline/test/public.test.ts` ("imperial figures") and `packages/schema/test/public.test.ts`.
 - End to end, on the built site: `e2e/drawings-units.spec.ts` (rules 1 and 5 on the listing and a bag page),
-  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone) and `e2e/chart.spec.ts` (the chart in
-  both views). The suite runs in the Europe/London time zone (`playwright.config.ts`), so its default is metric wherever
+  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone) and `e2e/chart.spec.ts` (all 20
+  ray labels, the metric and the imperial copy of each of the 10 rays, both in the page, at 4.5:1 contrast in the
+  light and dark themes; it does not switch the units). The suite runs in the Europe/London time zone (`playwright.config.ts`), so its default is metric wherever
   it runs.

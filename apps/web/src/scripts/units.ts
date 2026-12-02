@@ -107,7 +107,22 @@ function ounces(weight: ImperialWeight): number {
 function printedDifference(a: ImperialWeight, b: ImperialWeight, grams: number): number | null {
   if (a.converted || b.converted) return null;
   const oz = Math.round((ounces(a) - ounces(b)) * 1000) / 1000;
-  return Math.sign(oz) === Math.sign(grams) && oz !== 0 ? oz : null;
+  // A printed difference that rounds to 0.0 oz says nothing; the grams decide (rule 3).
+  return Math.sign(oz) === Math.sign(grams) && Math.round(Math.abs(oz) * 10) > 0 ? oz : null;
+}
+
+/** Whether `grams` is too small to show as a tenth of an ounce ("0.0 oz"), so it shows in grams in imperial too. */
+function belowTenthOunce(grams: number): boolean {
+  return Math.round((Math.abs(grams) / GRAMS_PER_OUNCE) * 10) === 0;
+}
+
+/**
+ * Whether `formatWeightDifference` gives the difference in grams: worked out from the grams (`differenceFromGrams`)
+ * and too small for a tenth of an ounce. The grams are then as exact in imperial as in metric, so the line reads
+ * "About" only where either build's grams are converted, as it does in metric.
+ */
+export function differenceInGrams(a: ImperialWeight, b: ImperialWeight, grams: number): boolean {
+  return printedDifference(a, b, grams) === null && belowTenthOunce(grams);
 }
 
 /** Whether `formatWeightDifference` works the difference out from the grams, so the line reads "About". */
@@ -120,10 +135,14 @@ export function differenceFromGrams(a: ImperialWeight, b: ImperialWeight, grams:
  * pounds to two decimals. Worked out from the makers' own imperial figures when both builds have them and they agree
  * with the grams, so the line adds up against the figures beside it (31 oz against 27.4 oz is 3.6 oz); otherwise from
  * the gram difference (`differenceFromGrams`), since the verdict, lighter or heavier, comes from the grams (rule 3).
+ * A gram difference too small for a tenth of an ounce (1 g is 0.04 oz) stays in grams ("1 g", `differenceInGrams`),
+ * never "0.0 oz".
  */
 export function formatWeightDifference(a: ImperialWeight, b: ImperialWeight, grams: number): string {
   const printed = printedDifference(a, b, grams);
-  if (printed === null) return formatImperial("g", Math.abs(grams));
+  if (printed === null) {
+    return belowTenthOunce(grams) ? `${Math.abs(grams)}${NNBSP}g` : formatImperial("g", Math.abs(grams));
+  }
   const oz = Math.abs(printed);
   return oz < 16
     ? `${(Math.round(oz * 10) / 10).toFixed(1)}${NNBSP}oz`

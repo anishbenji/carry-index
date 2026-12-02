@@ -354,6 +354,8 @@ test("units switch converts g and mm, keeps litres, persists before first paint 
   // Malformed localStorage units value falls back to metric.
   await page.evaluate((key) => localStorage.setItem(key, "furlongs"), UNITS_KEY);
   await page.reload({ waitUntil: "load" });
+  // The controls module has run (it reveals the controls), so its reading of the saved value is checked too.
+  await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
   await expect(page.locator("#bag-w-small")).toHaveText("340 g");
   expect(problems).toEqual([]);
 });
@@ -375,6 +377,7 @@ test.describe("in a United States time zone (units rule 7)", () => {
     await page.locator('[data-units-set="metric"]').click();
     await expect(page.locator("#bag-w-small")).toHaveText("340 g");
     await page.reload({ waitUntil: "load" });
+    await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.dataset.units)).toBeUndefined();
     await expect(page.locator("#bag-w-small")).toHaveText("340 g");
     await expect(page.locator('[data-units-set="metric"]')).toHaveAttribute("aria-pressed", "true");

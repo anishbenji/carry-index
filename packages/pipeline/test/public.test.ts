@@ -809,9 +809,27 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
   });
 });
 
+/** The light build's size: measured in centimetres, the maker's inches on file. */
+const CONVERTED_DIMS_FROM =
+  "        cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker";
+/** The same size measured in centimetres, with `inches` converted from them. */
+const CONVERTED_DIMS_TO = (inches: string) =>
+  `        cm: [45.7, 27.9, 12.7]\n        from: maker\n      imperial:\n        in: ${inches}\n        from: converted`;
+
 describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", () => {
   const light = (value: PublicInput = input()) =>
     exported(value).models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+
+  it("accepts converted inches to one decimal, as the rounding table gives ours", () => {
+    expect(MODEL).toContain(CONVERTED_DIMS_FROM);
+    const model = MODEL.replace(CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.1]"));
+    expect(light(input({}, [model, SECOND]))?.dimensionsInches).toEqual({
+      height: 18,
+      width: 11,
+      depth: 5.1,
+      converted: true,
+    });
+  });
 
   it("carries the maker's own pounds, ounces and inches as printed (rule 1)", () => {
     expect(light()).toMatchObject({
@@ -867,6 +885,17 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       "a metric weight converted from pounds that are not on file",
       ["      imperial:\n        lb: 2.72\n        from: maker\n", ""],
       /example-pack-30l-heavy.*units\.weight/,
+    ],
+    // settle-r1 F7: the maker's wording on pounds that are ours, and ours given to the maker's precision.
+    [
+      "a maker's ounces on pounds converted from the grams",
+      ["        shown: 28.6 oz\n        from: maker", "        shown: 28.6 oz\n        from: converted"],
+      /example-pack-30l-light.*units\.weight\.imperial\.shown is on a converted weight/,
+    ],
+    [
+      "converted inches with two decimals",
+      [CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.04]")],
+      /example-pack-30l-light.*units\.dims\.imperial\.in has more than one decimal/,
     ],
   ])("stops on %s, naming the build and the field, never the value", (_name, [from, to], pattern) => {
     expect(MODEL).toContain(from);

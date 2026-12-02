@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { cleanDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
-import { parseCanonicalValue, parseUnit } from "../apps/web/src/scripts/units.ts";
+import { formatImperial, parseCanonicalValue, parseUnit } from "../apps/web/src/scripts/units.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/uhmwpe-backpacks";
@@ -93,6 +93,15 @@ test("a metric page load writes no unit label, and imperial still converts every
     const value = parseCanonicalValue(label.v ?? undefined);
     if (!unit || value === null || !label.i) throw new Error(`label ${i} has no unit, value or imperial text`);
     expect(label.text, `${label.unit}:${label.v}`).toBe(label.i);
+    // The imperial text is well formed for its unit: grams per litre are always ours; a weight is ounces, pounds, the
+    // maker's ounces with our pounds, or a difference in grams too small for ounces; a size is inches.
+    if (unit === "gpl") expect(label.i, `gpl:${label.v}`).toBe(formatImperial("gpl", Number(label.v)));
+    if (unit === "g") {
+      expect(label.i, `g:${label.v}`).toMatch(
+        /^(?:\d+\u202flb )?\d+(?:\.\d+)?\u202f(?:oz|lb|g)(?: \(\d+\.\d{2}\u202flb\))?$/,
+      );
+    }
+    if (unit === "mm") expect(label.i, `mm:${label.v}`).toMatch(/^\d+(?:\.\d{1,2})?\u202fin$/);
   }
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
