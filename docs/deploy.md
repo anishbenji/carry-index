@@ -143,9 +143,11 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
    as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). Just before and just after
-   the runs, each of those three live pages must answer 200 with its built file from that artifact, or the step
-   fails without a verdict: GitHub's "Re-run failed jobs" re-runs this job without `deploy`, and by then a newer
-   release may be live, so a pass is only ever this run's build's. A failure prints a line
+   the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
+   drawings), and after the runs every same-origin file the runs loaded before the largest paint, must answer 200
+   with its built file from that artifact, or the step fails without a verdict: GitHub's "Re-run failed jobs"
+   re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
+   same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
    stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15. It is skipped
    when `deploy` fails or is skipped (an apply_triggers run, a branch other than `main`).
@@ -238,9 +240,11 @@ a load delay without its load time, or neither for an image), or a missing field
 With no argument the check serves the build sealed by the deploy gate on 127.0.0.1:8828 (`e2e/serve.ts`, so run
 `bun run build` first) with Playwright's Chromium, as the `script contract` job does after the end-to-end tests
 (that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
-exits. With `--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured
-page is that built folder's file just before and just after the runs (to run it from a machine, build the commit
-that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
+exits; it waits at most 60 seconds in all for the server's first answer, however long each try stalls. With
+`--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured page and
+each file its built HTML names in a `src` is that built folder's file just before and just after the runs, and every
+same-origin file the runs loaded is just after. Those fetches, each stopped after 4 seconds, are its only wait for
+the live site (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
 with 2 before anything starts. `CHROME_PATH`, when set and not blank, names the browser. Reports go to a temp folder that is removed when
 every check passes; when one fails, its path is printed. Lighthouse CI runs in a process group of its own: Ctrl-C or
 SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which

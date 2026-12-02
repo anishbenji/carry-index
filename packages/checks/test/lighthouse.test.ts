@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,9 +11,11 @@ import {
   evaluatePage,
   LIGHTHOUSE_PAGES,
   liveBuildProblems,
+  loadedUrls,
   median,
   readRun,
   representativeRun,
+  waitForOk,
 } from "../src/lighthouse.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 
@@ -628,5 +630,181 @@ describe("liveBuildProblems", () => {
     expect((await liveBuildProblems(empty, LIVE, served()))[0]).toMatch(
       /^lighthouse: the built site has no uhmwpe-backpacks\.html to compare \/uhmwpe-backpacks with/,
     );
+  });
+
+  /** The bag page's sketch: drawings keep this URL from one release to the next. */
+  const DRAWING = "/drawings/tp4/sketch/tp4-sketch-side.svg";
+  const drawingBody = '<svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>';
+  /** `builtSite` with the bag page showing the sketch in an `img`, and the sketch's file beside it. */
+  function builtSiteWithDrawing(): string {
+    const dir = builtSite();
+    const bag = LIGHTHOUSE_PAGES.find((p) => p.lead === "image") as LighthousePage;
+    writeFileSync(
+      join(dir, `${bag.path.slice(1)}.html`),
+      `<!doctype html><title>${bag.name}</title><img src="${DRAWING}">`,
+    );
+    mkdirSync(join(dir, "drawings", "tp4", "sketch"), { recursive: true });
+    writeFileSync(join(dir, DRAWING.slice(1)), drawingBody);
+    return dir;
+  }
+  /**
+   * A fetch serving every file of the built site at `dir` as built, except the paths in `bodies`; a path with
+   * neither answers 404. Records every URL asked for in `asked`.
+   */
+  function servedFrom(dir: string, bodies: Record<string, string> = {}, asked: string[] = []) {
+    return async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+      asked.push(url);
+      const path = new URL(url).pathname;
+      let body = bodies[path];
+      if (body === undefined) {
+        for (const file of [path.slice(1), `${path.slice(1)}.html`]) {
+          try {
+            body = readFileSync(join(dir, file), "utf8");
+            break;
+          } catch {
+            // Try the page's .html.
+          }
+        }
+      }
+      if (body === undefined) return { status: 404, contentEncoding: undefined, bytes: 0, sha256: hash("") };
+      return { status: 200, contentEncoding: encoding, bytes: body.length, sha256: hash(body) };
+    };
+  }
+
+  it("fails when every page is this build's but a drawing a page shows is a newer release's", async () => {
+    const dir = builtSiteWithDrawing();
+    const newer = servedFrom(dir, { [DRAWING]: '<svg viewBox="0 0 10 10"><path d="M0 0h9"/></svg>' });
+    // Before the runs: the drawing the built page names.
+    expect(await liveBuildProblems(dir, LIVE, newer)).toEqual([
+      `lighthouse: ${LIVE}${DRAWING} is not the built file ${DRAWING.slice(1)}`,
+    ]);
+    // After the runs: the drawing Lighthouse loaded, even when no built page names it.
+    const plain = builtSite();
+    mkdirSync(join(plain, "drawings", "tp4", "sketch"), { recursive: true });
+    writeFileSync(join(plain, DRAWING.slice(1)), drawingBody);
+    const loaded = servedFrom(plain, { [DRAWING]: "<svg/>" });
+    expect(await liveBuildProblems(plain, LIVE, loaded)).toEqual([]);
+    expect(await liveBuildProblems(plain, LIVE, loaded, [`${LIVE}${DRAWING}`])).toEqual([
+      `lighthouse: ${LIVE}${DRAWING} is not the built file ${DRAWING.slice(1)}`,
+    ]);
+  });
+
+  it("passes when the pages and every file Lighthouse loaded are this build's, asking for each path once", async () => {
+    const dir = builtSiteWithDrawing();
+    writeFileSync(join(dir, "favicon.svg"), "<svg/>");
+    const asked: string[] = [];
+    const loaded = [
+      `${LIVE}/uhmwpe-backpacks`,
+      `${LIVE}${DRAWING}`,
+      `${LIVE}${DRAWING}?v=2#side`,
+      `${LIVE}/favicon.svg`,
+      "https://elsewhere.example/font.woff2",
+      "data:image/svg+xml,<svg/>",
+    ];
+    expect(await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), loaded)).toEqual([]);
+    expect(asked).toEqual([
+      `${LIVE}/uhmwpe-backpacks`,
+      `${LIVE}/bags/aer-travel-pack-4-28l`,
+      `${LIVE}${DRAWING}`,
+      `${LIVE}/fabrics/ultra`,
+      `${LIVE}/favicon.svg`,
+    ]);
+  });
+
+  it("refuses a loaded file the build does not have, one that does not answer 200, and a path out of the build", async () => {
+    const dir = builtSiteWithDrawing();
+    const asked: string[] = [];
+    const problems = await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), [
+      `${LIVE}/drawings/gone.svg`,
+      `${LIVE}/drawings/..%2F..%2Fsecret.txt`,
+      `${LIVE}/drawings/%2e%2e%5csecret.txt`,
+      `${LIVE}/fabrics/`,
+    ]);
+    expect(problems).toEqual([
+      expect.stringMatching(
+        /^lighthouse: the built site has no drawings\/gone\.svg to compare \/drawings\/gone\.svg with/,
+      ),
+      `lighthouse: ${LIVE}/drawings/..%2F..%2Fsecret.txt is not a path inside the built site, so it cannot be this build's`,
+      `lighthouse: ${LIVE}/drawings/%2e%2e%5csecret.txt is not a path inside the built site, so it cannot be this build's`,
+      `lighthouse: ${LIVE}/fabrics/ ends in a slash, which the edge redirects rather than serves, so it cannot be this build's`,
+    ]);
+    expect(asked.some((url) => url.includes("secret") || url.includes("gone"))).toBe(false);
+    const missing = servedFrom(dir);
+    const gone = async (url: string, encoding: LiveEncoding): Promise<RawResponse> =>
+      url.endsWith(DRAWING)
+        ? { status: 404, contentEncoding: undefined, bytes: 0, sha256: undefined }
+        : missing(url, encoding);
+    expect(await liveBuildProblems(dir, LIVE, gone)).toEqual([
+      `lighthouse: ${LIVE}${DRAWING} answered HTTP 404, not 200`,
+    ]);
+  });
+});
+
+describe("loadedUrls", () => {
+  it("lists what each run loaded before its largest paint, and its LCP image", () => {
+    const bag = page("bag page").path;
+    const run = readRun(
+      lhr(bag, {
+        snippet: sketchSnippet,
+        requests: [
+          { url: `${ORIGIN}${bag}`, resourceType: "Document", networkRequestTime: 0 },
+          { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+          { url: SKETCH, resourceType: "Image", networkRequestTime: 20 },
+          { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 30 },
+        ],
+      }),
+    );
+    expect(new Set(loadedUrls([run, run]))).toEqual(
+      new Set([`${ORIGIN}${bag}`, FONT, SKETCH, `${ORIGIN}/favicon.svg`]),
+    );
+  });
+});
+
+describe("waitForOk", () => {
+  /** A clock that moves only when a probe or a pause spends time. */
+  function stalledServer(answersAfterMs = Number.POSITIVE_INFINITY) {
+    let now = 0;
+    const timeouts: number[] = [];
+    const deps = {
+      now: () => now,
+      probe: async (_url: string, timeoutMs: number) => {
+        timeouts.push(timeoutMs);
+        if (now >= answersAfterMs) return true;
+        // Accepts the connection but never sends headers: the probe spends its whole timeout.
+        now += timeoutMs;
+        throw new Error("timed out");
+      },
+      sleep: async (ms: number) => {
+        now += ms;
+      },
+      check: () => {},
+    };
+    return { deps, timeouts, elapsed: () => now };
+  }
+
+  it("gives up at the deadline when every probe stalls, never a multiple of it", async () => {
+    const server = stalledServer();
+    expect(await waitForOk("http://127.0.0.1:8828/", 60, server.deps)).toBe(false);
+    expect(server.elapsed()).toBe(60_000);
+    expect(Math.max(...server.timeouts)).toBe(5000);
+    const short = stalledServer();
+    expect(await waitForOk("http://127.0.0.1:8828/", 7, short.deps)).toBe(false);
+    // 5 s probe, 1 s pause, then a probe cut to the 1 s left.
+    expect(short.timeouts).toEqual([5000, 1000]);
+    expect(short.elapsed()).toBe(7000);
+  });
+
+  it("returns as soon as the page answers, and stops at once when told to", async () => {
+    const server = stalledServer(12_000);
+    expect(await waitForOk("http://127.0.0.1:8828/", 60, server.deps)).toBe(true);
+    expect(server.elapsed()).toBe(12_000);
+    const exited = stalledServer();
+    let checks = 0;
+    exited.deps.check = () => {
+      checks += 1;
+      if (checks === 3) throw new Error("the local server exited with 1 before it answered");
+    };
+    await expect(waitForOk("http://127.0.0.1:8828/", 60, exited.deps)).rejects.toThrow("the local server exited");
+    expect(exited.elapsed()).toBe(6000);
   });
 });

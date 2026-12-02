@@ -2173,7 +2173,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
 
   test("a live result counts only for this run's build: a re-run of the job after a newer release fails", () => {
     // GitHub's "Re-run failed jobs" re-runs this job without the deploy job, when a newer release may be live. The
-    // command fails unless each measured page is this run's built file, just before and just after the runs
+    // command fails unless each measured page and each file the runs loaded is this run's built file, around the runs
     // (packages/checks/test/lighthouse.test.ts holds that), so the job must hand it this run's own artifact: downloaded
     // with a digest check, to a folder of its own (only the downloads and the gate step name the run temp folder).
     const steps = job("deploy-public.yml", "lighthouse").steps ?? [];

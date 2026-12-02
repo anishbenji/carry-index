@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { RawFetch } from "./live-size.ts";
 
@@ -474,17 +474,112 @@ export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
 }
 
 /**
- * Checks that `origin` serves this build: each measured page, fetched once (asking for Brotli) and decoded, must
- * answer 200 with the body of its file in the built site at `siteDir` (`/fabrics/ultra` is `fabrics/ultra.html`,
- * `html_handling: drop-trailing-slash`). Run before and after the measurement, so a result is never attributed to a
- * build the live site was not serving, as when a re-run of an older workflow run measures a newer release. Returns
- * one line per page that fails; none when every page is this build's.
+ * The site path a same-origin URL names (still percent-encoded), without its query or fragment; undefined for another
+ * origin or a URL that is not one.
  */
-export async function liveBuildProblems(siteDir: string, origin: string, fetch: RawFetch): Promise<string[]> {
+function sitePath(url: string, origin: string): string | undefined {
+  const parsed = URL.parse(url);
+  return parsed === null || parsed.origin !== origin ? undefined : parsed.pathname;
+}
+
+/**
+ * The built file a site path is served from, as the edge resolves it (`html_handling: drop-trailing-slash`): `/` is
+ * `index.html`, a path naming a file is that file, and any other path is its `.html` page (`/fabrics/ultra` is
+ * `fabrics/ultra.html`). Refuses a path that could leave `siteDir` or cannot be decoded.
+ */
+function builtFile(siteDir: string, path: string): { file: string } | { refused: string } {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return { refused: "is not a decodable path" };
+  }
+  const segments = decoded.slice(1).split("/");
+  // URL parsing already folds a literal `..`; an encoded slash or backslash would let one through after decoding.
+  if (
+    !decoded.startsWith("/") ||
+    segments.some((s) => s === ".." || s === "." || s.includes("\\") || s.includes("\0"))
+  ) {
+    return { refused: "is not a path inside the built site" };
+  }
+  if (decoded === "/") return { file: "index.html" };
+  if (decoded.endsWith("/")) return { refused: "ends in a slash, which the edge redirects rather than serves" };
+  const asIs = segments.join("/");
+  if (isFile(join(siteDir, asIs))) return { file: asIs };
+  // Named for the report when neither exists: a path with an extension was asked for as that file.
+  const named = isFile(join(siteDir, `${asIs}.html`)) || !(segments.at(-1) as string).includes(".");
+  return { file: named ? `${asIs}.html` : asIs };
+}
+
+function isFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** The same-origin paths a built page's `src` attributes name: its drawings and scripts. */
+function referencedPaths(html: string, pageUrl: string, origin: string): string[] {
+  return [...html.matchAll(/\ssrc="([^"]*)"/g)].flatMap((match) => {
+    const resolved = URL.parse((match[1] as string).replaceAll("&amp;", "&"), pageUrl);
+    const path = resolved === null ? undefined : sitePath(resolved.href, origin);
+    return path === undefined ? [] : [path];
+  });
+}
+
+/**
+ * Every URL a run loaded that the gate read: the requests the largest paint needed, every request started before it,
+ * and the LCP image. `liveBuildProblems` checks these after the runs, since a page's HTML alone does not pin them:
+ * drawings keep their URL from one release to the next (`apps/web/build/drawings.ts`).
+ */
+export function loadedUrls(runs: readonly RunMetrics[]): string[] {
+  return runs.flatMap((run) => [
+    ...run.neededBeforeLcp.map((request) => request.url),
+    ...run.startedBeforeLcp.map((request) => request.url),
+    ...(run.lcpImage === undefined ? [] : [run.lcpImage]),
+  ]);
+}
+
+/**
+ * Checks that `origin` serves this build: each measured page, every same-origin file its built HTML names in a `src`
+ * attribute, and every same-origin URL in `loaded` (`loadedUrls`, after the runs), fetched once per path (asking for
+ * Brotli) and decoded, must answer 200 with the body of its file in the built site at `siteDir` (`builtFile`). Run
+ * before and after the measurement, so a result is never attributed to a build the live site was not serving, as when
+ * a re-run of an older workflow run measures a newer release, whose pages may be byte for byte the same while a
+ * drawing they show is not. Returns one line per path that fails; none when every one is this build's.
+ */
+export async function liveBuildProblems(
+  siteDir: string,
+  origin: string,
+  fetch: RawFetch,
+  loaded: readonly string[] = [],
+): Promise<string[]> {
   const problems: string[] = [];
+  const paths = new Set<string>();
   for (const page of LIGHTHOUSE_PAGES) {
-    const url = `${origin}${page.path}`;
-    const file = `${page.path.slice(1)}.html`;
+    paths.add(page.path);
+    let html: string;
+    try {
+      html = readFileSync(join(siteDir, `${page.path.slice(1)}.html`), "utf8");
+    } catch {
+      // The page's own check below names the missing file.
+      continue;
+    }
+    for (const path of referencedPaths(html, `${origin}${page.path}`, origin)) paths.add(path);
+  }
+  for (const url of loaded) {
+    const path = sitePath(url, origin);
+    if (path !== undefined) paths.add(path);
+  }
+  for (const path of paths) {
+    const url = `${origin}${path}`;
+    const resolved = builtFile(siteDir, path);
+    if ("refused" in resolved) {
+      problems.push(`lighthouse: ${url} ${resolved.refused}, so it cannot be this build's`);
+      continue;
+    }
+    const file = resolved.file;
     let built: string;
     try {
       built = createHash("sha256")
@@ -492,7 +587,7 @@ export async function liveBuildProblems(siteDir: string, origin: string, fetch: 
         .digest("hex");
     } catch (error) {
       problems.push(
-        `lighthouse: the built site has no ${file} to compare ${page.path} with (${error instanceof Error ? error.message : String(error)})`,
+        `lighthouse: the built site has no ${file} to compare ${path} with (${error instanceof Error ? error.message : String(error)})`,
       );
       continue;
     }
@@ -507,4 +602,40 @@ export async function liveBuildProblems(siteDir: string, origin: string, fetch: 
     }
   }
   return problems;
+}
+
+/** What `waitForOk` needs from the outside, injected so a test can run its clock. */
+export interface WaitDeps {
+  now: () => number;
+  /** Whether `url` answered 200 within `timeoutMs`; a rejection counts as not yet. */
+  probe: (url: string, timeoutMs: number) => Promise<boolean>;
+  sleep: (ms: number) => Promise<void>;
+  /** Throws when the wait must end at once: an interrupt, or the local server exiting. */
+  check: () => void;
+}
+
+/** The longest one probe of `waitForOk` may take, and the pause between probes. */
+const PROBE_TIMEOUT_MS = 5000;
+const PROBE_PAUSE_MS = 1000;
+
+/**
+ * Waits until `url` answers 200, for at most `seconds` in all: each probe and each pause is cut to the time left,
+ * so a server that accepts connections but never answers cannot stretch the wait to a multiple of the limit.
+ */
+export async function waitForOk(url: string, seconds: number, deps: WaitDeps): Promise<boolean> {
+  const deadline = deps.now() + seconds * 1000;
+  for (;;) {
+    deps.check();
+    const remaining = deadline - deps.now();
+    if (remaining <= 0) return false;
+    try {
+      if (await deps.probe(url, Math.min(PROBE_TIMEOUT_MS, remaining))) return true;
+    } catch {
+      // Not listening yet, or no answer within the probe's time.
+    }
+    deps.check();
+    const left = deadline - deps.now();
+    if (left <= 0) return false;
+    await deps.sleep(Math.min(PROBE_PAUSE_MS, left));
+  }
 }

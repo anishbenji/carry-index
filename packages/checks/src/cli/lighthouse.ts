@@ -10,7 +10,9 @@ import {
   LIGHTHOUSE_PAGES,
   LIGHTHOUSE_RUNS,
   liveBuildProblems,
+  loadedUrls,
   readRun,
+  waitForOk,
 } from "../lighthouse.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
@@ -26,9 +28,11 @@ import { REPO_ROOT } from "./root.ts";
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
  *   something else holds it, and fails as soon as the server exits.
  * - `--base-url https://<host> --built <folder>`: measures the live site at that origin instead (the deploy workflow,
- *   after a deploy). Just before and just after the runs, each measured page must be that built folder's file
- *   (`liveBuildProblems`), or the command fails: the result belongs to that build only. Any other argument exits with
- *   2 before anything starts (`baseUrlFromArgs`).
+ *   after a deploy). Just before the runs, each measured page and each file its built HTML names in a `src` must be
+ *   that built folder's file; just after, those again and every same-origin file the runs loaded (`liveBuildProblems`,
+ *   `loadedUrls`), or the command fails: the result belongs to that build only. Those fetches are the live site's
+ *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`. Any other argument exits with 2 before anything
+ *   starts (`baseUrlFromArgs`).
  *
  * Chromium is `CHROME_PATH` when set and not blank, else Playwright's. The reports go to a temp folder, removed when
  * every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM interrupts Lighthouse CI's whole
@@ -85,36 +89,38 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   });
 }
 
-/** Fails unless the live site serves the build named with `--built`; `when` says which side of the runs this is. */
-async function requireLiveBuild(when: string): Promise<void> {
+/**
+ * Fails unless the live site serves the build named with `--built`, pages and `loaded` files alike; `when` says which
+ * side of the runs this is.
+ */
+async function requireLiveBuild(when: string, loaded: readonly string[] = []): Promise<void> {
   if (!parsed.ok || parsed.live === undefined) return;
-  const problems = await liveBuildProblems(parsed.built, parsed.live, rawFetch(LIVE_REQUEST_TIMEOUT_MS));
+  const problems = await liveBuildProblems(parsed.built, parsed.live, rawFetch(LIVE_REQUEST_TIMEOUT_MS), loaded);
   if (problems.length === 0) return;
   for (const problem of problems) console.error(problem);
   throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
 }
 
-/** Waits up to `seconds` for `url` to answer 200; throws as soon as the local server exits. */
-async function waitFor(url: string, seconds: number): Promise<boolean> {
-  for (let i = 0; i < seconds; i++) {
-    if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-    if (serverExit !== undefined) throw new Error(`the local server exited with ${serverExit} before it answered`);
-    try {
-      if ((await fetch(url, { signal: AbortSignal.timeout(5000) })).ok) return true;
-    } catch {
-      // Not listening yet.
-    }
-    await Promise.race([Bun.sleep(1000), serverGone]);
-  }
-  if (serverExit !== undefined) throw new Error(`the local server exited with ${serverExit} before it answered`);
-  return false;
+/** Waits up to `seconds` in all for the local server to answer `url` with 200; throws as soon as it exits. */
+function waitForLocal(url: string, seconds: number): Promise<boolean> {
+  return waitForOk(url, seconds, {
+    now: Date.now,
+    probe: async (target, timeoutMs) => (await fetch(target, { signal: AbortSignal.timeout(timeoutMs) })).ok,
+    sleep: async (ms) => {
+      await Promise.race([Bun.sleep(ms), serverGone]);
+    },
+    check: () => {
+      if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
+      if (serverExit !== undefined) throw new Error(`the local server exited with ${serverExit} before it answered`);
+    },
+  });
 }
 
 let status = 1;
 const work = mkdtempSync(join(tmpdir(), "carry-lighthouse-"));
 try {
   const first = LIGHTHOUSE_PAGES[0];
-  if (first === undefined || !(await waitFor(`${base}${first.path}`, 60))) {
+  if (live === undefined && (first === undefined || !(await waitForLocal(`${base}${first.path}`, 60)))) {
     throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
@@ -141,7 +147,6 @@ try {
   const collected = await collect.exited;
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   if (collected !== 0) throw new Error(`lhci collect exited with ${collected}`);
-  await requireLiveBuild("after the runs");
   // A server that died during the runs leaves reports of error pages; refuse them.
   if (server !== undefined && (server.exitCode !== null || server.signalCode !== null)) {
     throw new Error(`the local server exited (${server.exitCode ?? server.signalCode}) during the runs`);
@@ -156,6 +161,8 @@ try {
     if (href === undefined) throw new Error(`${name} has no requested URL`);
     runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
   }
+  // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
+  await requireLiveBuild("after the runs", loadedUrls([...runs.values()].flat()));
   const failures: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
     const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? []);

@@ -186,8 +186,8 @@ jobs:
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
       # "Re-run failed jobs" re-runs this job alone, after a newer release may have gone live; the command fails unless
-      # each measured page is this run's built file, before and after the runs, so a pass is never this release's
-      # for pages it did not serve. Its own folder: only the downloads and the gate step name the run temp folder.
+      # each measured page, and each file it or the runs loaded (a drawing keeps its URL across releases), is this
+      # run's built file, before and after the runs, so a pass is never this release's for files it did not serve. Its own folder: only the downloads and the gate step name the run temp folder.
       - name: Download the built pages the live result must match
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
