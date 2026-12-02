@@ -87,11 +87,11 @@ describe("the Graflyte and comparison notes", () => {
     expect(graflyte.match(/On 23 Oct 2026, ALUULA's outdoor page gave no grade weights/g)).toHaveLength(2);
     expect(graflyte).toContain("On the same day, Durston listed Graflyte V-98 at 98 g/m²");
     expect(graflyte).toContain("and Arc'teryx listed Graflyte VA at 130 g/m²");
+    // The recap after the missing-numbers list keeps only its conclusion (fix/71 voice-sol r4).
     expect(graflyte).toContain(
-      "As of 23 Oct 2026, ALUULA's May 2024 figures gave no test method or unit for Graflyte's tear strength or " +
-        "abrasion resistance",
+      "ALUULA's May 2024 figures give no test method or unit, so they cannot show how Graflyte compares with ULTRA at " +
+        "the same weight",
     );
-    expect(graflyte).toContain("The figures cannot show how Graflyte compares with ULTRA at the same weight.");
     expect(graflyte).not.toMatch(/no figures from a standard test showed it/);
     expect(graflyte).not.toMatch(/published results from standard tests did not establish/);
     expect(graflyte).not.toMatch(/\bthe (?:weights|figures|numbers) above (?:come from|were taken from)\b/i);
@@ -113,18 +113,78 @@ describe("the Graflyte and comparison notes", () => {
       }
     };
     walk(graflyte?.blocks);
+    // One link to Compare, at the end of the missing-numbers section (fix/71 voice-sol r4 removed the recap that
+    // carried it on the V-98 weight).
     expect(links.filter((l) => l.href.startsWith("/fabrics/compare")).map((l) => l.text)).toEqual([
-      "Graflyte V-98 weighs 98 g/m²",
+      "fabric comparison",
     ]);
     const compare = article("/fabrics/compare");
     expect(compare).toContain("Wapta 30 pack had no standard waterproofing test (Durston FAQ, 23 Oct 2026)");
     expect(compare).not.toMatch(/ALUULA publishes none|pack not tested to a standard/);
     expect(compare).toContain("On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m²");
     expect(compare).not.toMatch(/Durston lists Graflyte/);
+    // Each abrasion ratio sits with the weight that makes it a fair comparison, under one dated setup (voice-sol r3).
     expect(compare).toContain(
-      "The published figures put ULTRA 400X at about 18 times the abrasion cycles of X-Pac VX21 and ECOPAK EPX200 " +
-        "as of 23 Oct 2026.",
+      "In the figures published by 23 Oct 2026, ULTRA 800X reached 16,000+ abrasion cycles, more than 3½ times " +
+        "ECOPAK EPLX840's 4,400. Both fabrics weigh about 335 g/m². At around 210 g/m², ULTRA 400X reached about 18 " +
+        "times as many cycles as X-Pac VX21 and ECOPAK EPX200, which are both in the same weight range.",
     );
-    expect(compare).not.toMatch(/ULTRA 400X had about 18 times/);
+    expect(compare).not.toMatch(/ULTRA 400X had about 18 times|The published figures put ULTRA 400X/);
+  });
+
+  it("date the Graflyte lede's partner weights instead of saying partner brands publish them (voice-sol r3)", () => {
+    const graflyte = loadContent(`${repo}content/materials`, repo).articles.find(
+      (a) => a.sheet.path === "/fabrics/graflyte",
+    );
+    // Footnote markers drop out of the text, leaving a space before the punctuation that followed them.
+    const lede = inlineText(graflyte?.lede ?? [])
+      .replace(/\s+/g, " ")
+      .replace(/ ([.,])/g, "$1");
+    // Counts and booleans with fixed messages keep note text out of the public CI log on failure.
+    expect(lede.includes("On 23 Oct 2026, ALUULA's outdoor page gave no grade weights"), "ALUULA's dated gap").toBe(
+      true,
+    );
+    expect(
+      lede.includes(
+        "On the same day, Durston listed Graflyte V-98 at 98 g/m² and Arc'teryx listed Graflyte VA at 130 g/m².",
+      ),
+      "the dated partner weights in the lede",
+    ).toBe(true);
+    expect(/Partner brands publish/i.test(JSON.stringify(graflyte)), "an undated partner-publishing claim").toBe(false);
+    // The grades paragraph keeps ALUULA's gap but leaves the two partner weights to the lede and the table above it.
+    const partnerWeights = JSON.stringify(graflyte).match(/Durston listed Graflyte V-98 at 98 g\/m²/g) ?? [];
+    expect(partnerWeights.length, "partner weight sentences in the Graflyte note").toBe(1);
+  });
+
+  it("date Avient's steel claim by its release and Solstice's by when its page was read (gate r1 P3)", () => {
+    const uhmwpe = JSON.stringify(
+      loadContent(`${repo}content/materials`, repo).articles.find((a) => a.sheet.path === "/fabrics/uhmwpe"),
+    );
+    expect(uhmwpe.includes("In a release dated 15 Apr 2026, Avient described its fibre as"), "Avient's date").toBe(
+      true,
+    );
+    expect(uhmwpe.includes("As of 23 Oct 2026, Solstice's Spectra page said the same"), "Solstice's date").toBe(true);
+    expect(/On 23 Oct 2026, Avient/.test(uhmwpe), "Avient's claim dated by the reading day").toBe(false);
+    const ultra = JSON.stringify(
+      loadContent(`${repo}content/materials`, repo).articles.find((a) => a.sheet.path === "/fabrics/ultra"),
+    );
+    expect(ultra.includes('said 15 times \\"by weight\\" on 15 Apr 2026'), "Avient's date on the ULTRA note").toBe(
+      true,
+    );
+    expect(
+      ultra.includes("as did Solstice's Spectra page as of 23 Oct 2026"),
+      "Solstice's date on the ULTRA note",
+    ).toBe(true);
+    expect(/Avient and Solstice, which now make/.test(ultra), "the undated ULTRA note sentence").toBe(false);
+  });
+
+  it("spell out denier in the X-Pac face-fabric layer (voice-sol r3)", () => {
+    const xpac = JSON.stringify(
+      loadContent(`${repo}content/materials`, repo).articles.find((a) => a.sheet.path === "/fabrics/x-pac"),
+    );
+    expect(xpac.includes("Most styles use 210–500 denier woven nylon, including Cordura."), "the face layer").toBe(
+      true,
+    );
+    expect(/\(210D–500D\)/.test(xpac), "denier shorthand in the face layer").toBe(false);
   });
 });

@@ -137,13 +137,15 @@ describe("the fabric section", () => {
   it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
     withListing((root) => {
       const lede = text(root.querySelector("#fabric .lede"));
-      // Each maker's steel claim carries the date it was read, and "up to" stays with DSM, whose brochure says it
-      // (voice-sol r1); the DSM sentence carries its own date (voice-sol r2).
+      // Each maker's steel claim is dated, and "up to" stays with DSM, whose brochure says it (voice-sol r1, r2). Avient's
+      // release carries its publication date; the undated Solstice page and DSM brochure an "as of" date (gate r1 P3).
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
-          "styles add a cross-ply. On 23 Oct 2026, Avient and Solstice described their UHMWPE fibres as 15 times " +
-          'stronger than steel by weight. As of 23 Oct 2026, DSM\'s brochure qualified the figure with "up to".',
+          "styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times " +
+          "stronger than steel by weight. As of 23 Oct 2026, Solstice's Spectra page made the same claim, and DSM's " +
+          'brochure qualified the figure with "up to".',
       );
+      expect(lede).not.toMatch(/On 23 Oct 2026, Avient/);
       const card = (name: string) =>
         text(
           [...root.querySelectorAll(".fab-card")]
@@ -154,6 +156,12 @@ describe("the fabric section", () => {
         "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
           "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
           "ULTRA 800X with a 70-denier backer.",
+      );
+      // The match is between Challenge's published figures, so the card names the maker and the date (voice-sol r3).
+      expect(card("ULTRA 200TX / 400TX")).toBe(
+        "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. On 23 Oct " +
+          "2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The " +
+          "backer adds weight.",
       );
       expect(card("ULTRA 400X")).toBe(
         "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter than other 400-denier " +

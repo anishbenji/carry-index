@@ -221,6 +221,8 @@ test("a one-build bag page has no Builds table: the summary line and spec sheet 
   await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
   await expect(page.locator("table")).toHaveCount(0);
   await expect(page.locator(".specs dt:text-is('Fabric') + dd")).toHaveText("ULTRA 200TX");
+  // The build's exact name, with its Carryology collaboration, stays on the page without the table.
+  await expect(page.locator(".specs dt:text-is('Full name') + dd")).toContainText("Carryology");
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });
@@ -439,12 +441,25 @@ test("the keyboard reaches every link and revealed control in page order on a ba
   expect(reached).not.toContain("tabindex:table-wrap");
 });
 
-test("the keyboard reaches the Builds table on a bag page with several builds, with a visible focus ring", async ({
+/** Whether the Builds table is wider than its scroll box, as the controls script measures it. */
+const buildsTableScrolls = (page: Page) =>
+  page.locator(".builds-sec .table-wrap").evaluate((box) => box.scrollWidth > box.clientWidth);
+
+test("the keyboard stops on the Builds table where a narrow screen makes it scroll, with a visible focus ring", async ({
   page,
 }) => {
+  // The table's 30rem minimum is wider than a 375 px phone, so its box scrolls and must be reachable to scroll it.
+  await page.setViewportSize({ width: 375, height: 740 });
   const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
-  // The Builds table's scrollable wrapper is a tab stop, so the walk must reach it.
+  expect(await buildsTableScrolls(page), "the Builds table scrolls at 375 px").toBe(true);
   expect(reached).toContain("tabindex:table-wrap");
+});
+
+test("the keyboard skips the Builds table where it fits, as there is nothing to scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
+  expect(await buildsTableScrolls(page), "the Builds table fits at 1280 px").toBe(false);
+  expect(reached).not.toContain("tabindex:table-wrap");
 });
 
 test("the first Tab shows the skip link, which moves focus and the scroll to the main content", async ({ page }) => {

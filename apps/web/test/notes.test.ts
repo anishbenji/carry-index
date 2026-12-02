@@ -24,7 +24,7 @@ const NOTE = [
   "",
   "Page: `design/materials/v1/example.html` · written 1 Jan 2000 · sources opened 1 Jan 2000.",
   "",
-  "Thanks to a synthetic author, whose series ([One](https://example.com/one)) gave these notes their outline.",
+  "Thanks to u/strandedvariable for the series ([One](https://example.com/one)).",
   "",
   "## Research files",
   "",
@@ -69,8 +69,19 @@ describe("noteFromMarkdown", () => {
       { kind: "link", href: "https://a.example/1", content: [{ kind: "text", text: "Source one" }] },
       { kind: "text", text: " — undated" },
     ]);
-    expect(note.credit[0]).toEqual({ kind: "text", text: "Thanks to a synthetic author, whose series (" });
+    expect(note.credit[0]).toEqual({ kind: "text", text: "Thanks to u/strandedvariable for the series (" });
     expect(note.written).toBe("1 Jan 2000");
+  });
+
+  it("takes the series credit, not an unrelated acknowledgement placed before it (gate r1 P3)", () => {
+    const note = noteFromMarkdown(
+      "/fabrics/example",
+      NOTE.replace(
+        "Thanks to u/strandedvariable",
+        "Thanks to a synthetic tester for the photos.\n\nThanks to u/strandedvariable",
+      ),
+    );
+    expect(note.credit[0]).toEqual({ kind: "text", text: "Thanks to u/strandedvariable for the series (" });
   });
 
   it("marks only explicitly quoted outbound titles in the numbered sources list, leaving ordinary links unmarked", () => {
@@ -109,6 +120,13 @@ describe("noteFromMarkdown", () => {
 
   it("refuses a note with no credit, no written date or no numbered sources", () => {
     expect(() => noteFromMarkdown("/x", NOTE.replace("Thanks to", "With thanks to"))).toThrow(/credit/);
+    // Another acknowledgement, or a longer handle, is not the series credit and never stands in for it (gate r1 P3).
+    expect(() =>
+      noteFromMarkdown("/x", NOTE.replace("Thanks to u/strandedvariable", "Thanks to a synthetic tester")),
+    ).toThrow(/^\/x: the research note has no series credit/);
+    expect(() =>
+      noteFromMarkdown("/x", NOTE.replace("Thanks to u/strandedvariable", "Thanks to u/strandedvariable2")),
+    ).toThrow(/series credit/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written soon"))).toThrow(/date/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(/date/);
     // The error names the note, like every other error here, so the build log says which file to fix.

@@ -36,7 +36,7 @@ function noteWithSources(items: readonly string[]): string {
     "",
     "Page: `design/materials/v1/example.html` · written 23 Oct 2026 · sources opened 23 Oct 2026.",
     "",
-    "Thanks to a synthetic author, whose series ([One](https://example.com/one)) gave these notes their outline.",
+    "Thanks to u/strandedvariable for the series ([One](https://example.com/one)).",
     "",
     "## Sources",
     "",

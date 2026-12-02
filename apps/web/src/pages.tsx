@@ -176,10 +176,12 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
 
 /**
  * The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. The
- * fabric names each build's listed style, as the listing does, not only its class.
+ * fabric names each build's listed style, as the listing does, not only its class. A one-build model has no Builds
+ * table, so its build's exact name ("… Weigh Darker", "Matador® x Carryology …") closes the grid instead.
  */
 function Specs(props: { model: PublicModel }) {
   const s = modelSummary(props.model);
+  const [only, ...rest] = props.model.builds;
   return (
     <dl class="specs">
       <div>
@@ -207,6 +209,14 @@ function Specs(props: { model: PublicModel }) {
         <dt>Fabric</dt>
         <dd>{fabricsOf(props.model)}</dd>
       </div>
+      <Show when={rest.length === 0 ? only : undefined}>
+        {(build) => (
+          <div>
+            <dt>Full name</dt>
+            <dd>{build().name}</dd>
+          </div>
+        )}
+      </Show>
     </dl>
   );
 }
@@ -590,7 +600,7 @@ export const FAMILIES = [
   {
     name: "ULTRA 200TX / 400TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. Tear and abrasion figures match X; the backer adds weight.",
+    text: "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The backer adds weight.",
     styles: ["ULTRA 200TX", "ULTRA 400TX"],
   },
   {
@@ -741,11 +751,11 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
-          styles add a cross-ply. On 23 Oct 2026, Avient and Solstice described their UHMWPE fibres as 15 times stronger
-          than steel by weight. As of 23 Oct 2026, DSM's brochure qualified the figure with "up to". ALUULA Graflyte is
-          the newer family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene monomaterial. The{" "}
-          <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with X-Pac,
-          ECOPAK, DCF and nylon.
+          styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times stronger
+          than steel by weight. As of 23 Oct 2026, Solstice's Spectra page made the same claim, and DSM's brochure
+          qualified the figure with "up to". ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described
+          it as a 100% polyethylene monomaterial. The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics
+          are built and how they compare with X-Pac, ECOPAK, DCF and nylon.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -775,8 +785,8 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          <span class="u-m">Weight per litre</span>
-          <span class="u-i">Volume per pound</span> follows build type more than fabric.
+          Construction makes more difference to <span class="u-m">weight per litre</span>
+          <span class="u-i">volume per pound</span> than the choice of fabric.
           <ClassRange label="Ultralight builds" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"
