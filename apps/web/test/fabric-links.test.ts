@@ -99,7 +99,8 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     // weights paragraph no longer repeats it (73@voice-sol r1).
     expect(graflyte.match(/On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights/g)).toHaveLength(1);
     expect(graflyte).not.toMatch(/ALUULA's outdoor page gave no grade weights/);
-    expect(graflyte).toContain("On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m²");
+    // Dated by the lede's preceding 23 Oct 2026 sentence (72 voice-sol r3 moved the partner weights there).
+    expect(graflyte).toContain("On the same day, Durston listed Graflyte V-98 at 98 g/m²");
     expect(graflyte).toContain("and Arc'teryx listed Graflyte VA at 130 g/m²");
     // The recap after the missing-numbers list keeps only its conclusion (fix/71 voice-sol r4).
     expect(graflyte).toContain(
@@ -210,7 +211,9 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     const lede = inlineText(graflyte.lede)
       .replace(/\s+/g, " ")
       .replace(/ ([.,])/g, "$1");
-    expect(lede.includes("On 23 Oct 2026, ALUULA's outdoor page gave no grade weights"), "ALUULA's dated gap").toBe(
+    // Counts and booleans with fixed messages keep note text out of the public CI log on failure.
+    // 73@voice-sol r1 names the source "outdoor materials page" ([^21], the Outdoor page, is another ALUULA page).
+    expect(lede.includes("On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights"), "ALUULA's dated gap").toBe(
       true,
     );
     expect(
@@ -249,9 +252,12 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     expect(/Avient and Solstice, which now make/.test(ultra), "the undated ULTRA note sentence").toBe(false);
   });
 
-  it("join the X-Pac face layer's denier range to the fabric it modifies (voice-sol r3, r4)", () => {
-    const xpac = article("/fabrics/x-pac");
-    expect(xpac.includes("Most styles use 210–500-denier woven nylon, including Cordura."), "the face layer").toBe(
+  it("spell out denier in the X-Pac face-fabric layer (voice-sol r3)", () => {
+    const xpac = JSON.stringify(
+      loadContent(`${repo}content/materials`, repo).articles.find((a) => a.sheet.path === "/fabrics/x-pac"),
+    );
+    // CORDURA as the maker writes it (docs/writing.md S-2).
+    expect(xpac.includes("Most styles use 210–500 denier woven nylon, including CORDURA."), "the face layer").toBe(
       true,
     );
     expect(/\(210D–500D\)/.test(xpac), "denier shorthand in the face layer").toBe(false);
