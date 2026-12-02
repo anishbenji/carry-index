@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { Card, ExtLink, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
-import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
+import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
@@ -212,7 +212,7 @@ const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start
 function Chart(props: { models: readonly PublicModel[] }) {
   type Build = PublicModel["builds"][number];
   const point = (build: Build) => ({ x: build.capacityLitres, y: build.weightGrams });
-  const g = chartGeometry(props.models.flatMap((model) => model.builds.map(point)));
+  const g = chartGeometry(chartPoints(props.models));
   const { width, height, left, right, top, bottom } = CHART_SIZE;
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
@@ -286,16 +286,33 @@ function Chart(props: { models: readonly PublicModel[] }) {
           </>
         )}
       </For>
-      <For each={g.rays}>
-        {(r) => (
-          <g class={r.className}>
-            <line class="ray" x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} />
-            <text class="ray-l u-m" x={r.lx} y={r.ly} text-anchor={r.anchor}>
-              {r.label}
-            </text>
-            <text class="ray-l u-i" x={r.lx} y={r.ly} text-anchor={r.anchor}>
-              {r.labelImperial}
-            </text>
+      {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
+          relative to the origin. */}
+      <clipPath id="chartPlot">
+        <rect x={g.plotClip.x} y={g.plotClip.y} width={g.plotClip.width} height={g.plotClip.height} />
+      </clipPath>
+      {/* Each line slot is one long line from the data origin, rotated by the stylesheet to its angle in the unit
+          showing (`chartSlotCss`) and clipped to the plot, with a label for each unit that has a line there. */}
+      <For each={g.slots}>
+        {(s) => (
+          <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
+            <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
+              <line class="ray" x2={g.rayLength} />
+            </g>
+            <Show when={s.metric}>
+              {(r) => (
+                <text class="ray-l u-m" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                  {r().label}
+                </text>
+              )}
+            </Show>
+            <Show when={s.imperial}>
+              {(r) => (
+                <text class="ray-l u-i" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                  {r().label}
+                </text>
+              )}
+            </Show>
           </g>
         )}
       </For>

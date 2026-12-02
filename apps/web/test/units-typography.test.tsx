@@ -43,11 +43,12 @@ describe("metric values", () => {
     expect(chart.xTicks[0]?.label).toMatch(/^\d+ L$/);
     expect(chart.yTicks.map((t) => t.label)).toContain(`1${N}000${N}g`);
     for (const tick of chart.yTicksLb) expect(tick.label).toMatch(/^\d\.\d lb$/);
-    expect(chart.rays.length).toBeGreaterThan(0);
-    for (const ray of chart.rays) {
-      expect(ray.label).toBe(`${ray.rate}${N}g/L`);
-      expect(ray.labelImperial).toMatch(/^\d+\.\d L\/lb$/);
-    }
+    const metric = chart.slots.flatMap((slot) => slot.metric ?? []);
+    const imperial = chart.slots.flatMap((slot) => slot.imperial ?? []);
+    expect(metric.length).toBeGreaterThan(0);
+    expect(imperial.length).toBeGreaterThan(0);
+    for (const ray of metric) expect(ray.label).toBe(`${ray.rate}${N}g/L`);
+    for (const ray of imperial) expect(ray.label).toBe(`${ray.rate}${N}L/lb`);
   });
 });
 

@@ -200,9 +200,30 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
   equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
   dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
-  character. As v29, it draws ten grams-per-litre lines (60 down to 15 in fives), each in a group of class
-  `r<rate>` that takes its colour token (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with
-  dark values, each line at 3:1 or more against the page as painted); the left and bottom axes in the ink colour
+  character. As v29, the density lines are slots: slot i is the i-th line in whichever unit is showing, ten in
+  metric (60 down to 15 g/L in fives) and nine in imperial (7, 8, 9, 10, 11, 12, 15, 20 and 30 L/lb; in imperial the
+  tenth slot sits on the last line, unseen). Each slot is a group of class `r<metric rate> s<i>` that takes its
+  colour token in both units (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with dark values,
+  each line at 3:1 or more against the page as painted), and a unit with no line for it adds `no-m` or `no-i`. Every
+  density line passes through the data origin, so each slot is drawn as one long line from the origin, clipped to the
+  plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--a-i`,
+  worked out at build time (`chartSlotCss`) and appended to the listing stylesheet, because the Content Security
+  Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
+  rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
+  switch, which changes only `opacity`, does not animate the lines), fades its outgoing label over the first half and the incoming one over the second,
+  and crossfades the weight ticks and axis label over 0.45 s, as v29 does, with no script (once its fade ends, the
+  unit not showing is `visibility: hidden` as well as transparent; `visibility` transitions with the same timing as
+  `opacity`, so a fading element stays visible until its fade ends); under
+  `prefers-reduced-motion: reduce` the switch is instant, and a page loaded in imperial draws in place (a transition
+  never runs on the first style). The reference values follow one rule: every reference value a reader sees on a
+  chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
+  converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
+  of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The pound
+  ticks already follow this: every 0.5 lb, placed at its weight in grams. `chartReferenceLabelFindings` in
+  `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
+  builds from the real catalogue (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a `<text>`
+  in an inline SVG (other than a model label, `lbl`) showing a decimal number with a unit (a whole word, so "2.2 lbs"
+  counts and "1.5 gsm" does not) fails, except a pound tick at an exact half pound. The chart has the left and bottom axes in the ink colour
   and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
   lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
   model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
@@ -424,10 +445,11 @@ contract shared with the v29 page templates:
   animation frame while the page parses and once more on `DOMContentLoaded` (a deferred module can hold
   `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
   as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
-  markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units`: unit labels, the
-  title block's units line, the chart's axis label, weight ticks and rate-line labels. A range (weight, volume or
-  grams per litre) is likewise text in the markup twice, not a measurement span, low to high in each system (litres
-  per pound is its inverse, so the imperial copy lists the ends the other way round). The build writes the controls
+  markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units` (the chart keeps both
+  drawn and fades between them): unit labels, the title block's units line, the chart's axis label, weight ticks and
+  rate-line labels. A range (weight, volume or grams per litre) is likewise text in the markup twice, not a measurement
+  span, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends the other way
+  round). The build writes the controls
   module's hashed path into the snippet (`bootScript`): at the window's load event, or 3 s after the page is parsed if
   that is held back (a stalled image or font), the snippet waits for the next frame and then, after that frame has
   painted, loads it with `import()`, once, so the module is not requested before the first paint (on Slow 4G, after
