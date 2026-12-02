@@ -107,7 +107,7 @@ function citeSingleLink(node: Inline): Inline | undefined {
  * Marks outbound links in a numbered Sources item that are explicitly quoted titles: either the link's own text is
  * wrapped in matching quotes (`["Title"](https://…)` or `[“Title”](https://…)`), or a single outbound link (plain or
  * emphasised with `*…*`/`**…**`) sits directly between matching quotes (`"[Title](https://…)"`,
- * `“*[Title](https://…)*”`). Ordinary unquoted links stay unmarked so `copy-voice` scans their labels (security-sol P2).
+ * `“*[Title](https://…)*”`). Ordinary unquoted links stay unmarked so `copy-check` scans their labels (security-sol P2).
  */
 export function markCitedTitles(content: readonly Inline[]): Inline[] {
   return content.map((node, i) => {

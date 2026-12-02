@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { findProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { findCopyProblems, findProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { articleFromMarkdown, noteFromMarkdown } from "../build/notes.ts";
 import { InlineContent, Markdown } from "../src/MarkdownView.tsx";
 import { parseInline, parseMarkdown } from "../src/markdown.ts";
@@ -137,7 +137,7 @@ describe("a table column marked {quoted}", () => {
     "",
   ].join("\n");
 
-  it("marks only that column's body cells data-quoted", () => {
+  it("marks only that column's body cells data-quoted, so copy-check skips the maker's own spelling there", () => {
     const html = renderHtml(() => <Markdown blocks={parseMarkdown(TABLE)} />);
     const root = document.createElement("div");
     root.innerHTML = html;
@@ -146,11 +146,11 @@ describe("a table column marked {quoted}", () => {
     const head = root.querySelector("thead th");
     expect(head?.textContent).toBe("Style (as Challenge writes it)");
     expect(head?.hasAttribute("data-quoted")).toBe(false);
+    expect(findCopyProblems(html)).toEqual([]);
   });
 
-  it("marks no cell in an unmarked table (refusal path)", () => {
-    const root = document.createElement("div");
-    root.innerHTML = renderHtml(() => <Markdown blocks={parseMarkdown(TABLE.replace(" {quoted}", ""))} />);
-    expect(root.querySelectorAll("[data-quoted]")).toHaveLength(0);
+  it("leaves the same spelling in an unmarked table to the check (refusal path)", () => {
+    const html = renderHtml(() => <Markdown blocks={parseMarkdown(TABLE.replace(" {quoted}", ""))} />);
+    expect(findCopyProblems(html).map((f) => f.rule)).toEqual(["idiom-ultra-run-together"]);
   });
 });

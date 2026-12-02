@@ -18,6 +18,7 @@
     "test:e2e": "bun packages/checks/src/cli/e2e.ts",
     "size": "bun packages/checks/src/cli/size.ts",
     "wall": "node packages/checks/src/cli/wall.ts",
+    "copy-check": "node packages/checks/src/cli/copy-check.ts",
     "copy-voice": "node packages/checks/src/cli/copy-voice.ts"
   },
   "devDependencies": {

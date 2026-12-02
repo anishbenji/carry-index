@@ -16,7 +16,7 @@ import {
   uploadedVersion,
   versionTag,
 } from "./check3.ts";
-import { copyVoiceProblems } from "./copy-voice.ts";
+import { copyCheckProblems } from "./copy-voice.ts";
 import { checkModuleGraph } from "./graph-check.ts";
 import { checkHeaders } from "./headers.ts";
 import type { CheckResult, Problem, Rule } from "./problems.ts";
@@ -159,7 +159,7 @@ const RETRY_WAIT_MS = 2_000;
 
 /**
  * The public deploy gate. `check`: check 1 on the catalogue schemas, then seal, validate and scan the site folder
- * (check 2, with `copy-voice` and `volume-units` on its pages); nothing is spawned or fetched. `deploy`: the same, then the build-graph check (`graph-check.ts`), check
+ * (check 2, with `copy-check` on its pages: process voice, AI idiom and claim tags, and `volume-units`); nothing is spawned or fetched. `deploy`: the same, then the build-graph check (`graph-check.ts`), check
  * 3 before upload (the dry run), the
  * deploy, and the live check with rollback. Returns the exit code; never throws.
  */
@@ -204,7 +204,7 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     const scanned = [
       ...(await scanBundle(bundle.siteDir)),
       ...checkHeaders(bundle.siteDir, { requireFile: true }),
-      ...copyVoiceProblems(bundle.siteDir),
+      ...copyCheckProblems(bundle.siteDir),
       ...volumeUnitProblems(bundle.siteDir),
     ];
     if (scanned.length > 0) {

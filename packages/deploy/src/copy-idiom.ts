@@ -1,0 +1,190 @@
+/**
+ * The AI idiom rule group of `copy-check` (site audit F-6, `docs/writing.md` "Tells to avoid"), and the claim-tag
+ * allow-list. Both read the lines `copy-voice.ts` makes from a built page, with sourced text already left out by element:
+ * quotations (`blockquote`, `q`, anything marked `data-quoted`), "Maker says" lines (`.maker-says`), reference and source
+ * lists (`.refs`, `.srclist`) and quoted citation titles (`data-cite`). Text inside double quotation marks within a line
+ * is quoted too, and is masked before matching (`maskQuoted`).
+ *
+ * Every pattern is matched after typographic apostrophes and quotes are folded to plain ones, case-insensitively unless
+ * its rule says otherwise. Each is linear in the line: a fixed phrase, a bounded gap (`.{1,40}`) or a single `\s+` run;
+ * none nests a repeat inside a repeat or backtracks over the line. Doubled words and the em dash are found by a forward
+ * scan, not a pattern. An id is fixed once given: a report names the rule by it, never by the page's words.
+ */
+export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
+  {
+    id: "idiom-heavy-lifting",
+    pattern: /\b(?:does|do|doing) the (?:heavy lifting|real work)\b|\bheavy lifting\b|\bdoes real work\b/i,
+  },
+  {
+    id: "idiom-whole-story",
+    pattern: /\btells? (?:a|the) (?:similar|same|different|whole) story\b|\bthe (?:whole|full) (?:story|picture)\b/i,
+  },
+  {
+    id: "idiom-heres-the-thing",
+    pattern:
+      /\bhere'?s the thing\b|\bthe catch\b|\bthat'?s a big if\b|\bthat'?s a good reminder\b|\ba reminder that\b/i,
+  },
+  { id: "idiom-worth-noting", pattern: /\b(?:it'?s |is )?worth (?:noting|knowing|mentioning|remembering|reading)\b/i },
+  { id: "idiom-intensifier", pattern: /\b(?:notably|crucially|essentially|genuinely|truly)\b/i },
+  {
+    id: "idiom-chatbot-word",
+    pattern: /\b(?:seamless(?:ly)?|robust|elevate[sd]?|unlock(?:s|ed)?|delve|tapestry|myriad|landscape|boasts?)\b/i,
+  },
+  {
+    id: "idiom-testament",
+    pattern: /\btestament to\b|\bspeaks to\b|\ba nod to\b|\bin a class of its own\b|\bstacks? up (?:against|to)\b/i,
+  },
+  {
+    id: "idiom-sweet-spot",
+    pattern: /\bsweet spot\b|\bpunches above\b|\bbest of both worlds\b|\bstrikes? a balance\b|\bstands? out\b/i,
+  },
+  {
+    id: "idiom-signpost",
+    pattern: /\b(?:in short|ultimately)\b|\bat the end of the day\b|\bwhen it comes to\b|\bwhether you'?re\b/i,
+  },
+  { id: "idiom-not-just", pattern: /\bisn'?t just\b|\bis not just\b|\bnot just .{1,40} but\b/i },
+  {
+    id: "idiom-lets-look",
+    pattern: /\blet'?s (?:look|dive|take)\b|\bin this section\b|\bThis page (?:covers|sorts out|explains|looks at)\b/i,
+  },
+  {
+    id: "idiom-deep-dive",
+    pattern:
+      /\bdeep[- ]dive\b|\bharder than it looks\b|\bmost of what you need to know\b|\bone thing (?:makes|does|is)\b/i,
+  },
+  {
+    id: "idiom-short-version",
+    pattern: /\bThe short version:|\bTwo things follow\b|\bthe whole reason\b|\bbears? (?:that|this|it) out\b/i,
+  },
+  { id: "idiom-not-the-same", pattern: /\b(?:similar|different), not the same\b|\bso it belongs here\b/i },
+  {
+    id: "idiom-stock-praise",
+    pattern: /\ba big plus\b|\ba strong point\b|\bjust the right amount\b|\ban excellent pick\b|^Good to know$/i,
+  },
+  { id: "idiom-answered-question", pattern: /\?\s+(?:Yes|No)[,.]/i },
+  { id: "idiom-ish", pattern: /-ish\b/i },
+  // Case-sensitive: ULTRA style names are upper case in prose ("ULTRA 200X"); "Ultra200X" is Challenge's own spelling,
+  // shown only in its own spec-table column, which is marked `data-quoted`.
+  { id: "idiom-ultra-run-together", pattern: /\bUltra\d{3}/ },
+  { id: "idiom-maker-inches", pattern: /\bmaker'?s (?:inches|pounds) per\b/i },
+  { id: "idiom-other-builds", pattern: /\bAgainst its other builds\b/i },
+];
+
+/** The rule ids of the two checks that are scans rather than patterns, and of the claim-tag allow-list. */
+export const DOUBLED_WORD_RULE = "idiom-doubled-word";
+export const EM_DASH_RULE = "idiom-em-dash";
+export const CLAIM_TAG_RULE = "claim-tag";
+
+/**
+ * The six claim tags the fabric hub defines (`/fabrics#labels`, `content/materials/articles/index.md`; listed again in
+ * `docs/writing.md` "Claim tags"). An italic parenthetical anywhere in a page's site-written text must be one of them,
+ * exactly as written.
+ */
+export const CLAIM_TAGS: readonly string[] = [
+  "(maker claim)",
+  "(retailer)",
+  "(reviewer)",
+  "(owner report)",
+  "(my calculation)",
+  "(my view)",
+];
+
+export interface IdiomHit {
+  /** Where the phrase starts in the line. */
+  at: number;
+  rule: string;
+  /** The matched words, as the line shows them. */
+  phrase: string;
+}
+
+/** Stands in for each character of quoted text, so a masked line keeps its length and its indexes. */
+const MASK = "\u0001";
+
+/**
+ * Double quotation marks around quoted words, after folding (curly ones read as `"`): an opening mark at the line's start
+ * or after white space, an opening bracket or a dash, then 1 to 200 characters with no other mark that neither start nor
+ * end with white space, then a closing mark at the line's end or before white space, punctuation or a closing bracket. An
+ * inch mark after a figure (`5"`) opens nothing. Each opening mark is tried once over at most 200 characters.
+ */
+const QUOTED = /(?<=^|[\s([{—–-])"(?=[^\s"])([^"]{0,198}[^\s"])?"(?=$|[\s.,;:!?)\]}—–-])/g;
+
+/** `line` with the words inside each pair of double quotation marks masked; the marks stay. Same length as `line`. */
+export function maskQuoted(line: string): string {
+  return line.replace(QUOTED, (whole) => `"${MASK.repeat(whole.length - 2)}"`);
+}
+
+/** Letters, with apostrophes inside a word ("don't"). */
+const WORD = /\p{L}+(?:'\p{L}+)*/gu;
+
+/** A character that joins a run of letters into a longer token: a digit, an underscore or a hyphen. */
+const JOINER = /[\p{N}_-]/u;
+
+/**
+ * Each word repeated straight after itself with one space between ("not not", "The the"), by one forward scan over the
+ * line's words. Only whole words count: a word glued to a digit, underscore or hyphen ("3mm mm", "2×2 2", "co-op op") is
+ * part of a figure, unit or compound and is skipped, and punctuation between two words breaks the pair ("table, table").
+ */
+export function doubledWords(line: string): IdiomHit[] {
+  const hits: IdiomHit[] = [];
+  let previous: { word: string; at: number; whole: boolean } | null = null;
+  for (const match of line.matchAll(WORD)) {
+    const word = match[0];
+    const at = match.index;
+    const end = at + word.length;
+    const whole = !JOINER.test(line.charAt(at - 1)) && !JOINER.test(line.charAt(end));
+    if (
+      previous?.whole &&
+      whole &&
+      at === previous.at + previous.word.length + 1 &&
+      line.charAt(at - 1) === " " &&
+      previous.word.toLowerCase() === word.toLowerCase()
+    ) {
+      hits.push({ at: previous.at, rule: DOUBLED_WORD_RULE, phrase: line.slice(previous.at, end) });
+    }
+    previous = { word, at, whole };
+  }
+  return hits;
+}
+
+/**
+ * The first em dash in prose on the line. A line that is only a dash is an empty table cell's placeholder (each cell is
+ * its own line), not prose, and passes; dashes in reference lists never reach here (their element is left out).
+ */
+export function emDash(line: string): IdiomHit[] {
+  if (line.trim() === "—") return [];
+  const at = line.indexOf("—");
+  return at === -1 ? [] : [{ at, rule: EM_DASH_RULE, phrase: "—" }];
+}
+
+/** Every AI idiom in one line of a page's site-written text, in no particular order. */
+export function idiomHits(line: string): IdiomHit[] {
+  const masked = maskQuoted(line);
+  const hits: IdiomHit[] = [];
+  for (const { id, pattern } of IDIOM_RULES) {
+    const flags = pattern.flags.includes("i") ? "gi" : "g";
+    for (const match of masked.matchAll(new RegExp(pattern.source, flags)))
+      hits.push({ at: match.index, rule: id, phrase: line.slice(match.index, match.index + match[0].length) });
+  }
+  hits.push(...doubledWords(masked), ...emDash(masked));
+  return hits;
+}
+
+/** Whether a line has any AI idiom: the gate's form. */
+export function hasIdiom(line: string): boolean {
+  const masked = maskQuoted(line);
+  return (
+    IDIOM_RULES.some(({ pattern }) => pattern.test(masked)) ||
+    doubledWords(masked).length > 0 ||
+    emDash(masked).length > 0
+  );
+}
+
+/** Whether an italic element's text is a claim tag: a whole parenthetical. */
+export function isClaimTag(text: string): boolean {
+  return text.startsWith("(") && text.endsWith(")");
+}
+
+/** Whether a claim tag is one of the hub's six, exactly as written. */
+export function isAllowedClaimTag(tag: string): boolean {
+  return CLAIM_TAGS.includes(tag);
+}

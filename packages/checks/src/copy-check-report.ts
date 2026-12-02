@@ -3,14 +3,14 @@ import { mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { scanSiteVoice, siteVoiceFailures } from "../../deploy/src/copy-voice.ts";
+import { scanSiteCopy, siteCopyFailures } from "../../deploy/src/copy-voice.ts";
 import { byCodeUnit } from "../../deploy/src/walk.ts";
 import { escapeControls } from "./ci-log.ts";
 
 /** The repository checkout root, resolved from this file so diagnostics are never written into the checkout. */
 const DEFAULT_REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
-/** What `bun run copy-voice` prints and the exit code it ends with. */
+/** What `bun run copy-check` prints and the exit code it ends with. */
 export interface VoiceReport {
   lines: string[];
   exitCode: number;
@@ -67,30 +67,32 @@ export function writePrivateDiagnostics(
 }
 
 /**
- * The copy-voice report on a built site (site audit 0.16). Neither form prints a built page's name or words: a page's
+ * The copy-check report on a built site, all three rule groups: process voice, AI idiom and claim tags (site audit
+ * 0.16 and F-6, `docs/writing.md`). Neither form prints a built page's name or words: a page's
  * sentence or file name may hold text the privacy-wall checks have not yet seen (a sentence with an address in it),
  * and a terminal is easily pasted or shared (security review r5).
  *
  * With `ci` set it prints counts only. A local run prints each failing page by an opaque reference (`#<n> <ref>`,
  * `<ref>` the first 8 hex of HMAC-SHA-256 of the path under a random key made fresh for each run, as the deploy gate
- * does) and a fixed rule id (`copy-voice/<id>`, from `COPY_VOICE_RULES`, or `copy-voice/unread`). The file name,
+ * does) and a fixed rule id (`copy-check/<id>`, from `COPY_VOICE_RULES`, `IDIOM_RULES`, `idiom-doubled-word`, `idiom-em-dash` or `claim-tag`, or
+ * `copy-check/unread`). The file name,
  * phrase and sentence for each reference go only to `diagnostics.txt` in a fresh owner-only folder under the temp
  * folder, outside the site and the checkout, with control and format characters escaped. The deploy gate reports the
  * same rule by opaque reference.
  */
-export function copyVoiceReport(siteDir: string, options: VoiceReportOptions): VoiceReport {
+export function copyCheckReport(siteDir: string, options: VoiceReportOptions): VoiceReport {
   if (options.ci) {
-    const { pages, failing, unread } = siteVoiceFailures(siteDir);
+    const { pages, failing, unread } = siteCopyFailures(siteDir);
     const lines = [
-      `copy-voice: ${pages} built page(s) read, ${failing.length} with a finding, ${unread.length} unread`,
+      `copy-check: ${pages} built page(s) read, ${failing.length} with a finding, ${unread.length} unread`,
     ];
     if (failing.length > 0 || unread.length > 0) {
-      lines.push("FAIL copy-voice: page names and text are not printed in CI; run `bun run copy-voice` locally");
+      lines.push("FAIL copy-check: page names and text are not printed in CI; run `bun run copy-check` locally");
     }
-    if (pages === 0) lines.push("FAIL copy-voice: no built page was found; run the build first");
+    if (pages === 0) lines.push("FAIL copy-check: no built page was found; run the build first");
     return { lines, exitCode: pages > 0 && failing.length === 0 && unread.length === 0 ? 0 : 1 };
   }
-  const { pages, findings, unread } = scanSiteVoice(siteDir);
+  const { pages, findings, unread } = scanSiteCopy(siteDir);
   const entries = [
     ...unread.map((file) => ({ file, rule: "unread", detail: "" })),
     ...findings.map((f) => ({
@@ -104,17 +106,17 @@ export function copyVoiceReport(siteDir: string, options: VoiceReportOptions): V
   const diagnostics: string[] = [];
   for (const entry of entries) {
     const ref = refOf(entry.file);
-    lines.push(`FAIL ${ref}: copy-voice/${entry.rule}`);
-    diagnostics.push(`${ref} copy-voice/${entry.rule} file=${quote(entry.file)}${entry.detail}`);
+    lines.push(`FAIL ${ref}: copy-check/${entry.rule}`);
+    diagnostics.push(`${ref} copy-check/${entry.rule} file=${quote(entry.file)}${entry.detail}`);
   }
-  lines.push(`copy-voice: ${pages} built page(s) read, ${findings.length} finding(s), ${unread.length} unread`);
+  lines.push(`copy-check: ${pages} built page(s) read, ${findings.length} finding(s), ${unread.length} unread`);
   if (diagnostics.length > 0) {
-    const file = writePrivateDiagnostics("copy-voice", siteDir, options, key, diagnostics);
+    const file = writePrivateDiagnostics("copy-check", siteDir, options, key, diagnostics);
     lines.push(
-      `copy-voice: file names, phrases and sentences for the #references above are in ${escapeControls(file)} (private: never paste or upload it)`,
+      `copy-check: file names, phrases and sentences for the #references above are in ${escapeControls(file)} (private: never paste or upload it)`,
     );
   }
-  if (pages === 0) lines.push("FAIL copy-voice: no built page was found; run the build first");
+  if (pages === 0) lines.push("FAIL copy-check: no built page was found; run the build first");
   return { lines, exitCode: pages > 0 && findings.length === 0 && unread.length === 0 ? 0 : 1 };
 }
 
@@ -158,20 +160,20 @@ export function quote(text: string): string {
 }
 
 /** The one line the standalone command prints when the scan itself fails: fixed, so no path or page text is in it. */
-export const COPY_VOICE_SCAN_FAILED =
-  "FAIL copy-voice: the built site could not be scanned (a file is missing, changed or unreadable); run the build again, then `bun run copy-voice`";
+export const COPY_CHECK_SCAN_FAILED =
+  "FAIL copy-check: the built site could not be scanned (a file is missing, changed or unreadable); run the build again, then `bun run copy-check`";
 
 /**
  * The standalone command's boundary (security review r5, P3): runs the report and prints its lines, and when the scan
- * throws (a page removed between listing and reading, a missing build folder) prints only `COPY_VOICE_SCAN_FAILED`
+ * throws (a page removed between listing and reading, a missing build folder) prints only `COPY_CHECK_SCAN_FAILED`
  * and returns 1. The error's message and stack, which name paths, are never printed.
  */
-export function runCopyVoice(siteDir: string, options: VoiceReportOptions, log: (line: string) => void): number {
+export function runCopyCheck(siteDir: string, options: VoiceReportOptions, log: (line: string) => void): number {
   let report: VoiceReport;
   try {
-    report = copyVoiceReport(siteDir, options);
+    report = copyCheckReport(siteDir, options);
   } catch {
-    log(COPY_VOICE_SCAN_FAILED);
+    log(COPY_CHECK_SCAN_FAILED);
     return 1;
   }
   for (const line of report.lines) log(line);

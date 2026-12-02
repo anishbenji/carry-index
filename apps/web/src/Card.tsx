@@ -48,7 +48,7 @@ import {
 /**
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
- * citation title (`data-cite`), which the copy-voice check leaves alone. `labelledBy` names it by the text of other
+ * citation title (`data-cite`), which the copy-check leaves alone. `labelledBy` names it by the text of other
  * elements on the page (`aria-labelledby`) in place of `name`.
  */
 export function ExtLink(props: {

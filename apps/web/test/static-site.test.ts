@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
-import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { hasCopyProblem, hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
@@ -145,14 +145,17 @@ describe("staticSite", () => {
     }
     // The real pages, not a stand-in: the listing's subtitle and a fabric note's body are there to be read. Each check
     // is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built page is read
-    // here before the privacy-wall checks have seen it. `bun run copy-voice` prints the detail locally.
+    // here before the privacy-wall checks have seen it. `bun run copy-check` prints the detail locally.
     const has = (page: string, words: string) => (sources.get(page) ?? "").includes(words);
     expect(has("uhmwpe-backpacks.html", "My running list of EDC and travel packs"), "the listing's subtitle").toBe(
       true,
     );
     expect(has("fabrics/x-pac.html", "sold out on 23 Oct 2026"), "the X-Pac note's body").toBe(true);
     const failing = pages.filter((page) => hasProcessVoice(sources.get(page) ?? "")).length;
-    expect(failing, "pages that narrate the research or the selection; run bun run copy-voice locally").toBe(0);
+    expect(failing, "pages that narrate the research or the selection; run bun run copy-check locally").toBe(0);
+    // All three copy-check groups (process voice, AI idiom, claim tags) on the same real pages.
+    const breaking = pages.filter((page) => hasCopyProblem(sources.get(page) ?? "")).length;
+    expect(breaking, "pages that break a copy-check rule; run bun run copy-check locally").toBe(0);
   }, 30_000);
 
   it("reads only the linked grades in a card's Fabric row, not plain-text grades (gate r2 P3)", () => {

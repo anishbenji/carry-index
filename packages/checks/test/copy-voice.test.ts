@@ -8,8 +8,8 @@ import {
   hasProcessVoice,
   readerText,
   readingSteps,
-  scanSiteVoice,
-  siteVoiceFailures,
+  scanSiteCopy,
+  siteCopyFailures,
 } from "../../deploy/src/copy-voice.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { makeTree, unboundedQuantifiers } from "./helpers.ts";
@@ -262,7 +262,7 @@ describe("readerText", () => {
   });
 });
 
-describe("scanSiteVoice", () => {
+describe("scanSiteCopy", () => {
   it("reports each built page's findings by its path, and counts the pages it read", () => {
     const tree = makeTree({
       "index.html": page("<p>Clean.</p>"),
@@ -271,7 +271,7 @@ describe("scanSiteVoice", () => {
       "fabrics/figures/a.svg": "<svg><text>my call</text></svg>",
     });
     try {
-      expect(scanSiteVoice(tree.root)).toEqual({
+      expect(scanSiteCopy(tree.root)).toEqual({
         pages: 2,
         findings: [
           {
@@ -295,7 +295,7 @@ describe("scanSiteVoice", () => {
       "broken.html": page("<p>ok</p><!-- never closed"),
     });
     try {
-      expect(siteVoiceFailures(tree.root)).toEqual({
+      expect(siteCopyFailures(tree.root)).toEqual({
         pages: 3,
         failing: ["fabrics/ultra.html"],
         unread: ["broken.html"],
@@ -308,14 +308,14 @@ describe("scanSiteVoice", () => {
   it("reads no page in a folder with none, so a caller can refuse an empty build", () => {
     const tree = makeTree({ "a.txt": "x" });
     try {
-      expect(scanSiteVoice(tree.root)).toEqual({ pages: 0, findings: [], unread: [] });
+      expect(scanSiteCopy(tree.root)).toEqual({ pages: 0, findings: [], unread: [] });
     } finally {
       tree.cleanup();
     }
   });
 });
 
-describe("scanSiteVoice and pages it cannot read", () => {
+describe("scanSiteCopy and pages it cannot read", () => {
   it.each([
     [
       "a citation link that never closes",
@@ -326,7 +326,7 @@ describe("scanSiteVoice and pages it cannot read", () => {
   ])("lists a page with %s as unread, so the check fails instead of passing the rest unread", (_, body) => {
     const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "broken.html": page(body) });
     try {
-      expect(scanSiteVoice(tree.root)).toEqual({ pages: 2, findings: [], unread: ["broken.html"] });
+      expect(scanSiteCopy(tree.root)).toEqual({ pages: 2, findings: [], unread: ["broken.html"] });
     } finally {
       tree.cleanup();
     }
@@ -338,7 +338,7 @@ describe("scanSiteVoice and pages it cannot read", () => {
     const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "real.txt": "I found no data." });
     try {
       symlinkSync(join(tree.root, "real.txt"), join(tree.root, "linked.html"));
-      expect(scanSiteVoice(tree.root)).toEqual({ pages: 1, findings: [], unread: ["linked.html"] });
+      expect(scanSiteCopy(tree.root)).toEqual({ pages: 1, findings: [], unread: ["linked.html"] });
     } finally {
       tree.cleanup();
     }
@@ -354,26 +354,26 @@ describe("scanSiteVoice and pages it cannot read", () => {
     });
     try {
       // Entry-count cap stops the walk before any page is read.
-      expect(scanSiteVoice(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, findings: [], unread: ["."] });
-      expect(siteVoiceFailures(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, failing: [], unread: ["."] });
+      expect(scanSiteCopy(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, findings: [], unread: ["."] });
+      expect(siteCopyFailures(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, failing: [], unread: ["."] });
       // Per-file cap refuses the oversized page unread while still scanning pages under the cap.
-      expect(scanSiteVoice(tree.root, { maxFileBytes: 200 })).toEqual({ pages: 2, findings: [], unread: ["big.html"] });
-      expect(siteVoiceFailures(tree.root, { maxFileBytes: 200 })).toEqual({
+      expect(scanSiteCopy(tree.root, { maxFileBytes: 200 })).toEqual({ pages: 2, findings: [], unread: ["big.html"] });
+      expect(siteCopyFailures(tree.root, { maxFileBytes: 200 })).toEqual({
         pages: 2,
         failing: [],
         unread: ["big.html"],
       });
       // Total-byte cap refuses the build before reading any page.
-      expect(scanSiteVoice(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, findings: [], unread: ["."] });
-      expect(siteVoiceFailures(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, failing: [], unread: ["."] });
+      expect(scanSiteCopy(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, findings: [], unread: ["."] });
+      expect(siteCopyFailures(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, failing: [], unread: ["."] });
     } finally {
       tree.cleanup();
     }
     // Default per-file cap matches the seal's MAX_FILE_BYTES without any override.
     const huge = makeTree({ "huge.html": page(`<p>${"x".repeat(MAX_FILE_BYTES + 1)}</p>`) });
     try {
-      expect(scanSiteVoice(huge.root)).toEqual({ pages: 0, findings: [], unread: ["huge.html"] });
-      expect(siteVoiceFailures(huge.root)).toEqual({ pages: 0, failing: [], unread: ["huge.html"] });
+      expect(scanSiteCopy(huge.root)).toEqual({ pages: 0, findings: [], unread: ["huge.html"] });
+      expect(siteCopyFailures(huge.root)).toEqual({ pages: 0, failing: [], unread: ["huge.html"] });
     } finally {
       huge.cleanup();
     }
@@ -396,7 +396,7 @@ describe("a malformed page is read in one forward pass and reported unread (secu
     expect(findProcessVoice(html)).toEqual([]);
     const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "broken.html": html });
     try {
-      expect(siteVoiceFailures(tree.root)).toEqual({ pages: 2, failing: [], unread: ["broken.html"] });
+      expect(siteCopyFailures(tree.root)).toEqual({ pages: 2, failing: [], unread: ["broken.html"] });
     } finally {
       tree.cleanup();
     }
