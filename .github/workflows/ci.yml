@@ -296,7 +296,10 @@ jobs:
           fi
           exit "$fail"
       # Allowed: noreply and example.com/org/net domains, package versions (name@1.2.3) and image density suffixes
-      # (logo@2x.png). Case-insensitive; every blob is read as text, whatever .gitattributes says, images and fonts
+      # (logo@2x.png), case-insensitive; and the site's one public contact alias (ADR-0033; AGENTS.md, "The privacy
+      # wall"), only as a whole address written exactly so (a fixed, case-sensitive match): other addresses at its
+      # domain, subdomains and other spellings still fail. packages/deploy's PUBLIC_CONTACT_ALIAS is the same string,
+      # and a T10 test checks they agree. Every blob is read as text, whatever .gitattributes says, images and fonts
       # included, whose metadata (PNG tEXt, XMP) can hold a creator's address (Sol security re-run, C5-3); only
       # bun.lock's content (package integrity hashes) is skipped, and every file's name is checked. Prints
       # only counts and blob ids, never a path or an address (Sol security, C3-4): a file's name can hold the address
@@ -313,11 +316,36 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          pattern='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[a-z]{2,}'
+          # Before its last character, a local part may hold any character the email standard allows (the '\'' is
+          # one quote), so grep -o prints the whole of an address that merely ends in the public contact alias, such
+          # as o'hello@… or bounce=hello@…. That includes any non-ASCII character (an internationalised mailbox,
+          # éhello@…): addresses() reads bytes (LC_ALL=C), where [^[:cntrl:][:print:]] is a byte of 0x80 or above.
+          # The character before the @ is from the narrower set, so the same @s match as with [A-Za-z0-9._%+-]+ alone
+          # (a quote or backtick before a scoped package name is not an address).
+          pattern='([A-Za-z0-9.!#$%&'\''*+/=?^_`{|}~-]|[^[:cntrl:][:print:]])*[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[a-z]{2,}'
           allowed='^:[^:@]*@([^:@]*\.)?(noreply\.[^:@]*|example\.(com|org|net))$|^:[^:@]*@[0-9]+(\.[0-9]+)+(-[a-z0-9.]+)?$|^:[^:@]*@[23]x\.(png|jpe?g|gif|webp|avif|svg)$'
+          # The site's public contact alias (ADR-0033), allowed only as a whole address. A domain going on after it
+          # (.com1, .com-x, .com.a.b), or any byte of 0x80 or above straight after it or after a dot (.com.рф, or
+          # non-ASCII punctuation glued to it, such as a curly quote, an em dash or a no-break space: owner decision,
+          # 1 Dec 2026), or an @ or a quote and an @ straight after it (a second domain), is another address that
+          # pattern alone would print only the alias of; given to the same grep, grep -o prints the longest match,
+          # more than the alias. So is a complete quoted mailbox that holds it ("quoted": site audit 66 r5 to r7): a
+          # quote before it and a quote after it, each at most 40 characters away on its line (a local part holds at
+          # most 64, RFC 5321: 64 less the alias and the two quotes; QUOTED_SPAN in packages/deploy), the closing quote
+          # followed by an @ and a domain (a label, a dot and the start of the next). A quote after a backslash may be
+          # passed or close it. Copy that names the alias and then quotes a handle with no domain ("@handle") is not
+          # one. The deploy gate's inQuotedLocalPart reads the same rule, and T10 and T9 test the same cases against
+          # each. They are separate -e patterns, not one "a|b" expression: macOS grep, which the T10 tests run, reads
+          # the joined form wrongly for the alias followed by an @ and another domain (it prints a match that starts
+          # later). No comment or document may write the alias with any of these around it: this step reads this
+          # file too.
+          alias="hello@carryjournal.com"
+          continued='hello@carryjournal\.com([A-Za-z0-9-]|[^[:cntrl:][:print:]]|\.([A-Za-z0-9]|[^[:cntrl:][:print:]])|@|"@)'
+          quoted='"(\\"|[^"]){0,40}hello@carryjournal\.com(\\"|[^"]){0,40}"@(\[[^]]{1,128}]|([A-Za-z0-9]|[^[:cntrl:][:print:]])([A-Za-z0-9-]|[^[:cntrl:][:print:]])*\.([A-Za-z0-9]|[^[:cntrl:][:print:]]))'
           # The addresses in standard input that are not allowed, one per line, each after a colon.
           addresses() {
-            { grep -aoiE -e "$pattern" || test $? = 1; } | sed 's/^/:/' | { grep -viE -e "$allowed" || test $? = 1; }
+            { LC_ALL=C grep -aoiE -e "$pattern" -e "$continued" -e "$quoted" || test $? = 1; } | LC_ALL=C sed 's/^/:/' |
+              { LC_ALL=C grep -aviE -e "$allowed" || test $? = 1; } | { LC_ALL=C grep -avxF -e ":$alias" || test $? = 1; }
           }
           # Sets name_hit and content_hit (0 or 1) for one blob ($1), its path ($2) and its mode ($3). Every blob's
           # content is read, binary or not (grep -a), except a gitlink's (a commit id) and bun.lock's.
