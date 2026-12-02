@@ -1031,7 +1031,7 @@ export function NotFoundPage() {
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
-        There is no page at this address. The <a href={LISTING_PATH}>backpack listing</a> has every bag.
+        There is no page at this address. Every bag is on the <a href={LISTING_PATH}>UHMWPE backpacks</a> page.
       </p>
     </header>
   );

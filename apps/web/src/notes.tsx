@@ -215,7 +215,6 @@ export function ContentPageView(props: { page: ContentPage }) {
             </For>
           </ul>
           <h2 id={HUB_SOURCES_ID}>Sources for {page.hubTitle}</h2>
-          <p>Numbered as that page cites them.</p>
           <SourceList sources={page.hubSources} />
           <h2>Thanks</h2>
           <p>

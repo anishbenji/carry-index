@@ -51,4 +51,16 @@ describe("the committed fabric notes (35 r12, P1)", () => {
     const narrating = articles.filter((a) => /checked|Text is original/.test(JSON.stringify(a.credit))).length;
     expect(narrating, "fabric notes whose credit narrates checking").toBe(0);
   });
+
+  it("thank the series' author by name, without the deep-dive label or a defensive contrast (F-6)", () => {
+    const { articles } = loadContent(`${repo}content/materials`, repo);
+    for (const article of articles) {
+      const credit = article.credit.map((node) => (node.kind === "text" ? node.text : "")).join("");
+      expect(credit, article.sheet.path).toMatch(
+        /^Thanks to u\/strandedvariable, whose series on r\/ManyBaggers gave these notes their topic outline \(/,
+      );
+      expect(credit, article.sheet.path).toMatch(/\)\. Carry Journal wrote these notes\.$/);
+      expect(credit, article.sheet.path).not.toMatch(/deep[- ]dive|not taken from/i);
+    }
+  });
 });

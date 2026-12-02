@@ -128,8 +128,8 @@ export function markCitedTitles(content: readonly Inline[]): Inline[] {
 }
 
 /**
- * The parts of a research note the site shows: its numbered "Sources" list, its credit paragraph ("Topic outline
- * started from ...") and the date on its `Page:` line. Throws when any is missing.
+ * The parts of a research note the site shows: its numbered "Sources" list, its credit paragraph ("Thanks to
+ * u/strandedvariable, whose series ...") and the date on its `Page:` line. Throws when any is missing.
  */
 export function noteFromMarkdown(path: string, source: string): ResearchNote {
   const blocks = parseMarkdown(source);
@@ -138,7 +138,7 @@ export function noteFromMarkdown(path: string, source: string): ResearchNote {
   if (at === -1 || list?.kind !== "list" || !list.ordered || list.start !== 1) {
     throw new Error(`${path}: no numbered Sources list`);
   }
-  const credit = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Topic outline"));
+  const credit = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Thanks to "));
   if (credit?.kind !== "paragraph") throw new Error(`${path}: the research note has no series credit`);
   const page = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Page: "));
   const written = page?.kind === "paragraph" ? DATE.exec(inlineText(page.content))?.[1] : undefined;

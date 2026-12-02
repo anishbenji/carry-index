@@ -36,7 +36,7 @@ function noteWithSources(items: readonly string[]): string {
     "",
     "Page: `design/materials/v1/example.html` · written 23 Oct 2026 · sources opened 23 Oct 2026.",
     "",
-    "Topic outline started from a synthetic series ([One](https://example.com/one)).",
+    "Thanks to a synthetic author, whose series ([One](https://example.com/one)) gave these notes their outline.",
     "",
     "## Sources",
     "",
@@ -91,5 +91,35 @@ describe("data-cite scope and emphasis (security-sol P2 + gate P2)", () => {
     const html = renderHtml(() => <ContentPageView page={{ kind: "article", article, sheets: [SHEET] }} />);
     expect(html).not.toContain("data-cite");
     expect(findProcessVoice(html).map((f) => f.phrase)).toEqual(["When I checked", "when I checked"]);
+  });
+});
+
+describe("the sources page", () => {
+  it("lists the hub's sources straight under their heading, with no second line restating the numbering", () => {
+    const root = document.createElement("div");
+    const dispose = render(
+      () => (
+        <ContentPageView
+          page={{
+            kind: "sources",
+            makers: [],
+            hubTitle: "Example hub",
+            hubSources: [[{ kind: "text", text: "Source one" }]],
+            notes: [{ title: "Example hub", path: "/fabrics", sources: 1 }],
+            thanks: [{ kind: "text", text: "Thanks to a synthetic author." }],
+          }}
+        />
+      ),
+      root,
+    );
+    try {
+      const heading = [...root.querySelectorAll("h2")].find((h) => h.textContent === "Sources for Example hub");
+      expect(heading?.nextElementSibling?.tagName).toBe("OL");
+      expect(root.textContent).not.toMatch(/Numbered as that page cites them/);
+      // The one numbering line left is the one over the notes' list.
+      expect(root.textContent).toContain("Each page lists its sources at the end, numbered as the page cites them.");
+    } finally {
+      dispose();
+    }
   });
 });
