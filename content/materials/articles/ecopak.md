@@ -34,7 +34,7 @@ EPLX drops the backer and leaves the film bare on the inside:
 
 You'll see EPX called a four-layer laminate. Challenge doesn't use that phrase. It calls EPX "multi-ply" with a woven backing [^8]. Extremtextil lists the face, the CrossPly, the ripstop lining and a "membrane", without saying where the membrane sits [^9]. The layer order in the list above is my reading.
 
-Challenge calls the EPLX film "RUV™" and says the matte finish resists abrasion better and wrinkles less than shiny-film laminates *(maker claim)* [^6]. It never spells out what RUV stands for. Leaving out the backer saves weight [^3][^4].
+Challenge calls the EPLX film "RUV™" and says the matte finish resists abrasion better and wrinkles less than shiny-film laminates *(maker claim)* [^6]. On 23 Oct 2026, Challenge's EPLX pages did not say what RUV stands for. Leaving out the backer saves weight [^3][^4].
 
 ## The families {#families}
 
@@ -51,7 +51,7 @@ Two names that aren't ECOPAK, though they turn up next to it:
 
 Like Dimension-Polyant (DP), Challenge doesn't define the letters. Its 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. On every style page the number matches the face denier, and "RS" only appears on ripstop faces [^3][^4].
 
-In 2021 a pack maker on the Backpacking Light forum offered a reading, noting that Challenge hadn't published one *(owner report)* [^15]:
+In 2021 a pack maker on the Backpacking Light forum offered a reading, noting that Challenge hadn't published one *(maker claim)* [^15]:
 
 - **EP** : EcoPak
 - **X** : the cross-ply

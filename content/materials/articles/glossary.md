@@ -298,11 +298,11 @@ ALUULA's fused, all-polyethylene pack fabric family, 52–125 g/m² by Carryolog
 
 ### Durlyte {#g-durlyte}
 
-ALUULA's family of hard-wearing reinforcement fabrics, 115–220 g/m² by Carryology's figures [^56]. See [Names](/fabrics/graflyte#names).
+ALUULA's family of hard-wearing reinforcement fabrics, 115–220 g/m² by Carryology's figures [^56]. See [ALUULA names](/fabrics/graflyte#names).
 
 ### Aeris {#g-aeris}
 
-ALUULA's lightest fabric family, 24–98 g/m² by Carryology's figures [^56]. See [Names](/fabrics/graflyte#names).
+ALUULA's lightest fabric family, 24–98 g/m² by Carryology's figures [^56]. See [ALUULA names](/fabrics/graflyte#names).
 
 ### MYOG {#g-myog}
 

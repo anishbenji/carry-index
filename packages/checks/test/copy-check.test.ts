@@ -7,6 +7,7 @@ import {
   doubledWords,
   EM_DASH_RULE,
   IDIOM_RULES,
+  idiomHits,
   maskQuoted,
 } from "../../deploy/src/copy-idiom.ts";
 import {
@@ -14,6 +15,7 @@ import {
   findCopyProblems,
   findProcessVoice,
   hasCopyProblem,
+  readerText,
   scanSiteCopy,
   siteCopyFailures,
 } from "../../deploy/src/copy-voice.ts";
@@ -41,6 +43,14 @@ describe("IDIOM_RULES", () => {
     expect(new Set([...ids, CLAIM_TAG_RULE]).size).toBe(ids.length + 1);
     for (const id of ids) expect(id).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
     expect(ids).not.toContain("unread");
+  });
+
+  it("keeps every pattern linear by shape: no `*`, no `+` but `\\s+`, no open-ended `{n,}` (beside the timing tests)", () => {
+    for (const { id, pattern } of IDIOM_RULES) {
+      const source = pattern.source.replaceAll("\\s+", "");
+      expect(source, id).not.toMatch(/(?<!\\)[*+]/);
+      expect(source, id).not.toMatch(/(?<!\\)\{\d*,\}/);
+    }
   });
 
   it("matches case-insensitively except the ULTRA spelling rule", () => {
@@ -83,6 +93,18 @@ const TELLS: [string, string, string][] = [
   ["A myriad of options.", "idiom-chatbot-word", "myriad"],
   ["The fabric landscape.", "idiom-chatbot-word", "landscape"],
   ["It boasts a 200d face.", "idiom-chatbot-word", "boasts"],
+  ["It delves into film.", "idiom-chatbot-word", "delves"],
+  ["The page delved into film.", "idiom-chatbot-word", "delved"],
+  ["Delving into film, it is light.", "idiom-chatbot-word", "Delving"],
+  ["It elevate the pack.", "idiom-chatbot-word", "elevate"],
+  ["It elevated the pack.", "idiom-chatbot-word", "elevated"],
+  ["Elevating the pack, it is light.", "idiom-chatbot-word", "Elevating"],
+  ["It unlocked more room.", "idiom-chatbot-word", "unlocked"],
+  ["Unlocking more room, it is light.", "idiom-chatbot-word", "Unlocking"],
+  ["It boasted a 200d face.", "idiom-chatbot-word", "boasted"],
+  ["Boasting a 200d face, it is light.", "idiom-chatbot-word", "Boasting"],
+  ["The fabric landscapes.", "idiom-chatbot-word", "landscapes"],
+  ["Tapestries of fibres.", "idiom-chatbot-word", "Tapestries"],
   ["A testament to the film.", "idiom-testament", "testament to"],
   ["It speaks to the build.", "idiom-testament", "speaks to"],
   ["A nod to sailcloth.", "idiom-testament", "A nod to"],
@@ -90,14 +112,24 @@ const TELLS: [string, string, string][] = [
   ["How it stacks up against nylon.", "idiom-testament", "stacks up against"],
   ["The sweet spot is 200d.", "idiom-sweet-spot", "sweet spot"],
   ["It punches above its weight.", "idiom-sweet-spot", "punches above"],
+  ["They punch above their weight.", "idiom-sweet-spot", "punch above"],
+  ["It is punching above its weight.", "idiom-sweet-spot", "punching above"],
   ["The best of both worlds.", "idiom-sweet-spot", "best of both worlds"],
   ["It strikes a balance.", "idiom-sweet-spot", "strikes a balance"],
+  ["They strike a balance.", "idiom-sweet-spot", "strike a balance"],
+  ["It struck a balance.", "idiom-sweet-spot", "struck a balance"],
+  ["Striking a balance, it is light.", "idiom-sweet-spot", "Striking a balance"],
   ["The colour stands out.", "idiom-sweet-spot", "stands out"],
+  ["The colours stand out.", "idiom-sweet-spot", "stand out"],
+  ["The colour stood out.", "idiom-sweet-spot", "stood out"],
+  ["Standing out, the colour is red.", "idiom-sweet-spot", "Standing out"],
   ["In short, it is light.", "idiom-signpost", "In short"],
   ["Ultimately, it is light.", "idiom-signpost", "Ultimately"],
   ["At the end of the day, it is light.", "idiom-signpost", "At the end of the day"],
   ["When it comes to weight, it wins.", "idiom-signpost", "When it comes to"],
   ["Whether you're hiking or not.", "idiom-signpost", "Whether you're"],
+  ["Whether youre hiking or not.", "idiom-signpost", "Whether youre"],
+  ["Whether you are hiking or not.", "idiom-signpost", "Whether you are"],
   ["It isn't just light.", "idiom-not-just", "isn't just"],
   ["It is not just light.", "idiom-not-just", "is not just"],
   ["Not just lighter, but stronger.", "idiom-not-just", "Not just lighter, but"],
@@ -135,6 +167,7 @@ const TELLS: [string, string, string][] = [
 describe("findCopyProblems: the AI idiom group", () => {
   it.each(TELLS)("%j fails on %s", (sentence, rule, phrase) => {
     expect(found(page(`<p>${sentence}</p>`))).toEqual([{ rule, phrase }]);
+    expect(hasCopyProblem(page(`<p>${sentence}</p>`))).toBe(true);
   });
 
   it("has at least one failing example for every rule of the group", () => {
@@ -234,15 +267,25 @@ describe("idiom-doubled-word: a forward scan over whole words", () => {
   });
 
   it.each([
-    ["Yarns woven in pairs, as in 2×2 2."],
+    ["The 2x x scale."],
     ["The 3mm mm scale."],
     ["The full table, table 5."],
     ["Light. Light again."],
     ["A co-op op shop."],
     ["Twenty 20 g bags."],
-    ["Nylon 66 66 grade."],
+    ["A 210D d backer."],
   ])("%j passes", (sentence) => {
     expect(doubledWords(sentence)).toEqual([]);
+  });
+
+  it("reads a doubled word across inline markup, a line break or a no-break space as the reader does", () => {
+    expect(found(page("<p>Look at the <em>the</em> pack.</p>"))).toEqual([
+      { rule: DOUBLED_WORD_RULE, phrase: "the the" },
+    ]);
+    expect(found(page("<p>It is not\nnot waterproof.</p>"))).toEqual([{ rule: DOUBLED_WORD_RULE, phrase: "not not" }]);
+    expect(found(page("<p>It is not&nbsp;not waterproof.</p>"))).toEqual([
+      { rule: DOUBLED_WORD_RULE, phrase: "not not" },
+    ]);
   });
 
   it("never reads a word across two blocks", () => {
@@ -274,6 +317,54 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
     expect(rules(page("<table><tr><td data-quoted>Ultra200X</td><td>Ultra200X</td></tr></table>"))).toEqual([
       "idiom-ultra-run-together",
     ]);
+  });
+
+  it("ends the line where a sourced block ends, for every group (F4)", () => {
+    const html = page("<div><blockquote>Fine</blockquote>I found no data.</div>");
+    expect(readerText(html)).toBe("Example\nFine\nI found no data.");
+    expect(findProcessVoice(html).map((f) => f.rule)).toEqual(["found-none"]);
+    expect(rules(html)).toEqual(["found-none"]);
+    expect(hasCopyProblem(html)).toBe(true);
+  });
+
+  it("closes an italic sourced element for the claim-tag reader too, so a stray end tag reads nothing (F4)", () => {
+    expect(rules(page("<p><em data-quoted>(forum)</em>(retail)</em> dry.</p>"))).toEqual([]);
+    expect(rules(page("<p><em data-quoted>(forum)</em> dry <em>(forum)</em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
+  });
+
+  it("keeps a sentence whole around inline quoted words, so an idiom across them is caught (F5)", () => {
+    const html = page("<p>The pack is not just <q>light</q> but waterproof.</p>");
+    expect(findCopyProblems(html)).toEqual([
+      { rule: "idiom-not-just", phrase: "is not just", sentence: "The pack is not just but waterproof." },
+    ]);
+    expect(hasCopyProblem(html)).toBe(true);
+    // Only the "not just … but" form can match here, and only while the line runs on past the quotation.
+    const across = page("<p>The pack is light, not just <q>cheap</q> but waterproof.</p>");
+    expect(findCopyProblems(across)).toEqual([
+      { rule: "idiom-not-just", phrase: "not just but", sentence: "The pack is light, not just but waterproof." },
+    ]);
+    expect(hasCopyProblem(across)).toBe(true);
+    expect(rules(page('<p>It is not just <span data-quoted="">light</span> but dry.</p>'))).toEqual(["idiom-not-just"]);
+  });
+
+  it("reads a dropped citation title as a gap, not as nothing, so the words around it are not doubled (F5)", () => {
+    const html = page('<p>Published in <a data-cite="" href="https://example.com/">Gear Guide</a> in 2025.</p>');
+    expect(findCopyProblems(html)).toEqual([]);
+    expect(hasCopyProblem(html)).toBe(false);
+    expect(rules(page("<p>Published in <q>Gear Guide</q> in 2025.</p>"))).toEqual([]);
+    // The reader text is unchanged: process voice still reads the line as the reader does.
+    expect(readerText(html)).toBe("Example\nPublished in in 2025.");
+  });
+
+  it("never puts the gap marker into a finding's phrase, sentence or tag (F5)", () => {
+    const findings = [
+      ...findCopyProblems(page('<p>It is <q>x</q> robust <a data-cite="" href="https://example.com/">T</a>.</p>')),
+      ...findCopyProblems(page("<p>Dry <em>(for<q>x</q>um)</em>.</p>")),
+    ];
+    expect(findings.map((f) => f.rule)).toEqual(["idiom-chatbot-word", CLAIM_TAG_RULE]);
+    expect(JSON.stringify(findings)).not.toMatch(/\\u00[01][0-9a-f]/);
+    expect(findings[0]?.sentence).toBe("It is robust .");
+    expect(findings[1]?.phrase).toBe("(for um)");
   });
 
   it("follows nested elements of the same name to the sourced element's own end", () => {
@@ -331,6 +422,19 @@ describe("quoted words inside a sentence", () => {
     ]);
   });
 
+  it("masks quoted words followed straight away by a footnote number (F13)", () => {
+    expect(
+      rules(page('<p>It called EPX200 "essentially equal"<sup><a href="#src-3">3</a></sup> to X-Pac.</p>')),
+    ).toEqual([]);
+    expect(maskQuoted('"essentially equal"3 to X-Pac')).not.toContain("essentially");
+    expect(idiomHits('It is "essentially equal"12.')).toEqual([]);
+  });
+
+  it("still opens no quotation at an inch mark between figures (F13)", () => {
+    expect(maskQuoted('A 5" x 10" pocket, essentially flat.')).toBe('A 5" x 10" pocket, essentially flat.');
+    expect(rules(page('<p>A 5" x 10" pocket, essentially flat.</p>'))).toEqual(["idiom-intensifier"]);
+  });
+
   it("reads an inch mark after a figure as no quotation", () => {
     expect(rules(page('<p>A 5" pocket and a robust 10" zip.</p>'))).toEqual(["idiom-chatbot-word"]);
     expect(rules(page('<p>The robust" panel.</p>'))).toEqual(["idiom-chatbot-word"]);
@@ -375,6 +479,16 @@ describe("the claim-tag allow-list", () => {
     expect(rules(page("<p>Dry <em>(<b>forum</b>)</em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
     expect(rules(page("<p>Dry <em>&#40;forum&#41;</em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
     expect(rules(page("<p>Dry <em>( maker claim )</em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
+  });
+
+  it("reads a tag with its footnote number inside the italics, so the number cannot hide it (F15)", () => {
+    expect(findCopyProblems(page("<p>Dry <em>(forum)<sup>3</sup></em>.</p>"))).toEqual([
+      { rule: CLAIM_TAG_RULE, phrase: "(forum)", sentence: "(forum)" },
+    ]);
+    expect(rules(page('<p>Dry <em>(forum)<sup><a href="#src-3">3</a></sup></em>.</p>'))).toEqual([CLAIM_TAG_RULE]);
+    expect(rules(page("<p>Dry <em>(forum) <sup>12</sup></em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
+    expect(hasCopyProblem(page("<p>Dry <em>(forum)<sup>3</sup></em>.</p>"))).toBe(true);
+    expect(rules(page("<p>Dry <em>(maker claim)<sup>3</sup></em>.</p>"))).toEqual([]);
   });
 
   it("leaves italics that are not a whole parenthetical alone", () => {

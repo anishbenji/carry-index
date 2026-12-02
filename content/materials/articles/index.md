@@ -220,12 +220,12 @@ Seam strength (ASTM D1683) breaks a sewn seam [^102]. Air permeability (ASTM D73
 
 ## How these pages label claims {#labels}
 
-Every figure links to the source it was checked against. Where a claim isn't a test result, it's tagged:
+Every figure links to its source. Where a claim isn't a test result, it's tagged:
 
-- *(maker claim)* The maker says so, with no test or no method.
+- *(maker claim)* A fabric maker or pack maker says so, with no test or no method, on its own pages or in forum posts.
 - *(retailer)* A shop's description or advice.
 - *(reviewer)* A published review or test by someone independent.
-- *(owner report)* Forum posts and buyer reviews. Real experience, but one person's.
+- *(owner report)* An individual owner's forum post or buyer review about their own use. Real experience, but one person's.
 - *(my calculation)* Arithmetic I did from published figures.
 - *(my view)* Where the opinion is mine.
 

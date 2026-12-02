@@ -386,7 +386,7 @@ a heading of its own; the caption names the table's scroll region. Every page ma
 ""`; a browser without that syntax shows no mark); the listing's `.ext` class adds only its link colour.
 A table header cell that ends ` {quoted}` marks its column as another publisher's words as written (the ULTRA note's
 "Style (as Challenge writes it)" column): the mark is dropped from the header and the column's body cells (its row
-headers included) carry `data-quoted`, which `copy-check`'s AI idiom group skips.
+headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group and its claim-tag check skip.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser

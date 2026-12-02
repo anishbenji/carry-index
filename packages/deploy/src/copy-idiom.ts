@@ -7,7 +7,11 @@
  *
  * Every pattern is matched after typographic apostrophes and quotes are folded to plain ones, case-insensitively unless
  * its rule says otherwise. Each is linear in the line: a fixed phrase, a bounded gap (`.{1,40}`) or a single `\s+` run;
- * none nests a repeat inside a repeat or backtracks over the line. Doubled words and the em dash are found by a forward
+ * none nests a repeat inside a repeat or backtracks over the line, and none uses `*`, another `+` or an open-ended
+ * `{n,}` (a test holds every pattern to that shape).
+ *
+ * Where sourced text sat inside a line (an inline quotation or citation title), the line holds `GAP` instead: a word
+ * boundary that keeps the sentence on one line but never lets the words either side of it read as adjacent. Doubled words and the em dash are found by a forward
  * scan, not a pattern. An id is fixed once given: a report names the rule by it, never by the page's words.
  */
 export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
@@ -28,7 +32,8 @@ export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "idiom-intensifier", pattern: /\b(?:notably|crucially|essentially|genuinely|truly)\b/i },
   {
     id: "idiom-chatbot-word",
-    pattern: /\b(?:seamless(?:ly)?|robust|elevate[sd]?|unlock(?:s|ed)?|delve|tapestry|myriad|landscape|boasts?)\b/i,
+    pattern:
+      /\b(?:seamless(?:ly)?|robust|elevat(?:e[sd]?|ing)|unlock(?:s|ed|ing)?|delv(?:e[sd]?|ing)|tapestr(?:y|ies)|myriad|landscapes?|boast(?:s|ed|ing)?)\b/i,
   },
   {
     id: "idiom-testament",
@@ -36,11 +41,12 @@ export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
   },
   {
     id: "idiom-sweet-spot",
-    pattern: /\bsweet spot\b|\bpunches above\b|\bbest of both worlds\b|\bstrikes? a balance\b|\bstands? out\b/i,
+    pattern:
+      /\bsweet spot\b|\bpunch(?:es|ing)? above\b|\bbest of both worlds\b|\b(?:strikes?|striking|struck) a balance\b|\b(?:stands?|standing|stood) out\b/i,
   },
   {
     id: "idiom-signpost",
-    pattern: /\b(?:in short|ultimately)\b|\bat the end of the day\b|\bwhen it comes to\b|\bwhether you'?re\b/i,
+    pattern: /\b(?:in short|ultimately)\b|\bat the end of the day\b|\bwhen it comes to\b|\bwhether you(?:'?re| are)\b/i,
   },
   { id: "idiom-not-just", pattern: /\bisn'?t just\b|\bis not just\b|\bnot just .{1,40} but\b/i },
   {
@@ -101,12 +107,25 @@ export interface IdiomHit {
 const MASK = "\u0001";
 
 /**
+ * Stands where `copy-voice.ts` dropped an inline sourced span (a `q`, an inline `data-quoted` element or a `data-cite`
+ * title) from the AI idiom group's text: not white space, a letter, a digit, `-`, `_` or a dash, so it breaks a doubled
+ * word ("in <cite> in") without splitting the sentence ("not just <q>…</q> but"). Never shown: `readable` replaces it.
+ */
+export const GAP = "\u001f";
+
+/** `text` as a reader would quote it in a finding: each `GAP` read as a space, and white space collapsed. */
+export function readable(text: string): string {
+  return text.replaceAll(GAP, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
  * Double quotation marks around quoted words, after folding (curly ones read as `"`): an opening mark at the line's start
  * or after white space, an opening bracket or a dash, then 1 to 200 characters with no other mark that neither start nor
- * end with white space, then a closing mark at the line's end or before white space, punctuation or a closing bracket. An
- * inch mark after a figure (`5"`) opens nothing. Each opening mark is tried once over at most 200 characters.
+ * end with white space, then a closing mark at the line's end or before white space, punctuation, a closing bracket or a
+ * digit (a footnote number: `"essentially equal"3`). An inch mark after a figure (`5"`, `5" x 10"`) opens nothing.
+ * Each opening mark is tried once over at most 200 characters.
  */
-const QUOTED = /(?<=^|[\s([{—–-])"(?=[^\s"])([^"]{0,198}[^\s"])?"(?=$|[\s.,;:!?)\]}—–-])/g;
+const QUOTED = /(?<=^|[\s([{—–-])"(?=[^\s"])([^"]{0,198}[^\s"])?"(?=$|[\s.,;:!?)\]}—–\d-])/g;
 
 /** `line` with the words inside each pair of double quotation marks masked; the marks stay. Same length as `line`. */
 export function maskQuoted(line: string): string {
@@ -121,8 +140,9 @@ const JOINER = /[\p{N}_-]/u;
 
 /**
  * Each word repeated straight after itself with one space between ("not not", "The the"), by one forward scan over the
- * line's words. Only whole words count: a word glued to a digit, underscore or hyphen ("3mm mm", "2×2 2", "co-op op") is
- * part of a figure, unit or compound and is skipped, and punctuation between two words breaks the pair ("table, table").
+ * line's words. Only whole words count: a word glued to a digit, underscore or hyphen ("3mm mm", "the 2x x scale",
+ * "co-op op") is part of a figure, unit or compound and is skipped, and punctuation between two words breaks the pair
+ * ("table, table"), as does a `GAP` ("in <cite> in").
  */
 export function doubledWords(line: string): IdiomHit[] {
   const hits: IdiomHit[] = [];
@@ -177,6 +197,14 @@ export function hasIdiom(line: string): boolean {
     doubledWords(masked).length > 0 ||
     emDash(masked).length > 0
   );
+}
+
+/**
+ * An italic element's text without a footnote number straight after its closing bracket: `(forum)3`, from
+ * `<em>(forum)<sup>3</sup></em>`, reads `(forum)`, so a number inside the italics cannot hide a tag from the allow-list.
+ */
+export function withoutFootnote(text: string): string {
+  return text.replace(/\) ?\d{1,3}$/, ")");
 }
 
 /** Whether an italic element's text is a claim tag: a whole parenthetical. */

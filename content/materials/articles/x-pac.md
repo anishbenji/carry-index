@@ -150,7 +150,7 @@ DP's pages just say "DWR". Retailers list C6 DWR on some stock and fluorocarbon-
 
 ### Heat, sun and delamination
 
-DP publishes no heat or UV limits for X-Pac [^14]. Like every glued laminate, it can delaminate: the face and film come apart. That's covered once, for all laminates, on the [how-to-read page](/fabrics#delamination). In forum posts, a pack maker described the waterproof layer breaking down on X21 panels, with X-PLY fibres pushing through the film, and another poster found a lamination flaw on new fabric *(owner report)* [^50].
+DP publishes no heat or UV limits for X-Pac [^14]. Like every glued laminate, it can delaminate: the face and film come apart. That's covered once, for all laminates, on the [how-to-read page](/fabrics#delamination). In a 2017 forum post, a pack maker described the waterproof layer breaking down on the X21 panels of a pack it made, with X-PLY fibres pushing through the film *(maker claim)* [^50]. In the same thread, another poster reported a lamination flaw on new fabric *(owner report)* [^50].
 
 ## Buying it by the metre {#myog}
 

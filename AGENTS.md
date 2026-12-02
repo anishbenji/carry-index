@@ -93,7 +93,7 @@ reasons and the gaps belong in data notes, plans and handoffs. First person is f
 voice; quoted review and video titles stay as published. The deploy gate's `check`, which CI runs on every
 build, enforces the phrase list; only link text the renderer marks `data-cite` (a quoted citation title) is exempt.
 
-**Writing standard.** Reader copy is held to `docs/writing.md`. The `copy-check` CI step fails on the known AI tells; the cross-model review catches the rest.
+**Writing standard.** Reader copy is held to `docs/writing.md`. The `copy-check` CI step and the deploy gate's `check` enforce all three of its rule groups: process voice, AI idiom and the claim-tag allow-list. The cross-model review catches the rest.
 
 ## Changelog
 

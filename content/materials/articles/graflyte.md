@@ -13,7 +13,7 @@ Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyet
 
 ALUULA also makes fabrics for windsports, and its care and repair pages only cover those [^6]. For packs, it describes its process as fusing mono-polymer fibres together at the molecular level, with no adhesive. It says the result can be sewn, heat-welded, or bonded to itself [^3].
 
-On its home page ALUULA says its materials are 100% polyethylene and recycle-ready [^1]. The technology page is more careful: "the majority" of its fabrics are, and it is "aiming for" all of them to be recycle-ready [^3]. ALUULA's outdoor-gear page hedges on delamination too: "Our adhesive-free design minimizes the risk of delamination…" That stops short of saying it can't delaminate [^7].
+On its home page ALUULA says its materials are 100% polyethylene and recycle-ready [^1]. The technology page is more careful: "the majority" of its fabrics are, and it is "aiming for" all of them to be recycle-ready [^3]. On delamination, ALUULA's outdoor-gear page says: "Our adhesive-free design minimizes the risk of delamination…" That stops short of saying it can't delaminate [^7].
 
 That page lists fabrics by number in three groups, with no weights and no test data; the Graflyte name appears only in its image file names [^7]. [Names](#names) below matches the numbers to the family names.
 
@@ -42,16 +42,16 @@ On 23 Oct 2026, ALUULA's outdoor page gave no grade weights [^7]. On the same da
 
 ## Names {#names}
 
-Packs and reviews name ALUULA's outdoor fabrics by family. Carryology gives three: Graflyte at 52–125 g/m², Durlyte at 115–220 g/m² and Aeris at 24–98 g/m² [^16]. ALUULA's own press release uses the Graflyte name [^11], and its Outdoor page uses Durlyte [^21]. Its outdoor materials page instead lists numbered grades in three groups, "Soft handfeel and unique look", "Extra durable reinforcements" and "Light as a feather", and on 23 Oct 2026 gave no weights and no mapping to the families [^7]. The pairing below is my reading of the groups and weights, not ALUULA's.
+Packs and reviews name ALUULA's outdoor fabrics by family. Carryology gives three: Graflyte at 52–125 g/m², Durlyte at 115–220 g/m² and Aeris at 24–98 g/m² [^16]. ALUULA's press release and its Outdoor page both use the Graflyte name [^11][^21], and the Outdoor page also uses Durlyte [^21]. Its outdoor materials page instead lists numbered grades in three groups, "Soft handfeel and unique look", "Extra durable reinforcements" and "Light as a feather", and on 23 Oct 2026 gave no weights and no mapping to the families [^7]. The pairing below is my reading of the groups and weights, not ALUULA's.
 
 | Family and partner names | ALUULA's catalogue | g/m² | Source |
 | --- | --- | ---: | --- |
 | Graflyte V52 (Gossamer Gear Mirage 40); Graflyte V (Arc'teryx trim) | ALUULA 52 | 52 | [^2][^7][^13][^15] |
 | Graflyte V-78 (Lost Ponies) | ALUULA 78 | 78 | [^7][^14][^15] |
 | Graflyte V-98 (Durston Wapta 30) | ALUULA 97 | 98 (Durston) | [^7][^8] |
-| Graflyte, heaviest grade | ALUULA 125 | 125 (top of Carryology's range) | [^7][^16] |
-| Durlyte | ALUULA 115, 155, 175, 220 | 115–220 | [^7][^16] |
-| Aeris | ALUULA 24, 34 | 24–98 across the family | [^7][^16] |
+| Graflyte (heaviest catalogue grade) | ALUULA 125 | 125 (top of Carryology's range) | [^7][^16] |
+| Durlyte | ALUULA 115, 155, 175, 220 | 115–220 (Carryology) | [^7][^16] |
+| Aeris | ALUULA 24, 34 | 24–98 across the family (Carryology) | [^7][^16] |
 
 ALUULA's image file for its 97 is named V98 [^7]. ALUULA 24X and 46X also sit with the reinforcements, though their numbers fall below Durlyte's range [^7][^16]. Arc'teryx's Graflyte VA, at 130 g/m², sits just above Carryology's range, and neither ALUULA nor Arc'teryx ties it to a catalogue number [^2][^7]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8]. These pages use the family names, as packs and reviews do.
 

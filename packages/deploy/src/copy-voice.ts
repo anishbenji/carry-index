@@ -1,5 +1,14 @@
 import type { IdiomHit } from "./copy-idiom.ts";
-import { CLAIM_TAG_RULE, hasIdiom, idiomHits, isAllowedClaimTag, isClaimTag } from "./copy-idiom.ts";
+import {
+  CLAIM_TAG_RULE,
+  GAP,
+  hasIdiom,
+  idiomHits,
+  isAllowedClaimTag,
+  isClaimTag,
+  readable,
+  withoutFootnote,
+} from "./copy-idiom.ts";
 import { decodeNamedReferences } from "./named-refs.ts";
 import type { Problem } from "./problems.ts";
 import { MAX_FILE_BYTES, MAX_SITE_BYTES, MAX_SITE_FILES } from "./seal.ts";
@@ -60,6 +69,9 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
     id: "full-month-date",
     pattern: /\b\d{1,2} (?:January|February|March|April|June|July|August|September|October|November|December) \d{4}\b/i,
   },
+  // Settle-r1 (71@voice-sol): how the figures were checked, and why a table lists what it lists.
+  { id: "every-number-checked", pattern: /\bevery (?:number|figure|claim) was checked against\b/i },
+  { id: "so-tables-list", pattern: /\bso (?:the comparison tables? (?:lists?|shows?)|its other cells read)\b/i },
 ];
 
 /** The rules' patterns, in rule order. */
@@ -342,8 +354,8 @@ interface PageText {
   /** Each italic parenthetical in `idiom`'s elements, as a reader gets it: the claim tags. */
   claimTags: string[];
   /**
-   * False when the page ends inside a tag, a comment, a declaration, a skipped element or an exempt link: the rest
-   * went unread.
+   * False when the page ends inside a tag, a comment, a declaration, a skipped element or an exempt link, or a sourced
+   * element (`isSourced`) never closes: the rest went unread.
    */
   complete: boolean;
 }
@@ -355,7 +367,9 @@ const INCOMPLETE: PageText = { text: "", idiom: "", claimTags: [], complete: fal
  * references decoded and apostrophes and quotes folded. The text of marked citation links is dropped (`isCitation`).
  * The values of `aria-label`, `title`, `alt` and `placeholder` and the meta and `og:` descriptions follow the body
  * text, one line each, collected apart from it so they never split a visible sentence. A page that ends inside a tag,
- * a comment or declaration, a script, style or template, or a citation link is not complete.
+ * a comment or declaration, a script, style or template, or a citation link, or whose sourced element never closes,
+ * is not complete. A sourced block ends a line in both texts; an inline sourced span or a citation title leaves `GAP`
+ * in the idiom text (`copy-idiom.ts`), never in the reader text.
  *
  * One forward pass (security review r5, P2): each search for a `<`, a token's end or a skipped element's end tag starts
  * where the last one ended, so every character is examined a bounded number of times (`readingSteps`).
@@ -398,7 +412,15 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
       quoted.depth += closing ? -1 : 1;
       if (quoted.depth === 0) {
         quoted = null;
-        toIdiom(BREAK);
+        // A sourced block ends a line in every group's text; an inline one leaves a gap in the idiom text only.
+        if (BLOCKS.has(name)) {
+          if (exempt === null) parts.push(BREAK);
+          toIdiom(BREAK);
+        } else {
+          toIdiom(GAP);
+        }
+        // A sourced italic element closes its italic too, so a stray end tag later finds nothing open to read.
+        if (ITALIC.has(name) && italics.at(-1)?.name === name) italics.pop();
         continue;
       }
     }
@@ -416,7 +438,8 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
           idiomLength - italic.at <= MAX_TAG_CHARS &&
           idiomParts.length - italic.part <= MAX_TAG_PARTS
         ) {
-          const tag = lines(idiomParts.slice(italic.part).join("").replaceAll(BREAK, " ")).join(" ");
+          const text = lines(idiomParts.slice(italic.part).join("").replaceAll(BREAK, " ")).join(" ");
+          const tag = withoutFootnote(readable(text));
           if (isClaimTag(tag)) claimTags.push(tag);
         }
       }
@@ -426,7 +449,7 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
       if (exempt.depth === 0) {
         exempt = null;
         parts.push(" ");
-        toIdiom(" ");
+        toIdiom(GAP);
       }
       continue;
     }
@@ -454,7 +477,7 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
   toIdiom(html.slice(last));
   const attributeTexts = lines(attributeLines.join(BREAK));
   const text = [...lines(parts.join("")), ...attributeTexts].join("\n");
-  const idiom = [...lines(idiomParts.join("")), ...attributeTexts].join("\n");
+  const idiom = [...lines(idiomParts.join("")).filter((line) => readable(line) !== ""), ...attributeTexts].join("\n");
   return { text, idiom, claimTags, complete: true };
 }
 
@@ -572,7 +595,11 @@ function copyOfPage(html: string): { findings: VoiceFinding[]; complete: boolean
   const page = readPage(html);
   const findings = [
     ...sentenceFindings(page.text, voiceHits),
-    ...sentenceFindings(page.idiom, idiomHits),
+    ...sentenceFindings(page.idiom, idiomHits).map((finding) => ({
+      ...finding,
+      phrase: readable(finding.phrase),
+      sentence: readable(finding.sentence),
+    })),
     ...claimTagFindings(page.claimTags),
   ];
   return { findings, complete: page.complete };
@@ -643,7 +670,7 @@ export interface SiteVoice {
   findings: (VoiceFinding & { file: string })[];
   /**
    * Built pages that could not be read (a link or special file), or that end inside a comment, a skipped element or
-   * a citation link: a caller fails on any, as they went unchecked.
+   * a citation link, or whose sourced element never closes: a caller fails on any, as they went unchecked.
    */
   unread: string[];
 }

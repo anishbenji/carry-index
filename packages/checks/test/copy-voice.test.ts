@@ -39,6 +39,18 @@ const unlistedQuantifiers = (rules: readonly { id: string; pattern: RegExp }[]):
   );
 
 describe("COPY_VOICE_RULES", () => {
+  it("names the checking and table-selection rules with their own ids", () => {
+    const ids = COPY_VOICE_RULES.map((rule) => rule.id);
+    expect(ids).toContain("every-number-checked");
+    expect(ids).toContain("so-tables-list");
+  });
+
+  it("leaves the fabric hub's plain sourcing line and a table that lists alone", () => {
+    expect(phrases(page("<p>Every figure links to its source. The comparison tables list weight first.</p>"))).toEqual(
+      [],
+    );
+  });
+
   it("gives each rule a distinct fixed id that a report can print", () => {
     const ids = COPY_VOICE_RULES.map((rule) => rule.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -135,6 +147,12 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["I checked every source again.", "I checked every"],
     ["It was sold out on 23 October 2026.", "23 October 2026"],
     ["Avient bought it on 1 September 2022.", "1 September 2022"],
+    ["Every number was checked against the cited sources.", "Every number was checked against"],
+    ["Every figure was checked against its data sheet.", "Every figure was checked against"],
+    ["Every claim was checked against a source.", "Every claim was checked against"],
+    ["No method is given, so the comparison tables list it by weight only.", "so the comparison tables list"],
+    ["So the comparison table shows its weight.", "So the comparison table shows"],
+    ['ALUULA publishes no figures, so its other cells read "not published".', "so its other cells read"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

@@ -40,7 +40,7 @@ TX is the X fabric with a fourth layer added inside:
 
 Challenge's description of each TX style is the same: the technical properties of the X version, "plus a ripstop backing for improved durability and stitch-holding". Each TX lists exactly the same tear and abrasion figures as its X [^3]. So on the spec sheet TX is heavier, not stronger. Challenge says the backer holds stitches better, and it puts fabric instead of bare film inside the bag.
 
-Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily. Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA listed its 400TX with a white taffeta backing, 244 g/m² and 148+ / 162+ lb tear. Those figures differ from Challenge's [^12].
+Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA listed its 400TX with a white taffeta backing, 244 g/m² and 148+ / 162+ lb tear. Those figures differ from Challenge's [^12].
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 
@@ -61,11 +61,11 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 Challenge's figures as printed on 23 Oct 2026. ULTRA 200TX's two weight figures don't agree with each other.
 
-Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Against X-Pac VX21 the gap is large on paper: ULTRA 200X tears at 459 / 592 N to VX21's 108.5 / 76.5 N, and scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Dimension-Polyant (DP) doesn't name its tear method, so trust the gap more than the ratio. The [comparison page](/fabrics/compare) groups every fabric by the test behind its numbers.
+Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Against X-Pac VX21 the gap is large on paper: ULTRA 200X tears at 459 / 592 N to VX21's 108.5 / 76.5 N, and scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026, so trust the gap more than the ratio. The [comparison page](/fabrics/compare) groups every fabric by the test behind its numbers.
 
 ## The weight puzzle {#weights}
 
-Challenge lists every ULTRA style as heavier than the shops do, by a different amount for each:
+Challenge lists ULTRA 100X, 200X, 400X and 800X as heavier than the shops do, by a different amount for each:
 
 | Style | Challenge | Extremtextil | Others |
 | --- | ---: | ---: | --- |
@@ -82,13 +82,13 @@ The gap isn't a constant offset: 10 g on 100X, 22 on 200X, 30 on 400X, 5 on 800X
 
 ### "15 times stronger than steel"
 
-DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient, which now makes Dyneema, said 15 times "by weight" on 15 Apr 2026, as did Solstice's Spectra page as of 23 Oct 2026 [^22][^23][^24]. Challenge applies the same figure to UHMWPE [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. Nobody publishes a steel comparison for ULTRA itself, which is part polyester and part film.
+DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient and Solstice, which now make Dyneema and Spectra, say 15 times "by weight" [^22][^23][^24]. Challenge applies the same figure to UHMWPE [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, none of them had published a steel comparison for ULTRA itself, which is part polyester and part film.
 
 ### "About 20% lighter, with four times the abrasion resistance"
 
 Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. It doesn't name the fabric it beat, the weights or the test. ULA repeats it nearly word for word *(maker claim)* [^12].
 
-### "Double the tear strength of 500d Cordura"
+### "Double the tear strength of 500d CORDURA"
 
 Challenge says ULTRA 100X has double the tear strength and almost double the abrasion resistance of 500d 8 oz CORDURA® [^3]. Again, no comparison data is shown.
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
-import { hasCopyProblem, hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
@@ -156,6 +156,22 @@ describe("staticSite", () => {
     // All three copy-check groups (process voice, AI idiom, claim tags) on the same real pages.
     const breaking = pages.filter((page) => hasCopyProblem(sources.get(page) ?? "")).length;
     expect(breaking, "pages that break a copy-check rule; run bun run copy-check locally").toBe(0);
+    // `hasCopyProblem` passes a page it could not read whole (the gate lists those as unread, apart from failing), so
+    // the same pages are also held to being read: none may come back with no reader text.
+    const unread = pages.filter((page) => readerText(sources.get(page) ?? "") === "").length;
+    expect(unread, "pages copy-check could not read whole; run bun run copy-check locally").toBe(0);
+  }, 30_000);
+
+  it("puts data-quoted only on table cells, the one place the renderer marks a maker's own words (F11)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
+    // Counts only, with fixed messages: a failure prints no page name or text.
+    const marks = html.reduce((n, page) => n + (page.match(/\sdata-quoted\b/g) ?? []).length, 0);
+    // A body cell is a `td`, or a `th` when it is the row header in the first column.
+    const onCells = html.reduce((n, page) => n + (page.match(/<t[dh]\s[^>]*\bdata-quoted\b[^>]*>/g) ?? []).length, 0);
+    expect(marks > 0, "the ULTRA note's spec table marks its quoted column").toBe(true);
+    expect(onCells === marks, "data-quoted on an element other than a table cell").toBe(true);
   }, 30_000);
 
   it("reads only the linked grades in a card's Fabric row, not plain-text grades (gate r2 P3)", () => {

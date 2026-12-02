@@ -43,7 +43,7 @@ Where two sources disagree, both are shown.
 
 Sources: X-Pac [^1][^2][^3][^4][^5][^6][^7]; ECOPAK [^8][^9][^10]; ULTRA [^11][^12][^13][^14][^15]; Dyneema [^16][^17][^18][^19]; Graflyte [^20][^21]; coated weaves [^22][^23][^24][^25][^26][^27].
 
-Plain DCF is far lighter than the rest, at around 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². A TX backer adds 80 to 107 g/m² to ULTRA by Challenge's g/m² figures, though its oz/yd² figure for 200TX implies only about 45 [^11]. Coated 500D CORDURA falls in the same 220–271 g/m² range as the heavier laminates.
+DCF Composite Fabric 1.3 is the lightest fabric listed, at 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². A TX backer adds 80 to 107 g/m² to ULTRA by Challenge's g/m² figures, though its oz/yd² figure for 200TX implies only about 45 [^11]. Coated 500D CORDURA falls in the same 220–271 g/m² range as the heavier laminates.
 
 ## Tear {#tear}
 
@@ -72,7 +72,7 @@ Warp tear is shown; fill tear ranks the fabrics much the same. On 23 Oct 2026, C
 
 ### ULTRA and hyperTEC tear hardest for the weight
 
-Weight for weight, both tear far harder than ECOPAK. ULTRA 200X and X-Pac UX20 sT are close, at 459 and 533 N in the warp [^2][^11]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
+At 155 and 161 g/m², ULTRA 200X and X-Pac UX20 sT tear far harder than ECOPAK for their weight, at 459 and 533 N in the warp [^2][^11]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
 
 Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3][^4][^5][^6]. DP's sheets gave no tear test method on 23 Oct 2026 [^5]. Dyneema composites use a single-value slit test [^17]. Venom uses the Elmendorf test [^27]. ALPAKA listed Ultradyne at 65 / 80 lb without a test method on 23 Oct 2026 [^31]. ALUULA's May 2024 investor deck gives Graflyte tear figures without a unit or test method [^57].
 
@@ -116,7 +116,7 @@ The laminates' 13.8 bar is far beyond anything rain does. Kneeling or sitting on
 
 ## The full table {#master}
 
-One representative style per class, each number with its test. Each fabric's own page has the full range.
+Representative styles from each class, each number with its test. Each fabric's own page has the full range.
 
 | Fabric | g/m² | Tear | Abrasion | Water | Source |
 | --- | ---: | --- | --- | --- | --- |
@@ -146,7 +146,7 @@ Quieter than a laminate, and easier to repair than ULTRA, ULA says [^34][^44]. P
 
 ### X-Pac and ECOPAK
 
-Both fabrics are waterproof, hold their shape and are modestly priced. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. In exchange: crinkle, stiffness, permanent creases, and a glued laminate that can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
+Both fabrics are waterproof, hold their shape and are modestly priced. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. They also crinkle, stay stiff, crease for good and, as glued laminates, can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
 
 ### ULTRA
 
