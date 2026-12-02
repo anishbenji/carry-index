@@ -23,6 +23,9 @@ async function bagPaths(page: Page): Promise<string[]> {
 /** A bag page with several builds, so a Builds table (a one-build page has none). */
 const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
 
+/** A bag page with one build, so no Builds table; pinned, so a change in the listing's order cannot swap it out. */
+const ONE_BUILD_BAG = "/bags/matador-edx";
+
 /** The controls module's path: hashed, same origin. */
 const CONTROLS = expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
 
@@ -213,7 +216,7 @@ test("a bag page with several builds tables them, each by its fabric style, and 
 test("a one-build bag page has no Builds table: the summary line and spec sheet carry its figures", async ({
   page,
 }) => {
-  await page.goto("/bags/matador-edx");
+  await page.goto(ONE_BUILD_BAG);
   await expect(page.locator(".hero .lede")).toContainText("1 build");
   await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
   await expect(page.locator("table")).toHaveCount(0);
@@ -349,9 +352,8 @@ async function layOutEverything(page: Page): Promise<void> {
 }
 
 test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
-  const bags = await bagPaths(page);
-  // The first bag page has one build and so no Builds table; the Dragonfly's three builds keep the table checked.
-  for (const path of [LISTING, bags[0] ?? LISTING, MULTI_BUILD_BAG, "/no-such-page"]) {
+  // The EDX has one build and so no Builds table; the Dragonfly's three builds keep the table checked.
+  for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
     await gotoReady(page, path);
     // Only for the axe step: axe should check content as it is once laid out (see layOutEverything).
     await layOutEverything(page);
@@ -365,9 +367,9 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
 
 /**
  * Tabs from the top of `path` to its last tab stop, checking each stop has a visible focus ring and that the stops
- * come in page order.
+ * come in page order. Returns the stops reached, in order.
  */
-async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
+async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   await gotoReady(page, path);
   // Recomputed after every step: focusing the listing controls loads the island, which turns the comparison
   // table's headers into sort buttons further down the page.
@@ -419,6 +421,7 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
   }
   expect(reached[0], `${path}: first tab stop`).toBe("#main");
   expect(reached, path).toEqual(expected);
+  return reached;
 }
 
 // One test per page, so the listing's walk (hundreds of tab stops) has the whole test timeout on a busy machine.
@@ -431,14 +434,17 @@ test("the keyboard reaches every link and revealed control in page order on the 
 test("the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring", async ({
   page,
 }) => {
-  const bags = await bagPaths(page);
-  await expectKeyboardWalk(page, bags[0] ?? LISTING);
+  const reached = await expectKeyboardWalk(page, ONE_BUILD_BAG);
+  // One build: no Builds table, so no scrollable table wrapper to stop on.
+  expect(reached).not.toContain("tabindex:table-wrap");
 });
 
 test("the keyboard reaches the Builds table on a bag page with several builds, with a visible focus ring", async ({
   page,
 }) => {
-  await expectKeyboardWalk(page, MULTI_BUILD_BAG);
+  const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
+  // The Builds table's scrollable wrapper is a tab stop, so the walk must reach it.
+  expect(reached).toContain("tabindex:table-wrap");
 });
 
 test("the first Tab shows the skip link, which moves focus and the scroll to the main content", async ({ page }) => {

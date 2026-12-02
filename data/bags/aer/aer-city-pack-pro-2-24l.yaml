@@ -362,7 +362,7 @@ claims:
   wording_note: No soak test exists; the evidence is one monsoon downpour in one review. States that finding instead.
 - id: cpp2-pro-4-b
   kind: pro
-  text: Weighed 1.1 kg in testing, close to the listed 1 170 g (2.57 lb).
+  text: Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).
   voice: reviewers
   support: one review
   scope: material
@@ -379,7 +379,7 @@ claims:
   - source: aer-city-pack-pro-2-24l
     about: 1680D Cordura version, same size
   replaces: cpp2-pro-4
-  wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec. 2 Dec 2026, F-6 copy review: reworded from ''Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).''.'
+  wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec. 2 Dec 2026, F-6 copy review: reworded from ''Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).''. 2 Dec 2026, settle-r1: ''1.17 kg'' restored, so both figures use one metric unit.'
 - id: cpp2-con-1
   kind: con
   text: The main zip is annoying to operate; the top, admin and laptop zips run smoothly.

@@ -62,8 +62,8 @@ function buildListingFixture(css: string, controlsAsset: string): string {
       <div class="control-field"><label for="cj-sort">Sort</label><select id="cj-sort" data-sort-select>
         <option value="weight-asc">Weight: lightest first</option>
         <option value="weight-desc">Weight: heaviest first</option>
-        <option value="capacity-asc">Capacity: smallest first</option>
-        <option value="capacity-desc">Capacity: largest first</option>
+        <option value="capacity-asc">Volume: smallest first</option>
+        <option value="capacity-desc">Volume: largest first</option>
         <option value="maker-asc">Maker: A to Z</option>
         <option value="fabric-asc">Fabric: A to Z</option>
       </select></div>

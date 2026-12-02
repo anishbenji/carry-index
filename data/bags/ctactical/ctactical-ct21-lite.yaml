@@ -371,7 +371,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: ct21l-pro-6
   kind: pro
-  text: Recommended for anyone who wants one main compartment and little fuss.
+  text: Suits a single-compartment, low-fuss carry.
   voice: reviewers
   support: one review
   scope: design
@@ -396,7 +396,7 @@ claims:
     note: 'Confirmed quotes. The Perfect Bag: "then the CT21 light is an excellent bag"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Lite heading)''). research/reviews-2026-11-17/merged/ct21l.json point 23. 2 Dec 2026, F-6 copy review: reworded from ''An excellent pick if you want a less fussy, single-compartment bag.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Lite heading)''). research/reviews-2026-11-17/merged/ct21l.json point 23. 2 Dec 2026, F-6 copy review: reworded from ''An excellent pick if you want a less fussy, single-compartment bag.''. 2 Dec 2026, settle-r1: reworded from ''Recommended for anyone who wants one main compartment and little fuss.''.'
   added_in: reviews-2026-11-17
 computed:
 - replaces: ct21l-pro-1

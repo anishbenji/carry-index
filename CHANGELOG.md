@@ -12,15 +12,16 @@ when that release's production deploy step finished. A release that changes noth
 ### Changed
 
 - The backpack listing reads more plainly. The fabric section says what ULTRA is made of and how strong UHMWPE's
-  makers rate it in two sentences, and calls Graflyte the newer family. The chart says weight per litre follows build
-  type more than fabric, and gives the packable EDX's figure beside the ultralight and structured ranges. The cards'
-  section is headed "Specs, drawings and reviews", and the table's heading no longer shares "Side by side" with the
-  Compare note.
+  makers rate it in two sentences, and calls Graflyte the newer family. The chart says weight per litre (volume per
+  pound in imperial units) follows build type more than fabric, and gives the packable EDX's figure beside the
+  ultralight and structured ranges. The cards' section is headed "Specs, drawings and reviews", and the label above
+  the comparison table changed from "Side by side" to "Every build", so it no longer shares a name with the Compare
+  note.
 - On each card, "Compared with its other builds" replaces "Against its other builds", so it no longer reads as more
   points against, and "Notes" replaces "Good to know". The sort menu says "Volume" and "Grams per litre: lowest
   first".
 - For and Against lines lose stock phrases ("a big plus", "a strong point", "an excellent pick if you want") and
-  colon reveals, and say "zip" rather than "zipper". Imperial-only figures gain their metric equivalent (a 64 oz or
+  lead-in colons, and say "zip" rather than "zipper". Imperial-only figures gain their metric equivalent (a 64 oz or
   1.9 L bottle, a 168 cm tester). The Tortuga Superlite's clamshell and laptop sleeve are now two lines, each with
   its own sources.
 - Bag pages name each build's fabric style (ULTRA 400X, ULTRA 200TX, ALUULA Graflyte) instead of "UHMWPE". A bag with

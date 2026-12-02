@@ -24,7 +24,7 @@ const NOTE = [
   "",
   "Page: `design/materials/v1/example.html` · written 1 Jan 2000 · sources opened 1 Jan 2000.",
   "",
-  "Thanks to a synthetic author, whose series ([One](https://a.example/one)) gave these notes their outline.",
+  "Thanks to a synthetic author, whose series ([One](https://example.com/one)) gave these notes their outline.",
   "",
   "## Research files",
   "",

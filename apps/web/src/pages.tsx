@@ -1,7 +1,7 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, Card, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
+import { ArchivedCopy, Card, cardBuilds, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
@@ -106,12 +106,14 @@ export function SiteLayout(props: {
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
 /**
- * A model's fabrics on its bag page: each build's styles in build order, each named once, with the listing's separator
- * ("ULTRA 200X · ULTRA 400X").
+ * A model's fabrics on its bag page: each build's styles in the order its listing card's switch lists the builds
+ * (`cardBuilds`), each named once, with the listing's separator ("ULTRA 200X · ULTRA 400X").
  */
 const fabricsOf = (model: PublicModel): string =>
   [
-    ...new Set(model.builds.flatMap((b) => (b.shellFabrics.length > 0 ? fabricGrades(b) : [formatFabric(b.fabric)]))),
+    ...new Set(
+      cardBuilds(model).flatMap((b) => (b.shellFabrics.length > 0 ? fabricGrades(b) : [formatFabric(b.fabric)])),
+    ),
   ].join(" · ");
 
 /** A bag page sketch's height in CSS pixels, before a view's body correction. */
@@ -773,7 +775,8 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          Weight per litre follows build type more than fabric.
+          <span class="u-m">Weight per litre</span>
+          <span class="u-i">Volume per pound</span> follows build type more than fabric.
           <ClassRange label="Ultralight builds" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"

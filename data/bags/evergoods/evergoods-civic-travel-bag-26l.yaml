@@ -442,7 +442,7 @@ claims:
   my_note: note-ctb26-handles
 - id: ctb26-con-2
   kind: con
-  text: The back panel could breathe better; expect a sweaty back.
+  text: The back panel could breathe better; some owners report a sweaty back.
   voice: owners
   support: owner reviews agree
   scope: design
@@ -464,7 +464,7 @@ claims:
     version: 420D nylon version
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-con-2
-  wording_note: 'Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. ''Hot days'' not in sources. Pack Hacker disagrees. 2 Dec 2026, F-6 copy review: reworded from ''The back panel could breathe better, and the back can get sweaty.''.'
+  wording_note: 'Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. ''Hot days'' not in sources. Pack Hacker disagrees. 2 Dec 2026, F-6 copy review: reworded from ''The back panel could breathe better, and the back can get sweaty.''. 2 Dec 2026, settle-r1: ''expect a sweaty back'' became ''some owners report a sweaty back'', since three owners report it, not all.'
 - id: ctb26-con-5
   kind: con
   text: Can lean forward and tip over if not packed correctly.

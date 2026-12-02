@@ -336,7 +336,7 @@ claims:
   wording_note: 'Praise is on other builds. ''Three independent compartments'' has no source; ''among the best at this size'' is an unsourced ranking. 17 Nov 2026: support widened with Everyday Carry and Tech (research/reviews-2026-11-17/merged/tp4.json point 3); was ''reviewers agree''. Everyday Carry and Tech, on the Ultra 28L, says ''there''s lots of pockets in here. Ample storage''. Build label changed from ''From reviews of the 35L 1680D Cordura and 28L X-Pac VX-42 builds'' to ''Mostly from reviews of the 35L 1680D Cordura and 28L X-Pac VX-42 builds'' to fit the wider sources. 2 Dec 2026, F-6 copy review: reworded from ''Organisation for travel is a strong point.''.'
 - id: tp4-pro-3-b
   kind: pro
-  text: Load lifters and the straps help with heavy loads.
+  text: Load lifters and comfortable straps help with heavy loads.
   voice: reviewers
   support: two reviews
   scope: design
@@ -362,7 +362,7 @@ claims:
     version: 35L 1680D Cordura version
     about: 35L in 1680D Cordura, not Ultra and not 28L; bag sent by Aer before release, no payment, no affiliate links
   replaces: tp4-pro-3
-  wording_note: 'Split from pro-3. Better Trail''s 25 lb carry was on the 35L Cordura; no Ultra 28L load test exists. 17 Nov 2026: support widened with Stranded Variable (research/reviews-2026-11-17/merged/tp4.json point 1); was ''one review''. Stranded Variable (35L in 1680D Cordura) carried 21 lb on a two-hour walk and says the load lifters and sternum strap ''help distribute weight extremely well''. Reworded the same day from ''Load lifters and framesheet kept a 25 lb (11 kg) load comfortable.'' to ''Load lifters and comfortable straps help keep a heavy load comfortable.''. Anish wrote this wording on 17 Nov 2026 (''Load lifters, comfortable straps help keep a heavy load comfortable.''; ''and'' added for grammar). Better Trail''s review, opened again through WebFetch the same day, credits the load lifters and ''generously padded shoulder straps'' with upwards of 25 pounds; the 25 lb figure and the framesheet are no longer in the line. 2 Dec 2026, F-6 copy review: reworded from ''Load lifters and comfortable straps help keep a heavy load comfortable.''.'
+  wording_note: 'Split from pro-3. Better Trail''s 25 lb carry was on the 35L Cordura; no Ultra 28L load test exists. 17 Nov 2026: support widened with Stranded Variable (research/reviews-2026-11-17/merged/tp4.json point 1); was ''one review''. Stranded Variable (35L in 1680D Cordura) carried 21 lb on a two-hour walk and says the load lifters and sternum strap ''help distribute weight extremely well''. Reworded the same day from ''Load lifters and framesheet kept a 25 lb (11 kg) load comfortable.'' to ''Load lifters and comfortable straps help keep a heavy load comfortable.''. Anish wrote this wording on 17 Nov 2026 (''Load lifters, comfortable straps help keep a heavy load comfortable.''; ''and'' added for grammar). Better Trail''s review, opened again through WebFetch the same day, credits the load lifters and ''generously padded shoulder straps'' with upwards of 25 pounds; the 25 lb figure and the framesheet are no longer in the line. 2 Dec 2026, F-6 copy review: reworded from ''Load lifters and comfortable straps help keep a heavy load comfortable.''. 2 Dec 2026, settle-r1: reworded from ''Load lifters and the straps help with heavy loads.'', restoring ''comfortable straps''.'
 - id: tp4-con-1
   kind: con
   text: Feels smaller than the listed 28 L once loaded.
@@ -587,7 +587,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: tp4-con-7
   kind: con
-  text: Bulky, especially on smaller frames.
+  text: Bulky; can feel cumbersome on smaller frames.
   voice: reviewers
   support: two reviews
   scope: design
@@ -616,7 +616,7 @@ claims:
     note: 'Confirmed quotes. Pack Hacker: "The size feels cumbersome on smaller frames"; The Modern Xplorer: "it''s still a bulky bag."'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 18. 2 Dec 2026, F-6 copy review: reworded from ''Bulky, and can feel cumbersome on smaller frames.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 18. 2 Dec 2026, F-6 copy review: reworded from ''Bulky, and can feel cumbersome on smaller frames.''. 2 Dec 2026, settle-r1: reworded from ''Bulky, especially on smaller frames.'', keeping Pack Hacker''s ''cumbersome''.'
   added_in: reviews-2026-11-17
 computed:
 - replaces: tp4-pro-1

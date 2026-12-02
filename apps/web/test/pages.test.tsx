@@ -217,6 +217,8 @@ describe("ListingPage", () => {
         "Full comparison table",
         "About and references",
       ]);
+      // The table's kicker is its own, not the Compare note's "Side by side".
+      expect(text(root.querySelector("#table .kicker"))).toBe("Every build");
       const levels = [...root.querySelectorAll("h1, h2, h3, h4")].map((h) => Number(h.tagName.slice(1)));
       for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
     } finally {
@@ -608,10 +610,31 @@ describe("BagPage", () => {
         ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
         ["Example Pack 30L Light", "812 g", "30 L", "ULTRA 200X"],
       ]);
-      // The spec sheet names every build's style once, in build order.
-      expect(specFabric(root)).toBe("ULTRA 400X · ULTRA 200X");
+      // The spec sheet names every build's style once, in the order the listing card's switch lists the builds
+      // (the lightest first), so the bag page and the card agree.
+      expect(specFabric(root)).toBe("ULTRA 200X · ULTRA 400X");
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+    } finally {
+      done();
+    }
+  });
+
+  it("names a build that lists no style by its fabric class, beside the other build's style", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    // The Light build (the card's first) loses its listed style; the Heavy build keeps ULTRA 400X.
+    const mixed = {
+      ...model,
+      builds: model.builds.map((b) => (b.slug === "example-pack-30l-light" ? { ...b, shellFabrics: [] } : b)),
+    };
+    const { root, done } = mount(() => <BagPage model={mixed} drawing={undefined} />);
+    try {
+      expect(specFabric(root)).toBe("UHMWPE · ULTRA 400X");
+      expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
+        ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
+        ["Example Pack 30L Light", "812 g", "30 L", "UHMWPE"],
+      ]);
     } finally {
       done();
     }
@@ -934,12 +957,12 @@ describe("largestView", () => {
     if (!ultralight || !structured) throw new Error("fixture has two models");
     // One packable build: named, with a singular verb, after the other classes.
     expect(lede([ultralight, { ...structured, buildClass: "packable" }])).toBe(
-      "Weight per litre follows build type more than fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+      "Weight per litreVolume per pound follows build type more than fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
         'The one packable build, Second Maker\'s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
     // Two packable builds: the class and its range, no name.
     expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
-      "Weight per litre follows build type more than fabric. " +
+      "Weight per litreVolume per pound follows build type more than fabric. " +
         "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zips. " +
         "Packable builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
     );
@@ -963,10 +986,11 @@ describe("largestView", () => {
         [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
       // The chart lede gives each build class's range: ultralight 27.1 to 41.1, structured a single value.
       const lede = root.querySelector("#map .lede");
-      expect(copies(lede, "u-m")).toEqual(["27.1 to 41.1 g/L"]);
-      expect(copies(lede, "u-i")).toEqual(["11.0 to 16.7 L/lb"]);
+      // Its opening words name the ratio each unit system shows, so the sentence matches the chart's axis.
+      expect(copies(lede, "u-m")).toEqual(["Weight per litre", "27.1 to 41.1 g/L"]);
+      expect(copies(lede, "u-i")).toEqual(["Volume per pound", "11.0 to 16.7 L/lb"]);
       expect(text(lede)).toBe(
-        "Weight per litre follows build type more than fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+        "Weight per litreVolume per pound follows build type more than fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
           "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zips.",
       );
       // A card's spec grid shows one build, so one value, not a range.

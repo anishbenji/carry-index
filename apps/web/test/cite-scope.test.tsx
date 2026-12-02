@@ -116,8 +116,8 @@ describe("the sources page", () => {
       const heading = [...root.querySelectorAll("h2")].find((h) => h.textContent === "Sources for Example hub");
       expect(heading?.nextElementSibling?.tagName).toBe("OL");
       expect(root.textContent).not.toMatch(/Numbered as that page cites them/);
-      // The one numbering line left is the one over the notes' list.
-      expect(root.textContent).toContain("Each page lists its sources at the end, numbered as the page cites them.");
+      // The one line about where sources sit is the one over the notes' list.
+      expect(root.textContent).toContain("Each fabric note lists its sources at the end; the hub's are below.");
     } finally {
       dispose();
     }

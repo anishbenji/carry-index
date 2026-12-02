@@ -76,6 +76,7 @@ model:
     used_for:
     - slite-pro-1
     - slite-pro-3
+    - slite-pro-3-b
     - slite-pro-5
     - slite-con-2
     - slite-con-3
@@ -84,6 +85,7 @@ model:
     used_for:
     - slite-pro-1
     - slite-pro-3
+    - slite-pro-3-b
     - slite-con-2
     - slite-con-3
     - slite-note-1
@@ -91,7 +93,7 @@ model:
     covers: 'Superlite 34L in ULTRA, 2.2 lb (said in video and description); first hands-on impressions, ''I''ve only had this bag for a couple days''; 5:28, uploaded 2026-06-16, before the Kickstarter. Discloses: Tortuga sent the bag early for review; not paid; Tortuga did not review or approve content; Kickstarter link may be an affiliate link.'
     used_for:
     - slite-pro-1
-    - slite-pro-3
+    - slite-pro-3-b
     - slite-con-2
     - slite-pro-7
     - slite-con-5
@@ -117,7 +119,7 @@ model:
     covers: 'Superlite 34 L, ULTRA 200TX, 2.2 lb; taken on ''a couple of trips'' before filming; compared with Tortuga Light 40. Colour not stated. Uploaded 2026-07-14. Discloses: Description: affiliate referral link to Tortuga (onebagtravels.com/refer) and affiliate/Amazon Associates disclaimer. Whether the bag was supplied or bought is not stated.'
     used_for:
     - slite-pro-1
-    - slite-pro-3
+    - slite-pro-3-b
     - slite-con-5
   - source: unpackd-video-tortuga-superlite-review
     covers: 'Superlite 34 L, ULTRA 200TX; WHITE sample colourway (says Kickstarter is black only); one week of daily use, says so himself; 3-mile humid-day trail walk. Uploaded 2026-06-16. Design points count; fabric look/colour (patina, wrinkles) does not. Discloses: Received the bag in exchange for a review; no payment, brands have no say; thanks Tortuga for sending it. Description: affiliate links (unpackd.link/tortuga, Amazon). Reads out a Tortuga co-founder''s Facebook-group reply.'
@@ -136,6 +138,7 @@ model:
     covers: 'Superlite 34 L, ULTRA 200TX, 2.2 lb, BLACK (the sold colour); launch-day pack-with-me for a 2-week trip (packing demo, not 2 weeks of use); little spoken opinion. Uploaded 2026-06-16. Discloses: Description: Tortuga link (alnk.to), Fyro referral, Pioneer Carry tidd.ly link, Field Notes affiliate code; no explicit affiliate statement. Sample or purchase not stated.'
     used_for:
     - slite-pro-3
+    - slite-pro-3-b
     - slite-con-2
   - source: the-perfect-bag-video-tortuga-superlite
     covers: 'Superlite 34 L (label read on camera; he also says ''35 L'', ''2 lb''), ULTRA; WHITE prototype colourway, says sold version is black; used on a 4-day trip to Iowa. Uploaded 2026-06-16. Design points count; fabric look/colour (scuffing on white) does not. Discloses: Thanks Tortuga for letting him go hands-on with a prototype. Description: no payments or sponsorship from bag makers, no affiliate links to bag makers (Amazon affiliate links used); but on camera he calls the Kickstarter link an affiliate link. Description''s ''This Bag'' link is empty.'
@@ -329,18 +332,18 @@ claims:
   - source: tortuga-superlite-backpack
     about: same build
   - source: pack-hacker-superlite-backpack
-    about: same build; tested with a 16-inch MacBook Pro, notes the false bottom
+    about: same build; notes the suitcase-style clamshell opening
   - source: nomads-nation-tortuga-superlite-review
-    about: same build; suitcase-style opening and suspended false bottom
+    about: same build; suitcase-style opening
   - source: outen-the-lights-video-tortuga-superlite-pack-with-me
-    about: same build (black); a launch-day packing demo; purchase links, sample status not stated
+    about: same build (black); a launch-day packing demo that shows the suitcase-style clamshell; purchase links, sample status not stated
   - source: away-together-video-tortuga-superlite-review
-    about: same build; bag sent by Tortuga; affiliate links
+    about: same build; describes the suitcase-style clamshell; bag sent by Tortuga; affiliate links
   - source: the-perfect-bag-video-tortuga-superlite
-    about: same build (white prototype); used on a four-day trip; prototype lent by Tortuga
+    about: same build (white prototype); describes the suitcase-style clamshell; used on a four-day trip; prototype lent by Tortuga
   other_builds:
   - source: tortuga-fastest-person-at-airport
-    about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell and suspended 16-inch sleeve
+    about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell opening
   replaces: slite-pro-3
   wording_note: '''Familiar Tortuga layout'' compares with another bag, removed. Both reviews confirm the opening and suspended sleeve. Laptop size is a data field. 17 Nov 2026: support widened with Hafu Way There, One Bag Travels, outen the lights, Away Together w/ Nik and Allie, The Perfect Bag (research/reviews-2026-11-17/merged/slite.json points 2, 3; research/reviews-2026-11-17/merged/slite2.json points 2, 5); was ''reviewers agree''. Away Together, outen the lights and The Perfect Bag describe the suitcase-style clamshell; Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom. 2 Dec 2026, F-6 copy review: split in two so each point carries its own sources; was ''Clamshell opens flat like a suitcase, and the laptop sleeve has a suspended false bottom.''. This half: Pack Hacker, Nomads Nation, outen the lights, Away Together and The Perfect Bag describe the suitcase-style opening, as does Tortuga''s page.'
 - id: slite-pro-3-b
@@ -366,21 +369,21 @@ claims:
   - source: pack-hacker-superlite-backpack
     about: same build; tested with a 16-inch MacBook Pro, notes the false bottom
   - source: nomads-nation-tortuga-superlite-review
-    about: same build; suitcase-style opening and suspended false bottom
+    about: same build; suspended false bottom
   - source: hafu-way-there-video-tortuga-superlite
-    about: same build; first impressions after a couple of days; bag sent by Tortuga, not paid
+    about: same build; describes the laptop sleeve's false bottom; first impressions after a couple of days; bag sent by Tortuga, not paid
   - source: one-bag-travels-video-tortuga-superlite-ultra-review
-    about: same build; taken on a couple of trips; affiliate link, sample status not stated
+    about: same build; describes the laptop sleeve's false bottom; taken on a couple of trips; affiliate link, sample status not stated
   - source: outen-the-lights-video-tortuga-superlite-pack-with-me
-    about: same build (black); a launch-day packing demo; purchase links, sample status not stated
+    about: same build (black); a launch-day packing demo that describes the laptop sleeve's false bottom; purchase links, sample status not stated
   other_builds:
   - source: tortuga-fastest-person-at-airport
-    about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell and suspended 16-inch sleeve
+    about: Tortuga Travel Backpack Pro 40L (different bag); same suspended 16-inch sleeve
   replaces: slite-pro-3
-  wording_note: 'Split from slite-pro-3 on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Travel Pack Pro 40L''s suspended 16-inch sleeve.'
+  wording_note: 'Split from slite-pro-3 on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Tortuga Travel Backpack Pro 40L''s suspended 16-inch sleeve. 2 Dec 2026, settle-r1: each review''s used_for list and each source note now name the half it supports.'
 - id: slite-pro-5
   kind: pro
-  text: Snug fit holds the weight close to the body (tester 5 ft 6 in or 168 cm, 16.5 in or 42 cm torso).
+  text: Snug fit holds the weight close to the body of a 5 ft 6 in (168 cm) tester with a 16.5 in (42 cm) torso.
   voice: reviewers
   support: one review
   scope: design
@@ -394,7 +397,7 @@ claims:
   - source: pack-hacker-superlite-backpack
     about: same build; tester 5'6" with a 16.5-inch torso
   replaces: slite-con-1
-  wording_note: 'Only Pack Hacker says ''snug fit'', as praise, so moved to pros. Broad-shoulder caution was inference. 2 Dec 2026, F-6 copy review: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in, 16.5 in torso).''.'
+  wording_note: 'Only Pack Hacker says ''snug fit'', as praise, so moved to pros. Broad-shoulder caution was inference. 2 Dec 2026, F-6 copy review: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in, 16.5 in torso).''. 2 Dec 2026, settle-r1: reworded from ''Snug fit holds the weight close to the body (tester 5 ft 6 in or 168 cm, 16.5 in or 42 cm torso).'' so each metric figure sits in brackets, as on other lines.'
 - id: slite-con-2
   kind: con
   text: Single bottle pocket and no luggage pass-through.
@@ -429,7 +432,7 @@ claims:
   - source: outen-the-lights-video-tortuga-superlite-pack-with-me
     about: same build (black); a launch-day packing demo; purchase links, sample status not stated
   replaces: slite-con-2
-  wording_note: 'Both hands-on reviews note one bottle pocket and no pass-through; Tortuga''s page agrees. 17 Nov 2026: support widened with Hafu Way There, The Perfect Bag, Kickstarter backer comments, outen the lights (research/reviews-2026-11-17/merged/slite.json points 5, 6; research/reviews-2026-11-17/merged/slite2.json points 8, 9); was ''reviewers agree''. Hafu Way There, The Perfect Bag and a Kickstarter backer note the single bottle pocket (two of them say they can live with it); outen the lights and Pack Hacker''s video confirm there is no luggage pass-through. 2 Dec 2026, F-6 copy review: reworded from ''Single bottle pocket and no luggage pass-through''.'
+  wording_note: 'Both hands-on reviews note one bottle pocket and no pass-through; Tortuga''s page agrees. 17 Nov 2026: support widened with Hafu Way There, The Perfect Bag, Kickstarter backer comments, outen the lights (research/reviews-2026-11-17/merged/slite.json points 5, 6; research/reviews-2026-11-17/merged/slite2.json points 8, 9); was ''reviewers agree''. Hafu Way There, The Perfect Bag and a Kickstarter backer note the single bottle pocket (two of them say they can live with it); outen the lights and Pack Hacker''s video confirm there is no luggage pass-through. 2 Dec 2026, F-6 copy review: full stop added.'
 - id: slite-con-3
   kind: con
   text: Does not stand fully upright on its own.
