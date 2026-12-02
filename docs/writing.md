@@ -25,8 +25,10 @@ Reader copy says what was selected and what is true. It never narrates the resea
   two sources disagree, both are shown", that "the figures are DP's own, from" a page, that something is "covered
   once, for all" laminates, that "almost everything known comes from" partner brands, what "gave these notes their
   topic outline", why "these pages sort bag fabrics" as they do ("the grouping is mine"), that a fabric's figures
-  "can sit in the same column" as another's or not, that "the weights above come from" a source, or whose spelling a
-  page follows ("and so do I").
+  "can sit in the same column" as another's or not, that "the weights above come from" a source, whose spelling a
+  page follows ("and so do I"), what "these pages call" a term or that "where a fabric note covers a term in full" it
+  links there, how "the comparison page groups every fabric" (or "sets all the" styles side by side), or that "the
+  first three rows are my arithmetic" (tag each row *(my calculation)* instead).
 
 Write the fact about the source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026"),
 or cut the sentence. Reasons and gaps belong in data notes, plans and handoffs. `AGENTS.md` (Reader copy) holds
@@ -58,6 +60,7 @@ the exact rules):
 - Errors: a question answered at once ("? Yes,"), doubled words ("not not"), "-ish", "Ultra200X" for an ULTRA style
   name, "maker's inches per" (or "pounds per"), "Against its other builds", an em dash in prose.
 - Correction frames: "you'll sometimes read that" or "you'll often read that". State the fact instead.
+- Teasers that delay the result: "the loudest number comes from", "Instead there are claims:". Start with the claim.
 
 ### How `copy-check` reads a page
 
@@ -73,12 +76,15 @@ as their own step and inside the deploy gate's `check` (check 2), which `deploy-
    element marked `data-quoted`), "Maker says" lines (`.maker-says`), reference lists (`.refs`) and source lists
    (`.srclist`). Words inside a pair of double quotation marks within a sentence (`"essentially equal"`) are quoted too,
    with or without a footnote number straight after the closing mark (`"essentially equal"3`); an inch mark after a
-   figure (`5"`, `5" x 10"`) opens no quotation. An inline sourced element (a `<q>` or a citation title) leaves a gap
+   figure (`5"`, `5" x 10"`) opens no quotation, and a double prime (`16″`) is never read as a quotation mark, so
+   `“A 16″ pocket, robust enough.”` stays one quotation. An inline sourced element (a `<q>` or a citation title) leaves a gap
    in the line: the sentence stays whole, so "not just <q>light</q> but" is caught, but the words either side never
    count as a doubled word. There is no sentence allow-list.
-3. **Claim tags**: an italic element (`<em>` or `<i>`) whose whole text is a parenthetical is a claim tag, wherever it
-   sits (in the notes, next to a footnote), and must be one of the six tags under "Claim tags" below, exactly as
-   written: `(forum)` and `(Maker claim)` fail. A footnote number inside the italics, straight after the closing
+3. **Claim tags**: an italic element (`<em>` or `<i>`) whose whole text is one parenthetical (its opening bracket
+   closes only at the end, so `(front) and (back)` is not one) is a claim tag, wherever it sits (in the notes, next to
+   a footnote), and must be one of the six tags under "Claim tags" below, exactly as written: `(forum)` and
+   `(Maker claim)` fail. One over 200 characters or 400 markup pieces is read only at its two ends; if it opens and
+   closes with a bracket it fails as too long for a claim tag. A footnote number inside the italics, straight after the closing
    bracket (`<em>(forum)<sup>3</sup></em>`), is read as outside them, and so is a group of them (`<sup>3,4</sup>`, up
    to ten numbers of up to four digits each). Sourced elements, as in 2, are left out.
 
@@ -90,8 +96,9 @@ Details that decide edge cases:
 - Doubled words are whole words repeated with one space between ("not not", "The the"). A word glued to a digit,
   underscore or hyphen ("3mm mm", "the 2x x scale") and words with punctuation between ("table, table") do not
   count.
-- An em dash fails anywhere in prose, headings, list items and table cells with words. A cell whose whole text is the
-  dash (an empty cell's placeholder) passes, and reference and source lists are left out.
+- An em dash fails anywhere in prose, headings, list items and table cells with words, once in each sentence that holds
+  one. A table cell (`<td>` or `<th>`) whose whole text is the dash (an empty cell's placeholder) passes; a heading,
+  paragraph or list item that is only a dash fails. Reference and source lists are left out.
 - To show a maker's own spelling in a table, end the column's header cell with ` {quoted}` in the Markdown: its body
   cells get `data-quoted` (the ULTRA note's "Style (as Challenge writes it)" column does this).
 - A page the reader cannot read to its end (it ends inside a tag, comment, script or citation link, or a quotation or

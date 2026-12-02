@@ -6,6 +6,8 @@ import {
   idiomHits,
   isAllowedClaimTag,
   isClaimTag,
+  isOversizedClaimTag,
+  oversizedClaimTag,
   readable,
   withoutFootnote,
 } from "./copy-idiom.ts";
@@ -89,6 +91,10 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "same-column", pattern: /\bnone of these (?:numbers|figures|results) can sit in the same column\b/i },
   { id: "above-come-from", pattern: /\bthe (?:weights|figures|numbers) above (?:come from|were taken from)\b/i },
   { id: "and-so-do-i", pattern: /\b(?:write|spell) [^.!?\n]{1,45}, and so do I\b/i },
+  // 73@voice-sol r3: a page's own conventions, how the comparison page and a worked table were put together.
+  { id: "editorial-frame", pattern: /\bthese pages call it\b|\bwhere a fabric note covers a term in full\b/i },
+  { id: "comparison-page-assembly", pattern: /\bthe comparison page (?:groups every fabric|sets all the)\b/i },
+  { id: "my-arithmetic-rows", pattern: /\bthe first (?:three|3) rows are my arithmetic\b/i },
 ];
 
 /** The rules' patterns, in rule order. */
@@ -320,9 +326,38 @@ const VOID = new Set([
 /** Italic elements: one whose whole text is a parenthetical is a claim tag. */
 const ITALIC = new Set(["em", "i"]);
 
-/** The most characters, and markup pieces, an italic element may hold to be read as a claim tag: tags are short. */
+/**
+ * The most characters, and markup pieces, an italic element may hold to be read whole as a claim tag: tags are short.
+ * A longer one is read only at its two ends, up to `MAX_TAG_CHARS` characters over `MAX_TAG_PARTS` pieces each
+ * (`italicEnd`), so the work per element stays bounded however the page nests its italics.
+ */
 const MAX_TAG_CHARS = 200;
 const MAX_TAG_PARTS = 400;
+
+/**
+ * One end of an italic element's text too long to read whole: up to `MAX_TAG_CHARS` characters of `parts` from `from`
+ * onwards (`head`) or back from the last part (`tail`), over at most `MAX_TAG_PARTS` parts, as a reader gets them.
+ */
+function italicEnd(parts: readonly string[], from: number, end: "head" | "tail"): string {
+  let text = "";
+  if (end === "head") {
+    const stop = Math.min(parts.length, from + MAX_TAG_PARTS);
+    for (let i = from; i < stop && text.length < MAX_TAG_CHARS; i++)
+      text += (parts[i] ?? "").slice(0, MAX_TAG_CHARS - text.length);
+  } else {
+    const stop = Math.max(from, parts.length - MAX_TAG_PARTS);
+    for (let i = parts.length - 1; i >= stop && text.length < MAX_TAG_CHARS; i--)
+      text = (parts[i] ?? "").slice(-(MAX_TAG_CHARS - text.length)) + text;
+  }
+  return readable(lines(text.replaceAll(BREAK, " ")).join(" "));
+}
+
+/** Table cells: the one element whose lone em dash is a placeholder for an empty value, not prose. */
+const CELLS = new Set(["td", "th"]);
+
+/** The most characters, and pieces, a table cell may hold to be checked for a lone placeholder dash. */
+const MAX_CELL_CHARS = 16;
+const MAX_CELL_PARTS = 32;
 
 /** The attribute values a reader meets on this element, and the page description. */
 function attributeText(name: string, attrs: ReadonlyMap<string, string>): string[] {
@@ -352,7 +387,8 @@ function decodeReferences(text: string): string {
 
 /** Typographic apostrophes and quotes read as their plain forms. */
 function fold(text: string): string {
-  return text.replace(/[‘’ʼ′]/g, "'").replace(/[“”″]/g, '"');
+  // A double prime (`16″`) is a measurement, not a quotation mark: folded to `"`, it would close a quotation early.
+  return text.replace(/[‘’ʼ′]/g, "'").replace(/[“”]/g, '"');
 }
 
 /** Text as a reader gets it: references decoded, quotes folded, white space collapsed, one line per block. */
@@ -406,6 +442,8 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
   };
   // Open italic elements, by where their text starts in `idiomParts` (-1 when it starts inside sourced text).
   const italics: { name: string; part: number; at: number }[] = [];
+  // Open table cells, by where their text starts in `idiomParts`: a cell that holds only an em dash leaves it out.
+  const cells: { part: number; at: number }[] = [];
   const claimTags: string[] = [];
   // The end of the last token, where the text not yet copied starts; and where the search for the next `<` starts.
   let last = 0;
@@ -424,7 +462,23 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
     const { name, closing } = token;
     meter.steps += token.rawAttrs.length;
     const attrs = closing ? new Map<string, string>() : attributes(token.rawAttrs);
-    if (!closing) attributeLines.push(...attributeText(name, attrs));
+    if (!closing) for (const value of attributeText(name, attrs)) attributeLines.push(value);
+    // Before the sourced-element check, which may end this token's turn: every cell that opens also closes here.
+    if (closing && CELLS.has(name)) {
+      const cell = cells.pop();
+      if (
+        cell !== undefined &&
+        idiomLength - cell.at <= MAX_CELL_CHARS &&
+        idiomParts.length - cell.part <= MAX_CELL_PARTS &&
+        readable(lines(idiomParts.slice(cell.part).join("").replaceAll(BREAK, " ")).join(" ")) === "—"
+      ) {
+        // An empty value's placeholder, not prose: the em dash check never sees it (73 gate r1, P3).
+        for (let i = cell.part; i < idiomParts.length; i++) {
+          idiomLength -= (idiomParts[i] ?? "").length;
+          idiomParts[i] = "";
+        }
+      }
+    }
     if (quoted !== null && name === quoted.name && !token.selfClosing) {
       quoted.depth += closing ? -1 : 1;
       if (quoted.depth === 0) {
@@ -458,6 +512,12 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
           const text = lines(idiomParts.slice(italic.part).join("").replaceAll(BREAK, " ")).join(" ");
           const tag = withoutFootnote(readable(text));
           if (isClaimTag(tag)) claimTags.push(tag);
+        } else if (italic !== undefined && italic.part !== -1 && exempt === null && quoted === null) {
+          // Too long to be one of the six: a parenthetical this long is reported, never skipped (73 gate r1, P3).
+          const head = italicEnd(idiomParts, italic.part, "head");
+          if (isOversizedClaimTag(head, italicEnd(idiomParts, italic.part, "tail"))) {
+            claimTags.push(oversizedClaimTag(head));
+          }
         }
       }
     }
@@ -484,6 +544,7 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
       parts.push(BREAK);
       toIdiom(BREAK);
     }
+    if (!closing && CELLS.has(name) && !token.selfClosing) cells.push({ part: idiomParts.length, at: idiomLength });
     if (!closing && quoted === null && !token.selfClosing && !VOID.has(name) && isSourced(name, attrs)) {
       quoted = { name, depth: 1 };
     }

@@ -6,9 +6,13 @@ import {
   DOUBLED_WORD_RULE,
   doubledWords,
   EM_DASH_RULE,
+  emDash,
   IDIOM_RULES,
   idiomHits,
+  isClaimTag,
+  isOversizedClaimTag,
   maskQuoted,
+  oversizedClaimTag,
   withoutFootnote,
 } from "../../deploy/src/copy-idiom.ts";
 import {
@@ -295,6 +299,8 @@ const TELLS: [string, string, string][] = [
     "You'll sometimes read that",
   ],
   ["You’ll often read that polyester tears more easily.", "idiom-correction-frame", "You'll often read that"],
+  ["The loudest number comes from a nylon maker.", "idiom-teaser", "The loudest number comes from"],
+  ["Instead there are claims: one from Durston.", "idiom-teaser", "Instead there are claims:"],
   ["It is not not waterproof.", DOUBLED_WORD_RULE, "not not"],
   ["The the pack is light.", DOUBLED_WORD_RULE, "The the"],
   ["The pack is light — about 900 g.", EM_DASH_RULE, "—"],
@@ -746,10 +752,83 @@ describe("scanning time grows in step with the page for the new groups (linear p
     ["a question mark before spaces", (n: number) => page(`<p>?${" ".repeat(n * 8)}x</p>`)],
     ["italic parentheticals", (n: number) => page(`<p>${"<em>(forum)</em> ".repeat(n)}</p>`)],
     ["nested italics that never close", (n: number) => page(`<p>${"<em>(".repeat(n)}x</p>`)],
+    // Each closes over the cap, so each is read only at its two ends (73 gate r1, P3).
+    ["nested oversized italics that close", (n: number) => page(`<p>${"<em>(".repeat(n)}x${")</em>".repeat(n)}</p>`)],
+    [
+      "table cells that each hold a lone dash",
+      (n: number) => page(`<table><tr>${"<td>—</td>".repeat(n)}</tr></table>`),
+    ],
   ])("on %s", (_, make) => {
     const small = make(3_000);
     const large = make(12_000);
     expect(ratio(findCopyProblems, small, large)).toBeLessThan(8);
     expect(ratio(hasCopyProblem, small, large)).toBeLessThan(8);
+  });
+});
+
+describe("73 gate r1", () => {
+  it("reads a double prime as an inch mark, not a closing quotation mark (P2)", () => {
+    expectClean(page("<p>“A 16″ pocket, robust enough for travel.”</p>"));
+    // The mark stays a measurement outside quotation marks: the words after it are still read.
+    expect(rules(page("<p>A 16″ pocket is robust.</p>"))).toEqual(["idiom-chatbot-word"]);
+  });
+
+  it("collects a paragraph's hits without spreading them into one call (P2)", () => {
+    // 300,000 doubled-word hits in 600 kB, under the 2 MiB file cap: spread into push, this many throws a RangeError.
+    const line = "a ".repeat(300_001);
+    expect(idiomHits(line).filter((hit) => hit.rule === DOUBLED_WORD_RULE)).toHaveLength(300_000);
+    expect(found(page(`<p>${line}</p>`))).toEqual([{ rule: DOUBLED_WORD_RULE, phrase: "a a" }]);
+  });
+
+  it("reads an italic parenthetical only when its opening bracket closes at its end (P3)", () => {
+    expect(isClaimTag("(front) and (back)")).toBe(false);
+    expect(isClaimTag("(a) (b)")).toBe(false);
+    expect(isClaimTag("(maker claim)")).toBe(true);
+    expect(isClaimTag("(see (a) here)")).toBe(true);
+    expectClean(page("<p>Print it <em>(front) and (back)</em>.</p>"));
+    expect(findCopyProblems(page("<p>Dry <em>(unknown tag)</em>.</p>"))).toEqual([
+      { rule: CLAIM_TAG_RULE, phrase: "(unknown tag)", sentence: "(unknown tag)" },
+    ]);
+  });
+
+  it("knows an italic too long to read whole by its two ends, and never allows it (copy-idiom, P3)", () => {
+    expect(isOversizedClaimTag("(forum forum", "forum forum)")).toBe(true);
+    expect(isOversizedClaimTag("( forum", "forum) 3,4")).toBe(true);
+    expect(isOversizedClaimTag("forum", "forum)")).toBe(false);
+    expect(isOversizedClaimTag("(forum", "forum")).toBe(false);
+    const phrase = oversizedClaimTag(`(${"forum ".repeat(60)}`);
+    expect(phrase.startsWith("(forum forum")).toBe(true);
+    expect(phrase.length).toBeLessThan(80);
+    expect(CLAIM_TAGS).not.toContain(phrase);
+    expect(CLAIM_TAGS).not.toContain(oversizedClaimTag("(maker claim"));
+  });
+
+  it("reports an italic parenthetical over the claim-tag limits instead of skipping it (copy-voice, P3)", () => {
+    const long = page(`<p>Dry <em>(${"forum, ".repeat(50)}forum)</em>.</p>`);
+    expect(rules(long)).toEqual([CLAIM_TAG_RULE]);
+    expect(hasCopyProblem(long)).toBe(true);
+    const pieces = page(`<p>Dry <em>(${"<b></b>".repeat(500)}forum)<sup>3</sup></em>.</p>`);
+    expect(rules(pieces)).toEqual([CLAIM_TAG_RULE]);
+    expect(hasCopyProblem(pieces)).toBe(true);
+    // A long italic that is not a parenthetical is still no tag.
+    expectClean(page(`<p>Dry <em>${"word, ".repeat(60)}word</em>.</p>`));
+  });
+
+  it("reports an em dash in each sentence of a paragraph (P3)", () => {
+    expect(emDash("Light — very. Strong — too.").map((hit) => hit.at)).toEqual([6, 21]);
+    expect(findCopyProblems(page("<p>Light — very. Strong — too.</p>"))).toEqual([
+      { rule: EM_DASH_RULE, phrase: "—", sentence: "Light — very." },
+      { rule: EM_DASH_RULE, phrase: "—", sentence: "Strong — too." },
+    ]);
+  });
+
+  it("exempts a lone em dash only in a table cell (P3)", () => {
+    expectClean(page("<table><tr><th>—</th><td>—</td><td> <b>—</b> </td></tr></table>"));
+    expect(rules(page("<h2>—</h2>"))).toEqual([EM_DASH_RULE]);
+    expect(rules(page("<ul><li>—</li></ul>"))).toEqual([EM_DASH_RULE]);
+    expect(rules(page("<p>—</p>"))).toEqual([EM_DASH_RULE]);
+    expect(rules(page("<dl><dt>Water</dt><dd>—</dd></dl>"))).toEqual([EM_DASH_RULE]);
+    expect(hasCopyProblem(page("<h2>—</h2>"))).toBe(true);
+    expect(hasCopyProblem(page("<table><tr><td>—</td></tr></table>"))).toBe(false);
   });
 });

@@ -77,6 +77,8 @@ export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "idiom-other-builds", pattern: /\bAgainst its other builds\b/i },
   // 73@voice-sol r1: a misconception set up only to be knocked down; state the fact.
   { id: "idiom-correction-frame", pattern: /\byou'll (?:sometimes|often) read that\b/i },
+  // 73@voice-sol r3: a teaser that delays the result.
+  { id: "idiom-teaser", pattern: /\bthe loudest number comes from\b|\binstead there are claims:/i },
 ];
 
 /** The rule ids of the two checks that are scans rather than patterns, and of the claim-tag allow-list. */
@@ -125,7 +127,8 @@ export function readable(text: string): string {
  * Double quotation marks around quoted words, after folding (curly ones read as `"`): an opening mark at the line's start
  * or after white space, an opening bracket or a dash, then 1 to 200 characters with no other mark that neither start nor
  * end with white space, then a closing mark at the line's end or before white space, punctuation, a closing bracket or a
- * digit (a footnote number: `"essentially equal"3`). An inch mark after a figure (`5"`, `5" x 10"`) opens nothing.
+ * digit (a footnote number: `"essentially equal"3`). An inch mark after a figure (`5"`, `5" x 10"`) opens nothing, and
+ * a double prime (`16″`) is not folded, so it never closes a quotation (73 gate r1, P2).
  * Each opening mark is tried once over at most 200 characters.
  */
 const QUOTED = /(?<=^|[\s([{—–-])"(?=[^\s"])([^"]{0,198}[^\s"])?"(?=$|[\s.,;:!?)\]}—–\d-])/g;
@@ -170,13 +173,15 @@ export function doubledWords(line: string): IdiomHit[] {
 }
 
 /**
- * The first em dash in prose on the line. A line that is only a dash is an empty table cell's placeholder (each cell is
- * its own line), not prose, and passes; dashes in reference lists never reach here (their element is left out).
+ * Every em dash on the line, so each sentence that holds one is reported (`sentenceFindings` keeps one per sentence).
+ * A table cell's lone placeholder dash never reaches here (`copy-voice.ts` leaves it out of the idiom text, by element),
+ * nor do dashes in reference lists (their element is left out).
  */
 export function emDash(line: string): IdiomHit[] {
-  if (line.trim() === "—") return [];
-  const at = line.indexOf("—");
-  return at === -1 ? [] : [{ at, rule: EM_DASH_RULE, phrase: "—" }];
+  const hits: IdiomHit[] = [];
+  for (let at = line.indexOf("—"); at !== -1; at = line.indexOf("—", at + 1))
+    hits.push({ at, rule: EM_DASH_RULE, phrase: "—" });
+  return hits;
 }
 
 /** Every AI idiom in one line of a page's site-written text, in no particular order. */
@@ -188,7 +193,9 @@ export function idiomHits(line: string): IdiomHit[] {
     for (const match of masked.matchAll(new RegExp(pattern.source, flags)))
       hits.push({ at: match.index, rule: id, phrase: line.slice(match.index, match.index + match[0].length) });
   }
-  hits.push(...doubledWords(masked), ...emDash(masked));
+  // One push per hit: a long paragraph can hold more hits than a call may take arguments (73 gate r1, P2).
+  for (const hit of doubledWords(masked)) hits.push(hit);
+  for (const hit of emDash(masked)) hits.push(hit);
   return hits;
 }
 
@@ -212,9 +219,35 @@ export function withoutFootnote(text: string): string {
   return text.replace(/\) ?\d{1,4}(?:,\s?\d{1,4}){0,9}$/, ")");
 }
 
-/** Whether an italic element's text is a claim tag: a whole parenthetical. */
+/**
+ * Whether an italic element's text is a claim tag: one whole parenthetical, whose opening bracket closes only at the
+ * last character. `(front) and (back)` is two parentheticals with words between, not a tag (73 gate r1, P3).
+ */
 export function isClaimTag(text: string): boolean {
-  return text.startsWith("(") && text.endsWith(")");
+  if (!text.startsWith("(") || !text.endsWith(")")) return false;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charAt(i);
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    if (depth === 0) return i === text.length - 1;
+  }
+  return false;
+}
+
+/**
+ * Whether an italic element too long to read whole (`copy-voice.ts` `MAX_TAG_CHARS`, `MAX_TAG_PARTS`) is a claim
+ * candidate, known by its two ends as a reader gets them: `head` starts with an opening bracket and `tail`, less any
+ * footnote numbers, ends with a closing one. No tag the hub defines is that long, so such an element is reported, never
+ * skipped (73 gate r1, P3).
+ */
+export function isOversizedClaimTag(head: string, tail: string): boolean {
+  return head.startsWith("(") && withoutFootnote(tail).endsWith(")");
+}
+
+/** The phrase a finding reports for an oversized claim tag: its opening words, cut short. Never one of the six. */
+export function oversizedClaimTag(head: string): string {
+  return `${head.slice(0, 40).trimEnd()}… (too long for a claim tag)`;
 }
 
 /** Whether a claim tag is one of the hub's six, exactly as written. */

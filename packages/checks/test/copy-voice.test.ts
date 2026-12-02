@@ -202,6 +202,13 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["The figures above were taken from shop pages.", "The figures above were taken from"],
     ["Most bag makers write ULTRA 200X, and so do I.", "write ULTRA 200X, and so do I"],
     ["Shops spell it X-Pac, and so do I.", "spell it X-Pac, and so do I"],
+    // 73@voice-sol r3: a page's own conventions, how the comparison page and a worked table were put together.
+    ["These pages call it water uptake in normal air.", "These pages call it"],
+    ["Where a fabric note covers a term in full, its entry links there.", "Where a fabric note covers a term in full"],
+    ["The comparison page groups every fabric by its test.", "The comparison page groups every fabric"],
+    ["The comparison page sets all the hyperTEC styles against ULTRA.", "The comparison page sets all the"],
+    ["The first three rows are my arithmetic.", "The first three rows are my arithmetic"],
+    ["The first 3 rows are my arithmetic.", "The first 3 rows are my arithmetic"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });
