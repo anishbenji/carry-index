@@ -20,7 +20,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
-| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; robots allows all and names the sitemap. `lastmod` comes only from the data (see below) |
+| `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
@@ -28,7 +28,13 @@ The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` an
 at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
 accepts top-level pages and pages under `bags/` and `fabrics/`, the drawings, the figures under `fabrics/figures/`
-(lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`.
+(lower-case kebab-case names, SVG only), plus `robots.txt` and `sitemap.xml`. It also has three icon rows, at the
+site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and `apple-touch-icon.png`
+(180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR, IDAT and IEND, and
+both raster icons are pinned to their reviewed SHA-256 bytes in `allow-list.ts` as the self-hosted font is. Each page
+links `/favicon.ico` (`sizes="32x32"`) before `/favicon.svg`, plus `/apple-touch-icon.png`.
+The SVG favicon has a transparent background and no CSS (the site's `style-src` can block a style inside it): a white
+outline under the dark strokes keeps it readable on light and dark tab strips.
 
 Every visible "Updated" date is a `<time datetime="YYYY-MM-DD">`; the section's revision letter stays in the data
 and is not shown. `sitemap.xml` gives a `lastmod` to the pages that show such a date, equal to it: the listing (the
@@ -207,14 +213,17 @@ fabric family notes) is in `src/pages.tsx`.
   carry `data-class` too; the comparison table has `data-sortable`, `data-sort-key` and
   `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
-  divider and the site nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary, About,
-  Sources) on one line that scrolls sideways when it is too long (the wordmark stays put and the line's end fades
-  out), then the controls: the
-  units switch (a two-part segmented control, on the listing and bag pages only) and one theme button that cycles
-  Auto, Light and Dark ("Theme: Auto"). The controls share the nav's line on a screen 1180 px or wider when the
-  theme button is alone; otherwise they take the next line, right-aligned. Eight links and both controls need about
-  1,210 px and the sheet's column is 1,081 px, so the listing and bag pages always use two lines. Links and controls
-  are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+  divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
+  segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
+  ("Theme: Auto"). "Fabrics" is marked on every fabric note and the glossary, and "Backpacks" on every bag page; the other fabric pages (ULTRA, Graflyte,
+  Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
+  or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
+  520 px the wordmark also has its own line, so visual order matches HTML and keyboard order (wordmark, links,
+  controls) on every page. The four links fit on one line at 320 px.
+  Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
+  fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
+  current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
+  Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,

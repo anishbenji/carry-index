@@ -4,14 +4,7 @@ import { For, Show } from "solid-js";
 import { Card, ExtLink, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
-import {
-  ABOUT_PATH,
-  COMPARE_FABRICS_PATH,
-  FABRICS_PATH,
-  fabricPath,
-  GLOSSARY_PATH,
-  SOURCES_PATH,
-} from "./content-routes.ts";
+import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { formatFabric } from "./format.ts";
@@ -47,30 +40,23 @@ export { byWeight } from "./view.ts";
  * `data-unit` and `data-v` (the scripts slice's markup contract); the text is the metric default.
  */
 
-/**
- * The site's sections: v29's top nav (UHMWPE backpacks, Fabric notes, ULTRA, Graflyte, Compare fabrics, Glossary),
- * plus About and Sources, which v29 keeps in its "About and references" footer.
- */
+/** The site's sections. The other fabric pages, the glossary included, are in the fabric notes' own nav. */
 const NAV = [
-  { label: "UHMWPE backpacks", href: LISTING_PATH },
-  { label: "Fabric notes", href: FABRICS_PATH },
-  { label: "ULTRA", href: fabricPath("ultra") },
-  { label: "Graflyte", href: fabricPath("graflyte") },
-  { label: "Compare fabrics", href: COMPARE_FABRICS_PATH },
-  { label: "Glossary", href: GLOSSARY_PATH },
+  { label: "Backpacks", href: LISTING_PATH },
+  { label: "Fabrics", href: FABRICS_PATH },
   { label: "About", href: ABOUT_PATH },
   { label: "Sources", href: SOURCES_PATH },
 ] as const;
 
 /**
- * Which nav link is current for a page's path: the link to the page itself ("page"); else, on a fabric note with no
- * link of its own, "Fabric notes" ("true", the current section). At most one link is marked.
+ * Which nav link is current for a page's path: the link to the page itself ("page"); else the current section
+ * ("true"): "Fabrics" on a fabric note or the glossary, "Backpacks" on a bag page. At most one link is marked.
  */
 export function navCurrent(current: string | undefined, href: string): "page" | "true" | undefined {
-  if (current === undefined) return undefined;
   if (current === href) return "page";
-  const own = NAV.some((item) => item.href === current);
-  return !own && href === FABRICS_PATH && current.startsWith(`${FABRICS_PATH}/`) ? "true" : undefined;
+  const inFabrics = current === GLOSSARY_PATH || current?.startsWith(`${FABRICS_PATH}/`) === true;
+  const section = inFabrics ? FABRICS_PATH : current?.startsWith("/bags/") ? LISTING_PATH : undefined;
+  return section === href ? "true" : undefined;
 }
 
 export function SiteLayout(props: {
@@ -87,8 +73,7 @@ export function SiteLayout(props: {
         <a class="skip" href="#main">
           Skip to content
         </a>
-        {/* `u`: the header also holds the units switch, so its controls take their own line at every width. */}
-        <header class={props.units === true ? "site u" : "site"}>
+        <header class="site">
           <nav class="topnav" aria-label="Site">
             <a class="wordmark" href={LISTING_PATH}>
               Carry Journal

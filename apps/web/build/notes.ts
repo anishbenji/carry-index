@@ -517,8 +517,54 @@ export function pageDates(catalogue: PublicCatalogue, articles: readonly Article
 }
 
 /**
+ * The standard preamble from contentsignals.org's generator, verbatim: it defines each signal and states that a "no"
+ * is an express reservation of rights under Article 4 of EU Directive 2019/790 (the text-and-data-mining opt-out).
+ * Every line is a comment, so crawlers and Lighthouse read only the directives below it (owner, 1 Dec 2026).
+ */
+export const CONTENT_SIGNALS_PREAMBLE = `${[
+  "# As a condition of accessing this website, you agree to",
+  "# abide by the following content signals:",
+  "",
+  "# (a)  If a content-signal = yes, you may collect content",
+  "# for the corresponding use.",
+  "# (b)  If a content-signal = no, you may not collect content",
+  "# for the corresponding use.",
+  "# (c)  If the website operator does not include a content",
+  "# signal for a corresponding use, the website operator",
+  "# neither grants nor restricts permission via content signal",
+  "# with respect to the corresponding use.",
+  "",
+  "# The content signals and their meanings are:",
+  "",
+  "# search: building a search index and providing search",
+  "# results (e.g., returning hyperlinks and short excerpts",
+  "# from your website's contents).  Search does not include",
+  "# providing AI-generated search summaries.",
+  "# ai-input: inputting content into one or more AI models",
+  "# (e.g., retrieval augmented generation, grounding, or other",
+  "# real-time taking of content for generative AI search",
+  "# answers).",
+  "# ai-train: training or fine-tuning AI models.",
+  "",
+  "# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS",
+  "# RESERVATIONS OF RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN",
+  "# UNION DIRECTIVE 2019/790 ON COPYRIGHT AND RELATED RIGHTS",
+  "# IN THE DIGITAL SINGLE MARKET.",
+].join("\n")}\n`;
+
+/**
+ * Follows the preamble: its "condition of accessing" wording must not read as narrowing the CC BY 4.0 licence Carry
+ * Journal's own catalogue compilation carries (ADR-0044, LICENSE-NOTICE.md), so robots.txt says so (owner, 1 Dec 2026,
+ * option A; gate r2 P2).
+ */
+export const CONTENT_SIGNALS_LICENCE_NOTE =
+  "# These signals do not limit any licence this site grants: Carry Journal's own catalogue compilation and contributions are CC BY 4.0 (excluding third-party material, drawings and written content; see LICENSE-NOTICE.md in the source repository and https://creativecommons.org/licenses/by/4.0/).\n";
+
+/**
  * `sitemap.xml` listing every page but the 404 page, and `robots.txt` pointing to it. A page has a `lastmod` only
- * when `dates` (`pageDates`) names it: never the build's or a commit's time.
+ * when `dates` (`pageDates`) names it: never the build's or a commit's time. `robots.txt` blocks nothing; after the
+ * Content Signals preamble and a note that the signals leave the data licence intact, its signal line
+ * (contentsignals.org) says yes to search and AI input, and no to model training.
  */
 export function crawlerFiles(
   pageFiles: readonly string[],
@@ -539,7 +585,7 @@ export function crawlerFiles(
     "</urlset>",
     "",
   ].join("\n");
-  const robots = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
+  const robots = `${CONTENT_SIGNALS_PREAMBLE}${CONTENT_SIGNALS_LICENCE_NOTE}\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
   return new Map([
     ["sitemap.xml", sitemap],
     ["robots.txt", robots],
