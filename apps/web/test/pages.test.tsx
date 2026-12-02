@@ -171,25 +171,27 @@ describe("ListingPage", () => {
       />
     ));
 
-  it("opens with v29's hero: the heading, its subtitle, counts and ranges from the listed builds", () => {
+  it("opens with v29's hero: the heading, its subtitle and range pills from the listed builds, with no counts", () => {
     const { root, done } = listing();
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
-      expect(text(root.querySelector(".thin"))).toBe("EDC and travel packs in Challenge ULTRA and ALUULA Graflyte");
+      expect(text(root.querySelector(".thin"))).toBe(
+        "My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.",
+      );
       expect(text(root.querySelector(".hero .kicker"))).toBe("Updated 18 Nov 2026");
       expect(root.querySelector(".hero .kicker")?.textContent).not.toContain("Rev");
       const time = root.querySelector(".hero .kicker time");
       expect(time?.getAttribute("datetime")).toBe("2026-11-18");
       expect(text(time)).toBe("18 Nov 2026");
-      expect(text(root.querySelector(".hero .lede"))).toBe("Two backpacks from two brands, 20.5 L to 30 L.");
+      // No catalogue counts in the hero (owner, 1 Dec 2026): only the volume, weight and price ranges.
+      expect(root.querySelector(".hero .lede")).toBeNull();
+      expect(text(root.querySelector(".hero"))).not.toMatch(/backpacks from|\d+ (?:packs|builds|brands|makers)\b/);
       expect([...root.querySelectorAll(".chip")].map(text)).toEqual([
-        "2 packs",
-        "3 builds",
-        "2 brands",
+        "20.5–30 L1 251–1 831 cu in",
         "812–1 234 g1.79–2.72 lb",
         "$150.50 – $249",
       ]);
-      expect(text(root.querySelector(".pscope h2"))).toBe("What’s on this page");
+      expect(root.querySelector(".pscope")).toBeNull();
     } finally {
       done();
     }
@@ -199,7 +201,6 @@ describe("ListingPage", () => {
     const { root, done } = listing();
     try {
       expect([...root.querySelectorAll("h2")].map(text)).toEqual([
-        "What’s on this page",
         "Two UHMWPE fabric families",
         "Weight against volume",
         "Spec sheets & drawings",

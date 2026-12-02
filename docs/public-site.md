@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, intro, counts, price range, "What's on this page", the left-out bags and the jump nav (section links to the chart, the spec sheets and drawings, the comparison table and the references, then one link per card); the fabric families with the ULTRA build count and "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", sourcing, For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the spec sheets and drawings, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede, colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance", For and Against, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, its spec sheet (sketches and spec grid) and a table of its builds (weight, capacity, fabric) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
@@ -85,16 +85,21 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
    fails closed: it is exported only when the newest check covering it, of any source (the owner's own bag
    included), read the maker's or a retailer's own page (`basis: page`, source kind `maker-page` or `retailer`);
    otherwise the price and its source are withheld and reported, and the section's price range leaves it out. Per model:
-   the build class, the site's own drawings (`permission: own`, file on disk), the sourcing line, the approved For,
-   Against and good-to-know lines (text, support, the note on which build the reviews covered, sources) and approved
-   maker statements; the section's date, revision, intro, left-out bags and price range per currency; the makers of
+   the build class, the site's own drawings (`permission: own`, file on disk), the approved For, Against and
+   good-to-know lines (text, the note on which build the reviews covered, sources, each source with the version of the
+   bag it covered when not the listed build, from the line's `source_notes[].version`) and approved maker statements; the
+   section's date, revision, scope line and price range per currency; the makers of
    exported models, and the review and launch-coverage sources an exported line cites, each with its `kind` from
    `data/sources.yaml`. Derived in the pipeline: grams per litre, each listed build's rank by weight and by grams
    per litre ("Heaviest of the 18 builds listed"), and the weight difference to the model's other builds,
-   comparison builds included, each flagged when its weight was converted. Never read: `migration`, `legacy`,
+   comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
+   as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each
+   model's sourcing line. Never read: `migration`, `legacy`,
    wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
    owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
-   statement must cover (`applies_to`) every build its model exports, or the export stops.
+   statement must cover (`applies_to`) every build its model exports, or the export stops. A line with a build note
+   (`from_build`) must name a `version` on at least one of its source notes, and a `version` must be on a note for one
+   of the line's own sources, or the export stops.
    The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
    mine, we, us, our, ours, typographic apostrophes read as plain ones) or opening on a subject-less acquisition
    ("Owned since…", "Picked one up…") is left out whole, unless it is one of `EDITORIAL_SENTENCES` in
@@ -138,7 +143,7 @@ private records). Its layout, colours, type scale and section order are carried 
 notes and scripts are not. Everything a page shows comes from the export; fixed copy (headings, short intros, the
 fabric family notes) is in `src/pages.tsx`.
 
-- `src/view.ts` works out the figures: counts and ranges for the hero, each model's ranges (weight, volume, grams per
+- `src/view.ts` works out the figures: ranges for the hero (no counts), each model's ranges (weight, volume, grams per
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
   glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
@@ -153,7 +158,10 @@ fabric family notes) is in `src/pages.tsx`.
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
   retailers' pages, makers' own pages, other sources; maker and retailer pages are never listed as reviews), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
-  model and `src/measures.tsx` the measurement spans. Outbound links go through `ExtLink`: `https:` only (checked
+  model and `src/measures.tsx` the measurement spans. A For, Against or good-to-know line ends with its sources'
+  links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,
+  outside its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does
+  not know shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
   again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
   A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,

@@ -40,7 +40,7 @@ TX is the X fabric with a fourth layer added inside:
 
 Challenge's description of each TX style is the same: the technical properties of the X version, "plus a ripstop backing for improved durability and stitch-holding". Each TX lists exactly the same tear and abrasion figures as its X [^3]. So TX isn't stronger on the spec sheet. It's heavier, it holds stitches better, and the inside of the bag is fabric instead of bare film.
 
-Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily, and Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker forum posts)* [^11]. ULA also lists its 400TX differently from Challenge: a white taffeta backing, 244 g/m² and 148+ / 162+ lb tear [^12]. That may be an earlier or custom build. I can't tell.
+Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily, and Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker forum posts)* [^11]. On 23 Oct 2026, ULA listed its 400TX with a white taffeta backing, 244 g/m² and 148+ / 162+ lb tear. Those figures differ from Challenge's [^12].
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 
@@ -59,7 +59,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 | Ultra800TX | 800X + 70d ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
 | ULTRA 100 PSA | older build: 100d face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 
-Challenge's figures as printed on 23 October 2026. Ultra200TX's two weight figures don't agree with each other.
+Challenge's figures as printed on 23 Oct 2026. Ultra200TX's two weight figures don't agree with each other.
 
 Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Next to X-Pac and ECOPAK the gap is large on paper. Ultra200X tears at 459 / 592 N where VX21 manages 108.5 / 76.5 N, and it scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Again, Challenge names its tear method and Dimension-Polyant doesn't, so read that as a big gap rather than an exact ratio. The [comparison page](/fabrics/compare) groups every fabric by the test behind its numbers.
 
@@ -108,9 +108,9 @@ In 2022 Backpacker reported these figures from Walcoff's own tests, without a me
 
 ## Where it came from {#history}
 
-ULTRA is closely tied to one person. Hale Walcoff was a sailor with several world championships and a Pan Am Games gold medal [^38]. His career ran through North Sails, Dimension-Polyant and other sailcloth and composites firms [^39]. Carryology credits him with much of the work behind Dimension-Polyant's pack fabrics: of the 20-plus X-Pac styles, it says, "it's likely Hale designed it" [^26]. I couldn't find his title or years there.
+ULTRA is closely tied to one person. Hale Walcoff was a sailor with several world championships and a Pan Am Games gold medal [^38]. His career ran through North Sails, Dimension-Polyant and other sailcloth and composites firms [^39]. Carryology credits him with much of the work behind Dimension-Polyant's pack fabrics: of the 20-plus X-Pac styles, it says, "it's likely Hale designed it" [^26].
 
-After a recycled-laminate project with North Sails was shut down in early 2020, he restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^26]. Backpacker dates the start of that work to 2019 and says ECOPAK came first, then ULTRA [^25]. He died on 30 September 2023, aged 67 [^38][^39].
+After a recycled-laminate project with North Sails was shut down in early 2020, he restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^26]. Backpacker dates the start of that work to 2019 and says ECOPAK came first, then ULTRA [^25]. He died on 30 Sep 2023, aged 67 [^38][^39].
 
 ### Two generations
 
@@ -146,7 +146,7 @@ Folds leave permanent marks. Extremtextil says they don't affect performance [^6
 
 ### Cleaning
 
-I found no care guidance from Challenge [^2]. SectionHiker's advice: rinse with cool water, spot clean with mild soap and a soft sponge, air dry away from heat, no machine washing and no solvents *(reviewer)* [^41].
+On 23 Oct 2026, Challenge's FAQ gave no care guidance for ULTRA [^2]. SectionHiker's advice: rinse with cool water, spot clean with mild soap and a soft sponge, air dry away from heat, no machine washing and no solvents *(reviewer)* [^41].
 
 ### Heat
 
@@ -158,6 +158,6 @@ Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape fo
 
 ## Buying it by the metre {#myog}
 
-Challenge sells UltraWeave direct only in 200-yard lots per style and points smaller buyers to distributors [^3][^49]. Extremtextil's prices per metre including VAT on 23 October 2026: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^35][^36][^50]. Ripstop by the Roll lists 200X at $30 a half yard, with 400 at $25 out of stock and 800X sold out [^5][^19][^20]. I didn't find the TX styles at any shop. They seem to go only to brands.
+Challenge sells UltraWeave direct only in 200-yard lots per style and points smaller buyers to distributors [^3][^49]. Extremtextil's prices per metre including VAT on 23 Oct 2026: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^35][^36][^50]. On 23 Oct 2026, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard. The 400 and 800X were sold out [^5][^19][^20].
 
 Sewing tips from buyers: scissors struggle, so buyers used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner reports)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^36]. Challenge says none of its ECOPAK fabrics can be welded, because there's no TPU film, and its FAQ counts ULTRA among the ECOPAK lines [^2].

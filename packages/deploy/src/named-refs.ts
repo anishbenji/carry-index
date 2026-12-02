@@ -80,9 +80,16 @@ export const NAMED_REFERENCES: Readonly<Record<string, string>> = {
 
 const NAMED = /&([A-Za-z][A-Za-z0-9]*);/g;
 
-/** `text` with every named reference in the table decoded; others are left as they are. */
+/**
+ * `text` with every named reference in the table decoded; others, inherited object keys such as `&constructor;`
+ * included, are left as they are. The cost is linear in the text: an attempt fails at once except at `&`, and from
+ * there reads (and backs off) only the name run that follows, which ends before the next `&`, so no two attempts
+ * read the same characters.
+ */
 export function decodeNamedReferences(text: string): string {
-  return text.replace(NAMED, (whole, name: string) => NAMED_REFERENCES[name] ?? whole);
+  return text.replace(NAMED, (whole, name: string) =>
+    Object.hasOwn(NAMED_REFERENCES, name) ? (NAMED_REFERENCES[name] as string) : whole,
+  );
 }
 
 /** Whether `text` holds a named reference (`&name;`) the table does not hold. */

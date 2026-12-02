@@ -51,7 +51,9 @@ const build: PublicBuild = {
   ],
 };
 
-const claim = { text: "Light for its size.", support: "one review", buildNote: null, sources: [source] };
+// A claim's source also says which version of the bag it covered, when not the listed one (null when it is).
+const claimSource = { ...source, version: null };
+const claim = { text: "Light for its size.", buildNote: null, sources: [claimSource] };
 
 const model: PublicModel = {
   slug: "example-pack-30l",
@@ -59,7 +61,6 @@ const model: PublicModel = {
   brand: "Example Maker",
   buildClass: "ultralight",
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
-  sourcing: "Based on one review and the maker's own pages.",
   claims: { for: [claim], against: [], notes: [] },
   makerSays: [{ text: "Stands up on its own.", sources: [source] }],
   builds: [build],
@@ -71,13 +72,7 @@ const sample: PublicCatalogue = {
     title: "Example section",
     updated: "2026-11-18",
     revision: "AN",
-    intro: {
-      scope: "Example packs with a test shell. Three things I look at:",
-      tests: ["The fibre does real work."],
-      disqualifier: "A grid alone does not count.",
-      approach: "Checked specs next to what reviewers agree on.",
-    },
-    leftOut: [{ name: "Example Absent Pack", reason: "No test-fabric build released." }],
+    intro: { scope: "Example packs with a test shell." },
     priceRanges: [{ currency: "USD", min: 215, max: 425 }],
   },
   models: [model],
@@ -99,6 +94,15 @@ const withModel = (patch: Record<string, unknown>) => ({ ...sample, models: [{ .
 describe("publicCatalogueSchema", () => {
   it("accepts a well-formed export and returns it unchanged", () => {
     expect(publicCatalogueSchema.parse(sample)).toEqual(sample);
+  });
+
+  it("has no place for what no page reads: left-out bags, the selection rule, the approach note or sourcing", () => {
+    const section = sample.section;
+    expect(parse({ ...sample, section: { ...section, leftOut: [] } }).success).toBe(false);
+    for (const extra of [{ tests: [] }, { disqualifier: null }, { approach: null }]) {
+      expect(parse({ ...sample, section: { ...section, intro: { ...section.intro, ...extra } } }).success).toBe(false);
+    }
+    expect(parse(withModel({ sourcing: null })).success).toBe(false);
   });
 
   it("is a structural superset of the CatalogueExport the current pages read", () => {
@@ -174,7 +178,16 @@ describe("publicCatalogueSchema", () => {
       ["a claim with no source", { claims: { ...model.claims, for: [{ ...claim, sources: [] }] } }],
       [
         "a claim source over http",
-        { claims: { ...model.claims, for: [{ ...claim, sources: [{ ...source, url: "http://x.example" }] }] } },
+        { claims: { ...model.claims, for: [{ ...claim, sources: [{ ...claimSource, url: "http://x.example" }] }] } },
+      ],
+      ["a claim source with no version key", { claims: { ...model.claims, for: [{ ...claim, sources: [source] }] } }],
+      [
+        "a claim source with an empty version",
+        { claims: { ...model.claims, for: [{ ...claim, sources: [{ ...claimSource, version: "" }] }] } },
+      ],
+      [
+        "a maker statement source with a version",
+        { makerSays: [{ text: "x", sources: [{ ...source, version: "first version" }] }] },
       ],
       ["a claim with an unknown key", { claims: { ...model.claims, for: [{ ...claim, wordingNote: "x" }] } }],
       ["a claim group outside the three", { claims: { ...model.claims, held: [] } }],
@@ -183,6 +196,18 @@ describe("publicCatalogueSchema", () => {
       ["an unknown key", { photos: [] }],
     ])("rejects %s", (_name, patch) => {
       expect(parse(withModel(patch)).success).toBe(false);
+    });
+
+    it("accepts a claim from another build with the version named on the sources that cover it", () => {
+      const other = { ...claimSource, name: "Example Channel", url: "https://video.example.com/watch-1" };
+      const mixed = {
+        ...claim,
+        buildNote: "Also from a video review of the nylon build",
+        sources: [claimSource, { ...other, version: "nylon version" }],
+      };
+      const value = withModel({ claims: { ...model.claims, for: [mixed] } });
+      expect(parse(value).success).toBe(true);
+      expect(publicCatalogueSchema.parse(value).models[0]?.claims.for[0]?.sources[1]?.version).toBe("nylon version");
     });
   });
 

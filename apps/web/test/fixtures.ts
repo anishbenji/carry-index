@@ -114,19 +114,20 @@ const MODELS: PublicModel[] = [
     brand: "Example Maker",
     buildClass: "ultralight",
     drawings: [],
-    sourcing: "Based on two synthetic reviews and the maker's own pages.",
     claims: {
       for: [
         {
           text: "Carries well when full.",
-          support: "two reviews agree",
           buildNote: "Also from a review of the Heavy build",
-          sources: [SOURCE_A, SOURCE_B],
+          sources: [
+            { ...SOURCE_A, version: null },
+            { ...SOURCE_B, version: "Heavy version" },
+          ],
         },
-        { text: "Opens wide.", support: "one review", buildNote: null, sources: [SOURCE_C] },
+        { text: "Opens wide.", buildNote: null, sources: [{ ...SOURCE_C, version: null }] },
       ],
-      against: [{ text: "The side pocket is shallow.", support: "two reviews", buildNote: null, sources: [SOURCE_A] }],
-      notes: [{ text: "Sold in two colours.", support: "one review", buildNote: null, sources: [SOURCE_B] }],
+      against: [{ text: "The side pocket is shallow.", buildNote: null, sources: [{ ...SOURCE_A, version: null }] }],
+      notes: [{ text: "Sold in two colours.", buildNote: null, sources: [{ ...SOURCE_B, version: null }] }],
     },
     makerSays: [
       {
@@ -142,7 +143,6 @@ const MODELS: PublicModel[] = [
     brand: "Second Maker",
     buildClass: "structured",
     drawings: [],
-    sourcing: null,
     claims: { for: [], against: [], notes: [] },
     makerSays: [],
     builds: [SINGLE],
@@ -152,7 +152,7 @@ const MODELS: PublicModel[] = [
 /**
  * A synthetic public catalogue export: made-up makers, bags and sources, two models, three builds. The section listing
  * leaves out the light build, as if its shell material were out of the section. The second model has no made-in, no
- * sourcing sentence, no opening, laptop or claims, so the pages' handling of missing fields is covered.
+ * opening, laptop or claims, so the pages' handling of missing fields is covered.
  */
 export const CATALOGUE: PublicCatalogue = {
   section: {
@@ -160,13 +160,7 @@ export const CATALOGUE: PublicCatalogue = {
     title: "UHMWPE backpacks",
     updated: "2026-11-18",
     revision: "AN",
-    intro: {
-      scope: "Synthetic scope.",
-      tests: [],
-      disqualifier: null,
-      approach: "These pages put checked specs next to what reviewers and owners broadly agree on.",
-    },
-    leftOut: [{ name: "Left Out Pack", reason: "No sign of a UHMWPE build yet." }],
+    intro: { scope: "Synthetic scope." },
     priceRanges: [{ currency: "USD", min: 150.5, max: 249 }],
   },
   models: MODELS,

@@ -27,7 +27,7 @@ The brands that use Graflyte describe it in slightly different terms:
 - **ALUULA's launch release** (January 2024): no added polyester film, and the fabric can be heat-bonded instead of sewn [^11].
 - **A retailer's copy** for Db's pack calls it an HDPE mono-material and describes it as translucent *(retailer)* [^12].
 
-They agree on the essentials: a woven UHMWPE face, a polyethylene film, no glue and no polyester. They disagree on how many layers there are and what kind of polyethylene the film is. ALUULA could settle it, but hasn't published a layup. That's why there's no layer drawing on this page. I'd rather leave it blank than draw a guess.
+They agree on the essentials: a woven UHMWPE face, a polyethylene film, no glue and no polyester. They disagree on how many layers there are and what kind of polyethylene the film is. As of 23 Oct 2026, ALUULA had published no Graflyte layup.
 
 ## Grades and weights {#grades}
 
@@ -44,7 +44,7 @@ ALUULA's heavier fabric for reinforcements is Durlyte, 115 to 220 g/m² [^16]. D
 
 ## The missing numbers {#numbers}
 
-I couldn't find a single Graflyte test figure with a named method, from ALUULA or from any partner. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5]. Nothing has changed since that I can find.
+On 23 Oct 2026, ALUULA's outdoor page gave no Graflyte test figures with a named method [^21]. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
 
 What's out there instead:
 
@@ -52,7 +52,7 @@ What's out there instead:
 - Arc'teryx claims unmatched tear strength for the weight and eight times the strength-to-weight of steel *(maker claim)* [^2].
 - Durston also says, to its credit, that the Wapta 30 hasn't been tested to a waterproofness standard and isn't guaranteed waterproof [^8].
 
-Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. But nobody has published a number that shows it, so this site doesn't put Graflyte in any comparison chart. If ALUULA or a partner publishes a data sheet, it goes in.
+Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. But nobody has published a number that shows it, so this site doesn't put Graflyte in any comparison chart.
 
 ## Who uses it {#bags}
 
@@ -61,15 +61,16 @@ Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think
 - **Arc'teryx Alpha SL 30:** VA body with V trim, 444 g on its product page [^2]. Gear Patrol suggests it for minimalist EDC and travel as well as climbing [^18].
 - **Gossamer Gear:** Mirage 40 (V52), Elixir 20 and Murmur 36, plus pockets and a ditty bag [^13][^19].
 - **Lost Ponies:** bonded, unsewn pouches in V-78, plus cubes and roll-tops in Graflyte of an unstated grade. These are the nearest thing to Graflyte EDC organisers [^14][^19].
-- **Nashville Pack:** made-to-order packs [^20]. ALUULA also names PAAGO WORKS' Rush 11R SP, which I haven't confirmed on PAAGO's own site [^21].
+- **Nashville Pack:** made-to-order packs [^20].
+- **PAAGO WORKS:** on 23 Oct 2026, ALUULA listed the Rush 11R SP as a pack made with Graflyte [^21].
 
-Graflyte reached ultralight hiking first, but it's no longer only there. I found no Graflyte backpack from an EDC-first brand yet. My search wasn't exhaustive, so treat that as "not found", not "doesn't exist".
+Graflyte first appeared in ultralight hiking packs. It's now also in climbing packs, duffels and organisers.
 
 ## Living with it {#living}
 
 ### Look and feel
 
-Slightly translucent, like crisp paper, thin but strong-feeling *(reviewer)* [^22]. One reviewer found it feels similar to ULTRA 100 [^23]. Another found V52 "concerningly" thin and accepted that it's meant to be *(reviewer)* [^24]. I found nothing on how much it crinkles.
+Slightly translucent, like crisp paper, thin but strong-feeling *(reviewer)* [^22]. One reviewer found it feels similar to ULTRA 100 [^23]. Another found V52 "concerningly" thin and accepted that it's meant to be *(reviewer)* [^24].
 
 ### Wear
 

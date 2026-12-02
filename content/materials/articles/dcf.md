@@ -114,4 +114,4 @@ Keep stitches at least 3 mm long so the needle holes don't perforate the laminat
 
 ## Buying it by the metre {#myog}
 
-Plain Composite Fabric and the Hybrids are easier to find than ULTRA. Extremtextil sells 0.55 to 1.6 (not 1.3) and Hybrid 3.2 and 3.8, at €41.90 to €61.90 a metre [^7][^32]. Dutchware has 0.55 to 1.6 and Hybrid 3.2 and 5.9 by the half yard [^35]. Ripstop by the Roll lists about half the grades, under the old names, and most were sold out when I checked [^38]. Woven Composite isn't expected at retail before 2027 [^7].
+Plain Composite Fabric and the Hybrids are easier to find than ULTRA. Extremtextil sells 0.55 to 1.6 (not 1.3) and Hybrid 3.2 and 3.8, at €41.90 to €61.90 a metre [^7][^32]. Dutchware has 0.55 to 1.6 and Hybrid 3.2 and 5.9 by the half yard [^35]. On 23 Oct 2026, Ripstop by the Roll listed about half the grades under the old names. Most were sold out [^38]. Woven Composite isn't expected at retail before 2027 [^7].

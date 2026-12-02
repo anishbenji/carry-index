@@ -13,7 +13,6 @@ import {
   CLASS_NAMES,
   cardKeys,
   classRanges,
-  countWords,
   fabricGrade,
   formatDate,
   formatLaptop,
@@ -22,7 +21,6 @@ import {
   groupReferences,
   referenceName,
   singleCurrency,
-  ultraBuildCount,
   usedBy,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
@@ -492,9 +490,6 @@ export const FAMILIES = [
 /** The drawings' shared scale: the tallest listed bag's sketch is this many pixels high. */
 const TALLEST_SKETCH_PX = 200;
 
-/** A sentence's closing full stop, added when the text has none. */
-const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
-
 /** The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. */
 function ClassRange(props: { label: string; range: readonly [number, number] | undefined; tail?: string }) {
   return (
@@ -539,7 +534,7 @@ export function ListingPage(props: {
       <header class="hero">
         {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
-        <p class="thin">EDC and travel packs in Challenge ULTRA and ALUULA Graflyte</p>
+        <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="lede empty">No backpacks are listed in this section yet.</p>
       </header>
     );
@@ -549,7 +544,6 @@ export function ListingPage(props: {
   const currency = singleCurrency(models);
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
-  const ultra = ultraBuildCount(models);
   const tallest = Math.max(...models.flatMap((m) => m.builds.map((b) => b.dimensionsMm?.height ?? 0)));
   const pxPerMm = tallest > 0 ? TALLEST_SKETCH_PX / tallest : 0;
   return (
@@ -557,61 +551,16 @@ export function ListingPage(props: {
       <header class="hero">
         {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
-        <p class="thin">EDC and travel packs in Challenge ULTRA and ALUULA Graflyte</p>
-        <div class="intro">
-          <p>
-            This is my running list of EDC and travel backpacks made in UHMWPE fabrics. Specs and prices come from each
-            maker's product page unless a card says otherwise, and each card says when they were checked. Pros and cons
-            come from reviews and owner reports, each linked to where it was said. Anything not checked is marked
-            unverified.
-          </p>
-          <Show when={section.intro.approach}>{(approach) => <p>{approach()}</p>}</Show>
-        </div>
-        <p class="lede">
-          {countWords(stats.models, true)} backpacks from {countWords(stats.makers)} brands,{" "}
-          <Show when={stats.capacity[0] !== stats.capacity[1]} fallback={<Litres l={stats.capacity[0]} />}>
-            <Litres l={stats.capacity[0]} /> to <Litres l={stats.capacity[1]} />
-          </Show>
-          .
-        </p>
+        <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="hero-facts">
-          <span class="chip">{stats.models} packs</span>
-          <span class="chip">{stats.builds} builds</span>
-          <span class="chip">{stats.makers} brands</span>
+          <span class="chip">
+            <Spread range={stats.capacity} unit="l" />
+          </span>
           <span class="chip">
             <Spread range={stats.weight} unit="g" />
           </span>
           <For each={section.priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
         </p>
-        <aside class="pscope" aria-labelledby="scopeH">
-          <h2 class="pscope-h" id="scopeH">
-            What’s on this page
-          </h2>
-          <p>
-            EDC and travel backpacks with a UHMWPE fabric shell. Which fabrics count is decided fabric by fabric, on
-            three tests:
-          </p>
-          <p class="pt">
-            The fibre does real work: UHMWPE is a main structural part of the fabric, going by the maker's own
-            description.
-          </p>
-          <p class="pt">The maker sells it as a UHMWPE fabric.</p>
-          <p class="pt">
-            Bags in it stand apart from the maker's nylon bags the way UHMWPE bags usually do: lighter, with the
-            technical look and feel.
-          </p>
-          <p>
-            A fabric is out if UHMWPE is only a ripstop grid or a minor reinforcement in an ordinary nylon or polyester
-            weave.
-          </p>
-        </aside>
-        <For each={section.leftOut}>
-          {(left) => (
-            <p class="left-out">
-              <b>Left out:</b> {sentence(left.name)} {sentence(left.reason)}
-            </p>
-          )}
-        </For>
         <nav class="jump" aria-label="Jump to a section or backpack">
           {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
           <ul class="jump-sections" role="list">
@@ -643,12 +592,9 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           Challenge ULTRA weaves UHMWPE, a fibre its makers rate at up to 15 times stronger than steel weight for
-          weight, with high-tenacity polyester, then laminates it to a cross-ply and a waterproof PET film.
-          {ultra > 0
-            ? ` ${countWords(ultra, true)} ULTRA ${ultra === 1 ? "build appears" : "builds appear"} here.`
-            : ""}{" "}
-          ALUULA Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these fabrics are
-          built, what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
+          weight, with high-tenacity polyester, then laminates it to a cross-ply and a waterproof PET film. ALUULA
+          Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these fabrics are built,
+          what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
           <a href={FABRICS_PATH}>fabric notes</a>.
         </p>
         <div class="fabric-grid">
@@ -798,7 +744,9 @@ function RefList(props: { title: string; items: readonly { name: string; title: 
           <For each={props.items}>
             {(item) => (
               <li>
-                <ExtLink href={item.url}>{referenceName(item)}</ExtLink>
+                <ExtLink href={item.url} cite>
+                  {referenceName(item)}
+                </ExtLink>
               </li>
             )}
           </For>

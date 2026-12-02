@@ -87,7 +87,7 @@ It fits the line-up. It just isn't official.
 | EPX240 Denim | 240d nylon/polyester twill | 336 | 37.7 / 36.0 (168 / 160) | 3,000 | [^10] |
 | EPX400HH | 400d polyester/nylon heather | 310 | 37.8 / 33.8 (168 / 150) | 15,000 | [^10] |
 
-Challenge's figures from its collection pages, which carry no date. Where a shop prints a different figure, it sits under Challenge's. For EPX200, Extremtextil also gives a lower tear figure, 26.7 / 24.8 lb [^9]. Challenge's page is the better bet for what's current, but I can't be sure from an undated page.
+On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength at 33.1 / 34.6 lb [^3]. Extremtextil listed 26.7 / 24.8 lb [^9].
 
 ### What the table says
 
@@ -105,7 +105,7 @@ I wouldn't lean on that tear gap. Challenge names ASTM D2261; Dimension-Polyant 
 
 ### Cleaning
 
-I couldn't find a care page from Challenge. Extremtextil says ECOPAK shouldn't be machine-washed or tumbled because that causes delamination; wipe it with mild soap or water and let it air dry *(retailer)* [^18].
+On 23 Oct 2026, Challenge's FAQ gave no care guidance for ECOPAK [^2]. Extremtextil says ECOPAK shouldn't be machine-washed or tumbled because that causes delamination; wipe it with mild soap or water and let it air dry *(retailer)* [^18].
 
 ### Creases
 
@@ -121,10 +121,10 @@ Challenge describes its RUV film as "97% UV resistant" and says it lasts five ti
 
 ### Delamination
 
-ECOPAK is a glued laminate, so the same risk applies as for X-Pac and ULTRA. I found no owner reports that are specifically about ECOPAK. The [how-to-read page](/fabrics#delamination) covers delamination for all laminates.
+ECOPAK is a glued laminate, so the same risk applies as for X-Pac and ULTRA. The [how-to-read page](/fabrics#delamination) covers delamination for all laminates.
 
 ## Buying it by the metre {#myog}
 
-Extremtextil carries the widest range. Prices per metre including VAT on 23 October 2026: EPX70 RS €31.90, EPX200 €33.40, EPX400 €37.40, EPX600 €37.90, EPLX200 €29.90, EPLX400 €33.40, EPLX840 €36.90, EPLX1680 €39.90 [^17]. In the US, Ripstop by the Roll lists EPX200 at $13.50 a half yard with most colours sold out, and Rockywoods lists EPLX400 ($26.99/yd) and EPLX840 ($30.74/yd), both sold out [^20][^21][^22]. Buying direct from Challenge means at least 10 yards per style and colour and 50 yards per order [^3].
+Extremtextil carries the widest range. Prices per metre including VAT on 23 Oct 2026: EPX70 RS €31.90, EPX200 €33.40, EPX400 €37.40, EPX600 €37.90, EPLX200 €29.90, EPLX400 €33.40, EPLX840 €36.90, EPLX1680 €39.90 [^17]. In the US, Ripstop by the Roll lists EPX200 at $13.50 a half yard with most colours sold out, and Rockywoods lists EPLX400 ($26.99/yd) and EPLX840 ($30.74/yd), both sold out [^20][^21][^22]. Buying direct from Challenge means at least 10 yards per style and colour and 50 yards per order [^3].
 
 One buyer on Ripstop by the Roll found EPX200 stiff but easy to sew on a home machine, and noted that it holds a crease *(owner report)*. The shop suggests Tera 80 or Mara 70 thread and an 80/12 to 90/14 needle *(retailer)* [^21].

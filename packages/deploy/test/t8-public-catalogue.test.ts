@@ -21,9 +21,8 @@ const module = { publicCatalogueSchema };
 const source = { name: "Example Reviews", title: "Example review", url: "https://reviews.example/a" };
 const claim = {
   text: "Light for its size.",
-  support: "one review",
   buildNote: "Also from the nylon build",
-  sources: [source],
+  sources: [{ ...source, version: "nylon version" }],
 };
 const build = {
   slug: "example-pack-30l",
@@ -68,7 +67,6 @@ const model = {
   brand: "Example Maker",
   buildClass: "ultralight",
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
-  sourcing: "Based on one review.",
   claims: { for: [claim], against: [claim], notes: [claim] },
   makerSays: [{ text: "Stands up on its own.", sources: [source] }],
   builds: [build],
@@ -79,8 +77,7 @@ const SAMPLE = {
     title: "Example section",
     updated: "2026-11-18",
     revision: "AN",
-    intro: { scope: "Example packs.", tests: ["A test."], disqualifier: "A grid alone.", approach: "Checked specs." },
-    leftOut: [{ name: "Example Absent Pack", reason: "No build released." }],
+    intro: { scope: "Example packs." },
     priceRanges: [{ currency: "USD", min: 215, max: 425 }],
   },
   models: [model],

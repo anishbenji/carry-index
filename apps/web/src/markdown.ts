@@ -22,7 +22,8 @@ export type Inline =
   | { kind: "code"; text: string }
   | { kind: "em"; content: Inline[] }
   | { kind: "strong"; content: Inline[] }
-  | { kind: "link"; href: string; content: Inline[] }
+  /** An outbound or same-site link; `cite` marks a quoted citation title parsed from a source list. */
+  | { kind: "link"; href: string; content: Inline[]; cite?: true }
   /** Source references; `base` is the page their numbered list is on, when not this one. */
   | { kind: "refs"; numbers: number[]; base?: string };
 

@@ -360,6 +360,7 @@ claims:
   status: approved
   source_notes:
   - source: the-perfect-bag-video-ct21-plus-vs-ct21-lite
+    version: null
     about: current CT21 Lite shown beside the Plus; fabric not named (he praises the waxed canvas version); he paid for both bags
   evidence:
     status: supported
@@ -388,6 +389,7 @@ claims:
   status: approved
   source_notes:
   - source: the-perfect-bag-video-ct21-plus-vs-ct21-lite
+    version: null
     about: current CT21 Lite shown beside the Plus; fabric not named (he praises the waxed canvas version); he paid for both bags
   evidence:
     status: supported

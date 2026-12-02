@@ -102,14 +102,24 @@ const publicBuild = bagSchema.extend({
     .max(20),
 });
 
-/** An approved for, against or good-to-know line: its text, its support in words, the builds note and its sources. */
+/**
+ * A claim's cited page, with the version of the bag it covered when that is not the listed build ("first EDX",
+ * "Cordura ballistic nylon version"); null when it covered the listed build or the data does not know which version it
+ * covered. The card shows it after that source only.
+ */
+const claimSource = sourceRef.extend({ version: label.nullable() });
+
+/**
+ * An approved for, against or good-to-know line: its text, the builds note and its sources. How many reviews agree is
+ * kept in data/ and never exported (site audit 0.16). The pipeline stops on a line with a build note whose source notes
+ * neither name a version nor mark it unknown, so a version is never dropped silently; that rule is not a refinement
+ * here, as the deploy gate refuses any callback check in a public schema (`schema-rewrite`).
+ */
 const claim = z.strictObject({
   text,
-  /** How many reviews agree, in words ("three reviews agree"). */
-  support: label,
   /** Which build the reviews covered, when not the listed one ("Also from a review of the X-Pac X50 build"). */
   buildNote: label.nullable(),
-  sources: z.array(sourceRef).min(1).max(20),
+  sources: z.array(claimSource).min(1).max(20),
 });
 
 const publicModel = z.strictObject({
@@ -129,8 +139,6 @@ const publicModel = z.strictObject({
       }),
     )
     .max(4),
-  /** The one plain line on what the card is based on. */
-  sourcing: text.nullable(),
   claims: z.strictObject({
     for: z.array(claim).max(30),
     against: z.array(claim).max(30),
@@ -148,14 +156,11 @@ const publicSection = z.strictObject({
   updated: isoDate,
   /** The revision letter(s). */
   revision: z.string().regex(/^[A-Z]{1,3}$/),
-  intro: z.strictObject({
-    scope: text,
-    tests: z.array(text).max(10),
-    disqualifier: text.nullable(),
-    approach: text.nullable(),
-  }),
-  /** Bags left out of the section, and why. */
-  leftOut: z.array(z.strictObject({ name: label, reason: text })).max(50),
+  /**
+   * The section's scope line. The selection rule, the approach note, the left-out bags and each model's sourcing line
+   * stay in `data/` and are not exported: no page reads them (site audit 0.16).
+   */
+  intro: z.strictObject({ scope: text }),
   /** The listed builds' list prices, lowest and highest, one range per currency. */
   priceRanges: z
     .array(
@@ -188,5 +193,6 @@ export type PublicModel = PublicCatalogue["models"][number];
 export type PublicBuild = PublicModel["builds"][number];
 export type PublicClaim = PublicModel["claims"]["for"][number];
 export type PublicSection = PublicCatalogue["section"];
-export type SourceRef = PublicClaim["sources"][number];
+export type SourceRef = PublicModel["makerSays"][number]["sources"][number];
+export type ClaimSourceRef = PublicClaim["sources"][number];
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];

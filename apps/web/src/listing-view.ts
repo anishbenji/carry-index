@@ -1,4 +1,4 @@
-import type { PublicBuild, PublicCatalogue, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
+import type { ClaimSourceRef, PublicBuild, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
 import { NNBSP } from "./format.ts";
 
@@ -18,36 +18,6 @@ export const CLASS_NAMES: Readonly<Record<BuildClass, string>> = {
   ultralight: "Ultralight",
   packable: "Packable",
 };
-
-const WORDS = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-  "ten",
-  "eleven",
-  "twelve",
-  "thirteen",
-  "fourteen",
-  "fifteen",
-  "sixteen",
-  "seventeen",
-  "eighteen",
-  "nineteen",
-  "twenty",
-];
-
-/** A count in words up to twenty ("seven"), in figures above it; `start` capitalises it to open a sentence. */
-export function countWords(n: number, start = false): string {
-  const word = Number.isInteger(n) && n >= 0 && n < WORDS.length ? (WORDS[n] as string) : String(n);
-  return start ? word.charAt(0).toUpperCase() + word.slice(1) : word;
-}
 
 /** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
 export function formatPrice(price: { amount: number; currency: string }): string {
@@ -148,9 +118,14 @@ export function fabricNotePath(style: string): string | undefined {
   return undefined;
 }
 
-/** The small line under a claim: how many reviews agree, and which build they covered when not this one. */
-export function supportLine(claim: Pick<PublicClaim, "support" | "buildNote">): string {
-  return [claim.support, claim.buildNote].filter((part) => part !== null && part !== "").join(" · ");
+/**
+ * The tag after one of a claim's sources when it covered another version of the bag (" – first EDX", an en dash
+ * the owner chose on 1 Dec 2026), else empty. It follows that source only, so no other source reads as covering
+ * another version (voice review, rule 2). The build note stays in the export; the card states the sources, never how
+ * many agree (site audit 0.16).
+ */
+export function sourceVersion(source: Pick<ClaimSourceRef, "version">): string {
+  return source.version === null ? "" : ` – ${source.version}`;
 }
 
 /** A cited source's link name, which makes sense out of context: "Pack Hacker on the Travel Pack 4 28L". */
@@ -234,13 +209,6 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
     }
   }
   return out;
-}
-
-/** How many listed builds have a Challenge ULTRA shell fabric (a family named "ULTRA …"). */
-export function ultraBuildCount(models: readonly PublicModel[]): number {
-  return models
-    .flatMap((model) => model.builds)
-    .filter((build) => build.shellFabrics.some((fabric) => /^ULTRA\b/.test(fabric.family))).length;
 }
 
 /**

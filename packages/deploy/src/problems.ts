@@ -25,6 +25,8 @@ export type Rule =
   | "headers-missing"
   | "headers-over-limit"
   | "headers-weak"
+  // check 2's copy check on the built pages: reader copy never narrates the research (site audit 0.16)
+  | "copy-voice"
   // check 1: the schema walk (section 5)
   | "surface-changed"
   | "never-public-name"

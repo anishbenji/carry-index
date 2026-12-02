@@ -613,6 +613,7 @@ claims:
   - source: pack-hacker-cicada
     about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
   - source: the-brooks-review-p-35024
+    version: X-Pac X50 version
     about: X-Pac X50 build, standard version (not Ultra); used since December 2025; affiliate links
   evidence:
     status: supported

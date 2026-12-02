@@ -66,6 +66,17 @@ The repository is public. Private records never enter it.
 - Budgets (ADR-0017), accessibility checks, security headers and the three privacy-wall checks are never
   relaxed to meet a date. Cut scope instead.
 
+## Reader copy
+
+**Reader copy states what is.** Pages, fabric notes, card lines and any data field that renders say what
+was selected and what is true. They never narrate the research or the selection: no exclusion lists or
+reasons, no selection checklists, no "I couldn't find / I found no / when I checked / my search wasn't
+exhaustive", no promises of future work, no counts of how many sources agree. Write the fact about the
+source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026") or cut it. The
+reasons and the gaps belong in data notes, plans and handoffs. First person is fine for the owner's own
+voice; quoted review and video titles stay as published. The deploy gate's `check`, which CI runs on every
+build, enforces the phrase list; only link text the renderer marks `data-cite` (a quoted citation title) is exempt.
+
 ## Changelog
 
 `CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every `deploy-public` run whose
