@@ -7,7 +7,8 @@
 #               with no token, it fetches every page from carryjournal.com, waits until each is this build's file,
 #               and fails if one is over its size budget (live size check).
 #   lighthouse  after a successful deploy, with no credential and no environment: Lighthouse on the live listing,
-#               bag page and fabric note, against the same budgets as ci.yml.
+#               bag page and fabric note, against the same budgets as ci.yml, counted only if those pages are this
+#               run's build just before and just after the runs.
 #   triggers    once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #               deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
 #               Worker is this build's version alone at 100% (S5-5), and uploads nothing.
@@ -184,9 +185,18 @@ jobs:
           no-cache: true
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Lighthouse on the live site (mobile, median of 3 runs)
+      # "Re-run failed jobs" re-runs this job alone, after a newer release may have gone live; the command fails unless
+      # each measured page is this run's built file, before and after the runs, so a pass is never this release's
+      # for pages it did not serve. Its own folder: only the downloads and the gate step name the run temp folder.
+      - name: Download the built pages the live result must match
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: public-site
+          path: lighthouse-artifact
+          digest-mismatch: error
+      - name: Lighthouse on the live site (mobile, representative of 3 runs)
         timeout-minutes: 10
-        run: bun run lighthouse --base-url https://carryjournal.com
+        run: bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site
         env:
           CHROME_PATH: /usr/bin/google-chrome
 

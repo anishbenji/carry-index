@@ -659,10 +659,11 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   unreachable, or with no size row. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
   Lighthouse CI, mobile profile, three runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra`,
-  each metric judged on its own median: Accessibility, Best Practices and SEO 100, Performance 95 or more, CLS 0, the
-  blocking-time and LCP minus TTFB budgets, and 2 or fewer requests before LCP on text-led pages, 3 or fewer on
-  image-led ones. With no argument it serves the sealed build on 127.0.0.1:8828 (run `bun run build` first); with
-  `--base-url https://<host>` it measures that origin. CI runs it on the sealed build, and `deploy-public.yml` on
+  every budget judged on each page's representative run (Lighthouse CI's pick): Accessibility, Best Practices and SEO
+  100, Performance 95 or more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
+  2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
+  sealed build on 127.0.0.1:8828 (run `bun run build` first); with `--base-url https://<host> --built <folder>` it
+  measures that origin, and fails unless the measured pages are that built folder's files before and after the runs. CI runs it on the sealed build, and `deploy-public.yml` on
   `carryjournal.com` after each successful deploy (docs/deploy.md, "Lighthouse", which also lists the three readings
   pending the owner).
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,

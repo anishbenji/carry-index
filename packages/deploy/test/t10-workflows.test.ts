@@ -2122,7 +2122,7 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
 
 describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
   const LOCAL = "bun run lighthouse";
-  const LIVE = "bun run lighthouse --base-url https://carryjournal.com";
+  const LIVE = "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
   test("ci.yml's script contract job runs it once, on the sealed build, right after the end-to-end tests", () => {
@@ -2154,12 +2154,13 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(lighthouse.env).toBeUndefined();
     expect(paths(lighthouse, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
     const steps = lighthouse.steps ?? [];
-    // Set up, install, measure: nothing downloaded, nothing built, no gate command.
+    // Set up, install, download the build to compare with, measure: nothing built, no gate command.
     expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
       "oven-sh/setup-bun",
       "bun install --frozen-lockfile --ignore-scripts",
+      "actions/download-artifact",
       LIVE,
     ]);
     expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
@@ -2168,6 +2169,28 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(step.shell).toBeUndefined();
     expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
     expect(step["timeout-minutes"]).toBe(10);
+  });
+
+  test("a live result counts only for this run's build: a re-run of the job after a newer release fails", () => {
+    // GitHub's "Re-run failed jobs" re-runs this job without the deploy job, when a newer release may be live. The
+    // command fails unless each measured page is this run's built file, just before and just after the runs
+    // (packages/checks/test/lighthouse.test.ts holds that), so the job must hand it this run's own artifact: downloaded
+    // with a digest check, to a folder of its own (only the downloads and the gate step name the run temp folder).
+    const steps = job("deploy-public.yml", "lighthouse").steps ?? [];
+    const downloads = steps.filter((step) => step.uses?.startsWith("actions/download-artifact@"));
+    expect(downloads).toHaveLength(1);
+    const download = downloads[0] as Step;
+    expect(download.uses).toMatch(/^actions\/download-artifact@[0-9a-f]{40}$/);
+    expect(download.with).toStrictEqual({
+      name: "public-site",
+      path: "lighthouse-artifact",
+      "digest-mismatch": "error",
+    });
+    expect(download.if).toBeUndefined();
+    const measure = steps.findIndex((step) => runsLighthouse(step));
+    expect(steps.indexOf(download)).toBe(measure - 1);
+    expect(steps[measure]?.run?.trim().endsWith(" --built lighthouse-artifact/public-site")).toBe(true);
+    expect(paths(job("deploy-public.yml", "lighthouse"), /runner\.temp|RUNNER_TEMP/)).toEqual([]);
   });
 
   test("the deploy job no longer runs it, and still ends with the live size check", () => {

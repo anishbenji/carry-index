@@ -34,10 +34,14 @@ them, the gate runs with them as written here.
    TTFB is an estimate from the profile's 150 ms round trip, not a measurement, so the simulated LCP and TTFB are
    printed only. The figure depends on the machine that runs the check: CI's runners and the owner's laptop can
    differ.
-3. **Each metric is judged on its own median over the three runs.** The architecture doc says "on the median run",
-   which in Lighthouse CI is the one run picked as representative. The gate takes each score and metric's own
-   median, so the values judged on one page can come from different runs. One slow run of three no longer decides a
-   metric, and no run is chosen by its Performance score.
+3. **The median run is Lighthouse CI's representative run.** The architecture doc says "on the median run" without
+   saying how that run is chosen. The gate picks it as Lighthouse CI 0.16 picks its representative run
+   (`computeRepresentativeRuns` in `@lhci/utils`): of each page's three runs, the one nearest the median first
+   contentful paint and the median time to interactive (by the sum of the squared distances; the earliest run on a
+   tie). Every budget on that page, the server response included, is judged on that one run, so a page cannot pass
+   on budgets that each pass in a different run; the other runs' values are printed beside it. On an image-led page,
+   every run, not only the representative one, must still show an image as the largest paint, requested before it
+   (reading 1).
 
 ## Consequences
 
@@ -45,3 +49,6 @@ them, the gate runs with them as written here.
 - If the owner rules otherwise on any point, the gate changes to match in its own pull request; no budget number moves
   either way.
 - The readings are labelled as the gate's in `packages/checks/src/lighthouse.ts` and `docs/deploy.md` until then.
+- Not a reading: the architecture doc's lab server-response budget ("Server response under 100 ms in Lighthouse",
+  kept by ADR-0017) is asserted as written, on Lighthouse's `server-response-time` audit, apart from LCP minus TTFB,
+  which leaves that time out.

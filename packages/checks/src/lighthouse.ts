@@ -1,10 +1,17 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { RawFetch } from "./live-size.ts";
+
 /**
- * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each metric's median
- * value over three runs, and how a Lighthouse result (LHR) is read. The runner is `cli/lighthouse.ts`.
+ * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each page's
+ * representative run of three (the median run, as Lighthouse CI picks it), and how a Lighthouse result (LHR) is read.
+ * The runner is `cli/lighthouse.ts`.
  *
  * Budgets, as ADR-0017 (amended by ADR-0050 and read by ADR-0051) and the architecture doc's quality-gate row state
  * them:
  * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
+ * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017).
  * - CLS 0 in the lab on every template.
  * - Total blocking time at 4x CPU: 0 ms on content pages, under 50 ms on the listing.
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
@@ -14,9 +21,9 @@
  *   30 Nov 2026).
  *
  * Three readings are this gate's own, not owner rulings: which requests count as "before LCP" (those the largest
- * paint needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and each metric judged on its own
- * median over the three runs. They are proposed to the owner in docs/adr/amendments/0017-lighthouse-readings.md
- * (Proposed, pending owner acceptance).
+ * paint needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's
+ * "median run" as Lighthouse CI's representative run (`representativeRun`). They are proposed to the owner in
+ * docs/adr/amendments/0017-lighthouse-readings.md (Proposed, pending owner acceptance).
  */
 
 /** A page the gate measures: its path on the site, and whether its largest paint is text or an image. */
@@ -34,7 +41,7 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
 ];
 
-/** Runs per page; each check is judged on the median of its runs (architecture doc, "Quality gates"). */
+/** Runs per page; each check is judged on the representative run (architecture doc, "Quality gates"). */
 export const LIGHTHOUSE_RUNS = 3;
 
 /** A request as the gate reports it. */
@@ -53,6 +60,11 @@ export interface RunMetrics {
   tbt: number;
   /** LCP minus TTFB: the LCP breakdown's subparts after the first byte (load delay, load time, render delay). */
   lcpAfterTtfb: number;
+  /** The `server-response-time` audit: the observed wait for the document's first byte, in ms. */
+  serverResponse: number;
+  /** First contentful paint and time to interactive, which pick the representative run. */
+  fcp: number;
+  tti: number;
   /** The simulated LCP and TTFB (slow 4G, 4x CPU), printed for reference; no budget reads them. */
   simulatedLcp: number;
   simulatedTtfb: number;
@@ -112,6 +124,30 @@ function items(audits: Json, id: string): unknown[] {
 }
 
 /**
+ * Refuses an LCP breakdown that is not whole, rather than scoring the subparts it has: Lighthouse 13 always writes
+ * the first byte and the render delay once, and the load delay and load time together, when the LCP element loaded
+ * a resource (always so for an image).
+ */
+function checkSubparts(names: readonly string[], image: boolean): void {
+  const count = (name: string): number => names.filter((found) => found === name).length;
+  const problem = (why: string): Error => new Error(`lighthouse result: lcp-breakdown-insight ${why}`);
+  const unknown = names.find(
+    (name) => !["timeToFirstByte", "resourceLoadDelay", "resourceLoadDuration", "elementRenderDelay"].includes(name),
+  );
+  if (unknown !== undefined) throw problem(`has a subpart it does not write: ${unknown}`);
+  for (const name of ["timeToFirstByte", "elementRenderDelay"]) {
+    if (count(name) !== 1) throw problem(`has ${count(name)} ${name} subparts, not 1`);
+  }
+  const loads = [count("resourceLoadDelay"), count("resourceLoadDuration")];
+  const expected = image ? [1] : [0, 1];
+  if (loads[0] !== loads[1] || !expected.includes(loads[0] as number)) {
+    throw problem(
+      `has ${loads[0]} resourceLoadDelay and ${loads[1]} resourceLoadDuration subparts${image ? " for an image, not 1 each" : ", not 1 each or none"}`,
+    );
+  }
+}
+
+/**
  * Reads the measures the gate asserts from one LHR. Throws on a missing or malformed field rather than passing a
  * run it could not read.
  *
@@ -131,10 +167,18 @@ export function readRun(lhr: unknown): RunMetrics {
     throw new Error(`lighthouse result: runtime error ${String(error.code)}: ${String(error.message)}`);
   }
   const page = string(root.requestedUrl, "requestedUrl");
+  const pageHref = URL.parse(page)?.href ?? page;
   const categories = object(root.categories, "categories");
   const audits = object(root.audits, "audits");
   const metrics = object(items(audits, "metrics")[0], "audits.metrics.details.items[0]");
-  const observedLcp = number(metrics.observedLargestContentfulPaint, "metrics observedLargestContentfulPaint");
+  // A redirect leaves a Document row for the requested URL, but Lighthouse scores where it ended.
+  for (const key of ["mainDocumentUrl", "finalDisplayedUrl"]) {
+    const ended = string(root[key], key);
+    if ((URL.parse(ended)?.href ?? ended) !== pageHref) {
+      throw new Error(`lighthouse result: ${key} ${ended} is not the requested ${page}`);
+    }
+  }
+  const observedLcpTs = number(metrics.observedLargestContentfulPaintTs, "metrics observedLargestContentfulPaintTs");
 
   const breakdown = items(audits, "lcp-breakdown-insight").map((item, i) =>
     object(item, `lcp-breakdown-insight item ${i}`),
@@ -145,27 +189,35 @@ export function readRun(lhr: unknown): RunMetrics {
     const subpart = object(item, `lcp-breakdown-insight subpart ${i}`);
     return { name: string(subpart.subpart, "subpart name"), ms: number(subpart.duration, "subpart duration") };
   });
-  if (!subparts.some((subpart) => subpart.name === "timeToFirstByte")) {
-    throw new Error("lighthouse result: lcp-breakdown-insight has no timeToFirstByte subpart");
-  }
   const node = breakdown.find((item) => item.type === "node");
   const src = typeof node?.snippet === "string" ? /^<img\b[^>]*\ssrc="([^"]+)"/.exec(node.snippet)?.[1] : undefined;
   const lcpImage = src === undefined ? undefined : new URL(src.replaceAll("&amp;", "&"), page).href;
+  checkSubparts(
+    subparts.map((subpart) => subpart.name),
+    lcpImage !== undefined,
+  );
 
+  const requestTable = object(audit(audits, "network-requests").details, "audits.network-requests.details");
+  // `networkRequestTime` counts from the earliest renderer request, and observed LCP from navigation start; both
+  // timestamps share the trace's clock (microseconds), so the comparison is made there.
+  const networkStartTs = number(
+    object(requestTable.debugData, "network-requests debugData").networkStartTimeTs,
+    "network-requests debugData networkStartTimeTs",
+  );
   const requests = items(audits, "network-requests").map((item, i) => {
     const request = object(item, `network-requests item ${i}`);
     return {
       url: string(request.url, `network-requests item ${i} url`),
       resourceType: string(request.resourceType, `network-requests item ${i} resourceType`),
-      start: number(request.networkRequestTime, `network-requests item ${i} networkRequestTime`),
+      start:
+        networkStartTs + number(request.networkRequestTime, `network-requests item ${i} networkRequestTime`) * 1000,
     };
   });
   // The page itself must be among the requests: a table without it was not this page's load.
-  const pageHref = URL.parse(page)?.href ?? page;
   if (!requests.some((request) => request.resourceType === "Document" && URL.parse(request.url)?.href === pageHref)) {
     throw new Error(`lighthouse result: network-requests has no Document request for ${page}`);
   }
-  const started = requests.filter((request) => request.start < observedLcp).sort((a, b) => a.start - b.start);
+  const started = requests.filter((request) => request.start < observedLcpTs).sort((a, b) => a.start - b.start);
   const blocking = new Set(
     items(audits, "render-blocking-insight").map((item, i) =>
       string(object(item, `render-blocking-insight item ${i}`).url, `render-blocking-insight item ${i} url`),
@@ -190,6 +242,9 @@ export function readRun(lhr: unknown): RunMetrics {
     cls: number(audit(audits, "cumulative-layout-shift").numericValue, "cumulative-layout-shift"),
     tbt: number(audit(audits, "total-blocking-time").numericValue, "total-blocking-time"),
     lcpAfterTtfb: subparts.filter((s) => s.name !== "timeToFirstByte").reduce((sum, s) => sum + s.ms, 0),
+    serverResponse: number(audit(audits, "server-response-time").numericValue, "server-response-time"),
+    fcp: number(audit(audits, "first-contentful-paint").numericValue, "first-contentful-paint"),
+    tti: number(audit(audits, "interactive").numericValue, "interactive"),
     simulatedLcp: number(metrics.largestContentfulPaint, "metrics largestContentfulPaint"),
     simulatedTtfb: number(metrics.timeToFirstByte, "metrics timeToFirstByte"),
     neededBeforeLcp: needed.map(strip),
@@ -259,6 +314,14 @@ export function checksFor(page: LighthousePage): Check[] {
       pass: (value) => value < lcpLimit,
       format: asMs,
     },
+    // Apart from LCP minus TTFB, which leaves this time out, and from the Performance score, which gives it no weight.
+    {
+      metric: "server response",
+      budget: "under 100 ms",
+      value: (run) => run.serverResponse,
+      pass: (value) => value < 100,
+      format: asMs,
+    },
     {
       metric: "requests LCP needs",
       budget: `${requestLimit} or fewer`,
@@ -287,7 +350,24 @@ export function median(values: readonly number[]): number {
 }
 
 /**
- * The result for one page: each check judged on the median of its runs, a line per check with every run's value,
+ * The index of the representative run, picked as Lighthouse CI 0.16 picks it (`computeRepresentativeRuns` in
+ * `@lhci/utils`): the run nearest the median first contentful paint and the median time to interactive, by the sum
+ * of the squared distances, and the earliest run of those equally near. Every check is judged on that one run, so a
+ * page cannot pass on budgets that each pass in a different run.
+ */
+export function representativeRun(runs: readonly RunMetrics[]): number {
+  const fcp = median(runs.map((run) => run.fcp));
+  const tti = median(runs.map((run) => run.tti));
+  const distance = (run: RunMetrics): number => (fcp - run.fcp) ** 2 + (tti - run.tti) ** 2;
+  let best = 0;
+  runs.forEach((run, i) => {
+    if (distance(run) < distance(runs[best] as RunMetrics)) best = i;
+  });
+  return best;
+}
+
+/**
+ * The result for one page: each check judged on its representative run, a line per check with every run's value,
  * and the failures, each naming the page and the metric.
  */
 export function evaluatePage(
@@ -298,11 +378,15 @@ export function evaluatePage(
     const failure = `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`;
     return { ok: false, lines: [failure], failures: [failure] };
   }
-  const lines = [`lighthouse: ${page.name} (${page.path}), ${page.lead}-led, median of ${runs.length} runs`];
+  const representative = representativeRun(runs);
+  const judged = `representative run ${representative + 1}`;
+  const lines = [
+    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, judged on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
+  ];
   const failures: string[] = [];
   for (const check of checksFor(page)) {
     const values = runs.map(check.value);
-    const value = median(values);
+    const value = values[representative] as number;
     const runsText = values.map(check.format).join(", ");
     const ok = check.pass(value);
     lines.push(
@@ -310,7 +394,7 @@ export function evaluatePage(
     );
     if (!ok) {
       failures.push(
-        `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: median ${check.format(value)}, budget ${check.budget} (runs ${runsText})`,
+        `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText})`,
       );
     }
   }
@@ -342,19 +426,34 @@ export function evaluatePage(
   return { ok: failures.length === 0, lines, failures };
 }
 
-/** The command's arguments read: the live origin to measure, or `undefined` for the sealed build served locally. */
-export type BaseUrlArgs = { ok: true; live: string | undefined } | { ok: false; error: string };
+/**
+ * The command's arguments read: `live` undefined for the sealed build served locally, or the live origin to measure
+ * with `built`, the folder of the build that origin must be serving.
+ */
+export type BaseUrlArgs =
+  | { ok: true; live: undefined }
+  | { ok: true; live: string; built: string }
+  | { ok: false; error: string };
 
 /**
  * Reads `bun run lighthouse`'s arguments: none (the sealed build, served locally), or exactly
- * `--base-url https://<host>`. The URL must be an https origin with no path, query, fragment or credentials; the
- * command prints the error and exits with 2 otherwise, before it serves or measures anything.
+ * `--base-url https://<host> --built <built site folder>`. A live result is only ever attributed to a build the live
+ * pages are checked against (`liveBuildProblems`), so the folder is required. The URL must be an https origin with no
+ * path, query, fragment or credentials; the command prints the error and exits with 2 otherwise, before it serves or
+ * measures anything.
  */
 export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
   if (args.length === 0) return { ok: true, live: undefined };
-  const [flag, value, ...rest] = args;
-  if (flag !== "--base-url" || value === undefined || rest.length > 0) {
-    return { ok: false, error: "usage: lighthouse.ts [--base-url https://<host>]" };
+  const [flag, value, builtFlag, built, ...rest] = args;
+  if (
+    flag !== "--base-url" ||
+    value === undefined ||
+    builtFlag !== "--built" ||
+    built === undefined ||
+    built === "" ||
+    rest.length > 0
+  ) {
+    return { ok: false, error: "usage: lighthouse.ts [--base-url https://<host> --built <built site folder>]" };
   }
   const url = URL.parse(value);
   if (
@@ -371,5 +470,41 @@ export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
       error: `lighthouse: --base-url must be an https origin with no path, got ${JSON.stringify(value)}`,
     };
   }
-  return { ok: true, live: url.origin };
+  return { ok: true, live: url.origin, built };
+}
+
+/**
+ * Checks that `origin` serves this build: each measured page, fetched once (asking for Brotli) and decoded, must
+ * answer 200 with the body of its file in the built site at `siteDir` (`/fabrics/ultra` is `fabrics/ultra.html`,
+ * `html_handling: drop-trailing-slash`). Run before and after the measurement, so a result is never attributed to a
+ * build the live site was not serving, as when a re-run of an older workflow run measures a newer release. Returns
+ * one line per page that fails; none when every page is this build's.
+ */
+export async function liveBuildProblems(siteDir: string, origin: string, fetch: RawFetch): Promise<string[]> {
+  const problems: string[] = [];
+  for (const page of LIGHTHOUSE_PAGES) {
+    const url = `${origin}${page.path}`;
+    const file = `${page.path.slice(1)}.html`;
+    let built: string;
+    try {
+      built = createHash("sha256")
+        .update(readFileSync(join(siteDir, file)))
+        .digest("hex");
+    } catch (error) {
+      problems.push(
+        `lighthouse: the built site has no ${file} to compare ${page.path} with (${error instanceof Error ? error.message : String(error)})`,
+      );
+      continue;
+    }
+    try {
+      const reply = await fetch(url, "br");
+      if (reply.status !== 200) problems.push(`lighthouse: ${url} answered HTTP ${reply.status}, not 200`);
+      else if (reply.sha256 !== built) problems.push(`lighthouse: ${url} is not the built file ${file}`);
+    } catch (error) {
+      problems.push(
+        `lighthouse: ${url} could not be fetched: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+  return problems;
 }

@@ -4,25 +4,40 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import type { RunMetrics } from "../lighthouse.ts";
-import { baseUrlFromArgs, evaluatePage, LIGHTHOUSE_PAGES, LIGHTHOUSE_RUNS, readRun } from "../lighthouse.ts";
+import {
+  baseUrlFromArgs,
+  evaluatePage,
+  LIGHTHOUSE_PAGES,
+  LIGHTHOUSE_RUNS,
+  liveBuildProblems,
+  readRun,
+} from "../lighthouse.ts";
+import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
+import type { GroupProcess } from "../process-group.ts";
+import { spawnGroup } from "../process-group.ts";
 import { REPO_ROOT } from "./root.ts";
 
 /**
  * `bun run lighthouse`: Lighthouse CI (mobile profile: phone screen, simulated slow 4G and 4x CPU slowdown), three
- * runs of each page in `LIGHTHOUSE_PAGES`, each metric judged on its median over the three runs (`../lighthouse.ts`
+ * runs of each page in `LIGHTHOUSE_PAGES`, every check judged on each page's representative run (`../lighthouse.ts`
  * has the budgets).
  *
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
  *   something else holds it, and fails as soon as the server exits.
- * - `--base-url https://<host>`: measures the live site at that origin instead (the deploy workflow, after a deploy).
- *   Any other argument exits with 2 before anything starts (`baseUrlFromArgs`).
+ * - `--base-url https://<host> --built <folder>`: measures the live site at that origin instead (the deploy workflow,
+ *   after a deploy). Just before and just after the runs, each measured page must be that built folder's file
+ *   (`liveBuildProblems`), or the command fails: the result belongs to that build only. Any other argument exits with
+ *   2 before anything starts (`baseUrlFromArgs`).
  *
  * Chromium is `CHROME_PATH` when set and not blank, else Playwright's. The reports go to a temp folder, removed when
- * every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM stops Lighthouse CI and the local
- * server before the command exits.
+ * every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM interrupts Lighthouse CI's whole
+ * process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills what is left of the group after
+ * `COLLECT_GRACE_MS`, and stops the local server before the command exits.
  */
 const LOCAL_PORT = 8828;
+/** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
+const COLLECT_GRACE_MS = 10_000;
 
 /** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
 function portIsFree(port: number): Promise<boolean> {
@@ -60,14 +75,23 @@ void server?.exited.then((code) => {
 });
 const serverGone = server?.exited ?? new Promise<number>(() => {});
 
-let collect: ReturnType<typeof Bun.spawn> | undefined;
+let collect: GroupProcess | undefined;
 let interrupted: NodeJS.Signals | undefined;
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     interrupted = signal;
-    collect?.kill();
+    collect?.interrupt();
     server?.kill();
   });
+}
+
+/** Fails unless the live site serves the build named with `--built`; `when` says which side of the runs this is. */
+async function requireLiveBuild(when: string): Promise<void> {
+  if (!parsed.ok || parsed.live === undefined) return;
+  const problems = await liveBuildProblems(parsed.built, parsed.live, rawFetch(LIVE_REQUEST_TIMEOUT_MS));
+  if (problems.length === 0) return;
+  for (const problem of problems) console.error(problem);
+  throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
 }
 
 /** Waits up to `seconds` for `url` to answer 200; throws as soon as the local server exits. */
@@ -94,14 +118,15 @@ try {
     throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
+  await requireLiveBuild("before the runs");
   // GitHub's Ubuntu 24.04 runners stop Chromium's sandbox from starting (AppArmor limits user namespaces); the
   // pages are this site's own.
   const flags = process.platform === "linux" ? ["--settings.chromeFlags=--no-sandbox"] : [];
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
-  collect = Bun.spawn(
+  collect = spawnGroup(
+    join(REPO_ROOT, "node_modules", ".bin", "lhci"),
     [
-      join(REPO_ROOT, "node_modules", ".bin", "lhci"),
       "collect",
       `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
       ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
@@ -116,6 +141,7 @@ try {
   const collected = await collect.exited;
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   if (collected !== 0) throw new Error(`lhci collect exited with ${collected}`);
+  await requireLiveBuild("after the runs");
   // A server that died during the runs leaves reports of error pages; refuse them.
   if (server !== undefined && (server.exitCode !== null || server.signalCode !== null)) {
     throw new Error(`the local server exited (${server.exitCode ?? server.signalCode}) during the runs`);
@@ -126,13 +152,13 @@ try {
   for (const name of readdirSync(results).filter((file) => /^lhr-.*\.json$/.test(file))) {
     const lhr: unknown = JSON.parse(readFileSync(join(results, name), "utf8"));
     const requested = (lhr as { requestedUrl?: unknown }).requestedUrl;
-    const path = typeof requested === "string" ? URL.parse(requested)?.pathname : undefined;
-    if (path === undefined) throw new Error(`${name} has no requested URL`);
-    runs.set(path, [...(runs.get(path) ?? []), readRun(lhr)]);
+    const href = typeof requested === "string" ? URL.parse(requested)?.href : undefined;
+    if (href === undefined) throw new Error(`${name} has no requested URL`);
+    runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
   }
   const failures: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
-    const result = evaluatePage(page, runs.get(page.path) ?? []);
+    const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? []);
     for (const line of result.lines) console.log(line);
     failures.push(...result.failures);
   }
@@ -144,6 +170,12 @@ try {
 } catch (error) {
   console.error(`lighthouse: ${error instanceof Error ? error.message : String(error)}`);
 } finally {
+  // Lighthouse CI exits at once on SIGINT; its Lighthouse processes take a moment to close their Chromium first.
+  if (collect !== undefined && interrupted !== undefined && !(await collect.settle(COLLECT_GRACE_MS))) {
+    console.error(
+      `lighthouse: Lighthouse CI's processes were still running ${COLLECT_GRACE_MS / 1000} s after ${interrupted}; killed`,
+    );
+  }
   if (server !== undefined) {
     server.kill();
     await server.exited;

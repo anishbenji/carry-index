@@ -100,7 +100,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Proposal | Status |
 |---|---|---|
 | [Amends 0051](amendments/0051-controls-import.md) | The boot snippet loads the controls module with `import()`, so the CSP can enforce `trusted-types 'none'`; timing and request counts unchanged | Proposed (2026-12-02, pending owner acceptance with #49) |
-| [Amends 0017](amendments/0017-lighthouse-readings.md) | How the Lighthouse gate reads three budgets: requests before LCP as those the largest paint needs, LCP minus TTFB unthrottled, each metric's median over three runs; no number changes | Proposed (2026-12-02, pending owner acceptance with #52) |
+| [Amends 0017](amendments/0017-lighthouse-readings.md) | How the Lighthouse gate reads three budgets: requests before LCP as those the largest paint needs, LCP minus TTFB unthrottled, the median run as Lighthouse CI's representative run; no number changes | Proposed (2026-12-02, pending owner acceptance with #52) |
 
 ## Recorded from the owner's earlier decisions
 

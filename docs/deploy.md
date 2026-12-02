@@ -138,9 +138,14 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    succeeded: the gate confirmed the build live and the live size check passed. It has no environment and no
    credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
    commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
-   `--frozen-lockfile --ignore-scripts`, and runs `bun run lighthouse --base-url https://carryjournal.com` in the
+   `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
+   (with a digest check), and runs
+   `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
-   as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). A failure prints a line
+   as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). Just before and just after
+   the runs, each of those three live pages must answer 200 with its built file from that artifact, or the step
+   fails without a verdict: GitHub's "Re-run failed jobs" re-runs this job without `deploy`, and by then a newer
+   release may be live, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
    stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15. It is skipped
    when `deploy` fails or is skipped (an apply_triggers run, a branch other than `main`).
@@ -190,12 +195,15 @@ keeps the repository token in the working copy. To update an action, change the 
 runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile: a phone screen, simulated slow 4G
 (150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures three pages three times each, the listing
 (`/uhmwpe-backpacks`, text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note
-(`/fabrics/ultra`, text-led), and judges each measure on its own median over the three runs (gate reading 3, below):
+(`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
+Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
+reading 3, below). The other runs' values are printed beside it.
 
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
+| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed) | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017 |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
 | Total blocking time | 0 ms on content pages, under 50 ms on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing" |
 | LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below) |
@@ -212,23 +220,32 @@ trip, not a measurement, so the simulated LCP and TTFB are printed for reference
 Three of these readings are the gate's own, not owner rulings, and are proposed to the owner in
 [the Lighthouse readings amendment](adr/amendments/0017-lighthouse-readings.md) (Proposed, pending owner
 acceptance): (1) requests before LCP are counted as the requests the largest paint needs, (2) LCP minus TTFB is the
-unthrottled observed breakdown, and (3) each metric is judged on its own median over the three runs, where the
-architecture doc says "on the median run". The gate runs with them as written until the owner rules.
+unthrottled observed breakdown, and (3) the architecture doc's "median run" is Lighthouse CI's representative run.
+The gate runs with them as written until the owner rules.
 
 Lighthouse has no audit for the requests a largest paint needs, so the check builds the list from three it has:
 the document, every render-blocking request (`render-blocking-insight`), every font requested before the observed
 LCP, and, when the LCP element is an image, that image (named by the breakdown's element). Requests that merely
 start before LCP (the favicon, the deferred controls script, other images) are not needed by it; the check prints
-them for each run without a budget. A result the check cannot read fails it rather than passing: an audit it reads
-that reported an error or has no details, a request table with no `Document` row for the page measured, or a
-missing field.
+them for each run without a budget. A request counts as started before LCP when it started before the observed largest
+paint on the trace's own clock (`networkStartTimeTs` plus the request's start, against
+`observedLargestContentfulPaintTs`). A result the check cannot read fails it rather than passing: an audit it reads
+that reported an error or has no details (`server-response-time` among them), a run that ended on another page than
+the one requested (`mainDocumentUrl` or `finalDisplayedUrl` differs, as after a redirect), a request table with no
+`Document` row for the page measured, an LCP breakdown that is not whole (no first byte or render delay, either twice,
+a load delay without its load time, or neither for an image), or a missing field.
 
 With no argument the check serves the build sealed by the deploy gate on 127.0.0.1:8828 (`e2e/serve.ts`, so run
 `bun run build` first) with Playwright's Chromium, as the `script contract` job does after the end-to-end tests
 (that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
-exits. With `--base-url https://<host>` it measures that live origin; any other argument exits with 2 before
-anything starts. `CHROME_PATH`, when set and not blank, names the browser. Reports go to a temp folder that is removed when
-every check passes; when one fails, its path is printed. Run it under the heavy-job lock on this machine.
+exits. With `--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured
+page is that built folder's file just before and just after the runs (to run it from a machine, build the commit
+that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
+with 2 before anything starts. `CHROME_PATH`, when set and not blank, names the browser. Reports go to a temp folder that is removed when
+every check passes; when one fails, its path is printed. Lighthouse CI runs in a process group of its own: Ctrl-C or
+SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which
+runs in a group of its own), and kills whatever of the group still runs 10 seconds later. Run it under the heavy-job lock
+on this machine.
 
 ## Dependency updates
 

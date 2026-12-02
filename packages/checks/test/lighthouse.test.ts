@@ -1,13 +1,28 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import type { LighthousePage } from "../src/lighthouse.ts";
-import { baseUrlFromArgs, evaluatePage, LIGHTHOUSE_PAGES, median, readRun } from "../src/lighthouse.ts";
+import {
+  baseUrlFromArgs,
+  evaluatePage,
+  LIGHTHOUSE_PAGES,
+  liveBuildProblems,
+  median,
+  readRun,
+  representativeRun,
+} from "../src/lighthouse.ts";
+import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
 const SCRIPT = `${ORIGIN}/assets/controls-abc123.js`;
 const SKETCH = `${ORIGIN}/drawings/sample/sketch/sample-sketch-side.svg`;
+/** The earliest renderer request, in trace microseconds: `network-requests`' clock origin. */
+const NETWORK_START_TS = 5_000_000_000;
 
 function page(name: string): LighthousePage {
   const found = LIGHTHOUSE_PAGES.find((p) => p.name === name);
@@ -18,15 +33,40 @@ function page(name: string): LighthousePage {
 interface Synthetic {
   performance?: number;
   accessibility?: number;
+  seo?: number;
   cls?: number;
   tbt?: number;
-  /** The LCP breakdown's subparts after the first byte, in ms. */
+  fcp?: number;
+  tti?: number;
+  /** The `server-response-time` audit's value, in ms. */
+  serverResponse?: number;
+  /** The LCP breakdown's subparts after the first byte, in ms: one is render delay; three are load delay, load time, render delay. */
   afterTtfb?: number[];
+  /** The whole breakdown table, replacing the one `afterTtfb` builds. */
+  subparts?: { subpart: string; duration: number }[];
+  /** Observed LCP, in ms after the earliest renderer request (the requests' clock). */
   observedLcp?: number;
+  /** How long after navigation start the earliest renderer request went out, in ms. */
+  firstRequestAfterNavigation?: number;
   requests?: { url: string; resourceType: string; networkRequestTime: number }[];
   renderBlocking?: string[];
   /** The LCP element's snippet; a paragraph unless set. */
   snippet?: string;
+  mainDocumentUrl?: string;
+  finalDisplayedUrl?: string;
+}
+
+function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
+  if (s.subparts !== undefined) return s.subparts;
+  const image = /^<img\b/.test(s.snippet ?? "");
+  const after = s.afterTtfb ?? (image ? [10, 10, 20] : [40]);
+  const names =
+    after.length === 3 ? ["resourceLoadDelay", "resourceLoadDuration", "elementRenderDelay"] : ["elementRenderDelay"];
+  if (after.length !== names.length) throw new Error("afterTtfb holds one or three subparts");
+  return [
+    { subpart: "timeToFirstByte", duration: 9 },
+    ...after.map((duration, i) => ({ subpart: names[i] as string, duration })),
+  ];
 }
 
 /** A synthetic LHR holding only the fields `readRun` reads, shaped as Lighthouse 13 writes them. */
@@ -37,26 +77,39 @@ function lhr(path: string, s: Synthetic = {}): unknown {
     { url: SCRIPT, resourceType: "Script", networkRequestTime: 14 },
     { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 300 },
   ];
-  const afterTtfb = s.afterTtfb ?? [40];
+  const observedLcp = s.observedLcp ?? 60;
+  const navigationOffset = s.firstRequestAfterNavigation ?? 0;
   return {
     requestedUrl: `${ORIGIN}${path}`,
+    mainDocumentUrl: s.mainDocumentUrl ?? `${ORIGIN}${path}`,
+    finalDisplayedUrl: s.finalDisplayedUrl ?? `${ORIGIN}${path}`,
     categories: {
       performance: { score: s.performance ?? 1 },
       accessibility: { score: s.accessibility ?? 1 },
       "best-practices": { score: 1 },
-      seo: { score: 1 },
+      seo: { score: s.seo ?? 1 },
     },
     audits: {
       "cumulative-layout-shift": { numericValue: s.cls ?? 0 },
       "total-blocking-time": { numericValue: s.tbt ?? 0 },
+      "first-contentful-paint": { numericValue: s.fcp ?? 900 },
+      interactive: { numericValue: s.tti ?? 1200 },
+      "server-response-time": { numericValue: s.serverResponse ?? 20 },
       metrics: {
         details: {
           items: [
-            { largestContentfulPaint: 800, timeToFirstByte: 450, observedLargestContentfulPaint: s.observedLcp ?? 60 },
+            {
+              largestContentfulPaint: 800,
+              timeToFirstByte: 450,
+              observedLargestContentfulPaint: navigationOffset + observedLcp,
+              observedLargestContentfulPaintTs: NETWORK_START_TS + observedLcp * 1000,
+            },
           ],
         },
       },
-      "network-requests": { details: { items: requests } },
+      "network-requests": {
+        details: { items: requests, debugData: { type: "debugdata", networkStartTimeTs: NETWORK_START_TS } },
+      },
       "render-blocking-insight": {
         details: { type: "table", items: (s.renderBlocking ?? []).map((url) => ({ url })) },
       },
@@ -64,13 +117,7 @@ function lhr(path: string, s: Synthetic = {}): unknown {
         details: {
           type: "list",
           items: [
-            {
-              type: "table",
-              items: [
-                { subpart: "timeToFirstByte", duration: 9 },
-                ...afterTtfb.map((duration, i) => ({ subpart: `part${i}`, duration })),
-              ],
-            },
+            { type: "table", items: breakdown(s) },
             { type: "node", snippet: s.snippet ?? '<p class="lede">' },
           ],
         },
@@ -161,6 +208,113 @@ describe("readRun", () => {
     expect(() => readRun(lhr("/fabrics/ultra", { requests }))).toThrow(/no Document request for/);
     expect(() => readRun(lhr("/fabrics/ultra", { requests: [] }))).toThrow(/no Document request for/);
   });
+
+  it("refuses a run that Lighthouse ended on another page than the one requested", () => {
+    // A redirect keeps a Document row for the requested URL, so that row alone does not prove which page was scored.
+    const requests = [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/fabrics/dcf`, resourceType: "Document", networkRequestTime: 5 },
+    ];
+    const other = `${ORIGIN}/fabrics/dcf`;
+    expect(() =>
+      readRun(lhr("/fabrics/ultra", { requests, mainDocumentUrl: other, finalDisplayedUrl: other })),
+    ).toThrow(/mainDocumentUrl .*\/fabrics\/dcf.* is not the requested .*\/fabrics\/ultra/);
+    expect(() => readRun(lhr("/fabrics/ultra", { finalDisplayedUrl: other }))).toThrow(
+      /finalDisplayedUrl .*\/fabrics\/dcf.* is not the requested .*\/fabrics\/ultra/,
+    );
+    const missing = lhr("/fabrics/ultra") as Record<string, unknown>;
+    delete missing.mainDocumentUrl;
+    expect(() => readRun(missing)).toThrow(/mainDocumentUrl is not a string/);
+  });
+
+  it("reads the lab server response from its own audit, and refuses a run where it is missing or errored", () => {
+    expect(readRun(lhr("/fabrics/ultra", { serverResponse: 140 })).serverResponse).toBe(140);
+    const missing = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    delete missing.audits["server-response-time"];
+    expect(() => readRun(missing)).toThrow(/audits\.server-response-time is not an object/);
+    const errored = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    errored.audits["server-response-time"] = { scoreDisplayMode: "error", errorMessage: "no timing found" };
+    expect(() => readRun(errored)).toThrow(/server-response-time reported an error: no timing found/);
+  });
+
+  it("puts request starts and the largest paint on one clock before comparing them", () => {
+    // The earliest request went out 50 ms after navigation start; LCP came 10 ms after it (60 ms after navigation),
+    // and the font 50 ms after that request, so 40 ms after LCP. Read against the navigation-relative LCP, the
+    // font's 50 ms would wrongly fall before the paint.
+    const requests = [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 50 },
+    ];
+    const run = readRun(lhr("/fabrics/ultra", { requests, observedLcp: 10, firstRequestAfterNavigation: 50 }));
+    expect(run.startedBeforeLcp.map((r) => r.resourceType)).toEqual(["Document"]);
+    expect(run.neededBeforeLcp.map((r) => r.resourceType)).toEqual(["Document"]);
+    const noClock = lhr("/fabrics/ultra") as { audits: { "network-requests": { details: Record<string, unknown> } } };
+    delete noClock.audits["network-requests"].details.debugData;
+    expect(() => readRun(noClock)).toThrow(/network-requests debugData/);
+  });
+
+  it.each([
+    ["no element render delay", [{ subpart: "timeToFirstByte", duration: 9 }]],
+    [
+      "a second first-byte row",
+      [
+        { subpart: "timeToFirstByte", duration: 9 },
+        { subpart: "timeToFirstByte", duration: 9 },
+        { subpart: "elementRenderDelay", duration: 20 },
+      ],
+    ],
+    [
+      "two render delays",
+      [
+        { subpart: "timeToFirstByte", duration: 9 },
+        { subpart: "elementRenderDelay", duration: 20 },
+        { subpart: "elementRenderDelay", duration: 20 },
+      ],
+    ],
+    [
+      "a load delay without its load time",
+      [
+        { subpart: "timeToFirstByte", duration: 9 },
+        { subpart: "resourceLoadDelay", duration: 20 },
+        { subpart: "elementRenderDelay", duration: 20 },
+      ],
+    ],
+    [
+      "a subpart Lighthouse does not write",
+      [
+        { subpart: "timeToFirstByte", duration: 9 },
+        { subpart: "elementRenderDelay", duration: 20 },
+        { subpart: "somethingElse", duration: 20 },
+      ],
+    ],
+  ])("refuses an LCP breakdown with %s instead of scoring what is left", (_, subparts) => {
+    expect(() => readRun(lhr("/fabrics/ultra", { subparts }))).toThrow(/lcp-breakdown-insight/);
+  });
+
+  it("requires the image subparts when the largest paint is an image", () => {
+    const subparts = [
+      { subpart: "timeToFirstByte", duration: 9 },
+      { subpart: "elementRenderDelay", duration: 20 },
+    ];
+    expect(() => readRun(lhr("/bags/x", { subparts, snippet: sketchSnippet }))).toThrow(
+      /lcp-breakdown-insight.*resourceLoadDelay/,
+    );
+    expect(readRun(lhr("/bags/x", { snippet: sketchSnippet })).lcpAfterTtfb).toBe(40);
+  });
+});
+
+describe("representativeRun", () => {
+  const run = (fcp: number, tti: number): ReturnType<typeof readRun> => readRun(lhr("/fabrics/ultra", { fcp, tti }));
+
+  it("picks the run closest to the median first contentful paint and time to interactive, as Lighthouse CI does", () => {
+    expect(representativeRun([run(900, 1200), run(1000, 1400), run(950, 1300)])).toBe(2);
+    // The median FCP is run 3's and the median TTI run 2's; run 2 is nearer both.
+    expect(representativeRun([run(900, 1400), run(1000, 1200), run(950, 1100)])).toBe(1);
+  });
+
+  it("picks the earliest of runs equally close", () => {
+    expect(representativeRun([run(900, 1200), run(900, 1200), run(900, 1200)])).toBe(0);
+  });
 });
 
 describe("median", () => {
@@ -183,43 +337,74 @@ describe("evaluatePage", () => {
     );
   });
 
-  it("fails naming the page and the metric, with the three runs, when the median is over budget", () => {
-    const runs = [5, 0, 20].map((tbt) => readRun(lhr("/fabrics/ultra", { tbt })));
+  it("fails naming the page, the metric and the representative run, with the three runs, when that run is over budget", () => {
+    // Run 1 is nearest the median paint and interactive times, so it is the run judged.
+    const runs = [
+      { tbt: 5, fcp: 950, tti: 1250 },
+      { tbt: 0, fcp: 900, tti: 1200 },
+      { tbt: 0, fcp: 1000, tti: 1300 },
+    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
     const result = evaluatePage(page("fabric note"), runs);
     expect(result.ok).toBe(false);
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: median 5 ms, budget 0 ms (runs 5 ms, 0 ms, 20 ms)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 5 ms on representative run 1, budget 0 ms (runs 5 ms, 0 ms, 0 ms)",
+    ]);
+    expect(result.lines[0]).toBe(
+      "lighthouse: fabric note (/fabrics/ultra), text-led, judged on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
+    );
+  });
+
+  it("passes when only a run other than the representative one is over budget", () => {
+    const runs = [
+      { tbt: 0, fcp: 900, tti: 1200 },
+      { tbt: 0, fcp: 950, tti: 1250 },
+      { tbt: 20, fcp: 1000, tti: 1300 },
+    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
+    expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
+  });
+
+  it("fails when every run misses a different budget, though each budget's own median passes", () => {
+    // Judged metric by metric on medians, these three runs would pass: each budget fails in one run only.
+    const runs = [
+      { accessibility: 0.98, fcp: 900, tti: 1200 },
+      { seo: 0.92, fcp: 950, tti: 1250 },
+      { cls: 0.02, fcp: 1000, tti: 1300 },
+    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
+    expect(evaluatePage(page("fabric note"), runs).failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) SEO: 92 on representative run 2, budget 100 (runs 100, 92, 100)",
     ]);
   });
 
-  it("passes when only one run of three is over budget", () => {
-    const runs = [0, 0, 20].map((tbt) => readRun(lhr("/fabrics/ultra", { tbt })));
-    expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
+  it("holds the lab server response under 100 ms, apart from LCP minus TTFB", () => {
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 99 })).ok).toBe(true);
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 100 })).failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+    ]);
   });
 
   it("allows the listing under 50 ms of blocking time, but not 50", () => {
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 49 })).ok).toBe(true);
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 })).failures[0]).toMatch(
-      /listing \(\/uhmwpe-backpacks\) total blocking time: median 50 ms/,
+      /listing \(\/uhmwpe-backpacks\) total blocking time: 50 ms on representative run 1/,
     );
   });
 
   it("holds CLS at exactly 0 and the scores at 100, Performance at 95", () => {
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { cls: 0.0001 })).failures[0]).toMatch(
-      /cumulative layout shift: median 0.0001/,
+      /cumulative layout shift: 0.0001 on representative run 1/,
     );
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { accessibility: 0.99 })).failures[0]).toMatch(
-      /Accessibility: median 99, budget 100/,
+      /Accessibility: 99 on representative run 1, budget 100/,
     );
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.95 })).ok).toBe(true);
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 })).failures[0]).toMatch(
-      /Performance: median 94/,
+      /Performance: 94 on representative run 1/,
     );
   });
 
   it("allows LCP minus TTFB under 100 ms on text-led pages and under 300 ms on image-led ones", () => {
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [100] })).failures).toEqual([
-      "lighthouse: FAIL listing (/uhmwpe-backpacks) LCP minus TTFB: median 100 ms, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+      "lighthouse: FAIL listing (/uhmwpe-backpacks) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
     ]);
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [99] })).ok).toBe(true);
     const bagRequests = [
@@ -230,14 +415,16 @@ describe("evaluatePage", () => {
     const bag = (afterTtfb: number[]) =>
       three("/bags/aer-travel-pack-4-28l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
     expect(evaluatePage(page("bag page"), bag([100, 100, 99])).ok).toBe(true);
-    expect(evaluatePage(page("bag page"), bag([100, 100, 100])).failures[0]).toMatch(/LCP minus TTFB: median 300 ms/);
+    expect(evaluatePage(page("bag page"), bag([100, 100, 100])).failures[0]).toMatch(
+      /LCP minus TTFB: 300 ms on representative run 1/,
+    );
   });
 
   it("allows the page and the font on a text-led page, and fails a render-blocking request", () => {
     const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { renderBlocking: [SCRIPT] }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: median 3, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: median 1, budget 0 (runs 1, 1, 1)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
   });
 
@@ -276,8 +463,8 @@ describe("evaluatePage", () => {
       three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
     );
     expect(result.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: median 4, budget 3 or fewer (runs 4, 4, 4)",
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font and the LCP image: median 1, budget 0 (runs 1, 1, 1)",
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)",
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
   });
 
@@ -305,8 +492,8 @@ describe("evaluatePage", () => {
     ];
     const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { requests, snippet: sketchSnippet }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: median 3, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: median 1, budget 0 (runs 1, 1, 1)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
   });
 
@@ -317,15 +504,19 @@ describe("evaluatePage", () => {
 });
 
 describe("baseUrlFromArgs", () => {
-  it("measures the sealed build locally with no argument, and the origin of an https URL with --base-url", () => {
+  const BUILT = "lighthouse-artifact/public-site";
+
+  it("measures the sealed build locally with no argument, and a live origin only against the build named with it", () => {
     expect(baseUrlFromArgs([])).toEqual({ ok: true, live: undefined });
-    expect(baseUrlFromArgs(["--base-url", "https://carryjournal.com"])).toEqual({
+    expect(baseUrlFromArgs(["--base-url", "https://carryjournal.com", "--built", BUILT])).toEqual({
       ok: true,
       live: "https://carryjournal.com",
+      built: BUILT,
     });
-    expect(baseUrlFromArgs(["--base-url", "https://carryjournal.com/"])).toEqual({
+    expect(baseUrlFromArgs(["--base-url", "https://carryjournal.com/", "--built", BUILT])).toEqual({
       ok: true,
       live: "https://carryjournal.com",
+      built: BUILT,
     });
   });
 
@@ -333,10 +524,18 @@ describe("baseUrlFromArgs", () => {
     [["--base-url=https://carryjournal.com"]],
     [["--base-url"]],
     [["https://carryjournal.com"]],
-    [["--base-url", "https://carryjournal.com", "--extra"]],
+    [["--base-url", "https://carryjournal.com"]],
+    [["--base-url", "https://carryjournal.com", "--built"]],
+    [["--base-url", "https://carryjournal.com", "--built", ""]],
+    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--extra"]],
+    [["--base-url", "https://carryjournal.com", "--extra", BUILT]],
+    [["--built", BUILT, "--base-url", "https://carryjournal.com"]],
     [["--url", "https://carryjournal.com"]],
   ])("refuses %j with the usage line", (args) => {
-    expect(baseUrlFromArgs(args)).toEqual({ ok: false, error: "usage: lighthouse.ts [--base-url https://<host>]" });
+    expect(baseUrlFromArgs(args)).toEqual({
+      ok: false,
+      error: "usage: lighthouse.ts [--base-url https://<host> --built <built site folder>]",
+    });
   });
 
   it.each([
@@ -348,7 +547,7 @@ describe("baseUrlFromArgs", () => {
     "https://user@example.com",
     "not a url",
   ])("refuses --base-url %s: only an https origin with no path", (value) => {
-    const result = baseUrlFromArgs(["--base-url", value]);
+    const result = baseUrlFromArgs(["--base-url", value, "--built", BUILT]);
     expect(result).toEqual({
       ok: false,
       error: `lighthouse: --base-url must be an https origin with no path, got ${JSON.stringify(value)}`,
@@ -357,9 +556,77 @@ describe("baseUrlFromArgs", () => {
 
   it("makes the command exit with 2, before it serves or measures anything, on a bad argument", () => {
     const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
-    const result = spawnSync("bun", [cli, "--base-url", "http://carryjournal.com"], { encoding: "utf8" });
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain("--base-url must be an https origin with no path");
-    expect(result.stdout).toBe("");
+    const bad = spawnSync("bun", [cli, "--base-url", "http://carryjournal.com", "--built", BUILT], {
+      encoding: "utf8",
+    });
+    expect(bad.status).toBe(2);
+    expect(bad.stderr).toContain("--base-url must be an https origin with no path");
+    expect(bad.stdout).toBe("");
+    const unbuilt = spawnSync("bun", [cli, "--base-url", "https://carryjournal.com"], { encoding: "utf8" });
+    expect(unbuilt.status).toBe(2);
+    expect(unbuilt.stderr).toContain("usage: lighthouse.ts");
+    expect(unbuilt.stdout).toBe("");
+  });
+});
+
+describe("liveBuildProblems", () => {
+  const LIVE = "https://carryjournal.com";
+  const hash = (text: string): string => createHash("sha256").update(text).digest("hex");
+  const folders: string[] = [];
+  const folder = (): string => {
+    const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-built-"));
+    folders.push(dir);
+    return dir;
+  };
+  afterAll(() => {
+    for (const dir of folders) rmSync(dir, { recursive: true, force: true });
+  });
+  /** A built site holding the three measured pages, each with its own synthetic body. */
+  function builtSite(): string {
+    const dir = folder();
+    for (const p of LIGHTHOUSE_PAGES) {
+      const file = join(dir, `${p.path.slice(1)}.html`);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
+    }
+    return dir;
+  }
+  /** A fetch that serves each measured page's body from `bodies` (default: the built one), Brotli-encoded. */
+  const served =
+    (bodies: Record<string, string> = {}, status = 200) =>
+    async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+      const p = LIGHTHOUSE_PAGES.find((candidate) => `${LIVE}${candidate.path}` === url);
+      if (p === undefined) throw new Error(`unexpected fetch ${url}`);
+      const body = bodies[p.path] ?? `<!doctype html><title>${p.name}</title>`;
+      return { status, contentEncoding: encoding, bytes: body.length, sha256: hash(body) };
+    };
+
+  it("finds nothing when every measured page is this build's file", async () => {
+    expect(await liveBuildProblems(builtSite(), LIVE, served())).toEqual([]);
+  });
+
+  it("names each measured page whose live body is not this build's file: a newer release, for one", async () => {
+    const problems = await liveBuildProblems(
+      builtSite(),
+      LIVE,
+      served({ "/fabrics/ultra": "<!doctype html><title>a newer release</title>" }),
+    );
+    expect(problems).toEqual([`lighthouse: ${LIVE}/fabrics/ultra is not the built file fabrics/ultra.html`]);
+  });
+
+  it("refuses a page that does not answer 200, cannot be fetched, or has no built file", async () => {
+    expect(await liveBuildProblems(builtSite(), LIVE, served({}, 404))).toEqual(
+      LIGHTHOUSE_PAGES.map((p) => `lighthouse: ${LIVE}${p.path} answered HTTP 404, not 200`),
+    );
+    const down = async (): Promise<RawResponse> => {
+      throw new Error("connection refused");
+    };
+    expect((await liveBuildProblems(builtSite(), LIVE, down))[0]).toBe(
+      `lighthouse: ${LIVE}/uhmwpe-backpacks could not be fetched: connection refused`,
+    );
+    const empty = folder();
+    expect((await liveBuildProblems(empty, LIVE, served()))[0]).toMatch(
+      /^lighthouse: the built site has no uhmwpe-backpacks\.html to compare \/uhmwpe-backpacks with/,
+    );
   });
 });
