@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
+import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { staticSite } from "../build/static-site.ts";
 import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
@@ -99,6 +100,7 @@ describe("staticSite", () => {
     expect(emitted).toContain("sources.html");
     expect(emitted).toContain("sitemap.xml");
     expect(emitted).toContain("robots.txt");
+    expect(emitted).toContain(".well-known/security.txt");
   }, 30_000);
 
   it("builds every page from the real data and notes without research or selection narration (copy-voice)", async () => {
@@ -259,8 +261,8 @@ describe("staticSite", () => {
 
   it("shows every Updated date as <time>, and gives the sitemap those data dates, whatever the day", async () => {
     const { sources, generate } = await started();
-    const build = (day: string) => {
-      vi.useFakeTimers({ toFake: ["Date"], now: new Date(day) });
+    const build = (day: Date) => {
+      vi.useFakeTimers({ toFake: ["Date"], now: day });
       try {
         generate({ [sheet.fileName]: { ...sheet } });
         return new Map(sources);
@@ -268,9 +270,15 @@ describe("staticSite", () => {
         vi.useRealTimers();
       }
     };
-    const first = build("2030-01-01T00:00:00Z");
-    const later = build("2031-06-15T12:00:00Z");
+    // Two days the build may run on: security.txt's Expires date must be at least 60 days ahead of the clock
+    // (`crawlerFiles`), so a day after that window stops the build instead.
+    const expires = Date.parse(SECURITY_TXT_EXPIRES);
+    const day = 86_400_000;
+    const first = build(new Date(expires - 365 * day));
+    const later = build(new Date(expires - 61 * day + 12 * 3_600_000));
     expect(later.get("sitemap.xml")).toBe(first.get("sitemap.xml"));
+    expect(later).toEqual(first);
+    expect(() => build(new Date(expires - 60 * day + 1))).toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
 
     // Each page that shows an updated date: its one <time> after "Updated", and the same day in the sitemap.
     const shown = new Map<string, string>();

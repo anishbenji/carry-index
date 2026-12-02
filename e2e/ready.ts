@@ -15,3 +15,22 @@ export async function gotoReady(page: Page, path: string): Promise<Response | nu
   if (path === LISTING) await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   return response;
 }
+
+/**
+ * Records console errors, page errors and CSP violations (Trusted Types refusals included) on `page`, from before the
+ * page's first byte is parsed; call it before the first `goto`. The returned list fills as they happen.
+ */
+export async function watch(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || /content security policy/i.test(message.text())) problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  // Injected by the browser's debugging protocol, so the page's CSP does not apply to it.
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      console.error(`CSP violation: ${event.effectiveDirective}`);
+    });
+  });
+  return problems;
+}

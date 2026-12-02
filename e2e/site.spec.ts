@@ -2,29 +2,13 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { gotoReady } from "./ready.ts";
+import { gotoReady, watch } from "./ready.ts";
 
 /** The listing's route (ADR-0023); `/` redirects to it. */
 const LISTING = "/uhmwpe-backpacks";
 
 /** WCAG 2.2 AA (unified brief) plus axe's best practices, which include heading order and landmarks. */
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
-
-/** Console errors, page errors and CSP violations, recorded from before the page's first byte is parsed. */
-async function watch(page: Page): Promise<string[]> {
-  const problems: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error" || /content security policy/i.test(message.text())) problems.push(message.text());
-  });
-  page.on("pageerror", (error) => problems.push(error.message));
-  // Injected by the browser's debugging protocol, so the page's CSP does not apply to it.
-  await page.addInitScript(() => {
-    document.addEventListener("securitypolicyviolation", (event) => {
-      console.error(`CSP violation: ${event.effectiveDirective}`);
-    });
-  });
-  return problems;
-}
 
 /** Every bag page the listing links to, in listing order, each once. */
 async function bagPaths(page: Page): Promise<string[]> {
@@ -44,6 +28,15 @@ const scriptsOf = (page: Page) =>
   page
     .locator("script")
     .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
+
+/** The path of every script file the page has requested so far, `import()`ed modules included, in order. */
+const scriptFilesOf = (page: Page) =>
+  page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((entry) => new URL(entry.name).pathname)
+      .filter((path) => path.endsWith(".js")),
+  );
 
 /** Heading levels in document order. */
 const headingLevels = (page: Page) =>
@@ -68,13 +61,10 @@ test("the listing and every bag page load with only the boot snippet and control
     expect(response?.status(), path).toBe(200);
     // Exactly the boot snippet (inline) and the controls module (hashed, same origin) on every page; the listing
     // island is a dynamic import, never a <script> element (USER 28 Nov: full v29 parity, slice C).
-    // The boot snippet adds the module once the page has loaded and painted (ADR-0051), so wait for it.
-    await expect
-      .poll(() => scriptsOf(page), { message: path })
-      .toEqual([
-        { src: null, type: null },
-        { src: CONTROLS, type: "module" },
-      ]);
+    // The boot snippet imports the module once the page has loaded and painted (ADR-0051), so wait for it; it uses
+    // `import()`, not a <script> element, whose `src` Trusted Types refuses, so the page keeps one script element.
+    await expect.poll(() => scriptFilesOf(page), { message: path }).toEqual([CONTROLS]);
+    expect(await scriptsOf(page), path).toEqual([{ src: null, type: null }]);
     expectHeadingsInOrder(await headingLevels(page));
     titles.add(await page.title());
   }
@@ -253,8 +243,13 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
       }),
     );
     expect(directives.get("default-src")).toEqual(["'none'"]);
+    // Requests from a page may go to the site itself and nowhere else.
+    expect(directives.get("connect-src")).toEqual(["'self'"]);
     expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
     expect(directives.get("base-uri")).toEqual(["'none'"]);
+    // Trusted Types: every DOM script sink refuses a string, and no policy may be created to turn one into a type.
+    expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
+    expect(directives.get("trusted-types")).toEqual(["'none'"]);
     // script-src is exactly 'self' (the hashed /assets/*.js files) and the two boot snippets' hashes: the full one
     // for pages with unit labels, the theme-only one for the rest (ADR-0015 amendment, 2026-11-30).
     const scriptSources = directives.get("script-src") ?? [];
@@ -550,7 +545,7 @@ test("on a phone the weight column shows beside the model column, and the header
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto(LISTING);
+  await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table.scrollIntoViewIfNeeded();
   /** The header cells' edges, against the scroll box's, and whether each is what is painted at its own middle. */
@@ -654,7 +649,7 @@ test("on a phone the model column keeps the maker alone, and a wider screen show
 
 test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto(LISTING);
+  await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
   // A key press loads the sort script first: the header is at its tallest with the buttons in it.
@@ -830,10 +825,48 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
   await cdp.send("Log.enable");
   const [bag = LISTING] = await bagPaths(page);
   for (const path of [LISTING, bag, "/fabrics/ultra"]) {
-    const response = await page.goto(path, { waitUntil: "load" });
+    // Wait for the deferred controls module to run (ADR-0051), so its errors and violations are recorded too.
+    const response = await gotoReady(page, path);
     expect(response?.status(), path).toBe(200);
+    if (path === LISTING) {
+      // Using the listing controls loads the lazy listing island; wait for it to mount.
+      await page.locator("[data-sort-select]").focus();
+      await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+    }
   }
   expect(problems).toEqual([]);
+});
+
+test("a string written to a Trusted Types sink and a new Trusted Types policy are refused and recorded as violations by the console watch (positive control)", async ({
+  page,
+}) => {
+  // The checks above that expect no console problem also cover Trusted Types: this shows a violation reaches them.
+  const problems = await watch(page);
+  await page.goto(LISTING);
+  const refused = await page.evaluate(() => {
+    try {
+      document.createElement("div").innerHTML = "<b>synthetic</b>";
+      return false;
+    } catch (error) {
+      return error instanceof TypeError;
+    }
+  });
+  expect(refused).toBe(true);
+  await expect.poll(() => problems).toContain("CSP violation: require-trusted-types-for");
+  // `trusted-types 'none'`: no policy may be created, so no script can turn a string into a trusted type.
+  const policyRefused = await page.evaluate(() => {
+    const factory = (window as unknown as { trustedTypes?: { createPolicy: (name: string, rules: object) => unknown } })
+      .trustedTypes;
+    if (factory === undefined) return "no trustedTypes";
+    try {
+      factory.createPolicy("test", {});
+      return "created";
+    } catch (error) {
+      return error instanceof TypeError ? "TypeError" : String(error);
+    }
+  });
+  expect(policyRefused).toBe("TypeError");
+  await expect.poll(() => problems).toContain("CSP violation: trusted-types");
 });
 
 // The header's rows at each width: one from 1100 px (nav left, controls right); on a phone the wordmark, the four links
@@ -933,8 +966,7 @@ test("the fabric notes row opens with the current page in view, clear of the fad
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of ["/fabrics/dcf", "/fabrics/compare", "/glossary"]) {
-    await page.goto(path);
-    await expect(page.locator("[data-theme-cycle]")).toBeVisible();
+    await gotoReady(page, path);
     const seen = await page.locator(".sheet-nav").evaluate((row) => {
       const current = row.querySelector("[aria-current]")?.getBoundingClientRect();
       const box = row.getBoundingClientRect();
@@ -963,7 +995,7 @@ for (const { name, links: selector, paths, fade } of [
   test(`Shift+Tab back through ${name} never hides the focused link (WCAG 2.4.11)`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const path of paths) {
-      await page.goto(path);
+      await gotoReady(page, path);
       const links = page.locator(selector);
       const count = await links.count();
       expect(count, path).toBeGreaterThan(1);

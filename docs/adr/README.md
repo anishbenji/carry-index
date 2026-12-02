@@ -88,3 +88,9 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0026](amendments/0026-scheduled-rebuild.md) | `/performance` rebuilt by a daily scheduled deploy run | Accepted (user, 2026-11-26) |
 | [Amends 0011](amendments/0011-kit-import.md) | Kit Watch's real import waits for the Kit minimum; may move to 1.1 | Accepted (user, 2026-11-26) |
 | [Amends 0004](amendments/0004-publish-review.md) | A publish is reviewed inside Kit Watch before push; the PR is a second look | Accepted (user, 2026-11-26) |
+
+## Proposed, pending the owner
+
+| Record | Proposal | Status |
+|---|---|---|
+| [Amends 0051](amendments/0051-controls-import.md) | The boot snippet loads the controls module with `import()`, so the CSP can enforce `trusted-types 'none'`; timing and request counts unchanged | Proposed (2026-12-02, pending owner acceptance with #49) |
