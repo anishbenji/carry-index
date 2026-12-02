@@ -348,6 +348,7 @@ export function Unverified(props: { when: boolean }) {
  * same line ("per ULA Equipment ↗, converted from the maker's inches"), so the two never read as a rate ("inches per
  * ULA Equipment"); with no source, the conversion note keeps its own line above "unverified". The conversion note is
  * metric-only (`.u-m`): imperial mode shows the maker's own figure, so it hides the note but keeps the source.
+ * ("At a glance" differs: there imperial names what it derives, the comparison worked out in grams.)
  */
 function Per(props: {
   source: PublicBuild["weightSource"];
@@ -545,7 +546,7 @@ function Glance(props: { build: PublicBuild }) {
                   <Weight g={other.weightGrams} />
                   <Show when={other.converted}>
                     <span class="u-m">, converted from the maker's pounds</span>
-                    <span class="u-i">, converted from grams</span>
+                    <span class="u-i">, compared in grams</span>
                   </Show>
                   )
                 </>
@@ -556,7 +557,7 @@ function Glance(props: { build: PublicBuild }) {
                   than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />
                   <Show when={other.converted}>
                     <span class="u-m">, converted from the maker's pounds</span>
-                    <span class="u-i">, converted from grams</span>
+                    <span class="u-i">, difference from grams</span>
                   </Show>
                   )
                 </>

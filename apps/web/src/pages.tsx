@@ -560,7 +560,7 @@ export const FAMILIES = [
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
     name: "ULTRA 800 / 800TX",
     href: `${fabricPath("ultra")}#generations`,
-    text: "800-denier face. ULTRA 800 is the first-generation style, on a 0.5 mil film with no cross-ply. 800TX adds a 70d ripstop backer: Challenge's 2023 guide put it on the 0.5 mil film at 367 g/m², its current specs on 800X at 415 g/m².",
+    text: "800-denier face. ULTRA 800 is the first-generation style, on a 0.5 mil film with no cross-ply. 800TX adds a cross-ply and a polyester ripstop backer: on 23 Oct 2026, Challenge listed it as 800X with a 70d backer, at 415 g/m².",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },
   {

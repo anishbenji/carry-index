@@ -239,11 +239,12 @@ describe("a multi-build card", () => {
         "30 L · 812 g · 27.1 g/L · $199",
         "Against its other builds",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
-        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds, converted from grams)",
+        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds, compared in grams)",
       ]);
-      // Each unit system names its derivation: metric the maker's pounds, imperial the stored grams.
+      // Each unit system names what is derived: metric shows the other build's grams converted from the maker's
+      // pounds; imperial shows the maker's own pounds, so only the comparison, made in grams, is derived.
       expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker's pounds"]);
-      expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([", converted from grams"]);
+      expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([", compared in grams"]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",
@@ -591,12 +592,20 @@ describe("converted figures", () => {
         expect(text(dd?.querySelector(".sub a"))).not.toBe("");
       }
       expect(root.textContent).not.toMatch(/(inches|pounds) per /);
-      // At a glance, both comparison lines against a converted build carry the metric-only note.
+      // At a glance, every comparison line against a converted build carries both notes: metric says the other
+      // build's grams were converted from the maker's pounds; imperial says the comparison was made in grams, on the
+      // equal-weight line ("compared in grams") and on a line that states a difference ("difference from grams").
       const others = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance .gl-o") ?? [])];
-      expect(others.length).toBeGreaterThan(1);
+      const equal = others.filter((line) => text(line)?.startsWith("About the same weight as"));
+      const differ = others.filter((line) => /^About \d.* (lighter|heavier) than /.test(text(line) ?? ""));
+      expect(equal.length).toBeGreaterThan(0);
+      expect(differ.length).toBeGreaterThan(0);
+      expect(equal.length + differ.length).toBe(others.length);
       for (const line of others) {
         expect(texts(line.querySelectorAll(".u-m"))).toEqual([", converted from the maker's pounds"]);
       }
+      for (const line of equal) expect(texts(line.querySelectorAll(".u-i"))).toEqual([", compared in grams"]);
+      for (const line of differ) expect(texts(line.querySelectorAll(".u-i"))).toEqual([", difference from grams"]);
     } finally {
       done();
     }

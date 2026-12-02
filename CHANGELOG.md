@@ -24,11 +24,14 @@ when that release's production deploy step finished. A release that changes noth
 - Every fabric note's credit line says the figures were checked against the cited sources, which sit above it or on
   the sources page, not "below".
 - The listing's fabric section has a card for ULTRA 800 and 800TX, so every fabric grade on a bag card belongs to a
-  family card. It links to the ULTRA note's section on the two generations, which now names the first-generation
-  styles (100, 200, 400 and 800). On wider screens the Graflyte card, last and alone on its row, spans the row.
+  family card. It says 800TX adds a cross-ply and a polyester ripstop backer, and gives Challenge's listing on 23 Oct
+  2026: 800X with a 70d backer, at 415 g/m². It links to the ULTRA note's section on the two generations, which now
+  names the first-generation styles (100, 200, 400 and 800) and gives the same dated 800TX figures. On wider screens
+  the Graflyte card, last and alone on its row, spans the row.
 - A converted weight or size now names its source first ("per ULA Equipment, converted from the maker's inches"), so
   it no longer reads as a rate. In imperial units, which show the maker's own figure, the conversion note is hidden
-  and the source stays.
+  and the source stays. In "At a glance", a comparison with a build whose weight was converted from pounds says so in
+  metric; in imperial, which shows that build's own pounds, it says the comparison was worked out in grams.
 
 ## [2026.12.02.11] - 2026-12-02
 
