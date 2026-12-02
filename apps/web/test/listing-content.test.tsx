@@ -157,7 +157,11 @@ describe("the fabric section", () => {
       />
     ));
     try {
-      const shown = new Set([...root.querySelectorAll(".specs .w2 dd")].flatMap((dd) => (text(dd) ?? "").split(" · ")));
+      const shown = new Set(
+        [...root.querySelectorAll(".specs > div")]
+          .filter((cell) => text(cell.querySelector("dt")) === "Fabric")
+          .flatMap((cell) => (text(cell.querySelector("dd")) ?? "").split(" · ")),
+      );
       expect([...shown].filter((g) => g.startsWith("ULTRA 8")).sort((a, b) => a.localeCompare(b))).toEqual([
         "ULTRA 800",
         "ULTRA 800TX",
@@ -237,6 +241,8 @@ describe("a multi-build card", () => {
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
         "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
       ]);
+      // The conversion note is metric-only: imperial mode shows the maker's own pounds.
+      expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker's pounds"]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",
@@ -431,6 +437,11 @@ describe("a single-build card with missing fields", () => {
       expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
         "950 g converted from the maker's pounds unverified",
       );
+      // With no source, the metric-only conversion note hides in imperial mode; "unverified" does not.
+      expect(texts(c?.querySelectorAll(".specs div:nth-child(2) dd .sub.u-m") ?? [])).toEqual([
+        "converted from the maker's pounds",
+      ]);
+      expect(c?.querySelector(".specs div:nth-child(2) dd .unv")?.closest(".u-m")).toBeNull();
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
         "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
         "Lightest of the 2 builds listed",
@@ -543,7 +554,11 @@ describe("converted figures", () => {
     if (!first) throw new Error("fixture has a model");
     const converted = {
       ...first,
-      builds: first.builds.map((b) => ({ ...b, converted: { weight: true, dimensions: true } })),
+      builds: first.builds.map((b) => ({
+        ...b,
+        converted: { weight: true, dimensions: true },
+        otherBuilds: b.otherBuilds.map((o) => ({ ...o, converted: true })),
+      })),
     };
     const { root, done } = mount(() => (
       <ListingPage
@@ -565,7 +580,22 @@ describe("converted figures", () => {
       // The source and the conversion share one line (`.sub` is a block).
       expect(weight?.querySelectorAll(".sub")).toHaveLength(1);
       expect(size?.querySelectorAll(".sub")).toHaveLength(1);
+      // The conversion note is metric-only (imperial mode shows the maker's own figure); the source stays visible.
+      for (const [dd, unit] of [
+        [weight, "pounds"],
+        [size, "inches"],
+      ] as const) {
+        expect(texts(dd?.querySelectorAll(".sub .u-m") ?? [])).toEqual([`, converted from the maker's ${unit}`]);
+        expect(dd?.querySelector(".sub a")?.closest(".u-m")).toBeNull();
+        expect(text(dd?.querySelector(".sub a"))).not.toBe("");
+      }
       expect(root.textContent).not.toMatch(/(inches|pounds) per /);
+      // At a glance, both comparison lines against a converted build carry the metric-only note.
+      const others = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance .gl-o") ?? [])];
+      expect(others.length).toBeGreaterThan(1);
+      for (const line of others) {
+        expect(texts(line.querySelectorAll(".u-m"))).toEqual([", converted from the maker's pounds"]);
+      }
     } finally {
       done();
     }

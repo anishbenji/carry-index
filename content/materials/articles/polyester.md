@@ -40,7 +40,7 @@ This is where nylon is usually said to win. The loudest number comes from a nylo
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all Cordura is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
-- **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak) .
+- **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}
 

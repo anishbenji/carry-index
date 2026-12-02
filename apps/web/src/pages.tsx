@@ -533,8 +533,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
 }
 
 /**
- * The two fabric families (v29's copy: it describes the fabrics, not any bag's owner), each linking to the fabric
- * note that sources its claims (v29's anchors). `styles` are the listed fabric styles (`data/materials.yaml`) the
+ * The fabric cards for the two UHMWPE families, Challenge ULTRA and ALUULA Graflyte (v29's copy: it describes the
+ * fabrics, not any bag's owner). Each card links to the section of the fabric note that sources its claims. `styles` are the listed fabric styles (`data/materials.yaml`) the
  * card covers, for its "Used by" line.
  */
 export const FAMILIES = [
@@ -559,7 +559,7 @@ export const FAMILIES = [
   {
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
     name: "ULTRA 800 / 800TX",
-    href: `${fabricPath("ultra")}#history`,
+    href: `${fabricPath("ultra")}#generations`,
     text: "800-denier face. ULTRA 800 is the first-generation style, on a thinner film with no cross-ply; 800TX is 800X with a 70d ripstop backer.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },

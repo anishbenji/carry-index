@@ -38,7 +38,7 @@ They agree on the essentials: a woven UHMWPE face, a polyethylene film, no glue 
 | V-98 | 100% UHMWPE weave | 98 | Durston Wapta 30 | [^8] |
 | VA | 200d weave | 130 | Arc'teryx Alpha SL 30 (body) | [^2] |
 
-Weights from partner brands; ALUULA publishes none. Garage Grown Gear, in a piece that quotes Nashville Pack, gives the family's weights as 52, 78 and 98 g/m² [^15]. ALUULA's own page lists a "97" where partners write V-98. Carryology gives the Graflyte range as 52–125 g/m², which Arc'teryx's 130 g/m² VA sits just above [^7][^16].
+Weights from partner brands; ALUULA publishes none. Garage Grown Gear lists three Graflyte weights: 52, 78 and 98 g/m² [^15]. ALUULA's own page lists a "97" where partners write V-98. Carryology gives the Graflyte range as 52–125 g/m², which Arc'teryx's 130 g/m² VA sits just above [^7][^16].
 
 ALUULA's heavier fabric for reinforcements is Durlyte, 115 to 220 g/m² [^16]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8].
 

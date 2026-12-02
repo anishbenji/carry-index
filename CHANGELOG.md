@@ -15,17 +15,20 @@ when that release's production deploy step finished. A release that changes noth
   appears in the tables by weight only, because ALUULA publishes no test figures, and the Graflyte note adds the 52,
   78 and 98 g/m² weights Garage Grown Gear gives. The Graflyte note now says which fabric is 98 g/m² (V-98) and which
   is 130 g/m² (ULTRA 200X) in Durston's comparison.
-- Compare's abrasion paragraph counts X-Pac VX21 as X-Pac, not ECOPAK. The UHMWPE note says DSM's brochure names no
-  steel for its "15 times" claim, while its rope charts use 180 kp/mm² steel wire.
+- Compare's abrasion paragraph counts X-Pac VX21 as X-Pac, not ECOPAK. The UHMWPE and ULTRA notes say DSM's brochure
+  names no steel for its "15 times" claim, while its rope charts use 180 kp/mm² steel wire.
 - Cordura is described as a brand that is usually nylon, not a fibre of its own, on the Nylon, X-Pac and glossary
-  pages; the Polyester note says it makes up nearly all of ECOPAK, not all of it. The ECOPAK note's owner report links
-  its source, and a doubled word on the Polyester note is gone.
+  pages; the Polyester note says polyester makes up nearly all of ECOPAK, not all of it. The ECOPAK note's owner
+  report links its source, a doubled word on the Polyester note is gone, and the Polyester and X-Pac notes lose a
+  stray space before a full stop.
 - Every fabric note's credit line says the figures were checked against the cited sources, which sit above it or on
   the sources page, not "below".
 - The listing's fabric section has a card for ULTRA 800 and 800TX, so every fabric grade on a bag card belongs to a
-  family card.
+  family card. It links to the ULTRA note's section on the two generations, which now names the first-generation
+  styles (100, 200, 400 and 800). On wider screens the Graflyte card, last and alone on its row, spans the row.
 - A converted weight or size now names its source first ("per ULA Equipment, converted from the maker's inches"), so
-  it no longer reads as a rate.
+  it no longer reads as a rate. In imperial units, which show the maker's own figure, the conversion note is hidden
+  and the source stays.
 
 ## [2026.12.02.11] - 2026-12-02
 

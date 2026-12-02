@@ -346,7 +346,8 @@ export function Unverified(props: { when: boolean }) {
  * A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked; "unverified"
  * when no check covers the figure. A figure converted from the maker's imperial one says so after its source, on the
  * same line ("per ULA Equipment ↗, converted from the maker's inches"), so the two never read as a rate ("inches per
- * ULA Equipment"); with no source, the conversion note keeps its own line above "unverified".
+ * ULA Equipment"); with no source, the conversion note keeps its own line above "unverified". The conversion note is
+ * metric-only (`.u-m`): imperial mode shows the maker's own figure, so it hides the note but keeps the source.
  */
 function Per(props: {
   source: PublicBuild["weightSource"];
@@ -362,7 +363,7 @@ function Per(props: {
         <>
           <Show when={note()}>
             {" "}
-            <span class="sub">{note()}</span>
+            <span class="sub u-m">{note()}</span>
           </Show>
           <Unverified when />
         </>
@@ -376,7 +377,9 @@ function Per(props: {
             <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
               {src().name}
             </ExtLink>
-            {note() ? `, ${note()}` : ""}
+            <Show when={note()}>
+              <span class="u-m">, {note()}</span>
+            </Show>
           </span>
         </>
       )}
@@ -540,14 +543,20 @@ function Glance(props: { build: PublicBuild }) {
                 <>
                   {other.converted ? "About the same weight as" : "Same weight as"} {other.name} (
                   <Weight g={other.weightGrams} />
-                  {other.converted ? ", converted from the maker's pounds" : ""})
+                  <Show when={other.converted}>
+                    <span class="u-m">, converted from the maker's pounds</span>
+                  </Show>
+                  )
                 </>
               ) : (
                 <>
                   {other.converted ? "About " : ""}
                   <Weight g={Math.abs(other.differenceGrams)} /> {other.differenceGrams < 0 ? "lighter" : "heavier"}{" "}
                   than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />
-                  {other.converted ? ", converted from the maker's pounds" : ""})
+                  <Show when={other.converted}>
+                    <span class="u-m">, converted from the maker's pounds</span>
+                  </Show>
+                  )
                 </>
               )}
             </p>

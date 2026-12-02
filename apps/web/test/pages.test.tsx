@@ -563,7 +563,7 @@ describe("ListingPage", () => {
         "/fabrics/ultra#numbers",
         "/fabrics/ultra#x-tx",
         "/fabrics/ultra#claims",
-        "/fabrics/ultra#history",
+        "/fabrics/ultra#generations",
         "/fabrics/graflyte",
       ]);
       // Lists styled without markers keep their role in Safari only with role="list" (G4).

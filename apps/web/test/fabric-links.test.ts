@@ -9,7 +9,13 @@ const repo = fileURLToPath(new URL("../../../", import.meta.url));
 describe("the listing's fabric family cards", () => {
   it("each link to a fabric note the build makes, at a section it has", () => {
     const { articles } = loadContent(`${repo}content/materials`);
-    const sections = new Map(articles.map((a) => [a.sheet.path, new Set(a.toc.map((t) => t.id))]));
+    // Every heading with an anchor counts, ## and ### alike, as `checkLinks` resolves them.
+    const sections = new Map(
+      articles.map((a) => [
+        a.sheet.path,
+        new Set(a.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))),
+      ]),
+    );
     for (const family of FAMILIES) {
       const [path = "", anchor] = family.href.split("#");
       expect(sections.has(path), family.href).toBe(true);
