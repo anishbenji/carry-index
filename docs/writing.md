@@ -31,7 +31,8 @@ the full rule.
 ### Phrases
 
 The `copy-check` CI step fails a built page that contains any of these in site-written text (quotations,
-"Maker says" lines, review and video titles and reference lists are exempt):
+"Maker says" lines, review and video titles and reference lists are exempt; "How `copy-check` reads a page" below has
+the exact rules):
 
 - Chatbot idioms: does the heavy lifting, does the real work, tells a similar story, the whole story, the full
   picture, here's the thing, the catch, that's a big if, that's a good reminder, a reminder that, bears that out,
@@ -48,6 +49,40 @@ The `copy-check` CI step fails a built page that contains any of these in site-w
   heading.
 - Errors: a question answered at once ("? Yes,"), doubled words ("not not"), "-ish", "Ultra200X" for an ULTRA style
   name, "maker's inches per", "Against its other builds", an em dash in prose.
+
+### How `copy-check` reads a page
+
+`bun run copy-check` (`packages/checks/src/cli/copy-check.ts`; `bun run copy-voice` is the old name for the same
+command) reads every built page in `apps/web/dist/client` as a reader gets it: the text, plus the `aria-label`,
+`title`, `alt` and `placeholder` values and the page description. It runs three rule groups, and CI runs them twice:
+as their own step and inside the deploy gate's `check` (check 2), which `deploy-public` runs before every deploy.
+
+1. **Process voice** (F-1): `COPY_VOICE_RULES` in `packages/deploy/src/copy-voice.ts`. It reads everything except the
+   title in a quoted citation link (`data-cite`).
+2. **AI idiom** (F-6): `IDIOM_RULES` and two scans in `packages/deploy/src/copy-idiom.ts`, the patterns of the list
+   above. It reads site-written text only, so it also leaves out, by element: quotations (`<blockquote>`, `<q>`, and any
+   element marked `data-quoted`), "Maker says" lines (`.maker-says`), reference lists (`.refs`) and source lists
+   (`.srclist`). Words inside a pair of double quotation marks within a sentence (`"essentially equal"`) are quoted too;
+   an inch mark after a figure (`5"`) opens no quotation. There is no sentence allow-list.
+3. **Claim tags**: an italic element (`<em>` or `<i>`) whose whole text is a parenthetical is a claim tag, wherever it
+   sits (in the notes, next to a footnote), and must be one of the six tags under "Claim tags" below, exactly as
+   written: `(forum)` and `(Maker claim)` fail. Sourced text, as in 2, is left out.
+
+Details that decide edge cases:
+
+- Apostrophes and quotes are folded to plain ones before matching. Every pattern ignores case except "Ultra200X":
+  `\bUltra\d{3}` matches only that spelling, so "ULTRA 200X" passes.
+- Doubled words are whole words repeated with one space between ("not not", "The the"). A word glued to a digit,
+  underscore or hyphen ("2×2 2", "3mm mm") and words with punctuation between ("table, table") do not count.
+- An em dash fails anywhere in prose, headings, list items and table cells with words. A cell whose whole text is the
+  dash (an empty cell's placeholder) passes, and reference and source lists are left out.
+- To show a maker's own spelling in a table, end the column's header cell with ` {quoted}` in the Markdown: its body
+  cells get `data-quoted` (the ULTRA note's "Style (as Challenge writes it)" column does this).
+- A page the reader cannot read to its end (it ends inside a tag, comment, script or citation link, or a quotation or
+  other sourced element never closes) counts as unread, and the check fails.
+- A local run prints each finding as an opaque reference and a rule id (`copy-check/<id>`), with the file, phrase and
+  sentence in a private `diagnostics.txt` under the system temp folder. With `CI` set it prints counts only, since
+  Actions logs are public.
 
 ### Patterns
 

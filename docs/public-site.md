@@ -384,6 +384,9 @@ build. A table's first column is row headers, and its caption (hidden) is the he
 a heading of its own; the caption names the table's scroll region. Every page marks an outbound link (`https:`, not
 `https://carryjournal.com`) with "↗" from one rule in the shared sheet, kept out of the link's name (`content: "↗" /
 ""`; a browser without that syntax shows no mark); the listing's `.ext` class adds only its link colour.
+A table header cell that ends ` {quoted}` marks its column as another publisher's words as written (the ULTRA note's
+"Style (as Challenge writes it)" column): the mark is dropped from the header and the column's body cells (its row
+headers included) carry `data-quoted`, which `copy-check`'s AI idiom group skips.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
@@ -657,8 +660,15 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   `carryjournal.com` serves it, once with Brotli and once with gzip, after waiting for the live body to be the built
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no size row. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
+- `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
+  rule groups, process voice (F-1), AI idiom (F-6) and the claim-tag allow-list (the hub's six tags), as
+  `docs/writing.md` ("How `copy-check` reads a page") sets out. The rules are in `packages/deploy/src/copy-voice.ts` and
+  `copy-idiom.ts`, the report in `packages/checks/src/copy-check-report.ts`. A local run prints opaque references and
+  rule ids, with the detail in a private temp file; with `CI` set it prints counts only. CI runs it as its own step
+  after the gate check.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
-  canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
+  canary and email scans, headers, and `copy-check`'s three rule groups on the pages (reported by opaque
+  reference). It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every
   page and asset listed at the sealed file's SHA-256.
 - `e2e/forced-colors.spec.ts` (forced colours emulated, both site themes): pressed toggles and checked pills differ from
