@@ -79,8 +79,10 @@ The publish export (`packages/pipeline/src/public.ts`) carries each build's `imp
 ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsInches`, and each other build's
 `imperialWeight`. Where the data holds no imperial figure, the export works one out from the metric one (pounds to
 two decimals, inches to one) and marks it converted. It stops the build when a `units` block disagrees with
-`weight_g` or `dims_cm`, when a maker's figure has more than two decimals or sits more than 3% from the metric one,
-when the maker's ounces are not its pounds, or when both systems are marked converted.
+`weight_g` or `dims_cm`, when a maker's figure has more than two decimals, when two figures the maker printed sit more
+than 3% apart, when a figure marked `converted` is not the other system's figure converted and rounded as the table
+above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal), when the maker's
+ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
 
 ## Airlines
 
@@ -112,11 +114,11 @@ and CSS shows one.
 |---|---|---|---|
 | Volume | litres as published: `28 L` | the same: `28 L` | **No** (rule 5) |
 | Weight of a build | whole grams, a narrow no-break space between thousands: `812 g`, `1 150 g` | the maker's own pounds as printed (`2.57 lb`, `2.6 lb`; pounds and inches are stored as numbers, so a printed `2.60 lb` shows as `2.6 lb`); where the maker prints ounces, `27.4 oz (1.71 lb)` on the card and `1.71 lb` in tables; ours, from grams, to two decimals | Yes |
-| Weight range (hero, bag page) | whole grams | the builds' own pounds where every build of that weight has the same figure, else the grams converted | Yes |
-| Difference between builds | whole grams | ounces to one decimal under a pound (`3.6 oz`), else pounds to two decimals, from the makers' own figures when both builds have them and they agree with the grams (and differ by a tenth of an ounce or more), else from the gram difference (with "About"); a gram difference under a twentieth of an ounce stays in grams (`1 g`, never `0.0 oz`), with "About" only where either build's grams are converted, as in metric | Yes |
+| Weight range (hero, bag page) | whole grams | the lowest to the highest of the builds' own pounds as the tables show them, so every build's figure falls inside it (Matador's 18 oz is 1.13 lb and Db's 1.15 lb, both 520 g: the listing reads 1.13–3.28 lb); ends of the same weight (`1.8 lb` and `1.80 lb`) are one figure | Yes |
+| Difference between builds | whole grams | ounces to one decimal under a pound (`3.6 oz`), else pounds to two decimals, from the makers' own figures when both builds have them and they agree with the grams (and differ by a tenth of an ounce or more), else from the gram difference (with "About"); a gram difference under a twentieth of an ounce stays in grams (`1 g`, never `0.0 oz`), with "About" only where either build's grams are converted, as in metric. The two builds' weights beside it read as on the card, the maker's ounces with our pounds (`3.6 oz lighter … (27.4 oz (1.71 lb) against 31 oz (1.94 lb))`), so the difference adds up on screen | Yes |
 | Weight for volume | grams per litre to 1 decimal: `27.1 g/L` | litres per pound to 1 decimal, worked out from the grams per litre: `16.7 L/lb` (the inverse, so a range lists its ends the other way round) | Yes |
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
-| Laptop size | inches as the maker gives it: `16"`, `15.5"` | the same | **No** (rule 5) |
+| Laptop size | inches as the maker gives it: `16″`, `15.5″` | the same | **No** (rule 5) |
 | Price | the maker's currency: `$249` | the same | **No** (rule 5) |
 | Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every half pound, the gram lines labelled in litres per pound to 1 decimal (7.6 to 30.2); lines at whole litres per pound are applied by the chart branch (0.18, F-3) | Weight axis and line labels |
 | Title block | `litres · grams` | `litres · pounds` | Weight only |
@@ -149,8 +151,11 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
   `apps/web/test/scripts-boot.test.ts`; on built pages, `bun run size` (run after the build, as CI does) reads every
   HTML page under `apps/web/dist` with `findCubicInches` (`packages/checks/src/volume-units.ts`) and fails on `cu in`,
   `cu. in`, `in³` or `cubic inch` (`cubic-inch`) anywhere in one: text, attributes or inline scripts; and, in the text a
-  reader sees (tags removed, so `in<sup>3</sup>` and `cu <abbr>in</abbr>` count), on `cu-in`, `cu ins`, `cubic in.`
-  and `in3` or `inches³` just after a number. Spaces written as character references (no-break, narrow no-break,
+  reader sees (tags removed, so `in<sup>3</sup>` and `cu <abbr>in</abbr>` count, while a block, table cell, line break
+  or link keeps the text either side apart, so `<li>13 in</li><li>3 pockets</li>` and a footnote link after `58 in` do
+  not) and in the attributes that hold text (`data-i`, `data-m`, `aria-label` and the other ARIA text, `title`, `alt`,
+  `content`, `placeholder`, `label`; not URLs or asset names), on `cu-in`, `cu ins`, `cubic in.` and `in3` or
+  `inches³` just after a number. Spaces written as character references (no-break, narrow no-break,
   thin) count as spaces. In CI it prints the count of failing pages and a fixed hint only, as the CI log is public and
   the pages' words are not yet checked; run `bun run size` locally for each page, line, phrase and excerpt.
 - Rule 7: `apps/web/test/scripts-prefs.test.ts`, `apps/web/test/scripts-boot.test.ts` and

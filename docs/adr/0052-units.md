@@ -32,7 +32,8 @@ litres.
 ## Consequences
 
 - The scripts have no volume unit: `formatImperial` and the boot snippet carry no litre conversion, and volume spans
-  carry no `data-unit`. The boot snippet is smaller.
+  carry no `data-unit`. Dropping in-browser conversions makes room for rule 7's United States time-zone pattern while
+  keeping the full snippet under its 1 KB budget (996 bytes with the controls path, against ADR-0051's 994 bytes).
 - The title block's imperial units line reads "litres · pounds".
 - The units audit of 30 Nov 2026 against all seven rules is in the pull request that copied them; its fixes: the
   publish export carries the maker's own imperial figures (rule 1), each conversion note shows only in the system

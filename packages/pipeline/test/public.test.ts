@@ -812,6 +812,12 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
 /** The light build's size: measured in centimetres, the maker's inches on file. */
 const CONVERTED_DIMS_FROM =
   "        cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker";
+/** The heavy build's weight: grams converted from the maker's pounds. */
+const CONVERTED_WEIGHT_FROM =
+  "        g: 1234\n        from: converted\n      imperial:\n        lb: 2.72\n        from: maker";
+/** The same weight printed in grams, with `pounds` converted from them. */
+const CONVERTED_WEIGHT_TO = (pounds: string) =>
+  `        g: 1234\n        from: maker\n      imperial:\n        lb: ${pounds}\n        from: converted`;
 /** The same size measured in centimetres, with `inches` converted from them. */
 const CONVERTED_DIMS_TO = (inches: string) =>
   `        cm: [45.7, 27.9, 12.7]\n        from: maker\n      imperial:\n        in: ${inches}\n        from: converted`;
@@ -822,13 +828,27 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
 
   it("accepts converted inches to one decimal, as the rounding table gives ours", () => {
     expect(MODEL).toContain(CONVERTED_DIMS_FROM);
-    const model = MODEL.replace(CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.1]"));
+    // Codex r1 F2: converted inches must be the centimetres converted, so a 13 cm depth (5.12 in) for 5.1 in.
+    const model = MODEL.replace(CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.1]"))
+      .replace("    d: 12.7\n", "    d: 13.0\n")
+      .replace("cm: [45.7, 27.9, 12.7]", "cm: [45.7, 27.9, 13]");
     expect(light(input({}, [model, SECOND]))?.dimensionsInches).toEqual({
       height: 18,
       width: 11,
       depth: 5.1,
       converted: true,
     });
+  });
+
+  // Codex r1 F2: the 3% allowance is for two figures the maker printed; a converted figure is the conversion.
+  it("accepts converted pounds that are the grams to two decimals", () => {
+    const heavy = (value: PublicInput) =>
+      exported(value).models[0]?.builds.find((b) => b.slug === "example-pack-30l-heavy");
+    expect(MODEL).toContain(CONVERTED_WEIGHT_FROM);
+    // 1234 g is 2.7205 lb.
+    expect(heavy(input({}, [MODEL.replace(CONVERTED_WEIGHT_FROM, CONVERTED_WEIGHT_TO("2.72")), SECOND]))).toMatchObject(
+      { imperialWeight: { pounds: 2.72, asPrinted: null, converted: true } },
+    );
   });
 
   it("carries the maker's own pounds, ounces and inches as printed (rule 1)", () => {
@@ -896,6 +916,33 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       "converted inches with two decimals",
       [CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.04]")],
       /example-pack-30l-light.*units\.dims\.imperial\.in has more than one decimal/,
+    ],
+    // Codex r1 F2: a stale converted figure within 3% of the other system's figure.
+    [
+      "converted pounds that are not the grams to two decimals",
+      [CONVERTED_WEIGHT_FROM, CONVERTED_WEIGHT_TO("2.75")],
+      /example-pack-30l-heavy.*units\.weight\.imperial\.lb is not weight_g converted to two decimals/,
+    ],
+    [
+      "converted grams that are not the maker's pounds to the whole gram",
+      ["        lb: 2.72\n        from: maker", "        lb: 2.73\n        from: maker"],
+      /example-pack-30l-heavy.*units\.weight\.metric\.g is not the maker's pounds converted to the whole gram/,
+    ],
+    [
+      "converted inches that are not the centimetres to one decimal",
+      [CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.1]")],
+      /example-pack-30l-light.*units\.dims\.imperial\.in is not dims_cm converted to one decimal/,
+    ],
+    [
+      "converted centimetres that are not the maker's inches to one decimal",
+      ["in: [18, 11, 5]", "in: [18, 11, 5.1]"],
+      /example-pack-30l-light.*units\.dims\.metric\.cm is not the maker's inches converted to one decimal/,
+    ],
+    // Codex r1 F5: a size in units with no dims_cm is never dropped silently.
+    [
+      "a size in units on a build with no dims_cm",
+      ["  dims_cm:\n    h: 45.7\n    w: 27.9\n    d: 12.7\n", ""],
+      /example-pack-30l-light.*units\.dims is on a build with no dims_cm/,
     ],
   ])("stops on %s, naming the build and the field, never the value", (_name, [from, to], pattern) => {
     expect(MODEL).toContain(from);

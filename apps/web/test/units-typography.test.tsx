@@ -135,7 +135,16 @@ describe("ranges", () => {
   it("write a shared unit once, with a closed en dash, in both unit systems", () => {
     expect(ranges(() => <Spread range={[520, 1480]} unit="g" />)).toEqual([`520–1${N}480${N}g`, `1.15–3.26${N}lb`]);
     expect(
-      ranges(() => <Spread range={[520, 1480]} unit="g" pounds={(g) => (g === 520 ? `1.1${N}lb` : undefined)} />),
+      ranges(() => (
+        <Spread
+          range={[520, 1480]}
+          unit="g"
+          pounds={[
+            { grams: 520, text: `1.1${N}lb` },
+            { grams: 1480, text: `3.26${N}lb` },
+          ]}
+        />
+      )),
     ).toEqual([`520–1${N}480${N}g`, `1.1–3.26${N}lb`]);
     expect(ranges(() => <PerLitreRange range={[20, 40]} />)).toEqual([`20.0–40.0${N}g/L`, `11.3–22.7${N}L/lb`]);
   });

@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { formatRange, Spread } from "../src/measures.tsx";
+import { formatRange, poundsOf, Spread } from "../src/measures.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import {
@@ -213,11 +213,63 @@ describe("the rounding table", () => {
     const { root, done } = listing();
     try {
       const light = pane(root, 812);
-      // 2.7 lb is 43.2 oz, against 28.6 oz: 14.6 oz (422 g alone would read 14.9 oz).
+      // 2.7 lb is 43.2 oz, against 28.6 oz: 14.6 oz (422 g alone would read 14.9 oz). Codex r1 F1: the figures beside
+      // the difference are the ones it is worked out from, the maker's 28.6 oz with our pounds, as on the card.
       expect(imperial(light, '.gl-o [data-unit="g"]').slice(0, 3)).toEqual([
         "14.6\u202foz",
-        "1.79\u202flb",
+        "28.6\u202foz (1.79\u202flb)",
         "2.7\u202flb",
+      ]);
+    } finally {
+      done();
+    }
+  });
+
+  it("shows both makers' ounces beside an imperial difference worked out from them, so it adds up on screen", () => {
+    // ULA's Dragonfly builds: 27.4 oz (1.71 lb) and 31 oz (1.94 lb). 31 oz less 27.4 oz is 3.6 oz; the rounded
+    // pounds alone (1.94 lb less 1.71 lb, 3.7 oz) would not add up.
+    const [first, ...rest] = CATALOGUE.models;
+    if (!first) throw new Error("fixture model");
+    const builds = first.builds.map((b) =>
+      b.weightGrams !== 812
+        ? b
+        : {
+            ...b,
+            imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
+            otherBuilds: b.otherBuilds.map((o) =>
+              o.slug === "example-pack-30l-heavy"
+                ? {
+                    ...o,
+                    weightGrams: 879,
+                    differenceGrams: -67,
+                    imperialWeight: { pounds: 1.94, asPrinted: "31 oz", converted: false },
+                  }
+                : o,
+            ),
+          },
+    );
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[{ ...first, builds }, ...rest]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    try {
+      const heavy = [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes("Heavy"));
+      expect(imperial(heavy as Element, '[data-unit="g"]')).toEqual([
+        "3.6\u202foz",
+        "27.4\u202foz (1.71\u202flb)",
+        "31\u202foz (1.94\u202flb)",
+      ]);
+      applyUnits(document, "imperial");
+      expect(text(heavy)).toBe(
+        "3.6 oz lighter than Example Pack 30L Heavy (27.4 oz (1.71 lb) against 31 oz (1.94 lb))",
+      );
+      // The tables keep pounds alone (rounding table).
+      expect(imperial(root, '#table tr[data-build="example-pack-30l-light"] [data-unit="g"]')).toEqual([
+        "1.71\u202flb",
       ]);
     } finally {
       done();
@@ -430,10 +482,13 @@ describe("the difference between two builds", () => {
   });
 });
 
-// settle-r1 F8: a weight range never reads "1.76–1.76 lb" or runs high to low.
+// settle-r1 F8: a weight range never reads "1.76–1.76 lb" or runs high to low. Codex r1 F6: its imperial ends are the
+// lowest and highest of the builds' own figures, so every figure the tables show falls inside it.
 describe("a weight range in imperial", () => {
-  const spread = (range: readonly [number, number], pounds: Record<number, string>) => {
-    const { root, done } = mount(() => <Spread range={range} unit="g" pounds={(g) => pounds[g]} />);
+  /** A range over builds of these grams and imperial figures (a build with none is converted, as the export does). */
+  const spread = (range: readonly [number, number], pounds: ReadonlyArray<readonly [number, string]>) => {
+    const builds = pounds.map(([grams, text]) => ({ grams, text }));
+    const { root, done } = mount(() => <Spread range={range} unit="g" pounds={builds} />);
     try {
       return [text(root.querySelector(".u-m")), text(root.querySelector(".u-i"))];
     } finally {
@@ -443,14 +498,99 @@ describe("a weight range in imperial", () => {
 
   it("writes ends that read the same once", () => {
     expect(formatRange("1.76\u202flb", "1.76\u202flb")).toBe("1.76\u202flb");
-    expect(spread([800, 805], { 800: "1.76\u202flb", 805: "1.76\u202flb" })).toEqual(["800–805 g", "1.76 lb"]);
+    expect(
+      spread(
+        [800, 805],
+        [
+          [800, "1.76\u202flb"],
+          [805, "1.76\u202flb"],
+        ],
+      ),
+    ).toEqual(["800–805 g", "1.76 lb"]);
+    // A maker's 1.8 lb and our 1.80 lb are the same weight: one figure, never "1.8–1.80 lb".
+    expect(
+      spread(
+        [800, 816],
+        [
+          [800, "1.8\u202flb"],
+          [816, "1.80\u202flb"],
+        ],
+      ),
+    ).toEqual(["800–816 g", "1.8 lb"]);
   });
 
-  it("converts both ends from the grams when the makers' own figures run the other way", () => {
-    expect(spread([800, 805], { 800: "1.78\u202flb", 805: "1.77\u202flb" })).toEqual(["800–805 g", "1.76–1.77 lb"]);
+  it("runs from the lowest to the highest of the builds' own figures, whichever way they run against the grams", () => {
+    // The lighter build printed 1.78 lb, the heavier 1.77 lb: both figures fall inside the range, low to high.
+    expect(
+      spread(
+        [800, 805],
+        [
+          [800, "1.78\u202flb"],
+          [805, "1.77\u202flb"],
+        ],
+      ),
+    ).toEqual(["800–805 g", "1.77–1.78 lb"]);
     // Ounces against pounds compare by weight, not by the number: 12.0 oz is under 1.2 lb.
-    expect(spread([340, 545], { 545: "1.2\u202flb" })).toEqual(["340–545 g", "12.0 oz – 1.2 lb"]);
-    expect(spread([800, 1234], { 800: "1.76\u202flb", 1234: "2.7\u202flb" })).toEqual(["800–1 234 g", "1.76–2.7 lb"]);
+    expect(
+      spread(
+        [340, 545],
+        [
+          [545, "1.2 lb"],
+          [340, "12.0 oz"],
+        ],
+      ),
+    ).toEqual(["340–545 g", "12.0 oz – 1.2 lb"]);
+    expect(
+      spread(
+        [800, 1234],
+        [
+          [800, "1.76\u202flb"],
+          [1234, "2.7\u202flb"],
+        ],
+      ),
+    ).toEqual(["800–1 234 g", "1.76–2.7 lb"]);
+  });
+
+  it("starts at the lower of two figures for the same grams, as the listing hero does for Matador and Db", () => {
+    // Matador prints 18 oz (1.13 lb) and Db 1.15 lb, both 520 g; Aer prints 3.28 lb for the heaviest, 1 480 g.
+    const weight = (pounds: number, asPrinted: string | null = null) => ({ pounds, asPrinted, converted: false });
+    const builds = poundsOf([
+      { weightGrams: 520, imperialWeight: weight(1.15) },
+      { weightGrams: 520, imperialWeight: weight(1.13, "18 oz") },
+      { weightGrams: 777, imperialWeight: weight(1.71, "27.4 oz") },
+      { weightGrams: 1480, imperialWeight: weight(3.28) },
+    ]);
+    const { root, done } = mount(() => <Spread range={[520, 1480]} unit="g" pounds={builds} />);
+    try {
+      expect(text(root.querySelector(".u-m"))).toBe("520–1 480 g");
+      expect(text(root.querySelector(".u-i"))).toBe("1.13–3.28 lb");
+    } finally {
+      done();
+    }
+    // One weight in grams whose builds print different pounds is a range in imperial, one weight in metric.
+    expect(
+      spread(
+        [520, 520],
+        [
+          [520, "1.15\u202flb"],
+          [520, "1.13\u202flb"],
+        ],
+      ),
+    ).toEqual(["520 g", "1.13–1.15 lb"]);
+  });
+
+  it("leaves out a build outside the range, and converts both ends when no build gives a figure", () => {
+    expect(
+      spread(
+        [800, 1234],
+        [
+          [800, "1.76\u202flb"],
+          [1234, "2.7\u202flb"],
+          [1597, "3.52\u202flb"],
+        ],
+      ),
+    ).toEqual(["800–1 234 g", "1.76–2.7 lb"]);
+    expect(spread([800, 1234], [])).toEqual(["800–1 234 g", "1.76–2.72 lb"]);
   });
 });
 

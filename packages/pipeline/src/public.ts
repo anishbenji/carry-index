@@ -401,7 +401,10 @@ const rankCount = buildSchema.shape.rank.unwrap().shape.weight.shape.of;
 
 const GRAMS_PER_POUND = 453.59237;
 const MM_PER_INCH = 25.4;
-/** How far a maker's imperial figure may sit from its metric one before the pair is taken for a typing slip. */
+/**
+ * How far a maker's imperial figure may sit from its metric one before the pair is taken for a typing slip. Only for
+ * two figures the maker printed: a figure we converted must be the conversion, rounded as the rounding table says.
+ */
 const IMPERIAL_TOLERANCE = 0.03;
 /** A maker's ounces as printed: "27.4 oz", or pounds and ounces, "3 lb 3.5 oz". */
 const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
@@ -409,13 +412,20 @@ const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
 const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
 const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
 const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE;
+/**
+ * Whether `value` is `exact` rounded to `places` decimals (docs/units.md, rounding table): within half a step of it, so
+ * a tie may round either way, as `tools/migrate/apply_decisions.py` rounds half up on the decimal text.
+ */
+const convertedTo = (value: number, exact: number, places: number): boolean =>
+  Math.abs(value - exact) <= 0.5 * 10 ** -places + 1e-9;
 
 /**
  * The build's weight in pounds (docs/units.md, rules 1 and 2). The maker's own figure from `units.weight.imperial`
  * when the data has one, else ours from the grams, to two decimals, marked converted. Stops the build when the block
- * disagrees with `weight_g`, when the pounds are more than two decimals or far from the grams, when the maker's
- * ounces are not its pounds or are given for converted pounds, or when both systems, or the metric one with no imperial figure on file, are marked
- * converted. Messages name the field only, never a value (35 r10).
+ * disagrees with `weight_g`, when the pounds are more than two decimals, when the maker's ounces are not its pounds or
+ * are given for converted pounds, or when both systems, or the metric one with no imperial figure on file, are marked
+ * converted. Two figures the maker printed may sit up to 3% apart; a converted one must be the other converted and
+ * rounded (pounds to two decimals, grams to the whole gram). Messages name the field only, never a value (35 r10).
  */
 function imperialWeightOf(variant: Variant, grams: number, where: string): PublicBuild["imperialWeight"] {
   const units = variant.units?.weight;
@@ -430,7 +440,6 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
     throw new InputError(`${field} marks both systems converted`);
   }
   if (!decimals(imperial.lb, 2)) throw new InputError(`${field}.imperial.lb has more than two decimals`);
-  if (!near(imperial.lb * GRAMS_PER_POUND, grams)) throw new InputError(`${field}.imperial.lb is far from weight_g`);
   let asPrinted: string | null = null;
   // `shown` is the maker's own wording: pounds converted from the grams have none.
   if (imperial.shown !== undefined && imperial.from === "converted") {
@@ -440,10 +449,20 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
     const match = OUNCES_AS_PRINTED.exec(imperial.shown);
     if (!match) throw new InputError(`${field}.imperial.shown is malformed`);
     const ounces = Number(match[1] ?? 0) * 16 + Number(match[2]);
-    if (Math.abs(ounces / 16 - imperial.lb) > 0.005 + 1e-9) {
-      throw new InputError(`${field}.imperial.shown is not its pounds`);
-    }
+    if (!convertedTo(imperial.lb, ounces / 16, 2)) throw new InputError(`${field}.imperial.shown is not its pounds`);
     asPrinted = imperial.shown;
+  }
+  if (imperial.from === "converted") {
+    if (!convertedTo(imperial.lb, grams / GRAMS_PER_POUND, 2)) {
+      throw new InputError(`${field}.imperial.lb is not weight_g converted to two decimals`);
+    }
+  } else if (units.metric.from === "converted") {
+    // From the pounds on file, as tools/validate.py and the rounding table ("grams converted from pounds") have it.
+    if (!convertedTo(grams, imperial.lb * GRAMS_PER_POUND, 0)) {
+      throw new InputError(`${field}.metric.g is not the maker's pounds converted to the whole gram`);
+    }
+  } else if (!near(imperial.lb * GRAMS_PER_POUND, grams)) {
+    throw new InputError(`${field}.imperial.lb is far from weight_g`);
   }
   return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
 }
@@ -451,16 +470,21 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
 /**
  * The build's size in inches, height by width by depth, as `imperialWeightOf` does for the weight: the maker's own
  * inches when on file (up to two decimals, as printed: 19.25), else ours from the millimetres to one decimal; inches
- * on file marked converted are ours too, so they may carry one decimal only.
+ * on file marked converted are ours too, so they may carry one decimal only and must be the centimetres converted,
+ * as centimetres marked converted must be the maker's inches converted, both to one decimal. A size in `units.dims` on
+ * a build with no `dims_cm` stops the build.
  */
 function dimensionsInchesOf(
   variant: Variant,
   mm: { height: number; width: number; depth: number } | null,
   where: string,
 ): PublicBuild["dimensionsInches"] {
-  if (!mm) return null;
   const units = variant.units?.dims;
   const field = `${where}: units.dims`;
+  if (!mm) {
+    if (units) throw new InputError(`${field} is on a build with no dims_cm`);
+    return null;
+  }
   const cm = [mm.height / 10, mm.width / 10, mm.depth / 10];
   if (units?.metric.cm?.some((value, i) => Math.abs(value - (cm[i] as number)) > 1e-9)) {
     throw new InputError(`${field} is not dims_cm`);
@@ -479,7 +503,15 @@ function dimensionsInchesOf(
   if (imperial.in.some((v) => !decimals(v, places))) {
     throw new InputError(`${field}.imperial.in has more than ${places === 1 ? "one decimal" : "two decimals"}`);
   }
-  if (imperial.in.some((v, i) => !near(v * MM_PER_INCH, (cm[i] as number) * 10))) {
+  if (imperial.from === "converted") {
+    if (imperial.in.some((v, i) => !convertedTo(v, ((cm[i] as number) * 10) / MM_PER_INCH, 1))) {
+      throw new InputError(`${field}.imperial.in is not dims_cm converted to one decimal`);
+    }
+  } else if (units.metric.from === "converted") {
+    if (imperial.in.some((v, i) => !convertedTo(cm[i] as number, (v * MM_PER_INCH) / 10, 1))) {
+      throw new InputError(`${field}.metric.cm is not the maker's inches converted to one decimal`);
+    }
+  } else if (imperial.in.some((v, i) => !near(v * MM_PER_INCH, (cm[i] as number) * 10))) {
     throw new InputError(`${field}.imperial.in is far from dims_cm`);
   }
   const [height, width, depth] = imperial.in;

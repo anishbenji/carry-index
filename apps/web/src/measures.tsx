@@ -64,26 +64,40 @@ function inPounds(text: string): number {
   return Number.parseFloat(text) / (text.endsWith("oz") ? 16 : 1);
 }
 
+/** A build's weight in grams and in imperial as its tables show it (`formatPounds`), for `Spread`. */
+export interface BuildPounds {
+  grams: number;
+  text: string;
+}
+
 /**
- * The lowest to the highest weight or capacity; one measurement, convertible by the scripts, when they match. A
- * weight range has a copy in each unit system, its ends in imperial from `pounds` (the builds' own figures,
- * `poundsOf`) where it gives them, else converted; a capacity reads in litres in both (rule 5), so it has one copy.
- * Where the makers' own figures run the other way from the grams (the lighter build printed 1.78 lb, the heavier
- * 1.77 lb), both ends are converted from the grams, so the range still runs low to high (rule 3).
+ * The ends of a weight range in imperial: the lowest and the highest of the builds' own figures as the tables show them
+ * (rule 1), so every build's figure on the page falls inside the range, whichever way the makers' figures run against
+ * the grams (Matador's 18 oz is 1.13 lb and Db's 1.15 lb, both 520 g: the range starts at 1.13 lb). Without the builds'
+ * figures, the ends are converted from the grams. Ends of the same weight ("1.8 lb" and our "1.80 lb") are one figure.
  */
-export function Spread(props: { range: Range; unit: "g" | "l"; pounds?: (grams: number) => string | undefined }) {
-  const own = (g: number) => props.pounds?.(g) ?? formatImperial("g", g);
-  const inverted = () => inPounds(own(props.range[0])) > inPounds(own(props.range[1]));
-  const imperial = (g: number) => (inverted() ? formatImperial("g", g) : own(g));
+function imperialEnds(range: Range, pounds: readonly BuildPounds[] | undefined): [string, string] {
+  const own = (pounds ?? []).filter((b) => b.grams >= range[0] && b.grams <= range[1]).map((b) => b.text);
+  const ends = own.length > 0 ? own : [formatImperial("g", range[0]), formatImperial("g", range[1])];
+  const low = ends.reduce((a, b) => (inPounds(b) < inPounds(a) ? b : a));
+  const high = ends.reduce((a, b) => (inPounds(b) > inPounds(a) ? b : a));
+  return [low, inPounds(low) === inPounds(high) ? low : high];
+}
+
+/**
+ * The lowest to the highest weight or capacity; one measurement, convertible by the scripts, when the ends match in
+ * both unit systems. A weight range has a copy in each unit system, its imperial ends from `pounds` (every build's own
+ * figure, `poundsOf`) where it gives them, else converted (`imperialEnds`); a capacity reads in litres in both (rule
+ * 5), so it has one copy. The metric range and every order still come from the grams (rule 3).
+ */
+export function Spread(props: { range: Range; unit: "g" | "l"; pounds?: readonly BuildPounds[] }) {
+  const imperial = () => imperialEnds(props.range, props.pounds);
+  const single = () => props.range[0] === props.range[1] && (props.unit === "l" || imperial()[0] === imperial()[1]);
   return (
     <Show
-      when={props.range[0] !== props.range[1]}
+      when={!single()}
       fallback={
-        props.unit === "g" ? (
-          <Weight g={props.range[0]} imperial={props.pounds?.(props.range[0])} />
-        ) : (
-          <Litres l={props.range[0]} />
-        )
+        props.unit === "g" ? <Weight g={props.range[0]} imperial={imperial()[0]} /> : <Litres l={props.range[0]} />
       }
     >
       <Show
@@ -94,27 +108,18 @@ export function Spread(props: { range: Range; unit: "g" | "l"; pounds?: (grams: 
       >
         <Both
           metric={formatRange(formatGrams(props.range[0]), formatGrams(props.range[1]))}
-          imperial={formatRange(imperial(props.range[0]), imperial(props.range[1]))}
+          imperial={formatRange(...imperial())}
         />
       </Show>
     </Show>
   );
 }
 
-/**
- * The builds' own pounds for a weight, for `Spread`: where every build of that weight has the same figure (rule 1),
- * else undefined, so the grams are converted.
- */
+/** Every build's weight in grams and its imperial figure as the tables show it, for `Spread`. */
 export function poundsOf(
   builds: readonly { weightGrams: number; imperialWeight: ImperialWeight }[],
-): (grams: number) => string | undefined {
-  const pounds = new Map<number, string | null>();
-  for (const b of builds) {
-    const text = formatPounds(b.imperialWeight);
-    const seen = pounds.get(b.weightGrams);
-    pounds.set(b.weightGrams, seen === undefined || seen === text ? text : null);
-  }
-  return (grams) => pounds.get(grams) ?? undefined;
+): readonly BuildPounds[] {
+  return builds.map((b) => ({ grams: b.weightGrams, text: formatPounds(b.imperialWeight) }));
 }
 
 /** Text that reads differently in each unit system: one copy when the two agree, else both and CSS shows one. */

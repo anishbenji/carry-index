@@ -607,8 +607,9 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
                       imperial={formatWeightDifference(b.imperialWeight, other.imperialWeight, other.differenceGrams)}
                     />{" "}
                     {other.differenceGrams < 0 ? "lighter" : "heavier"} than {other.name} (
-                    <Weight g={b.weightGrams} imperial={formatPounds(b.imperialWeight)} /> against{" "}
-                    <Weight g={other.weightGrams} imperial={formatPounds(other.imperialWeight)} />
+                    {/* The maker's ounces beside our pounds, as on the card, so the difference adds up on screen. */}
+                    <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} /> against{" "}
+                    <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
                     <ByUnits metric={noteM} imperial={noteI} />)
                   </>
                 )}

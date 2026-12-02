@@ -83,6 +83,55 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     ]);
   });
 
+  // Codex r1 F3: an attribute that holds text a reader sees or hears is read for the looser spellings too.
+  it.each([
+    ['<span data-unit="l" data-v="22" data-i="1343 in3">22 L</span>', "in3"],
+    ['<span data-m="1343 in3">22 L</span>', "in3"],
+    ['<button aria-label="1343 cu-in">22 L</button>', "cu-in"],
+    ["<abbr title='1343 cu ins'>22 L</abbr>", "cu ins"],
+    ['<img alt="A 1343 inches³ pack" src="/a.png">', "inches³"],
+    ['<meta name="description" content="Packs of 1343 in3 and up">', "in3"],
+    ["<input placeholder=1343in3>", "in3"],
+    // Words before a colon are not a URL scheme, and a value with a space is not a URL.
+    ['<span title="Note: 1343 in3">22 L</span>', "in3"],
+    ['<span title="/ 1343 cu-in">22 L</span>', "cu-in"],
+  ])("fails a looser spelling in a text-bearing attribute: %s", (markup, phrase) => {
+    const findings = findCubicInches(page(`<p>${markup}</p>`));
+    expect(findings.map((f) => [f.line, f.phrase])).toEqual([[2, phrase]]);
+    expect(findings[0]?.excerpt).toContain(phrase);
+  });
+
+  it("passes the looser spellings in URL and asset attributes, and a text attribute that holds a URL", () => {
+    const html = page(
+      '<a href="/cu-in" class="cu-in" id="x-9in3">Size guide</a>\n' +
+        '<script type="module" src="/assets/app-9in3.js"></script><img src="/assets/app-9in3.png" alt="A pack">\n' +
+        '<meta property="og:image" content="https://example.com/og-9in3.png"><span data-i="18.5 in" title="1 in 3">x</span>',
+    );
+    expect(findCubicInches(html)).toEqual([]);
+  });
+
+  // Codex r1 F4: a block, cell, line break or link starts a separate run of text.
+  it("keeps separate blocks and a footnote link apart, so a length and the number after it never read in3", () => {
+    const html = page(
+      "<ul><li>Depth: 13 in</li><li>3 pockets</li></ul>\n" +
+        "<table><tr><td>13 in</td><td>3</td></tr></table><p>13 in</p><p>3 pockets</p><p>13 in<br>3 pockets</p>\n" +
+        '<p>Height 58 in<sup><a href="#src-3">3</a></sup></p><p>Height 58 in<a href="#n">3</a></p>',
+    );
+    expect(findCubicInches(html)).toEqual([]);
+  });
+
+  it("still joins inline formatting, so in<sup>3</sup> and cu <abbr>in</abbr> fail", () => {
+    for (const [markup, phrase] of [
+      ["1343 in<sup>3</sup>", "in3"],
+      ["1343 cu <abbr>in</abbr>", "cu in"],
+      ["1343 <span>in</span><b>3</b>", "in3"],
+      ["1343 <em>cu</em>-<strong>in</strong>", "cu-in"],
+      ["<li>1343 in<sup>3</sup></li>", "in3"],
+    ]) {
+      expect(findCubicInches(page(`<p>${markup}</p>`)).map((f) => f.phrase)).toEqual([phrase]);
+    }
+  });
+
   it("quotes the text around each finding so the fix is obvious", () => {
     const [finding] = findCubicInches(page("<p>Twelve backpacks from seven brands, 1343 cu in to 2075 cu in.</p>"));
     expect(finding?.excerpt).toContain("seven brands, 1343 cu in to 2075");
@@ -160,5 +209,38 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
       ok: true,
       lines: ["volume units: 0 built page(s) checked, none names cubic inches (units rule 5)"],
     });
+  });
+});
+
+// Codex r1 F3 and F4: the attribute pass and the run separators keep the scan linear in the page, findings included.
+describe("findCubicInches: time grows in step with the page", () => {
+  const chunk =
+    '<li data-i="1343 in3" aria-label="12 cu-in" title="5 cu in">Depth: 13 in</li><li>3 pockets 1343 in<sup>3</sup> ' +
+    '<a href="/cu-in">x</a> 58 in<sup><a href="#n">3</a></sup></li>\n';
+  /** Thread CPU time, in microseconds, to scan `copies` of the chunk; the least of three runs. */
+  const cpu = (copies: number, html: string) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let run = 0; run < 3; run++) {
+      const before = process.cpuUsage();
+      const findings = findCubicInches(html);
+      const used = process.cpuUsage(before);
+      expect(findings.length).toBe(copies * 4);
+      best = Math.min(best, used.user + used.system);
+    }
+    return best;
+  };
+
+  it("takes about four times as long for four times the page, not sixteen", () => {
+    const small = 1_000;
+    const large = 4 * small;
+    const pages = { small: chunk.repeat(small), large: chunk.repeat(large) };
+    cpu(small, pages.small);
+    const times = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
+    // Alternate the sizes, so a busy moment on the machine lands on both.
+    for (let round = 0; round < 3; round++) {
+      times.small = Math.min(times.small, cpu(small, pages.small));
+      times.large = Math.min(times.large, cpu(large, pages.large));
+    }
+    expect(times.large / times.small).toBeLessThan(8);
   });
 });
