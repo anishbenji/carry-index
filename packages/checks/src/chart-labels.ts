@@ -57,6 +57,68 @@ const classesOf = (attributes: string): string[] =>
     .split(/\s+/)
     .filter(Boolean);
 
+const isAsciiSpace = (ch: string): boolean => ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "\f";
+
+/** Lowercases ASCII A–Z while preserving UTF-16 indices (unlike `toLowerCase()`, which expands e.g. U+0130). */
+const asciiLower = (text: string): string => {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    out += code >= 65 && code <= 90 ? String.fromCharCode(code + 32) : text.charAt(i);
+  }
+  return out;
+};
+
+/** Index of the closing `>` of a `</title...>` tag at or after `from`, or -1 when none follows. */
+const findTitleClose = (lower: string, from: number): number => {
+  let pos = lower.indexOf("</title", from);
+  while (pos !== -1) {
+    let end = pos + 7;
+    while (end < lower.length && isAsciiSpace(lower.charAt(end))) end++;
+    if (lower.charAt(end) === ">") return end;
+    pos = lower.indexOf("</title", pos + 7);
+  }
+  return -1;
+};
+
+/**
+ * Visible text inside an SVG `<text>` element: skips `<title>...</title>` tooltip spans and strips other markup tags
+ * (such as nested `<tspan>`s) in one linear pass.
+ */
+const visibleLabelText = (inner: string): string => {
+  const lower = asciiLower(inner);
+  let out = "";
+  let inTag = false;
+  let hasTitleClose = true;
+  for (let i = 0; i < inner.length; i++) {
+    const ch = inner.charAt(i);
+    if (!inTag && ch === "<") {
+      if (hasTitleClose && lower.startsWith("<title", i)) {
+        const next = lower.charAt(i + 6);
+        if (next === ">" || next === "/" || isAsciiSpace(next)) {
+          const openEnd = lower.indexOf(">", i + 6);
+          if (openEnd !== -1 && inner.charAt(openEnd - 1) !== "/") {
+            const closeEnd = findTitleClose(lower, openEnd + 1);
+            if (closeEnd !== -1) {
+              i = closeEnd;
+              continue;
+            }
+            hasTitleClose = false;
+          }
+        }
+      }
+      inTag = true;
+      continue;
+    }
+    if (inTag) {
+      if (ch === ">") inTag = false;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+};
+
 /** Every reference label inside the page's inline SVGs that shows a converted value, in page order. */
 export function chartReferenceLabelFindings(html: string): ChartLabelFinding[] {
   const findings: ChartLabelFinding[] = [];
@@ -65,7 +127,7 @@ export function chartReferenceLabelFindings(html: string): ChartLabelFinding[] {
       if (classesOf(text[1] ?? "").some((name) => DATA_LABEL_CLASSES.includes(name))) continue;
       // A `<title>` is a tooltip, not the drawn label; nested `<tspan>`s are part of it. Entities are decoded before
       // spaces are collapsed, so an encoded narrow space ("&#8239;") reads as the raw one does.
-      const label = decode((text[2] ?? "").replace(/<title\b[\s\S]*?<\/title\s*>/gi, "").replace(/<[^>]*>/g, ""))
+      const label = decode(visibleLabelText(text[2] ?? ""))
         .replace(/\s+/g, " ")
         .trim();
       const match = CONVERTED_VALUE.exec(label);

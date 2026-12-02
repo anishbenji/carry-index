@@ -47,6 +47,32 @@ describe("chartReferenceLabelFindings", () => {
     expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["3.2 kg", "1.5 oz"]);
   });
 
+  it("skips a title tooltip beside nested tspans and joins tspan text", () => {
+    const html = page(
+      [
+        "<text><title>2.5 lb tooltip</title><tspan>15 g/L</tspan></text>",
+        "<text><title>2.5 lb tooltip</title><tspan>7.6 </tspan><tspan>L/lb</tspan></text>",
+        "<text><tspan>30.2 </tspan><tspan>L/lb</tspan></text>",
+      ].join(""),
+    );
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["7.6 L/lb", "30.2 L/lb"]);
+  });
+
+  it("handles title tag variants and boundary inputs: uppercase, attributes, self-closing, unclosed, empty", () => {
+    const html = page(
+      [
+        "<text></text>",
+        '<text><TITLE lang="en">1.1 kg</TITLE \n>20 L<title>2.2 kg</title></text>',
+        "<text>\u0130<title>1.8 kg</title>20 L</text>",
+        "<text><title>1.1 kg </titlebar> 1.9 kg</title>20 L</text>",
+        "<text><titlebar>3.3 kg</titlebar></text>",
+        "<text><title/>4.4 kg</title></text>",
+        "<text><title>5.5 kg</text>",
+      ].join(""),
+    );
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["3.3 kg", "4.4 kg", "5.5 kg"]);
+  });
+
   it("decodes entities before it collapses spaces, so an encoded narrow space reads as the page shows it", () => {
     // The listing writes its half-pound ticks with a raw U+202F; the same tick written as an entity is the same label.
     const html = page(
