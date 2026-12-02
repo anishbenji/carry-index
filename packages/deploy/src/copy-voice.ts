@@ -372,10 +372,21 @@ export function readingSteps(html: string): number {
 }
 
 /**
+ * The work of one phrase scan, as counts rather than times, so a test can bound it on a busy machine (security review
+ * P2): `reading` is the characters the reader examined (`readingSteps`); `matching` is the start positions the phrase
+ * patterns were tried at, plus the characters and steps spent finding each finding's sentence.
+ */
+export interface VoiceSteps {
+  reading: number;
+  matching: number;
+}
+
+/**
  * Where each sentence of `line` ends: the index just past each stop (`.`, `!` or `?` before white space or the line's
  * end), then the line's length. Found once per line, so every excerpt costs a binary search, not a rescan.
  */
-function sentenceEnds(line: string): number[] {
+function sentenceEnds(line: string, meter: Meter): number[] {
+  meter.steps += line.length + 1;
   const ends: number[] = [];
   for (const stop of line.matchAll(/[.!?](?=\s|$)/g)) ends.push(stop.index + 1);
   if (ends.at(-1) !== line.length) ends.push(line.length);
@@ -383,10 +394,11 @@ function sentenceEnds(line: string): number[] {
 }
 
 /** The index of the sentence holding `at`: the first whose end lies past it. */
-function sentenceAt(ends: readonly number[], at: number): number {
+function sentenceAt(ends: readonly number[], at: number, meter: Meter): number {
   let low = 0;
   let high = ends.length - 1;
   while (low < high) {
+    meter.steps += 1;
     const mid = (low + high) >> 1;
     if ((ends[mid] ?? 0) > at) high = mid;
     else low = mid + 1;
@@ -396,26 +408,37 @@ function sentenceAt(ends: readonly number[], at: number): number {
 
 /**
  * Every research or selection phrase in a built page's reader text, one per sentence (the first phrase in it), in page
- * order, and whether it read the page.
+ * order, and whether it read the page. The work is added to `reading` and `matching` (`VoiceSteps`).
  */
-function voiceOfPage(html: string): { findings: VoiceFinding[]; complete: boolean } {
-  const { text, complete } = readPage(html);
+function voiceOfPage(
+  html: string,
+  reading: Meter = { steps: 0 },
+  matching: Meter = { steps: 0 },
+): { findings: VoiceFinding[]; complete: boolean } {
+  const { text, complete } = readPage(html, reading);
   const findings: VoiceFinding[] = [];
   for (const line of text.split("\n")) {
     const hits: { at: number; rule: string; phrase: string }[] = [];
     for (const { id, pattern } of COPY_VOICE_RULES) {
+      matching.steps += line.length + 1;
       for (const match of line.matchAll(new RegExp(pattern.source, "gi")))
         hits.push({ at: match.index, rule: id, phrase: match[0] });
     }
     if (hits.length === 0) continue;
-    const ends = sentenceEnds(line);
+    const ends = sentenceEnds(line, matching);
     const seen = new Set<number>();
-    for (const hit of hits.sort((a, b) => a.at - b.at)) {
-      const index = sentenceAt(ends, hit.at);
+    hits.sort((a, b) => {
+      matching.steps += 1;
+      return a.at - b.at;
+    });
+    for (const hit of hits) {
+      const index = sentenceAt(ends, hit.at, matching);
       if (seen.has(index)) continue;
       seen.add(index);
-      const sentence = line.slice(index === 0 ? 0 : (ends[index - 1] ?? 0), ends[index]).trim();
-      findings.push({ rule: hit.rule, phrase: hit.phrase, sentence });
+      const start = index === 0 ? 0 : (ends[index - 1] ?? 0);
+      const end = ends[index] ?? line.length;
+      matching.steps += end - start;
+      findings.push({ rule: hit.rule, phrase: hit.phrase, sentence: line.slice(start, end).trim() });
     }
   }
   return { findings, complete };
@@ -426,13 +449,39 @@ export function findProcessVoice(html: string): VoiceFinding[] {
   return voiceOfPage(html).findings;
 }
 
+/** The work `findProcessVoice` does on `html` (`VoiceSteps`): the bound that tests hold it to. */
+export function findingSteps(html: string): VoiceSteps {
+  const reading = { steps: 0 };
+  const matching = { steps: 0 };
+  voiceOfPage(html, reading, matching);
+  return { reading: reading.steps, matching: matching.steps };
+}
+
 /** Whether a page's reader text has any research or selection phrase: the gate's form, which stops at the first. */
 export function hasProcessVoice(html: string): boolean {
   return hasProcessVoiceText(readPage(html).text);
 }
 
-function hasProcessVoiceText(text: string): boolean {
-  return text.split("\n").some((line) => COPY_VOICE_PATTERNS.some((pattern) => pattern.test(line)));
+/** The work `hasProcessVoice` does on `html` (`VoiceSteps`): the bound that tests hold it to. */
+export function gateSteps(html: string): VoiceSteps {
+  const reading = { steps: 0 };
+  const matching = { steps: 0 };
+  hasProcessVoiceText(readPage(html, reading).text, matching);
+  return { reading: reading.steps, matching: matching.steps };
+}
+
+/**
+ * Whether any line of `text` holds a phrase: stops at the first line and pattern that match, and each pattern stops at
+ * its first match, so the positions it was tried at are added to `meter` up to there.
+ */
+function hasProcessVoiceText(text: string, meter: Meter = { steps: 0 }): boolean {
+  return text.split("\n").some((line) =>
+    COPY_VOICE_PATTERNS.some((pattern) => {
+      const at = line.search(pattern);
+      meter.steps += (at === -1 ? line.length : at) + 1;
+      return at !== -1;
+    }),
+  );
 }
 
 export interface SiteVoice {

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { VoiceSteps } from "../../deploy/src/copy-voice.ts";
 import {
   COPY_VOICE_RULES,
+  findingSteps,
   findProcessVoice,
+  gateSteps,
   hasProcessVoice,
   readerText,
   readingSteps,
@@ -430,47 +433,46 @@ describe("hasProcessVoice: the gate's first-match form", () => {
   });
 });
 
-describe("scanning time grows in step with the page (security review P2)", () => {
+describe("scanning work grows in step with the page (security review P2)", () => {
   /** One paragraph of `n` short sentences that each match, the case that made the excerpt search quadratic. */
   const crowded = (n: number): string => page(`<p>${"I found no data. ".repeat(n)}</p>`);
+  /** The same with the first rule's phrase, which the gate's form meets on the first pattern it tries. */
+  const firstRule = (n: number): string => page(`<p>${"Left out here. ".repeat(n)}</p>`);
+  /** As many clean sentences: nothing to find, so every pattern is tried along the whole paragraph. */
+  const clean = (n: number): string => page(`<p>${"Plain data here. ".repeat(n)}</p>`);
 
-  /** This test thread's CPU time, in milliseconds, for one run of `run`; other processes on a busy machine don't count. */
-  const cpuMs = (run: () => unknown): number => {
-    const started = process.threadCpuUsage();
-    run();
-    const used = process.threadCpuUsage(started);
-    return (used.user + used.system) / 1000;
-  };
+  const total = (steps: VoiceSteps): number => steps.reading + steps.matching;
 
-  /** The fastest of three runs on each page, taken in turn, so a slow spell does not land on one side only. */
-  const fastest = (scan: (html: string) => unknown, small: string, large: string) => {
-    const best = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
-    for (let round = 0; round < 3; round++) {
-      best.small = Math.min(
-        best.small,
-        cpuMs(() => scan(small)),
-      );
-      best.large = Math.min(
-        best.large,
-        cpuMs(() => scan(large)),
-      );
-    }
-    return best;
-  };
+  // 4,000 and 16,000 sentences: about 70 KB and 270 KB, both under the seal's 2 MiB file limit. The work is counted,
+  // not timed, so a busy machine cannot move it: four times the page takes four times the work when the scan is linear
+  // (a little over, for the binary search that finds each sentence) and sixteen times when it is quadratic.
+  const SMALL = 4_000;
+  const LARGE = 16_000;
+  const LINEAR = 4.5;
 
-  // 4,000 and 16,000 sentences: about 70 KB and 270 KB, both under the seal's 2 MiB file limit. Four times the page
-  // takes about four times the CPU when the scan is linear and sixteen times when it is quadratic; 8 sits between.
-  const small = crowded(4_000);
-  const large = crowded(16_000);
-
-  it("finds every sentence of a large page in time linear in its size", () => {
-    expect(findProcessVoice(small)).toHaveLength(4_000);
-    const best = fastest(findProcessVoice, small, large);
-    expect(best.large / Math.max(best.small, 0.001)).toBeLessThan(8);
+  it("finds every sentence of a large page with work linear in its size", () => {
+    expect(findProcessVoice(crowded(SMALL))).toHaveLength(SMALL);
+    expect(findProcessVoice(crowded(LARGE))).toHaveLength(LARGE);
+    expect(total(findingSteps(crowded(LARGE))) / total(findingSteps(crowded(SMALL)))).toBeLessThan(LINEAR);
   });
 
-  it("stops at the first match in the gate's form, in time linear in the page's size", () => {
-    const best = fastest(hasProcessVoice, small, large);
-    expect(best.large / Math.max(best.small, 0.001)).toBeLessThan(8);
+  it("reads a large clean page whole with work linear in its size", () => {
+    expect(findProcessVoice(clean(LARGE))).toEqual([]);
+    expect(hasProcessVoice(clean(LARGE))).toBe(false);
+    expect(total(findingSteps(clean(LARGE))) / total(findingSteps(clean(SMALL)))).toBeLessThan(LINEAR);
+    expect(total(gateSteps(clean(LARGE))) / total(gateSteps(clean(SMALL)))).toBeLessThan(LINEAR);
+  });
+
+  it("checks a crowded page in the gate's form with work linear in its size", () => {
+    expect(hasProcessVoice(crowded(LARGE))).toBe(true);
+    expect(total(gateSteps(crowded(LARGE))) / total(gateSteps(crowded(SMALL)))).toBeLessThan(LINEAR);
+  });
+
+  it("stops at the first match in the gate's form: the sentences after it add no matching work", () => {
+    expect(hasProcessVoice(firstRule(LARGE))).toBe(true);
+    const small = gateSteps(firstRule(SMALL));
+    const large = gateSteps(firstRule(LARGE));
+    expect(large.matching).toBe(small.matching);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
   });
 });
