@@ -9,7 +9,8 @@ import { byCodeUnit, readWalkedEntry, WalkLimitExceeded, walkTree } from "./walk
  * "Reader copy states what is"). Reads the built pages as a reader gets them, so page code, data and fabric notes
  * are all covered. Each pattern is matched case-insensitively after typographic apostrophes and quotes are folded.
  * When a review finds a new phrasing, add it here with a new id. An id is fixed once given: a report names the rule by
- * it, never by the page's words (security review r5).
+ * it, never by the page's words (security review r5). Keep each pattern linear: no unbounded quantifier (`*`, `+`,
+ * `{n,}`) beyond the two the rules use now, as the scan's step counts assume (`VoiceSteps`); a test enforces it.
  */
 export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "left-out", pattern: /\bleft out\b/i },
@@ -375,6 +376,12 @@ export function readingSteps(html: string): number {
  * The work of one phrase scan, as counts rather than times, so a test can bound it on a busy machine (security review
  * P2): `reading` is the characters the reader examined (`readingSteps`); `matching` is the start positions the phrase
  * patterns were tried at, plus the characters and steps spent finding each finding's sentence.
+ *
+ * The counts bound the scanner's own loops, and they bound the whole scan only while every rule pattern is linear: a
+ * pattern that backtracks along the line (an unbounded `.*` or `[^…]*` followed by more pattern) costs the regular
+ * expression engine time quadratic in the line's length that no count sees. The `COPY_VOICE_RULES` test in
+ * `packages/checks/test/copy-voice.test.ts` refuses any unbounded quantifier but the two linear ones the rules use now,
+ * and a CPU-time ceiling there catches what the counts miss.
  */
 export interface VoiceSteps {
   reading: number;

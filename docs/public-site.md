@@ -598,8 +598,14 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
 - Timing and scaling tests measure thread CPU time (`process.threadCpuUsage()`), never wall-clock time, and alternate
   the inputs they compare, so a busy machine cannot fail them; their bounds are unchanged. The copy-voice scaling tests
   count the scan's work instead (`readingSteps`, `findingSteps` and `gateSteps` in `packages/deploy/src/copy-voice.ts`),
-  so no timing enters them: four times the page must cost under 4.5 times the work, and the gate's form must do no more
-  phrase matching on a page whose first sentence matches however many sentences follow. A check that covers every
+  so no timing enters them: four times the page must cost under 4.5 times the work, the reading and the phrase matching
+  each held to that bound on its own. The gate's form stops matching at the first block (line of reader text) that holds
+  a phrase, and within that block at the first rule that matches, so the blocks after it, and the sentences after a
+  first sentence that the first rule matches, add no matching work. The counts bound the scanner's loops on the
+  assumption that every rule pattern is linear; a test of `COPY_VOICE_RULES` enforces that by refusing any unbounded
+  quantifier (`*`, `+`, `{n,}`) except the trailing `\w*` in `could-not-find` and the `\d+` in `sources-agree`, and one
+  generous thread CPU-time ceiling (1,500 ms for each form on the 16,000-sentence clean page) catches what the counts
+  miss. A check that covers every
   drawing, bag or content page runs as one test per item (`it.each`, one Playwright test per page), with the item list
   still taken from the same source, so a new drawing or page is covered and each test's timeout covers one item.
 - `bun run size` also has rows for the figures: the largest shipped file and all of them together (new measures,

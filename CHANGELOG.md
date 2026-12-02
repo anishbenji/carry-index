@@ -14,7 +14,8 @@ No change to the site.
 ### Changed
 
 - The copy-voice check's speed tests count the work its scan does instead of timing it, so a busy build machine can no
-  longer fail them.
+  longer fail them. A test also keeps the check's phrase patterns free of forms whose run time grows with the square of
+  a paragraph's length.
 
 ## [2026.12.02.7] - 2026-12-02
 
