@@ -386,6 +386,14 @@ test("halfway through the switch each line sits between its two rates", async ({
   expect(moving).toBeGreaterThanOrEqual(5);
   // At the midpoint the outgoing labels have faded out and the incoming ones have not started: none shows.
   expect(await visibleRayLabels(page)).toEqual([]);
+  // Not even faintly: a crossfade that overlapped both sets at part opacity would paint some here.
+  const painted = await page
+    .locator(".chart text.ray-l")
+    .evaluateAll(
+      (texts) =>
+        texts.map((t) => getComputedStyle(t)).filter((s) => Number(s.opacity) > 0 && s.visibility === "visible").length,
+    );
+  expect(painted).toBe(0);
 });
 
 test("with reduced motion the switch is instant", async ({ page }) => {

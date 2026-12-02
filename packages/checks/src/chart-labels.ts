@@ -33,6 +33,9 @@ export interface ChartLabelFinding {
 
 const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
+/** HTML's other named space entities, each read as a plain space too. */
+const SPACE_ENTITY = /^(?:ensp|emsp|numsp|puncsp|thinsp|hairsp|(?:VeryThin|Thin|Medium|NonBreaking)Space)$/i;
+
 /** A character reference's character, or the reference as written when it names no Unicode code point. */
 const fromCode = (whole: string, code: number): string =>
   code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
@@ -41,7 +44,7 @@ const decode = (text: string): string =>
   text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
     if (ref.startsWith("#x") || ref.startsWith("#X")) return fromCode(whole, Number.parseInt(ref.slice(2), 16));
     if (ref.startsWith("#")) return fromCode(whole, Number.parseInt(ref.slice(1), 10));
-    return ENTITIES[ref.toLowerCase()] ?? whole;
+    return SPACE_ENTITY.test(ref) ? " " : (ENTITIES[ref.toLowerCase()] ?? whole);
   });
 
 const classesOf = (attributes: string): string[] =>

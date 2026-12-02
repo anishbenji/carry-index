@@ -55,6 +55,11 @@ describe("chartReferenceLabelFindings", () => {
     expect(chartReferenceLabelFindings(html)).toEqual([{ label: "1.3 lb", match: "1.3 lb" }]);
   });
 
+  it("reads every named space entity as a space", () => {
+    const html = page("<text>7.6&thinsp;L/lb</text><text>1.5&thinsp;lb</text><text>2.2&ThinSpace;kg</text>");
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["7.6 L/lb", "2.2 kg"]);
+  });
+
   it("reads a malformed numeric entity as written instead of throwing", () => {
     const html = page("<text>&#x110000; 2.2 kg</text><text>&#0;</text><text>&#99999999999;</text>");
     expect(chartReferenceLabelFindings(html)).toEqual([{ label: "&#x110000; 2.2 kg", match: "2.2 kg" }]);

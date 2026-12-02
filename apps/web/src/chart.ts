@@ -152,6 +152,8 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     if (x1 >= x2) return null;
     const throughTop = x2 < dx[1];
     const end = { x: x(x2), y: y(gramsPerLitre * x2) };
+    // A top label with no room after the line's end goes before it, in the top margin, clear of the line.
+    const before = throughTop && end.x + 3 + label.length * CHAR_WIDTH > width;
     return {
       rate,
       gramsPerLitre,
@@ -160,9 +162,9 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
       y1: y(gramsPerLitre * x1),
       x2: end.x,
       y2: throughTop ? top : end.y,
-      lx: throughTop ? round1(end.x + 3) : round1(width - right - 4),
-      ly: throughTop ? top + 11 : round1(end.y - 5),
-      anchor: throughTop ? "start" : "end",
+      lx: throughTop ? round1(end.x + (before ? -3 : 3)) : round1(width - right - 4),
+      ly: throughTop ? top + (before ? -5 : 11) : round1(end.y - 5),
+      anchor: throughTop && !before ? "start" : "end",
     };
   };
   const imperialGpl = IMPERIAL_RATES.map((lpl) => GRAMS_PER_POUND / lpl);

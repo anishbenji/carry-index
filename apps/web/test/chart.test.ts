@@ -100,6 +100,19 @@ describe("chartGeometry", () => {
     }
   });
 
+  it("keeps a line label that leaves through the top near the right corner inside the SVG", () => {
+    const tight = chartGeometry([
+      { x: 20.5, y: 500 },
+      { x: 57, y: 1720 },
+    ]);
+    for (const ray of [...linesOf(tight, "metric"), ...linesOf(tight, "imperial")]) {
+      const w = ray.label.length * 7;
+      const [from, to] = ray.anchor === "start" ? [ray.lx, ray.lx + w] : [ray.lx - w, ray.lx];
+      expect(from, ray.label).toBeGreaterThanOrEqual(0);
+      expect(to, ray.label).toBeLessThanOrEqual(width);
+    }
+  });
+
   it("refuses an empty chart", () => {
     expect(() => chartGeometry([])).toThrow(/no points/);
   });
