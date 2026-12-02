@@ -67,7 +67,7 @@ describe("the hero", () => {
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
         ["#map", "Chart"],
-        ["#packs", "Spec sheets & drawings"],
+        ["#packs", "Specs, drawings and reviews"],
         ["#table", "Comparison table"],
         ["#about", "References"],
         ["#bag-example-pack-30l", expect.any(String)],
@@ -112,7 +112,7 @@ describe("the fabric section", () => {
   it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain("for the same weight. ALUULA Graflyte is the newcomer");
+      expect(text(lede)).toContain("for the same weight. ALUULA Graflyte is the newer family; Db Journey describes it");
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
       expect(text(lede?.querySelector("a"))).toBe("fabric notes");
@@ -260,7 +260,7 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
-        "Against its other builds",
+        "Compared with its other builds",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
         "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
       ]);
@@ -271,19 +271,19 @@ describe("a multi-build card", () => {
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",
-        "Against its other builds",
+        "Compared with its other builds",
         "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
       ]);
     });
   });
 
-  it("follows with For, Against and good-to-know lines with their sources, and Maker says", () => {
+  it("follows with For, Against and note lines with their sources, and Maker says", () => {
     withListing((root) => {
       const c = card(root, "example-pack-30l");
       expect(texts(c?.querySelectorAll(".pc h4, .maker-says h4") ?? [])).toEqual([
         "For",
         "Against",
-        "Good to know",
+        "Notes",
         "Maker says",
       ]);
       expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([

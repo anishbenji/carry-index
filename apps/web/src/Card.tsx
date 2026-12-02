@@ -625,7 +625,7 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
         )}
       </Show>
       <Show when={b.otherBuilds.length > 0}>
-        <p class="gl-k">Against its other builds</p>
+        <p class="gl-k">Compared with its other builds</p>
         <For each={b.otherBuilds}>
           {(other) => {
             // "About" before a difference and the conversion note follow the figures on screen: in metric whether
@@ -794,7 +794,7 @@ export function Card(props: {
           </Show>
           <Show when={claims.notes.length > 0}>
             <div class="pc good">
-              <h4>Good to know</h4>
+              <h4>Notes</h4>
               <Claims claims={claims.notes} subject={model.name} pages={pages} />
             </div>
           </Show>

@@ -214,7 +214,7 @@ describe("price, grams per litre and build class (listing content slice)", () =>
     expect(order("price-asc")).toEqual(["b", "d", "a", "c"]);
   });
 
-  it("sorts by grams per litre, fewest first", () => {
+  it("sorts by grams per litre, lowest first", () => {
     expect(order("gpl-asc")).toEqual(["d", "b", "a", "c"]);
   });
 
@@ -231,6 +231,6 @@ describe("price, grams per litre and build class (listing content slice)", () =>
 
   it("names the new sorts in the status line", () => {
     expect(formatListingStatus(4, 4, "price-asc", "packs")).toBe("Showing 4 of 4 packs, lowest price first.");
-    expect(formatListingStatus(2, 4, "gpl-asc", "packs")).toBe("Showing 2 of 4 packs, fewest grams per litre first.");
+    expect(formatListingStatus(2, 4, "gpl-asc", "packs")).toBe("Showing 2 of 4 packs, lowest grams per litre first.");
   });
 });

@@ -54,13 +54,13 @@ export function ListingControls(props: {
         <select id="cj-sort" data-sort-select>
           <option value="weight-asc">Weight: lightest first</option>
           <option value="weight-desc">Weight: heaviest first</option>
-          <option value="capacity-asc">Capacity: smallest first</option>
-          <option value="capacity-desc">Capacity: largest first</option>
+          <option value="capacity-asc">Volume: smallest first</option>
+          <option value="capacity-desc">Volume: largest first</option>
           <Show when={props.price === true}>
             <option value="price-asc">Price: lowest first</option>
           </Show>
           <Show when={props.gramsPerLitre === true}>
-            <option value="gpl-asc">Grams per litre: fewest first</option>
+            <option value="gpl-asc">Grams per litre: lowest first</option>
           </Show>
           <option value="maker-asc">Maker: A to Z</option>
           <Show when={byFabric()}>

@@ -490,7 +490,7 @@ test("the listing's jump nav links to its four sections, and each exists", async
   const nav = page.getByRole("navigation", { name: "Jump to a section or backpack" });
   for (const [name, id] of [
     ["Chart", "map"],
-    ["Spec sheets & drawings", "packs"],
+    ["Specs, drawings and reviews", "packs"],
     ["Comparison table", "table"],
     ["References", "about"],
   ] as const) {

@@ -574,13 +574,13 @@ export const FAMILIES = [
   {
     name: "ULTRA 200TX / 400TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "The X fabric plus a 70d recycled-polyester ripstop backer, for durability and stitch-holding. Same tear and abrasion figures as X, more weight.",
+    text: "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. Tear and abrasion figures match X; the backer adds weight.",
     styles: ["ULTRA 200TX", "ULTRA 400TX"],
   },
   {
     name: "ULTRA 400X",
     href: `${fabricPath("ultra")}#claims`,
-    text: "400-denier face. Challenge's own claim: about 20% lighter, with four times the abrasion resistance of other 400d UHMWPE fabrics. It names no comparison fabric or test.",
+    text: "400-denier face. Challenge says it is about 20% lighter, with four times the abrasion resistance of other 400D UHMWPE fabrics, but names no comparison fabric or test.",
     styles: ["ULTRA 400X"],
   },
   {
@@ -593,7 +593,7 @@ export const FAMILIES = [
   {
     name: "ALUULA Graflyte",
     href: fabricPath("graflyte"),
-    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and, unlike a laminate of mixed polymers, ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },
 ] as const;
@@ -601,14 +601,36 @@ export const FAMILIES = [
 /** The drawings' shared scale: the tallest listed bag's sketch is this many pixels high. */
 const TALLEST_SKETCH_PX = 200;
 
-/** The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. */
-function ClassRange(props: { label: string; range: readonly [number, number] | undefined; tail?: string }) {
+/** The listed packable builds, with their models. */
+const packables = (models: readonly PublicModel[]) =>
+  models.filter((m) => m.buildClass === "packable").flatMap((m) => m.builds.map(() => m));
+
+/** How many packable builds are listed. */
+const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
+
+/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador's EDX,"). */
+function packableLabel(models: readonly PublicModel[]): string {
+  const all = packables(models);
+  const [only] = all;
+  return all.length === 1 && only ? `The one packable build, ${only.brand}'s ${only.name},` : "Packable builds";
+}
+
+/**
+ * The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. `one` is a
+ * single build ("sits at"); several builds "sit at" one figure or "run" a spread.
+ */
+function ClassRange(props: {
+  label: string;
+  range: readonly [number, number] | undefined;
+  tail?: string;
+  one?: boolean;
+}) {
   return (
     <Show when={props.range}>
       {(range) => (
         <>
           {" "}
-          {props.label} {range()[0] === range()[1] ? "sit at " : "run "}
+          {props.label} {range()[0] === range()[1] ? (props.one ? "sits at " : "sit at ") : "run "}
           <PerLitreRange range={range()} sep=" to " />
           {props.tail ?? ""}.
         </>
@@ -620,7 +642,7 @@ function ClassRange(props: { label: string; range: readonly [number, number] | u
 /** The listing's sections the jump nav links to, in page order. */
 const SECTIONS = [
   { label: "Chart", href: "#map" },
-  { label: "Spec sheets & drawings", href: "#packs" },
+  { label: "Specs, drawings and reviews", href: "#packs" },
   { label: "Comparison table", href: "#table" },
   { label: "References", href: "#about" },
 ] as const;
@@ -705,9 +727,9 @@ export function ListingPage(props: {
         <p class="lede">
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
           styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for the
-          same weight. ALUULA Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these
-          fabrics are built, what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
-          <a href={FABRICS_PATH}>fabric notes</a>.
+          same weight. ALUULA Graflyte is the newer family; Db Journey describes it as a 100% polyethylene monomaterial.
+          The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with
+          X-Pac, ECOPAK, DCF and nylon.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -737,13 +759,14 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          Construction, not fabric, splits the field.
+          Weight per litre follows build type more than fabric.
           <ClassRange label="Ultralight builds" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"
             range={ranges.structured}
-            tail=", paying for frames, padding and heavier zippers"
+            tail=", paying for frames, padding and heavier zips"
           />
+          <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
         </p>
         <p class="lede" id="chartNote">
           On a narrow screen the chart scrolls sideways.
@@ -760,11 +783,11 @@ export function ListingPage(props: {
       <section id="packs" aria-labelledby="packsH">
         <p class="kicker">The packs</p>
         <h2 class="display" id="packsH">
-          Spec sheets &amp; drawings
+          Specs, drawings and reviews
         </h2>
         <p class="lede">
-          Each card pairs front and side elevations drawn to one shared scale, so a small drawing really is a smaller
-          bag. Every bag shows a line-art sketch, with a switch to the back and three-quarter views.
+          Each card pairs front and side elevations drawn to one shared scale, so a smaller drawing means a smaller bag.
+          A switch shows the back and three-quarter views.
         </p>
         <ListingControls
           {...distinctOptions(
@@ -787,7 +810,7 @@ export function ListingPage(props: {
       </section>
 
       <section id="table" aria-labelledby="tableH">
-        <p class="kicker">Side by side</p>
+        <p class="kicker">Every build</p>
         <h2 class="display" id="tableH">
           Full comparison table
         </h2>
@@ -813,16 +836,17 @@ export function ListingPage(props: {
           About and references
         </h2>
         <p class="about-p">
-          Carry Journal is a hobby site. Compiled from manufacturer product pages and reviews, owner posts and owner
-          reviews on makers' sites. Some "Maker says" lines come from launch coverage. All of them are listed below.
+          Carry Journal is a hobby site. The cards draw on makers' product pages, published reviews, owner posts, and
+          owner reviews on makers' and retailers' sites; some "Maker says" lines come from launch coverage. Every source
+          is listed below.
         </p>
         <p class="about-p">
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
           converted sizes are rounded to the whole centimetre.
         </p>
         <p class="about-p">
-          For the full picture on any of these bags, go to these sites. They did the testing and the writing, and I'm
-          grateful for it.
+          For more on any of these bags, go to the sites below. They did the testing and the writing, and I'm grateful
+          for it.
         </p>
         <RefList
           id="ref-makers"

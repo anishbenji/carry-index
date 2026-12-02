@@ -206,7 +206,7 @@ describe("ListingPage", () => {
       expect([...root.querySelectorAll("h2")].map(text)).toEqual([
         "Two UHMWPE fabric families",
         "Weight against volume",
-        "Spec sheets & drawings",
+        "Specs, drawings and reviews",
         "Full comparison table",
         "About and references",
       ]);
@@ -874,6 +874,34 @@ describe("largestView", () => {
     }
   });
 
+  it("names the one packable build in the chart lede, and gives a range when there are several", () => {
+    const lede = (models: typeof CATALOGUE.models): string => {
+      const { root, done } = mount(() => (
+        <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+      ));
+      try {
+        return text(root.querySelector("#map .lede")) ?? "";
+      } finally {
+        done();
+      }
+    };
+    const [ultralight, structured] = CATALOGUE.models;
+    if (!ultralight || !structured) throw new Error("fixture has two models");
+    // One packable build: named, with a singular verb, after the other classes.
+    expect(lede([ultralight, { ...structured, buildClass: "packable" }])).toBe(
+      "Weight per litre follows build type more than fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+        'The one packable build, Second Maker\'s Test Bag <20L> & "Co", sits at 46.3 g/L.',
+    );
+    // Two packable builds: the class and its range, no name.
+    expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
+      "Weight per litre follows build type more than fabric. " +
+        "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zips. " +
+        "Packable builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
+    );
+    // No packable build: no packable sentence.
+    expect(lede(CATALOGUE.models)).not.toMatch(/packable/i);
+  });
+
   it("orders a grams-per-litre range low to high in each unit system (litres per pound runs the other way)", () => {
     const { root, done } = mount(() => (
       <ListingPage
@@ -893,8 +921,8 @@ describe("largestView", () => {
       expect(copies(lede, "u-m")).toEqual(["27.1 to 41.1 g/L"]);
       expect(copies(lede, "u-i")).toEqual(["11.0 to 16.7 L/lb"]);
       expect(text(lede)).toBe(
-        "Construction, not fabric, splits the field. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
-          "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zippers.",
+        "Weight per litre follows build type more than fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+          "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zips.",
       );
       // A card's spec grid shows one build, so one value, not a range.
       const spec = root.querySelector(".card .specs div:nth-child(3) dd");
