@@ -504,7 +504,7 @@ sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
-On the listing, the cards and the comparison table's scroll box (2,526 of the page's 3,011 elements) take
+On the listing, the cards and the comparison table's scroll box (2,575 of the page's 3,060 elements) take
 `content-visibility: auto`, so the browser lays them out and paints them only as they near the viewport (site audit
 P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <median height>` as measured at 390,
 768, 1024 and 1280 px (`auto` keeps a box's real height once drawn). The about section does not: its links sit on its

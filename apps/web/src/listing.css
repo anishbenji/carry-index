@@ -935,7 +935,7 @@ ul.refs {
   }
 }
 
-/* Below the fold the cards and the comparison table (2,526 of the page's 3,011 elements) are laid out and painted only
+/* Below the fold the cards and the comparison table (2,575 of the page's 3,060 elements) are laid out and painted only
    as they near the viewport (site audit P-7). Until then each takes the height given here: the median card and the
    table as measured in Chromium at 390, 768, 1024 and 1280 px; `auto` keeps a box's real height once it has been drawn.
    Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual. Paint
@@ -947,24 +947,24 @@ ul.refs {
   content-visibility: auto;
 }
 #packs .card {
-  contain-intrinsic-block-size: auto 2370px;
+  contain-intrinsic-block-size: auto 2030px;
 }
 .table-scroll {
   contain-intrinsic-block-size: auto 1840px;
 }
 @media (min-width: 700px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 1760px;
+    contain-intrinsic-block-size: auto 1620px;
   }
 }
 @media (min-width: 900px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 1510px;
+    contain-intrinsic-block-size: auto 1340px;
   }
 }
 @media (min-width: 1100px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 1280px;
+    contain-intrinsic-block-size: auto 1120px;
   }
   .table-scroll {
     contain-intrinsic-block-size: auto 1780px;
