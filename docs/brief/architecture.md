@@ -91,7 +91,7 @@ The current single page becomes a listing plus one page per bag and fabric, so e
 | `/uhmwpe-backpacks` | Today's page: hero strip, cards, table, chart, airline fit | 1 | Shipped: theme and units, sort and filter (lazy island); the chart is drawn at build time. Planned: airline widget (lazy) |
 | `/bags/[model]` | One bag: builds, specs with sources, drawings, reviews, airline fit | 12 | Shipped: theme and units. Planned: airline widget (lazy) |
 | `/fabrics/[id]` | One note per fabric (ULTRA, Graflyte, UHMWPE, DCF, X-Pac, EcoPak, nylon, polyester), ported from `materials/v1` | 8 | Theme only (boot snippet and controls script) |
-| /fabrics, /fabrics/compare, /glossary | Today's Fabric notes index, Compare fabrics and Glossary pages from materials/v1, linked from the top nav as now | 3 | Theme only (boot snippet and controls script) |
+| /fabrics, /fabrics/compare, /glossary | Today's Fabric notes index, Compare fabrics and Glossary pages from materials/v1; /fabrics is the top nav's "Fabrics", and /fabrics/compare and /glossary are linked from the fabric notes nav (top nav cut to Backpacks, Fabrics, About, Sources on 30 Nov 2026) | 3 | Theme only (boot snippet and controls script) |
 | `/compare` | New: two or three builds side by side (today's page has no bag compare; drop it if you don't want one) | 1 | Picker (client) |
 | `/about`, `/sources` | About, references and thanks, per your note | 2 | Theme only (boot snippet and controls script) |
 | `/performance` | Live real-user metrics for the site itself | 1 | None (rebuilt daily after the roll-up) |
