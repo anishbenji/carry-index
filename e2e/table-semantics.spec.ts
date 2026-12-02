@@ -59,8 +59,39 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
     await route.continue();
   });
   await gotoReady(page, LISTING);
+  const model = page.locator("#table").getByRole("button", { name: "Model", exact: true });
+  // `#packs .card` and `.table-scroll` use `content-visibility: auto`: scroll the sort button into view and wait for
+  // layout around `#table` to settle before clicking, so an un-skipping card above cannot shift the button out from
+  // under the pointer between `pointerdown` and `mouseup`.
+  await expect
+    .poll(async () => {
+      await model.scrollIntoViewIfNeeded();
+      return model.evaluate(
+        (el) =>
+          new Promise<boolean>((resolve) => {
+            const snap = () => {
+              const r = el.getBoundingClientRect();
+              return { top: r.top, bottom: r.bottom, scrollY: window.scrollY };
+            };
+            const a = snap();
+            requestAnimationFrame(() => {
+              const b = snap();
+              requestAnimationFrame(() => {
+                const c = snap();
+                requestAnimationFrame(() => {
+                  const d = snap();
+                  const same = (x: typeof a, y: typeof a) =>
+                    Math.abs(x.top - y.top) < 0.5 && Math.abs(x.scrollY - y.scrollY) < 0.5;
+                  resolve(d.top >= 0 && d.bottom <= window.innerHeight && same(a, b) && same(b, c) && same(c, d));
+                });
+              });
+            });
+          }),
+      );
+    })
+    .toBe(true);
   const island = page.waitForRequest(/\/assets\/listing-[^/]*\.js$/);
-  await page.locator("#table").getByRole("button", { name: "Model", exact: true }).click();
+  await model.click();
   await island;
   // Nothing has sorted yet: the click is waiting for the island.
   expect(await sortStates(page)).toEqual([["weight", "ascending"]]);
