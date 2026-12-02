@@ -604,7 +604,11 @@ On the listing, the cards and the comparison table's scroll box (2,575 of the pa
 P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <median height>` as measured at 390,
 768, 1024 and 1280 px (`auto` keeps a box's real height once drawn). The about section does not: its links sit on its
 edge, and the paint containment that comes with the property would clip their focus rings. It is an extra (ADR-0027):
-a browser without it draws everything at once.
+a browser without it draws everything at once. A card also takes `overflow: hidden`, the clip paint containment
+already applies, in a form axe reads: a skipped card taller than its median keeps that height while its contents are
+measured as if laid out, so its last links landed on the next card's switches and Lighthouse's axe failed both as
+overlapping targets (#52). Raising the height to the tallest card's instead would move the content below each card
+further when it is drawn (a phone's jump to the comparison table lands about 950 px off).
 
 The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
@@ -684,7 +688,8 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
   practices) on each template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the
-  browser has not laid out the listing's cards below the fold yet, so their targets would measure as false failures);
+  browser has not laid out the listing's cards below the fold yet), and again on the listing as loaded, as Lighthouse
+  runs it, at the project's screen, 320 and 768 px (#52);
   the keyboard reaches every link and revealed control in order with a visible focus ring, the first stop being a
   "Skip to content" link on every page that is hidden until focused and moves focus to an empty target at the start
   of `main` (on a fabric note, after its repeated sheet menu, so the next Tab is past that menu too), which shows a

@@ -341,9 +341,10 @@ test("the icons are served with their content types and the security headers, an
 
 /**
  * Turns `content-visibility` off across the page, so every element is laid out. The listing's cards and table take
- * `content-visibility: auto` (site audit P-7), and the browser does not lay out one until it nears the viewport; axe
- * measures boxes (its `target-size` rule among them), so on an unrendered card it measures a placeholder and reports
- * false failures. A constructed stylesheet is used because the page's CSP forbids injected `<style>` elements.
+ * `content-visibility: auto` (site audit P-7), and the browser does not lay out one until it nears the viewport, so
+ * axe, which measures boxes (its `target-size` rule among them), would otherwise check those cards against their
+ * placeholder height rather than as a visitor sees them; the listing is also checked as loaded, as Lighthouse does.
+ * A constructed stylesheet is used because the page's CSP forbids injected `<style>` elements.
  */
 async function layOutEverything(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -363,6 +364,24 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
     expect(
       results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`),
       path,
+    ).toEqual([]);
+  }
+});
+
+test("axe finds no violation on the listing as Lighthouse sees it, with the cards below the fold not laid out", async ({
+  page,
+}) => {
+  // A card skipped by `content-visibility: auto` keeps its placeholder height, yet axe's measures place what it holds
+  // as if laid out, so the end of a card taller than the placeholder lands over the next card's switches; unless the
+  // card clips it in a way axe sees, Lighthouse fails both targets as overlapping (#52). No content-visibility switch
+  // here: this is the page as Lighthouse runs axe on it, at the project's screen and at the narrowest and a middle one.
+  const viewport = page.viewportSize();
+  for (const width of [viewport?.width ?? 1280, 320, 768]) {
+    await page.setViewportSize({ width, height: viewport?.height ?? 800 });
+    await gotoReady(page, LISTING);
+    const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(
+      results.violations.map((v) => `${width}px ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
     ).toEqual([]);
   }
 });

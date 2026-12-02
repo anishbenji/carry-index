@@ -962,16 +962,22 @@ ul.refs {
 /* Below the fold the cards and the comparison table (2,575 of the page's 3,060 elements) are laid out and painted only
    as they near the viewport (site audit P-7). Until then each takes the height given here: the median card and the
    table as measured in Chromium at 390, 768, 1024 and 1280 px; `auto` keeps a box's real height once it has been drawn.
-   Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual. Paint
-   containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a card's
-   links and switches sit inside its padding, and the table's scroll box clips its contents already (the about
-   section's links sit on its edge, so it does not). A browser without the property draws everything at once. */
+   A median, not the tallest: when a card is drawn, what lies below moves by the difference, so a typical height moves
+   it least. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
+   Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
+   card's links and switches sit inside its padding, and the table's scroll box clips its contents already (the about
+   section's links sit on its edge, so it does not). A card also takes `overflow: hidden`, the same clip in a form axe
+   reads: a skipped card taller than its placeholder still has its contents measured as if laid out, so its last
+   links would land on the next card's switches, and Lighthouse's axe fails both as overlapping targets (#52); axe
+   counts what lies wholly outside a box with `overflow: hidden` as off screen. A browser without the property draws
+   everything at once. */
 #packs .card,
 .table-scroll {
   content-visibility: auto;
 }
 #packs .card {
   contain-intrinsic-block-size: auto 2030px;
+  overflow: hidden;
 }
 .table-scroll {
   contain-intrinsic-block-size: auto 1840px;
