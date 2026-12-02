@@ -261,6 +261,97 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
+  /** Untitled review pages, one for each publisher named, in order. */
+  const untitled = (names: readonly string[]) =>
+    names.map((name, i) => ({
+      name,
+      title: null,
+      url: `https://reviews.example.com/page-${i + 1}`,
+      kind: "review" as const,
+    }));
+  /** The listing citing `reviews` as its only reviews; given one model, its reference lists are most of what it renders. */
+  const listingCiting = (reviews: PublicCatalogue["references"]["reviews"], models = LISTING) =>
+    mount(() => (
+      <ListingPage models={models} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
+    ));
+  const listingWithReviews = (names: readonly string[]) => listingCiting(untitled(names));
+  const numbersIn = (root: HTMLElement, count: number) => {
+    const links = new Map([...root.querySelectorAll("ul.refs a")].map((a) => [a.getAttribute("href"), a]));
+    return Array.from({ length: count }, (_, i) => {
+      const link = links.get(`https://reviews.example.com/page-${i + 1}`);
+      return link?.querySelector(".sr-only")?.textContent ?? null;
+    });
+  };
+
+  it("numbers each repeated name by its own count, in list order, and leaves a name listed once unnumbered", () => {
+    const { root, done } = listingWithReviews(["Alpha", "Beta", "Alpha", "Gamma", "Alpha", "Beta"]);
+    try {
+      expect(numbersIn(root, 6)).toEqual([", source 1", ", source 1", ", source 2", null, ", source 3", ", source 2"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("numbers 2,000 references in one list, each name's pages counted on their own", () => {
+    // Within the schema's bound on a reference group; every third name is listed once and stays unnumbered.
+    const names = Array.from({ length: 2000 }, (_, i) => (i % 3 === 2 ? `Single ${i}` : `Publisher ${i % 3}`));
+    const { root, done } = listingWithReviews(names);
+    try {
+      const seen = new Map<string, number>();
+      const expected = names.map((name) => {
+        if (name.startsWith("Single")) return null;
+        const n = (seen.get(name) ?? 0) + 1;
+        seen.set(name, n);
+        return `, source ${n}`;
+      });
+      expect(numbersIn(root, 2000)).toEqual(expected);
+    } finally {
+      done();
+    }
+  });
+
+  it("renders a reference list without a cubic blowup in its length", () => {
+    // Thread CPU time, sizes alternated, the least of each kept (rule: never a wall-clock threshold). Tripling the
+    // list triples linear work and multiplies cubic work by 27; the bound, twice linear, sits well clear of both, as
+    // DOM work under load is noisy. The next test holds the list to a fixed amount of work per reference exactly.
+    const cpu = (count: number) => {
+      const names = Array.from({ length: count }, (_, i) => `Publisher ${i}`);
+      const start = process.cpuUsage();
+      const { root, done } = listingCiting(untitled(names), LISTING.slice(0, 1));
+      const used = process.cpuUsage(start);
+      const rendered = root.querySelectorAll("ul.refs li").length;
+      done();
+      expect(rendered).toBeGreaterThanOrEqual(count);
+      return used.user + used.system;
+    };
+    const best = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
+    for (let round = 0; round < 3; round++) {
+      best.small = Math.min(best.small, cpu(500));
+      best.large = Math.min(best.large, cpu(1500));
+    }
+    expect(best.large / best.small).toBeLessThan(6);
+  });
+
+  it("reads each reference's name a fixed number of times, however long its list", () => {
+    // An exact count of work: a list that worked out its numbers per row would read every name once per row.
+    const readsPerReference = (count: number) => {
+      let reads = 0;
+      const reviews = untitled(Array.from({ length: count }, () => "Publisher")).map((review) =>
+        Object.defineProperty(review, "name", {
+          get: () => {
+            reads++;
+            return "Publisher";
+          },
+        }),
+      );
+      listingCiting(reviews, LISTING.slice(0, 1)).done();
+      return reads / count;
+    };
+    const few = readsPerReference(10);
+    expect(few).toBeGreaterThan(0);
+    expect(readsPerReference(2000)).toBe(few);
+  });
+
   it("follows each numbered page of a publisher cited for several with that page's own copy, named by its number", () => {
     // A card line citing three pages of one publisher is grouped (U-13): "Example Reviews (3 pages) 1 2 3". Two of
     // the pages have a copy, cited once without it and once with it; the third has none.

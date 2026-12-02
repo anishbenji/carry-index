@@ -122,6 +122,11 @@ const referencesSchema = publicCatalogueSchema.shape.references;
 const httpsUrl = referencesSchema.shape.makers.element.shape.url;
 const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
 const archivedUrl = referencesSchema.shape.reviews.element.shape.archived.unwrap();
+/**
+ * What `data/sources.yaml` adds to `archivedUrl` for a pasted snapshot address: a fragment at the end, of non-space
+ * characters only (its JSON schema's pattern ends `(?:#[^\s]*)?$`). The rest of the address is held to `archivedUrl`.
+ */
+const archivedFragment = z.string().regex(/^[^#]*(?:#\S*)?$/);
 /** A Wayback Machine snapshot address up to the archived page's own URL. */
 const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/\d{14}\//;
 
@@ -429,6 +434,9 @@ class Context {
     const ref: ReferenceRef = { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
     if (source.archived === undefined || source.archived === null) return ref;
     const field = `${SOURCES_PATH}: ${key}.archived`;
+    // Checked before `published` drops the fragment, so the export never passes an address the data validator refuses.
+    const pasted = archivedFragment.safeParse(source.archived);
+    if (!pasted.success) throw new InputError(`${field}: ${issues(pasted.error, archivedFragment)}`);
     // The public URL rule applies to the archived page's address: its query is that host's, not the archive's.
     const prefix = SNAPSHOT_PREFIX.exec(source.archived)?.[0] ?? "";
     const archived = archivedUrl.safeParse(prefix + published(source.archived.slice(prefix.length), field));

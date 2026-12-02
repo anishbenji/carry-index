@@ -2288,6 +2288,20 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     expect(archived.safeParse(`${COPY}#reviews`).success).toBe(false);
   });
 
+  it.each([
+    ["a fragment", "#section"],
+    ["an empty fragment", "#"],
+  ])("carries a copy pasted with %s, which data/sources.yaml's rule allows, without it", (_name, fragment) => {
+    const catalogue = exported(input({ sources: sourcesWith(`${COPY}${fragment}`) }));
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
+  });
+
+  it("stops the export on a copy whose fragment data/sources.yaml's rule refuses, though the export would drop it", () => {
+    // The fragment is checked before it is dropped, so the export never passes input the data validator rejects.
+    const message = errorOf(() => exported(input({ sources: sourcesWith(`${COPY}#two words`) })));
+    expect(message).toBe("data/sources.yaml: (a key of 20 characters).archived: (top): invalid_format");
+  });
+
   it("carries a copy whose page differs from the source's own only in the URL parser's form", () => {
     // The bare site and the site with its "/" are one page; the copy is written as the snapshot address on file.
     const site = "https://www.example.com";

@@ -1,6 +1,6 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import { ArchivedCopy, Card, ExtLink, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
@@ -834,16 +834,19 @@ function RefList(props: {
   title: string;
   items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
 }) {
-  const numbers = () => {
+  // Worked out once per list, never per row: a group may hold 2,000 references.
+  const numbers = createMemo(() => {
     const names = props.items.map(referenceName);
+    const counts = new Map<string, number>();
+    for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
     const seen = new Map<string, number>();
     return names.map((name) => {
-      if (names.indexOf(name) === names.lastIndexOf(name)) return undefined;
+      if (counts.get(name) === 1) return undefined;
       const n = (seen.get(name) ?? 0) + 1;
       seen.set(name, n);
       return n;
     });
-  };
+  });
   return (
     <Show when={props.items.length > 0}>
       <div class="refs-g">
