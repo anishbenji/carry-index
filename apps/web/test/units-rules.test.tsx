@@ -122,6 +122,75 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
     }
   });
 
+  // Codex r2 F4: the build tables mark a converted weight too, in the system where it is ours only.
+  describe("in the build tables", () => {
+    /** The catalogue with the 1234 g build's pounds converted from its maker's grams. */
+    const oursInPounds = CATALOGUE.models.map((m) => ({
+      ...m,
+      builds: m.builds.map((b) =>
+        b.weightGrams === 1234 ? { ...b, imperialWeight: { pounds: 2.72, asPrinted: null, converted: true } } : b,
+      ),
+    }));
+    /** A table row's weight cell. */
+    const weightCell = (row: Element | null | undefined) =>
+      [...(row?.querySelectorAll("td") ?? [])].find((td) => td.querySelector('[data-unit="g"]'));
+
+    it("marks grams converted from the maker's pounds in metric only, in the comparison table and on the bag page", () => {
+      const { root, done } = listing();
+      try {
+        // The 950 g build's maker gives pounds only.
+        const cell = weightCell(root.querySelector('#table tr[data-build="test-bag-20l"]'));
+        expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
+        expect(cell?.querySelector(".cv.u-i")).toBeNull();
+        // Sorting reads the grams, never the mark.
+        expect(cell?.getAttribute("data-sort-value")).toBe("950");
+        // The makers print both weights for the other builds: no mark.
+        expect(root.querySelector('#table tr[data-build="example-pack-30l-heavy"] .cv')).toBeNull();
+        expect(root.querySelector('#table tr[data-build="example-pack-30l-light"] .cv')).toBeNull();
+      } finally {
+        done();
+      }
+      const bag = bagPage(1);
+      try {
+        const cell = weightCell(bag.root.querySelector(".table-wrap tbody tr"));
+        expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
+        expect(cell?.querySelector(".cv.u-i")).toBeNull();
+      } finally {
+        bag.done();
+      }
+    });
+
+    it("marks pounds converted from the maker's grams in imperial only, in the comparison table and on the bag page", () => {
+      const { root, done } = mount(() => (
+        <ListingPage
+          models={oursInPounds}
+          section={CATALOGUE.section}
+          references={CATALOGUE.references}
+          drawings={{}}
+        />
+      ));
+      try {
+        const cell = weightCell(root.querySelector('#table tr[data-build="example-pack-30l-heavy"]'));
+        expect(imperial(cell as Element, '[data-unit="g"]')).toEqual(["2.72 lb"]);
+        expect(text(cell?.querySelector(".cv.u-i"))).toBe("converted");
+        expect(cell?.querySelector(".cv.u-m")).toBeNull();
+        expect(cell?.getAttribute("data-sort-value")).toBe("1234");
+        expect(root.querySelector('#table tr[data-build="example-pack-30l-light"] .cv')).toBeNull();
+      } finally {
+        done();
+      }
+      const bag = mount(() => <BagPage model={oursInPounds[0] as PublicModel} drawing={undefined} />);
+      try {
+        const [heavy, light] = [...bag.root.querySelectorAll(".table-wrap tbody tr")].map(weightCell);
+        expect(text(heavy?.querySelector(".cv.u-i"))).toBe("converted");
+        expect(heavy?.querySelector(".cv.u-m")).toBeNull();
+        expect(light?.querySelector(".cv")).toBeNull();
+      } finally {
+        bag.done();
+      }
+    });
+  });
+
   it("marks the inches converted from the maker's centimetres in imperial only, and gives them to one decimal", () => {
     const { root, done } = listing();
     try {
@@ -347,6 +416,36 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
   };
   const line = (root: ParentNode, name: string) =>
     [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes(name));
+
+  // Codex r2 F3: a same-weight line reads the other build's weight as its card does, the maker's ounces kept.
+  it("gives a same-weight line the maker's ounces with our pounds, as on the card", () => {
+    // As ULA's two Dragonfly builds: both 28.6 oz here (both 27.4 oz on file), the same grams.
+    const { root, done } = withOther("example-pack-30l-old", {
+      converted: false,
+      imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+    });
+    try {
+      const old = line(root, "Old");
+      expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["28.6 oz (1.79 lb)"]);
+      // The same figure as this build's own card: no deciding grams needed.
+      expect(old?.querySelector(".u-i")).toBeNull();
+      expect(text(old)).toBe("Same weight as Example Pack 30L Old (812 g)");
+    } finally {
+      done();
+    }
+    // Ounces that differ under the same pounds (28.7 oz against this build's 28.6 oz) get the deciding grams.
+    const apart = withOther("example-pack-30l-old", {
+      converted: false,
+      imperialWeight: { pounds: 1.79, asPrinted: "28.7 oz", converted: false },
+    });
+    try {
+      const old = line(apart.root, "Old");
+      expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["28.7 oz (1.79 lb)"]);
+      expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
+    } finally {
+      apart.done();
+    }
+  });
 
   it("puts About before an imperial difference worked out from the grams", () => {
     // 28.6 oz against 1.78 lb (28.48 oz) says heavier; the grams, 812 g against 815 g, say lighter.

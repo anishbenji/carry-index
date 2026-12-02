@@ -349,12 +349,13 @@ describe("ListingPage", () => {
           "15.5\u2033",
           "Clamshell",
         ],
-        // The fixture's Test Bag has no weight source: its weight is marked unverified.
+        // The fixture's Test Bag has no weight source: its weight is marked unverified. Its grams are converted from
+        // the maker's pounds: marked converted, in metric only (units rule 2).
         [
           "Test Bag 20L",
           "Example Laminate",
           "20.5 L",
-          "950 g unverified",
+          "950 g converted unverified",
           "○46.3 g/L (weakest)",
           "●$150.50 (best)",
           "Second Maker",

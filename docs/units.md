@@ -81,8 +81,9 @@ ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsIn
 two decimals, inches to one) and marks it converted. It stops the build when a `units` block disagrees with
 `weight_g` or `dims_cm`, when a maker's figure has more than two decimals, when two figures the maker printed sit more
 than 3% apart, when a figure marked `converted` is not the other system's figure converted and rounded as the table
-above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal), when the maker's
-ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
+above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal; grams from the
+maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
+maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
 
 ## Airlines
 
@@ -125,13 +126,16 @@ and CSS shows one.
 
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
   beside a metric figure that is ours, in metric only, and "converted from the maker's grams" or "converted from the
-  maker's centimetres" beside an imperial one, in imperial only. A difference worked out from a converted figure
+  maker's centimetres" beside an imperial one, in imperial only. The comparison table and a bag page's builds table
+  say "converted" beside a weight that is ours, in the same way: in metric only for grams, in imperial only for pounds. A difference worked out from a converted figure
   starts "About" in the system where it is ours, as does an imperial difference worked out from the grams because
   the makers' own pounds show none or point the other way (the export accepts printed pounds within 3% of the grams).
 - **Orders and verdicts (rule 3).** Sorting, ranks, the "lightest" and "same weight" lines and the comparison
   table's best and weakest marks use the metric figures. A joint rank whose builds' own pounds differ (Db's 1.15 lb
   and Matador's 18 oz, both 520 g) carries the deciding metric figure in imperial: "(520 g each)", and so do the
-  table's tied marks and a "same weight" line between two such builds. Switching units never moves a row: with the
+  table's tied marks and a "same weight" line between two such builds, or between two whose makers print different
+  ounces for the same pounds. A "same weight" line gives the other build's weight as its card does, the maker's ounces
+  with our pounds (`27.4 oz (1.71 lb)`). Switching units never moves a row: with the
   comparison table sorted by weight per volume, the rows stay and the column's arrow and announcement turn round,
   since litres per pound runs the other way to grams per litre.
 - **Default (rule 7).** With no saved choice the page shows imperial when the browser's time zone is one of the
@@ -144,15 +148,15 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
 ## How the rules are enforced
 
 - `apps/web/test/units-rules.test.tsx`: rule 1 (the maker's pounds, ounces and inches in `data-i`, on cards, tables
-  and a bag page), rule 2 (each conversion note in its own system), rule 4 (sourced lines unchanged in imperial),
+  and a bag page), rule 2 (each conversion note in its own system, on the cards and in the tables), rule 4 (sourced lines unchanged in imperial),
   rule 6 and the rounding table (pounds, card weights, inches, differences between builds).
 - Rule 3: `apps/web/test/scripts-r6.test.tsx` (a units switch keeps the table's rows and turns the arrow round).
 - Rule 5: `apps/web/test/scripts-units.test.ts`, `apps/web/test/scripts-v29-pages.test.tsx` and
   `apps/web/test/scripts-boot.test.ts`; on built pages, `bun run size` (run after the build, as CI does) reads every
   HTML page under `apps/web/dist` with `findCubicInches` (`packages/checks/src/volume-units.ts`) and fails on `cu in`,
   `cu. in`, `in³` or `cubic inch` (`cubic-inch`) anywhere in one: text, attributes or inline scripts; and, in the text a
-  reader sees (tags removed, so `in<sup>3</sup>` and `cu <abbr>in</abbr>` count, while a block, table cell, line break
-  or link keeps the text either side apart, so `<li>13 in</li><li>3 pockets</li>` and a footnote link after `58 in` do
+  reader sees (tags removed, white space inside them too, so `in<sup>3</sup>`, `in<sup\n class="unit">3</sup>` and
+  `cu <abbr>in</abbr>` count, while a block, table cell, line break or link keeps the text either side apart, so `<li>13 in</li><li>3 pockets</li>` and a footnote link after `58 in` do
   not) and in the attributes that hold text (`data-i`, `data-m`, `aria-label` and the other ARIA text, `title`, `alt`,
   `content`, `placeholder`, `label`; not URLs or asset names), on `cu-in`, `cu ins`, `cubic in.` and `in3` or
   `inches³` just after a number. Spaces written as character references (no-break, narrow no-break,

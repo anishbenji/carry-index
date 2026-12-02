@@ -541,6 +541,15 @@ export function tiedAcrossUnits(builds: readonly PublicBuild[]): ReadonlySet<num
   return new Set([...pounds].filter(([, seen]) => seen.size > 1).map(([grams]) => grams));
 }
 
+/**
+ * Whether two builds of the same grams read differently in imperial: different pounds, or both makers' ounces printed
+ * and different (28.6 oz and 28.7 oz are both 1.79 lb). Ounces beside the same pounds on one build only are not.
+ */
+function imperialApart(a: PublicBuild["imperialWeight"], b: PublicBuild["imperialWeight"]): boolean {
+  if (formatPounds(a) !== formatPounds(b)) return true;
+  return a.asPrinted !== null && b.asPrinted !== null && formatCardWeight(a) !== formatCardWeight(b);
+}
+
 function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
   const b = props.build;
   return (
@@ -591,10 +600,12 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
                   <>
                     {/* The verdict comes from the grams (rule 3), so it reads the same in both unit systems. */}
                     {aboutM ? "About the same weight as" : "Same weight as"} {other.name} (
-                    <Weight g={other.weightGrams} imperial={formatPounds(other.imperialWeight)} />
+                    {/* The maker's ounces beside our pounds, as on the card. */}
+                    <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
                     <ByUnits metric={noteM} imperial={noteI} />
-                    {/* The same grams with different pounds: the deciding figure, as on a joint rank. */}
-                    <Show when={formatPounds(other.imperialWeight) !== formatPounds(b.imperialWeight)}>
+                    {/* The same grams with different pounds, or different printed ounces: the deciding figure, as on a
+                        joint rank. */}
+                    <Show when={imperialApart(b.imperialWeight, other.imperialWeight)}>
                       <span class="u-i">, {formatGrams(b.weightGrams)} each</span>
                     </Show>
                     )

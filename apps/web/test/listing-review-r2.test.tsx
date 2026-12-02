@@ -63,7 +63,8 @@ describe("a figure with no source is marked unverified (P2)", () => {
       // No Source row without a price source.
       expect(card?.querySelector(".specs .wide")).toBeNull();
       const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
-      expect(text(row?.children[3])).toBe("950 g unverified");
+      // Its grams are converted from the maker's pounds, so the table marks them converted too (units rule 2).
+      expect(text(row?.children[3])).toBe("950 g converted unverified");
       expect(text(row?.children[5])).toBe("●$150.50 unverified (best)");
       for (const note of root.querySelectorAll(".unv")) expect(note.textContent).toBe("unverified");
     });

@@ -74,10 +74,11 @@ const TEXT_ATTRIBUTE =
 const URL_VALUE = /^(?:[a-z][a-z0-9+.-]*:\/\/|(?:data|mailto|tel):|\.{0,2}\/)\S*$/i;
 
 /**
- * The page's text as a reader sees it: tags removed, script and style content dropped, a space where a block, cell,
- * line break or link starts or ends (`SEPARATE`), every new line kept so line numbers hold. `at[i]` is the offset in
- * `html` of the text's character `i`. `attributes` are the values of the text-bearing attributes, each with the offset
- * of its first character. One pass, no backtracking; each tag is read once.
+ * The page's text as a reader sees it: tags removed, white space inside them included, script and style content
+ * dropped, a space where a block, cell, line break or link starts or ends (`SEPARATE`). `at[i]` is the offset in
+ * `html` of the text's character `i`, from which a finding's line is counted. `attributes` are the values of the
+ * text-bearing attributes, each with the offset of its first character. One pass, no backtracking; each tag is read
+ * once.
  */
 function visibleText(html: string): { text: string; at: number[]; attributes: Array<{ value: string; at: number }> } {
   const lower = html.toLowerCase();
@@ -111,12 +112,8 @@ function visibleText(html: string): { text: string; at: number[]; attributes: Ar
       const after = closing === -1 ? -1 : html.indexOf(">", closing);
       end = after === -1 ? html.length : after + 1;
     }
-    for (let k = open; k < end; k++) {
-      if (html[k] === "\n") {
-        parts.push("\n");
-        at.push(k);
-      }
-    }
+    // Nothing inside a tag, a comment or a script or style element is text, its new lines included: a tag that wraps
+    // across lines (`in<sup\n class="unit">3</sup>`) still joins what it wraps. Line numbers come from `at`.
     i = end;
   }
   return { text: parts.join(""), at, attributes };

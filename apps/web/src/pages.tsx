@@ -372,6 +372,21 @@ const MarkNote = (props: { mark: Mark }) => (
 );
 
 /**
+ * Units rule 2 in a table: a weight we worked out is marked converted, in the unit system that shows it only (the cards
+ * name the maker's unit). Beside the figure, so sorting, which reads the cell's `data-sort-value`, is unaffected.
+ */
+const ConvertedWeight = (props: { build: PublicModel["builds"][number] }) => (
+  <>
+    <Show when={props.build.converted.weight}>
+      <span class="cv u-m"> converted</span>
+    </Show>
+    <Show when={props.build.imperialWeight.converted}>
+      <span class="cv u-i"> converted</span>
+    </Show>
+  </>
+);
+
+/**
  * A comparison table column's header. A sortable one ships its sort button in the HTML, `hidden`, with the same words
  * as plain text beside it at the same size. The controls script reveals the button, so a page without scripts, or whose
  * controls script never loads, shows the text and offers no dead button (as does a failed island load, which hides the
@@ -479,6 +494,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 <td class={markClass(row.marks.weight)} data-sort-value={String(b.weightGrams)}>
                   <MarkGlyph mark={row.marks.weight} />
                   <Weight g={b.weightGrams} imperial={formatPounds(b.imperialWeight)} />
+                  <ConvertedWeight build={b} />
                   <Show when={row.marks.weight && tied.has(b.weightGrams)}>
                     {" "}
                     <span class="u-i">({formatGrams(b.weightGrams)} each)</span>
@@ -896,6 +912,7 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
                     <th scope="row">{build.name}</th>
                     <td class="num">
                       <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
+                      <ConvertedWeight build={build} />
                     </td>
                     <td class="num">
                       <Litres l={build.capacityLitres} />

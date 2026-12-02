@@ -441,6 +441,9 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
   }
   if (!decimals(imperial.lb, 2)) throw new InputError(`${field}.imperial.lb has more than two decimals`);
   let asPrinted: string | null = null;
+  // The maker's own figure in pounds: its ounces when it prints them, so grams are never worked out from pounds that
+  // were already rounded off the ounces (27.4 oz is 776.78 g, 777 g; its 1.71 lb would give 776 g).
+  let makerPounds = imperial.lb;
   // `shown` is the maker's own wording: pounds converted from the grams have none.
   if (imperial.shown !== undefined && imperial.from === "converted") {
     throw new InputError(`${field}.imperial.shown is on a converted weight`);
@@ -451,15 +454,18 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
     const ounces = Number(match[1] ?? 0) * 16 + Number(match[2]);
     if (!convertedTo(imperial.lb, ounces / 16, 2)) throw new InputError(`${field}.imperial.shown is not its pounds`);
     asPrinted = imperial.shown;
+    makerPounds = ounces / 16;
   }
   if (imperial.from === "converted") {
     if (!convertedTo(imperial.lb, grams / GRAMS_PER_POUND, 2)) {
       throw new InputError(`${field}.imperial.lb is not weight_g converted to two decimals`);
     }
   } else if (units.metric.from === "converted") {
-    // From the pounds on file, as tools/validate.py and the rounding table ("grams converted from pounds") have it.
-    if (!convertedTo(grams, imperial.lb * GRAMS_PER_POUND, 0)) {
-      throw new InputError(`${field}.metric.g is not the maker's pounds converted to the whole gram`);
+    // From the maker's figure on file, as tools/validate.py and the rounding table ("grams converted from pounds")
+    // have it: its ounces when printed, else its pounds.
+    if (!convertedTo(grams, makerPounds * GRAMS_PER_POUND, 0)) {
+      const from = asPrinted === null ? "pounds" : "ounces";
+      throw new InputError(`${field}.metric.g is not the maker's ${from} converted to the whole gram`);
     }
   } else if (!near(imperial.lb * GRAMS_PER_POUND, grams)) {
     throw new InputError(`${field}.imperial.lb is far from weight_g`);

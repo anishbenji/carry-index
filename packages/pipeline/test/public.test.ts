@@ -851,6 +851,50 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     );
   });
 
+  // Codex r2 F1: grams converted from a maker's ounces come from the ounces, not from the pounds rounded off them.
+  describe("grams converted from the maker's figure", () => {
+    const heavyAt = (grams: number, imperial: string) =>
+      MODEL.replace("  weight_g: 1234\n", `  weight_g: ${grams}\n`).replace(
+        CONVERTED_WEIGHT_FROM,
+        `        g: ${grams}\n        from: converted\n      imperial:\n${imperial}        from: maker`,
+      );
+    const heavy = (model: string) =>
+      exported(input({}, [model, SECOND])).models[0]?.builds.find((b) => b.slug === "example-pack-30l-heavy");
+    const OUNCES = "        lb: 1.71\n        shown: 27.4 oz\n";
+    const POUNDS = "        lb: 1.71\n";
+
+    it("takes them from the ounces when the maker prints ounces: 27.4 oz is 776.78 g, so 777 g", () => {
+      expect(MODEL).toContain("  weight_g: 1234\n");
+      expect(heavy(heavyAt(777, OUNCES))?.imperialWeight).toEqual({
+        pounds: 1.71,
+        asPrinted: "27.4 oz",
+        converted: false,
+      });
+      // 1.71 lb is 775.64 g: rounding the ounces to pounds first would give 776 g.
+      expect(errorOf(() => heavy(heavyAt(776, OUNCES)))).toMatch(
+        /example-pack-30l-heavy.*units\.weight\.metric\.g is not the maker's ounces converted to the whole gram/,
+      );
+    });
+
+    it("takes them from the pounds when the maker prints pounds: 1.71 lb is 775.64 g, so 776 g", () => {
+      expect(heavy(heavyAt(776, POUNDS))?.imperialWeight).toEqual({ pounds: 1.71, asPrinted: null, converted: false });
+      expect(errorOf(() => heavy(heavyAt(777, POUNDS)))).toMatch(
+        /example-pack-30l-heavy.*units\.weight\.metric\.g is not the maker's pounds converted to the whole gram/,
+      );
+    });
+
+    it("reads pounds and ounces as printed: 1 lb 11.4 oz is 27.4 oz", () => {
+      const POUNDS_AND_OUNCES = "        lb: 1.71\n        shown: 1 lb 11.4 oz\n";
+      expect(heavy(heavyAt(777, POUNDS_AND_OUNCES))?.imperialWeight).toMatchObject({
+        pounds: 1.71,
+        asPrinted: "1 lb 11.4 oz",
+      });
+      expect(errorOf(() => heavy(heavyAt(776, POUNDS_AND_OUNCES)))).toMatch(
+        /units\.weight\.metric\.g is not the maker's ounces/,
+      );
+    });
+  });
+
   it("carries the maker's own pounds, ounces and inches as printed (rule 1)", () => {
     expect(light()).toMatchObject({
       imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
@@ -2391,6 +2435,14 @@ describe("readPublicExport on the repository's data", () => {
       imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
       dimensionsInches: { height: 18.5, width: 11, depth: 7, converted: false },
     });
+    // Codex r2 F3: the two 777 g Dragonfly builds compare at the same weight, each carrying ULA's 27.4 oz for the card.
+    expect(build("30l-patchless-ultra-dragonfly")?.otherBuilds).toContainEqual(
+      expect.objectContaining({
+        slug: "30l-ultra-dragonfly",
+        differenceGrams: 0,
+        imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
+      }),
+    );
     expect(build("civic-travel-bag-26l-ultra")?.imperialWeight).toEqual({
       pounds: 3.22,
       asPrinted: "3 lb 3.5 oz",

@@ -132,6 +132,19 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     }
   });
 
+  // Codex r2 F2: a new line inside a tag is not text, so a tag that wraps across lines still joins what it wraps.
+  it("joins inline formatting whose tags wrap across lines, reporting the line the phrase starts on", () => {
+    for (const [markup, phrase, line] of [
+      ['1343 in<sup\n class="unit">3</sup>', "in3", 2],
+      ['\n1343 in<sup\n class="unit"\n>3</sup\n>', "in3", 3],
+      ["1343 <span\n>in</span\n><b\n>3</b>", "in3", 3],
+      ["1343 cu <abbr\n title='x'>in</abbr>", "cu in", 2],
+      ["1343 in<!--\n-->3", "in3", 2],
+    ] as const) {
+      expect(findCubicInches(page(`<p>${markup}</p>`)).map((f) => [f.line, f.phrase])).toEqual([[line, phrase]]);
+    }
+  });
+
   it("quotes the text around each finding so the fix is obvious", () => {
     const [finding] = findCubicInches(page("<p>Twelve backpacks from seven brands, 1343 cu in to 2075 cu in.</p>"));
     expect(finding?.excerpt).toContain("seven brands, 1343 cu in to 2075");
