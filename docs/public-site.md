@@ -202,7 +202,9 @@ fabric family notes) is in `src/pages.tsx`.
   Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
   rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
   switch, which changes only `opacity`, does not animate the lines), fades its outgoing label over the first half and the incoming one over the second,
-  and crossfades the weight ticks and axis label over 0.45 s, as v29 does, with no script; under
+  and crossfades the weight ticks and axis label over 0.45 s, as v29 does, with no script (once its fade ends, the
+  unit not showing is `visibility: hidden` as well as transparent; `visibility` transitions with the same timing as
+  `opacity`, so a fading element stays visible until its fade ends); under
   `prefers-reduced-motion: reduce` the switch is instant, and a page loaded in imperial draws in place (a transition
   never runs on the first style). The reference values follow one rule: every reference value a reader sees on a
   chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never

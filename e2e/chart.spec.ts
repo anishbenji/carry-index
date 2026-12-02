@@ -281,8 +281,23 @@ const visibleRayLabels = (page: Page) =>
 const settle = (page: Page) =>
   page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
 
+/** The computed visibility of every chart text tagged with a unit (ticks, axis label, line labels), by its unit. */
+const unitTextVisibility = (page: Page) =>
+  page.locator(".chart text.u-m, .chart text.u-i").evaluateAll((texts) =>
+    texts.map((t) => ({
+      unit: t.classList.contains("u-m") ? "metric" : "imperial",
+      visibility: getComputedStyle(t).visibility,
+    })),
+  );
+
 /** Each slot's line drawn from the build's origin, at the build's angle for `unit`, to the build's length. */
 async function expectLinesIn(page: Page, unit: "metric" | "imperial"): Promise<void> {
+  // Once settled, the unit not showing is hidden (`visibility`) as well as faded out.
+  const texts = await unitTextVisibility(page);
+  for (const u of ["metric", "imperial"] as const) {
+    const visibility = [...new Set(texts.filter((t) => t.unit === u).map((t) => t.visibility))];
+    expect(visibility, `${u} chart text in ${unit}`).toEqual([u === unit ? "visible" : "hidden"]);
+  }
   const lines = await slotLines(page);
   expect(lines.length).toBeGreaterThanOrEqual(5);
   for (const line of lines) {

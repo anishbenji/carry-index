@@ -1044,17 +1044,23 @@ ul.refs {
 :root .chart .u-i {
   display: inline;
 }
+/* The unit not showing is hidden (`visibility`) as well as transparent. */
 :root[data-units="imperial"] .chart .u-m,
 :root:not([data-units="imperial"]) .chart .u-i {
   opacity: 0;
+  visibility: hidden;
 }
 /* The unit switch moves the chart as v29 does: each line turns about the origin to its new rate over 520 ms, its
    outgoing label fades over the first half and the incoming one over the second, and the weight ticks crossfade over
-   0.45 s. A transition never runs on the first style, so a page loaded in imperial draws straight in place. */
+   0.45 s. A transition never runs on the first style, so a page loaded in imperial draws straight in place.
+   Visibility transitions with the same timing as opacity: it stays visible until an outgoing fade ends and turns
+   visible as an incoming fade starts. */
 @media (prefers-reduced-motion: no-preference) {
   .chart .u-m,
   .chart .u-i {
-    transition: opacity 450ms ease-in-out;
+    transition:
+      opacity 450ms ease-in-out,
+      visibility 450ms;
   }
   .chart .ray {
     transition:
@@ -1062,7 +1068,9 @@ ul.refs {
       stroke-opacity 520ms ease-in-out;
   }
   .chart .ray-l {
-    transition: opacity 260ms ease-in-out;
+    transition:
+      opacity 260ms ease-in-out,
+      visibility 260ms;
   }
   :root:not([data-units="imperial"]) .chart .ray-l.u-m,
   :root[data-units="imperial"] .chart .ray-l.u-i {
