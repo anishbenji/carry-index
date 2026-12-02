@@ -7,7 +7,16 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.02.5] - 2026-12-02
+
+### Changed
+
+- Updated the site icon in browser tabs (SVG with an ICO fallback) and on Apple home screens (`apple-touch-icon.png`)
+  to the Carry Journal mark, outlined so it stays legible in both light and dark browser chrome.
+
 ## [2026.12.02.4] - 2026-12-02
+
+Deployed 06:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46780087420/attempts/1)).
 
 ### Added
 
@@ -280,7 +289,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.02.4]: https://github.com/anishbenji/carry-index/compare/294cb9d...main
+[2026.12.02.5]: https://github.com/anishbenji/carry-index/compare/dce5eb7...main
+[2026.12.02.4]: https://github.com/anishbenji/carry-index/compare/294cb9d...dce5eb7
 [2026.12.02.3]: https://github.com/anishbenji/carry-index/compare/ee915ff...294cb9d
 [2026.12.02.2]: https://github.com/anishbenji/carry-index/compare/e231842...ee915ff
 [2026.12.02.1]: https://github.com/anishbenji/carry-index/actions/runs/46761375374/attempts/1
