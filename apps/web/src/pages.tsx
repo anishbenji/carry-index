@@ -742,8 +742,8 @@ export function ListingPage(props: {
         <p class="lede">
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
           styles add a cross-ply. On 23 Oct 2026, Avient and Solstice described their UHMWPE fibres as 15 times stronger
-          than steel by weight. DSM's brochure qualified the figure with "up to". ALUULA Graflyte is the newer family.
-          On 13 Nov 2026, Db Journey described it as a 100% polyethylene monomaterial. The{" "}
+          than steel by weight. As of 23 Oct 2026, DSM's brochure qualified the figure with "up to". ALUULA Graflyte is
+          the newer family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene monomaterial. The{" "}
           <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with X-Pac,
           ECOPAK, DCF and nylon.
         </p>

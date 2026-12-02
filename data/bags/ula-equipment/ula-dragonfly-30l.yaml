@@ -470,7 +470,7 @@ claims:
   wording_note: Split. Uses Treeline's qualified wording; the review says the Ultra Node is lighter but lacks features.
 - id: dfly-pro-2
   kind: pro
-  text: The tall mesh side pockets fit a 64 oz (1.9 L) water bottle with ease.
+  text: A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.
   voice: reviewers
   support: one review
   scope: design
@@ -495,7 +495,7 @@ claims:
   - source: pack-hacker-ultra-36l-dragonfly
     about: 36L Ultra Dragonfly (larger size); 48 oz Nalgene and a tripod fit; no hall-of-fame wording
   replaces: dfly-pro-2
-  wording_note: 'Split. ''Hall of fame'' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA''s page support 64 oz. 2 Dec 2026, F-6 copy review: reworded from ''The tall mesh side pockets fit a 64 oz water bottle with ease.''.'
+  wording_note: 'Split. ''Hall of fame'' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA''s page support 64 oz. 2 Dec 2026, F-6 copy review: reworded from ''The tall mesh side pockets fit a 64 oz water bottle with ease.''. 2 Dec 2026, voice-sol r2: reworded from ''The tall mesh side pockets fit a 64 oz (1.9 L) water bottle with ease.''.'
 - id: dfly-pro-2-b
   kind: pro
   text: A travel tripod fits a side pocket, but a full-size tripod needs the compression straps.
@@ -527,7 +527,7 @@ claims:
   wording_note: 'Split from pro-2. ''Full tripods'' was unsupported. Pack Hacker tested the X-Pac build; pocket design, so kept as sibling. 17 Nov 2026: support widened with The Mountainborn (research/reviews-2026-11-17/merged/dfly.json point 4); was ''one review''. The Mountainborn (30L Ultra Dragonfly) carried a tripod in the side pocket under the strap every day for two weeks. Build label changed from ''From a review of the 2022 X-Pac build'' to ''Also from a review of the 2022 X-Pac build'' to fit the wider sources.'
 - id: dfly-pro-3
   kind: pro
-  text: Well-judged organisation.
+  text: Enough pockets to keep gear in order.
   voice: reviewers
   support: two reviews
   scope: design
@@ -547,7 +547,7 @@ claims:
   - source: carryology-ula-ultra-dragonfly-review
     about: 30L Ultra Dragonfly in Ultra 800; describes the pocket set but not in 'just enough' terms; a more qualified view
   replaces: dfly-pro-3
-  wording_note: 'One reviewer (Treeline), not ''reviewers''. Carryology is more qualified: items sink and it suggests pouches. 17 Nov 2026: support widened with Danny Packs (research/reviews-2026-11-17/merged/dfly.json point 9); was ''one review''. Danny Packs (30L Ultra Dragonfly) says ''it provides the right amount of organization''. Reworded the same day from ''Just enough pockets, in the right places, and easy to reach even when the pack is stuffed.'' to ''Just the right amount of organisation.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what both sources back; easy reach when the pack is stuffed was Treeline Review''s point alone. 2 Dec 2026, F-6 copy review: reworded from ''Just the right amount of organisation.''.'
+  wording_note: 'One reviewer (Treeline), not ''reviewers''. Carryology is more qualified: items sink and it suggests pouches. 17 Nov 2026: support widened with Danny Packs (research/reviews-2026-11-17/merged/dfly.json point 9); was ''one review''. Danny Packs (30L Ultra Dragonfly) says ''it provides the right amount of organization''. Reworded the same day from ''Just enough pockets, in the right places, and easy to reach even when the pack is stuffed.'' to ''Just the right amount of organisation.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what both sources back; easy reach when the pack is stuffed was Treeline Review''s point alone. 2 Dec 2026, F-6 copy review: reworded from ''Just the right amount of organisation.''. 2 Dec 2026, voice-sol r2: reworded from ''Well-judged organisation.''.'
 - id: dfly-pro-4
   kind: pro
   text: Comfortable to wear.

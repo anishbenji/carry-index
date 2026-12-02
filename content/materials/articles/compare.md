@@ -2,7 +2,7 @@
 
 Every class in one table, grouped by test method
 
-This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, a direct comparison requires the same test method and units. The tables give the methods where they're stated. As of 23 Oct 2026, ALUULA had published abrasion and tear figures for four Graflyte grades, in a May 2024 investor deck, without a test method or unit [^57]. ASTM D3884 measures abrasion and ASTM D2261 measures tear. Durston lists Graflyte V-98 at 98 g/m². Durston's Wapta 30 FAQ said on 23 Oct 2026 that the pack had not been tested to a waterproofness standard [^20].
+This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, a direct comparison requires the same test method and units. The tables give the methods where they're stated. As of 23 Oct 2026, ALUULA had published abrasion and tear figures for four Graflyte grades, in a May 2024 investor deck, without a test method or unit [^57]. ASTM D3884 measures abrasion and ASTM D2261 measures tear. On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m² [^20]. Durston's Wapta 30 FAQ said on 23 Oct 2026 that the pack had not been tested to a waterproofness standard [^20].
 
 ## Weight {#weight}
 
@@ -96,7 +96,7 @@ Dimension-Polyant and Challenge both print abrasion as "ASTM 3884", the Taber te
 | ECOPAK EPLX840 | 334 | 4,400 | [^9] |
 | ULTRA 800X | 335 | 16,000+ | [^11] |
 
-The figures published as of 23 Oct 2026 put ULTRA 800X at 16,000+ abrasion cycles, more than 3½ times ECOPAK EPLX840's 4,400. Both weigh about 335 g/m². ULTRA 400X had about 18 times the cycles of X-Pac VX21 and ECOPAK EPX200. All three weigh about 210 g/m². That's large enough that unknown test settings probably don't erase it. Owners and reviewers are more mixed than the lab numbers suggest, though: one reviewer found woven UHMWPE extremely tough against scuffs and granite [^34], while a desert hiker on Backpacking Light wasn't impressed next to plain Cordura *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
+The figures published as of 23 Oct 2026 put ULTRA 800X at 16,000+ abrasion cycles, more than 3½ times ECOPAK EPLX840's 4,400. Both weigh about 335 g/m². The published figures put ULTRA 400X at about 18 times the abrasion cycles of X-Pac VX21 and ECOPAK EPX200 as of 23 Oct 2026. All three weigh about 210 g/m². That's large enough that unknown test settings probably don't erase it. Owners and reviewers are more mixed than the lab numbers suggest, though: one reviewer found woven UHMWPE extremely tough against scuffs and granite [^34], while a desert hiker on Backpacking Light wasn't impressed next to plain Cordura *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
 
 Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStretch claims 20,000+ Martindale cycles [^37]. Dyneema publishes no abrasion figures for any composite [^38]. None of these can go in the table above.
 

@@ -498,7 +498,7 @@ features:
 claims:
 - id: cicada-pro-2
   kind: pro
-  text: One owner says the Cicada stands upright better than any other bag they have used.
+  text: In an owner review on ULA Equipment's site as of 17 Nov 2026, the Cicada stood up on its own better than any other bag the owner had used.
   voice: owners
   support: one owner review
   scope: design
@@ -515,7 +515,7 @@ claims:
   - source: ula-equipment-p-536810
     about: pre-launch Cicada, standard version (before the EWP existed); maker statement that it stands on its own
   replaces: cicada-pro-2
-  wording_note: 'Anish asked for "general consensus is that it self stands very well". The sources on file are one owner review and ULA''s own launch Q&A; Pack Hacker and The Brooks Review do not mention it. So the line says one owner, and ULA''s statement is a "Maker says" line. He agreed to both. 2 Dec 2026, F-6 copy review: reworded from ''Self-stands very well: one owner says better than any bag they have used.''. 2 Dec 2026, settle-r1: reworded from ''Stands up well on its own; one owner says better than any other bag they have used.'' so it does not repeat the Maker says line. 2 Dec 2026, voice-sol r1: reworded from ''One owner says it stands better than any other bag they have used.''.'
+  wording_note: 'Anish asked for "general consensus is that it self stands very well". The sources on file are one owner review and ULA''s own launch Q&A; Pack Hacker and The Brooks Review do not mention it. So the line says one owner, and ULA''s statement is a "Maker says" line. He agreed to both. 2 Dec 2026, F-6 copy review: reworded from ''Self-stands very well: one owner says better than any bag they have used.''. 2 Dec 2026, settle-r1: reworded from ''Stands up well on its own; one owner says better than any other bag they have used.'' so it does not repeat the Maker says line. 2 Dec 2026, voice-sol r1: reworded from ''One owner says it stands better than any other bag they have used.''. 2 Dec 2026, voice-sol r2: reworded from ''One owner says the Cicada stands upright better than any other bag they have used.''.'
 - id: cicada-pro-4
   kind: pro
   text: The EWP's water bottle pockets sit flush with the sides and disappear when empty.

@@ -80,19 +80,24 @@ describe("the Graflyte and comparison notes", () => {
     return JSON.stringify(found);
   };
 
-  it("date ALUULA's missing grade weights and test methods instead of framing them as research findings (voice-sol r1)", () => {
+  it("date ALUULA's missing grade weights and test methods instead of framing them as research findings (voice-sol r1, r2)", () => {
     const graflyte = article("/fabrics/graflyte");
     expect(graflyte).not.toMatch(/\bwhat(?:'s| is) missing is (?:the )?(?:data|figures|numbers)\s*:/i);
     expect(graflyte).not.toMatch(/ALUULA publishes no grade weights|supply most of its published/);
     expect(graflyte.match(/On 23 Oct 2026, ALUULA's outdoor page gave no grade weights/g)).toHaveLength(2);
+    expect(graflyte).toContain("On the same day, Durston listed Graflyte V-98 at 98 g/m²");
+    expect(graflyte).toContain("and Arc'teryx listed Graflyte VA at 130 g/m²");
     expect(graflyte).toContain(
-      "published results from standard tests did not establish whether Graflyte beats ULTRA for tear strength or " +
-        "abrasion resistance at the same weight.",
+      "As of 23 Oct 2026, ALUULA's May 2024 figures gave no test method or unit for Graflyte's tear strength or " +
+        "abrasion resistance",
     );
+    expect(graflyte).toContain("The figures cannot show how Graflyte compares with ULTRA at the same weight.");
     expect(graflyte).not.toMatch(/no figures from a standard test showed it/);
+    expect(graflyte).not.toMatch(/published results from standard tests did not establish/);
+    expect(graflyte).not.toMatch(/\bthe (?:weights|figures|numbers) above (?:come from|were taken from)\b/i);
   });
 
-  it("put the comparison link on the Graflyte weight and keep the Wapta 30 waterproofing limit dated (voice-sol r1)", () => {
+  it("put the comparison link on the Graflyte weight and keep the Wapta 30 waterproofing limit dated (voice-sol r1, r2)", () => {
     const graflyte = loadContent(`${repo}content/materials`, repo).articles.find(
       (a) => a.sheet.path === "/fabrics/graflyte",
     );
@@ -112,7 +117,14 @@ describe("the Graflyte and comparison notes", () => {
       "Graflyte V-98 weighs 98 g/m²",
     ]);
     const compare = article("/fabrics/compare");
-    expect(compare).toContain("Wapta 30: no standard test as of 23 Oct 2026");
+    expect(compare).toContain("Wapta 30 pack had no standard waterproofing test (Durston FAQ, 23 Oct 2026)");
     expect(compare).not.toMatch(/ALUULA publishes none|pack not tested to a standard/);
+    expect(compare).toContain("On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m²");
+    expect(compare).not.toMatch(/Durston lists Graflyte/);
+    expect(compare).toContain(
+      "The published figures put ULTRA 400X at about 18 times the abrasion cycles of X-Pac VX21 and ECOPAK EPX200 " +
+        "as of 23 Oct 2026.",
+    );
+    expect(compare).not.toMatch(/ULTRA 400X had about 18 times/);
   });
 });

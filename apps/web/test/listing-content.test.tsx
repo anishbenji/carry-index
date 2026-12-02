@@ -138,11 +138,11 @@ describe("the fabric section", () => {
     withListing((root) => {
       const lede = text(root.querySelector("#fabric .lede"));
       // Each maker's steel claim carries the date it was read, and "up to" stays with DSM, whose brochure says it
-      // (voice-sol r1).
+      // (voice-sol r1); the DSM sentence carries its own date (voice-sol r2).
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
           "styles add a cross-ply. On 23 Oct 2026, Avient and Solstice described their UHMWPE fibres as 15 times " +
-          'stronger than steel by weight. DSM\'s brochure qualified the figure with "up to".',
+          'stronger than steel by weight. As of 23 Oct 2026, DSM\'s brochure qualified the figure with "up to".',
       );
       const card = (name: string) =>
         text(

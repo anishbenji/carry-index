@@ -250,7 +250,7 @@ claims:
     decided: '2026-11-17'
 - id: ct15p-pro-5
   kind: pro
-  text: The right bottle pocket fits a 46 oz (1.4 L) Yeti; the left one is smaller to make room for the side handle.
+  text: The right bottle pocket fits a 46 U.S. fl oz (1.4 L) YETI bottle. The left pocket is smaller to make room for the side handle.
   voice: owners
   support: one owner review
   scope: design
@@ -263,7 +263,7 @@ claims:
   source_notes:
   - source: ctactical-ct15-plus-ultra200x
     about: same build; one owner review on the page, undated
-  wording_note: 'New on 13 Nov 2026, from the one owner review on Ctactical''s page for this build (undated, read through WebFetch). Not on the old page. 2 Dec 2026, F-6 copy review: reworded from ''The right bottle pocket fits a 46 oz Yeti; the left one is smaller to make room for the side handle.''.'
+  wording_note: 'New on 13 Nov 2026, from the one owner review on Ctactical''s page for this build (undated, read through WebFetch). Not on the old page. 2 Dec 2026, F-6 copy review: reworded from ''The right bottle pocket fits a 46 oz Yeti; the left one is smaller to make room for the side handle.''. 2 Dec 2026, voice-sol r2: reworded from ''The right bottle pocket fits a 46 oz (1.4 L) Yeti; the left one is smaller to make room for the side handle.''.'
 - id: ct15p-pro-6
   kind: pro
   text: The top quick-access pocket is wide and deep.
