@@ -747,6 +747,25 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 12 characters\) is not in data\/sources\.yaml/,
       "nowhere-page",
     ],
+    // `constructor` is a valid id that every object inherits: it is not on file either.
+    [
+      "a claim source named `constructor`",
+      MODEL.replace("sources: [example-review, example-video]", "sources: [example-review, constructor]"),
+      /model-0\.yaml.*claim example-pro-1: source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
+    [
+      "a maker statement source named `constructor`",
+      MODEL.replace("sources: [maker-pack-30l-light, example-launch]", "sources: [constructor]"),
+      /model-0\.yaml.*example-feat-1.*: source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
+    [
+      "a check source named `constructor`",
+      MODEL.replace("source: maker-pack-30l-heavy", "source: constructor"),
+      /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
   ])("stops on %s, naming the source by its length only", (_name, text, pattern, key) => {
     const message = errorOf(() => exported(one(text)));
     expect(message).toMatch(pattern);
@@ -2060,6 +2079,13 @@ describe("no InputError message carries an input value (35 r10, P3)", () => {
     expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [unknown-mat]\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
     );
+    // `constructor` is a valid id that every object inherits: it is not on file either.
+    expect(run({}, [swap(MODEL, "  brand: example-maker\n", "  brand: constructor\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: model.brand: not in data/brands.yaml",
+    );
+    expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [constructor]\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
+    );
     expect(run({}, [swap(MODEL, "    h: 45.7\n", "    h: 45.75\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: dims_cm.h is not a whole number of millimetres",
     );
@@ -2159,6 +2185,14 @@ describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", (
   it("stops the export, naming the field, when the collaborator is not in data/brands.yaml", () => {
     const unknown = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: no-such-maker\n");
     expect(errorOf(() => exported(input({}, [MODEL, unknown])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
+    );
+  });
+
+  it("stops the export when the collaborator names a property every object inherits, not a maker on file", () => {
+    // `constructor` is the one `Object.prototype` key that is also a valid id.
+    const inherited = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: constructor\n");
+    expect(errorOf(() => exported(input({}, [MODEL, inherited])))).toBe(
       "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
     );
   });

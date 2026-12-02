@@ -2,7 +2,7 @@ import type { Bag, CatalogueExport, CatalogueModel, Fabric } from "@cj/schema";
 import { bagSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
-import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
 // keys a `Bag` is made from, plus what decides the section listing (a model's category, a material's section
@@ -130,7 +130,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
     const { id: slug, label: name } = file.model;
     if (seen.has(slug)) throw new InputError(`${path}: model ${slug} appears twice`);
     seen.add(slug);
-    const brand = brands[file.model.brand]?.name;
+    const brand = entryOf(brands, file.model.brand)?.name;
     if (!brand) throw new InputError(`${path}: model.brand: not in data/brands.yaml`);
     const listed: Bag[] = [];
     const builds = file.variants
@@ -138,7 +138,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
       .map((variant) => {
         const fabrics = new Set(
           (variant.fabric?.shell ?? []).map((id) => {
-            const material = materials[id];
+            const material = entryOf(materials, id);
             if (!material)
               throw new InputError(`${path}: build ${variant.id}: fabric.shell: not in data/materials.yaml`);
             return fabricOf(id, material);
@@ -162,7 +162,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
           rule !== undefined &&
           file.model.category === rule.category &&
           shell.length > 0 &&
-          shell.every((id) => materials[id]?.in_uhmwpe_section?.decision === "in");
+          shell.every((id) => entryOf(materials, id)?.in_uhmwpe_section?.decision === "in");
         if (inSection) listed.push(result.data);
         return result.data;
       });

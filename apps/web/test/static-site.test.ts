@@ -205,11 +205,19 @@ describe("staticSite", () => {
       );
       expect(item, maker).toContain('href="/bags/matador-edx"');
     }
-    // Matador's EDX page is followed by its archived copy, with that link text exactly, and no reason given.
+    // Every link to Matador's EDX page is followed by its archived copy, with that link text exactly, and no reason
+    // given. Only the links that follow the EDX page are read, so another source's archived copy does not count here.
     const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
-    const copies = [...listing.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>archived copy<\/a>/g)].map((m) => m[1]);
-    expect(copies.length).toBeGreaterThan(0);
-    for (const copy of copies) expect(copy).toMatch(new RegExp(`^https://web\\.archive\\.org/web/\\d{14}/${page}$`));
+    const pagePattern = page.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+    const followers = [...listing.matchAll(new RegExp(`<a\\b[^>]*href="${pagePattern}"[^>]*>[^<]*</a>`, "g"))].map(
+      (m) =>
+        listing.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 1000).replace(/<!--.*?-->/gs, ""),
+    );
+    expect(followers.length).toBeGreaterThan(0);
+    for (const after of followers) {
+      const copy = /^ \(<a\b[^>]*href="([^"]+)"[^>]*>archived copy<\/a>\)/.exec(after)?.[1];
+      expect(copy).toMatch(new RegExp(`^https://web\\.archive\\.org/web/\\d{14}/${pagePattern}$`));
+    }
     expect(listing).not.toMatch(/redirects|in India|unavailable/i);
     // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
     // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)

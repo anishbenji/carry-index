@@ -5,7 +5,7 @@ import { inputReader } from "../../deploy/src/repo-read.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
-import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -416,7 +416,7 @@ class Context {
 
   /** A source by id, as a public reference; stops when it is not on file, has no https URL or is the owner's bag. */
   ref(id: string, where: string): ReferenceRef {
-    const source = this.sources[id];
+    const source = entryOf(this.sources, id);
     if (!source) throw new InputError(`${where}: source ${keyByLength(id)} is not in ${SOURCES_PATH}`);
     if (source.kind === "own")
       throw new InputError(`${where}: source ${keyByLength(id)} is the owner's own bag, never cited publicly`);
@@ -448,7 +448,7 @@ class Context {
   checkFor(variant: Variant, field: string, where: string): { date: string; ref: SourceRef } | undefined {
     let latest: { date: string; source: string } | undefined;
     for (const check of variant.checks ?? []) {
-      if (!check.fields.includes(field) || check.basis === "own" || this.sources[check.source]?.kind === "own")
+      if (!check.fields.includes(field) || check.basis === "own" || entryOf(this.sources, check.source)?.kind === "own")
         continue;
       if (latest === undefined || check.date >= latest.date) latest = check;
     }
@@ -467,7 +467,7 @@ class Context {
       if (check.fields.includes("price") && (newest === undefined || check.date >= newest.date)) newest = check;
     }
     if (newest?.basis !== "page") return undefined;
-    const kind = this.sources[newest.source]?.kind;
+    const kind = entryOf(this.sources, newest.source)?.kind;
     if (kind !== "maker-page" && kind !== "retailer") return undefined;
     return { date: newest.date, ref: this.ref(newest.source, where) };
   }
@@ -495,7 +495,7 @@ function buildOf(
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
   const where = `${file.path}: build ${variant.id}`;
   for (const check of variant.checks ?? []) {
-    const source = ctx.sources[check.source];
+    const source = entryOf(ctx.sources, check.source);
     if (!source) throw new InputError(`${where}: check source ${keyByLength(check.source)} is not in ${SOURCES_PATH}`);
     // A reading of the owner's own bag is `basis: own` on a source of kind `own`, and nothing else is either (35 r15,
     // P2): a copied maker check marked `own` would otherwise publish the own-bag reading credited to the maker.
@@ -547,7 +547,7 @@ function buildOf(
       `variants[${variant.id}].fabric.shell_as_written`,
     ),
     shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
-      const material = materials[id];
+      const material = entryOf(materials, id);
       if (!material?.family)
         throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
       return { style: material.name, family: material.family };
@@ -684,7 +684,7 @@ function collabOf(
   const id = data.model.collab;
   if (id === undefined) return {};
   if (id === data.model.brand) throw new InputError(`${path}: model.collab: names the model's own brand`);
-  const brand = brands[id];
+  const brand = entryOf(brands, id);
   if (!brand) throw new InputError(`${path}: model.collab: not in ${BRANDS_PATH}`);
   return { collab: brand.name };
 }
