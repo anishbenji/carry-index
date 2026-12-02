@@ -2,6 +2,7 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { Card } from "../src/Card.tsx";
 import { ContentPageView } from "../src/notes.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
@@ -188,6 +189,65 @@ describe("an archived copy of a source (F-8)", () => {
     } finally {
       done();
     }
+  });
+
+  it("follows each numbered page of a publisher cited for several with that page's own copy, named by its number", () => {
+    // A card line citing three pages of one publisher is grouped (U-13): "Example Reviews (3 pages) 1 2 3". Two of
+    // the pages have a copy, cited once without it and once with it; the third has none.
+    const pages = [
+      "https://reviews.example.com/one",
+      "https://reviews.example.com/two",
+      "https://reviews.example.com/three",
+    ];
+    const cite = (url: string, archived?: string) => ({
+      name: "Example Reviews",
+      title: null,
+      url,
+      version: null,
+      ...(archived === undefined ? {} : { archived }),
+    });
+    const line = (sources: ReturnType<typeof cite>[]) => ({ text: "A synthetic line.", buildNote: null, sources });
+    const model: PublicModel = {
+      ...FIRST,
+      claims: {
+        for: [
+          line([
+            cite(pages[0] as string),
+            cite(pages[0] as string, copyOf(pages[0] as string)),
+            cite(pages[1] as string, copyOf(pages[1] as string)),
+            cite(pages[2] as string),
+          ]),
+        ],
+        against: [],
+        notes: [],
+      },
+    };
+    const { root, done } = mount(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />);
+    try {
+      const list = root.querySelector(".claims .sup");
+      expect(text(list)).toBe("Example Reviews (3 pages) 1 (archived copy) 2 (archived copy) 3");
+      const copies = [...(list?.querySelectorAll("a") ?? [])].filter((a) => text(a) === "archived copy");
+      expect(copies.map((a) => a.getAttribute("href"))).toEqual([
+        copyOf(pages[0] as string),
+        copyOf(pages[1] as string),
+      ]);
+      expect(copies.map((a) => a.getAttribute("aria-label"))).toEqual([
+        `archived copy of Example Reviews on the ${model.name}, source 1`,
+        `archived copy of Example Reviews on the ${model.name}, source 2`,
+      ]);
+      // On a card a copy is the site's own words, read by the copy-voice check: never marked as a quoted title.
+      for (const copy of copies) expect(copy.hasAttribute("data-cite")).toBe(false);
+    } finally {
+      done();
+    }
+  });
+
+  it("marks a copy in a reference list as part of the citation, as every link in that list is", () => {
+    withListing((root) => {
+      const inRefs = [...root.querySelectorAll("ul.refs a")];
+      expect(inRefs.some((a) => text(a) === "archived copy")).toBe(true);
+      for (const a of inRefs) expect(a.hasAttribute("data-cite"), text(a)).toBe(true);
+    });
   });
 
   it("never says why the copy is there", () => {
