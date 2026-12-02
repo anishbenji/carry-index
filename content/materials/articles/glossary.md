@@ -2,7 +2,7 @@
 
 The terms these pages use, in plain words
 
-The terms these pages use, in plain words. Each entry links to the page that covers it properly, and to a source where the definition isn't common knowledge.
+Each entry links to the page that covers it in full, and to a source where the definition isn't common knowledge.
 
 ## Yarn and weave {#yarn}
 
@@ -38,6 +38,10 @@ Grams per 1,000 m and per 10,000 m. One tex is nine denier [^5].
 
 Strength for a given yarn weight, in grams per denier or cN/dtex [^6].
 
+### Regain {#g-regain}
+
+Moisture regain: the water a dried fibre takes up from air at 65% relative humidity and 22 °C, as a percentage of its dry weight [^63]. These pages call it water uptake in normal air. See [fibres](/fabrics#fibre).
+
 ### g/m², oz/yd² {#g-gsm}
 
 Fabric weight per area. One oz/yd² is 33.9 g/m² [^7].
@@ -54,9 +58,17 @@ Yarns woven in pairs or groups, as in 2×2 [^2].
 
 Usually described as a 2×1 basket weave, sometimes 2×2; in bags, used loosely for basket-look fabrics [^2][^8].
 
+### Packcloth {#g-packcloth}
+
+A shop term for pack-weight woven fabric. Rockywoods lists lightweight nylon packcloth at 210D and 420D, and textured nylon or polyester packcloth at 300D, 500D and 1000D [^64].
+
 ### Twill {#g-twill}
 
 A weave with diagonal lines, made by stepping the floats [^2].
+
+### Taffeta {#g-taffeta}
+
+On these pages, the light woven backer on four-layer X-Pac, such as VX21's 50D polyester taffeta [^28][^62]. See [backer](#g-backer).
 
 ### Ripstop {#g-ripstop}
 
@@ -72,7 +84,11 @@ Air-jet textured yarn: filaments roughened and looped by air jets, giving a matt
 
 ### Bright filament {#g-filament}
 
-Smooth, untextured yarn with a sheen, as in Cordura Ballistic [^12].
+Smooth, untextured yarn with a sheen, as in CORDURA Ballistic [^12].
+
+### Heather {#g-heather}
+
+Challenge's name for the faces of its Hybrid ECOPAK styles, EPX70HH and EPX400HH: recycled polyester mixed with nylon, about half of it recycled [^65]. See [ECOPAK](/fabrics/ecopak#families).
 
 ### Hand {#g-hand}
 
@@ -106,7 +122,11 @@ Durable water repellent: a face finish that helps water bead up and roll off [^2
 
 ### C6, C0 {#g-c0}
 
-Shorter-chain fluorinated DWR (C6) and fluorine-free DWR (C0) [^22][^23].
+Fluorinated DWR with shorter chains (C6) than the long-chain C8 finishes that were once the industry standard, and fluorine-free DWR (C0) [^22][^23].
+
+### Ciré {#g-cire}
+
+A face finish. X-Pac's VX21 Ciré has a nylon face conditioned for abrasion resistance and gloss [^62]. See [X-Pac](/fabrics/x-pac#numbers).
 
 ### Laminate {#g-laminate}
 
@@ -123,6 +143,10 @@ Dimension-Polyant's and Challenge's names for their scrims: diagonal yarns at 22
 ### Film {#g-film}
 
 A continuous plastic sheet, usually PET, that makes a laminate waterproof [^27][^28].
+
+### RUV {#g-ruv}
+
+Challenge's name for the matte film on EPLX ECOPAK and on ULTRA; Challenge doesn't spell out the letters [^30][^54][^66]. It calls the film 97% UV resistant *(maker claim)* [^67].
 
 ### Mil {#g-mil}
 
@@ -158,7 +182,7 @@ ASTM D1424: a falling pendulum rips a pre-cut specimen [^32].
 
 ASTM D5587: a cut trapezoid specimen pulled slowly [^33].
 
-### Slit tear {#g-slit}
+### Slit method {#g-slit}
 
 The military method Dyneema uses for its composites; one value per fabric [^34].
 
@@ -244,9 +268,9 @@ Slow, permanent stretch under a steady load [^6].
 
 Made from one polymer family, which helps recycling. ALUULA's pitch for Graflyte [^56].
 
-### Cordura {#g-cordura}
+### CORDURA {#g-cordura}
 
-INVISTA's fibre brand, licensed to certified mills. Most Cordura fabrics on this site are nylon, but the brand also covers polyester, such as CORDURA HP and re/cor RPET [^51][^57][^58][^59]. See [Cordura](/fabrics/nylon#cordura).
+INVISTA's fibre brand, licensed to certified mills. Most CORDURA fabrics on this site are nylon, but the brand also covers polyester, such as CORDURA HP and re/cor RPET [^51][^57][^58][^59]. See [CORDURA](/fabrics/nylon#cordura).
 
 ### Robic {#g-robic}
 
@@ -270,7 +294,15 @@ Dyneema Composite Fabric: unwoven Dyneema between polyester films. See [DCF](/fa
 
 ### Graflyte {#g-graflyte}
 
-ALUULA's fused, all-polyethylene pack fabric. See [Graflyte](/fabrics/graflyte).
+ALUULA's fused, all-polyethylene pack fabric family, 52–125 g/m² by Carryology's figures [^56]. See [Graflyte](/fabrics/graflyte) and how its [names](/fabrics/graflyte#names) map to ALUULA's catalogue.
+
+### Durlyte {#g-durlyte}
+
+ALUULA's family of hard-wearing reinforcement fabrics, 115–220 g/m² by Carryology's figures [^56]. See [Names](/fabrics/graflyte#names).
+
+### Aeris {#g-aeris}
+
+ALUULA's lightest fabric family, 24–98 g/m² by Carryology's figures [^56]. See [Names](/fabrics/graflyte#names).
 
 ### MYOG {#g-myog}
 
