@@ -11,12 +11,12 @@ when that release's production deploy step finished. A release that changes noth
 
 ### Changed
 
-- Every comparison and fabric table now carries a screen-reader caption naming its scrollable region, concise row
-  headers (moving Maker and Class into their own sortable columns after Price so Weight stays beside Model on narrow
+- Every comparison, bag-builds, and fabric table now carries a screen-reader caption naming its scrollable region, concise
+  row headers (moving Maker and Class into their own sortable columns after Price so Weight stays beside Model on narrow
   screens), and proper row-group headings on fabric tables.
-- Sortable column headers now show active sort buttons only once the page's controls script loads (leaving clean plain
-  text when scripts are off or blocked), report accurate `aria-sort` state, and announce table sorts in their own
-  status line while card build switches announce the chosen build's weight and price.
+- Sortable column headers now turn into sort buttons only when interactive sorting is available (staying plain text when
+  scripts are off or blocked), let screen readers hear which column a table is sorted by, and announce table sorts in
+  their own status line while card build switches announce the chosen build's weight and price.
 - Scrollable tables and charts are keyboard tab stops only when their contents actually scroll, outbound links carry
   one consistent `↗` mark across every page without reading it aloud, and card source and footnote links have more
   breathing room for touch.
