@@ -99,7 +99,8 @@ as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`) u
    bag it covered when not the listed build, from the line's `source_notes[].version`) and approved maker statements,
    and the maker it was made with (`collab`, by its name in `data/brands.yaml`; left out when there is none); the
    section's date, revision, scope line and price range per currency; the makers of exported models, a collaborator
-   named on a model among them (a collaborator is a maker: Carryology, on the EDX), and the review and launch-coverage
+   named on a model among them (a collaborator is a maker: Carryology, on the EDX), picked by the `data/brands.yaml`
+   id a model credits, so an unused entry that shares a maker's name stays out; the review and launch-coverage
    sources an exported line cites, each with its `kind` from `data/sources.yaml`. A source's `archived` copy goes with
    it wherever it is cited: it must be a Wayback Machine snapshot of that same page
    (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops. The page's address in
@@ -108,8 +109,10 @@ as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`) u
    second link, `archived copy`, right after the source's own, and never say why it is there. On a card or in the
    comparison table the copy is named "archived copy of" and the source link's name (`aria-label`); in a reference
    list it is named by its own text and the source link's (`aria-labelledby`, ids unique on the page), so the quoted
-   title stays only in the source link, the one marked `data-cite`. The copy is never marked `data-cite`: "archived
-   copy" is the site's own words, which the copy-voice check reads. The maker line reads "Matador × Carryology" on
+   title stays only in the source link, the one marked `data-cite`. Where a list names two entries alike (untitled
+   pages of one publisher), each of those source links ends ", source 2" in text only assistive technology reads, so
+   they and their copies differ. The copy is never marked `data-cite`: "archived copy" is the site's own words, which
+   the copy-voice check reads. The maker line reads "Matador × Carryology" on
    such a model's card, comparison row and bag page, and the fabric strip's "Used by" line lists the model under it;
    sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page built from
    the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's

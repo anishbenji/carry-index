@@ -766,10 +766,16 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
   const cited = [...ctx.cited.values()];
   // Only the makers of exported models, a brand on file ahead of its bag left out. A collaborator named on a model
-  // (`collab`: Carryology, on the EDX) is a maker of it, listed with the rest.
-  const exportedBrands = new Set(models.flatMap((m) => (m.collab === undefined ? [m.brand] : [m.brand, m.collab])));
+  // (`collab`: Carryology, on the EDX) is a maker of it, listed with the rest. Picked by id, the one a model credits:
+  // an unused entry that shares a maker's name stays out.
+  const credited = new Set(
+    base.models.flatMap((m) => {
+      const { brand, collab } = (files.get(m.slug) as { data: ModelFile }).data.model;
+      return collab === undefined ? [brand] : [brand, collab];
+    }),
+  );
   const makers = Object.entries(brands)
-    .filter(([, brand]) => exportedBrands.has(brand.name))
+    .filter(([id]) => credited.has(id))
     .map(([id, brand]) => {
       const key = keyByLength(id);
       const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${key}.site`));

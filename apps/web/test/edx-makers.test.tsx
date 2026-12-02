@@ -220,6 +220,47 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
+  it("names the copies of two untitled pages from one publisher differently, and their source links, by number", () => {
+    const pages = ["https://ula.example.com/one", "https://ula.example.com/two"];
+    const SINGLE = "https://reviews.example.com/untitled";
+    const reviews = [
+      // A publisher listed once keeps its plain name. It comes first, so the numbers count a publisher's pages, not the
+      // list's entries.
+      { name: "Example Reviews", title: null, url: SINGLE, kind: "review" as const, archived: copyOf(SINGLE) },
+      ...pages.map((url) => ({
+        name: "ULA Equipment",
+        title: null,
+        url,
+        kind: "review" as const,
+        archived: copyOf(url),
+      })),
+    ];
+    const { root, done } = mount(() => (
+      <ListingPage models={LISTING} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
+    ));
+    try {
+      const copies = [...pages, SINGLE].map((url) => root.querySelector(`ul.refs a[href="${copyOf(url)}"]`));
+      expect(copies.map((copy) => copy && nameOf(copy))).toEqual([
+        "archived copy ULA Equipment, source 1",
+        "archived copy ULA Equipment, source 2",
+        "archived copy Example Reviews",
+      ]);
+      const sources = [...pages, SINGLE].map((url) => root.querySelector(`ul.refs a[href="${url}"]`));
+      expect(sources.map((link) => link && nameOf(link))).toEqual([
+        "ULA Equipment, source 1",
+        "ULA Equipment, source 2",
+        "Example Reviews",
+      ]);
+      // The number is for assistive technology only: the visible text stays the publisher's name.
+      for (const link of sources.slice(0, 2)) {
+        expect(link?.querySelector(".sr-only")?.textContent).toMatch(/^, source [12]$/);
+      }
+      expectLabelsResolveOnce(root);
+    } finally {
+      done();
+    }
+  });
+
   it("follows each numbered page of a publisher cited for several with that page's own copy, named by its number", () => {
     // A card line citing three pages of one publisher is grouped (U-13): "Example Reviews (3 pages) 1 2 3". Two of
     // the pages have a copy, cited once without it and once with it; the third has none.

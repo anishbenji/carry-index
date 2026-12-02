@@ -2167,6 +2167,22 @@ describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", (
     ]);
   });
 
+  it("lists only the credited entries, by id, when an unused entry shares a credited maker's name", () => {
+    // Two more entries on file, credited on no model: one named as the collaborator, one as a model's own brand.
+    const brands = `${BRANDS.replace(/https:\/\/(\w+)\.\w+/g, "https://$1.example.com")}unused-third:
+  name: Third Maker
+  site: https://unused-third.example.com
+unused-second:
+  name: Second Maker
+  site: https://unused-second.example.com
+`;
+    expect(exported(input({ brands }, [MODEL, COLLAB])).references.makers).toEqual([
+      { name: "Example Maker", url: "https://maker.example.com" },
+      { name: "Second Maker", url: "https://second.example.com" },
+      { name: "Third Maker", url: "https://third.example.com" },
+    ]);
+  });
+
   it("exports the collaborator's name with the model, on its bag page and in the listing", () => {
     const catalogue = exported(input({}, [MODEL, COLLAB]));
     const of = (models: typeof catalogue.models) => models.find((m) => m.slug === "another-bag-20l");

@@ -825,13 +825,25 @@ export function ListingPage(props: {
  * One of the references' link lists, each entry followed by its archived copy when it has one; left out when empty.
  * `id` is unique to the list on its page and starts the ids of an entry with a copy (`<id>-<n>-src`, `<id>-<n>-copy`),
  * so the copy is named by its own text and the source link's (`aria-labelledby`): the quoted title stays in a link
- * marked `data-cite` and never enters an attribute the copy-voice check reads.
+ * marked `data-cite` and never enters an attribute the copy-voice check reads. Entries whose name repeats in the list
+ * (untitled pages of one publisher) are told apart by a number only assistive technology reads: their links are named
+ * "ULA Equipment, source 2", and their copies after them.
  */
 function RefList(props: {
   id: string;
   title: string;
   items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
 }) {
+  const numbers = () => {
+    const names = props.items.map(referenceName);
+    const seen = new Map<string, number>();
+    return names.map((name) => {
+      if (names.indexOf(name) === names.lastIndexOf(name)) return undefined;
+      const n = (seen.get(name) ?? 0) + 1;
+      seen.set(name, n);
+      return n;
+    });
+  };
   return (
     <Show when={props.items.length > 0}>
       <div class="refs-g">
@@ -845,6 +857,7 @@ function RefList(props: {
                 <li>
                   <ExtLink href={item.url} id={item.archived === undefined ? undefined : `${entry()}-src`} cite>
                     {referenceName(item)}
+                    <Show when={numbers()[i()]}>{(n) => <span class="sr-only">, source {n()}</span>}</Show>
                   </ExtLink>
                   <ArchivedCopy
                     href={item.archived}
