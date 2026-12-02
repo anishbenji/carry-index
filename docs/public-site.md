@@ -188,7 +188,7 @@ fabric family notes) is in `src/pages.tsx`.
   imperial shows the maker's own figure, so it hides the note and keeps the source. In "At a glance", a comparison
   build's weight converted from pounds is marked as such in metric ("About …, converted from the maker's pounds");
   in imperial, where that build shows the maker's own pounds, the line says the comparison was worked out in grams
-  (", compared in grams" on an equal-weight line, ", difference from grams" on a line giving a difference). A null
+  (", compared in grams" on an equal-weight line, ", difference calculated in grams" on a line giving a difference). A null
   field renders no row. A shown figure no check covers (its weight, price, size, opening or laptop source is null) is
   marked "unverified" in words wherever it shows: the spec grid, the card's price, "At a glance" and the table.
 - A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;

@@ -11,27 +11,32 @@ when that release's production deploy step finished. A release that changes noth
 
 ### Fixed
 
-- The fabric notes now agree with each other and with their sources. Compare and the Graflyte note say that Graflyte
-  appears in the tables by weight only, because ALUULA publishes no test figures, and the Graflyte note adds the 52,
-  78 and 98 g/m² weights Garage Grown Gear gives. The Graflyte note now says which fabric is 98 g/m² (V-98) and which
-  is 130 g/m² (ULTRA 200X) in Durston's comparison.
-- Compare's abrasion paragraph counts X-Pac VX21 as X-Pac, not ECOPAK. The UHMWPE and ULTRA notes say DSM's brochure
-  names no steel for its "15 times" claim, while its rope charts use 180 kp/mm² steel wire.
+- The fabric notes now agree with each other and with their sources. Compare and the Graflyte note cite ALUULA's May
+  2024 investor deck, which charts abrasion and tear figures for four Graflyte grades with no test method or unit; the
+  tables give Graflyte's weight and list its tear and abrasion as not published to a standard. The Graflyte note adds
+  the 52, 78 and 98 g/m² weights Garage Grown Gear listed on 18 Dec 2024, and dates Durston's comparison of its V-98
+  (98 g/m²) with ULTRA 200X (130 g/m²).
+- Compare's abrasion paragraph gives dated ratios by fabric and counts X-Pac VX21 as X-Pac, not ECOPAK. The UHMWPE and
+  ULTRA notes date the "15 times stronger than steel" claims and say no maker gave a steel grade for them, while DSM's
+  rope charts use 180 kp/mm² steel wire. The Polyester note gives the stretch at break of polyester and nylon, and the
+  X-Pac note links hyperTEC's Ultra-PE faces to their section.
 - Cordura is described as a brand that is usually nylon, not a fibre of its own, on the Nylon, X-Pac and glossary
-  pages; the Polyester note says polyester makes up nearly all of ECOPAK, not all of it. The ECOPAK note's owner
+  pages; the Polyester note says ECOPAK is mostly polyester, with nylon in some hybrid faces. The ECOPAK note's owner
   report links its source, a doubled word on the Polyester note is gone, and the Polyester and X-Pac notes lose a
   stray space before a full stop.
-- Every fabric note's credit line says the figures were checked against the cited sources, which sit above it or on
-  the sources page, not "below".
-- The listing's fabric section has a card for ULTRA 800 and 800TX, so every fabric grade on a bag card belongs to a
-  family card. It says 800TX adds a cross-ply and a polyester ripstop backer, and gives Challenge's listing on 23 Oct
-  2026: 800X with a 70d backer, at 415 g/m². It links to the ULTRA note's section on the two generations, which now
+- Every fabric note's credit line now ends "Carry Journal wrote these notes." after the series credit.
+- The listing's fabric section says ULTRA's cross-ply is in its X and TX styles only, and has a card for ULTRA 800 and
+  800TX, so every fabric grade on a bag card belongs to a family card. It says first-generation ULTRA 800 has no
+  cross-ply, that 800TX adds a cross-ply and a polyester ripstop backer, and gives Challenge's listing on 23 Oct 2026:
+  ULTRA 800X with a 70d backer, at 415 g/m². The Graflyte card says no test results with a stated method are
+  published. It links to the ULTRA note's section on the two generations, which now
   names the first-generation styles (100, 200, 400 and 800) and gives the same dated 800TX figures. On wider screens
   the Graflyte card, last and alone on its row, spans the row.
 - A converted weight or size now names its source first ("per ULA Equipment, converted from the maker's inches"), so
   it no longer reads as a rate. In imperial units, which show the maker's own figure, the conversion note is hidden
   and the source stays. In "At a glance", a comparison with a build whose weight was converted from pounds says so in
-  metric; in imperial, which shows that build's own pounds, it says the comparison was worked out in grams.
+  metric; in imperial, which shows that build's own pounds, it says the comparison or difference was calculated in
+  grams.
 
 ## [2026.12.02.11] - 2026-12-02
 

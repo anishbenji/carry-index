@@ -38,8 +38,17 @@ describe("the committed fabric notes (35 r12, P1)", () => {
     const { articles } = loadContent(`${repo}content/materials`, repo);
     for (const article of articles) {
       const credit = JSON.stringify(article.credit);
-      expect(credit, article.sheet.path).toContain("checked against the cited sources");
       expect(credit, article.sheet.path).not.toMatch(/sources (below|above)/);
+    }
+  });
+
+  it("end the series credit with the shared authorship line, without narrating any checking (voice-sol P1)", () => {
+    const { articles } = loadContent(`${repo}content/materials`, repo);
+    for (const article of articles) {
+      const last = article.credit.at(-1);
+      expect(last?.kind, article.sheet.path).toBe("text");
+      expect(last?.kind === "text" ? last.text : "", article.sheet.path).toBe("). Carry Journal wrote these notes.");
+      expect(JSON.stringify(article.credit), article.sheet.path).not.toMatch(/checked|Text is original/);
     }
   });
 });

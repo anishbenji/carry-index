@@ -560,13 +560,13 @@ export const FAMILIES = [
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
     name: "ULTRA 800 / 800TX",
     href: `${fabricPath("ultra")}#generations`,
-    text: "800-denier face. ULTRA 800 is the first-generation style, on a 0.5 mil film with no cross-ply. 800TX adds a cross-ply and a polyester ripstop backer: on 23 Oct 2026, Challenge listed it as 800X with a 70d backer, at 415 g/m².",
+    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed it at 415 g/m² and described it as ULTRA 800X with a 70d backer.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },
   {
     name: "ALUULA Graflyte",
     href: fabricPath("graflyte"),
-    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. No test data published yet.",
+    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. No test results with a stated method published yet.",
     styles: ["ALUULA Graflyte"],
   },
 ] as const;
@@ -676,9 +676,9 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           Challenge ULTRA weaves UHMWPE, a fibre its makers rate at up to 15 times stronger than steel weight for
-          weight, with high-tenacity polyester, then laminates it to a cross-ply and a waterproof PET film. ALUULA
-          Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these fabrics are built,
-          what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
+          weight, with high-tenacity polyester, then laminates it to a cross-ply (X and TX styles only) and a waterproof
+          PET film. ALUULA Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these
+          fabrics are built, what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
           <a href={FABRICS_PATH}>fabric notes</a>.
         </p>
         <div class="fabric-grid">

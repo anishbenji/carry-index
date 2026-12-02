@@ -2,7 +2,7 @@
 
 Page: `design/materials/v1/graflyte.html` · written 23 Oct 2026 · sources opened 23 Oct 2026.
 
-Topic outline started from u/strandedvariable's deep-dive series on r/ManyBaggers ([Nylon](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/), [X-Pac](https://www.reddit.com/r/ManyBaggers/comments/1t8242k/deepdive_xpac/), [Ultra](https://www.reddit.com/r/ManyBaggers/comments/1tdvnd5/deepdive_ultra/)). Text is original; every number was checked against the cited sources, not taken from the series.
+Topic outline started from u/strandedvariable's deep-dive series on r/ManyBaggers ([Nylon](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/), [X-Pac](https://www.reddit.com/r/ManyBaggers/comments/1t8242k/deepdive_xpac/), [Ultra](https://www.reddit.com/r/ManyBaggers/comments/1tdvnd5/deepdive_ultra/)). Carry Journal wrote these notes.
 
 ## Research files
 
@@ -11,7 +11,7 @@ Topic outline started from u/strandedvariable's deep-dive series on r/ManyBagger
 ## Decisions and corrections
 
 - No layer drawing: ALUULA publishes no layup and partners disagree (two layers per Nashville, three per Arc'teryx).
-- No published strength, tear or abrasion data from ALUULA or any partner. Weights are published, so Graflyte V-98 and VA appear in the weight chart only.
+- No strength, tear or abrasion data with a stated test method from ALUULA or any partner. ALUULA's May 2024 investor deck (p. 13, source 25, opened 2 Dec 2026) charts unitless abrasion and tear figures for V-120, V-98, V-78 and V-52 with no method. Weights are published, so Graflyte V-98 and VA appear in the weight chart only.
 - Durston's FAQ compares Graflyte V-98 with ULTRA 200X (98 vs 130 g/m², ULTRA ~30% less tear and abrasion) with no method; labelled as a maker claim.
 - Arc'teryx's care label warns of delamination after prolonged heat, against the 'no delamination' pitch.
 
@@ -24,7 +24,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - A Graflyte data sheet from ALUULA or Durston.
 - The film type (UHMWPE, PE or HDPE).
 
-## Sources (24, numbered as on the page)
+## Sources (25, numbered as on the page)
 
 1. [ALUULA — home page](https://aluula.com/)
 2. [Arc'teryx — Alpha SL 30 Backpack](https://arcteryx.com/be/en/shop/alpha-sl-30-backpack-9660)
@@ -50,3 +50,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 22. [Carryology — Arc'teryx Alpha SL](https://www.carryology.com/?p=116614)
 23. [Road Trail Run — Durston Gear Wapta 30 review](https://www.roadtrailrun.com/2024/08/durston-gear-wapta-30-ul-backpack.html) — Aug 2024
 24. [Field Mag — Gossamer Gear Alchemy and Mirage review](https://www.fieldmag.com/articles/gossamer-gear-alchemy-mirage-backpack-review)
+25. [ALUULA — Investor presentation (p. 13)](https://aluula.com/wp-content/uploads/2024/06/Investor-Deck-2024-May-2024.pdf) — May 2024

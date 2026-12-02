@@ -131,6 +131,25 @@ describe("the fabric section", () => {
     });
   });
 
+  it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
+    withListing((root) => {
+      const lede = text(root.querySelector("#fabric .lede"));
+      expect(lede).toContain("then laminates it to a cross-ply (X and TX styles only) and a waterproof PET film.");
+      const card = (name: string) =>
+        text(
+          [...root.querySelectorAll(".fab-card")]
+            .find((c) => text(c.querySelector("h3")) === name)
+            ?.querySelector("p:not(.used)"),
+        );
+      expect(card("ULTRA 800 / 800TX")).toBe(
+        "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
+          "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed it at 415 g/m² and described it as ULTRA " +
+          "800X with a 70d backer.",
+      );
+      expect(card("ALUULA Graflyte")).toMatch(/No test results with a stated method published yet\.$/);
+    });
+  });
+
   it("gives every ULTRA or Graflyte grade a card names a family card, ULTRA 800 and 800TX included (D-12)", () => {
     const [first, ...rest] = CATALOGUE.models;
     if (!first) throw new Error("fixture has a model");
@@ -594,7 +613,7 @@ describe("converted figures", () => {
       expect(root.textContent).not.toMatch(/(inches|pounds) per /);
       // At a glance, every comparison line against a converted build carries both notes: metric says the other
       // build's grams were converted from the maker's pounds; imperial says the comparison was made in grams, on the
-      // equal-weight line ("compared in grams") and on a line that states a difference ("difference from grams").
+      // equal-weight line ("compared in grams") and on a line that states a difference ("difference calculated in grams").
       const others = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance .gl-o") ?? [])];
       const equal = others.filter((line) => text(line)?.startsWith("About the same weight as"));
       const differ = others.filter((line) => /^About \d.* (lighter|heavier) than /.test(text(line) ?? ""));
@@ -605,7 +624,8 @@ describe("converted figures", () => {
         expect(texts(line.querySelectorAll(".u-m"))).toEqual([", converted from the maker's pounds"]);
       }
       for (const line of equal) expect(texts(line.querySelectorAll(".u-i"))).toEqual([", compared in grams"]);
-      for (const line of differ) expect(texts(line.querySelectorAll(".u-i"))).toEqual([", difference from grams"]);
+      for (const line of differ)
+        expect(texts(line.querySelectorAll(".u-i"))).toEqual([", difference calculated in grams"]);
     } finally {
       done();
     }
