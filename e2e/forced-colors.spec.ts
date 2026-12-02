@@ -130,12 +130,12 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
     const canvas = await style(page.locator("body"), "background-color");
     const canvasText = await systemColour(page, "CanvasText");
     // Every shown mark and line against the page the contrast theme paints, whichever site theme is chosen. The page
-    // loads in metric; the chart keeps the hidden imperial text (`.u-i`) drawn at opacity 0 for the unit switch's
-    // crossfade, so skip `.u-i` here.
+    // loads in metric; the chart keeps the hidden imperial elements (`.u-i`, `.no-m`) drawn at opacity 0 for the unit
+    // switch's crossfade, so skip them here.
     const painted: [string, string][] = [
       [".chart .ax", "stroke"],
-      [".chart .ray", "stroke"],
-      [".chart .grid", "stroke"],
+      [".chart g:not(.no-m) .ray", "stroke"],
+      [".chart .grid:not(.u-i)", "stroke"],
       [".chart .leader", "stroke"],
       [".chart .lbl", "fill"],
       [".chart .tick:not(.u-i)", "fill"],
@@ -169,11 +169,12 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
       for (const [i, mark] of marks.entries()) {
         // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
         if (selector.includes(".vbar")) expect(mark.fill, `${theme}: ${selector} #${i} fill`).toBe("none");
-        if (selector === ".chart .grid") {
+        if (selector === ".chart .grid:not(.u-i)") {
           expect(mark.paint, `${theme}: grid colour`).toBe(canvasText);
           expect(mark.dash, `${theme}: grid dash`).not.toBe("none");
         }
-        if (selector === ".chart .ray") expect(Number.parseFloat(mark.opacity), `${theme}: ray opacity`).toBe(1);
+        if (selector === ".chart g:not(.no-m) .ray")
+          expect(Number.parseFloat(mark.opacity), `${theme}: ray opacity`).toBe(1);
         // Paint alpha, stroke/fill-opacity and element opacity all fade the mark over the page.
         const [r, g, b, a] = channels(mark.paint);
         const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
