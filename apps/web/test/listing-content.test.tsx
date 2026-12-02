@@ -239,10 +239,11 @@ describe("a multi-build card", () => {
         "30 L · 812 g · 27.1 g/L · $199",
         "Against its other builds",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
-        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
+        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds, converted from grams)",
       ]);
-      // The conversion note is metric-only: imperial mode shows the maker's own pounds.
+      // Each unit system names its derivation: metric the maker's pounds, imperial the stored grams.
       expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker's pounds"]);
+      expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([", converted from grams"]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",

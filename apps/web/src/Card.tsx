@@ -545,6 +545,7 @@ function Glance(props: { build: PublicBuild }) {
                   <Weight g={other.weightGrams} />
                   <Show when={other.converted}>
                     <span class="u-m">, converted from the maker's pounds</span>
+                    <span class="u-i">, converted from grams</span>
                   </Show>
                   )
                 </>
@@ -555,6 +556,7 @@ function Glance(props: { build: PublicBuild }) {
                   than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />
                   <Show when={other.converted}>
                     <span class="u-m">, converted from the maker's pounds</span>
+                    <span class="u-i">, converted from grams</span>
                   </Show>
                   )
                 </>
