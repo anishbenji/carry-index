@@ -1,0 +1,159 @@
+# Units on the public site
+
+The rules for metric and imperial on carryjournal.com. The owner agreed them on 13 Nov 2026 in the project document
+`claude/units.md`; rules 1 to 7 and the rounding table below are copied from it word for word (30 Nov 2026), and
+[ADR-0052](adr/0052-units.md) records them in the repository with the two rulings of 30 Nov 2026. A change to a rule
+needs a new record the owner accepts.
+
+In the owner's words: "The page has one switch, Metric / Imperial, and everything worked out from data follows it."
+
+## Rules
+
+1. **Keep the source's own figure.** Where a maker or an airline prints a figure in a unit system, that figure is stored as printed and shown as printed.
+2. **Convert only what is missing.** Where the source prints one system only, the other is worked out by us and marked `converted`.
+3. **Work things out from metric.** Airline fit, sort orders and weight per litre are always calculated from the metric figures, so the switch can never change a verdict or an order.
+4. **Sourced wording is never converted.** Pros, cons, "Good to know" and "Maker says" lines stay as written.
+5. **Not switched:** volume (litres), laptop size (inches), prices.
+6. **Weight per litre** is g/L in metric and L/lb in imperial (litres per pound, the way Nomads Nation writes it; higher is better).
+7. **Default** is metric, or imperial when the browser's time zone is in the United States. The reader's own choice is saved in the browser and wins.
+
+## Rounding
+
+| Figure | Stored | Shown |
+|---|---|---|
+| Grams converted from pounds | whole gram | as stored |
+| Pounds converted from grams | 2 decimals | as stored |
+| Pounds from a maker's ounces (27.4 oz) | 2 decimals, beside the maker's own figure | "27.4 oz (1.71 lb)" on the card; lb alone in tables |
+| Centimetres converted from inches | 1 decimal | whole centimetre |
+| Inches converted from centimetres | 1 decimal | 1 decimal |
+| A maker's own figure | as printed | as printed (Evergoods prints 48.2 × 29.2 × 20.3 cm) |
+| L/lb | not stored | 1 decimal |
+| Difference between two builds, imperial | not stored | ounces to 1 decimal under 1 lb, otherwise pounds to 2 decimals |
+| Airline limits converted to imperial | not stored yet (see below) | inches and pounds to 1 decimal |
+
+**Whole grams (owner, 30 Nov 2026).** Grams are stored and shown in whole grams, even where a maker prints a
+fraction of a gram (ULA prints 799.5 g for one pack; the data holds 800 g). This is the one exception to rule 1: the
+maker's own figure is kept as printed in every other unit and precision.
+
+The last row's "not stored yet" dates from 13 Nov 2026: the airline file now stores the converted figures (see
+"Airlines" below).
+
+## The owner's rulings of 30 Nov 2026
+
+- **F-3: chart reference values are round in the unit shown.** A tick or reference line reads as a round number in
+  the unit on screen: whole grams per litre in metric, whole litres per pound in imperial, never one system's round
+  value converted into the other (40 g/L is 11.3 L/lb). Applied by the chart branch (site audit row 0.18, with
+  F-4), which draws the imperial view's own lines at the owner's list of 7, 8, 9, 10, 11, 12, 15, 20 and 30 L/lb.
+  Until it lands, the chart's imperial view labels the gram lines in litres per pound (7.6 to 30.2 L/lb).
+- **F-5: volume is never converted,** as rule 5 already says. The bag community gives pack volume in litres whichever
+  system it uses, so volume reads in litres in both unit systems, wherever it appears: hero sentences, cards, tables,
+  bag pages, sort labels and the chart. A laptop size is a nominal screen size in inches in both, and a price is
+  shown in the currency the maker lists it in.
+
+## Bags: what is stored
+
+Each build in `data/bags/` has a `units` block, written by `tools/migrate/apply_decisions.py` (the `UNITS` table) and
+checked by `tools/validate.py`. The maker's exact wording stays in `as_written`.
+
+```yaml
+units:
+  weight:
+    metric:   {g: 777, from: maker}
+    imperial: {lb: 1.71, shown: 27.4 oz, from: maker}
+  dims:                                  # height, width, depth
+    metric:   {cm: [47, 27.9, 17.8], from: converted}
+    imperial: {in: [18.5, 11, 7], from: maker}
+```
+
+All 23 builds on file (18 listed, 5 kept for comparison) have a `units` block with both weights; 21 have both sizes
+(the two Aer comparison builds have no `units.dims`). The figures marked `converted`, that is ours:
+
+| Maker | Converted by us |
+|---|---|
+| Aer | grams for the two comparison builds (City Pack Pro 2 24L and Travel Pack 4 28L in nylon), whose pages give pounds only |
+| Ctactical, Evergoods, Matador, Tortuga | nothing |
+| Db | pounds and inches for the standard Hugger 30L (a comparison build), whose page gives metric only |
+| ULA | centimetres for every build: ULA gives sizes in inches only |
+
+The publish export (`packages/pipeline/src/public.ts`) carries each build's `imperialWeight` (pounds, the maker's
+ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsInches`, and each other build's
+`imperialWeight`. Where the data holds no imperial figure, the export works one out from the metric one (pounds to
+two decimals, inches to one) and marks it converted. It stops the build when a `units` block disagrees with
+`weight_g` or `dims_cm`, when a maker's figure has more than two decimals or sits more than 3% from the metric one,
+when the maker's ounces are not its pounds, or when both systems are marked converted.
+
+## Airlines
+
+`data/airlines/airlines.json` holds each airline's limits in centimetres and kilograms (`d`, `l` and `kg` per piece,
+`co` the carry-on and `pi` the personal item). The airline checker (`tools/airline-checker/lib/units.mjs`,
+`tools/airline-checker/units.mjs` and hooks in `check.mjs` and `apply.mjs`) also records, per piece, a `units` object
+beside those fields: which systems the airline prints for each quantity (`printed`, kept per quantity because airlines
+often print size in both systems and weight in one), its own inches and pounds where it prints them (`d_in`, `l_in`,
+`lb`), and which of those are our conversions (`converted`, inches and pounds to one decimal), with the date and kind
+of the reading. `data/airlines/build_airlines.py` carries the readings into `airlines.json`: it merges the files in
+`data/airlines/verified/` in name order, so `zz-manual.json`, read last, sets the figures for the airlines it lists,
+while the units readings from every file are kept. In the file at this commit 192 of the 198 airlines carry `units`
+on at least one piece.
+
+The public site shows no airline limits yet (the airline widget is a later slice); when it does, it follows rules 1
+to 3 with these stored figures.
+
+## What the site does today
+
+The units switch (Metric, Imperial) sits on the listing and the bag pages. The pages are built in metric, and each
+switched measurement is a span carrying its imperial text, worked out when the page is built (`data-i`, from
+`apps/web/src/measures.tsx` and the formatters in `apps/web/src/scripts/units.ts`). The boot snippet
+(`apps/web/src/scripts/boot.ts`) and the controls script (`apps/web/src/scripts/controls-dom.ts`) only swap that text
+with the metric text, which they keep in `data-m`; nothing is converted in the browser. Text that is not a single
+measurement (unit labels, conversion notes, chart ticks and lines, the title block) is in the page in both systems
+and CSS shows one.
+
+| Measure | Metric | Imperial | Switched |
+|---|---|---|---|
+| Volume | litres as published: `28 L` | the same: `28 L` | **No** (rule 5) |
+| Weight of a build | whole grams, a narrow no-break space between thousands: `812 g`, `1 150 g` | the maker's own pounds as printed (`2.57 lb`, `2.6 lb`); where the maker prints ounces, `27.4 oz (1.71 lb)` on the card and `1.71 lb` in tables; ours, from grams, to two decimals | Yes |
+| Weight range (hero, bag page) | whole grams | the builds' own pounds where every build of that weight has the same figure, else the grams converted | Yes |
+| Difference between builds | whole grams | ounces to one decimal under a pound (`3.6 oz`), else pounds to two decimals, from the makers' own figures when both builds have them and they agree with the grams, else from the gram difference (with "About") | Yes |
+| Weight for volume | grams per litre to 1 decimal: `27.1 g/L` | litres per pound to 1 decimal, worked out from the grams per litre: `16.7 L/lb` (the inverse, so a range lists its ends the other way round) | Yes |
+| Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
+| Laptop size | inches as the maker gives it: `16"`, `15.5"` | the same | **No** (rule 5) |
+| Price | the maker's currency: `$249` | the same | **No** (rule 5) |
+| Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every half pound, the gram lines labelled in litres per pound to 1 decimal (7.6 to 30.2); lines at whole litres per pound are applied by the chart branch (0.18, F-3) | Weight axis and line labels |
+| Title block | `litres · grams` | `litres · pounds` | Weight only |
+
+- **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
+  beside a metric figure that is ours, in metric only, and "converted from the maker's grams" or "converted from the
+  maker's centimetres" beside an imperial one, in imperial only. A difference worked out from a converted figure
+  starts "About" in the system where it is ours, as does an imperial difference worked out from the grams because
+  the makers' own pounds show none or point the other way (the export accepts printed pounds within 3% of the grams).
+- **Orders and verdicts (rule 3).** Sorting, ranks, the "lightest" and "same weight" lines and the comparison
+  table's best and weakest marks use the metric figures. A joint rank whose builds' own pounds differ (Db's 1.15 lb
+  and Matador's 18 oz, both 520 g) carries the deciding metric figure in imperial: "(520 g each)", and so do the
+  table's tied marks and a "same weight" line between two such builds. Switching units never moves a row: with the
+  comparison table sorted by weight per volume, the rows stay and the column's arrow and announcement turn round,
+  since litres per pound runs the other way to grams per litre.
+- **Default (rule 7).** With no saved choice the page shows imperial when the browser's time zone is one of the
+  United States' (the tz database's `US` zones, `US_TIME_ZONE` in `apps/web/src/scripts/prefs.ts`; territories with
+  their own country code, such as Puerto Rico and Guam, are not included) and metric anywhere else. Either choice the
+  reader makes, metric included, is saved in `localStorage` (`cj-units`) and wins.
+
+Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm.
+
+## How the rules are enforced
+
+- `apps/web/test/units-rules.test.tsx`: rule 1 (the maker's pounds, ounces and inches in `data-i`, on cards, tables
+  and a bag page), rule 2 (each conversion note in its own system), rule 4 (sourced lines unchanged in imperial),
+  rule 6 and the rounding table (pounds, card weights, inches, differences between builds).
+- Rule 3: `apps/web/test/scripts-r6.test.tsx` (a units switch keeps the table's rows and turns the arrow round).
+- Rule 5: `apps/web/test/scripts-units.test.ts`, `apps/web/test/scripts-v29-pages.test.tsx` and
+  `apps/web/test/scripts-boot.test.ts`; on built pages, `bun run size` (run after the build, as CI does) reads every
+  HTML page under `apps/web/dist` with `findCubicInches` (`packages/checks/src/volume-units.ts`) and fails on `cu in`,
+  `cu. in`, `in³` or `cubic inch` anywhere in one: text, attributes or inline scripts.
+- Rule 7: `apps/web/test/scripts-prefs.test.ts`, `apps/web/test/scripts-boot.test.ts` and
+  `apps/web/test/scripts-dom.test.tsx`.
+- F-3: applied by the chart branch (0.18), with its tests.
+- The export: `packages/pipeline/test/public.test.ts` ("imperial figures") and `packages/schema/test/public.test.ts`.
+- End to end, on the built site: `e2e/drawings-units.spec.ts` (rules 1 and 5 on the listing and a bag page),
+  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone) and `e2e/chart.spec.ts` (the chart in
+  both views). The suite runs in the Europe/London time zone (`playwright.config.ts`), so its default is metric wherever
+  it runs.

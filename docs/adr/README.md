@@ -94,3 +94,9 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Proposal | Status |
 |---|---|---|
 | [Amends 0051](amendments/0051-controls-import.md) | The boot snippet loads the controls module with `import()`, so the CSP can enforce `trusted-types 'none'`; timing and request counts unchanged | Proposed (2026-12-02, pending owner acceptance with #49) |
+
+## Recorded from the owner's earlier decisions
+
+| Record | Decision | Status |
+|---|---|---|
+| [0052](0052-units.md) | Units: volume, laptop size and prices are never switched; the rules live in `docs/units.md`; chart reference values are round in the unit shown | Accepted (owner, 2026-11-13 and 2026-11-30); recorded 2026-11-30 |
