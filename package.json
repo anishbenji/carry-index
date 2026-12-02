@@ -33,6 +33,9 @@
     "vitest": "5.1.1",
     "wrangler": "4.168.0"
   },
+  "overrides": {
+    "ws": "8.23.0"
+  },
   "size-limit": [
     {
       "name": "apps/web listing HTML with its inlined CSS and boot snippet, gzip (N2 listing HTML under 40 KB; its JavaScript is under 15 KB in the listing JS rows, ADR-0017)",

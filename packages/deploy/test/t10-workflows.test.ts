@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
+import { PUBLIC_CONTACT_ALIAS, QUOTED_SPAN } from "../src/canary.ts";
 import { REPO_ROOT, tempDir } from "./helpers.ts";
 
 /** The trusted gitleaks policy, relative to the checkout (security review, Sol round 1). */
@@ -729,6 +730,157 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     ["a subdomain of example.org", `${at("someone", "mail.example.org")}\n`],
   ])("passes on %s", (_shape, text) => {
     expect(runIn({ "readme.txt": text }).status).toBe(0);
+  });
+
+  // The site's one public contact alias (ADR-0033) passes, written exactly; nothing near it does.
+  const alias = at("hello", "carryjournal.com");
+
+  // Any byte of 0x80 or above, as the step reads bytes (LC_ALL=C).
+  const HIGH_BYTE = "[^[:cntrl:][:print:]]";
+
+  // The files that write the alias out, this workflow among them, must pass the step themselves (site audit 66 r6: a
+  // comment that showed the alias followed by an @ made every run fail).
+  test.each([".github/workflows/ci.yml", "docs/deploy.md", "packages/deploy/src/canary.ts"])(
+    "the step passes on the repository's own %s",
+    (path) => {
+      const { status, output } = runIn({ "file.txt": readFileSync(join(REPO_ROOT, path)) });
+      expect(status, output).toBe(0);
+    },
+  );
+
+  test("the step's alias is the deploy gate's PUBLIC_CONTACT_ALIAS, so the two scans cannot drift", () => {
+    const run = emailStepObject().run ?? "";
+    expect(run).toMatch(/^\s*alias="([^"]*)"$/m);
+    expect(run.match(/^\s*alias="([^"]*)"$/m)?.[1]).toBe(PUBLIC_CONTACT_ALIAS);
+    expect(run.match(/^\s*continued='([^']*)'$/m)?.[1]).toBe(
+      `${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}([A-Za-z0-9-]|${HIGH_BYTE}|\\.([A-Za-z0-9]|${HIGH_BYTE})|@|"@)`,
+    );
+    // A complete quoted mailbox around the alias, each quote at most QUOTED_SPAN characters from it, as the deploy
+    // gate's inQuotedLocalPart reads one (site audit 66 r7).
+    const span = `(\\\\"|[^"]){0,${QUOTED_SPAN}}`;
+    expect(run.match(/^\s*quoted='([^']*)'$/m)?.[1]).toBe(
+      `"${span}${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}${span}"@(\\[[^]]{1,128}]|([A-Za-z0-9]|${HIGH_BYTE})([A-Za-z0-9-]|${HIGH_BYTE})*\\.([A-Za-z0-9]|${HIGH_BYTE}))`,
+    );
+    expect(QUOTED_SPAN).toBe(40);
+    expect(PUBLIC_CONTACT_ALIAS).toBe(alias);
+  });
+
+  // Both scans count any non-ASCII character before the alias as part of its local part (site audit 66 r3, P3): the
+  // deploy gate's lookbehind holds U+0080 and above (T9), and the step reads bytes (LC_ALL=C) in every command of
+  // addresses(), its local part holding any byte of 0x80 or above.
+  test("the step reads bytes, a non-ASCII one part of a local part, as the deploy gate reads characters", () => {
+    const run = emailStepObject().run ?? "";
+    const pattern = run.match(/^\s*pattern='(.*)'$/m)?.[1] ?? "";
+    expect(pattern.startsWith("([A-Za-z0-9.!#$%&'\\''*+/=?^_`{|}~-]|[^[:cntrl:][:print:]])*")).toBe(true);
+    const body = run.match(/^\s*addresses\(\) \{\n([\s\S]*?)\n\s*\}$/m)?.[1] ?? "";
+    expect(body.match(/\b(?:grep|sed)\b/g)).toHaveLength(4);
+    expect(body.match(/\bLC_ALL=C (?:grep|sed)\b/g)).toHaveLength(4);
+  });
+
+  test.each([
+    ["the public contact alias", `write to ${alias}\n`],
+    ["the alias in a mailto link", `<a href="mailto:${alias}">${alias}</a>\n`],
+    ["the alias at the end of a sentence", `Contact: ${alias}.\n`],
+  ])("passes on %s (ADR-0033)", (_shape, text) => {
+    expect(runIn({ "readme.txt": text }).status).toBe(0);
+  });
+
+  test.each([
+    ["another address at the alias's domain", at("owner", "carryjournal.com")],
+    ["an address at a subdomain of it", at("hello", "kit.carryjournal.com")],
+    ["the alias with a longer local part", at("xhello", "carryjournal.com")],
+    ["the alias as a prefix of a longer domain", at("hello", "carryjournal.com.mail-provider.org")],
+    ["the alias with a longer last label", at("hello", "carryjournal.community")],
+    ["an upper-case local part", at("HELLO", "carryjournal.com")],
+    ["an upper-case domain", at("hello", "CarryJournal.com")],
+  ])("fails on %s", (_shape, address) => {
+    const text = `write to ${address}\n`;
+    const { status, output } = runIn({ "readme.txt": text });
+    expect(status).not.toBe(0);
+    expect(output).toContain(blobId(text));
+  });
+
+  // A character the email standard allows in a local part before the alias, or a domain that goes on after it,
+  // makes a different address that contains it; grep -o must print all of it, so it is not the alias (site audit
+  // 66, security P2).
+  test.each([
+    ["an apostrophe before it", `o'${alias}`],
+    ["an equals sign before it", `bounce=${alias}`],
+    ["an exclamation mark before it", `x!${alias}`],
+    ["a backtick before it", `x\`${alias}`],
+    ["two more labels after it", `${alias}.a.b`],
+    ["a punycode label after it", `${alias}.xn--p1ai`],
+    ["a digit after it", `${alias}1`],
+    ["a hyphen and a letter after it", `${alias}-x`],
+    // An internationalised mailbox (RFC 6531) ending in the alias (site audit 66 r3, P3).
+    ["a non-ASCII letter before it", `é${alias}`],
+    ["a non-ASCII letter and an ASCII one before it", `éx${alias}`],
+    // A non-ASCII character straight after it (owner decision, 1 Dec 2026): copy must not glue one to the address.
+    ["an internationalised label after it", `${alias}.рф`],
+    ["a non-ASCII letter after it", `${alias}é`],
+    ["a closing curly quote after it", `${alias}\u201d`],
+    ["an em dash after it", `${alias}\u2014`],
+    ["a no-break space after it", `${alias}\u00a0`],
+    // A quoted local part or a second @ (site audit 66 r5).
+    ["a quoted local part around it", at(`"${alias}"`, "example.org")],
+    ["a letter and a quoted local part around it", at(`x"${alias}"`, "example.org")],
+    ["another domain after it", at(alias, "example.org")],
+    // A quoted local part holding the alias and more text (site audit 66 r6).
+    ["more text after it in a quoted local part", at(`"${alias} x"`, "example.org")],
+    ["other text around it in a quoted local part", at(`"x ${alias} y"`, "example.org")],
+    // The quotes at most 40 characters from it, or an escaped quote passed (site audit 66 r7).
+    ["40 characters before it in a quoted local part", at(`"${"x ".repeat(20)}${alias}"`, "example.org")],
+    ["40 characters after it in a quoted local part", at(`"${alias}${" x".repeat(20)}"`, "example.org")],
+    ["an escaped quote after it in a quoted local part", at(`"${alias} \\" x"`, "example.org")],
+    ["an IPv4 address literal after a quoted local part", at(`"${alias} x"`, "[127.0.0.1]")],
+    ["an IPv6 address literal after a quoted local part", at(`"${alias} x"`, "[IPv6:2001:db8::1]")],
+  ])("fails on the alias with %s", (_shape, address) => {
+    const text = `write to ${address}\n`;
+    const { status, output } = runIn({ "readme.txt": text });
+    expect(status).not.toBe(0);
+    expect(output).toContain(blobId(text));
+  });
+
+  test.each([
+    ["in double quotes", `contact = "${alias}"\n`],
+    ["in angle brackets", `Contact <${alias}>\n`],
+    ["after a label and a colon", `Email:${alias}\n`],
+    ["at the end of a line with no newline", `Contact: mailto:${alias}`],
+    ["before a full stop", `Write to ${alias}.\n`],
+    ["before a comma", `Write to ${alias}, or not.\n`],
+    ["in brackets", `(Write to ${alias})\n`],
+    ["before a space and an end tag", `<p>${alias} </p>\n`],
+    ["before a line break tag", `<p>${alias}<br>next</p>\n`],
+    // A later quote and @ are a quoted local part only as a complete quoted mailbox (site audit 66 r7, P2).
+    ["then a quoted handle", `Write to ${alias} or find us as "@handle".\n`],
+    ["after quoted text, then a quoted handle", `"Hi": write to ${alias} or find us as "@handle".\n`],
+    ["then a quoted handle with a second @", `Write to ${alias} or "@handle@social".\n`],
+    ["between quotes 41 characters before it", `${at(`" ${"x ".repeat(20)}${alias} x"`, "example.org")}\n`],
+    ["between quotes 41 characters after it", `${at(`"${alias}${" x".repeat(20)} "`, "example.org")}\n`],
+  ])("passes on the alias %s (ADR-0033)", (_shape, text) => {
+    expect(runIn({ "readme.txt": text }).status).toBe(0);
+  });
+
+  // The wider local part reaches further left only from a character that already began a match: a quote or backtick
+  // alone before an @ is not an address, as before (site audit 66).
+  test.each([
+    ["a quoted scoped package with a dotted scope", "import { x } from '@scope.example/pkg';\n"],
+    ["a scoped package in a code span", "Install `@scope.example/pkg` first.\n"],
+    ["a scoped package after an equals sign", 'dependency="@scope.example/pkg"\n'],
+  ])("passes on %s", (_shape, text) => {
+    expect(runIn({ "readme.txt": text }).status).toBe(0);
+  });
+
+  test("fails on a file holding the alias and another address", () => {
+    const text = `${alias}\n${at("hello", "CarryJournal.com")}\n`;
+    const { status, output } = runIn({ "readme.txt": text });
+    expect(status).not.toBe(0);
+    expect(output).toContain(blobId(text));
+  });
+
+  test("fails on a file whose name is a near miss of the alias", () => {
+    const { status } = runIn({ [`${at("xhello", "carryjournal.com")}.txt`]: "clean\n" });
+    expect(status).not.toBe(0);
   });
 
   test.each([
