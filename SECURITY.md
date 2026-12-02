@@ -29,7 +29,7 @@ and do not access data that is not yours.
 ## What to expect
 
 There is no bug bounty. Reports are read and answered as soon as practical, and you will be told when a fix is
-published. Credit is given in the fix's notes unless you ask not to be named.
+published. Public fix notes credit reports anonymously by role ("a security researcher"), never by name.
 
 The site's [`/.well-known/security.txt`](https://carryjournal.com/.well-known/security.txt) lists both contacts, in
 that order, and points here.

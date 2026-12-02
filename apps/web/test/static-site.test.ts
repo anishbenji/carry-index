@@ -278,7 +278,7 @@ describe("staticSite", () => {
     const later = build(new Date(expires - 61 * day + 12 * 3_600_000));
     expect(later.get("sitemap.xml")).toBe(first.get("sitemap.xml"));
     expect(later).toEqual(first);
-    expect(() => build(new Date("2030-01-01T00:00:00Z"))).toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
+    expect(() => build(new Date(expires - 60 * day + 1))).toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
 
     // Each page that shows an updated date: its one <time> after "Updated", and the same day in the sitemap.
     const shown = new Map<string, string>();
