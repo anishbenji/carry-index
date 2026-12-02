@@ -2,11 +2,11 @@
 
 Fibre, yarn, weave, coating, laminate, and the tests behind the numbers
 
-A bag fabric is a stack of choices: the fibre, how thick the yarn is, how it's woven, what goes on the back. Spec sheets put numbers on some of those choices and say nothing about others. This page explains the building blocks and the tests, so the numbers on the other pages make sense. If you only read one section, read the one on [tests](#tests).
+A bag fabric is a stack of choices: the fibre, how thick the yarn is, how it's woven, what goes on the back. Spec sheets put numbers on some of those choices and say nothing about others. Below are those parts, and the tests behind the numbers on the other pages. If you only read one section, read the one on [tests](#tests).
 
 ## The fabric classes {#map}
 
-These pages sort bag fabrics by how they're put together, because that decides most of how they behave. It's my grouping, not a textbook one. The standards bodies draw a similar line, though: they treat coated and laminated fabrics separately from plain weaves [^1][^2].
+These pages sort bag fabrics by how they're put together, because that decides most of how they behave. The grouping is mine, but the standards bodies draw a similar line: they treat coated and laminated fabrics separately from plain weaves [^1][^2].
 
 ### Woven and coated
 
@@ -32,7 +32,7 @@ A weave and a film joined by heat with no glue, all polyethylene [^3][^4].
 
 Read more: [Graflyte](/fabrics/graflyte).
 
-Cutting across all four is the fibre. The [UHMWPE page](/fabrics/uhmwpe) covers the fibre most of the catalogue is built on. The [comparison page](/fabrics/compare) puts every class in one table, and the [glossary](/glossary) has the terms.
+The fibre cuts across all four. The [UHMWPE page](/fabrics/uhmwpe) covers the fibre most of the catalogue is built on. The [comparison page](/fabrics/compare) puts every class in one table, and the [glossary](/glossary) has the terms.
 
 ## Fibres {#fibre}
 
@@ -59,11 +59,11 @@ Denier is weight per length, not thickness. A denser fibre packs the same weight
 | Polyester | 1.38 | 147 µm |
 | UHMWPE | 0.97 | 175 µm |
 
-The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ density) µm [^24]. It treats the yarn as one solid strand. Real yarns are fatter, because the filaments don't pack solid [^19], but the ratios hold. At the same denier a polyester yarn is about 9% thinner than nylon, and UHMWPE about 9% fatter. A 400D UHMWPE yarn is about as thick as a 470D nylon one *(my calculation)*. That's one reason denier alone can't rank fabrics made of different fibres.
+The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ density) µm [^24]. It treats the yarn as one solid strand. Real yarns are fatter, because the filaments don't pack solid [^19], but the ratios hold. At the same denier a polyester yarn is about 9% thinner than nylon, and UHMWPE about 9% fatter. A 400D UHMWPE yarn is about as thick as a 470D nylon one *(my calculation)*. So denier alone can't rank fabrics of different fibres.
 
 ## Weaves {#weave}
 
-Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How they cross decides a lot.
+Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How they cross sets stiffness, snagging, tear and abrasion.
 
 - **Plain:** over one, under one. It has the most crossings, so it's stable and resists snagging, but it's stiffer [^26].
 - **Basket:** yarns travel in pairs or groups, which makes it less stable than plain weave [^25][^26]. "Oxford" is usually described as a 2×1 basket, sometimes 2×2, and in bags the word is used loosely [^26][^27].
@@ -72,15 +72,15 @@ Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How the
 
 ### Tear and abrasion pull in opposite directions
 
-A tear concentrates force on the few yarns at its tip. When yarns can bunch together and share that load, the fabric resists tearing better. Textile engineering notes say basket and twill weaves tear harder than plain weave for that reason [^31][^32]. You'll read the opposite surprisingly often, but the evidence points this way.
+A tear concentrates force on the few yarns at its tip. When yarns can bunch together and share that load, the fabric resists tearing better. Textile engineering notes say basket and twill weaves tear harder than plain weave for that reason [^31][^32]. Bag writing often says the opposite.
 
-Abrasion goes the other way. Long floats and fewer crossings wear faster. In one lab study, plain weave lost less to the abradant than twill and satin when rubbed along the warp [^33]. Carryology makes the same point about bags: smooth ballistic nylon tears harder but scuffs worse than textured Cordura [^34][^35].
+Abrasion goes the other way. Long floats and fewer crossings wear faster. In one lab study, plain weave lost less to the abradant than twill and satin when rubbed along the warp [^33]. Carryology makes the same point about bags: smooth ballistic nylon tears harder but scuffs worse than textured CORDURA [^34][^35].
 
-### Two origin stories, checked
+### Where ballistic nylon and ripstop came from
 
 **Ballistic nylon** was a DuPont fabric for WWII flak jackets, meant to stop fragments, not bullets [^34]. By the end of 1943, nylon duck had replaced cotton as the backing for the steel plates in US flyers' armour [^36]. Carryology describes the 1944 fabric as a 2×2 basket weave of 1050D yarn at 18 oz [^34]. Today "ballistic" loosely means any basket-weave nylon from about 840D to 1680D [^34].
 
-**Ripstop** is usually said to come from WWII parachutes. A 1960 US Army patent already calls rip-stop threads conventional in parachute cloth [^37]. The military parachute specification for ripstop has revisions back to 1965 [^38]. One fabric writer calls the exact origin "a bit hazy" [^39], and that seems fair.
+**Ripstop** is usually said to come from WWII parachutes. A 1960 US Army patent already calls rip-stop threads conventional in parachute cloth [^37]. The military parachute specification for ripstop has revisions back to 1965 [^38]. One fabric writer calls the exact origin "a bit hazy" [^39].
 
 ## Fabric weight {#weight}
 
@@ -101,9 +101,9 @@ The US Army's specification for 500D textured nylon duck asks for at least 48 by
 | + PU back coat | 225–234 | 0.75–1.0 oz/yd² of PU, about 25–34 g/m² [^43] |
 | Coated 500D as sold | 220–271 | Army coated class: 237–271 [^42]. Shops: 220–271 [^44][^45][^46][^47] |
 
-The first three rows are my arithmetic; the formula is from the lecture notes, the counts and coating from the sources shown. A shop selling 500D Cordura at 240 g/m² lists its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
+The first three rows are my arithmetic; the formula is from the lecture notes, the counts and coating from the sources shown. A shop selling 500D CORDURA at 240 g/m² lists its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
 
-The [Nylon deep-dive](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/) works this example with 12 by 12 yarns per cm, which gives only about 133 g/m² before crimp and can't reach a real 500D weight. Real 500D bag fabric is woven much tighter than that.
+u/strandedvariable's [nylon post on r/ManyBaggers](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/) works this example with 12 by 12 yarns per cm, which gives only about 133 g/m² before crimp and can't reach a real 500D weight. Real 500D bag fabric is woven much tighter than that.
 
 ## Coatings and finishes {#coatings}
 
@@ -112,7 +112,7 @@ The [Nylon deep-dive](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deep
 
 ### PU
 
-Polyurethane is the usual back coating on Oxford and Cordura-type nylons. It adds water resistance and a little stiffness [^34]. Its weakness is age. Water slowly breaks PU down by hydrolysis. A US Army lab report notes that ester-type PU is more vulnerable to hydrolysis than ether-type [^50]. The signs are a sticky, then flaking, inside. Storing gear damp makes it worse [^51][^52]. The fix is to strip the old coat (a detergent soak, with rubbing alcohol for stubborn spots) and recoat [^51], which is a big job on a bag.
+Polyurethane is the usual back coating on Oxford and CORDURA-type nylons. It adds water resistance and a little stiffness [^34]. Its weakness is age. Water slowly breaks PU down by hydrolysis. A US Army lab report notes that ester-type PU is more vulnerable to hydrolysis than ether-type [^50]. The signs are a sticky, then flaking, inside. Storing gear damp makes it worse [^51][^52]. The fix is to strip the old coat (a detergent soak, with rubbing alcohol for stubborn spots) and recoat [^51], which is a big job on a bag.
 
 ### TPU
 
@@ -126,14 +126,14 @@ Silicone soaks into the weave instead of sitting on top, doesn't go sticky, and 
 
 DWR, durable water repellent, is a finish on the face that helps water bead up and roll off [^55]. The waterproofing, if there is any, comes from the coating or film behind it. The fluorinated finishes are being phased out: Mammut dropped long-chain C8 in 2015 and started moving off shorter-chain C6 in 2016, aiming to be PFC-free by 2025 [^56]. Fabric makers label the fluorine-free finish "C0" [^57]. Mammut says PFC-free DWR doesn't stand up to washing and wear as well, so it needs refreshing [^56].
 
-The law is pushing too. California's AB 1817 explicitly covers backpacks. Since 1 Jan 2025 it has banned regulated PFAS at 100 ppm total organic fluorine, falling to 50 ppm from 1 Jan 2027 [^58][^59]. The EU's PFHxA restriction applies from 10 Oct 2026 for consumer clothing, accessories and footwear, and from October 2027 for other textiles [^59]. That's why newer fabric listings make a point of saying "C0".
+California's AB 1817 explicitly covers backpacks. Since 1 Jan 2025 it has banned regulated PFAS at 100 ppm total organic fluorine, falling to 50 ppm from 1 Jan 2027 [^58][^59]. The EU's PFHxA restriction applies from 10 Oct 2026 for consumer clothing, accessories and footwear, and from October 2027 for other textiles [^59].
 
 ## Laminates {#laminates}
 
 A laminate is layers bonded into one sheet. Bag laminates borrow their layout from racing sails [^60]:
 
 - **Face:** the woven outside you see and scuff.
-- **Scrim:** an open grid of strong yarns laminated in for stability [^61]. Dimension-Polyant calls its scrim X-PLY; Challenge calls its version CrossPly [^57][^62].
+- **Scrim:** an open grid of strong yarns laminated in for stability [^61]. Dimension-Polyant (DP) calls its scrim X-PLY; Challenge calls its version CrossPly [^57][^62].
 - **Film:** a continuous plastic sheet, usually PET, which is what makes the fabric waterproof [^60][^63].
 - **Backer:** an optional thin weave inside that protects the film and holds stitches.
 
@@ -143,24 +143,24 @@ The layer drawings for each fabric are on its own page: [X-Pac](/fabrics/x-pac#b
 
 ## Delamination {#delamination}
 
-The word covers two different failures, and it helps to keep them apart:
+The word covers two different failures:
 
 - **Laminate delamination:** the bonded face, scrim and film come apart. This is the X-Pac, ECOPAK and ULTRA concern.
 - **Coating peel:** the PU on the inside of a coated nylon bag flakes off. Tom Bihn's guide to "delamination" is about this kind [^66].
 
 ### What holds a laminate together
 
-Glue. Dimension-Polyant uses a "cross-linking sailcloth adhesive system" and doesn't name the chemistry [^67]. Challenge says its proprietary adhesive contains no toxic solvents or VOCs [^68]. ALUULA's Graflyte has no adhesive at all [^3]. Even so, Arc'teryx's care label for its Graflyte pack warns of delamination after long exposure to high heat [^69].
+Glue. DP uses a "cross-linking sailcloth adhesive system" and doesn't name the chemistry [^67]. Challenge says its proprietary adhesive contains no toxic solvents or VOCs [^68]. ALUULA's Graflyte has no adhesive at all [^3]. Even so, Arc'teryx's care label for its Graflyte pack warns of delamination after long exposure to high heat [^69].
 
-### What the sources say causes it
+### Causes
 
 - **Washing machines and dryers.** X-Pac forbids both, and Extremtextil says machine washing or tumbling causes delamination [^67][^70].
 - **Creasing in the same place.** Film wear shows first at edges and hard creases, so roll the fabric rather than folding it on one line *(reviewer)* [^71].
-- **Heat.** Neither Dimension-Polyant nor Challenge publishes a heat limit. Tom Bihn warns that heat weakens the bond of PU coatings, which is a fair caution for any glued fabric [^66].
+- **Heat.** Neither DP nor Challenge publishes a heat limit. Tom Bihn warns that heat weakens the bond of PU coatings, which is a fair caution for any glued fabric [^66].
 
-### Does it happen?
+### Reported cases
 
-Yes, sometimes. A pack maker reported X-Pac panels losing their waterproof layer [^72], and owners report first-generation ULTRA delaminating after thru-hike mileage [^73]. Mountain Laurel Designs said in 2023 it expected the newer ULTRA X fabric to resist it better *(maker claim)* [^74]. These are owner and maker forum reports, not studies. Nobody has published a rate.
+A pack maker reported X-Pac panels losing their waterproof layer [^72], and owners report first-generation ULTRA delaminating after thru-hike mileage [^73]. Mountain Laurel Designs said in 2023 it expected the newer ULTRA X fabric to resist it better *(maker claim)* [^74]. These are owner and maker forum reports, not studies. Nobody has published a rate.
 
 ### Care that helps
 
@@ -168,9 +168,9 @@ Spot clean with mild soap and no machines. Dry the bag fully before storing it. 
 
 ## Tests {#tests}
 
-Every number on a fabric sheet comes from a test. Different tests measure different things in different ways, and there's no reliable formula for converting one into another. ASTM's own summaries describe tear and abrasion results as comparative: good for ranking similar fabrics tested the same way, not absolute properties [^76][^77]. The Elmendorf tear standard adds that technicians may not get good agreement on some fabrics [^78].
+Every number on a fabric sheet comes from a test. There's no reliable formula for converting one test's results into another's. ASTM's own summaries describe tear and abrasion results as comparative: good for ranking similar fabrics tested the same way, not absolute properties [^76][^77]. The Elmendorf tear standard adds that technicians may not get good agreement on some fabrics [^78].
 
-So the first question for any number is: which test? Bag makers often don't say.
+So first ask which test produced a number. Bag makers often don't say.
 
 ### Tear
 
@@ -198,13 +198,13 @@ Grab tests (ASTM D5034) clamp the middle of a wider strip; strip tests (D5035) p
 
 These don't convert. The Association for Contract Textiles says there's no correlation between Wyzenbeek and Martindale results [^91], and a fabric-finish maker says the results aren't directly comparable or convertible [^92]. Even within Taber, the wheel and load must match before two results mean anything together [^84].
 
-This is the big gap in bag-fabric marketing. Dimension-Polyant and Challenge both print abrasion as "ASTM 3884" with no wheel, load or end point [^63][^93]. Within one maker's range the numbers probably compare fairly. Across makers, a big gap means something; a small one may not. ASTM itself says D3884 results don't predict wear life unless they're tied to real-use data [^77].
+Bag-fabric marketing is weakest here. DP and Challenge both print abrasion as "ASTM 3884" with no wheel, load or end point [^63][^93]. Within one maker's range the numbers probably compare fairly. Across makers, a gap of several times means something; a small one may not. ASTM itself says D3884 results don't predict wear life unless they're tied to real-use data [^77].
 
 ### Waterproofing
 
 Hydrostatic head (AATCC 127, ISO 811) clamps the fabric and raises water pressure on one side until the third drop comes through [^94][^95]. It's quoted in mm of water, bar or psi. One bar is about 10,200 mm of water and 14.5 psi, so the "13.8 bar" on X-Pac and ULTRA sheets is about 140 m of water and 200 psi [^40]. Older European sheets may say EN 20811, the withdrawn predecessor of ISO 811 [^96][^97]. ASTM D751's Mullen-type tester applies much higher pressures than a water column [^1][^98]. None of the laminate makers say which method gives their 13.8 bar.
 
-How much pressure does real life apply? Rain, even wind-driven, comes nowhere near test pressures. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar [^98]. By that estimate the laminates' 13.8 bar has margin to spare, while DCF's 2 bar is right in the range. Reviews of laminate packs bear that out: where water got in, it was at closures and zips, not through the fabric [^99][^100][^101].
+Rain, even wind-driven, comes nowhere near test pressures. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar [^98]. By that estimate the laminates' 13.8 bar has margin to spare, while DCF's 2 bar is right in the range. In reviews of laminate packs, water got in at closures and zips, not through the fabric [^99][^100][^101].
 
 ### Other numbers you'll see
 
@@ -216,7 +216,7 @@ Seam strength (ASTM D1683) breaks a sewn seam [^102]. Air permeability (ASTM D73
 - **Noise.** Reviews describe how much laminates crinkle. Some makers sell versions they call "soft" or "silent".
 - **Real wear.** Every ASTM abrasion summary warns against reading lab cycles as wear life [^77][^90][^106].
 - **Long-term ageing.** Film life, adhesive life and UV over years. A Backpacking Light analysis notes that the long-term performance of fused laminates isn't yet established by independent testing [^107].
-- **The bag.** Zips, seams, coatings on webbing and the cut of the panels decide more about a bag's life and weatherproofing than a few hundred Taber cycles.
+- **The bag.** Zips, seams, coatings on webbing and the cut of the panels decide more about a bag's life and weatherproofing than a few hundred Taber cycles *(my view)*.
 
 ## How these pages label claims {#labels}
 
