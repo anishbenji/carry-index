@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { VoiceSteps } from "../../deploy/src/copy-voice.ts";
 import {
   COPY_VOICE_RULES,
+  findingSteps,
   findProcessVoice,
+  gateSteps,
   hasProcessVoice,
   readerText,
   readingSteps,
@@ -17,12 +20,106 @@ const page = (body: string): string =>
 
 const phrases = (html: string): string[] => findProcessVoice(html).map((f) => f.phrase);
 
+/**
+ * Each unbounded quantifier (`*`, `+`, `{n,}`, greedy or lazy) in a regular expression's source, with the atom it
+ * repeats: `\w*`, `.*`, `[^!?\n]*`, `(?:ab)+`. Escaped characters and characters inside a class are literals; bounded
+ * forms (`?`, `{n}`, `{n,m}`) are left out.
+ */
+function unboundedQuantifiers(source: string): string[] {
+  const found: string[] = [];
+  const groups: number[] = [];
+  let atom = "";
+  for (let i = 0; i < source.length; i++) {
+    const c = source.charAt(i);
+    if (c === "\\") {
+      atom = source.slice(i, i + 2);
+      i += 1;
+    } else if (c === "[") {
+      let j = i + 1;
+      while (j < source.length && source.charAt(j) !== "]") j += source.charAt(j) === "\\" ? 2 : 1;
+      atom = source.slice(i, j + 1);
+      i = j;
+    } else if (c === "(") {
+      groups.push(i);
+      atom = "";
+    } else if (c === ")") {
+      atom = source.slice(groups.pop() ?? 0, i + 1);
+    } else if (c === "*" || c === "+") {
+      found.push(`${atom}${c}`);
+    } else if (c === "{" && /^\{\d+(?:,\d*)?\}/.test(source.slice(i))) {
+      const range = /^\{\d+(?:,\d*)?\}/.exec(source.slice(i))?.[0] ?? "";
+      if (range.endsWith(",}")) found.push(`${atom}${range}`);
+      i += range.length - 1;
+    } else {
+      atom = c;
+    }
+  }
+  return found;
+}
+
+/**
+ * The only unbounded quantifiers the rules may use, by rule id: each repeats a character class that the text after it
+ * cannot also match, so the engine never backtracks across the line. The step counts (`VoiceSteps`) bound the scan
+ * only while every pattern stays linear like this.
+ */
+const LINEAR_QUANTIFIERS: Readonly<Record<string, readonly string[]>> = {
+  "could-not-find": ["\\w*"],
+  "sources-agree": ["\\d+"],
+};
+
+/** Every unbounded quantifier in `rules` outside `LINEAR_QUANTIFIERS`, as `<id>: <quantifier>`. */
+const unlistedQuantifiers = (rules: readonly { id: string; pattern: RegExp }[]): string[] =>
+  rules.flatMap((rule) =>
+    unboundedQuantifiers(rule.pattern.source)
+      .filter((quantifier) => !(LINEAR_QUANTIFIERS[rule.id] ?? []).includes(quantifier))
+      .map((quantifier) => `${rule.id}: ${quantifier}`),
+  );
+
 describe("COPY_VOICE_RULES", () => {
   it("gives each rule a distinct fixed id that a report can print", () => {
     const ids = COPY_VOICE_RULES.map((rule) => rule.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
     expect(ids).not.toContain("unread");
+  });
+
+  it("keeps every pattern linear: no unbounded quantifier but the two listed ones (settle-r1 F1)", () => {
+    expect(unlistedQuantifiers(COPY_VOICE_RULES)).toEqual([]);
+    const pattern = (id: string): string => COPY_VOICE_RULES.find((rule) => rule.id === id)?.pattern.source ?? "";
+    expect(unboundedQuantifiers(pattern("could-not-find"))).toEqual(["\\w*"]);
+    expect(pattern("could-not-find").endsWith("\\w*")).toBe(true);
+    expect(unboundedQuantifiers(pattern("sources-agree"))).toEqual(["\\d+"]);
+    // Pinned as reviewed: any change to either pattern (such as the `\b` before `\d+` going) needs a fresh review.
+    expect(pattern("could-not-find")).toBe(
+      String.raw`\b(?:I|we) (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|found|confirm|open|see|locate)\w*`,
+    );
+    expect(pattern("sources-agree")).toBe(
+      String.raw`\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:(?:owner )?reviews?|reviewers|owners|sources)(?: and owners)? agree`,
+    );
+  });
+
+  it("refuses a rule that repeats an atom without a bound, as the line scan would then backtrack", () => {
+    expect(
+      unlistedQuantifiers([
+        ...COPY_VOICE_RULES,
+        { id: "found-nothing-later", pattern: /\bI found\b.*\bnothing\b/i },
+        { id: "data-agree", pattern: /\bdata\b[^!?\n]*\bagree/i },
+        { id: "lazy-plus", pattern: /\bmy (?:own )+?call\b/i },
+        { id: "open-range", pattern: /\bI\s{1,}found\b/i },
+        // A listed quantifier is allowed only in the rule it is listed for.
+        { id: "moved-word", pattern: /\w*\bleft out\b/i },
+      ]),
+    ).toEqual([
+      "found-nothing-later: .*",
+      "data-agree: [^!?\\n]*",
+      "lazy-plus: (?:own )+",
+      "open-range: \\s{1,}",
+      "moved-word: \\w*",
+    ]);
+  });
+
+  it("reads escaped and class characters as literals and leaves bounded repeats alone", () => {
+    expect(unboundedQuantifiers(/\*\+[*+{]a?b{2}c{1,60}[^.!?\n]{1,60}/.source)).toEqual([]);
   });
 });
 
@@ -430,47 +527,93 @@ describe("hasProcessVoice: the gate's first-match form", () => {
   });
 });
 
-describe("scanning time grows in step with the page (security review P2)", () => {
+describe("scanning work grows in step with the page (security review P2)", () => {
   /** One paragraph of `n` short sentences that each match, the case that made the excerpt search quadratic. */
   const crowded = (n: number): string => page(`<p>${"I found no data. ".repeat(n)}</p>`);
+  /** The same with the first rule's phrase, which the gate's form meets on the first pattern it tries. */
+  const firstRule = (n: number): string => page(`<p>${"Left out here. ".repeat(n)}</p>`);
+  /** As many clean sentences: nothing to find, so every pattern is tried along the whole paragraph. */
+  const clean = (n: number): string => page(`<p>${"Plain data here. ".repeat(n)}</p>`);
+  /** A first paragraph that matches, then `n` clean paragraphs: one line each, which the gate's form never reaches. */
+  const firstBlock = (n: number): string => page(`<p>I found no data.</p>${"<p>Plain data here.</p>".repeat(n)}`);
 
-  /** This test thread's CPU time, in milliseconds, for one run of `run`; other processes on a busy machine don't count. */
-  const cpuMs = (run: () => unknown): number => {
+  // 4,000 and 16,000 sentences: about 70 KB and 270 KB, both under the seal's 2 MiB file limit. The work is counted,
+  // not timed, so a busy machine cannot move it: four times the page takes four times the work when the scan is linear
+  // (a little over, for the binary search that finds each sentence) and sixteen times when it is quadratic.
+  const SMALL = 4_000;
+  const LARGE = 16_000;
+  const LINEAR = 4.5;
+
+  /**
+   * Holds each meter apart within `LINEAR` times the smaller page's count, so a blow-up in one cannot hide behind the
+   * other, and requires both to have counted, so a meter that stops counting fails instead of passing on 0 / 0.
+   */
+  const expectLinear = (small: VoiceSteps, large: VoiceSteps): void => {
+    expect(small.reading).toBeGreaterThan(0);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
+    expect(large.matching / small.matching).toBeLessThan(LINEAR);
+  };
+
+  it("finds every sentence of a large page with work linear in its size", () => {
+    expect(findProcessVoice(crowded(SMALL))).toHaveLength(SMALL);
+    expect(findProcessVoice(crowded(LARGE))).toHaveLength(LARGE);
+    expectLinear(findingSteps(crowded(SMALL)), findingSteps(crowded(LARGE)));
+  });
+
+  it("reads a large clean page whole with work linear in its size", () => {
+    expect(findProcessVoice(clean(LARGE))).toEqual([]);
+    expect(hasProcessVoice(clean(LARGE))).toBe(false);
+    expectLinear(findingSteps(clean(SMALL)), findingSteps(clean(LARGE)));
+    expectLinear(gateSteps(clean(SMALL)), gateSteps(clean(LARGE)));
+  });
+
+  it("checks a crowded page in the gate's form with work linear in its size", () => {
+    expect(hasProcessVoice(crowded(LARGE))).toBe(true);
+    expectLinear(gateSteps(crowded(SMALL)), gateSteps(crowded(LARGE)));
+  });
+
+  it("stops at the first match in the gate's form: the sentences after it add no matching work", () => {
+    expect(hasProcessVoice(firstRule(LARGE))).toBe(true);
+    const small = gateSteps(firstRule(SMALL));
+    const large = gateSteps(firstRule(LARGE));
+    expect(small.reading).toBeGreaterThan(0);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(large.matching).toBe(small.matching);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
+  });
+
+  it("stops at the first matching block in the gate's form: the blocks after it add no matching work", () => {
+    expect(hasProcessVoice(firstBlock(LARGE))).toBe(true);
+    expect(findProcessVoice(firstBlock(LARGE))).toHaveLength(1);
+    const small = gateSteps(firstBlock(SMALL));
+    const large = gateSteps(firstBlock(LARGE));
+    expect(small.reading).toBeGreaterThan(0);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(large.matching).toBe(small.matching);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
+  });
+
+  /** The CPU time, in milliseconds, this test's own thread spends on `scan`. */
+  const cpuMs = (scan: () => unknown): number => {
     const started = process.threadCpuUsage();
-    run();
+    scan();
     const used = process.threadCpuUsage(started);
     return (used.user + used.system) / 1000;
   };
 
-  /** The fastest of three runs on each page, taken in turn, so a slow spell does not land on one side only. */
-  const fastest = (scan: (html: string) => unknown, small: string, large: string) => {
-    const best = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
-    for (let round = 0; round < 3; round++) {
-      best.small = Math.min(
-        best.small,
-        cpuMs(() => scan(small)),
-      );
-      best.large = Math.min(
-        best.large,
-        cpuMs(() => scan(large)),
-      );
-    }
-    return best;
-  };
+  // The counts leave out the regular-expression engine's own backtracking. Both forms scan each large page in tens
+  // of milliseconds, and one pattern that backtracks along the line takes seconds, so this generous ceiling of thread
+  // CPU time (never wall-clock time) catches such a pattern, or an uncounted quadratic step, without failing on a busy
+  // machine.
+  const CPU_CEILING_MS = 1_500;
 
-  // 4,000 and 16,000 sentences: about 70 KB and 270 KB, both under the seal's 2 MiB file limit. Four times the page
-  // takes about four times the CPU when the scan is linear and sixteen times when it is quadratic; 8 sits between.
-  const small = crowded(4_000);
-  const large = crowded(16_000);
-
-  it("finds every sentence of a large page in time linear in its size", () => {
-    expect(findProcessVoice(small)).toHaveLength(4_000);
-    const best = fastest(findProcessVoice, small, large);
-    expect(best.large / Math.max(best.small, 0.001)).toBeLessThan(8);
-  });
-
-  it("stops at the first match in the gate's form, in time linear in the page's size", () => {
-    const best = fastest(hasProcessVoice, small, large);
-    expect(best.large / Math.max(best.small, 0.001)).toBeLessThan(8);
+  it.each([
+    ["clean", clean],
+    ["crowded", crowded],
+  ])("scans a large %s page in both forms well inside a generous CPU-time ceiling", (_name, page) => {
+    const html = page(LARGE);
+    expect(cpuMs(() => findProcessVoice(html))).toBeLessThan(CPU_CEILING_MS);
+    expect(cpuMs(() => hasProcessVoice(html))).toBeLessThan(CPU_CEILING_MS);
   });
 });

@@ -7,7 +7,19 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.02.10] - 2026-12-02
+
+No change to the site.
+
+### Changed
+
+- The copy-voice check's speed tests count the work its scan does instead of timing it, so a busy build machine can no
+  longer fail them. A test also keeps the check's phrase patterns free of forms whose run time grows with the square of
+  a paragraph's length.
+
 ## [2026.12.02.9] - 2026-12-02
+
+Deployed 14:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46846448502/attempts/1)).
 
 ### Changed
 
@@ -342,7 +354,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.02.9]: https://github.com/anishbenji/carry-index/compare/19c5c29...main
+[2026.12.02.10]: https://github.com/anishbenji/carry-index/compare/dc18fb9...main
+[2026.12.02.9]: https://github.com/anishbenji/carry-index/compare/19c5c29...dc18fb9
 [2026.12.02.8]: https://github.com/anishbenji/carry-index/compare/05513dc...19c5c29
 [2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...05513dc
 [2026.12.02.6]: https://github.com/anishbenji/carry-index/compare/da1ab13...f104fb6
