@@ -33,6 +33,7 @@ import {
   strictnessProblems,
   unknownExports,
 } from "./surface.ts";
+import { volumeUnitProblems } from "./volume-units.ts";
 import { PUBLIC_SITE } from "./workers.ts";
 
 export type GateCommand = "check" | "deploy" | "triggers";
@@ -158,7 +159,7 @@ const RETRY_WAIT_MS = 2_000;
 
 /**
  * The public deploy gate. `check`: check 1 on the catalogue schemas, then seal, validate and scan the site folder
- * (check 2, with `copy-voice` on its pages); nothing is spawned or fetched. `deploy`: the same, then the build-graph check (`graph-check.ts`), check
+ * (check 2, with `copy-voice` and `volume-units` on its pages); nothing is spawned or fetched. `deploy`: the same, then the build-graph check (`graph-check.ts`), check
  * 3 before upload (the dry run), the
  * deploy, and the live check with rollback. Returns the exit code; never throws.
  */
@@ -204,6 +205,7 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       ...(await scanBundle(bundle.siteDir)),
       ...checkHeaders(bundle.siteDir, { requireFile: true }),
       ...copyVoiceProblems(bundle.siteDir),
+      ...volumeUnitProblems(bundle.siteDir),
     ];
     if (scanned.length > 0) {
       logFileProblems(io, scanned);

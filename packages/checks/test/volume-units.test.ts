@@ -1,4 +1,7 @@
+import { symlinkSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { checkBuiltPagesForCubicInches, findCubicInches, VOLUME_UNITS_CI_HINT } from "../src/volume-units.ts";
 import { makeTree } from "./helpers.ts";
 
@@ -176,6 +179,27 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     }
   });
 
+  // Security-sol r1 F3: a browser shows any run of white space as one space, so a wider gap hides nothing.
+  it("folds runs of white space, so a wide or wrapped gap after the number still fails, on the number's line", () => {
+    for (const [text, phrase, line] of [
+      ["1343    cubic in", "cubic in", 2],
+      ["1343 \t cubic-in", "cubic-in", 2],
+      ["1343\n\n\n\ncubic in", "cubic in", 6],
+      ["1343    in3", "in3", 2],
+      ["1343\n \n in<sup>3</sup>", "in3", 4],
+      ["1343 \t\n inches³", "inches³", 3],
+    ] as const) {
+      expect(findCubicInches(page(`<p>${text}</p>`)).map((f) => [f.line, f.phrase])).toEqual([[line, phrase]]);
+    }
+    for (const [markup, phrase, line] of [
+      ['<span data-i="1343    in3">30 L</span>', "in3", 2],
+      ['<span\n aria-label="1343\n\n cubic in">30 L</span>', "cubic in", 5],
+    ] as const) {
+      expect(findCubicInches(page(markup)).map((f) => [f.line, f.phrase])).toEqual([[line, phrase]]);
+    }
+    expect(findCubicInches(page("<p>1    in 3 pockets</p><p>Nearly cubic    in shape</p>"))).toEqual([]);
+  });
+
   it("quotes the text around each finding so the fix is obvious", () => {
     const [finding] = findCubicInches(page("<p>Twelve backpacks from seven brands, 1343 cu in to 2075 cu in.</p>"));
     expect(finding?.excerpt).toContain("seven brands, 1343 cu in to 2075");
@@ -246,6 +270,34 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
     expect(line).toContain("\\u001b[2J\\u202e");
     // No raw control character (C0, DEL, C1) or bidirectional override reaches the terminal.
     expect(line).not.toMatch(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u);
+  });
+
+  // Security-sol r1 F1: a page is read only through the gate's no-follow, bounded reader.
+  it("refuses a built page that is a link, without reading or printing what it points to", () => {
+    const outside = tree({ "elsewhere/notes.html": page("<p>A private note outside the build 1343 cu in</p>") });
+    const root = tree({ "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>") });
+    symlinkSync(join(outside, "elsewhere/notes.html"), join(root, "apps/web/dist/client/linked.html"));
+    for (const ci of [false, true]) {
+      const result = checkBuiltPagesForCubicInches(root, { ci });
+      expect(result.ok).toBe(false);
+      expect(result.lines[0]).toBe(
+        "volume units: 1 of 2 built page(s) could not be read safely (a link, a special file or over the size cap)",
+      );
+      const printed = result.lines.join("\n");
+      for (const leak of ["private note", "outside the build", "cu in"]) expect(printed).not.toContain(leak);
+      if (ci) expect(printed).not.toContain("linked");
+      else expect(result.lines).toContain("  UNREAD apps/web/dist/client/linked.html");
+    }
+  });
+
+  it("refuses a built page over the per-file size cap, unread", () => {
+    const root = tree({
+      "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>"),
+      "apps/web/dist/client/huge.html": page(`<p>${"x".repeat(MAX_FILE_BYTES)}</p>`),
+    });
+    const result = checkBuiltPagesForCubicInches(root, { ci: false });
+    expect(result.ok).toBe(false);
+    expect(result.lines).toContain("  UNREAD apps/web/dist/client/huge.html");
   });
 
   it("passes with nothing to read before the first build", () => {

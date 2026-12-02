@@ -154,7 +154,7 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
 - Rule 3: `apps/web/test/scripts-r6.test.tsx` (a units switch keeps the table's rows and turns the arrow round).
 - Rule 5: `apps/web/test/scripts-units.test.ts`, `apps/web/test/scripts-v29-pages.test.tsx` and
   `apps/web/test/scripts-boot.test.ts`; on built pages, `bun run size` (run after the build, as CI does) reads every
-  HTML page under `apps/web/dist` with `findCubicInches` (`packages/checks/src/volume-units.ts`) and fails on `cu in`,
+  HTML page under `apps/web/dist` with `findCubicInches` (`packages/deploy/src/volume-units.ts`) and fails on `cu in`,
   `cu. in`, `in³` or `cubic inch` (`cubic-inch`) anywhere in one: text, attributes or inline scripts; and, in the text a
   reader sees (tags removed, white space inside them too, so `in<sup>3</sup>`, `in<sup\n class="unit">3</sup>` and
   `cu <abbr>in</abbr>` count, while a block, table cell, line break or link keeps the text either side apart, so `<li>13 in</li><li>3 pockets</li>` and a footnote link after `58 in` do
@@ -162,8 +162,13 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
   `content`, `placeholder`, `label`; not URLs or asset names), on `cu-in`, `cu ins`, `cubic in.`, and `cubic in`, `in3`
   or `inches³` just after a number ("cubic in shape" passes). A `>` inside a quoted attribute value does not end a tag,
   so `in<sup title="3 > 2">3</sup>` still counts. Spaces written as character references (no-break, narrow no-break,
-  thin) count as spaces. In CI it prints the count of failing pages and a fixed hint only, as the CI log is public and
-  the pages' words are not yet checked; run `bun run size` locally for each page, line, phrase and excerpt.
+  thin) count as spaces, and a run of white space (spaces, tabs, new lines) counts as one space, as a browser shows
+  it, so `1343    cubic in` fails like `1343 cubic in`. Pages are read as the deploy gate reads them: a link is never
+  followed, and a special file, a page replaced while it is read or one over the seal's size caps fails the check
+  unread. In CI it prints the counts of failing and unread pages and a fixed hint only, as the CI log is public and
+  the pages' words are not yet checked; run `bun run size` locally for each page, line, phrase and excerpt. The deploy
+  gate runs the same scan on the sealed site with check 2 (`volume-units`), so a production deploy stops before upload
+  on any such page.
 - Rule 7: `apps/web/test/scripts-prefs.test.ts`, `apps/web/test/scripts-boot.test.ts` and
   `apps/web/test/scripts-dom.test.tsx`.
 - F-3: applied by the chart branch (0.18), with its tests.
