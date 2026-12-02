@@ -187,10 +187,10 @@ test("a page opened hidden requests the controls module before it is shown", asy
   await controls;
   expect(await page.evaluate(() => document.hidden)).toBe(true);
   await page.evaluate(() => (window as unknown as { cjShow: () => void }).cjShow());
-  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
+  await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   // The controls are already there, so using them costs the one request for the listing island.
   await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 });
 
 test("a bag page lists its builds and links back to the listing", async ({ page }) => {
@@ -393,7 +393,7 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
     // Focusing the listing controls loads the island, which adds the table's sort buttons further on. Wait for it
     // to mount before tabbing on, so the walk does not outrun the import and pass the headers before they exist.
     if (await page.evaluate(() => document.activeElement?.closest("[data-controls='listing']") != null)) {
-      await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+      await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
     }
     expected = await focusables();
   }
@@ -509,7 +509,7 @@ test("the listing island loads only after interaction, and only on the listing",
   await page.waitForTimeout(500);
   expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);
   await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
 });
 
@@ -594,15 +594,18 @@ test("on a phone the weight column shows beside the model column, and the header
   const note =
     "On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.";
   await expect(page.locator("#table").getByText(note)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Comparison table", exact: true })).toHaveAccessibleDescription(note);
+  await expect(
+    page.getByRole("region", { name: "UHMWPE backpacks side by side", exact: true }),
+  ).toHaveAccessibleDescription(note);
 
-  // Once a key press loads the sort script, each header cell holds a button and grows: check the same again.
+  // Focus and tab into the table so the listing island mounts, then check the sticky header stays clear.
   await table.evaluate((box) => {
     box.scrollTop = 0;
   });
+  await expect(table).toHaveAttribute("tabindex", "0");
   await table.focus();
   await page.keyboard.press("Tab");
-  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   const sorted = await header();
   expect(sorted.weight.left).toBeGreaterThanOrEqual(sorted.name.right - 1);
   expect(sorted.weight.right).toBeLessThanOrEqual(sorted.width);
@@ -632,16 +635,18 @@ test("on a phone the weight column shows beside the model column, and the header
   expect(boxH).toBeGreaterThan(headH * 2);
 });
 
-test("on a phone the model column keeps the maker alone, and a wider screen shows the rest of that line", async ({
+test("on a phone the maker column keeps the maker alone, and a wider screen shows the rest of that line", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(LISTING);
   // A row with something to leave out: a country of origin or a build count.
-  const sub = page.locator('.table-scroll tbody tr[data-maker="Db Journey"] .sub').first();
-  const more = sub.locator(".sub-more");
+  const maker = page
+    .locator('.table-scroll tbody tr[data-maker="Db Journey"] td[data-sort-value="Db Journey"]')
+    .first();
+  const more = maker.locator(".sub-more");
   await expect(more).toHaveText(/\S/);
-  await expect(sub).toBeVisible();
+  await expect(maker).toBeVisible();
   await expect(more).toBeHidden();
   await page.setViewportSize({ width: 700, height: 740 });
   await expect(more).toBeVisible();
@@ -652,10 +657,12 @@ test("on a phone, tabbing to a model link under the held header scrolls it clear
   await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
-  // A key press loads the sort script first: the header is at its tallest with the buttons in it.
+  // Wait for ResizeObserver to restore tabindex once content-visibility: auto lays out the table on screen.
+  await expect(table).toHaveAttribute("tabindex", "0");
+  // Focus and tab into the table so the listing island mounts before checking keyboard focus scrolling.
   await table.focus();
   await page.keyboard.press("Tab");
-  await expect(table.locator("thead th button.sort-btn").first()).toBeAttached();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   /** Whether the third row's model link is what is painted at the middle of each of its lines (it may wrap). */
   const linkState = () =>
     table.evaluate((box) => {
@@ -831,7 +838,7 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
     if (path === LISTING) {
       // Using the listing controls loads the lazy listing island; wait for it to mount.
       await page.locator("[data-sort-select]").focus();
-      await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+      await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
     }
   }
   expect(problems).toEqual([]);

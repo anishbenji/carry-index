@@ -278,7 +278,7 @@ describe("a multi-build card", () => {
       expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
       const toggle = draw?.querySelector<HTMLInputElement>(".vsw input");
       expect(toggle?.type).toBe("checkbox");
-      expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views");
+      expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views of the Example Pack 30L");
       // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
       expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
       const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
@@ -414,6 +414,13 @@ describe("outbound links", () => {
         "second.example.org: price source for the Test Bag 20L",
         "second.example.org",
       ]);
+      // The Maker cell's checked date is in the source link's accessible name, and hidden from linear reading visually.
+      const madeSource = root.querySelector('#table tbody td[data-sort-value="Example Maker"] a');
+      expect(madeSource?.getAttribute("aria-label")).toBe(
+        "Example Shop: where the Example Pack 30L Light is made, checked 17 Nov 2026",
+      );
+      expect(madeSource?.nextElementSibling?.getAttribute("aria-hidden")).toBe("true");
+      expect(text(madeSource?.nextElementSibling)).toBe(", 17 Nov 2026");
     });
   });
 });
@@ -440,7 +447,9 @@ describe("the listing controls", () => {
 
   it("keeps the table's Price column sortable when every listed price is in one currency", () => {
     withListing((root) => {
-      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      const price = [...root.querySelectorAll("#table thead th")].find(
+        (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
+      );
       expect(price?.getAttribute("data-sort-key")).toBe("price");
     });
   });
@@ -454,10 +463,17 @@ describe("the listing controls", () => {
     ));
     try {
       expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
-      // The table still shows each price but marks none best or weakest across currencies.
+      // The table still shows each price (column 6) but marks none best or weakest across currencies.
       expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
+      // Numeric column headings carry `num` so alignment follows the column, not its table position.
+      const numHeads = [...root.querySelectorAll("#table thead th.num")].map((th) =>
+        text(th.querySelector(".sort-txt") ?? th),
+      );
+      expect(numHeads).toEqual(["Volume", "Weight", "g/LL/lb", "Price", "Laptop"]);
       // Nor can the table be sorted by Price: raw amounts in different currencies do not compare.
-      const price = [...root.querySelectorAll("#table thead th")].find((th) => text(th) === "Price");
+      const price = [...root.querySelectorAll("#table thead th")].find(
+        (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
+      );
       expect(price).toBeDefined();
       expect(price?.hasAttribute("data-sort-key")).toBe(false);
     } finally {

@@ -127,8 +127,8 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
       expect(opening?.querySelector(".unv")).toBeNull();
       expect(laptop?.querySelector(".unv")).toBeNull();
       const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
-      expect(text(row?.children[6])).toBe("14\u2033");
-      expect(text(row?.children[7])).toBe("Top-loading");
+      expect(text(row?.children[8])).toBe("14\u2033");
+      expect(text(row?.children[9])).toBe("Top-loading");
     });
   });
 
@@ -152,8 +152,8 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
       expect(text(specDd(root, "#bag-test-bag-20l", "Laptop"))).toBe("14\u2033 unverified");
       expect(specDd(root, "#bag-test-bag-20l", "Opening")?.querySelector("a")).toBeNull();
       const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
-      expect(text(row?.children[6])).toBe("14\u2033 unverified");
-      expect(text(row?.children[7])).toBe("Top-loading unverified");
+      expect(text(row?.children[8])).toBe("14\u2033 unverified");
+      expect(text(row?.children[9])).toBe("Top-loading unverified");
     });
   });
 });

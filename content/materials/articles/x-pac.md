@@ -66,7 +66,7 @@ And the exceptions, which is why I wouldn't lean on the pattern too hard [^6][^2
 - UVX40's "40" matches its 40% Ultra-PE content.
 - UX10 sT and UX20 sT have a taffeta backer but no V.
 
-## The numbers {#numbers}
+## X-Pac weight, tear and abrasion {#numbers}
 
 These are Dimension-Polyant's own figures, copied from each style's page. Before reading across the table, know what DP leaves out.
 

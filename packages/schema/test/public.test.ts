@@ -23,7 +23,11 @@ const build: PublicBuild = {
   shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
   opening: "Front-loading",
   laptopInches: 15.5,
-  madeIn: { country: "Testland", source: { name: "Example Maker", title: null, url: "https://maker.example/about" } },
+  madeIn: {
+    country: "Testland",
+    source: { name: "Example Maker", title: null, url: "https://maker.example/about" },
+    checked: "2026-11-17",
+  },
   weightSource: { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" },
   priceSource: { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" },
   dimensionsSource: {

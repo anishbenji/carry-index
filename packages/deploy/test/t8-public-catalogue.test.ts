@@ -38,7 +38,7 @@ const build = {
   shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
   opening: "Front-loading",
   laptopInches: 15.5,
-  madeIn: { country: "Testland", source },
+  madeIn: { country: "Testland", source, checked: "2026-11-17" },
   weightSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   priceSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   dimensionsSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },

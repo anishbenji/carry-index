@@ -462,6 +462,7 @@ describe("publicExportFrom: a model and its builds", () => {
           madeIn: {
             country: "Testland",
             source: { name: "Example Maker", title: "About us", url: "https://maker.example/about" },
+            checked: "2026-11-17",
           },
           weightSource: {
             name: "Example Maker",

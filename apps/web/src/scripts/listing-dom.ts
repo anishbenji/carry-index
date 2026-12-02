@@ -34,16 +34,21 @@ function populateSelect(select: HTMLSelectElement | null, values: readonly strin
   select.append(fragment);
 }
 
+/**
+ * The table's own status line, which says each sort: the page's `[data-table-status]` (the listing renders one after
+ * its table's scroll box, so it is in the page before anything is written to it), or a hidden one made after the
+ * table's scroll box (or the table itself). Never the filter bar's status, which may be far above the table and holds
+ * the card count.
+ */
 function ensureTableStatus(doc: Document, table: HTMLTableElement): HTMLElement {
-  const existing =
-    doc.querySelector<HTMLElement>("[data-table-status]") ?? doc.querySelector<HTMLElement>("[data-listing-status]");
+  const existing = doc.querySelector<HTMLElement>("[data-table-status]");
   if (existing) return existing;
   const status = doc.createElement("p");
   status.className = "sr-only";
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
   status.dataset.tableStatus = "";
-  table.after(status);
+  (table.closest(".table-scroll, .table-wrap") ?? table).after(status);
   return status;
 }
 
@@ -75,8 +80,8 @@ function enhanceTable(
   if (sortableHeaders.length === 0) return triggers;
   const statusEl = ensureTableStatus(doc, table);
 
+  // `aria-sort` is on the column the table is sorted by (the listing's Weight, at build time) and on no other.
   for (const { th, index } of sortableHeaders) {
-    if (!th.hasAttribute("aria-sort")) th.setAttribute("aria-sort", "none");
     let button = th.querySelector<HTMLButtonElement>("button");
     // `data-sort-label` names a header whose text has a part per unit system (v29's g/L and L/lb).
     const label = (th.dataset.sortLabel ?? button?.textContent ?? th.textContent ?? "").trim();
@@ -98,9 +103,11 @@ function enhanceTable(
     const applySort = (direction: SortDirection): void => {
       const ariaState = direction === "asc" ? "ascending" : "descending";
       for (const other of sortableHeaders) {
-        other.th.setAttribute("aria-sort", other.th === th ? ariaState : "none");
+        if (other.th === th) other.th.setAttribute("aria-sort", ariaState);
+        else other.th.removeAttribute("aria-sort");
       }
-      const inverse = th.dataset.sortImperial === "inverse" && doc.documentElement.dataset.units === "imperial";
+      const imperial = doc.documentElement.dataset.units === "imperial";
+      const inverse = th.dataset.sortImperial === "inverse" && imperial;
       const { rows } = tableBodyRows(table);
       const sorted = sortTableRows(
         rows,
@@ -114,7 +121,12 @@ function enhanceTable(
       const fragment = doc.createDocumentFragment();
       for (const row of sorted) fragment.append(row);
       tbody.append(fragment);
-      statusEl.textContent = `Sorted by ${label}, ${ariaState}.`;
+      if (th.dataset.sortImperialLabel) {
+        const measure = imperial ? th.dataset.sortImperialLabel : label;
+        statusEl.textContent = `${measure}, ${direction === "asc" ? "lowest first" : "highest first"}.`;
+      } else {
+        statusEl.textContent = `Sorted by ${label}, ${ariaState}.`;
+      }
     };
     const sortColumn = (): void => {
       applySort(th.getAttribute("aria-sort") === "ascending" ? "desc" : "asc");
@@ -143,8 +155,10 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
   if (mountedDocs.has(doc)) return;
   mountedDocs.add(doc);
 
+  // `data-ready` says the island is wired, for tests: mounting announces nothing.
   for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="listing"]')) {
     el.hidden = false;
+    el.dataset.ready = "";
   }
 
   const list = doc.querySelector<HTMLElement>('[data-list="builds"]');
@@ -196,7 +210,10 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     // v29's cards are one per model (`data-model`, with `data-build` its lightest build): count them as packs.
     const noun = cards.some((c) => c.el.dataset.model !== undefined) ? "packs" : "builds";
 
-    const apply = (): void => {
+    // Whether anything was chosen before the island mounted (a select changed, a chip pressed): only then does the
+    // first pass say the result. Otherwise it would announce the page as it already is, unprompted.
+    const defaultSort = [...(sortSelect?.options ?? [])].find((o) => o.defaultSelected) ?? sortSelect?.options[0];
+    const apply = (announce = true): void => {
       const sortKey = parseSortKey(sortSelect?.value);
       const filter = {
         maker: makerSelect?.value ?? "",
@@ -241,12 +258,13 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       }
 
       if (resetBtn) resetBtn.hidden = filter.maker === "" && filter.fabric === "" && filter.classes.length === 0;
-      if (statusEl) statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, noun);
+      if (statusEl && announce) statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, noun);
     };
 
-    sortSelect?.addEventListener("change", apply);
-    makerSelect?.addEventListener("change", apply);
-    fabricSelect?.addEventListener("change", apply);
+    const onChange = (): void => apply();
+    sortSelect?.addEventListener("change", onChange);
+    makerSelect?.addEventListener("change", onChange);
+    fabricSelect?.addEventListener("change", onChange);
     const toggleChip = (chip: HTMLButtonElement): void => {
       chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
     };
@@ -265,7 +283,12 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     });
 
     // Chips clicked before the island finished loading were toggled as they were clicked: apply reads them as they are.
-    apply();
+    apply(
+      (sortSelect !== null && sortSelect.value !== (defaultSort?.value ?? sortSelect.value)) ||
+        (makerSelect?.value ?? "") !== "" ||
+        (fabricSelect?.value ?? "") !== "" ||
+        chosenClasses().length > 0,
+    );
   }
 
   // If the visitor clicked a sortable table header before the island finished loading, run that sort now.

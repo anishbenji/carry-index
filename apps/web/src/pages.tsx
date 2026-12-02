@@ -370,39 +370,85 @@ const MarkNote = (props: { mark: Mark }) => (
   </Show>
 );
 
+/**
+ * A comparison table column's header. A sortable one ships its sort button in the HTML, `hidden`, with the same words
+ * as plain text beside it at the same size. The controls script reveals the button, so a page without scripts, or whose
+ * controls script never loads, shows the text and offers no dead button (as does a failed island load, which hides the
+ * button again). A click on a revealed button before the island loads is replayed once it mounts (`controls-dom.ts`).
+ * `content` is called once per copy.
+ */
+function SortHead(props: {
+  sortKey?: string | undefined;
+  sorted?: boolean;
+  label?: string;
+  imperialLabel?: string;
+  inverse?: boolean;
+  sticky?: boolean;
+  num?: boolean;
+  content: () => JSX.Element;
+}) {
+  const cls = [props.sticky && "sticky", props.num && "num"].filter(Boolean).join(" ") || undefined;
+  return (
+    <th
+      scope="col"
+      class={cls}
+      data-sort-key={props.sortKey}
+      aria-sort={props.sorted ? "ascending" : undefined}
+      data-sort-label={props.label}
+      data-sort-imperial-label={props.imperialLabel}
+      data-sort-imperial={props.inverse ? "inverse" : undefined}
+    >
+      <Show when={props.sortKey} fallback={props.content()}>
+        <button type="button" class="sort-btn" data-controls="listing" hidden>
+          {props.content()}
+          <span class="sort-ind" aria-hidden="true" />
+        </button>
+        <span class="sort-txt">
+          {props.content()}
+          <span class="sort-ind" aria-hidden="true" />
+        </span>
+      </Show>
+    </th>
+  );
+}
+
+/** The comparison table's caption: the region around the table is named by it. */
+const TABLE_CAPTION_ID = "table-cap";
+
 function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolean }) {
   const rows = tableRows(props.models);
   const prices = rows.map((row) => row.build.listPrice?.amount ?? null);
   return (
     <table data-sortable="">
+      <caption id={TABLE_CAPTION_ID} class="sr-only">
+        UHMWPE backpacks side by side
+      </caption>
       <thead>
         <tr>
-          <th scope="col" class="sticky" data-sort-key="name">
-            Model
-          </th>
-          <th scope="col" data-sort-key="fabric">
-            Fabric
-          </th>
-          <th scope="col" data-sort-key="capacity">
-            Volume
-          </th>
-          <th scope="col" data-sort-key="weight">
-            Weight
-          </th>
-          <th scope="col" data-sort-key="gpl" data-sort-label="weight per volume" data-sort-imperial="inverse">
-            <span class="u-m">g/L</span>
-            <span class="u-i">L/lb</span>
-          </th>
+          <SortHead sortKey="name" sticky content={() => "Model"} />
+          <SortHead sortKey="fabric" content={() => "Fabric"} />
+          <SortHead sortKey="capacity" num content={() => "Volume"} />
+          {/* The table is built lightest first. */}
+          <SortHead sortKey="weight" sorted num content={() => "Weight"} />
+          <SortHead
+            sortKey="gpl"
+            label="Grams per litre"
+            imperialLabel="Litres per pound"
+            inverse
+            num
+            content={() => (
+              <>
+                <span class="u-m">g/L</span>
+                <span class="u-i">L/lb</span>
+              </>
+            )}
+          />
           {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
-          <th scope="col" data-sort-key={props.priced ? "price" : undefined}>
-            Price
-          </th>
-          <th scope="col" data-sort-key="laptop">
-            Laptop
-          </th>
-          <th scope="col" data-sort-key="opening">
-            Opening
-          </th>
+          <SortHead sortKey={props.priced ? "price" : undefined} num content={() => "Price"} />
+          <SortHead sortKey="maker" content={() => "Maker"} />
+          <SortHead sortKey="class" content={() => "Class"} />
+          <SortHead sortKey="laptop" num content={() => "Laptop"} />
+          <SortHead sortKey="opening" content={() => "Opening"} />
         </tr>
       </thead>
       <tbody>
@@ -417,31 +463,9 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 data-fabric={formatFabric(b.fabric)}
                 data-class={row.model.buildClass}
               >
+                {/* The row header is the name alone: a screen reader repeats it before every cell in the row. */}
                 <th scope="row" class="sticky" data-sort-value={b.name}>
                   <a href={bagPath(row.model.slug)}>{b.name}</a>
-                  <span class="sub">
-                    {row.model.brand}
-                    {/* Left out on a phone, where the model column stays narrow; the cards and bag pages keep both. */}
-                    <span class="sub-more">
-                      <Show when={b.madeIn}>
-                        {(made) => (
-                          <>
-                            {" "}
-                            · made in {made().country} · per{" "}
-                            <ExtLink
-                              href={made().source.url}
-                              name={`${made().source.name}: where the ${b.name} is made`}
-                            >
-                              {made().source.name}
-                            </ExtLink>
-                          </>
-                        )}
-                      </Show>
-                      {row.model.builds.length > 1
-                        ? ` · ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} builds`
-                        : ""}
-                    </span>
-                  </span>
                 </th>
                 <td data-sort-value={fabricGrade(b) || formatFabric(b.fabric)}>
                   {fabricGrade(b) || formatFabric(b.fabric)}
@@ -466,6 +490,31 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <Unverified when={b.listPrice !== null && b.priceSource === null} />
                   <MarkNote mark={price} />
                 </td>
+                <td data-sort-value={row.model.brand}>
+                  {row.model.brand}
+                  {/* Left out on a phone so the Maker column stays narrow; wider screens show origin and version count. */}
+                  <span class="sub-more">
+                    <Show when={b.madeIn}>
+                      {(made) => (
+                        <>
+                          {" "}
+                          · made in {made().country} (
+                          <ExtLink
+                            href={made().source.url}
+                            name={`${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`}
+                          >
+                            {made().source.name}
+                          </ExtLink>
+                          <span aria-hidden="true">, {formatDate(made().checked)}</span>)
+                        </>
+                      )}
+                    </Show>
+                    {row.model.builds.length > 1
+                      ? ` · version ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} in this comparison`
+                      : ""}
+                  </span>
+                </td>
+                <td data-sort-value={CLASS_NAMES[row.model.buildClass]}>{CLASS_NAMES[row.model.buildClass]}</td>
                 <td class="num" data-sort-value={b.laptopInches === null ? "" : String(b.laptopInches)}>
                   {b.laptopInches === null ? "–" : formatLaptop(b.laptopInches)}
                   <Unverified when={b.laptopInches !== null && b.laptopSource === null} />
@@ -715,10 +764,13 @@ export function ListingPage(props: {
         <p class="lede" id="tableNote">
           On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.
         </p>
-        {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
-        <section class="table-scroll" tabindex="0" aria-label="Comparison table" aria-describedby="tableNote">
+        {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
+            controls script takes it out of the tab order while it does not scroll. The status line sits after the box
+            (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
+        <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID} aria-describedby="tableNote">
           <ComparisonTable models={models} priced={currency !== null} />
         </section>
+        <p class="sr-only" role="status" data-table-status />
       </section>
 
       <section id="about" class="about" aria-labelledby="aboutH">
@@ -815,8 +867,11 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
           Builds
         </h2>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
-        <section class="table-wrap" tabindex="0" aria-labelledby="builds">
+        <section class="table-wrap" tabindex="0" aria-labelledby="builds-cap">
           <table>
+            <caption id="builds-cap" class="sr-only">
+              Versions of the {props.model.name}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Build</th>

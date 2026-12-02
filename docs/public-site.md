@@ -82,7 +82,7 @@ narrower `CatalogueModel` (slug, name, maker and its builds as `Bag`s: `slug`, `
 3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
    product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
-   opening, laptop size in inches, country of manufacture with the page that states it, the page and date each of
+   opening, laptop size in inches, country of manufacture with the page that states it and the date it was checked, the page and date each of
    the weight, the price, the dimensions, the opening and the laptop size was checked (`weightSource`,
    `priceSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and
    whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the
@@ -156,6 +156,8 @@ fabric family notes) is in `src/pages.tsx`.
   litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
   listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
   glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
+  Its hidden caption names the scroll region around it; each row header is the model link alone, with maker, origin,
+  source and place among the model's builds in a Maker column, then a Class column (the chart's build class).
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
   thousands, and a no-break space inside "cu in" ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
@@ -171,7 +173,7 @@ fabric family notes) is in `src/pages.tsx`.
   links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,
   outside its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does
   not know shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
-  again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
+  again where the link is written), `rel="noopener"`, marked external by CSS (shared-sheet rule on external `https://` links), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
   A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,
   several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a card cites more than one page of
@@ -233,10 +235,12 @@ fabric family notes) is in `src/pages.tsx`.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box, and a line above it says so (the box is labelled
   "Weight against volume chart" and described by that line). On paper it fits the page. On a phone (under 700 px) the
-  comparison table narrows its sticky model column to the name and maker (the rest of that line returns at 700 px and
-  wider), and scrolls inside a box at most 75 % of the screen tall, with its header row and model column kept in view;
-  a link focused there has a scroll margin that keeps it clear of the header row. The box is labelled "Comparison
-  table" and described by the line above it, which says how to scroll it on a narrow screen.
+  comparison table keeps its sticky model column (name alone) narrow enough for Weight to show alongside it and hides
+  the Maker column's `.sub-more`
+  detail (which returns at 700 px and wider); it scrolls inside a box at most 75 % of the screen tall, with its header
+  row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
+  The box is named by its caption ("UHMWPE backpacks side by side") and described by the line above it, which says how
+  to scroll it on a narrow screen.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
   and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`,
   `data-fabric`, `data-price`, `data-gpl`, `data-class` (and `data-model`) inside `data-list="builds"`; table rows
@@ -343,6 +347,12 @@ note in `content/materials/<id>.md`, which supplies the numbered sources the art
 credit and the date (`content/materials/README.md` has the format). `apps/web/src/markdown.ts` parses the subset
 they use (headings with `{#anchor}`, paragraphs, `-` and `1.` lists, pipe tables, `>` notes, links, code spans,
 emphasis, source references, backslash escapes) into a tree that Solid renders escaped, in time linear in its length.
+A table row whose first cell is all bold and whose other cells are empty (`| **X-Pac** | | |`) heads the rows under
+it: it renders as its own `<tbody>` with a `<th scope="rowgroup">`, and a group row with no rows under it stops the
+build. A table's first column is row headers, and its caption (hidden) is the heading above it, so every table needs
+a heading of its own; the caption names the table's scroll region. Every page marks an outbound link (`https:`, not
+`https://carryjournal.com`) with "↗" from one rule in the shared sheet, kept out of the link's name (`content: "↗" /
+""`; a browser without that syntax shows no mark); the listing's `.ext` class adds only its link colour.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
@@ -473,7 +483,10 @@ contract shared with the v29 page templates:
   may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
   with `aria-pressed` state and `pageshow` bfcache sync, holds `:root.theme-switching` for two animation frames on
   every theme change (the button, a restored page or, under Auto, the system) so the stylesheet runs no colour
-  transition while the colours swap (hover and press keep their fade), and loads the listing island only on
+  transition while the colours swap (hover and press keep their fade), says a card's chosen build in the hidden
+  `role="status"` line `[data-bsw-status]` under its build switch, takes each scroll box
+  (`.table-scroll`, `.table-wrap`, `.chart-wrap`) out of the tab order while its content fits and back in once it
+  scrolls (a `ResizeObserver`), and loads the listing island only on
   pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
@@ -483,11 +496,17 @@ contract shared with the v29 page templates:
   `data-maker`, `data-fabric` and the build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
   pressed showing every class; cards and table rows by `data-class`),
   announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
-  so it counts packs), and adds keyboard-accessible column sorting with
-  `aria-sort` to `<table data-sortable>`. A build-class chip clicked while the island loads is toggled at once,
+  so it counts packs) when a control changes (mounting announces nothing unless a control was changed before it, and
+  marks the controls `data-ready`), and wires column sorting on `<table data-sortable>`. The comparison table ships its
+  sort buttons in the HTML, `hidden`: the controls script reveals them, and until it does (or if it never loads) each
+  header shows its plain-text twin at the same size,
+  with `aria-sort="ascending"` on Weight at build time and on no other column; a sort moves `aria-sort` to the column
+  sorted and says it in the table's own hidden status line (`[data-table-status]`, after `.table-scroll`), never in the
+  filter bar's. A build-class chip clicked while the island loads is toggled at once,
   each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
-  sorted once it mounts. A header sorts on a click on its cell as well as its button, and focusing the table's
-  scroll area starts the load, so the next Tab reaches the header buttons. A column
+  sorted once it mounts. A header sorts on a click on its cell as well as its button; because the sort buttons ship in
+  the static HTML and are revealed by `controls.ts`, focusing or clicking a header button — or `.table-scroll` while it
+  scrolls — starts the listing island load. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
@@ -506,12 +525,14 @@ contract fixture HTML under the same CSP.
 
 Three inline stylesheets, split by source file so a rule lives in one place, each importing the one before:
 `src/styles.css` (the font face, the v29 tokens, sheet, header and nav, the header's controls, page titles and hero,
-generic tables, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
+generic tables where fabric-note tables style `tbody th[scope="row"]` at normal weight and leave `th[scope="rowgroup"]`
+bold, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
 sources and 404 pages; `src/bag.css` imports it and adds the rules a bag page uses (section titles and sections, the
 header's units switch, the small uppercase label, the spec-sheet card with its sketch and spec grid, the builds
-table and its row headers, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages;
+table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages;
 `src/listing.css` imports `bag.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
-chart, the cards' heads, switches and drawings, listing controls, comparison table and its row headers, references,
+chart, the cards' heads, switches and drawings, listing controls, comparison table and its bold row headers scoped to
+`.table-scroll tbody th`, references,
 title block) and is inlined into the listing, with the build switch rules (`src/build-switch.ts`) after it. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
 283 rules matching nothing there). Because `listing.css` comes after `bag.css`, a rule both use lives in `bag.css`,

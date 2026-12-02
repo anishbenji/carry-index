@@ -4,8 +4,9 @@
    the shared one into every other page, and fails if a page on a smaller sheet uses a class defined only in a larger
    one. */
 @import "./bag.css";
-/* Row headers in a table body: the listing's comparison table has them (the bag pages' versions table has its rule in
-   `bag.css`), scoped to its wrapper so the build's guard sees it if another page ever uses it. */
+/* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
+   `th[scope="rowgroup"]` stays bold), whereas the listing's comparison table (here) and the bag pages' versions table
+   (in `bag.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
 .table-scroll tbody th {
   font-weight: 700;
 }
@@ -73,26 +74,14 @@ tbody tr[hidden] {
   display: none;
 }
 
-/* An outbound link: marked as external, the mark kept out of its accessible name where the browser allows. Its
-   underline is thin and pale until the pointer is on it, so a card full of sources reads as text first. */
+/* An outbound link's colour (its "↗" mark is in the shared sheet). Its underline is thin and pale until the pointer is
+   on it, so a card full of sources reads as text first. */
 .ext {
   color: var(--signal-text);
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .ext:hover {
   text-decoration-color: currentColor;
-}
-.ext::after {
-  content: "↗";
-  /* An inline block takes no underline from its link. */
-  display: inline-block;
-  margin-left: 0.2em;
-  font-size: 0.9em;
-}
-@supports (content: "x" / "y") {
-  .ext::after {
-    content: "↗" / "";
-  }
 }
 
 /* The hero: counts and jump links. */
@@ -387,12 +376,17 @@ tbody tr[hidden] {
   color: var(--ink-soft);
   text-align: right;
 }
-.sort-btn {
+/* A sort button and its plain-text twin take the same room, so revealing the button moves nothing. */
+.sort-btn,
+.sort-txt {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   min-height: 2rem;
   padding: 0.125rem 0;
+  font-weight: 700;
+}
+.sort-btn {
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
@@ -404,6 +398,12 @@ tbody tr[hidden] {
 }
 .sort-btn:hover {
   color: var(--ink);
+}
+/* The sort buttons are in the HTML, hidden: the controls script reveals them, and the header's plain text shows until
+   then, without scripts, and when the island failed to load (the controls script hides them again). */
+.sort-btn[hidden],
+.sort-btn:not([hidden]) + .sort-txt {
+  display: none;
 }
 th[aria-sort="ascending"] .sort-ind::after {
   content: "▲";
@@ -434,9 +434,13 @@ th[aria-sort="descending"] .sort-ind::after {
   padding: 1rem 1.25rem 0.875rem;
   border-bottom: 1px solid var(--line);
 }
+/* The maker and class open the heading's markup and show above the name, in the same order. */
 .card-head .brand {
   display: block;
   margin-bottom: 0.25rem;
+  /* Not the heading's display type: the label's own, as when it sat outside the heading. */
+  font-stretch: normal;
+  line-height: 1.55;
 }
 .card-head h3,
 .price {
@@ -721,9 +725,14 @@ th[aria-sort="descending"] .sort-ind::after {
 .maker-says li::before {
   content: "›";
 }
+/* Spaced so each source link, a line of small text, keeps clear of the next line's (beyond WCAG 2.5.8's inline
+   exception). */
 .sup {
   margin-top: 0.125rem;
-  line-height: 1.6;
+  line-height: 1.9;
+}
+.sup a {
+  padding-block: 0.2em;
 }
 .maker-says {
   margin-top: 1.5rem;
@@ -750,7 +759,7 @@ th[aria-sort="descending"] .sort-ind::after {
   background: var(--paper);
 }
 /* Figures are set right, so their headings are too. */
-:where([data-sortable]) th:nth-child(n + 3):nth-child(-n + 7) {
+.table-scroll th.num {
   text-align: right;
 }
 .sticky {
@@ -764,11 +773,6 @@ th[aria-sort="descending"] .sort-ind::after {
 .sticky a {
   color: var(--signal-text);
   text-decoration: none;
-}
-.sticky .sub {
-  margin-top: 0.125rem;
-  line-height: 1.45;
-  text-wrap: pretty;
 }
 .best {
   color: var(--good);
@@ -877,9 +881,9 @@ ul.refs {
     flex-basis: 100%;
   }
 }
-/* The comparison table on a phone: a narrow model column with the maker alone, tighter cells, so the weight shows
-   beside it, and a box no taller than the screen that scrolls both ways under a header row that stays put. Screen
-   only: print gets the whole table. */
+/* The comparison table on a phone: a narrow model column, tighter cells, so the weight shows beside it, and a box no
+   taller than the screen that scrolls both ways under a header row that stays put. Screen only: print gets the whole
+   table. */
 @media screen and (max-width: 699.98px) {
   .table-scroll {
     max-height: max(75svh, 14rem);

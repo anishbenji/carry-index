@@ -71,10 +71,10 @@ test("sort by price and the build-class chips work on the cards and the table", 
   const problems = await watch(page);
   await page.goto(LISTING);
   // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
-  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
+  await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   const sort = page.locator("[data-sort-select]");
   await sort.focus();
-  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   await sort.selectOption("price-asc");
   const prices = await page
     .locator("[data-list='builds'] > li:not([hidden])")
@@ -110,9 +110,9 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   });
   await page.goto(LISTING, { waitUntil: "load" });
   // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
-  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
+  await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-listing-status]")).not.toBeEmpty();
+  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });

@@ -259,7 +259,8 @@ describe("listing DOM island", () => {
 
     expect([...maker.options].map((o) => o.value)).toEqual(["", "Alpha", "Beta"]);
     expect([...fabric.options].map((o) => o.value)).toEqual(["", "UHMWPE", "X-Pac"]);
-    expect(status.textContent).toBe("Showing 3 of 3 builds, lightest first.");
+    // Mounting announces nothing: the page is as it was (A-9).
+    expect(status.textContent).toBe("");
 
     // Sort heaviest first.
     sort.value = "weight-desc";
@@ -299,12 +300,16 @@ describe("listing DOM island", () => {
     expect(
       [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
     ).toEqual(["alpha-light", "beta-mid", "alpha-heavy"]);
+    expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, ascending.");
+    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
 
     weightBtn?.click();
     expect(doc.querySelector('th[data-sort-key="weight"]')?.getAttribute("aria-sort")).toBe("descending");
     expect(
       [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
     ).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
+    expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, descending.");
+    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
   });
 });
 

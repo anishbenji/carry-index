@@ -319,6 +319,9 @@ thead th {
   border-bottom: 1.5px solid var(--edge);
   vertical-align: bottom;
 }
+tbody th[scope="row"] {
+  font-weight: inherit;
+}
 
 @media (min-width: 700px) {
   .sheet {
@@ -358,6 +361,18 @@ thead th {
     padding-right: 0.75rem;
     border-right: 1px solid var(--line);
   }
+}
+/* An outbound link, on every page: marked "↗", the mark kept out of its accessible name. A browser that cannot give
+   generated content empty alternative text drops the whole declaration, so shows no mark rather than reading it out.
+   The site's own absolute URLs are not outbound (exact host boundary, case-insensitive). */
+a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https://carryjournal.com/" i]):not(
+  [href^="https://carryjournal.com?" i]
+):not([href^="https://carryjournal.com#" i])::after {
+  content: "↗" / "";
+  /* An inline block takes no underline from its link. */
+  display: inline-block;
+  margin-left: 0.2em;
+  font-size: 0.9em;
 }
 .sr-only,
 .skip:not(:focus) {

@@ -70,6 +70,47 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
     const next = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
     if (el.textContent !== next) el.textContent = next;
   }
+  // A build status names a weight in the old units, so it goes quiet until the next switch.
+  for (const status of doc.querySelectorAll("[data-bsw-status]")) status.textContent = "";
+}
+
+/**
+ * Says a card's chosen version in its status line under the build switch, when the switch changes the weight and list
+ * price around it: "<version> weighs <weight>. List price <price>." (with " unverified" when `.unv` sits beside a
+ * figure, and the price sentence omitted when none is available), in the units shown.
+ */
+export function sayBuild(input: HTMLInputElement): void {
+  const card = input.closest(".card");
+  const status = card?.querySelector("[data-bsw-status]");
+  if (!card || !status) return;
+  const pane = (sel: string) => card.querySelector(`${sel}[data-bp="${input.value}"]`);
+  const figure = (el: Element | null | undefined): string | undefined => {
+    const value = el?.textContent?.trim();
+    if (!value) return undefined;
+    return el?.parentElement?.querySelector(".unv") ? `${value} unverified` : value;
+  };
+  const name = input.closest("label")?.textContent?.trim();
+  const weight = figure(pane(".bp")?.querySelector('[data-unit="g"]'));
+  const price = figure(pane(".buy")?.querySelector(".price"));
+  const parts: string[] = [];
+  if (name && weight) parts.push(`${name} weighs ${weight}.`);
+  else if (name) parts.push(`${name}.`);
+  if (price) parts.push(`List price ${price}.`);
+  status.textContent = parts.join(" ");
+}
+
+/** The scroll boxes `syncScrollBoxes` keeps in or out of the tab order. */
+const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
+
+/**
+ * Takes each scroll box (the tables' and the chart's) out of the tab order while its content fits, and puts it back
+ * once it scrolls, so a keyboard stops only where there is something to scroll.
+ */
+export function syncScrollBoxes(doc: Document): void {
+  for (const box of doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)) {
+    if (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight) box.tabIndex = 0;
+    else box.removeAttribute("tabindex");
+  }
 }
 
 /**
@@ -276,6 +317,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   doc.addEventListener("change", (event) => {
     const target = event.target;
+    if (target instanceof HTMLInputElement && target.closest(".bsw")) sayBuild(target);
     if (!(target instanceof HTMLSelectElement)) return;
     if (target.hasAttribute("data-theme-select")) {
       setTheme(parseTheme(target.value));
@@ -283,6 +325,17 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
       setUnits(parseUnits(target.value));
     }
   });
+
+  // A box's size follows the window, and its content's the units and the font: check again whenever either resizes.
+  syncScrollBoxes(doc);
+  const Resize = view?.ResizeObserver;
+  if (Resize) {
+    const observer = new Resize(() => syncScrollBoxes(doc));
+    for (const box of doc.querySelectorAll(SCROLL_BOXES)) {
+      observer.observe(box);
+      if (box.firstElementChild) observer.observe(box.firstElementChild);
+    }
+  }
 
   view?.addEventListener("pageshow", (event) => {
     if ((event as PageTransitionEvent).persisted) syncFromStorage();
@@ -350,8 +403,8 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   const onInteract = (event: Event): void => {
     if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
-    // The table's scroll area is focusable and comes before the header buttons in tab order: focusing it starts the
-    // load, so the next Tab reaches them.
+    // The sort buttons ship in the static HTML and are revealed by controls.ts; focusing or clicking a header button
+    // or `.table-scroll` (while it scrolls) starts the listing island load.
     if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
     if (event.type === "click") {
       const chip = target.closest("[data-filter-class]");

@@ -36,8 +36,9 @@ import { bagPath } from "./routes.ts";
  */
 
 /**
- * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS, with a name that stands alone. `cite`
- * marks its text as a quoted citation title (`data-cite`), which the copy-voice check leaves alone.
+ * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
+ * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
+ * citation title (`data-cite`), which the copy-voice check leaves alone.
  */
 export function ExtLink(props: {
   href: string;
@@ -202,7 +203,8 @@ function RuleBody(props: { strutPx: number | undefined; children: JSX.Element })
 }
 
 /**
- * One dimension's rule on the drawing (`dh` the height beside the front view, `dw` a width or depth below a view).
+ * One dimension's rule on the drawing (`dh` the height beside the front view, `dw` a width or depth below a view),
+ * hidden from screen readers: read between the images it is a loose number, and the spec grid's H × W × D says it.
  * When every build has a size, one rule whose label follows the build switch (`DimLabel`); when only some do, a rule
  * per build that has one, marked with its pane (`data-bp`), so a chosen build without a size shows no rule at all.
  * `strutPx` gives the rule a fixed length (`RuleBody`).
@@ -223,7 +225,7 @@ function DimRule(props: {
           {(build, i) => (
             <Show when={build.dimensionsMm}>
               {(dims) => (
-                <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())}>
+                <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())} aria-hidden="true">
                   <RuleBody strutPx={props.strutPx}>
                     <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
                     {props.suffix}
@@ -235,7 +237,7 @@ function DimRule(props: {
         </For>
       }
     >
-      <span class={`dim ${props.kind}`}>
+      <span class={`dim ${props.kind}`} aria-hidden="true">
         <RuleBody strutPx={props.strutPx}>
           <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} />
           {props.suffix}
@@ -272,7 +274,9 @@ function DrawingPanel(props: {
                   />
                 </div>
                 <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" />
-                <span class="vlab">Front</span>
+                <span class="vlab" aria-hidden="true">
+                  Front
+                </span>
               </div>
               <div class="vw">
                 <View
@@ -281,7 +285,9 @@ function DrawingPanel(props: {
                   alt={`Line-art sketch of the ${props.model.name}, side view`}
                 />
                 <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
-                <span class="vlab">Side</span>
+                <span class="vlab" aria-hidden="true">
+                  Side
+                </span>
               </div>
             </div>
             <Show when={drawing().back && drawing().iso}>
@@ -292,7 +298,9 @@ function DrawingPanel(props: {
                     heightPx={heightPx}
                     alt={`Line-art sketch of the ${props.model.name}, back view`}
                   />
-                  <span class="vlab">Back</span>
+                  <span class="vlab" aria-hidden="true">
+                    Back
+                  </span>
                 </div>
                 <div class="vw">
                   <View
@@ -300,7 +308,9 @@ function DrawingPanel(props: {
                     heightPx={heightPx}
                     alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
                   />
-                  <span class="vlab">¾</span>
+                  <span class="vlab" aria-hidden="true">
+                    ¾
+                  </span>
                 </div>
               </div>
             </Show>
@@ -312,7 +322,7 @@ function DrawingPanel(props: {
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch · not to scale") : "Drawing to follow"}</span>
         <Show when={props.drawing?.back && props.drawing.iso}>
           <label class="pill vsw">
-            <input type="checkbox" /> Back &amp; ¾ views
+            <input type="checkbox" /> Back &amp; ¾ views<span class="sr-only"> of the {props.model.name}</span>
           </label>
         </Show>
       </figcaption>
@@ -556,10 +566,11 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
     <li class="card" id={`bag-${model.slug}`} {...cardAttributes(model)}>
       <div class="card-head">
         <div>
-          <span class="brand">
-            {model.brand} · {CLASS_NAMES[model.buildClass]}
-          </span>
+          {/* The maker and class open the heading, above the name, so heading navigation hears them in visual order. */}
           <h3>
+            <span class="brand">
+              {model.brand} · {CLASS_NAMES[model.buildClass]}
+            </span>{" "}
             <a class="card-link" href={bagPath(model.slug)}>
               {multi ? model.name : first.name}
             </a>
@@ -602,6 +613,8 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
             )}
           </For>
         </fieldset>
+        {/* The weight and list price change with the switch: the controls script says them here. */}
+        <span class="sr-only" role="status" data-bsw-status />
       </Show>
       <div class="card-body">
         <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />

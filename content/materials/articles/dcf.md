@@ -48,7 +48,7 @@ From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has 
 
 > **Two traps** Shops still sell by the old weights. Ripstop by the Roll's "2.92 oz Hybrid" is the fabric Dyneema now lists as Hybrid 3.2, at 108 g/m² [^8][^14]. Its "5.0 oz Hybrid" has a 150D polyester face; Dyneema calls that Hybrid 5.1 [^11][^15]. Dyneema's own Hybrid 5.0 is a different fabric with a 70d nylon face [^10]. If a spec matters, check the product code (CT9HK.18/wov.6 and so on), not the weight in the name.
 
-## The numbers {#numbers}
+## Dyneema composite weight, tear, puncture and hydrostatic head {#numbers}
 
 > **How these were tested** Dyneema uses the same methods for every grade, and they aren't the ones the pack-laminate makers use [^8]: tear: a "slit method" (Mil-C-21189 10.2.4), one value, not warp and fill; puncture: ASTM F1342 Probe B; waterproofing: AATCC 127 hydrostatic head, in mm. Dyneema says it runs Taber and Martindale abrasion tests but publishes no results for any grade [^16][^17].
 
