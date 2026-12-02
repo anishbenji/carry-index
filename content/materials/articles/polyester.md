@@ -25,7 +25,7 @@ Polyester in bags is PET, polyethylene terephthalate. It's the same polymer that
 | Sunlight | Resists UV better, still degrades | Weakens with long exposure | [^4][^8] |
 | Static | Builds up a charge | — | [^4] |
 
-Two things follow. Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. Polyester stretches less than nylon. At break, it elongates by 12–18%, compared with 15–28% for nylon [^6]. Low stretch is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9].
+Two things follow. Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. At break, polyester stretches by 12–18%, compared with 15–28% for nylon [^6]. Low stretch is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9].
 
 At the same denier, a polyester yarn is about 9% thinner than a nylon one because the fibre is denser (see [denier](/fabrics#denier)).
 

@@ -2,7 +2,7 @@
 
 Every class in one table, grouped by test method
 
-This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, fabrics are only compared where their tests match, and the rest are listed with the test they used. As of 23 Oct 2026, ALUULA had published abrasion and tear figures for four Graflyte grades, in a May 2024 investor deck, without a test method or unit [^57]. They can't be set against ASTM D3884 or D2261 results. Graflyte V-98 weighs 98 g/m². Durston's Wapta 30 FAQ said on 23 Oct 2026 that the pack had not been tested to a waterproofness standard [^20].
+This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, fabrics are only compared where their tests match, and the rest are listed with the test they used. As of 23 Oct 2026, ALUULA had published abrasion and tear figures for four Graflyte grades, in a May 2024 investor deck, without a test method or unit [^57]. ASTM D3884 measures abrasion and ASTM D2261 measures tear. A direct comparison requires matching test methods and units. Graflyte V-98 weighs 98 g/m². Durston's Wapta 30 FAQ said on 23 Oct 2026 that the pack had not been tested to a waterproofness standard [^20].
 
 ## Weight {#weight}
 
@@ -134,7 +134,7 @@ One representative style per family, each number with its test. Use the family p
 | DCF Hybrid 3.2 | 108 | 187 N (slit, single value) | not published | >20,000 mm (AATCC 127) | [^17] |
 | Dyneema Woven Composite 3.9 | 132 | 1,112 N (slit, single value) | not published | 20,000 mm (AATCC 127) | [^18] |
 | **Fused** | | | | | |
-| ALUULA Graflyte V-98 | 98 (partner figure) | method and unit unstated | method and unit unstated | Wapta 30 pack not tested to a standard | [^20][^57] |
+| ALUULA Graflyte V-98 | 98 (partner figure) | method and unit unstated | method and unit unstated | Wapta 30 pack had no standard waterproofing test (Durston FAQ, 23 Oct 2026) | [^20][^57] |
 
 Newtons converted from pounds where the source printed pounds (1 lbf = 4.448 N). Read across a row, not down a column, unless the method matches.
 
@@ -158,4 +158,4 @@ The lightest by a long way, and waterproof. In exchange: a film face that scuffs
 
 ### Graflyte
 
-Light, glue-free and all polyethylene. As of 23 Oct 2026, published Graflyte strength, tear and abrasion figures gave no test method, and home makers could not buy the fabric by the metre [^55][^56][^57]. [Graflyte](/fabrics/graflyte)
+Light, glue-free and all polyethylene. The Inertia's 18 Jan 2024 report gives ALUULA's strength-to-weight claim without a test method [^55]. ALUULA's May 2024 deck gives no method for its Graflyte tear or abrasion figures [^57]. On 23 Oct 2026, home sewers could not buy Graflyte by the metre [^55][^56]. [Graflyte](/fabrics/graflyte)

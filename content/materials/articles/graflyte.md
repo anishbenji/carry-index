@@ -52,7 +52,7 @@ What's out there instead:
 - Arc'teryx claims unmatched tear strength for the weight and eight times the strength-to-weight of steel *(maker claim)* [^2].
 - Durston also says, to its credit, that the Wapta 30 hasn't been tested to a waterproofness standard and isn't guaranteed waterproof [^8].
 
-Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. As of 23 Oct 2026, no figures from a standard test showed it. Graflyte V-98 weighs 98 g/m². ALUULA's May 2024 tear and abrasion figures give no test method or unit [^25]. On 23 Oct 2026, Durston said the Wapta 30 had not been tested to a waterproofness standard [^8]. See the [fabric comparison](/fabrics/compare).
+Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. On 23 Oct 2026, Durston's Graflyte V-98 comparison with ULTRA 200X gave no test method or data [^8]. Graflyte V-98 weighs 98 g/m². ALUULA's May 2024 tear and abrasion figures give no test method or unit [^25]. On 23 Oct 2026, Durston said the Wapta 30 had not been tested to a waterproofness standard [^8]. See the [fabric comparison](/fabrics/compare).
 
 ## Who uses it {#bags}
 
