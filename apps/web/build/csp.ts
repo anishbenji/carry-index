@@ -45,7 +45,9 @@ const sources = (hashes: readonly string[]): string => (hashes.length === 0 ? "'
 /**
  * The policy: nothing by default; scripts and styles only by hash (plus `'self'` for scripts when `selfScripts` is
  * true); images from the site itself (the favicon); fonts from the site itself only when `selfFonts` is true (the one
- * self-hosted font file, ADR-0050), otherwise none through `default-src`; no `<base>`, no form posts, no framing.
+ * self-hosted font file, ADR-0050), otherwise none through `default-src`; no `<base>`, no form posts, no framing;
+ * and Trusted Types with no policy, so the browser refuses a string at every DOM script sink (`innerHTML`, `eval`, a
+ * script's `src`, and the rest): the site builds its DOM with `textContent` and elements only.
  */
 export function cspPolicy(hashes: Readonly<HashSet>): string {
   const scriptSources = [...(hashes.selfScripts ? ["'self'"] : []), ...hashes.scripts];
@@ -55,9 +57,14 @@ export function cspPolicy(hashes: Readonly<HashSet>): string {
     `style-src ${sources(hashes.styles)}`,
     "img-src 'self'",
     ...(hashes.selfFonts ? ["font-src 'self'"] : []),
+    // Requests to the site's own origin only: the site makes none today, but tools that read it (Lighthouse's
+    // robots.txt check) and the planned first-party metrics beacon (ADR-0035) need it. Owner, 30 Nov 2026.
+    "connect-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",
+    "require-trusted-types-for 'script'",
+    "trusted-types 'none'",
   ].join("; ");
 }
 

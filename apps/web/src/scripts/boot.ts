@@ -24,11 +24,15 @@
  *   `DOMContentLoaded`, writing a label only when its text changes (so the later passes write nothing), storing the
  *   original static metric text in `data-m` so switching back to metric restores it without loss. Conversion constants,
  *   rounding and typography (U+202F between thousands and before a unit, U+00A0 inside "cu in") match `units.ts`.
- * - With a controls path, both append `<script type="module" src=path>` to `<head>`, once, in a task after the next
- *   painted frame, starting from the window's load event or, if that is held back (a stalled image or font), 3 s after
- *   the page is parsed, whichever comes first; so the module is not requested before the first paint (ADR-0051), and
- *   the theme and units are already right without it. A hidden page runs no frames, so there it is appended at once.
- *   It runs whether or not storage works.
+ * - With a controls path, both load that module with `import(path)`, once, in a task after the next painted frame,
+ *   starting from the window's load event or, if that is held back (a stalled image or font), 3 s after the page is
+ *   parsed, whichever comes first; so the module is not requested before the first paint (ADR-0051), and the theme
+ *   and units are already right without it. A hidden page runs no frames, so there it is loaded at once. It runs
+ *   whether or not storage works. `import()` rather than an appended `<script type="module">`: a script element's
+ *   `src` is a Trusted Types sink, which the site's `require-trusted-types-for 'script'; trusted-types 'none'`
+ *   refuses with no policy to get round it, and `import()` is not one; the CSP's `script-src 'self'` still allows the
+ *   module. The `import()` promise's rejection is deliberately left unhandled (no `.catch`): a module that fails to
+ *   load or evaluate then surfaces as a `pageerror` in the end-to-end tests, and visitors keep the controls hidden.
  */
 
 export const BOOT_SCRIPT_MAX_BYTES = 1000;
@@ -60,7 +64,7 @@ function composeBoot(units: boolean, controlsPath?: string): string {
   if (hasPath && !CONTROLS_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);
   }
-  // `g` appends the module, once. `h` waits for the next frame and a task after it, or, on a hidden page (which runs
+  // `g` imports the module, once. `h` waits for the next frame and a task after it, or, on a hidden page (which runs
   // no frames), calls `g` at once. `h` runs on the load event and `LOAD_CAP` ms after each ready state change, so a
   // stalled image or font cannot hold the module back.
   const vars = [
@@ -68,12 +72,7 @@ function composeBoot(units: boolean, controlsPath?: string): string {
     "S=D.documentElement.dataset",
     ...(units || hasPath ? ["A=requestAnimationFrame"] : []),
     ...(hasPath
-      ? [
-          "T=setTimeout",
-          "s",
-          `g=()=>s||(s=D.createElement("script"),s.type="module",s.src="${controlsPath}",D.head.append(s))`,
-          "h=onload=()=>D.hidden?g():A(()=>T(g))",
-        ]
+      ? ["T=setTimeout", "s", `g=()=>s||(s=import("${controlsPath}"))`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
       : []),
     ...(units
       ? [

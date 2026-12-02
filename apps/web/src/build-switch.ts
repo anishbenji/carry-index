@@ -37,11 +37,12 @@ export function buildSwitchCss(max: number = MAX_BUILDS): string {
 }
 
 /**
- * The listing's stylesheet as inlined: the processed `src/listing.css`, the build switch rules and the drawings' base
- * alignment rules (`baseAlignCss` in `build/drawings.ts`), when given.
+ * The listing's stylesheet as inlined: the processed `src/listing.css`, the build switch rules, the drawings' base
+ * alignment rules (`baseAlignCss` in `build/drawings.ts`), when given, and, when the listing has a chart, its line
+ * slots' angles (`chartSlotCss` in `src/chart.ts`).
  */
-export function listingStylesheet(css: string, drawingRules = ""): string {
-  return `${css}\n${buildSwitchCss()}${drawingRules}`;
+export function listingStylesheet(css: string, drawingRules = "", chartCss = ""): string {
+  return `${css}\n${buildSwitchCss()}${drawingRules}${chartCss === "" ? "" : `${chartCss}\n`}`;
 }
 
 /** The bag pages' stylesheet as inlined: the processed `src/bag.css` and the drawings' base alignment rules. */

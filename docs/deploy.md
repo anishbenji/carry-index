@@ -242,6 +242,15 @@ first use with no branch rule.
    definition's `workers_dev`, `preview_urls` or routes change, and then on the commit that is live, right after
    its own deploy. If a merge lands between the two runs, run 4.1 again for the new `main`, then 4.2.
 
+5. **Keep the two security contacts working.** `/.well-known/security.txt` and `SECURITY.md` name two ways to
+   report a problem, and each depends on a setting outside the repository:
+   - GitHub private vulnerability reporting on `anishbenji/carry-index` (repository → Settings → Code security →
+     Private vulnerability reporting): verified enabled on 2026-12-02 (`gh api repos/anishbenji/carry-index/private-vulnerability-reporting`
+     returned `{"enabled": true}`). The first `Contact:` line, `/security/advisories/new`, works only while it is on.
+   - The Cloudflare Email Routing rule that forwards hello@carryjournal.com (ADR-0033) to the owner's inbox: the
+     second `Contact:` line. Check it on the carryjournal.com zone's Email Routing page in the Cloudflare
+     dashboard, and with a test message, after any change to the zone's mail settings.
+
 Scheduled workflows run only from the default branch, and GitHub turns them off in a public repository after 60
 days with no activity; re-enable it on the Actions tab if that happens.
 
