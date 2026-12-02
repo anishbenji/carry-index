@@ -42,9 +42,9 @@ The last row's "not stored yet" dates from 13 Nov 2026: the airline file now sto
 
 - **F-3: chart reference values are round in the unit shown.** A tick or reference line reads as a round number in
   the unit on screen: whole grams per litre in metric, whole litres per pound in imperial, never one system's round
-  value converted into the other (40 g/L is 11.3 L/lb). Applied by the chart branch (site audit row 0.18, with
-  F-4), which draws the imperial view's own lines at the owner's list of 7, 8, 9, 10, 11, 12, 15, 20 and 30 L/lb.
-  Until it lands, the chart's imperial view labels the gram lines in litres per pound (7.6 to 30.2 L/lb).
+  value converted into the other (40 g/L is 11.3 L/lb). Applied by the chart pull request (site audit row 0.18,
+  with F-4; release 2026.12.02.9), which draws the imperial view's own lines at the owner's list of 7, 8, 9, 10, 11,
+  12, 15, 20 and 30 L/lb (`IMPERIAL_RATES` in `apps/web/src/chart.ts`).
 - **F-5: volume is never converted,** as rule 5 already says. The bag community gives pack volume in litres whichever
   system it uses, so volume reads in litres in both unit systems, wherever it appears: hero sentences, cards, tables,
   bag pages, sort labels and the chart. A laptop size is a nominal screen size in inches in both, and a price is
@@ -122,7 +122,7 @@ and CSS shows one.
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
 | Laptop size | inches as the maker gives it: `16″`, `15.5″` | the same | **No** (rule 5) |
 | Price | the maker's currency: `$249` | the same | **No** (rule 5) |
-| Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every half pound, the gram lines labelled in litres per pound to 1 decimal (7.6 to 30.2); lines at whole litres per pound are applied by the chart branch (0.18, F-3) | Weight axis and line labels |
+| Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every half pound, lines at whole litres per pound (7 to 30, F-3) | Weight axis and line labels |
 | Title block | `litres · grams` | `litres · pounds` | Weight only |
 
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
@@ -174,10 +174,11 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
   first mention, so a production deploy stops before upload on any such page.
 - Rule 7: `apps/web/test/scripts-prefs.test.ts`, `apps/web/test/scripts-boot.test.ts` and
   `apps/web/test/scripts-dom.test.tsx`.
-- F-3: applied by the chart branch (0.18), with its tests.
+- F-3: `packages/checks/src/chart-labels.ts` (run over every built page by `apps/web/test/static-site.test.ts`) and
+  `e2e/chart.spec.ts`.
 - The export: `packages/pipeline/test/public.test.ts` ("imperial figures") and `packages/schema/test/public.test.ts`.
 - End to end, on the built site: `e2e/drawings-units.spec.ts` (rules 1 and 5 on the listing and a bag page),
-  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone) and `e2e/chart.spec.ts` (all 20
-  ray labels, the metric and the imperial copy of each of the 10 rays, both in the page, at 4.5:1 contrast in the
-  light and dark themes; it does not switch the units). The suite runs in the Europe/London time zone (`playwright.config.ts`), so its default is metric wherever
-  it runs.
+  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone) and `e2e/chart.spec.ts` (all 19
+  line labels, metric's ten and imperial's nine, both in the page, at 4.5:1 contrast in the light and dark themes,
+  and a units switch turning each line to its round rate in the other unit). The suite runs in the Europe/London
+  time zone (`playwright.config.ts`), so its default is metric wherever it runs.
