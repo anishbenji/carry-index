@@ -1,0 +1,112 @@
+# Writing standard
+
+The standard for reader copy on Carry Journal: every page, fabric note, glossary entry, card line and data field
+that renders. The rules come from the owner's ruling of 30 Nov 2026 (F-6) and three copy reviews of the built site.
+Copy that breaks them reads as AI-written, whatever wrote it.
+
+## Voice
+
+The owner's journal: plain, warm, short, specific and confident. British spelling (fibre, colour, organisation).
+First person is fine for the owner's own voice ("my view", "my reading", "my calculation"). Quoted text, review
+titles and video titles stay as published.
+
+Prefer the number to the adjective. Where the site has a figure, give it instead of "very light", "far stronger",
+"well above" or "a big gap".
+
+## State what is (F-1)
+
+Reader copy says what was selected and what is true. It never narrates the research or the selection:
+
+- no "I couldn't find", "I found no", "when I checked", "my search", "that I could reach";
+- no exclusion lists or reasons ("left out", "isn't in the table because"), no selection checklists;
+- no promises of future work ("it goes in", "will be added");
+- no counts of how many sources agree.
+
+Write the fact about the source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026"),
+or cut the sentence. Reasons and gaps belong in data notes, plans and handoffs. `AGENTS.md` (Reader copy) holds
+the full rule.
+
+## Tells to avoid
+
+### Phrases
+
+The `copy-check` CI step fails a built page that contains any of these in site-written text (quotations,
+"Maker says" lines, review and video titles and reference lists are exempt):
+
+- Chatbot idioms: does the heavy lifting, does the real work, tells a similar story, the whole story, the full
+  picture, here's the thing, the catch, that's a big if, that's a good reminder, a reminder that, bears that out,
+  it's worth noting / knowing / mentioning / remembering / reading.
+- Intensifiers: notably, crucially, essentially, genuinely, truly.
+- Chatbot vocabulary: seamless, robust, elevate, unlock, delve, tapestry, myriad, landscape, boasts, testament to,
+  speaks to, a nod to, in a class of its own, stacks up against, sweet spot, punches above, best of both worlds,
+  strikes a balance, stands out.
+- Throat-clearing and signposting: in short, ultimately, at the end of the day, when it comes to, whether you're,
+  isn't just, not just … but, let's look, in this section, This page covers / sorts out / explains / looks at,
+  deep dive, harder than it looks, most of what you need to know, one thing makes, The short version:, Two things
+  follow, the whole reason, similar, not the same, so it belongs here.
+- Stock review phrases: a big plus, a strong point, just the right amount, an excellent pick, a "Good to know"
+  heading.
+- Errors: a question answered at once ("? Yes,"), doubled words ("not not"), "-ish", "Ultra200X" for an ULTRA style
+  name, "maker's inches per", "Against its other builds", an em dash in prose.
+
+### Patterns
+
+These need a reader's judgement, because each has legitimate uses on a precision site. Check every one in review:
+
+- **Tidy closing lines.** A paragraph that ends "That's …", "It's the …" or a short quip. Most are summary closers;
+  cut them or fold the point into the sentence before. ("That's a home test, not a lab one" earns its place.)
+- **"X, not Y" contrasts** and "isn't X. It's Y" pairs. Keep the ones that correct a real misconception ("Denier
+  is weight per length, not thickness"); at most one per section.
+- **Colon reveals.** A short setup clause, then a colon, then the payoff ("What's missing is data:", "The
+  differences:"). Fine before a list; a tell before a punchline.
+- **Teaser openers.** "One thing does line up." "ULTRA is closely tied to one person." Start with the fact.
+- **Questions.** Question headings answered in one word, and question marks in body prose.
+- **Self-justifying frames.** "so it belongs here", "so its comparison is useful", "so it's worth knowing well".
+- **Repeated lead-ins** in parallel blocks ("In exchange:" five times). Fine in navigation, not in prose.
+- **Reflexive triplets** ("tough, easy to sew and reasonably priced"). Keep a triplet only when each item is sourced.
+- **Editorial asides about makers** ("to its credit", "clearly think so", "an honest line").
+- **Straw quotes.** Quotation marks around a phrase no cited source says.
+- **Cross-references** ("Again,", "the same point", "either") must point to something on the same page.
+- **Process-flavoured headings** ("Claims, checked", "What the sources say") and vague ones ("What it shows").
+- **Cross-page facts** must agree: one fact, one wording, made once and linked from elsewhere.
+
+## House style
+
+Decided by the owner on 30 Nov 2026.
+
+| ID | Topic | Rule |
+| --- | --- | --- |
+| S-1 | Denier | Follow the maker in a product or style name (DP "210D", Challenge and Dyneema "200d"). In our own prose write "210-denier" on first use, then "210D". Keep one form within a page. |
+| S-2 | Brand casing | As the maker writes it, one form per page: CORDURA, ULTRA, X-Pac, ECOPAK. |
+| S-3 | Dates | "23 Oct 2026" everywhere. |
+| S-4 | Zip or zipper | "zip". |
+| S-5 | Quote marks and apostrophes | Curly everywhere, set by the build, not by hand. |
+| S-6 | Numbers | Numerals for counts and measurements ("12 packs"). |
+| S-7 | Makers in prose | Full name on first use per page, then the short form the maker itself uses: "Dimension-Polyant (DP)", then "DP". |
+| S-8 | Volume or Capacity | "Volume", meaning the maker's stated litres. No separate capacity concept until the owner decides (D-11). |
+| S-9 | ALUULA fabric names | The family names readers and makers use: Graflyte, Durlyte, Aeris. Partner codes (Durston's "V-98") stay where a partner uses them. The Graflyte note's Names section maps them to ALUULA's numbered grades. |
+
+In prose, ULTRA style names are written ULTRA 100X, ULTRA 200X, ULTRA 200TX, ULTRA 400X; Challenge's run-together
+spelling ("Ultra200X") appears only in its own spec table, labelled as Challenge's. One name per thing across the
+site: Volume, the For/Against pair, the hub's four fabric classes (Woven and coated, Laminated, Unwoven composite,
+Fused, single polymer), and "family" only for a maker's range (X-Pac, ECOPAK, ULTRA).
+
+## Claim tags
+
+A claim that isn't a test result carries one of the six tags the fabric hub defines (`/fabrics#labels`), after the
+claim and before its footnote, such as `*(maker claim)* [^8]`. No other tag is allowed.
+
+| Tag | Use it for |
+| --- | --- |
+| *(maker claim)* | The maker says so, with no test or no method. Includes a maker's forum posts and a partner brand's claims. |
+| *(retailer)* | A shop's description or advice. |
+| *(reviewer)* | A published review or test by someone independent. |
+| *(owner report)* | Forum posts and buyer reviews: real experience, but one person's. |
+| *(my calculation)* | Arithmetic from published figures. |
+| *(my view)* | The owner's opinion. |
+
+## Review
+
+Any change to reader text is read against this file in the cross-model review, next to the F-1 question: "Does any
+sentence read as AI-written, or fall short of the house style?" A new tell found in review goes into `copy-check` in
+the same pull request.
