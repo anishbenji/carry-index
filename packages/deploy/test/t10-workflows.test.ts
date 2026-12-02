@@ -269,10 +269,11 @@ describe("T10 the workflow files exist and parse", () => {
 });
 
 describe("T10 the build job never sees a credential", () => {
-  test("deploy-public.yml has exactly the jobs build and deploy, and deploy needs build", () => {
+  test("deploy-public.yml has exactly the jobs build, deploy, lighthouse and triggers, and deploy needs build", () => {
     const { jobs } = file("deploy-public.yml").workflow;
-    // The one-time triggers job (after 92e548c) is the third; it is checked in its own describe below.
-    expect(Object.keys(jobs).sort(byName)).toEqual(["build", "deploy", "triggers"]);
+    // The one-time triggers job (after 92e548c) and the live Lighthouse job (P-4) are checked in their own describes
+    // below.
+    expect(Object.keys(jobs).sort(byName)).toEqual(["build", "deploy", "lighthouse", "triggers"]);
     expect([job("deploy-public.yml", "deploy").needs].flat()).toEqual(["build"]);
   });
 
@@ -1085,7 +1086,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     );
   const TEMP = /runner\.temp|RUNNER_TEMP|\bTMPDIR\b|\/tmp\b|cj-gate-diagnostics|diagnostics\.txt/;
 
-  test("the gate runs in ci.yml's checks and in every deploy-public job", () => {
+  test("the gate runs in ci.yml's checks and in every deploy-public job that builds or deploys", () => {
     expect(gateJobs().map((g) => `${g.file} ${g.job}`)).toEqual(
       expect.arrayContaining([
         "ci.yml checks",
@@ -2138,29 +2139,50 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(step.uses).toBeUndefined();
     expect(step.env).toBeUndefined();
     expect(step.shell).toBeUndefined();
+    // Nine runs take a few minutes; a hung Chromium stops here instead of at the job's limit.
+    expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
   });
 
-  test("the deploy job runs it once on the live origin, right after the live size check, with Chrome's path only", () => {
-    const steps = job("deploy-public.yml", "deploy").steps ?? [];
-    const found = steps.filter(runsLighthouse);
-    expect(found).toHaveLength(1);
-    const step = found[0] as Step & { "timeout-minutes"?: number };
-    expect(step.run?.trim()).toBe(LIVE);
-    const live = steps.findIndex((s) => (s.run ?? "").includes("live-size.ts"));
-    expect(live).toBe(gateStepIndex() + 1);
-    expect(steps.indexOf(step)).toBe(live + 1);
-    // No `if`: it runs only when the gate step and the live size check succeeded.
+  test("the lighthouse job runs it once on the live origin, after a successful deploy, with Chrome's path only", () => {
+    const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
+    // Only after the deploy job succeeded (the gate confirmed the build live, then the live size check passed): no
+    // `if`, so GitHub skips it when deploy failed or was skipped (an apply_triggers run, a branch other than main).
+    expect([lighthouse.needs].flat()).toEqual(["deploy"]);
+    expect(lighthouse.if).toBeUndefined();
+    expect(lighthouse.environment).toBeUndefined();
+    expect(lighthouse.permissions).toStrictEqual(READ_ONLY);
+    expect(lighthouse.env).toBeUndefined();
+    expect(paths(lighthouse, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
+    const steps = lighthouse.steps ?? [];
+    // Set up, install, measure: nothing downloaded, nothing built, no gate command.
+    expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
+      "actions/checkout",
+      "actions/setup-node",
+      "oven-sh/setup-bun",
+      "bun install --frozen-lockfile --ignore-scripts",
+      LIVE,
+    ]);
+    expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
+    const step = steps[steps.length - 1] as Step & { "timeout-minutes"?: number };
     expect(step.if).toBeUndefined();
-    expect(step.uses).toBeUndefined();
     expect(step.shell).toBeUndefined();
     expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
     expect(step["timeout-minutes"]).toBe(10);
   });
 
+  test("the deploy job no longer runs it, and still ends with the live size check", () => {
+    const steps = job("deploy-public.yml", "deploy").steps ?? [];
+    expect(steps.filter(runsLighthouse)).toEqual([]);
+    expect(gateStepIndex() + 1).toBe(steps.length - 1);
+    expect(steps[steps.length - 1]?.run?.trim()).toBe(
+      "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site",
+    );
+  });
+
   test("no other job runs it", () => {
     for (const f of FILES) {
       for (const name of Object.keys(f.workflow.jobs)) {
-        if ((f.name === "ci.yml" && name === "checks") || (f.name === "deploy-public.yml" && name === "deploy"))
+        if ((f.name === "ci.yml" && name === "checks") || (f.name === "deploy-public.yml" && name === "lighthouse"))
           continue;
         const found = (f.workflow.jobs[name]?.steps ?? []).filter(runsLighthouse);
         expect(found, `${f.name} ${name}`).toEqual([]);
@@ -2168,20 +2190,51 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     }
   });
 
-  test("the deploy job's 90 minutes cover the gate's worst success path, the setup and both checks after it", () => {
-    const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
-    // The two checks run only after the gate step succeeded, and every rollback path returns 1 (cli.ts), so the
-    // gate's worst case here is its success path: the rollback path in the timeout test above up to and including
-    // the convergence after the promote (same figures: 60 s reads, 600 s Wrangler runs, 366 s, 186 s and 626 s).
-    const read = 60;
-    const wrangler = 600;
-    const gateSuccessSeconds = wrangler + read + 186 + wrangler + 366 + read + wrangler + 626;
+  test("the lighthouse job's 15 minutes cover its setup and the step's own 10", () => {
+    const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
+    // Checkout, Node, Bun and the frozen install: the same five minutes of setup the deploy job allows for. The
+    // deploy job's 90 minutes still cover the gate, its setup and the live size check (the timeout test above).
     const setupSeconds = 300;
-    const liveCheckSeconds = 4 * 60;
     const lighthouseSeconds = 10 * 60;
-    expect(gateSuccessSeconds).toBe(3098);
-    expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
-      gateSuccessSeconds + setupSeconds + liveCheckSeconds + lighthouseSeconds,
-    );
+    expect(lighthouse["timeout-minutes"]).toBe(15);
+    expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(setupSeconds + lighthouseSeconds);
+  });
+});
+
+describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems from the root (audit S-13)", () => {
+  // GitHub rejects the whole file on one unknown key or a wrong value, and then opens no update at all; nothing in
+  // CI would show it. So the shape is held here, with only keys from GitHub's version 2 options reference.
+  const DEPENDABOT = join(REPO_ROOT, ".github", "dependabot.yml");
+  const UPDATE_KEYS = new Set([
+    "package-ecosystem",
+    "directory",
+    "schedule",
+    "open-pull-requests-limit",
+    "cooldown",
+    "groups",
+  ]);
+  const config = (): { version?: unknown; updates?: Record<string, unknown>[] } =>
+    parse(readFileSync(DEPENDABOT, "utf8")) as { version?: unknown; updates?: Record<string, unknown>[] };
+
+  test("it parses, is version 2, and has exactly the github-actions and bun updates", () => {
+    const parsed = config();
+    expect(Object.keys(parsed).sort(byName)).toEqual(["updates", "version"]);
+    expect(parsed.version).toBe(2);
+    expect((parsed.updates ?? []).map((update) => update["package-ecosystem"])).toEqual(["github-actions", "bun"]);
+  });
+
+  test("each update reads the repository root, weekly, with a small pull-request limit and only known keys", () => {
+    for (const update of config().updates ?? []) {
+      const where = String(update["package-ecosystem"]);
+      for (const key of Object.keys(update)) expect(UPDATE_KEYS.has(key), `${where} ${key}`).toBe(true);
+      // `directories` may not sit beside `directory`, and the Bun workspace is read from its root lockfile.
+      expect(update.directory, where).toBe("/");
+      expect(update.schedule, where).toStrictEqual({ interval: "weekly", day: "monday" });
+      const limit = update["open-pull-requests-limit"];
+      expect(Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 5, where).toBe(true);
+      // default-days only: GitHub's semver-*-days do not apply to github-actions.
+      expect(update.cooldown, where).toStrictEqual({ "default-days": 7 });
+      expect(update.groups, where).toEqual({ [where === "bun" ? "packages" : "actions"]: { patterns: ["*"] } });
+    }
   });
 });

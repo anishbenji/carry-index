@@ -55,6 +55,7 @@ jobs:
       - name: End-to-end tests
         run: bun run test:e2e
       - name: Lighthouse on the sealed build served locally (mobile, median of 3 runs)
+        timeout-minutes: 10
         run: bun run lighthouse
 
   # Its own job and check, deliberately not one of the three required checks (independent review r2, C2-3): an advisory

@@ -1,7 +1,9 @@
 # Weekly version updates for the workflows' actions and the Bun workspace (audit finding S-13). Each ecosystem's
-# updates arrive as one grouped pull request, at most two open at a time. Every one still needs the owner's OK
-# before it merges (AGENTS.md: no new or changed dependency without it; exact pins), and .github/** never
-# auto-merges. docs/deploy.md, "Dependency updates", says how to review one.
+# updates arrive as one grouped pull request, at most two open at a time, and only for a release at least 7 days old
+# (cooldown; security updates are not held back). Every one still needs the owner's OK before it merges (AGENTS.md:
+# no new or changed dependency without it; exact pins), and .github/** never auto-merges. docs/deploy.md,
+# "Dependency updates", says how to review one and lists the pins Dependabot does not update.
+# packages/deploy/test/t10-workflows.test.ts holds this file's shape.
 version: 2
 updates:
   # Actions are pinned by full commit SHA with the version in a comment; Dependabot updates both together.
@@ -11,17 +13,22 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 2
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
 
-  # The root package.json and bun.lock, and each workspace's package.json; the group makes one pull request of them.
+  # The Bun workspace from its root: the root package.json and bun.lock, which list every workspace (apps/*,
+  # packages/*, workers/*), so one grouped pull request updates them together.
   - package-ecosystem: bun
-    directories: ["/", "/apps/*", "/packages/*", "/workers/*"]
+    directory: /
     schedule:
       interval: weekly
       day: monday
     open-pull-requests-limit: 2
+    cooldown:
+      default-days: 7
     groups:
       packages:
         patterns: ["*"]

@@ -1,0 +1,47 @@
+# Amendment to ADR-0017: how the Lighthouse gate reads three of its budgets
+
+- **Status:** Proposed, pending owner acceptance (2026-12-02, with work item #52)
+- **Amends:** [ADR-0017](../0017-budgets.md), the rows the Lighthouse gate asserts (LCP minus TTFB, requests before
+  LCP), as amended by [ADR-0050](../0050-brand-font.md) (and its amendment of 1 Dec 2026) and read by
+  [ADR-0051](../0051-controls-after-paint.md) (D-4, 30 Nov 2026); and the architecture doc's "Quality gates" row
+  ("On the median run"). No number changes.
+- **Source:** work item #52, branch `chore/52-lighthouse-dependabot` (`bun run lighthouse`,
+  `packages/checks/src/lighthouse.ts`)
+
+## Context
+
+`bun run lighthouse` runs Lighthouse CI (Lighthouse 13, mobile profile) three times on the listing, one bag page and
+one fabric note, in CI on the sealed build and on carryjournal.com after each deploy. Three of the budgets it asserts
+cannot be read off a Lighthouse result as the records word them, so the gate reads them in a way of its own. These
+readings are the gate's, made while building it; the owner has not ruled on them. Until the owner accepts or changes
+them, the gate runs with them as written here.
+
+## Proposal
+
+1. **Requests before LCP are the requests the largest paint needs.** ADR-0051 says "nothing else may start before
+   LCP" and measured "those whose resource timing starts before the paint". Lighthouse has no audit for either, and
+   in its simulated profile it loads the page without throttling, so the requests that start before the observed
+   LCP depend on the machine. The gate counts instead: the document, every render-blocking request
+   (`render-blocking-insight`), every font requested before the observed LCP, and, when the LCP element is an image,
+   that image (named by `lcp-breakdown-insight`). The limits stay 2 or fewer on text-led pages and 3 or fewer on
+   image-led pages, with no other kind of request; on an image-led page every run must show an image as the largest
+   paint, requested before it. Requests that merely start before LCP (the favicon, the deferred controls module,
+   another image above the fold) are printed for each run with no budget. That the controls module starts after the
+   first and the largest paint stays asserted by `e2e/site.spec.ts` on the throttled profile, as ADR-0051 sets out.
+2. **LCP minus TTFB is the observed, unthrottled breakdown.** ADR-0017 does not say under which throttling the
+   difference is measured. The gate takes the sum of `lcp-breakdown-insight`'s subparts after "time to first byte"
+   (resource load delay, load time, render delay), as measured in that unthrottled page load. Lighthouse's simulated
+   TTFB is an estimate from the profile's 150 ms round trip, not a measurement, so the simulated LCP and TTFB are
+   printed only. The figure depends on the machine that runs the check: CI's runners and the owner's laptop can
+   differ.
+3. **Each metric is judged on its own median over the three runs.** The architecture doc says "on the median run",
+   which in Lighthouse CI is the one run picked as representative. The gate takes each score and metric's own
+   median, so the values judged on one page can come from different runs. One slow run of three no longer decides a
+   metric, and no run is chosen by its Performance score.
+
+## Consequences
+
+- If accepted: ADR-0017's Lighthouse rows are read as above; `docs/deploy.md`, "Lighthouse", describes them.
+- If the owner rules otherwise on any point, the gate changes to match in its own pull request; no budget number moves
+  either way.
+- The readings are labelled as the gate's in `packages/checks/src/lighthouse.ts` and `docs/deploy.md` until then.

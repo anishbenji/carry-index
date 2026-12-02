@@ -42,7 +42,7 @@ heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any o
 ### `.github/workflows/deploy-public.yml`: build, then deploy
 
 Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays current, decision #17), and by hand
-(**Actions → deploy-public → Run workflow**, on `main`). Three jobs:
+(**Actions → deploy-public → Run workflow**, on `main`). Four jobs:
 
 1. **`build`** has no environment and no credentials. It installs with `--ignore-scripts` and runs
    `bun run build`. The build's Vite config writes a build-graph report beside the output folder
@@ -127,19 +127,24 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    run. To run it from a machine, with read-only GETs, build the commit that is live, then run
    `node packages/checks/src/cli/live-size.ts` (the folder defaults to `apps/web/dist/client`).
 
-   **Lighthouse on the live site.** Only when the live size check passes, the job's last step runs
-   `bun run lighthouse --base-url https://carryjournal.com` with no credential, in the runner image's Google Chrome
-   (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed in this job): the same budgets as the pull-request
-   check, on the live listing, bag page and `/fabrics/ultra` (P-4). A failure prints a line naming the page and the
-   metric with its three runs, and fails the run; the deploy has already happened and stands, so fix the page in a
-   pull request. The step stops after 10 minutes.
+   The live size check is the job's last step; Lighthouse on the live site runs in its own job, `lighthouse`, below.
 
    The reads that guard a write (step 1, step 4, and the two reads before a rollback) are single reads: if one
    fails, the gate changes nothing and stops, printing `live-api-error` with the reply's HTTP status when there
    was one. The confirmations (the preview-URL check, step 3, step 6, the rollback target and the check after a
    rollback) retry an API error up to 3 reads in all, waiting 2 and 4 seconds (step 6 and the check after a
    rollback also wait for convergence, as above), and an API error never triggers a change.
-3. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
+3. **`lighthouse`** (Lighthouse on the live site) needs `deploy`, so it runs only when the whole deploy job
+   succeeded: the gate confirmed the build live and the live size check passed. It has no environment and no
+   credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
+   commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
+   `--frozen-lockfile --ignore-scripts`, and runs `bun run lighthouse --base-url https://carryjournal.com` in the
+   runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
+   as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). A failure prints a line
+   naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
+   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15. It is skipped
+   when `deploy` fails or is skipped (an apply_triggers run, a branch other than `main`).
+4. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
    on that run it replaces `deploy` (which is skipped). It is needed once, **after** the first deploy, on the same
    commit: `wrangler versions deploy` applies none of the config's triggers, so the first deploy leaves workers.dev
    as it was (off, per setup step 1), and this job turns it on. After the same tip-of-`main` check as `deploy`, it
@@ -185,7 +190,7 @@ keeps the repository token in the working copy. To update an action, change the 
 runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile: a phone screen, simulated slow 4G
 (150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures three pages three times each, the listing
 (`/uhmwpe-backpacks`, text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note
-(`/fabrics/ultra`, text-led), and judges each measure on the median of its three runs:
+(`/fabrics/ultra`, text-led), and judges each measure on its own median over the three runs (gate reading 3, below):
 
 | Measure | Budget | Source |
 |---|---|---|
@@ -193,8 +198,8 @@ runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile:
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
 | Total blocking time | 0 ms on content pages, under 50 ms on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing" |
-| LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages" |
-| Requests LCP needs | 2 on text-led pages (the page, the font), 3 on image-led pages (the page, the font, the LCP image), and no other kind | ADR-0050 as the owner read it (D-4, 30 Nov 2026) |
+| LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below) |
+| Requests before LCP | 2 or fewer on text-led pages (the page, the font), 3 or fewer on image-led pages (the page, the font, the LCP image), and no other kind; on an image-led page every run's largest paint must be an image requested before it | ADR-0050 (amended 1 Dec 2026); ADR-0051 (D-4, 30 Nov 2026); counted as the requests the largest paint needs (gate reading 1, below) |
 
 The documents set LCP itself only as a field figure (ADR-0017: "field LCP (p75) under 1.0 s"), and the spike found
 Lighthouse's simulated LCP "not comparable" with it, so the check asserts LCP minus TTFB. It reads that from
@@ -204,23 +209,48 @@ page without throttling and applies slow 4G and 4x CPU in its model afterwards, 
 one and depends on the machine. Lighthouse's simulated TTFB is an estimate built from the throttling's 150 ms round
 trip, not a measurement, so the simulated LCP and TTFB are printed for reference only.
 
+Three of these readings are the gate's own, not owner rulings, and are proposed to the owner in
+[the Lighthouse readings amendment](adr/amendments/0017-lighthouse-readings.md) (Proposed, pending owner
+acceptance): (1) requests before LCP are counted as the requests the largest paint needs, (2) LCP minus TTFB is the
+unthrottled observed breakdown, and (3) each metric is judged on its own median over the three runs, where the
+architecture doc says "on the median run". The gate runs with them as written until the owner rules.
+
 Lighthouse has no audit for the requests a largest paint needs, so the check builds the list from three it has:
 the document, every render-blocking request (`render-blocking-insight`), every font requested before the observed
 LCP, and, when the LCP element is an image, that image (named by the breakdown's element). Requests that merely
 start before LCP (the favicon, the deferred controls script, other images) are not needed by it; the check prints
-them for each run without a budget.
+them for each run without a budget. A result the check cannot read fails it rather than passing: an audit it reads
+that reported an error or has no details, a request table with no `Document` row for the page measured, or a
+missing field.
 
-With no argument the check serves the build sealed by the deploy gate on 127.0.0.1 (`e2e/serve.ts`, so run
-`bun run build` first) with Playwright's Chromium, as the `script contract` job does after the end-to-end tests.
-With `--base-url https://<host>` it measures that live origin. Reports go to a temp folder that is removed when
+With no argument the check serves the build sealed by the deploy gate on 127.0.0.1:8828 (`e2e/serve.ts`, so run
+`bun run build` first) with Playwright's Chromium, as the `script contract` job does after the end-to-end tests
+(that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
+exits. With `--base-url https://<host>` it measures that live origin; any other argument exits with 2 before
+anything starts. `CHROME_PATH`, when set and not blank, names the browser. Reports go to a temp folder that is removed when
 every check passes; when one fails, its path is printed. Run it under the heavy-job lock on this machine.
 
 ## Dependency updates
 
 `.github/dependabot.yml` asks Dependabot for version updates every Monday, for the workflows' actions
-(`github-actions`) and for the Bun workspace (`bun`: the root `package.json`, each workspace's and `bun.lock`).
-Each ecosystem's updates come as one grouped pull request, with at most two open per ecosystem. Security updates
-are separate and follow the repository's Dependabot security setting.
+(`github-actions`) and for the Bun workspace (`bun`, read from the repository root: the root `package.json` and
+`bun.lock`, which list every workspace under `apps/`, `packages/` and `workers/`). Each ecosystem's updates come as one
+grouped pull request, with at most two open per ecosystem, and only for a release at least 7 days old (`cooldown`).
+Security updates are separate, are not held back, and follow the repository's Dependabot security setting. T10
+(`packages/deploy/test/t10-workflows.test.ts`) holds the file's shape: version 2, the two ecosystems, the root
+directory and the pull-request limit.
+
+Dependabot does not update these pins; change them by hand, in their own pull request, with the tests that hold them:
+
+| Pin | Where | Held by |
+|---|---|---|
+| Bun (`bun-version: 1.4.2`) | every `oven-sh/setup-bun` step in `ci.yml` and `deploy-public.yml` | T10, "every setup-bun step pins the same Bun" (`BUN`) |
+| uv (`version: 0.13.6`) | `ci.yml`, `data` job, `astral-sh/setup-uv` | |
+| `pyyaml==6.0.4`, `jsonschema==4.26.0` | `ci.yml`, `data` job, both `uv run --with` lines | T10, "every uv --with names an exact version", and the validator step's exact command line |
+| `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |
+| `overrides.ws` | root `package.json` | `bun.lock` (`bun install --frozen-lockfile`) |
+| Node | `.node-version` (every `actions/setup-node` step reads it) | T10, "Node comes from .node-version wherever it is set up" |
+| Playwright for the airline checker | `tools/airline-checker/package.json`, outside the workspace; it runs daily from the main checkout (ADR-0032), so update it there by hand | |
 
 Every Dependabot pull request still needs the owner's OK before it merges: AGENTS.md allows no new dependency
 without it and keeps every version an exact pin, and `.github/**` never auto-merges. Before approving one, check

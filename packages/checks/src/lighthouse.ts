@@ -2,14 +2,21 @@
  * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each metric's median
  * value over three runs, and how a Lighthouse result (LHR) is read. The runner is `cli/lighthouse.ts`.
  *
- * Budgets, as ADR-0017 (amended by ADR-0050) and the architecture doc's quality-gate row state them:
+ * Budgets, as ADR-0017 (amended by ADR-0050 and read by ADR-0051) and the architecture doc's quality-gate row state
+ * them:
  * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
  * - CLS 0 in the lab on every template.
  * - Total blocking time at 4x CPU: 0 ms on content pages, under 50 ms on the listing.
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
  *   only as a field figure (p75 under 1.0 s), so the lab asserts this difference instead (see `readRun`).
- * - Requests LCP needs: 2 on text-led pages (the page and the font) and 3 on image-led pages (the page, the font
- *   and the LCP image), and no other kind of request (ADR-0050; owner decision D-4, 30 Nov 2026).
+ * - Requests before LCP: 2 or fewer on text-led pages (the page and the font) and 3 or fewer on image-led pages (the
+ *   page, the font and the LCP image), and no other kind of request (ADR-0050, amended 1 Dec 2026; ADR-0051, D-4,
+ *   30 Nov 2026).
+ *
+ * Three readings are this gate's own, not owner rulings: which requests count as "before LCP" (those the largest
+ * paint needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and each metric judged on its own
+ * median over the three runs. They are proposed to the owner in docs/adr/amendments/0017-lighthouse-readings.md
+ * (Proposed, pending owner acceptance).
  */
 
 /** A page the gate measures: its path on the site, and whether its largest paint is text or an image. */
@@ -88,13 +95,19 @@ function score(categories: Json, id: string): number {
 }
 
 function audit(audits: Json, id: string): Json {
-  return object(audits[id], `audits.${id}`);
+  const found = object(audits[id], `audits.${id}`);
+  // Lighthouse keeps an audit that failed to run, with its error and no details; reading that as "nothing found"
+  // would pass a run that measured nothing.
+  if (found.scoreDisplayMode === "error" || found.errorMessage !== undefined) {
+    throw new Error(`lighthouse result: audits.${id} reported an error: ${String(found.errorMessage ?? "no message")}`);
+  }
+  return found;
 }
 
-/** The items of an audit's table (`details.items`); an audit with no details has none. */
+/** The items of an audit's table (`details.items`). An audit with no details is refused, never read as empty. */
 function items(audits: Json, id: string): unknown[] {
   const details = audit(audits, id).details;
-  if (details === undefined) return [];
+  if (details === undefined) throw new Error(`lighthouse result: audits.${id}.details is missing`);
   return array(object(details, `audits.${id}.details`).items, `audits.${id}.details.items`);
 }
 
@@ -147,6 +160,11 @@ export function readRun(lhr: unknown): RunMetrics {
       start: number(request.networkRequestTime, `network-requests item ${i} networkRequestTime`),
     };
   });
+  // The page itself must be among the requests: a table without it was not this page's load.
+  const pageHref = URL.parse(page)?.href ?? page;
+  if (!requests.some((request) => request.resourceType === "Document" && URL.parse(request.url)?.href === pageHref)) {
+    throw new Error(`lighthouse result: network-requests has no Document request for ${page}`);
+  }
   const started = requests.filter((request) => request.start < observedLcp).sort((a, b) => a.start - b.start);
   const blocking = new Set(
     items(audits, "render-blocking-insight").map((item, i) =>
@@ -296,6 +314,23 @@ export function evaluatePage(
       );
     }
   }
+  // An image-led page is allowed its third request only for the LCP image, so every run must show one: the
+  // breakdown's element is an image, and a request for it started before LCP. Otherwise the page was measured as
+  // something it is not, and the request budget above would be read against the wrong page.
+  if (page.lead === "image") {
+    const missing = runs.flatMap((run, i) =>
+      run.lcpImage !== undefined && run.startedBeforeLcp.some((request) => request.url === run.lcpImage) ? [] : [i + 1],
+    );
+    const ok = missing.length === 0;
+    lines.push(
+      `  ${ok ? "pass" : "FAIL"} LCP image: ${ok ? "every run's largest paint is an image requested before it" : `runs ${missing.join(", ")} have none`}`,
+    );
+    if (!ok) {
+      failures.push(
+        `lighthouse: FAIL ${page.name} (${page.path}) LCP image: runs ${missing.join(", ")} have no image as the largest paint among the requests started before it`,
+      );
+    }
+  }
   runs.forEach((run, i) => {
     const list = (requests: Request[]): string =>
       requests.map((request) => `${request.resourceType} ${request.url}`).join(", ") || "none";
@@ -305,4 +340,36 @@ export function evaluatePage(
   const simulated = runs.map((run) => `${asMs(run.simulatedLcp)} - ${asMs(run.simulatedTtfb)}`).join(", ");
   lines.push(`  simulated LCP - TTFB, slow 4G (not a budget; LCP's 1.0 s budget is a field figure): runs ${simulated}`);
   return { ok: failures.length === 0, lines, failures };
+}
+
+/** The command's arguments read: the live origin to measure, or `undefined` for the sealed build served locally. */
+export type BaseUrlArgs = { ok: true; live: string | undefined } | { ok: false; error: string };
+
+/**
+ * Reads `bun run lighthouse`'s arguments: none (the sealed build, served locally), or exactly
+ * `--base-url https://<host>`. The URL must be an https origin with no path, query, fragment or credentials; the
+ * command prints the error and exits with 2 otherwise, before it serves or measures anything.
+ */
+export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
+  if (args.length === 0) return { ok: true, live: undefined };
+  const [flag, value, ...rest] = args;
+  if (flag !== "--base-url" || value === undefined || rest.length > 0) {
+    return { ok: false, error: "usage: lighthouse.ts [--base-url https://<host>]" };
+  }
+  const url = URL.parse(value);
+  if (
+    url === null ||
+    url.protocol !== "https:" ||
+    url.pathname !== "/" ||
+    url.search !== "" ||
+    url.hash !== "" ||
+    url.username !== "" ||
+    url.password !== ""
+  ) {
+    return {
+      ok: false,
+      error: `lighthouse: --base-url must be an https origin with no path, got ${JSON.stringify(value)}`,
+    };
+  }
+  return { ok: true, live: url.origin };
 }

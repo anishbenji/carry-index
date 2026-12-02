@@ -1,6 +1,8 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { LighthousePage } from "../src/lighthouse.ts";
-import { evaluatePage, LIGHTHOUSE_PAGES, median, readRun } from "../src/lighthouse.ts";
+import { baseUrlFromArgs, evaluatePage, LIGHTHOUSE_PAGES, median, readRun } from "../src/lighthouse.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
@@ -127,6 +129,38 @@ describe("readRun", () => {
     delete noBreakdown.audits["lcp-breakdown-insight"];
     expect(() => readRun(noBreakdown)).toThrow(/lcp-breakdown-insight/);
   });
+
+  it.each(["network-requests", "render-blocking-insight", "lcp-breakdown-insight"])(
+    "refuses a result whose %s audit errored, instead of reading it as empty",
+    (id) => {
+      const errored = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+      errored.audits[id] = { scoreDisplayMode: "error", errorMessage: "x" };
+      expect(() => readRun(errored)).toThrow(new RegExp(`audits\\.${id}.*error.*x`));
+    },
+  );
+
+  it("refuses an audit that reports an error message even with details, and one with no details at all", () => {
+    const withMessage = lhr("/fabrics/ultra") as { audits: Record<string, Record<string, unknown>> };
+    (withMessage.audits["render-blocking-insight"] as Record<string, unknown>).errorMessage = "trace incomplete";
+    expect(() => readRun(withMessage)).toThrow(/render-blocking-insight.*trace incomplete/);
+    for (const id of ["network-requests", "render-blocking-insight", "lcp-breakdown-insight"]) {
+      const noDetails = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+      noDetails.audits[id] = {};
+      expect(() => readRun(noDetails), id).toThrow(new RegExp(`audits\\.${id}\\.details`));
+    }
+    const metricsErrored = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    metricsErrored.audits.metrics = { scoreDisplayMode: "error", errorMessage: "no trace" };
+    expect(() => readRun(metricsErrored)).toThrow(/audits\.metrics.*no trace/);
+  });
+
+  it("refuses a result whose network requests have no document row for the requested page", () => {
+    const requests = [
+      { url: `${ORIGIN}/fabrics/other`, resourceType: "Document", networkRequestTime: 0 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+    ];
+    expect(() => readRun(lhr("/fabrics/ultra", { requests }))).toThrow(/no Document request for/);
+    expect(() => readRun(lhr("/fabrics/ultra", { requests: [] }))).toThrow(/no Document request for/);
+  });
 });
 
 describe("median", () => {
@@ -188,7 +222,13 @@ describe("evaluatePage", () => {
       "lighthouse: FAIL listing (/uhmwpe-backpacks) LCP minus TTFB: median 100 ms, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
     ]);
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [99] })).ok).toBe(true);
-    const bag = (afterTtfb: number[]) => three("/bags/aer-travel-pack-4-28l", { afterTtfb, snippet: sketchSnippet });
+    const bagRequests = [
+      { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+    ];
+    const bag = (afterTtfb: number[]) =>
+      three("/bags/aer-travel-pack-4-28l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
     expect(evaluatePage(page("bag page"), bag([100, 100, 99])).ok).toBe(true);
     expect(evaluatePage(page("bag page"), bag([100, 100, 100])).failures[0]).toMatch(/LCP minus TTFB: median 300 ms/);
   });
@@ -224,8 +264,102 @@ describe("evaluatePage", () => {
     );
   });
 
+  it("fails an image-led page that needs a fourth request before LCP", () => {
+    const requests = [
+      { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+      { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
+    ];
+    const result = evaluatePage(
+      page("bag page"),
+      three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
+    );
+    expect(result.failures).toEqual([
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: median 4, budget 3 or fewer (runs 4, 4, 4)",
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font and the LCP image: median 1, budget 0 (runs 1, 1, 1)",
+    ]);
+  });
+
+  it("fails an image-led page whose largest paint is not an image, or an image it did not request before LCP", () => {
+    const textLcp = evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l"));
+    expect(textLcp.ok).toBe(false);
+    expect(textLcp.failures).toEqual([
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+    ]);
+    // The breakdown names the sketch, but no request for it started before LCP.
+    const notRequested = evaluatePage(
+      page("bag page"),
+      three("/bags/aer-travel-pack-4-28l", { snippet: sketchSnippet }),
+    );
+    expect(notRequested.failures).toEqual([
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+    ]);
+  });
+
+  it("fails a text-led page whose largest paint is an image, since it needs a request beyond the page and the font", () => {
+    const requests = [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+    ];
+    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { requests, snippet: sketchSnippet }));
+    expect(result.failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: median 3, budget 2 or fewer (runs 3, 3, 3)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: median 1, budget 0 (runs 1, 1, 1)",
+    ]);
+  });
+
   it("fails when a page has other than three runs", () => {
     const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks").slice(0, 2));
     expect(result.failures).toEqual(["lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 2"]);
+  });
+});
+
+describe("baseUrlFromArgs", () => {
+  it("measures the sealed build locally with no argument, and the origin of an https URL with --base-url", () => {
+    expect(baseUrlFromArgs([])).toEqual({ ok: true, live: undefined });
+    expect(baseUrlFromArgs(["--base-url", "https://carryjournal.com"])).toEqual({
+      ok: true,
+      live: "https://carryjournal.com",
+    });
+    expect(baseUrlFromArgs(["--base-url", "https://carryjournal.com/"])).toEqual({
+      ok: true,
+      live: "https://carryjournal.com",
+    });
+  });
+
+  it.each([
+    [["--base-url=https://carryjournal.com"]],
+    [["--base-url"]],
+    [["https://carryjournal.com"]],
+    [["--base-url", "https://carryjournal.com", "--extra"]],
+    [["--url", "https://carryjournal.com"]],
+  ])("refuses %j with the usage line", (args) => {
+    expect(baseUrlFromArgs(args)).toEqual({ ok: false, error: "usage: lighthouse.ts [--base-url https://<host>]" });
+  });
+
+  it.each([
+    "http://carryjournal.com",
+    "https://carryjournal.com/bags",
+    "https://carryjournal.com/?q=1",
+    "https://carryjournal.com/#top",
+    "https://user:pass@example.com",
+    "https://user@example.com",
+    "not a url",
+  ])("refuses --base-url %s: only an https origin with no path", (value) => {
+    const result = baseUrlFromArgs(["--base-url", value]);
+    expect(result).toEqual({
+      ok: false,
+      error: `lighthouse: --base-url must be an https origin with no path, got ${JSON.stringify(value)}`,
+    });
+  });
+
+  it("makes the command exit with 2, before it serves or measures anything, on a bad argument", () => {
+    const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+    const result = spawnSync("bun", [cli, "--base-url", "http://carryjournal.com"], { encoding: "utf8" });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("--base-url must be an https origin with no path");
+    expect(result.stdout).toBe("");
   });
 });
