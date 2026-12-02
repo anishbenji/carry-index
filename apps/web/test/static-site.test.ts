@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
@@ -208,47 +209,79 @@ describe("staticSite", () => {
       /<p class="maker kicker"[^>]*>Matador × Carryology<\/p>/.test(sources.get("bags/matador-edx.html") ?? ""),
       "the EDX bag page should show Matador × Carryology",
     ).toBe(true);
+    const parseHtml = (html: string) => {
+      const win = new Window();
+      const doc = new win.DOMParser().parseFromString(html, "text/html");
+      return { doc, close: () => win.close() };
+    };
     // /sources lists the EDX under both makers.
     const sourcesPage = sources.get("sources.html") ?? "";
-    const makerItems = /<ul class="makers"[^>]*>(.*?)<\/ul>/s.exec(sourcesPage)?.[1] ?? "";
-    for (const maker of ["Matador", "Carryology"]) {
-      const item = makerItems.split("<li").find((li) =>
-        li
-          .replace(/<[^>]+>/g, "")
-          .trimStart()
-          .startsWith(`>${maker}:`),
-      );
-      expect(item?.includes('href="/bags/matador-edx"') === true, `/sources should list the EDX under ${maker}`).toBe(
-        true,
-      );
+    const parsedSources = parseHtml(sourcesPage);
+    try {
+      const makerItems = [...parsedSources.doc.querySelectorAll("ul.makers li")];
+      for (const maker of ["Matador", "Carryology"]) {
+        const item = makerItems.find((li) => (li.textContent ?? "").trimStart().startsWith(`${maker}:`));
+        expect(
+          item?.querySelector('a[href="/bags/matador-edx"]') !== null && item !== undefined,
+          `/sources should list the EDX under ${maker}`,
+        ).toBe(true);
+      }
+    } finally {
+      parsedSources.close();
     }
     // Every link to Matador's EDX page is followed by its archived copy, with that link text exactly, and no reason
     // given. Only the links that follow the EDX page are read, so another source's archived copy does not count here.
     const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
-    const pagePattern = page.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-    const citations = [...listing.matchAll(new RegExp(`<a\\b[^>]*href="${pagePattern}"[^>]*>[^<]*</a>`, "g"))].map(
-      (m) => {
-        const after = listing
-          .slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 1000)
-          .replace(/<!--.*?-->/gs, "");
-        return { link: m[0], after };
-      },
-    );
-    expect(citations.length).toBeGreaterThan(0);
-    const snapshot = new RegExp(`^https://web\\.archive\\.org/web/\\d{14}/${pagePattern}$`);
-    for (const { link, after } of citations) {
-      const copy = /^ \(<a\b[^>]*href="([^"]+)"[^>]*>archived copy<\/a>\)/.exec(after)?.[1];
-      expect(
-        copy !== undefined && snapshot.test(copy),
-        "each link to Matador's EDX page should be followed by its Wayback Machine copy",
-      ).toBe(true);
-      // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
-      // follows them up to the end of the citation's element, never the rest of the listing.
-      const citation = link + (after.split(/<\/(?:span|dd|li)>/)[0] ?? "");
-      expect(
-        /redirects|in India|unavailable/i.test(citation),
-        "an archived copy of Matador's EDX page should give no reason for itself",
-      ).toBe(false);
+    const waybackPrefix = "https://web.archive.org/web/";
+    const waybackSuffix = `/${page}`;
+    const isWaybackCopy = (href: string | null): boolean => {
+      if (!href?.startsWith(waybackPrefix) || !href.endsWith(waybackSuffix)) return false;
+      const stamp = href.slice(waybackPrefix.length, href.length - waybackSuffix.length);
+      return /^\d{14}$/.test(stamp);
+    };
+    const parsedListing = parseHtml(listing);
+    try {
+      const citations = [...parsedListing.doc.querySelectorAll("a")].filter((a) => a.getAttribute("href") === page);
+      expect(citations.length).toBeGreaterThan(0);
+      for (const link of citations) {
+        // Walk past DOM comment nodes (Solid hydration markers) to verify the exact ` (<a ...>archived copy</a>)` sequence.
+        let cursor = link.nextSibling;
+        let openText = "";
+        while (cursor && (cursor.nodeType === 8 || cursor.nodeType === 3)) {
+          if (cursor.nodeType === 3) openText += cursor.textContent ?? "";
+          cursor = cursor.nextSibling;
+        }
+        const copyLink = cursor?.nodeType === 1 && cursor.nodeName === "A" ? (cursor as unknown as Element) : null;
+        let closeText = "";
+        let afterCopy = copyLink?.nextSibling ?? null;
+        while (afterCopy && (afterCopy.nodeType === 8 || afterCopy.nodeType === 3)) {
+          if (afterCopy.nodeType === 3) closeText += afterCopy.textContent ?? "";
+          afterCopy = afterCopy.nextSibling;
+        }
+        expect(
+          openText === " (" &&
+            copyLink !== null &&
+            copyLink.textContent === "archived copy" &&
+            isWaybackCopy(copyLink.getAttribute("href")) &&
+            closeText.startsWith(")"),
+          "each link to Matador's EDX page should be followed by its Wayback Machine copy",
+        ).toBe(true);
+        // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
+        // follows them up to the end of the citation's element, never the rest of the listing.
+        const container = link.closest("span, dd, li");
+        const citation = [
+          container?.textContent ?? "",
+          link.getAttribute("aria-label") ?? "",
+          copyLink?.getAttribute("aria-label") ?? "",
+          copyLink?.getAttribute("title") ?? "",
+        ].join(" ");
+        expect(
+          /redirects|in India|unavailable/i.test(citation),
+          "an archived copy of Matador's EDX page should give no reason for itself",
+        ).toBe(false);
+      }
+    } finally {
+      parsedListing.close();
     }
     // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
     // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
@@ -257,12 +290,16 @@ describe("staticSite", () => {
     );
     expect(cataloguePages.length).toBeGreaterThan(10);
     for (const file of cataloguePages) {
-      const html = sources.get(file) ?? "";
-      const text = html.replace(/<!--.*?-->/gs, "").replace(/<[^>]+>/g, " ");
-      expect(
-        /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:makers|brands)\b/i.test(text),
-        `${file} should not count makers or brands`,
-      ).toBe(false);
+      const parsed = parseHtml(sources.get(file) ?? "");
+      try {
+        const text = parsed.doc.body?.textContent ?? "";
+        expect(
+          /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:makers|brands)\b/i.test(text),
+          `${file} should not count makers or brands`,
+        ).toBe(false);
+      } finally {
+        parsed.close();
+      }
     }
   }, 60_000);
 
