@@ -7,7 +7,29 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.03.1] - 2026-12-03
+
+### Fixed
+
+- The fabric notes now agree with each other and with their sources. Compare and the Graflyte note say that Graflyte
+  appears in the tables by weight only, because ALUULA publishes no test figures, and the Graflyte note adds the 52,
+  78 and 98 g/m² weights Garage Grown Gear gives. The Graflyte note now says which fabric is 98 g/m² (V-98) and which
+  is 130 g/m² (ULTRA 200X) in Durston's comparison.
+- Compare's abrasion paragraph counts X-Pac VX21 as X-Pac, not ECOPAK. The UHMWPE note says DSM's brochure names no
+  steel for its "15 times" claim, while its rope charts use 180 kp/mm² steel wire.
+- Cordura is described as a brand that is usually nylon, not a fibre of its own, on the Nylon, X-Pac and glossary
+  pages; the Polyester note says it makes up nearly all of ECOPAK, not all of it. The ECOPAK note's owner report links
+  its source, and a doubled word on the Polyester note is gone.
+- Every fabric note's credit line says the figures were checked against the cited sources, which sit above it or on
+  the sources page, not "below".
+- The listing's fabric section has a card for ULTRA 800 and 800TX, so every fabric grade on a bag card belongs to a
+  family card.
+- A converted weight or size now names its source first ("per ULA Equipment, converted from the maker's inches"), so
+  it no longer reads as a rate.
+
 ## [2026.12.02.11] - 2026-12-02
+
+Deployed 15:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46858683438/attempts/1)).
 
 ### Changed
 
@@ -368,7 +390,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.02.11]: https://github.com/anishbenji/carry-index/compare/7efd1d3...main
+[2026.12.03.1]: https://github.com/anishbenji/carry-index/compare/41ca9d0...main
+[2026.12.02.11]: https://github.com/anishbenji/carry-index/compare/7efd1d3...41ca9d0
 [2026.12.02.10]: https://github.com/anishbenji/carry-index/compare/dc18fb9...7efd1d3
 [2026.12.02.9]: https://github.com/anishbenji/carry-index/compare/19c5c29...dc18fb9
 [2026.12.02.8]: https://github.com/anishbenji/carry-index/compare/05513dc...19c5c29
