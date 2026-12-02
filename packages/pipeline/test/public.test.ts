@@ -213,10 +213,17 @@ variants:
       metric:
         g: 812
         from: maker
+      imperial:
+        lb: 1.79
+        shown: 28.6 oz
+        from: maker
     dims:
       metric:
         cm: [45.7, 27.9, 12.7]
         from: converted
+      imperial:
+        in: [18, 11, 5]
+        from: maker
 - id: example-pack-30l-heavy
   name: Example Pack 30L Heavy
   link:
@@ -237,6 +244,9 @@ variants:
       metric:
         g: 1234
         from: converted
+      imperial:
+        lb: 2.72
+        from: maker
 - id: example-pack-30l-nylon
   name: Example Pack 30L Nylon
   record: comparison
@@ -490,6 +500,8 @@ describe("publicExportFrom: a model and its builds", () => {
             checked: "2026-11-13",
           },
           converted: { weight: false, dimensions: true },
+          imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+          dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
           gramsPerLitre: 27.1,
           rank: {
             weight: { position: 1, of: 3, line: "Lightest of the 3 builds listed" },
@@ -502,6 +514,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 1234,
               differenceGrams: -422,
               converted: true,
+              imperialWeight: { pounds: 2.72, asPrinted: null, converted: false },
               comparisonOnly: false,
             },
             {
@@ -510,6 +523,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 1500,
               differenceGrams: -688,
               converted: false,
+              imperialWeight: { pounds: 3.31, asPrinted: null, converted: true },
               comparisonOnly: true,
             },
           ],
@@ -542,6 +556,8 @@ describe("publicExportFrom: a model and its builds", () => {
           openingSource: null,
           laptopSource: null,
           converted: { weight: true, dimensions: false },
+          imperialWeight: { pounds: 2.72, asPrinted: null, converted: false },
+          dimensionsInches: null,
           gramsPerLitre: 41.1,
           rank: {
             weight: { position: 2, of: 3, line: "Joint heaviest of the 3 builds listed" },
@@ -554,6 +570,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 812,
               differenceGrams: 422,
               converted: false,
+              imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
               comparisonOnly: false,
             },
             {
@@ -562,6 +579,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 1500,
               differenceGrams: -266,
               converted: false,
+              imperialWeight: { pounds: 3.31, asPrinted: null, converted: true },
               comparisonOnly: true,
             },
           ],
@@ -601,7 +619,11 @@ describe("publicExportFrom: a model and its builds", () => {
   });
 
   it("reads a whole-millimetre dimension from centimetres to one decimal", () => {
-    const [model] = exported(one(MODEL.replace("h: 45.7", "h: 47.5"))).models;
+    // The units block names the same size (units.dims must agree with dims_cm).
+    const taller = MODEL.replace("h: 45.7", "h: 47.5")
+      .replace("cm: [45.7, 27.9, 12.7]", "cm: [47.5, 27.9, 12.7]")
+      .replace("in: [18, 11, 5]", "in: [18.7, 11, 5]");
+    const [model] = exported(one(taller)).models;
     expect(model?.builds[0]?.dimensionsMm).toEqual({ height: 475, width: 279, depth: 127 });
   });
 
@@ -784,6 +806,74 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
     expect(message).toMatch(pattern);
     // A key of a keyed file is shown by its length only (35 r14, P1).
     expect(message).not.toMatch(/example-maker|example-review|example-video/);
+  });
+});
+
+describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", () => {
+  const light = (value: PublicInput = input()) =>
+    exported(value).models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+
+  it("carries the maker's own pounds, ounces and inches as printed (rule 1)", () => {
+    expect(light()).toMatchObject({
+      imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+      dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
+    });
+  });
+
+  it("works out what is missing from the metric figures and marks it converted (rule 2)", () => {
+    const another = exported().models.find((m) => m.slug === "another-bag-20l")?.builds[0];
+    // 1234 g is 2.7205 lb: pounds to two decimals.
+    expect(another?.imperialWeight).toEqual({ pounds: 2.72, asPrinted: null, converted: true });
+    const noInches = MODEL.replace(
+      "    dims:\n      metric:\n        cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker\n",
+      "",
+    );
+    // 457, 279 and 127 mm are 17.99, 10.98 and 5.0 in: inches to one decimal.
+    expect(light(input({}, [noInches, SECOND]))?.dimensionsInches).toEqual({
+      height: 18,
+      width: 11,
+      depth: 5,
+      converted: true,
+    });
+  });
+
+  it.each<[string, [string, string], RegExp]>([
+    ["a metric weight in units that is not weight_g", ["g: 812", "g: 813"], /example-pack-30l-light.*units\.weight/],
+    ["a maker's pounds far from the grams", ["lb: 1.79", "lb: 17.9"], /example-pack-30l-light.*units\.weight/],
+    ["pounds with more than two decimals", ["lb: 1.79", "lb: 1.789"], /example-pack-30l-light.*units\.weight/],
+    ["a maker's ounces that are not its pounds", ["shown: 28.6 oz", "shown: 26.8 oz"], /units\.weight/],
+    ["ounces worded another way", ["shown: 28.6 oz", "shown: 28.6 ounces"], /example-pack-30l-light.*units\.weight/],
+    [
+      "a metric size in units that is not dims_cm",
+      ["cm: [45.7, 27.9, 12.7]", "cm: [45.7, 27.9, 12.8]"],
+      /example-pack-30l-light.*units\.dims/,
+    ],
+    [
+      "a maker's inches far from the size",
+      ["in: [18, 11, 5]", "in: [18, 11, 50]"],
+      /example-pack-30l-light.*units\.dims/,
+    ],
+    [
+      "inches with more than two decimals",
+      ["in: [18, 11, 5]", "in: [18, 11, 5.125]"],
+      /example-pack-30l-light.*units\.dims/,
+    ],
+    [
+      "both systems marked converted",
+      ["        lb: 2.72\n        from: maker", "        lb: 2.72\n        from: converted"],
+      /example-pack-30l-heavy.*units\.weight/,
+    ],
+    [
+      "a metric weight converted from pounds that are not on file",
+      ["      imperial:\n        lb: 2.72\n        from: maker\n", ""],
+      /example-pack-30l-heavy.*units\.weight/,
+    ],
+  ])("stops on %s, naming the build and the field, never the value", (_name, [from, to], pattern) => {
+    expect(MODEL).toContain(from);
+    const message = errorOf(() => exported(input({}, [MODEL.replace(from, to), SECOND])));
+    expect(message).toMatch(/model-0\.yaml/);
+    expect(message).toMatch(pattern);
+    expect(message).not.toMatch(/\d\.\d|oz|ounces/);
   });
 });
 
@@ -2213,6 +2303,33 @@ describe("readPublicExport on the repository's data", () => {
     const other = (slug: string) => builds.find((b) => b.slug === slug)?.otherBuilds[0];
     expect(other("city-pack-pro-2-ultra-24l")).toMatchObject({ weightGrams: 1297, converted: true });
     expect(other("travel-pack-4-ultra-28l")).toMatchObject({ weightGrams: 1597, converted: true });
+  });
+
+  it("carries each maker's own imperial figures: pounds, ounces and inches as printed (units rule 1)", () => {
+    const build = (slug: string) => builds.find((b) => b.slug === slug);
+    expect(build("city-pack-pro-2-ultra-24l")).toMatchObject({
+      imperialWeight: { pounds: 2.57, asPrinted: null, converted: false },
+      dimensionsInches: { height: 18, width: 12, depth: 7, converted: false },
+    });
+    expect(build("30l-patchless-ultra-dragonfly")).toMatchObject({
+      imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
+      dimensionsInches: { height: 18.5, width: 11, depth: 7, converted: false },
+    });
+    expect(build("civic-travel-bag-26l-ultra")?.imperialWeight).toEqual({
+      pounds: 3.22,
+      asPrinted: "3 lb 3.5 oz",
+      converted: false,
+    });
+    // Db prints the standard Hugger in metric only: its pounds are ours.
+    expect(build("weigh-lighter-hugger-backpack-30l-weigh-darker")?.otherBuilds[0]?.imperialWeight).toEqual({
+      pounds: 2.71,
+      asPrinted: null,
+      converted: true,
+    });
+    // Every listed build's maker prints imperial figures, so none of the listed builds' are ours.
+    expect(
+      builds.filter((b) => b.imperialWeight.converted || b.dimensionsInches?.converted).map((b) => b.slug),
+    ).toEqual([]);
   });
 
   it("cites the page and date each Aer Ultra weight came from (I1)", () => {

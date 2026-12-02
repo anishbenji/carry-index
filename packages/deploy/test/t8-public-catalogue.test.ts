@@ -45,6 +45,8 @@ const build = {
   openingSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   laptopSource: { name: "Example Maker", url: "https://maker.example/p", checked: "2026-11-13" },
   converted: { weight: false, dimensions: true },
+  imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+  dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
   gramsPerLitre: 27.1,
   rank: {
     weight: { position: 1, of: 1, line: "The only build listed" },
@@ -57,6 +59,7 @@ const build = {
       weightGrams: 900,
       differenceGrams: -88,
       converted: true,
+      imperialWeight: { pounds: 1.98, asPrinted: "31.7 oz", converted: false },
       comparisonOnly: true,
     },
   ],

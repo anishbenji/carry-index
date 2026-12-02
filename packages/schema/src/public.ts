@@ -45,6 +45,23 @@ const referenceRef = sourceRef.extend({
   kind: z.enum(["review", "video", "forum", "retailer", "maker-page", "maker-other", "launch-coverage", "other"]),
 });
 
+/**
+ * A weight in pounds (docs/units.md, rules 1 and 2): the maker's own figure as printed where the maker prints pounds;
+ * our figure to two decimals where the maker prints ounces (with its wording in `asPrinted`, "27.4 oz" or
+ * "3 lb 3.5 oz") or prints metric only (`converted`).
+ */
+const imperialWeight = z.strictObject({
+  pounds: z.number().positive().max(250),
+  asPrinted: z
+    .string()
+    .max(20)
+    .regex(/^(?:\d{1,3} lb )?\d{1,4}(?:\.\d{1,2})? oz$/)
+    .nullable(),
+  converted: z.boolean(),
+});
+/** A size in inches, positive and under 100 in. */
+const inches = z.number().positive().max(100);
+
 /** Where a build stands among the section's listed builds: 1 is the lightest (or lowest), ties share a position. */
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
 
@@ -79,6 +96,13 @@ const publicBuild = bagSchema.extend({
   laptopSource: checkedSource.nullable(),
   /** True where the metric figure was converted from the maker's imperial one. */
   converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
+  /** The weight in pounds: the maker's own imperial figure where it prints one, else ours (docs/units.md). */
+  imperialWeight,
+  /**
+   * The size in inches, height by width by depth: the maker's own figures as printed where it prints inches, else
+   * ours to one decimal (`converted`). Null where the size is not on file.
+   */
+  dimensionsInches: z.strictObject({ height: inches, width: inches, depth: inches, converted: z.boolean() }).nullable(),
   /** Weight over capacity, to one decimal. */
   gramsPerLitre: z.number().positive().max(100_000),
   /** Among the section's listed builds; null for a build the section does not list. */
@@ -86,7 +110,7 @@ const publicBuild = bagSchema.extend({
   /**
    * The model's other builds with a published weight: `differenceGrams` is this build's weight minus theirs (negative:
    * this build is lighter). `converted` is true where that build's metric weight was converted from the maker's
-   * imperial figure. `comparisonOnly` marks a build the data keeps only for comparison (`record: comparison`).
+   * imperial figure, and `imperialWeight` is its weight in pounds. `comparisonOnly` marks a build the data keeps only for comparison (`record: comparison`).
    */
   otherBuilds: z
     .array(
@@ -96,6 +120,8 @@ const publicBuild = bagSchema.extend({
         weightGrams: z.int().positive().max(100_000),
         differenceGrams: z.int().min(-100_000).max(100_000),
         converted: z.boolean(),
+        /** That build's weight in pounds, as `imperialWeight` has it. */
+        imperialWeight,
         comparisonOnly: z.boolean(),
       }),
     )
