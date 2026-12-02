@@ -13,6 +13,7 @@ import {
   MAX_TOTAL_FIGURE_BYTES,
   noteFromMarkdown,
   pageDates,
+  SECURITY_TXT_EXPIRES,
   SHEETS,
 } from "../build/notes.ts";
 import type { Block } from "../src/markdown.ts";
@@ -685,6 +686,61 @@ describe("crawlerFiles", () => {
 
   it("refuses a file that is not a page", () => {
     expect(() => crawlerFiles(["a/b/c.html"])).toThrow(/page/);
+  });
+
+  it("writes .well-known/security.txt (RFC 9116) with its fields in order, both contacts in order of preference and the fixed Expires date", () => {
+    expect(crawlerFiles(["uhmwpe-backpacks.html"]).get(".well-known/security.txt")).toBe(
+      [
+        "Contact: https://github.com/anishbenji/carry-index/security/advisories/new",
+        "Contact: mailto:hello@carryjournal.com",
+        `Expires: ${SECURITY_TXT_EXPIRES}`,
+        "Preferred-Languages: en",
+        "Canonical: https://carryjournal.com/.well-known/security.txt",
+        "Policy: https://github.com/anishbenji/carry-index/blob/main/SECURITY.md",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("dates Expires as an RFC 3339 UTC time, so the build is the same on every run", () => {
+    expect(SECURITY_TXT_EXPIRES).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    expect(new Date(SECURITY_TXT_EXPIRES).toISOString()).toBe(SECURITY_TXT_EXPIRES.replace("Z", ".000Z"));
+  });
+
+  it("keeps Expires at least 60 days ahead and under a year (RFC 9116 section 2.5.5): move it forward when this fails", () => {
+    const daysLeft = (Date.parse(SECURITY_TXT_EXPIRES) - Date.now()) / 86_400_000;
+    expect(daysLeft).toBeGreaterThanOrEqual(60);
+    expect(daysLeft).toBeLessThan(366);
+  });
+
+  it("stops the build once fewer than 60 days remain before Expires, so the daily rebuild never ships a stale security.txt", () => {
+    const expires = Date.parse(SECURITY_TXT_EXPIRES);
+    const day = 86_400_000;
+    for (const now of [
+      expires - 60 * day + 1,
+      expires - day,
+      expires,
+      expires + 365 * day,
+      new Date(expires),
+      Number.NaN,
+    ]) {
+      expect(() => crawlerFiles(["uhmwpe-backpacks.html"], new Map(), now), String(now)).toThrow(
+        /security\.txt.*SECURITY_TXT_EXPIRES/,
+      );
+    }
+    for (const now of [expires - 60 * day, expires - 61 * day, new Date(expires - 61 * day)]) {
+      expect(crawlerFiles(["uhmwpe-backpacks.html"], new Map(), now).get(".well-known/security.txt")).toContain(
+        `Expires: ${SECURITY_TXT_EXPIRES}\n`,
+      );
+    }
+  });
+
+  it("writes the same bytes whatever the clock reads, as long as Expires is far enough ahead", () => {
+    const expires = Date.parse(SECURITY_TXT_EXPIRES);
+    const day = 86_400_000;
+    expect(crawlerFiles(["uhmwpe-backpacks.html"], new Map(), expires - 61 * day)).toEqual(
+      crawlerFiles(["uhmwpe-backpacks.html"], new Map(), expires - 300 * day),
+    );
   });
 });
 

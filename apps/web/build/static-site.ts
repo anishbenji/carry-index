@@ -8,6 +8,7 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
 import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
+import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
 import { bootScript, themeBootScript } from "../src/scripts/boot.ts";
@@ -219,11 +220,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const text = (source: string | Uint8Array) =>
         (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
       const css = text(sheet.source);
-      // The listing sheet takes the build switch rules, written for every build a model may have; it and the bag
-      // pages' sheet take the drawings' base alignment rules.
+      // The listing and bag pages' sheets both take the drawings' base alignment rules; the bag sheet is finished here,
+      // the listing sheet below, once the listing's chart models are known.
       const drawingRules = baseAlignCss(drawings.sets);
-      const listingCss =
-        listingSheet?.type === "asset" ? listingStylesheet(text(listingSheet.source), drawingRules) : undefined;
       const bagCss = bagSheet?.type === "asset" ? bagStylesheet(text(bagSheet.source), drawingRules) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
@@ -278,6 +277,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const [font] = fonts;
       const base = sitePages(catalogue, drawings.sets);
+      // The listing sheet takes the build switch rules, written for every build a model may have, the drawings' base
+      // alignment rules and the listing chart's line angles, worked out from the same models the listing page draws.
+      const listing = base.find((spec) => spec.page.kind === "listing")?.page;
+      // A stub catalogue (the deploy package's graph tests) may have no listing at all: then there is no chart.
+      const chartModels = listing?.kind === "listing" ? (listing.models ?? []) : [];
+      const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
+      const listingCss =
+        listingSheet?.type === "asset"
+          ? listingStylesheet(text(listingSheet.source), drawingRules, chartCss)
+          : undefined;
       if (notes)
         checkLinks(
           notes.articles,

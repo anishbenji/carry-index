@@ -8,13 +8,24 @@ import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
 
 export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 20, bottom: 46 } as const;
 
-/**
- * The grams-per-litre lines tried, densest first, as v29 draws them; one that never crosses the plot is left out.
- * Each has its own colour token, `--ray-<rate>`, on a ramp from red (heavy for its volume) to teal (light).
+/*
+ * The density lines' reference values. Every reference value a reader sees on a chart (gridlines, tick labels and the
+ * density lines) is a round number in the unit shown. A value is never converted from the other unit and printed with
+ * its decimals. Each unit gets its own round set. Metric: multiples of 5 g/L. Imperial: whole numbers of L/lb, spaced
+ * so the lines sit about as evenly as the metric ones. The pound ticks already follow this: every 0.5 lb, placed at
+ * its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
+ * runs it over every page the web app builds, in `test/static-site.test.ts`. It is not part of the deploy gate.)
+ *
+ * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
+ * ladder widens as the values grow. Lines are slots, as in v29: slot i is the i-th line in whichever unit is showing,
+ * and keeps the colour of the i-th metric line (`--ray-<rate>`, red for heavy to teal for light) in both units.
  */
-const RATES = [60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
+/** Grams per litre, densest first: v29's `G_RATES`. */
+export const METRIC_RATES = [60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
+/** Litres per pound, densest first: v29's `LB_RATES`. Metric has one more slot; in imperial it sits on the last line. */
+export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 const X_STEP = 5;
-const GRAMS_PER_POUND = 453.59237;
+export const GRAMS_PER_POUND = 453.59237;
 const LB_STEP = 0.5;
 const Y_STEP = 200;
 
@@ -31,21 +42,36 @@ export interface Tick {
   label: string;
 }
 
-export interface Ray {
+/** One density line in one unit, clipped to the plot, with its label. */
+export interface RayLine {
+  /** The line's value in its own unit: g/L in metric, L/lb in imperial. */
   rate: number;
-  /** The class the page puts on the ray's group; the stylesheet gives each its colour token. */
-  className: `r${number}`;
+  /** The same line in grams per litre (for imperial, 453.59237 / rate). */
+  gramsPerLitre: number;
+  label: string;
   x1: number;
   y1: number;
   x2: number;
   y2: number;
-  label: string;
-  /** The same line in litres per pound, for the imperial view. */
-  labelImperial: string;
   /** Where the label goes: past the top end of a line that leaves through the top, else inside the right edge. */
   lx: number;
   ly: number;
   anchor: "start" | "end";
+}
+
+/**
+ * One line slot. The page draws it as one long line from the data origin, rotated by CSS to the slot's angle in the
+ * unit showing (`--a-m`, `--a-i`, from `chartSlotCss`) and clipped to the plot, so a unit switch turns it about the
+ * origin from one rate to the other. A unit with no line for the slot (`metric` or `imperial` null) hides it.
+ */
+export interface Slot {
+  index: number;
+  /** The colour class, `r<metric rate>`, the same in both units. */
+  className: `r${number}`;
+  metric: RayLine | null;
+  imperial: RayLine | null;
+  /** Screen angles in degrees, clockwise from the x axis (so negative is up), about `origin`. */
+  angle: { metric: number; imperial: number };
 }
 
 export interface ChartGeometry {
@@ -56,12 +82,19 @@ export interface ChartGeometry {
   yTicks: Tick[];
   /** Pound ticks for the imperial view, every half pound, at their weight in grams. */
   yTicksLb: Tick[];
-  rays: Ray[];
+  /** Where 0 L and 0 g would sit on screen: below and left of the plot unless the axes start at zero. */
+  origin: { x: number; y: number };
+  /** A slot's line length from the origin: far enough to cross the whole plot at any angle. */
+  rayLength: number;
+  /** The plot box relative to `origin`, for the clip of a line drawn in a group translated to the origin. */
+  plotClip: { x: number; y: number; width: number; height: number };
+  slots: Slot[];
 }
 
 type Range = [number, number];
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
+const round2 = (value: number): number => Math.round(value * 100) / 100;
 
 /** The data's range rounded out to whole steps, with at least `margin` clear at each end. */
 function niceRange(values: readonly number[], step: number, margin: number): Range {
@@ -98,28 +131,58 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     Y_STEP,
     50,
   );
-  const x = (v: number) => round1(left + ((v - dx[0]) / (dx[1] - dx[0])) * (width - left - right));
-  const y = (v: number) => round1(height - bottom - ((v - dy[0]) / (dy[1] - dy[0])) * (height - top - bottom));
-  const rays = RATES.flatMap((rate): Ray[] => {
-    // The line grams = rate * litres, clipped to the plot box.
-    const x1 = Math.max(dx[0], dy[0] / rate);
-    const x2 = Math.min(dx[1], dy[1] / rate);
-    if (x1 >= x2) return [];
+  const pxPerLitre = (width - left - right) / (dx[1] - dx[0]);
+  const pxPerGram = (height - top - bottom) / (dy[1] - dy[0]);
+  const x = (v: number) => round1(left + (v - dx[0]) * pxPerLitre);
+  const y = (v: number) => round1(height - bottom - (v - dy[0]) * pxPerGram);
+  const origin = { x: x(0), y: y(0) };
+  const corners = [
+    [left, top],
+    [width - right, top],
+    [left, height - bottom],
+    [width - right, height - bottom],
+  ] as const;
+  const rayLength = Math.ceil(Math.max(...corners.map(([cx, cy]) => Math.hypot(cx - origin.x, cy - origin.y))));
+  const angleOf = (gramsPerLitre: number) =>
+    round2((-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI);
+  const line = (rate: number, gramsPerLitre: number, label: string): RayLine | null => {
+    // The line grams = gramsPerLitre * litres, clipped to the plot box.
+    const x1 = Math.max(dx[0], dy[0] / gramsPerLitre);
+    const x2 = Math.min(dx[1], dy[1] / gramsPerLitre);
+    if (x1 >= x2) return null;
     const throughTop = x2 < dx[1];
-    const end = { x: x(x2), y: y(rate * x2) };
+    const end = { x: x(x2), y: y(gramsPerLitre * x2) };
+    // A top label with no room after the line's end goes before it, in the top margin, clear of the line.
+    const before = throughTop && end.x + 3 + label.length * CHAR_WIDTH > width;
+    return {
+      rate,
+      gramsPerLitre,
+      label,
+      x1: x(x1),
+      y1: y(gramsPerLitre * x1),
+      x2: end.x,
+      y2: throughTop ? top : end.y,
+      lx: throughTop ? round1(end.x + (before ? -3 : 3)) : round1(width - right - 4),
+      ly: throughTop ? top + (before ? -5 : 11) : round1(end.y - 5),
+      anchor: throughTop && !before ? "start" : "end",
+    };
+  };
+  const imperialGpl = IMPERIAL_RATES.map((lpl) => GRAMS_PER_POUND / lpl);
+  const lastImperial = imperialGpl[imperialGpl.length - 1] as number;
+  const slots = METRIC_RATES.flatMap((rate, index): Slot[] => {
+    const lpl = IMPERIAL_RATES[index];
+    const imperialAt = imperialGpl[index] ?? lastImperial;
+    const metric = line(rate, rate, `${rate}${NNBSP}g/L`);
+    const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
+    // A slot with no line inside the plot in either unit is left out.
+    if (metric === null && imperial === null) return [];
     return [
       {
-        rate,
+        index,
         className: `r${rate}`,
-        x1: x(x1),
-        y1: y(rate * x1),
-        x2: end.x,
-        y2: throughTop ? top : end.y,
-        label: `${rate}${NNBSP}g/L`,
-        labelImperial: `${(Math.round((GRAMS_PER_POUND / rate) * 10) / 10).toFixed(1)}${NNBSP}L/lb`,
-        lx: throughTop ? round1(end.x + 3) : round1(width - right - 4),
-        ly: throughTop ? top + 11 : round1(end.y - 5),
-        anchor: throughTop ? "start" : "end",
+        metric,
+        imperial,
+        angle: { metric: angleOf(rate), imperial: angleOf(imperialAt) },
       },
     ];
   });
@@ -130,8 +193,35 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     xTicks: ticks(dx, X_STEP, x, formatCapacity),
     yTicks: ticks(dy, Y_STEP, y, formatGrams),
     yTicksLb: poundTicks(dy, y),
-    rays,
+    origin,
+    rayLength,
+    plotClip: {
+      x: round1(left - origin.x),
+      y: round1(top - origin.y),
+      width: width - left - right,
+      height: height - top - bottom,
+    },
+    slots,
   };
+}
+
+/**
+ * The slots' angles as stylesheet rules, one per slot (`.chart .s<i>{--a-m:…;--a-i:…}`). The listing sheet's static
+ * rules rotate each line by `--a-m`, or `--a-i` under `:root[data-units="imperial"]`, and transition between them. The
+ * site's Content Security Policy allows no inline `style` attribute, so the build appends these rules to the listing
+ * stylesheet, which is inlined and hashed (`listingStylesheet`).
+ */
+export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">): string {
+  return geometry.slots
+    .map((slot) => `.chart .s${slot.index}{--a-m:${slot.angle.metric}deg;--a-i:${slot.angle.imperial}deg}`)
+    .join("\n");
+}
+
+/** The chart's points: every build of every listed model, litres across and grams up. */
+export function chartPoints(
+  models: readonly { builds: readonly { capacityLitres: number; weightGrams: number }[] }[],
+): Point[] {
+  return models.flatMap((model) => model.builds.map((build) => ({ x: build.capacityLitres, y: build.weightGrams })));
 }
 
 /** v29's variant bar: 11 units wide with fully rounded ends, centred on the dots it joins. */

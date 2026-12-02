@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { watch } from "./ready.ts";
 
 /**
  * The listing's full cards (listing content slice) on the built site, in every project (light and dark, desktop and
@@ -8,15 +9,6 @@ import { expect, test } from "@playwright/test";
  */
 
 const LISTING = "/uhmwpe-backpacks";
-
-async function watch(page: Page): Promise<string[]> {
-  const problems: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error" || /content security policy/i.test(message.text())) problems.push(message.text());
-  });
-  page.on("pageerror", (error) => problems.push(error.message));
-  return problems;
-}
 
 /** The element with focus, described by what the walk checks. */
 const focused = (page: Page) =>

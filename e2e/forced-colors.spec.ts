@@ -125,57 +125,79 @@ test("forced colours give every drawing and figure an opaque tile", async ({ pag
 
 test("forced colours keep the chart's marks and legend visible on the contrast theme", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
+  const settle = () => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   for (const theme of SITE_THEMES) {
     await open(page, LISTING, theme);
     const canvas = await style(page.locator("body"), "background-color");
     const canvasText = await systemColour(page, "CanvasText");
-    // Every mark and line against the page the contrast theme paints, whichever site theme is chosen.
-    const painted: [string, string][] = [
-      [".chart .ax", "stroke"],
-      [".chart .ray", "stroke"],
-      [".chart .grid", "stroke"],
-      [".chart .leader", "stroke"],
-      [".chart .lbl", "fill"],
-      [".chart .tick", "fill"],
-      [".chart .ray-l", "fill"],
-      [".chart .axis", "fill"],
-      [".chart .vbar.c-structured", "stroke"],
-      [".chart .vbar.c-ultralight", "stroke"],
-      [".chart .dot.c-structured", "fill"],
-      [".chart .dot.c-ultralight", "fill"],
-      [".chart .dot.c-packable", "stroke"],
-    ];
-    // Text reads at 4.5:1 (WCAG 1.4.3); graphical marks at 3:1 (1.4.11).
-    const text = new Set([".chart .lbl", ".chart .tick", ".chart .ray-l", ".chart .axis"]);
-    for (const [selector, property] of painted) {
-      // Every match, not the first: a secondary build's dot (`dot-2`) is drawn fainter than its model's first.
-      const marks = await page.locator(selector).evaluateAll(
-        (els, name) =>
-          els.map((el) => {
-            const s = getComputedStyle(el);
-            const po = name === "stroke" ? s.strokeOpacity : name === "fill" ? s.fillOpacity : "1";
-            return { paint: s.getPropertyValue(name), fill: s.fill, opacity: s.opacity, po, dash: s.strokeDasharray };
-          }),
-        property,
-      );
-      expect(marks.length, `${theme}: ${selector} drawn`).toBeGreaterThan(0);
-      for (const [i, mark] of marks.entries()) {
-        // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
-        if (selector.includes(".vbar")) expect(mark.fill, `${theme}: ${selector} #${i} fill`).toBe("none");
-        if (selector === ".chart .grid") {
-          expect(mark.paint, `${theme}: grid colour`).toBe(canvasText);
-          expect(mark.dash, `${theme}: grid dash`).not.toBe("none");
-        }
-        if (selector === ".chart .ray") expect(Number.parseFloat(mark.opacity), `${theme}: ray opacity`).toBe(1);
-        // Paint alpha, stroke/fill-opacity and element opacity all fade the mark over the page.
-        const [r, g, b, a] = channels(mark.paint);
-        const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
-        const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
-        expect(contrast(colour, canvas), `${theme}: ${selector} #${i} ${property}`).toBeGreaterThanOrEqual(
-          text.has(selector) ? 4.5 : 3,
+    for (const unit of ["metric", "imperial"] as const) {
+      if (unit === "imperial") {
+        await page.locator('[data-units-set="imperial"]').click();
+        await settle();
+      }
+      // Every shown mark and line against the page the contrast theme paints, whichever site theme is chosen, in each
+      // unit. The chart keeps the other unit's elements (`.u-i` in metric, `.u-m` in imperial) drawn but hidden for the
+      // unit switch's crossfade, and fades out a slot's line where the unit showing has none (`no-m`, `no-i` on the
+      // slot's own group, a direct child of the chart; the line's inner clip group never carries them), so skip them.
+      const hidden = unit === "metric" ? "u-i" : "u-m";
+      const ray = `.chart > g:not(.${unit === "metric" ? "no-m" : "no-i"}) .ray`;
+      const grid = `.chart .grid:not(.${hidden})`;
+      const painted: [string, string][] = [
+        [".chart .ax", "stroke"],
+        [ray, "stroke"],
+        [grid, "stroke"],
+        [".chart .leader", "stroke"],
+        [".chart .lbl", "fill"],
+        [`.chart .tick:not(.${hidden})`, "fill"],
+        [`.chart .ray-l:not(.${hidden})`, "fill"],
+        [`.chart .axis:not(.${hidden})`, "fill"],
+        [".chart .vbar.c-structured", "stroke"],
+        [".chart .vbar.c-ultralight", "stroke"],
+        [".chart .dot.c-structured", "fill"],
+        [".chart .dot.c-ultralight", "fill"],
+        [".chart .dot.c-packable", "stroke"],
+      ];
+      // Text reads at 4.5:1 (WCAG 1.4.3); graphical marks at 3:1 (1.4.11).
+      const text = new Set([
+        ".chart .lbl",
+        `.chart .tick:not(.${hidden})`,
+        `.chart .ray-l:not(.${hidden})`,
+        `.chart .axis:not(.${hidden})`,
+      ]);
+      for (const [selector, property] of painted) {
+        const what = `${theme}, ${unit}: ${selector}`;
+        // Every match, not the first: a secondary build's dot (`dot-2`) is drawn fainter than its model's first.
+        const marks = await page.locator(selector).evaluateAll(
+          (els, name) =>
+            els.map((el) => {
+              const s = getComputedStyle(el);
+              const po = name === "stroke" ? s.strokeOpacity : name === "fill" ? s.fillOpacity : "1";
+              return { paint: s.getPropertyValue(name), fill: s.fill, opacity: s.opacity, po, dash: s.strokeDasharray };
+            }),
+          property,
         );
+        expect(marks.length, `${what} drawn`).toBeGreaterThan(0);
+        for (const [i, mark] of marks.entries()) {
+          // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
+          if (selector.includes(".vbar")) expect(mark.fill, `${what} #${i} fill`).toBe("none");
+          if (selector === grid) {
+            expect(mark.paint, `${what} grid colour`).toBe(canvasText);
+            expect(mark.dash, `${what} grid dash`).not.toBe("none");
+          }
+          if (selector === ray) expect(Number.parseFloat(mark.opacity), `${what} ray opacity`).toBe(1);
+          // Paint alpha, stroke/fill-opacity and element opacity all fade the mark over the page.
+          const [r, g, b, a] = channels(mark.paint);
+          const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
+          const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
+          expect(contrast(colour, canvas), `${what} #${i} ${property}`).toBeGreaterThanOrEqual(
+            text.has(selector) ? 4.5 : 3,
+          );
+        }
       }
     }
+    // Back to metric, so the unit choice does not carry into the next theme's page.
+    await page.locator('[data-units-set="metric"]').click();
+    await settle();
     for (const c of ["structured", "ultralight"]) {
       const swatch = await style(page.locator(`.lg.c-${c}`), "background-color", "::before");
       expect(channels(swatch)[3], `${theme}: ${c} swatch is filled`).toBe(1);
