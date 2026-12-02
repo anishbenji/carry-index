@@ -1,5 +1,5 @@
-/* The shared stylesheet: inlined by the build (ADR-0018) into every page but the listing and bag pages, which take
-   src/listing.css (this sheet plus their own rules). The look is the approved v29 mock's drawing sheet: its colours,
+/* The shared stylesheet: inlined by the build (ADR-0018) into every page but the bag pages and the listing, which take
+   src/bag.css (this sheet plus the bag pages' rules) and src/listing.css (that sheet plus the listing's). The look is the approved v29 mock's drawing sheet: its colours,
    type, spacing and section order. Light and dark follow the visitor's system setting; `:root[data-theme]` overrides
    it either way (the header's theme button). Colours meet WCAG 2.2 AA against their backgrounds in both themes.
    Sizes are in rem so text follows the browser's text size. */

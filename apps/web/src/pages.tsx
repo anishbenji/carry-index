@@ -111,34 +111,45 @@ const sketchSize = (drawing: Drawing): { width: number; height: number } => {
 };
 
 /**
- * The front and side line-art sketches, side by side at one height (each view's body the same height, `sketchSize`;
- * where the page is too narrow both shrink by the same share, so they stay to one scale). `lazy` for the listing's
- * cards, below the fold; a bag page's sketch is its largest element on a phone (LCP), so it loads at once, the front
- * view first.
+ * Which of a bag page's two views is drawn largest: the page's largest element (LCP), so it is the one fetched
+ * first. Each is drawn at `sketchSize`, and where the row is too narrow (a phone) both shrink by the same share, so
+ * the larger area stays the larger at every width; the front on a tie.
  */
-function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined; lazy: boolean }) {
+export function largestView(drawing: DrawingSet): "front" | "side" {
+  const drawn = (view: Drawing): number => {
+    const { width, height } = sketchSize(view);
+    return width * height;
+  };
+  return drawn(drawing.side) > drawn(drawing.front) ? "side" : "front";
+}
+
+/**
+ * The front and side line-art sketches, side by side at one height (each view's body the same height, `sketchSize`),
+ * on a bag page. The view drawn largest is the page's largest element on a phone (LCP), so it loads at once at high
+ * priority and is decoded with the page; the other loads at once too (both are above the fold) at the normal priority.
+ */
+function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined }) {
   return (
     <figure class="draw">
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
-        {(drawing) => (
-          <div class="views">
-            <img
-              src={drawing().front.src}
-              {...sketchSize(drawing().front)}
-              alt={`Line-art sketch of the ${props.model.name}, front view`}
-              loading={props.lazy ? "lazy" : undefined}
-              fetchpriority={props.lazy ? undefined : "high"}
-              decoding="async"
-            />
-            <img
-              src={drawing().side.src}
-              {...sketchSize(drawing().side)}
-              alt={`Line-art sketch of the ${props.model.name}, side view`}
-              loading={props.lazy ? "lazy" : undefined}
-              decoding="async"
-            />
-          </div>
-        )}
+        {(drawing) => {
+          const lcp = largestView(drawing());
+          return (
+            <div class="views">
+              <For each={["front", "side"] as const}>
+                {(view) => (
+                  <img
+                    src={drawing()[view].src}
+                    {...sketchSize(drawing()[view])}
+                    alt={`Line-art sketch of the ${props.model.name}, ${view} view`}
+                    fetchpriority={view === lcp ? "high" : undefined}
+                    decoding={view === lcp ? undefined : "async"}
+                  />
+                )}
+              </For>
+            </div>
+          );
+        }}
       </Show>
       <figcaption class="fig-cap">
         {/* The fabric is in the spec grid beside the sketch, once. */}
@@ -775,7 +786,7 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
         </h2>
         <div class="card">
           <div class="card-body">
-            <Sketch model={props.model} drawing={props.drawing} lazy={false} />
+            <Sketch model={props.model} drawing={props.drawing} />
             <div class="card-info">
               <Specs model={props.model} />
             </div>

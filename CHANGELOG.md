@@ -7,7 +7,17 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.02.7] - 2026-12-02
+
+### Changed
+
+- Bag pages now inline a smaller bag-specific stylesheet instead of the full listing stylesheet, prioritize the largest
+  front/side bag drawing for faster first paint, defer non-essential controls until after paint (with a 3 s cap), and
+  skip off-screen layout work on long listing pages with `content-visibility`.
+
 ## [2026.12.02.6] - 2026-12-02
+
+Deployed 06:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/46782959882/attempts/1)).
 
 ### Changed
 
@@ -299,7 +309,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.02.6]: https://github.com/anishbenji/carry-index/compare/da1ab13...main
+[2026.12.02.7]: https://github.com/anishbenji/carry-index/compare/f104fb6...main
+[2026.12.02.6]: https://github.com/anishbenji/carry-index/compare/da1ab13...f104fb6
 [2026.12.02.5]: https://github.com/anishbenji/carry-index/compare/dce5eb7...da1ab13
 [2026.12.02.4]: https://github.com/anishbenji/carry-index/compare/294cb9d...dce5eb7
 [2026.12.02.3]: https://github.com/anishbenji/carry-index/compare/ee915ff...294cb9d

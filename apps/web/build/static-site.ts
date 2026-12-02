@@ -1,16 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
-import { listingStylesheet } from "../src/build-switch.ts";
+import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
-import { BOOT_SCRIPT, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
+import { bootScript, themeBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, loadDrawings } from "./drawings.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
@@ -20,6 +20,8 @@ import {
   cataloguePath,
   edgeBytes,
   LISTING_JS_BUDGET_BYTES,
+  SERVED_SHEET_NAMES,
+  sheetsDir,
   sitePages,
 } from "./site.ts";
 
@@ -61,10 +63,10 @@ const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
  *   so the build fails if the page code reached anything private, as it does for the bundle's own modules. It also
  *   reads the fabric notes' articles and research notes (`build/notes.ts`) and watches those files, so the report
  *   lists them too.
- * - The build's inputs are the two stylesheets (`src/styles.css`, and `src/listing.css` for the listing and bag pages)
- *   and the controls script. `generateBundle` takes Vite's processed CSS out of the bundle, renders every page with its
- *   stylesheet inlined (ADR-0018) and an inline boot snippet (the full one on pages with unit labels, the theme-only
- *   one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
+ * - The build's inputs are the three stylesheets (`src/styles.css`, `src/bag.css` for the bag pages and
+ *   `src/listing.css` for the listing) and the controls script. `generateBundle` takes Vite's processed CSS out of the
+ *   bundle, renders every page with its stylesheet inlined (ADR-0018) and an inline boot snippet (the full one on pages
+ *   with unit labels, the theme-only one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
  *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
  *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
  *   name (ADR-0050) stays in the bundle, and every page preloads it; a second font file fails the build.
@@ -139,12 +141,14 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let notes: LoadedContent | undefined;
   let headers = "";
   let exportPath = "";
+  let servedSheets = "";
   return {
     name: "cj-static-site",
     apply: "build",
     enforce: "post",
     configResolved(config) {
       exportPath = cataloguePath(resolve(config.root, config.build.outDir));
+      servedSheets = sheetsDir(resolve(config.root, config.build.outDir));
     },
     async buildStart() {
       // A fresh export for every build, beside this build's output folder (N4), read once and removed, so a page can
@@ -191,31 +195,36 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         this.error("cj-static-site: buildStart did not load the catalogue and renderer");
       if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
-      // The shared sheet (`src/styles.css`) and, when built, the listing sheet (`src/listing.css`, entry
-      // `styles-listing`), which imports the shared one and adds the listing and bag pages' rules.
-      const isListingSheet = (file: (typeof sheets)[number]) =>
+      // The shared sheet (`src/styles.css`) and, when built, the bag pages' sheet (`src/bag.css`, entry `styles-bag`),
+      // which imports the shared one and adds the bag pages' rules, and the listing's (`src/listing.css`, entry
+      // `styles-listing`), which imports the bag sheet and adds the listing's own.
+      const isSheet = (entry: string, source: string) => (file: (typeof sheets)[number]) =>
         file.type === "asset" &&
-        // Both lists can be absent on an asset another plugin emits; then it is not the listing sheet.
-        ((file.names ?? []).some((name) => name.startsWith("styles-listing")) ||
-          (file.originalFileNames ?? []).some((name) => name.endsWith("/src/listing.css")));
+        // Both lists can be absent on an asset another plugin emits; then it is not that sheet.
+        ((file.names ?? []).some((name) => name.startsWith(entry)) ||
+          (file.originalFileNames ?? []).some((name) => name.endsWith(source)));
+      const isListingSheet = isSheet("styles-listing", "/src/listing.css");
+      const isBagSheet = isSheet("styles-bag", "/src/bag.css");
       const listingSheets = sheets.filter(isListingSheet);
-      const sharedSheets = sheets.filter((file) => !isListingSheet(file));
+      const bagSheets = sheets.filter(isBagSheet);
+      const sharedSheets = sheets.filter((file) => !isListingSheet(file) && !isBagSheet(file));
       const [sheet] = sharedSheets;
       const [listingSheet] = listingSheets;
-      if (sharedSheets.length !== 1 || listingSheets.length > 1 || sheet?.type !== "asset") {
+      const [bagSheet] = bagSheets;
+      if (sharedSheets.length !== 1 || listingSheets.length > 1 || bagSheets.length > 1 || sheet?.type !== "asset") {
         this.error(
-          `cj-static-site: expected the shared stylesheet and at most one listing stylesheet, found ${sheets.length}`,
+          `cj-static-site: expected the shared stylesheet and at most one bag and one listing stylesheet, found ${sheets.length}`,
         );
       }
       const text = (source: string | Uint8Array) =>
         (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
       const css = text(sheet.source);
-      // The listing sheet takes the build switch rules, written for every build a model may have, and the drawings'
-      // base alignment rules.
+      // The listing sheet takes the build switch rules, written for every build a model may have; it and the bag
+      // pages' sheet take the drawings' base alignment rules.
+      const drawingRules = baseAlignCss(drawings.sets);
       const listingCss =
-        listingSheet?.type === "asset"
-          ? listingStylesheet(text(listingSheet.source), baseAlignCss(drawings.sets))
-          : undefined;
+        listingSheet?.type === "asset" ? listingStylesheet(text(listingSheet.source), drawingRules) : undefined;
+      const bagCss = bagSheet?.type === "asset" ? bagStylesheet(text(bagSheet.source), drawingRules) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
@@ -239,8 +248,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
       }
+      // Every page carries an inline boot snippet (the full one on pages with unit labels, the theme-only one on the
+      // rest, ADR-0015 amendment 2026-11-30), which loads the controls module after the first paint (ADR-0051); the
+      // controls module imports the listing island itself, and only on the listing. The content JS budget below is
+      // checked with the larger, full snippet.
+      const controls = scriptFiles.get("controls");
+      if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
+      const boot = controls ? bootScript(`/${controls}`) : undefined;
+      const themeBoot = controls ? themeBootScript(`/${controls}`) : undefined;
       if (keptScripts.size > 0) {
-        const bootEdge = edgeBytes(BOOT_SCRIPT);
+        const bootEdge = boot === undefined ? 0 : edgeBytes(boot);
         const controlsBytes = keptScripts.get("controls") ?? 0;
         if (controlsBytes + bootEdge > CONTENT_JS_BUDGET_BYTES) {
           this.error(
@@ -260,11 +277,6 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         );
       }
       const [font] = fonts;
-      // Every page carries an inline boot snippet (the full one on pages with unit labels, the theme-only one on the
-      // rest, ADR-0015 amendment 2026-11-30) and the controls module; the controls module imports the listing island
-      // itself, and only on the listing. The content JS budget above is checked with the larger, full snippet.
-      const controls = scriptFiles.get("controls");
-      if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const base = sitePages(catalogue, drawings.sets);
       if (notes)
         checkLinks(
@@ -277,12 +289,24 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         renderBody: render,
         css,
         ...(listingCss === undefined ? {} : { listingCss }),
+        ...(bagCss === undefined ? {} : { bagCss }),
         headers,
         // The bag drawings and the fabric notes' figures, each a cleaned file served from the site's own origin.
         assets: new Map([...drawings.files, ...(notes?.figures ?? [])]),
-        ...(controls ? { inlineScript: BOOT_SCRIPT, themeScript: THEME_BOOT_SCRIPT, scriptSrc: `/${controls}` } : {}),
+        ...(controls && boot && themeBoot
+          ? { inlineScript: boot, themeScript: themeBoot, scriptSrc: `/${controls}` }
+          : {}),
         ...(font ? { fontHref: `/${font}` } : {}),
       });
+      // Each sheet as pages are given it, beside the output folder (never served), for the size check's rows. Only the
+      // known generated sheets are written or removed, so unrelated files beside a custom `--outDir` are untouched.
+      mkdirSync(servedSheets, { recursive: true });
+      for (const name of SERVED_SHEET_NAMES) {
+        const file = join(servedSheets, `${name}.css`);
+        const content = site.served.get(name);
+        if (content !== undefined) writeFileSync(file, content);
+        else rmSync(file, { force: true });
+      }
       const crawler = crawlerFiles(
         pages.map((page) => page.file),
         pageDates(catalogue, notes?.articles ?? []),

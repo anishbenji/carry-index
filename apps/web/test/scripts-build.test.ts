@@ -10,7 +10,7 @@ import { cspPolicy, hasExternalScripts } from "../build/csp.ts";
 import { assembleSite, documentHtml, sitePages, usesUnits } from "../build/site.ts";
 import { staticSite } from "../build/static-site.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { BOOT_SCRIPT, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT, bootScript, THEME_BOOT_SCRIPT, themeBootScript } from "../src/scripts/boot.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const hash = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
@@ -43,17 +43,20 @@ describe("CSP and documentHtml script support", () => {
     expect(hasExternalScripts('<script data-src="x">go()</script>')).toBe(false);
   });
 
-  it("embeds the inline boot snippet and hashed module script in <head> and rejects unsafe inputs", () => {
+  it("embeds the inline boot snippet in <head>, names no script file there (ADR-0051), and rejects unsafe inputs", () => {
+    const boot = bootScript("/assets/controls-AbCdEf12.js");
     const html = documentHtml({
       title: "Test",
       description: "Desc",
       body: "<main>ok</main>",
       css: "p{}",
-      inlineScript: BOOT_SCRIPT,
-      scriptSrc: "/assets/controls-AbCdEf12.js",
+      inlineScript: boot,
     });
-    expect(html).toContain(`<script>${BOOT_SCRIPT}</script><style>p{}</style>`);
-    expect(html).toContain('<script type="module" src="/assets/controls-AbCdEf12.js"></script>');
+    expect(html).toContain(`<script>${boot}</script><style>p{}</style>`);
+    // The controls module is requested by the boot snippet after the first paint, never by a tag the parser sees.
+    expect(hasExternalScripts(html)).toBe(false);
+    expect(html).not.toMatch(/<script[^>]*type="module"/);
+    expect(html).not.toContain("modulepreload");
 
     expect(() =>
       documentHtml({ title: "t", description: "d", body: "", css: "", inlineScript: "x()</script>" }),
@@ -61,27 +64,38 @@ describe("CSP and documentHtml script support", () => {
     expect(() =>
       documentHtml({ title: "t", description: "d", body: "", css: "", inlineScript: "a".repeat(1000) }),
     ).toThrow(/1 KB/);
-    expect(() =>
-      documentHtml({ title: "t", description: "d", body: "", css: "", scriptSrc: "https://example.com/a.js" }),
-    ).toThrow(/hashed/);
   });
 
-  it("assembles a site with inline boot snippet and 'self' module script whose _headers passes deploy checkHeaders", () => {
+  it("assembles a site whose boot snippet loads the 'self' module, with _headers that pass deploy checkHeaders", () => {
+    const boot = bootScript("/assets/controls-AbCdEf12.js");
     const site = assembleSite({
       pages: sitePages(CATALOGUE),
       renderBody: fakeRender,
       css: "p{}",
       headers: HEADERS,
-      inlineScript: BOOT_SCRIPT,
+      inlineScript: boot,
       scriptSrc: "/assets/controls-AbCdEf12.js",
     });
-    expect(site.policy).toContain(`script-src 'self' ${hash(BOOT_SCRIPT)}`);
+    // No page names the module in its markup, yet every page loads it: the policy allows same-origin scripts.
+    expect([...site.files].filter(([file, html]) => file.endsWith(".html") && hasExternalScripts(html))).toEqual([]);
+    expect(site.policy).toContain(`script-src 'self' ${hash(boot)}`);
     expect(site.policy).toContain(`style-src ${hash("p{}")}`);
     const tmp = mkdtempSync(join(tmpdir(), "cj-scripts-csp-"));
     dirs.push(tmp);
     const headersText = site.files.get("_headers") ?? "";
     writeFileSync(join(tmp, "_headers"), headersText, "utf8");
     expect(checkHeaders(tmp, { requireFile: true })).toEqual([]);
+  });
+  it("refuses a module path that is not hashed and same-origin, or one the boot snippet does not load", () => {
+    const base = { pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS };
+    const src = "/assets/controls-AbCdEf12.js";
+    expect(() => assembleSite({ ...base, inlineScript: BOOT_SCRIPT, scriptSrc: "https://example.com/a.js" })).toThrow(
+      /hashed/,
+    );
+    expect(() => assembleSite({ ...base, inlineScript: BOOT_SCRIPT, scriptSrc: src })).toThrow(/does not load/);
+    expect(() =>
+      assembleSite({ ...base, inlineScript: bootScript(src), themeScript: THEME_BOOT_SCRIPT, scriptSrc: src }),
+    ).toThrow(/does not load/);
   });
 });
 
@@ -113,20 +127,23 @@ describe("the two boot snippets", () => {
   });
 
   it("gives a page with unit labels the full snippet and one without the theme-only one, both hashes in script-src", () => {
+    const src = "/assets/controls-AbCdEf12.js";
+    const full = bootScript(src);
+    const theme = themeBootScript(src);
     const site = assembleSite({
       pages: sitePages(CATALOGUE),
       renderBody: render,
       css: "p{}",
       headers: HEADERS,
-      inlineScript: BOOT_SCRIPT,
-      themeScript: THEME_BOOT_SCRIPT,
-      scriptSrc: "/assets/controls-AbCdEf12.js",
+      inlineScript: full,
+      themeScript: theme,
+      scriptSrc: src,
     });
-    expect(snippetOf(site.files.get("uhmwpe-backpacks.html") ?? "")).toBe(BOOT_SCRIPT);
+    expect(snippetOf(site.files.get("uhmwpe-backpacks.html") ?? "")).toBe(full);
     const bag = [...site.files.keys()].find((file) => file.startsWith("bags/")) ?? "";
-    expect(snippetOf(site.files.get(bag) ?? ""), bag).toBe(BOOT_SCRIPT);
-    expect(snippetOf(site.files.get("404.html") ?? "")).toBe(THEME_BOOT_SCRIPT);
-    expect(new Set(scriptSrc(site.policy))).toEqual(new Set(["'self'", hash(BOOT_SCRIPT), hash(THEME_BOOT_SCRIPT)]));
+    expect(snippetOf(site.files.get(bag) ?? ""), bag).toBe(full);
+    expect(snippetOf(site.files.get("404.html") ?? "")).toBe(theme);
+    expect(new Set(scriptSrc(site.policy))).toEqual(new Set(["'self'", hash(full), hash(theme)]));
     const tmp = mkdtempSync(join(tmpdir(), "cj-two-snippets-"));
     dirs.push(tmp);
     writeFileSync(join(tmp, "_headers"), site.files.get("_headers") ?? "", "utf8");

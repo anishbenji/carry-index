@@ -32,6 +32,10 @@ Changed 2026-11-29 ([ADR-0050](0050-brand-font.md), the owner's decision): two r
 is now "one self-hosted font file, at most 63 kB". "1 request before LCP on text-led and 2 on image-led pages" is now
 "2 on text-led and 3 on image-led pages, the font being the extra one". Every other row stands.
 
+Read as of 2026-11-30 ([ADR-0051](0051-controls-after-paint.md), the owner's decision D-4): on image-led pages the
+requests-before-LCP row counts only the LCP image (a bag page: the page, the font and the LCP sketch), and the
+controls script loads after the first paint. The numbers stand.
+
 ## Why
 
 Accepted the recommendation.

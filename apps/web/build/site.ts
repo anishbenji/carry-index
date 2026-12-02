@@ -40,6 +40,14 @@ export function cataloguePath(outDir: string): string {
   return `${outDir.replace(/\/+$/, "")}.catalogue.json`;
 }
 
+/**
+ * Where a build writes its inline stylesheets as pages are given them (`<outDir>.sheets/<name>.css`), beside its
+ * output folder like the catalogue export, so they are measured by the size check but never served.
+ */
+export function sheetsDir(outDir: string): string {
+  return `${outDir.replace(/\/+$/, "")}.sheets`;
+}
+
 export interface PageSpec {
   file: string;
   title: string;
@@ -95,9 +103,9 @@ const isArticle = (page: StaticPage): boolean =>
 
 /**
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
- * ADR-0015) and optional same-origin hashed module script, and the rendered body. Throws if the stylesheet holds
- * `</style`, if `inlineScript` holds `</script` or reaches 1 KB, or if `scriptSrc` is not a hashed `/assets/*.js`
- * path, or if `fontHref` is not a hashed `/assets/*.woff2` path. `fontHref` preloads the site's font (ADR-0050): the
+ * ADR-0015; it loads the controls module after the first paint, ADR-0051, so the head names no script file), and the
+ * rendered body. Throws if the stylesheet holds `</style`, if `inlineScript` holds `</script` or reaches 1 KB, or if
+ * `fontHref` is not a hashed `/assets/*.woff2` path. `fontHref` preloads the site's font (ADR-0050): the
  * stylesheet names the same file, and `crossorigin` matches the anonymous mode fonts are fetched in, so it is fetched
  * once.
  *
@@ -114,7 +122,6 @@ export function documentHtml(options: {
   body: string;
   css: string;
   inlineScript?: string;
-  scriptSrc?: string;
   fontHref?: string;
   /** Preload the font at low priority, behind an image-led page's largest element (bag pages' sketch). */
   fontLowPriority?: boolean;
@@ -128,9 +135,6 @@ export function documentHtml(options: {
     if (rawBytes >= INLINE_SCRIPT_BUDGET_BYTES) {
       throw new Error(`the inline script is ${rawBytes} B, over the 1 KB inline snippet budget (ADR-0015)`);
     }
-  }
-  if (options.scriptSrc !== undefined && !ALLOWED_SCRIPT_SRC.test(options.scriptSrc)) {
-    throw new Error(`scriptSrc ${JSON.stringify(options.scriptSrc)} must be a hashed /assets/*.js path`);
   }
   if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
@@ -166,13 +170,24 @@ export function documentHtml(options: {
       ? `<link rel="preload" as="font" type="font/woff2" href="${options.fontHref}" crossorigin${options.fontLowPriority ? ' fetchpriority="low"' : ""}>`
       : "",
     `<style>${options.css}</style>`,
-    options.scriptSrc !== undefined ? `<script type="module" src="${options.scriptSrc}"></script>` : "",
   ].join("");
   return `<!DOCTYPE html><html lang="en"><head>${head}</head><body>${options.body}</body></html>`;
 }
 
-/** Which inline stylesheet a page takes: the listing and bag pages the full listing sheet, every other the shared one. */
-export const usesListingSheet = (page: StaticPage): boolean => page.kind === "listing" || page.kind === "bag";
+/**
+ * The site's inline stylesheets, smallest first, each holding every rule of the one before it: the shared sheet
+ * (`src/styles.css`), the bag pages' (`src/bag.css`, which imports it) and the listing's (`src/listing.css`, which
+ * imports `bag.css`).
+ */
+export const SHEETS = ["shared", "bag", "listing"] as const;
+export type SheetName = (typeof SHEETS)[number];
+
+/** Every stylesheet file the build writes into `<outDir>.sheets/<name>.css` (`notes` is `shared` with note extras). */
+export const SERVED_SHEET_NAMES = ["notes", ...SHEETS] as const;
+
+/** Which inline stylesheet a page takes: the listing its own, a bag page the bag sheet, every other the shared one. */
+export const sheetFor = (page: StaticPage): SheetName =>
+  page.kind === "listing" ? "listing" : page.kind === "bag" ? "bag" : "shared";
 
 /** A sheet's rules as "selector{declarations}", at-rule preludes dropped, comments removed. */
 const rulesOf = (css: string): string[] =>
@@ -221,24 +236,61 @@ export function usesUnits(body: string): boolean {
   return /\sdata-unit(?:s-set|s-select)?[\s=>]|\sclass="(?:[^"]*\s)?u-[mi](?:\s[^"]*)?"/.test(body);
 }
 
-export interface ListingSelector {
+export interface LargerSheetSelector {
   selector: string;
   classes: string[];
+  /** The attributes it requires: those it names in square brackets, outside `:not(…)`. */
+  attributes: string[];
+  /** The ids it requires: those it names with `#`, outside `:not(…)`. */
+  ids: string[];
 }
 
 /**
- * Every selector (one per comma-separated part) of the rules the listing sheet has and the shared sheet does not,
- * with the classes it names. A page on the shared sheet whose classes include all of one such selector's would lose
- * that rule; selectors that name no class are left out (they cannot be matched to a page's markup).
+ * Attributes the page's scripts set or change after it loads (the theme and units on the root, pressed toggles, sorted
+ * columns, shown or hidden parts): a page's built markup may not carry them yet, so a rule that needs one still counts
+ * as matching the page. Attributes on `:root` or `html` are treated the same way.
  */
-export function listingOnlySelectors(sharedCss: string, listingCss: string): ListingSelector[] {
-  const shared = new Set(rulesOf(sharedCss));
-  return rulesOf(listingCss)
-    .filter((rule) => !shared.has(rule))
+const SET_AFTER_LOAD = new Set(["aria-pressed", "aria-sort", "aria-expanded", "hidden", "data-units", "data-theme"]);
+
+/** A selector without its `:not(…)` parts (one level of nested parentheses inside each). */
+const withoutNot = (selector: string): string => selector.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, "");
+
+/**
+ * Every selector (one per comma-separated part) of the rules a larger sheet has and a smaller one does not (the
+ * listing's and the shared sheet, say), with the classes, attributes and ids it names. A page on the smaller sheet
+ * whose classes, attributes and ids include all of one such selector's would lose that rule; selectors that name no
+ * class are left out (they cannot be matched to a page's markup). An attribute or id named only inside `:not(…)` is
+ * not required.
+ */
+export function largerOnlySelectors(smallerCss: string, largerCss: string): LargerSheetSelector[] {
+  const smaller = new Set(rulesOf(smallerCss));
+  return rulesOf(largerCss)
+    .filter((rule) => !smaller.has(rule))
     .flatMap((rule) => rule.slice(0, rule.indexOf("{")).split(","))
     .map((part) => ({
       selector: part.trim(),
       classes: [...new Set([...part.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1] ?? ""))],
+      attributes: [
+        ...new Set(
+          [
+            ...withoutNot(part)
+              .replace(/(?:^|\s)(?::root|html)(?:\[[^\]]*\])+/g, " ")
+              .matchAll(/\[\s*([\w-]+)/g),
+          ]
+            .map((m) => m[1] ?? "")
+            .filter((name) => !SET_AFTER_LOAD.has(name)),
+        ),
+      ],
+      // Outside attribute values too: `[href="#x"]` requires no id.
+      ids: [
+        ...new Set(
+          [
+            ...withoutNot(part)
+              .replace(/\[[^\]]*\]/g, "")
+              .matchAll(/#(-?[_a-zA-Z][\w-]*)/g),
+          ].map((m) => m[1] ?? ""),
+        ),
+      ],
     }))
     .filter((entry) => entry.classes.length > 0);
 }
@@ -246,74 +298,123 @@ export function listingOnlySelectors(sharedCss: string, listingCss: string): Lis
 const classesUsed = (html: string): Set<string> =>
   new Set([...html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => (m[1] ?? "").split(/\s+/).filter(Boolean)));
 
+/** Every id on the page's elements. */
+const idsUsed = (html: string): Set<string> => new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1] ?? ""));
+
+/** Every attribute name on the page's elements. */
+const attributesUsed = (html: string): Set<string> =>
+  new Set(
+    [...html.matchAll(/<[a-zA-Z][^\s/>]*([^>]*)>/g)].flatMap((tag) =>
+      [...(tag[1] ?? "").matchAll(/\s([^\s"'=/>]+)/g)].map((m) => (m[1] ?? "").toLowerCase()),
+    ),
+  );
+
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * Renders every page into its document with its stylesheet: the shared one (`css`), or for the listing and bag pages
- * `listingCss` when given (the shared sheet plus the listing rules, built from `src/listing.css`, which imports
- * `src/styles.css`). `_headers` cannot give a page its own policy, and the 404 page is served for every unknown path,
- * so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot snippets. A page that
- * renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with `themeScript` given, every other
- * page takes that instead (ADR-0015 amendment, 2026-11-30). The build
- * fails if a page has an inline style or script whose hash is not in that set, if the set holds a hash no page uses,
- * or if a page on the shared sheet has every class of a selector in a rule only the listing sheet has (it would
- * lose that rule). Writes
+ * Renders every page into its document with its stylesheet (`sheetFor`): the shared one (`css`), the bag pages'
+ * `bagCss` and the listing's `listingCss` when given (a page whose sheet is not given takes the next larger one that
+ * is, or else the shared one). `_headers` cannot give a page its own policy, and the 404 page is served for every
+ * unknown path, so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot
+ * snippets. A page that renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with
+ * `themeScript` given, every other page takes that instead (ADR-0015 amendment, 2026-11-30). The build fails if a page
+ * has an inline style or script whose hash is not in that set, if the set holds a hash no page uses, or if a page on a
+ * smaller sheet has every class of a selector in a rule only a larger sheet has (it would lose that rule). Writes
  * `_headers` with that policy and `_redirects` with the home redirect. Fails if a stylesheet is over the CSS budget
- * (the listing sheet holds every rule, so it is the whole site's CSS).
+ * (the listing sheet holds every rule, so it is the whole site's CSS). Returns the sheets as pages are given them, by
+ * name (`notes` for the shared sheet with the note extras), so the build can write them where the size check measures
+ * them.
  */
 export function assembleSite(options: {
   pages: readonly PageSpec[];
   renderBody: (page: StaticPage) => string;
   css: string;
-  /** The listing and bag pages' stylesheet; without it every page takes `css`. */
+  /** The bag pages' stylesheet; without it they take `listingCss`, or `css`. */
+  bagCss?: string;
+  /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
   headers: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
   assets?: ReadonlyMap<string, string>;
-  /** The full boot snippet: theme and units. */
+  /** The full boot snippet: theme and units (`bootScript` in `src/scripts/boot.ts`). */
   inlineScript?: string;
-  /** The theme-only boot snippet, for pages with no unit label; needs `inlineScript`. */
+  /** The theme-only boot snippet, for pages with no unit label (`themeBootScript`); needs `inlineScript`. */
   themeScript?: string;
+  /**
+   * The hashed same-origin module the boot snippet loads after the first paint (ADR-0051): the policy then allows
+   * same-origin scripts, and the build fails unless each snippet names it.
+   */
   scriptSrc?: string;
   /** The hashed font file every page preloads; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
-}): { files: Map<string, string>; policy: string } {
-  const sheets = [options.css, ...(options.listingCss === undefined ? [] : [options.listingCss])];
-  for (const sheet of sheets) {
+}): { files: Map<string, string>; policy: string; served: Map<string, string> } {
+  if (options.themeScript !== undefined && options.inlineScript === undefined) {
+    throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
+  }
+  if (options.scriptSrc !== undefined) {
+    if (!ALLOWED_SCRIPT_SRC.test(options.scriptSrc)) {
+      throw new Error(`scriptSrc ${JSON.stringify(options.scriptSrc)} must be a hashed /assets/*.js path`);
+    }
+    if (!options.inlineScript?.includes(`"${options.scriptSrc}"`)) {
+      throw new Error(`the boot snippet does not load ${options.scriptSrc}, so no page would run it`);
+    }
+    if (options.themeScript !== undefined && !options.themeScript.includes(`"${options.scriptSrc}"`)) {
+      throw new Error(
+        `the theme-only boot snippet does not load ${options.scriptSrc}, so those pages would not run it`,
+      );
+    }
+  }
+  // The sheets given, smallest first, as built (with the note extras) and as pages get them.
+  const whole: Partial<Record<SheetName, string>> = { shared: options.css };
+  if (options.bagCss !== undefined) whole.bag = options.bagCss;
+  if (options.listingCss !== undefined) whole.listing = options.listingCss;
+  const ladder = SHEETS.filter((name) => whole[name] !== undefined);
+  for (const sheet of Object.values(whole)) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
     }
   }
   // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), and the
-  // listing sheet without them (the listing and bag pages never use them). The budget above is on the whole sheets.
+  // bag and listing sheets without them (those pages never use them). The budget above is on the whole sheets.
   const lite = withoutNoteExtras(options.css);
-  const listingCss = options.listingCss === undefined ? undefined : withoutNoteExtras(options.listingCss);
-  const given = [options.css, lite, ...(listingCss === undefined ? [] : [listingCss])];
-  if (options.themeScript !== undefined && options.inlineScript === undefined) {
-    throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
-  }
+  const served = new Map<string, string>([["notes", options.css]]);
+  for (const name of ladder) served.set(name, name === "shared" ? lite : withoutNoteExtras(whole[name] as string));
+  /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
+  const sheetOf = (page: StaticPage): SheetName =>
+    ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
+  // For each sheet, the selectors of every larger sheet's rules it lacks: a page on it must use none of them.
+  const lacks = new Map(
+    ladder.map((name, at) => [
+      name,
+      ladder
+        .slice(at + 1)
+        .flatMap((larger) =>
+          largerOnlySelectors(whole[name] as string, whole[larger] as string).map((entry) => ({ ...entry, larger })),
+        ),
+    ]),
+  );
+  const given = [...served.values()];
   const snippets = [options.inlineScript, options.themeScript].filter((text) => text !== undefined);
   const site = {
     styles: [...new Set(given.map(sha256))].sort(byCodeUnit),
     scripts: [...new Set(snippets.map(sha256))].sort(byCodeUnit),
   };
   const used = new Set<string>();
-  const listingOnly = options.listingCss === undefined ? [] : listingOnlySelectors(options.css, options.listingCss);
   const files = new Map<string, string>();
-  let usesSelfScripts = false;
+  // Every page's boot snippet loads the controls module from the site's origin.
+  let usesSelfScripts = options.scriptSrc !== undefined;
   for (const spec of options.pages) {
     if (files.has(spec.file)) throw new Error(`two pages write ${spec.file}`);
-    const listing = options.listingCss !== undefined && usesListingSheet(spec.page);
+    const sheet = sheetOf(spec.page);
     const body = options.renderBody(spec.page);
     const docOptions: Parameters<typeof documentHtml>[0] = {
       ...spec,
       body,
-      css: listing && listingCss !== undefined ? listingCss : needsNoteExtras(body) ? options.css : lite,
+      css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? options.css : lite,
     };
     const snippet = options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
     if (snippet !== undefined) docOptions.inlineScript = snippet;
-    if (options.scriptSrc !== undefined) docOptions.scriptSrc = options.scriptSrc;
     if (options.fontHref !== undefined) {
       docOptions.fontHref = options.fontHref;
       // A bag page's sketch is its largest element; the font waits behind it (ADR-0050).
@@ -331,13 +432,20 @@ export function assembleSite(options: {
         used.add(h);
       }
     }
-    if (!listing) {
-      const pageClasses = classesUsed(body);
-      const misplaced = listingOnly.filter((entry) => entry.classes.every((name) => pageClasses.has(name)));
-      if (misplaced.length > 0) {
-        const selectors = misplaced.map((entry) => entry.selector).join(", ");
-        throw new Error(`${spec.file} matches rules only the listing stylesheet has: ${selectors}`);
-      }
+    const pageClasses = classesUsed(body);
+    const pageAttributes = attributesUsed(body);
+    const pageIds = idsUsed(body);
+    const misplaced = (lacks.get(sheet) ?? []).filter(
+      (entry) =>
+        entry.classes.every((name) => pageClasses.has(name)) &&
+        entry.attributes.every((name) => pageAttributes.has(name)) &&
+        entry.ids.every((name) => pageIds.has(name)),
+    );
+    if (misplaced.length > 0) {
+      const selectors = misplaced.map((entry) => `${entry.selector} (${entry.larger})`).join(", ");
+      throw new Error(
+        `${spec.file} is on the ${sheet} stylesheet but matches rules only a larger one has: ${selectors}`,
+      );
     }
     if (hasExternalScripts(html)) usesSelfScripts = true;
   }
@@ -355,5 +463,5 @@ export function assembleSite(options: {
   });
   files.set("_headers", withCsp(options.headers, policy));
   files.set("_redirects", HOME_REDIRECT);
-  return { files, policy };
+  return { files, policy, served };
 }

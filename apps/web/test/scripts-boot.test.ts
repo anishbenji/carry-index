@@ -1,6 +1,12 @@
 import { brotliCompressSync, constants } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BOOT_SCRIPT, BOOT_SCRIPT_MAX_BYTES, THEME_BOOT_SCRIPT } from "../src/scripts/boot.ts";
+import {
+  BOOT_SCRIPT,
+  BOOT_SCRIPT_MAX_BYTES,
+  bootScript,
+  THEME_BOOT_SCRIPT,
+  themeBootScript,
+} from "../src/scripts/boot.ts";
 import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
 import { formatImperial } from "../src/scripts/units.ts";
@@ -159,6 +165,7 @@ describe("THEME_BOOT_SCRIPT", () => {
     expect(brotli).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
     expect(THEME_BOOT_SCRIPT).not.toMatch(/<\/script/i);
     expect(THEME_BOOT_SCRIPT).not.toMatch(/\beval\b|\bFunction\b/);
+    expect(themeBootScript()).toBe(THEME_BOOT_SCRIPT);
   });
 
   it("is the full snippet without its units part", () => {
@@ -204,6 +211,136 @@ describe("THEME_BOOT_SCRIPT", () => {
       expect(document.documentElement.dataset.js).toBe("1");
     } finally {
       vi.restoreAllMocks();
+    }
+  });
+});
+
+// P-10 (D-4 option 1, 30 Nov 2026): the controls module is fetched after the first paint, by the boot snippet, so on
+// a text-led page only the page and the font are requested before the largest paint.
+describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls module loads after the first paint", () => {
+  const SRC = "/assets/controls-AbCd_9-z.js";
+  let frames: FrameRequestCallback[] = [];
+  let timers: Array<() => void> = [];
+  let delays: Array<number | undefined> = [];
+
+  beforeEach(() => {
+    frames = [];
+    timers = [];
+    delays = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
+    vi.stubGlobal("setTimeout", (cb: () => void, ms?: number) => {
+      delays.push(ms);
+      return timers.push(cb);
+    });
+    for (const s of document.head.querySelectorAll("script")) s.remove();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.onload = null;
+    document.onreadystatechange = null;
+    Reflect.deleteProperty(document, "hidden");
+    for (const s of document.head.querySelectorAll("script")) s.remove();
+    localStorage.clear();
+  });
+
+  const modules = () =>
+    [...document.querySelectorAll("script")].map((s) => [s.getAttribute("type"), s.getAttribute("src")]);
+
+  it("stays under 1 KB raw and brotli with a hashed controls path, without </script or eval", () => {
+    for (const snippet of [bootScript(SRC), themeBootScript(SRC)]) {
+      expect(Buffer.byteLength(snippet, "utf8")).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+      expect(brotliCompressSync(snippet, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length).toBeLessThan(
+        BOOT_SCRIPT_MAX_BYTES,
+      );
+      expect(snippet).not.toMatch(/<\/script/i);
+      expect(snippet).not.toMatch(/\beval\b|\bFunction\b/);
+    }
+    expect(bootScript()).toBe(BOOT_SCRIPT);
+    expect(themeBootScript()).toBe(THEME_BOOT_SCRIPT);
+    expect(themeBootScript(SRC)).not.toContain("cj-units");
+    expect(Buffer.byteLength(themeBootScript(SRC), "utf8")).toBeLessThan(
+      Buffer.byteLength(bootScript(SRC), "utf8") - 400,
+    );
+  });
+
+  it("requests nothing until the load event, then adds the module once the next frame has painted", () => {
+    for (const snippet of [bootScript(SRC), themeBootScript(SRC)]) {
+      frames = [];
+      timers = [];
+      for (const s of document.head.querySelectorAll("script")) s.remove();
+      new Function(snippet)();
+      expect(modules()).toEqual([]);
+      expect(frames).toHaveLength(0);
+      window.dispatchEvent(new Event("load"));
+      expect(modules()).toEqual([]);
+      for (const cb of frames.splice(0)) cb(0);
+      // The frame callback runs before that frame paints; the task it queues runs after it.
+      expect(modules()).toEqual([]);
+      for (const cb of timers.splice(0)) cb();
+      expect(modules()).toEqual([["module", SRC]]);
+      expect(document.head.lastElementChild?.getAttribute("src")).toBe(SRC);
+    }
+  });
+
+  const runTimers = () => {
+    for (const cb of timers.splice(0)) cb();
+  };
+  const runFrames = () => {
+    for (const cb of frames.splice(0)) cb(0);
+  };
+
+  it("loads the module a few seconds after the page is parsed when the load event is held back, once", () => {
+    new Function(bootScript(SRC))();
+    document.onreadystatechange?.(new Event("readystatechange"));
+    // The cap is only a timer: nothing is requested until it fires.
+    expect(delays).toEqual([3000]);
+    expect(modules()).toEqual([]);
+    runTimers();
+    // Then the same wait as after the load event: the next frame, and a task once it has painted.
+    expect(modules()).toEqual([]);
+    runFrames();
+    expect(modules()).toEqual([]);
+    runTimers();
+    expect(modules()).toEqual([["module", SRC]]);
+    // The stalled resource arrives at last: the load event adds nothing.
+    window.dispatchEvent(new Event("load"));
+    runFrames();
+    runTimers();
+    expect(modules()).toEqual([["module", SRC]]);
+  });
+
+  it("loads the module at once when the page is hidden at load, where no animation frame runs", () => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    new Function(bootScript(SRC))();
+    expect(modules()).toEqual([]);
+    window.dispatchEvent(new Event("load"));
+    expect(modules()).toEqual([["module", SRC]]);
+    expect(frames).toHaveLength(0);
+  });
+
+  it("still loads the module when storage throws, and still applies a saved theme", () => {
+    localStorage.setItem(THEME_KEY, "dark");
+    new Function(bootScript(SRC))();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    delete document.documentElement.dataset.theme;
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    });
+    for (const s of document.head.querySelectorAll("script")) s.remove();
+    new Function(bootScript(SRC))();
+    window.dispatchEvent(new Event("load"));
+    for (const cb of frames.splice(0)) cb(0);
+    for (const cb of timers.splice(0)) cb();
+    // The snippet sets the window's one load handler, so running it twice still adds the module once.
+    expect(modules()).toEqual([["module", SRC]]);
+  });
+
+  it("refuses a path that is not a hashed same-origin /assets/*.js file", () => {
+    for (const bad of ["https://example.com/a.js", "/assets/controls.js", '/assets/a-12345678.js";alert(1);"']) {
+      expect(() => bootScript(bad), bad).toThrow(/hashed/);
+      expect(() => themeBootScript(bad), bad).toThrow(/hashed/);
     }
   });
 });
