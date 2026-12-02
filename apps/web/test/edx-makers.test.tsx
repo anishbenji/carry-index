@@ -316,9 +316,9 @@ describe("an archived copy of a source (F-8)", () => {
     // DOM work under load is noisy. The next test holds the list to a fixed amount of work per reference exactly.
     const cpu = (count: number) => {
       const names = Array.from({ length: count }, (_, i) => `Publisher ${i}`);
-      const start = process.cpuUsage();
+      const start = process.threadCpuUsage();
       const { root, done } = listingCiting(untitled(names), LISTING.slice(0, 1));
-      const used = process.cpuUsage(start);
+      const used = process.threadCpuUsage(start);
       const rendered = root.querySelectorAll("ul.refs li").length;
       done();
       expect(rendered).toBeGreaterThanOrEqual(count);
