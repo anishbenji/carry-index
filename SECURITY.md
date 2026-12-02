@@ -12,8 +12,9 @@ Reports about third-party services the site links to, or about the makers' own s
 ## How to report
 
 Report a vulnerability privately through GitHub's private vulnerability reporting:
-[open a report](https://github.com/anishbenji/carry-index/security/advisories/new). Please do not open a public issue
-or pull request for a security problem.
+[open a report](https://github.com/anishbenji/carry-index/security/advisories/new). If you cannot use GitHub, email
+the site's public contact address, hello@carryjournal.com. Please do not open a public issue or pull request for a
+security problem.
 
 ## What to include
 
@@ -30,4 +31,5 @@ and do not access data that is not yours.
 There is no bug bounty. Reports are read and answered as soon as practical, and you will be told when a fix is
 published. Credit is given in the fix's notes unless you ask not to be named.
 
-The site's [`/.well-known/security.txt`](https://carryjournal.com/.well-known/security.txt) points here.
+The site's [`/.well-known/security.txt`](https://carryjournal.com/.well-known/security.txt) lists both contacts, in
+that order, and points here.

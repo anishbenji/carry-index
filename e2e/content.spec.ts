@@ -60,13 +60,17 @@ test("sitemap.xml lists the listing, every public bag page and every content pag
   expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
 });
 
-test("/.well-known/security.txt is served as plain text and names its own canonical URL", async ({ page }) => {
+test("/.well-known/security.txt is served as plain text, names its own canonical URL and both contacts", async ({
+  page,
+}) => {
   const response = await page.request.get("/.well-known/security.txt");
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toMatch(/^text\/plain\b/);
   const fields = (await response.text()).split("\n").map((line) => line.split(":")[0]);
-  expect(fields).toEqual(["Contact", "Expires", "Preferred-Languages", "Canonical", "Policy", ""]);
+  expect(fields).toEqual(["Contact", "Contact", "Expires", "Preferred-Languages", "Canonical", "Policy", ""]);
   expect(await response.text()).toContain(`Canonical: ${ORIGIN}/.well-known/security.txt`);
+  // The public contact alias (ADR-0033), second in order of preference, after GitHub's private reporting.
+  expect((await response.text()).split("\n")[1]).toBe("Contact: mailto:hello@carryjournal.com");
 });
 
 test("each content page loads with only the shared header's scripts, one h1, headings in order, its own title and no console problem", async ({

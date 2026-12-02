@@ -21,7 +21,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/about` | `about.html` | What the site is, with the model and maker counts from the export |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the series the notes credit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
-| `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: the contact (GitHub private vulnerability reporting), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
+| `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
 | any other path | `404.html` | "Page not found", with a link to the listing |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
@@ -39,7 +39,9 @@ outline under the dark strokes keeps it readable on light and dark tab strips.
 
 `security.txt`'s `Expires` is the constant `SECURITY_TXT_EXPIRES` in `build/notes.ts`, not the build time, so a
 commit always builds the same file; a unit test fails once fewer than 60 days remain, and the fix is to move the date
-forward (under a year ahead).
+forward (under a year ahead). Its one email address is the public contact alias hello@carryjournal.com (ADR-0033),
+written after `mailto:` and standing alone, as the address scans (CI's and the deploy gate's) require; the gate's own
+test (`packages/deploy/test/t9-canary.test.ts`) passes that line in a `security.txt`.
 
 Every visible "Updated" date is a `<time datetime="YYYY-MM-DD">`; the section's revision letter stays in the data
 and is not shown. `sitemap.xml` gives a `lastmod` to the pages that show such a date, equal to it: the listing (the
@@ -597,7 +599,7 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
   `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
   content pages, each served with 200, and `robots.txt` names it; `/.well-known/security.txt` is served as plain text
-  with its five fields in order; each content page loads with only the shared header's scripts (the boot snippet inline
+  with its six fields in order; each content page loads with only the shared header's scripts (the boot snippet inline
   and the `controls-*.js` module it adds after the first paint), one `h1`,
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's

@@ -673,10 +673,11 @@ describe("crawlerFiles", () => {
     expect(() => crawlerFiles(["a/b/c.html"])).toThrow(/page/);
   });
 
-  it("writes .well-known/security.txt (RFC 9116) with its fields in order and the fixed Expires date", () => {
+  it("writes .well-known/security.txt (RFC 9116) with its fields in order, both contacts in order of preference and the fixed Expires date", () => {
     expect(crawlerFiles(["uhmwpe-backpacks.html"]).get(".well-known/security.txt")).toBe(
       [
         "Contact: https://github.com/anishbenji/carry-index/security/advisories/new",
+        "Contact: mailto:hello@carryjournal.com",
         `Expires: ${SECURITY_TXT_EXPIRES}`,
         "Preferred-Languages: en",
         "Canonical: https://carryjournal.com/.well-known/security.txt",

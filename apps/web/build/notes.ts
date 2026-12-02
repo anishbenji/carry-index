@@ -511,9 +511,19 @@ export const SECURITY_TXT_EXPIRES = "2027-10-31T00:00:00Z";
 /** The repository, for the security contact and policy. */
 const REPOSITORY = "https://github.com/anishbenji/carry-index";
 
-/** `.well-known/security.txt` (RFC 9116): GitHub's private vulnerability reporting, the policy, and this file's URL. */
+/**
+ * The site's public contact alias (ADR-0033), the one email address the address scans allow (CI's, and the deploy
+ * gate's `PUBLIC_CONTACT_ALIAS` in `packages/deploy/src/canary.ts`), and only written exactly so, standing alone.
+ */
+const CONTACT_ALIAS = "hello@carryjournal.com";
+
+/**
+ * `.well-known/security.txt` (RFC 9116): two contacts in order of preference (GitHub's private vulnerability
+ * reporting, then the public contact alias by email), the policy, and this file's URL.
+ */
 const SECURITY_TXT = [
   `Contact: ${REPOSITORY}/security/advisories/new`,
+  `Contact: mailto:${CONTACT_ALIAS}`,
   `Expires: ${SECURITY_TXT_EXPIRES}`,
   "Preferred-Languages: en",
   `Canonical: ${SITE_ORIGIN}/.well-known/security.txt`,
