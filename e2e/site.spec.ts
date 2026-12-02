@@ -545,7 +545,7 @@ test("on a phone the weight column shows beside the model column, and the header
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto(LISTING);
+  await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table.scrollIntoViewIfNeeded();
   /** The header cells' edges, against the scroll box's, and whether each is what is painted at its own middle. */
@@ -649,7 +649,7 @@ test("on a phone the model column keeps the maker alone, and a wider screen show
 
 test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto(LISTING);
+  await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
   // A key press loads the sort script first: the header is at its tallest with the buttons in it.
