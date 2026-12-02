@@ -367,12 +367,14 @@ function SortHead(props: {
   imperialLabel?: string;
   inverse?: boolean;
   sticky?: boolean;
+  num?: boolean;
   content: () => JSX.Element;
 }) {
+  const cls = [props.sticky && "sticky", props.num && "num"].filter(Boolean).join(" ") || undefined;
   return (
     <th
       scope="col"
-      class={props.sticky ? "sticky" : undefined}
+      class={cls}
       data-sort-key={props.sortKey}
       aria-sort={props.sorted ? "ascending" : undefined}
       data-sort-label={props.label}
@@ -408,14 +410,15 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
         <tr>
           <SortHead sortKey="name" sticky content={() => "Model"} />
           <SortHead sortKey="fabric" content={() => "Fabric"} />
-          <SortHead sortKey="capacity" content={() => "Volume"} />
+          <SortHead sortKey="capacity" num content={() => "Volume"} />
           {/* The table is built lightest first. */}
-          <SortHead sortKey="weight" sorted content={() => "Weight"} />
+          <SortHead sortKey="weight" sorted num content={() => "Weight"} />
           <SortHead
             sortKey="gpl"
             label="Grams per litre"
             imperialLabel="Litres per pound"
             inverse
+            num
             content={() => (
               <>
                 <span class="u-m">g/L</span>
@@ -424,10 +427,10 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
             )}
           />
           {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
-          <SortHead sortKey={props.priced ? "price" : undefined} content={() => "Price"} />
+          <SortHead sortKey={props.priced ? "price" : undefined} num content={() => "Price"} />
           <SortHead sortKey="maker" content={() => "Maker"} />
           <SortHead sortKey="class" content={() => "Class"} />
-          <SortHead sortKey="laptop" content={() => "Laptop"} />
+          <SortHead sortKey="laptop" num content={() => "Laptop"} />
           <SortHead sortKey="opening" content={() => "Opening"} />
         </tr>
       </thead>

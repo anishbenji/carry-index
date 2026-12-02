@@ -749,7 +749,7 @@ th[aria-sort="descending"] .sort-ind::after {
   background: var(--paper);
 }
 /* Figures are set right, so their headings are too. */
-:where([data-sortable]) th:nth-child(n + 5):nth-child(-n + 9) {
+.table-scroll th.num {
   text-align: right;
 }
 .sticky {

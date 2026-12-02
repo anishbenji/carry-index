@@ -164,7 +164,7 @@ fabric family notes) is in `src/pages.tsx`.
   links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,
   outside its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does
   not know shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
-  again where the link is written), `rel="noopener"`, marked external by CSS (`.ext::after`), with a name that makes
+  again where the link is written), `rel="noopener"`, marked external by CSS (shared-sheet rule on external `https://` links), with a name that makes
   sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
   A line under For, Against, Good to know or Maker says names each publisher once: one page is a link on the name,
   several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a card cites more than one page of
@@ -205,10 +205,11 @@ fabric family notes) is in `src/pages.tsx`.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box, and a line above it says so (the box is labelled
   "Weight against volume chart" and described by that line). On paper it fits the page. On a phone (under 700 px) the
-  comparison table narrows its sticky model column to the name and maker (the rest of that line returns at 700 px and
-  wider), and scrolls inside a box at most 75 % of the screen tall, with its header row and model column kept in view;
-  a link focused there has a scroll margin that keeps it clear of the header row. The box is labelled "Comparison
-  table" and described by the line above it, which says how to scroll it on a narrow screen.
+  comparison table keeps its sticky model column (name alone) beside Weight and hides the Maker column's `.sub-more`
+  detail (which returns at 700 px and wider); it scrolls inside a box at most 75 % of the screen tall, with its header
+  row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
+  The box is named by its caption ("UHMWPE backpacks side by side") and described by the line above it, which says how
+  to scroll it on a narrow screen.
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
   and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`,
   `data-fabric`, `data-price`, `data-gpl`, `data-class` (and `data-model`) inside `data-list="builds"`; table rows

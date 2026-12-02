@@ -456,8 +456,13 @@ describe("the listing controls", () => {
     ));
     try {
       expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
-      // The table still shows each price but marks none best or weakest across currencies.
-      expect(root.querySelector("#table td.best:nth-child(8), #table td.worst:nth-child(8)")).toBeNull();
+      // The table still shows each price (column 6) but marks none best or weakest across currencies.
+      expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
+      // Numeric column headings carry `num` so alignment follows the column, not its table position.
+      const numHeads = [...root.querySelectorAll("#table thead th.num")].map((th) =>
+        text(th.querySelector(".sort-txt") ?? th),
+      );
+      expect(numHeads).toEqual(["Volume", "Weight", "g/LL/lb", "Price", "Laptop"]);
       // Nor can the table be sorted by Price: raw amounts in different currencies do not compare.
       const price = [...root.querySelectorAll("#table thead th")].find(
         (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
