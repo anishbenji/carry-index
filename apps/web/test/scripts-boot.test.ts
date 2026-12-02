@@ -216,17 +216,33 @@ describe("THEME_BOOT_SCRIPT", () => {
 });
 
 // P-10 (D-4 option 1, 30 Nov 2026): the controls module is fetched after the first paint, by the boot snippet, so on
-// a text-led page only the page and the font are requested before the largest paint.
+// a text-led page only the page and the font are requested before the largest paint. It is loaded with `import()`,
+// which Trusted Types does not guard: a script element's `src` is a sink the site's `trusted-types 'none'` refuses.
 describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls module loads after the first paint", () => {
   const SRC = "/assets/controls-AbCd_9-z.js";
   let frames: FrameRequestCallback[] = [];
   let timers: Array<() => void> = [];
   let delays: Array<number | undefined> = [];
+  /** Each path the snippet passed to `import()`, in order (see `run`). */
+  let imported: string[] = [];
+
+  /**
+   * Runs a snippet with its one `import(` call routed to a recorder, since `import()` is syntax a test cannot stub;
+   * the real call is exercised in Chromium by `e2e/site.spec.ts` and `e2e/content.spec.ts`.
+   */
+  const run = (snippet: string): void => {
+    expect(snippet.split("import(")).toHaveLength(2);
+    new Function("I", snippet.replace("import(", "I("))((path: string) => {
+      imported.push(path);
+      return Promise.resolve();
+    });
+  };
 
   beforeEach(() => {
     frames = [];
     timers = [];
     delays = [];
+    imported = [];
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
     vi.stubGlobal("setTimeout", (cb: () => void, ms?: number) => {
       delays.push(ms);
@@ -243,8 +259,11 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     localStorage.clear();
   });
 
-  const modules = () =>
-    [...document.querySelectorAll("script")].map((s) => [s.getAttribute("type"), s.getAttribute("src")]);
+  /** The modules requested so far: each `import()` call, and any script element (there must be none). */
+  const modules = () => [
+    ...imported.map((path) => ["import", path]),
+    ...[...document.querySelectorAll("script")].map((s) => [s.getAttribute("type"), s.getAttribute("src")]),
+  ];
 
   it("stays under 1 KB raw and brotli with a hashed controls path, without </script or eval", () => {
     for (const snippet of [bootScript(SRC), themeBootScript(SRC)]) {
@@ -267,8 +286,8 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     for (const snippet of [bootScript(SRC), themeBootScript(SRC)]) {
       frames = [];
       timers = [];
-      for (const s of document.head.querySelectorAll("script")) s.remove();
-      new Function(snippet)();
+      imported = [];
+      run(snippet);
       expect(modules()).toEqual([]);
       expect(frames).toHaveLength(0);
       window.dispatchEvent(new Event("load"));
@@ -277,8 +296,7 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
       // The frame callback runs before that frame paints; the task it queues runs after it.
       expect(modules()).toEqual([]);
       for (const cb of timers.splice(0)) cb();
-      expect(modules()).toEqual([["module", SRC]]);
-      expect(document.head.lastElementChild?.getAttribute("src")).toBe(SRC);
+      expect(modules()).toEqual([["import", SRC]]);
     }
   });
 
@@ -290,7 +308,7 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
   };
 
   it("loads the module a few seconds after the page is parsed when the load event is held back, once", () => {
-    new Function(bootScript(SRC))();
+    run(bootScript(SRC));
     document.onreadystatechange?.(new Event("readystatechange"));
     // The cap is only a timer: nothing is requested until it fires.
     expect(delays).toEqual([3000]);
@@ -301,26 +319,26 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     runFrames();
     expect(modules()).toEqual([]);
     runTimers();
-    expect(modules()).toEqual([["module", SRC]]);
+    expect(modules()).toEqual([["import", SRC]]);
     // The stalled resource arrives at last: the load event adds nothing.
     window.dispatchEvent(new Event("load"));
     runFrames();
     runTimers();
-    expect(modules()).toEqual([["module", SRC]]);
+    expect(modules()).toEqual([["import", SRC]]);
   });
 
   it("loads the module at once when the page is hidden at load, where no animation frame runs", () => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
-    new Function(bootScript(SRC))();
+    run(bootScript(SRC));
     expect(modules()).toEqual([]);
     window.dispatchEvent(new Event("load"));
-    expect(modules()).toEqual([["module", SRC]]);
+    expect(modules()).toEqual([["import", SRC]]);
     expect(frames).toHaveLength(0);
   });
 
   it("still loads the module when storage throws, and still applies a saved theme", () => {
     localStorage.setItem(THEME_KEY, "dark");
-    new Function(bootScript(SRC))();
+    run(bootScript(SRC));
     expect(document.documentElement.dataset.theme).toBe("dark");
     delete document.documentElement.dataset.theme;
     vi.stubGlobal("localStorage", {
@@ -328,13 +346,21 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
         throw new Error("blocked");
       },
     });
-    for (const s of document.head.querySelectorAll("script")) s.remove();
-    new Function(bootScript(SRC))();
+    imported = [];
+    run(bootScript(SRC));
     window.dispatchEvent(new Event("load"));
     for (const cb of frames.splice(0)) cb(0);
     for (const cb of timers.splice(0)) cb();
     // The snippet sets the window's one load handler, so running it twice still adds the module once.
-    expect(modules()).toEqual([["module", SRC]]);
+    expect(modules()).toEqual([["import", SRC]]);
+  });
+
+  it("uses no Trusted Types sink: no script element, no src, no HTML or code from a string", () => {
+    for (const snippet of [bootScript(SRC), themeBootScript(SRC), BOOT_SCRIPT, THEME_BOOT_SCRIPT]) {
+      expect(snippet).not.toMatch(
+        /createElement|\.src\b|setAttribute|innerHTML|outerHTML|insertAdjacentHTML|\.write\(/,
+      );
+    }
   });
 
   it("refuses a path that is not a hashed same-origin /assets/*.js file", () => {

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { gotoReady } from "./ready.ts";
+import { gotoReady, watch } from "./ready.ts";
 
 /**
  * The fabric notes, glossary, about and sources pages, and the crawler files. Every run covers both colour schemes
@@ -60,28 +60,55 @@ test("sitemap.xml lists the listing, every public bag page and every content pag
   expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
 });
 
+test("/.well-known/security.txt is served as UTF-8 plain text, names its own canonical URL, both contacts and the policy", async ({
+  page,
+}) => {
+  const response = await page.request.get("/.well-known/security.txt");
+  expect(response.status()).toBe(200);
+  // RFC 9116 section 3: text/plain with a UTF-8 charset.
+  expect(response.headers()["content-type"]).toMatch(/^text\/plain;\s*charset=utf-8$/i);
+  const lines = (await response.text()).split("\n");
+  expect(lines.map((line) => line.split(":")[0])).toEqual([
+    "Contact",
+    "Contact",
+    "Expires",
+    "Preferred-Languages",
+    "Canonical",
+    "Policy",
+    "",
+  ]);
+  // GitHub's private vulnerability reporting first, then the public contact alias (ADR-0033).
+  expect(lines[0]).toBe("Contact: https://github.com/anishbenji/carry-index/security/advisories/new");
+  expect(lines[1]).toBe("Contact: mailto:hello@carryjournal.com");
+  expect(lines[4]).toBe(`Canonical: ${ORIGIN}/.well-known/security.txt`);
+  expect(lines[5]).toBe("Policy: https://github.com/anishbenji/carry-index/blob/main/SECURITY.md");
+});
+
 test("each content page loads with only the shared header's scripts, one h1, headings in order, its own title and no console problem", async ({
   page,
 }) => {
-  const problems: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error" || /content security policy/i.test(message.text())) problems.push(message.text());
-  });
-  page.on("pageerror", (error) => problems.push(error.message));
+  const problems = await watch(page);
   const titles = new Set<string>();
   for (const path of CONTENT) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     // The shared v29 header brings the boot snippet (inline) and the controls module (hashed, same origin).
-    // The boot snippet adds the module once the page has loaded and painted (ADR-0051), so wait for it.
-    const scripts = () =>
-      page
-        .locator("script")
-        .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
-    await expect.poll(scripts, { message: path }).toEqual([
-      { src: null, type: null },
-      { src: expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/), type: "module" },
-    ]);
+    // The boot snippet imports the module once the page has loaded and painted (ADR-0051), so wait for it; it uses
+    // `import()`, not a <script> element, whose `src` Trusted Types refuses, so the page keeps one script element.
+    const scriptFiles = () =>
+      page.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .map((entry) => new URL(entry.name).pathname)
+          .filter((file) => file.endsWith(".js")),
+      );
+    await expect
+      .poll(scriptFiles, { message: path })
+      .toEqual([expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/)]);
+    const scripts = await page
+      .locator("script")
+      .evaluateAll((els) => els.map((el) => ({ src: el.getAttribute("src"), type: el.getAttribute("type") })));
+    expect(scripts, path).toEqual([{ src: null, type: null }]);
     expectHeadingsInOrder(await headingLevels(page));
     await expect(page.locator("nav[aria-label='Site'] a[aria-current]"), path).toHaveCount(1);
     titles.add(await page.title());
