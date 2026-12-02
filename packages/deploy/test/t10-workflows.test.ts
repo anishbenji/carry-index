@@ -2118,3 +2118,70 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     );
   });
 });
+
+describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
+  const LOCAL = "bun run lighthouse";
+  const LIVE = "bun run lighthouse --base-url https://carryjournal.com";
+  const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
+
+  test("ci.yml's script contract job runs it once, on the sealed build, right after the end-to-end tests", () => {
+    const steps = job("ci.yml", "checks").steps ?? [];
+    const found = steps.filter(runsLighthouse);
+    expect(found).toHaveLength(1);
+    const step = found[0] as Step;
+    expect(step.run?.trim()).toBe(LOCAL);
+    const e2e = steps.findIndex((s) => s.run?.trim() === "bun run test:e2e");
+    expect(e2e).toBeGreaterThanOrEqual(0);
+    // After the build and the gate's check, so it measures the site the gate sealed.
+    expect(steps.indexOf(step)).toBe(e2e + 1);
+    expect(step.if).toBeUndefined();
+    expect(step.uses).toBeUndefined();
+    expect(step.env).toBeUndefined();
+    expect(step.shell).toBeUndefined();
+  });
+
+  test("the deploy job runs it once on the live origin, right after the live size check, with Chrome's path only", () => {
+    const steps = job("deploy-public.yml", "deploy").steps ?? [];
+    const found = steps.filter(runsLighthouse);
+    expect(found).toHaveLength(1);
+    const step = found[0] as Step & { "timeout-minutes"?: number };
+    expect(step.run?.trim()).toBe(LIVE);
+    const live = steps.findIndex((s) => (s.run ?? "").includes("live-size.ts"));
+    expect(live).toBe(gateStepIndex() + 1);
+    expect(steps.indexOf(step)).toBe(live + 1);
+    // No `if`: it runs only when the gate step and the live size check succeeded.
+    expect(step.if).toBeUndefined();
+    expect(step.uses).toBeUndefined();
+    expect(step.shell).toBeUndefined();
+    expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
+    expect(step["timeout-minutes"]).toBe(10);
+  });
+
+  test("no other job runs it", () => {
+    for (const f of FILES) {
+      for (const name of Object.keys(f.workflow.jobs)) {
+        if ((f.name === "ci.yml" && name === "checks") || (f.name === "deploy-public.yml" && name === "deploy"))
+          continue;
+        const found = (f.workflow.jobs[name]?.steps ?? []).filter(runsLighthouse);
+        expect(found, `${f.name} ${name}`).toEqual([]);
+      }
+    }
+  });
+
+  test("the deploy job's 90 minutes cover the gate's worst success path, the setup and both checks after it", () => {
+    const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
+    // The two checks run only after the gate step succeeded, and every rollback path returns 1 (cli.ts), so the
+    // gate's worst case here is its success path: the rollback path in the timeout test above up to and including
+    // the convergence after the promote (same figures: 60 s reads, 600 s Wrangler runs, 366 s, 186 s and 626 s).
+    const read = 60;
+    const wrangler = 600;
+    const gateSuccessSeconds = wrangler + read + 186 + wrangler + 366 + read + wrangler + 626;
+    const setupSeconds = 300;
+    const liveCheckSeconds = 4 * 60;
+    const lighthouseSeconds = 10 * 60;
+    expect(gateSuccessSeconds).toBe(3098);
+    expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
+      gateSuccessSeconds + setupSeconds + liveCheckSeconds + lighthouseSeconds,
+    );
+  });
+});
