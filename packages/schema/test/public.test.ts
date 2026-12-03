@@ -42,8 +42,8 @@ const build: PublicBuild = {
   dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
   gramsPerLitre: 27.1,
   rank: {
-    weight: { position: 1, of: 2, line: "Lightest of the 2 builds listed" },
-    gramsPerLitre: { position: 1, of: 2, line: "Lowest weight per litre of the 2 builds listed" },
+    weight: { position: 1, of: 2, line: "Lightest of the 2 versions listed" },
+    gramsPerLitre: { position: 1, of: 2, line: "Lowest weight per litre of the 2 versions listed" },
   },
   otherBuilds: [
     {

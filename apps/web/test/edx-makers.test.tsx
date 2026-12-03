@@ -156,7 +156,7 @@ describe("no count of makers (F-8)", () => {
     const { root, done } = mount(() => <ContentPageView page={{ kind: "about" }} />);
     try {
       expect(text(root.querySelector(".lede"))).toBe(
-        "Carry Journal is a catalogue of backpacks, with each build's weight, capacity and main fabric.",
+        "Carry Journal is a catalogue of backpacks, with each version's weight, capacity and main fabric.",
       );
       expect(text(root)).not.toMatch(/\d+\s+(?:bags|makers|brands)\b/);
     } finally {

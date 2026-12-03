@@ -504,8 +504,8 @@ describe("publicExportFrom: a model and its builds", () => {
           dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
           gramsPerLitre: 27.1,
           rank: {
-            weight: { position: 1, of: 3, line: "Lightest of the 3 builds listed" },
-            gramsPerLitre: { position: 1, of: 3, line: "Lowest weight per litre of the 3 builds listed" },
+            weight: { position: 1, of: 3, line: "Lightest of the 3 versions listed" },
+            gramsPerLitre: { position: 1, of: 3, line: "Lowest weight per litre of the 3 versions listed" },
           },
           otherBuilds: [
             {
@@ -560,8 +560,8 @@ describe("publicExportFrom: a model and its builds", () => {
           dimensionsInches: null,
           gramsPerLitre: 41.1,
           rank: {
-            weight: { position: 2, of: 3, line: "Joint heaviest of the 3 builds listed" },
-            gramsPerLitre: { position: 2, of: 3, line: "2nd lowest weight per litre of the 3 builds listed" },
+            weight: { position: 2, of: 3, line: "Joint heaviest of the 3 versions listed" },
+            gramsPerLitre: { position: 2, of: 3, line: "2nd lowest weight per litre of the 3 versions listed" },
           },
           otherBuilds: [
             {
@@ -1218,18 +1218,18 @@ describe("derived values", () => {
       { slug: "e", weightGrams: 1200, gramsPerLitre: 40 },
     ]);
     expect([...ranks].map(([slug, r]) => [slug, r.weight.line, r.gramsPerLitre.line])).toEqual([
-      ["a", "Lightest of the 5 builds listed", "2nd lowest weight per litre of the 5 builds listed"],
-      ["b", "Joint 2nd lightest of the 5 builds listed", "3rd lowest weight per litre of the 5 builds listed"],
-      ["c", "Joint 2nd lightest of the 5 builds listed", "Lowest weight per litre of the 5 builds listed"],
-      ["d", "4th lightest of the 5 builds listed", "Joint highest weight per litre of the 5 builds listed"],
-      ["e", "Heaviest of the 5 builds listed", "Joint highest weight per litre of the 5 builds listed"],
+      ["a", "Lightest of the 5 versions listed", "2nd lowest weight per litre of the 5 versions listed"],
+      ["b", "Joint 2nd lightest of the 5 versions listed", "3rd lowest weight per litre of the 5 versions listed"],
+      ["c", "Joint 2nd lightest of the 5 versions listed", "Lowest weight per litre of the 5 versions listed"],
+      ["d", "4th lightest of the 5 versions listed", "Joint highest weight per litre of the 5 versions listed"],
+      ["e", "Heaviest of the 5 versions listed", "Joint highest weight per litre of the 5 versions listed"],
     ]);
     expect(ranks.get("b")?.weight).toMatchObject({ position: 2, of: 5 });
   });
 
-  it("names the only build listed as such", () => {
+  it("names the only version listed as such", () => {
     const ranks = rankBuilds([{ slug: "a", weightGrams: 500, gramsPerLitre: 25 }]);
-    expect(ranks.get("a")?.weight.line).toBe("The only build listed");
+    expect(ranks.get("a")?.weight.line).toBe("The only version listed");
   });
 
   it.each([
@@ -1242,7 +1242,7 @@ describe("derived values", () => {
       weightGrams: 100 + i,
       gramsPerLitre: 1 + i,
     }));
-    expect(rankBuilds(builds).get(`b${place - 1}`)?.weight.line).toBe(`${word} lightest of the 30 builds listed`);
+    expect(rankBuilds(builds).get(`b${place - 1}`)?.weight.line).toBe(`${word} lightest of the 30 versions listed`);
   });
 
   // The ranking as first written, one pass over every build per build: the reference the faster one must match.
@@ -1269,7 +1269,7 @@ describe("derived values", () => {
         const rank = ranks.get(b.slug)?.weight;
         const expected = naiveRank(weights, b.weightGrams);
         expect(rank).toMatchObject({ position: expected.position, of: n });
-        if (n === 1) expect(rank?.line).toBe("The only build listed");
+        if (n === 1) expect(rank?.line).toBe("The only version listed");
         else {
           const phrase =
             expected.position === 1
@@ -1278,7 +1278,7 @@ describe("derived values", () => {
                 ? "heaviest"
                 : `${ordinalOf(expected.position)} lightest`;
           const said = expected.tie ? `joint ${phrase}` : phrase;
-          expect(rank?.line).toBe(`${said.charAt(0).toUpperCase()}${said.slice(1)} of the ${n} builds listed`);
+          expect(rank?.line).toBe(`${said.charAt(0).toUpperCase()}${said.slice(1)} of the ${n} versions listed`);
         }
       }
     }
@@ -1557,7 +1557,7 @@ describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", ()
     for (const sentence of EDITORIAL_SENTENCES)
       expect(withoutOwnership(`Light bag. ${sentence}`)).toBe(`Light bag. ${sentence}`);
     expect(
-      withoutOwnership("I found no sign that Able Carry has released a Challenge ULTRA build, and I own one."),
+      withoutOwnership("I found no sign that Able Carry has released a Challenge ULTRA version, and I own one."),
     ).toBeNull();
   });
 

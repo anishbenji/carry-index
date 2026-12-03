@@ -20,10 +20,10 @@ async function bagPaths(page: Page): Promise<string[]> {
   return [...new Set(hrefs)];
 }
 
-/** A bag page with several builds, so a Builds table (a one-build page has none). */
+/** A bag page with several builds, so a Versions table (a one-build page has none). */
 const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
 
-/** A bag page with one build, so no Builds table; pinned, so a change in the listing's order cannot swap it out. */
+/** A bag page with one build, so no Versions table; pinned, so a change in the listing's order cannot swap it out. */
 const ONE_BUILD_BAG = "/bags/matador-edx";
 
 /** The controls module's path: hashed, same origin. */
@@ -204,25 +204,25 @@ test("a bag page with several builds tables them, each by its fabric style, and 
 }) => {
   await page.goto(MULTI_BUILD_BAG);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator(".hero .lede")).toContainText("3 builds");
+  await expect(page.locator(".hero .lede")).toContainText("3 versions");
   await expect(page.locator("tbody tr")).toHaveCount(3);
-  await expect(page.locator("thead th")).toHaveText(["Build", "Weight", "Volume", "Fabric"]);
+  await expect(page.locator("thead th")).toHaveText(["Version", "Weight", "Volume", "Fabric"]);
   // Each row names the build's own style, as the listing does, never only "UHMWPE". The check runs here and
   // asserts a boolean, so a failure in public CI logs never prints the rendered catalogue text.
   const fabrics = await page.locator("tbody td:last-child").allTextContents();
   expect(
     fabrics.length > 0 && fabrics.every((cell) => cell.startsWith("ULTRA ")),
-    "every Builds row names its ULTRA style",
+    "every Versions row names its ULTRA style",
   ).toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });
 
-test("a one-build bag page has no Builds table: the summary line and spec sheet carry its figures", async ({
+test("a one-version bag page has no Versions table: the summary line and spec sheet carry its figures", async ({
   page,
 }) => {
   await page.goto(ONE_BUILD_BAG);
-  await expect(page.locator(".hero .lede")).toContainText("1 build");
+  await expect(page.locator(".hero .lede")).toContainText("1 version");
   await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
   await expect(page.locator("table")).toHaveCount(0);
   const fabric = await page.locator(".specs dt:text-is('Fabric') + dd").textContent();
@@ -361,7 +361,7 @@ async function layOutEverything(page: Page): Promise<void> {
 }
 
 test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
-  // The EDX has one build and so no Builds table; the Dragonfly's three builds keep the table checked.
+  // The EDX has one build and so no Versions table; the Dragonfly's three builds keep the table checked.
   for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
     await gotoReady(page, path);
     // Only for the axe step: axe should check content as it is once laid out (see layOutEverything).
@@ -444,28 +444,28 @@ test("the keyboard reaches every link and revealed control in page order on a ba
   page,
 }) => {
   const reached = await expectKeyboardWalk(page, ONE_BUILD_BAG);
-  // One build: no Builds table, so no scrollable table wrapper to stop on.
+  // One build: no Versions table, so no scrollable table wrapper to stop on.
   expect(reached).not.toContain("tabindex:table-wrap");
 });
 
-/** Whether the Builds table is wider than its scroll box, as the controls script measures it. */
+/** Whether the Versions table is wider than its scroll box, as the controls script measures it. */
 const buildsTableScrolls = (page: Page) =>
   page.locator(".builds-sec .table-wrap").evaluate((box) => box.scrollWidth > box.clientWidth);
 
-test("the keyboard stops on the Builds table where a narrow screen makes it scroll, with a visible focus ring", async ({
+test("the keyboard stops on the Versions table where a narrow screen makes it scroll, with a visible focus ring", async ({
   page,
 }) => {
   // The table's 30rem minimum is wider than a 375 px phone, so its box scrolls and must be reachable to scroll it.
   await page.setViewportSize({ width: 375, height: 740 });
   const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
-  expect(await buildsTableScrolls(page), "the Builds table scrolls at 375 px").toBe(true);
+  expect(await buildsTableScrolls(page), "the Versions table scrolls at 375 px").toBe(true);
   expect(reached).toContain("tabindex:table-wrap");
 });
 
-test("the keyboard skips the Builds table where it fits, as there is nothing to scroll", async ({ page }) => {
+test("the keyboard skips the Versions table where it fits, as there is nothing to scroll", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
-  expect(await buildsTableScrolls(page), "the Builds table fits at 1280 px").toBe(false);
+  expect(await buildsTableScrolls(page), "the Versions table fits at 1280 px").toBe(false);
   expect(reached).not.toContain("tabindex:table-wrap");
 });
 
