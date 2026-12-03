@@ -973,6 +973,10 @@ describe("largestView", () => {
       "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
         'The one packable build, Second Maker\'s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
+    // One packable build with a named collaborator: credits both makers (gate r3 P3).
+    expect(lede([ultralight, { ...structured, buildClass: "packable", collab: "Partner Lab" }])).toContain(
+      'The one packable build, Second Maker × Partner Lab\'s Test Bag <20L> & "Co", sits at 46.3 g/L.',
+    );
     // Two packable builds: the class and its range, no name.
     expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
       "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. " +

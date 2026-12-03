@@ -24,7 +24,7 @@ const NOTE = [
   "",
   "Page: `design/materials/v1/example.html` · written 1 Jan 2000 · sources opened 1 Jan 2000.",
   "",
-  "Thanks to u/strandedvariable for the series ([One](https://example.com/one)).",
+  "Thanks to u/strandedvariable for the r/ManyBaggers series ([One](https://example.com/one)).",
   "",
   "## Research files",
   "",
@@ -69,7 +69,10 @@ describe("noteFromMarkdown", () => {
       { kind: "link", href: "https://a.example/1", content: [{ kind: "text", text: "Source one" }] },
       { kind: "text", text: " — undated" },
     ]);
-    expect(note.credit[0]).toEqual({ kind: "text", text: "Thanks to u/strandedvariable for the series (" });
+    expect(note.credit[0]).toEqual({
+      kind: "text",
+      text: "Thanks to u/strandedvariable for the r/ManyBaggers series (",
+    });
     expect(note.written).toBe("1 Jan 2000");
   });
 
@@ -81,7 +84,10 @@ describe("noteFromMarkdown", () => {
         "Thanks to a synthetic tester for the photos.\n\nThanks to u/strandedvariable",
       ),
     );
-    expect(note.credit[0]).toEqual({ kind: "text", text: "Thanks to u/strandedvariable for the series (" });
+    expect(note.credit[0]).toEqual({
+      kind: "text",
+      text: "Thanks to u/strandedvariable for the r/ManyBaggers series (",
+    });
   });
 
   it("marks only explicitly quoted outbound titles in the numbered sources list, leaving ordinary links unmarked", () => {
@@ -135,10 +141,22 @@ describe("noteFromMarkdown", () => {
       "/x",
       NOTE.replace(
         "Thanks to u/strandedvariable",
-        "Thanks to u/strandedvariable-helper for the photos.\n\nThanks to u/strandedvariable",
+        "Thanks to u/strandedvariable-helper for the photos.\n\nThanks to u/strandedvariable for the photos.\n\nThanks to u/strandedvariable",
       ),
     );
-    expect(displaced.credit[0]).toEqual({ kind: "text", text: "Thanks to u/strandedvariable for the series (" });
+    expect(displaced.credit[0]).toEqual({
+      kind: "text",
+      text: "Thanks to u/strandedvariable for the r/ManyBaggers series (",
+    });
+    expect(() =>
+      noteFromMarkdown(
+        "/x",
+        NOTE.replace(
+          "Thanks to u/strandedvariable for the r/ManyBaggers series",
+          "Thanks to u/strandedvariable for the photos",
+        ),
+      ),
+    ).toThrow(/^\/x: the research note has no series credit/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written soon"))).toThrow(/date/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(/date/);
     // The error names the note, like every other error here, so the build log says which file to fix.

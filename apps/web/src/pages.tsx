@@ -636,11 +636,11 @@ const packables = (models: readonly PublicModel[]) =>
 /** How many packable builds are listed. */
 const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
 
-/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador's EDX,"). */
+/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador × Carryology's EDX,"). */
 function packableLabel(models: readonly PublicModel[]): string {
   const all = packables(models);
   const [only] = all;
-  return all.length === 1 && only ? `The one packable build, ${only.brand}'s ${only.name},` : "Packable builds";
+  return all.length === 1 && only ? `The one packable build, ${makerLine(only)}'s ${only.name},` : "Packable builds";
 }
 
 /**
@@ -816,8 +816,8 @@ export function ListingPage(props: {
           Specs, drawings and reviews
         </h2>
         <p class="lede">
-          The front and side drawings share one scale across all cards, so you can compare height, width and depth by
-          eye. A switch shows the back and three-quarter views.
+          The front and side drawings share one height scale across all cards; read the dimension labels for width and
+          depth. A switch shows the back and three-quarter views.
         </p>
         <ListingControls
           {...distinctOptions(

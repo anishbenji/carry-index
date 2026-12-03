@@ -128,11 +128,11 @@ export function markCitedTitles(content: readonly Inline[]): Inline[] {
 }
 
 /**
- * The series credit's opening, as `content/materials/README.md` documents it. Matched whole, up to the space after the
- * handle (`\b` would also end it at a hyphen), so another "Thanks to …" paragraph in a note is never published in its
- * place or accepted when the credit is missing.
+ * The series credit's opening, as `content/materials/README.md` documents it. Matched on the series phrase, not the
+ * handle alone, so an unrelated "Thanks to u/strandedvariable …" paragraph in a note is never published in its place
+ * or accepted when the real credit is missing.
  */
-const SERIES_CREDIT = /^Thanks to u\/strandedvariable\s/;
+const SERIES_CREDIT = /^Thanks to u\/strandedvariable for the r\/ManyBaggers series\b/;
 
 /**
  * The parts of a research note the site shows: its numbered "Sources" list, its series credit paragraph ("Thanks to

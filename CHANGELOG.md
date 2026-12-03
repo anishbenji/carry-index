@@ -22,8 +22,8 @@ when that release's production deploy step finished. A release that changes noth
   the choice of fabric, gives the packable EDX's figure beside the ultralight and structured ranges, and says frames,
   padding and heavier zips add weight to structured packs. The references paragraph lists the kinds of source below
   it. The cards' section is headed "Specs, drawings and reviews" and says the front and side drawings share one
-  scale, so height, width and depth can be compared by eye, and the label above the comparison table is now "Every
-  build", so it no longer shares "Side by side" with the Compare note.
+  height scale across all cards (with dimension labels for width and depth), and the label above the comparison table
+  is now "Every build", so it no longer shares "Side by side" with the Compare note.
 - On each card, "Compared with its other builds" replaces "Against its other builds", so it no longer reads as more
   points against, and "Notes" replaces "Good to know". The sort menu says "Volume" and "Grams per litre: lowest
   first".

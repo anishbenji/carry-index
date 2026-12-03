@@ -147,10 +147,10 @@ describe("the fabric section", () => {
           "strength of steel by weight. DSM's brochure gave an upper limit of 15 times on the same date.",
       );
       expect(lede).not.toMatch(/made the same claim|qualified the figure/);
-      // The drawings share one scale, which shows external size, not volume (voice-sol r4).
+      // The drawings share one height scale; width and depth come from the dimension labels (gate r3 P2).
       expect(text(root.querySelector("#packs .lede"))).toBe(
-        "The front and side drawings share one scale across all cards, so you can compare height, width and depth by " +
-          "eye. A switch shows the back and three-quarter views.",
+        "The front and side drawings share one height scale across all cards; read the dimension labels for width " +
+          "and depth. A switch shows the back and three-quarter views.",
       );
       expect(lede).not.toMatch(/On 23 Oct 2026, Avient/);
       const card = (name: string) =>
