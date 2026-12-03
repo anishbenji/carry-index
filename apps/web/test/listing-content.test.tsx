@@ -2,7 +2,8 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { buildSwitchCss } from "../src/build-switch.ts";
-import { ListingPage } from "../src/pages.tsx";
+import { fabricNotePath } from "../src/listing-view.ts";
+import { FAMILIES, ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
 /** The listing content slice: the export's fields on the listing, from the synthetic catalogue. */
@@ -111,7 +112,7 @@ describe("the fabric section", () => {
   it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain("waterproof PET film. ALUULA Graflyte is the newcomer");
+      expect(text(lede)).toContain("for the same weight. ALUULA Graflyte is the newcomer");
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
       expect(text(lede?.querySelector("a"))).toBe("fabric notes");
@@ -124,9 +125,83 @@ describe("the fabric section", () => {
         ["ULTRA 200X", "Used by: Example Maker Example Pack 30L"],
         ["ULTRA 200TX / 400TX", undefined],
         ["ULTRA 400X", "Used by: Example Maker Example Pack 30L"],
+        ["ULTRA 800 / 800TX", undefined],
         ["ALUULA Graflyte", undefined],
       ]);
     });
+  });
+
+  it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
+    withListing((root) => {
+      const lede = text(root.querySelector("#fabric .lede"));
+      expect(lede).toContain(
+        "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
+          "styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for " +
+          "the same weight.",
+      );
+      const card = (name: string) =>
+        text(
+          [...root.querySelectorAll(".fab-card")]
+            .find((c) => text(c.querySelector("h3")) === name)
+            ?.querySelector("p:not(.used)"),
+        );
+      expect(card("ULTRA 800 / 800TX")).toBe(
+        "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
+          "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
+          "ULTRA 800X with a 70d backer.",
+      );
+      expect(card("ALUULA Graflyte")).toMatch(/ ALUULA’s May 2024 abrasion and tear figures give no test method\.$/);
+    });
+  });
+
+  it("gives every ULTRA or Graflyte grade a card names a family card, ULTRA 800 and 800TX included (D-12)", () => {
+    const [first, ...rest] = CATALOGUE.models;
+    if (!first) throw new Error("fixture has a model");
+    // A Dragonfly-like model: one build in four grades, one in two.
+    const grades = [
+      [
+        { style: "ULTRA 400X", family: "ULTRA X" },
+        { style: "ULTRA 400TX", family: "ULTRA TX" },
+        { style: "ULTRA 800TX", family: "ULTRA TX" },
+        { style: "ULTRA 800", family: "ULTRA" },
+      ],
+      [
+        { style: "ULTRA 400TX", family: "ULTRA TX" },
+        { style: "ULTRA 800TX", family: "ULTRA TX" },
+      ],
+    ];
+    const mixed = { ...first, builds: first.builds.map((b, i) => ({ ...b, shellFabrics: grades[i % 2] ?? [] })) };
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[mixed, ...rest]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    try {
+      const shown = new Set(
+        [...root.querySelectorAll(".specs > div")]
+          .filter((cell) => text(cell.querySelector("dt")) === "Fabric")
+          .flatMap((cell) => (text(cell.querySelector("dd")) ?? "").split(" · ")),
+      );
+      expect([...shown].filter((g) => g.startsWith("ULTRA 8")).sort((a, b) => a.localeCompare(b))).toEqual([
+        "ULTRA 800",
+        "ULTRA 800TX",
+      ]);
+      const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
+      for (const grade of shown) {
+        if (fabricNotePath(grade)) expect(covered.has(grade), grade).toBe(true);
+      }
+      const eight = [...root.querySelectorAll(".fab-card")].find(
+        (c) => text(c.querySelector("h3")) === "ULTRA 800 / 800TX",
+      );
+      expect(text(eight?.querySelector(".used"))).toBe(
+        "Used by: Example Maker Example Pack 30L (ULTRA 800, ULTRA 800TX)",
+      );
+    } finally {
+      done();
+    }
   });
 });
 
@@ -189,6 +264,10 @@ describe("a multi-build card", () => {
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
         "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
       ]);
+      // Units rule 2 (ADR-0052): a conversion is marked in the unit system that shows it. Metric shows the other
+      // build's grams, converted from the maker's pounds; imperial shows the maker's own pounds, so it has no note.
+      expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker's pounds"]);
+      expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",
@@ -383,6 +462,11 @@ describe("a single-build card with missing fields", () => {
       expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
         "950 g converted from the maker's pounds unverified",
       );
+      // With no source, the metric-only conversion note hides in imperial mode; "unverified" does not.
+      expect(texts(c?.querySelectorAll(".specs div:nth-child(2) dd .sub.u-m") ?? [])).toEqual([
+        "converted from the maker's pounds",
+      ]);
+      expect(c?.querySelector(".specs div:nth-child(2) dd .unv")?.closest(".u-m")).toBeNull();
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
         "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
         "Lightest of the 2 builds listed",
@@ -486,5 +570,64 @@ describe("the listing controls", () => {
     expect(css).toMatch(
       /@supports not selector\(:has\(\*\)\)\s*\{\s*\.dh\[data-bp\] ~ \.dh\[data-bp\]\s*\{\s*display:\s*none;\s*\}\s*\}/,
     );
+  });
+});
+
+describe("converted figures", () => {
+  it("mark a converted weight or size in the unit system that shows it, and keep its source in both (ADR-0052)", () => {
+    const [first, ...rest] = CATALOGUE.models;
+    if (!first) throw new Error("fixture has a model");
+    const converted = {
+      ...first,
+      builds: first.builds.map((b) => ({
+        ...b,
+        converted: { weight: true, dimensions: true },
+        otherBuilds: b.otherBuilds.map((o) => ({ ...o, converted: true })),
+      })),
+    };
+    const { root, done } = mount(() => (
+      <ListingPage
+        models={[converted, ...rest]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    try {
+      const spec = (term: string) =>
+        [...(card(root, "example-pack-30l")?.querySelectorAll(".specs > div") ?? [])].find(
+          (cell) => text(cell.querySelector("dt")) === term,
+        );
+      const weight = spec("Weight")?.querySelector("dd");
+      const size = spec("H × W × D")?.querySelector("dd");
+      expect(text(weight)).toBe("812 g converted from the maker's pounds per Example Maker");
+      expect(text(size)).toBe("46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide");
+      // The metric figures are ours, so metric marks them converted; imperial shows the maker's own pounds and
+      // inches, so it marks nothing. The source is in neither unit system's copy: it shows in both.
+      for (const [dd, unit] of [
+        [weight, "pounds"],
+        [size, "inches"],
+      ] as const) {
+        expect(texts(dd?.querySelectorAll(".sub.u-m") ?? [])).toEqual([`converted from the maker's ${unit}`]);
+        expect(dd?.querySelector(".u-i")).toBeNull();
+        const source = dd?.querySelector(".sub a");
+        expect(text(source)).not.toBe("");
+        expect(source?.closest(".u-m, .u-i")).toBeNull();
+      }
+      // At a glance, every comparison line against a converted build says so in metric, and reads "About" there; in
+      // imperial, which shows the maker's own pounds, no line carries a conversion note.
+      const others = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance .gl-o") ?? [])];
+      expect(others.length).toBeGreaterThan(0);
+      for (const line of others) {
+        expect(text(line)).toMatch(/^About /);
+        expect(text(line)).toMatch(/, converted from the maker's pounds\)$/);
+        expect(texts(line.querySelectorAll(".u-m")).filter((t) => t?.startsWith(","))).toEqual([
+          ", converted from the maker's pounds",
+        ]);
+        expect(texts(line.querySelectorAll(".u-i")).filter((t) => t?.includes("converted"))).toEqual([]);
+      }
+    } finally {
+      done();
+    }
   });
 });

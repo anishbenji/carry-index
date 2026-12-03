@@ -9,7 +9,13 @@ const repo = fileURLToPath(new URL("../../../", import.meta.url));
 describe("the listing's fabric family cards", () => {
   it("each link to a fabric note the build makes, at a section it has", () => {
     const { articles } = loadContent(`${repo}content/materials`);
-    const sections = new Map(articles.map((a) => [a.sheet.path, new Set(a.toc.map((t) => t.id))]));
+    // Every heading with an anchor counts, ## and ### alike, as `checkLinks` resolves them.
+    const sections = new Map(
+      articles.map((a) => [
+        a.sheet.path,
+        new Set(a.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))),
+      ]),
+    );
     for (const family of FAMILIES) {
       const [path = "", anchor] = family.href.split("#");
       expect(sections.has(path), family.href).toBe(true);
@@ -26,5 +32,23 @@ describe("the committed fabric notes (35 r12, P1)", () => {
       .flatMap((a) => JSON.stringify([a.lede, a.blocks, a.sources, a.credit]).match(/"\/bags\/[a-z0-9-]+"/g) ?? [])
       .map((quoted) => JSON.parse(quoted) as string);
     expect(() => checkLinks(articles, ["/uhmwpe-backpacks", ...bags])).not.toThrow();
+  });
+
+  it("credit the series without placing the sources below the credit, which renders after them or on /sources", () => {
+    const { articles } = loadContent(`${repo}content/materials`, repo);
+    // Counts with fixed messages keep source-derived credit text out of the public CI log on failure.
+    const placed = articles.filter((a) => /sources (below|above)/.test(JSON.stringify(a.credit))).length;
+    expect(placed, "fabric notes whose credit places the sources below or above it").toBe(0);
+  });
+
+  it("end the series credit with the shared authorship line, without narrating any checking (voice-sol P1)", () => {
+    const { articles } = loadContent(`${repo}content/materials`, repo);
+    const unsigned = articles.filter((a) => {
+      const last = a.credit.at(-1);
+      return last?.kind !== "text" || last.text !== "). Carry Journal wrote these notes.";
+    }).length;
+    expect(unsigned, "fabric notes whose credit does not end with the shared authorship line").toBe(0);
+    const narrating = articles.filter((a) => /checked|Text is original/.test(JSON.stringify(a.credit))).length;
+    expect(narrating, "fabric notes whose credit narrates checking").toBe(0);
   });
 });

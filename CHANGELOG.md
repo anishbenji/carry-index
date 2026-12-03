@@ -7,13 +7,43 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.03.5] - 2026-12-03
+## [2026.12.03.6] - 2026-12-03
 
 No change to the site.
 
+## [2026.12.03.5] - 2026-12-03
+
+Deployed 18:18 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47109138612/attempts/1)).
+
+### Fixed
+
+- The fabric notes now agree with each other and with their sources. Compare and the Graflyte note cite ALUULA's May
+  2024 investor deck, which charts abrasion and tear figures for four Graflyte grades with no test method or unit; the
+  tables give Graflyte's weight and list its tear and abrasion as not published to a standard. The Graflyte note adds
+  the 52, 78 and 98 g/m² weights Garage Grown Gear listed on 18 Dec 2024, and dates Durston's comparison of its V-98
+  (98 g/m²) with ULTRA 200X (130 g/m²).
+- Compare's abrasion paragraph gives dated ratios by fabric and counts X-Pac VX21 as X-Pac, not ECOPAK. The UHMWPE and
+  ULTRA notes date the "15 times stronger than steel" claims and say no maker gave a steel grade for them, while DSM's
+  rope charts use 180 kp/mm² steel wire. The Polyester note gives the stretch at break of polyester and nylon, and the
+  X-Pac note links hyperTEC's Ultra-PE faces to their section.
+- Cordura is described as a brand that is usually nylon, not a fibre of its own, on the Nylon, X-Pac and glossary
+  pages; the Polyester note says ECOPAK is mostly polyester, with nylon in some hybrid faces. The ECOPAK note's owner
+  report links its source, a doubled word on the Polyester note is gone, and the Polyester and X-Pac notes lose a
+  stray space before a full stop.
+- Every fabric note's credit line now ends "Carry Journal wrote these notes." after the series credit.
+- The listing's fabric section says ULTRA's cross-ply is in its X and TX styles only, and has a card for ULTRA 800 and
+  800TX, so every fabric grade on a bag card belongs to a family card. It says first-generation ULTRA 800 has no
+  cross-ply, that 800TX adds a cross-ply and a polyester ripstop backer, and gives Challenge's listing on 23 Oct 2026:
+  ULTRA 800X with a 70d backer, at 415 g/m². The Graflyte card says no test results with a stated method are
+  published. It links to the ULTRA note's section on the two generations, which now
+  names the first-generation styles (100, 200, 400 and 800) and gives the same dated 800TX figures. On wider screens
+  the Graflyte card, last and alone on its row, spans the row.
+
 ## [2026.12.03.4] - 2026-12-03
 
-Deployed 17:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47098331621/attempts/1)). No change to the site.
+Deployed 17:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47098331621/attempts/1)).
+
+No change to the site.
 
 ## [2026.12.03.3] - 2026-12-03
 
@@ -433,7 +463,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.4]: https://github.com/anishbenji/carry-index/compare/59f0cb8...main
+[2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...main
+[2026.12.03.5]: https://github.com/anishbenji/carry-index/compare/c44aab1...3dd7602
+[2026.12.03.4]: https://github.com/anishbenji/carry-index/compare/59f0cb8...c44aab1
 [2026.12.03.3]: https://github.com/anishbenji/carry-index/compare/bdd3e1b...59f0cb8
 [2026.12.03.2]: https://github.com/anishbenji/carry-index/compare/41ca9d0...bdd3e1b
 [2026.12.03.1]: https://github.com/anishbenji/carry-index/actions/runs/47030280999/attempts/1

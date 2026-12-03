@@ -853,6 +853,13 @@ ul.refs {
   .fabric-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  /* An odd card left alone on the last row takes the whole row, its text held to a readable measure. */
+  .fab-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .fab-card:last-child:nth-child(odd) p {
+    max-width: 65ch;
+  }
 }
 @media (min-width: 700px) {
   .fabric-strip {
