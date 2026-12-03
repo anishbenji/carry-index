@@ -1021,3 +1021,42 @@ describe("73 gate r1", () => {
     expect(hasCopyProblem(page("<table><tr><td>—</td></tr></table>"))).toBe(false);
   });
 });
+
+describe("73 gate r3", () => {
+  it("keeps an inch mark inside curly quotation marks from closing the quotation (P2)", () => {
+    expect(findCopyProblems(page('<p>A reviewer wrote “A 16" sleeve with a robust zip.”</p>'))).toEqual([]);
+    expect(hasCopyProblem(page('<p>A reviewer wrote “A 16" sleeve with a robust zip.”</p>'))).toBe(false);
+    expectClean(page('<p>A reviewer wrote &ldquo;A 16" sleeve with a robust zip.&rdquo;</p>'));
+    // The words after the curly quotation are still read, and a straight one still closes on a straight mark.
+    expect(rules(page('<p>A reviewer wrote “A 16" sleeve” and it is robust.</p>'))).toEqual(["idiom-chatbot-word"]);
+    expectClean(page('<p>A reviewer wrote "a robust zip" on it.</p>'));
+    expect(maskQuoted('“A 16" robust”')).not.toContain("robust");
+  });
+
+  it("reads italic text after a footnote's sup closes as part of the italic (P3)", () => {
+    expect(findCopyProblems(page("<p>See <em>(Revision)<sup>1</sup>, 26</em>.</p>"))).toEqual([]);
+    expect(hasCopyProblem(page("<p>See <em>(Revision)<sup>1</sup>, 26</em>.</p>"))).toBe(false);
+    expect(findCopyProblems(page("<p>The bag is dry <em>(forum)<sup>1</sup></em>.</p>"))).toEqual([
+      { rule: CLAIM_TAG_RULE, phrase: "(forum)", sentence: "(forum)" },
+    ]);
+    // A sup nested in the footnote's sup closes inside it, so it cannot end the footnote early.
+    expect(rules(page("<p>Dry <em>(forum)<sup><sup>1</sup>2</sup></em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
+    expect(withoutFootnote("(Revision)", "1", ", 26")).toBe("(Revision), 26");
+  });
+
+  it("reads an abbreviation's full stop as no sentence end in the “not just … but” scan (P3)", () => {
+    const sentence = "It offers not just protection from rain (e.g. at the zip) but easier cleaning.";
+    expect(found(page(`<p>${sentence}</p>`))).toEqual([
+      { rule: "idiom-not-just", phrase: "not just protection from rain (e.g. at the zip) but" },
+    ]);
+    expect(hasCopyProblem(page(`<p>${sentence}</p>`))).toBe(true);
+    for (const abbreviation of ["i.e.", "etc.", "vs.", "approx.", "E.g."]) {
+      expect(rules(page(`<p>It offers not just light, ${abbreviation} small but dry.</p>`)), abbreviation).toEqual([
+        "idiom-not-just",
+      ]);
+    }
+    // A word that only ends like one still ends its sentence.
+    expectClean(page("<p>It offers not just canvas. But it is dry.</p>"));
+    expectClean(page("<p>It offers not just Ivs. But it is dry.</p>"));
+  });
+});

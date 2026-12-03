@@ -388,24 +388,30 @@ function decodeReferences(text: string): string {
     const code = hex === undefined ? Number(dec) : Number.parseInt(hex, 16);
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
   });
+  // Double quotation marks keep their direction here; `fold` folds them where the text wants plain ones.
   return decodeNamedReferences(numeric).replace(/&(?:lsquo|rsquo|ldquo|rdquo);/g, (ref) =>
-    ref === "&lsquo;" || ref === "&rsquo;" ? "'" : '"',
+    ref === "&lsquo;" || ref === "&rsquo;" ? "'" : ref === "&ldquo;" ? "“" : "”",
   );
 }
 
-/** Typographic apostrophes and quotes read as their plain forms. */
-function fold(text: string): string {
+/**
+ * Typographic apostrophes and quotes read as their plain forms. With `keepDouble`, curly double quotation marks keep
+ * their direction, for the idiom text: `maskQuoted` closes a `“` only on a `”`, so a straight inch mark inside one
+ * stays quoted (73 gate r3, P2).
+ */
+function fold(text: string, keepDouble = false): string {
   // A double prime (`16″`) is a measurement, not a quotation mark: folded to `"`, it would close a quotation early.
-  return text.replace(/[‘’ʼ′]/g, "'").replace(/[“”]/g, '"');
+  const single = text.replace(/[‘’ʼ′]/g, "'");
+  return keepDouble ? single : single.replace(/[“”]/g, '"');
 }
 
 /**
- * Text as a reader gets it: references decoded, quotes folded, white space collapsed, one line per block. The passes
- * are linear in `raw`, whose length goes to `meter`.
+ * Text as a reader gets it: references decoded, quotes folded (double ones kept curly with `keepDouble`, see `fold`),
+ * white space collapsed, one line per block. The passes are linear in `raw`, whose length goes to `meter`.
  */
-function lines(raw: string, meter: Meter = { steps: 0 }): string[] {
+function lines(raw: string, meter: Meter = { steps: 0 }, keepDouble = false): string[] {
   meter.steps += raw.length + 1;
-  return fold(decodeReferences(raw))
+  return fold(decodeReferences(raw), keepDouble)
     .split(BREAK)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter((line) => line !== "");
@@ -453,8 +459,10 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
     idiomLength += text.length;
   };
   // Open italic elements, by where their text starts in `idiomParts` (-1 when it starts inside sourced text), and where
-  // the first `<sup>` inside each starts (-1 for none): footnote numbers are known by that markup (73 gate r2, P3).
-  const italics: { name: string; part: number; at: number; sup: number }[] = [];
+  // the first `<sup>` inside each starts and ends (-1 for none, or not yet closed; `supDepth` counts the `<sup>`s open
+  // inside it): footnote numbers are known by that markup (73 gate r2, P3), and the text after it closes is the
+  // italic's own (73 gate r3, P3).
+  const italics: { name: string; part: number; at: number; sup: number; supEnd: number; supDepth: number }[] = [];
   // Open table cells, by where their text starts in `idiomParts`: a cell that holds only an em dash leaves it out.
   const cells: { part: number; at: number }[] = [];
   const claimTags: string[] = [];
@@ -510,13 +518,15 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
       }
     }
     const innermost = italics.at(-1);
-    if (name === "sup" && !closing && !token.selfClosing && innermost !== undefined && innermost.sup === -1) {
-      innermost.sup = idiomParts.length;
+    if (name === "sup" && !token.selfClosing && innermost !== undefined && innermost.supEnd === -1) {
+      if (!closing && innermost.sup === -1) innermost.sup = idiomParts.length;
+      if (innermost.sup !== -1) innermost.supDepth += closing ? -1 : 1;
+      if (innermost.sup !== -1 && innermost.supDepth === 0) innermost.supEnd = idiomParts.length;
     }
     if (ITALIC.has(name) && !token.selfClosing) {
       if (!closing) {
         const read = exempt === null && quoted === null;
-        italics.push({ name, part: read ? idiomParts.length : -1, at: idiomLength, sup: -1 });
+        italics.push({ name, part: read ? idiomParts.length : -1, at: idiomLength, sup: -1, supEnd: -1, supDepth: 0 });
       } else if (italics.at(-1)?.name === name) {
         const italic = italics.pop();
         if (
@@ -532,7 +542,9 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
           const tag =
             italic.sup === -1
               ? readable(text(italic.part))
-              : withoutFootnote(text(italic.part, italic.sup), text(italic.sup));
+              : italic.supEnd === -1
+                ? withoutFootnote(text(italic.part, italic.sup), text(italic.sup))
+                : withoutFootnote(text(italic.part, italic.sup), text(italic.sup, italic.supEnd), text(italic.supEnd));
           if (isClaimTag(tag)) claimTags.push(tag);
         } else if (italic !== undefined && italic.part !== -1 && exempt === null && quoted === null) {
           // Too long to be one of the six: a parenthetical this long is reported, never skipped (73 gate r1, P3).
@@ -577,9 +589,10 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
   toIdiom(html.slice(last));
   const attributeTexts = lines(attributeLines.join(BREAK), meter);
   const text = [...lines(parts.join(""), meter), ...attributeTexts].join("\n");
-  const idiom = [...lines(idiomParts.join(""), meter).filter((line) => readable(line) !== ""), ...attributeTexts].join(
-    "\n",
-  );
+  const idiom = [
+    ...lines(idiomParts.join(""), meter, true).filter((line) => readable(line) !== ""),
+    ...attributeTexts,
+  ].join("\n");
   return { text, idiom, claimTags, complete: true };
 }
 

@@ -617,7 +617,7 @@ describe("the fabric notes after 73@voice-sol r10", () => {
     expect(/\[Names\]\(#names\)/.test(markdown("graflyte")), "the bare names link").toBe(false);
     const compare = markdown("compare");
     expect(
-      compare.includes("found woven UHMWPE less abrasion-resistant than plain CORDURA"),
+      compare.includes("found ULTRA's abrasion resistance unimpressive next to plain CORDURA"),
       "the owner's finding",
     ).toBe(true);
     expect(

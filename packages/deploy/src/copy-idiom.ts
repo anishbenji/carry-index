@@ -5,9 +5,9 @@
  * lists (`.refs`, `.srclist`) and quoted citation titles (`data-cite`). Text inside double quotation marks within a line
  * is quoted too, and is masked before matching (`maskQuoted`).
  *
- * Every pattern is matched after typographic apostrophes and quotes are folded to plain ones, case-insensitively unless
- * its rule says otherwise. Each is linear in the line: a fixed phrase or a single `\s+` run;
- * none nests a repeat inside a repeat or backtracks over the line: none uses `*`, another `+`, an open-ended `{n,}`,
+ * Every pattern is matched after typographic apostrophes are folded to plain ones (curly double quotation marks keep
+ * their direction for `maskQuoted`; no pattern reads one), case-insensitively unless its rule says otherwise. Each is
+ * linear in the line: a fixed phrase or a single `\s+` run; none nests a repeat inside a repeat or backtracks over the line: none uses `*`, another `+`, an open-ended `{n,}`,
  * a quantifier other than `?` on a group, or two `{m,n}` ranges on one branch (a test holds every pattern, and the
  * process voice patterns, to that shape).
  *
@@ -136,9 +136,12 @@ const MASK = "\u0001";
  */
 export const GAP = "\u001f";
 
-/** `text` as a reader would quote it in a finding: each `GAP` read as a space, and white space collapsed. */
+/**
+ * `text` as a reader would quote it in a finding: each `GAP` read as a space, curly double quotation marks folded to
+ * plain ones (the idiom text keeps their direction for `maskQuoted`), and white space collapsed.
+ */
 export function readable(text: string): string {
-  return text.replaceAll(GAP, " ").replace(/\s+/g, " ").trim();
+  return text.replaceAll(GAP, " ").replaceAll("“", '"').replaceAll("”", '"').replace(/\s+/g, " ").trim();
 }
 
 /** A letter or a digit: a double quotation mark straight after one closes a quotation or is an inch mark (`5"`). */
@@ -147,26 +150,33 @@ const SPACE = /\s/u;
 
 /**
  * `line` with the words inside each pair of double quotation marks masked; the marks stay. Same length as `line`.
- * Marks are folded by then (curly ones read as `"`), so one forward scan pairs them by what touches them: a mark opens
- * when no letter or digit comes before it and no white space after, and the next mark with no white space before it
- * closes. A quotation of any length is masked (docs/writing.md "Quoted words"), and so is each of two quotations
- * joined by punctuation, as in `"robust"/"seamless"` (73 gate r2, P2). An inch mark after a figure (`5"`, `5" x 10"`)
- * opens nothing, and a double prime (`16″`) is not folded, so it never closes a quotation (73 gate r1, P2). A mark
- * that never closes masks nothing. Each mark is looked at once, so the scan is linear in the line.
+ * Curly marks keep their direction here (`copy-voice.ts` folds them only in the reader text), so one forward scan pairs
+ * them: a `“` opens a quotation that only a `”` closes, so an inch mark inside it (`“A 16" sleeve”`) stays quoted
+ * (73 gate r3, P2). A straight mark, which has no direction, is paired by what touches it: it opens when no letter or
+ * digit comes before it and no white space after, and the next straight mark with no white space before it closes.
+ * A quotation of any length is masked (docs/writing.md "Quoted words"), and so is each of two quotations joined by
+ * punctuation, as in `"robust"/"seamless"` (73 gate r2, P2). An inch mark after a figure (`5"`, `5" x 10"`) opens
+ * nothing, and a double prime (`16″`) is no quotation mark at all (73 gate r1, P2). A mark that never closes masks
+ * nothing. Each character is looked at once, so the scan is linear in the line.
  */
 export function maskQuoted(line: string, meter: Meter = { steps: 0 }): string {
+  meter.steps += line.length + 1;
   const parts: string[] = [];
   let copied = 0;
-  let open = -1;
-  for (let at = find(line, '"', 0, meter); at !== -1; at = find(line, '"', at + 1, meter)) {
+  let open: { at: number; curly: boolean } | null = null;
+  for (let at = 0; at < line.length; at++) {
+    const mark = line.charAt(at);
+    if (mark !== '"' && mark !== "“" && mark !== "”") continue;
     const before = line.charAt(at - 1);
     const after = line.charAt(at + 1);
-    if (open !== -1 && !SPACE.test(before)) {
-      parts.push(line.slice(copied, open + 1), MASK.repeat(at - open - 1));
+    const closes = open?.curly ? mark === "”" : open !== null && mark === '"' && !SPACE.test(before);
+    if (open !== null && closes) {
+      parts.push(line.slice(copied, open.at + 1), MASK.repeat(at - open.at - 1));
       copied = at;
-      open = -1;
-    } else if (!WORD_CHAR.test(before) && after !== "" && !SPACE.test(after)) {
-      open = at;
+      open = null;
+    } else if (open === null && after !== "" && !SPACE.test(after)) {
+      if (mark === "“") open = { at, curly: true };
+      else if (mark === '"' && !WORD_CHAR.test(before)) open = { at, curly: false };
     }
   }
   parts.push(line.slice(copied));
@@ -223,10 +233,29 @@ export function emDash(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
 /** "not just", "but" and a sentence's end, in one pass over the line. */
 const NOT_JUST_PARTS = /\bnot just\b|\bbut\b|[.!?](?=\s|$)/gi;
 
+/** Abbreviations whose full stop ends no sentence, without that stop, in lower case. */
+const ABBREVIATIONS: readonly string[] = ["e.g", "i.e", "etc", "vs", "approx"];
+
+/**
+ * Whether the `.` at `dot` ends one of `ABBREVIATIONS` written as a whole word ("e.g.", "E.g.", but not "canvas."):
+ * a look back no longer than the abbreviations, whose characters go to `meter`.
+ */
+function endsAbbreviation(line: string, dot: number, meter: Meter): boolean {
+  if (line.charAt(dot) !== ".") return false;
+  return ABBREVIATIONS.some((abbreviation) => {
+    meter.steps += abbreviation.length;
+    const start = dot - abbreviation.length;
+    return (
+      start >= 0 && line.slice(start, dot).toLowerCase() === abbreviation && !WORD_CHAR.test(line.charAt(start - 1))
+    );
+  });
+}
+
 /**
  * Each "not just … but" within one sentence, however long the clause between (docs/writing.md bans the construction
  * with no limit; 73 gate r2, P3): one forward scan, so linear in the line. A sentence's end (`.`, `!` or `?` before
- * white space or the line's end) forgets an open "not just"; a decimal point does not end one.
+ * white space or the line's end) forgets an open "not just"; a decimal point does not end one, nor does the full stop
+ * of an abbreviation such as "e.g." (73 gate r3, P3).
  */
 export function notJustBut(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
   meter.steps += line.length + 1;
@@ -239,7 +268,7 @@ export function notJustBut(line: string, meter: Meter = { steps: 0 }): IdiomHit[
       open = -1;
     } else if (part === "not just") {
       if (open === -1) open = match.index;
-    } else {
+    } else if (!endsAbbreviation(line, match.index, meter)) {
       open = -1;
     }
   }
@@ -284,15 +313,17 @@ export function hasIdiom(line: string, meter: Meter = { steps: 0 }): boolean {
 const FOOTNOTE_NUMBERS = /^\d{1,4}(?:,\s?\d{1,4}){0,9}$/;
 
 /**
- * An italic element's text as the allow-list reads it, from `body`, its text before the first `<sup>` inside it, and
- * `trailing`, the text from that `<sup>` on ("" when it holds none). When `trailing` is only footnote numbers, the tag
- * is `body`: `<em>(forum)<sup>3</sup></em>` and `<em>(forum) <sup>3,4</sup></em>` read `(forum)`, so no footnote inside
- * the italics can hide a tag from the allow-list. Anything else is read whole: digits that are not in a `<sup>`, as in
- * `<em>(Revision) 2026</em>`, are part of the text, which is then no tag (73 gate r2, P3).
+ * An italic element's text as the allow-list reads it, from `body`, its text before the first `<sup>` inside it,
+ * `footnote`, the text inside that `<sup>` ("" when it holds none), and `after`, the text after that `<sup>` closes.
+ * When `footnote` is only footnote numbers, it is left out: `<em>(forum)<sup>3</sup></em>` and
+ * `<em>(forum) <sup>3,4</sup></em>` read `(forum)`, so no footnote inside the italics can hide a tag from the
+ * allow-list. Anything else is read whole: digits that are not in a `<sup>`, as in `<em>(Revision) 2026</em>`, are part
+ * of the text, which is then no tag (73 gate r2, P3), and so is the text after the `<sup>` closes, as in
+ * `<em>(Revision)<sup>1</sup>, 26</em>` (73 gate r3, P3).
  */
-export function withoutFootnote(body: string, trailing = ""): string {
-  const after = readable(trailing);
-  return readable(after === "" || FOOTNOTE_NUMBERS.test(after) ? body : `${body}${trailing}`);
+export function withoutFootnote(body: string, footnote = "", after = ""): string {
+  const numbers = readable(footnote);
+  return readable(numbers === "" || FOOTNOTE_NUMBERS.test(numbers) ? `${body}${after}` : `${body}${footnote}${after}`);
 }
 
 /**
