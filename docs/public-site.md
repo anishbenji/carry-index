@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with its other builds", For, Against and Notes, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against and Notes, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume), its spec sheet (sketches and spec grid, whose Fabric names each build's listed style, such as ULTRA 400X, not only "UHMWPE", in the order the listing card lists the builds) and, for a model with more than one build, a table of its builds (weight, volume, fabric style). A one-build page has no table: the summary line and spec sheet already give its figures, and the spec grid ends with the build's full name ("Full name"), which the table's row header would otherwise carry, and marks its Weight "converted" where the table's cell would (units rule 2) (F-6, 2 Dec 2026; gate r1, 3 Dec 2026) |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
@@ -641,10 +641,10 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
 
 ## Words for versions, packs and construction
 
-Readers never see "build" or "builds" as a noun (owner's ruling, 30 Nov 2026). A maker's variants of one model are
-"versions" ("3 versions", "Against its other versions"), the bags themselves are "packs" or "backpacks", and how a
-fabric is made is its "construction". The verb stays ("builds to", "build with it", "builds up"). Data keys and code
-identifiers keep the old word. `apps/web/test/wording.test.ts` renders every page and fails on the noun.
+Readers never see "build" or "builds" as a noun (owner's ruling, 30 Nov 2026): a model's variants are "versions", the
+bags are "packs" or "backpacks", and how a fabric is made is its "construction". The rule and its examples are S-10 in
+`docs/writing.md`. Data keys, code identifiers and the docs keep the old word. `apps/web/test/wording.test.ts`
+renders every page and fails on the noun, allowing only the verb phrases it lists.
 
 ## Checks
 
