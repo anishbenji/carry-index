@@ -7,7 +7,7 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.03.6] - 2026-12-03
+## [2026.12.03.8] - 2026-12-03
 
 ### Changed
 
@@ -46,6 +46,24 @@ when that release's production deploy step finished. A release that changes noth
   missing waterproofing test and ALUULA's missing weights in its tables, and gives the abrasion figures as published
   figures beside the fabric weight they compare at. The UHMWPE and ULTRA notes date Avient's steel claim by its 15 Apr
   2026 release and attribute Solstice's directly, dated 23 Oct 2026. The X-Pac note says "210–500-denier".
+
+## [2026.12.03.7] - 2026-12-03
+
+Deployed 23:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47164513088/attempts/1)).
+
+No change to the site.
+
+## [2026.12.03.6] - 2026-12-03
+
+Deployed 20:14 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47130047045/attempts/1)).
+
+No change to the site.
+
+### Changed
+
+- The volume-unit check's speed tests count the work its scan does instead of timing it, so a busy build machine can no
+  longer fail them. A test also keeps the check's patterns free of forms whose run time grows with the square of a
+  page's length.
 
 ## [2026.12.03.5] - 2026-12-03
 
@@ -499,7 +517,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...main
+[2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...main
+[2026.12.03.7]: https://github.com/anishbenji/carry-index/compare/8631030...a264f6b
+[2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...8631030
 [2026.12.03.5]: https://github.com/anishbenji/carry-index/compare/c44aab1...3dd7602
 [2026.12.03.4]: https://github.com/anishbenji/carry-index/compare/59f0cb8...c44aab1
 [2026.12.03.3]: https://github.com/anishbenji/carry-index/compare/bdd3e1b...59f0cb8

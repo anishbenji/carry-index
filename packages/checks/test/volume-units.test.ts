@@ -2,6 +2,8 @@ import { readdirSync, readFileSync, statSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
+import type { VolumeUnitSteps } from "../../deploy/src/volume-units.ts";
+import { findingSteps, gateSteps } from "../../deploy/src/volume-units.ts";
 import {
   checkBuiltPagesForCubicInches,
   findCubicInches,
@@ -10,7 +12,7 @@ import {
   VOLUME_UNITS_EXCERPTS_PER_BUILD,
   VOLUME_UNITS_EXCERPTS_PER_PAGE,
 } from "../src/volume-units.ts";
-import { makeTree } from "./helpers.ts";
+import { findRegexes, makeTree, unboundedQuantifiers } from "./helpers.ts";
 
 const page = (body: string) =>
   `<!doctype html><html lang="en"><head><title>A bag</title></head><body>\n${body}\n</body></html>`;
@@ -415,61 +417,226 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
   });
 });
 
+/**
+ * Every pattern in `packages/deploy/src/volume-units.ts`, pinned as reviewed, with the only unbounded quantifiers it may
+ * use. Each repeats a set that the pattern's next atom cannot match (white space before `in`, `=` or `³`; zeros before
+ * a non-zero digit or a letter; a value up to its closing quote), or ends an anchored pattern, so the engine never
+ * backtracks along the page. The step counts (`VolumeUnitSteps`) bound the scan only while every pattern stays linear
+ * like this; any change to a pattern, or a new one, needs a fresh review and an entry here.
+ */
+const REVIEWED_PATTERNS: ReadonlyArray<[RegExp, readonly string[]]> = [
+  [
+    /(?<![A-Za-z])cu(?:\.\s*|\s+)in(?:ch(?:es)?)?\b\.?|(?<![A-Za-z])in\s*(?:³|\^3)|\bcubic[\s-]+inch(?:es)?\b/gi,
+    ["\\s*", "\\s+", "\\s*", "[\\s-]+"],
+  ],
+  [
+    /(?<![A-Za-z])cu[\s.-]+in(?:s|ch(?:es)?)?\b\.?|\bcubic[\s-]+inch(?:es)?\b\.?|\bcubic[\s-]+in\.|(?<=\d[\s-]{0,3})cubic[\s-]+in\b|(?<=\d\s{0,3})in(?:ch(?:es)?)?\.?(?:\s*(?:³|\^3)|3\b)/gi,
+    ["[\\s.-]+", "[\\s-]+", "[\\s-]+", "[\\s-]+", "\\s*"],
+  ],
+  [
+    /&nbsp;|&#0*160;|&#x0*a0;|&#0*8239;|&#x0*202f;|&thinsp;|&#0*8201;|&#x0*2009;|&#0*32;|&#x0*20;/gi,
+    ["0*", "0*", "0*", "0*", "0*", "0*", "0*", "0*"],
+  ],
+  [/&sup3;|&#0*179;|&#x0*b3;/gi, ["0*", "0*"]],
+  [/\s+/g, ["\\s+"]],
+  [/\s/, []],
+  [/^<(script|style)\b/i, []],
+  [/^<\/?([a-z][a-z0-9]*)/i, ["[a-z0-9]*"]],
+  [
+    /\s(?:data-[im]|aria-(?:label|description|valuetext|roledescription)|title|alt|content|placeholder|label)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi,
+    ["\\s*", "\\s*", '[^"]*', "[^']*", "[^\\s\"'=<>`]+"],
+  ],
+  [/^(?:[a-z][a-z0-9+.-]*:\/\/|(?:data|mailto|tel):|\.{0,2}\/)\S*$/i, ["[a-z0-9+.-]*", "\\S*"]],
+];
+
+describe("volume-units patterns stay linear (no catastrophic backtracking)", () => {
+  const source = readFileSync(new URL("../../deploy/src/volume-units.ts", import.meta.url), "utf8");
+
+  it("holds only the reviewed patterns, each with only its listed unbounded quantifiers, and builds none at run time", () => {
+    const { literals, built } = findRegexes(source);
+    expect(literals).toEqual(REVIEWED_PATTERNS.map(([pattern]) => String(pattern)));
+    for (const [pattern, allowed] of REVIEWED_PATTERNS) {
+      expect(unboundedQuantifiers(pattern.source), String(pattern)).toEqual(allowed);
+    }
+    // A pattern built at run time, or a string a call compiles into one, would escape the pin.
+    expect(built).toEqual([]);
+  });
+
+  it("finds a literal wherever an expression starts, and none in comments, strings, templates or a division", () => {
+    const code = [
+      "// a /comment/ here",
+      "/* and /another/ */ const a = /a+/g;",
+      // A template's own `/` and placeholder, spelt in two parts so it is not read as a placeholder here.
+      'const b = "/string/"; const c = `</$' + "{a}/x/`;",
+      "const d = (n) / 2 / 3;",
+      "f(/[/]b*/, [/c\\/+/i]); x = y ? /d{2,}/ : !/e/;",
+      "function g() { return /f.*/; }",
+      // Sol gate r1: places a hand-rolled lexer took for division.
+      "const h = (s) => /plain/i;",
+      "const t = `$" + "{/a/}`;",
+      "const u = a + /b/;",
+      "switch (x) { case /c/: break; }",
+    ].join("\n");
+    expect(findRegexes(code)).toEqual({
+      literals: ["/a+/g", "/[/]b*/", "/c\\/+/i", "/d{2,}/", "/e/", "/f.*/", "/plain/i", "/a/", "/b/", "/c/"],
+      built: [],
+    });
+  });
+
+  it("lists each pattern built at run time, and no call whose pattern the module spells out", () => {
+    const code = [
+      '// new RegExp("comment") and text.search("comment")',
+      "const s = \"RegExp('string')\"; const SPELLED = /s/g;",
+      'const a = RegExp /* comment */ ("d");',
+      "const b = new RegExp(`e$" + '{x}`, "g");',
+      'const c = globalThis.RegExp("f");',
+      'const d = text.search("a.*b");',
+      "const e = text.match(name);",
+      'const f = text["matchAll"](`g`);',
+      'const g = text.search(/ok/) + text.match(SPELLED) + text.replace("x", "y");',
+      "function h(p: RegExp, q: string) { return text.search(p) + text.matchAll(q); }",
+    ].join("\n");
+    expect(findRegexes(code)).toEqual({
+      literals: ["/s/g", "/ok/"],
+      built: [
+        'RegExp /* comment */ ("d")',
+        "new RegExp(`e$" + '{x}`, "g")',
+        'globalThis.RegExp("f")',
+        'text.search("a.*b")',
+        "text.match(name)",
+        'text["matchAll"](`g`)',
+        "text.matchAll(q)",
+      ],
+    });
+  });
+});
+
 // Codex r1 F3 and F4: the attribute pass and the run separators keep the scan linear in the page, findings included.
-describe("findCubicInches: time grows in step with the page", () => {
+describe("findCubicInches: work grows in step with the page", () => {
+  /** Four mentions: two attributes, a joined `in<sup>3</sup>` and a `cu in` title; the link and `13 in` are none. */
   const chunk =
     '<li data-i="1343 in3" aria-label="12 cu-in" title="5 cu in">Depth: 13 in</li><li>3 pockets 1343 in<sup>3</sup> ' +
     '<a href="/cu-in">x</a> 58 in<sup><a href="#n">3</a></sup></li>\n';
-  /** Thread CPU time, in microseconds, to scan `copies` of the chunk; the least of three runs. */
-  const cpu = (copies: number, html: string) => {
-    let best = Number.POSITIVE_INFINITY;
-    for (let run = 0; run < 3; run++) {
-      const before = process.cpuUsage();
-      const findings = findCubicInches(html);
-      const used = process.cpuUsage(before);
-      expect(findings.length).toBe(copies * 4);
-      best = Math.min(best, used.user + used.system);
-    }
-    return best;
+  /** The same markup in litres: tags, attributes, a script and a footnote link to read, and nothing to find. */
+  const cleanChunk =
+    '<li data-i="13 in" aria-label="12 L" title="5 L">Depth: 13 in</li><li>3 pockets 15 L in<sup>2</sup> ' +
+    '<a href="/cu-in">x</a> 58 in<sup><a href="#n">3</a></sup><script>n=1</script></li>\n';
+  const crowded = (n: number) => page(chunk.repeat(n));
+  const clean = (n: number) => page(cleanChunk.repeat(n));
+  /** One paragraph of `n` mentions in the whole-page spelling, the case the gate's form must not read through. */
+  const repeated = (n: number) => page(`<p>${"1 cu in ".repeat(n)}</p>`);
+  /** A first paragraph with a mention, then `n` clean paragraphs, which the gate's form never reaches. */
+  const firstBlock = (n: number) => page(`<p>1343 cu in</p>\n${"<p>Plain 15 L here.</p>\n".repeat(n)}`);
+
+  // 1,000 and 4,000 copies: about 190 KB and 760 KB, both under the seal's 2 MiB file limit. The work is counted, not
+  // timed, so a busy machine cannot move it: four times the page takes four times the work when the scan is linear (a
+  // little over, for sorting the mentions) and sixteen times when it is quadratic.
+  const SMALL = 1_000;
+  const LARGE = 4_000;
+  const LINEAR = 4.5;
+
+  /**
+   * Holds each meter apart within `LINEAR` times the smaller page's count, so a blow-up in one cannot hide behind the
+   * other, and requires both to have counted, so a meter that stops counting fails instead of passing on 0 / 0.
+   */
+  const expectLinear = (small: VolumeUnitSteps, large: VolumeUnitSteps): void => {
+    expect(small.reading).toBeGreaterThan(0);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
+    expect(large.matching / small.matching).toBeLessThan(LINEAR);
   };
 
-  it("takes about four times as long for four times the page, not sixteen", () => {
-    const small = 1_000;
-    const large = 4 * small;
-    const pages = { small: chunk.repeat(small), large: chunk.repeat(large) };
-    cpu(small, pages.small);
-    const times = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
-    // Alternate the sizes, so a busy moment on the machine lands on both.
-    for (let round = 0; round < 3; round++) {
-      times.small = Math.min(times.small, cpu(small, pages.small));
-      times.large = Math.min(times.large, cpu(large, pages.large));
+  it("keeps the large pages under the seal's file limit", () => {
+    for (const html of [crowded(LARGE), clean(LARGE), repeated(LARGE), firstBlock(LARGE)]) {
+      expect(html.length).toBeLessThan(MAX_FILE_BYTES);
     }
-    expect(times.large / times.small).toBeLessThan(8);
+  });
+
+  it("finds every mention of a large page with work linear in its size", () => {
+    expect(findCubicInches(crowded(SMALL))).toHaveLength(SMALL * 4);
+    expect(findCubicInches(crowded(LARGE))).toHaveLength(LARGE * 4);
+    expectLinear(findingSteps(crowded(SMALL)), findingSteps(crowded(LARGE)));
+  });
+
+  it("reads a large clean page whole with work linear in its size, in both forms", () => {
+    expect(findCubicInches(clean(LARGE))).toEqual([]);
+    expect(hasCubicInches(clean(LARGE))).toBe(false);
+    expectLinear(findingSteps(clean(SMALL)), findingSteps(clean(LARGE)));
+    expectLinear(gateSteps(clean(SMALL)), gateSteps(clean(LARGE)));
+  });
+
+  it("checks a crowded page in the gate's form with work linear in its size", () => {
+    expect(hasCubicInches(crowded(LARGE))).toBe(true);
+    expectLinear(gateSteps(crowded(SMALL)), gateSteps(crowded(LARGE)));
   });
 
   // Security-sol r2 F2: CI and the deploy gate need only whether a page fails, so they stop at its first mention.
-  it("answers whether a page fails without reading every mention on it", () => {
-    const html = page(`<p>${"1 cu in ".repeat(200_000)}</p>`);
-    const cpuOf = (run: () => void) => {
-      const before = process.cpuUsage();
-      run();
-      const used = process.cpuUsage(before);
-      return used.user + used.system;
-    };
-    let has = Number.POSITIVE_INFINITY;
-    let find = Number.POSITIVE_INFINITY;
-    // Alternate the two, so a busy moment on the machine lands on both.
-    for (let round = 0; round < 3; round++) {
-      has = Math.min(
-        has,
-        cpuOf(() => expect(hasCubicInches(html)).toBe(true)),
-      );
-      find = Math.min(
-        find,
-        cpuOf(() => expect(findCubicInches(html)).toHaveLength(200_000)),
-      );
+  it("answers whether a page fails without reading every mention on it: the mentions after the first add no matching work", () => {
+    expect(hasCubicInches(repeated(LARGE))).toBe(true);
+    expect(findCubicInches(repeated(LARGE))).toHaveLength(LARGE);
+    const small = gateSteps(repeated(SMALL));
+    const large = gateSteps(repeated(LARGE));
+    expect(small.reading).toBeGreaterThan(0);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(large.matching).toBe(small.matching);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
+    // The listing form, by contrast, matches every mention.
+    expect(findingSteps(repeated(LARGE)).matching).toBeGreaterThan(4 * large.matching);
+  });
+
+  it("stops at the first block with a mention in the gate's form: the blocks after it add no matching work", () => {
+    expect(hasCubicInches(firstBlock(LARGE))).toBe(true);
+    expect(findCubicInches(firstBlock(LARGE))).toHaveLength(1);
+    const small = gateSteps(firstBlock(SMALL));
+    const large = gateSteps(firstBlock(LARGE));
+    expect(small.reading).toBeGreaterThan(0);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(large.matching).toBe(small.matching);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
+  });
+
+  // Sol gate r1: with no whole-page spelling, the gate's form stops at the first text-bearing attribute that fails.
+  it("stops at the first attribute with a mention in the gate's form: the attributes after it add no matching work", () => {
+    // The same length, the same visible text; only `title` makes the 4,000 later values text a reader sees.
+    const withOther = page(`<p title="1343 in3">Capacity</p>\n${'<p other="24 L">x</p>\n'.repeat(LARGE)}`);
+    const withTitle = page(`<p title="1343 in3">Capacity</p>\n${'<p title="24 L">x</p>\n'.repeat(LARGE)}`);
+    expect(withTitle.length).toBe(withOther.length);
+    for (const html of [withOther, withTitle]) {
+      expect(hasCubicInches(html)).toBe(true);
+      // `in3` is a looser spelling, so only the attribute pass finds it.
+      expect(findCubicInches(html).map((f) => f.phrase)).toEqual(["in3"]);
     }
-    expect(has / find).toBeLessThan(0.25);
+    const small = gateSteps(withOther);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(gateSteps(withTitle).matching).toBe(small.matching);
+  });
+
+  /** The CPU time, in milliseconds, this test's own thread spends on `scan`. */
+  const cpuMs = (scan: () => unknown): number => {
+    const started = process.threadCpuUsage();
+    scan();
+    const used = process.threadCpuUsage(started);
+    return (used.user + used.system) / 1000;
+  };
+
+  // The counts leave out the regular-expression engine's own backtracking, and any step a meter misses. So each form
+  // also scans pages of about 800 KB (5,000 copies of a chunk; 100,000 mentions in one paragraph) under a generous
+  // ceiling of thread CPU time (never wall-clock time). A linear scan takes up to about 200 ms there (an M4, under
+  // Vitest), room for a slower CI runner, while an uncounted step that re-splits the page once per mention took 2 to 50 s
+  // on the crowded and the densely crowded page in mutation runs. Bigger pages would take a slow runner's linear scan
+  // near the ceiling; at 50,000 dense mentions that mutant passed the dense page.
+  const CPU_CEILING_MS = 1_500;
+  const CEILING_PAGES = { copies: 5_000, mentions: 100_000 };
+
+  it.each([
+    ["clean", () => clean(CEILING_PAGES.copies)],
+    ["crowded", () => crowded(CEILING_PAGES.copies)],
+    ["densely crowded", () => repeated(CEILING_PAGES.mentions)],
+  ])("scans a large %s page in both forms well inside a generous CPU-time ceiling", (_name, build) => {
+    const html = build();
+    expect(html.length).toBeLessThan(MAX_FILE_BYTES);
+    expect(cpuMs(() => findCubicInches(html))).toBeLessThan(CPU_CEILING_MS);
+    expect(cpuMs(() => hasCubicInches(html))).toBeLessThan(CPU_CEILING_MS);
   });
 
   it("lists only the first mentions when asked for a few, in page order with their lines", () => {

@@ -709,7 +709,13 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   assumption that every rule pattern is linear; a test of `COPY_VOICE_RULES` enforces that by refusing any unbounded
   quantifier (`*`, `+`, `{n,}`) except the trailing `\w*` in `could-not-find` and the `\d+` in `sources-agree`, and one
   generous thread CPU-time ceiling (1,500 ms for each form on each 16,000-sentence page, clean and crowded) catches
-  what the counts miss. A check that covers every
+  what the counts miss. The volume-units scaling tests count the same way (`findingSteps` and `gateSteps` in
+  `packages/deploy/src/volume-units.ts`, reading and matching each under 4.5 times the work for four times the page),
+  and the gate's form (`hasCubicInches`) does the same matching work on a page whose first block names cubic inches in
+  a spelling the whole-page pass reads (`cu in`, `in³`, `cubic inch`), however many blocks or mentions follow; a page
+  with only the looser spellings is read whole first, then searched to its first mention. A test pins every pattern in that file as reviewed and refuses any unbounded quantifier
+  it does not list, and the same 1,500 ms ceiling holds each form on a clean and two crowded pages near the seal's 2 MiB
+  file limit. A check that covers every
   drawing, bag or content page runs as one test per item (`it.each`, one Playwright test per page), with the item list
   still taken from the same source, so a new drawing or page is covered and each test's timeout covers one item.
 - `bun run size` also has rows for the figures: the largest shipped file and all of them together (new measures,
