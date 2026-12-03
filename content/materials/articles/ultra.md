@@ -101,7 +101,7 @@ In 2022 Backpacker reported these figures from Walcoff's own tests, without a me
 - **TX Ultra™ (TX50, TX70).** Polyester ripstop faces with a 45° Ultra cross-ply and 0.25 mil PET film, at 82 and 99 g/m². Challenge lists the tear as "does not tear" (ASTM D2261) and abrasion at 500 cycles, and warns that load points need reinforcing [^13].
 - **UltraGrid™.** Recycled 210-denier nylon with a double grid of 200-denier Ultra yarn every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^26][^27]. It's the lining in Ctactical's packs [^28][^29].
 - **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^30].
-- **UltraTNT™.** UltraTNT™ weighs 32 g/m² and has Ultra yarns at 0° and ±45° between 2 PET films, each 0.25 mil thick. It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^31][^32].
+- **UltraTNT™.** Weighs 32 g/m², with Ultra yarns at 0° and ±45° between 2 PET films, each 0.25 mil thick. It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^31][^32].
 - **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. On 23 Oct 2026, Challenge's site listed neither style [^33][^34]. Zpacks makes packs in "Ultra TenX" [^35].
 
 ## Where it came from {#history}

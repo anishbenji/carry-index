@@ -61,7 +61,7 @@ In 2021, a pack maker on the Backpacking Light forum proposed a reading that fit
 
 ## ECOPAK weight, tear and abrasion {#numbers}
 
-> **How these were tested** Challenge names its tear test, ASTM D2261 (tongue tear), and gives results in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber rotary test, with no wheel, load or end point [^3][^4][^16]. On 23 Oct 2026, the style pages gave no waterproof rating. On 23 Oct 2026, Challenge's FAQ rated EPX at 200+ psi and EPLX at 200 psi without naming a test method *(maker claim)* [^2].
+> **How these were tested** Challenge names its tear test, ASTM D2261 (tongue tear), and gives results in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber rotary test, with no wheel, load or end point [^3][^4][^16]. On 23 Oct 2026, the style pages gave no waterproof rating. On the same day, Challenge's FAQ rated EPX at 200+ psi and EPLX at 200 psi without naming a test method *(maker claim)* [^2].
 
 | Style | Face | Weight g/m² | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
