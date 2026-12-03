@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ReceivedBody } from "./lighthouse-config.ts";
-import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-config.ts";
+import { headerValues } from "../../deploy/src/headers.ts";
+import type { ReceivedBody, ReceivedDocument, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
+import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
 import type { RawFetch } from "./live-size.ts";
 
 /**
@@ -90,6 +91,10 @@ export interface RunMetrics {
   loaded: LoadedRequest[];
   /** The SHA-256 of each response body Chromium received in the run, or why it has none (`lighthouse-config.ts`). */
   bodies: ReceivedBody[];
+  /** Each document response of the run with its `X-Robots-Tag` values, the page's own among them. */
+  documents: ReceivedDocument[];
+  /** The robots.txt Lighthouse fetched and the SEO category scored. */
+  robotsTxt: ReceivedRobotsTxt;
 }
 
 type Json = Record<string, unknown>;
@@ -266,6 +271,26 @@ export function readRun(lhr: unknown): RunMetrics {
       throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} item ${i} sha256 is not one`);
     return { url, sha256 };
   });
+  const received = object(audit(audits, RESPONSE_BODIES_AUDIT).details, `audits.${RESPONSE_BODIES_AUDIT}.details`);
+  const documents = array(received.documents, `${RESPONSE_BODIES_AUDIT} documents`).map((item, i) => {
+    const document = object(item, `${RESPONSE_BODIES_AUDIT} document ${i}`);
+    const where = `${RESPONSE_BODIES_AUDIT} document ${i}`;
+    return {
+      url: string(document.url, `${where} url`),
+      xRobotsTag: array(document.xRobotsTag, `${where} xRobotsTag`).map((value, j) =>
+        string(value, `${where} xRobotsTag ${j}`),
+      ),
+    };
+  });
+  // The SEO category scored the page's own response headers; a run without them was not checked against the build.
+  if (!documents.some((document) => URL.parse(document.url)?.href === pageHref)) {
+    throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} has no document response for ${page}`);
+  }
+  const robots = object(received.robotsTxt, `${RESPONSE_BODIES_AUDIT} robotsTxt`);
+  const robotsTxt: ReceivedRobotsTxt = {
+    status: robots.status === null ? null : number(robots.status, `${RESPONSE_BODIES_AUDIT} robotsTxt status`),
+    sha256: robots.sha256 === null ? null : string(robots.sha256, `${RESPONSE_BODIES_AUDIT} robotsTxt sha256`),
+  };
   const strip = ({ url, resourceType }: Request): Request => ({ url, resourceType });
   return {
     performance: score(categories, "performance"),
@@ -285,6 +310,8 @@ export function readRun(lhr: unknown): RunMetrics {
     lcpImage,
     loaded: requests.map(({ url, status, size }) => ({ url, status, size })),
     bodies,
+    documents,
+    robotsTxt,
   };
 }
 
@@ -674,13 +701,41 @@ export async function liveBuildProblems(
  * URL the gate read from it (`loadedRequests`) and every response the run's bodies list; each same-origin one must
  * name a built file (`sitePath`, `builtFile`) and have at least one body in that run, every one of them hashed and
  * equal to the file's. A body Chromium no longer had, or a request with no body at all, fails: unverified is not
- * verified. Runs in both modes: locally `siteDir` is the folder the sealed build was copied from. Returns one line per
- * URL that fails; none when every body is this build's.
+ * verified.
+ *
+ * The SEO score also reads what no body shows, so each run must have scored this build's there too: the robots.txt
+ * Lighthouse fetched must have answered 200 with the built `robots.txt`, byte for byte (SHA-256), and each same-origin
+ * document response must have carried the `X-Robots-Tag` the built `_headers` sends for its URL (`headerValues`, as
+ * the Workers asset server applies the rules; no header when no rule sets one), compared as its comma-separated
+ * directives. Runs in both modes: locally `siteDir` is the folder the sealed build was copied from. Returns one line
+ * per URL that fails; none when every body is this build's.
  */
 export function receivedBodyProblems(siteDir: string, origin: string, runs: readonly RunMetrics[]): string[] {
   const found = new Set<string>();
   const bare = (url: string): string => url.replace(/#.*$/, "");
+  const robots = builtDigest(siteDir, "/robots.txt", `${origin}/robots.txt`);
+  const headersFile = join(siteDir, "_headers");
+  // No `_headers` is no rules: the asset server then sends no X-Robots-Tag.
+  const headers = existsSync(headersFile) ? readFileSync(headersFile, "utf8") : "";
   for (const run of runs) {
+    if ("problem" in robots) found.add(robots.problem);
+    else if (run.robotsTxt.status !== 200) {
+      const answered = run.robotsTxt.status === null ? "no response" : `HTTP ${run.robotsTxt.status}`;
+      found.add(`lighthouse: a run's SEO score read a robots.txt that answered ${answered}, not 200`);
+    } else if (run.robotsTxt.sha256 !== robots.sha256) {
+      found.add(`lighthouse: a run's SEO score read a robots.txt that is not the built file ${robots.file}`);
+    }
+    for (const document of run.documents) {
+      const site = sitePath(document.url, origin);
+      // A refused URL is reported below: every document response is in the run's bodies too.
+      if (site === undefined || "refused" in site) continue;
+      const expected = headerValues(headers, document.url, "x-robots-tag");
+      if (directives(document.xRobotsTag) !== directives(expected)) {
+        found.add(
+          `lighthouse: a run received ${origin}${site.path} with X-Robots-Tag ${shown(document.xRobotsTag)}, not the ${shown(expected)} the built _headers sends, so its SEO score is not this build's`,
+        );
+      }
+    }
     const bodies = new Map<string, ReceivedBody[]>();
     for (const body of run.bodies) bodies.set(bare(body.url), [...(bodies.get(bare(body.url)) ?? []), body]);
     const urls = new Set([...loadedRequests([run]).map((request) => request.url), ...run.bodies.map((b) => b.url)]);
@@ -716,6 +771,20 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
   return [...found].map(printable);
 }
 
+/** A header's values as one sorted list of their comma-separated directives, for comparing two sets of values. */
+function directives(values: readonly string[]): string {
+  return values
+    .flatMap((value) => value.split(","))
+    .map((directive) => directive.trim())
+    .filter((directive) => directive !== "")
+    .sort()
+    .join(", ");
+}
+
+function shown(values: readonly string[]): string {
+  return values.length === 0 ? "none" : `"${values.join(", ")}"`;
+}
+
 /** The built file a site path is served from, with its size and SHA-256, or the line saying why there is none. */
 function builtDigest(
   siteDir: string,
@@ -739,15 +808,29 @@ function message(error: unknown): string {
 }
 
 /**
- * `text` with every control character (C0, DEL, C1) and line or paragraph separator written as a `\uXXXX` escape. A
+ * `text` with every control character (C0, DEL, C1) and line or paragraph separator written as a `\uXXXX` escape,
+ * and both GitHub Actions workflow command markers broken by one: `::` as `:\u003a` and `##[` as `#\u0023[`. A
  * diagnostic names URLs, decoded paths and error messages the measured site controls; a raw line break in one would
- * start a new log line, which GitHub Actions reads as a workflow command when it begins `::`. Idempotent.
+ * start a new log line, which GitHub Actions reads as a workflow command when it begins `::`, and the legacy
+ * `##[error]` form is read wherever it stands in a line. Idempotent.
  */
 export function printable(text: string): string {
-  return text.replace(
-    /[\p{Cc}\u2028\u2029]/gu,
-    (c) => `\\u${(c.codePointAt(0) as number).toString(16).padStart(4, "0")}`,
-  );
+  return text
+    .replace(/[\p{Cc}\u2028\u2029]/gu, (c) => `\\u${(c.codePointAt(0) as number).toString(16).padStart(4, "0")}`)
+    .replaceAll("::", ":\\u003a")
+    .replaceAll("##[", "#\\u0023[");
+}
+
+/**
+ * The last `count` non-blank lines of `log`, each `printable`: all the command shows of Lighthouse CI's own output,
+ * which names URLs and messages the measured site controls. The whole log stays in the reports folder.
+ */
+export function logTail(log: string, count: number): string[] {
+  return log
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "")
+    .slice(-count)
+    .map(printable);
 }
 
 /** The Lighthouse config every run uses (`lighthouse-config.ts`). */
@@ -755,7 +838,10 @@ export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts",
 
 /**
  * `lhci collect`'s arguments: `LIGHTHOUSE_RUNS` runs of each page at `base`, each Lighthouse run with
- * `LIGHTHOUSE_CONFIG` (only the gate's categories, and the response bodies hashed), then `flags`.
+ * `LIGHTHOUSE_CONFIG` (only the gate's categories, and the response bodies hashed) and error reporting off, then
+ * `flags`. Lighthouse reads its CLI flag before any config and, when the flag is unset, uses a Sentry opt-in saved on
+ * the machine. `--no-settings.…` is how Lighthouse CI passes it as `false`: `--settings.enableErrorReporting=false`
+ * arrives as the string "false", which Lighthouse reads as on.
  */
 export function collectArgs(base: string, flags: readonly string[]): string[] {
   return [
@@ -763,6 +849,7 @@ export function collectArgs(base: string, flags: readonly string[]): string[] {
     `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
     ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
     `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
+    "--no-settings.enableErrorReporting",
     ...flags,
   ];
 }

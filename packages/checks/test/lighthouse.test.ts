@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
@@ -15,6 +16,7 @@ import {
   LIGHTHOUSE_PAGES,
   liveBuildProblems,
   loadedRequests,
+  logTail,
   median,
   printable,
   readRun,
@@ -22,7 +24,8 @@ import {
   representativeRun,
   waitForOk,
 } from "../src/lighthouse.ts";
-import lighthouseConfig, { RESPONSE_BODIES_AUDIT } from "../src/lighthouse-config.ts";
+import { RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
+import lighthouseConfig, { LIGHTHOUSE_DIR, NoSourceMaps } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
@@ -75,10 +78,25 @@ interface Synthetic {
   bodies?: ({ url: string; sha256: string } | { url: string; error: string })[];
   /** `configSettings.onlyCategories`; the gate's four unless set. */
   onlyCategories?: string[];
+  /** The document responses and their X-Robots-Tag values; the page's own with none unless set. */
+  documents?: { url: string; xRobotsTag: string[] }[];
+  /** The robots.txt Lighthouse scored; 200 with `ROBOTS_TXT` unless set. */
+  robotsTxt?: { status: number | null; sha256: string | null };
 }
 
 /** The SHA-256 of an empty body, the synthetic default. */
 const EMPTY_SHA256 = createHash("sha256").update("").digest("hex");
+/** The robots.txt every synthetic built site holds and every synthetic run scored unless set. */
+const ROBOTS_TXT = "User-agent: *\nAllow: /\n";
+const ROBOTS_SHA256 = createHash("sha256").update(ROBOTS_TXT).digest("hex");
+/** A `_headers` like the site's: X-Robots-Tag only on workers.dev hosts. */
+const HEADERS = [
+  "/*",
+  "  X-Content-Type-Options: nosniff",
+  "https://:subdomain.workers.dev/*",
+  "  X-Robots-Tag: noindex",
+  "",
+].join("\n");
 
 function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
   if (s.subparts !== undefined) return s.subparts;
@@ -142,6 +160,8 @@ function lhr(path: string, s: Synthetic = {}): unknown {
         details: {
           type: "debugdata",
           items: s.bodies ?? requests.map((request) => ({ url: request.url, sha256: EMPTY_SHA256 })),
+          documents: s.documents ?? [{ url: `${ORIGIN}${path}`, xRobotsTag: [] }],
+          robotsTxt: s.robotsTxt ?? { status: 200, sha256: ROBOTS_SHA256 },
         },
       },
       "render-blocking-insight": {
@@ -382,6 +402,34 @@ describe("readRun on the run's config and response bodies", () => {
         new RegExp(`${RESPONSE_BODIES_AUDIT} item 0`),
       );
     }
+  });
+
+  it("reads each document's X-Robots-Tag and the robots.txt the SEO score read", () => {
+    const page = `${ORIGIN}/fabrics/ultra`;
+    const run = readRun(
+      lhr("/fabrics/ultra", {
+        documents: [{ url: page, xRobotsTag: ["noindex", "nofollow"] }],
+        robotsTxt: { status: 404, sha256: null },
+      }),
+    );
+    expect(run.documents).toEqual([{ url: page, xRobotsTag: ["noindex", "nofollow"] }]);
+    expect(run.robotsTxt).toEqual({ status: 404, sha256: null });
+    expect(readRun(lhr("/fabrics/ultra", { robotsTxt: { status: null, sha256: null } })).robotsTxt.status).toBeNull();
+  });
+
+  it("refuses a run without the page's document response or the robots.txt it scored", () => {
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: [] }))).toThrow(/no document response for/);
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: [{ url: `${ORIGIN}/fabrics`, xRobotsTag: [] }] }))).toThrow(
+      /no document response for/,
+    );
+    const noRobots = lhr("/fabrics/ultra") as { audits: Record<string, { details: Record<string, unknown> }> };
+    delete (noRobots.audits[RESPONSE_BODIES_AUDIT] as { details: Record<string, unknown> }).details.robotsTxt;
+    expect(() => readRun(noRobots)).toThrow(/robotsTxt/);
+    const badTag = [{ url: `${ORIGIN}/fabrics/ultra`, xRobotsTag: [1] as unknown as string[] }];
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: badTag }))).toThrow(/xRobotsTag 0/);
+    expect(() =>
+      readRun(lhr("/fabrics/ultra", { robotsTxt: { status: 200, sha256: 7 as unknown as string } })),
+    ).toThrow(/robotsTxt sha256/);
   });
 });
 
@@ -1006,6 +1054,8 @@ describe("receivedBodyProblems", () => {
     writeFileSync(join(dir, DRAWING.slice(1)), drawingBody);
     mkdirSync(join(dir, "assets"));
     writeFileSync(join(dir, CONTROLS.slice(1)), controlsBody);
+    writeFileSync(join(dir, "robots.txt"), ROBOTS_TXT);
+    writeFileSync(join(dir, "_headers"), HEADERS);
     return dir;
   }
   const fileBody = (dir: string, path: string): string =>
@@ -1103,6 +1153,54 @@ describe("receivedBodyProblems", () => {
       `lighthouse: a run received ${ORIGIN}/favicon.svg with a body that is not the built file favicon.svg`,
     ]);
   });
+
+  it("passes a run whose SEO score read the built robots.txt and the X-Robots-Tag the built _headers sends", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    expect(run.robotsTxt).toEqual({ status: 200, sha256: hash(ROBOTS_TXT) });
+    expect(run.documents).toEqual([{ url: `${ORIGIN}${bag}`, xRobotsTag: [] }]);
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
+    // A rule for the page's path sends the header, and the run carried it, split as Chromium may join it.
+    writeFileSync(join(dir, "_headers"), `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive, nosnippet\n`);
+    run.documents = [{ url: `${ORIGIN}${bag}`, xRobotsTag: ["nosnippet", "noarchive"] }];
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
+  });
+
+  it("fails a run whose SEO score read a robots.txt other than the built one, or one that did not answer 200", () => {
+    const dir = built();
+    const changed = bagRun(dir);
+    changed.robotsTxt = { status: 200, sha256: hash("User-agent: *\nDisallow: /\n") };
+    expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir), changed])).toEqual([
+      "lighthouse: a run's SEO score read a robots.txt that is not the built file robots.txt",
+    ]);
+    const missing = bagRun(dir);
+    missing.robotsTxt = { status: 404, sha256: hash("not found") };
+    const unfetched = bagRun(dir);
+    unfetched.robotsTxt = { status: null, sha256: null };
+    expect(receivedBodyProblems(dir, ORIGIN, [missing, unfetched])).toEqual([
+      "lighthouse: a run's SEO score read a robots.txt that answered HTTP 404, not 200",
+      "lighthouse: a run's SEO score read a robots.txt that answered no response, not 200",
+    ]);
+    rmSync(join(dir, "robots.txt"));
+    expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir)])).toEqual([
+      expect.stringMatching(/^lighthouse: the built site has no robots\.txt to compare \/robots\.txt with/),
+    ]);
+  });
+
+  it("fails a page whose X-Robots-Tag is not the one the built _headers sends it, a newer release's for one", () => {
+    const dir = built();
+    const tagged = bagRun(dir);
+    tagged.documents = [{ url: `${ORIGIN}${bag}`, xRobotsTag: ["noindex"] }];
+    expect(receivedBodyProblems(dir, ORIGIN, [tagged])).toEqual([
+      `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag "noindex", not the none the built _headers sends, so its SEO score is not this build's`,
+    ]);
+    writeFileSync(join(dir, "_headers"), `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n`);
+    const untagged = bagRun(dir);
+    expect(receivedBodyProblems(dir, ORIGIN, [untagged, tagged])).toEqual([
+      `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag none, not the "noarchive" the built _headers sends, so its SEO score is not this build's`,
+      `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag "noindex", not the "noarchive" the built _headers sends, so its SEO score is not this build's`,
+    ]);
+  });
 });
 
 describe("collectArgs", () => {
@@ -1122,10 +1220,86 @@ describe("collectArgs", () => {
     expect(statSync(LIGHTHOUSE_CONFIG).isFile()).toBe(true);
   });
 
-  it("limits Lighthouse to the four categories the gate reads, so no agentic gatherer fetches beyond the origin", () => {
-    expect(lighthouseConfig.settings.onlyCategories).toEqual(["performance", "accessibility", "best-practices", "seo"]);
-    expect(lighthouseConfig.settings.onlyAudits).toEqual([RESPONSE_BODIES_AUDIT]);
-    expect(lighthouseConfig.audits.map((a) => a.implementation.meta.id)).toEqual([RESPONSE_BODIES_AUDIT]);
+  it("turns Lighthouse's error reporting off as a boolean, so a saved Sentry opt-in is never used", () => {
+    // Parsed as Lighthouse CI parses its arguments: `--settings.enableErrorReporting=false` would be the string
+    // "false", which Lighthouse reads as on.
+    const lhciRequire = createRequire(createRequire(import.meta.url).resolve("@lhci/cli/package.json"));
+    const yargs = lhciRequire("yargs") as (args: string[]) => { parse(): { settings: Record<string, unknown> } };
+    for (const flags of [[], ["--settings.chromeFlags=--no-sandbox"]]) {
+      expect(yargs(collectArgs(ORIGIN, flags)).parse().settings.enableErrorReporting).toBe(false);
+    }
+    expect(lighthouseConfig.settings.enableErrorReporting).toBe(false);
+  });
+});
+
+/** Lighthouse's own config resolution (`core/config/config.js`), from the Lighthouse Lighthouse CI runs. */
+async function resolvedConfig(): Promise<{
+  settings: Record<string, unknown>;
+  artifacts: { id: string; gatherer: { instance: unknown }; dependencies?: Record<string, { id: string }> }[];
+  audits: { implementation: { meta: { id: string } } }[];
+}> {
+  const { initializeConfig } = (await import(pathToFileURL(join(LIGHTHOUSE_DIR, "core/config/config.js")).href)) as {
+    initializeConfig: (mode: string, config: unknown, flags: unknown) => Promise<{ resolvedConfig: never }>;
+  };
+  return (await initializeConfig("navigation", lighthouseConfig, { configPath: LIGHTHOUSE_CONFIG })).resolvedConfig;
+}
+
+describe("the Lighthouse config, as Lighthouse resolves it", () => {
+  it("limits Lighthouse to the four categories the gate reads, so no agentic gatherer fetches beyond the origin", async () => {
+    const resolved = await resolvedConfig();
+    expect(resolved.settings.onlyCategories).toEqual(["performance", "accessibility", "best-practices", "seo"]);
+    expect(resolved.settings.onlyAudits).toEqual([RESPONSE_BODIES_AUDIT]);
+    expect(resolved.settings.enableErrorReporting).toBe(false);
+    const audits = resolved.audits.map((a) => a.implementation.meta.id);
+    expect(audits).toContain(RESPONSE_BODIES_AUDIT);
+    expect(audits).toContain("is-crawlable");
+    expect(audits.filter((id) => id.startsWith("agentic"))).toEqual([]);
+    expect(resolved.artifacts.map((a) => a.id)).toEqual(expect.arrayContaining(["CarryResponseBodies", "RobotsTxt"]));
+  });
+
+  it("gathers source maps with a gatherer that fetches nothing, which the gatherers needing them depend on", async () => {
+    const resolved = await resolvedConfig();
+    const sourceMaps = resolved.artifacts.find((a) => a.id === "SourceMaps");
+    expect(sourceMaps?.gatherer.instance).toBeInstanceOf(NoSourceMaps);
+    expect(resolved.artifacts.find((a) => a.id === "TraceElements")?.dependencies?.SourceMaps).toEqual({
+      id: "SourceMaps",
+    });
+  });
+
+  it("finds no source maps without a single request, where Lighthouse's own gatherer fetches what a script names", async () => {
+    const asked: string[] = [];
+    const context = {
+      driver: {
+        fetcher: {
+          fetchResource: async (url: string) => {
+            asked.push(url);
+            return { status: 200, content: '{"version":3,"sources":[],"mappings":""}' };
+          },
+        },
+        defaultSession: {
+          sendCommand: async (method: string) => {
+            asked.push(method);
+            return {};
+          },
+        },
+      },
+      dependencies: {
+        Scripts: [{ scriptId: "1", name: `${ORIGIN}/assets/controls.js`, sourceMapURL: "https://example.com/x.map" }],
+      },
+    };
+    const gatherer = (await resolvedConfig()).artifacts.find((a) => a.id === "SourceMaps")?.gatherer.instance as {
+      getArtifact(context: unknown): Promise<unknown>;
+    };
+    expect(await gatherer.getArtifact(context)).toEqual([]);
+    expect(asked).toEqual([]);
+    // The same context does record a fetch: Lighthouse's own gatherer asks for the map the script names.
+    const LighthouseSourceMaps = (
+      (await import(pathToFileURL(join(LIGHTHOUSE_DIR, "core/gather/gatherers/source-maps.js")).href)) as {
+        default: new () => { getArtifact(context: unknown): Promise<unknown> };
+      }
+    ).default;
+    await new LighthouseSourceMaps().getArtifact(context);
+    expect(asked).toEqual(["https://example.com/x.map"]);
   });
 });
 
@@ -1144,6 +1318,7 @@ describe("diagnostics name what the measured site controls with its control char
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
     }
+    writeFileSync(join(dir, "robots.txt"), ROBOTS_TXT);
     return dir;
   }
   const serves =
@@ -1175,9 +1350,27 @@ describe("diagnostics name what the measured site controls with its control char
       expect(problem.split("\n")).toHaveLength(1);
     }
     expect(problems[0]).toMatch(
-      /^lighthouse: the built site has no \\u000a::error::forged\.html to compare \/%0a::error::forged with/,
+      /^lighthouse: the built site has no \\u000a:\\u003aerror:\\u003aforged\.html to compare \/%0a:\\u003aerror:\\u003aforged with/,
     );
-    expect(problems[1]).toContain("\\u000d\\u000a::error::forged.svg");
+    expect(problems[1]).toContain("\\u000d\\u000a:\\u003aerror:\\u003aforged.svg");
+  });
+
+  it("breaks every workflow command marker, the legacy ##[ form mid-line too, so no URL forges an annotation", async () => {
+    const dir = built();
+    const forged = [`${SITE}/%23%23%5Berror%5Dforged`, `${SITE}/::error::forged`, `${SITE}/x%20%23%23[warning]forged`];
+    const problems = await liveBuildProblems(
+      dir,
+      SITE,
+      serves(dir),
+      forged.map((url) => ({ url, status: 200, size: 1 })),
+    );
+    expect(problems).toHaveLength(3);
+    for (const problem of problems) {
+      expect(problem).not.toContain("::");
+      expect(problem).not.toContain("##[");
+    }
+    expect(problems[0]).toMatch(/^lighthouse: the built site has no #\\u0023\[error\]forged\.html to compare/);
+    expect(problems[1]).toMatch(/^lighthouse: the built site has no :\\u003aerror:\\u003aforged\.html to compare/);
   });
 
   it("escapes them in the response body check and in a page's result lines too", () => {
@@ -1195,8 +1388,11 @@ describe("diagnostics name what the measured site controls with its control char
       ...receivedBodyProblems(dir, ORIGIN, [run]),
       ...evaluatePage(page("fabric note"), [run, run, run]).lines,
     ];
-    expect(lines.some((line) => line.includes("::error::forged"))).toBe(true);
-    for (const line of lines) expect(line).not.toMatch(CONTROL);
+    expect(lines.some((line) => line.includes(":\\u003aerror:\\u003aforged"))).toBe(true);
+    for (const line of lines) {
+      expect(line).not.toMatch(CONTROL);
+      expect(line).not.toContain("::");
+    }
   });
 
   it("writes each control character as its \\u escape, and leaves printable text alone", () => {
@@ -1204,6 +1400,25 @@ describe("diagnostics name what the measured site controls with its control char
       "a\\u000ab\\u000d\\u0009c\\u0000\\u007f\\u0085\\u2028é %0a",
     );
     expect(printable(printable("a\nb"))).toBe(printable("a\nb"));
+  });
+
+  it("writes :: as :\\u003a and ##[ as #\\u0023[, wherever they stand, and stays idempotent", () => {
+    expect(printable("::error::forged")).toBe(":\\u003aerror:\\u003aforged");
+    expect(printable("ok ##[error]forged")).toBe("ok #\\u0023[error]forged");
+    expect(printable(decodeURIComponent("%23%23%5Berror%5Dforged"))).toBe("#\\u0023[error]forged");
+    for (const text of [":::x", "::::", "###[x", "a\n::error::b ##[group]c", "https://example.com/a"]) {
+      const once = printable(text);
+      expect(once).not.toContain("::");
+      expect(once).not.toContain("##[");
+      expect(printable(once)).toBe(once);
+    }
+    expect(printable("https://example.com/a")).toBe("https://example.com/a");
+  });
+
+  it("shows only the escaped last lines of Lighthouse CI's own output", () => {
+    const log = ["Running Lighthouse 3 time(s) on http://127.0.0.1:8828/", "", "::error::forged", "##[error]forged"];
+    expect(logTail(log.join("\r\n"), 2)).toEqual([":\\u003aerror:\\u003aforged", "#\\u0023[error]forged"]);
+    expect(logTail(log.join("\n"), 20)).toHaveLength(3);
   });
 });
 

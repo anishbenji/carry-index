@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +12,7 @@ import {
   LIGHTHOUSE_PAGES,
   liveBuildProblems,
   loadedRequests,
+  logTail,
   printable,
   readRun,
   receivedBodyProblems,
@@ -41,8 +42,11 @@ import { REPO_ROOT } from "./root.ts";
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
  * built file's, byte for byte (`receivedBodyProblems`; the built folder, or locally `apps/web/dist/client`, which the
- * sealed build is copied from), or the command fails. Every line it prints has its control characters escaped
- * (`printable`): they name URLs and paths the measured site controls.
+ * sealed build is copied from), or the command fails; so must the robots.txt and each page's `X-Robots-Tag` the
+ * SEO score read. Error reporting is off in every run, whatever this machine once opted into. Every line it prints
+ * has its control characters and workflow command markers escaped (`printable`): they name URLs and paths the
+ * measured site controls. For the same reason Lighthouse CI's own output goes to `lhci.log` in the reports folder,
+ * never to the log: only its last lines are shown, escaped, when it fails.
  *
  * Chromium is `CHROME_PATH` when set and not blank, else Playwright's, with its sandbox on except on a GitHub-hosted
  * Linux runner (`chromeFlags`). The reports go to a temp folder, removed when
@@ -55,6 +59,8 @@ const LOCAL_PORT = 8828;
 const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
 /** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
 const COLLECT_GRACE_MS = 10_000;
+/** How many of Lighthouse CI's last log lines a failed collect shows. */
+const LOG_TAIL_LINES = 20;
 
 /** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
 function portIsFree(port: number): Promise<boolean> {
@@ -140,15 +146,25 @@ try {
   await requireLiveBuild("before the runs");
   const flags = chromeFlags(process.platform, process.env);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-  // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
-  collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags), {
-    cwd: work,
-    env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH?.trim() || chromium.executablePath() },
-    stdio: ["ignore", "inherit", "inherit"],
-  });
+  console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
+  const logPath = join(work, "lhci.log");
+  const log = openSync(logPath, "w");
+  try {
+    // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
+    collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags), {
+      cwd: work,
+      env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH?.trim() || chromium.executablePath() },
+      stdio: ["ignore", log, log],
+    });
+  } finally {
+    closeSync(log);
+  }
   const collected = await collect.exited;
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-  if (collected !== 0) throw new Error(`lhci collect exited with ${collected}`);
+  if (collected !== 0) {
+    for (const line of logTail(readFileSync(logPath, "utf8"), LOG_TAIL_LINES)) console.error(`lhci: ${line}`);
+    throw new Error(`lhci collect exited with ${collected}`);
+  }
   // A server that died during the runs leaves reports of error pages; refuse them.
   if (server !== undefined && (server.exitCode !== null || server.signalCode !== null)) {
     throw new Error(`the local server exited (${server.exitCode ?? server.signalCode}) during the runs`);

@@ -142,6 +142,54 @@ function parse(text: string): Parsed {
   return { blocks, invalid, overLimit };
 }
 
+/**
+ * A rule's pattern as the asset worker matches it (`generateRuleRegExp` in workers-shared's rules engine,
+ * wrangler-dist/cli.js:221946): `*` is a `splat`, `:name` in the host one label and in the path one segment, the
+ * rest literal. Undefined when the asset worker would skip the rule (a placeholder named twice).
+ */
+function ruleRegExp(pattern: string): RegExp | undefined {
+  let rule = pattern
+    .split("*")
+    .map((part) => part.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&"))
+    .join("(?<splat>.*)");
+  for (const match of rule.matchAll(/(?<=^https:\\\/\\\/[^/]*?):([A-Za-z]\w*)(?=\\)/g)) {
+    rule = rule.split(match[0]).join(`(?<${match[1]}>[^/.]+)`);
+  }
+  for (const match of rule.matchAll(/:([A-Za-z]\w*)/g)) rule = rule.split(match[0]).join(`(?<${match[1]}>[^/]+)`);
+  try {
+    return new RegExp(`^${rule}$`);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The values `_headers` (its `text`) has the Workers asset server send for header `name` on a request for `url`, as
+ * its `attachHeaders` applies them (wrangler-dist/cli.js:372124): every rule matching the URL (a `https://<host>/…`
+ * rule against `https://<hostname><pathname>`, any other against the pathname), in file order, a `! Name` dropping
+ * what earlier rules set, each value with its placeholders filled in. Several values in one rule are one, joined with
+ * `, ` as Wrangler joins them. No value: the server sends no such header (the asset itself carries none of these).
+ */
+export function headerValues(text: string, url: string, name: string): string[] {
+  const { pathname, hostname } = new URL(url);
+  const wanted = name.toLowerCase();
+  let values: string[] = [];
+  for (const block of parse(text).blocks) {
+    const crossHost = block.pattern.startsWith("https://");
+    const match = ruleRegExp(block.pattern)?.exec(crossHost ? `https://${hostname}${pathname}` : pathname);
+    if (!match) continue;
+    if (block.removed.includes(wanted)) values = [];
+    const set = block.headers.filter((header) => header.name === wanted).map((header) => header.value);
+    if (set.length === 0) continue;
+    let value = set.join(", ");
+    for (const [placeholder, filled] of Object.entries(match.groups ?? {})) {
+      value = value.replaceAll(`:${placeholder}`, filled ?? "");
+    }
+    values.push(value);
+  }
+  return values;
+}
+
 /** ASCII whitespace as browsers split header values on it (tab, LF, FF, CR, space), never Unicode spaces. */
 const ASCII_WHITESPACE = /[\t\n\f\r ]+/;
 
