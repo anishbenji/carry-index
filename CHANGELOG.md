@@ -7,9 +7,13 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.03.4] - 2026-12-03
+## [2026.12.03.5] - 2026-12-03
 
 No change to the site.
+
+## [2026.12.03.4] - 2026-12-03
+
+Deployed 17:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47098331621/attempts/1)). No change to the site.
 
 ## [2026.12.03.3] - 2026-12-03
 
