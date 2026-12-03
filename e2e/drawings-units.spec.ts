@@ -10,6 +10,7 @@ import { formatImperial, parseCanonicalValue, parseUnit } from "../apps/web/src/
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/uhmwpe-backpacks";
 const BAG = "/bags/aer-travel-pack-4-28l";
+const MULTI_BAG = "/bags/ula-dragonfly-30l";
 /** The drawing sets mapped when compaction was added (29 Nov 2026); each served view must be smaller. */
 const COMPACTED_TODAY = new Set([
   "cicada",
@@ -116,7 +117,11 @@ test("in imperial the built pages show the makers' own pounds, ounces and inches
   await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
   await page.goto(BAG);
   await settled(page);
-  await expect(page.locator('.table-wrap [data-unit="g"]').first()).toHaveText("3.28 lb");
+  // A one-build bag page has no Builds table (F-6), so its spec grid carries the maker's pounds.
+  await expect(page.locator('.specs [data-unit="g"]').first()).toHaveText("3.28 lb");
+  await page.goto(MULTI_BAG);
+  await settled(page);
+  await expect(page.locator('.table-wrap [data-unit="g"]').first()).toHaveText("1.71 lb");
   await page.goto(LISTING);
   await settled(page);
   const tp4 = page.locator('#bag-aer-travel-pack-4-28l .specs [data-unit="mm"]').first();
@@ -138,20 +143,23 @@ test("in imperial the built pages show the makers' own pounds, ounces and inches
 test("in imperial every capacity on the listing and a bag page reads in litres", async ({ page }) => {
   await page.goto(LISTING);
   await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
-  for (const path of [LISTING, BAG]) {
+  for (const path of [LISTING, BAG, MULTI_BAG]) {
     await page.goto(path);
     await settled(page);
     expect(await page.evaluate(() => document.documentElement.dataset.units), path).toBe("imperial");
     // The weights did switch, so the page really is in imperial (`\s` takes the U+202F before a unit).
     await expect(page.locator('[data-unit="g"]').first()).toHaveText(/\s(?:oz|lb)\)?$/);
     const volumes = await page.locator(".litres").allTextContents();
-    // A one-build bag page has three: the hero, the spec sheet and the builds table.
-    expect(volumes.length, path).toBeGreaterThanOrEqual(path === LISTING ? 20 : 3);
+    // One-build bag pages drop the Builds table (hero + spec sheet = 2); multi-build pages keep it (hero + spec + rows >= 4).
+    const minVolumes = path === LISTING ? 20 : path === MULTI_BAG ? 4 : 2;
+    expect(volumes.length, path).toBeGreaterThanOrEqual(minVolumes);
     // One volume, or a range written with the unit once ("20.5–30 L"), its unit joined by U+202F.
     for (const v of volumes) expect(v, path).toMatch(/^\d+(?:\.\d+)?(?:–\d+(?:\.\d+)?)?\u202fL$/);
     expect(await page.locator('[data-unit="l"]').count(), path).toBe(0);
     expect(await page.locator("body").textContent(), path).not.toMatch(/\bcu\.?\s*in\b|in³|cubic inch/i);
   }
+  await page.goto(BAG);
+  await settled(page);
   await expect(page.locator(".bag-hero .lede")).toContainText(/\d\sL\s*$/);
   await page.goto(LISTING);
   await settled(page);
