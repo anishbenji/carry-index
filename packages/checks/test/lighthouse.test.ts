@@ -787,26 +787,46 @@ describe("baseUrlFromArgs", () => {
     }
   });
 
-  it("makes the command exit with 2, before it serves or measures anything, on a bad argument", () => {
+  it("makes the command exit with 2, before it serves, measures or loads Playwright, on a bad argument", () => {
     const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
-    const bad = spawnSync("bun", [cli, "--base-url", "http://carryjournal.com", "--built", BUILT], {
-      encoding: "utf8",
+    // Loading Playwright took this test past its deadline on a cold CI runner (#52), so a load fails the command.
+    const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-no-playwright-"));
+    const noPlaywright = join(dir, "no-playwright.ts");
+    writeFileSync(
+      noPlaywright,
+      `import { plugin } from "bun";
+plugin({
+  name: "no-playwright",
+  setup(build) {
+    build.onLoad({ filter: /[\\\\/]node_modules[\\\\/](@playwright[\\\\/]test|playwright(-core)?)[\\\\/]/ }, () => {
+      throw new Error("lighthouse.ts loaded Playwright before it checked its arguments");
     });
-    expect(bad.status).toBe(2);
-    expect(bad.stderr).toBe(`${BAD_BASE_URL}\n`);
-    expect(bad.stdout).toBe("");
-    const secret = spawnSync(
-      "bun",
-      [cli, "--base-url", "https://user:s3cr3t@example.com/?token=xyz", "--built", BUILT],
-      { encoding: "utf8" },
+  },
+});
+`,
     );
-    expect(secret.status).toBe(2);
-    expect(secret.stderr).toBe(`${BAD_BASE_URL}\n`);
-    expect(`${secret.stdout}${secret.stderr}`).not.toMatch(/s3cr3t|token|xyz/);
-    const unbuilt = spawnSync("bun", [cli, "--base-url", "https://carryjournal.com"], { encoding: "utf8" });
-    expect(unbuilt.status).toBe(2);
-    expect(unbuilt.stderr).toContain("usage: lighthouse.ts");
-    expect(unbuilt.stdout).toBe("");
+    const run = (args: string[]) => spawnSync("bun", ["--preload", noPlaywright, cli, ...args], { encoding: "utf8" });
+    try {
+      const probe = spawnSync("bun", ["--preload", noPlaywright, "-e", 'await import("@playwright/test")'], {
+        encoding: "utf8",
+      });
+      expect(probe.status, "the preload must refuse Playwright, or this test proves nothing").not.toBe(0);
+      expect(probe.stderr).toContain("loaded Playwright before it checked its arguments");
+      const bad = run(["--base-url", "http://carryjournal.com", "--built", BUILT]);
+      expect(bad.status).toBe(2);
+      expect(bad.stderr).toBe(`${BAD_BASE_URL}\n`);
+      expect(bad.stdout).toBe("");
+      const secret = run(["--base-url", "https://user:s3cr3t@example.com/?token=xyz", "--built", BUILT]);
+      expect(secret.status).toBe(2);
+      expect(secret.stderr).toBe(`${BAD_BASE_URL}\n`);
+      expect(`${secret.stdout}${secret.stderr}`).not.toMatch(/s3cr3t|token|xyz/);
+      const unbuilt = run(["--base-url", "https://carryjournal.com"]);
+      expect(unbuilt.status).toBe(2);
+      expect(unbuilt.stderr).toContain("usage: lighthouse.ts");
+      expect(unbuilt.stdout).toBe("");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

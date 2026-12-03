@@ -96,11 +96,47 @@ test("nothing but the page, the font and the page's own images starts before the
   //   Lighthouse readings amendment, reading 1).
   // Everything else fails: any script (the controls module, the listing island), any stylesheet, a lazy card sketch,
   // the icons, any file of another origin. Headless Chromium requests no favicon, so it is not in the lists.
+  // Each list is read from the markup ADR-0051 names, never from the page's images at large, so an unrelated image
+  // (a badge, a card sketch, an icon) that starts before LCP fails even when it loads at once.
   const pages = [
     { path: LISTING, images: "none" },
-    { path: bag, images: "eager" },
-    { path: "/fabrics/ultra", images: "all" },
+    { path: bag, images: "sketches" },
+    { path: "/fabrics/ultra", images: "figures" },
   ] as const;
+  /**
+   * The images `kind` lets start before LCP: a bag page's front and side sketches in its sketch figure, as the page
+   * loads them at once, or each figure image in a fabric note's text.
+   */
+  const allowedImages = (kind: (typeof pages)[number]["images"]) =>
+    page.evaluate((kind) => {
+      const selector = { none: "", sketches: "main figure.draw > .views > img", figures: "main figure > img" }[kind];
+      if (selector === "") return [];
+      return [...document.querySelectorAll<HTMLImageElement>(selector)]
+        .filter((img) => kind === "figures" || img.loading !== "lazy")
+        .map((img) => img.src);
+    }, kind);
+  /** Fails unless `urls` are exactly what `kind` permits: the bag's two views, or one or more note figures. */
+  const expectAllowed = (path: string, kind: (typeof pages)[number]["images"], urls: string[]) => {
+    const paths = urls.map((url) => new URL(url).pathname);
+    if (kind === "none") expect(paths, path).toEqual([]);
+    if (kind === "sketches") {
+      const views = paths.map((p) => /^\/drawings\/([a-z0-9-]+)\/sketch\/\1-sketch-(front|side)\.svg$/.exec(p));
+      expect(
+        views.every((view) => view !== null),
+        `${path}: only the bag's sketches, ${paths.join(", ")}`,
+      ).toBe(true);
+      expect(new Set(views.map((view) => view?.[1])).size, `${path}: one bag's sketches`).toBe(1);
+      expect(
+        views.map((view) => view?.[2]),
+        `${path}: its front and side views, in order`,
+      ).toEqual(["front", "side"]);
+    }
+    if (kind === "figures") {
+      expect(paths.length, `${path}: the note's figures`).toBeGreaterThan(0);
+      for (const p of paths)
+        expect(p, `${path}: only the note's figure files`).toMatch(/^\/fabrics\/figures\/[a-z0-9-]+\.svg$/);
+    }
+  };
   // The page's largest-paint entries, recorded from the first byte.
   await page.addInitScript(() => {
     const w = window as unknown as { cjLcp: number };
@@ -118,17 +154,41 @@ test("nothing but the page, the font and the page's own images starts before the
         .getEntriesByType("resource")
         .find((entry) => /\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))?.startTime,
       timeOrigin: performance.timeOrigin,
-      eagerImages: [...document.images].filter((img) => img.loading !== "lazy").map((img) => img.src),
-      images: [...document.images].map((img) => img.src),
     }));
   const origin = new URL(page.url()).origin;
-  for (const { path } of pages) {
+  for (const { path, images } of pages) {
     // Unthrottled: never before the load event, so never before a resource the first paint needs has arrived.
     await page.goto(path);
     await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
     const fast = await timing();
     expect(fast.load, path).toBeGreaterThan(0);
     expect(fast.controls, path).toBeGreaterThanOrEqual(fast.load);
+    // Control: an eager badge in the page's main content stays out of the list, so the check below would fail it;
+    // so does a sketch in a figure of its own, except on the note, where the list takes it and its path fails.
+    const before = await allowedImages(images);
+    const stray = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      if (main === null) throw new Error("no <main>");
+      const badge = document.createElement("img");
+      badge.src = "/badge.svg";
+      badge.alt = "";
+      const figure = document.createElement("figure");
+      const other = document.createElement("img");
+      other.src = "/drawings/zz/sketch/zz-sketch-front.svg";
+      other.alt = "";
+      figure.append(other);
+      main.prepend(badge, figure);
+      return [badge.src, other.src];
+    });
+    const [badge, sketch] = stray;
+    const after = await allowedImages(images);
+    expect(after, path).not.toContain(badge);
+    if (images === "figures") {
+      expect(after, path).toEqual([sketch, ...before]);
+      expect(() => expectAllowed(path, images, after), `${path}: a sketch is no note figure`).toThrow();
+    } else {
+      expect(after, path).toEqual(before);
+    }
   }
   // Slow 4G (1.6 Mbps, 150 ms round trip, 4x CPU), cold cache: after the first paint and the largest paint.
   const cdp = await page.context().newCDPSession(page);
@@ -173,18 +233,18 @@ test("nothing but the page, the font and the page's own images starts before the
         requested.filter((url) => !resources.some((entry) => entry.url === url)),
         `${path}: requests the page's session did not report`,
       ).toEqual([]);
-      const allowedImages = new Set(images === "all" ? slow.images : images === "eager" ? slow.eagerImages : []);
+      const allowed = await allowedImages(images);
+      expectAllowed(path, images, allowed);
       const early = resources.filter((entry) => entry.start < slow.lcp);
       const unexpected = early
         .filter((entry) => {
           const url = new URL(entry.url);
           if (url.origin !== origin || url.search !== "") return true;
-          return !FONT_FILE.test(url.pathname) && !allowedImages.has(entry.url);
+          return !FONT_FILE.test(url.pathname) && !allowed.includes(entry.url);
         })
         .map((entry) => `${entry.url} at ${Math.round(entry.start)} ms, LCP ${Math.round(slow.lcp)} ms`);
       expect(unexpected, `${path}: started before LCP`).toEqual([]);
       expect(early.filter((entry) => FONT_FILE.test(new URL(entry.url).pathname)).length, path).toBeLessThanOrEqual(1);
-      if (images === "eager") expect(allowedImages.size, `${path}: sketches loaded at once`).toBeGreaterThan(0);
     }
   } finally {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });

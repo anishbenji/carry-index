@@ -25,8 +25,11 @@ describe("the rendered pages", () => {
     const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: render, css: "p{}", headers: HEADERS });
     const listing = site.files.get("uhmwpe-backpacks.html") ?? "";
     for (const [file, html] of site.files) expect(html, file).not.toContain("<!--");
-    // The chart's lede is built from adjacent text parts, each once followed by a mark.
-    expect(listing).toMatch(/than the choice of fabric\. Ultralight builds sit at </);
+    // The chart's lede is built from adjacent text parts (a space, a label, "sit at ", a full stop, a tail), each
+    // once followed by a mark.
+    expect(listing).toMatch(
+      /<p class="lede"> Ultralight builds sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.<\/p>/,
+    );
   }, 30_000);
 });
 

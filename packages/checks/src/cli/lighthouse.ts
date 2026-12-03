@@ -2,7 +2,6 @@ import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } f
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
 import {
   answersOk,
   baseUrlFromArgs,
@@ -156,13 +155,15 @@ try {
   const flags = chromeFlags(process.platform, process.env, base);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
+  // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
+  const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
   const logPath = join(work, "lhci.log");
   const log = openSync(logPath, "w");
   try {
     // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
     collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags), {
       cwd: work,
-      env: lhciEnv(process.env, process.env.CHROME_PATH?.trim() || chromium.executablePath()),
+      env: lhciEnv(process.env, chrome),
       stdio: ["ignore", log, log],
     });
   } finally {

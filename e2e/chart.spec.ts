@@ -413,6 +413,8 @@ test("with reduced motion the switch is instant", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(LISTING);
   await page.locator('[data-units-set="imperial"]').click();
+  // On screen first: an off-screen chart is not drawn, so it would run no animation whatever its motion settings.
+  await showChart(page);
   const chartAnimations = await page.evaluate(
     () => document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart")).length,
   );
@@ -424,6 +426,7 @@ test("a page loaded in imperial draws the lines in place, with no transition", a
   await page.goto(LISTING);
   await page.locator('[data-units-set="imperial"]').click();
   await page.reload();
+  await showChart(page);
   const chartAnimations = await page.evaluate(
     () => document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart")).length,
   );
