@@ -17,7 +17,7 @@ import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
-import { fabricNotePath, formatDate } from "../src/listing-view.ts";
+import { formatDate } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 
@@ -78,6 +78,14 @@ function emittedDrawingRules(emitted: readonly string[]): string {
       .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
   }));
   return baseAlignCss(loadDrawings(repo, approved).sets);
+}
+
+/** The text of each link in a card's Fabric row: the grades that link to a fabric note (Card.tsx). */
+function fabricLinks(html: string): string[] {
+  const doc = new new Window().DOMParser().parseFromString(html, "text/html");
+  return [...doc.querySelectorAll("dt")]
+    .filter((dt) => dt.textContent === "Fabric" && dt.nextElementSibling?.tagName === "DD")
+    .flatMap((dt) => [...(dt.nextElementSibling?.querySelectorAll("a") ?? [])].map((a) => a.textContent.trim()));
 }
 
 // settle-r1 F10: the build checks the boot snippets it ships, with the controls path written in, against the budget.
@@ -147,26 +155,24 @@ describe("staticSite", () => {
     expect(failing, "pages that narrate the research or the selection; run bun run copy-voice locally").toBe(0);
   }, 30_000);
 
-  it("puts every fabric grade a built card links to a fabric note in one of the listing's family cards (D-12)", async () => {
+  it("reads only the linked grades in a card's Fabric row, not plain-text grades (gate r2 P3)", () => {
+    const html =
+      '<dl><div><dt>Fabric</dt><dd><a href="/fabrics/ultra">ULTRA 400X</a> · Synthetic plain</dd></div>' +
+      '<div><dt>Opening</dt><dd><a href="/fabrics/ultra">Not a fabric</a></dd></div></dl>' +
+      "<dl><div><dt>Fabric</dt><dd>ULTRA 100X</dd></div></dl>";
+    expect(fabricLinks(html)).toEqual(["ULTRA 400X"]);
+  });
+
+  it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    const parser = new Window().DOMParser;
-    const tiles = [...sources.entries()]
-      .filter(([file]) => file.endsWith(".html"))
-      .flatMap(([, html]) => {
-        const doc = new parser().parseFromString(html, "text/html");
-        return [...doc.querySelectorAll("dt")]
-          .filter((dt) => dt.textContent === "Fabric" && dt.nextElementSibling?.tagName === "DD")
-          .map((dt) => dt.nextElementSibling?.textContent ?? "");
-      });
-    // The real catalogue's cards, on the listing and the bag pages.
-    expect(tiles.length).toBeGreaterThan(1);
-    const grades = new Set(tiles.flatMap((text) => text.split(" · ").map((grade) => grade.trim())));
+    // The listing page only: bag pages keep builds the section rule leaves off the listing (docs/public-site.md,
+    // catalogue step 2), and a grade only they name needs no family card.
+    const linked = new Set(fabricLinks(sources.get("uhmwpe-backpacks.html") ?? ""));
+    expect(linked.size).toBeGreaterThan(0);
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
-    const linked = [...grades].filter((grade) => fabricNotePath(grade));
-    expect(linked.length).toBeGreaterThan(0);
     // A count with a fixed message: a raw grade label would reach the public CI log before the deploy privacy scan.
-    const uncovered = linked.filter((grade) => !covered.has(grade)).length;
+    const uncovered = [...linked].filter((grade) => !covered.has(grade)).length;
     expect(uncovered, "linked fabric grades missing from FAMILIES styles in src/pages.tsx").toBe(0);
   }, 30_000);
 

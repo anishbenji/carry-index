@@ -7,42 +7,49 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.03.5] - 2026-12-03
+## [2026.12.03.6] - 2026-12-03
 
 ### Changed
 
 - The backpack listing reads more plainly. The fabric section says what ULTRA is made of and dates each maker's
-  steel claim: Avient's 15 Apr 2026 release calls its UHMWPE fibre 15 times stronger than steel by weight, Solstice's
-  Spectra page said the same as of 23 Oct 2026, and DSM's brochure says "up to". It calls Graflyte the newer family,
-  dating Db Journey's description of it. The ULTRA 400X and Graflyte cards date the claims they report and say
-  "70-denier" rather than "70d", and the TX card says Challenge listed the same tear and abrasion figures for each TX
-  style and its X counterpart on 23 Oct 2026.
+  steel claim: Avient's 15 Apr 2026 release calls its UHMWPE fibre 15 times stronger than steel by weight, on 23 Oct
+  2026 Solstice's Spectra page put its fibre at 15 times the strength of steel by weight, and DSM's brochure gave 15
+  times as an upper limit on the same date. It calls Graflyte the newer family, dating Db Journey's description of
+  it. The ULTRA 400X and Graflyte cards date the claims they report and say "70-denier" rather than "70d", and the TX
+  card says Challenge listed the same tear and abrasion figures for each TX style and its X counterpart on 23 Oct
+  2026.
 - The chart says construction makes more difference to weight per litre (volume per pound in imperial units) than
   the choice of fabric, gives the packable EDX's figure beside the ultralight and structured ranges, and says frames,
   padding and heavier zips add weight to structured packs. The references paragraph lists the kinds of source below
-  it. The cards' section is headed "Specs, drawings and reviews", and the label above the comparison table is now
-  "Every build", so it no longer shares "Side by side" with the Compare note.
+  it. The cards' section is headed "Specs, drawings and reviews" and says the front and side drawings share one
+  scale, so height, width and depth can be compared by eye, and the label above the comparison table is now "Every
+  build", so it no longer shares "Side by side" with the Compare note.
 - On each card, "Compared with its other builds" replaces "Against its other builds", so it no longer reads as more
   points against, and "Notes" replaces "Good to know". The sort menu says "Volume" and "Grams per litre: lowest
   first".
-- For and Against lines lose stock phrases ("a big plus", "a strong point", "an excellent pick if you want", "low-fuss
-  carry") and lead-in colons, and say "zip" rather than "zipper". Imperial-only figures gain their metric equivalent
-  (a 64 U.S. fl oz or 1.9 L bottle, a 168 cm tester). The Tortuga Superlite's clamshell and laptop sleeve are now two
-  lines, each with its own sources. The Hugger's top pocket, the Cicada's standing and the Superlite's fit say plainly
-  what reviewers and owners reported, and the Dragonfly's front pocket line gives "nearly unusable when full" to the
-  one owner who said it.
-- Bag pages name each build's fabric style (ULTRA 400X, ULTRA 200TX, ALUULA Graflyte) instead of "UHMWPE". A bag with
-  one build no longer repeats its weight and volume in a Builds table; its spec sheet gives the build's full name
-  instead (such as Db's "Weigh Darker" colour or Matador's Carryology edition). Bags with several builds keep the
-  table, with a Volume column.
+- For and Against lines lose stock phrases ("a big plus", "a strong point", "an excellent pick if you want",
+  "low-fuss carry") and lead-in colons, and say "zip" rather than "zipper". Imperial-only figures gain their metric
+  equivalent (a 64 U.S. fl oz or 1.9 L bottle, a 168 cm tester). The Tortuga Superlite's clamshell and laptop sleeve
+  are now two lines, each with its own sources. The Hugger's top pocket, the Cicada's standing and the Superlite's fit
+  say plainly what reviewers and owners reported, the CT15 Plus's line reads "The pocket layout can feel busy.", and
+  the Dragonfly's front pocket line gives "nearly unusable when full" to the one owner who said it.
+- Bag pages name each build's fabric style (ULTRA 400X, ULTRA 200TX, ALUULA Graflyte) instead of "UHMWPE". A bag
+  with one build no longer repeats its weight and volume in a Builds table; its spec sheet gives the build's full
+  name instead (such as Db's "Weigh Darker" colour or Matador's Carryology edition). Bags with several builds keep
+  the table, with a Volume column.
 - The sources page and every fabric note thank u/strandedvariable for the r/ManyBaggers series on Nylon, X-Pac and
-  ULTRA. The sources page drops a line that repeated the one above it and names the main fabric notes page instead of
-  calling it "the hub". The 404 page points to the UHMWPE backpacks page by name.
-- The Graflyte note dates ALUULA's missing grade weights and opens with Durston's and Arc'teryx's grade weights on the
-  same day. The Compare note credits Graflyte V-98's weight to Durston, dates the Wapta 30's missing waterproofing
-  test and ALUULA's missing weights in its tables, and gives each abrasion ratio beside the fabric weight it compares
-  at. The UHMWPE and ULTRA notes date Avient's steel claim by its 15 Apr 2026 release and Solstice's as of 23 Oct
-  2026.
+  ULTRA. The sources page drops a line that repeated the one above it and names the main fabric notes page instead
+  of calling it "the hub". The 404 page points to the UHMWPE backpacks page by name.
+- The Graflyte note dates ALUULA's missing grade weights, opens with Durston's and Arc'teryx's grade weights on the
+  same day, and drops "to its credit" from Durston's Wapta 30 line. The Compare note's lede says plainly that a direct
+  comparison needs matching test methods and units, credits Graflyte V-98's weight to Durston, dates the Wapta 30's
+  missing waterproofing test and ALUULA's missing weights in its tables, and gives the abrasion figures as published
+  figures beside the fabric weight they compare at. The UHMWPE and ULTRA notes date Avient's steel claim by its 15 Apr
+  2026 release and attribute Solstice's directly, dated 23 Oct 2026. The X-Pac note says "210–500-denier".
+
+## [2026.12.03.5] - 2026-12-03
+
+Deployed 18:18 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47109138612/attempts/1)).
 
 ### Fixed
 
@@ -492,7 +499,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.5]: https://github.com/anishbenji/carry-index/compare/c44aab1...main
+[2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...main
+[2026.12.03.5]: https://github.com/anishbenji/carry-index/compare/c44aab1...3dd7602
 [2026.12.03.4]: https://github.com/anishbenji/carry-index/compare/59f0cb8...c44aab1
 [2026.12.03.3]: https://github.com/anishbenji/carry-index/compare/bdd3e1b...59f0cb8
 [2026.12.03.2]: https://github.com/anishbenji/carry-index/compare/41ca9d0...bdd3e1b

@@ -354,7 +354,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: ct15p-con-4
   kind: con
-  text: Some will find it over-organised.
+  text: The pocket layout can feel busy.
   voice: reviewers
   support: one review
   scope: design

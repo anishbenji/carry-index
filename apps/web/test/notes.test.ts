@@ -127,6 +127,18 @@ describe("noteFromMarkdown", () => {
     expect(() =>
       noteFromMarkdown("/x", NOTE.replace("Thanks to u/strandedvariable", "Thanks to u/strandedvariable2")),
     ).toThrow(/series credit/);
+    // `\b` also matches before a hyphen, so the handle must end at whitespace (gate r2 P3).
+    expect(() =>
+      noteFromMarkdown("/x", NOTE.replace("Thanks to u/strandedvariable", "Thanks to u/strandedvariable-helper")),
+    ).toThrow(/^\/x: the research note has no series credit/);
+    const displaced = noteFromMarkdown(
+      "/x",
+      NOTE.replace(
+        "Thanks to u/strandedvariable",
+        "Thanks to u/strandedvariable-helper for the photos.\n\nThanks to u/strandedvariable",
+      ),
+    );
+    expect(displaced.credit[0]).toEqual({ kind: "text", text: "Thanks to u/strandedvariable for the series (" });
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written soon"))).toThrow(/date/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(/date/);
     // The error names the note, like every other error here, so the build log says which file to fix.

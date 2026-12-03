@@ -33,4 +33,22 @@ describe("the committed card lines (voice-sol r3)", () => {
     );
     expect(ct21.filter((t) => /\blow[- ]fuss carry\b/i.test(t)).length, "the low-fuss phrase").toBe(0);
   });
+
+  it("say the CT15 Plus pocket layout can feel busy, without predicting that some will find it over-organised (voice-sol r4)", () => {
+    const ct15 = lines("ctactical-ct15-plus");
+    expect(ct15.includes("The pocket layout can feel busy."), "the pocket-layout line").toBe(true);
+    expect(ct15.filter((t) => /\bover-organi[sz]ed\b/i.test(t)).length, "the over-organised prediction").toBe(0);
+  });
+
+  it("lead the Cicada's stand-up line with the dated owner review that says it (voice-sol r4)", () => {
+    const cicada = lines("ula-cicada-22l");
+    expect(
+      cicada.includes(
+        "As of 17 Nov 2026, an owner review on ULA Equipment's site said the Cicada stood up on its own better than " +
+          "any other bag the owner had used.",
+      ),
+      "the stand-up line",
+    ).toBe(true);
+    expect(cicada.filter((t) => /^In an owner review\b/.test(t)).length, "the buried attribution").toBe(0);
+  });
 });
