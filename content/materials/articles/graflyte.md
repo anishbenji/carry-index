@@ -13,7 +13,7 @@ Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyet
 
 ALUULA also makes fabrics for windsports, and its care and repair pages only cover those [^6]. For packs, it describes its process as fusing mono-polymer fibres together at the molecular level, with no adhesive. It says the result can be sewn, heat-welded, or bonded to itself [^3].
 
-On its home page ALUULA says its materials are 100% polyethylene and recycle-ready [^1]. ALUULA's technology page says "the majority" of its fabrics are 100% polyethylene and recycle-ready, and that it is "aiming for" all of them to be recycle-ready [^3]. On delamination, ALUULA's outdoor materials page says: "Our adhesive-free design minimizes the risk of delamination…" [^7].
+On 23 Oct 2026, ALUULA's technology page said "the majority" of its fabrics were 100% polyethylene and recycle-ready and that it was "aiming for" all of them to be recycle-ready *(maker claim)* [^3]. Its outdoor materials page said, "Our adhesive-free design minimizes the risk of delamination…" *(maker claim)* [^7].
 
 On 23 Oct 2026, that page listed fabrics by number, and the Graflyte name appeared only in its image file names [^7]. [Names](#names) below matches the numbers to the family names.
 
@@ -53,13 +53,13 @@ Packs and reviews name ALUULA's outdoor fabrics by family. Carryology names 3 fa
 | Durlyte | ALUULA 115, 155, 175, 220 | 115–220 (Carryology) | [^7][^16] |
 | Aeris | ALUULA 24, 34 | 24–98 across the family (Carryology) | [^7][^16] |
 
-ALUULA's image file for its 97 is named V98 [^7]. ALUULA 24X and 46X also sit with the reinforcements, though their numbers fall below Durlyte's range [^7][^16]. Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8].
+On 23 Oct 2026, ALUULA's image filename for grade 97 contained "V98" [^7]. ALUULA 24X and 46X also sit with the reinforcements, though their numbers fall below Durlyte's range [^7][^16]. Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8].
 
 ## Tear, abrasion and waterproofing {#numbers}
 
 On 23 Oct 2026, ALUULA's Outdoor page gave no Graflyte test figures with a named method [^21]. ALUULA's May 2024 investor deck charts abrasion and tear figures for V-120, V-98, V-78 and V-52 against unnamed competitors, without units or test methods [^25]. On 18 Jan 2024, The Inertia reported that ALUULA's figure of 8 times the strength-to-weight ratio of steel came from in-house testing and that ALUULA had released no official test data [^5].
 
-- On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance *(maker claim)* [^8]. It gave no test method or data.
+- On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance *(maker claim)*, but gave no test method or data [^8].
 - Arc'teryx claims unmatched tear strength for the weight and 8 times the strength-to-weight of steel *(maker claim)* [^2].
 - On 23 Oct 2026, Durston said the Wapta 30 had no standard waterproofing test and was not guaranteed waterproof [^8].
 

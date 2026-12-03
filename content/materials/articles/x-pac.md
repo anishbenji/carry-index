@@ -2,7 +2,7 @@
 
 Dimension-Polyant's laminated pack fabrics
 
-X-Pac is a family of laminated pack fabrics from Dimension-Polyant (DP), which has made sailcloth since 1966 and has plants in Germany and Connecticut [^1][^14]. Woven face, diagonal yarns and a waterproof film are pressed into one sheet. Next to plain woven nylon it is stiffer, louder and more weatherproof. DP describes X-Pac as fabric built for packs with its sailcloth know-how, not sailcloth sold to bag makers [^14].
+X-Pac is a family of laminated pack fabrics from Dimension-Polyant (DP), which has made sailcloth since 1966 and has plants in Germany and Connecticut [^1][^14]. Woven face, diagonal yarns and a waterproof film are pressed into one sheet. Next to plain woven nylon it is stiffer, louder and more weatherproof. On 23 Oct 2026, DP described X-Pac as a pack fabric developed using its sailcloth technology [^14].
 
 - **Maker:** Dimension-Polyant, part of Sioen [^1]
 - **Made in:** Putnam, Connecticut [^2]
@@ -124,7 +124,7 @@ A 4-layer style whose ripstop face is 40% Ultra-PE and 60% polyester, on a 0.25 
 
 The X-Pac Tactical fabrics MANTA ULTRA CORE and TYRA TEC CORE put an Ultra-PE core under a 500D CORDURA face, with a 200D nylon back. They're 90% nylon and 10% Ultra-PE and weigh 568 to 600 g/m², which is military-gear weight [^23][^24].
 
-UX20 sT and ULTRA 200X are close in weight and tear strength. [Compare hyperTEC, Challenge ULTRA and ALUULA Graflyte](/fabrics/compare). Challenge specifies ASTM D2261 for ULTRA 200X. On 23 Oct 2026, Extremtextil listed ASTM D2261 for the UX styles [^32]. DP gave no tear method [^39].
+UX20 sT and ULTRA 200X are close in weight and tear strength. [Compare hyperTEC, Challenge ULTRA and ALUULA Graflyte](/fabrics/compare). Challenge specifies ASTM D2261 for ULTRA 200X. On 23 Oct 2026, Extremtextil listed ASTM D2261 for the UX styles [^32]. On 23 Oct 2026, DP gave no tear method for the UX styles [^39].
 
 ## Living with it {#living}
 

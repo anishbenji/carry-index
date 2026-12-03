@@ -121,11 +121,16 @@ describe("the fabric section", () => {
       expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual(["(maker claim)"]);
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(text(lede)).not.toMatch(/steel/);
-      // The fibre link goes to the dated fibre discussion (73@voice-sol r1); the notes link closes the paragraph.
+      // The fibre link goes to the dated fibre discussion (73@voice-sol r1); the construction and comparison links
+      // close the paragraph with destinations that say what each page holds (73@voice-sol r9).
       expect([...(lede?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
         ["/fabrics/uhmwpe#fibre", "UHMWPE fibre figures"],
-        ["/fabrics", "fabric notes"],
+        ["/fabrics", "fabric construction"],
+        ["/fabrics/compare", "compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon"],
       ]);
+      expect(text(lede)).toMatch(
+        /See fabric construction and compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon\.$/,
+      );
       expect(
         [...root.querySelectorAll(".fab-card")].map((c) => [
           text(c.querySelector("h3")),

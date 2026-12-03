@@ -50,7 +50,7 @@ From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has 
 
 ## Dyneema composite weight, tear, puncture and hydrostatic head {#numbers}
 
-> **How these were tested** Dyneema uses the same methods for every grade, and they aren't the ones the pack-laminate makers use [^8]. Tear is a "slit method" (Mil-C-21189 10.2.4) giving one value, not warp and fill; puncture is ASTM F1342 Probe B; waterproofing is AATCC 127 hydrostatic head, in mm. On 23 Oct 2026, Dyneema said it runs Taber and Martindale abrasion tests but gave no results for any grade [^16][^17].
+> **How these were tested** Dyneema uses the same methods for every grade, and they aren't the ones the pack-laminate makers use [^8]. Mil-C-21189 10.2.4 gives a single slit-tear result. ASTM F1342 Probe B measures puncture. AATCC 127 measures hydrostatic head in mm. On 23 Oct 2026, Dyneema said it runs Taber and Martindale abrasion tests but gave no results for any grade [^16][^17].
 
 | Grade | Face | g/m² | Tear, lb (slit method) | Puncture, lb | Hydrostatic head, mm | Source |
 | --- | --- | ---: | ---: | ---: | ---: | --- |

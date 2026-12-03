@@ -4,7 +4,14 @@ import { createMemo, For, Show } from "solid-js";
 import { ArchivedCopy, Card, cardBuilds, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
-import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
+import {
+  ABOUT_PATH,
+  COMPARE_FABRICS_PATH,
+  FABRICS_PATH,
+  fabricPath,
+  GLOSSARY_PATH,
+  SOURCES_PATH,
+} from "./content-routes.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { formatFabric, formatGrams } from "./format.ts";
@@ -760,8 +767,8 @@ export function ListingPage(props: {
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
           styles add a cross-ply. See the <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. ALUULA
           Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene
-          monomaterial <em>(maker claim)</em>. The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are
-          built and how they compare with X-Pac, ECOPAK, DCF and nylon.
+          monomaterial <em>(maker claim)</em>. See <a href={FABRICS_PATH}>fabric construction</a> and{" "}
+          <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>

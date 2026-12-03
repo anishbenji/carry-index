@@ -191,14 +191,15 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     expect(/Durston lists Graflyte/.test(compare), "Durston's undated weight").toBe(false);
   });
 
-  it("give the abrasion ratios as calculated from published figures, going straight to the field reports (voice-sol r3, r4)", () => {
+  it("give the abrasion ratios as calculated from published figures, going straight to the field reports (voice-sol r3, r4, r9)", () => {
     const compare = markdown("compare");
     expect(
       compare.includes(
-        "On 23 Oct 2026, Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840, a ratio above " +
-          "3½ to 1 *(my calculation)*. Both weigh about 335 g/m². At around 210 g/m², the published figures were " +
-          "8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, a ratio of about 18 to 1 *(my " +
-          "calculation)* [^4][^8][^11]. The test settings are unknown. One reviewer found",
+        "On 23 Oct 2026, DP and Challenge gave no wheel, load or end point. At about 335 g/m², Challenge listed " +
+          "16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840. The listed counts differ by more than 3.5 to " +
+          "1 *(my calculation)*. At about 210 g/m², the listed counts were 8,800 for ULTRA 400X and 500 each for " +
+          "X-Pac VX21 and ECOPAK EPX200, about 18 to 1 on the spec sheets *(my calculation)* [^4][^8][^11]. One " +
+          "reviewer found",
       ),
       "the abrasion paragraph",
     ).toBe(true);
@@ -321,7 +322,7 @@ describe("the fabric notes after 73@voice-sol r2", () => {
         "Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither " +
           "ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7].",
         "Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance " +
-          "*(maker claim)* [^8]. It gave no test method or data.",
+          "*(maker claim)*, but gave no test method or data [^8].",
         "an athlete's account of 7 months of near-daily alpine use",
       ]),
       "a Graflyte table row or sourced claim",
@@ -491,7 +492,7 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
     expect(
       missing(ecopak, [
         "Challenge's 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8].",
-        "[^3][^19].\n\nOn 23 Oct 2026, Challenge named ASTM D2261 and DP named no method;",
+        "[^3][^19].\n\nOn 23 Oct 2026, Challenge named ASTM D2261 for tear and DP gave no tear method.",
       ]),
       "ECOPAK's named sheet or dated method lead",
     ).toBe(0);
@@ -514,6 +515,55 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
       /vary across the descriptions above|three-layer construction|two layers, a 100% UHMWPE face/.test(graflyte),
       "a construction detail left vague or repeated",
     ).toBe(false);
+  });
+});
+
+describe("the fabric notes after 73@voice-sol r9", () => {
+  it("date each standalone source statement the r9 review named", () => {
+    const dated = [
+      [
+        "compare",
+        "On 23 Oct 2026, Ennis listed 329 g/m² with a PU coat. Rockywoods listed 381 g/m² and did not specify the coating.",
+      ],
+      ["graflyte", 'On 23 Oct 2026, ALUULA\'s image filename for grade 97 contained "V98" [^7].'],
+      ["ultra", "On 23 Oct 2026, Challenge's site listed neither style [^35][^36]."],
+      ["x-pac", "On 23 Oct 2026, DP gave no tear method for the UX styles [^39]."],
+      ["x-pac", "On 23 Oct 2026, DP described X-Pac as a pack fabric developed using its sailcloth technology [^14]."],
+      [
+        "graflyte",
+        'On 23 Oct 2026, ALUULA\'s technology page said "the majority" of its fabrics were 100% polyethylene',
+      ],
+    ] as const;
+    expect(dated.filter(([id, line]) => !markdown(id).includes(line)).length, "an undated source statement").toBe(0);
+    expect(
+      /Challenge's site listed neither \[|\. DP gave no tear method \[|image file for its 97/.test(
+        markdown("ultra") + markdown("x-pac") + markdown("graflyte"),
+      ),
+      "an old undated source statement",
+    ).toBe(false);
+  });
+
+  it("tie the abrasion comparison rule to its link and drop the repeated claims", () => {
+    const compare = markdown("compare");
+    expect(
+      compare.includes(
+        "Neither specified the Taber wheel, load or end point [^5][^11]. A [direct abrasion comparison](/fabrics#abrasion) " +
+          "requires matching test settings [^32].",
+      ),
+      "the abrasion rule",
+    ).toBe(true);
+    expect(
+      /Taber requires matching|differ by several times|Fill tear ranks/.test(compare),
+      "an old abrasion or tear line",
+    ).toBe(false);
+    const polyester = markdown("polyester");
+    expect(count(polyester, /costs less and wears/g), "the 1680D claim stated more than once").toBe(1);
+    expect(
+      polyester.includes(
+        "[1680D polyester](#types) also credited polyester with built-in UV resistance and near-zero water uptake *(maker claim)* [^8].",
+      ),
+      "the linked UV and water claim",
+    ).toBe(true);
   });
 });
 

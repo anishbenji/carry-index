@@ -36,7 +36,7 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 ## Bag polyesters {#types}
 
 - **Budget weaves.** Budget bags lean on PVC coatings, which are heavier and more waterproof [^9]. On 23 Mar 2026, Carryology described cheap nylon Oxford weaves and a wide range in quality at the same denier [^9].
-- **1680D polyester.** In Carryology on 23 Apr 2019, an EVERGOODS co-founder said it looks like nylon, costs less and wears out faster *(maker claim)* [^8].
+- **1680D polyester.** In Carryology on 23 Apr 2019, an EVERGOODS co-founder said 1680D polyester resembles nylon, costs less and wears faster *(maker claim)* [^8]. The article gives no controlled test for that comparison.
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
@@ -62,7 +62,7 @@ The exception is ALUULA's Graflyte, which is sold as all polyethylene [^32].
 
 ## Polyester and nylon {#reputation}
 
-In a Carryology piece published 23 Apr 2019, an EVERGOODS co-founder said 1680D polyester costs less and wears faster than the nylon it resembles [^8]. The piece gives no controlled test for that comparison. It also credits polyester with built-in UV resistance and near-zero water uptake [^8].
+The Carryology piece cited under [1680D polyester](#types) also credited polyester with built-in UV resistance and near-zero water uptake *(maker claim)* [^8].
 
 For the polyester inside premium laminates, the reputation doesn't apply. PET films and polyester scrims are there because PET is stable, waterproof as a film and barely takes up water. "Polyester" on a label tells you very little until you know where in the fabric it is *(my view)*.
 

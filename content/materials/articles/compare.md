@@ -10,7 +10,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 | --- | ---: | --- |
 | **Woven and coated** | | |
 | 500D CORDURA, coated | 220 / 271 | Shop listings range 220–271 g/m² |
-| 1000D CORDURA, coated | 329 / 381 | Ennis 329 (PU coated), Rockywoods 381 g/m² (coating not stated); shop listings |
+| 1000D CORDURA, coated | 329 / 381 | On 23 Oct 2026, Ennis listed 329 g/m² with a PU coat. Rockywoods listed 381 g/m² and did not specify the coating. |
 | Venom 3.9 oz UHMWPE | 132 / 130 | Ripstop by the Roll page 132; 2020 data sheet 130 g/m² |
 | **X-Pac** | | |
 | X-Pac UX10 | 85 / 82 | Dimension-Polyant (DP) page 85; press release 82 g/m² |
@@ -41,7 +41,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 
 Sources: X-Pac [^1][^2][^3][^4][^5][^6][^7]; ECOPAK [^8][^9][^10]; ULTRA [^11][^12][^13][^14][^15]; Dyneema [^16][^17][^18][^19]; Graflyte [^20][^21]; coated weaves [^22][^23][^24][^25][^26][^27].
 
-DCF Composite Fabric 1.3 is the lightest fabric listed, at 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². Challenge's g/m² figures put the added weight of a TX backer at 80–107 g/m². Its oz/yd² figure for ULTRA 200TX implies about 45 g/m² instead *(my calculation)* [^11]. Coated 500D CORDURA falls in the same 220–271 g/m² range as the heavier laminates.
+DCF Composite Fabric 1.3 is the lightest fabric listed, at 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². Challenge's g/m² figures put the added weight of a TX backer at 80–107 g/m². Its oz/yd² figure for ULTRA 200TX implies about 45 g/m² instead *(my calculation)* [^11]. At 220–271 g/m², coated 500D CORDURA overlaps the heavier laminates in weight. X-Pac X42 weighs 260 g/m².
 
 ## Tear {#tear}
 
@@ -66,7 +66,7 @@ Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are 
 | ECOPAK EPLX840 | 334 | 228 |
 | ECOPAK EPLX1680 | 417 | 508 |
 
-Fill tear ranks the fabrics much the same as warp tear. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. On 23 Oct 2026, Challenge gave ULTRA 800X's tear strength as 250+ lb, or about 1,112 N or more [^11].
+Fill and warp tear give broadly similar rankings. X-Pac UX20 sT leads ULTRA 200X in warp tear, while ULTRA 200X leads in fill [^2][^11]. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. On 23 Oct 2026, Challenge gave ULTRA 800X's tear strength as 250+ lb, or about 1,112 N or more [^11].
 
 ### Warp tear at similar weights
 
@@ -76,7 +76,7 @@ Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3
 
 ## Abrasion {#abrasion}
 
-On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". Neither specified the Taber wheel, load or end point [^5][^11]. Taber requires matching test settings for a comparison [^32]. The published cycle counts differ by several times, but the sheets give no matching settings for a direct comparison ([abrasion tests](/fabrics#abrasion)).
+On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". Neither specified the Taber wheel, load or end point [^5][^11]. A [direct abrasion comparison](/fabrics#abrasion) requires matching test settings [^32].
 
 | Fabric | g/m² | "ASTM 3884" cycles | Source |
 | --- | ---: | ---: | --- |
@@ -94,7 +94,7 @@ On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". 
 | ECOPAK EPLX840 | 334 | 4,400 | [^9] |
 | ULTRA 800X | 335 | 16,000+ | [^11] |
 
-On 23 Oct 2026, Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840, a ratio above 3½ to 1 *(my calculation)*. Both weigh about 335 g/m². At around 210 g/m², the published figures were 8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, a ratio of about 18 to 1 *(my calculation)* [^4][^8][^11]. The test settings are unknown. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light wasn't impressed next to plain CORDURA *(owner report)* [^35]. ASTM says D3884 cycle counts cannot predict wear life without real-use data [^36].
+On 23 Oct 2026, DP and Challenge gave no wheel, load or end point. At about 335 g/m², Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840. The listed counts differ by more than 3.5 to 1 *(my calculation)*. At about 210 g/m², the listed counts were 8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, about 18 to 1 on the spec sheets *(my calculation)* [^4][^8][^11]. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light wasn't impressed next to plain CORDURA *(owner report)* [^35]. ASTM says D3884 cycle counts cannot predict wear life without real-use data [^36].
 
 Ripstop by the Roll reports 10,000+ Martindale rubs for Venom [^27]. Challenge reports 20,000+ Martindale cycles for UltraStretch [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
 

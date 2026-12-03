@@ -143,7 +143,7 @@ The layer drawings for each fabric are on its own page: [X-Pac](/fabrics/x-pac#b
 
 ## Delamination {#delamination}
 
-The word covers two different failures:
+Delamination can describe 2 different failures:
 
 - **Laminate delamination:** the bonded face, scrim and film come apart. This is the X-Pac, ECOPAK and ULTRA concern.
 - **Coating peel:** the PU on the inside of a coated nylon bag flakes off. Tom Bihn's guide to "delamination" is about this kind [^66].

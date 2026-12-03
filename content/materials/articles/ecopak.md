@@ -97,7 +97,7 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 ECOPAK EPX200 weighs 216 g/m² and has a 200-denier face. Its closest X-Pac match, VX21, weighs 210 g/m² and has a 210D face. Both use a diagonal scrim, film and a woven backer. Both score 500 Taber cycles. On paper EPX200 tears at 147 / 154 N against VX21's 108.5 / 76.5 N [^3][^19].
 
-On 23 Oct 2026, Challenge named ASTM D2261 and DP named no method; neither gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. The clearer differences are recycled content and the matte film. X-Pac VX21 is nylon-faced; ECOPAK's EPX and EPLX lines are recycled polyester, apart from a CORDURA re/cor™ face option whose fibre Challenge did not state on 23 Oct 2026 [^4][^6][^19].
+On 23 Oct 2026, Challenge named ASTM D2261 for tear and DP gave no tear method. Neither gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. VX21 has a nylon face, while EPX200 has a recycled-polyester face. EPLX also uses recycled polyester and leaves its matte film exposed. On 23 Oct 2026, Challenge gave no fibre for the CORDURA re/cor™ face option [^4][^6][^19].
 
 ## Living with it {#living}
 

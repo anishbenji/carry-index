@@ -40,7 +40,7 @@ TX is the X fabric with a fourth layer added inside:
 
 On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart [^3]. Challenge described TX as the X fabric "plus a ripstop backing for improved durability and stitch-holding" *(maker claim)* [^3]. The backer adds weight and leaves a fabric surface inside the bag.
 
-Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed its ULTRA 400TX with a white taffeta backer, a weight of 244 g/m² and tear figures of 148+ / 162+ lb. Those figures differ from Challenge's [^12].
+Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten had found X-Pac's similar DX40 weak after bar-tacking and doubted that a 50-denier backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed its ULTRA 400TX with a white taffeta backer, a weight of 244 g/m² and tear figures of 148+ / 162+ lb. Those figures differ from Challenge's [^12].
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 
@@ -102,7 +102,7 @@ In 2022 Backpacker reported these figures from Walcoff's own tests, without a me
 - **UltraGrid™.** A recycled 210d nylon with a double 200d Ultra grid every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^28][^29]. It's the lining in Ctactical's packs [^30][^31].
 - **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^32].
 - **UltraTNT™.** Two 0.25 mil PET films with Ultra yarns at 0° and ±45° between them, at 32 g/m². It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^33][^34].
-- **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. Challenge's site listed neither [^35][^36]. Zpacks makes packs in "Ultra TenX" [^37].
+- **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. On 23 Oct 2026, Challenge's site listed neither style [^35][^36]. Zpacks makes packs in "Ultra TenX" [^37].
 
 ## Where it came from {#history}
 
