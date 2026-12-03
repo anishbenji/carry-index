@@ -270,7 +270,7 @@ Made from one polymer family, which helps recycling. ALUULA's pitch for Graflyte
 
 ### CORDURA {#g-cordura}
 
-INVISTA's fibre brand, licensed to certified mills. Most CORDURA fabrics on this site are nylon, but the brand also covers polyester, such as CORDURA HP and re/cor RPET [^51][^57][^58][^59]. See [CORDURA](/fabrics/nylon#cordura).
+INVISTA's fibre brand, licensed to certified mills. CORDURA covers nylon fabrics as well as polyesters such as CORDURA HP and re/cor RPET [^51][^57][^58][^59]. See [CORDURA](/fabrics/nylon#cordura).
 
 ### Robic {#g-robic}
 

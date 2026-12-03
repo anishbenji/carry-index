@@ -166,8 +166,8 @@ describe("the fabric section", () => {
             ?.querySelector("p:not(.used)"),
         );
       expect(card("ULTRA 800 / ULTRA 800TX")).toBe(
-        "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
-          "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
+        "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800X uses 0.75 mil " +
+          "film and a cross-ply. ULTRA 800TX adds a polyester ripstop backer to 800X. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
           "ULTRA 800X with a 70-denier backer.",
       );
       expect(card("ULTRA 400X")).toBe(

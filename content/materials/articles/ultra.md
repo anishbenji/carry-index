@@ -2,7 +2,7 @@
 
 Challenge's woven UHMWPE laminates: X, TX and the rest of the family
 
-ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the build: X styles have 3 layers and TX styles add a ripstop backer. Challenge sells TX styles "for improved durability", but each TX style lists the same tear and abrasion figures as its X equivalent.
+ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the build: X styles have 3 layers and TX styles add a ripstop backer. On 23 Oct 2026, Challenge described TX styles as offering "improved durability" *(maker claim)* and listed the same tear and abrasion figures for each TX style and its X equivalent [^3].
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** China [^2]
@@ -130,7 +130,7 @@ A Backpacking Light owner described the ULTRA 100/200/400 on a Long Haul pack as
 
 ### Delamination
 
-A report from Reddit describes first-generation ULTRA 200 delaminating at the seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^46]. In 2023 Mountain Laurel Designs said some regular-ULTRA packs showed delamination after a year with no structural failures, and expected the X fabric to resist it better *(maker claim)* [^11]. One pack maker ran its own test on first-generation 400: 12 hours at −12 °C then crumpled, a 40-minute wash and an hour in a hot dryer, with no delamination. That's a home test, not a lab one [^9].
+A Reddit account relayed on Backpacking Light describes first-generation ULTRA 200 delaminating at the seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^46]. In 2023 Mountain Laurel Designs said some regular-ULTRA packs showed delamination after a year with no structural failures, and expected the X fabric to resist it better *(maker claim)* [^11]. One pack maker ran its own test on first-generation 400: 12 hours at −12 °C then crumpled, a 40-minute wash and an hour in a hot dryer, with no delamination. That's a home test, not a lab one [^9].
 
 ## Living with it {#living}
 

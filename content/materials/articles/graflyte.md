@@ -89,7 +89,7 @@ Reviewers reported no visible fabric damage after scraping on rock and a fall on
 
 ### Water
 
-A reviewer's contents stayed dry through an afternoon of drizzle, and they recommend a liner *(reviewer)* [^24]. The reported leaks were at the Alpha SL's closure, in Carryology's review *(reviewer)* [^22], and at the Db pack's front zip, in a buyer's report *(owner report)* [^12].
+A reviewer's contents stayed dry through an afternoon of drizzle, and they recommend a liner *(reviewer)* [^24]. Carryology reported water getting in at the Alpha SL's closure *(reviewer)* [^22]. A buyer reported a leak at the Db pack's front zip *(owner report)* [^12].
 
 ### Cleaning and heat
 

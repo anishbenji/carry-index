@@ -38,7 +38,7 @@ A few styles break the pattern. The "Soft" versions of VX21 and VX07 list no fil
 
 ## The families {#families}
 
-X-Pac dates its 4-layer collection to the mid-2000s [^10]. On 23 Oct 2026, the X-Pac range included X3, X4 and the lines below [^17].
+X-Pac dates its 4-layer collection to the mid-2000s [^10]. On 23 Oct 2026, the X-Pac range included X3, X4, RX, LiteSkin, hyperTEC and X-Pac Tactical [^17].
 
 - **X3.** Three layers. X21, X42, X50, X51, X33, the cotton-duck X11 and others [^3].
 - **X4.** Four layers with a taffeta backer: VX21, VX42, VX07 Ripstop, RVX25, UVX40 [^4].
@@ -68,7 +68,7 @@ And the exceptions, which is why I wouldn't lean on the pattern too hard [^6][^2
 
 DP specifications by style.
 
-> **How these were tested** On 23 Oct 2026, DP named no tear method. On 23 Oct 2026, Extremtextil listed ASTM D2261 (tongue tear) for VX21 Ocean Edition and the UX styles [^31][^32]. On 23 Oct 2026, DP gave "ASTM 3884", the Taber rotary test, without a wheel, load or end point [^33]. On 23 Oct 2026, DP listed 13.8+ bar (200+ psi) for most styles and 11 bar for LS07 Soft, without giving a test method *(maker claim)* [^21]. See [abrasion tests](/fabrics#abrasion) before setting these against another maker's figures.
+> **How these were tested** As of 23 Oct 2026, DP hadn't named a tear method. Extremtextil listed ASTM D2261, the tongue tear test, for VX21 Ocean Edition and the UX styles [^31][^32]. DP listed the Taber rotary abrasion test as "ASTM 3884" without a wheel, load or end point [^33]. Its waterproofing ratings were 13.8+ bar (200+ psi) for most styles and 11 bar for LS07 Soft, with no test method given *(maker claim)* [^21]. See [abrasion tests](/fabrics#abrasion) before setting these against another maker's figures.
 
 | Style | Layers | Face | Weight g/m² | Tear warp / fill, N | Taber cycles | Source |
 | --- | --- | --- | ---: | ---: | ---: | --- |

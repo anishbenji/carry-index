@@ -16,8 +16,8 @@ describe("the committed card lines (voice-sol r3)", () => {
     const dragonfly = lines("ula-dragonfly-30l");
     expect(
       dragonfly.includes(
-        "The zipped front mesh pocket has a narrow opening. It's hard to use on a full pack, and a June 2025 owner " +
-          "review called it nearly unusable when full.",
+        "The zipped front mesh pocket has a narrow opening. The pocket is hard to use when the pack is full. A Jun " +
+          "2025 owner review called it nearly unusable in that state.",
       ),
       "the front-pocket line",
     ).toBe(true);

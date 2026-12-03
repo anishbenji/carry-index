@@ -31,11 +31,11 @@ Under a steady load the fibre slowly and permanently stretches. DSM calls this c
 
 ### Glue and dye
 
-The surface is slick and chemically inert, so adhesives don't grip it well [^12], and conventional dyeing doesn't work [^13]. Home sewers do struggle to glue woven UHMWPE *(owner report)* [^14]. Coloured UHMWPE yarn exists (Extremtextil sells ULTRA TEN X in six colours), but most ULTRA styles come only in white or black [^15][^16].
+The surface is slick and chemically inert, so adhesives don't grip it well [^12], and conventional dyeing doesn't work [^13]. Home sewers do struggle to glue woven UHMWPE *(owner report)* [^14]. On 23 Oct 2026, Extremtextil listed ULTRA TEN X in 6 colours. Most ULTRA styles come only in white or black [^15][^16].
 
 ### Sun
 
-On 23 Oct 2026, MiniFIBERS and DSM described UHMWPE as UV-resistant without giving a figure *(maker claim)* [^1][^3]. From sailing: HMPE (UHMWPE fibre, under another name) lifeline rope in constant sun lost 20 to 35% of its strength over two years, most of it in the first 18 months [^10]. That was bare rope with no film over it, but the fibre isn't immune.
+On 23 Oct 2026, MiniFIBERS and DSM described UHMWPE as UV-resistant without giving a figure *(maker claim)* [^1][^3]. In constant sun, HMPE (UHMWPE) lifeline rope lost 20–35% of its strength over 2 years, most of it in the first 18 months [^10]. That was bare rope with no film over it, but the fibre isn't immune.
 
 ## Who makes it {#brands}
 
