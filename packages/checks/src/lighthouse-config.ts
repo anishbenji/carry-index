@@ -149,10 +149,10 @@ export const LOAD_MAX_BYTES = 16 * 1024 * 1024;
  *
  * It also counts the bytes each response brings (`Network.dataReceived`, the larger of the decoded and the wire
  * count), in every target. Once one response passes `RESPONSE_MAX_BYTES`, or the load passes `LOAD_MAX_BYTES`, it
- * stops the page (`Page.stopLoading`) so Chromium does not go on downloading what the measured site sends, and the
- * artifact fails, so the run fails the gate. Stopping the page does not stop a worker's requests, so when another
- * target has received any bytes the page is also sent to `about:blank`, which ends the document that owns its workers
- * and frames, and their loads with it.
+ * stops the page (`Page.stopLoading`) so Chromium does not go on downloading what the measured site sends, and sends
+ * it to `about:blank`: stopping cancels only the loads under way, and leaves the document's scripts, workers and frames
+ * running to start more, so it ends the document, and their loads with it. The artifact fails, so the run fails the
+ * gate.
  *
  * Before the navigation it has every frame run `WITHOUT_WORKERS`. Should a service or shared worker start anyway, it
  * closes that target as Lighthouse attaches to it, before Lighthouse resumes it (`Target.closeTarget`; leaving the page
@@ -169,10 +169,6 @@ class ResponseBodies {
   #uncounted: string | undefined;
   #page: Session | undefined;
   #pageSessionId: string | undefined;
-  /** The worker and frame targets that have received any bytes: stopping the page alone stops nothing there. */
-  #otherTargetsLoading = new Set<string>();
-  /** Set once the page has been sent away: it is sent once. */
-  #leftPage: Promise<unknown> | null | undefined;
   #onEvent = ({ method, params, sessionId }: ProtocolEvent): void => {
     if (method === "Network.responseReceived") this.#onResponse(sessionId, params as never);
     else if (method === "Network.loadingFinished") this.#onEnd(sessionId, params as never, true);
@@ -207,18 +203,13 @@ class ResponseBodies {
     const received = (this.#received.get(key) ?? 0) + bytes;
     this.#received.set(key, received);
     this.#total += bytes;
-    if (sessionId !== this.#pageSessionId && bytes > 0) this.#otherTargetsLoading.add(sessionId);
-    // The artifact fails whether or not a stop lands, so a refused command changes nothing the gate reads.
-    if (this.#oversized === undefined) {
-      if (received > RESPONSE_MAX_BYTES) this.#oversized = `a response passed ${RESPONSE_MAX_BYTES} bytes`;
-      else if (this.#total > LOAD_MAX_BYTES) this.#oversized = `the load passed ${LOAD_MAX_BYTES} bytes`;
-      else return;
-      this.#page?.sendCommand("Page.stopLoading", {}).catch(() => {});
-    }
-    // Also when a worker's bytes arrive only after the page's own passed a cap.
-    if (this.#otherTargetsLoading.size > 0 && this.#leftPage === undefined) {
-      this.#leftPage = this.#page?.sendCommand("Page.navigate", { url: "about:blank" }).catch(() => {}) ?? null;
-    }
+    if (this.#oversized !== undefined) return;
+    if (received > RESPONSE_MAX_BYTES) this.#oversized = `a response passed ${RESPONSE_MAX_BYTES} bytes`;
+    else if (this.#total > LOAD_MAX_BYTES) this.#oversized = `the load passed ${LOAD_MAX_BYTES} bytes`;
+    else return;
+    // The artifact fails whether or not either command lands, so a refused one changes nothing the gate reads.
+    this.#page?.sendCommand("Page.stopLoading", {}).catch(() => {});
+    this.#page?.sendCommand("Page.navigate", { url: "about:blank" }).catch(() => {});
   }
 
   async startInstrumentation(context: GatherContext): Promise<void> {

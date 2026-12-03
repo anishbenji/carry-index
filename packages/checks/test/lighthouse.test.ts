@@ -972,7 +972,7 @@ describe("liveBuildProblems", () => {
       `${LIVE}${DRAWING}`,
       `${LIVE}${DRAWING}#side`,
       `${LIVE}/favicon.svg`,
-      "https://elsewhere.example/font.woff2",
+      "https://elsewhere.example.com/font.woff2",
       "data:image/svg+xml,<svg/>",
     ].map((url) => ({ url }));
     expect(await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), loaded)).toEqual([]);
@@ -1299,10 +1299,27 @@ describe("receivedBodyProblems", () => {
     expect(run.robotsTxt).toEqual({ status: 200, sha256: hash(ROBOTS_TXT) });
     expect(run.documents).toEqual([{ url: `${ORIGIN}${bag}`, headers: SENT }]);
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
-    // A rule for the page's path sends the header, and the run carried it, split as Chromium may join it.
+    // A rule for the page's path sends the header, and the run carried it, spaced otherwise around its commas.
     writeFileSync(join(dir, "_headers"), `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive, nosnippet\n`);
-    run.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": ["nosnippet", "noarchive"] } }];
+    run.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": ["noarchive ,\tnosnippet"] } }];
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
+  });
+
+  it("fails an X-Robots-Tag whose directives or lines came in another order, as a crawler's prefix scopes them", () => {
+    const dir = built();
+    writeFileSync(join(dir, "_headers"), `${HEADERS}/bags/*\n  X-Robots-Tag: noindex, ExampleBot: nosnippet\n`);
+    const changed = `lighthouse: a run received ${ORIGIN}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`;
+    const carried = (values: string[]) => {
+      const run = bagRun(dir);
+      run.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": values } }];
+      return receivedBodyProblems(dir, ORIGIN, [run]);
+    };
+    expect(carried(["noindex, ExampleBot: nosnippet"])).toEqual([]);
+    // Every crawler but ExampleBot may index the page.
+    expect(carried(["ExampleBot: nosnippet, noindex"])).toEqual([changed]);
+    // Two lines: Lighthouse reads `noindex` on its own line as every crawler's.
+    expect(carried(["ExampleBot: nosnippet", "noindex"])).toEqual([changed]);
+    expect(carried(["noindex", "ExampleBot: nosnippet"])).toEqual([changed]);
   });
 
   it("fails a run whose SEO score read a robots.txt other than the built one, or one that did not answer 200", () => {
@@ -1884,23 +1901,29 @@ describe("the response bodies gatherer", () => {
     expect((await artifact()).bodies).toHaveLength(8);
   });
 
-  it("stops the page as soon as one response passes the file cap, and fails the run", async () => {
-    const { emit, sent, artifact } = await gathering();
+  it("stops the page and leaves it as soon as one response passes the file cap, and fails the run", async () => {
+    const { emit, sent, params, artifact } = await gathering();
     emit("Network.responseReceived", response("big"));
     emit("Network.dataReceived", { requestId: "big", dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 });
     expect(sent).toEqual([]);
     emit("Network.dataReceived", { requestId: "big", dataLength: 1, encodedDataLength: 1 });
-    expect(sent).toEqual(["Page.stopLoading"]);
+    // No worker or frame loaded anything, yet the document's scripts could still start more loads: it is ended too.
+    expect(params.slice(2)).toEqual([
+      { method: "Page.stopLoading", params: {} },
+      { method: "Page.navigate", params: { url: "about:blank" } },
+    ]);
+    emit("Network.dataReceived", { requestId: "big", dataLength: 1, encodedDataLength: 1 });
+    expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
     await expect(artifact()).rejects.toThrow(`a response passed ${RESPONSE_MAX_BYTES} bytes`);
   });
 
-  it("stops the page as soon as the whole load passes its total cap, and fails the run", async () => {
+  it("stops the page and leaves it as soon as the whole load passes its total cap, and fails the run", async () => {
     const { emit, sent, artifact } = await gathering();
     for (const id of ["a", "b", "c", "d", "e", "f", "g", "h", "i"]) {
       emit("Network.responseReceived", response(id));
       emit("Network.dataReceived", { requestId: id, dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 });
     }
-    expect(sent).toEqual(["Page.stopLoading"]);
+    expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
     await expect(artifact()).rejects.toThrow(`the load passed ${LOAD_MAX_BYTES} bytes`);
   });
 
@@ -1941,16 +1964,16 @@ describe("the response bodies gatherer", () => {
     expect(sent).toEqual([]);
     emit("Network.responseReceived", response("z"));
     emit("Network.dataReceived", { requestId: "z", dataLength: 1, encodedDataLength: 0 });
-    // The page passed the cap, but a worker had loaded too: stopping the page alone would leave it downloading.
+    // The page passed the cap, and a worker had loaded too: stopping the page alone would leave it downloading.
     expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
     await expect(artifact()).rejects.toThrow(`the load passed ${LOAD_MAX_BYTES} bytes`);
   });
 
-  it("leaves the page when a worker's bytes arrive only after the page passed a cap", async () => {
+  it("leaves the page once, when the page passes a cap, though a worker's bytes arrive after", async () => {
     const { emit, sent, artifact } = await gathering();
     emit("Network.responseReceived", response("big"));
     emit("Network.dataReceived", { requestId: "big", dataLength: RESPONSE_MAX_BYTES + 1, encodedDataLength: 0 });
-    expect(sent).toEqual(["Page.stopLoading"]);
+    expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
     emit("Network.dataReceived", { requestId: "1", dataLength: 1, encodedDataLength: 0 }, WORKER);
     expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
     await expect(artifact()).rejects.toThrow(`a response passed ${RESPONSE_MAX_BYTES} bytes`);

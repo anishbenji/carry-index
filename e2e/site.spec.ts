@@ -117,8 +117,7 @@ test("nothing but the page, the font and the page's own images starts before the
       controls: performance
         .getEntriesByType("resource")
         .find((entry) => /\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))?.startTime,
-      // Same clock as the paint entries; cross-origin files are listed too (their start time is never hidden).
-      resources: performance.getEntriesByType("resource").map((entry) => ({ url: entry.name, start: entry.startTime })),
+      timeOrigin: performance.timeOrigin,
       eagerImages: [...document.images].filter((img) => img.loading !== "lazy").map((img) => img.src),
       images: [...document.images].map((img) => img.src),
     }));
@@ -142,26 +141,40 @@ test("nothing but the page, the font and the page's own images starts before the
     uploadThroughput: (750 * 1024) / 8,
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  // Every request the page makes, so one the resource timeline does not list (a worker's, say) cannot pass unseen.
+  // Each request as it starts, a lazy sketch still downloading included: the resource timeline lists one only once
+  // its response has ended. The page's own document is left out; its loader tells this load's requests apart.
+  const started: { url: string; loader: string; wallTime: number }[] = [];
+  cdp.on("Network.requestWillBeSent", (event) => {
+    if (event.requestId !== event.loaderId) {
+      started.push({ url: event.request.url, loader: event.loaderId, wallTime: event.wallTime });
+    }
+  });
+  // Every request the page makes, so one the page's own session does not report (a worker's, say) cannot pass unseen.
   const requested: string[] = [];
   page.on("request", (request) => {
     if (!request.isNavigationRequest()) requested.push(request.url());
   });
   try {
     for (const { path, images } of pages) {
+      started.length = 0;
       requested.length = 0;
       await page.goto(path);
       await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible({ timeout: 15_000 });
       const slow = await timing();
+      const { frameTree } = await cdp.send("Page.getFrameTree");
       expect(slow.paint, path).toBeGreaterThan(0);
       expect(slow.lcp, path).toBeGreaterThan(0);
       expect(slow.controls, path).toBeGreaterThan(Math.max(slow.paint, slow.lcp));
+      // On the paint entries' clock: milliseconds since the page's time origin, both from the wall clock.
+      const resources = started
+        .filter((request) => request.loader === frameTree.frame.loaderId)
+        .map((request) => ({ url: request.url, start: request.wallTime * 1000 - slow.timeOrigin }));
       expect(
-        requested.filter((url) => !slow.resources.some((entry) => entry.url === url)),
-        `${path}: requests missing from the resource timeline`,
+        requested.filter((url) => !resources.some((entry) => entry.url === url)),
+        `${path}: requests the page's session did not report`,
       ).toEqual([]);
       const allowedImages = new Set(images === "all" ? slow.images : images === "eager" ? slow.eagerImages : []);
-      const early = slow.resources.filter((entry) => entry.start < slow.lcp);
+      const early = resources.filter((entry) => entry.start < slow.lcp);
       const unexpected = early
         .filter((entry) => {
           const url = new URL(entry.url);

@@ -758,8 +758,9 @@ export async function liveBuildProblems(
  * The SEO score also reads what no body shows, so each run must have scored this build's there too: the robots.txt
  * Lighthouse fetched must have answered 200 with the built `robots.txt`, byte for byte (SHA-256), and each same-origin
  * document response must have carried the `X-Robots-Tag` the built `_headers` sends for its URL (`headerValues`, as
- * the Workers asset server applies the rules; no header when no rule sets one), compared as its comma-separated
- * directives.
+ * the Workers asset server applies the rules; no header when no rule sets one), compared line by line as each line's
+ * comma-separated directives, in order: a `name:` prefix scopes the directives after it to one crawler, and Lighthouse
+ * reads that prefix once per line, so neither the order nor the lines can change and score the same.
  *
  * Every same-origin response's other headers are the build's too, a drawing's and a script's as much as a page's:
  * each one the built `_headers` sets on the response's URL (its security headers, its `Cache-Control`) must have
@@ -875,14 +876,22 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
   return [...found].map(printable);
 }
 
-/** A header's values as one sorted list of their comma-separated directives, for comparing two sets of values. */
+/**
+ * A header's lines, each as its comma-separated directives without the optional whitespace around them, in the order
+ * sent, for comparing two sets of values. A line with no directive is left out.
+ */
 function directives(values: readonly string[]): string {
-  return values
-    .flatMap((value) => value.split(","))
-    .map(withoutOws)
-    .filter((directive) => directive !== "")
-    .sort()
-    .join(", ");
+  return JSON.stringify(
+    values
+      .map((value) =>
+        value
+          .split(",")
+          .map(withoutOws)
+          .filter((directive) => directive !== "")
+          .join(", "),
+      )
+      .filter((line) => line !== ""),
+  );
 }
 
 /**
