@@ -57,35 +57,40 @@ const INTERACTIONS = ["pointerdown", "focusin", "change", "click"] as const;
 export const THEME_LABELS: Readonly<Record<ThemeChoice, string>> = { system: "Auto", light: "Light", dark: "Dark" };
 const NEXT_THEME: Readonly<Record<ThemeChoice, ThemeChoice>> = { system: "light", light: "dark", dark: "system" };
 
-/** Sets or clears `:root[data-theme]` so `"system"` lets `prefers-color-scheme` win. */
+/** Sets or clears `:root[data-theme]` so `"system"` lets `prefers-color-scheme` win; writes only on a change. */
 export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
-  if (choice === "light" || choice === "dark") root.dataset.theme = choice;
-  else delete root.dataset.theme;
+  const next = choice === "light" || choice === "dark" ? choice : undefined;
+  if (root.dataset.theme === next) return;
+  if (next === undefined) delete root.dataset.theme;
+  else root.dataset.theme = next;
 }
 
 /**
  * Switches every `<span data-unit="g|mm|gpl" data-i="<imperial text>">` between its metric text (kept in `data-m` the
  * first time it changes) and the imperial text the build wrote into `data-i`, writing a label only when its text
- * changes (a metric page load writes none). The imperial text is worked out at build time from the maker's own
- * figures where it prints them (docs/units.md, rule 1), so nothing is converted here and `data-v` is not read (the
- * end-to-end test checks every built one). The boot snippet swaps exactly these spans, so this can switch back
- * whatever it switched.
+ * changes (a metric page load writes nothing at all: no label, no `data-m`, no root attribute). The imperial text is
+ * worked out at build time from the maker's own figures where it prints them (docs/units.md, rule 1), so nothing is
+ * converted here and `data-v` is not read (the end-to-end test checks every built one). The boot snippet swaps exactly
+ * these spans, and keeps `data-m` as this does, so this can switch back whatever it switched: only a span with `data-m`
+ * has ever shown imperial text, so metric restores just those.
  */
 export function applyUnits(doc: Document, choice: UnitsChoice): void {
   const root = doc.documentElement;
-  if (choice === "imperial") root.dataset.units = "imperial";
-  else delete root.dataset.units;
+  const imperial = choice === "imperial";
+  const changed = (root.dataset.units === "imperial") !== imperial;
+  if (imperial) {
+    if (root.dataset.units !== "imperial") root.dataset.units = "imperial";
+  } else if (root.dataset.units !== undefined) delete root.dataset.units;
 
-  const spans = doc.querySelectorAll<HTMLElement>("[data-unit][data-i]");
-  for (const el of spans) {
-    const imperial = el.dataset.i;
-    if (!parseUnit(el.dataset.unit) || !imperial) continue;
+  for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-unit][data-i]" : "[data-unit][data-m]")) {
+    const shown = imperial ? el.dataset.i : el.dataset.m;
+    if (!parseUnit(el.dataset.unit) || !el.dataset.i || shown === undefined) continue;
+    if (el.textContent === shown) continue;
     if (el.dataset.m === undefined) el.dataset.m = el.textContent ?? "";
-    const next = choice === "imperial" ? imperial : el.dataset.m;
-    if (el.textContent !== next) el.textContent = next;
+    el.textContent = shown;
   }
   // A build status names a weight in the old units, so it goes quiet until the next switch.
-  for (const status of doc.querySelectorAll("[data-bsw-status]")) status.textContent = "";
+  if (changed) for (const status of doc.querySelectorAll("[data-bsw-status]")) status.textContent = "";
 }
 
 /**
@@ -117,14 +122,25 @@ export function sayBuild(input: HTMLInputElement): void {
 const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
 
 /**
- * Takes each scroll box (the tables' and the chart's) out of the tab order while its content fits, and puts it back
- * once it scrolls, so a keyboard stops only where there is something to scroll.
+ * Measures every scroll box (the tables' and the chart's) and returns the writes that take each out of the tab order
+ * while its content fits and put it back once it scrolls. All reads come before any write, so one layout serves every
+ * box, and a box already in the right state is not written.
  */
+function scrollBoxWrites(doc: Document): () => void {
+  const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
+  const scrolls = boxes.map((box) => box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight);
+  return () => {
+    boxes.forEach((box, i) => {
+      if (scrolls[i]) {
+        if (box.getAttribute("tabindex") !== "0") box.tabIndex = 0;
+      } else if (box.hasAttribute("tabindex")) box.removeAttribute("tabindex");
+    });
+  };
+}
+
+/** Keeps each scroll box in the tab order only while it scrolls, so a keyboard stops only where it can scroll. */
 export function syncScrollBoxes(doc: Document): void {
-  for (const box of doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)) {
-    if (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight) box.tabIndex = 0;
-    else box.removeAttribute("tabindex");
-  }
+  scrollBoxWrites(doc)();
 }
 
 /**
@@ -132,20 +148,25 @@ export function syncScrollBoxes(doc: Document): void {
  * active theme and units.
  */
 export function syncPrefControls(doc: Document, theme: ThemeChoice, units: UnitsChoice): void {
-  for (const label of doc.querySelectorAll<HTMLElement>("[data-theme-label]")) {
-    label.textContent = THEME_LABELS[theme];
+  // Each is written only when it differs: the page as built already shows the defaults, so a default load writes none.
+  const label = THEME_LABELS[theme];
+  for (const el of doc.querySelectorAll<HTMLElement>("[data-theme-label]")) {
+    if (el.textContent !== label) el.textContent = label;
   }
+  const press = (btn: Element, on: boolean): void => {
+    if (btn.getAttribute("aria-pressed") !== String(on)) btn.setAttribute("aria-pressed", String(on));
+  };
   for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]")) {
-    btn.setAttribute("aria-pressed", String(parseTheme(btn.dataset.themeSet) === theme));
+    press(btn, parseTheme(btn.dataset.themeSet) === theme);
   }
   for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
-    btn.setAttribute("aria-pressed", String(parseUnits(btn.dataset.unitsSet) === units));
+    press(btn, parseUnits(btn.dataset.unitsSet) === units);
   }
   for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-theme-select]")) {
-    select.value = theme;
+    if (select.value !== theme) select.value = theme;
   }
   for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-units-select]")) {
-    select.value = units;
+    if (select.value !== units) select.value = units;
   }
 }
 
@@ -154,15 +175,22 @@ export function syncPrefControls(doc: Document, theme: ThemeChoice, units: Units
  * end (as wide as its end padding) and, while the row stays scrolled, of the same fade at its start. A browser leaves a link that is partly in view where it is, cut off.
  */
 function revealInRow(link: Element): void {
+  revealMove(link)();
+}
+
+/** Measures `revealInRow`'s move without making it, and returns the write that makes it. */
+function revealMove(link: Element): () => void {
   const row = link.closest<HTMLElement>(".sheet-nav");
   const view = link.ownerDocument.defaultView;
-  if (!row || !view) return;
+  if (!row || !view) return () => {};
   const edges = row.getBoundingClientRect();
   const box = link.getBoundingClientRect();
   const fade = Number.parseFloat(view.getComputedStyle(row).paddingRight) || 0;
   const over = box.right - (edges.right - fade);
-  if (over > 0) row.scrollLeft += over;
-  else if (box.left < edges.left + fade && row.scrollLeft > 0) row.scrollLeft -= edges.left + fade - box.left;
+  const by = over > 0 ? over : box.left < edges.left + fade && row.scrollLeft > 0 ? box.left - (edges.left + fade) : 0;
+  return () => {
+    if (by !== 0) row.scrollLeft += by;
+  };
 }
 
 /** Marks a scrolled row (`data-scrolled`), so the stylesheet fades its start only while something is cut off there. */
@@ -184,6 +212,14 @@ function isKeyboardFocused(el: Element): boolean {
  * is scrolled from its start.
  */
 export function followSheetNav(doc: Document): void {
+  sheetNavStart(doc)();
+}
+
+/**
+ * Measures the opening move `followSheetNav` makes and returns the rest of it (the move, the marks and the listeners),
+ * so `initControls` can measure everything it needs before it writes anything.
+ */
+function sheetNavStart(doc: Document): () => void {
   // Keep an already-focused link in view if the visitor tabbed in before controls loaded; leave an in-progress pointer
   // press in place so mouseup still lands on the link; otherwise reveal the current page's link.
   const focused = doc.activeElement instanceof Element ? doc.activeElement.closest(".sheet-nav a") : null;
@@ -192,12 +228,21 @@ export function followSheetNav(doc: Document): void {
       ? focused
       : null
     : doc.querySelector(".sheet-nav [aria-current]");
+  const move = initial ? revealMove(initial) : () => {};
+  return () => follow(doc, focused, initial, move);
+}
+
+function follow(doc: Document, focused: Element | null, initial: Element | null, move: () => void): void {
   const initialRow = initial?.closest<HTMLElement>(".sheet-nav") ?? null;
-  if (initial) revealInRow(initial);
+  move();
   const ownScroll = initialRow?.scrollLeft ?? 0;
   let userMoved = false;
-  for (const row of doc.querySelectorAll<HTMLElement>(".sheet-nav")) {
-    markScrolled(row);
+  const rows = [...doc.querySelectorAll<HTMLElement>(".sheet-nav")];
+  const scrolled = rows.map((row) => row.scrollLeft > 0);
+  rows.forEach((row, i) => {
+    row.toggleAttribute("data-scrolled", scrolled[i]);
+  });
+  for (const row of rows) {
     row.addEventListener(
       "scroll",
       () => {
@@ -235,13 +280,21 @@ export function followSheetNav(doc: Document): void {
     if (!pointer && event.target instanceof Element) revealInRow(event.target);
   });
   // Re-check the initial reveal once webfont metrics settle, unless the visitor has already scrolled or interacted.
-  if (initial && initialRow && doc.fonts?.ready) {
-    void doc.fonts.ready.then(() => {
+  // Fonts already loaded means the reveal above measured the final metrics, so there is nothing to re-check (and a
+  // promise already settled would run it in this task, a second layout). Otherwise the re-check waits for the next
+  // frame, so its read is the layout that frame does anyway, not one more in the promise's own task.
+  if (initial && initialRow && doc.fonts?.ready && doc.fonts.status !== "loaded") {
+    const view = doc.defaultView;
+    const recheck = (): void => {
       if (userMoved) return;
       if (focused && doc.activeElement !== focused) return;
       if (!focused && doc.activeElement instanceof Element && doc.activeElement.closest(".sheet-nav")) return;
       revealInRow(initial);
       markScrolled(initialRow);
+    };
+    void doc.fonts.ready.then(() => {
+      if (view) view.requestAnimationFrame(recheck);
+      else recheck();
     });
   }
 }
@@ -288,11 +341,17 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
     syncPrefControls(doc, theme, units);
   };
 
+  // On a default load this writes nothing; then every layout read (the fabric notes' row, the scroll boxes) comes
+  // before every write, so the script forces at most one layout, not one per read after a write (#52: a long task
+  // here, at 4x CPU, is blocking time on a content page whose budget is 0 ms).
   syncFromStorage();
-  followSheetNav(doc);
+  const startNav = sheetNavStart(doc);
+  const placeBoxes = scrollBoxWrites(doc);
+  startNav();
+  placeBoxes();
 
   for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="prefs"]')) {
-    el.hidden = false;
+    if (el.hidden) el.hidden = false;
   }
 
   const setTheme = (choice: ThemeChoice): void => {
@@ -342,7 +401,6 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   });
 
   // A box's size follows the window, and its content's the units and the font: check again whenever either resizes.
-  syncScrollBoxes(doc);
   const Resize = view?.ResizeObserver;
   if (Resize) {
     const observer = new Resize(() => syncScrollBoxes(doc));
