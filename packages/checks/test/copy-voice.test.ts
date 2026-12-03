@@ -71,6 +71,18 @@ describe("COPY_VOICE_RULES", () => {
     ).toEqual([]);
   });
 
+  it("leaves the reworded fabric-note lines that replaced the r12 ranking and check narration alone (73@voice-sol r12)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>DCF Composite Fabric 1.3 weighs 43 g/m². Dimension-Polyant lists X-Pac UX10 at 85 g/m² on its product " +
+            "page. The fabrics listed below are laminates. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion " +
+            "figures for its composites. There's nothing to add. Check the seams against the light.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("leaves the fabric hub's plain sourcing line and a table that lists alone", () => {
     expect(phrases(page("<p>Every figure links to its source. The comparison tables list weight first.</p>"))).toEqual(
       [],
@@ -215,6 +227,15 @@ describe("findProcessVoice: research and selection narration in body text fails"
       "have their own pages; Venom is covered below",
     ],
     ["Both have their own page. The rest is covered below.", "have their own page. The rest is covered below"],
+    // 73@voice-sol r12: a ranking within the page's own list, and a check narrated as having nothing to check.
+    ["DCF is the lightest fabric listed, at 43 g/m².", "the lightest fabric listed"],
+    ["Among the pack-weight fabrics listed, UX10 is the lightest.", "Among the pack-weight fabrics listed"],
+    [
+      "Dyneema publishes no abrasion figures, so there's nothing to check them against.",
+      "so there's nothing to check them against",
+    ],
+    ["So there’s nothing to check the claim against.", "So there's nothing to check the claim against"],
+    ["There are no figures, so there is nothing to check against.", "so there is nothing to check against"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

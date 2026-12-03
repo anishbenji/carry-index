@@ -2,7 +2,7 @@
 
 The terms these pages use, in plain words
 
-Definitions and links to the fabric notes.
+A bag fabric is described by its fibre, yarn and weave, the coatings and layers bonded to it, and the tests run on it.
 
 ## Yarn and weave {#yarn}
 

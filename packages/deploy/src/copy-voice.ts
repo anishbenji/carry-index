@@ -97,6 +97,9 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "my-arithmetic-rows", pattern: /\bthe first (?:three|3) rows are my arithmetic\b/i },
   // 73@voice-sol r11: where the page files each fabric, said instead of linking the fabric's name.
   { id: "own-pages-covered-below", pattern: /\bhave their own pages?[;,.] [^.!?\n]{1,60}\bis covered below\b/i },
+  // 73@voice-sol r12: a ranking within the page's own list, and a check narrated as having nothing to check.
+  { id: "listed-ranking", pattern: /\bthe lightest fabric listed\b|\bamong the pack-weight fabrics listed\b/i },
+  { id: "nothing-to-check-against", pattern: /\bso there(?:'s| is) nothing to check(?: [^.!?\n]{1,40})? against\b/i },
 ];
 
 /** The rules' patterns, in rule order. */

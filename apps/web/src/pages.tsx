@@ -632,7 +632,7 @@ export const FAMILIES = [
   {
     name: "ALUULA Graflyte",
     href: `${fabricPath("graflyte")}#numbers`,
-    text: "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, water-resistant and ready to recycle",
+    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
     afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },

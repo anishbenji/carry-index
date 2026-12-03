@@ -100,7 +100,7 @@ DP's figures put VX21 19% heavier than X21, with tear figures 52% higher in the 
 
 **Standard VX21 scores 500 Taber cycles to X21's 900** [^7][^11]. The abrasion wheels only work on the face, so the face finish matters more than the backing: VX21 Ciré, with a face conditioned for abrasion, scores 2,000 [^11].
 
-**Polyester faces aren't automatically weaker.** RX15, with a 150D polyester face, has higher published tear figures than X21 with its 210D nylon face: 110.4 / 80.5 N against 71.2 / 53.4 N [^7][^35].
+**Polyester faces aren't automatically weaker.** DP lists tear figures of 110.4 / 80.5 N for RX15 with its 150D polyester face and 71.2 / 53.4 N for X21 with its 210D nylon face [^7][^35].
 
 **DP's published tear figures for UX10 are about 2.5 times VX21's in the warp and 2.9 times in the fill, at less than half the weight** *(my calculation)*. DP gave no tear test method for standard VX21 on 23 Oct 2026. UX10's abrasion figure is the same 500 cycles [^5][^11].
 

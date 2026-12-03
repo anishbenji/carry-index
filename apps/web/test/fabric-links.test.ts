@@ -349,10 +349,11 @@ describe("the fabric notes after 73@voice-sol r2", () => {
     expect(
       missing(compare, [
         "### Warp tear at similar weights",
-        // Each maker's tear figures stand alone, with the method each source names (73 voice-sol r11).
+        // Each maker's tear figures stand alone, with the method each source names (73 voice-sol r11), and DP's
+        // missing method is dated (r12).
         "At 155 g/m², Challenge lists ULTRA 200X at 459 N warp and 592 N fill under ASTM D2261 [^11]. At 161 g/m², DP " +
           "lists UX20 sT at 533 N warp and 480 N fill [^2]. On 23 Oct 2026, Extremtextil named ASTM D2261 for UX20 sT " +
-          "[^30]. DP gave no tear method for its figures [^2].",
+          "[^30]. On 23 Oct 2026, DP gave no tear method for its figures [^2].",
         "On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].",
         "Laminate pack reviews report leaks at zips and other closures.",
         "On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. " +

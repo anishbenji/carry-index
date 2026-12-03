@@ -197,7 +197,7 @@ describe("the fabric section", () => {
           "each TX style and its X counterpart. The backer adds weight.",
       );
       expect(card("ALUULA Graflyte")).toBe(
-        "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, " +
+        "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, " +
           "water-resistant and ready to recycle (maker claim). ALUULA’s May 2024 abrasion and tear figures give no " +
           "test method.",
       );

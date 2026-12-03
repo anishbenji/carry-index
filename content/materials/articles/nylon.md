@@ -73,11 +73,11 @@ Robic is a nylon yarn brand from Hyosung in Korea, now listed as "CREORA Robic N
 
 Ripstop by the Roll claims Robic fabrics are up to 50% stronger with up to 2.5 times the tear strength of standard nylon 6 fabrics *(retailer)* [^39].
 
-You'll find it in lightweight packs. ULA's standard fabric is a 400-denier Robic ripstop with a three-pass PU coat and a C0 DWR [^41][^42]. Granite Gear's Blaze 60 uses 100D Robic [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44], but the current Talon page doesn't name it [^45].
+You'll find it in lightweight packs. ULA Equipment (ULA) uses a 400-denier Robic ripstop with a three-pass PU coat and a C0 DWR as its standard fabric [^41][^42]. Granite Gear's Blaze 60 uses 100D Robic [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44], but the current Talon page doesn't name it [^45].
 
 ### Robic against ULTRA, from a maker who sells both
 
-ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the 36 L Dragonfly as 802 g in Robic and 879 g in ULTRA 400TX, and ULA's reply agrees the 400TX is slightly heavier. ULA says Robic is easier to repair, and less UV-resistant than ULTRA [^42].
+ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the 36 L Dragonfly as 802 g in Robic and 879 g in ULTRA 400TX, and ULA's reply agrees the 400TX is slightly heavier. In a 5 Mar 2025 article, ULA said Robic was easier to repair and less UV-resistant than ULTRA *(maker claim)* [^42].
 
 ## Makers' own nylons {#house}
 
