@@ -25,6 +25,7 @@ import {
   sourcePageNumbers,
   sourceVersion,
 } from "./listing-view.ts";
+import { curlyQuotes } from "./markdown.ts";
 import { ByUnits, Length, Litres, PerLitre, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
 import {
@@ -195,7 +196,7 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
       <For each={props.claims}>
         {(claim) => (
           <li>
-            {claim.text}
+            {curlyQuotes(claim.text)}
             <span class="sup">
               <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
             </span>
@@ -806,7 +807,7 @@ export function Card(props: {
                 <For each={model.makerSays}>
                   {(said) => (
                     <li>
-                      {said.text}
+                      {curlyQuotes(said.text)}
                       <span class="sup">
                         <Sources sources={said.sources} subject={model.name} pages={pages} />
                       </span>

@@ -331,7 +331,7 @@ describe("the fabric notes after 73@voice-sol r2", () => {
         "Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither " +
           "ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7].",
         "Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance " +
-          "*(maker claim)*, but gave no test method or data [^8].",
+          "*(maker claim)* [^8]. Durston gave no test method or data [^8].",
         "an athlete's account of 7 months of near-daily alpine use",
       ]),
       "a Graflyte table row or sourced claim",
@@ -462,8 +462,8 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
     ).toBe(true);
     expect(
       markdown("graflyte").includes(
-        "On 18 Jan 2024, The Inertia reported that ALUULA's figure of 8 times the strength-to-weight ratio of steel " +
-          "came from in-house testing and that ALUULA had released no official test data [^5].",
+        "On 18 Jan 2024, The Inertia reported ALUULA's claim of 8 times the strength-to-weight ratio of steel, " +
+          "based on in-house testing *(maker claim)* [^5]. ALUULA had released no official test data [^5].",
       ),
       "The Inertia's date",
     ).toBe(true);

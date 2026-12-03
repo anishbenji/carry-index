@@ -102,6 +102,9 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "nothing-to-check-against", pattern: /\bso there(?:'s| is) nothing to check(?: [^.!?\n]{1,40})? against\b/i },
   // 73@voice-sol r13: how a table's units were assembled from what each source printed.
   { id: "where-source-printed", pattern: /\bwhere that(?:'s| is) what the (?:shop|source|maker) printed\b/i },
+  // 73@voice-sol r14: a search across a site's pages, and a detour into how a source was reached.
+  { id: "no-page-listed", pattern: /\bno [^.!?\n]{0,40}\bpages? (?:lists?|listed|mentions?|mentioned)\b/i },
+  { id: "watch-for-the-hyphen", pattern: /\bwatch for the hyphen\b/i },
 ];
 
 /** The rules' patterns, in rule order. */

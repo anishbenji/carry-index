@@ -94,6 +94,18 @@ describe("COPY_VOICE_RULES", () => {
     ).toEqual([]);
   });
 
+  it("leaves the reworded fabric-note lines that replaced the r14 page search and domain detour alone (73@voice-sol r14)", () => {
+    expect(
+      phrases(
+        page(
+          '<p>On 23 Oct 2026, Challenge\'s media page listed an "EPL Ultra" launch video. No test method is given. ' +
+            "The page lists no weight. The shop page mentions no test method. On 23 Oct 2026, the unhyphenated domain was listed for sale. Mind the hyphen " +
+            "in X-Pac.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("leaves the fabric hub's plain sourcing line and a table that lists alone", () => {
     expect(phrases(page("<p>Every figure links to its source. The comparison tables list weight first.</p>"))).toEqual(
       [],
@@ -254,6 +266,12 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ],
     ["Converted where that’s what the maker printed.", "where that's what the maker printed"],
     ["Rounded where that is what the source printed.", "where that is what the source printed"],
+    // 73@voice-sol r14: a search across a site's pages, and a detour into how a source was reached.
+    ["On the same day, no Challenge page listed an EPL style.", "no Challenge page listed"],
+    ["No page lists the weight.", "No page lists"],
+    ["No maker's product pages mention a test method.", "No maker's product pages mention"],
+    ["No Challenge pages listed it.", "No Challenge pages listed"],
+    ["Watch for the hyphen: the other domain is for sale.", "Watch for the hyphen"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

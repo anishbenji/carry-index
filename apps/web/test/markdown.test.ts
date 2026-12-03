@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Block } from "../src/markdown.ts";
-import { parseInline, parseMarkdown } from "../src/markdown.ts";
+import { curlyQuotes, parseInline, parseMarkdown } from "../src/markdown.ts";
 
 describe("parseMarkdown", () => {
   it("reads headings, paragraphs joined across lines, and both kinds of list", () => {
@@ -141,6 +141,12 @@ describe("parseInline", () => {
       },
       { kind: "text", text: "”, ‘up to 10%’" },
     ]);
+  });
+
+  it("sets plain data text curly the same way, with no Markdown read in it (curlyQuotes)", () => {
+    expect(curlyQuotes(`It's Pack Hacker's "very big" bag, EVERGOODS' 'up to 10%' \\"x\\" *a*'s`)).toBe(
+      "It’s Pack Hacker’s “very big” bag, EVERGOODS’ ‘up to 10%’ \\”x\\” *a*’s",
+    );
   });
 
   it("leaves an escaped quote and a code span straight", () => {

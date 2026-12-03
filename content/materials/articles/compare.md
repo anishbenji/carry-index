@@ -96,7 +96,7 @@ On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". 
 
 On 23 Oct 2026, DP and Challenge gave no wheel, load or end point. At about 335 g/m², Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840. The listed counts differ by more than 3.5 to 1 *(my calculation)*. At about 210 g/m², the listed counts were 8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, about 18 to 1 on the spec sheets *(my calculation)* [^4][^8][^11]. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light found woven UHMWPE less abrasion-resistant than plain CORDURA *(owner report)* [^35]. ASTM says D3884 cycle counts cannot predict wear life without real-use data [^36].
 
-Ripstop by the Roll reports 10,000+ Martindale rubs for Venom [^27]. Challenge reports 20,000+ Martindale cycles for UltraStretch [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
+Ripstop by the Roll's Oct 2020 Venom data sheet gives 10,000+ Martindale rubs [^27]. On 23 Oct 2026, Challenge listed 20,000+ Martindale cycles for UltraStretch [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
 
 ## Waterproofing {#water}
 
@@ -138,7 +138,7 @@ Newtons converted from pounds where the source printed pounds (1 lbf = 4.448 N).
 
 ### Coated nylon and polyester
 
-SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. ULA Equipment says its Robic nylon is easier to repair than ULTRA *(maker claim)* [^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
+SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. On 5 Mar 2025, ULA Equipment said its Robic nylon was easier to repair than ULTRA *(maker claim)* [^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
 
 ### X-Pac and ECOPAK
 
@@ -154,4 +154,4 @@ Waterproof DCF Composite Fabric 1.3 weighs 43 g/m². X-Pac UX10 weighs 85 g/m² 
 
 ### Graflyte
 
-Light, glue-free and all polyethylene. The Inertia's 18 Jan 2024 report gives ALUULA's strength-to-weight claim without a test method [^55]. ALUULA's May 2024 deck gives no method for its Graflyte tear or abrasion figures [^57]. As of 23 Oct 2026, ALUULA sold Graflyte through brand partners, with no direct sales by the metre to home sewers [^55][^56]. [Graflyte](/fabrics/graflyte)
+Graflyte weighs 52–130 g/m². Its woven UHMWPE face is fused to polyethylene film without glue. The Inertia's 18 Jan 2024 report gives ALUULA's strength-to-weight claim without a test method [^55]. ALUULA's May 2024 deck gives no method for its Graflyte tear or abrasion figures [^57]. As of 23 Oct 2026, ALUULA sold Graflyte through brand partners, with no direct sales by the metre to home sewers [^55][^56]. [Graflyte](/fabrics/graflyte)

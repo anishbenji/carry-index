@@ -49,7 +49,7 @@ The same nylon can look and feel very different depending on the yarn.
 
 Fabric weights are in g/m². One oz/yd² equals about 33.9 g/m². On 23 Oct 2026, Rockywoods listed its 1680D ballistic nylon at 418 g/m² and its 1050D at 536 g/m² [^27][^28]. Denier measures yarn weight per length. Weave density also affects fabric weight.
 
-**Ballistic against CORDURA Classic.** In Carryology's 2017 comparison, ballistic was heavier and stronger in tear and tensile, while AJT CORDURA Classic took abrasion better [^17]. A patch maker's table puts 1000D textured basket weave at 95–110 lb tear against 65–75 lb for a 1000D textured fabric whose weave isn't named, with no test method [^29]. The basket version is heavier too (12–14 against 9.5–11 oz/yd²), so that's not a clean comparison. Carryology's result does fit what textile engineering says about weaves (see the [how-to-read page](/fabrics#weave)).
+**Ballistic against CORDURA Classic.** In Carryology's 2017 comparison, ballistic was heavier and stronger in tear and tensile, while AJT CORDURA Classic took abrasion better [^17]. On 23 Oct 2026, Milspecmonkey listed tear strengths of 95–110 lb for 1000D textured basket weave and 65–75 lb for 1000D textured fabric. The table named neither the second weave nor the test method [^29]. The basket version is heavier too (12–14 against 9.5–11 oz/yd²), so that's not a clean comparison. Carryology's result does fit what textile engineering says about weaves (see the [how-to-read page](/fabrics#weave)).
 
 ## CORDURA {#cordura}
 
@@ -73,7 +73,7 @@ Robic is a nylon yarn brand from Hyosung in Korea, now listed as "CREORA Robic N
 
 Ripstop by the Roll claims Robic fabrics are up to 50% stronger with up to 2.5 times the tear strength of standard nylon 6 fabrics *(retailer)* [^39].
 
-You'll find it in lightweight packs. ULA Equipment (ULA) uses a 400-denier Robic ripstop with a three-pass PU coat and a C0 DWR as its standard fabric [^41][^42]. Granite Gear's Blaze 60 uses 100D Robic [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44]. On 23 Oct 2026, Osprey's Talon page did not name that yarn [^45].
+You'll find it in lightweight packs. ULA Equipment (ULA) uses a 400-denier Robic ripstop with a 3-pass PU coat and a C0 DWR as its standard fabric [^41][^42]. Granite Gear's Blaze 60 uses 100D Robic [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44]. On 23 Oct 2026, Osprey's Talon page did not name that yarn [^45].
 
 ### Robic against ULTRA, from a maker who sells both
 

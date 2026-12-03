@@ -101,7 +101,7 @@ The US Army's specification for 500D textured nylon duck asks for at least 48 by
 | + PU back coat | 225–234 | 0.75–1.0 oz/yd² of PU, about 25–34 g/m² *(my calculation)* [^43] |
 | Coated 500D as sold | 220–271 | Army coated class: 237–271 [^42]. Shops: 220–271 [^44][^45][^46][^47] |
 
-On 23 Oct 2026, a shop selling 500D CORDURA at 240 g/m² listed its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
+On 23 Oct 2026, a shop listed 500D CORDURA at 240 g/m² with PU making up 4% of the weight, or about 10 g/m² *(my calculation)* [^48].
 
 At 12 × 12 yarns per cm, 500D yarn weighs about 133 g/m² before crimp *(my calculation)*. The coated 500D CORDURA examples weigh 220–271 g/m².
 

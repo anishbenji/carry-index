@@ -46,7 +46,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 ## ULTRA weight, tear and abrasion {#numbers}
 
-> **How these were tested** On 23 Oct 2026, Challenge published no ULTRA data sheet, only undated product pages at challenge-outdoor.com. Watch for the hyphen: on the same day, the unhyphenated domain led to a domain-sale page [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
+> **How these were tested** On 23 Oct 2026, Challenge published no ULTRA data sheet, only undated product pages at challenge-outdoor.com. On 23 Oct 2026, the unhyphenated domain was listed for sale [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
 
 | Style (as Challenge writes it) {quoted} | Build | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -84,9 +84,9 @@ Challenge's figures exceed Extremtextil's by 10 g/m² for ULTRA 100X, 22 g/m² f
 
 On 23 Oct 2026, Challenge said UHMWPE had 15 times the tensile strength of steel at the same weight *(maker claim)* [^4]. The claim is about the fibre. Challenge named no steel grade and gave no steel comparison for ULTRA itself, which is part polyester and part film. See [the UHMWPE fibre note](/fabrics/uhmwpe#fibre) for the fibre makers' steel claims.
 
-### "About 20% lighter, with four times the abrasion resistance"
+### ULTRA 400X abrasion claim
 
-Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA repeated Challenge's ULTRA 400X claim in nearly the same words *(maker claim)* [^12].
+On 23 Oct 2026, Challenge said ULTRA 400X was about 20% lighter and had 4 times the abrasion resistance of "other 400d U-PE fabrics" *(maker claim)* [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA repeated Challenge's ULTRA 400X claim in nearly the same words *(maker claim)* [^12].
 
 ### "Double the tear strength of 500d CORDURA"
 
@@ -101,7 +101,7 @@ In 2022 Backpacker reported these figures from Walcoff's own tests, without a me
 - **TX Ultra™ (TX50, TX70).** Polyester ripstop faces with a 45° Ultra cross-ply and 0.25 mil PET film, at 82 and 99 g/m². Challenge lists the tear as "does not tear" (ASTM D2261) and abrasion at 500 cycles, and warns that load points need reinforcing [^13].
 - **UltraGrid™.** Recycled 210-denier nylon with a double grid of 200-denier Ultra yarn every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^26][^27]. It's the lining in Ctactical's packs [^28][^29].
 - **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^30].
-- **UltraTNT™.** Two 0.25 mil PET films with Ultra yarns at 0° and ±45° between them, at 32 g/m². It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^31][^32].
+- **UltraTNT™.** UltraTNT™ weighs 32 g/m² and has Ultra yarns at 0° and ±45° between 2 PET films, each 0.25 mil thick. It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^31][^32].
 - **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. On 23 Oct 2026, Challenge's site listed neither style [^33][^34]. Zpacks makes packs in "Ultra TenX" [^35].
 
 ## Where it came from {#history}

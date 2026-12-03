@@ -2,7 +2,7 @@
 
 ALUULA's all-polyethylene fabric
 
-Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyethylene film without glue, so the whole sheet is polyethylene. Published Graflyte weights range from 52 to 130 g/m² [^2][^15]. On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights [^7]. On the same day, Durston listed Graflyte V-98 at 98 g/m² [^8] and Arc'teryx listed Graflyte VA at 130 g/m² [^2]. On 23 Oct 2026, Arc'teryx also claimed unmatched tear strength for the weight *(maker claim)* [^2]. The [Db Weigh Lighter Hugger Backpack 30L](/bags/db-weigh-lighter-hugger-30l) is made from it [^17].
+Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyethylene film without glue, so the whole sheet is polyethylene. Published Graflyte weights range from 52 to 130 g/m² [^2][^15]. On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights [^7]. On the same day, Durston listed Graflyte V-98 at 98 g/m² [^8] and Arc'teryx listed Graflyte VA at 130 g/m² [^2]. See [Graflyte tear and abrasion figures](#numbers). The [Db Weigh Lighter Hugger Backpack 30L](/bags/db-weigh-lighter-hugger-30l) is made from it [^17].
 
 - **Maker:** ALUULA; fabric origin Canada per Arc'teryx [^1][^2]
 - **Build:** Woven UHMWPE fused to a PE film, no adhesive [^3][^4]
@@ -57,9 +57,9 @@ On 23 Oct 2026, ALUULA's image filename for grade 97 contained "V98" [^7]. ALUUL
 
 ## Tear, abrasion and waterproofing {#numbers}
 
-On 23 Oct 2026, ALUULA's Outdoor page gave no Graflyte test figures with a named method [^21]. ALUULA's May 2024 investor deck charts abrasion and tear figures for V-120, V-98, V-78 and V-52 against unnamed competitors, without units or test methods [^25]. On 18 Jan 2024, The Inertia reported that ALUULA's figure of 8 times the strength-to-weight ratio of steel came from in-house testing and that ALUULA had released no official test data [^5].
+On 23 Oct 2026, ALUULA's Outdoor page gave no Graflyte test figures with a named method [^21]. ALUULA's May 2024 investor deck charts abrasion and tear figures for V-120, V-98, V-78 and V-52 against unnamed competitors, without units or test methods [^25]. On 18 Jan 2024, The Inertia reported ALUULA's claim of 8 times the strength-to-weight ratio of steel, based on in-house testing *(maker claim)* [^5]. ALUULA had released no official test data [^5].
 
-- On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance *(maker claim)*, but gave no test method or data [^8].
+- On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance *(maker claim)* [^8]. Durston gave no test method or data [^8].
 - On 23 Oct 2026, Arc'teryx claimed unmatched tear strength for the weight and 8 times the strength-to-weight of steel *(maker claim)* [^2].
 - On 23 Oct 2026, Durston said the Wapta 30 had no standard waterproofing test and was not guaranteed waterproof [^8].
 

@@ -436,6 +436,19 @@ function curlyQuote(mark: "'" | '"', prev: string | undefined, next: string | un
   return opens ? "“" : "”";
 }
 
+/**
+ * `text` with every straight quote and apostrophe set curly by `curlyQuote`, for plain text that is not Markdown, such
+ * as a bag card's claims (S-5): it has no escapes or code spans to keep straight.
+ */
+export function curlyQuotes(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charAt(i);
+    out += c === "'" || c === '"' ? curlyQuote(c, text[i - 1], text[i + 1]) : c;
+  }
+  return out;
+}
+
 /** The next `token` at or after `from` that no backslash escapes, or -1. */
 function unescaped(text: string, token: string, from: number): number {
   for (let at = text.indexOf(token, from); at !== -1; at = text.indexOf(token, at + 1)) {
