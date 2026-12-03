@@ -102,6 +102,42 @@ only from Claude Code on the owner's Mac through a local bridge, with the whole 
 tighter, but loses Claude on the web and phone. (3) Anthropic's MCP tunnels, which need no public endpoint: research
 preview, Enterprise plan only, so not available.
 
+### Note (owner, 2026-12-01): Claude Code and T3 Code use Kit Watch through the claude.ai connector
+
+The amendment does not shut out Claude Code on the owner's Mac, as long as Claude Code uses Kit Watch as a claude.ai
+connector rather than as a server it connects to itself. Nothing in the decision changes.
+
+- **How it works.** Add Kit Watch once as a custom connector at claude.ai/customize/connectors (or from the terminal
+  with `claude mcp add --web`, which adds it to the claude.ai account, not to Claude Code's configuration) and sign
+  in there. Claude Code signed in with the owner's claude.ai account then lists it automatically in `/mcp`, marked as
+  coming from claude.ai. A message Claude Code's docs list for `claude mcp add --web` says "claude.ai connectors
+  connect from Anthropic's servers", so the calls
+  arrive from Anthropic's outbound ranges and pass the WAF rule. Sign-in uses claude.ai's callback, which is the
+  only one `/register` accepts.
+- **Subscription login only.** Claude Code fetches claude.ai connectors only when its active sign-in is a claude.ai
+  subscription login. They are not loaded when `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `apiKeyHelper` is
+  active, when a third-party provider or an Anthropic profile or federation credential supplies the sign-in, or
+  when `CLAUDE_CODE_OAUTH_TOKEN` holds a token from `claude setup-token`. `/status` shows which one is active.
+- **Never add the MCP host directly.** Do not add `https://mcp.kit.carryjournal.com/mcp` with `claude mcp add
+  --transport http` or in an `.mcp.json`. A server added in Claude Code takes precedence over a claude.ai connector
+  at the same address (`/mcp` then lists the connector as hidden), and Claude Code would connect from the Mac's own
+  address, which the WAF rule blocks with 403. Remove any such entry with `claude mcp remove`.
+- **Settings that hide the connector.** `disableClaudeAiConnectors: true` in any settings scope, or
+  `ENABLE_CLAUDEAI_MCP_SERVERS` turned off, removes claude.ai connectors from terminal, VS Code, JetBrains and
+  Agent SDK sessions. The desktop app's local sessions get connectors from the desktop app instead, and cloud
+  sessions get them through the cloud session's proxy.
+- **T3 Code.** It depends on how T3 Code starts Claude Code: with the owner's normal claude.ai login the connector
+  appears; with a `setup-token` token it does not. On 3 Dec 2026 a T3 Code Claude session on the owner's Mac (Agent
+  SDK, claude.ai login) listed the account's claude.ai connectors. Codex and any other agent T3 Code runs do not get claude.ai
+  connectors, and a direct connection from them is blocked by the WAF rule.
+- **Not verified at the edge.** This follows Claude Code's documentation, not a test. At the Kit Watch edge test,
+  also call `list_items` once from Claude Code in the terminal, then check Security → Events (filtered to the WAF
+  rule and `mcp.kit.carryjournal.com`) for blocked requests. If Claude Code's calls turn out to come from the Mac,
+  only the Claude app is supported until this note is revised.
+- **Source:** <https://code.claude.com/docs/en/mcp>, sections "Use MCP servers from claude.ai", "Messages from
+  claude mcp add --web", "How connectors reach Claude Code" and "Disable claude.ai connectors", read on 1 Dec 2026
+  and checked again on 3 Dec 2026.
+
 ### Stale addresses: the risk and the checks
 
 If Anthropic changes or adds outbound ranges, the WAF rule blocks Claude, and Kit Watch's connector stops working
