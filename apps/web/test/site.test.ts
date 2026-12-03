@@ -13,7 +13,9 @@ import {
   needsNoteExtras,
   PAGE_COLOURS,
   sitePages,
+  unmarkNotes,
   withoutNoteExtras,
+  withoutNotes,
 } from "../build/site.ts";
 import { BagPage } from "../src/pages.tsx";
 import type { StaticPage } from "../src/render.tsx";
@@ -264,6 +266,66 @@ describe("the note extras (rules only some fabric notes use)", () => {
     expect(site.policy).toContain(
       `style-src ${[hash(css), hash("p{margin:0}"), hash("p{margin:0}.card{margin:1px}")].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join(" ")}`,
     );
+  });
+});
+
+describe("the notes' rules (the shared sheet's, which bag pages and the listing never use)", () => {
+  const NOTES = "@supports (--notes:1){.sheet-nav{display:flex}.notes h2{margin:0}}";
+  const EXTRAS = "@supports (--note-extras:1){.glance{display:grid}}";
+
+  it("strips the marked block alone, and leaves the note extras block and a sheet without one unchanged", () => {
+    expect(withoutNotes(`a{color:red}${NOTES}${EXTRAS}b{margin:0}`)).toBe(`a{color:red}${EXTRAS}b{margin:0}`);
+    expect(withoutNotes(`a{color:red}@supports (--notes: 1) {.toc{gap:0}}`)).toBe("a{color:red}");
+    expect(withoutNoteExtras(`a{}${NOTES}${EXTRAS}`)).toBe(`a{}${NOTES}`);
+    expect(withoutNotes("a{color:red}")).toBe("a{color:red}");
+    expect(() => withoutNotes("a{}@supports (--notes:1){.toc{gap:0}")).toThrow(/notes block/);
+    // The pages that use them get the rules without the marker around them.
+    expect(unmarkNotes(`a{}${NOTES}${EXTRAS}`)).toBe(`a{}.sheet-nav{display:flex}.notes h2{margin:0}${EXTRAS}`);
+    expect(unmarkNotes("a{}@supports (--notes: 1) {@media (min-width:1px){.toc{gap:0}}}")).toBe(
+      "a{}@media (min-width:1px){.toc{gap:0}}",
+    );
+  });
+
+  it("gives the bag pages and the listing their sheets without them, and every other page the notes as built", () => {
+    const css = `.num{text-align:right}${NOTES}${EXTRAS}`;
+    const bagCss = `${css}.specs{margin:0}`;
+    const listingCss = `${bagCss}.card{margin:1px}`;
+    // The 404 page stands in for a fabric note with an at-a-glance box; "about.html" is a plain shared page.
+    const plain = { file: "about.html", title: "t", description: "d", page: { kind: "notFound" } as StaticPage };
+    let notFound = 0;
+    const site = assembleSite({
+      pages: [...sitePages(CATALOGUE), plain],
+      renderBody: (page) =>
+        page.kind === "notFound" && ++notFound === 1 ? '<main><dl class="glance"></dl></main>' : fakeRender(page),
+      css,
+      bagCss,
+      listingCss,
+      headers: HEADERS,
+    });
+    const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1];
+    const rules = ".sheet-nav{display:flex}.notes h2{margin:0}";
+    expect(styleOf("404.html")).toBe(`.num{text-align:right}${rules}${EXTRAS}`);
+    expect(styleOf("about.html")).toBe(`.num{text-align:right}${rules}`);
+    expect(styleOf("bags/test-bag-20l.html")).toBe(".num{text-align:right}.specs{margin:0}");
+    expect(styleOf("uhmwpe-backpacks.html")).toBe(".num{text-align:right}.specs{margin:0}.card{margin:1px}");
+  });
+
+  it("fails a bag page or the listing that would match a rule its sheet lost", () => {
+    const css = `p{margin:0}${NOTES}`;
+    for (const kind of ["bag", "listing"] as const) {
+      const render = (page: StaticPage) =>
+        page.kind === kind ? '<main><nav class="sheet-nav"></nav></main>' : `<main>${page.kind}</main>`;
+      expect(() =>
+        assembleSite({
+          pages: sitePages(CATALOGUE),
+          renderBody: render,
+          css,
+          bagCss: css,
+          listingCss: css,
+          headers: HEADERS,
+        }),
+      ).toThrow(/is on the (bag|listing) stylesheet but matches rules only a larger one has: \.sheet-nav \(notes\)/);
+    }
   });
 });
 

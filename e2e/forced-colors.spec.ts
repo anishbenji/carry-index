@@ -125,7 +125,13 @@ test("forced colours give every drawing and figure an opaque tile", async ({ pag
 
 test("forced colours keep the chart's marks and legend visible on the contrast theme", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  const settle = () => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  // `#map` uses `content-visibility: auto`: its switch transitions start once it is in view (#52), so bring it there
+  // and give it a frame before waiting for them.
+  const settle = async () => {
+    await page.locator("#map").scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  };
   for (const theme of SITE_THEMES) {
     await open(page, LISTING, theme);
     const canvas = await style(page.locator("body"), "background-color");

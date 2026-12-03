@@ -11,148 +11,157 @@ sup {
 sup a {
   padding: 0 0.2em;
 }
-/* The sheet nav: the fabric notes' own pages, one quiet row under the header, one scrolling line on a phone. */
-.sheet-nav,
-.toc {
-  display: flex;
-  gap: 0 1.125rem;
-  font-size: 0.8125rem;
-}
-.sheet-nav {
-  padding-block: 0.5rem;
-  border-bottom: 1px solid var(--line-faint);
-}
-/* Each link at least 24 px high (WCAG 2.2 target size). */
-.sheet-nav a,
-.toc a {
-  padding: 0.25rem 0;
-}
-.sheet-nav a {
-  color: var(--ink-soft);
-  text-decoration: none;
-  /* A link scrolled into view by focus stops short of the fade at the row's end. */
-  scroll-margin-right: 1.25rem;
-}
-.sheet-nav a[aria-current] {
-  color: var(--ink);
-  font-weight: 700;
-}
-/* Page titles here are a step down from the listing's: they are sentences, not two words. */
-.notes h1 {
-  font-size: clamp(2rem, 6.4vw, 3.5rem);
-}
-.notes > h1 {
-  margin: 2.25rem 0 1.25rem;
-}
-.notes .thin {
-  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
-}
-.notes h2 {
-  margin: 2.75rem 0 0.875rem;
-  padding-top: 1.125rem;
-  border-top: 1px solid var(--line);
-  font-size: 1.375rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-.notes h3 {
-  margin: 1.75rem 0 0.5rem;
-  font-size: 1.0625rem;
-  line-height: 1.3;
-}
-.notes h2 + h3 {
-  margin-top: 0.5rem;
-}
-.notes p,
-.notes ul,
-.notes ol {
-  max-width: 44rem;
-}
-.notes li + li {
-  margin-top: 0.25rem;
-}
-.notes ol {
-  font-size: 0.875rem;
-  padding-left: 2.5rem;
-}
-.note-links {
-  padding-left: 1.25rem;
-}
-.sources-count,
-.credit,
-.notes h1 + p:not(.lede) {
-  color: var(--ink-soft);
-}
-.sources-count {
-  font-size: 0.8125rem;
-}
-.notes .lede {
-  font-size: 1.125rem;
-  max-width: 40rem;
-}
-.makers li::marker {
-  color: var(--signal-text);
-}
+/* The notes' own rules, in two blocks around `.num`, which the bag pages' and the listing's tables use too (kept in
+   place: moved, it costs the ULTRA note's compressed size). The condition is one every browser passes; it marks each
+   block for the build, which strips it from the bag pages' and the listing's sheets and takes the mark off for every
+   other page (`withoutNotes` and `unmarkNotes` in build/site.ts; the build fails a bag or listing page that would
+   match a rule in it). A rule those pages use does not belong in either block. */
+@supports (--notes: 1) {
+  /* The sheet nav: the fabric notes' own pages, one quiet row under the header, one scrolling line on a phone. */
+  .sheet-nav,
+  .toc {
+    display: flex;
+    gap: 0 1.125rem;
+    font-size: 0.8125rem;
+  }
+  .sheet-nav {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--line-faint);
+  }
+  /* Each link at least 24 px high (WCAG 2.2 target size). */
+  .sheet-nav a,
+  .toc a {
+    padding: 0.25rem 0;
+  }
+  .sheet-nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    /* A link scrolled into view by focus stops short of the fade at the row's end. */
+    scroll-margin-right: 1.25rem;
+  }
+  .sheet-nav a[aria-current] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  /* Page titles here are a step down from the listing's: they are sentences, not two words. */
+  .notes h1 {
+    font-size: clamp(2rem, 6.4vw, 3.5rem);
+  }
+  .notes > h1 {
+    margin: 2.25rem 0 1.25rem;
+  }
+  .notes .thin {
+    font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  }
+  .notes h2 {
+    margin: 2.75rem 0 0.875rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .notes h3 {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+  .notes h2 + h3 {
+    margin-top: 0.5rem;
+  }
+  .notes p,
+  .notes ul,
+  .notes ol {
+    max-width: 44rem;
+  }
+  .notes li + li {
+    margin-top: 0.25rem;
+  }
+  .notes ol {
+    font-size: 0.875rem;
+    padding-left: 2.5rem;
+  }
+  .note-links {
+    padding-left: 1.25rem;
+  }
+  .sources-count,
+  .credit,
+  .notes h1 + p:not(.lede) {
+    color: var(--ink-soft);
+  }
+  .sources-count {
+    font-size: 0.8125rem;
+  }
+  .notes .lede {
+    font-size: 1.125rem;
+    max-width: 40rem;
+  }
+  .makers li::marker {
+    color: var(--signal-text);
+  }
 
-.toc::before,
-.pager span {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.toc {
-  flex-wrap: wrap;
-  align-items: baseline;
-  margin-top: 1.5rem;
-}
-.notes .hero {
-  padding-bottom: 0;
-}
-.toc::before {
-  content: "On this page";
-}
-.article .table-wrap {
-  margin: 1.25rem 0;
+  .toc::before,
+  .pager span {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .toc {
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin-top: 1.5rem;
+  }
+  .notes .hero {
+    padding-bottom: 0;
+  }
+  .toc::before {
+    content: "On this page";
+  }
+  .article .table-wrap {
+    margin: 1.25rem 0;
+  }
 }
 .num {
   text-align: right;
   white-space: nowrap;
 }
-.notes .credit {
-  margin-top: 2rem;
-  font-size: 0.8125rem;
-}
-.pager {
-  display: flex;
-  /* At 200% text in the sheet's narrower column, "Next" wraps under "Previous" rather than widening the page. */
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
-  font-weight: 700;
-}
-.pager a {
-  text-decoration: none;
-}
-.pager a:hover,
-.sheet-nav a:hover {
-  text-decoration: underline;
-}
-.pager span {
-  display: block;
-}
-.pager .next {
-  margin-left: auto;
-  text-align: right;
-}
-/* The reset zeroes margins; the notes' prose blocks get their spacing back. */
-.notes :is(p, ul, ol, table, blockquote) {
-  margin-block: 0.75em;
+@supports (--notes: 1) {
+  .notes .credit {
+    margin-top: 2rem;
+    font-size: 0.8125rem;
+  }
+  .pager {
+    display: flex;
+    /* At 200% text in the sheet's narrower column, "Next" wraps under "Previous" rather than widening the page. */
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-weight: 700;
+  }
+  .pager a {
+    text-decoration: none;
+  }
+  .pager a:hover,
+  .sheet-nav a:hover {
+    text-decoration: underline;
+  }
+  .pager span {
+    display: block;
+  }
+  .pager .next {
+    margin-left: auto;
+    text-align: right;
+  }
+  /* The reset zeroes margins; the notes' prose blocks get their spacing back. */
+  .notes :is(p, ul, ol, table, blockquote) {
+    margin-block: 0.75em;
+  }
 }
 
 /* The note extras: rules only some fabric notes use (the at-a-glance box, figures, code, notes). The condition is

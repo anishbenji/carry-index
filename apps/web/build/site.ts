@@ -199,7 +199,31 @@ const rulesOf = (css: string): string[] =>
  * sheet as it is when it has none; throws on a block that does not close.
  */
 export function withoutNoteExtras(css: string): string {
-  const open = /@supports\s*\(\s*--note-extras\s*:\s*1\s*\)\s*\{/.exec(css);
+  return withoutFlagBlocks(css, "note-extras", "note extras");
+}
+
+/**
+ * The rest of the fabric notes' rules (the notes' row of pages, contents, headings, pager and the like) sit in the
+ * shared sheet inside `@supports (--notes: 1) { … }`, another condition every browser passes (`src/notes.css`). Bag
+ * pages and the listing use none of them, so the build strips that block from their sheets (as it strips the note
+ * extras), and fails a page on either that matches a rule it lost (`assembleSite`). Throws on a block that does not
+ * close.
+ */
+export function withoutNotes(css: string): string {
+  return withoutFlagBlocks(css, "notes", "notes");
+}
+
+/** The sheet with the notes block's marker taken off and its rules kept, as the pages that use them get it. */
+export function unmarkNotes(css: string): string {
+  return withoutFlagBlocks(css, "notes", "notes", true);
+}
+
+/**
+ * The sheet without any `@supports (--<flag>: 1) { … }` block, or with `keepRules` without only its marker; throws,
+ * naming `what`, on one that does not close.
+ */
+function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = false): string {
+  const open = new RegExp(`@supports\\s*\\(\\s*--${flag}\\s*:\\s*1\\s*\\)\\s*\\{`).exec(css);
   if (!open) return css;
   let depth = 1;
   let at = open.index + open[0].length;
@@ -207,8 +231,9 @@ export function withoutNoteExtras(css: string): string {
     if (css[at] === "{") depth++;
     else if (css[at] === "}") depth--;
   }
-  if (depth !== 0) throw new Error("the stylesheet's note extras block does not close");
-  return withoutNoteExtras(css.slice(0, open.index) + css.slice(at));
+  if (depth !== 0) throw new Error(`the stylesheet's ${what} block does not close`);
+  const kept = keepRules ? css.slice(open.index + open[0].length, at - 1) : "";
+  return withoutFlagBlocks(css.slice(0, open.index) + kept + css.slice(at), flag, what, keepRules);
 }
 
 /**
@@ -371,23 +396,37 @@ export function assembleSite(options: {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
     }
   }
-  // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), and the
-  // bag and listing sheets without them (those pages never use them). The budget above is on the whole sheets.
-  const lite = withoutNoteExtras(options.css);
-  const served = new Map<string, string>([["notes", options.css]]);
-  for (const name of ladder) served.set(name, name === "shared" ? lite : withoutNoteExtras(whole[name] as string));
+  // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), its notes
+  // block unmarked, and the bag and listing sheets without the extras or the rest of the notes' rules (those pages use
+  // neither; checked below). The budget above is on the whole sheets.
+  const notes = unmarkNotes(options.css);
+  const lite = withoutNoteExtras(notes);
+  const served = new Map<string, string>([["notes", notes]]);
+  for (const name of ladder) {
+    served.set(name, name === "shared" ? lite : withoutNotes(withoutNoteExtras(whole[name] as string)));
+  }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
     ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
-  // For each sheet, the selectors of every larger sheet's rules it lacks: a page on it must use none of them.
+  // For each sheet, the selectors of every larger sheet's rules it lacks, and of the rules stripped from it as served
+  // (the bag and listing sheets' notes rules): a page on it must use none of them.
   const lacks = new Map(
     ladder.map((name, at) => [
       name,
-      ladder
-        .slice(at + 1)
-        .flatMap((larger) =>
-          largerOnlySelectors(whole[name] as string, whole[larger] as string).map((entry) => ({ ...entry, larger })),
+      [
+        ...ladder.slice(at + 1).flatMap((larger) =>
+          largerOnlySelectors(whole[name] as string, whole[larger] as string).map((entry) => ({
+            ...entry,
+            larger: larger as string,
+          })),
         ),
+        ...(name === "shared"
+          ? []
+          : largerOnlySelectors(served.get(name) as string, whole[name] as string).map((entry) => ({
+              ...entry,
+              larger: "notes",
+            }))),
+      ],
     ]),
   );
   const given = [...served.values()];
@@ -407,7 +446,7 @@ export function assembleSite(options: {
     const docOptions: Parameters<typeof documentHtml>[0] = {
       ...spec,
       body,
-      css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? options.css : lite,
+      css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
     };
     const snippet = options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
     if (snippet !== undefined) docOptions.inlineScript = snippet;

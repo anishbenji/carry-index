@@ -34,6 +34,14 @@ export function currentPath(page: StaticPage): string | undefined {
   return content.kind === "article" ? content.article.sheet.path : content.kind === "about" ? ABOUT_PATH : SOURCES_PATH;
 }
 
+/**
+ * The mark Solid's server renderer puts between adjacent text parts (`<!--!$-->`), so a client could hydrate each part
+ * on its own. These pages never hydrate (the non-hydratable build above; the controls and the listing island work on
+ * the DOM as built), so the marks are only nodes the parser makes before the first paint: 447 on the listing (#52).
+ * Text and attribute values are escaped and the drawings refuse comments, so the mark appears nowhere else.
+ */
+const TEXT_MARK = /<!--!\$-->/g;
+
 export function renderBody(page: StaticPage): string {
   return renderToString(
     () => (
@@ -59,5 +67,5 @@ export function renderBody(page: StaticPage): string {
       </SiteLayout>
     ),
     { noScripts: true },
-  );
+  ).replace(TEXT_MARK, "");
 }

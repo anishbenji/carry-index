@@ -68,6 +68,10 @@ const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
 
+/** The most builds a listing card switches between, read from the cards' own switches (`.bsw input[value]`). */
+const switchBuilds = (html: string): number =>
+  Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
+
 /** The base alignment rules for the drawings a build emitted (those the catalogue approved). */
 function emittedDrawingRules(emitted: readonly string[]): string {
   const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
@@ -524,8 +528,13 @@ describe("staticSite", () => {
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const head = listingStylesheet(listingSheet.source, drawingRules);
+    // The build switch rules go as far as the listing's largest model (#52).
+    const builds = switchBuilds(listingHtml);
+    expect(builds).toBeGreaterThanOrEqual(2);
+    const head = listingStylesheet(listingSheet.source, drawingRules, "", builds);
     expect(inlined.startsWith(head)).toBe(true);
+    expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
+    expect(inlined).not.toContain(`[value="${builds + 1}"]`);
     const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
@@ -671,7 +680,7 @@ describe("staticSite", () => {
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const head = listingStylesheet(listingSheet.source, drawingRules);
+    const head = listingStylesheet(listingSheet.source, drawingRules, "", switchBuilds(listingHtml));
     expect(listingInlined.startsWith(head)).toBe(true);
     const slotRules = listingInlined.slice(head.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);

@@ -812,6 +812,8 @@ test("on a phone, tabbing to a model link under the held header scrolls it clear
 test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(LISTING);
+  // `#map` uses `content-visibility: auto`: bring it into view so the chart is laid out as a reader sees it.
+  await page.locator("#map").scrollIntoViewIfNeeded();
   // The size as drawn: the stated size times the scale from the viewBox to the screen.
   const sizes = await page.locator("svg.chart text").evaluateAll((texts) =>
     texts

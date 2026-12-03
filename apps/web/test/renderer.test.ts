@@ -19,6 +19,17 @@ describe("loadRenderer", () => {
   }, 30_000);
 });
 
+describe("the rendered pages", () => {
+  it("carry none of Solid's text marks, which only hydration reads, and keep the text they split (#52)", async () => {
+    const { render } = await loadRenderer(app);
+    const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: render, css: "p{}", headers: HEADERS });
+    const listing = site.files.get("uhmwpe-backpacks.html") ?? "";
+    for (const [file, html] of site.files) expect(html, file).not.toContain("<!--");
+    // The chart's lede is built from adjacent text parts, each once followed by a mark.
+    expect(listing).toMatch(/than the choice of fabric\. Ultralight builds sit at </);
+  }, 30_000);
+});
+
 describe("an empty section", () => {
   it("still builds every bag page, and the listing shows its empty state", async () => {
     const { render } = await loadRenderer(app);

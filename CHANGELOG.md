@@ -18,6 +18,10 @@ changes anything on the site.
 - Pages no longer make the browser fetch the site's typeface before showing anything, so the first paint is no longer
   held for it. A page shows the typeface when it has already arrived by then (as it usually has from the second page
   of a visit, once it is cached) and otherwise keeps the device's own for that page; text never shifts either way.
+- The backpack listing and the bag pages are smaller and quicker to show: the listing draws its weight-against-volume
+  chart and its references only as you scroll near them, and both kinds of page leave out style rules only the fabric
+  notes use. After a switch between metric and imperial, the chart's lines turn to their new rates as you reach the
+  chart rather than out of sight.
 
 ### Fixed
 

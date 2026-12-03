@@ -278,8 +278,20 @@ const visibleRayLabels = (page: Page) =>
       texts.filter((t) => getComputedStyle(t).opacity === "1").map((t) => t.textContent?.trim() ?? ""),
     );
 
-const settle = (page: Page) =>
-  page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+/**
+ * Brings the chart into view, as a reader who switched units would scroll to it, and waits a frame: `#map` uses
+ * `content-visibility: auto`, so while it is off screen its style waits, and the switch's transitions start once it is
+ * drawn (#52). On a phone the units switch sits far above the chart.
+ */
+async function showChart(page: Page): Promise<void> {
+  await page.locator("#map").scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+const settle = async (page: Page) => {
+  await showChart(page);
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+};
 
 /** The computed visibility of every chart text tagged with a unit (ticks, axis label, line labels), by its unit. */
 const unitTextVisibility = (page: Page) =>
@@ -364,6 +376,7 @@ test("pressing Imperial turns each line to its round L/lb rate and Metric turns 
 test("halfway through the switch each line sits between its two rates", async ({ page }) => {
   await page.goto(LISTING);
   await page.locator('[data-units-set="imperial"]').click();
+  await showChart(page);
   // Hold every running transition at 260 ms, half of the lines' 520 ms, instead of waiting on the clock.
   const held = await page.evaluate(() => {
     const running = document.getAnimations();
