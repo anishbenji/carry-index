@@ -27,6 +27,8 @@ export type Rule =
   | "headers-weak"
   // check 2's copy check on the built pages: reader copy never narrates the research (site audit 0.16)
   | "copy-voice"
+  // check 2's units check on the built pages: volume reads in litres, never cubic inches (units rule 5, ADR-0052)
+  | "volume-units"
   // check 1: the schema walk (section 5)
   | "surface-changed"
   | "never-public-name"

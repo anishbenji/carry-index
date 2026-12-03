@@ -38,6 +38,8 @@ const build: PublicBuild = {
   openingSource: { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" },
   laptopSource: { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" },
   converted: { weight: false, dimensions: true },
+  imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+  dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
   gramsPerLitre: 27.1,
   rank: {
     weight: { position: 1, of: 2, line: "Lightest of the 2 builds listed" },
@@ -50,6 +52,7 @@ const build: PublicBuild = {
       weightGrams: 1234,
       differenceGrams: -422,
       converted: false,
+      imperialWeight: { pounds: 2.72, asPrinted: null, converted: true },
       comparisonOnly: false,
     },
   ],
@@ -143,6 +146,25 @@ describe("publicCatalogueSchema", () => {
       ["a product URL with one slash after the scheme", { productUrl: "https:/maker.example/p" }],
       ["a made-in with no source", { madeIn: { country: "Testland" } }],
       ["a conversion flag that is not boolean", { converted: { weight: "yes", dimensions: true } }],
+      ["no imperial weight", { imperialWeight: undefined }],
+      ["an imperial weight of no pounds", { imperialWeight: { ...build.imperialWeight, pounds: 0 } }],
+      ["an imperial weight with no conversion flag", { imperialWeight: { pounds: 1.79, asPrinted: null } }],
+      [
+        "a maker's wording in pounds, not ounces",
+        { imperialWeight: { ...build.imperialWeight, asPrinted: "1.79 lb" } },
+      ],
+      [
+        "a maker's wording with more than a number",
+        { imperialWeight: { ...build.imperialWeight, asPrinted: "about 28 oz" } },
+      ],
+      ["an imperial weight with an unknown key", { imperialWeight: { ...build.imperialWeight, kilograms: 0.8 } }],
+      ["no inches entry", { dimensionsInches: undefined }],
+      ["a size in inches with a dimension missing", { dimensionsInches: { height: 18, width: 11, converted: false } }],
+      ["a size in inches of no depth", { dimensionsInches: { ...build.dimensionsInches, depth: 0 } }],
+      [
+        "an other build with no imperial weight",
+        { otherBuilds: [{ ...build.otherBuilds[0], imperialWeight: undefined }] },
+      ],
       ["a rank position of zero", { rank: { ...build.rank, weight: { position: 0, of: 2, line: "x" } } }],
       ["a weight difference in part grams", { otherBuilds: [{ ...build.otherBuilds[0], differenceGrams: 1.5 }] }],
       ["an empty fabric name", { fabricAsNamed: "" }],
@@ -168,6 +190,7 @@ describe("publicCatalogueSchema", () => {
         rank: null,
         shellFabrics: [],
         otherBuilds: [],
+        dimensionsInches: null,
       };
       expect(parse(withBuild(bare)).success).toBe(true);
     });
@@ -447,6 +470,11 @@ describe("publicCatalogueSchema", () => {
       width: number;
       depth: number;
     } | null>();
+    expectTypeOf<PublicBuild["imperialWeight"]>().toEqualTypeOf<{
+      pounds: number;
+      asPrinted: string | null;
+      converted: boolean;
+    }>();
     expectTypeOf<PublicModel["buildClass"]>().toEqualTypeOf<"structured" | "ultralight" | "packable">();
   });
 });

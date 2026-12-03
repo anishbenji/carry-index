@@ -77,10 +77,10 @@ describe("controls DOM layer", () => {
       <button type="button" data-units-set="imperial" aria-pressed="false">Imperial</button>
     </div>
     <main>
-      <span id="w-small" data-unit="g" data-v="340">340 g</span>
-      <span id="w-large" data-unit="g" data-v="1234">1.23 kg</span>
-      <span id="cap" data-unit="l" data-v="30">30 L</span>
-      <span id="dim" data-unit="mm" data-v="480">480 mm</span>
+      <span id="w-small" data-unit="g" data-v="340" data-i="12.0\u202foz">340 g</span>
+      <span id="w-large" data-unit="g" data-v="1234" data-i="2.72\u202flb">1 234 g</span>
+      <span id="cap" class="litres">30 L</span>
+      <span id="dim" data-unit="mm" data-v="480" data-i="18.9\u202fin">48 cm</span>
     </main>
   </body></html>`;
 
@@ -98,7 +98,7 @@ describe("controls DOM layer", () => {
     expect(doc.querySelector('[data-units-set="imperial"]')?.getAttribute("aria-pressed")).toBe("true");
     expect(doc.getElementById("w-small")?.textContent).toBe("12.0\u202foz");
     expect(doc.getElementById("w-large")?.textContent).toBe("2.72\u202flb");
-    expect(doc.getElementById("cap")?.textContent).toBe("1\u202f831\u202fcu\u00a0in");
+    expect(doc.getElementById("cap")?.textContent).toBe("30 L");
     expect(doc.getElementById("dim")?.textContent).toBe("18.9\u202fin");
     expect(loadListing).not.toHaveBeenCalled();
 
@@ -109,11 +109,25 @@ describe("controls DOM layer", () => {
     expect(doc.documentElement.dataset.theme).toBeUndefined();
     expect(doc.documentElement.dataset.units).toBeUndefined();
     expect(store.data.has(THEME_KEY)).toBe(false);
-    expect(store.data.has(UNITS_KEY)).toBe(false);
+    // The reader's choice of metric is saved too (units rule 7).
+    expect(store.data.get(UNITS_KEY)).toBe("metric");
     expect(doc.getElementById("w-small")?.textContent).toBe("340 g");
-    expect(doc.getElementById("w-large")?.textContent).toBe("1.23 kg");
+    expect(doc.getElementById("w-large")?.textContent).toBe("1 234 g");
     expect(doc.getElementById("cap")?.textContent).toBe("30 L");
-    expect(doc.getElementById("dim")?.textContent).toBe("480 mm");
+    expect(doc.getElementById("dim")?.textContent).toBe("48 cm");
+  });
+
+  it("shows imperial by default in a United States time zone, and the reader's saved choice over it (units rule 7)", () => {
+    const units = (timeZone: string, saved?: string) => {
+      const doc = makeDoc(CONTENT_HTML);
+      const store = memoryStorage(saved ? { [UNITS_KEY]: saved } : {});
+      initControls(doc, { storage: store, timeZone, loadListing: vi.fn(), scheduleIdle: () => {} });
+      return [doc.documentElement.dataset.units ?? "metric", doc.getElementById("w-large")?.textContent];
+    };
+    expect(units("America/Chicago")).toEqual(["imperial", "2.72\u202flb"]);
+    expect(units("Europe/London")).toEqual(["metric", "1 234 g"]);
+    expect(units("America/Chicago", "metric")).toEqual(["metric", "1 234 g"]);
+    expect(units("Europe/London", "imperial")).toEqual(["imperial", "2.72\u202flb"]);
   });
 
   describe("the header's theme button", () => {
@@ -206,7 +220,8 @@ describe("controls DOM layer", () => {
     applyTheme(doc.documentElement, "system");
     expect(doc.documentElement.dataset.theme).toBeUndefined();
     applyUnits(doc, "imperial");
-    expect(doc.getElementById("cap")?.textContent).toBe("1\u202f831\u202fcu\u00a0in");
+    expect(doc.getElementById("cap")?.textContent).toBe("30 L");
+    expect(doc.getElementById("dim")?.textContent).toBe("18.9\u202fin");
     applyUnits(doc, "metric");
     expect(doc.getElementById("cap")?.textContent).toBe("30 L");
   });

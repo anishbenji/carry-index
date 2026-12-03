@@ -7,7 +7,35 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.03.3] - 2026-12-03
+
+### Added
+
+- The site's checks (`bun run size` in CI, and the deploy gate before upload) now fail any page that gives a volume in
+  cubic inches, so volumes always read in litres.
+
+### Changed
+
+- In imperial, volume now stays in litres everywhere: in the listing's hero, on the cards, in the comparison table, on
+  the chart and on the bag pages. Weights, sizes and weight per litre still switch.
+- Imperial weights and sizes now show the maker's own figures as the maker prints them, in pounds and ounces and in
+  inches, such as "27.4 oz (1.71 lb)" on a card and the maker's pounds in the tables; a figure the maker does not give
+  is worked out from the metric one and marked as converted, on the cards and in the tables.
+- With no saved choice, a reader whose browser is set to a United States time zone now sees imperial first; a choice
+  made with the units switch is saved and still wins.
+
+### Fixed
+
+- In imperial, the weight difference between two builds now adds up against the makers' figures shown beside it, and
+  reads "About" when it has to be worked out from the grams; the two weights beside it show the maker's ounces where
+  the maker prints them, as does a line saying two builds weigh the same. Where two builds weigh the same but their
+  makers print different pounds or ounces, the imperial view also gives the grams they share.
+- The imperial weight ranges at the top of the listing and the bag pages now run from the lightest to the heaviest
+  figure shown for a build.
+
 ## [2026.12.03.2] - 2026-12-03
+
+Deployed 13:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47061980404/attempts/1)).
 
 ### Added
 
@@ -395,7 +423,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.2]: https://github.com/anishbenji/carry-index/compare/41ca9d0...main
+[2026.12.03.3]: https://github.com/anishbenji/carry-index/compare/bdd3e1b...main
+[2026.12.03.2]: https://github.com/anishbenji/carry-index/compare/41ca9d0...bdd3e1b
 [2026.12.03.1]: https://github.com/anishbenji/carry-index/actions/runs/47030280999/attempts/1
 [2026.12.02.11]: https://github.com/anishbenji/carry-index/compare/7efd1d3...41ca9d0
 [2026.12.02.10]: https://github.com/anishbenji/carry-index/compare/dc18fb9...7efd1d3

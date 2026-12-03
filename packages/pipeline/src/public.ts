@@ -47,7 +47,23 @@ const sectionFile = z.object({
   exclusions: z.array(z.object({ name: z.string().min(1), reason: z.string().min(1) })).optional(),
   revision: z.object({ letter: z.string(), date: z.iso.date() }),
 });
-const unitFrom = z.object({ metric: z.object({ from: z.enum(["maker", "converted"]) }) }).optional();
+// A build's `units` block (README-data.md): each figure as the maker prints it or as we converted it.
+const from = z.enum(["maker", "converted"]);
+const triple = z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]);
+const unitsShape = z.object({
+  weight: z
+    .object({
+      metric: z.object({ g: z.number().positive().optional(), from }),
+      imperial: z.object({ lb: z.number().positive(), shown: z.string().optional(), from }).optional(),
+    })
+    .optional(),
+  dims: z
+    .object({
+      metric: z.object({ cm: triple.optional(), from }),
+      imperial: z.object({ in: triple, from }).optional(),
+    })
+    .optional(),
+});
 const variantShape = z.object({
   id: idSchema,
   name: z.string(),
@@ -74,7 +90,7 @@ const variantShape = z.object({
       }),
     )
     .optional(),
-  units: z.object({ weight: unitFrom, dims: unitFrom }).optional(),
+  units: unitsShape.optional(),
   weight_g: z.number().nullable().optional(),
 });
 type Variant = z.infer<typeof variantShape>;
@@ -396,6 +412,131 @@ const exportCaps = z.object({
 /** The most builds a rank counts (`rank.of`): the listing may hold no more. */
 const rankCount = buildSchema.shape.rank.unwrap().shape.weight.shape.of;
 
+const GRAMS_PER_POUND = 453.59237;
+const MM_PER_INCH = 25.4;
+/**
+ * How far a maker's imperial figure may sit from its metric one before the pair is taken for a typing slip. Only for
+ * two figures the maker printed: a figure we converted must be the conversion, rounded as the rounding table says.
+ */
+const IMPERIAL_TOLERANCE = 0.03;
+/** A maker's ounces as printed: "27.4 oz", or pounds and ounces, "3 lb 3.5 oz". */
+const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
+
+const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
+const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
+const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE;
+/**
+ * Whether `value` is `exact` rounded to `places` decimals (docs/units.md, rounding table): within half a step of it, so
+ * a tie may round either way, as `tools/migrate/apply_decisions.py` rounds half up on the decimal text.
+ */
+const convertedTo = (value: number, exact: number, places: number): boolean =>
+  Math.abs(value - exact) <= 0.5 * 10 ** -places + 1e-9;
+
+/**
+ * The build's weight in pounds (docs/units.md, rules 1 and 2). The maker's own figure from `units.weight.imperial`
+ * when the data has one, else ours from the grams, to two decimals, marked converted. Stops the build when the block
+ * disagrees with `weight_g`, when the pounds are more than two decimals, when the maker's ounces are not its pounds or
+ * are given for converted pounds, or when both systems, or the metric one with no imperial figure on file, are marked
+ * converted. Two figures the maker printed may sit up to 3% apart; a converted one must be the other converted and
+ * rounded (pounds to two decimals, grams to the whole gram). Messages name the field only, never a value (35 r10).
+ */
+function imperialWeightOf(variant: Variant, grams: number, where: string): PublicBuild["imperialWeight"] {
+  const units = variant.units?.weight;
+  const field = `${where}: units.weight`;
+  if (units?.metric.g !== undefined && units.metric.g !== grams) throw new InputError(`${field} is not weight_g`);
+  const imperial = units?.imperial;
+  if (!imperial) {
+    if (units?.metric.from === "converted") throw new InputError(`${field} is converted from pounds not on file`);
+    return { pounds: round(grams / GRAMS_PER_POUND, 2), asPrinted: null, converted: true };
+  }
+  if (imperial.from === "converted" && units.metric.from === "converted") {
+    throw new InputError(`${field} marks both systems converted`);
+  }
+  if (!decimals(imperial.lb, 2)) throw new InputError(`${field}.imperial.lb has more than two decimals`);
+  let asPrinted: string | null = null;
+  // The maker's own figure in pounds: its ounces when it prints them, so grams are never worked out from pounds that
+  // were already rounded off the ounces (27.4 oz is 776.78 g, 777 g; its 1.71 lb would give 776 g).
+  let makerPounds = imperial.lb;
+  // `shown` is the maker's own wording: pounds converted from the grams have none.
+  if (imperial.shown !== undefined && imperial.from === "converted") {
+    throw new InputError(`${field}.imperial.shown is on a converted weight`);
+  }
+  if (imperial.shown !== undefined) {
+    const match = OUNCES_AS_PRINTED.exec(imperial.shown);
+    if (!match) throw new InputError(`${field}.imperial.shown is malformed`);
+    const ounces = Number(match[1] ?? 0) * 16 + Number(match[2]);
+    if (!convertedTo(imperial.lb, ounces / 16, 2)) throw new InputError(`${field}.imperial.shown is not its pounds`);
+    asPrinted = imperial.shown;
+    makerPounds = ounces / 16;
+  }
+  if (imperial.from === "converted") {
+    if (!convertedTo(imperial.lb, grams / GRAMS_PER_POUND, 2)) {
+      throw new InputError(`${field}.imperial.lb is not weight_g converted to two decimals`);
+    }
+  } else if (units.metric.from === "converted") {
+    // From the maker's figure on file, as tools/validate.py and the rounding table ("grams converted from pounds")
+    // have it: its ounces when printed, else its pounds.
+    if (!convertedTo(grams, makerPounds * GRAMS_PER_POUND, 0)) {
+      const from = asPrinted === null ? "pounds" : "ounces";
+      throw new InputError(`${field}.metric.g is not the maker's ${from} converted to the whole gram`);
+    }
+  } else if (!near(makerPounds * GRAMS_PER_POUND, grams)) {
+    // The two figures the maker printed: its ounces when printed, never the pounds rounded off them (docs/units.md).
+    throw new InputError(`${field}.imperial.${asPrinted === null ? "lb" : "shown"} is far from weight_g`);
+  }
+  return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
+}
+
+/**
+ * The build's size in inches, height by width by depth, as `imperialWeightOf` does for the weight: the maker's own
+ * inches when on file (as printed: 19.25, 17.875), else ours from the millimetres to one decimal; inches
+ * on file marked converted are ours too, so they may carry one decimal only and must be the centimetres converted,
+ * as centimetres marked converted must be the maker's inches converted, both to one decimal. A size in `units.dims` on
+ * a build with no `dims_cm` stops the build.
+ */
+function dimensionsInchesOf(
+  variant: Variant,
+  mm: { height: number; width: number; depth: number } | null,
+  where: string,
+): PublicBuild["dimensionsInches"] {
+  const units = variant.units?.dims;
+  const field = `${where}: units.dims`;
+  if (!mm) {
+    if (units) throw new InputError(`${field} is on a build with no dims_cm`);
+    return null;
+  }
+  const cm = [mm.height / 10, mm.width / 10, mm.depth / 10];
+  if (units?.metric.cm?.some((value, i) => Math.abs(value - (cm[i] as number)) > 1e-9)) {
+    throw new InputError(`${field} is not dims_cm`);
+  }
+  const imperial = units?.imperial;
+  if (!imperial) {
+    if (units?.metric.from === "converted") throw new InputError(`${field} is converted from inches not on file`);
+    const [height, width, depth] = [mm.height, mm.width, mm.depth].map((v) => round(v / MM_PER_INCH, 1));
+    return { height: height as number, width: width as number, depth: depth as number, converted: true };
+  }
+  if (imperial.from === "converted" && units.metric.from === "converted") {
+    throw new InputError(`${field} marks both systems converted`);
+  }
+  // The rounding table limits our inches, converted from the centimetres, to one decimal; the maker's stay as printed.
+  if (imperial.from === "converted" && imperial.in.some((v) => !decimals(v, 1))) {
+    throw new InputError(`${field}.imperial.in has more than one decimal`);
+  }
+  if (imperial.from === "converted") {
+    if (imperial.in.some((v, i) => !convertedTo(v, ((cm[i] as number) * 10) / MM_PER_INCH, 1))) {
+      throw new InputError(`${field}.imperial.in is not dims_cm converted to one decimal`);
+    }
+  } else if (units.metric.from === "converted") {
+    if (imperial.in.some((v, i) => !convertedTo(cm[i] as number, (v * MM_PER_INCH) / 10, 1))) {
+      throw new InputError(`${field}.metric.cm is not the maker's inches converted to one decimal`);
+    }
+  } else if (imperial.in.some((v, i) => !near(v * MM_PER_INCH, (cm[i] as number) * 10))) {
+    throw new InputError(`${field}.imperial.in is far from dims_cm`);
+  }
+  const [height, width, depth] = imperial.in;
+  return { height, width, depth, converted: imperial.from === "converted" };
+}
+
 /** A whole number of millimetres from centimetres, or an error naming the field when it is not one. */
 function millimetres(cm: number, where: string): number {
   const mm = cm * 10;
@@ -540,17 +681,18 @@ function buildOf(
   const made = sourced("made_in", Boolean(variant.made_in));
   const opens = sourced("opening", Boolean(variant.opening));
   const laptop = sourced("laptop", variant.laptop?.max_in !== undefined);
+  const dimensionsMm = dims
+    ? {
+        height: millimetres(dims.h, `${where}: dims_cm.h`),
+        width: millimetres(dims.w, `${where}: dims_cm.w`),
+        depth: millimetres(dims.d, `${where}: dims_cm.d`),
+      }
+    : null;
   const build: PublicBuild = {
     ...bag,
     productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
     listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
-    dimensionsMm: dims
-      ? {
-          height: millimetres(dims.h, `${where}: dims_cm.h`),
-          width: millimetres(dims.w, `${where}: dims_cm.w`),
-          depth: millimetres(dims.d, `${where}: dims_cm.d`),
-        }
-      : null,
+    dimensionsMm,
     fabricAsNamed: ctx.text(
       variant.fabric?.shell_as_written,
       file.path,
@@ -575,6 +717,8 @@ function buildOf(
       weight: variant.units?.weight?.metric.from === "converted",
       dimensions: variant.units?.dims?.metric.from === "converted",
     },
+    imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
+    dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
     gramsPerLitre: gramsPerLitre(bag.weightGrams, bag.capacityLitres),
     rank,
     otherBuilds: file.data.variants
@@ -585,6 +729,7 @@ function buildOf(
         weightGrams: other.weight_g as number,
         differenceGrams: bag.weightGrams - (other.weight_g as number),
         converted: other.units?.weight?.metric.from === "converted",
+        imperialWeight: imperialWeightOf(other, other.weight_g as number, `${file.path}: build ${other.id}`),
         comparisonOnly: other.record === "comparison",
       })),
   };

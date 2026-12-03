@@ -123,7 +123,14 @@ def main():
                     errors.append(f'{label}: {v["id"]}: {wi["lb"]} lb and {wm["g"]} g disagree by more than 2%')
                 if wi['from'] == 'converted' and abs(wi['lb'] - wm['g'] / 453.59237) > 0.0051:
                     errors.append(f'{label}: {v["id"]}: converted pounds are not the gram figure to 2 decimals')
-                if wm['from'] == 'converted' and abs(wm['g'] - wi['lb'] * 453.59237) > 0.51:
+                # Grams converted from the maker's own figure: its ounces when it prints them (27.4 oz is 777 g),
+                # never pounds already rounded off them (1.71 lb would give 776 g); the export checks the same.
+                oz = re.fullmatch(r'(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz', str(wi.get('shown', '')))
+                if wm['from'] == 'converted' and oz:
+                    grams = (int(oz.group(1) or 0) * 16 + float(oz.group(2))) * 28.349523125
+                    if abs(wm['g'] - grams) > 0.51:
+                        errors.append(f'{label}: {v["id"]}: converted grams are not the maker\'s ounces to the whole gram')
+                elif wm['from'] == 'converted' and abs(wm['g'] - wi['lb'] * 453.59237) > 0.51:
                     errors.append(f'{label}: {v["id"]}: converted grams are not the pound figure to the whole gram')
                 dm = un.get('dims')
                 if not dm and v.get('record') != 'comparison':

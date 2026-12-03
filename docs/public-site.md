@@ -64,9 +64,10 @@ theme button). Every page but the 404 page also has an absolute canonical link a
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
 (`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
-(`ListingPage` takes the section, the listed `PublicModel`s and the references); bag pages still read a model as the
-narrower `CatalogueModel` (slug, name, maker, the optional `collab` (the second maker it was made with) and its builds
-as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`) until the bag-page slice.
+(`ListingPage` takes the section, the listed `PublicModel`s and the references); a bag page takes its `PublicModel`
+too (`BagPage`), for each build's `imperialWeight` (the maker's own pounds in its builds table and weight range), and
+reads the rest through the narrower `CatalogueModel` (slug, name, maker, the optional `collab` — the second maker it
+was made with — and its builds as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`).
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -85,7 +86,10 @@ as `Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`) u
    opening, laptop size in inches, country of manufacture with the page that states it and the date it was checked, the page and date each of
    the weight, the price, the dimensions, the opening and the laptop size was checked (`weightSource`,
    `priceSource`, `dimensionsSource`, `openingSource`, `laptopSource`), and
-   whether the weight or dimensions were converted from the maker's imperial figures (`units`). Each source is the
+   whether the weight or dimensions were converted from the maker's imperial figures (`units`), and the weight in
+   pounds and the size in inches (`imperialWeight`, `dimensionsInches`, also `imperialWeight` for each other build):
+   the maker's own figures as printed where it prints them, else ours from the metric ones, marked converted
+   ([`docs/units.md`](units.md), rules 1 and 2). Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
    entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
    check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
@@ -180,10 +184,11 @@ fabric family notes) is in `src/pages.tsx`.
   source and place among the model's builds in a Maker column, then a Class column (the chart's build class).
   Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
-  thousands, and a no-break space inside "cu in" ("1 343 cu in"); a laptop size takes a double prime ("16″"). A range whose
+  thousands; a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
-  41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"). The rank lines in "At a glance" are text from
-  the export and are shown as published.
+  41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"); ends that read the same are one figure ("1.76
+  lb", never "1.76–1.76 lb"), and where the makers' own pounds run the other way from the grams, both ends are
+  converted from the grams. The rank lines in "At a glance" are text from the export and are shown as published.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
@@ -261,11 +266,14 @@ fabric family notes) is in `src/pages.tsx`.
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side") and described by the line above it, which says how
   to scroll it on a narrow screen.
-- Measurements carry the scripts slice's markup contract: `data-unit` (`g`, `l`, and `gpl` for grams per litre)
-  and `data-v` (and `mm` for dimensions); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`
+- Measurements carry the scripts slice's markup contract: `data-unit` (`g`, and `gpl` for grams per litre) and
+  `data-v` (and `mm` for dimensions), with the imperial text, worked out at build time, in `data-i`; a volume is a
+  plain `.litres` span with no `data-unit`, since volume reads in litres in both unit systems
+  ([`docs/units.md`](units.md), rule 5); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`
   (and `data-collab`, the second maker, when the model has one), `data-fabric`, `data-price`, `data-gpl`, `data-class`
   (and `data-model`) inside `data-list="builds"`; table rows carry `data-maker` (and `data-collab`) and `data-class`
-  too; the comparison table has `data-sortable`, `data-sort-key` and `data-sort-value`. The stylesheet follows the system theme and honours `:root[data-theme="light"|"dark"]`.
+  too; the comparison table has `data-sortable`, `data-sort-key` and `data-sort-value`. The stylesheet follows the
+  system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
   segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
@@ -469,26 +477,32 @@ The interactive enhancements follow the static-first architecture (no framework 
 contract shared with the v29 page templates:
 
 - **Inline boot snippet (`apps/web/src/scripts/boot.ts`)**: under 1 KB raw and compressed, runs in `<head>` before
-  first paint with `localStorage` wrapped in `try/catch`. Applies `:root[data-theme="light"|"dark"]` when saved
-  (omitting the attribute so `prefers-color-scheme` wins otherwise) and, when imperial units are saved, sets
-  `:root[data-units="imperial"]` and converts `<span data-unit="g|l|mm|gpl" data-v="…">` measurements in every
-  animation frame while the page parses and once more on `DOMContentLoaded` (a deferred module can hold
-  `DOMContentLoaded` past the first paint, which showed as a layout shift). Grams per litre become litres per pound,
-  as in v29. Text that is not a measurement span (unit labels, the chart's ticks and rate-line labels) is in the
-  markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units` (the chart keeps both
-  drawn and fades between them): unit labels, the title block's units line, the chart's axis label, weight ticks and
-  rate-line labels. A range (weight, volume or grams per litre) is likewise text in the markup twice, not a measurement
-  span, low to high in each system (litres per pound is its inverse, so the imperial copy lists the ends the other way
-  round). The build writes the controls
-  module's hashed path into the snippet (`bootScript`): at the window's load event, or 3 s after the page is parsed if
-  that is held back (a stalled image or font), the snippet waits for the next frame and then, after that frame has
-  painted, loads it with `import()`, once, so the module is not requested before the first paint (on Slow 4G, after
-  the largest paint; on a hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2
-  requests before LCP, the page and the font; a bag page 3 counted, the page, the font and its LCP sketch). It uses
-  `import()`, not an appended `<script type="module">` as ADR-0051 describes, because a script element's `src` is a
-  Trusted Types sink the policy refuses (see the policy under "Stylesheets" below); the timing is the same
-  ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the
-  controls path in it the full snippet is 926 bytes (787 bytes without).
+  first paint with `localStorage` and `Intl` wrapped in `try/catch`. Applies `:root[data-theme="light"|"dark"]` when
+  saved (omitting the attribute so `prefers-color-scheme` wins otherwise) and, when the units are imperial (saved, or
+  with no saved choice a United States time zone, [`docs/units.md`](units.md) rule 7), sets
+  `:root[data-units="imperial"]` and swaps each `<span data-unit="g|mm|gpl" data-i="…">` measurement to its imperial
+  text (never volume) in every animation frame while the page parses and once more when the ready state changes, as
+  parsing ends, just before `DOMContentLoaded` (a deferred module can hold `DOMContentLoaded` past the first paint,
+  which showed as a layout shift). Grams per litre become litres per pound, as in v29. Text that is not a measurement
+  span is in the markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units` (the
+  chart keeps both drawn and fades between them): unit labels, conversion notes, the title block's units line, the
+  chart's axis label, weight ticks and rate-line labels (each unit's own round lines, as the chart section above
+  describes). A weight or grams-per-litre range is likewise text in the markup twice, not a measurement span, low to
+  high in each system (litres per pound is its inverse, so the imperial copy lists the ends the other way round); a
+  volume range is in the markup once, in litres (rule 5). The build writes the controls module's hashed path into the
+  snippet (`bootScript`): at the window's load event, or 3 s after the page is parsed if that is held back (a stalled
+  image or font), the snippet waits for the next frame and then, after that frame has painted, loads it with
+  `import()`, once, so the module is not requested before the first paint (on Slow 4G, after the largest paint; on a
+  hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2 requests before LCP, the page
+  and the font; a bag page 3 counted, the page, the font and its LCP sketch). It uses `import()`, not an appended
+  `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
+  refuses (see the policy under "Stylesheets" below); the timing is the same
+  ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the controls
+  path in it the full snippet is 939 bytes (823 bytes without; `Buffer.byteLength`, 3 Dec 2026); its last units pass
+  shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
+  (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
+  meantime. The build stops if either snippet it ships, with its controls path, is not under 1000 bytes
+  (`bootSnippetsOverBudget` in `build/static-site.ts`).
 - **Theme-only boot snippet (`themeBootScript` / `THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme and
   controls-loader parts alone (314 B with the controls path, 151 B without), built from the same source parts so the
   two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no
@@ -501,12 +515,13 @@ contract shared with the v29 page templates:
   theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
   label in `[data-theme-label]` and says the new choice in the `role="status"` line `[data-theme-status]`; a page
   may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
-  with `aria-pressed` state and `pageshow` bfcache sync, holds `:root.theme-switching` for two animation frames on
-  every theme change (the button, a restored page or, under Auto, the system) so the stylesheet runs no colour
-  transition while the colours swap (hover and press keep their fade), says a card's chosen build in the hidden
-  `role="status"` line `[data-bsw-status]` under its build switch, takes each scroll box
-  (`.table-scroll`, `.table-wrap`, `.chart-wrap`) out of the tab order while its content fits and back in once it
-  scrolls (a `ResizeObserver`), and loads the listing island only on
+  with `aria-pressed` state and `pageshow` bfcache sync (with no saved choice, the default for the browser's time
+  zone; either choice is saved), holds `:root.theme-switching` for two animation frames on every theme change (the
+  button, a restored page or, under Auto, the system) so the stylesheet runs no colour transition while the colours
+  swap (hover and press keep their fade), says a card's chosen build in the hidden `role="status"` line
+  `[data-bsw-status]` under its build switch, takes each scroll box (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
+  out of the tab order while its content fits and back in once it scrolls (a `ResizeObserver`), and loads the listing
+  island only on
   pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
@@ -529,7 +544,8 @@ contract shared with the v29 page templates:
   the static HTML and are revealed by `controls.ts`, focusing or clicking a header button — or `.table-scroll` while it
   scrolls — starts the listing island load. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
-  imperial, so the order matches the arrow, and an active sort on it is re-applied when the units switch. If the
+  imperial, so the order matches the arrow; when the units switch with it active, the rows stay (units rule 3) and
+  its arrow and announcement turn round. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
   `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
 

@@ -12,6 +12,7 @@ This is the only instruction file for every agent (Claude Code, Codex, Antigravi
 - `docs/brief/unified-brief.md`: the plan for both apps, the shared data model, the publish step and Release 1.
   Where it differs from `docs/brief/architecture.md`, it wins.
 - `docs/brief/architecture.md`: the public site plan (rendering, pipeline, quality gates).
+- `docs/units.md`: the metric and imperial rules for the public site (volume stays in litres in both; ADR-0052).
 - `docs/brief/decisions.md` and `docs/adr/` (one record per entry, by the same id, e.g. N2 is ADR-0017): decisions already made. Do not reopen them; a change needs a new
   ADR the owner accepts.
 

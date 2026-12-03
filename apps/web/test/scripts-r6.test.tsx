@@ -125,7 +125,7 @@ describe("sorting by weight per volume in imperial", () => {
     dispose = undefined;
   });
 
-  it("sorts litres per pound in the shown direction, and re-sorts the active column when the units switch", async () => {
+  it("sorts litres per pound in the shown direction, and keeps the rows in place when the units switch", async () => {
     const doc = document.implementation.createHTMLDocument("listing");
     dispose = render(
       () => (
@@ -160,10 +160,22 @@ describe("sorting by weight per volume in imperial", () => {
     head?.querySelector("button")?.click();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
 
+    // Units rule 3: the switch never changes an order. The rows stay; grams per litre runs the other way to litres
+    // per pound, so the arrow and the announcement turn round.
     applyUnits(doc, "metric");
     await flush();
+    expect(rates()).toEqual([46.3, 41.1, 27.1]);
+    expect(head?.getAttribute("aria-sort")).toBe("descending");
+    expect(status?.textContent).toBe("Grams per litre, highest first.");
+
+    // Setting the same units again changes nothing.
+    applyUnits(doc, "metric");
+    await flush();
+    expect(head?.getAttribute("aria-sort")).toBe("descending");
+    applyUnits(doc, "imperial");
+    await flush();
+    expect(rates()).toEqual([46.3, 41.1, 27.1]);
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
-    expect(rates()).toEqual([27.1, 41.1, 46.3]);
-    expect(status?.textContent).toBe("Grams per litre, lowest first.");
+    expect(status?.textContent).toBe("Litres per pound, lowest first.");
   });
 });

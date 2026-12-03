@@ -12,13 +12,13 @@ import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
-import { staticSite } from "../build/static-site.ts";
+import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { formatDate } from "../src/listing-view.ts";
-import { bootScript, themeBootScript } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -78,6 +78,27 @@ function emittedDrawingRules(emitted: readonly string[]): string {
   }));
   return baseAlignCss(loadDrawings(repo, approved).sets);
 }
+
+// settle-r1 F10: the build checks the boot snippets it ships, with the controls path written in, against the budget.
+describe("bootSnippetsOverBudget", () => {
+  it("passes both snippets as the build makes them, and anything strictly under the budget", () => {
+    const controls = "/assets/controls-AbCdEfGh.js";
+    expect(bootSnippetsOverBudget({ boot: bootScript(controls), "theme-only boot": themeBootScript(controls) })).toBe(
+      undefined,
+    );
+    expect(bootSnippetsOverBudget({ boot: "x".repeat(BOOT_SCRIPT_MAX_BYTES - 1), other: undefined })).toBe(undefined);
+  });
+
+  it("stops the build at the budget itself, counting bytes, not characters", () => {
+    expect(bootSnippetsOverBudget({ boot: "x".repeat(BOOT_SCRIPT_MAX_BYTES) })).toBe(
+      "cj-static-site: the boot snippet is 1000 B, not under the 1000 B budget (ADR-0015)",
+    );
+    // 500 two-byte characters: 1000 bytes.
+    expect(bootSnippetsOverBudget({ boot: "ok", "theme-only boot": "\u00e9".repeat(500) })).toMatch(
+      /the theme-only boot snippet is 1000 B/,
+    );
+  });
+});
 
 describe("staticSite", () => {
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
