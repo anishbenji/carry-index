@@ -1,6 +1,22 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import type { CallExpression, Node } from "typescript/unstable/ast";
+import {
+  isCallExpression,
+  isElementAccessExpression,
+  isIdentifier,
+  isNewExpression,
+  isNoSubstitutionTemplateLiteral,
+  isParameterDeclaration,
+  isParenthesizedExpression,
+  isPropertyAccessExpression,
+  isRegularExpressionLiteral,
+  isStringLiteral,
+  isTypeReferenceNode,
+  isVariableDeclaration,
+} from "typescript/unstable/ast/is";
+import { walk, withParsedFiles } from "../src/parse.ts";
 
 /** Creates a throwaway directory tree from a map of relative path to file content. */
 export function makeTree(files: Record<string, string | Uint8Array>): { root: string; cleanup: () => void } {
@@ -50,46 +66,81 @@ export function unboundedQuantifiers(source: string): string[] {
   return found;
 }
 
-/**
- * Every regular-expression literal in a TypeScript module's source, flags included, in source order. Comments, string
- * and template literals are skipped; a `/` opens a literal where an expression starts (after `(`, `,`, `=`, `:`, `[`,
- * `!`, `&`, `|`, `?`, `{`, `}`, `;`, `return`, or at the start of the source) and is division otherwise.
- */
-export function regexLiterals(source: string): string[] {
-  const found: string[] = [];
-  let before = "";
-  for (let i = 0; i < source.length; i++) {
-    const c = source.charAt(i);
-    const next = source.charAt(i + 1);
-    if (c === "/" && next === "/") {
-      i = source.indexOf("\n", i);
-      if (i === -1) break;
-    } else if (c === "/" && next === "*") {
-      i = source.indexOf("*/", i + 2) + 1;
-      if (i === 0) break;
-    } else if (c === '"' || c === "'" || c === "`") {
-      let j = i + 1;
-      while (j < source.length && source.charAt(j) !== c) j += source.charAt(j) === "\\" ? 2 : 1;
-      i = j;
-      before = c;
-    } else if (c === "/" && (before === "" || "(,=:[!&|?{};".includes(before) || /\breturn$/.test(before))) {
-      let j = i + 1;
-      let inClass = false;
-      while (j < source.length && (inClass || source.charAt(j) !== "/")) {
-        if (source.charAt(j) === "\\") j += 1;
-        else if (source.charAt(j) === "[") inClass = true;
-        else if (source.charAt(j) === "]") inClass = false;
-        j += 1;
-      }
-      while (/[a-z]/.test(source.charAt(j + 1))) j += 1;
-      found.push(source.slice(i, j + 1));
-      i = j;
-      before = "/";
-    } else if (/\w/.test(c)) {
-      before = /\w$/.test(before) ? `${before}${c}` : c;
-    } else if (!/\s/.test(c)) {
-      before = c;
-    }
+/** What `findRegexes` reports about a module: its regular-expression literals, and each pattern it builds at run time. */
+export interface RegexUses {
+  /** Every regular-expression literal, flags included, in source order. */
+  literals: string[];
+  /**
+   * The source text of each `RegExp(…)` or `new RegExp(…)`, and of each `.search`, `.match` or `.matchAll` call whose
+   * pattern is not a regular expression this module spells out: a string there is compiled as a pattern.
+   */
+  built: string[];
+}
+
+/** The methods that compile a string argument into a regular expression. */
+const COMPILING_METHODS = new Set(["search", "match", "matchAll"]);
+
+const unwrap = (node: Node): Node => (isParenthesizedExpression(node) ? unwrap(node.expression) : node);
+
+/** The name a callee is reached by: `RegExp`, `globalThis.RegExp`, `text.search`, `text["search"]`. */
+function calleeName(node: Node): string | undefined {
+  if (isIdentifier(node)) return node.text;
+  if (isPropertyAccessExpression(node)) return node.name.text;
+  if (isElementAccessExpression(node)) {
+    const key = unwrap(node.argumentExpression);
+    if (isStringLiteral(key) || isNoSubstitutionTemplateLiteral(key)) return key.text;
   }
-  return found;
+  return undefined;
+}
+
+/**
+ * Finds the regular expressions in a TypeScript module's source with TypeScript's own parser, so a literal is found
+ * wherever it stands (after `=>`, `+` or `case`, inside a template placeholder) and none is read out of a comment, a
+ * string, a template or a division. A pattern a call compiles at run time is listed in `built` unless its argument is a
+ * regular-expression literal, or a name the module gives to one (a `const` initialised with a literal, a parameter typed
+ * `RegExp`); names are matched across the module, not by scope. Both lists are in source order.
+ */
+export function findRegexes(text: string): RegexUses {
+  const file = "__cj_checks_regexes__.ts";
+  const [uses] = withParsedFiles(
+    "/__cj_checks__",
+    [file],
+    (_file, source) => {
+      const spelled = new Set<string>();
+      const literals: string[] = [];
+      const calls: CallExpression[] = [];
+      const built: Node[] = [];
+      const textOf = (node: Node) => text.slice(node.getStart(source), node.end);
+      walk(source, (node) => {
+        if (isRegularExpressionLiteral(node)) {
+          literals.push(textOf(node));
+        } else if (isVariableDeclaration(node) && isIdentifier(node.name) && node.initializer) {
+          if (isRegularExpressionLiteral(unwrap(node.initializer))) spelled.add(node.name.text);
+        } else if (isParameterDeclaration(node) && isIdentifier(node.name) && node.type) {
+          const type = node.type;
+          if (isTypeReferenceNode(type) && isIdentifier(type.typeName) && type.typeName.text === "RegExp") {
+            spelled.add(node.name.text);
+          }
+        } else if (isCallExpression(node) || isNewExpression(node)) {
+          const callee = unwrap(node.expression);
+          const name = calleeName(callee);
+          // A bare `search(…)` is a function of the module's own, not the string method.
+          if (name === "RegExp") built.push(node);
+          else if (isCallExpression(node) && !isIdentifier(callee) && COMPILING_METHODS.has(name ?? ""))
+            calls.push(node);
+        }
+      });
+      for (const node of calls) {
+        const argument = node.arguments[0];
+        const pattern = argument === undefined ? undefined : unwrap(argument);
+        const isSpelled =
+          pattern !== undefined &&
+          (isRegularExpressionLiteral(pattern) || (isIdentifier(pattern) && spelled.has(pattern.text)));
+        if (!isSpelled) built.push(node);
+      }
+      return { literals, built: built.sort((a, b) => a.pos - b.pos).map(textOf) };
+    },
+    { [file]: text },
+  );
+  return uses ?? { literals: [], built: [] };
 }
