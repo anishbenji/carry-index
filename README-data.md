@@ -15,15 +15,12 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 | `data/sections/uhmwpe-backpacks.yaml` | The listing page: rule, exclusions, revision |
 | `schema/carry-journal.schema.json` | JSON Schema for all of the above |
 | `tools/validate.py` | Schema check, reference check, per-field provenance, lint rules, report |
-| `tools/summary_lines.py` | Computed summary line per build, standouts at both ends, and weight against other builds of the same bag |
-| `tools/applied_doc.py` | Writes `reports/cards.md` and `reports/other-build-review.md` |
 | `tools/airline_fit.py` | Airline fit per build from `data/airlines/airlines.json`, with the page widget's rules; writes `reports/airline-fit.md` |
 | `data/my-notes.yaml` | Anish's own notes, apart from sourced lines |
 | `data/my-bags.yaml` | The bags he owns; the page marks those cards |
-| `tools/review_list.py`, `tools/extra_reports.py` | Write `reports/claims-to-review.md`, `fabric-reasons.md` and `photos.md` |
 | `tools/migrate/` | The old `BAGS` array as transcribed and the one-off scripts that built the data from it, ending with `apply_decisions.py` |
 | `research/` | Raw results of the 13 Nov 2026 source search and the drafted rewrites; `research/reviews-2026-11-17/` holds the 17 Nov 2026 wider search (research files, checker files, merged results, the plan per bag and `applied.json`) |
-| `tools/reviews_2026_11_17/` | The scripts that applied the 17 Nov 2026 search: `decisions_*.py` (the choices), `make_plans.py`, `apply_plans.py` (rewrites the data from `_backup-2026-11-17-data/` plus the plans), `make_report.py`, `check_v28.py`; `run_all.sh` runs the lot |
+| `_backup-archive-2026-11.tar.xz` (local, never committed) | The retired one-off scripts of the 17 Nov 2026 pass, inside `_backup-2026-11-17-review-scripts/`: `tools/reviews_2026_11_17/` and `tools/factcheck_2026_11_17/`, which applied the search and the fact-check fixes, and `summary_lines.py`, `applied_doc.py`, `review_list.py` and `extra_reports.py`, which wrote the review reports of the retired mock page (the site now ranks builds in `packages/pipeline/src/public.ts`). Also the data from before that pass (`_backup-2026-11-17-data/`). Do not re-run them: they rebuild or edit `data/` from the 17 Nov backup and would undo every later change |
 | `reports/` | Generated reports, plus `findings-2026-11-13.md` and `sources-search-2026-11-13.md` |
 
 ## Run
@@ -31,10 +28,6 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 ```
 pip install pyyaml jsonschema
 python3 tools/validate.py --today 2026-11-13
-python3 tools/summary_lines.py > reports/summary-lines.md
-python3 tools/applied_doc.py
-python3 tools/review_list.py > reports/claims-to-review.md
-python3 tools/extra_reports.py
 python3 tools/airline_fit.py > reports/airline-fit.md
 ```
 
@@ -70,6 +63,6 @@ Anish read every line on 13 Nov 2026, one question at a time. All lines and make
 
 ## State on 17 Nov 2026
 
-A wider source search added reviews, videos and owner posts for all 12 bags; a separate checker re-opened every source and confirmed each quote, and a second check compared every new or widened line with its quotes (`research/reviews-2026-11-17/`, applied by `tools/reviews_2026_11_17/`). 80 lines on the cards now (49 pros, 29 cons, 2 notes; 42 of them name another build): the 39 lines Anish kept on 13 Nov 2026, 13 of them with wider support, plus 41 new lines with `status: draft` that he has not read. Two more new lines are `held` (EDX, waiting on a check of his own bag). A kept line gained sources only where their quotes back the whole line as worded; nine kept lines the new sources back in part were left untouched. 174 sources. 0 errors, 0 warnings. What changed, line by line, is in `reports/review-sources-2026-11-17.md`; the data before this pass is in `_backup-2026-11-17-data/`.
+A wider source search added reviews, videos and owner posts for all 12 bags; a separate checker re-opened every source and confirmed each quote, and a second check compared every new or widened line with its quotes (`research/reviews-2026-11-17/`, applied by one-off scripts now kept in `_backup-archive-2026-11.tar.xz`). 80 lines on the cards now (49 pros, 29 cons, 2 notes; 42 of them name another build): the 39 lines Anish kept on 13 Nov 2026, 13 of them with wider support, plus 41 new lines with `status: draft` that he has not read. Two more new lines are `held` (EDX, waiting on a check of his own bag). A kept line gained sources only where their quotes back the whole line as worded; nine kept lines the new sources back in part were left untouched. 174 sources. 0 errors, 0 warnings. What changed, line by line, is in `reports/review-sources-2026-11-17.md`; the data before this pass is in `_backup-2026-11-17-data/` inside `_backup-archive-2026-11.tar.xz`.
 
 The page built from this data is `design/carry-journal-v28.html` (Rev AM, 17 Nov 2026), made by `design/build/build_v28.py` (build_v27.py aimed at v28, plus the Rev AM changes: draft lines from the 17 Nov pass shown, the note under the intro, source links that wrap between links); that runs `build_v27.py`, `build_v25.py`, `build_v23.py`, `build_v22.py` (the unit switch) and `build_v21.py` underneath it.

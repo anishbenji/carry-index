@@ -49,6 +49,21 @@ The repository is public. Private records never enter it.
   `research/`, `reports/`, `handoffs/`, `_backup-*/`, `drawings/raw source images/` and
   `drawings/gemini-inputs/` are reference only and are never committed (no `git add -f`). A new top-level
   path needs an allow-list entry in its own reviewed PR.
+- Backups go into an archive, not a loose folder. A pass may take a backup as a top-level
+  `_backup-YYYY-MM-DD-<what>/` folder while it needs it; when the pass is done, add that folder to the month's
+  archive `_backup-archive-YYYY-MM.tar.xz` (top level; make it if it is missing), check the archive lists the
+  folder's files, then delete the folder. Never leave a `_backup-*/` folder behind. Scripts that rebuild from a
+  backup extract the folder they need from the archive first. To add one (uses only macOS's built-in `tar`):
+
+  ```sh
+  b=_backup-2026-12-03-data            # the folder to archive
+  a=_backup-archive-${b:8:7}.tar.xz    # its month's archive
+  t=$(mktemp -d)
+  [ -f "$a" ] && tar -xJf "$a" -C "$t"
+  cp -R "$b" "$t/"
+  (cd "$t" && tar --exclude .DS_Store -cJf - _backup-*) > "$a.new"
+  tar -tJf "$a.new" | grep -q "^$b/" && mv "$a.new" "$a" && rm -rf "$b" "$t"
+  ```
 
 ## Stack rules
 
