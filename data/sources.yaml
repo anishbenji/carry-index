@@ -1,5 +1,6 @@
 # One entry per page. last_ok is the last date the page opened; null means it has not been opened.
-# archived is for a link checker to fill. opened_by says who opened it and how.
+# archived is a Wayback Machine snapshot of the page (https://web.archive.org/web/<14-digit timestamp>/<url>), shown
+# as a second link, "archived copy", beside the page's own; null when there is none. opened_by says who opened it and how.
 evergoods-civic-travel-bag-ultra:
   url: https://evergoods.us/products/civic-travel-bag-ultra
   kind: maker-page
@@ -94,7 +95,7 @@ matador-x-carryology-edx-ultra-backpack:
   url: https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
   kind: maker-page
   publisher: Matador
-  archived: null
+  archived: https://web.archive.org/web/20251005131052/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
   last_ok: '2026-11-17'
 tortuga-superlite-backpack:
   url: https://www.tortugabackpacks.com/products/superlite-backpack

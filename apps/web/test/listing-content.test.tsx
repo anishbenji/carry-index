@@ -262,12 +262,12 @@ describe("a multi-build card", () => {
         "30 L · 812 g · 27.1 g/L · $199",
         "Against its other builds",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
-        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds, compared in grams)",
+        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
       ]);
-      // Each unit system names what is derived: metric shows the other build's grams converted from the maker's
-      // pounds; imperial shows the maker's own pounds, so only the comparison, made in grams, is derived.
+      // Units rule 2 (ADR-0052): a conversion is marked in the unit system that shows it. Metric shows the other
+      // build's grams, converted from the maker's pounds; imperial shows the maker's own pounds, so it has no note.
       expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker's pounds"]);
-      expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([", compared in grams"]);
+      expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",
@@ -574,7 +574,7 @@ describe("the listing controls", () => {
 });
 
 describe("converted figures", () => {
-  it("name the source first and the conversion after it, on one line, so neither reads as a rate", () => {
+  it("mark a converted weight or size in the unit system that shows it, and keep its source in both (ADR-0052)", () => {
     const [first, ...rest] = CATALOGUE.models;
     if (!first) throw new Error("fixture has a model");
     const converted = {
@@ -600,36 +600,32 @@ describe("converted figures", () => {
         );
       const weight = spec("Weight")?.querySelector("dd");
       const size = spec("H × W × D")?.querySelector("dd");
-      expect(text(weight)).toBe("812 g per Example Maker, converted from the maker's pounds");
-      expect(text(size)).toBe("46 cm × 28 cm × 13 cm per Example Size Guide, converted from the maker's inches");
-      // The source and the conversion share one line (`.sub` is a block).
-      expect(weight?.querySelectorAll(".sub")).toHaveLength(1);
-      expect(size?.querySelectorAll(".sub")).toHaveLength(1);
-      // The conversion note is metric-only (imperial mode shows the maker's own figure); the source stays visible.
+      expect(text(weight)).toBe("812 g converted from the maker's pounds per Example Maker");
+      expect(text(size)).toBe("46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide");
+      // The metric figures are ours, so metric marks them converted; imperial shows the maker's own pounds and
+      // inches, so it marks nothing. The source is in neither unit system's copy: it shows in both.
       for (const [dd, unit] of [
         [weight, "pounds"],
         [size, "inches"],
       ] as const) {
-        expect(texts(dd?.querySelectorAll(".sub .u-m") ?? [])).toEqual([`, converted from the maker's ${unit}`]);
-        expect(dd?.querySelector(".sub a")?.closest(".u-m")).toBeNull();
-        expect(text(dd?.querySelector(".sub a"))).not.toBe("");
+        expect(texts(dd?.querySelectorAll(".sub.u-m") ?? [])).toEqual([`converted from the maker's ${unit}`]);
+        expect(dd?.querySelector(".u-i")).toBeNull();
+        const source = dd?.querySelector(".sub a");
+        expect(text(source)).not.toBe("");
+        expect(source?.closest(".u-m, .u-i")).toBeNull();
       }
-      expect(root.textContent).not.toMatch(/(inches|pounds) per /);
-      // At a glance, every comparison line against a converted build carries both notes: metric says the other
-      // build's grams were converted from the maker's pounds; imperial says the comparison was made in grams, on the
-      // equal-weight line ("compared in grams") and on a line that states a difference ("difference calculated in grams").
+      // At a glance, every comparison line against a converted build says so in metric, and reads "About" there; in
+      // imperial, which shows the maker's own pounds, no line carries a conversion note.
       const others = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance .gl-o") ?? [])];
-      const equal = others.filter((line) => text(line)?.startsWith("About the same weight as"));
-      const differ = others.filter((line) => /^About \d.* (lighter|heavier) than /.test(text(line) ?? ""));
-      expect(equal.length).toBeGreaterThan(0);
-      expect(differ.length).toBeGreaterThan(0);
-      expect(equal.length + differ.length).toBe(others.length);
+      expect(others.length).toBeGreaterThan(0);
       for (const line of others) {
-        expect(texts(line.querySelectorAll(".u-m"))).toEqual([", converted from the maker's pounds"]);
+        expect(text(line)).toMatch(/^About /);
+        expect(text(line)).toMatch(/, converted from the maker's pounds\)$/);
+        expect(texts(line.querySelectorAll(".u-m")).filter((t) => t?.startsWith(","))).toEqual([
+          ", converted from the maker's pounds",
+        ]);
+        expect(texts(line.querySelectorAll(".u-i")).filter((t) => t?.includes("converted"))).toEqual([]);
       }
-      for (const line of equal) expect(texts(line.querySelectorAll(".u-i"))).toEqual([", compared in grams"]);
-      for (const line of differ)
-        expect(texts(line.querySelectorAll(".u-i"))).toEqual([", difference calculated in grams"]);
     } finally {
       done();
     }

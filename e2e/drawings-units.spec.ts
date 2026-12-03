@@ -57,13 +57,16 @@ async function settled(page: Page): Promise<number> {
   );
 }
 
-/** Every unit label's unit, canonical value and current text. */
+/** Every unit label's unit, canonical value, imperial text (written at build time) and current text. */
 const labels = (page: Page) =>
-  page
-    .locator("[data-unit][data-v]")
-    .evaluateAll((els) =>
-      els.map((el) => ({ unit: el.getAttribute("data-unit"), v: el.getAttribute("data-v"), text: el.textContent })),
-    );
+  page.locator("[data-unit][data-v]").evaluateAll((els) =>
+    els.map((el) => ({
+      unit: el.getAttribute("data-unit"),
+      v: el.getAttribute("data-v"),
+      i: el.getAttribute("data-i"),
+      text: el.textContent,
+    })),
+  );
 
 test("a metric page load writes no unit label, and imperial still converts every label, each once", async ({
   page,
@@ -88,9 +91,73 @@ test("a metric page load writes no unit label, and imperial still converts every
   for (const [i, label] of imperial.entries()) {
     const unit = parseUnit(label.unit ?? undefined);
     const value = parseCanonicalValue(label.v ?? undefined);
-    if (!unit || value === null) throw new Error(`label ${i} has no unit or value`);
-    expect(label.text, `${label.unit}:${label.v}`).toBe(formatImperial(unit, value));
+    if (!unit || value === null || !label.i) throw new Error(`label ${i} has no unit, value or imperial text`);
+    expect(label.text, `${label.unit}:${label.v}`).toBe(label.i);
+    // The imperial text is well formed for its unit: grams per litre are always ours; a weight is ounces, pounds, the
+    // maker's ounces with our pounds, or a difference in grams too small for ounces; a size is inches.
+    if (unit === "gpl") expect(label.i, `gpl:${label.v}`).toBe(formatImperial("gpl", Number(label.v)));
+    if (unit === "g") {
+      expect(label.i, `g:${label.v}`).toMatch(
+        /^(?:\d+\u202flb )?\d+(?:\.\d+)?\u202f(?:oz|lb|g)(?: \(\d+\.\d{2}\u202flb\))?$/,
+      );
+    }
+    if (unit === "mm") expect(label.i, `mm:${label.v}`).toMatch(/^\d+(?:\.\d{1,2})?\u202fin$/);
   }
+  await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
+});
+
+/**
+ * Units rule 1 (docs/units.md): a maker's own imperial figure is shown as printed, not worked out from the metric
+ * one. Aer prints the Travel Pack 4 Ultra at 3.28 lb and 19.25 in tall (1480 g and 490 mm alone would read 3.26 lb
+ * and 19.3 in); ULA prints the Ultra Dragonfly at 27.4 oz, which the card shows with our pounds.
+ */
+test("in imperial the built pages show the makers' own pounds, ounces and inches", async ({ page }) => {
+  await page.goto(LISTING);
+  await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
+  await page.goto(BAG);
+  await settled(page);
+  await expect(page.locator('.table-wrap [data-unit="g"]').first()).toHaveText("3.28 lb");
+  await page.goto(LISTING);
+  await settled(page);
+  const tp4 = page.locator('#bag-aer-travel-pack-4-28l .specs [data-unit="mm"]').first();
+  await expect(tp4).toHaveText("19.25 in");
+  await expect(page.locator('#table tr[data-build="travel-pack-4-ultra-28l"] [data-unit="g"]')).toHaveText("3.28 lb");
+  await expect(page.locator('.card .specs [data-unit="g"]', { hasText: "27.4 oz" }).first()).toHaveText(
+    "27.4 oz (1.71 lb)",
+  );
+  // Db (1.15 lb) and Matador (18 oz) are joint lightest at 520 g: the rank, from the grams, says so in imperial.
+  await expect(page.locator(".gl-rank .u-i", { hasText: "(520 g each)" }).first()).toBeVisible();
+  await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
+});
+
+/**
+ * Units rule 5 (docs/units.md, ADR-0052): volume is never switched. In imperial every capacity on the listing (hero
+ * facts, cards, comparison table) and on a bag page (hero, spec sheet, builds table) still reads in litres, and no
+ * page text names cubic inches.
+ */
+test("in imperial every capacity on the listing and a bag page reads in litres", async ({ page }) => {
+  await page.goto(LISTING);
+  await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
+  for (const path of [LISTING, BAG]) {
+    await page.goto(path);
+    await settled(page);
+    expect(await page.evaluate(() => document.documentElement.dataset.units), path).toBe("imperial");
+    // The weights did switch, so the page really is in imperial (`\s` takes the U+202F before a unit).
+    await expect(page.locator('[data-unit="g"]').first()).toHaveText(/\s(?:oz|lb)\)?$/);
+    const volumes = await page.locator(".litres").allTextContents();
+    // A one-build bag page has three: the hero, the spec sheet and the builds table.
+    expect(volumes.length, path).toBeGreaterThanOrEqual(path === LISTING ? 20 : 3);
+    // One volume, or a range written with the unit once ("20.5–30 L"), its unit joined by U+202F.
+    for (const v of volumes) expect(v, path).toMatch(/^\d+(?:\.\d+)?(?:–\d+(?:\.\d+)?)?\u202fL$/);
+    expect(await page.locator('[data-unit="l"]').count(), path).toBe(0);
+    expect(await page.locator("body").textContent(), path).not.toMatch(/\bcu\.?\s*in\b|in³|cubic inch/i);
+  }
+  await expect(page.locator(".bag-hero .lede")).toContainText(/\d\sL\s*$/);
+  await page.goto(LISTING);
+  await settled(page);
+  // The listing's hero gives the volume range as its first fact, in litres.
+  await expect(page.locator(".hero-facts .chip").first()).toHaveText(/^\d+(?:\.\d+)?–\d+(?:\.\d+)?\sL$/);
+  await expect(page.locator(".titleblock .u-i")).toHaveText("litres · pounds");
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
 

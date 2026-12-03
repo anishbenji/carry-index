@@ -16,27 +16,70 @@ const slug = z
   .max(120)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 /**
+ * Zod's URL check, run last in each URL's checks: it trims white space and strips tabs and line breaks from the value
+ * before it parses it, so the patterns before it read the address as written (75 security r1, P2).
+ */
+const urlCheck = () => z.url({ protocol: /^https$/, hostname: z.regexes.domain });
+/**
  * An `https://` URL with a host name (a dotted domain): never another scheme, a bare host or a local name. The
  * literal `https://` is required: Zod accepts `https:host` and `https:/host`, which a browser resolves against this
- * site. (Zod's URL check trims surrounding white space from the value it returns.) It must also follow the public URL
- * rule (`PUBLIC_URL_PATTERN`, 35 r9): no credentials, port or fragment, and no query but an allow-listed one.
+ * site. It must also follow the public URL rule (`PUBLIC_URL_PATTERN`, 35 r9): no control character, credentials,
+ * port or fragment, and no query but an allow-listed one.
  */
 const httpsUrl = z
-  .url({ protocol: /^https$/, hostname: z.regexes.domain })
+  .string()
   .max(2048)
   .regex(/^https:\/\//)
-  .regex(PUBLIC_URL_PATTERN);
+  .regex(PUBLIC_URL_PATTERN)
+  .check(urlCheck());
 const isoDate = z.iso.date();
-/** The page a figure was read from and the date of that check: the latest-dated check covering the field. */
-const checkedSource = z.strictObject({ name: z.string().min(1).max(200), url: httpsUrl, checked: isoDate });
+/**
+ * A snapshot address whose archived page follows the public URL rule too: the snapshot prefix, then
+ * `PUBLIC_URL_PATTERN` itself (its source without the leading `^`, keeping its `$`). Between them, a lookahead refuses
+ * a dot segment (`/./`, `/../`, a trailing `/..`, or the same written `%2e`) anywhere in the archived page's path: a
+ * browser removes those from the whole address, so `.../web/<timestamp>/https://host/../../../<another page>` would
+ * open a snapshot of another page, or another part of the archive, than the one checked. A name that only contains
+ * dots (`/.well-known/`, `/a..b`, `/...`) is not a dot segment and stays allowed.
+ */
+const ARCHIVED_PATTERN = new RegExp(
+  `^https://web\\.archive\\.org/web/[0-9]{14}/(?![^?#]*/(?:\\.|%2[eE]){1,2}(?:[/?#]|$))${PUBLIC_URL_PATTERN.source.slice(1)}`,
+);
+/**
+ * A saved copy of a cited page in the Wayback Machine, as its snapshot address:
+ * `https://web.archive.org/web/<14-digit timestamp>/<the page's URL>`. The page's URL is written unescaped, as the
+ * Wayback Machine writes it, and must itself be a published URL: `https://`, a public host, no credentials, port or
+ * fragment, and no query but its host's listed one. So a preview token or credential cannot ride inside a copy.
+ * Pages show it as a second link, "archived copy", after the source's own. Anything else (another archive, a Save
+ * Page Now address, a short timestamp) is refused. `PUBLIC_URL_PATTERN` cannot apply to the whole address: it would
+ * judge the archived page's query as the archive's.
+ */
+const archivedUrl = z.string().max(2048).regex(ARCHIVED_PATTERN).check(urlCheck());
+/**
+ * The page a figure was read from and the date of that check: the latest-dated check covering the field. `archived`,
+ * left out when there is none, is the page's saved copy.
+ */
+const checkedSource = z.strictObject({
+  name: z.string().min(1).max(200),
+  url: httpsUrl,
+  checked: isoDate,
+  archived: archivedUrl.optional(),
+});
 const label = z.string().min(1).max(200);
 const text = z.string().min(1).max(2000);
 /** An ISO 4217 code as the maker lists it (`USD`). */
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const wholeMm = z.int().positive().max(5000);
 
-/** A cited page: the publisher's name, the page title when on file, and its address. */
-const sourceRef = z.strictObject({ name: label, title: z.string().min(1).max(400).nullable(), url: httpsUrl });
+/**
+ * A cited page: the publisher's name, the page title when on file, its address and, left out when there is none, its
+ * saved copy.
+ */
+const sourceRef = z.strictObject({
+  name: label,
+  title: z.string().min(1).max(400).nullable(),
+  url: httpsUrl,
+  archived: archivedUrl.optional(),
+});
 /**
  * A reference-list entry: a cited page and its kind from `data/sources.yaml`, so a page can group the list. A source
  * of kind `own` (the owner's bag) is never cited and has no kind here.
@@ -44,6 +87,23 @@ const sourceRef = z.strictObject({ name: label, title: z.string().min(1).max(400
 const referenceRef = sourceRef.extend({
   kind: z.enum(["review", "video", "forum", "retailer", "maker-page", "maker-other", "launch-coverage", "other"]),
 });
+
+/**
+ * A weight in pounds (docs/units.md, rules 1 and 2): the maker's own figure as printed where the maker prints pounds;
+ * our figure to two decimals where the maker prints ounces (with its wording in `asPrinted`, "27.4 oz" or
+ * "3 lb 3.5 oz") or prints metric only (`converted`).
+ */
+const imperialWeight = z.strictObject({
+  pounds: z.number().positive().max(250),
+  asPrinted: z
+    .string()
+    .max(20)
+    .regex(/^(?:\d{1,3} lb )?\d{1,4}(?:\.\d{1,2})? oz$/)
+    .nullable(),
+  converted: z.boolean(),
+});
+/** A size in inches, positive and under 100 in. */
+const inches = z.number().positive().max(100);
 
 /** Where a build stands among the section's listed builds: 1 is the lightest (or lowest), ties share a position. */
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
@@ -79,6 +139,13 @@ const publicBuild = bagSchema.extend({
   laptopSource: checkedSource.nullable(),
   /** True where the metric figure was converted from the maker's imperial one. */
   converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
+  /** The weight in pounds: the maker's own imperial figure where it prints one, else ours (docs/units.md). */
+  imperialWeight,
+  /**
+   * The size in inches, height by width by depth: the maker's own figures as printed where it prints inches, else
+   * ours to one decimal (`converted`). Null where the size is not on file.
+   */
+  dimensionsInches: z.strictObject({ height: inches, width: inches, depth: inches, converted: z.boolean() }).nullable(),
   /** Weight over capacity, to one decimal. */
   gramsPerLitre: z.number().positive().max(100_000),
   /** Among the section's listed builds; null for a build the section does not list. */
@@ -86,7 +153,7 @@ const publicBuild = bagSchema.extend({
   /**
    * The model's other builds with a published weight: `differenceGrams` is this build's weight minus theirs (negative:
    * this build is lighter). `converted` is true where that build's metric weight was converted from the maker's
-   * imperial figure. `comparisonOnly` marks a build the data keeps only for comparison (`record: comparison`).
+   * imperial figure, and `imperialWeight` is its weight in pounds. `comparisonOnly` marks a build the data keeps only for comparison (`record: comparison`).
    */
   otherBuilds: z
     .array(
@@ -96,6 +163,8 @@ const publicBuild = bagSchema.extend({
         weightGrams: z.int().positive().max(100_000),
         differenceGrams: z.int().min(-100_000).max(100_000),
         converted: z.boolean(),
+        /** That build's weight in pounds, as `imperialWeight` has it. */
+        imperialWeight,
         comparisonOnly: z.boolean(),
       }),
     )
@@ -125,7 +194,13 @@ const claim = z.strictObject({
 const publicModel = z.strictObject({
   slug,
   name: label,
+  /** The maker: the model's own brand, which sorting by maker uses. */
   brand: label,
+  /**
+   * A second maker the model was made with (Carryology, on the EDX), left out when there is none. A collaborator named
+   * on a model is a maker: it is listed with the makers and the model is listed under it.
+   */
+  collab: label.optional(),
   buildClass: z.enum(["structured", "ultralight", "packable"]),
   /** The site's own line drawings (`permission: own`) that exist, one per view. */
   drawings: z

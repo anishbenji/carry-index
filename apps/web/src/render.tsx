@@ -1,4 +1,4 @@
-import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
+import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
 import { ABOUT_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -15,7 +15,7 @@ export type StaticPage =
       references: PublicCatalogue["references"];
       drawings: Readonly<Record<string, DrawingSet>>;
     }
-  | { kind: "bag"; model: CatalogueModel; drawing: DrawingSet | undefined }
+  | { kind: "bag"; model: PublicModel; drawing: DrawingSet | undefined }
   | { kind: "notFound" }
   | { kind: "content"; content: ContentPage };
 

@@ -50,6 +50,17 @@ describe("sitePages", () => {
     });
   });
 
+  it("names both makers in a collaboration's title and description (F-8)", () => {
+    const [model] = CATALOGUE.models;
+    if (!model) throw new Error("fixture has no model");
+    const collab = { ...CATALOGUE, models: [{ ...model, collab: "Partner Co" }] };
+    const page = sitePages(collab)[1];
+    expect(page?.title).toBe("Example Maker × Partner Co Example Pack 30L · Carry Journal");
+    expect(page?.description).toBe(
+      "Weight, capacity and fabric of every build of the Example Maker × Partner Co Example Pack 30L.",
+    );
+  });
+
   it("hands each bag page its own drawings and the listing all of them", () => {
     const d = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 2 };
     const drawings = { "test-bag-20l": { front: d, side: d } };

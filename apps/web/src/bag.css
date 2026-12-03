@@ -71,6 +71,7 @@ main > section,
 .fig-cap,
 .control-field label,
 .unv,
+.cv,
 .back a {
   font-size: 0.6875rem;
   font-weight: 700;
@@ -231,7 +232,8 @@ main > section,
     flex-basis: max(calc(25% - 1px), 7rem);
   }
 }
-[data-unit] {
+[data-unit],
+.litres {
   font-variant-numeric: tabular-nums;
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A pressed toggle takes the

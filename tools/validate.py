@@ -43,6 +43,22 @@ def resolve(variant):
     return out
 
 
+def schema_error(e):
+    """The field and the failed rule, built from the schema side only. `e.message` quotes the rejected value, and a
+    pasted address can carry a signed query or a token, so no rejected value is ever echoed, except a number: it
+    cannot hold one."""
+    where = '/'.join(map(str, e.absolute_path)) or '(root)'
+    text = f'{where}: fails the "{e.validator}" rule'
+    if e.validator == 'type':
+        expected = e.validator_value if isinstance(e.validator_value, list) else [e.validator_value]
+        text += f' (expects {" or ".join(map(str, expected))})'
+    elif e.validator == 'required' and isinstance(e.instance, dict):
+        text += f' (missing {", ".join(k for k in e.validator_value if k not in e.instance)})'
+    if isinstance(e.instance, (int, float)):
+        text += f'; got {e.instance}'
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--today', default=datetime.date.today().isoformat())
@@ -56,7 +72,7 @@ def main():
     def check_schema(obj, defname, label):
         v = Draft202012Validator({'$ref': f'#/$defs/{defname}', '$defs': schema['$defs']})
         for e in sorted(v.iter_errors(obj), key=lambda e: list(e.absolute_path)):
-            errors.append(f'{label}: schema: {"/".join(map(str, e.absolute_path)) or "(root)"}: {e.message}')
+            errors.append(f'{label}: schema: {schema_error(e)}')
 
     brands = load(os.path.join(DATA, 'brands.yaml'))
     materials = load(os.path.join(DATA, 'materials.yaml'))
@@ -88,6 +104,9 @@ def main():
         for key in ('brand', 'collab'):
             if key in m and m[key] not in brands:
                 errors.append(f'{label}: model.{key} "{m[key]}" is not in brands.yaml')
+        # A collaborator is a second maker: naming the model's own brand would credit one maker twice.
+        if 'collab' in m and m['collab'] == m.get('brand'):
+            errors.append(f'{label}: model.collab "{m["collab"]}" names the model\'s own brand')
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from
@@ -104,7 +123,14 @@ def main():
                     errors.append(f'{label}: {v["id"]}: {wi["lb"]} lb and {wm["g"]} g disagree by more than 2%')
                 if wi['from'] == 'converted' and abs(wi['lb'] - wm['g'] / 453.59237) > 0.0051:
                     errors.append(f'{label}: {v["id"]}: converted pounds are not the gram figure to 2 decimals')
-                if wm['from'] == 'converted' and abs(wm['g'] - wi['lb'] * 453.59237) > 0.51:
+                # Grams converted from the maker's own figure: its ounces when it prints them (27.4 oz is 777 g),
+                # never pounds already rounded off them (1.71 lb would give 776 g); the export checks the same.
+                oz = re.fullmatch(r'(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz', str(wi.get('shown', '')))
+                if wm['from'] == 'converted' and oz:
+                    grams = (int(oz.group(1) or 0) * 16 + float(oz.group(2))) * 28.349523125
+                    if abs(wm['g'] - grams) > 0.51:
+                        errors.append(f'{label}: {v["id"]}: converted grams are not the maker\'s ounces to the whole gram')
+                elif wm['from'] == 'converted' and abs(wm['g'] - wi['lb'] * 453.59237) > 0.51:
                     errors.append(f'{label}: {v["id"]}: converted grams are not the pound figure to the whole gram')
                 dm = un.get('dims')
                 if not dm and v.get('record') != 'comparison':

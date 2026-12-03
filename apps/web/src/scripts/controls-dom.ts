@@ -1,6 +1,15 @@
 import type { StorageLike, ThemeChoice, UnitsChoice } from "./prefs.ts";
-import { parseTheme, parseUnits, readTheme, readUnits, safeLocalStorage, saveTheme, saveUnits } from "./prefs.ts";
-import { formatImperial, formatMetric, parseCanonicalValue, parseUnit } from "./units.ts";
+import {
+  browserTimeZone,
+  parseTheme,
+  parseUnits,
+  readTheme,
+  readUnits,
+  safeLocalStorage,
+  saveTheme,
+  saveUnits,
+} from "./prefs.ts";
+import { parseUnit } from "./units.ts";
 
 export interface ListingIsland {
   initListing: (doc: Document, pendingTrigger?: EventTarget | null) => void;
@@ -8,6 +17,8 @@ export interface ListingIsland {
 
 export interface ControlsOptions {
   storage?: StorageLike | null;
+  /** The browser's time zone, which sets the default units (docs/units.md, rule 7); read from `Intl` by default. */
+  timeZone?: string | undefined;
   /** Where the one-time reload after a failed island load is remembered (default: sessionStorage, if usable). */
   session?: StorageLike | null;
   /** Reloads the page (default: location.reload). */
@@ -53,21 +64,24 @@ export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
 }
 
 /**
- * Converts every valid `<span data-unit="g|l|mm" data-v="<number>">` between metric and imperial, writing a label
- * only when its text changes (a metric page load writes none).
+ * Switches every `<span data-unit="g|mm|gpl" data-i="<imperial text>">` between its metric text (kept in `data-m` the
+ * first time it changes) and the imperial text the build wrote into `data-i`, writing a label only when its text
+ * changes (a metric page load writes none). The imperial text is worked out at build time from the maker's own
+ * figures where it prints them (docs/units.md, rule 1), so nothing is converted here and `data-v` is not read (the
+ * end-to-end test checks every built one). The boot snippet swaps exactly these spans, so this can switch back
+ * whatever it switched.
  */
 export function applyUnits(doc: Document, choice: UnitsChoice): void {
   const root = doc.documentElement;
   if (choice === "imperial") root.dataset.units = "imperial";
   else delete root.dataset.units;
 
-  const spans = doc.querySelectorAll<HTMLElement>("[data-unit][data-v]");
+  const spans = doc.querySelectorAll<HTMLElement>("[data-unit][data-i]");
   for (const el of spans) {
-    const unit = parseUnit(el.dataset.unit);
-    const value = parseCanonicalValue(el.dataset.v);
-    if (!unit || value === null) continue;
+    const imperial = el.dataset.i;
+    if (!parseUnit(el.dataset.unit) || !imperial) continue;
     if (el.dataset.m === undefined) el.dataset.m = el.textContent ?? "";
-    const next = choice === "imperial" ? formatImperial(unit, value) : el.dataset.m || formatMetric(unit, value);
+    const next = choice === "imperial" ? imperial : el.dataset.m;
     if (el.textContent !== next) el.textContent = next;
   }
   // A build status names a weight in the old units, so it goes quiet until the next switch.
@@ -242,6 +256,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   mountedDocs.add(doc);
 
   const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
+  const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
   const root = doc.documentElement;
   const view = doc.defaultView;
 
@@ -266,7 +281,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   const syncFromStorage = (): void => {
     const theme = storage ? readTheme(storage) : parseTheme(root.dataset.theme);
-    const units = storage ? readUnits(storage) : parseUnits(root.dataset.units);
+    const units = storage ? readUnits(storage, timeZone) : parseUnits(root.dataset.units);
     if (theme !== parseTheme(root.dataset.theme)) holdTransitions();
     applyTheme(root, theme);
     applyUnits(doc, units);

@@ -516,7 +516,7 @@ export interface SiteVoiceLimits {
  * Enforces the seal's entry-count, per-file and total-byte caps before allocating buffers so the standalone scanner
  * cannot be exhausted by an oversized build tree (security-sol P2).
  */
-function* builtPages(
+export function* builtPages(
   siteDir: string,
   limits: SiteVoiceLimits = {},
 ): Generator<{ path: string; html: string | undefined }> {

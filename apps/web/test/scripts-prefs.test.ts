@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import {
+  defaultUnits,
   parseTheme,
   parseUnits,
   readTheme,
@@ -53,6 +54,53 @@ describe("parseUnits", () => {
   });
 });
 
+describe("the default units (units rule 7)", () => {
+  it("is imperial in a United States time zone and metric anywhere else", () => {
+    for (const zone of [
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Phoenix",
+      "America/Los_Angeles",
+      "America/Anchorage",
+      "America/Adak",
+      "Pacific/Honolulu",
+      "America/Detroit",
+      "America/Boise",
+      "America/Indiana/Indianapolis",
+      "America/Indianapolis",
+      "America/Kentucky/Louisville",
+      "America/North_Dakota/Center",
+      "US/Eastern",
+    ]) {
+      expect(defaultUnits(zone), zone).toBe("imperial");
+    }
+    for (const zone of [
+      "Europe/London",
+      "America/Toronto",
+      "America/Vancouver",
+      "America/Mexico_City",
+      "America/Sao_Paulo",
+      "America/New_York_City",
+      "Asia/Kolkata",
+      "UTC",
+      "",
+      undefined,
+    ]) {
+      expect(defaultUnits(zone), String(zone)).toBe("metric");
+    }
+  });
+
+  it("reads a saved choice first, then the time zone's default", () => {
+    expect(readUnits(memoryStorage(), "America/Chicago")).toBe("imperial");
+    expect(readUnits(memoryStorage({ [UNITS_KEY]: "metric" }), "America/Chicago")).toBe("metric");
+    expect(readUnits(memoryStorage({ [UNITS_KEY]: "imperial" }), "Europe/London")).toBe("imperial");
+    expect(readUnits(memoryStorage({ [UNITS_KEY]: "ounces" }), "America/Chicago")).toBe("imperial");
+    expect(readUnits(throwingStorage(), "America/Chicago")).toBe("imperial");
+    expect(readUnits(null, "Europe/London")).toBe("metric");
+  });
+});
+
 describe("storage preference helpers", () => {
   it("reads saved choices and falls back to static defaults when absent, malformed, or blocked", () => {
     expect(readTheme(memoryStorage())).toBe("system");
@@ -68,7 +116,7 @@ describe("storage preference helpers", () => {
     expect(readUnits(null)).toBe("metric");
   });
 
-  it("writes non-default choices and removes the key when returning to the static default", () => {
+  it("writes non-default theme choices and every units choice, and removes the theme key for system", () => {
     const store = memoryStorage();
     expect(saveTheme(store, "dark")).toBe(true);
     expect(store.data.get(THEME_KEY)).toBe("dark");
@@ -79,8 +127,10 @@ describe("storage preference helpers", () => {
 
     expect(saveUnits(store, "imperial")).toBe(true);
     expect(store.data.get(UNITS_KEY)).toBe("imperial");
+    // Units rule 7: the reader's own choice is saved and wins, metric included, so a reader in a United States
+    // time zone who picks metric keeps it.
     expect(saveUnits(store, "metric")).toBe(true);
-    expect(store.data.has(UNITS_KEY)).toBe(false);
+    expect(store.data.get(UNITS_KEY)).toBe("metric");
   });
 
   it("returns false without throwing when storage writes are blocked", () => {

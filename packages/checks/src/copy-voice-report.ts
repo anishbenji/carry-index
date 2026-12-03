@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanSiteVoice, siteVoiceFailures } from "../../deploy/src/copy-voice.ts";
 import { byCodeUnit } from "../../deploy/src/walk.ts";
+import { escapeControls } from "./ci-log.ts";
 
 /** The repository checkout root, resolved from this file so diagnostics are never written into the checkout. */
 const DEFAULT_REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -15,13 +16,54 @@ export interface VoiceReport {
   exitCode: number;
 }
 
-export interface VoiceReportOptions {
-  /** Counts only, as a CI log in a public repository is public (see `inCi`). */
-  ci: boolean;
+/** Where a local report may write its private diagnostics file. */
+export interface PrivateDiagnosticsOptions {
   /** Where a local run makes the folder for its private diagnostics file; the system temp folder by default. */
   tempDir?: string;
   /** The repository checkout root diagnostics must stay outside of; this checkout by default. */
   repoRoot?: string;
+}
+
+export interface VoiceReportOptions extends PrivateDiagnosticsOptions {
+  /** Counts only, as a CI log in a public repository is public (see `inCi` in `ci-log.ts`). */
+  ci: boolean;
+}
+
+/**
+ * Opaque page references for a local report: `#<n> <ref>`, `<ref>` the first 8 hex of HMAC-SHA-256 of the path under
+ * a random key made fresh for each run, as the deploy gate does. The same path always gets the same reference.
+ */
+export function opaqueReferences(): { key: Buffer; ref: (path: string) => string } {
+  const key = randomBytes(32);
+  const refs = new Map<string, string>();
+  return {
+    key,
+    ref(path) {
+      let ref = refs.get(path);
+      if (ref === undefined) {
+        ref = `#${refs.size + 1} ${createHmac("sha256", key).update(path).digest("hex").slice(0, 8)}`;
+        refs.set(path, ref);
+      }
+      return ref;
+    },
+  };
+}
+
+/**
+ * Writes `key <hex>` and `lines` to `diagnostics.txt` in a fresh owner-only folder under the temp folder, outside the
+ * built site and the checkout, and returns the file's path. `label` names the report in the refusal.
+ */
+export function writePrivateDiagnostics(
+  label: string,
+  siteDir: string,
+  options: PrivateDiagnosticsOptions,
+  key: Buffer,
+  lines: readonly string[],
+): string {
+  const dir = mkdtempSync(join(diagnosticsParent(label, siteDir, options), `cj-${label}-`));
+  const file = join(dir, "diagnostics.txt");
+  writeFileSync(file, `key ${key.toString("hex")}\n${lines.join("\n")}\n`, { flag: "wx", mode: 0o600 });
+  return file;
 }
 
 /**
@@ -57,24 +99,17 @@ export function copyVoiceReport(siteDir: string, options: VoiceReportOptions): V
       detail: ` phrase=${quote(f.phrase)} sentence=${quote(f.sentence)}`,
     })),
   ].sort((a, b) => byCodeUnit(a.file, b.file));
-  const key = randomBytes(32);
-  const refs = new Map<string, string>();
+  const { key, ref: refOf } = opaqueReferences();
   const lines: string[] = [];
   const diagnostics: string[] = [];
   for (const entry of entries) {
-    let ref = refs.get(entry.file);
-    if (ref === undefined) {
-      ref = `#${refs.size + 1} ${createHmac("sha256", key).update(entry.file).digest("hex").slice(0, 8)}`;
-      refs.set(entry.file, ref);
-    }
+    const ref = refOf(entry.file);
     lines.push(`FAIL ${ref}: copy-voice/${entry.rule}`);
     diagnostics.push(`${ref} copy-voice/${entry.rule} file=${quote(entry.file)}${entry.detail}`);
   }
   lines.push(`copy-voice: ${pages} built page(s) read, ${findings.length} finding(s), ${unread.length} unread`);
   if (diagnostics.length > 0) {
-    const dir = mkdtempSync(join(diagnosticsParent(siteDir, options), "cj-copy-voice-"));
-    const file = join(dir, "diagnostics.txt");
-    writeFileSync(file, `key ${key.toString("hex")}\n${diagnostics.join("\n")}\n`, { flag: "wx", mode: 0o600 });
+    const file = writePrivateDiagnostics("copy-voice", siteDir, options, key, diagnostics);
     lines.push(
       `copy-voice: file names, phrases and sentences for the #references above are in ${escapeControls(file)} (private: never paste or upload it)`,
     );
@@ -108,25 +143,17 @@ function forbiddenRoots(siteDir: string, repoRoot: string): string[] {
  * following symlinks so `TMPDIR` (or a link inside it) can never place private diagnostics where a preview or commit
  * could expose them (security-sol P2).
  */
-function diagnosticsParent(siteDir: string, options: VoiceReportOptions): string {
+function diagnosticsParent(label: string, siteDir: string, options: PrivateDiagnosticsOptions): string {
   const parent = realpathSync(resolve(options.tempDir?.trim() || tmpdir()));
   const forbidden = forbiddenRoots(siteDir, options.repoRoot ?? DEFAULT_REPO_ROOT);
   if (forbidden.some((root) => isInside(parent, root))) {
-    throw new Error("copy-voice: the diagnostics temp folder must not be inside the repository or built site");
+    throw new Error(`${label}: the diagnostics temp folder must not be inside the repository or built site`);
   }
   return parent;
 }
 
-/** Control characters (C0, DEL, C1), format characters (bidirectional overrides among them) and line separators. */
-const CONTROLS = /[\p{Cc}\p{Cf}\u2028\u2029]/gu;
-
-/** `text` with each control or format character written as a `\uXXXX` escape, so it cannot change what a terminal shows. */
-function escapeControls(text: string): string {
-  return text.replace(CONTROLS, (c) => `\\u${(c.codePointAt(0) ?? 0).toString(16).padStart(4, "0")}`);
-}
-
 /** A JSON string with every control or format character escaped: one line, shown as written. */
-function quote(text: string): string {
+export function quote(text: string): string {
   return escapeControls(JSON.stringify(text));
 }
 
@@ -149,9 +176,4 @@ export function runCopyVoice(siteDir: string, options: VoiceReportOptions, log: 
   }
   for (const line of report.lines) log(line);
   return report.exitCode;
-}
-
-/** Whether this run is in CI: `CI` set to anything but an empty string (GitHub Actions sets `CI=true`). */
-export function inCi(env: Readonly<Record<string, string | undefined>>): boolean {
-  return (env.CI ?? "") !== "";
 }

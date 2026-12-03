@@ -623,12 +623,29 @@ describe("contentPages", () => {
     expect(content?.kind === "sources" && content.hubSources).toHaveLength(2);
   });
 
-  it("gives about the model and maker counts and sources every maker with its models, from the export only", () => {
+  it("gives about no count, and sources every maker with its models, from the export only (F-8)", () => {
+    // No count of makers or bags: one could disagree with the Makers lists (F-8).
     const about = pages.find((p) => p.file === "about.html")?.page;
-    expect(about).toEqual({ kind: "content", content: { kind: "about", models: 2, makers: 2 } });
+    expect(about).toEqual({ kind: "content", content: { kind: "about" } });
     const sources = pages.find((p) => p.file === "sources.html")?.page;
     expect(sources?.kind === "content" && sources.content.kind === "sources" && sources.content.makers).toEqual([
       { brand: "Example Maker", models: [{ name: "Example Pack 30L", slug: "example-pack-30l" }] },
+      { brand: "Second Maker", models: [{ name: 'Test Bag <20L> & "Co"', slug: "test-bag-20l" }] },
+    ]);
+  });
+});
+
+describe("contentPages: a model made with a second maker (F-8)", () => {
+  it("lists the model under both makers on the sources page, and keeps a brand with no model out", () => {
+    const [first, second] = CATALOGUE.models;
+    if (!first || !second) throw new Error("the fixture has two models");
+    const models = [first, { ...second, collab: "Partner Maker" }];
+    const pages = contentPages(loadContent(contentDir()), { models, listing: models });
+    const sources = pages.find((p) => p.file === "sources.html")?.page;
+    const makers = sources?.kind === "content" && sources.content.kind === "sources" ? sources.content.makers : [];
+    expect(makers).toEqual([
+      { brand: "Example Maker", models: [{ name: "Example Pack 30L", slug: "example-pack-30l" }] },
+      { brand: "Partner Maker", models: [{ name: 'Test Bag <20L> & "Co"', slug: "test-bag-20l" }] },
       { brand: "Second Maker", models: [{ name: 'Test Bag <20L> & "Co"', slug: "test-bag-20l" }] },
     ]);
   });

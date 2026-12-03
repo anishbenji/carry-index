@@ -89,13 +89,22 @@ const allowed = Object.entries(PUBLIC_QUERY_PARAMS).flatMap(([host, params]) =>
 );
 
 /**
- * A published URL: `https://`, a host (no credentials, no port, never a preview or private host), a path, and only an
- * allow-listed query. A listed
+ * No ASCII control character anywhere (75 security r1, P2): a URL parser drops one at either end and strips tabs and
+ * line breaks inside, so `.../https://host/a/..<NUL>` would be read as one page here and open another in a browser.
+ * `[\s\S]` rather than `.`, which stops at a line break, so the lookahead reads the same in Python's `re` too.
+ */
+const NO_CONTROL = "(?![\\s\\S]*[\\x00-\\x1f\\x7f])";
+
+/**
+ * A published URL: no control character, `https://`, a host (no credentials, no port, never a preview or private
+ * host), a path, and only an allow-listed query. A listed
  * host name compares without regard to case, as browsers do; the scheme, the path and the parameter's name do not
  * (35 r11: `?V=` is not YouTube's `?v=`). No `i` flag and no inline modifier, so the pattern reads the same in any
  * regular-expression engine.
  */
-export const PUBLIC_URL_PATTERN = new RegExp(`^https://(?!${BLOCKED_HOST})(?:${HOST}${PATH}|${allowed.join("|")})$`);
+export const PUBLIC_URL_PATTERN = new RegExp(
+  `^${NO_CONTROL}https://(?!${BLOCKED_HOST})(?:${HOST}${PATH}|${allowed.join("|")})$`,
+);
 
 // The WHATWG URL parser, a global in every runtime this package runs in (Bun, Node, Workers, browsers). The package's
 // type settings name no runtime, so the one part used here is declared.
@@ -121,11 +130,14 @@ function paramsFor(authority: string): Readonly<Record<string, string>> {
  * listed parameter with a value of the listed form; any other parameter, or a listed one with another value, throws
  * (35 r10: dropping it silently could send the link to the wrong page), and so does an empty pair (`?&v=…&`, 35 r18);
  * a bare `?` is dropped. Credentials and a preview or private host throw too, the host compared both as written and as
- * a browser reads it, and so does a host not written in plain ASCII (35 r15 Claude, P3). A URL that already follows
- * the rule comes back unchanged, byte for byte. Anything that is not `https://` is returned as it is, for the schema
- * to refuse.
+ * a browser reads it, and so does a host not written in plain ASCII (35 r15 Claude, P3). An ASCII control character
+ * anywhere throws first, before any URL parser can drop it (75 security r1, P2). A URL that already follows the rule
+ * comes back unchanged, byte for byte. Anything else that is not `https://` is returned as it is, for the schema to
+ * refuse.
  */
 export function publicUrl(raw: string): string {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: it looks for exactly these characters, to refuse them.
+  if (/[\x00-\x1f\x7f]/.test(raw)) throw new Error("a published URL may not hold a control character");
   if (!raw.startsWith("https://")) return raw;
   const authority = raw.slice("https://".length).split(/[/?#]/, 1)[0] ?? "";
   if (authority.includes("@")) throw new Error("a published URL may not carry credentials");

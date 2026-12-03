@@ -14,7 +14,9 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   reporter: [["list"]],
-  use: { baseURL: `http://127.0.0.1:${PORT}` },
+  // A fixed time zone outside the United States, so the default units are metric wherever the suite runs (units rule
+  // 7); a test that needs a United States one sets its own.
+  use: { baseURL: `http://127.0.0.1:${PORT}`, timezoneId: "Europe/London" },
   projects: COLOR_SCHEMES.flatMap((colorScheme) => [
     { name: `desktop-${colorScheme}`, use: { ...devices["Desktop Chrome"], colorScheme } },
     { name: `phone-${colorScheme}`, use: { ...devices["Pixel 7"], colorScheme } },

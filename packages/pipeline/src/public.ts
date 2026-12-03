@@ -5,7 +5,7 @@ import { inputReader } from "../../deploy/src/repo-read.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
-import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -31,6 +31,8 @@ const sourcesFile = z.record(
     kind: z.string().min(1),
     publisher: z.string().min(1),
     title: z.string().min(1).nullable().optional(),
+    /** A saved copy of the page in the Wayback Machine; checked against `archivedUrl` when the source is cited. */
+    archived: z.string().nullable().optional(),
   }),
 );
 const sectionFile = z.object({
@@ -45,7 +47,23 @@ const sectionFile = z.object({
   exclusions: z.array(z.object({ name: z.string().min(1), reason: z.string().min(1) })).optional(),
   revision: z.object({ letter: z.string(), date: z.iso.date() }),
 });
-const unitFrom = z.object({ metric: z.object({ from: z.enum(["maker", "converted"]) }) }).optional();
+// A build's `units` block (README-data.md): each figure as the maker prints it or as we converted it.
+const from = z.enum(["maker", "converted"]);
+const triple = z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]);
+const unitsShape = z.object({
+  weight: z
+    .object({
+      metric: z.object({ g: z.number().positive().optional(), from }),
+      imperial: z.object({ lb: z.number().positive(), shown: z.string().optional(), from }).optional(),
+    })
+    .optional(),
+  dims: z
+    .object({
+      metric: z.object({ cm: triple.optional(), from }),
+      imperial: z.object({ in: triple, from }).optional(),
+    })
+    .optional(),
+});
 const variantShape = z.object({
   id: idSchema,
   name: z.string(),
@@ -72,7 +90,7 @@ const variantShape = z.object({
       }),
     )
     .optional(),
-  units: z.object({ weight: unitFrom, dims: unitFrom }).optional(),
+  units: unitsShape.optional(),
   weight_g: z.number().nullable().optional(),
 });
 type Variant = z.infer<typeof variantShape>;
@@ -85,6 +103,8 @@ const lineShape = z.object({
 const modelFile = z.object({
   model: z.object({
     id: idSchema,
+    brand: idSchema,
+    collab: idSchema.optional(),
     build_class: z.enum(["structured", "ultralight", "packable"]),
     drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
     sourcing: z.string().min(1).optional(),
@@ -117,6 +137,14 @@ const sectionSchema = publicCatalogueSchema.shape.section;
 const referencesSchema = publicCatalogueSchema.shape.references;
 const httpsUrl = referencesSchema.shape.makers.element.shape.url;
 const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
+const archivedUrl = referencesSchema.shape.reviews.element.shape.archived.unwrap();
+/**
+ * What `data/sources.yaml` adds to `archivedUrl` for a pasted snapshot address: a fragment at the end, of non-space
+ * characters only (its JSON schema's pattern ends `(?:#[^\s]*)?$`). The rest of the address is held to `archivedUrl`.
+ */
+const archivedFragment = z.string().regex(/^[^#]*(?:#\S*)?$/);
+/** A Wayback Machine snapshot address up to the archived page's own URL. */
+const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/\d{14}\//;
 
 /**
  * Something the export left out, for the owner to decide on: a sentence about what the owner owns (`ownership`), or
@@ -256,15 +284,16 @@ const CURRENCY_AMOUNT = new RegExp(
   `\\p{Sc}\\s?\\d|\\d\\s?\\p{Sc}|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`,
   "u",
 );
-/** Keys whose value is an address or a file path, not prose. */
-const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"]);
+/** Keys whose value is an address or a file path, not prose: a source's archived copy is an address too. */
+const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file", "archived"]);
 
 /**
  * Stops the export when any exported string names the internal name or holds an email address, or when the site's
  * own prose holds a sentence `withoutOwnership` would withhold or a currency amount. Each string leaf is read on its
  * own, so a newline or tab between two words cannot hide them. A cited page's `name` and `title` are a third
- * party's words ("Why I stopped carrying my old bag"), and URLs and file paths are addresses ("/en-us/"), so the
- * first-person and currency checks are not applied to them; the other two checks are.
+ * party's words ("Why I stopped carrying my old bag"), and URLs (a source's own and its archived copy's) and file
+ * paths are addresses ("/en-us/"), so the first-person and currency checks are not applied to them; the other two
+ * checks are.
  */
 function assertPublicText(value: unknown, where: string): void {
   const visit = (node: unknown, path: string, prose: boolean): void => {
@@ -383,6 +412,131 @@ const exportCaps = z.object({
 /** The most builds a rank counts (`rank.of`): the listing may hold no more. */
 const rankCount = buildSchema.shape.rank.unwrap().shape.weight.shape.of;
 
+const GRAMS_PER_POUND = 453.59237;
+const MM_PER_INCH = 25.4;
+/**
+ * How far a maker's imperial figure may sit from its metric one before the pair is taken for a typing slip. Only for
+ * two figures the maker printed: a figure we converted must be the conversion, rounded as the rounding table says.
+ */
+const IMPERIAL_TOLERANCE = 0.03;
+/** A maker's ounces as printed: "27.4 oz", or pounds and ounces, "3 lb 3.5 oz". */
+const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
+
+const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
+const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
+const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE;
+/**
+ * Whether `value` is `exact` rounded to `places` decimals (docs/units.md, rounding table): within half a step of it, so
+ * a tie may round either way, as `tools/migrate/apply_decisions.py` rounds half up on the decimal text.
+ */
+const convertedTo = (value: number, exact: number, places: number): boolean =>
+  Math.abs(value - exact) <= 0.5 * 10 ** -places + 1e-9;
+
+/**
+ * The build's weight in pounds (docs/units.md, rules 1 and 2). The maker's own figure from `units.weight.imperial`
+ * when the data has one, else ours from the grams, to two decimals, marked converted. Stops the build when the block
+ * disagrees with `weight_g`, when the pounds are more than two decimals, when the maker's ounces are not its pounds or
+ * are given for converted pounds, or when both systems, or the metric one with no imperial figure on file, are marked
+ * converted. Two figures the maker printed may sit up to 3% apart; a converted one must be the other converted and
+ * rounded (pounds to two decimals, grams to the whole gram). Messages name the field only, never a value (35 r10).
+ */
+function imperialWeightOf(variant: Variant, grams: number, where: string): PublicBuild["imperialWeight"] {
+  const units = variant.units?.weight;
+  const field = `${where}: units.weight`;
+  if (units?.metric.g !== undefined && units.metric.g !== grams) throw new InputError(`${field} is not weight_g`);
+  const imperial = units?.imperial;
+  if (!imperial) {
+    if (units?.metric.from === "converted") throw new InputError(`${field} is converted from pounds not on file`);
+    return { pounds: round(grams / GRAMS_PER_POUND, 2), asPrinted: null, converted: true };
+  }
+  if (imperial.from === "converted" && units.metric.from === "converted") {
+    throw new InputError(`${field} marks both systems converted`);
+  }
+  if (!decimals(imperial.lb, 2)) throw new InputError(`${field}.imperial.lb has more than two decimals`);
+  let asPrinted: string | null = null;
+  // The maker's own figure in pounds: its ounces when it prints them, so grams are never worked out from pounds that
+  // were already rounded off the ounces (27.4 oz is 776.78 g, 777 g; its 1.71 lb would give 776 g).
+  let makerPounds = imperial.lb;
+  // `shown` is the maker's own wording: pounds converted from the grams have none.
+  if (imperial.shown !== undefined && imperial.from === "converted") {
+    throw new InputError(`${field}.imperial.shown is on a converted weight`);
+  }
+  if (imperial.shown !== undefined) {
+    const match = OUNCES_AS_PRINTED.exec(imperial.shown);
+    if (!match) throw new InputError(`${field}.imperial.shown is malformed`);
+    const ounces = Number(match[1] ?? 0) * 16 + Number(match[2]);
+    if (!convertedTo(imperial.lb, ounces / 16, 2)) throw new InputError(`${field}.imperial.shown is not its pounds`);
+    asPrinted = imperial.shown;
+    makerPounds = ounces / 16;
+  }
+  if (imperial.from === "converted") {
+    if (!convertedTo(imperial.lb, grams / GRAMS_PER_POUND, 2)) {
+      throw new InputError(`${field}.imperial.lb is not weight_g converted to two decimals`);
+    }
+  } else if (units.metric.from === "converted") {
+    // From the maker's figure on file, as tools/validate.py and the rounding table ("grams converted from pounds")
+    // have it: its ounces when printed, else its pounds.
+    if (!convertedTo(grams, makerPounds * GRAMS_PER_POUND, 0)) {
+      const from = asPrinted === null ? "pounds" : "ounces";
+      throw new InputError(`${field}.metric.g is not the maker's ${from} converted to the whole gram`);
+    }
+  } else if (!near(makerPounds * GRAMS_PER_POUND, grams)) {
+    // The two figures the maker printed: its ounces when printed, never the pounds rounded off them (docs/units.md).
+    throw new InputError(`${field}.imperial.${asPrinted === null ? "lb" : "shown"} is far from weight_g`);
+  }
+  return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
+}
+
+/**
+ * The build's size in inches, height by width by depth, as `imperialWeightOf` does for the weight: the maker's own
+ * inches when on file (as printed: 19.25, 17.875), else ours from the millimetres to one decimal; inches
+ * on file marked converted are ours too, so they may carry one decimal only and must be the centimetres converted,
+ * as centimetres marked converted must be the maker's inches converted, both to one decimal. A size in `units.dims` on
+ * a build with no `dims_cm` stops the build.
+ */
+function dimensionsInchesOf(
+  variant: Variant,
+  mm: { height: number; width: number; depth: number } | null,
+  where: string,
+): PublicBuild["dimensionsInches"] {
+  const units = variant.units?.dims;
+  const field = `${where}: units.dims`;
+  if (!mm) {
+    if (units) throw new InputError(`${field} is on a build with no dims_cm`);
+    return null;
+  }
+  const cm = [mm.height / 10, mm.width / 10, mm.depth / 10];
+  if (units?.metric.cm?.some((value, i) => Math.abs(value - (cm[i] as number)) > 1e-9)) {
+    throw new InputError(`${field} is not dims_cm`);
+  }
+  const imperial = units?.imperial;
+  if (!imperial) {
+    if (units?.metric.from === "converted") throw new InputError(`${field} is converted from inches not on file`);
+    const [height, width, depth] = [mm.height, mm.width, mm.depth].map((v) => round(v / MM_PER_INCH, 1));
+    return { height: height as number, width: width as number, depth: depth as number, converted: true };
+  }
+  if (imperial.from === "converted" && units.metric.from === "converted") {
+    throw new InputError(`${field} marks both systems converted`);
+  }
+  // The rounding table limits our inches, converted from the centimetres, to one decimal; the maker's stay as printed.
+  if (imperial.from === "converted" && imperial.in.some((v) => !decimals(v, 1))) {
+    throw new InputError(`${field}.imperial.in has more than one decimal`);
+  }
+  if (imperial.from === "converted") {
+    if (imperial.in.some((v, i) => !convertedTo(v, ((cm[i] as number) * 10) / MM_PER_INCH, 1))) {
+      throw new InputError(`${field}.imperial.in is not dims_cm converted to one decimal`);
+    }
+  } else if (units.metric.from === "converted") {
+    if (imperial.in.some((v, i) => !convertedTo(cm[i] as number, (v * MM_PER_INCH) / 10, 1))) {
+      throw new InputError(`${field}.metric.cm is not the maker's inches converted to one decimal`);
+    }
+  } else if (imperial.in.some((v, i) => !near(v * MM_PER_INCH, (cm[i] as number) * 10))) {
+    throw new InputError(`${field}.imperial.in is far from dims_cm`);
+  }
+  const [height, width, depth] = imperial.in;
+  return { height, width, depth, converted: imperial.from === "converted" };
+}
+
 /** A whole number of millimetres from centimetres, or an error naming the field when it is not one. */
 function millimetres(cm: number, where: string): number {
   const mm = cm * 10;
@@ -408,7 +562,7 @@ class Context {
 
   /** A source by id, as a public reference; stops when it is not on file, has no https URL or is the owner's bag. */
   ref(id: string, where: string): ReferenceRef {
-    const source = this.sources[id];
+    const source = entryOf(this.sources, id);
     if (!source) throw new InputError(`${where}: source ${keyByLength(id)} is not in ${SOURCES_PATH}`);
     if (source.kind === "own")
       throw new InputError(`${where}: source ${keyByLength(id)} is the owner's own bag, never cited publicly`);
@@ -418,7 +572,23 @@ class Context {
     if (!url.success) throw new InputError(`${SOURCES_PATH}: ${key}.url: ${issues(url.error, httpsUrl)}`);
     const kind = referenceKind.safeParse(source.kind);
     if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${key}.kind: ${issues(kind.error, referenceKind)}`);
-    return { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
+    const ref: ReferenceRef = { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
+    if (source.archived === undefined || source.archived === null) return ref;
+    const field = `${SOURCES_PATH}: ${key}.archived`;
+    // Checked before `published` drops the fragment, so the export never passes an address the data validator refuses.
+    const pasted = archivedFragment.safeParse(source.archived);
+    if (!pasted.success) throw new InputError(`${field}: ${issues(pasted.error, archivedFragment)}`);
+    // The public URL rule applies to the archived page's address: its query is that host's, not the archive's.
+    const prefix = SNAPSHOT_PREFIX.exec(source.archived)?.[0] ?? "";
+    const archived = archivedUrl.safeParse(prefix + published(source.archived.slice(prefix.length), field));
+    if (!archived.success) throw new InputError(`${field}: ${issues(archived.error, archivedUrl)}`);
+    // The copy must be of the page cited, so the second link shows what was checked, not some other page. Both are
+    // compared in the URL parser's form (the bare site and the site with its "/" are one page); the copy keeps the
+    // snapshot address as validated.
+    if (new URL(archived.data.replace(SNAPSHOT_PREFIX, "")).href !== new URL(url.data).href) {
+      throw new InputError(`${field}: is not a copy of the source's own page`);
+    }
+    return { ...ref, archived: archived.data };
   }
 
   /**
@@ -429,7 +599,7 @@ class Context {
   checkFor(variant: Variant, field: string, where: string): { date: string; ref: SourceRef } | undefined {
     let latest: { date: string; source: string } | undefined;
     for (const check of variant.checks ?? []) {
-      if (!check.fields.includes(field) || check.basis === "own" || this.sources[check.source]?.kind === "own")
+      if (!check.fields.includes(field) || check.basis === "own" || entryOf(this.sources, check.source)?.kind === "own")
         continue;
       if (latest === undefined || check.date >= latest.date) latest = check;
     }
@@ -448,14 +618,22 @@ class Context {
       if (check.fields.includes("price") && (newest === undefined || check.date >= newest.date)) newest = check;
     }
     if (newest?.basis !== "page") return undefined;
-    const kind = this.sources[newest.source]?.kind;
+    const kind = entryOf(this.sources, newest.source)?.kind;
     if (kind !== "maker-page" && kind !== "retailer") return undefined;
     return { date: newest.date, ref: this.ref(newest.source, where) };
   }
 }
 
-const publicRef = ({ name, title, url }: SourceRef): SourceRef => ({ name, title, url });
-const referenceOf = ({ name, title, url, kind }: ReferenceRef): ReferenceRef => ({ name, title, url, kind });
+/** A source's archived copy as a field to spread in: nothing when it has none. */
+const copyOf = (archived: string | undefined) => (archived === undefined ? {} : { archived });
+const publicRef = ({ name, title, url, archived }: SourceRef): SourceRef => ({ name, title, url, ...copyOf(archived) });
+const referenceOf = ({ name, title, url, kind, archived }: ReferenceRef): ReferenceRef => ({
+  name,
+  title,
+  url,
+  kind,
+  ...copyOf(archived),
+});
 
 function buildOf(
   ctx: Context,
@@ -468,7 +646,7 @@ function buildOf(
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
   const where = `${file.path}: build ${variant.id}`;
   for (const check of variant.checks ?? []) {
-    const source = ctx.sources[check.source];
+    const source = entryOf(ctx.sources, check.source);
     if (!source) throw new InputError(`${where}: check source ${keyByLength(check.source)} is not in ${SOURCES_PATH}`);
     // A reading of the owner's own bag is `basis: own` on a source of kind `own`, and nothing else is either (35 r15,
     // P2): a copied maker check marked `own` would otherwise publish the own-bag reading credited to the maker.
@@ -491,7 +669,7 @@ function buildOf(
     return check;
   };
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
-    c ? { name: c.ref.name, url: c.ref.url, checked: c.date } : null;
+    c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
   // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
   // `listPriceCheck`); without one the amount is withheld with its source and reported.
@@ -503,24 +681,25 @@ function buildOf(
   const made = sourced("made_in", Boolean(variant.made_in));
   const opens = sourced("opening", Boolean(variant.opening));
   const laptop = sourced("laptop", variant.laptop?.max_in !== undefined);
+  const dimensionsMm = dims
+    ? {
+        height: millimetres(dims.h, `${where}: dims_cm.h`),
+        width: millimetres(dims.w, `${where}: dims_cm.w`),
+        depth: millimetres(dims.d, `${where}: dims_cm.d`),
+      }
+    : null;
   const build: PublicBuild = {
     ...bag,
     productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
     listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
-    dimensionsMm: dims
-      ? {
-          height: millimetres(dims.h, `${where}: dims_cm.h`),
-          width: millimetres(dims.w, `${where}: dims_cm.w`),
-          depth: millimetres(dims.d, `${where}: dims_cm.d`),
-        }
-      : null,
+    dimensionsMm,
     fabricAsNamed: ctx.text(
       variant.fabric?.shell_as_written,
       file.path,
       `variants[${variant.id}].fabric.shell_as_written`,
     ),
     shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
-      const material = materials[id];
+      const material = entryOf(materials, id);
       if (!material?.family)
         throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
       return { style: material.name, family: material.family };
@@ -538,6 +717,8 @@ function buildOf(
       weight: variant.units?.weight?.metric.from === "converted",
       dimensions: variant.units?.dims?.metric.from === "converted",
     },
+    imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
+    dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
     gramsPerLitre: gramsPerLitre(bag.weightGrams, bag.capacityLitres),
     rank,
     otherBuilds: file.data.variants
@@ -548,6 +729,7 @@ function buildOf(
         weightGrams: other.weight_g as number,
         differenceGrams: bag.weightGrams - (other.weight_g as number),
         converted: other.units?.weight?.metric.from === "converted",
+        imperialWeight: imperialWeightOf(other, other.weight_g as number, `${file.path}: build ${other.id}`),
         comparisonOnly: other.record === "comparison",
       })),
   };
@@ -559,7 +741,7 @@ function buildOf(
 function modelOf(
   ctx: Context,
   file: { path: string; data: ModelFile },
-  base: { slug: string; name: string; brand: string },
+  base: { slug: string; name: string; brand: string; collab?: string | undefined },
   builds: PublicBuild[],
   drawingFiles: ReadonlySet<string>,
 ): PublicModel {
@@ -647,6 +829,22 @@ function modelOf(
 }
 
 /**
+ * The model's collaborator (`model.collab`) by its name in `data/brands.yaml`, as a field to spread in: nothing when it
+ * names none. Stops when the collaborator is not on file or is the model's own brand.
+ */
+function collabOf(
+  { path, data }: { path: string; data: ModelFile },
+  brands: z.infer<typeof brandsFile>,
+): { collab?: string } {
+  const id = data.model.collab;
+  if (id === undefined) return {};
+  if (id === data.model.brand) throw new InputError(`${path}: model.collab: names the model's own brand`);
+  const brand = entryOf(brands, id);
+  if (!brand) throw new InputError(`${path}: model.collab: not in ${BRANDS_PATH}`);
+  return { collab: brand.name };
+}
+
+/**
  * The full public export from the text of `data/` (see `PublicInput`). `onWithheld` hears of each ownership sentence
  * left out. Fails on the first problem, naming the file and field.
  */
@@ -690,7 +888,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     const file = files.get(m.slug);
     if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
     const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, ranks.get(bag.slug) ?? null));
-    return modelOf(ctx, file, m, builds, input.drawings);
+    return modelOf(ctx, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
   });
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const listedSlugs = new Set(listed.map((b) => b.slug));
@@ -720,11 +918,17 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
   const cited = [...ctx.cited.values()];
-  // Only the makers of exported models: a brand on file ahead of its bag, or a partner credited only in a product's
-  // name (Carryology, on the EDX), is not listed.
-  const exportedBrands = new Set(models.map((m) => m.brand));
+  // Only the makers of exported models, a brand on file ahead of its bag left out. A collaborator named on a model
+  // (`collab`: Carryology, on the EDX) is a maker of it, listed with the rest. Picked by id, the one a model credits:
+  // an unused entry that shares a maker's name stays out.
+  const credited = new Set(
+    base.models.flatMap((m) => {
+      const { brand, collab } = (files.get(m.slug) as { data: ModelFile }).data.model;
+      return collab === undefined ? [brand] : [brand, collab];
+    }),
+  );
   const makers = Object.entries(brands)
-    .filter(([, brand]) => exportedBrands.has(brand.name))
+    .filter(([id]) => credited.has(id))
     .map(([id, brand]) => {
       const key = keyByLength(id);
       const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${key}.site`));

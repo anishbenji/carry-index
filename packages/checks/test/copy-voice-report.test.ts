@@ -2,7 +2,8 @@ import { mkdirSync, readdirSync, readFileSync, statSync, symlinkSync } from "nod
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { COPY_VOICE_SCAN_FAILED, copyVoiceReport, inCi, runCopyVoice } from "../src/copy-voice-report.ts";
+import { inCi } from "../src/ci-log.ts";
+import { COPY_VOICE_SCAN_FAILED, copyVoiceReport, runCopyVoice } from "../src/copy-voice-report.ts";
 import { makeTree } from "./helpers.ts";
 
 const page = (body: string): string =>

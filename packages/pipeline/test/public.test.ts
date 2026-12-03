@@ -213,10 +213,17 @@ variants:
       metric:
         g: 812
         from: maker
+      imperial:
+        lb: 1.79
+        shown: 28.6 oz
+        from: maker
     dims:
       metric:
         cm: [45.7, 27.9, 12.7]
         from: converted
+      imperial:
+        in: [18, 11, 5]
+        from: maker
 - id: example-pack-30l-heavy
   name: Example Pack 30L Heavy
   link:
@@ -237,6 +244,9 @@ variants:
       metric:
         g: 1234
         from: converted
+      imperial:
+        lb: 2.72
+        from: maker
 - id: example-pack-30l-nylon
   name: Example Pack 30L Nylon
   record: comparison
@@ -490,6 +500,8 @@ describe("publicExportFrom: a model and its builds", () => {
             checked: "2026-11-13",
           },
           converted: { weight: false, dimensions: true },
+          imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+          dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
           gramsPerLitre: 27.1,
           rank: {
             weight: { position: 1, of: 3, line: "Lightest of the 3 builds listed" },
@@ -502,6 +514,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 1234,
               differenceGrams: -422,
               converted: true,
+              imperialWeight: { pounds: 2.72, asPrinted: null, converted: false },
               comparisonOnly: false,
             },
             {
@@ -510,6 +523,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 1500,
               differenceGrams: -688,
               converted: false,
+              imperialWeight: { pounds: 3.31, asPrinted: null, converted: true },
               comparisonOnly: true,
             },
           ],
@@ -542,6 +556,8 @@ describe("publicExportFrom: a model and its builds", () => {
           openingSource: null,
           laptopSource: null,
           converted: { weight: true, dimensions: false },
+          imperialWeight: { pounds: 2.72, asPrinted: null, converted: false },
+          dimensionsInches: null,
           gramsPerLitre: 41.1,
           rank: {
             weight: { position: 2, of: 3, line: "Joint heaviest of the 3 builds listed" },
@@ -554,6 +570,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 812,
               differenceGrams: 422,
               converted: false,
+              imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
               comparisonOnly: false,
             },
             {
@@ -562,6 +579,7 @@ describe("publicExportFrom: a model and its builds", () => {
               weightGrams: 1500,
               differenceGrams: -266,
               converted: false,
+              imperialWeight: { pounds: 3.31, asPrinted: null, converted: true },
               comparisonOnly: true,
             },
           ],
@@ -601,7 +619,11 @@ describe("publicExportFrom: a model and its builds", () => {
   });
 
   it("reads a whole-millimetre dimension from centimetres to one decimal", () => {
-    const [model] = exported(one(MODEL.replace("h: 45.7", "h: 47.5"))).models;
+    // The units block names the same size (units.dims must agree with dims_cm).
+    const taller = MODEL.replace("h: 45.7", "h: 47.5")
+      .replace("cm: [45.7, 27.9, 12.7]", "cm: [47.5, 27.9, 12.7]")
+      .replace("in: [18, 11, 5]", "in: [18.7, 11, 5]");
+    const [model] = exported(one(taller)).models;
     expect(model?.builds[0]?.dimensionsMm).toEqual({ height: 475, width: 279, depth: 127 });
   });
 
@@ -747,6 +769,25 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 12 characters\) is not in data\/sources\.yaml/,
       "nowhere-page",
     ],
+    // `constructor` is a valid id that every object inherits: it is not on file either.
+    [
+      "a claim source named `constructor`",
+      MODEL.replace("sources: [example-review, example-video]", "sources: [example-review, constructor]"),
+      /model-0\.yaml.*claim example-pro-1: source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
+    [
+      "a maker statement source named `constructor`",
+      MODEL.replace("sources: [maker-pack-30l-light, example-launch]", "sources: [constructor]"),
+      /model-0\.yaml.*example-feat-1.*: source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
+    [
+      "a check source named `constructor`",
+      MODEL.replace("source: maker-pack-30l-heavy", "source: constructor"),
+      /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
   ])("stops on %s, naming the source by its length only", (_name, text, pattern, key) => {
     const message = errorOf(() => exported(one(text)));
     expect(message).toMatch(pattern);
@@ -784,6 +825,249 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
     expect(message).toMatch(pattern);
     // A key of a keyed file is shown by its length only (35 r14, P1).
     expect(message).not.toMatch(/example-maker|example-review|example-video/);
+  });
+});
+
+/** The light build's size: measured in centimetres, the maker's inches on file. */
+const CONVERTED_DIMS_FROM =
+  "        cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker";
+/** The heavy build's weight: grams converted from the maker's pounds. */
+const CONVERTED_WEIGHT_FROM =
+  "        g: 1234\n        from: converted\n      imperial:\n        lb: 2.72\n        from: maker";
+/** The same weight printed in grams, with `pounds` converted from them. */
+const CONVERTED_WEIGHT_TO = (pounds: string) =>
+  `        g: 1234\n        from: maker\n      imperial:\n        lb: ${pounds}\n        from: converted`;
+/** The same size measured in centimetres, with `inches` converted from them. */
+const CONVERTED_DIMS_TO = (inches: string) =>
+  `        cm: [45.7, 27.9, 12.7]\n        from: maker\n      imperial:\n        in: ${inches}\n        from: converted`;
+
+describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", () => {
+  const light = (value: PublicInput = input()) =>
+    exported(value).models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+
+  it("accepts converted inches to one decimal, as the rounding table gives ours", () => {
+    expect(MODEL).toContain(CONVERTED_DIMS_FROM);
+    // Codex r1 F2: converted inches must be the centimetres converted, so a 13 cm depth (5.12 in) for 5.1 in.
+    const model = MODEL.replace(CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.1]"))
+      .replace("    d: 12.7\n", "    d: 13.0\n")
+      .replace("cm: [45.7, 27.9, 12.7]", "cm: [45.7, 27.9, 13]");
+    expect(light(input({}, [model, SECOND]))?.dimensionsInches).toEqual({
+      height: 18,
+      width: 11,
+      depth: 5.1,
+      converted: true,
+    });
+  });
+
+  // Codex r1 F2: the 3% allowance is for two figures the maker printed; a converted figure is the conversion.
+  it("accepts converted pounds that are the grams to two decimals", () => {
+    const heavy = (value: PublicInput) =>
+      exported(value).models[0]?.builds.find((b) => b.slug === "example-pack-30l-heavy");
+    expect(MODEL).toContain(CONVERTED_WEIGHT_FROM);
+    // 1234 g is 2.7205 lb.
+    expect(heavy(input({}, [MODEL.replace(CONVERTED_WEIGHT_FROM, CONVERTED_WEIGHT_TO("2.72")), SECOND]))).toMatchObject(
+      { imperialWeight: { pounds: 2.72, asPrinted: null, converted: true } },
+    );
+  });
+
+  // Codex r2 F1: grams converted from a maker's ounces come from the ounces, not from the pounds rounded off them.
+  describe("grams converted from the maker's figure", () => {
+    const heavyAt = (grams: number, imperial: string) =>
+      MODEL.replace("  weight_g: 1234\n", `  weight_g: ${grams}\n`).replace(
+        CONVERTED_WEIGHT_FROM,
+        `        g: ${grams}\n        from: converted\n      imperial:\n${imperial}        from: maker`,
+      );
+    const heavy = (model: string) =>
+      exported(input({}, [model, SECOND])).models[0]?.builds.find((b) => b.slug === "example-pack-30l-heavy");
+    const OUNCES = "        lb: 1.71\n        shown: 27.4 oz\n";
+    const POUNDS = "        lb: 1.71\n";
+
+    it("takes them from the ounces when the maker prints ounces: 27.4 oz is 776.78 g, so 777 g", () => {
+      expect(MODEL).toContain("  weight_g: 1234\n");
+      expect(heavy(heavyAt(777, OUNCES))?.imperialWeight).toEqual({
+        pounds: 1.71,
+        asPrinted: "27.4 oz",
+        converted: false,
+      });
+      // 1.71 lb is 775.64 g: rounding the ounces to pounds first would give 776 g.
+      expect(errorOf(() => heavy(heavyAt(776, OUNCES)))).toMatch(
+        /example-pack-30l-heavy.*units\.weight\.metric\.g is not the maker's ounces converted to the whole gram/,
+      );
+    });
+
+    it("takes them from the pounds when the maker prints pounds: 1.71 lb is 775.64 g, so 776 g", () => {
+      expect(heavy(heavyAt(776, POUNDS))?.imperialWeight).toEqual({ pounds: 1.71, asPrinted: null, converted: false });
+      expect(errorOf(() => heavy(heavyAt(777, POUNDS)))).toMatch(
+        /example-pack-30l-heavy.*units\.weight\.metric\.g is not the maker's pounds converted to the whole gram/,
+      );
+    });
+
+    it("reads pounds and ounces as printed: 1 lb 11.4 oz is 27.4 oz", () => {
+      const POUNDS_AND_OUNCES = "        lb: 1.71\n        shown: 1 lb 11.4 oz\n";
+      expect(heavy(heavyAt(777, POUNDS_AND_OUNCES))?.imperialWeight).toMatchObject({
+        pounds: 1.71,
+        asPrinted: "1 lb 11.4 oz",
+      });
+      expect(errorOf(() => heavy(heavyAt(776, POUNDS_AND_OUNCES)))).toMatch(
+        /units\.weight\.metric\.g is not the maker's ounces/,
+      );
+    });
+  });
+
+  // Sol gate r3 F1: the rounding table limits our converted inches; a maker's own inches are kept as printed.
+  describe("a maker's inches with more than two decimals", () => {
+    const taller = (metricFrom: "maker" | "converted") =>
+      MODEL.replace("h: 45.7", "h: 45.4").replace(
+        CONVERTED_DIMS_FROM,
+        `        cm: [45.4, 27.9, 12.7]\n        from: ${metricFrom}\n      imperial:\n        in: [17.875, 11, 5]\n        from: maker`,
+      );
+
+    it("carries 17.875 in as printed when the centimetres are converted from it (45.4 cm)", () => {
+      expect(MODEL).toContain(CONVERTED_DIMS_FROM);
+      expect(light(input({}, [taller("converted"), SECOND]))?.dimensionsInches).toEqual({
+        height: 17.875,
+        width: 11,
+        depth: 5,
+        converted: false,
+      });
+    });
+
+    it("carries 17.875 in as printed beside the maker's own centimetres", () => {
+      expect(light(input({}, [taller("maker"), SECOND]))?.dimensionsInches).toMatchObject({
+        height: 17.875,
+        converted: false,
+      });
+    });
+
+    it("still stops on converted inches with three decimals", () => {
+      const model = MODEL.replace("h: 45.7", "h: 45.4").replace(
+        CONVERTED_DIMS_FROM,
+        CONVERTED_DIMS_TO("[17.874, 11, 5]").replace("cm: [45.7, 27.9, 12.7]", "cm: [45.4, 27.9, 12.7]"),
+      );
+      expect(errorOf(() => light(input({}, [model, SECOND])))).toMatch(
+        /example-pack-30l-light.*units\.dims\.imperial\.in has more than one decimal/,
+      );
+    });
+  });
+
+  // Sol gate r3 F4: 754 g is 3.03% under 27.4 oz (776.78 g) but only 2.89% under its rounded 1.71 lb (775.64 g).
+  it("checks a maker's grams against its printed ounces, not the pounds rounded off them", () => {
+    const at = (grams: number) =>
+      MODEL.replace("  weight_g: 812\n", `  weight_g: ${grams}\n`).replace(
+        "        g: 812\n        from: maker\n      imperial:\n        lb: 1.79\n        shown: 28.6 oz\n",
+        `        g: ${grams}\n        from: maker\n      imperial:\n        lb: 1.71\n        shown: 27.4 oz\n`,
+      );
+    expect(MODEL).toContain("  weight_g: 812\n");
+    expect(light(input({}, [at(755), SECOND]))?.imperialWeight).toEqual({
+      pounds: 1.71,
+      asPrinted: "27.4 oz",
+      converted: false,
+    });
+    expect(errorOf(() => light(input({}, [at(754), SECOND])))).toMatch(
+      /example-pack-30l-light.*units\.weight\.imperial\.shown is far from weight_g/,
+    );
+  });
+
+  it("carries the maker's own pounds, ounces and inches as printed (rule 1)", () => {
+    expect(light()).toMatchObject({
+      imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+      dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
+    });
+  });
+
+  it("works out what is missing from the metric figures and marks it converted (rule 2)", () => {
+    const another = exported().models.find((m) => m.slug === "another-bag-20l")?.builds[0];
+    // 1234 g is 2.7205 lb: pounds to two decimals.
+    expect(another?.imperialWeight).toEqual({ pounds: 2.72, asPrinted: null, converted: true });
+    const noInches = MODEL.replace(
+      "    dims:\n      metric:\n        cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker\n",
+      "",
+    );
+    // 457, 279 and 127 mm are 17.99, 10.98 and 5.0 in: inches to one decimal.
+    expect(light(input({}, [noInches, SECOND]))?.dimensionsInches).toEqual({
+      height: 18,
+      width: 11,
+      depth: 5,
+      converted: true,
+    });
+  });
+
+  it.each<[string, [string, string], RegExp]>([
+    ["a metric weight in units that is not weight_g", ["g: 812", "g: 813"], /example-pack-30l-light.*units\.weight/],
+    ["a maker's pounds far from the grams", ["lb: 1.79", "lb: 17.9"], /example-pack-30l-light.*units\.weight/],
+    ["pounds with more than two decimals", ["lb: 1.79", "lb: 1.789"], /example-pack-30l-light.*units\.weight/],
+    ["a maker's ounces that are not its pounds", ["shown: 28.6 oz", "shown: 26.8 oz"], /units\.weight/],
+    ["ounces worded another way", ["shown: 28.6 oz", "shown: 28.6 ounces"], /example-pack-30l-light.*units\.weight/],
+    [
+      "a metric size in units that is not dims_cm",
+      ["cm: [45.7, 27.9, 12.7]", "cm: [45.7, 27.9, 12.8]"],
+      /example-pack-30l-light.*units\.dims/,
+    ],
+    [
+      "a maker's inches far from the size",
+      ["in: [18, 11, 5]", "in: [18, 11, 50]"],
+      /example-pack-30l-light.*units\.dims/,
+    ],
+    [
+      // Sol gate r3 F1: no longer for its decimals (a maker's inches stay as printed) but as 5.125 in is not 12.7 cm.
+      "a maker's inches with three decimals that the centimetres are not converted from",
+      ["in: [18, 11, 5]", "in: [18, 11, 5.125]"],
+      /example-pack-30l-light.*units\.dims/,
+    ],
+    [
+      "both systems marked converted",
+      ["        lb: 2.72\n        from: maker", "        lb: 2.72\n        from: converted"],
+      /example-pack-30l-heavy.*units\.weight/,
+    ],
+    [
+      "a metric weight converted from pounds that are not on file",
+      ["      imperial:\n        lb: 2.72\n        from: maker\n", ""],
+      /example-pack-30l-heavy.*units\.weight/,
+    ],
+    // settle-r1 F7: the maker's wording on pounds that are ours, and ours given to the maker's precision.
+    [
+      "a maker's ounces on pounds converted from the grams",
+      ["        shown: 28.6 oz\n        from: maker", "        shown: 28.6 oz\n        from: converted"],
+      /example-pack-30l-light.*units\.weight\.imperial\.shown is on a converted weight/,
+    ],
+    [
+      "converted inches with two decimals",
+      [CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.04]")],
+      /example-pack-30l-light.*units\.dims\.imperial\.in has more than one decimal/,
+    ],
+    // Codex r1 F2: a stale converted figure within 3% of the other system's figure.
+    [
+      "converted pounds that are not the grams to two decimals",
+      [CONVERTED_WEIGHT_FROM, CONVERTED_WEIGHT_TO("2.75")],
+      /example-pack-30l-heavy.*units\.weight\.imperial\.lb is not weight_g converted to two decimals/,
+    ],
+    [
+      "converted grams that are not the maker's pounds to the whole gram",
+      ["        lb: 2.72\n        from: maker", "        lb: 2.73\n        from: maker"],
+      /example-pack-30l-heavy.*units\.weight\.metric\.g is not the maker's pounds converted to the whole gram/,
+    ],
+    [
+      "converted inches that are not the centimetres to one decimal",
+      [CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.1]")],
+      /example-pack-30l-light.*units\.dims\.imperial\.in is not dims_cm converted to one decimal/,
+    ],
+    [
+      "converted centimetres that are not the maker's inches to one decimal",
+      ["in: [18, 11, 5]", "in: [18, 11, 5.1]"],
+      /example-pack-30l-light.*units\.dims\.metric\.cm is not the maker's inches converted to one decimal/,
+    ],
+    // Codex r1 F5: a size in units with no dims_cm is never dropped silently.
+    [
+      "a size in units on a build with no dims_cm",
+      ["  dims_cm:\n    h: 45.7\n    w: 27.9\n    d: 12.7\n", ""],
+      /example-pack-30l-light.*units\.dims is on a build with no dims_cm/,
+    ],
+  ])("stops on %s, naming the build and the field, never the value", (_name, [from, to], pattern) => {
+    expect(MODEL).toContain(from);
+    const message = errorOf(() => exported(input({}, [MODEL.replace(from, to), SECOND])));
+    expect(message).toMatch(/model-0\.yaml/);
+    expect(message).toMatch(pattern);
+    expect(message).not.toMatch(/\d\.\d|oz|ounces/);
   });
 });
 
@@ -2060,6 +2344,13 @@ describe("no InputError message carries an input value (35 r10, P3)", () => {
     expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [unknown-mat]\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
     );
+    // `constructor` is a valid id that every object inherits: it is not on file either.
+    expect(run({}, [swap(MODEL, "  brand: example-maker\n", "  brand: constructor\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: model.brand: not in data/brands.yaml",
+    );
+    expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [constructor]\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
+    );
     expect(run({}, [swap(MODEL, "    h: 45.7\n", "    h: 45.75\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: dims_cm.h is not a whole number of millimetres",
     );
@@ -2125,6 +2416,272 @@ describe("a key of a keyed file is shown by its length in every message, whateve
   it("still prints fixed field names and list indices in full", () => {
     const model = MODEL.replace("    amount: 249.99\n", "    amount: cheap\n");
     expect(run({}, [model, SECOND])).toBe("data/bags/x/model-0.yaml: variants.0.price.amount: invalid_type");
+  });
+});
+
+describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", () => {
+  // The second model, made with the third maker: before F-8 only a model's own brand was a maker.
+  const COLLAB = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: third-maker\n");
+
+  it("lists the collaborator among the makers, by name with the rest, with its site", () => {
+    const brands = BRANDS.replace(/https:\/\/(\w+)\.\w+/g, "https://$1.example.com");
+    expect(exported(input({ brands }, [MODEL, COLLAB])).references.makers).toEqual([
+      { name: "Example Maker", url: "https://maker.example.com" },
+      { name: "Second Maker", url: "https://second.example.com" },
+      { name: "Third Maker", url: "https://third.example.com" },
+    ]);
+  });
+
+  it("lists only the credited entries, by id, when an unused entry shares a credited maker's name", () => {
+    // Two more entries on file, credited on no model: one named as the collaborator, one as a model's own brand.
+    const brands = `${BRANDS.replace(/https:\/\/(\w+)\.\w+/g, "https://$1.example.com")}unused-third:
+  name: Third Maker
+  site: https://unused-third.example.com
+unused-second:
+  name: Second Maker
+  site: https://unused-second.example.com
+`;
+    expect(exported(input({ brands }, [MODEL, COLLAB])).references.makers).toEqual([
+      { name: "Example Maker", url: "https://maker.example.com" },
+      { name: "Second Maker", url: "https://second.example.com" },
+      { name: "Third Maker", url: "https://third.example.com" },
+    ]);
+  });
+
+  it("exports the collaborator's name with the model, on its bag page and in the listing", () => {
+    const catalogue = exported(input({}, [MODEL, COLLAB]));
+    const of = (models: typeof catalogue.models) => models.find((m) => m.slug === "another-bag-20l");
+    expect(of(catalogue.models)?.collab).toBe("Third Maker");
+    expect(of(catalogue.listing)?.collab).toBe("Third Maker");
+    // The model's own brand stays its maker and its sort key.
+    expect(of(catalogue.models)?.brand).toBe("Second Maker");
+    expect(catalogue.models.find((m) => m.slug === "example-pack-30l")).not.toHaveProperty("collab");
+  });
+
+  it("keeps a brand with no exported model out, collaborator or not", () => {
+    expect(exported().references.makers.map((m) => m.name)).not.toContain("Third Maker");
+    expect(exported(one(MODEL)).references.makers.map((m) => m.name)).toEqual(["Example Maker"]);
+  });
+
+  it("stops the export, naming the field, when the collaborator is not in data/brands.yaml", () => {
+    const unknown = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: no-such-maker\n");
+    expect(errorOf(() => exported(input({}, [MODEL, unknown])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
+    );
+  });
+
+  it("stops the export when the collaborator names a property every object inherits, not a maker on file", () => {
+    // `constructor` is the one `Object.prototype` key that is also a valid id.
+    const inherited = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: constructor\n");
+    expect(errorOf(() => exported(input({}, [MODEL, inherited])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
+    );
+  });
+
+  it("stops the export when a model names its own brand as its collaborator", () => {
+    const self = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: second-maker\n");
+    expect(errorOf(() => exported(input({}, [MODEL, self])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: names the model's own brand",
+    );
+  });
+});
+
+describe("publicExportFrom: an archived copy of a source (F-8)", () => {
+  const PAGE = "https://www.example.com/products/pack-30l-light";
+  const COPY = `https://web.archive.org/web/20261201093000/${PAGE}`;
+  /** The light build's maker page moved to an example.com address, with `archived` set to `copy` when given. */
+  const sourcesWith = (copy?: string, page = PAGE) =>
+    SOURCES.replace(
+      /maker-pack-30l-light:\n {2}url: \S+\n/,
+      `maker-pack-30l-light:\n  url: ${page}\n${copy === undefined ? "" : `  archived: ${copy}\n`}`,
+    );
+
+  it("carries the copy with the source everywhere the export cites it", () => {
+    const catalogue = exported(input({ sources: sourcesWith(COPY) }));
+    const model = catalogue.models.find((m) => m.slug === "example-pack-30l");
+    const light = model?.builds.find((b) => b.slug === "example-pack-30l-light");
+    for (const checked of [light?.weightSource, light?.priceSource, light?.dimensionsSource, light?.openingSource]) {
+      expect(checked).toEqual({ name: "Example Maker", url: PAGE, checked: "2026-11-13", archived: COPY });
+    }
+    expect(model?.claims.notes[0]?.sources).toEqual([
+      { name: "Example Maker", title: null, url: PAGE, archived: COPY, version: null },
+    ]);
+    expect(model?.makerSays[0]?.sources[0]).toEqual({ name: "Example Maker", title: null, url: PAGE, archived: COPY });
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)).toEqual({
+      name: "Example Maker",
+      title: null,
+      url: PAGE,
+      kind: "maker-page",
+      archived: COPY,
+    });
+  });
+
+  it("leaves the copy out when the source has none, or null", () => {
+    for (const sources of [sourcesWith(), sourcesWith("null")]) {
+      const catalogue = exported(input({ sources }));
+      const light = catalogue.models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+      expect(light?.weightSource).not.toHaveProperty("archived");
+      expect(catalogue.references.reviews.find((r) => r.url === PAGE)).not.toHaveProperty("archived");
+    }
+  });
+
+  it.each([
+    ["another archive", "https://archive.ph/abcde"],
+    ["a Save Page Now address", `https://web.archive.org/save/${PAGE}`],
+    ["the Wayback Machine over http", `http://web.archive.org/web/20261201093000/${PAGE}`],
+    ["a timestamp that is not fourteen digits", `https://web.archive.org/web/2026/${PAGE}`],
+  ])("stops the export, naming the source by its key's length, on %s", (_name, copy) => {
+    // The field and Zod's issue codes only, never the value (35 r9).
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy) })))).toMatch(
+      /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
+    );
+  });
+
+  it("carries a copy of a page whose host keeps a listed query parameter", () => {
+    const page = "https://www.youtube.com/watch?v=abcdefghijk";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, page) }));
+    expect(catalogue.references.reviews.find((r) => r.url === page)?.archived).toBe(copy);
+  });
+
+  it("drops the fragment of the archived page's address, as it does the source's own", () => {
+    const catalogue = exported(input({ sources: sourcesWith(`${COPY}#reviews`) }));
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
+    // The exported address itself may never carry a fragment: only data/sources.yaml may (its JSON schema below).
+    const archived = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived;
+    expect(archived.safeParse(COPY).success).toBe(true);
+    expect(archived.safeParse(`${COPY}#reviews`).success).toBe(false);
+  });
+
+  it.each([
+    ["a fragment", "#section"],
+    ["an empty fragment", "#"],
+  ])("carries a copy pasted with %s, which data/sources.yaml's rule allows, without it", (_name, fragment) => {
+    const catalogue = exported(input({ sources: sourcesWith(`${COPY}${fragment}`) }));
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
+  });
+
+  it("stops the export on a copy whose fragment data/sources.yaml's rule refuses, though the export would drop it", () => {
+    // The fragment is checked before it is dropped, so the export never passes input the data validator rejects.
+    const message = errorOf(() => exported(input({ sources: sourcesWith(`${COPY}#two words`) })));
+    expect(message).toBe("data/sources.yaml: (a key of 20 characters).archived: (top): invalid_format");
+  });
+
+  it("carries a copy whose page differs from the source's own only in the URL parser's form", () => {
+    // The bare site and the site with its "/" are one page; the copy is written as the snapshot address on file.
+    const site = "https://www.example.com";
+    const copy = `https://web.archive.org/web/20261201093000/${site}/`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, site) }));
+    expect(catalogue.references.reviews.find((r) => r.url === site)?.archived).toBe(copy);
+  });
+
+  it.each([
+    ["a preview host", "https://tok123.shopifypreview.com/p", "may not point at a preview host"],
+    ["credentials", "https://user:pw@www.example.com/p", "may not carry credentials"],
+    ["a private host", "https://localhost/p", "may not point at a private or local host"],
+    ["an unlisted query", `${PAGE}?token=abc`, "may keep only its host's listed query parameter"],
+  ])("stops the export when the copy's page has %s", (_name, page, reason) => {
+    const sources = sourcesWith(`https://web.archive.org/web/20261201093000/${page}`);
+    const message = errorOf(() => exported(input({ sources })));
+    expect(message).toContain("data/sources.yaml: (a key of 20 characters).archived: ");
+    expect(message).toContain(reason);
+    expect(message).not.toContain(page);
+  });
+
+  it("keeps the JSON schema of data/sources.yaml to the same pattern", () => {
+    const file = new URL("../../../schema/carry-journal.schema.json", import.meta.url);
+    const found: string[] = [];
+    JSON.parse(readFileSync(file, "utf8"), (key, value) => {
+      if (key === "archived" && typeof value?.pattern === "string") found.push(value.pattern);
+      return value;
+    });
+    const shape = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived.unwrap();
+    const patterns = (shape.def.checks ?? []).flatMap((check) => {
+      const def = check._zod.def as { pattern?: RegExp };
+      return def.pattern === undefined ? [] : [def.pattern.source];
+    });
+    expect(found).toHaveLength(1);
+    expect(patterns).toHaveLength(1);
+    // The file's pattern is the exported one plus an optional fragment at the end, which the export drops: a snapshot
+    // address pasted with its "#reviews" passes the validator, while the exported address never carries one.
+    const outputRule = patterns[0] ?? "";
+    expect(outputRule.endsWith("$")).toBe(true);
+    expect(found[0]).toBe(`${outputRule.slice(0, -1)}(?:#[^\\s]*)?$`);
+    const fileRule = new RegExp(found[0] ?? "");
+    expect(fileRule.test(`${COPY}#reviews`)).toBe(true);
+    expect(fileRule.test(`${COPY}#a b`)).toBe(false);
+    expect(new RegExp(outputRule).test(`${COPY}#reviews`)).toBe(false);
+  });
+
+  it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {
+    // The copy is of the page cited, so only the archived address's pattern can refuse it: a browser would remove the
+    // dot segments from the whole snapshot address and open another page of the archive.
+    const page = "https://www.example.com/products/../../../save/https://www.example.com/p";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(
+      /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
+    );
+  });
+
+  it("carries a copy of a page whose address has a locale path such as /en-us/", () => {
+    // An address is not prose: "us" in a path is not a first-person sentence, for the copy as for the source's own.
+    const page = "https://www.example.com/en-us/products/pack";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, page) }));
+    expect(catalogue.references.reviews.find((r) => r.url === page)?.archived).toBe(copy);
+    const light = catalogue.models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+    expect(light?.weightSource?.archived).toBe(copy);
+  });
+
+  it.each([
+    [
+      "the internal name",
+      "https://www.example.com/carry-index/products/pack",
+      /exported text names the internal project name/,
+    ],
+    [
+      "an email address",
+      "https://www.example.com/products/someone@example.org",
+      /exported text holds an email address/,
+    ],
+  ])("still stops the export on %s in a copy's address", (_name, page, reason) => {
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(reason);
+  });
+
+  it.each([
+    ["a null", "\\0"],
+    ["a start of heading", "\\x01"],
+    ["a unit separator", "\\x1f"],
+    ["a delete", "\\x7f"],
+    ["a tab", "\\t"],
+    ["a line feed", "\\n"],
+  ])(
+    "stops the export on a copy that ends in a parent segment and %s, before the URL parser drops it",
+    (_name, esc) => {
+      // The URL parser drops a control character at the end, so the copy's own page reads as the site's home page,
+      // while a browser drops it from the whole snapshot address and climbs out of the page (75 security r1, P2).
+      const copy = `"https://web.archive.org/web/20261201093000/https://www.example.com/a/..${esc}"`;
+      expect(errorOf(() => exported(input({ sources: sourcesWith(copy, "https://www.example.com") })))).toBe(
+        "data/sources.yaml: (a key of 20 characters).archived: a published URL may not hold a control character",
+      );
+    },
+  );
+
+  it("stops the export on a source address with a control character, before the URL parser reads it", () => {
+    const message = errorOf(() =>
+      exported(input({ sources: sourcesWith(undefined, `"https://www.example.com/products/a/..\\x01"`) })),
+    );
+    expect(message).toBe(
+      "data/sources.yaml: (a key of 20 characters).url: a published URL may not hold a control character",
+    );
+  });
+
+  it("stops the export when the copy is of another page", () => {
+    const other = "https://web.archive.org/web/20261201093000/https://www.example.com/products/another-pack";
+    expect(errorOf(() => exported(input({ sources: sourcesWith(other) })))).toBe(
+      "data/sources.yaml: (a key of 20 characters).archived: is not a copy of the source's own page",
+    );
   });
 });
 
@@ -2197,9 +2754,10 @@ describe("readPublicExport on the repository's data", () => {
     ]);
   });
 
-  it("lists the seven makers with an exported model, not Carryology", () => {
+  it("lists the eight makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {
     expect(catalogue.references.makers.map((m) => m.name)).toEqual([
       "Aer",
+      "Carryology",
       "Ctactical",
       "Db Journey",
       "Evergoods",
@@ -2215,6 +2773,41 @@ describe("readPublicExport on the repository's data", () => {
     expect(other("travel-pack-4-ultra-28l")).toMatchObject({ weightGrams: 1597, converted: true });
   });
 
+  it("carries each maker's own imperial figures: pounds, ounces and inches as printed (units rule 1)", () => {
+    const build = (slug: string) => builds.find((b) => b.slug === slug);
+    expect(build("city-pack-pro-2-ultra-24l")).toMatchObject({
+      imperialWeight: { pounds: 2.57, asPrinted: null, converted: false },
+      dimensionsInches: { height: 18, width: 12, depth: 7, converted: false },
+    });
+    expect(build("30l-patchless-ultra-dragonfly")).toMatchObject({
+      imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
+      dimensionsInches: { height: 18.5, width: 11, depth: 7, converted: false },
+    });
+    // Codex r2 F3: the two 777 g Dragonfly builds compare at the same weight, each carrying ULA's 27.4 oz for the card.
+    expect(build("30l-patchless-ultra-dragonfly")?.otherBuilds).toContainEqual(
+      expect.objectContaining({
+        slug: "30l-ultra-dragonfly",
+        differenceGrams: 0,
+        imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
+      }),
+    );
+    expect(build("civic-travel-bag-26l-ultra")?.imperialWeight).toEqual({
+      pounds: 3.22,
+      asPrinted: "3 lb 3.5 oz",
+      converted: false,
+    });
+    // Db prints the standard Hugger in metric only: its pounds are ours.
+    expect(build("weigh-lighter-hugger-backpack-30l-weigh-darker")?.otherBuilds[0]?.imperialWeight).toEqual({
+      pounds: 2.71,
+      asPrinted: null,
+      converted: true,
+    });
+    // Every listed build's maker prints imperial figures, so none of the listed builds' are ours.
+    expect(
+      builds.filter((b) => b.imperialWeight.converted || b.dimensionsInches?.converted).map((b) => b.slug),
+    ).toEqual([]);
+  });
+
   it("cites the page and date each Aer Ultra weight came from (I1)", () => {
     const spec = (slug: string) => builds.find((b) => b.slug === slug)?.weightSource;
     expect(spec("city-pack-pro-2-ultra-24l")).toEqual({
@@ -2227,6 +2820,24 @@ describe("readPublicExport on the repository's data", () => {
       url: "https://aersf.co.uk/products/travel-pack-4-ultra-28l",
       checked: "2026-11-15",
     });
+  });
+
+  it("lists Carryology among the makers as the EDX's collaborator, and the EDX as made with it (F-8)", () => {
+    const makers = catalogue.references.makers;
+    expect(makers.find((m) => m.name === "Carryology")).toEqual({
+      name: "Carryology",
+      url: "https://www.carryology.com",
+    });
+    const edx = catalogue.models.find((m) => m.slug === "matador-edx");
+    expect(edx).toMatchObject({ brand: "Matador", collab: "Carryology" });
+  });
+
+  it("gives the EDX's Matador page an archived copy of that page (F-8)", () => {
+    const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
+    const weight = catalogue.models.find((m) => m.slug === "matador-edx")?.builds[0]?.weightSource;
+    expect(weight?.url).toBe(page);
+    expect(weight?.archived).toMatch(/^https:\/\/web\.archive\.org\/web\/\d{14}\//);
+    expect(weight?.archived?.replace(/^https:\/\/web\.archive\.org\/web\/\d{14}\//, "")).toBe(page);
   });
 
   it("carries no ownership sentence, no internal name and nothing from the owner's private files", () => {

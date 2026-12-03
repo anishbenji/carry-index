@@ -452,13 +452,18 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-/** Each maker once, by name, with its models by name: all from the export's public fields. */
+/**
+ * Each maker once, by name, with its models by name: all from the export's public fields. A model made with a second
+ * maker (`collab`) is listed under both (F-8).
+ */
 function makers(catalogue: CatalogueExport): Maker[] {
   const by = new Map<string, Maker>();
   for (const model of catalogue.models) {
-    const maker = by.get(model.brand) ?? { brand: model.brand, models: [] };
-    maker.models.push({ name: model.name, slug: model.slug });
-    by.set(model.brand, maker);
+    for (const brand of model.collab === undefined ? [model.brand] : [model.brand, model.collab]) {
+      const maker = by.get(brand) ?? { brand, models: [] };
+      maker.models.push({ name: model.name, slug: model.slug });
+      by.set(brand, maker);
+    }
   }
   const sorted = [...by.values()].sort((a, b) => byCodeUnit(a.brand, b.brand));
   for (const maker of sorted) maker.models.sort((a, b) => byCodeUnit(a.name, b.name));
@@ -484,7 +489,8 @@ export function contentPages(content: LoadedContent, catalogue: CatalogueExport)
       file: ABOUT_FILE,
       title: `About · ${SITE}`,
       description: "What Carry Journal is: a catalogue of backpacks with each build's weight, capacity and fabric.",
-      page: { kind: "content", content: { kind: "about", models: catalogue.models.length, makers: makerList.length } },
+      // No counts: a count of makers could disagree with the Makers lists (F-8).
+      page: { kind: "content", content: { kind: "about" } },
     },
     {
       file: SOURCES_FILE,

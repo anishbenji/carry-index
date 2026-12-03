@@ -187,9 +187,11 @@ describe("ListingPage", () => {
       // No catalogue counts in the hero (owner, 1 Dec 2026): only the volume, weight and price ranges.
       expect(root.querySelector(".hero .lede")).toBeNull();
       expect(text(root.querySelector(".hero"))).not.toMatch(/backpacks from|\d+ (?:packs|builds|brands|makers)\b/);
+      // A volume range reads in litres in both systems (units rule 5); the weight range's imperial ends are the builds'
+      // own pounds (rule 1: the heavy build's maker prints 2.7 lb).
       expect([...root.querySelectorAll(".chip")].map(text)).toEqual([
-        "20.5–30 L1 251–1 831 cu in",
-        "812–1 234 g1.79–2.72 lb",
+        "20.5–30 L",
+        "812–1 234 g1.79–2.7 lb",
         "$150.50 – $249",
       ]);
       expect(root.querySelector(".pscope")).toBeNull();
@@ -253,7 +255,7 @@ describe("ListingPage", () => {
         "Grams / litreLitres / pound",
         "27.1 g/L",
         "H × W × D",
-        "46 cm × 28 cm × 13 cm per Example Size Guide, converted from the maker's inches",
+        "46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide",
         "Fabric",
         // The build's grade; the maker's wording for it is not shown.
         "ULTRA 200X",
@@ -285,7 +287,9 @@ describe("ListingPage", () => {
       expect(kg?.textContent).toBe("1\u202f234\u202fg");
       // v29 shows whole grams everywhere, never kilograms.
       expect(root.textContent).not.toMatch(/\bkg\b/);
-      expect(root.querySelector('.card .specs [data-unit="l"]')?.getAttribute("data-v")).toBe("30");
+      // Volume is never converted (units rule 5): litres carry no unit marker for the scripts to switch.
+      expect(root.querySelector('[data-unit="l"]')).toBeNull();
+      expect(root.querySelector(".card .specs .litres")?.textContent).toBe("30\u202fL");
     } finally {
       done();
     }
@@ -345,12 +349,13 @@ describe("ListingPage", () => {
           "15.5\u2033",
           "Clamshell",
         ],
-        // The fixture's Test Bag has no weight source: its weight is marked unverified.
+        // The fixture's Test Bag has no weight source: its weight is marked unverified. Its grams are converted from
+        // the maker's pounds: marked converted, in metric only (units rule 2).
         [
           "Test Bag 20L",
           "Example Laminate",
           "20.5 L",
-          "950 g unverified",
+          "950 g converted unverified",
           "○46.3 g/L (weakest)",
           "●$150.50 (best)",
           "Second Maker",
@@ -584,7 +589,7 @@ describe("BagPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Example Pack 30L");
       expect(text(root.querySelector(".maker"))).toBe("Example Maker");
-      expect(text(root.querySelector(".hero .lede"))).toBe("2 builds · 812–1 234 g1.79–2.72 lb · 30 L");
+      expect(text(root.querySelector(".hero .lede"))).toBe("2 builds · 812–1 234 g1.79–2.7 lb · 30 L");
       expect([...root.querySelectorAll(".draw img")].map((img) => img.getAttribute("src"))).toEqual([
         DRAWING.front.src,
         DRAWING.side.src,
@@ -857,10 +862,7 @@ describe("largestView", () => {
     ));
     try {
       const pair = (el: Element | null) => [...(el?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent);
-      expect(pair(root.querySelector(".titleblock div:last-child"))).toEqual([
-        "litres · grams",
-        "cubic inches · pounds",
-      ]);
+      expect(pair(root.querySelector(".titleblock div:last-child"))).toEqual(["litres · grams", "litres · pounds"]);
       expect(
         [...root.querySelectorAll("#map svg text.axis")].map((t) => [t.getAttribute("class"), t.textContent]),
       ).toEqual([

@@ -1,5 +1,6 @@
 import { join } from "node:path";
-import { inCi, runCopyVoice } from "../copy-voice-report.ts";
+import { inCi } from "../ci-log.ts";
+import { runCopyVoice } from "../copy-voice-report.ts";
 import { REPO_ROOT } from "./root.ts";
 
 // copy-voice on the built site (site audit 0.16): reader copy never narrates the research or the selection. A local

@@ -2,7 +2,7 @@ import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef }
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { Drawing, DrawingSet } from "./drawings.ts";
-import { formatFabric } from "./format.ts";
+import { formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -10,12 +10,14 @@ import {
   externalHref,
   fabricGrades,
   fabricNotePath,
+  formatCm,
   formatDate,
   formatLaptop,
   formatPrice,
   groupSources,
   hostOf,
   madeInLinkName,
+  makerLine,
   priceSourceLinkName,
   productLinkName,
   sourceCreditName,
@@ -23,8 +25,16 @@ import {
   sourcePageNumbers,
   sourceVersion,
 } from "./listing-view.ts";
-import { Length, Litres, PerLitre, Weight } from "./measures.tsx";
+import { ByUnits, Length, Litres, PerLitre, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
+import {
+  differenceFromGrams,
+  differenceInGrams,
+  formatCardWeight,
+  formatInches,
+  formatPounds,
+  formatWeightDifference,
+} from "./scripts/units.ts";
 
 /**
  * One listing card per model (v29's card anatomy, items 1 to 7): the header with the price and maker link, the
@@ -38,13 +48,16 @@ import { bagPath } from "./routes.ts";
 /**
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
- * citation title (`data-cite`), which the copy-voice check leaves alone.
+ * citation title (`data-cite`), which the copy-voice check leaves alone. `labelledBy` names it by the text of other
+ * elements on the page (`aria-labelledby`) in place of `name`.
  */
 export function ExtLink(props: {
   href: string;
-  name?: string;
+  name?: string | undefined;
   numbered?: boolean;
   cite?: boolean;
+  id?: string | undefined;
+  labelledBy?: string | undefined;
   children: JSX.Element;
 }) {
   return (
@@ -52,11 +65,45 @@ export function ExtLink(props: {
       class={props.numbered ? "ext pg" : "ext"}
       href={externalHref(props.href)}
       rel="noopener"
-      aria-label={props.name}
+      id={props.id}
+      aria-label={props.labelledBy === undefined ? props.name : undefined}
+      aria-labelledby={props.labelledBy}
       data-cite={props.cite === true ? "" : undefined}
     >
       {props.children}
     </a>
+  );
+}
+
+/**
+ * A source's saved copy, as a second link right after the source's own: "(archived copy)". Nothing when the source
+ * has none. Its accessible name is the source link's own after "archived copy", so two copies differ as their sources
+ * do: given `name`, "archived copy of <name>" (`aria-label`); given `id` and `labelledBy`, the text of the elements
+ * `labelledBy` lists (`aria-labelledby`), its own "archived copy" and the source link's, so a quoted citation title
+ * never becomes the site's own words in an attribute the copy-voice check reads. The page never says why a copy is
+ * there. The copy's link is never marked `data-cite`: "archived copy" is the site's words, and the check reads it.
+ */
+export function ArchivedCopy(
+  props: { href: string | undefined } & ({ name: string } | { id: string; labelledBy: string }),
+) {
+  return (
+    <Show when={props.href}>
+      {(href) => (
+        <>
+          {" "}
+          (
+          <ExtLink
+            href={href()}
+            name={"name" in props ? `archived copy of ${props.name}` : undefined}
+            id={"id" in props ? props.id : undefined}
+            labelledBy={"labelledBy" in props ? props.labelledBy : undefined}
+          >
+            archived copy
+          </ExtLink>
+          )
+        </>
+      )}
+    </Show>
   );
 }
 
@@ -92,6 +139,8 @@ function Sources(props: {
     }
     return map;
   };
+  /** The saved copy of the page at `url`, from any citation of it that has one: it follows the page's link. */
+  const copy = (url: string) => props.sources.find((source) => source.url === url && source.archived)?.archived;
   const version = (url: string) => {
     const source = byUrl().get(url);
     return source && "version" in source ? sourceVersion(source) : "";
@@ -114,6 +163,7 @@ function Sources(props: {
                 <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
                   {group.name}
                 </ExtLink>
+                <ArchivedCopy href={copy(group.urls[0] as string)} name={name(group.name, group.urls[0] as string)} />
                 {version(group.urls[0] as string)}
               </>
             }
@@ -126,6 +176,7 @@ function Sources(props: {
                   <ExtLink href={url} name={name(group.name, url)} numbered>
                     {props.pages.get(url)}
                   </ExtLink>
+                  <ArchivedCopy href={copy(url)} name={name(group.name, url)} />
                   {version(url)}
                 </>
               )}
@@ -165,9 +216,20 @@ function View(props: { drawing: Drawing; heightPx: number; alt: string }) {
   return <img src={props.drawing.src} width={width} height={height} alt={props.alt} loading="lazy" decoding="async" />;
 }
 
+/** A dimension's imperial text: the maker's own inches as printed, or ours to one decimal (docs/units.md). */
+function inchesOf(build: PublicBuild, dim: "height" | "width" | "depth"): string | undefined {
+  const inches = build.dimensionsInches;
+  return inches ? formatInches(inches[dim], inches.converted) : undefined;
+}
+
 /** A dimension's value for each build that has one, one label when every build agrees. */
 function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: "height" | "width" | "depth" }) {
-  const values = props.builds.map((b) => b.dimensionsMm?.[props.dim]);
+  // One label only when every build reads the same in both unit systems: the centimetres as shown (a size converted
+  // from inches is rounded to the centimetre, so equal millimetres can read differently) and the inches.
+  const values = props.builds.map(
+    (b) =>
+      `${b.dimensionsMm ? formatCm(b.dimensionsMm[props.dim], b.converted.dimensions) : undefined} ${inchesOf(b, props.dim)}`,
+  );
   const same = values.every((v) => v === values[0]);
   return (
     <For each={same ? props.builds.slice(0, 1) : props.builds}>
@@ -175,7 +237,11 @@ function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: 
         <Show when={build.dimensionsMm}>
           {(dims) => (
             <span data-bp={same ? undefined : pane(props.multi, i())}>
-              <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
+              <Length
+                mm={dims()[props.dim]}
+                converted={build.converted.dimensions}
+                imperial={inchesOf(build, props.dim)}
+              />
             </span>
           )}
         </Show>
@@ -227,7 +293,11 @@ function DimRule(props: {
               {(dims) => (
                 <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())} aria-hidden="true">
                   <RuleBody strutPx={props.strutPx}>
-                    <Length mm={dims()[props.dim]} converted={build.converted.dimensions} />
+                    <Length
+                      mm={dims()[props.dim]}
+                      converted={build.converted.dimensions}
+                      imperial={inchesOf(build, props.dim)}
+                    />
                     {props.suffix}
                   </RuleBody>
                 </span>
@@ -344,32 +414,11 @@ export function Unverified(props: { when: boolean }) {
 
 /**
  * A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked; "unverified"
- * when no check covers the figure. A figure converted from the maker's imperial one says so after its source, on the
- * same line ("per ULA Equipment ↗, converted from the maker's inches"), so the two never read as a rate ("inches per
- * ULA Equipment"); with no source, the conversion note keeps its own line above "unverified". The conversion note is
- * metric-only (`.u-m`): imperial mode shows the maker's own figure, so it hides the note but keeps the source.
- * ("At a glance" differs: there imperial names what it derives, the comparison worked out in grams.)
+ * when no check covers the figure.
  */
-function Per(props: {
-  source: PublicBuild["weightSource"];
-  what: string;
-  build: string;
-  converted?: "pounds" | "inches" | undefined;
-}) {
-  const note = () => (props.converted ? `converted from the maker's ${props.converted}` : "");
+function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string }) {
   return (
-    <Show
-      when={props.source}
-      fallback={
-        <>
-          <Show when={note()}>
-            {" "}
-            <span class="sub u-m">{note()}</span>
-          </Show>
-          <Unverified when />
-        </>
-      }
-    >
+    <Show when={props.source} fallback={<Unverified when />}>
       {(src) => (
         <>
           {" "}
@@ -378,9 +427,7 @@ function Per(props: {
             <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
               {src().name}
             </ExtLink>
-            <Show when={note()}>
-              <span class="u-m">, {note()}</span>
-            </Show>
+            <ArchivedCopy href={src().archived} name={sourceCreditName(src(), props.what, props.build)} />
           </span>
         </>
       )}
@@ -402,13 +449,17 @@ function Specs(props: { build: PublicBuild }) {
       <div>
         <dt>Weight</dt>
         <dd>
-          <Weight g={b.weightGrams} />
-          <Per
-            source={b.weightSource}
-            what="weight"
-            build={b.name}
-            converted={b.converted.weight ? "pounds" : undefined}
-          />
+          <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
+          {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. */}
+          <Show when={b.converted.weight}>
+            {" "}
+            <span class="sub u-m">converted from the maker's pounds</span>
+          </Show>
+          <Show when={b.imperialWeight.converted}>
+            {" "}
+            <span class="sub u-i">converted from the maker's grams</span>
+          </Show>
+          <Per source={b.weightSource} what="weight" build={b.name} />
         </dd>
       </div>
       <div>
@@ -426,18 +477,21 @@ function Specs(props: { build: PublicBuild }) {
             <dt>H × W × D</dt>
             <dd>
               <span class="nb">
-                <Length mm={d().height} converted={b.converted.dimensions} /> ×
+                <Length mm={d().height} converted={b.converted.dimensions} imperial={inchesOf(b, "height")} /> ×
               </span>{" "}
               <span class="nb">
-                <Length mm={d().width} converted={b.converted.dimensions} /> ×
+                <Length mm={d().width} converted={b.converted.dimensions} imperial={inchesOf(b, "width")} /> ×
               </span>{" "}
-              <Length mm={d().depth} converted={b.converted.dimensions} />
-              <Per
-                source={b.dimensionsSource}
-                what="size"
-                build={b.name}
-                converted={b.converted.dimensions ? "inches" : undefined}
-              />
+              <Length mm={d().depth} converted={b.converted.dimensions} imperial={inchesOf(b, "depth")} />
+              <Show when={b.converted.dimensions}>
+                {" "}
+                <span class="sub u-m">converted from the maker's inches</span>
+              </Show>
+              <Show when={b.dimensionsInches?.converted}>
+                {" "}
+                <span class="sub u-i">converted from the maker's centimetres</span>
+              </Show>
+              <Per source={b.dimensionsSource} what="size" build={b.name} />
             </dd>
           </div>
         )}
@@ -494,6 +548,7 @@ function Specs(props: { build: PublicBuild }) {
                 <ExtLink href={made().source.url} name={madeInLinkName(made().source, b.name)}>
                   {made().source.name}
                 </ExtLink>
+                <ArchivedCopy href={made().source.archived} name={madeInLinkName(made().source, b.name)} />
               </span>
             </dd>
           </div>
@@ -506,7 +561,8 @@ function Specs(props: { build: PublicBuild }) {
             <dd>
               <ExtLink href={src().url} name={priceSourceLinkName(src().url, b.name)}>
                 {hostOf(src().url)}
-              </ExtLink>{" "}
+              </ExtLink>
+              <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, b.name)} />{" "}
               <span class="sub-i">· price checked {formatDate(src().checked)}</span>
             </dd>
           </div>
@@ -516,13 +572,36 @@ function Specs(props: { build: PublicBuild }) {
   );
 }
 
-function Glance(props: { build: PublicBuild }) {
+/**
+ * The listed weights (grams) shared by builds whose makers' own imperial figures differ: their joint rank, a verdict
+ * from the grams (units rule 3), carries the deciding metric figure in imperial, "(520 g each)".
+ */
+export function tiedAcrossUnits(builds: readonly PublicBuild[]): ReadonlySet<number> {
+  const pounds = new Map<number, Set<string>>();
+  for (const b of builds) {
+    const seen = pounds.get(b.weightGrams) ?? new Set<string>();
+    seen.add(formatPounds(b.imperialWeight));
+    pounds.set(b.weightGrams, seen);
+  }
+  return new Set([...pounds].filter(([, seen]) => seen.size > 1).map(([grams]) => grams));
+}
+
+/**
+ * Whether two builds of the same grams read differently in imperial: different pounds, or both makers' ounces printed
+ * and different (28.6 oz and 28.7 oz are both 1.79 lb). Ounces beside the same pounds on one build only are not.
+ */
+function imperialApart(a: PublicBuild["imperialWeight"], b: PublicBuild["imperialWeight"]): boolean {
+  if (formatPounds(a) !== formatPounds(b)) return true;
+  return a.asPrinted !== null && b.asPrinted !== null && formatCardWeight(a) !== formatCardWeight(b);
+}
+
+function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
   const b = props.build;
   return (
     <div class="ataglance">
       <h4>At a glance</h4>
       <p class="gl-line">
-        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} />
+        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
         <Unverified when={b.weightSource === null} /> · <PerLitre v={b.gramsPerLitre} />
         <Show when={b.listPrice}>
           {(price) => (
@@ -534,36 +613,65 @@ function Glance(props: { build: PublicBuild }) {
           )}
         </Show>
       </p>
-      <Show when={b.rank}>{(rank) => <p class="gl-rank">{rank().weight.line}</p>}</Show>
+      <Show when={b.rank}>
+        {(rank) => (
+          <p class="gl-rank">
+            {rank().weight.line}
+            <Show when={props.tied.has(b.weightGrams)}>
+              {" "}
+              <span class="u-i">({formatGrams(b.weightGrams)} each)</span>
+            </Show>
+          </p>
+        )}
+      </Show>
       <Show when={b.otherBuilds.length > 0}>
         <p class="gl-k">Against its other builds</p>
         <For each={b.otherBuilds}>
-          {(other) => (
-            <p class="gl-o">
-              {other.differenceGrams === 0 ? (
-                <>
-                  {other.converted ? "About the same weight as" : "Same weight as"} {other.name} (
-                  <Weight g={other.weightGrams} />
-                  <Show when={other.converted}>
-                    <span class="u-m">, converted from the maker's pounds</span>
-                    <span class="u-i">, compared in grams</span>
-                  </Show>
-                  )
-                </>
-              ) : (
-                <>
-                  {other.converted ? "About " : ""}
-                  <Weight g={Math.abs(other.differenceGrams)} /> {other.differenceGrams < 0 ? "lighter" : "heavier"}{" "}
-                  than {other.name} (<Weight g={b.weightGrams} /> against <Weight g={other.weightGrams} />
-                  <Show when={other.converted}>
-                    <span class="u-m">, converted from the maker's pounds</span>
-                    <span class="u-i">, difference calculated in grams</span>
-                  </Show>
-                  )
-                </>
-              )}
-            </p>
-          )}
+          {(other) => {
+            // "About" before a difference and the conversion note follow the figures on screen: in metric whether
+            // either build's grams are converted from its maker's pounds (the difference is then worked out from a
+            // converted figure), in imperial whether the difference is worked out from the grams (either build's
+            // pounds converted, or the makers' pounds giving none or the other way). A difference too small for a
+            // tenth of an ounce shows in grams in imperial too, as exact as in metric, so it follows the metric rule.
+            const aboutM = b.converted.weight || other.converted;
+            const aboutI = differenceInGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams)
+              ? aboutM
+              : differenceFromGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams);
+            const noteM = other.converted ? ", converted from the maker's pounds" : "";
+            const noteI = other.imperialWeight.converted ? ", converted from the maker's grams" : "";
+            return (
+              <p class="gl-o">
+                {other.differenceGrams === 0 ? (
+                  <>
+                    {/* The verdict comes from the grams (rule 3), so it reads the same in both unit systems. */}
+                    {aboutM ? "About the same weight as" : "Same weight as"} {other.name} (
+                    {/* The maker's ounces beside our pounds, as on the card. */}
+                    <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
+                    <ByUnits metric={noteM} imperial={noteI} />
+                    {/* The same grams with different pounds, or different printed ounces: the deciding figure, as on a
+                        joint rank. */}
+                    <Show when={imperialApart(b.imperialWeight, other.imperialWeight)}>
+                      <span class="u-i">, {formatGrams(b.weightGrams)} each</span>
+                    </Show>
+                    )
+                  </>
+                ) : (
+                  <>
+                    <ByUnits metric={aboutM ? "About " : ""} imperial={aboutI ? "About " : ""} />
+                    <Weight
+                      g={Math.abs(other.differenceGrams)}
+                      imperial={formatWeightDifference(b.imperialWeight, other.imperialWeight, other.differenceGrams)}
+                    />{" "}
+                    {other.differenceGrams < 0 ? "lighter" : "heavier"} than {other.name} (
+                    {/* The maker's ounces beside our pounds, as on the card, so the difference adds up on screen. */}
+                    <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} /> against{" "}
+                    <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
+                    <ByUnits metric={noteM} imperial={noteI} />)
+                  </>
+                )}
+              </p>
+            );
+          }}
         </For>
       </Show>
     </div>
@@ -580,6 +688,7 @@ function cardAttributes(model: PublicModel) {
     "data-weight-g": String(keys.weightGrams),
     "data-capacity-l": String(keys.capacityLitres),
     "data-maker": keys.maker,
+    "data-collab": keys.collab,
     "data-fabric": formatFabric(first.fabric),
     "data-price": keys.price === null ? undefined : String(keys.price),
     "data-gpl": keys.gramsPerLitre.toFixed(1),
@@ -587,7 +696,13 @@ function cardAttributes(model: PublicModel) {
   };
 }
 
-export function Card(props: { model: PublicModel; drawing: DrawingSet | undefined; pxPerMm: number }) {
+export function Card(props: {
+  model: PublicModel;
+  drawing: DrawingSet | undefined;
+  pxPerMm: number;
+  /** `tiedAcrossUnits` of the listed builds. */
+  tied?: ReadonlySet<number>;
+}) {
   const model = props.model;
   const builds = cardBuilds(model);
   const multi = builds.length > 1;
@@ -603,7 +718,7 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
           {/* The maker and class open the heading, above the name, so heading navigation hears them in visual order. */}
           <h3>
             <span class="brand">
-              {model.brand} · {CLASS_NAMES[model.buildClass]}
+              {makerLine(model)} · {CLASS_NAMES[model.buildClass]}
             </span>{" "}
             <a class="card-link" href={bagPath(model.slug)}>
               {multi ? model.name : first.name}
@@ -657,7 +772,7 @@ export function Card(props: { model: PublicModel; drawing: DrawingSet | undefine
             {(build, i) => (
               <div class="bp" data-bp={pane(multi, i())}>
                 <Specs build={build} />
-                <Glance build={build} />
+                <Glance build={build} tied={props.tied ?? new Set()} />
               </div>
             )}
           </For>

@@ -9,8 +9,9 @@ import { SkipTarget } from "./SkipTarget.tsx";
 /**
  * The fabric notes (an article per sheet, ported from the mock's `materials/v1` pages into
  * `content/materials/articles/`), the glossary, and the about and sources pages. Each article's numbered sources and
- * series credit come from its research note in `content/materials/`, so the two never drift apart. The about and
- * sources pages show only the public catalogue export's models and makers. Static, no script.
+ * series credit come from its research note in `content/materials/`, so the two never drift apart. The about page
+ * describes the site without reading the catalogue; the sources page shows only the public catalogue export's models
+ * and makers. Static, no script.
  */
 
 /** One page of the fabric notes, in the mock's sheet order. */
@@ -51,7 +52,7 @@ export interface Maker {
 
 export type ContentPage =
   | { kind: "article"; article: Article; sheets: Sheet[] }
-  | { kind: "about"; models: number; makers: number }
+  | { kind: "about" }
   | {
       kind: "sources";
       makers: Maker[];
@@ -170,8 +171,7 @@ export function ContentPageView(props: { page: ContentPage }) {
         <div class="notes">
           <h1>About Carry Journal</h1>
           <p class="lede">
-            Carry Journal is a catalogue of backpacks: {page.models} bags from {page.makers} makers, with each build's
-            weight, capacity and main fabric.
+            Carry Journal is a catalogue of backpacks, with each build's weight, capacity and main fabric.
           </p>
           <p>
             The <a href={LISTING_PATH}>backpack listing</a> shows every build; the{" "}

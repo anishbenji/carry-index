@@ -11,7 +11,7 @@ import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
-import { bootScript, themeBootScript } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, loadDrawings } from "./drawings.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
@@ -135,6 +135,22 @@ export async function loadRenderer(root: string): Promise<{ render: typeof rende
   }
 }
 
+/**
+ * Why the build must stop over a boot snippet as it will be inlined (the controls path written into it), or undefined
+ * when each is strictly under `BOOT_SCRIPT_MAX_BYTES` (ADR-0015 / ADR-0017). The unit tests check the snippets built
+ * with a sample path; this checks the ones the build ships.
+ */
+export function bootSnippetsOverBudget(snippets: Readonly<Record<string, string | undefined>>): string | undefined {
+  for (const [name, snippet] of Object.entries(snippets)) {
+    if (snippet === undefined) continue;
+    const bytes = Buffer.byteLength(snippet, "utf8");
+    if (bytes >= BOOT_SCRIPT_MAX_BYTES) {
+      return `cj-static-site: the ${name} snippet is ${bytes} B, not under the ${BOOT_SCRIPT_MAX_BYTES} B budget (ADR-0015)`;
+    }
+  }
+  return undefined;
+}
+
 export function staticSite(options: StaticSiteOptions): Plugin {
   let catalogue: PublicCatalogue | undefined;
   let drawings: ReturnType<typeof loadDrawings> | undefined;
@@ -255,6 +271,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const boot = controls ? bootScript(`/${controls}`) : undefined;
       const themeBoot = controls ? themeBootScript(`/${controls}`) : undefined;
+      const overBudget = bootSnippetsOverBudget({ boot, "theme-only boot": themeBoot });
+      if (overBudget !== undefined) this.error(overBudget);
       if (keptScripts.size > 0) {
         const bootEdge = boot === undefined ? 0 : edgeBytes(boot);
         const controlsBytes = keptScripts.get("controls") ?? 0;

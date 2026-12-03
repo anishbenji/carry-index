@@ -1,13 +1,13 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import { Card, ExtLink, Unverified } from "./Card.tsx";
+import { createMemo, For, Show } from "solid-js";
+import { ArchivedCopy, Card, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
-import { formatFabric } from "./format.ts";
+import { formatFabric, formatGrams } from "./format.ts";
 import {
   BUILD_CLASSES,
   CLASS_NAMES,
@@ -19,14 +19,16 @@ import {
   formatPrice,
   formatPriceRange,
   groupReferences,
+  makerLine,
   referenceName,
   singleCurrency,
   usedBy,
 } from "./listing-view.ts";
-import { Litres, PerLitre, PerLitreRange, Spread, Weight } from "./measures.tsx";
+import { Litres, PerLitre, PerLitreRange, poundsOf, Spread, Weight } from "./measures.tsx";
 import { bagPath, LISTING_PATH } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { distinctOptions } from "./scripts/sort-filter.ts";
+import { formatPounds } from "./scripts/units.ts";
 import type { Mark } from "./view.ts";
 import { lightest, listingStats, modelSummary, modelsByLightest, rangeMark, tableRows } from "./view.ts";
 
@@ -160,7 +162,7 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
 }
 
 /** The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. */
-function Specs(props: { model: CatalogueModel }) {
+function Specs(props: { model: PublicModel }) {
   const s = modelSummary(props.model);
   return (
     <dl class="specs">
@@ -173,7 +175,7 @@ function Specs(props: { model: CatalogueModel }) {
       <div>
         <dt>Weight</dt>
         <dd>
-          <Spread range={s.weight} unit="g" />
+          <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} />
         </dd>
       </div>
       <div>
@@ -371,6 +373,21 @@ const MarkNote = (props: { mark: Mark }) => (
 );
 
 /**
+ * Units rule 2 in a table: a weight we worked out is marked converted, in the unit system that shows it only (the cards
+ * name the maker's unit). Beside the figure, so sorting, which reads the cell's `data-sort-value`, is unaffected.
+ */
+const ConvertedWeight = (props: { build: PublicModel["builds"][number] }) => (
+  <>
+    <Show when={props.build.converted.weight}>
+      <span class="cv u-m"> converted</span>
+    </Show>
+    <Show when={props.build.imperialWeight.converted}>
+      <span class="cv u-i"> converted</span>
+    </Show>
+  </>
+);
+
+/**
  * A comparison table column's header. A sortable one ships its sort button in the HTML, `hidden`, with the same words
  * as plain text beside it at the same size. The controls script reveals the button, so a page without scripts, or whose
  * controls script never loads, shows the text and offers no dead button (as does a failed island load, which hides the
@@ -418,6 +435,8 @@ const TABLE_CAPTION_ID = "table-cap";
 function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolean }) {
   const rows = tableRows(props.models);
   const prices = rows.map((row) => row.build.listPrice?.amount ?? null);
+  // A mark is a verdict from the grams (units rule 3): where tied builds' own pounds differ, it carries the grams.
+  const tied = tiedAcrossUnits(rows.map((row) => row.build));
   return (
     <table data-sortable="">
       <caption id={TABLE_CAPTION_ID} class="sr-only">
@@ -460,6 +479,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
               <tr
                 data-build={b.slug}
                 data-maker={row.model.brand}
+                data-collab={row.model.collab}
                 data-fabric={formatFabric(b.fabric)}
                 data-class={row.model.buildClass}
               >
@@ -475,7 +495,12 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                 </td>
                 <td class={markClass(row.marks.weight)} data-sort-value={String(b.weightGrams)}>
                   <MarkGlyph mark={row.marks.weight} />
-                  <Weight g={b.weightGrams} />
+                  <Weight g={b.weightGrams} imperial={formatPounds(b.imperialWeight)} />
+                  <ConvertedWeight build={b} />
+                  <Show when={row.marks.weight && tied.has(b.weightGrams)}>
+                    {" "}
+                    <span class="u-i">({formatGrams(b.weightGrams)} each)</span>
+                  </Show>
                   <Unverified when={b.weightSource === null} />
                   <MarkNote mark={row.marks.weight} />
                 </td>
@@ -491,23 +516,25 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <MarkNote mark={price} />
                 </td>
                 <td data-sort-value={row.model.brand}>
-                  {row.model.brand}
+                  {makerLine(row.model)}
                   {/* Left out on a phone so the Maker column stays narrow; wider screens show origin and version count. */}
                   <span class="sub-more">
                     <Show when={b.madeIn}>
-                      {(made) => (
-                        <>
-                          {" "}
-                          · made in {made().country} (
-                          <ExtLink
-                            href={made().source.url}
-                            name={`${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`}
-                          >
-                            {made().source.name}
-                          </ExtLink>
-                          <span aria-hidden="true">, {formatDate(made().checked)}</span>)
-                        </>
-                      )}
+                      {(made) => {
+                        const name = () =>
+                          `${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`;
+                        return (
+                          <>
+                            {" "}
+                            · made in {made().country} (
+                            <ExtLink href={made().source.url} name={name()}>
+                              {made().source.name}
+                            </ExtLink>
+                            <ArchivedCopy href={made().source.archived} name={name()} />
+                            <span aria-hidden="true">, {formatDate(made().checked)}</span>)
+                          </>
+                        );
+                      }}
                     </Show>
                     {row.model.builds.length > 1
                       ? ` · version ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} in this comparison`
@@ -624,6 +651,7 @@ export function ListingPage(props: {
     );
   }
   const stats = listingStats(models);
+  const tied = tiedAcrossUnits(models.flatMap((m) => m.builds));
   const keys = models.map(cardKeys);
   const currency = singleCurrency(models);
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
@@ -641,7 +669,7 @@ export function ListingPage(props: {
             <Spread range={stats.capacity} unit="l" />
           </span>
           <span class="chip">
-            <Spread range={stats.weight} unit="g" />
+            <Spread range={stats.weight} unit="g" pounds={poundsOf(models.flatMap((m) => m.builds))} />
           </span>
           <For each={section.priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
         </p>
@@ -753,7 +781,7 @@ export function ListingPage(props: {
         {/* biome-ignore lint/a11y/noRedundantRoles: the role is not redundant in Safari, see above. */}
         <ol class="cards" role="list" data-list="builds">
           <For each={models}>
-            {(model) => <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} />}
+            {(model) => <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} tied={tied} />}
           </For>
         </ol>
       </section>
@@ -797,13 +825,18 @@ export function ListingPage(props: {
           grateful for it.
         </p>
         <RefList
+          id="ref-makers"
           title="Makers"
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
         <For each={groupReferences(props.references.reviews)}>
-          {(group) => <RefList title={group.title} items={group.items} />}
+          {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
         </For>
-        <RefList title="Launch coverage behind “Maker says” lines" items={props.references.launchCoverage} />
+        <RefList
+          id="ref-launch"
+          title="Launch coverage behind “Maker says” lines"
+          items={props.references.launchCoverage}
+        />
       </section>
 
       <div class="titleblock">
@@ -813,15 +846,39 @@ export function ListingPage(props: {
         <div>
           <b>Units</b>
           <span class="u-m">litres · grams</span>
-          <span class="u-i">cubic inches · pounds</span>
+          <span class="u-i">litres · pounds</span>
         </div>
       </div>
     </>
   );
 }
 
-/** One of the references' link lists; left out when it has no entry. */
-function RefList(props: { title: string; items: readonly { name: string; title: string | null; url: string }[] }) {
+/**
+ * One of the references' link lists, each entry followed by its archived copy when it has one; left out when empty.
+ * `id` is unique to the list on its page and starts the ids of an entry with a copy (`<id>-<n>-src`, `<id>-<n>-copy`),
+ * so the copy is named by its own text and the source link's (`aria-labelledby`): the quoted title stays in a link
+ * marked `data-cite` and never enters an attribute the copy-voice check reads. Entries whose name repeats in the list
+ * (untitled pages of one publisher) are told apart by a number only assistive technology reads: their links are named
+ * "ULA Equipment, source 2", and their copies after them.
+ */
+function RefList(props: {
+  id: string;
+  title: string;
+  items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
+}) {
+  // Worked out once per list, never per row: a group may hold 2,000 references.
+  const numbers = createMemo(() => {
+    const names = props.items.map(referenceName);
+    const counts = new Map<string, number>();
+    for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
+    const seen = new Map<string, number>();
+    return names.map((name) => {
+      if (counts.get(name) === 1) return undefined;
+      const n = (seen.get(name) ?? 0) + 1;
+      seen.set(name, n);
+      return n;
+    });
+  });
   return (
     <Show when={props.items.length > 0}>
       <div class="refs-g">
@@ -829,13 +886,22 @@ function RefList(props: { title: string; items: readonly { name: string; title: 
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
         <ul class="refs" role="list">
           <For each={props.items}>
-            {(item) => (
-              <li>
-                <ExtLink href={item.url} cite>
-                  {referenceName(item)}
-                </ExtLink>
-              </li>
-            )}
+            {(item, i) => {
+              const entry = () => `${props.id}-${i() + 1}`;
+              return (
+                <li>
+                  <ExtLink href={item.url} id={item.archived === undefined ? undefined : `${entry()}-src`} cite>
+                    {referenceName(item)}
+                    <Show when={numbers()[i()]}>{(n) => <span class="sr-only">, source {n()}</span>}</Show>
+                  </ExtLink>
+                  <ArchivedCopy
+                    href={item.archived}
+                    id={`${entry()}-copy`}
+                    labelledBy={`${entry()}-copy ${entry()}-src`}
+                  />
+                </li>
+              );
+            }}
           </For>
         </ul>
       </div>
@@ -843,16 +909,17 @@ function RefList(props: { title: string; items: readonly { name: string; title: 
   );
 }
 
-export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | undefined }) {
+export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undefined }) {
   const n = props.model.builds.length;
   const s = modelSummary(props.model);
   return (
     <>
       <header class="hero bag-hero">
-        <p class="maker kicker">{props.model.brand}</p>
+        <p class="maker kicker">{makerLine(props.model)}</p>
         <h1 class="display">{props.model.name}</h1>
         <p class="lede">
-          {n === 1 ? "1 build" : `${n} builds`} · <Spread range={s.weight} unit="g" /> ·{" "}
+          {n === 1 ? "1 build" : `${n} builds`} ·{" "}
+          <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} /> ·{" "}
           <Spread range={s.capacity} unit="l" />
         </p>
       </header>
@@ -893,7 +960,8 @@ export function BagPage(props: { model: CatalogueModel; drawing: DrawingSet | un
                   <tr>
                     <th scope="row">{build.name}</th>
                     <td class="num">
-                      <Weight g={build.weightGrams} />
+                      <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
+                      <ConvertedWeight build={build} />
                     </td>
                     <td class="num">
                       <Litres l={build.capacityLitres} />
