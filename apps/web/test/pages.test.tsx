@@ -571,7 +571,7 @@ describe("ListingPage", () => {
       // to go for more (73 voice-sol r5).
       const about = text(root.querySelector("#about .about-p"));
       expect(about).toBe(
-        "Carry Journal is a hobby site. The sites below did the testing and the writing, and I’m grateful for it.",
+        "Carry Journal is a hobby site. I’m grateful to the makers, reviewers and owners who shared their work.",
       );
       expect(text(root.querySelector("#about"))).not.toMatch(/See the makers|For more on any of these bags/);
       expect(about).not.toMatch(/\bthe cards draw on\b|\blinked from some\b/i);
@@ -972,7 +972,7 @@ describe("largestView", () => {
     if (!ultralight || !structured) throw new Error("fixture has two models");
     // One packable build: named, with a singular verb, after the other classes.
     expect(lede([ultralight, { ...structured, buildClass: "packable" }])).toBe(
-      "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+      "The ultralight and structured packs occupy different ranges on the chart. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
         'The one packable build, Second Maker\'s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
     // One packable build with a named collaborator: credits both makers (gate r3 P3).
@@ -981,7 +981,7 @@ describe("largestView", () => {
     );
     // Two packable builds: the class and its range, no name.
     expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
-      "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. " +
+      "The ultralight and structured packs occupy different ranges on the chart. " +
         "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight. " +
         "Packable builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
     );
@@ -1005,12 +1005,14 @@ describe("largestView", () => {
         [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
       // The chart lede gives each build class's range: ultralight 27.1 to 41.1, structured a single value.
       const lede = root.querySelector("#map .lede");
-      // Its opening words name the ratio each unit system shows, so the sentence matches the chart's axis.
-      expect(copies(lede, "u-m")).toEqual(["weight per litre", "27.1 to 41.1 g/L"]);
-      expect(copies(lede, "u-i")).toEqual(["volume per pound", "11.0 to 16.7 L/lb"]);
+      // The opening sentence points at the chart without claiming that construction outweighs fabric (73
+      // voice-sol r6); the ranges carry each unit system's figures.
+      expect(copies(lede, "u-m")).toEqual(["27.1 to 41.1 g/L"]);
+      expect(copies(lede, "u-i")).toEqual(["11.0 to 16.7 L/lb"]);
+      expect(text(lede)).not.toMatch(/more difference|choice of fabric/);
       expect(text(lede)).not.toMatch(/follows build type/);
       expect(text(lede)).toBe(
-        "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+        "The ultralight and structured packs occupy different ranges on the chart. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
           "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight.",
       );
       // A card's spec grid shows one build, so one value, not a range.

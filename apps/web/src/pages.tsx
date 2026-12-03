@@ -617,7 +617,7 @@ export const FAMILIES = [
   },
   {
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
-    name: "ULTRA 800 / 800TX",
+    name: "ULTRA 800 / ULTRA 800TX",
     href: `${fabricPath("ultra")}#generations`,
     text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier backer.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
@@ -761,10 +761,11 @@ export function ListingPage(props: {
           styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as{" "}
           <a href={`${fabricPath("uhmwpe")}#fibre`}>15 times stronger than steel by weight</a> <em>(maker claim)</em>.
           On 23 Oct 2026, Solstice’s Spectra page put its fibre at 15 times the strength of steel by weight{" "}
-          <em>(maker claim)</em>. DSM’s brochure gave an upper limit of 15 times on the same date. ALUULA Graflyte is
-          the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial{" "}
-          <em>(maker claim)</em>. The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and
-          how they compare with X-Pac, ECOPAK, DCF and nylon.
+          <em>(maker claim)</em>. On 23 Oct 2026, DSM’s Dyneema brochure put its fibre at up to 15 times the strength of
+          steel by weight <em>(maker claim)</em>. ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey
+          described ALUULA Graflyte as a 100% polyethylene monomaterial <em>(maker claim)</em>. The{" "}
+          <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with X-Pac,
+          ECOPAK, DCF and nylon.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -805,8 +806,7 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          Construction makes more difference to <span class="u-m">weight per litre</span>
-          <span class="u-i">volume per pound</span> than the choice of fabric.
+          The ultralight and structured packs occupy different ranges on the chart.
           <ClassRange label="Ultralight builds" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"
@@ -883,7 +883,7 @@ export function ListingPage(props: {
           About and references
         </h2>
         <p class="about-p">
-          Carry Journal is a hobby site. The sites below did the testing and the writing, and I’m grateful for it.
+          Carry Journal is a hobby site. I’m grateful to the makers, reviewers and owners who shared their work.
         </p>
         <p class="about-p">
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,

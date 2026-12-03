@@ -116,9 +116,10 @@ describe("the fabric section", () => {
         "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% " +
           "polyethylene monomaterial (maker claim).",
       );
-      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3), as do Avient's and
-      // Solstice's steel claims, each now attributed in its own sentence (72 voice-sol r4).
+      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3), as do Avient's,
+      // Solstice's (72 voice-sol r4) and DSM's (73 voice-sol r6) steel claims, each attributed in its own sentence.
       expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual([
+        "(maker claim)",
         "(maker claim)",
         "(maker claim)",
         "(maker claim)",
@@ -138,7 +139,7 @@ describe("the fabric section", () => {
         ["ULTRA 200X", "Used by: Example Maker Example Pack 30L"],
         ["ULTRA 200TX / 400TX", undefined],
         ["ULTRA 400X", "Used by: Example Maker Example Pack 30L"],
-        ["ULTRA 800 / 800TX", undefined],
+        ["ULTRA 800 / ULTRA 800TX", undefined],
         ["ALUULA Graflyte", undefined],
       ]);
     });
@@ -154,8 +155,8 @@ describe("the fabric section", () => {
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
           "styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times " +
           "stronger than steel by weight (maker claim). On 23 Oct 2026, Solstice’s Spectra page put its fibre at 15 " +
-          "times the strength of steel by weight (maker claim). DSM’s brochure gave an upper limit of 15 times on the " +
-          "same date.",
+          "times the strength of steel by weight (maker claim). On 23 Oct 2026, DSM’s Dyneema brochure put its fibre at " +
+          "up to 15 times the strength of steel by weight (maker claim).",
       );
       expect(lede).not.toMatch(/made the same claim|qualified the figure/);
       // The drawings share one scale, which shows external size, not volume (voice-sol r4).
@@ -180,7 +181,7 @@ describe("the fabric section", () => {
             .find((c) => text(c.querySelector("h3")) === name)
             ?.querySelector("p:not(.used)"),
         );
-      expect(card("ULTRA 800 / 800TX")).toBe(
+      expect(card("ULTRA 800 / ULTRA 800TX")).toBe(
         "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
           "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
           "ULTRA 800X with a 70-denier backer.",
@@ -254,7 +255,7 @@ describe("the fabric section", () => {
         if (fabricNotePath(grade)) expect(covered.has(grade), grade).toBe(true);
       }
       const eight = [...root.querySelectorAll(".fab-card")].find(
-        (c) => text(c.querySelector("h3")) === "ULTRA 800 / 800TX",
+        (c) => text(c.querySelector("h3")) === "ULTRA 800 / ULTRA 800TX",
       );
       expect(text(eight?.querySelector(".used"))).toBe(
         "Used by: Example Maker Example Pack 30L (ULTRA 800, ULTRA 800TX)",

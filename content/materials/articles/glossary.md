@@ -60,7 +60,7 @@ Usually described as a 2×1 basket weave, sometimes 2×2; in bags, used loosely 
 
 ### Packcloth {#g-packcloth}
 
-A shop term for pack-weight woven fabric. Rockywoods lists lightweight nylon packcloth at 210- and 420-denier, and textured nylon or polyester packcloth at 300-, 500- and 1000-denier [^64].
+A shop term for pack-weight woven fabric. On 23 Oct 2026, Rockywoods listed lightweight nylon packcloth at 210- and 420-denier. Its textured nylon or polyester packcloth came in 300D, 500D and 1000D [^64].
 
 ### Twill {#g-twill}
 
@@ -294,7 +294,7 @@ Dyneema Composite Fabric: unwoven Dyneema between polyester films. See [DCF](/fa
 
 ### Graflyte {#g-graflyte}
 
-ALUULA's fused, all-polyethylene pack fabric family, 52–125 g/m² by Carryology's figures [^56]. See [Graflyte](/fabrics/graflyte) and how its [names](/fabrics/graflyte#names) map to ALUULA's catalogue.
+ALUULA's fused, all-polyethylene pack fabric family. See [Graflyte](/fabrics/graflyte) for weights and [catalogue names](/fabrics/graflyte#names) [^56].
 
 ### Durlyte {#g-durlyte}
 

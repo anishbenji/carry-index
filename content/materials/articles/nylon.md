@@ -24,7 +24,7 @@ Nylon came out of a DuPont research team led by Wallace Carothers in the 1930s. 
 
 Resin data sheets give melting points and water uptake at saturation [^6][^7]. The textile reference table gives water uptake in normal air [^3]. The water figures settle a common claim: nylon only reaches "up to 10%" when soaked through, and nylon 6 at that.
 
-Writing with EVERGOODS' co-founder on 23 Apr 2019, Carryology put nylon 6,6 at 20% more abrasion resistance and 15% more tear and tensile strength than conventional nylon. The article gives no test method *(maker claim)* [^9]. Fulgar, which spins 6,6 yarn, simply calls 6,6 superior in abrasion [^8].
+On 23 Apr 2019, Carryology and EVERGOODS' co-founder put nylon 6,6 at 20% more abrasion resistance and 15% more tear and tensile strength than conventional nylon *(maker claim)* [^9]. The article gives no test method. Fulgar, which spins 6,6 yarn, simply calls 6,6 superior in abrasion [^8].
 
 Both are melt-spun and then drawn out to align the molecules, which is where the strength comes from [^10]. A rope maker's table puts nylon fibre at about 7.5–10.5 grams per denier [^11], and Ascend's airbag yarns are 9–9.5 [^12]. For scale, Dyneema SK75 is 39.8 g/den, about four times as strong for its weight [^13].
 
@@ -47,7 +47,7 @@ The same nylon can look and feel very different depending on the yarn.
 | 1050D ballistic | 2×2 basket, high-tenacity yarn, PU back | 536 | [^27] |
 | 1680D ballistic | "Typically" 2×2 basket, PU back | 418 | [^28] |
 
-Shop listings; g/m² converted from oz/yd² where that's what the shop printed. Rockywoods' 1680D is lighter than its 1050D; denier says nothing about how tightly a fabric is woven.
+Shop listings; g/m² converted from oz/yd² where that's what the shop printed. On 23 Oct 2026, Rockywoods listed its 1680D ballistic nylon at 418 g/m² and its 1050D at 536 g/m² [^27][^28]. Denier measures yarn weight per length. Weave density also affects fabric weight.
 
 **Ballistic against CORDURA Classic.** In Carryology's 2017 comparison, ballistic was heavier and stronger in tear and tensile, while AJT CORDURA Classic took abrasion better [^17]. A patch maker's table puts 1000D textured basket weave at 95–110 lb tear against 65–75 lb for a 1000D textured fabric whose weave isn't named, with no test method [^29]. The basket version is heavier too (12–14 against 9.5–11 oz/yd²), so that's not a clean comparison. Carryology's result does fit what textile engineering says about weaves (see the [how-to-read page](/fabrics#weave)).
 

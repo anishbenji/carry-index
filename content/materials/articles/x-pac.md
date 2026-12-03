@@ -19,7 +19,7 @@ A standard X-Pac style has 3 layers bonded into one sheet. DP calls this X3.
 2. **X-PLY** Black recycled-polyester yarns laid at 22° to the warp. [^7]
 3. **Film** Polyester (PET) film, 0.5 mil (13 µm) on X3 styles. This is the waterproof layer. [^8][^9]
 
-The face takes the scuffs and gives the fabric its look. The film keeps water out. The X-PLY yarns stop the sheet stretching on the diagonal, which an ordinary weave does easily. Product pages give the angle as 22°; X-Pac's own article says 22.5° and describes the yarns carrying load from hip to opposite shoulder *(maker claim)* [^7][^10].
+The face takes the scuffs and gives the fabric its look. The film keeps water out. The X-PLY yarns stop the sheet stretching on the diagonal, which an ordinary weave does easily. On 23 Oct 2026, DP's product pages gave the X-PLY angle as 22° [^7]. Its X4 article gave 22.5° and said the yarns carry load from hip to opposite shoulder *(maker claim)* [^10].
 
 X4 adds a fourth layer on the inside.
 
@@ -38,7 +38,7 @@ A few styles break the pattern. The "Soft" versions of VX21 and VX07 list no fil
 
 ## The families {#families}
 
-X-Pac's own history says only that the four-layer collection arrived in the mid-2000s [^10]. The X-Pac site now lists more families than X3 and X4 [^17]:
+X-Pac's own history says only that the four-layer collection arrived in the mid-2000s [^10]. On 23 Oct 2026, the X-Pac range included X3, X4 and the lines below [^17].
 
 - **X3.** Three layers. X21, X42, X50, X51, X33, the cotton-duck X11 and others [^3].
 - **X4.** Four layers with a taffeta backer: VX21, VX42, VX07 Ripstop, RVX25, UVX40 [^4].
@@ -68,7 +68,7 @@ And the exceptions, which is why I wouldn't lean on the pattern too hard [^6][^2
 
 DP specifications by style.
 
-> **How these were tested** On 23 Oct 2026, DP named no tear method. Extremtextil lists ASTM D2261 (tongue tear) for VX21 Ocean Edition and the UX styles [^31][^32]. On 23 Oct 2026, DP gave "ASTM 3884", the Taber rotary test, without a wheel, load or end point [^33]. DP listed waterproofing at 13.8+ bar (200+ psi) across the range and at 11 bar for LS07 Soft, with no test method *(maker claim)* [^21]. See [abrasion tests](/fabrics#abrasion) before setting these against another maker's figures.
+> **How these were tested** On 23 Oct 2026, DP named no tear method. Extremtextil lists ASTM D2261 (tongue tear) for VX21 Ocean Edition and the UX styles [^31][^32]. On 23 Oct 2026, DP gave "ASTM 3884", the Taber rotary test, without a wheel, load or end point [^33]. On 23 Oct 2026, DP listed 13.8+ bar (200+ psi) for most styles and 11 bar for LS07 Soft, without giving a test method *(maker claim)* [^21]. See [abrasion tests](/fabrics#abrasion) before setting these against another maker's figures.
 
 | Style | Layers | Face | Weight g/m² | Tear warp / fill, N | Taber cycles | Source |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -96,7 +96,7 @@ Tear in newtons as DP prints it (DP gives pounds too). Weights as DP prints them
 
 ### What the table says
 
-**VX21 takes 52% more force to tear in the warp and 43% more in the fill than X21, for 19% more weight.** VX42 takes 71% more force in the warp and 60% more in the fill than X42, for 14% more weight *(my calculation)*.
+DP's figures put VX21 19% heavier than X21, with tear figures 52% higher in the warp and 43% higher in the fill *(my calculation)*. VX42 weighs 14% more than X42, with tear figures 71% higher in the warp and 60% higher in the fill *(my calculation)*.
 
 **Standard VX21 scores 500 Taber cycles to X21's 900** [^7][^11]. The abrasion wheels only work on the face, so the face finish matters more than the backing: VX21 Ciré, with a face conditioned for abrasion, scores 2,000 [^11].
 
@@ -124,7 +124,7 @@ A 4-layer style whose ripstop face is 40% Ultra-PE and 60% polyester, on a 0.25 
 
 The X-Pac Tactical fabrics MANTA ULTRA CORE and TYRA TEC CORE put an Ultra-PE core under a 500D CORDURA face, with a 200D nylon back. They're 90% nylon and 10% Ultra-PE and weigh 568 to 600 g/m², which is military-gear weight [^23][^24].
 
-UX20 sT and ULTRA 200X are close in weight and tear strength. [Compare hyperTEC, Challenge ULTRA and ALUULA Graflyte](/fabrics/compare). Both tear figures trace to ASTM D2261, though for the UX styles it's Extremtextil, not DP, that names it.
+UX20 sT and ULTRA 200X are close in weight and tear strength. [Compare hyperTEC, Challenge ULTRA and ALUULA Graflyte](/fabrics/compare). Challenge specifies ASTM D2261 for ULTRA 200X. On 23 Oct 2026, Extremtextil listed ASTM D2261 for the UX styles [^32]. DP gave no tear method [^39].
 
 ## Living with it {#living}
 

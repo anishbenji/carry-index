@@ -40,7 +40,7 @@ TX is the X fabric with a fourth layer added inside:
 
 Challenge's description of each TX style is the same: the technical properties of the X version, "plus a ripstop backing for improved durability and stitch-holding". Challenge lists the same tear and abrasion figures for each TX style and its X counterpart [^3]. The TX backer adds weight. Challenge says the backer holds stitches better, and it puts fabric instead of bare film inside the bag.
 
-Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA listed its 400TX with a white taffeta backing, 244 g/m² and 148+ / 162+ lb tear. Those figures differ from Challenge's [^12].
+Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed its ULTRA 400TX with a white taffeta backer, a weight of 244 g/m² and tear figures of 148+ / 162+ lb. Those figures differ from Challenge's [^12].
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 
@@ -65,7 +65,7 @@ Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from
 
 ## The weight puzzle {#weights}
 
-Challenge lists ULTRA 100X, 200X, 400X and 800X as heavier than the shops do, by a different amount for each:
+On 23 Oct 2026, Challenge listed higher weights than Extremtextil for ULTRA 100X, 200X, 400X and 800X. The difference varies by style.
 
 | Style | Challenge | Extremtextil | Others |
 | --- | ---: | ---: | --- |
@@ -76,21 +76,21 @@ Challenge lists ULTRA 100X, 200X, 400X and 800X as heavier than the shops do, by
 
 g/m². Sources: [^3][^5][^6][^8][^12][^17][^18][^19][^20]
 
-The gap isn't a constant offset: 10 g on 100X, 22 on 200X, 30 on 400X, 5 on 800X. The first-generation fabrics weighed 99, 119, 158 and 288 g/m² [^7], and Adventure Alan says the X upgrade added about 0.35 oz/yd², roughly 12 g/m² [^21]. Adding 12 g/m² gives 111, 131, 170 and 300 g/m², close to the shop weights for the 3 lighter styles *(my calculation)*.
+Challenge's figures exceed Extremtextil's by 10 g/m² for ULTRA 100X, 22 g/m² for 200X, 30 g/m² for 400X and 5 g/m² for 800X *(my calculation)*. The first-generation fabrics weighed 99, 119, 158 and 288 g/m² [^7], and Adventure Alan says the X upgrade added about 0.35 oz/yd², roughly 12 g/m² [^21]. Adding 12 g/m² gives 111, 131, 170 and 300 g/m², close to the shop weights for the 3 lighter styles *(my calculation)*.
 
 ## Marketing claims {#claims}
 
 ### "15 times stronger than steel"
 
-DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient, which now makes Dyneema, said 15 times "by weight" on 15 Apr 2026, as did Solstice's Spectra page as of 23 Oct 2026 *(maker claim)* [^22][^23][^24]. On 23 Oct 2026, Challenge applied the same figure to UHMWPE *(maker claim)* [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, Challenge had published no steel comparison for ULTRA itself, which is part polyester and part film.
+As of 23 Oct 2026, DSM's Dyneema brochure described the fibre as "up to 15 times stronger than steel" by weight *(maker claim)* [^22]. Avient, which now makes Dyneema, said 15 times "by weight" on 15 Apr 2026, as did Solstice's Spectra page as of 23 Oct 2026 *(maker claim)* [^23][^24]. On 23 Oct 2026, Challenge applied the same figure to UHMWPE *(maker claim)* [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, Challenge had published no steel comparison for ULTRA itself, which is part polyester and part film.
 
 ### "About 20% lighter, with four times the abrasion resistance"
 
-Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. ULA repeats it nearly word for word *(maker claim)* [^12].
+Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA Equipment repeated Challenge's ULTRA 400X claim in nearly the same words *(maker claim)* [^12].
 
 ### "Double the tear strength of 500d CORDURA"
 
-Challenge says ULTRA 100X has twice the tear strength and nearly twice the abrasion resistance of its "500d 8 oz CORDURA®" comparison fabric *(maker claim)* [^3]. On 23 Oct 2026, Challenge gave no comparison data [^3].
+On 23 Oct 2026, Challenge claimed ULTRA 100X had 2 times the tear strength and nearly 2 times the abrasion resistance of its "500d 8 oz CORDURA®" comparison fabric *(maker claim)* [^3]. On 23 Oct 2026, Challenge gave no comparison data [^3].
 
 ### "Three times DCF's tear, seven times its abrasion"
 
@@ -118,7 +118,7 @@ The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven fa
 
 ### The Miyagi torture test
 
-On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack. The video description lists the fabric as "Ecopac Ultra 200 and Ultra 400" and the tests as: frozen in an 8-inch block of ice for 10 days, dropped still frozen from 50 feet onto concrete and brick, dragged 2 miles through mud and rock, washed on the maximum cycle in hot water for 155 minutes, then dried on high for 98 minutes [^40]. This was first-generation ULTRA, before the X styles.
+On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack. The description calls the fabric "Ecopac Ultra 200 and Ultra 400". Miyagi on the Trail froze the pack in an 8-inch block of ice for 10 days, then dropped it from 50 feet onto concrete and brick while it was still frozen. The pack was dragged 2 miles through mud and rock, washed in hot water on the maximum cycle for 155 minutes and dried on high for 98 minutes [^40]. This was first-generation ULTRA, before the X styles.
 
 ### Reviewers
 
@@ -126,7 +126,7 @@ SectionHiker found ULTRA slides over rock and bark without fuzzing as quickly as
 
 ### Owners
 
-On Backpacking Light, one owner reports about 3 years of ULTRA 100/200/400 on a Long Haul pack, "proven plenty durable". A desert hiker says its abrasion resistance hasn't impressed compared with plain CORDURA *(owner report)* [^44][^45].
+A Backpacking Light owner described the ULTRA 100/200/400 on a Long Haul pack as "proven plenty durable" after about 3 years *(owner report)* [^44][^45]. A desert hiker reported less impressive abrasion resistance than plain CORDURA *(owner report)* [^44][^45].
 
 ### Delamination
 
@@ -148,7 +148,7 @@ On 23 Oct 2026, Challenge's FAQ gave no care guidance for ULTRA [^2]. SectionHik
 
 ### Heat
 
-Keep it away from dryers, irons and heat guns. Dyneema's fibre data gives a working limit of 70 °C and a melting range of 144 to 152 °C. These limits apply to Dyneema fibre [^22].
+Keep it away from dryers, irons and heat guns. For its Dyneema fibre, DSM gives a working limit of 70 °C and a melting range of 144 to 152 °C [^22].
 
 ### Repair
 

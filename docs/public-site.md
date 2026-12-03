@@ -287,7 +287,7 @@ fabric family notes) is in `src/pages.tsx`.
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
   Links and controls are 44 px high to the touch. The five fabric family cards on the listing link to their fabric notes;
-  every ULTRA or Graflyte grade a card names belongs to one of them (ULTRA 800 / 800TX has its own, D-12, linking to
+  every ULTRA or Graflyte grade a card names belongs to one of them (ULTRA 800 / ULTRA 800TX has its own, D-12, linking to
   the ULTRA note's `#generations` section, which sources the card's dated 800TX build).
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a

@@ -41,7 +41,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 
 Sources: X-Pac [^1][^2][^3][^4][^5][^6][^7]; ECOPAK [^8][^9][^10]; ULTRA [^11][^12][^13][^14][^15]; Dyneema [^16][^17][^18][^19]; Graflyte [^20][^21]; coated weaves [^22][^23][^24][^25][^26][^27].
 
-DCF Composite Fabric 1.3 is the lightest fabric listed, at 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². A TX backer adds 80 to 107 g/m² to ULTRA by Challenge's g/m² figures, though its oz/yd² figure for 200TX implies only about 45 [^11]. Coated 500D CORDURA falls in the same 220–271 g/m² range as the heavier laminates.
+DCF Composite Fabric 1.3 is the lightest fabric listed, at 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². Challenge's g/m² figures put the added weight of a TX backer at 80–107 g/m². Its oz/yd² figure for ULTRA 200TX implies about 45 g/m² instead *(my calculation)* [^11]. Coated 500D CORDURA falls in the same 220–271 g/m² range as the heavier laminates.
 
 ## Tear {#tear}
 

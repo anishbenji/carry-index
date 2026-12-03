@@ -15,7 +15,7 @@ UHMWPE stands for ultra-high-molecular-weight polyethylene. Ordinary polyethylen
 
 Long chains on their own don't make a strong fibre. They have to be lined up. Avient's description of gel spinning: dissolve the polymer, untangle the molecules in a gel, push it through a plate with many small holes, then draw the strands out so the molecules align and carry load along the fibre [^9].
 
-DSM's figures for its SK75 fibre, a common rope and fabric grade: tenacity 35.1 cN/dtex, modulus 113 GPa, and 3.5% stretch at break, wet or dry [^3]. In a release dated 15 Apr 2026, Avient described its fibre as "15 times stronger than steel" by weight *(maker claim)* [^2]. On 23 Oct 2026, Solstice's Spectra page described its fibre as 15 times stronger than steel by weight *(maker claim)* [^6]. As of 23 Oct 2026, DSM's brochure qualified the claim with "up to" and gave no steel grade for it. The same brochure used 180 kp/mm² steel wire in its rope charts [^3]. The claim is about the fibre alone.
+DSM's figures for its SK75 fibre, a common rope and fabric grade: tenacity 35.1 cN/dtex, modulus 113 GPa, and 3.5% stretch at break, wet or dry [^3]. In a release dated 15 Apr 2026, Avient described its fibre as "15 times stronger than steel" by weight *(maker claim)* [^2]. On 23 Oct 2026, Solstice's Spectra page described its fibre as 15 times stronger than steel by weight *(maker claim)* [^6]. As of 23 Oct 2026, DSM's brochure described the fibre as "up to 15 times stronger than steel" *(maker claim)* and gave no steel grade for it. The same brochure used 180 kp/mm² steel wire in its rope charts [^3]. The claim is about the fibre alone.
 
 The fibre is also light, at 0.975 g/cm³, so a UHMWPE yarn is thicker than a nylon or polyester yarn of the same denier (the [how-to-read page](/fabrics#denier) shows how much) [^1]. And it takes up no water, so the fibre doesn't get heavier or weaker when wet [^3].
 
@@ -35,7 +35,7 @@ The surface is slick and chemically inert, so adhesives don't grip it well [^12]
 
 ### Sun
 
-On 23 Oct 2026, the cited fibre makers described UHMWPE as UV-resistant without quantifying it *(maker claim)* [^1][^3]. From sailing: HMPE (UHMWPE fibre, under another name) lifeline rope in constant sun lost 20 to 35% of its strength over two years, most of it in the first 18 months [^10]. That was bare rope with no film over it, but the fibre isn't immune.
+On 23 Oct 2026, MiniFIBERS and DSM described UHMWPE as UV-resistant without giving a figure *(maker claim)* [^1][^3]. From sailing: HMPE (UHMWPE fibre, under another name) lifeline rope in constant sun lost 20 to 35% of its strength over two years, most of it in the first 18 months [^10]. That was bare rope with no film over it, but the fibre isn't immune.
 
 ## Who makes it {#brands}
 
