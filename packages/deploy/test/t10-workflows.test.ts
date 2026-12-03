@@ -35,6 +35,7 @@ const APPROVED_ACTIONS = new Set([
 const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner\.temp \}\}\/[a-z-]+"?$/;
 
 interface Step {
+  id?: string;
   name?: string;
   if?: string;
   shell?: string | undefined;
@@ -47,6 +48,7 @@ interface Step {
 interface Job {
   if?: string;
   needs?: string | string[];
+  outputs?: Record<string, string>;
   environment?: string | { name?: string; url?: string };
   permissions?: Record<string, string> | string;
   env?: Record<string, unknown>;
@@ -235,6 +237,101 @@ function runStep(
     env: { PATH: path, HOME: cwd, GIT_CONFIG_NOSYSTEM: "1", ...env },
   });
   return { status: result.status ?? -1, output: `${result.stdout}${result.stderr}` };
+}
+
+/** The lighthouse job's condition: the gate step put the build live, and the run was not cancelled. */
+const LIGHTHOUSE_IF = expr("!cancelled() && needs.deploy.outputs.deployed == 'true'");
+
+interface ExpressionScope {
+  cancelled: boolean;
+  /** Every job in `needs` succeeded: what success() reads. */
+  needsSucceeded: boolean;
+  /** The context values the expression may read, by dotted path; any other path throws. */
+  context: Record<string, string>;
+}
+
+/**
+ * Evaluates a job or step condition, or an output's expression, the way GitHub does for the subset the workflows use:
+ * string literals, context paths, `!`, `==`, `!=`, `&&`, `||`, parentheses, `cancelled()` and `success()`. A condition
+ * with no status function is read as `success() && (condition)`, an empty one as `success()`; a value (an output) is
+ * returned as it is.
+ */
+function evaluate(source: string, scope: ExpressionScope, asCondition = true): boolean | string {
+  const whole = /^\$\{\{([\s\S]*)\}\}$/.exec(source.trim());
+  const body = (whole?.[1] ?? source).trim();
+  const tokens = body.match(/'(?:[^']|'')*'|&&|\|\||==|!=|[!()]|[A-Za-z_][\w.-]*/g) ?? [];
+  if (tokens.join("") !== body.replace(/\s+/g, "")) throw new Error(`unsupported expression: ${source}`);
+  let at = 0;
+  const peek = (): string | undefined => tokens[at];
+  const take = (want?: string): string => {
+    const token = tokens[at++];
+    if (token === undefined || (want !== undefined && token !== want)) throw new Error(`unexpected end of ${source}`);
+    return token;
+  };
+  const truthy = (value: boolean | string): boolean => value !== false && value !== "";
+  const primary = (): boolean | string => {
+    const token = take();
+    if (token === "(") {
+      const value = or();
+      take(")");
+      return value;
+    }
+    if (token.startsWith("'")) return token.slice(1, -1).replaceAll("''", "'");
+    if (token === "true" || token === "false") return token === "true";
+    if (peek() === "(") {
+      take("(");
+      take(")");
+      if (token === "cancelled") return scope.cancelled;
+      if (token === "success") return scope.needsSucceeded && !scope.cancelled;
+      throw new Error(`unsupported function ${token}()`);
+    }
+    const value = scope.context[token];
+    if (value === undefined) throw new Error(`unknown context ${token}`);
+    return value;
+  };
+  const unary = (): boolean | string => {
+    if (peek() !== "!") return primary();
+    take("!");
+    return !truthy(unary());
+  };
+  const equality = (): boolean | string => {
+    const left = unary();
+    const op = peek();
+    if (op !== "==" && op !== "!=") return left;
+    take();
+    const right = unary();
+    if (typeof left !== typeof right) throw new Error(`mixed comparison in ${source}`);
+    // GitHub compares strings ignoring case.
+    const same = typeof left === "string" ? left.toLowerCase() === String(right).toLowerCase() : left === right;
+    return op === "==" ? same : !same;
+  };
+  const and = (): boolean | string => {
+    let value = equality();
+    while (peek() === "&&") {
+      take();
+      const right = equality();
+      value = truthy(value) ? right : value;
+    }
+    return value;
+  };
+  const or = (): boolean | string => {
+    let value = and();
+    while (peek() === "||") {
+      take();
+      const right = and();
+      value = truthy(value) ? value : right;
+    }
+    return value;
+  };
+  const success = scope.needsSucceeded && !scope.cancelled;
+  if (tokens.length === 0) return asCondition ? success : "";
+  const value = or();
+  if (at !== tokens.length) throw new Error(`trailing tokens in ${source}`);
+  if (!asCondition) return value;
+  const status = tokens.some(
+    (token, i) => /^(?:success|failure|always|cancelled)$/.test(token) && tokens[i + 1] === "(",
+  );
+  return status ? truthy(value) : success && truthy(value);
 }
 
 /** The index of the deploy job's single gate step, the step that runs `bin.ts deploy`. */
@@ -2151,12 +2248,11 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
   });
 
-  test("the lighthouse job runs it once on the live origin, after a successful deploy, with Chrome's path only", () => {
+  test("the lighthouse job runs it once on the live origin, after the gate step put the build live, with Chrome's path only", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
-    // Only after the deploy job succeeded (the gate confirmed the build live, then the live size check passed): no
-    // `if`, so GitHub skips it when deploy failed or was skipped (an apply_triggers run, a branch other than main).
+    // Its condition is held by the scenarios below.
     expect([lighthouse.needs].flat()).toEqual(["deploy"]);
-    expect(lighthouse.if).toBeUndefined();
+    expect(lighthouse.if).toBe(LIGHTHOUSE_IF);
     expect(lighthouse.environment).toBeUndefined();
     expect(lighthouse.permissions).toStrictEqual(READ_ONLY);
     expect(lighthouse.env).toBeUndefined();
@@ -2177,6 +2273,73 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(step.shell).toBeUndefined();
     expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
     expect(step["timeout-minutes"]).toBe(10);
+  });
+
+  test("the deploy job says whether its gate step succeeded, from that step's own outcome", () => {
+    const deploy = job("deploy-public.yml", "deploy");
+    const steps = deploy.steps ?? [];
+    expect(steps[gateStepIndex()]?.id).toBe("deploy");
+    expect(steps.filter((step) => step.id === "deploy")).toHaveLength(1);
+    expect(deploy.outputs).toStrictEqual({ deployed: expr("steps.deploy.outcome == 'success'") });
+  });
+
+  // The release is the production deploy step (AGENTS.md, "Changelog"), not the deploy job's result: a live size
+  // failure after a good gate step fails the job and the run, and Lighthouse still measures the release. `gate` is the
+  // gate step's outcome, or undefined when the deploy job was skipped and set no output.
+  test.each([
+    { when: "the gate step and the live size check succeeded", result: "success", gate: "success", runs: true },
+    {
+      when: "the gate step succeeded, then the live size check failed",
+      result: "failure",
+      gate: "success",
+      runs: true,
+    },
+    { when: "the gate step failed", result: "failure", gate: "failure", runs: false },
+    { when: "a step before the gate step failed", result: "failure", gate: "skipped", runs: false },
+    {
+      when: "the deploy job was skipped (apply_triggers, or not main)",
+      result: "skipped",
+      gate: undefined,
+      runs: false,
+    },
+    { when: "the run was cancelled during the gate step", result: "cancelled", gate: "cancelled", runs: false },
+    { when: "the run was cancelled during the live size check", result: "cancelled", gate: "success", runs: false },
+  ])("the lighthouse job runs when $when: $runs", ({ result, gate, runs }) => {
+    const cancelled = result === "cancelled";
+    const deployed =
+      gate === undefined
+        ? ""
+        : String(
+            evaluate(
+              job("deploy-public.yml", "deploy").outputs?.deployed ?? "",
+              { cancelled, needsSucceeded: true, context: { "steps.deploy.outcome": gate } },
+              false,
+            ),
+          );
+    const value = evaluate(job("deploy-public.yml", "lighthouse").if ?? "", {
+      cancelled,
+      needsSucceeded: result === "success",
+      context: { "needs.deploy.outputs.deployed": deployed, "needs.deploy.result": result },
+    });
+    expect(value).toBe(runs);
+  });
+
+  test("the scenarios' evaluator reads a condition as GitHub does: no status function means success() as well", () => {
+    // The old condition (none: `needs` alone) and a bare output test both skip the job after a live size failure.
+    const scope = {
+      cancelled: false,
+      needsSucceeded: false,
+      context: { "needs.deploy.outputs.deployed": "true", "needs.deploy.result": "failure" },
+    };
+    expect(evaluate("", scope)).toBe(false);
+    expect(evaluate(expr("needs.deploy.outputs.deployed == 'true'"), scope)).toBe(false);
+    expect(evaluate(expr("!cancelled() && needs.deploy.result == 'success'"), scope)).toBe(false);
+    expect(evaluate(LIGHTHOUSE_IF, scope)).toBe(true);
+    expect(evaluate(LIGHTHOUSE_IF, { ...scope, cancelled: true })).toBe(false);
+    expect(
+      evaluate(LIGHTHOUSE_IF, { ...scope, context: { ...scope.context, "needs.deploy.outputs.deployed": "" } }),
+    ).toBe(false);
+    expect(() => evaluate(expr("needs.deploy.outputs.other == 'true'"), scope)).toThrow();
   });
 
   test("a live result counts only for this run's build: a re-run of the job after a newer release fails", () => {

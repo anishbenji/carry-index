@@ -82,7 +82,9 @@ export interface RunMetrics {
   /** The simulated LCP and TTFB (slow 4G, 4x CPU), printed for reference; no budget reads them. */
   simulatedLcp: number;
   simulatedTtfb: number;
-  /** The requests the largest paint needs: the document, render-blocking requests, fonts, the LCP image. */
+  /** The page's own document: the requested URL, which Lighthouse also scored (`mainDocumentUrl`). */
+  mainDocument: string;
+  /** The requests the largest paint needs: the documents, render-blocking requests, fonts, the LCP image. */
   neededBeforeLcp: Request[];
   /** Every request that started before the largest paint, needed or not, printed for reference. */
   startedBeforeLcp: Request[];
@@ -311,6 +313,7 @@ export function readRun(lhr: unknown): RunMetrics {
     tti: number(audit(audits, "interactive").numericValue, "interactive"),
     simulatedLcp: number(metrics.largestContentfulPaint, "metrics largestContentfulPaint"),
     simulatedTtfb: number(metrics.timeToFirstByte, "metrics timeToFirstByte"),
+    mainDocument: pageHref,
     neededBeforeLcp: needed.map(strip),
     startedBeforeLcp: started.map(strip),
     lcpImage,
@@ -370,9 +373,13 @@ interface Check {
 const asScore = (value: number): string => String(Math.round(value * 100));
 const asMs = (value: number): string => `${Math.round(value)} ms`;
 
-/** Whether a request before LCP is one the page may make: the document, the font, or (image-led) the LCP image. */
+/**
+ * Whether a request before LCP is one the page may make: the page's own document, the font, or (image-led) the LCP
+ * image. Another document, an eager iframe's say, is not the page, so it cannot take the font's place.
+ */
 function allowedBeforeLcp(page: LighthousePage, run: RunMetrics, request: Request): boolean {
-  if (request.resourceType === "Document" || request.resourceType === "Font") return true;
+  if (request.resourceType === "Document" && URL.parse(request.url)?.href === run.mainDocument) return true;
+  if (request.resourceType === "Font") return true;
   return page.lead === "image" && request.url === run.lcpImage;
 }
 

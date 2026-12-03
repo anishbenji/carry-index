@@ -277,8 +277,8 @@ const withoutNot = (selector: string): string => selector.replace(/:not\((?:[^()
  * Every selector (one per comma-separated part) of the rules a larger sheet has and a smaller one does not (the
  * listing's and the shared sheet, say), with the classes, attributes and ids it names. A page on the smaller sheet
  * whose classes, attributes and ids include all of one such selector's would lose that rule; selectors that name no
- * class are left out (they cannot be matched to a page's markup). An attribute or id named only inside `:not(…)` is
- * not required.
+ * class and no id are left out (they cannot be matched to a page's markup), but an id alone is matched (`#map` needs
+ * an element with `id="map"`). An attribute or id named only inside `:not(…)` is not required.
  */
 export function largerOnlySelectors(smallerCss: string, largerCss: string): LargerSheetSelector[] {
   const smaller = new Set(rulesOf(smallerCss));
@@ -310,7 +310,7 @@ export function largerOnlySelectors(smallerCss: string, largerCss: string): Larg
         ),
       ],
     }))
-    .filter((entry) => entry.classes.length > 0);
+    .filter((entry) => entry.classes.length > 0 || entry.ids.length > 0);
 }
 
 const classesUsed = (html: string): Set<string> =>
@@ -409,16 +409,18 @@ export function assembleSite(options: {
   const sheetOf = (page: StaticPage): SheetName =>
     ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
   // For each sheet, the selectors of every larger sheet's rules it lacks, and of the rules stripped from it as served
-  // (the bag and listing sheets' notes rules): a page on it must use none of them.
+  // (the bag and listing sheets' notes rules): a page on it must use none of them. Against a larger sheet only
+  // selectors with a class count: an id alone there names that sheet's own section (the listing's `#map` chart), and a
+  // page on a smaller sheet may use the same id for something else (the fabric hub's `## … {#map}` heading), which
+  // must not get that rule. A notes rule names the notes' own markup, so an id alone counts there.
   const lacks = new Map(
     ladder.map((name, at) => [
       name,
       [
         ...ladder.slice(at + 1).flatMap((larger) =>
-          largerOnlySelectors(whole[name] as string, whole[larger] as string).map((entry) => ({
-            ...entry,
-            larger: larger as string,
-          })),
+          largerOnlySelectors(whole[name] as string, whole[larger] as string)
+            .filter((entry) => entry.classes.length > 0)
+            .map((entry) => ({ ...entry, larger: larger as string })),
         ),
         ...(name === "shared"
           ? []

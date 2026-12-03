@@ -596,7 +596,10 @@ holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) ha
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
 which the notes' tables need, when it first moved; an attribute or id named only inside `:not(…)` is not required, so
 the build switch rules, which need `data-bp`, and the cards' `#packs .card` rules do not match bag pages, which have
-neither). The CSS budget applies to each
+neither). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
+section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
+heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
+misplaced in the notes block fails the listing's build. The CSS budget applies to each
 sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
 sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes.css` and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
@@ -678,7 +681,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
   sealed build on 127.0.0.1:8828 (run `bun run build` first); with `--base-url https://<host> --built <folder>` it
   measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build, and `deploy-public.yml` on
-  `carryjournal.com` after each successful deploy (docs/deploy.md, "Lighthouse", which also lists the three readings
+  `carryjournal.com` once each production deploy step has succeeded (docs/deploy.md, "Lighthouse", which also lists the three readings
   the owner accepted on 3 Dec 2026).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
   rule groups, process voice (F-1), AI idiom (F-6) and the claim-tag allow-list (the hub's six tags), as

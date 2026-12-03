@@ -327,6 +327,46 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
       ).toThrow(/is on the (bag|listing) stylesheet but matches rules only a larger one has: \.sheet-nav \(notes\)/);
     }
   });
+
+  it("fails a bag page or the listing whose id matches an id-only rule misplaced in the notes block", () => {
+    const css = "p{margin:0}@supports (--notes: 1) {#map{height:20rem}}";
+    for (const kind of ["bag", "listing"] as const) {
+      const render = (page: StaticPage) =>
+        page.kind === kind ? '<main><div id="map"></div></main>' : `<main>${page.kind}</main>`;
+      expect(() =>
+        assembleSite({
+          pages: sitePages(CATALOGUE),
+          renderBody: render,
+          css,
+          bagCss: css,
+          listingCss: css,
+          headers: HEADERS,
+        }),
+      ).toThrow(/is on the (bag|listing) stylesheet but matches rules only a larger one has: #map \(notes\)/);
+      // The controls: a page without that id builds, and so does one whose id matches an id-only rule only a larger
+      // sheet has (the fabric hub's `{#map}` heading and the listing's `#map` chart).
+      const without = (page: StaticPage) => `<main>${page.kind}</main>`;
+      expect(() =>
+        assembleSite({
+          pages: sitePages(CATALOGUE),
+          renderBody: without,
+          css,
+          bagCss: css,
+          listingCss: css,
+          headers: HEADERS,
+        }),
+      ).not.toThrow();
+    }
+    expect(() =>
+      assembleSite({
+        pages: sitePages(CATALOGUE),
+        renderBody: (page) => (page.kind === "notFound" ? '<main><h2 id="map"></h2></main>' : "<main></main>"),
+        css: "p{margin:0}",
+        listingCss: "p{margin:0}#map{content-visibility:auto}",
+        headers: HEADERS,
+      }),
+    ).not.toThrow();
+  });
 });
 
 describe("assembleSite", () => {
@@ -514,6 +554,13 @@ describe("largerOnlySelectors", () => {
         attributes: ["data-bp"],
         ids: [],
       },
+    ]);
+  });
+
+  it("lists a selector that names only an id, but not one that names no class and no id", () => {
+    expect(largerOnlySelectors("", "#map{height:20rem}main p,#a:not(#b) > p{margin:0}:not(#c){color:red}")).toEqual([
+      { selector: "#map", classes: [], attributes: [], ids: ["map"] },
+      { selector: "#a:not(#b) > p", classes: [], attributes: [], ids: ["a"] },
     ]);
   });
 

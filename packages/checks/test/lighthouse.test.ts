@@ -650,6 +650,26 @@ describe("evaluatePage", () => {
     ]);
   });
 
+  it("allows only the page's own document: an eager iframe's document before LCP cannot take the font's place", () => {
+    // A text-led page with no early font: the page and the iframe fit the two-request limit, so only the main
+    // document rule catches it.
+    const requests = [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/embed`, resourceType: "Document", networkRequestTime: 10 },
+      { url: SCRIPT, resourceType: "Script", networkRequestTime: 14 },
+    ];
+    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { requests }));
+    expect(result.failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+    ]);
+    // The control: the same page without the iframe passes.
+    const alone = evaluatePage(
+      page("fabric note"),
+      three("/fabrics/ultra", { requests: requests.filter((r) => r.url !== `${ORIGIN}/embed`) }),
+    );
+    expect(alone.failures).toEqual([]);
+  });
+
   it("does not count a deferred script, a favicon or another image that merely started before LCP", () => {
     const requests = [
       { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },

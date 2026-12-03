@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -133,6 +133,99 @@ async function settleLcp(page: Page): Promise<void> {
 /** The site's one font file (ADR-0050): hashed, same origin. */
 const FONT_FILE = /^\/assets\/[a-z0-9-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
+/** A request as the page's CDP session saw it start. */
+interface Started {
+  url: string;
+  requestId: string;
+  loader: string;
+  frame: string | undefined;
+  wallTime: number;
+}
+
+/** `Page.getFrameTree`'s reply, as far as `loadRequests` reads it. */
+interface FrameTree {
+  frame: { id: string; loaderId: string };
+  childFrames?: FrameTree[];
+}
+
+/**
+ * Each request as it starts, a lazy sketch still downloading included: the resource timeline lists one only once its
+ * response has ended.
+ */
+function watchStarted(cdp: CDPSession): Started[] {
+  const started: Started[] = [];
+  cdp.on("Network.requestWillBeSent", (event) => {
+    started.push({
+      url: event.request.url,
+      requestId: event.requestId,
+      loader: event.loaderId,
+      frame: event.frameId,
+      wallTime: event.wallTime,
+    });
+  });
+  return started;
+}
+
+/**
+ * This load's requests, but for the page's own document: those of the documents now in the main frame or a subframe
+ * (by loader, so a request the page before made is not one). Only the main frame's navigation is left out; a
+ * subframe's navigation is its document's request, so an iframe is a request like any other.
+ */
+function loadRequests(started: readonly Started[], tree: FrameTree): Started[] {
+  const loaders = new Set<string>();
+  const walk = (node: FrameTree): void => {
+    loaders.add(node.frame.loaderId);
+    for (const child of node.childFrames ?? []) walk(child);
+  };
+  walk(tree);
+  return started.filter(
+    (request) =>
+      loaders.has(request.loader) && !(request.frame === tree.frame.id && request.requestId === tree.frame.loaderId),
+  );
+}
+
+/** Whether `request` is the page's own document: the main frame's navigation, not a subframe's. */
+const isPageDocument = (page: Page, request: Request): boolean =>
+  request.isNavigationRequest() && request.frame() === page.mainFrame();
+
+test.describe("the Slow 4G check's request list", () => {
+  // The site's policy (default-src 'none') refuses any frame, so the page itself can never load one; bypassed here
+  // only so the check's handling of a subframe's document is shown on a real one.
+  test.use({ bypassCSP: true });
+
+  test("leaves out only the page's own document: an iframe's document is a request like any other", async ({
+    page,
+  }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Network.enable");
+    const started = watchStarted(cdp);
+    const others: string[] = [];
+    page.on("request", (request) => {
+      if (!isPageDocument(page, request)) others.push(request.url());
+    });
+    try {
+      await page.goto(LISTING);
+      const embed = new URL(`${ONE_BUILD_BAG}`, page.url()).href;
+      await page.evaluate(async (src) => {
+        const frame = document.createElement("iframe");
+        frame.src = src;
+        const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+        document.body.append(frame);
+        await loaded;
+      }, embed);
+      const { frameTree } = await cdp.send("Page.getFrameTree");
+      expect(frameTree.childFrames, "the iframe is in the frame tree").toHaveLength(1);
+      const urls = loadRequests(started, frameTree).map((request) => request.url);
+      expect(urls, "the iframe's document").toContain(embed);
+      expect(urls, "the page's own document").not.toContain(page.url());
+      expect(others, "the iframe's document").toContain(embed);
+      expect(others, "the page's own document").not.toContain(page.url());
+    } finally {
+      await cdp.detach();
+    }
+  });
+});
+
 test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", async ({
   page,
 }) => {
@@ -246,18 +339,11 @@ test("nothing but the page, the font and the page's own images starts before the
     uploadThroughput: (750 * 1024) / 8,
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  // Each request as it starts, a lazy sketch still downloading included: the resource timeline lists one only once
-  // its response has ended. The page's own document is left out; its loader tells this load's requests apart.
-  const started: { url: string; loader: string; wallTime: number }[] = [];
-  cdp.on("Network.requestWillBeSent", (event) => {
-    if (event.requestId !== event.loaderId) {
-      started.push({ url: event.request.url, loader: event.loaderId, wallTime: event.wallTime });
-    }
-  });
+  const started = watchStarted(cdp);
   // Every request the page makes, so one the page's own session does not report (a worker's, say) cannot pass unseen.
   const requested: string[] = [];
   page.on("request", (request) => {
-    if (!request.isNavigationRequest()) requested.push(request.url());
+    if (!isPageDocument(page, request)) requested.push(request.url());
   });
   try {
     for (const { path, images } of pages) {
@@ -272,9 +358,10 @@ test("nothing but the page, the font and the page's own images starts before the
       expect(slow.lcp, path).toBeGreaterThan(0);
       expect(slow.controls, path).toBeGreaterThan(Math.max(slow.paint, slow.lcp));
       // On the paint entries' clock: milliseconds since the page's time origin, both from the wall clock.
-      const resources = started
-        .filter((request) => request.loader === frameTree.frame.loaderId)
-        .map((request) => ({ url: request.url, start: request.wallTime * 1000 - slow.timeOrigin }));
+      const resources = loadRequests(started, frameTree).map((request) => ({
+        url: request.url,
+        start: request.wallTime * 1000 - slow.timeOrigin,
+      }));
       expect(
         requested.filter((url) => !resources.some((entry) => entry.url === url)),
         `${path}: requests the page's session did not report`,
@@ -308,6 +395,8 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
   expect(sketch.status()).toBe(200);
   const body = await sketch.body();
   // A lazy image in view, added after the load event so it cannot delay it, and held until the controls are shown.
+  // It is added only once the text's largest paint has reached the observer, so its request starts after that paint:
+  // on a fast load the load event can come before the first text is presented.
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -320,7 +409,11 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
   });
   await recordLcp(page);
   await page.addInitScript(() => {
-    addEventListener("load", () => {
+    const w = window as unknown as { cjLcp: number; cjTextLcp: number };
+    addEventListener("load", async () => {
+      await document.fonts.ready;
+      while (w.cjLcp === 0) await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      w.cjTextLcp = w.cjLcp;
       const img = document.createElement("img");
       img.loading = "lazy";
       img.alt = "";
@@ -335,12 +428,13 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
     await expect.poll(() => requested).toBe(true);
     const lcp = () =>
       page.evaluate(() => {
-        const w = window as unknown as { cjLcp: number; cjLcpUrl: string };
-        return { time: w.cjLcp, url: w.cjLcpUrl };
+        const w = window as unknown as { cjLcp: number; cjLcpUrl: string; cjTextLcp: number };
+        return { time: w.cjLcp, url: w.cjLcpUrl, text: w.cjTextLcp };
       });
     const early = await lcp();
     expect(early.url, "the text is the largest paint while the image is held").toBe("");
     expect(early.time).toBeGreaterThan(0);
+    expect(early.time, "the largest paint the image was added after").toBe(early.text);
     const settled = settleLcp(page);
     // The settling waits on the image still loading: it has not finished before the image arrives.
     let done = false;

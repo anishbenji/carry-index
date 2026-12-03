@@ -6,9 +6,10 @@
 #               version, promotes it, confirms it live, and rolls back only to a verified previous version. Then,
 #               with no token, it fetches every page from carryjournal.com, waits until each is this build's file,
 #               and fails if one is over its size budget (live size check).
-#   lighthouse  after a successful deploy, with no credential and no environment: Lighthouse on the live listing,
-#               bag page and fabric note, against the same budgets as ci.yml, counted only if those pages are this
-#               run's build just before and just after the runs.
+#   lighthouse  once the gate step has put the build live (even if the live size check then failed), with no
+#               credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
+#               the same budgets as ci.yml, counted only if those pages are this run's build just before and just
+#               after the runs.
 #   triggers    once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #               deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
 #               Worker is this build's version alone at 100% (S5-5), and uploads nothing.
@@ -98,6 +99,10 @@ jobs:
     environment: public-production
     permissions:
       contents: read
+    # "true" once the gate step has succeeded: the build is live, and the run is a release (AGENTS.md, "Changelog"),
+    # whatever the live size check after it finds. The lighthouse job reads this, not the job's result.
+    outputs:
+      deployed: ${{ steps.deploy.outcome == 'success' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,6 +149,7 @@ jobs:
             exit 1
           fi
       - name: Deploy through the gate (seal, scan, dry run, upload, verify, promote, live check)
+        id: deploy
         run: node packages/deploy/src/bin.ts deploy "${{ runner.temp }}/public-site"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -159,13 +165,17 @@ jobs:
         timeout-minutes: 4
         run: node packages/checks/src/cli/live-size.ts live-size-artifact/public-site
 
-  # The live site, after the deploy job succeeded (the gate confirmed the build live and the live size check passed;
-  # P-4): the same Lighthouse budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed
-  # here). Its own job, outside the deploy job's environment, so nothing it installs or runs sits beside the gate's
-  # token. A failure names the page and the metric and fails the run; the deploy itself stands. Nine runs (three
-  # pages, three runs each) take a few minutes; the step stops after 10 and the job after 15, with the setup.
+  # The live site, once the gate step succeeded (it confirmed the build live; P-4), even when the live size check after
+  # it failed on some page: the release is live either way, and that failure still fails the deploy job and the run.
+  # Never on a cancelled run, nor when the gate step failed or never ran (the deploy job failed before it or was
+  # skipped: an apply_triggers run, a branch other than main), where the output is not "true". The same Lighthouse
+  # budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed here). Its own job, outside
+  # the deploy job's environment, so nothing it installs or runs sits beside the gate's token. A failure names the
+  # page and the metric and fails the run; the deploy itself stands. Nine runs (three pages, three runs each) take a
+  # few minutes; the step stops after 10 and the job after 15, with the setup.
   lighthouse:
     needs: [deploy]
+    if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

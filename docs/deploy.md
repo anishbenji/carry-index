@@ -134,8 +134,12 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    was one. The confirmations (the preview-URL check, step 3, step 6, the rollback target and the check after a
    rollback) retry an API error up to 3 reads in all, waiting 2 and 4 seconds (step 6 and the check after a
    rollback also wait for convergence, as above), and an API error never triggers a change.
-3. **`lighthouse`** (Lighthouse on the live site) needs `deploy`, so it runs only when the whole deploy job
-   succeeded: the gate confirmed the build live and the live size check passed. It has no environment and no
+3. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
+   succeeded, so the build is live and the run is a release, even when the live size check after it failed: the deploy
+   job's `deployed` output is `true` only on that step's success, and the job's condition is
+   `!cancelled() && needs.deploy.outputs.deployed == 'true'`. A live size failure still fails the deploy job and the
+   run. It does not run when the gate step failed or never ran, when the deploy job was skipped (an `apply_triggers`
+   run, a branch other than `main`), or when the run was cancelled. It has no environment and no
    credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
    commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
    `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
@@ -233,7 +237,10 @@ Lighthouse has no audit for the requests a largest paint needs, so the check bui
 the document, every render-blocking request (`render-blocking-insight`), every font requested before the observed
 LCP, and, when the LCP element is an image, that image (named by the breakdown's element). Requests that merely
 start before LCP (the favicon, the deferred controls script, other images) are not needed by it; the check prints
-them for each run without a budget. A request counts as started before LCP when it started before the observed largest
+them for each run without a budget. Of the documents, only the page's own (its requested URL) is allowed: another
+document needed before LCP, an eager iframe's, counts against the "other than the page" budget, so it cannot take the
+font's place. The Slow 4G test in `e2e/site.spec.ts` likewise leaves out only the main frame's navigation request,
+never a subframe's. A request counts as started before LCP when it started before the observed largest
 paint on the trace's own clock (`networkStartTimeTs` plus the request's start, against
 `observedLargestContentfulPaintTs`). A result the check cannot read fails it rather than passing: an audit it reads
 that reported an error or has no details (`server-response-time` among them), a run that ended on another page than
