@@ -117,7 +117,7 @@ test("in imperial the built pages show the makers' own pounds, ounces and inches
   await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
   await page.goto(BAG);
   await settled(page);
-  // A one-build bag page has no Builds table (F-6), so its spec grid carries the maker's pounds.
+  // A one-build bag page has no Versions table (F-6), so its spec grid carries the maker's pounds.
   await expect(page.locator('.specs [data-unit="g"]').first()).toHaveText("3.28 lb");
   await page.goto(MULTI_BAG);
   await settled(page);
@@ -150,7 +150,7 @@ test("in imperial every capacity on the listing and a bag page reads in litres",
     // The weights did switch, so the page really is in imperial (`\s` takes the U+202F before a unit).
     await expect(page.locator('[data-unit="g"]').first()).toHaveText(/\s(?:oz|lb)\)?$/);
     const volumes = await page.locator(".litres").allTextContents();
-    // One-build bag pages drop the Builds table (hero + spec sheet = 2); multi-build pages keep it (hero + spec + rows >= 4).
+    // One-build bag pages drop the Versions table (hero + spec sheet = 2); multi-build pages keep it (hero + spec + rows >= 4).
     const minVolumes = path === LISTING ? 20 : path === MULTI_BAG ? 4 : 2;
     expect(volumes.length, path).toBeGreaterThanOrEqual(minVolumes);
     // One volume, or a range written with the unit once ("20.5–30 L"), its unit joined by U+202F.

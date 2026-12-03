@@ -314,7 +314,7 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
-        "Compared with its other versions",
+        "Compared with the rest of its versions",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
         "About the same weight as Example Pack 30L Old (812 g, converted from the maker’s pounds)",
       ]);
@@ -325,7 +325,7 @@ describe("a multi-build card", () => {
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 versions listed",
-        "Compared with its other versions",
+        "Compared with the rest of its versions",
         "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
       ]);
     });

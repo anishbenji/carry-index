@@ -150,7 +150,7 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       } finally {
         done();
       }
-      // A one-build bag page has no Builds table (F-6), so its spec grid's Weight carries the mark.
+      // A one-build bag page has no Versions table (F-6), so its spec grid's Weight carries the mark.
       const bag = bagPage(1);
       try {
         expect(bag.root.querySelector(".table-wrap")).toBeNull();
@@ -359,7 +359,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       weightGrams: 812,
       imperialWeight: { pounds: 1.8, asPrinted: null, converted: false },
       rank: {
-        weight: { position: 1, of: 3, line: "Joint lightest of the 3 builds listed" },
+        weight: { position: 1, of: 3, line: "Joint lightest of the 3 versions listed" },
         gramsPerLitre: { position: 3, of: 3, line: "Highest of the 3" },
       },
     };

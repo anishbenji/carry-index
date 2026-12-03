@@ -220,7 +220,7 @@ describe("ListingPage", () => {
         "About and references",
       ]);
       // The table's kicker is its own, not the Compare note's "Side by side".
-      expect(text(root.querySelector("#table .kicker"))).toBe("Every build");
+      expect(text(root.querySelector("#table .kicker"))).toBe("Every version");
       const levels = [...root.querySelectorAll("h1, h2, h3, h4")].map((h) => Number(h.tagName.slice(1)));
       for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
     } finally {
@@ -658,10 +658,10 @@ describe("BagPage with one build", () => {
   const single = CATALOGUE.models[1];
   if (!single) throw new Error("fixture has a one-build model");
 
-  it("drops the Builds table, keeping the summary line and the spec sheet", () => {
+  it("drops the Versions table, keeping the summary line and the spec sheet", () => {
     const { root, done } = mount(() => <BagPage model={single} drawing={undefined} />);
     try {
-      expect(text(root.querySelector(".hero .lede"))).toBe("1 build · 950 g · 20.5 L");
+      expect(text(root.querySelector(".hero .lede"))).toBe("1 version · 950 g · 20.5 L");
       expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet"]);
       expect(root.querySelector("table")).toBeNull();
       expect(root.querySelector(".builds-sec")).toBeNull();
@@ -971,16 +971,16 @@ describe("largestView", () => {
     // One packable build: named, with a singular verb, after the other classes.
     expect(lede([ultralight, { ...structured, buildClass: "packable" }])).toBe(
       "Ultralight packs run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
-        'The one packable build, Second Maker’s Test Bag <20L> & "Co", sits at 46.3 g/L.',
+        'The one packable backpack, Second Maker’s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
     // One packable build with a named collaborator: credits both makers (gate r3 P3).
     expect(lede([ultralight, { ...structured, buildClass: "packable", collab: "Partner Lab" }])).toContain(
-      'The one packable build, Second Maker × Partner Lab’s Test Bag <20L> & "Co", sits at 46.3 g/L.',
+      'The one packable backpack, Second Maker × Partner Lab’s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
     // Two packable builds: the class and its range, no name.
     expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
       "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight. " +
-        "Packable builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
+        "Packable backpacks run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
     );
     // No packable build: no packable sentence.
     expect(lede(CATALOGUE.models)).not.toMatch(/packable/i);

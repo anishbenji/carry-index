@@ -7,14 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { staticSite } from "../build/static-site.ts";
 
 /*
- * The owner's ruling of 30 Nov 2026 (docs/public-site.md, "Words for versions, packs and construction"): readers never see "build" or "builds" as a noun. A maker's variants of one model
+ * The owner's ruling of 30 Nov 2026 (docs/writing.md, S-10): readers never see "build" or "builds" as a noun. A maker's variants of one model
  * are "versions", the bags themselves are "packs" or "backpacks", and how a fabric is made is its "construction".
  * The verb stays; the phrases below are the only uses allowed, each matched whole and ignoring case.
  */
 const VERB_PHRASES: readonly RegExp[] = [
-  /\bthe rest of the set builds to\b/gi, // /fabrics/compare
-  /\bthe brands that build with it\b/gi, // /fabrics/graflyte
-  /\bbuilds up\b/gi, // /fabrics/polyester: "Builds up a charge", "builds up static"
+  /\bbuilds up\b/gi, // /fabrics/polyester: "Builds up a charge"
 ];
 const NOUN = /\bbuilds?\b/i;
 

@@ -648,11 +648,13 @@ const packables = (models: readonly PublicModel[]) =>
 /** How many packable builds are listed. */
 const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
 
-/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador × Carryology’s EDX,"). */
+/** The chart lede's subject for the packable class: the one build by name ("The one packable backpack, Matador × Carryology’s EDX,"). */
 function packableLabel(models: readonly PublicModel[]): string {
   const all = packables(models);
   const [only] = all;
-  return all.length === 1 && only ? `The one packable build, ${makerLine(only)}’s ${only.name},` : "Packable builds";
+  return all.length === 1 && only
+    ? `The one packable backpack, ${makerLine(only)}’s ${only.name},`
+    : "Packable backpacks";
 }
 
 /**
@@ -861,7 +863,7 @@ export function ListingPage(props: {
       </section>
 
       <section id="table" aria-labelledby="tableH">
-        <p class="kicker">Every build</p>
+        <p class="kicker">Every version</p>
         <h2 class="display" id="tableH">
           Full comparison table
         </h2>

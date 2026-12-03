@@ -627,7 +627,7 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
         )}
       </Show>
       <Show when={b.otherBuilds.length > 0}>
-        <p class="gl-k">Compared with its other versions</p>
+        <p class="gl-k">Compared with the rest of its versions</p>
         <For each={b.otherBuilds}>
           {(other) => {
             // "About" before a difference and the conversion note follow the figures on screen: in metric whether
