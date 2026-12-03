@@ -44,7 +44,33 @@ const REFERENCES: ReadonlyArray<[RegExp, string]> = [
 
 const EXCERPT_CHARS = 40;
 
-const fold = (text: string) => text.replace(/\s+/g, " ");
+/** What a scan has examined so far, as a count rather than a time, so a test can bound the work (`VolumeUnitSteps`). */
+interface Meter {
+  steps: number;
+}
+
+/**
+ * The work of one scan, as counts rather than times, so a test can bound it on a busy machine: `reading` is the
+ * characters examined turning the page into the texts that are read (decoding references, the visible text and the
+ * text-bearing attributes, folding white space); `matching` is the start positions the cubic-inch patterns were tried
+ * at, plus the characters and steps spent placing, ordering and quoting each mention.
+ *
+ * The counts bound the scanner's own loops, and they bound the whole scan only while every pattern in this file is
+ * linear: a pattern that backtracks along the page (an unbounded `.*` or `[^…]*` followed by more pattern) costs the
+ * regular-expression engine time quadratic in the page's length that no count sees. A test in
+ * `packages/checks/test/volume-units.test.ts` pins every pattern here as reviewed and refuses any unbounded quantifier
+ * (`*`, `+`, `{n,}`) it does not list, and a CPU-time ceiling there catches what the counts miss.
+ */
+export interface VolumeUnitSteps {
+  reading: number;
+  matching: number;
+}
+
+/** `text` folded as a browser shows it; its characters are added to `meter`. */
+const fold = (text: string, meter: Meter) => {
+  meter.steps += text.length + 1;
+  return text.replace(/\s+/g, " ");
+};
 
 const SPACE = /\s/;
 
@@ -52,7 +78,8 @@ const SPACE = /\s/;
  * `text` with each run of white space folded to one space, as a browser shows it (security-sol r1 F3: `1343    cubic in`
  * reads `1343 cubic in`), and the page offset of each kept character; a folded run keeps its first character's offset.
  */
-function foldMapped(text: string, at: (k: number) => number): { text: string; at: number[] } {
+function foldMapped(text: string, at: (k: number) => number, meter: Meter): { text: string; at: number[] } {
+  meter.steps += text.length + 1;
   const parts: string[] = [];
   const offsets: number[] = [];
   for (let k = 0; k < text.length; k++) {
@@ -79,13 +106,19 @@ const HTML_SPACE = " \t\n\f\r";
 /**
  * The offset of the `>` that ends the tag opened at `open`, or -1. In an element's tag a quote opens a value only just
  * after `=` (white space allowed), and a `>` inside a quoted value does not end the tag (`<sup title="3 > 2">`); in a
- * comment or a doctype a quote opens nothing (`<!-- don't -->`).
+ * comment or a doctype a quote opens nothing (`<!-- don't -->`). The characters examined are added to `meter`.
  */
-function tagEnd(html: string, open: number): number {
-  if (!TAG_NAME.test(html.slice(open, open + 3))) return html.indexOf(">", open);
+function tagEnd(html: string, open: number, meter: Meter): number {
+  meter.steps += 3;
+  if (!TAG_NAME.test(html.slice(open, open + 3))) {
+    const end = html.indexOf(">", open);
+    meter.steps += (end === -1 ? html.length : end) - open + 1;
+    return end;
+  }
   let quote = "";
   let afterEquals = false;
   for (let k = open + 1; k < html.length; k++) {
+    meter.steps += 1;
     const c = html[k] as string;
     if (quote !== "") {
       if (c === quote) quote = "";
@@ -130,9 +163,13 @@ const URL_VALUE = /^(?:[a-z][a-z0-9+.-]*:\/\/|(?:data|mailto|tel):|\.{0,2}\/)\S*
  * dropped, a space where a block, cell, line break or link starts or ends (`SEPARATE`). `at[i]` is the offset in
  * `html` of the text's character `i`, from which a finding's line is counted. `attributes` are the values of the
  * text-bearing attributes, each with the offset of its first character. One pass, no backtracking; each tag is read
- * once.
+ * once. The characters examined are added to `meter`.
  */
-function visibleText(html: string): { text: string; at: number[]; attributes: Array<{ value: string; at: number }> } {
+function visibleText(
+  html: string,
+  meter: Meter,
+): { text: string; at: number[]; attributes: Array<{ value: string; at: number }> } {
+  meter.steps += html.length + 1;
   const lower = html.toLowerCase();
   const parts: string[] = [];
   const at: number[] = [];
@@ -141,18 +178,22 @@ function visibleText(html: string): { text: string; at: number[]; attributes: Ar
   while (i < html.length) {
     const open = html.indexOf("<", i);
     const textEnd = open === -1 ? html.length : open;
+    meter.steps += textEnd - i + 1;
     parts.push(html.slice(i, textEnd));
     for (let k = i; k < textEnd; k++) at.push(k);
     if (open === -1) break;
-    const close = tagEnd(html, open);
+    const close = tagEnd(html, open, meter);
     let end = close === -1 ? html.length : close + 1;
     const tag = html.slice(open, end);
+    meter.steps += tag.length + 1;
     for (const match of tag.matchAll(TEXT_ATTRIBUTE)) {
       const value = match[1] ?? match[2] ?? match[3] ?? "";
+      meter.steps += value.length + 1;
       if (URL_VALUE.test(value)) continue;
       const quoted = match[3] === undefined ? 1 : 0;
       attributes.push({ value, at: open + match.index + match[0].length - quoted - value.length });
     }
+    meter.steps += 12 + 8;
     const name = TAG_NAME.exec(html.slice(open, open + 12))?.[1]?.toLowerCase();
     if (name !== undefined && SEPARATE.has(name)) {
       parts.push(" ");
@@ -160,9 +201,11 @@ function visibleText(html: string): { text: string; at: number[]; attributes: Ar
     }
     const hidden = HIDDEN_CONTENT.exec(html.slice(open, open + 8))?.[1]?.toLowerCase();
     if (hidden !== undefined) {
+      const searched = end;
       const closing = lower.indexOf(`</${hidden}`, end);
       const after = closing === -1 ? -1 : html.indexOf(">", closing);
       end = after === -1 ? html.length : after + 1;
+      meter.steps += end - searched + 1;
     }
     // Nothing inside a tag, a comment or a script or style element is text, its new lines included: a tag that wraps
     // across lines (`in<sup\n class="unit">3</sup>`) still joins what it wraps. Line numbers come from `at`.
@@ -171,17 +214,33 @@ function visibleText(html: string): { text: string; at: number[]; attributes: Ar
   return { text: parts.join(""), at, attributes };
 }
 
-/** `html` with the space and superscript references decoded; references never span a line, so line numbers hold. */
-const decodeReferences = (html: string) =>
-  REFERENCES.reduce((acc, [pattern, char]) => acc.replace(pattern, char), html);
+/**
+ * `html` with the space and superscript references decoded; references never span a line, so line numbers hold. Each
+ * pass over the page is added to `meter`.
+ */
+const decodeReferences = (html: string, meter: Meter) =>
+  REFERENCES.reduce((acc, [pattern, char]) => {
+    meter.steps += acc.length + 1;
+    return acc.replace(pattern, char);
+  }, html);
 
 /** The text a reader sees, then the text in each attribute that holds it (`data-i="1343 in3"` is shown in imperial). */
-function readableTexts(page: string): Array<{ text: string; at: number[] }> {
-  const visible = visibleText(page);
+function readableTexts(page: string, meter: Meter): Array<{ text: string; at: number[] }> {
+  const visible = visibleText(page, meter);
   return [
-    foldMapped(visible.text, (k) => visible.at[k] ?? 0),
-    ...visible.attributes.map((attribute) => foldMapped(attribute.value, (k) => attribute.at + k)),
+    foldMapped(visible.text, (k) => visible.at[k] ?? 0, meter),
+    ...visible.attributes.map((attribute) => foldMapped(attribute.value, (k) => attribute.at + k, meter)),
   ];
+}
+
+/**
+ * Where `pattern` first matches `text`, or -1; the start positions it was tried at are added to `meter`, up to the
+ * first match.
+ */
+function search(text: string, pattern: RegExp, meter: Meter): number {
+  const at = text.search(pattern);
+  meter.steps += (at === -1 ? text.length : at) + 1;
+  return at;
 }
 
 /**
@@ -190,10 +249,28 @@ function readableTexts(page: string): Array<{ text: string; at: number[] }> {
  * deploy gate need only this.
  */
 export function hasCubicInches(html: string): boolean {
-  const page = decodeReferences(html);
+  return pageHasCubicInches(html, { steps: 0 }, { steps: 0 });
+}
+
+/**
+ * `hasCubicInches`, its work added to `reading` and `matching` (`VolumeUnitSteps`). The whole-page pass stops at the
+ * page's first mention, and only a page with none there is read for its visible text and text-bearing attributes,
+ * where the search stops at the first text holding a mention, at that mention.
+ */
+function pageHasCubicInches(html: string, reading: Meter, matching: Meter): boolean {
+  const page = decodeReferences(html, reading);
   return (
-    page.search(CUBIC_INCHES) !== -1 || readableTexts(page).some(({ text }) => text.search(CUBIC_INCHES_IN_TEXT) !== -1)
+    search(page, CUBIC_INCHES, matching) !== -1 ||
+    readableTexts(page, reading).some(({ text }) => search(text, CUBIC_INCHES_IN_TEXT, matching) !== -1)
   );
+}
+
+/** The work `hasCubicInches` does on `html` (`VolumeUnitSteps`): the bound that tests hold it to. */
+export function gateSteps(html: string): VolumeUnitSteps {
+  const reading = { steps: 0 };
+  const matching = { steps: 0 };
+  pageHasCubicInches(html, reading, matching);
+  return { reading: reading.steps, matching: matching.steps };
 }
 
 /**
@@ -201,17 +278,36 @@ export function hasCubicInches(html: string): boolean {
  * the page passes. Only the mentions returned are given a line and an excerpt.
  */
 export function findCubicInches(html: string, limit = Number.POSITIVE_INFINITY): VolumeUnitFinding[] {
-  const page = decodeReferences(html);
+  return cubicInchesOfPage(html, limit, { steps: 0 }, { steps: 0 });
+}
+
+/** The work `findCubicInches` does on `html`, every mention listed (`VolumeUnitSteps`): the bound tests hold it to. */
+export function findingSteps(html: string): VolumeUnitSteps {
+  const reading = { steps: 0 };
+  const matching = { steps: 0 };
+  cubicInchesOfPage(html, Number.POSITIVE_INFINITY, reading, matching);
+  return { reading: reading.steps, matching: matching.steps };
+}
+
+/** `findCubicInches`, its work added to `reading` and `matching` (`VolumeUnitSteps`). */
+function cubicInchesOfPage(html: string, limit: number, reading: Meter, matching: Meter): VolumeUnitFinding[] {
+  const page = decodeReferences(html, reading);
   const found: Array<{ start: number; end: number; phrase: string }> = [];
   // The characters the whole-page pass matched, so a mention it found already (`1343 cu in` in the text or in an
   // attribute) is reported once; reading a match's own characters keeps the check linear in the page.
   const seen = new Uint8Array(page.length);
+  matching.steps += page.length + 1;
   for (const match of page.matchAll(CUBIC_INCHES)) {
+    matching.steps += match[0].length;
     found.push({ start: match.index, end: match.index + match[0].length, phrase: match[0] });
     seen.fill(1, match.index, match.index + match[0].length);
   }
-  const fresh = (start: number, end: number) => !seen.subarray(start, end).includes(1);
-  for (const { text, at } of readableTexts(page)) {
+  const fresh = (start: number, end: number) => {
+    matching.steps += end - start + 1;
+    return !seen.subarray(start, end).includes(1);
+  };
+  for (const { text, at } of readableTexts(page, reading)) {
+    matching.steps += text.length + 1;
     for (const match of text.matchAll(CUBIC_INCHES_IN_TEXT)) {
       const start = at[match.index] ?? 0;
       const end = (at[match.index + match[0].length - 1] ?? start) + 1;
@@ -222,15 +318,18 @@ export function findCubicInches(html: string, limit = Number.POSITIVE_INFINITY):
   let line = 1;
   let counted = 0;
   return found
-    .sort((a, b) => a.start - b.start)
+    .sort((a, b) => {
+      matching.steps += 1;
+      return a.start - b.start;
+    })
     .slice(0, limit)
     .map(({ start, end, phrase }) => {
-      for (; counted < start; counted++) if (page.charCodeAt(counted) === 10) line++;
-      return {
-        phrase: fold(phrase),
-        line,
-        excerpt: fold(page.slice(Math.max(0, start - EXCERPT_CHARS), end + EXCERPT_CHARS)).trim(),
-      };
+      for (; counted < start; counted++) {
+        matching.steps += 1;
+        if (page.charCodeAt(counted) === 10) line++;
+      }
+      const around = page.slice(Math.max(0, start - EXCERPT_CHARS), end + EXCERPT_CHARS);
+      return { phrase: fold(phrase, matching), line, excerpt: fold(around, matching).trim() };
     });
 }
 
