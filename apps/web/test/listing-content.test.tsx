@@ -67,7 +67,7 @@ describe("the hero", () => {
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
         ["#map", "Chart"],
-        ["#packs", "Spec sheets & drawings"],
+        ["#packs", "Specs, drawings and reviews"],
         ["#table", "Comparison table"],
         ["#about", "References"],
         ["#bag-example-pack-30l", expect.any(String)],
@@ -112,7 +112,10 @@ describe("the fabric section", () => {
   it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain("for the same weight. ALUULA Graflyte is the newcomer");
+      expect(text(lede)).toContain(
+        "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene " +
+          "monomaterial.",
+      );
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(lede?.querySelector("a")?.getAttribute("href")).toBe("/fabrics");
       expect(text(lede?.querySelector("a"))).toBe("fabric notes");
@@ -134,11 +137,22 @@ describe("the fabric section", () => {
   it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
     withListing((root) => {
       const lede = text(root.querySelector("#fabric .lede"));
+      // Each maker's steel claim is dated and attributed directly, and the upper limit stays with DSM, whose brochure
+      // gives it (voice-sol r1, r2, r4). Avient's release carries its publication date; the undated Solstice page and
+      // DSM brochure the date they were read (gate r1 P3).
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
-          "styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for " +
-          "the same weight.",
+          "styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times " +
+          "stronger than steel by weight. On 23 Oct 2026, Solstice's Spectra page put its fibre at 15 times the " +
+          "strength of steel by weight. DSM's brochure gave an upper limit of 15 times on the same date.",
       );
+      expect(lede).not.toMatch(/made the same claim|qualified the figure/);
+      // The drawings share one height scale; width and depth come from the dimension labels (gate r3 P2).
+      expect(text(root.querySelector("#packs .lede"))).toBe(
+        "The front and side drawings share one height scale across all cards; read the dimension labels for width " +
+          "and depth. A switch shows the back and three-quarter views.",
+      );
+      expect(lede).not.toMatch(/On 23 Oct 2026, Avient/);
       const card = (name: string) =>
         text(
           [...root.querySelectorAll(".fab-card")]
@@ -148,9 +162,24 @@ describe("the fabric section", () => {
       expect(card("ULTRA 800 / 800TX")).toBe(
         "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply " +
           "and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
-          "ULTRA 800X with a 70d backer.",
+          "ULTRA 800X with a 70-denier backer.",
       );
-      expect(card("ALUULA Graflyte")).toMatch(/ ALUULA’s May 2024 abrasion and tear figures give no test method\.$/);
+      // The match is between Challenge's published figures, so the card names the maker and the date (voice-sol r3).
+      expect(card("ULTRA 200TX / 400TX")).toBe(
+        "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. On 23 Oct " +
+          "2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The " +
+          "backer adds weight.",
+      );
+      expect(card("ULTRA 400X")).toBe(
+        "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter than other 400-denier " +
+          "UHMWPE fabrics, with four times the abrasion resistance. Challenge named neither a specific comparison " +
+          "fabric nor a test method.",
+      );
+      expect(card("ALUULA Graflyte")).toBe(
+        "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, " +
+          "water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+      );
+      for (const c of root.querySelectorAll(".fab-card")) expect(text(c)).not.toMatch(/\b\d+d\b|\bpublished yet\b/);
     });
   });
 
@@ -260,7 +289,7 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
-        "Against its other builds",
+        "Compared with its other builds",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
         "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
       ]);
@@ -271,19 +300,19 @@ describe("a multi-build card", () => {
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
         "Heaviest of the 2 builds listed",
-        "Against its other builds",
+        "Compared with its other builds",
         "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
       ]);
     });
   });
 
-  it("follows with For, Against and good-to-know lines with their sources, and Maker says", () => {
+  it("follows with For, Against and note lines with their sources, and Maker says", () => {
     withListing((root) => {
       const c = card(root, "example-pack-30l");
       expect(texts(c?.querySelectorAll(".pc h4, .maker-says h4") ?? [])).toEqual([
         "For",
         "Against",
-        "Good to know",
+        "Notes",
         "Maker says",
       ]);
       expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([

@@ -260,7 +260,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: edx-pro-6
   kind: pro
-  text: A side zipper reaches the main compartment without unpacking from the top.
+  text: A side zip opens the main compartment without unpacking from the top.
   voice: reviewers
   support: one review
   scope: design
@@ -285,7 +285,7 @@ claims:
     note: 'Confirmed quotes. JB Outside: "you don''t need to unpack everything from the top"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes (on the EDX heading)''). research/reviews-2026-11-17/merged/edx.json point 2.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes (on the EDX heading)''). research/reviews-2026-11-17/merged/edx.json point 2. 2 Dec 2026, F-6 copy review: reworded from ''A side zipper reaches the main compartment without unpacking from the top.''. 2 Dec 2026, settle-r1: reworded from ''A side zip opens the main compartment, so you needn''t dig in from the top.''.'
   added_in: reviews-2026-11-17
 - id: edx-con-5
   kind: con

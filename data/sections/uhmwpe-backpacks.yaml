@@ -6,7 +6,7 @@ rule:
   category: backpack
   shell_material: in_uhmwpe_section.decision == in
   tests:
-  - 'The fibre does real work: UHMWPE is a main structural part of the fabric, going by the maker''s own description'
+  - UHMWPE is a main structural part of the fabric, going by the maker's own description
   - The maker sells it as a UHMWPE fabric
   - 'Bags in it stand apart from the maker''s nylon bags the way UHMWPE bags usually do: lighter, with the technical look and feel'
   disqualifier: A fabric is out if UHMWPE is only a ripstop grid or a minor reinforcement in an ordinary nylon or polyester weave

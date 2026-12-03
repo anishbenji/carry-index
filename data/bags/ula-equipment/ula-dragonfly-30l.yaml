@@ -470,7 +470,7 @@ claims:
   wording_note: Split. Uses Treeline's qualified wording; the review says the Ultra Node is lighter but lacks features.
 - id: dfly-pro-2
   kind: pro
-  text: The tall mesh side pockets fit a 64 oz water bottle with ease.
+  text: A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.
   voice: reviewers
   support: one review
   scope: design
@@ -495,7 +495,7 @@ claims:
   - source: pack-hacker-ultra-36l-dragonfly
     about: 36L Ultra Dragonfly (larger size); 48 oz Nalgene and a tripod fit; no hall-of-fame wording
   replaces: dfly-pro-2
-  wording_note: Split. 'Hall of fame' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA's page support 64 oz.
+  wording_note: 'Split. ''Hall of fame'' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA''s page support 64 oz. 2 Dec 2026, F-6 copy review: reworded from ''The tall mesh side pockets fit a 64 oz water bottle with ease.''. 2 Dec 2026, voice-sol r2: reworded from ''The tall mesh side pockets fit a 64 oz (1.9 L) water bottle with ease.''.'
 - id: dfly-pro-2-b
   kind: pro
   text: A travel tripod fits a side pocket, but a full-size tripod needs the compression straps.
@@ -527,7 +527,7 @@ claims:
   wording_note: 'Split from pro-2. ''Full tripods'' was unsupported. Pack Hacker tested the X-Pac build; pocket design, so kept as sibling. 17 Nov 2026: support widened with The Mountainborn (research/reviews-2026-11-17/merged/dfly.json point 4); was ''one review''. The Mountainborn (30L Ultra Dragonfly) carried a tripod in the side pocket under the strap every day for two weeks. Build label changed from ''From a review of the 2022 X-Pac build'' to ''Also from a review of the 2022 X-Pac build'' to fit the wider sources.'
 - id: dfly-pro-3
   kind: pro
-  text: Just the right amount of organisation.
+  text: Enough pockets to keep gear in order.
   voice: reviewers
   support: two reviews
   scope: design
@@ -547,7 +547,7 @@ claims:
   - source: carryology-ula-ultra-dragonfly-review
     about: 30L Ultra Dragonfly in Ultra 800; describes the pocket set but not in 'just enough' terms; a more qualified view
   replaces: dfly-pro-3
-  wording_note: 'One reviewer (Treeline), not ''reviewers''. Carryology is more qualified: items sink and it suggests pouches. 17 Nov 2026: support widened with Danny Packs (research/reviews-2026-11-17/merged/dfly.json point 9); was ''one review''. Danny Packs (30L Ultra Dragonfly) says ''it provides the right amount of organization''. Reworded the same day from ''Just enough pockets, in the right places, and easy to reach even when the pack is stuffed.'' to ''Just the right amount of organisation.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what both sources back; easy reach when the pack is stuffed was Treeline Review''s point alone.'
+  wording_note: 'One reviewer (Treeline), not ''reviewers''. Carryology is more qualified: items sink and it suggests pouches. 17 Nov 2026: support widened with Danny Packs (research/reviews-2026-11-17/merged/dfly.json point 9); was ''one review''. Danny Packs (30L Ultra Dragonfly) says ''it provides the right amount of organization''. Reworded the same day from ''Just enough pockets, in the right places, and easy to reach even when the pack is stuffed.'' to ''Just the right amount of organisation.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what both sources back; easy reach when the pack is stuffed was Treeline Review''s point alone. 2 Dec 2026, F-6 copy review: reworded from ''Just the right amount of organisation.''. 2 Dec 2026, voice-sol r2: reworded from ''Well-judged organisation.''.'
 - id: dfly-pro-4
   kind: pro
   text: Comfortable to wear.
@@ -579,7 +579,7 @@ claims:
     this wording on 17 Nov 2026 (''ok''), so that the line says only what all three sources back; only Treeline Review tested for about eight months. Four sources also call the straps thin and say comfort fades above roughly 25 lb.'
 - id: dfly-con-1
   kind: con
-  text: 'The zippered front mesh pocket is the exception to the easy access: owners find its opening tight, and close to unusable when the pack is full.'
+  text: The zipped front mesh pocket has a narrow opening and is hard to use when the pack is full. In a June 2025 review, one owner described it as nearly unusable when full.
   voice: owners
   support: three reviewers and owners agree
   scope: design
@@ -607,10 +607,10 @@ claims:
   - source: ula-ultra-30l-patchless-dragonfly
     about: 30L Dragonfly, fabric not stated by the reviewer; the review block on this Ultra page is headed '30L X-Pac Dragonfly', so it may be shared across listings
   replaces: dfly-con-1
-  wording_note: 'Rewritten at Anish''s request to sit with the pro on easy access. Treeline''s "easy to reach when stuffed" names the top pocket and the outside laptop pocket and says nothing about the front pocket, so the two do not contradict. The "nearly unusable when full" review (June 2025) sits in a review block headed "30L X-Pac Dragonfly" that also holds a review naming ULTRA 800TX, so the heading does not show which build it was. 17 Nov 2026: support widened with The Mountainborn, Pack & Roam (research/reviews-2026-11-17/merged/dfly.json point 0); was ''owner reviews agree''. The Mountainborn could not get shells into the front pocket ''because of this narrow opening'', and Pack & Roam says it gets hard to access when the pack is full. Both tested the ULTRA 400TX build. Taken off the line the same day: Reddit r/onebag, a source read through a mirror site, which the 17 Nov 2026 check does not accept.'
+  wording_note: 'Rewritten at Anish''s request to sit with the pro on easy access. Treeline''s "easy to reach when stuffed" names the top pocket and the outside laptop pocket and says nothing about the front pocket, so the two do not contradict. The "nearly unusable when full" review (June 2025) sits in a review block headed "30L X-Pac Dragonfly" that also holds a review naming ULTRA 800TX, so the heading does not show which build it was. 17 Nov 2026: support widened with The Mountainborn, Pack & Roam (research/reviews-2026-11-17/merged/dfly.json point 0); was ''owner reviews agree''. The Mountainborn could not get shells into the front pocket ''because of this narrow opening'', and Pack & Roam says it gets hard to access when the pack is full. Both tested the ULTRA 400TX build. Taken off the line the same day: Reddit r/onebag, a source read through a mirror site, which the 17 Nov 2026 check does not accept. 2 Dec 2026, F-6 copy review: reworded from ''The zippered front mesh pocket is the exception to the easy access: owners find its opening tight, and close to unusable when the pack is full.''. 3 Dec 2026, voice-sol r3: reworded from ''The zipped front mesh pocket has a tight opening; owners find it close to unusable when the pack is full.'', so the strongest judgement stays with the one owner who made it.'
 - id: dfly-con-2
   kind: con
-  text: The zipper pull cords can come unknotted.
+  text: The zip pull cords can come unknotted.
   voice: owners
   support: owner reviews agree
   scope: design
@@ -627,7 +627,7 @@ claims:
   - source: reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
     about: 30L Dragonfly, fabric not shown; one poster's zipper-pull knots came undone several times, others had no trouble; fixes suggested are flame-sealing and heat-shrink, not split rings
   replaces: dfly-con-2
-  wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence.'
+  wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence. 2 Dec 2026, F-6 copy review: reworded from ''The zipper pull cords can come unknotted.''.'
 - id: dfly-con-3
   kind: con
   text: Not suited to heavy packers or those who want maximum organisation.
@@ -679,7 +679,7 @@ claims:
   wording_note: 'Split out after review: only Carryology, on an earlier build, says this.'
 - id: dfly-con-4
   kind: con
-  text: Zippers can feel stiff or sticky.
+  text: Zips can feel stiff or sticky.
   voice: reviewers
   support: three reviews agree
   scope: design
@@ -712,7 +712,7 @@ claims:
     note: 'Confirmed quotes. The Mountainborn: "Zippers have some friction that makes one handed closing often difficult"; Nomads Nation: "The YKK Aquaguard zippers sometimes felt sticky"; Carryology: "AquaGuard zippers are stiff, but expectedly so"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok''). research/reviews-2026-11-17/merged/dfly.json point 13.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok''). research/reviews-2026-11-17/merged/dfly.json point 13. 2 Dec 2026, F-6 copy review: reworded from ''Zippers can feel stiff or sticky.''.'
   added_in: reviews-2026-11-17
 computed: []
 legacy:

@@ -1,7 +1,7 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, Card, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
+import { ArchivedCopy, Card, cardBuilds, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
@@ -14,6 +14,7 @@ import {
   cardKeys,
   classRanges,
   fabricGrade,
+  fabricGrades,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -101,7 +102,19 @@ export function SiteLayout(props: {
   );
 }
 
-const fabricsOf = (model: CatalogueModel): string => modelSummary(model).fabrics.map(formatFabric).join(", ");
+/** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
+const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
+
+/**
+ * A model's fabrics on its bag page: each build's styles in the order its listing card's switch lists the builds
+ * (`cardBuilds`), each named once, with the listing's separator ("ULTRA 200X · ULTRA 400X").
+ */
+const fabricsOf = (model: PublicModel): string =>
+  [
+    ...new Set(
+      cardBuilds(model).flatMap((b) => (b.shellFabrics.length > 0 ? fabricGrades(b) : [formatFabric(b.fabric)])),
+    ),
+  ].join(" · ");
 
 /** A bag page sketch's height in CSS pixels, before a view's body correction. */
 const SKETCH_PX = 200;
@@ -161,9 +174,14 @@ function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined 
   );
 }
 
-/** The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. */
+/**
+ * The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. The
+ * fabric names each build's listed style, as the listing does, not only its class. A one-build model has no Builds
+ * table, so its build's exact name ("… Weigh Darker", "Matador® x Carryology …") closes the grid instead.
+ */
 function Specs(props: { model: PublicModel }) {
   const s = modelSummary(props.model);
+  const [only, ...rest] = props.model.builds;
   return (
     <dl class="specs">
       <div>
@@ -176,6 +194,8 @@ function Specs(props: { model: PublicModel }) {
         <dt>Weight</dt>
         <dd>
           <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} />
+          {/* Units rule 2: a one-build page has no Builds table to mark a converted weight, so its spec grid does. */}
+          <Show when={rest.length === 0 ? only : undefined}>{(build) => <ConvertedWeight build={build()} />}</Show>
         </dd>
       </div>
       <div>
@@ -191,6 +211,14 @@ function Specs(props: { model: PublicModel }) {
         <dt>Fabric</dt>
         <dd>{fabricsOf(props.model)}</dd>
       </div>
+      <Show when={rest.length === 0 ? only : undefined}>
+        {(build) => (
+          <div>
+            <dt>Full name</dt>
+            <dd>{build().name}</dd>
+          </div>
+        )}
+      </Show>
     </dl>
   );
 }
@@ -574,26 +602,26 @@ export const FAMILIES = [
   {
     name: "ULTRA 200TX / 400TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "The X fabric plus a 70d recycled-polyester ripstop backer, for durability and stitch-holding. Same tear and abrasion figures as X, more weight.",
+    text: "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The backer adds weight.",
     styles: ["ULTRA 200TX", "ULTRA 400TX"],
   },
   {
     name: "ULTRA 400X",
     href: `${fabricPath("ultra")}#claims`,
-    text: "400-denier face. Challenge's own claim: about 20% lighter, with four times the abrasion resistance of other 400d UHMWPE fabrics. It names no comparison fabric or test.",
+    text: "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter than other 400-denier UHMWPE fabrics, with four times the abrasion resistance. Challenge named neither a specific comparison fabric nor a test method.",
     styles: ["ULTRA 400X"],
   },
   {
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
     name: "ULTRA 800 / 800TX",
     href: `${fabricPath("ultra")}#generations`,
-    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70d backer.",
+    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier backer.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },
   {
     name: "ALUULA Graflyte",
     href: fabricPath("graflyte"),
-    text: "UHMWPE monomaterial, 100% polyethylene per Db, which calls it UV-resistant, water-resistant and ready to recycle. A laminate of mixed polymers can’t claim that. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    text: "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },
 ] as const;
@@ -601,16 +629,37 @@ export const FAMILIES = [
 /** The drawings' shared scale: the tallest listed bag's sketch is this many pixels high. */
 const TALLEST_SKETCH_PX = 200;
 
-/** The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. */
-function ClassRange(props: { label: string; range: readonly [number, number] | undefined; tail?: string }) {
+/** The listed packable builds, with their models. */
+const packables = (models: readonly PublicModel[]) =>
+  models.filter((m) => m.buildClass === "packable").flatMap((m) => m.builds.map(() => m));
+
+/** How many packable builds are listed. */
+const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
+
+/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador × Carryology's EDX,"). */
+function packableLabel(models: readonly PublicModel[]): string {
+  const all = packables(models);
+  const [only] = all;
+  return all.length === 1 && only ? `The one packable build, ${makerLine(only)}'s ${only.name},` : "Packable builds";
+}
+
+/**
+ * The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. `one` is a
+ * single build ("sits at"); several builds "sit at" one figure or "run" a spread. `tail` is a sentence that follows.
+ */
+function ClassRange(props: {
+  label: string;
+  range: readonly [number, number] | undefined;
+  tail?: string;
+  one?: boolean;
+}) {
   return (
     <Show when={props.range}>
       {(range) => (
         <>
           {" "}
-          {props.label} {range()[0] === range()[1] ? "sit at " : "run "}
-          <PerLitreRange range={range()} sep=" to " />
-          {props.tail ?? ""}.
+          {props.label} {range()[0] === range()[1] ? (props.one ? "sits at " : "sit at ") : "run "}
+          <PerLitreRange range={range()} sep=" to " />.{props.tail ?? ""}
         </>
       )}
     </Show>
@@ -620,7 +669,7 @@ function ClassRange(props: { label: string; range: readonly [number, number] | u
 /** The listing's sections the jump nav links to, in page order. */
 const SECTIONS = [
   { label: "Chart", href: "#map" },
-  { label: "Spec sheets & drawings", href: "#packs" },
+  { label: "Specs, drawings and reviews", href: "#packs" },
   { label: "Comparison table", href: "#table" },
   { label: "References", href: "#about" },
 ] as const;
@@ -704,10 +753,12 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
-          styles add a cross-ply. As of 23 Oct 2026, UHMWPE makers claimed up to 15 times the strength of steel for the
-          same weight. ALUULA Graflyte is the newcomer: Db describes it as a 100% polyethylene monomaterial. How these
-          fabrics are built, what their numbers mean and how they compare with X-Pac, ECOPAK, DCF and nylon is in the{" "}
-          <a href={FABRICS_PATH}>fabric notes</a>.
+          styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times stronger
+          than steel by weight. On 23 Oct 2026, Solstice's Spectra page put its fibre at 15 times the strength of steel
+          by weight. DSM's brochure gave an upper limit of 15 times on the same date. ALUULA Graflyte is the newer
+          family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene monomaterial. The{" "}
+          <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with X-Pac,
+          ECOPAK, DCF and nylon.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -737,13 +788,15 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          Construction, not fabric, splits the field.
+          Construction makes more difference to <span class="u-m">weight per litre</span>
+          <span class="u-i">volume per pound</span> than the choice of fabric.
           <ClassRange label="Ultralight builds" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"
             range={ranges.structured}
-            tail=", paying for frames, padding and heavier zippers"
+            tail=" Frames, padding and heavier zips add weight."
           />
+          <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
         </p>
         <p class="lede" id="chartNote">
           On a narrow screen the chart scrolls sideways.
@@ -760,11 +813,11 @@ export function ListingPage(props: {
       <section id="packs" aria-labelledby="packsH">
         <p class="kicker">The packs</p>
         <h2 class="display" id="packsH">
-          Spec sheets &amp; drawings
+          Specs, drawings and reviews
         </h2>
         <p class="lede">
-          Each card pairs front and side elevations drawn to one shared scale, so a small drawing really is a smaller
-          bag. Every bag shows a line-art sketch, with a switch to the back and three-quarter views.
+          The front and side drawings share one height scale across all cards; read the dimension labels for width and
+          depth. A switch shows the back and three-quarter views.
         </p>
         <ListingControls
           {...distinctOptions(
@@ -787,7 +840,7 @@ export function ListingPage(props: {
       </section>
 
       <section id="table" aria-labelledby="tableH">
-        <p class="kicker">Side by side</p>
+        <p class="kicker">Every build</p>
         <h2 class="display" id="tableH">
           Full comparison table
         </h2>
@@ -813,16 +866,16 @@ export function ListingPage(props: {
           About and references
         </h2>
         <p class="about-p">
-          Carry Journal is a hobby site. Compiled from manufacturer product pages and reviews, owner posts and owner
-          reviews on makers' sites. Some "Maker says" lines come from launch coverage. All of them are listed below.
+          Carry Journal is a hobby site. The references below include makers' product pages, published reviews, owner
+          posts, owner reviews on makers' and retailers' sites, and launch coverage linked from some "Maker says" lines.
         </p>
         <p class="about-p">
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
           converted sizes are rounded to the whole centimetre.
         </p>
         <p class="about-p">
-          For the full picture on any of these bags, go to these sites. They did the testing and the writing, and I'm
-          grateful for it.
+          For more on any of these bags, go to the sites below. They did the testing and the writing, and I'm grateful
+          for it.
         </p>
         <RefList
           id="ref-makers"
@@ -909,6 +962,10 @@ function RefList(props: {
   );
 }
 
+/**
+ * A bag page: the summary line, the spec sheet and, for a model with more than one build, the Builds table. A
+ * one-build page has no table: its one build's weight and volume are already in the summary line and the spec sheet.
+ */
 export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undefined }) {
   const n = props.model.builds.length;
   const s = modelSummary(props.model);
@@ -936,44 +993,46 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
           </div>
         </div>
       </section>
-      <div class="builds-sec">
-        <h2 class="display" id="builds">
-          Builds
-        </h2>
-        {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
-        <section class="table-wrap" tabindex="0" aria-labelledby="builds-cap">
-          <table>
-            <caption id="builds-cap" class="sr-only">
-              Versions of the {props.model.name}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Build</th>
-                <th scope="col">Weight</th>
-                <th scope="col">Capacity</th>
-                <th scope="col">Fabric</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={props.model.builds}>
-                {(build) => (
-                  <tr>
-                    <th scope="row">{build.name}</th>
-                    <td class="num">
-                      <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
-                      <ConvertedWeight build={build} />
-                    </td>
-                    <td class="num">
-                      <Litres l={build.capacityLitres} />
-                    </td>
-                    <td>{formatFabric(build.fabric)}</td>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-          </table>
-        </section>
-      </div>
+      <Show when={n > 1}>
+        <div class="builds-sec">
+          <h2 class="display" id="builds">
+            Builds
+          </h2>
+          {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
+          <section class="table-wrap" tabindex="0" aria-labelledby="builds-cap">
+            <table>
+              <caption id="builds-cap" class="sr-only">
+                Versions of the {props.model.name}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Build</th>
+                  <th scope="col">Weight</th>
+                  <th scope="col">Volume</th>
+                  <th scope="col">Fabric</th>
+                </tr>
+              </thead>
+              <tbody>
+                <For each={props.model.builds}>
+                  {(build) => (
+                    <tr>
+                      <th scope="row">{build.name}</th>
+                      <td class="num">
+                        <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
+                        <ConvertedWeight build={build} />
+                      </td>
+                      <td class="num">
+                        <Litres l={build.capacityLitres} />
+                      </td>
+                      <td>{buildFabric(build)}</td>
+                    </tr>
+                  )}
+                </For>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </Show>
       <p class="back">
         <a href={LISTING_PATH}>All backpacks</a>
       </p>
@@ -987,7 +1046,7 @@ export function NotFoundPage() {
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
-        There is no page at this address. The <a href={LISTING_PATH}>backpack listing</a> has every bag.
+        There is no page at this address. Every bag is on the <a href={LISTING_PATH}>UHMWPE backpacks</a> page.
       </p>
     </header>
   );

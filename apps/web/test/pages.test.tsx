@@ -21,6 +21,15 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
 
 /** Text with every run of white space (the narrow no-break space in "1 150 g" included) as one space. */
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+/** The spec sheet's Fabric value on a bag page. */
+const specCell = (root: Element, label: string): Element | undefined =>
+  [...root.querySelectorAll(".specs > div")].find((d) => text(d.querySelector("dt")) === label);
+const specFabric = (root: Element): string | undefined =>
+  text(
+    [...root.querySelectorAll(".specs > div")]
+      .find((d) => text(d.querySelector("dt")) === "Fabric")
+      ?.querySelector("dd"),
+  );
 
 describe("SiteLayout", () => {
   it("marks the current section in the nav", () => {
@@ -206,10 +215,12 @@ describe("ListingPage", () => {
       expect([...root.querySelectorAll("h2")].map(text)).toEqual([
         "Two UHMWPE fabric families",
         "Weight against volume",
-        "Spec sheets & drawings",
+        "Specs, drawings and reviews",
         "Full comparison table",
         "About and references",
       ]);
+      // The table's kicker is its own, not the Compare note's "Side by side".
+      expect(text(root.querySelector("#table .kicker"))).toBe("Every build");
       const levels = [...root.querySelectorAll("h1, h2, h3, h4")].map((h) => Number(h.tagName.slice(1)));
       for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
     } finally {
@@ -555,6 +566,13 @@ describe("ListingPage", () => {
         "Owner reviews on retailers' pages",
         "Launch coverage behind “Maker says” lines",
       ]);
+      // The paragraph points at the references; it does not narrate how the cards were put together (voice-sol r1).
+      const about = text(root.querySelector("#about .about-p"));
+      expect(about).toBe(
+        "Carry Journal is a hobby site. The references below include makers' product pages, published reviews, owner " +
+          "posts, owner reviews on makers' and retailers' sites, and launch coverage linked from some \"Maker says\" lines.",
+      );
+      expect(about).not.toMatch(/\bthe cards draw on\b/i);
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([
         ["Example Maker", "Second Maker"],
         ["Example Reviews: Example Pack 30L, a long test"],
@@ -595,13 +613,71 @@ describe("BagPage", () => {
         DRAWING.side.src,
       ]);
       expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Builds"]);
-      expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Build", "Weight", "Capacity", "Fabric"]);
+      expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Build", "Weight", "Volume", "Fabric"]);
+      // Each build's own fabric style, as the listing names it, not only "UHMWPE".
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
-        ["Example Pack 30L Heavy", "1 234 g", "30 L", "UHMWPE"],
-        ["Example Pack 30L Light", "812 g", "30 L", "UHMWPE"],
+        ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
+        ["Example Pack 30L Light", "812 g", "30 L", "ULTRA 200X"],
       ]);
+      // The spec sheet names every build's style once, in the order the listing card's switch lists the builds
+      // (the lightest first), so the bag page and the card agree.
+      expect(specFabric(root)).toBe("ULTRA 200X · ULTRA 400X");
+      // The table's row headers carry each build's exact name, so the spec sheet does not repeat one.
+      expect(specCell(root, "Full name")).toBeUndefined();
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+    } finally {
+      done();
+    }
+  });
+
+  it("names a build that lists no style by its fabric class, beside the other build's style", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    // The Light build (the card's first) loses its listed style; the Heavy build keeps ULTRA 400X.
+    const mixed = {
+      ...model,
+      builds: model.builds.map((b) => (b.slug === "example-pack-30l-light" ? { ...b, shellFabrics: [] } : b)),
+    };
+    const { root, done } = mount(() => <BagPage model={mixed} drawing={undefined} />);
+    try {
+      expect(specFabric(root)).toBe("UHMWPE · ULTRA 400X");
+      expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
+        ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
+        ["Example Pack 30L Light", "812 g", "30 L", "UHMWPE"],
+      ]);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("BagPage with one build", () => {
+  const single = CATALOGUE.models[1];
+  if (!single) throw new Error("fixture has a one-build model");
+
+  it("drops the Builds table, keeping the summary line and the spec sheet", () => {
+    const { root, done } = mount(() => <BagPage model={single} drawing={undefined} />);
+    try {
+      expect(text(root.querySelector(".hero .lede"))).toBe("1 build · 950 g · 20.5 L");
+      expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet"]);
+      expect(root.querySelector("table")).toBeNull();
+      expect(root.querySelector(".builds-sec")).toBeNull();
+      expect(root.querySelector("#builds")).toBeNull();
+      expect(specFabric(root)).toBe("Example Laminate");
+      // Without the table, the spec sheet keeps the build's exact name, which differs from the model's (gate r1 P2).
+      expect(text(specCell(root, "Full name")?.querySelector("dd"))).toBe("Test Bag 20L");
+      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+    } finally {
+      done();
+    }
+  });
+
+  it("falls back to the fabric class where a build lists no style", () => {
+    const bare = { ...single, builds: single.builds.map((b) => ({ ...b, shellFabrics: [] })) };
+    const { root, done } = mount(() => <BagPage model={bare} drawing={undefined} />);
+    try {
+      expect(specFabric(root)).toBe("X-Pac");
     } finally {
       done();
     }
@@ -717,6 +793,11 @@ describe("NotFoundPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Page not found");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')).not.toBeNull();
+      // The link is named as the page it leads to, as the nav and the listing's own heading name it.
+      expect(text(root.querySelector(".lede"))).toBe(
+        "There is no page at this address. Every bag is on the UHMWPE backpacks page.",
+      );
+      expect(text(root.querySelector(".lede a"))).toBe("UHMWPE backpacks");
     } finally {
       done();
     }
@@ -874,6 +955,38 @@ describe("largestView", () => {
     }
   });
 
+  it("names the one packable build in the chart lede, and gives a range when there are several", () => {
+    const lede = (models: typeof CATALOGUE.models): string => {
+      const { root, done } = mount(() => (
+        <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+      ));
+      try {
+        return text(root.querySelector("#map .lede")) ?? "";
+      } finally {
+        done();
+      }
+    };
+    const [ultralight, structured] = CATALOGUE.models;
+    if (!ultralight || !structured) throw new Error("fixture has two models");
+    // One packable build: named, with a singular verb, after the other classes.
+    expect(lede([ultralight, { ...structured, buildClass: "packable" }])).toBe(
+      "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+        'The one packable build, Second Maker\'s Test Bag <20L> & "Co", sits at 46.3 g/L.',
+    );
+    // One packable build with a named collaborator: credits both makers (gate r3 P3).
+    expect(lede([ultralight, { ...structured, buildClass: "packable", collab: "Partner Lab" }])).toContain(
+      'The one packable build, Second Maker × Partner Lab\'s Test Bag <20L> & "Co", sits at 46.3 g/L.',
+    );
+    // Two packable builds: the class and its range, no name.
+    expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
+      "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. " +
+        "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight. " +
+        "Packable builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
+    );
+    // No packable build: no packable sentence.
+    expect(lede(CATALOGUE.models)).not.toMatch(/packable/i);
+  });
+
   it("orders a grams-per-litre range low to high in each unit system (litres per pound runs the other way)", () => {
     const { root, done } = mount(() => (
       <ListingPage
@@ -890,11 +1003,13 @@ describe("largestView", () => {
         [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
       // The chart lede gives each build class's range: ultralight 27.1 to 41.1, structured a single value.
       const lede = root.querySelector("#map .lede");
-      expect(copies(lede, "u-m")).toEqual(["27.1 to 41.1 g/L"]);
-      expect(copies(lede, "u-i")).toEqual(["11.0 to 16.7 L/lb"]);
+      // Its opening words name the ratio each unit system shows, so the sentence matches the chart's axis.
+      expect(copies(lede, "u-m")).toEqual(["weight per litre", "27.1 to 41.1 g/L"]);
+      expect(copies(lede, "u-i")).toEqual(["volume per pound", "11.0 to 16.7 L/lb"]);
+      expect(text(lede)).not.toMatch(/follows build type/);
       expect(text(lede)).toBe(
-        "Construction, not fabric, splits the field. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
-          "Structured packs sit at 46.3 g/L, paying for frames, padding and heavier zippers.",
+        "Construction makes more difference to weight per litrevolume per pound than the choice of fabric. Ultralight builds run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
+          "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight.",
       );
       // A card's spec grid shows one build, so one value, not a range.
       const spec = root.querySelector(".card .specs div:nth-child(3) dd");

@@ -203,7 +203,7 @@ export function ContentPageView(props: { page: ContentPage }) {
             </For>
           </ul>
           <h2>Fabric notes</h2>
-          <p>Each page lists its sources at the end, numbered as the page cites them.</p>
+          <p>The main fabric notes page's sources are below. The other notes list their sources at the end.</p>
           <ul class="note-links">
             <For each={page.notes}>
               {(note) => (
@@ -215,7 +215,6 @@ export function ContentPageView(props: { page: ContentPage }) {
             </For>
           </ul>
           <h2 id={HUB_SOURCES_ID}>Sources for {page.hubTitle}</h2>
-          <p>Numbered as that page cites them.</p>
           <SourceList sources={page.hubSources} />
           <h2>Thanks</h2>
           <p>

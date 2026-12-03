@@ -20,6 +20,12 @@ async function bagPaths(page: Page): Promise<string[]> {
   return [...new Set(hrefs)];
 }
 
+/** A bag page with several builds, so a Builds table (a one-build page has none). */
+const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
+
+/** A bag page with one build, so no Builds table; pinned, so a change in the listing's order cannot swap it out. */
+const ONE_BUILD_BAG = "/bags/matador-edx";
+
 /** The controls module's path: hashed, same origin. */
 const CONTROLS = expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
 
@@ -193,12 +199,30 @@ test("a page opened hidden requests the controls module before it is shown", asy
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 });
 
-test("a bag page lists its builds and links back to the listing", async ({ page }) => {
-  const [first] = await bagPaths(page);
-  await page.goto(first ?? "/");
+test("a bag page with several builds tables them, each by its fabric style, and links back to the listing", async ({
+  page,
+}) => {
+  await page.goto(MULTI_BUILD_BAG);
   await expect(page.locator("h1")).toHaveCount(1);
-  expect(await page.locator("tbody tr").count()).toBeGreaterThan(0);
-  await expect(page.locator("thead th")).toHaveText(["Build", "Weight", "Capacity", "Fabric"]);
+  await expect(page.locator(".hero .lede")).toContainText("3 builds");
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+  await expect(page.locator("thead th")).toHaveText(["Build", "Weight", "Volume", "Fabric"]);
+  // Each row names the build's own style, as the listing does, never only "UHMWPE".
+  for (const cell of await page.locator("tbody td:last-child").allTextContents()) expect(cell).toMatch(/^ULTRA /);
+  await page.getByRole("link", { name: "All backpacks" }).click();
+  await expect(page).toHaveURL(LISTING);
+});
+
+test("a one-build bag page has no Builds table: the summary line and spec sheet carry its figures", async ({
+  page,
+}) => {
+  await page.goto(ONE_BUILD_BAG);
+  await expect(page.locator(".hero .lede")).toContainText("1 build");
+  await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
+  await expect(page.locator("table")).toHaveCount(0);
+  await expect(page.locator(".specs dt:text-is('Fabric') + dd")).toHaveText("ULTRA 200TX");
+  // The build's exact name, with its Carryology collaboration, stays on the page without the table.
+  await expect(page.locator(".specs dt:text-is('Full name') + dd")).toContainText("Carryology");
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });
@@ -330,8 +354,8 @@ async function layOutEverything(page: Page): Promise<void> {
 }
 
 test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
-  const bags = await bagPaths(page);
-  for (const path of [LISTING, bags[0] ?? LISTING, "/no-such-page"]) {
+  // The EDX has one build and so no Builds table; the Dragonfly's three builds keep the table checked.
+  for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
     await gotoReady(page, path);
     // Only for the axe step: axe should check content as it is once laid out (see layOutEverything).
     await layOutEverything(page);
@@ -345,9 +369,9 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
 
 /**
  * Tabs from the top of `path` to its last tab stop, checking each stop has a visible focus ring and that the stops
- * come in page order.
+ * come in page order. Returns the stops reached, in order.
  */
-async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
+async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   await gotoReady(page, path);
   // Recomputed after every step: focusing the listing controls loads the island, which turns the comparison
   // table's headers into sort buttons further down the page.
@@ -399,6 +423,7 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<void> {
   }
   expect(reached[0], `${path}: first tab stop`).toBe("#main");
   expect(reached, path).toEqual(expected);
+  return reached;
 }
 
 // One test per page, so the listing's walk (hundreds of tab stops) has the whole test timeout on a busy machine.
@@ -411,8 +436,30 @@ test("the keyboard reaches every link and revealed control in page order on the 
 test("the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring", async ({
   page,
 }) => {
-  const bags = await bagPaths(page);
-  await expectKeyboardWalk(page, bags[0] ?? LISTING);
+  const reached = await expectKeyboardWalk(page, ONE_BUILD_BAG);
+  // One build: no Builds table, so no scrollable table wrapper to stop on.
+  expect(reached).not.toContain("tabindex:table-wrap");
+});
+
+/** Whether the Builds table is wider than its scroll box, as the controls script measures it. */
+const buildsTableScrolls = (page: Page) =>
+  page.locator(".builds-sec .table-wrap").evaluate((box) => box.scrollWidth > box.clientWidth);
+
+test("the keyboard stops on the Builds table where a narrow screen makes it scroll, with a visible focus ring", async ({
+  page,
+}) => {
+  // The table's 30rem minimum is wider than a 375 px phone, so its box scrolls and must be reachable to scroll it.
+  await page.setViewportSize({ width: 375, height: 740 });
+  const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
+  expect(await buildsTableScrolls(page), "the Builds table scrolls at 375 px").toBe(true);
+  expect(reached).toContain("tabindex:table-wrap");
+});
+
+test("the keyboard skips the Builds table where it fits, as there is nothing to scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
+  expect(await buildsTableScrolls(page), "the Builds table fits at 1280 px").toBe(false);
+  expect(reached).not.toContain("tabindex:table-wrap");
 });
 
 test("the first Tab shows the skip link, which moves focus and the scroll to the main content", async ({ page }) => {
@@ -490,7 +537,7 @@ test("the listing's jump nav links to its four sections, and each exists", async
   const nav = page.getByRole("navigation", { name: "Jump to a section or backpack" });
   for (const [name, id] of [
     ["Chart", "map"],
-    ["Spec sheets & drawings", "packs"],
+    ["Specs, drawings and reviews", "packs"],
     ["Comparison table", "table"],
     ["References", "about"],
   ] as const) {

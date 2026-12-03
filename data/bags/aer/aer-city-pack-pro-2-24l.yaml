@@ -315,7 +315,7 @@ claims:
     decided: '2026-11-17'
 - id: cpp2-pro-2
   kind: pro
-  text: Self-stands loaded or empty
+  text: Stands up on its own, loaded or empty.
   voice: reviewers
   support: two reviews
   scope: design
@@ -336,7 +336,7 @@ claims:
   - source: t3-i-tested-5-of-the-best-high-end-edc-backpack
     about: City Pack Pro 2 24L in a different fabric (a brown version), not Ultra; short group test
   replaces: cpp2-pro-2
-  wording_note: 'Stranded Variable says this of the Ultra build. T3''s matching finding is on another fabric, so not counted towards agreement. 17 Nov 2026: support widened with The Z Standard (research/reviews-2026-11-17/merged/cpp2.json point 1); was ''one review''. The Z Standard (owner video, fabric not stated) says it stands with the front pouch loaded. The Mountainborn (1680D nylon) says it stands ''for the most part'', depending on load, and was not counted. Build label ''Also from a video review that doesn''t name its fabric'' added because the new sources cover other builds.'
+  wording_note: 'Stranded Variable says this of the Ultra build. T3''s matching finding is on another fabric, so not counted towards agreement. 17 Nov 2026: support widened with The Z Standard (research/reviews-2026-11-17/merged/cpp2.json point 1); was ''one review''. The Z Standard (owner video, fabric not stated) says it stands with the front pouch loaded. The Mountainborn (1680D nylon) says it stands ''for the most part'', depending on load, and was not counted. Build label ''Also from a video review that doesn''t name its fabric'' added because the new sources cover other builds. 2 Dec 2026, F-6 copy review: reworded from ''Self-stands loaded or empty''.'
   from_build:
     label: Also from a video review that doesn't name its fabric
     decided: '2026-11-17'
@@ -379,10 +379,10 @@ claims:
   - source: aer-city-pack-pro-2-24l
     about: 1680D Cordura version, same size
   replaces: cpp2-pro-4
-  wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec.'
+  wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec. 2 Dec 2026, F-6 copy review: reworded from ''Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).''. 2 Dec 2026, settle-r1: ''1.17 kg'' restored, so both figures use one metric unit.'
 - id: cpp2-con-1
   kind: con
-  text: 'Zippers are inconsistent: the main one is annoying to operate, the top, admin and laptop ones smooth.'
+  text: The main zip is annoying to operate; the top, admin and laptop zips run smoothly.
   voice: reviewers
   support: one review
   scope: design
@@ -399,10 +399,10 @@ claims:
   - source: pack-hacker-city-pack-pro-2
     about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
   replaces: cpp2-con-1
-  wording_note: 'One reviewer, not ''reviewed as''. Adds which zipper: Stranded Variable calls the main one ''genuinely annoying to operate''.'
+  wording_note: 'One reviewer, not ''reviewed as''. Adds which zipper: Stranded Variable calls the main one ''genuinely annoying to operate''. 2 Dec 2026, F-6 copy review: reworded from ''Zippers are inconsistent: the main one is annoying to operate, the top, admin and laptop ones smooth.''.'
 - id: cpp2-con-3
   kind: con
-  text: The Ultra400X look, with a light crinkle and paper-like feel, is polarising.
+  text: The ULTRA 400X finish, lightly crinkled and paper-like to the touch, is polarising.
   voice: reviewers
   support: one review
   scope: material
@@ -419,7 +419,7 @@ claims:
   - source: gizmodo-japan-aer-city-pack-pro-2-ultra
     about: 2025 release of the City Pack Pro 2 Ultra (24L), the earlier listing of this bag
   replaces: cpp2-con-3
-  wording_note: '''Casual, not corporate'' was the site''s own reading. Stranded Variable calls the look polarising, possibly a dealbreaker.'
+  wording_note: '''Casual, not corporate'' was the site''s own reading. Stranded Variable calls the look polarising, possibly a dealbreaker. 2 Dec 2026, F-6 copy review: reworded from ''The Ultra400X look, with a light crinkle and paper-like feel, is polarising.''.'
 - id: cpp2-con-4
   kind: con
   text: Only one colourway, a washed black.
@@ -442,7 +442,7 @@ claims:
   wording_note: British spelling. Aer shows a single option labelled Ultra; 'washed black' is Stranded Variable's description of it.
 - id: cpp2-pro-5
   kind: pro
-  text: 'Good laptop protection: a false bottom keeps the laptop off the base.'
+  text: A false bottom keeps the laptop off the base.
   voice: reviewers
   support: two reviews
   scope: design
@@ -471,7 +471,7 @@ claims:
     note: 'Confirmed quotes. Aidil Azeman: "it doesn''t go right at the bottom of the back"; T3: "A laptop sleeve with a false bottom protects your tech nicely"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search as ''Laptop sleeve has a false bottom, so the laptop sits above the base.''. Anish reworded and approved it the same day (his comment on the reading list: ''Yes - see if you can include good  laptop protection''). research/reviews-2026-11-17/merged/cpp2.json point 3.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search as ''Laptop sleeve has a false bottom, so the laptop sits above the base.''. Anish reworded and approved it the same day (his comment on the reading list: ''Yes - see if you can include good  laptop protection''). research/reviews-2026-11-17/merged/cpp2.json point 3. 2 Dec 2026, F-6 copy review: reworded from ''Good laptop protection: a false bottom keeps the laptop off the base.''.'
   added_in: reviews-2026-11-17
 - id: cpp2-con-5
   kind: con

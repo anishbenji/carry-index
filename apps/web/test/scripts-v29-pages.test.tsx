@@ -143,7 +143,7 @@ describe("the listing island's price sort and build-class chips (listing content
     sort.dispatchEvent(new Event("change", { bubbles: true }));
     expect(order()).toEqual(["example-pack-30l", "test-bag-20l"]);
     const status = root.querySelector("[data-listing-status]");
-    expect(status?.textContent).toBe("Showing 2 of 2 packs, fewest grams per litre first.");
+    expect(status?.textContent).toBe("Showing 2 of 2 packs, lowest grams per litre first.");
 
     const chip = root.querySelector<HTMLButtonElement>('[data-filter-class="structured"]');
     chip?.click();

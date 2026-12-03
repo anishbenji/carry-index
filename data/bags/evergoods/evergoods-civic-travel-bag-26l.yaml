@@ -381,7 +381,7 @@ claims:
   wording_note: 'Split from pro-1: a different 420D owner says full pockets do not rob the others. 17 Nov 2026: merged into ctb26-pro-1 at Anish''s call and taken off the card as a separate line.'
 - id: ctb26-pro-2
   kind: pro
-  text: The external bottle pockets are a big plus.
+  text: Useful external bottle pockets.
   voice: owners
   support: four reviewers and owners agree
   scope: design
@@ -407,7 +407,7 @@ claims:
     version: 2023 nylon version
     about: 2023 nylon build, not ULTRA; about three weeks of use, no affiliate links or sample statement
   replaces: ctb26-pro-2
-  wording_note: 'Re-sourced on 13 Nov 2026 to an owner review of the ULTRA build, at Anish''s call. 17 Nov 2026: support widened with Nomads Nation, Danny Packs, Ryan Bowman (research/reviews-2026-11-17/merged/ctb26.json point 2); was ''one owner review''. Nomads Nation (420D), Danny Packs (X-Pac) and Ryan Bowman (2023 nylon) all praise the bottle pockets. Build label ''Also from reviews of the nylon and X-Pac builds'' added because the new sources cover other builds.'
+  wording_note: 'Re-sourced on 13 Nov 2026 to an owner review of the ULTRA build, at Anish''s call. 17 Nov 2026: support widened with Nomads Nation, Danny Packs, Ryan Bowman (research/reviews-2026-11-17/merged/ctb26.json point 2); was ''one owner review''. Nomads Nation (420D), Danny Packs (X-Pac) and Ryan Bowman (2023 nylon) all praise the bottle pockets. Build label ''Also from reviews of the nylon and X-Pac builds'' added because the new sources cover other builds. 2 Dec 2026, F-6 copy review: reworded from ''The external bottle pockets are a big plus.''.'
   other_builds:
   - source: evergoods-civic-travel-bag-26l
     about: 420D nylon build; two owners call the bottle pockets the best
@@ -442,7 +442,7 @@ claims:
   my_note: note-ctb26-handles
 - id: ctb26-con-2
   kind: con
-  text: The back panel could breathe better, and the back can get sweaty.
+  text: The back panel could breathe better; some owners report a sweaty back.
   voice: owners
   support: owner reviews agree
   scope: design
@@ -464,7 +464,7 @@ claims:
     version: 420D nylon version
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-con-2
-  wording_note: Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. 'Hot days' not in sources. Pack Hacker disagrees.
+  wording_note: 'Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. ''Hot days'' not in sources. Pack Hacker disagrees. 2 Dec 2026, F-6 copy review: reworded from ''The back panel could breathe better, and the back can get sweaty.''. 2 Dec 2026, settle-r1: ''expect a sweaty back'' became ''some owners report a sweaty back'', since three owners report it, not all.'
 - id: ctb26-con-5
   kind: con
   text: Can lean forward and tip over if not packed correctly.

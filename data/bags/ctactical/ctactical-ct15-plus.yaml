@@ -220,7 +220,7 @@ features:
 claims:
 - id: ct15p-pro-4
   kind: pro
-  text: Comfortable harness, and an air channel down the back panel helps airflow.
+  text: Comfortable harness, with an air channel down the back panel.
   voice: owners
   support: four reviewers and owners agree
   scope: design
@@ -244,14 +244,13 @@ claims:
   - source: bagdad-video-c-tactical-ct15-plus-review
     version: ROBIC 420D nylon version
     about: CT15 Plus in ROBIC 420D nylon, a different fabric; he paid for it himself; affiliate-style links
-  wording_note: 'New on 13 Nov 2026, from the one owner review on Ctactical''s page for this build (undated, read through WebFetch). Not on the old page. 17 Nov 2026: support widened with George DEFINED, PK Shiu, Bagdad (research/reviews-2026-11-17/merged/ct15p.json points 0, 1); was ''one owner review''. George DEFINED (same build, about three months) calls the straps ''really freaking comfortable'' and says the back pads ''give you a lot of venting''. PK Shiu (''very, very comfortable'', ''quite thick with an air channel'') and Bagdad (''These straps are very comfortable'', ''a strip going down right here for airflow'') reviewed other fabric builds. Build label ''Also from reviews of the ROBIC nylon build; one doesn''t name its fabric'' added because the new sources cover other builds. Reworded the same day from ''Comfortable harness, and the somewhat airy back panel helps in Singapore''s weather.'' to ''Comfortable harness, and an air channel down the back panel helps airflow.''. Anish
-    accepted ''Comfortable harness, with an air channel in the back panel.'' on 17 Nov 2026 and asked for more emphasis on the airflow (''Looks good, try to emphasis the airflow a bit more''). Only the owner mentions Singapore''s weather, so that is no longer in the line. George DEFINED alone says it gives ''a lot of venting''; the line stays with what all four back.'
+  wording_note: 'New on 13 Nov 2026, from the one owner review on Ctactical''s page for this build (undated, read through WebFetch). Not on the old page. 17 Nov 2026: support widened with George DEFINED, PK Shiu, Bagdad (research/reviews-2026-11-17/merged/ct15p.json points 0, 1); was ''one owner review''. George DEFINED (same build, about three months) calls the straps ''really freaking comfortable'' and says the back pads ''give you a lot of venting''. PK Shiu (''very, very comfortable'', ''quite thick with an air channel'') and Bagdad (''These straps are very comfortable'', ''a strip going down right here for airflow'') reviewed other fabric builds. Build label ''Also from reviews of the ROBIC nylon build; one doesn''t name its fabric'' added because the new sources cover other builds. Reworded the same day from ''Comfortable harness, and the somewhat airy back panel helps in Singapore''s weather.'' to ''Comfortable harness, and an air channel down the back panel helps airflow.''. Anish accepted ''Comfortable harness, with an air channel in the back panel.'' on 17 Nov 2026 and asked for more emphasis on the airflow (''Looks good, try to emphasis the airflow a bit more''). Only the owner mentions Singapore''s weather, so that is no longer in the line. George DEFINED alone says it gives ''a lot of venting''; the line stays with what all four back. 2 Dec 2026, F-6 copy review: reworded from ''Comfortable harness, and an air channel down the back panel helps airflow.''.'
   from_build:
     label: Also from reviews of the ROBIC nylon build; one doesn't name its fabric
     decided: '2026-11-17'
 - id: ct15p-pro-5
   kind: pro
-  text: The right bottle pocket fits a 46 oz Yeti; the left one is smaller to make room for the side handle.
+  text: The right bottle pocket fits a 46 U.S. fl oz (1.4 L) YETI bottle. The left pocket is smaller to make room for the side handle.
   voice: owners
   support: one owner review
   scope: design
@@ -264,10 +263,10 @@ claims:
   source_notes:
   - source: ctactical-ct15-plus-ultra200x
     about: same build; one owner review on the page, undated
-  wording_note: New on 13 Nov 2026, from the one owner review on Ctactical's page for this build (undated, read through WebFetch). Not on the old page.
+  wording_note: 'New on 13 Nov 2026, from the one owner review on Ctactical''s page for this build (undated, read through WebFetch). Not on the old page. 2 Dec 2026, F-6 copy review: reworded from ''The right bottle pocket fits a 46 oz Yeti; the left one is smaller to make room for the side handle.''. 2 Dec 2026, voice-sol r2: reworded from ''The right bottle pocket fits a 46 oz (1.4 L) Yeti; the left one is smaller to make room for the side handle.''.'
 - id: ct15p-pro-6
   kind: pro
-  text: The wide top quick-access pocket is deep and roomy.
+  text: The top quick-access pocket is wide and deep.
   voice: reviewers
   support: two reviews
   scope: design
@@ -296,7 +295,7 @@ claims:
     note: 'Confirmed quotes. George DEFINED: "wallet, keys, and cell phone fit in there with no problem."; Bagdad: "this is pretty deep. As you can see how my hand goes down."'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok for all''). research/reviews-2026-11-17/merged/ct15p.json point 5.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok for all''). research/reviews-2026-11-17/merged/ct15p.json point 5. 2 Dec 2026, F-6 copy review: reworded from ''The wide top quick-access pocket is deep and roomy.''.'
   added_in: reviews-2026-11-17
 - id: ct15p-pro-7
   kind: pro
@@ -355,7 +354,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: ct15p-con-4
   kind: con
-  text: The organisation may be too much for some.
+  text: The pocket layout can feel busy.
   voice: reviewers
   support: one review
   scope: design
@@ -373,7 +372,7 @@ claims:
     note: 'Confirmed quotes. George DEFINED: "for some the organization may be too much."'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok for all''). research/reviews-2026-11-17/merged/ct15p.json point 3.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok for all''). research/reviews-2026-11-17/merged/ct15p.json point 3. 2 Dec 2026, F-6 copy review: reworded from ''The organisation may be too much for some.''.'
   added_in: reviews-2026-11-17
 computed: []
 legacy:

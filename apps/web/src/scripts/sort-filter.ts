@@ -55,10 +55,10 @@ const VALID_SORT_KEYS: ReadonlySet<string> = new Set<BuildSortKey>([
 const SORT_LABELS: Readonly<Record<BuildSortKey, string>> = {
   "weight-asc": "lightest first",
   "weight-desc": "heaviest first",
-  "capacity-asc": "smallest capacity first",
-  "capacity-desc": "largest capacity first",
+  "capacity-asc": "smallest volume first",
+  "capacity-desc": "largest volume first",
   "price-asc": "lowest price first",
-  "gpl-asc": "fewest grams per litre first",
+  "gpl-asc": "lowest grams per litre first",
   "maker-asc": "maker A to Z",
   "fabric-asc": "fabric A to Z",
 };
