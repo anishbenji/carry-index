@@ -246,18 +246,26 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     expect(
       missing(uhmwpe, [
         "In a release dated 15 Apr 2026, Avient described its fibre as",
-        "On 23 Oct 2026, Solstice's Spectra page described its fibre as 15 times stronger than steel by weight " +
-          "*(maker claim)* [^6].",
+        "On 23 Oct 2026, Solstice Advanced Materials' Spectra page described its fibre as 15 times stronger than " +
+          "steel by weight *(maker claim)* [^6].",
+        // The steel-grade caveat for all three fibre makers sits in one place (73 voice-sol r11).
+        "As of 23 Oct 2026, none of the three named a steel grade.",
       ]),
       "Avient's date or Solstice's direct, dated claim",
     ).toBe(0);
     expect(/Solstice's Spectra page said the same/.test(uhmwpe), "Solstice's claim by back-reference").toBe(false);
     expect(/On 23 Oct 2026, Avient/.test(uhmwpe), "Avient's claim dated by the reading day").toBe(false);
     const ultra = markdown("ultra");
+    // The ULTRA note keeps Challenge's own claim and points to the fibre note for the fibre makers' (73 voice-sol r11).
     expect(
-      missing(ultra, ['said 15 times "by weight" on 15 Apr 2026', "as did Solstice's Spectra page as of 23 Oct 2026"]),
-      "the steel claims' dates on the ULTRA note",
+      missing(ultra, [
+        "On 23 Oct 2026, Challenge said UHMWPE had 15 times the tensile strength of steel at the same weight " +
+          "*(maker claim)* [^4].",
+        "See [the UHMWPE fibre note](/fabrics/uhmwpe#fibre) for the fibre makers' steel claims.",
+      ]),
+      "Challenge's dated claim or the fibre-note link on the ULTRA note",
     ).toBe(0);
+    expect(/Avient|Solstice/.test(ultra), "the fibre makers' claims repeated on the ULTRA note").toBe(false);
     expect(/Avient and Solstice, which now make/.test(ultra), "the undated ULTRA note sentence").toBe(false);
   });
 
@@ -299,12 +307,13 @@ describe("the fabric notes after 73@voice-sol r2", () => {
     ).toBe(0);
     expect(/sit in the same column/.test(uhmwpe), "the column aside").toBe(false);
     const ultra = markdown("ultra");
+    // The style table's "as Challenge writes it" column shows both spellings, so the undated naming aside is cut (73
+    // voice-sol r11).
     expect(
-      ultra.includes(
-        "Challenge uses one-word style names. Bag makers generally write them with a space, as in ULTRA 200X.",
-      ),
+      ultra.includes("Challenge sells its woven pack fabrics as UltraWeave™ and the wider family as ULTRA™ [^4].\n"),
       "the ULTRA naming sentence",
     ).toBe(true);
+    expect(/one-word style names|generally write them/.test(ultra), "the undated naming aside").toBe(false);
     expect(/and so do I/.test(ultra), "the author's naming choice").toBe(false);
   });
 
@@ -340,7 +349,10 @@ describe("the fabric notes after 73@voice-sol r2", () => {
     expect(
       missing(compare, [
         "### Warp tear at similar weights",
-        "ULTRA 200X takes 459 N to tear in the warp at 155 g/m², and X-Pac UX20 sT takes 533 N at 161 g/m² [^2][^11].",
+        // Each maker's tear figures stand alone, with the method each source names (73 voice-sol r11).
+        "At 155 g/m², Challenge lists ULTRA 200X at 459 N warp and 592 N fill under ASTM D2261 [^11]. At 161 g/m², DP " +
+          "lists UX20 sT at 533 N warp and 480 N fill [^2]. On 23 Oct 2026, Extremtextil named ASTM D2261 for UX20 sT " +
+          "[^30]. DP gave no tear method for its figures [^2].",
         "On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].",
         "Laminate pack reviews report leaks at zips and other closures.",
         "On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. " +
@@ -410,7 +422,7 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
         "On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13].",
         // The ULTRA trade-offs point at the tear and abrasion sections instead of repeating their figures (73
         // voice-sol r7).
-        "See [warp tear](#tear) and [abrasion](#abrasion) for the published figures and test settings.",
+        "See the published [warp tear](#tear) and [abrasion](#abrasion) figures.",
       ]),
       "a dated Compare listing",
     ).toBe(0);
@@ -526,7 +538,7 @@ describe("the fabric notes after 73@voice-sol r9", () => {
         "On 23 Oct 2026, Ennis listed 329 g/m² with a PU coat. Rockywoods listed 381 g/m² and did not specify the coating.",
       ],
       ["graflyte", 'On 23 Oct 2026, ALUULA\'s image filename for grade 97 contained "V98" [^7].'],
-      ["ultra", "On 23 Oct 2026, Challenge's site listed neither style [^35][^36]."],
+      ["ultra", "On 23 Oct 2026, Challenge's site listed neither style [^33][^34]."],
       ["x-pac", "On 23 Oct 2026, DP gave no tear method for them [^39]."],
       ["x-pac", "On 23 Oct 2026, DP described X-Pac as a pack fabric developed using its sailcloth technology [^14]."],
       [

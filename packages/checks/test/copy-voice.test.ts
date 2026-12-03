@@ -209,6 +209,12 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["The comparison page sets all the hyperTEC styles against ULTRA.", "The comparison page sets all the"],
     ["The first three rows are my arithmetic.", "The first three rows are my arithmetic"],
     ["The first 3 rows are my arithmetic.", "The first 3 rows are my arithmetic"],
+    // 73@voice-sol r11: where the page files each fabric.
+    [
+      "ULTRA, DCF and Graflyte have their own pages; Venom is covered below.",
+      "have their own pages; Venom is covered below",
+    ],
+    ["Both have their own page. The rest is covered below.", "have their own page. The rest is covered below"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

@@ -2,7 +2,7 @@
 
 The fibre in budget bags, sailcloth films and most laminates
 
-Polyester has a cheap reputation in bags, and some of it is earned. It's also the film in nearly every laminate on this site, the backer in most of them and part of ULTRA's face. ECOPAK is mostly polyester, with nylon in some hybrid faces. A "UHMWPE bag" is usually a polyester bag too.
+Polyester has a cheap reputation in bags, and some of it is earned. It's also the film in nearly every laminate on this site, the backer in most of them and part of ULTRA's face. ECOPAK is mostly polyester, with nylon in some hybrid faces.
 
 - **Polymer:** PET, the same plastic as bottles [^1]
 - **Density:** 1.38 g/cm³ [^2]

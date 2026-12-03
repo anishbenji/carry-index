@@ -795,10 +795,8 @@ describe("NotFoundPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Page not found");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')).not.toBeNull();
-      // The link is named as the page it leads to, as the nav and the listing's own heading name it.
-      expect(text(root.querySelector(".lede"))).toBe(
-        "There is no page at this address. Every bag is on the UHMWPE backpacks page.",
-      );
+      // The link is named as the page it leads to, as the nav and the listing's own heading name it (73 voice-sol r11).
+      expect(text(root.querySelector(".lede"))).toBe("Browse UHMWPE backpacks.");
       expect(text(root.querySelector(".lede a"))).toBe("UHMWPE backpacks");
     } finally {
       done();

@@ -11,7 +11,7 @@ ULTRA is Challenge Outdoor's family of laminated pack fabrics with UHMWPE in the
 
 ## How it's built {#build}
 
-Challenge sells its woven pack fabrics as UltraWeave™ and the wider family as ULTRA™ [^4]. Challenge uses one-word style names. Bag makers generally write them with a space, as in ULTRA 200X.
+Challenge sells its woven pack fabrics as UltraWeave™ and the wider family as ULTRA™ [^4].
 
 The X styles have 3 layers:
 
@@ -59,7 +59,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 | Ultra800TX | 800X + 70d ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
 | ULTRA 100 PSA | older build: 100d face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 
-Challenge's figures as printed on 23 Oct 2026. Challenge listed ULTRA 200TX at 255 g/m² and 5.9 oz/yd², which converts to about 200 g/m².
+On 23 Oct 2026, Challenge listed ULTRA 200TX at 255 g/m² and 5.9 oz/yd² [^3]. The latter converts to about 200 g/m² *(my calculation)*.
 
 Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. ULTRA 200X has published tear figures of 459 / 592 N and 4,400 Taber cycles. X-Pac VX21 has figures of 108.5 / 76.5 N and 500 cycles [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026. See [tear and abrasion results by test method](/fabrics/compare).
 
@@ -82,7 +82,7 @@ Challenge's figures exceed Extremtextil's by 10 g/m² for ULTRA 100X, 22 g/m² f
 
 ### "15 times stronger than steel"
 
-As of 23 Oct 2026, DSM's Dyneema brochure described the fibre as "up to 15 times stronger than steel" by weight *(maker claim)* [^22]. Avient, which now makes Dyneema, said 15 times "by weight" on 15 Apr 2026, as did Solstice's Spectra page as of 23 Oct 2026 *(maker claim)* [^23][^24]. On 23 Oct 2026, Challenge applied the same figure to UHMWPE *(maker claim)* [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. As of 23 Oct 2026, Challenge had published no steel comparison for ULTRA itself, which is part polyester and part film.
+On 23 Oct 2026, Challenge said UHMWPE had 15 times the tensile strength of steel at the same weight *(maker claim)* [^4]. The claim is about the fibre. Challenge named no steel grade and gave no steel comparison for ULTRA itself, which is part polyester and part film. See [the UHMWPE fibre note](/fabrics/uhmwpe#fibre) for the fibre makers' steel claims.
 
 ### "About 20% lighter, with four times the abrasion resistance"
 
@@ -94,21 +94,21 @@ On 23 Oct 2026, Challenge claimed ULTRA 100X had 2 times the tear strength and n
 
 ### "Three times DCF's tear, seven times its abrasion"
 
-In 2022 Backpacker reported these figures from Walcoff's own tests, without a method [^25]. Carryology relayed similar claims later that year [^26]. Dyneema publishes no abrasion figures for DCF, so there's nothing to check them against [^27] (see the [DCF page](/fabrics/dcf)).
+In 2022 Backpacker reported these figures from Walcoff's own tests, without a method [^23]. Carryology relayed similar claims later that year [^24]. Dyneema publishes no abrasion figures for DCF, so there's nothing to check them against [^25] (see the [DCF page](/fabrics/dcf)).
 
 ## The rest of the family {#family}
 
 - **TX Ultra™ (TX50, TX70).** Polyester ripstop faces with a 45° Ultra cross-ply and 0.25 mil PET film, at 82 and 99 g/m². Challenge lists the tear as "does not tear" (ASTM D2261) and abrasion at 500 cycles, and warns that load points need reinforcing [^13].
-- **UltraGrid™.** A recycled 210d nylon with a double 200d Ultra grid every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^28][^29]. It's the lining in Ctactical's packs [^30][^31].
-- **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^32].
-- **UltraTNT™.** Two 0.25 mil PET films with Ultra yarns at 0° and ±45° between them, at 32 g/m². It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^33][^34].
-- **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. On 23 Oct 2026, Challenge's site listed neither style [^35][^36]. Zpacks makes packs in "Ultra TenX" [^37].
+- **UltraGrid™.** A recycled 210d nylon with a double 200d Ultra grid every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^26][^27]. It's the lining in Ctactical's packs [^28][^29].
+- **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^30].
+- **UltraTNT™.** Two 0.25 mil PET films with Ultra yarns at 0° and ±45° between them, at 32 g/m². It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^31][^32].
+- **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. On 23 Oct 2026, Challenge's site listed neither style [^33][^34]. Zpacks makes packs in "Ultra TenX" [^35].
 
 ## Where it came from {#history}
 
-Hale Walcoff was a sailor with several world championships and a Pan Am Games gold medal [^38]. His career ran through North Sails, DP and other sailcloth and composites firms [^39]. Carryology credits him with much of the work behind DP's pack fabrics: of the 20-plus X-Pac styles, it says, "it's likely Hale designed it" [^26].
+Hale Walcoff was a sailor with several world championships and a Pan Am Games gold medal [^36]. His career ran through North Sails, DP and other sailcloth and composites firms [^37]. Carryology credits him with much of the work behind DP's pack fabrics: of the 20-plus X-Pac styles, it says, "it's likely Hale designed it" [^24].
 
-After a recycled-laminate project with North Sails was shut down in early 2020, he restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^26]. Backpacker dates the start of that work to 2019 and says ECOPAK came first, then ULTRA [^25]. He died on 30 Sep 2023, aged 67 [^38][^39].
+After a recycled-laminate project with North Sails was shut down in early 2020, he restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^24]. Backpacker dates the start of that work to 2019 and says ECOPAK came first, then ULTRA [^23]. He died on 30 Sep 2023, aged 67 [^36][^37].
 
 ### Two generations {#generations}
 
@@ -118,33 +118,33 @@ The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven fa
 
 ### The Miyagi torture test
 
-On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack. The description calls the fabric "Ecopac Ultra 200 and Ultra 400". Miyagi on the Trail froze the pack in an 8-inch block of ice for 10 days, then dropped it from 50 feet onto concrete and brick while it was still frozen. The pack was dragged 2 miles through mud and rock, washed in hot water on the maximum cycle for 155 minutes and dried on high for 98 minutes [^40]. This was first-generation ULTRA, before the X styles.
+On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack. The description calls the fabric "Ecopac Ultra 200 and Ultra 400". Miyagi on the Trail froze the pack in an 8-inch block of ice for 10 days, then dropped it from 50 feet onto concrete and brick while it was still frozen. The pack was dragged 2 miles through mud and rock, washed in hot water on the maximum cycle for 155 minutes and dried on high for 98 minutes [^38]. This was first-generation ULTRA, before the X styles.
 
 ### Reviewers
 
-SectionHiker found ULTRA slides over rock and bark without fuzzing as quickly as nylon, but says repeated setting down on sharp rock will eventually wear through it. Film wear shows first at edges and hard creases *(reviewer)* [^41]. Pack Hacker's Aer Ultra Sling, in 200X, "still looks new" after a year *(reviewer)* [^42]. SectionHiker also rated a pack in ULTRA 400 as far more abrasion-resistant than DCF *(reviewer)* [^43].
+SectionHiker found ULTRA slides over rock and bark without fuzzing as quickly as nylon, but says repeated setting down on sharp rock will eventually wear through it. Film wear shows first at edges and hard creases *(reviewer)* [^39]. Pack Hacker's Aer Ultra Sling, in 200X, "still looks new" after a year *(reviewer)* [^40]. SectionHiker also rated a pack in ULTRA 400 as far more abrasion-resistant than DCF *(reviewer)* [^41].
 
 ### Owners
 
-A Backpacking Light owner described the ULTRA 100/200/400 on a Long Haul pack as "proven plenty durable" after about 3 years *(owner report)* [^44][^45]. A desert hiker reported less impressive abrasion resistance than plain CORDURA *(owner report)* [^44][^45].
+A Backpacking Light owner described the ULTRA 100/200/400 on a Long Haul pack as "proven plenty durable" after about 3 years *(owner report)* [^42][^43]. A desert hiker reported less impressive abrasion resistance than plain CORDURA *(owner report)* [^42][^43].
 
 ### Delamination
 
-A Reddit account relayed on Backpacking Light describes first-generation ULTRA 200 delaminating at the seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^46]. In 2023 Mountain Laurel Designs said some regular-ULTRA packs showed delamination after a year with no structural failures, and expected the X fabric to resist it better *(maker claim)* [^11]. One pack maker ran its own test on first-generation 400: 12 hours at −12 °C then crumpled, a 40-minute wash and an hour in a hot dryer, with no delamination. That's a home test, not a lab one [^9].
+A Reddit account relayed on Backpacking Light describes first-generation ULTRA 200 delaminating at the seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^44]. In 2023 Mountain Laurel Designs said some regular-ULTRA packs showed delamination after a year with no structural failures, and expected the X fabric to resist it better *(maker claim)* [^11]. One pack maker ran its own test on first-generation 400: 12 hours at −12 °C then crumpled, a 40-minute wash and an hour in a hot dryer, with no delamination. That's a home test, not a lab one [^9].
 
 ## Living with it {#living}
 
 ### Feel and sound
 
-Stiffer and crisper than nylon, with less drape. It rustles, though less than thin DCF *(reviewer)* [^41]. ULA, which makes packs in both, says some users find ULTRA more rigid than nylon [^47]. Home sewers find 400 stiff and harder to work than the lighter weights, and some owners prefer 200 for its feel *(owner report)* [^20][^44].
+Stiffer and crisper than nylon, with less drape. It rustles, though less than thin DCF *(reviewer)* [^39]. ULA, which makes packs in both, says some users find ULTRA more rigid than nylon [^45]. Home sewers find 400 stiff and harder to work than the lighter weights, and some owners prefer 200 for its feel *(owner report)* [^20][^42].
 
 ### Creases and colour
 
-Folds leave permanent marks. Extremtextil says they don't affect performance [^6]. SectionHiker suggests rolling it loosely rather than folding on the same line [^41]. White ULTRA picks up a patina of dirt *(owner report)* [^44].
+Folds leave permanent marks. Extremtextil says they don't affect performance [^6]. SectionHiker suggests rolling it loosely rather than folding on the same line [^39]. White ULTRA picks up a patina of dirt *(owner report)* [^42].
 
 ### Cleaning
 
-On 23 Oct 2026, Challenge's FAQ gave no care guidance for ULTRA [^2]. SectionHiker's advice: rinse with cool water, spot clean with mild soap and a soft sponge, air dry away from heat, no machine washing and no solvents *(reviewer)* [^41].
+On 23 Oct 2026, Challenge's FAQ gave no care guidance for ULTRA [^2]. SectionHiker's advice: rinse with cool water, spot clean with mild soap and a soft sponge, air dry away from heat, no machine washing and no solvents *(reviewer)* [^39].
 
 ### Heat
 
@@ -152,10 +152,10 @@ Keep it away from dryers, irons and heat guns. For its Dyneema fibre, DSM gives 
 
 ### Repair
 
-Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape for film-side repairs. Its instructions: work at 70 °F or warmer, clean with rubbing alcohol, roll firmly, and let it cure for 24 hours [^3][^34]. Glue doesn't hold well on woven UHMWPE *(owner report)* [^48]. ULA says its Robic packs are easier to repair than its ULTRA ones, and that it stopped taping seams because the tape tends to delaminate [^47].
+Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape for film-side repairs. Its instructions: work at 70 °F or warmer, clean with rubbing alcohol, roll firmly, and let it cure for 24 hours [^3][^32]. Glue doesn't hold well on woven UHMWPE *(owner report)* [^46]. ULA says its Robic packs are easier to repair than its ULTRA ones, and that it stopped taping seams because the tape tends to delaminate [^45].
 
 ## Buying it by the metre {#myog}
 
-Challenge sells UltraWeave direct only in 200-yard lots per style and points smaller buyers to distributors [^3][^49]. Extremtextil's prices per metre including VAT on 23 Oct 2026: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^35][^36][^50]. On 23 Oct 2026, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard. The 400 and 800X were sold out [^5][^19][^20].
+Challenge sells UltraWeave direct only in 200-yard lots per style and points smaller buyers to distributors [^3][^47]. Extremtextil's prices per metre including VAT on 23 Oct 2026: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^33][^34][^48]. On 23 Oct 2026, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard. The 400 and 800X were sold out [^5][^19][^20].
 
-Buyers' sewing tips: scissors struggle, so they used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner report)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^36]. ULTRA can't be welded: Challenge's FAQ counts it among the ECOPAK lines, none of which can be welded because there's no TPU film [^2].
+Buyers' sewing tips: scissors struggle, so they used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner report)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^34]. ULTRA can't be welded: Challenge's FAQ counts it among the ECOPAK lines, none of which can be welded because there's no TPU film [^2].

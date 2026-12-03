@@ -41,7 +41,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 
 Sources: X-Pac [^1][^2][^3][^4][^5][^6][^7]; ECOPAK [^8][^9][^10]; ULTRA [^11][^12][^13][^14][^15]; Dyneema [^16][^17][^18][^19]; Graflyte [^20][^21]; coated weaves [^22][^23][^24][^25][^26][^27].
 
-DCF Composite Fabric 1.3 is the lightest fabric listed, at 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². Challenge's g/m² figures put the added weight of a TX backer at 80–107 g/m². Its oz/yd² figure for ULTRA 200TX implies about 45 g/m² instead *(my calculation)* [^11]. At 220–271 g/m², coated 500D CORDURA overlaps the heavier laminates in weight. X-Pac X42 weighs 260 g/m².
+DCF Composite Fabric 1.3 is the lightest fabric listed, at 43 g/m². Among the pack-weight fabrics listed, X-Pac's UX10 and Graflyte V-98 are the lightest at 85 and 98 g/m². ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². ULTRA TX styles weigh 80–107 g/m² more than their X equivalents by Challenge's g/m² figures *(my calculation)* [^11]. Challenge's oz/yd² figure for ULTRA 200TX implies about 45 g/m² instead *(my calculation)* [^11]. At 220–271 g/m², coated 500D CORDURA overlaps the heavier laminates in weight. X-Pac X42 weighs 260 g/m².
 
 ## Tear {#tear}
 
@@ -66,11 +66,11 @@ Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are 
 | ECOPAK EPLX840 | 334 | 228 |
 | ECOPAK EPLX1680 | 417 | 508 |
 
-Fill and warp tear give broadly similar rankings. X-Pac UX20 sT leads ULTRA 200X in warp tear, while ULTRA 200X leads in fill [^2][^11]. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. On 23 Oct 2026, Challenge gave ULTRA 800X's tear strength as 250+ lb, or about 1,112 N or more [^11].
+Fill and warp tear give broadly similar rankings. On 23 Oct 2026, Challenge listed the same tear figures for each ULTRA TX style and its X equivalent [^11]. On 23 Oct 2026, Challenge gave ULTRA 800X's tear strength as 250+ lb, or about 1,112 N or more [^11].
 
 ### Warp tear at similar weights
 
-ULTRA 200X takes 459 N to tear in the warp at 155 g/m², and X-Pac UX20 sT takes 533 N at 161 g/m² [^2][^11]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
+At 155 g/m², Challenge lists ULTRA 200X at 459 N warp and 592 N fill under ASTM D2261 [^11]. At 161 g/m², DP lists UX20 sT at 533 N warp and 480 N fill [^2]. On 23 Oct 2026, Extremtextil named ASTM D2261 for UX20 sT [^30]. DP gave no tear method for its figures [^2]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
 
 Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3][^4][^5][^6]. DP's sheets gave no tear test method on 23 Oct 2026 [^5]. Dyneema composites use a single-value slit test [^17]. Venom uses the Elmendorf test [^27]. ALPAKA listed Ultradyne at 65 / 80 lb without a test method on 23 Oct 2026 [^31]. ALUULA's May 2024 investor deck gives Graflyte tear figures without a unit or test method [^57].
 
@@ -146,7 +146,7 @@ VX21 and EPX200 are waterproof fabrics that hold their shape. On 23 Oct 2026, Ex
 
 ### ULTRA
 
-See [warp tear](#tear) and [abrasion](#abrasion) for the published figures and test settings. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
+See the published [warp tear](#tear) and [abrasion](#abrasion) figures. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
 
 ### DCF
 

@@ -82,7 +82,7 @@ Don't line these tear numbers up against ULTRA's or X-Pac's. The slit method giv
 2. **Dyneema fibre core** Unwoven 0° and 90° Dyneema. [^25]
 3. **Film** Polyester film inside. [^22]
 
-Dyneema launched it with Hyperlite Mountain Gear in July 2025. It comes in 3.1 (100D face, 107 g/m²) and 3.9 (200D face, 132 g/m²), and Dyneema still labels both developmental [^5][^22][^26]. Avient claims up to 10 times the abrasion resistance and 5 times the tear resistance of its existing composites at 34% less weight *(maker claim)* [^27]. Hyperlite says its 3.9 has 10 times the abrasion resistance of Hybrid 3.8 and twice that of Hybrid 5.1 while 25% lighter *(maker claim)* [^13].
+Dyneema launched it with Hyperlite Mountain Gear in July 2025. It comes in 3.1 (100D face, 107 g/m²) and 3.9 (200D face, 132 g/m²). On 23 Oct 2026, Dyneema listed both as developmental [^5][^22][^26]. Avient claims up to 10 times the abrasion resistance and 5 times the tear resistance of its existing composites at 34% less weight *(maker claim)* [^27]. Hyperlite says its 3.9 has 10 times the abrasion resistance of Hybrid 3.8 and twice that of Hybrid 5.1 while 25% lighter *(maker claim)* [^13].
 
 Hyperlite now uses it for its core packs. The Junction 40 in size M weighs 832.7 g in white [^28]. Dyneema Woven Composite 3.9 weighs 132 g/m². Its woven face is pure 200D UHMWPE. Graflyte, X-Pac hyperTEC, ULTRA 80 X and ULTRA TEN X also have pure-UHMWPE faces.
 

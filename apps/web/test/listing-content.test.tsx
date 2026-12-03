@@ -151,7 +151,8 @@ describe("the fabric section", () => {
       const lede = text(root.querySelector("#fabric .lede"));
       // The steel claims are dated and attributed on the UHMWPE note; the lede points there (73 voice-sol r7).
       expect(lede).toContain(
-        "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
+        "The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a " +
+          "waterproof PET film. X and TX " +
           "styles add a cross-ply. See the UHMWPE fibre figures. ALUULA Graflyte is the newer family.",
       );
       expect(lede).not.toMatch(/made the same claim|qualified the figure/);
@@ -172,8 +173,8 @@ describe("the fabric section", () => {
         );
       expect(card("ULTRA 800 / ULTRA 800TX")).toBe(
         "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800X uses 0.75 mil " +
-          "film and a cross-ply. ULTRA 800TX adds a polyester ripstop backer to 800X. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as " +
-          "ULTRA 800X with a 70-denier backer.",
+          "film and a cross-ply. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m², with a 70-denier " +
+          "polyester ripstop backer over ULTRA 800X.",
       );
       expect(card("ULTRA 400X")).toBe(
         "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter, with 4 times the " +

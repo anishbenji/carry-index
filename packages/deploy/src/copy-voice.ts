@@ -95,6 +95,8 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "editorial-frame", pattern: /\bthese pages call it\b|\bwhere a fabric note covers a term in full\b/i },
   { id: "comparison-page-assembly", pattern: /\bthe comparison page (?:groups every fabric|sets all the)\b/i },
   { id: "my-arithmetic-rows", pattern: /\bthe first (?:three|3) rows are my arithmetic\b/i },
+  // 73@voice-sol r11: where the page files each fabric, said instead of linking the fabric's name.
+  { id: "own-pages-covered-below", pattern: /\bhave their own pages?[;,.] [^.!?\n]{1,60}\bis covered below\b/i },
 ];
 
 /** The rules' patterns, in rule order. */

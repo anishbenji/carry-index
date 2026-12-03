@@ -49,7 +49,7 @@ Two names that aren't ECOPAK, though they turn up next to it:
 
 ## Reading the names {#names}
 
-On 23 Oct 2026, Challenge gave no key to the letters, and Dimension-Polyant (DP) gave none for X-Pac. Challenge's 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. On every style page the number matches the face denier, and "RS" only appears on ripstop faces [^3][^4].
+On 23 Oct 2026, Challenge gave no key to the letters, and Dimension-Polyant (DP) gave none for X-Pac. Challenge's 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8]. In EPX and EPLX style names, the number gives the face denier. "RS" appears only on ripstop faces [^3][^4].
 
 In 2021, a pack maker on the Backpacking Light forum proposed a reading that fits the style names *(maker claim)* [^15]:
 

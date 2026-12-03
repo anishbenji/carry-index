@@ -2,11 +2,11 @@
 
 The fibre, who makes it, and the fabrics built on it
 
-UHMWPE is polyethylene, the same polymer as a carrier bag, with far longer molecules. Spun the right way it makes one of the strongest fibres for its weight. Bag fabrics use it in very different ways: woven into a blended face (ULTRA), laid flat between films (DCF), fused into an all-polyethylene sheet (Graflyte), or woven and coated (Venom). ULTRA, DCF and Graflyte have their own pages; Venom is covered [below](#myog).
+UHMWPE is polyethylene, the same polymer as a carrier bag, with far longer molecules. Spun the right way it makes one of the strongest fibres for its weight. Bag fabrics use it in very different ways: woven into a blended face ([ULTRA](/fabrics/ultra)), laid flat between films ([DCF](/fabrics/dcf)), fused into an all-polyethylene sheet ([Graflyte](/fabrics/graflyte)), or woven and coated ([Venom](#myog)).
 
 - **Density:** 0.975 g/cm³, so it floats [^1][^2]
 - **Melts at:** 144–152 °C; working limit 70 °C [^3]
-- **Fibre brands:** Dyneema (Avient), Spectra (Solstice), unbranded [^4][^5][^6][^7]
+- **Fibre brands:** Dyneema (Avient), Spectra (Solstice Advanced Materials), unbranded [^4][^5][^6][^7]
 - **Water uptake:** None, against about 4.5% for nylon [^3]
 
 ## The fibre {#fibre}
@@ -15,7 +15,7 @@ UHMWPE stands for ultra-high-molecular-weight polyethylene. Ordinary polyethylen
 
 Long chains on their own don't make a strong fibre. They have to be lined up. Avient's description of gel spinning: dissolve the polymer, untangle the molecules in a gel, push it through a plate with many small holes, then draw the strands out so the molecules align and carry load along the fibre [^9].
 
-DSM's figures for its SK75 fibre, a common rope and fabric grade: tenacity 35.1 cN/dtex, modulus 113 GPa, and 3.5% stretch at break, wet or dry [^3]. In a release dated 15 Apr 2026, Avient described its fibre as "15 times stronger than steel" by weight *(maker claim)* [^2]. On 23 Oct 2026, Solstice's Spectra page described its fibre as 15 times stronger than steel by weight *(maker claim)* [^6]. As of 23 Oct 2026, DSM's brochure described the fibre as "up to 15 times stronger than steel" *(maker claim)* and gave no steel grade for it. The same brochure used 180 kp/mm² steel wire in its rope charts [^3]. The claim is about the fibre alone.
+DSM's figures for its SK75 fibre, a common rope and fabric grade: tenacity 35.1 cN/dtex, modulus 113 GPa, and 3.5% stretch at break, wet or dry [^3]. As of 23 Oct 2026, DSM's brochure described the fibre as "up to 15 times stronger than steel" by weight *(maker claim)* [^3]. In a release dated 15 Apr 2026, Avient described its fibre as "15 times stronger than steel" by weight *(maker claim)* [^2]. On 23 Oct 2026, Solstice Advanced Materials' Spectra page described its fibre as 15 times stronger than steel by weight *(maker claim)* [^6]. As of 23 Oct 2026, none of the three named a steel grade. DSM's brochure used 180 kp/mm² steel wire in its rope charts [^3]. The claim is about the fibre alone.
 
 The fibre is also light, at 0.975 g/cm³, so a UHMWPE yarn is thicker than a nylon or polyester yarn of the same denier (the [how-to-read page](/fabrics#denier) shows how much) [^1]. And it takes up no water, so the fibre doesn't get heavier or weaker when wet [^3].
 

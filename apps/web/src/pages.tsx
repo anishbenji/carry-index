@@ -626,7 +626,7 @@ export const FAMILIES = [
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
     name: "ULTRA 800 / ULTRA 800TX",
     href: `${fabricPath("ultra")}#generations`,
-    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800X uses 0.75 mil film and a cross-ply. ULTRA 800TX adds a polyester ripstop backer to 800X. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier backer.",
+    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800X uses 0.75 mil film and a cross-ply. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m², with a 70-denier polyester ripstop backer over ULTRA 800X.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },
   {
@@ -764,10 +764,11 @@ export function ListingPage(props: {
           Two UHMWPE fabric families
         </h2>
         <p class="lede">
-          Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
-          styles add a cross-ply. See the <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. ALUULA
-          Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene
-          monomaterial <em>(maker claim)</em>. See <a href={FABRICS_PATH}>fabric construction</a> and{" "}
+          The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
+          PET film. X and TX styles add a cross-ply. See the{" "}
+          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. ALUULA Graflyte is the newer family. On 13
+          Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial <em>(maker claim)</em>. See{" "}
+          <a href={FABRICS_PATH}>fabric construction</a> and{" "}
           <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
         </p>
         <div class="fabric-grid">
@@ -1060,7 +1061,7 @@ export function NotFoundPage() {
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
-        There is no page at this address. Every bag is on the <a href={LISTING_PATH}>UHMWPE backpacks</a> page.
+        Browse <a href={LISTING_PATH}>UHMWPE backpacks</a>.
       </p>
     </header>
   );
