@@ -92,7 +92,7 @@ Plain Composite Fabric is for ultralight gear that won't be dragged over rock. E
 
 SectionHiker points out that sewing on straps and pockets punches holes that leak unless sealed, which is why most DCF pack makers no longer call their packs watertight *(reviewer)* [^29]. Hyperlite tapes the side seams and the backs of sewn features and calls its packs "nearly waterproof" with stuff sacks inside [^30].
 
-Garage Grown Gear ran an informal nine-month test of two identical Zpacks packs, one in Hybrid with a 50D polyester face and one in ULTRA 100 with ULTRA 200 accents. Both wore at the bottom corners, the ULTRA slightly slower, and neither tore or delaminated *(reviewer)* [^31].
+Garage Grown Gear ran an informal 9-month test of 2 identical Zpacks packs, one in Hybrid with a 50D polyester face and one in ULTRA 100 with ULTRA 200 accents. Both wore at the bottom corners, the ULTRA slightly slower, and neither tore or delaminated *(reviewer)* [^31].
 
 ## Living with it {#living}
 

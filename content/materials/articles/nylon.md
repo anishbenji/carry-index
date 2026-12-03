@@ -22,7 +22,7 @@ Nylon came out of a DuPont research team led by Wallace Carothers in the 1930s. 
 | Dyeing | Light colours can streak | Takes dye more easily | [^8][^9] |
 | Cost | — | Lower | [^8] |
 
-Resin data sheets give melting points and water uptake at saturation [^6][^7]. The textile reference table gives water uptake in normal air [^3]. The water figures settle a common claim: nylon only reaches "up to 10%" when soaked through, and nylon 6 at that.
+The water figures settle a common claim: nylon only reaches "up to 10%" when soaked through, and nylon 6 at that.
 
 On 23 Apr 2019, Carryology and EVERGOODS' co-founder put nylon 6,6 at 20% more abrasion resistance and 15% more tear and tensile strength than conventional nylon *(maker claim)* [^9]. The article gives no test method. Fulgar, which spins 6,6 yarn, simply calls 6,6 superior in abrasion [^8].
 

@@ -130,10 +130,8 @@ describe("the sources page", () => {
       const heading = [...root.querySelectorAll("h2")].find((h) => h.textContent === "Sources for Example hub");
       expect(heading?.nextElementSibling?.tagName).toBe("OL");
       expect(root.textContent).not.toMatch(/Numbered as that page cites them/);
-      // The one line about where sources sit is the one over the notes' list.
-      expect(root.textContent).toContain(
-        "The main fabric notes page's sources are below. The other notes list their sources at the end.",
-      );
+      // The notes' links say where each note's sources sit, so no line repeats it above them (73 voice-sol r7).
+      expect(root.textContent).not.toMatch(/sources are below|list their sources at the end/);
       expect(root.textContent).not.toMatch(/\bthe hub's\b/);
     } finally {
       dispose();

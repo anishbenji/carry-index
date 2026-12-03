@@ -382,7 +382,7 @@ claims:
   wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec. 2 Dec 2026, F-6 copy review: reworded from ''Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).''. 2 Dec 2026, settle-r1: ''1.17 kg'' restored, so both figures use one metric unit.'
 - id: cpp2-con-1
   kind: con
-  text: The main zip is annoying to operate; the top, admin and laptop zips run smoothly.
+  text: In a 9 Aug 2026 review, Stranded Variable found the main zip awkward to use. The top, admin and laptop zips ran smoothly.
   voice: reviewers
   support: one review
   scope: design
@@ -399,10 +399,10 @@ claims:
   - source: pack-hacker-city-pack-pro-2
     about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
   replaces: cpp2-con-1
-  wording_note: 'One reviewer, not ''reviewed as''. Adds which zipper: Stranded Variable calls the main one ''genuinely annoying to operate''. 2 Dec 2026, F-6 copy review: reworded from ''Zippers are inconsistent: the main one is annoying to operate, the top, admin and laptop ones smooth.''.'
+  wording_note: 'One reviewer, not ''reviewed as''. Adds which zipper: Stranded Variable calls the main one ''genuinely annoying to operate''. 2 Dec 2026, F-6 copy review: reworded from ''Zippers are inconsistent: the main one is annoying to operate, the top, admin and laptop ones smooth.''. 3 Dec 2026, 73 voice-sol r7: reworded from ''The main zip is annoying to operate; the top, admin and laptop zips run smoothly.'' to attribute the dated review directly.'
 - id: cpp2-con-3
   kind: con
-  text: The ULTRA 400X finish, lightly crinkled and paper-like to the touch, is polarising.
+  text: Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising in the same 9 Aug 2026 review.
   voice: reviewers
   support: one review
   scope: material
@@ -419,7 +419,7 @@ claims:
   - source: gizmodo-japan-aer-city-pack-pro-2-ultra
     about: 2025 release of the City Pack Pro 2 Ultra (24L), the earlier listing of this bag
   replaces: cpp2-con-3
-  wording_note: '''Casual, not corporate'' was the site''s own reading. Stranded Variable calls the look polarising, possibly a dealbreaker. 2 Dec 2026, F-6 copy review: reworded from ''The Ultra400X look, with a light crinkle and paper-like feel, is polarising.''.'
+  wording_note: '''Casual, not corporate'' was the site''s own reading. Stranded Variable calls the look polarising, possibly a dealbreaker. 2 Dec 2026, F-6 copy review: reworded from ''The Ultra400X look, with a light crinkle and paper-like feel, is polarising.''. 3 Dec 2026, 73 voice-sol r7: reworded from ''The ULTRA 400X finish, lightly crinkled and paper-like to the touch, is polarising.'' to attribute the dated review directly.'
 - id: cpp2-con-4
   kind: con
   text: Only one colourway, a washed black.

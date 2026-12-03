@@ -758,14 +758,10 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
-          styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as{" "}
-          <a href={`${fabricPath("uhmwpe")}#fibre`}>15 times stronger than steel by weight</a> <em>(maker claim)</em>.
-          On 23 Oct 2026, Solstice’s Spectra page put its fibre at 15 times the strength of steel by weight{" "}
-          <em>(maker claim)</em>. On 23 Oct 2026, DSM’s Dyneema brochure put its fibre at up to 15 times the strength of
-          steel by weight <em>(maker claim)</em>. ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey
-          described ALUULA Graflyte as a 100% polyethylene monomaterial <em>(maker claim)</em>. The{" "}
-          <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with X-Pac,
-          ECOPAK, DCF and nylon.
+          styles add a cross-ply. See the <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. ALUULA
+          Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene
+          monomaterial <em>(maker claim)</em>. The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are
+          built and how they compare with X-Pac, ECOPAK, DCF and nylon.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -806,7 +802,6 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          The ultralight and structured packs occupy different ranges on the chart.
           <ClassRange label="Ultralight builds" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"

@@ -116,18 +116,14 @@ describe("the fabric section", () => {
         "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% " +
           "polyethylene monomaterial (maker claim).",
       );
-      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3), as do Avient's,
-      // Solstice's (72 voice-sol r4) and DSM's (73 voice-sol r6) steel claims, each attributed in its own sentence.
-      expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual([
-        "(maker claim)",
-        "(maker claim)",
-        "(maker claim)",
-        "(maker claim)",
-      ]);
+      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3). The fibre makers'
+      // steel claims stay on the UHMWPE note, which the lede links instead of repeating them (73 voice-sol r7).
+      expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual(["(maker claim)"]);
       expect(text(lede)).not.toMatch(/builds? appears? here/);
-      // The steel claim links to its dated fibre discussion (73@voice-sol r1); the notes link closes the paragraph.
+      expect(text(lede)).not.toMatch(/steel/);
+      // The fibre link goes to the dated fibre discussion (73@voice-sol r1); the notes link closes the paragraph.
       expect([...(lede?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
-        ["/fabrics/uhmwpe#fibre", "15 times stronger than steel by weight"],
+        ["/fabrics/uhmwpe#fibre", "UHMWPE fibre figures"],
         ["/fabrics", "fabric notes"],
       ]);
       expect(
@@ -148,33 +144,21 @@ describe("the fabric section", () => {
   it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
     withListing((root) => {
       const lede = text(root.querySelector("#fabric .lede"));
-      // Each maker's steel claim is dated and attributed directly, and the upper limit stays with DSM, whose brochure
-      // gives it (voice-sol r1, r2, r4). Avient's release carries its publication date; the undated Solstice page and
-      // DSM brochure the date they were read (gate r1 P3).
+      // The steel claims are dated and attributed on the UHMWPE note; the lede points there (73 voice-sol r7).
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
-          "styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times " +
-          "stronger than steel by weight (maker claim). On 23 Oct 2026, Solstice’s Spectra page put its fibre at 15 " +
-          "times the strength of steel by weight (maker claim). On 23 Oct 2026, DSM’s Dyneema brochure put its fibre at " +
-          "up to 15 times the strength of steel by weight (maker claim).",
+          "styles add a cross-ply. See the UHMWPE fibre figures. ALUULA Graflyte is the newer family.",
       );
       expect(lede).not.toMatch(/made the same claim|qualified the figure/);
-      // The drawings share one scale, which shows external size, not volume (voice-sol r4).
-      expect(text(root.querySelector("#packs .lede"))).toBe(
-        "The front and side drawings share one scale across all cards, so you can compare height, width and depth by " +
-          "eye. A switch shows the back and three-quarter views.",
-      );
       // The drawings share one height scale; width and depth come from the dimension labels (gate r3 P2).
       expect(text(root.querySelector("#packs .lede"))).toBe(
         "The front and side drawings share one height scale across all cards; read the dimension labels for width " +
           "and depth. A switch shows the back and three-quarter views.",
       );
-      expect(lede).not.toMatch(/On 23 Oct 2026, Avient/);
-      // The claim links to the UHMWPE note's dated fibre discussion and carries its tag (73@voice-sol r1).
-      const steel = root.querySelector("#fabric .lede a[href$='/uhmwpe#fibre']");
-      expect(text(steel)).toBe("15 times stronger than steel by weight");
-      expect(text(steel?.nextElementSibling)).toBe("(maker claim)");
-      expect(steel?.nextElementSibling?.tagName).toBe("EM");
+      expect(lede).not.toMatch(/Avient|Solstice|DSM/);
+      // The link goes to the UHMWPE note's dated fibre discussion (73@voice-sol r1).
+      const fibre = root.querySelector("#fabric .lede a[href$='/uhmwpe#fibre']");
+      expect(text(fibre)).toBe("UHMWPE fibre figures");
       const card = (name: string) =>
         text(
           [...root.querySelectorAll(".fab-card")]

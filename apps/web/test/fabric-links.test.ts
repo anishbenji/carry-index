@@ -126,12 +126,17 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
       missing(graflyte, [
         "On the same day, Durston listed Graflyte V-98 at 98 g/m²",
         "and Arc'teryx listed Graflyte VA at 130 g/m²",
-        // The recap after the missing-numbers list keeps only its conclusion (fix/71 voice-sol r4).
-        "ALUULA's May 2024 figures give no test method or unit, so they cannot show how Graflyte compares with ULTRA " +
-          "at the same weight",
+        // The deck's missing units and methods are stated once, in the testing section (73 voice-sol r7).
+        "ALUULA's May 2024 investor deck charts abrasion and tear figures for V-120, V-98, V-78 and V-52 against " +
+          "unnamed competitors, without units or test methods [^25].",
+        "- **Test data:** [Tear, abrasion and waterproofing](#numbers)",
       ]),
-      "dated partner weights or the missing-numbers conclusion",
+      "dated partner weights or the deck's missing units and methods",
     ).toBe(0);
+    expect(
+      count(graflyte, /ALUULA's May 2024[^.]*(?:no test method|without (?:units or )?(?:a )?test methods?)/g),
+      "the deck's test-method gap",
+    ).toBe(1);
     expect(
       /no figures from a standard test showed it|published results from standard tests did not establish/.test(
         graflyte,
@@ -401,11 +406,16 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
       missing(compare, [
         'On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". Neither specified the ' +
           "Taber wheel, load or end point [^5][^11].",
-        "On 23 Oct 2026, DP listed VX21 and Challenge listed EPX200 at 500 cycles each [^4][^8].",
         "On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13].",
+        // The ULTRA trade-offs point at the tear and abrasion sections instead of repeating their figures (73
+        // voice-sol r7).
+        "See [warp tear](#tear) and [abrasion](#abrasion) for the published figures and test settings.",
       ]),
       "a dated Compare listing",
     ).toBe(0);
+    expect(/500 cycles each|None of the 3 sheets/.test(compare), "abrasion figures repeated in the trade-offs").toBe(
+      false,
+    );
     expect(
       /both print abrasion as|DP and Challenge list VX21|Challenge lists higher weights/.test(compare),
       "an undated Compare listing",

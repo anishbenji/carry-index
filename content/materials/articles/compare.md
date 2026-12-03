@@ -146,7 +146,7 @@ VX21 and EPX200 are waterproof fabrics that hold their shape. On 23 Oct 2026, Ex
 
 ### ULTRA
 
-At about 210 g/m², ULTRA 400X has a published result of 8,800 Taber cycles [^11]. On 23 Oct 2026, DP listed VX21 and Challenge listed EPX200 at 500 cycles each [^4][^8]. None of the 3 sheets gave the test settings. At 155 and 161 g/m² respectively, ULTRA 200X and X-Pac UX20 sT take 459 and 533 N to tear in the warp [^2][^11]. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
+See [warp tear](#tear) and [abrasion](#abrasion) for the published figures and test settings. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
 
 ### DCF
 

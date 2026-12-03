@@ -38,7 +38,7 @@ TX is the X fabric with a fourth layer added inside:
 3. **Film** 0.75 mil film. [^3]
 4. **Backer** 70d recycled-polyester ripstop, added for durability and stitch-holding. [^3]
 
-Challenge's description of each TX style is the same: the technical properties of the X version, "plus a ripstop backing for improved durability and stitch-holding". Challenge lists the same tear and abrasion figures for each TX style and its X counterpart [^3]. The TX backer adds weight. Challenge says the backer holds stitches better, and it puts fabric instead of bare film inside the bag.
+On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart [^3]. Challenge described TX as the X fabric "plus a ripstop backing for improved durability and stitch-holding" *(maker claim)* [^3]. The backer adds weight and leaves a fabric surface inside the bag.
 
 Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten, which had found X-Pac's similar DX40 weak after bar-tacking, doubted that a 50d backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed its ULTRA 400TX with a white taffeta backer, a weight of 244 g/m² and tear figures of 148+ / 162+ lb. Those figures differ from Challenge's [^12].
 
@@ -59,7 +59,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 | Ultra800TX | 800X + 70d ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
 | ULTRA 100 PSA | older build: 100d face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 
-Challenge's figures as printed on 23 Oct 2026. ULTRA 200TX's two weight figures don't agree with each other.
+Challenge's figures as printed on 23 Oct 2026. Challenge listed ULTRA 200TX at 255 g/m² and 5.9 oz/yd², which converts to about 200 g/m².
 
 Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. ULTRA 200X has published tear figures of 459 / 592 N and 4,400 Taber cycles. X-Pac VX21 has figures of 108.5 / 76.5 N and 500 cycles [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026. See [tear and abrasion results by test method](/fabrics/compare).
 
@@ -86,7 +86,7 @@ As of 23 Oct 2026, DSM's Dyneema brochure described the fibre as "up to 15 times
 
 ### "About 20% lighter, with four times the abrasion resistance"
 
-Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA Equipment repeated Challenge's ULTRA 400X claim in nearly the same words *(maker claim)* [^12].
+Challenge's line for ULTRA 400X, compared with "other 400d U-PE fabrics" [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA repeated Challenge's ULTRA 400X claim in nearly the same words *(maker claim)* [^12].
 
 ### "Double the tear strength of 500d CORDURA"
 
