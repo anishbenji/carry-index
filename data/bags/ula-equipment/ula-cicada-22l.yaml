@@ -97,7 +97,7 @@ model:
   - source: pk-shiu-video-ula-bespoke-series-28l-cicada
     covers: 'Bespoke Series 2026 Cicada, ''26 or 28 L'', 19 in tall, Dyneema 5.9 oz, S-strap chosen, external and internal bottle pockets, grey interior; unboxed on camera, loaded with office carry, first wear. Short run. Not a card build; design points only. 17:44, 5 Nov 2026. Discloses: Bought it himself (''that''s one of the reason I got it''; ''Now the bag is mine''). Description: bags personally owned, may be sold after testing; links his own bag-list site. No sponsorship or affiliate statement.'
     used_for: []
-  sourcing: Based on owner reviews on ULA's site, Pack Hacker's review of the ULTRA Cicada, The Brooks Review's review of the X-Pac build, plus ULA's own pages.
+  sourcing: Based on owner reviews on ULA's site, Pack Hacker's review of the ULTRA Cicada, The Brooks Review's review of the X-Pac version, plus ULA's own pages.
 variants:
 - id: ultra-cicada
   name: ULTRA Cicada
@@ -602,7 +602,7 @@ claims:
   observed_on:
   - ultra-cicada
   from_build:
-    label: Also from a review of the X-Pac X50 build
+    label: Also from a review of the X-Pac X50 version
     generation: Same design; the X50 has been in use since December 2025
     size: Same, 22L
     fabric: ULTRA 400TX (Pack Hacker), X-Pac X50 (The Brooks Review)

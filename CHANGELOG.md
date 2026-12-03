@@ -7,7 +7,7 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.04.2] - 2026-12-04
+## [2026.12.04.3] - 2026-12-04
 
 A new automated page-speed check (Lighthouse) now runs in the repository's checks and on carryjournal.com after each
 release, and Dependabot opens weekly grouped dependency update requests for the build's actions and packages; neither
@@ -18,16 +18,32 @@ changes anything on the site.
 - Pages no longer make the browser fetch the site's typeface before showing anything, so the first paint is no longer
   held for it. A page shows the typeface when it has already arrived by then (as it usually has from the second page
   of a visit, once it is cached) and otherwise keeps the device's own for that page; text never shifts either way.
-- The backpack listing and the bag pages are smaller and quicker to show: the listing draws its weight-against-volume
-  chart and its references only as you scroll near them, and both kinds of page leave out style rules only the fabric
-  notes use. After a switch between metric and imperial, the chart's lines turn to their new rates as you reach the
-  chart rather than out of sight.
+- The backpack listing, the bag pages and the fabric notes are quicker to show: the listing draws its
+  weight-against-volume chart and its references only as you scroll near them, the fabric notes draw their source
+  lists the same way, and the listing and bag pages leave out style rules only the fabric notes use. After a switch
+  between metric and imperial, the chart's lines turn to their new rates as you reach the chart rather than out of
+  sight.
 
 ### Fixed
 
 - Each card on the backpack listing now clips anything that would reach past its edge before the card is drawn, so
   accessibility checkers no longer read a card's last links as overlapping the next card's switches. The page looks
   the same.
+
+## [2026.12.04.2] - 2026-12-04
+
+Deployed 02:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47202797951/attempts/1)).
+
+### Changed
+
+- The site no longer calls a pack's variants "builds". The listing, the cards, the bag pages, the about page and the
+  page descriptions say "versions" instead: a bag page lists "3 versions" in its summary line and a Versions table, a
+  card ranks a pack "Heaviest of the 18 versions listed" and compares it with the rest of its versions, and the
+  comparison table is headed "Every version". Where the text means the bags themselves, it says "packs" or
+  "backpacks" ("Ultralight packs", "The one packable backpack"), the filters' legend for screen readers reads "Kind of
+  pack", and the listing's filter message counts backpacks ("No backpacks match the selected filters").
+- The fabric notes call how a fabric is made its "construction": the Construction line at the top of the ULTRA, DCF,
+  ECOPAK, Graflyte and X-Pac notes, the Construction column in the ULTRA style table, and ECOPAK's two constructions.
 
 ## [2026.12.04.1] - 2026-12-04
 
@@ -571,7 +587,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.04.2]: https://github.com/anishbenji/carry-index/compare/c7c90f1...main
+[2026.12.04.3]: https://github.com/anishbenji/carry-index/compare/1c9a2e0...main
+[2026.12.04.2]: https://github.com/anishbenji/carry-index/compare/c7c90f1...1c9a2e0
 [2026.12.04.1]: https://github.com/anishbenji/carry-index/compare/0477fca...c7c90f1
 [2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...0477fca
 [2026.12.03.7]: https://github.com/anishbenji/carry-index/compare/8631030...a264f6b

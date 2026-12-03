@@ -229,7 +229,9 @@ sup a {
   .glance dt {
     padding-top: 0.2em;
   }
-  /* A long value ("UHMWPE/polyester") may break anywhere rather than widen the page at 200% text (N12). */
+  /* A long label ("Construction") or value ("UHMWPE/polyester") may break anywhere rather than widen the page at 200%
+     text (N12): without it a label's one word sets its column's least width, past the 40% cap. */
+  .glance dt,
   .glance dd {
     min-width: 0;
     overflow-wrap: anywhere;

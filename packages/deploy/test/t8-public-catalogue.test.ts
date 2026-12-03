@@ -50,8 +50,8 @@ const build = {
   dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
   gramsPerLitre: 27.1,
   rank: {
-    weight: { position: 1, of: 1, line: "The only build listed" },
-    gramsPerLitre: { position: 1, of: 1, line: "The only build listed" },
+    weight: { position: 1, of: 1, line: "The only version listed" },
+    gramsPerLitre: { position: 1, of: 1, line: "The only version listed" },
   },
   otherBuilds: [
     {

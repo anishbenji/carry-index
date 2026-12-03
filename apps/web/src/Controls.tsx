@@ -86,7 +86,7 @@ export function ListingControls(props: {
       </Show>
       <Show when={(props.classes ?? []).length > 1}>
         <fieldset class="control-group class-chips">
-          <legend class="sr-only">Build class</legend>
+          <legend class="sr-only">Kind of pack</legend>
           <For each={props.classes ?? []}>
             {(c) => (
               <button type="button" data-filter-class={c.value} aria-pressed="false">

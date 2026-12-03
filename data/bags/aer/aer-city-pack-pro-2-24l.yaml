@@ -120,7 +120,7 @@ model:
   - source: rei-aer-city-pack-pro-2-24-l
     covers: 'REI listing for City Pack Pro 2 24L, 1,680-denier CORDURA version; one customer review (Frank78, 5 stars, 1 month ago); item listed as not available/pre-order. Discloses: Retailer customer review; nothing on samples.'
     used_for: []
-  sourcing: Based on Stranded Variable's review of this build, reviews of other City Pack Pro 2 builds from Pack Hacker and T3, four video reviews of other builds, plus Aer's own pages.
+  sourcing: Based on Stranded Variable's review of this version, reviews of other City Pack Pro 2 versions from Pack Hacker and T3, four video reviews of other versions, plus Aer's own pages.
 variants:
 - id: city-pack-pro-2-ultra-24l
   name: City Pack Pro 2 Ultra 24L
@@ -311,7 +311,7 @@ claims:
   replaces: cpp2-pro-1
   wording_note: 'One Stranded Variable review of this build. ''Zero issues across a dozen packs'' has no source; ranking against Able Carry left out. 17 Nov 2026: support widened with John Scott, GearByWomen (research/reviews-2026-11-17/merged/cpp2.json point 0); was ''one review''. John Scott (1680D Cordura ballistic nylon, loads of 30 to 35 lb, two months) and GearByWomen (Cordura ballistic nylon) both call it very comfortable. Build label ''Also from video reviews of the Cordura ballistic nylon build'' added because the new sources cover other builds. Reworded the same day from ''Comfort rated very good after about three months of daily carry.'' to ''Comfortable to carry.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what all its sources back.'
   from_build:
-    label: Also from video reviews of the Cordura ballistic nylon build
+    label: Also from video reviews of the Cordura ballistic nylon version
     decided: '2026-11-17'
 - id: cpp2-pro-2
   kind: pro
@@ -452,7 +452,7 @@ claims:
   - t3-i-tested-5-of-the-best-high-end-edc-backpack
   observed_on: []
   from_build:
-    label: From reviews of the X-Pac and EcoPak builds
+    label: From reviews of the X-Pac and EcoPak versions
     generation: Same generation (City Pack Pro 2)
     size: Same, 24L
     fabric: X-Pac and EcoPak
@@ -485,7 +485,7 @@ claims:
   - pack-hacker-city-pack-pro-2
   observed_on: []
   from_build:
-    label: From reviews of the 1680D nylon build; one doesn't name its fabric
+    label: From reviews of the 1680D nylon version; one doesn't name its fabric
     generation: Same generation (City Pack Pro 2)
     size: Same, 24L
     fabric: 1680D ballistic nylon (Pack Hacker); not stated (The Z Standard)
@@ -518,7 +518,7 @@ claims:
   - the-z-standard-video-aer-city-pack-pro-2
   observed_on: []
   from_build:
-    label: From reviews of the 1680D nylon build; one doesn't name its fabric
+    label: From reviews of the 1680D nylon version; one doesn't name its fabric
     generation: Same generation (City Pack Pro 2)
     size: Same, 24L
     fabric: 1680D ballistic nylon (Pack Hacker); not stated (The Z Standard)

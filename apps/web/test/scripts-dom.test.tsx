@@ -289,7 +289,7 @@ describe("listing DOM island", () => {
       (el) => el.dataset.build,
     );
     expect(orderDesc).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
-    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
 
     // Filter by maker = Alpha.
     maker.value = "Alpha";
@@ -299,7 +299,7 @@ describe("listing DOM island", () => {
       .map((el) => el.dataset.build);
     expect(visibleCards).toEqual(["alpha-heavy", "alpha-light"]);
     expect(reset.hidden).toBe(false);
-    expect(status.textContent).toBe("Showing 2 of 3 builds, heaviest first.");
+    expect(status.textContent).toBe("Showing 2 of 3 backpacks, heaviest first.");
 
     // Matching comparison table rows are filtered in sync.
     const visibleRows = [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")]
@@ -310,7 +310,7 @@ describe("listing DOM island", () => {
     // Reset filters.
     reset.click();
     expect(reset.hidden).toBe(true);
-    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
 
     // Sort table by Weight ascending, then descending.
     const weightBtn = doc.querySelector<HTMLButtonElement>('th[data-sort-key="weight"] button');
@@ -321,7 +321,7 @@ describe("listing DOM island", () => {
       [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
     ).toEqual(["alpha-light", "beta-mid", "alpha-heavy"]);
     expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, ascending.");
-    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
 
     weightBtn?.click();
     expect(doc.querySelector('th[data-sort-key="weight"]')?.getAttribute("aria-sort")).toBe("descending");
@@ -329,7 +329,7 @@ describe("listing DOM island", () => {
       [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
     ).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
     expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, descending.");
-    expect(status.textContent).toBe("Showing 3 of 3 builds, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
   });
 });
 

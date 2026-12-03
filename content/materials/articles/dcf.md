@@ -6,7 +6,7 @@ Dyneema Composite Fabric isn't woven. Straight Dyneema fibres are laid in a grid
 
 - **Maker:** Dyneema, owned by Avient [^1]
 - **Made in:** Mesa, Arizona [^2]
-- **Build:** Film + 0°/90° Dyneema fibre + film [^3]
+- **Construction:** Film + 0°/90° Dyneema fibre + film [^3]
 - **Weights:** 19–53 g/m² plain; 107–200 g/m² with a woven face [^4][^5][^6]
 
 ## How it's built {#build}

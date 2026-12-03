@@ -410,7 +410,7 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
 
   // Sort cards heaviest first and verify DOM order matches visual order.
   await page.locator("[data-sort-select]").selectOption("weight-desc");
-  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 builds, heaviest first.");
+  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 backpacks, heaviest first.");
   const cardOrder = await page
     .locator('[data-list="builds"] [data-build]')
     .evaluateAll((els) => els.map((el) => el.getAttribute("data-build")));
@@ -418,13 +418,13 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
 
   // Filter by maker and fabric.
   await page.locator("[data-filter-maker]").selectOption("Alpha Packs");
-  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 2 of 4 builds, heaviest first.");
+  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 2 of 4 backpacks, heaviest first.");
   await expect(page.locator('[data-list="builds"] [data-build]:visible')).toHaveCount(2);
   await expect(page.locator("table[data-sortable] tbody tr:visible")).toHaveCount(2);
   await expect(page.locator("[data-filter-reset]")).toBeVisible();
 
   await page.locator("[data-filter-fabric]").selectOption("EcoPak");
-  await expect(page.locator("[data-listing-status]")).toHaveText("No builds match the selected filters.");
+  await expect(page.locator("[data-listing-status]")).toHaveText("No backpacks match the selected filters.");
   await expect(page.locator('[data-list="builds"] [data-build]:visible')).toHaveCount(0);
 
   await page.locator("[data-filter-reset]").click();

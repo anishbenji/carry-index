@@ -132,7 +132,7 @@ model:
     used_for:
     - tp4-con-2
     - tp4-pro-5
-  sourcing: Based on reviews of this build from visionswell and The Modern Xplorer, video reviews from Everyday Carry and Tech, George DEFINED and Desy Cheng, reviews of other Travel Pack 4 builds from Better Trail, Stranded Variable, Pack Hacker and Nomads Nation, plus Aer's own pages.
+  sourcing: Based on reviews of this version from visionswell and The Modern Xplorer, video reviews from Everyday Carry and Tech, George DEFINED and Desy Cheng, reviews of other Travel Pack 4 versions from Better Trail, Stranded Variable, Pack Hacker and Nomads Nation, plus Aer's own pages.
 variants:
 - id: travel-pack-4-ultra-28l
   name: Travel Pack 4 Ultra 28L
@@ -312,7 +312,7 @@ claims:
   observed_on:
   - travel-pack-4-ultra-28l
   from_build:
-    label: Mostly from reviews of the 35L 1680D Cordura and 28L X-Pac VX-42 builds
+    label: Mostly from reviews of the 35L 1680D Cordura and 28L X-Pac VX-42 versions
     generation: Same generation (Travel Pack 4)
     size: 28L for the X-Pac VX-42 review; 35L for the two Cordura reviews
     fabric: X-Pac VX-42 and 1680D Cordura
@@ -346,7 +346,7 @@ claims:
   - stranded-variable-review-aer-travel-pack-4-35l
   observed_on: []
   from_build:
-    label: From reviews of the 35L 1680D Cordura build
+    label: From reviews of the 35L 1680D Cordura version
     generation: Same generation (Travel Pack 4)
     size: 35L, larger than this bag
     fabric: 1680D Cordura
@@ -388,7 +388,7 @@ claims:
   replaces: tp4-con-1
   wording_note: 'visionswell''s subjective, unmeasured impression. The Modern Xplorer only relays ''other reviewers'', so not independent; ''true capacity'' overstated. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/tp4.json point 5); was ''one review''. Nomads Nation (28L in 1680D Cordura) lists ''28L feels tighter than expected'' as a con. Build label ''Also from a review of the 28L 1680D Cordura build'' added because the new sources cover other builds. Reworded the same day from ''Feels closer to 26 L than the listed 28 L in use.'' to ''Feels smaller than the listed 28 L once loaded.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what both sources back; the 26 L figure was visionswell''s alone.'
   from_build:
-    label: Also from a review of the 28L 1680D Cordura build
+    label: Also from a review of the 28L 1680D Cordura version
     decided: '2026-11-17'
 - id: tp4-con-2
   kind: con
@@ -433,7 +433,7 @@ claims:
   observed_on:
   - travel-pack-4-ultra-28l
   from_build:
-    label: Also from reviews of the 1680D Cordura (28L and 35L) and X-Pac builds
+    label: Also from reviews of the 1680D Cordura (28L and 35L) and X-Pac versions
     generation: Same generation (Travel Pack 4)
     size: 28L and 35L
     fabric: Ultra (Everyday Carry and Tech), 1680D Cordura (Nomads Nation, Stranded Variable), X-Pac VX-42 (Pack Hacker)
@@ -473,7 +473,7 @@ claims:
   observed_on:
   - travel-pack-4-ultra-28l
   from_build:
-    label: Also from reviews of the 35L 1680D Cordura build and another 28L build
+    label: Also from reviews of the 35L 1680D Cordura version and another 28L version
     generation: Same generation (Travel Pack 4)
     size: 28L and 35L
     fabric: Ultra (The Modern Xplorer), 1680D Cordura (Better Trail), not stated (Desy Cheng)
@@ -563,7 +563,7 @@ claims:
   observed_on:
   - travel-pack-4-ultra-28l
   from_build:
-    label: Also from a review of the 35L 1680D Cordura build
+    label: Also from a review of the 35L 1680D Cordura version
     generation: Same generation (Travel Pack 4)
     size: 28L and 35L
     fabric: Ultra (two sources), 1680D Cordura (Stranded Variable)
@@ -598,7 +598,7 @@ claims:
   observed_on:
   - travel-pack-4-ultra-28l
   from_build:
-    label: Also from a review of the 28L X-Pac VX-42 build
+    label: Also from a review of the 28L X-Pac VX-42 version
     generation: Same generation (Travel Pack 4)
     size: Same, 28L
     fabric: Ultra (The Modern Xplorer), X-Pac VX-42 (Pack Hacker)

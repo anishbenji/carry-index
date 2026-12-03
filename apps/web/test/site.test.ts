@@ -59,7 +59,7 @@ describe("sitePages", () => {
     const page = sitePages(collab)[1];
     expect(page?.title).toBe("Example Maker × Partner Co Example Pack 30L · Carry Journal");
     expect(page?.description).toBe(
-      "Weight, volume and fabric of every build of the Example Maker × Partner Co Example Pack 30L.",
+      "Weight, volume and fabric of every version of the Example Maker × Partner Co Example Pack 30L.",
     );
   });
 

@@ -2,11 +2,11 @@
 
 Challenge's woven UHMWPE laminates: X, TX and the rest of the family
 
-ULTRA is Challenge Outdoor's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the build: X styles have 3 layers and TX styles add a ripstop backer. On 23 Oct 2026, Challenge described TX styles as offering "improved durability" *(maker claim)* and listed the same tear and abrasion figures for each TX style and its X equivalent [^3].
+ULTRA is Challenge Outdoor's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the construction: X styles have 3 layers and TX styles add a ripstop backer. On 23 Oct 2026, Challenge described TX styles as offering "improved durability" *(maker claim)* and listed the same tear and abrasion figures for each TX style and its X equivalent [^3].
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** China [^2]
-- **Build:** UHMWPE/polyester face + CrossPly + 0.75 mil film, plus a ripstop backer on TX [^3]
+- **Construction:** UHMWPE/polyester face + CrossPly + 0.75 mil film, plus a ripstop backer on TX [^3]
 - **Weights:** 122 to 415 g/m² by Challenge's figures [^3]
 
 ## How it's built {#build}
@@ -48,7 +48,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 > **How these were tested** On 23 Oct 2026, Challenge published no ULTRA data sheet, only undated product pages at challenge-outdoor.com. On 23 Oct 2026, the unhyphenated domain was listed for sale [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
 
-| Style (as Challenge writes it) {quoted} | Build | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
+| Style (as Challenge writes it) {quoted} | Construction | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
 | Ultra100X | 100d face, CrossPly, 0.75 mil film | 122 | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 | Ultra200X | 200d face, CrossPly, 0.75 mil film | 155 | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
@@ -57,7 +57,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 | Ultra400TX | 400X + 70d ripstop backer | 315 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
 | Ultra800X | 800d face, CrossPly, 0.75 mil film | 335 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
 | Ultra800TX | 800X + 70d ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
-| ULTRA 100 PSA | older build: 100d face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
+| ULTRA 100 PSA | older construction: 100d face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 
 On 23 Oct 2026, Challenge listed ULTRA 200TX at 255 g/m² and 5.9 oz/yd² [^3]. The latter converts to about 200 g/m² *(my calculation)*.
 

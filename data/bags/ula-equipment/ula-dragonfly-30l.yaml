@@ -133,7 +133,7 @@ model:
   - source: iron-heart-forum-903570
     covers: 'Thread page loads at topic 875 page 1885; the quoted post (903505, 2025-07-21) is about a 36L Ultra Dragonfly Pass-Through, Ultra fabric: a different size. Discloses: Owner forum post; no disclosures.'
     used_for: []
-  sourcing: Based on Treeline Review's review of the 30L Ultra Dragonfly, video reviews from The Mountainborn, Pack & Roam and Danny Packs, owner reviews on ULA's site and r/onebag, Nomads Nation's review of the Pass Thru, reviews of earlier builds from Pack Hacker and Carryology, plus ULA's own pages.
+  sourcing: Based on Treeline Review's review of the 30L Ultra Dragonfly, video reviews from The Mountainborn, Pack & Roam and Danny Packs, owner reviews on ULA's site and r/onebag, Nomads Nation's review of the Pass Thru, reviews of earlier versions from Pack Hacker and Carryology, plus ULA's own pages.
 variants:
 - id: 30l-patchless-ultra-dragonfly
   name: 30L Patchless Ultra Dragonfly
@@ -509,7 +509,7 @@ claims:
   observed_on:
   - 30l-ultra-dragonfly
   from_build:
-    label: Also from a review of the 2022 X-Pac build
+    label: Also from a review of the 2022 X-Pac version
     generation: Earlier build, reviewed in 2022
     size: Same, 30L
     fabric: X-Pac X50
@@ -663,7 +663,7 @@ claims:
   - carryology-ula-ultra-dragonfly-review
   observed_on: []
   from_build:
-    label: From a review of the earlier ULTRA 800 build
+    label: From a review of the earlier ULTRA 800 version
     generation: Earlier build, reviewed in January 2023
     size: Same, 30L
     fabric: ULTRA 800, the fabric before 800TX
@@ -692,7 +692,7 @@ claims:
   - 30l-ultra-dragonfly
   - 30l-dragonfly-pass-thru
   from_build:
-    label: Also from a review of the earlier ULTRA 800 build
+    label: Also from a review of the earlier ULTRA 800 version
     generation: Earlier fabric run of the same 30L design (2023)
     size: Same, 30L
     fabric: ULTRA 400TX (The Mountainborn, Nomads Nation), ULTRA 800 (Carryology)

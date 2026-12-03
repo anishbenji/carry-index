@@ -289,9 +289,9 @@ function Chart(props: { models: readonly PublicModel[] }) {
     >
       <title id="chartT">Weight against volume</title>
       <desc id="chartD">
-        One mark per point, volume across and weight up, its shape and colour by build class as the legend below shows
-        (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Builds of
-        one model share a mark where their volume and weight match; the comparison table below lists every build.
+        One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below shows
+        (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Versions
+        of one model share a mark where their volume and weight match; the comparison table below lists every version.
       </desc>
       <For each={g.yTicks}>
         {(t) => (
@@ -648,11 +648,13 @@ const packables = (models: readonly PublicModel[]) =>
 /** How many packable builds are listed. */
 const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
 
-/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador × Carryology’s EDX,"). */
+/** The chart lede's subject for the packable class: the one build by name ("The one packable backpack, Matador × Carryology’s EDX,"). */
 function packableLabel(models: readonly PublicModel[]): string {
   const all = packables(models);
   const [only] = all;
-  return all.length === 1 && only ? `The one packable build, ${makerLine(only)}’s ${only.name},` : "Packable builds";
+  return all.length === 1 && only
+    ? `The one packable backpack, ${makerLine(only)}’s ${only.name},`
+    : "Packable backpacks";
 }
 
 /**
@@ -811,7 +813,7 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          <ClassRange label="Ultralight builds" range={ranges.ultralight} />
+          <ClassRange label="Ultralight packs" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"
             range={ranges.structured}
@@ -861,7 +863,7 @@ export function ListingPage(props: {
       </section>
 
       <section id="table" aria-labelledby="tableH">
-        <p class="kicker">Every build</p>
+        <p class="kicker">Every version</p>
         <h2 class="display" id="tableH">
           Full comparison table
         </h2>
@@ -991,7 +993,7 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
         <p class="maker kicker">{makerLine(props.model)}</p>
         <h1 class="display">{props.model.name}</h1>
         <p class="lede">
-          {n === 1 ? "1 build" : `${n} builds`} ·{" "}
+          {n === 1 ? "1 version" : `${n} versions`} ·{" "}
           <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} /> ·{" "}
           <Spread range={s.capacity} unit="l" />
         </p>
@@ -1012,7 +1014,7 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
       <Show when={n > 1}>
         <div class="builds-sec">
           <h2 class="display" id="builds">
-            Builds
+            Versions
           </h2>
           {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
           <section class="table-wrap" tabindex="0" aria-labelledby="builds-cap">
@@ -1022,7 +1024,7 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Build</th>
+                  <th scope="col">Version</th>
                   <th scope="col">Weight</th>
                   <th scope="col">Volume</th>
                   <th scope="col">Fabric</th>

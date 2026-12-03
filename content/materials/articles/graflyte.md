@@ -5,7 +5,7 @@ ALUULA's all-polyethylene fabric
 Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyethylene film without glue, so the whole sheet is polyethylene. Published Graflyte weights range from 52 to 130 g/m² [^2][^15]. On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights [^7]. On the same day, Durston listed Graflyte V-98 at 98 g/m² [^8] and Arc'teryx listed Graflyte VA at 130 g/m² [^2]. See [Graflyte tear and abrasion figures](#numbers). The [Db Weigh Lighter Hugger Backpack 30L](/bags/db-weigh-lighter-hugger-30l) is made from it [^17].
 
 - **Maker:** ALUULA; fabric origin Canada per Arc'teryx [^1][^2]
-- **Build:** Woven UHMWPE fused to a PE film, no adhesive [^3][^4]
+- **Construction:** Woven UHMWPE fused to a PE film, no adhesive [^3][^4]
 - **Fabric weight:** 52 to 130 g/m² [^2][^15]
 - **Test data:** [Tear, abrasion and waterproofing](#numbers)
 

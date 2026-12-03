@@ -227,7 +227,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
 
     const cardBySlug = new Map(cards.map((c) => [c.build, c]));
     // v29's cards are one per model (`data-model`, with `data-build` its lightest build): count them as packs.
-    const noun = cards.some((c) => c.el.dataset.model !== undefined) ? "packs" : "builds";
+    const noun = cards.some((c) => c.el.dataset.model !== undefined) ? "packs" : "backpacks";
 
     // Whether anything was chosen before the island mounted (a select changed, a chip pressed): only then does the
     // first pass say the result. Otherwise it would announce the page as it already is, unprompted.
