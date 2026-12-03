@@ -33,8 +33,25 @@ export function defaultUnits(timeZone: string | undefined): UnitsChoice {
   return timeZone !== undefined && US_TIME_ZONE.test(timeZone) ? "imperial" : "metric";
 }
 
-/** The browser's time zone, or undefined when it cannot be read. */
+/** The part of the global `Temporal` read here; the `es2023` lib does not declare it. */
+interface TemporalNow {
+  Now: { timeZoneId(): string };
+}
+
+/**
+ * The browser's time zone, or undefined when it cannot be read. `Temporal.Now.timeZoneId()` where the browser has it:
+ * it reads the host's zone without building a date formatter. The first `Intl.DateTimeFormat()` in a page loads the
+ * locale's formatting data first, 5 to 9 ms in Chromium on an M-series Mac (3 Dec 2026), which on a page whose boot
+ * snippet has not paid it already (a fabric note) made the controls' task a long one at Lighthouse's 4x CPU (#52).
+ * Both name the same zone.
+ */
 export function browserTimeZone(): string | undefined {
+  try {
+    const temporal = (globalThis as { Temporal?: TemporalNow }).Temporal;
+    if (temporal !== undefined) return temporal.Now.timeZoneId();
+  } catch {
+    // A partial or broken Temporal: Intl still knows the zone.
+  }
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
   } catch {

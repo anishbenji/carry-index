@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import {
+  browserTimeZone,
   defaultUnits,
   parseTheme,
   parseUnits,
@@ -98,6 +99,38 @@ describe("the default units (units rule 7)", () => {
     expect(readUnits(memoryStorage({ [UNITS_KEY]: "ounces" }), "America/Chicago")).toBe("imperial");
     expect(readUnits(throwingStorage(), "America/Chicago")).toBe("imperial");
     expect(readUnits(null, "Europe/London")).toBe("metric");
+  });
+});
+
+describe("the browser's time zone", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("reads Temporal's zone where the browser has it, building no date formatter", () => {
+    vi.stubGlobal("Temporal", { Now: { timeZoneId: () => "America/Chicago" } });
+    const formatter = vi.spyOn(Intl, "DateTimeFormat");
+    expect(browserTimeZone()).toBe("America/Chicago");
+    expect(formatter).not.toHaveBeenCalled();
+  });
+
+  it("falls back to Intl without Temporal, or with one that throws, and gives undefined when neither works", () => {
+    const intlZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    vi.stubGlobal("Temporal", undefined);
+    expect(browserTimeZone()).toBe(intlZone);
+    vi.stubGlobal("Temporal", {
+      Now: {
+        timeZoneId: () => {
+          throw new Error("no zone");
+        },
+      },
+    });
+    expect(browserTimeZone()).toBe(intlZone);
+    vi.spyOn(Intl, "DateTimeFormat").mockImplementation(() => {
+      throw new Error("no Intl");
+    });
+    expect(browserTimeZone()).toBeUndefined();
   });
 });
 
