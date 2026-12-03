@@ -7,7 +7,22 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.04.2] - 2026-12-04
+
+### Changed
+
+- The site no longer calls a pack's variants "builds". The listing, the cards, the bag pages, the about page and the
+  page descriptions say "versions" instead: a bag page lists "3 versions" in its summary line and a Versions table, a
+  card ranks a pack "Heaviest of the 18 versions listed" and compares it with the rest of its versions, and the
+  comparison table is headed "Every version". Where the text means the bags themselves, it says "packs" or
+  "backpacks" ("Ultralight packs", "The one packable backpack"), the filters' legend for screen readers reads "Kind of
+  pack", and the listing's filter message counts backpacks ("No backpacks match the selected filters").
+- The fabric notes call how a fabric is made its "construction": the Construction line at the top of the ULTRA, DCF,
+  ECOPAK, Graflyte and X-Pac notes, the Construction column in the ULTRA style table, and ECOPAK's two constructions.
+
 ## [2026.12.04.1] - 2026-12-04
+
+Deployed 01:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47191728315/attempts/1)).
 
 ### Added
 
@@ -547,7 +562,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.04.1]: https://github.com/anishbenji/carry-index/compare/0477fca...main
+[2026.12.04.2]: https://github.com/anishbenji/carry-index/compare/c7c90f1...main
+[2026.12.04.1]: https://github.com/anishbenji/carry-index/compare/0477fca...c7c90f1
 [2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...0477fca
 [2026.12.03.7]: https://github.com/anishbenji/carry-index/compare/8631030...a264f6b
 [2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...8631030
