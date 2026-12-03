@@ -68,6 +68,6 @@ For the polyester inside premium laminates, the reputation doesn't apply. PET fi
 
 ## Living with it {#living}
 
-Woven polyester behaves much like woven nylon in use. It takes the same PU coating, which ages the same way (see [coatings](/fabrics#coatings)), and it cleans and patches the same. It differs in holding less water, resisting UV better and building up static [^4][^8].
+Woven polyester takes the same PU coating as nylon, and the coating [ages the same way](/fabrics#coatings). You can clean both fabrics the same way and patch them with the same tapes. Polyester differs in holding less water, resisting UV better and building up static [^4][^8].
 
 For home makers, CORDURA HP is sold by Rockywoods and Sailrite [^13][^14]. Recycled-polyester laminates are on the [ECOPAK](/fabrics/ecopak#myog) and [X-Pac](/fabrics/x-pac#myog) pages.

@@ -9,7 +9,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 | Fabric | g/m² | Note |
 | --- | ---: | --- |
 | **Woven and coated** | | |
-| 500D CORDURA, coated | 220 / 271 | Shop listings range 220–271 g/m² |
+| 500D CORDURA, coated | 220–271 | Retailer listings |
 | 1000D CORDURA, coated | 329 / 381 | On 23 Oct 2026, Ennis listed 329 g/m² with a PU coat. Rockywoods listed 381 g/m² and did not specify the coating. |
 | Venom 3.9 oz UHMWPE | 132 / 130 | Ripstop by the Roll page 132; 2020 data sheet 130 g/m² |
 | **X-Pac** | | |
@@ -41,7 +41,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 
 Sources: X-Pac [^1][^2][^3][^4][^5][^6][^7]; ECOPAK [^8][^9][^10]; ULTRA [^11][^12][^13][^14][^15]; Dyneema [^16][^17][^18][^19]; Graflyte [^20][^21]; coated weaves [^22][^23][^24][^25][^26][^27].
 
-DCF Composite Fabric 1.3 weighs 43 g/m² [^16]. On 23 Oct 2026, Dimension-Polyant listed X-Pac UX10 at 85 g/m² on its product page [^1]. Its March 2026 press release gave 82 g/m² [^7]. Durston listed Graflyte V-98 at 98 g/m² on 23 Oct 2026 [^20]. ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². ULTRA TX styles weigh 80–107 g/m² more than their X equivalents by Challenge's g/m² figures *(my calculation)* [^11]. Challenge's 5.9 oz/yd² figure puts ULTRA 200TX at about 200 g/m², about 45 g/m² heavier than ULTRA 200X *(my calculation)* [^11]. At 220–271 g/m², coated 500D CORDURA overlaps the heavier laminates in weight. X-Pac X42 weighs 260 g/m².
+DCF Composite Fabric 1.3 weighs 43 g/m² [^16]. On 23 Oct 2026, Dimension-Polyant listed X-Pac UX10 at 85 g/m² on its product page [^1]. DP's press release, published on 30 Mar 2026, gave 82 g/m² [^7]. Durston listed Graflyte V-98 at 98 g/m² on 23 Oct 2026 [^20]. ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². ULTRA TX styles weigh 80–107 g/m² more than their X equivalents by Challenge's g/m² figures *(my calculation)* [^11]. Challenge's 5.9 oz/yd² figure puts ULTRA 200TX at about 200 g/m², about 45 g/m² heavier than ULTRA 200X *(my calculation)* [^11]. At 220–271 g/m², coated 500D CORDURA overlaps the heavier laminates in weight. X-Pac X42 weighs 260 g/m².
 
 ## Tear {#tear}
 
@@ -70,7 +70,7 @@ Fill and warp tear give broadly similar rankings. On 23 Oct 2026, Challenge list
 
 ### Warp tear at similar weights
 
-At 155 g/m², Challenge lists ULTRA 200X at 459 N warp and 592 N fill under ASTM D2261 [^11]. At 161 g/m², DP lists UX20 sT at 533 N warp and 480 N fill [^2]. On 23 Oct 2026, Extremtextil named ASTM D2261 for UX20 sT [^30]. On 23 Oct 2026, DP gave no tear method for its figures [^2]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
+At 155 g/m², Challenge lists ULTRA 200X at 459 N warp and 592 N fill under ASTM D2261 [^11]. At 161 g/m², DP lists UX20 sT at 533 N warp and 480 N fill [^2]. On 23 Oct 2026, Extremtextil named ASTM D2261 for UX20 sT [^30]. On 23 Oct 2026, DP gave no tear method for its figures [^2]. EPLX1680, ECOPAK's heaviest recycled-polyester ballistic weave, weighs 417 g/m² and has a published warp tear figure of about 500 N [^9].
 
 Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3][^4][^5][^6]. DP's sheets gave no tear test method on 23 Oct 2026 [^5]. Dyneema composites use a single-value slit test [^17]. Venom uses the Elmendorf test [^27]. ALPAKA listed Ultradyne at 65 / 80 lb without a test method on 23 Oct 2026 [^31]. ALUULA's May 2024 investor deck gives Graflyte tear figures without a unit or test method [^57].
 
@@ -110,7 +110,7 @@ Ripstop by the Roll's Oct 2020 Venom data sheet gives 10,000+ Martindale rubs [^
 | Coated CORDURA 500D | 1,000 mm (≈0.1 bar) | not stated | [^41] |
 | Graflyte (Durston Wapta 30) | not tested | — | [^20] |
 
-X-Pac, ECOPAK and ULTRA have published ratings around 13.8 bar, well above rain pressure. The published estimate for kneeling or sitting on soaked ground is 1.7–3.4 bar. DCF's 2 bar rating falls in that range [^42]. Coated CORDURA's 1,000 mm (about 0.1 bar) is far below what sitting in a puddle applies [^42]. It's even under the 2 psi (about 1,400 mm) that Kwon and Nam give as the bottom of the rain-resistant range [^42]. Laminate pack reviews report leaks at zips and other closures. Fabric pressure ratings describe the fabric, not the finished pack ([waterproofing tests](/fabrics#tests)).
+X-Pac, ECOPAK and ULTRA are rated at around 13.8 bar, above rain pressure *(maker claim)* [^5][^39]. The published estimate for kneeling or sitting on soaked ground is 1.7–3.4 bar. DCF's 2 bar rating falls in that range [^42]. Coated CORDURA's 1,000 mm (about 0.1 bar) is far below what sitting in a puddle applies [^42]. It's even under the 2 psi (about 1,400 mm) that Kwon and Nam give as the bottom of the rain-resistant range [^42]. Laminate pack reviews report leaks at zips and other closures. Fabric pressure ratings describe the fabric, not the finished pack ([waterproofing tests](/fabrics#tests)).
 
 ## Fabric test figures by family {#master}
 

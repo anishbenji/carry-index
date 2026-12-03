@@ -35,11 +35,9 @@ describe("the committed card lines (voice-sol r3)", () => {
     expect(tp4.filter((t) => /\bdrop protection\b/i.test(t)).length, "the bare drop-protection phrase").toBe(0);
   });
 
-  it("say plainly whom the CT21 Lite suits", () => {
+  it("describe the CT21 Lite's layout plainly (voice-sol r15)", () => {
     const ct21 = lines("ctactical-ct21-lite");
-    expect(ct21.includes("A good fit if you want one main compartment and a simple layout."), "the layout line").toBe(
-      true,
-    );
+    expect(ct21.includes("A simple layout with 1 main compartment."), "the layout line").toBe(true);
     expect(ct21.filter((t) => /\blow[- ]fuss carry\b/i.test(t)).length, "the low-fuss phrase").toBe(0);
   });
 

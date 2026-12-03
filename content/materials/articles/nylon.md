@@ -55,7 +55,7 @@ Fabric weights are in g/m². One oz/yd² equals about 33.9 g/m². On 23 Oct 2026
 
 ### A brand, not a fabric
 
-CORDURA supplies yarn to certified mills, which weave the fabrics. Fabrics that meet its standards can carry the hangtag. CORDURA says more than 500 brands use it, and that a product without the tag may still contain CORDURA fabric [^30][^31]. So "1000D CORDURA" narrows the field without naming one fabric [^9]. The ranges include Classic (AJT), Ballistic, Lite, and the recycled re/cor™ line, which has a polyester version [^16][^18][^19][^32]. Some CORDURA is polyester; see the [polyester page](/fabrics/polyester#types).
+CORDURA supplies yarn to certified mills, which weave the fabrics. Fabrics that meet its standards can carry the hangtag. On 23 Oct 2026, CORDURA said more than 500 brands used its fabrics and that a product could contain CORDURA fabric without carrying the hangtag *(maker claim)* [^30][^31]. So "1000D CORDURA" narrows the field without naming one fabric [^9]. The ranges include Classic (AJT), Ballistic, Lite, and the recycled re/cor™ line, which has a polyester version [^16][^18][^19][^32]. Some CORDURA is polyester; see the [polyester page](/fabrics/polyester#types).
 
 ### 1929 or 1967?
 

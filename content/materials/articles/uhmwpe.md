@@ -110,7 +110,7 @@ A laminate that ALPAKA describes as UHMWPE fibres and a reinforcing nylon mesh w
 1. **Woven face** 100-denier UHMWPE yarn, fully woven. [^29]
 2. **TPU coating** TPU on both sides, which makes it weldable. [^29][^30]
 
-The 3.9 oz Venom is woven from 100% 100D UHMWPE and coated with TPU on both sides. On 23 Oct 2026, the product page gave 132 g/m² and over 3,000 mm hydrostatic head, and the fabric was sold out at $37 a half yard [^29]. The page linked its October 2020 data sheet [^30]:
+The 3.9 oz Venom is woven entirely from 100D UHMWPE yarn and has a TPU coating on both sides. On 23 Oct 2026, the product page gave 132 g/m² and over 3,000 mm hydrostatic head, and the fabric was sold out at $37 a half yard [^29]. Ripstop by the Roll's Oct 2020 Venom data sheet gives these test results [^30]:
 
 | Property | Method | Value |
 | --- | --- | ---: |

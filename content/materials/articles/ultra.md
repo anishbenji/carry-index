@@ -86,7 +86,7 @@ On 23 Oct 2026, Challenge said UHMWPE had 15 times the tensile strength of steel
 
 ### ULTRA 400X abrasion claim
 
-On 23 Oct 2026, Challenge said ULTRA 400X was about 20% lighter and had 4 times the abrasion resistance of "other 400d U-PE fabrics" *(maker claim)* [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA repeated Challenge's ULTRA 400X claim in nearly the same words *(maker claim)* [^12].
+On 23 Oct 2026, Challenge said ULTRA 400X was about 20% lighter and had 4 times the abrasion resistance of "other 400d U-PE fabrics" *(maker claim)* [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA Equipment's fabrics page made the same ULTRA 400X claim without naming Challenge *(maker claim)* [^12].
 
 ### "Double the tear strength of 500d CORDURA"
 
@@ -94,7 +94,7 @@ On 23 Oct 2026, Challenge claimed ULTRA 100X had 2 times the tear strength and n
 
 ### "Three times DCF's tear, seven times its abrasion"
 
-In 2022 Backpacker reported these figures from Walcoff's own tests, without a method [^23]. Carryology relayed similar claims later that year [^24]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^25]. See the [DCF test figures](/fabrics/dcf#numbers).
+Backpacker and Carryology reported in 2022 that Walcoff's own tests put ULTRA at 3 times DCF's tear strength and 7 times its abrasion resistance. Backpacker gave no test method *(maker claim)* [^23][^24]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^25]. See the [DCF test figures](/fabrics/dcf#numbers).
 
 ## The rest of the family {#family}
 

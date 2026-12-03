@@ -766,8 +766,9 @@ export function ListingPage(props: {
         <p class="lede">
           The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
           PET film. X and TX styles add a cross-ply. See the{" "}
-          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. ALUULA Graflyte is the newer family. On 13
-          Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial <em>(maker claim)</em>. See{" "}
+          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>.{" "}
+          {/* Db Journey's dated claim is in the Graflyte card below, once (73 voice-sol r15). */}
+          <a href={fabricPath("graflyte")}>ALUULA Graflyte is the newer family</a>. See{" "}
           <a href={FABRICS_PATH}>fabric construction</a> and{" "}
           <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
         </p>

@@ -113,18 +113,21 @@ describe("the fabric section", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
       expect(text(lede)).toContain(
-        "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% " +
-          "polyethylene monomaterial (maker claim).",
+        "See the UHMWPE fibre figures. ALUULA Graflyte is the newer family. See fabric construction and compare ",
       );
-      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3). The fibre makers'
-      // steel claims stay on the UHMWPE note, which the lede links instead of repeating them (73 voice-sol r7).
-      expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual(["(maker claim)"]);
+      // Db Journey's dated claim is in the Graflyte card, once; the lede links the Graflyte note instead of repeating
+      // it (73 voice-sol r15). The fibre makers' steel claims stay on the UHMWPE note, which the lede links instead of
+      // repeating them (73 voice-sol r7).
+      expect(text(lede)).not.toMatch(/Db Journey/);
+      expect(text(root.querySelector("#fabric"))?.match(/Db Journey/g)).toHaveLength(1);
+      expect(lede?.querySelectorAll("em")).toHaveLength(0);
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       expect(text(lede)).not.toMatch(/steel/);
       // The fibre link goes to the dated fibre discussion (73@voice-sol r1); the construction and comparison links
       // close the paragraph with destinations that say what each page holds (73@voice-sol r9).
       expect([...(lede?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
         ["/fabrics/uhmwpe#fibre", "UHMWPE fibre figures"],
+        ["/fabrics/graflyte", "ALUULA Graflyte is the newer family"],
         ["/fabrics", "fabric construction"],
         ["/fabrics/compare", "compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon"],
       ]);

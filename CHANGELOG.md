@@ -7,7 +7,37 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.03.9] - 2026-12-03
+
+### Added
+
+- The Graflyte note has a Names section that matches the family names packs and reviews use (Graflyte, Durlyte,
+  Aeris, and partner codes such as V-98) to the numbered fabrics on ALUULA's outdoor materials page, with the weights
+  each source gives.
+- The glossary explains regain, packcloth, taffeta, heather, ciré and RUV, and has entries for Durlyte and Aeris
+  beside Graflyte that link to the new Names section. Its source list has six more entries for them.
+
+### Changed
+
+- The fabric hub, Compare and every fabric note (ULTRA, UHMWPE, Graflyte, X-Pac, DCF, ECOPAK, Nylon and Polyester)
+  read more plainly. Stock phrases, intensifiers, teaser openers and colon reveals are gone. Each maker's claim is
+  dated and carries one of the six claim tags the hub explains, and quotation marks are kept for words a source
+  actually wrote. Counts are numerals and deniers are spelled out on first use. ULTRA style names read "ULTRA 200X"
+  in the text; Challenge's own spelling ("Ultra200X") stays in its spec table, labelled as Challenge's.
+- On the backpack listing, the fabric section links the UHMWPE note's fibre figures instead of repeating the fibre
+  makers' steel claims, and links the Graflyte note. Db Journey's dated description of Graflyte appears once, in the
+  Graflyte card. The ULTRA 400X, ULTRA 200TX / 400TX and Graflyte cards tag their maker claims, and the CT21 Lite's
+  layout line reads "A simple layout with 1 main compartment."
+- Apostrophes and quotation marks in the fabric notes and in the cards' For, Against, Notes and Maker says lines are
+  typographic (’ and “ ”). A card's converted weight or size gives its source first, then the conversion note.
+- The ULTRA note is shorter, and its page is back under the 14 KB compressed size budget.
+- A new writing standard sets the voice and house style for every page. The checks that run before each release now
+  stop a page that narrates its research, uses one of the known stock phrases or an em dash in its text, or carries a
+  claim tag the hub does not define. `bun run copy-check` runs them locally; `bun run copy-voice` still works.
+
 ## [2026.12.03.8] - 2026-12-03
+
+Deployed 23:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47170272407/attempts/1)).
 
 ### Changed
 
@@ -517,7 +547,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...main
+[2026.12.03.9]: https://github.com/anishbenji/carry-index/compare/0477fca...main
+[2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...0477fca
 [2026.12.03.7]: https://github.com/anishbenji/carry-index/compare/8631030...a264f6b
 [2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...8631030
 [2026.12.03.5]: https://github.com/anishbenji/carry-index/compare/c44aab1...3dd7602

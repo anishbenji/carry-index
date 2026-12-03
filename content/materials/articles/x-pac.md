@@ -104,7 +104,7 @@ DP lists tear figures of 110.4 / 80.5 N for RX15 with its 150D polyester face an
 
 **DP's published tear figures for UX10 are about 2.5 times VX21's in the warp and 2.9 times in the fill, at less than half the weight** *(my calculation)*. DP gave no tear test method for standard VX21 on 23 Oct 2026. UX10's abrasion figure is the same 500 cycles [^5][^11].
 
-**On 23 Oct 2026, DP's RX30 product page and RX line page gave different tear figures** [^13][^36]. DP's March 2026 hyperTEC press release gave different weights from the product pages [^37][^40].
+**On 23 Oct 2026, DP's RX30 product page and RX line page gave different tear figures** [^13][^36]. DP's hyperTEC press release, published on 30 Mar 2026, gave different weights from the product pages [^37][^40].
 
 ## X-Pac with UHMWPE {#ultra-pe}
 

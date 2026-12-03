@@ -438,7 +438,7 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
     expect(
       xpac.includes(
         "**On 23 Oct 2026, DP's RX30 product page and RX line page gave different tear figures** [^13][^36]. DP's " +
-          "March 2026 hyperTEC press release gave different weights from the product pages [^37][^40].",
+          "hyperTEC press release, published on 30 Mar 2026, gave different weights from the product pages [^37][^40].",
       ),
       "the dated X-Pac page disagreement",
     ).toBe(true);
