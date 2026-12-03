@@ -7,7 +7,7 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.03.9] - 2026-12-03
+## [2026.12.04.1] - 2026-12-04
 
 ### Added
 
@@ -547,7 +547,7 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.9]: https://github.com/anishbenji/carry-index/compare/0477fca...main
+[2026.12.04.1]: https://github.com/anishbenji/carry-index/compare/0477fca...main
 [2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...0477fca
 [2026.12.03.7]: https://github.com/anishbenji/carry-index/compare/8631030...a264f6b
 [2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...8631030
