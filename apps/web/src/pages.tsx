@@ -194,6 +194,8 @@ function Specs(props: { model: PublicModel }) {
         <dt>Weight</dt>
         <dd>
           <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} />
+          {/* Units rule 2: a one-build page has no Builds table to mark a converted weight, so its spec grid does. */}
+          <Show when={rest.length === 0 ? only : undefined}>{(build) => <ConvertedWeight build={build()} />}</Show>
         </dd>
       </div>
       <div>

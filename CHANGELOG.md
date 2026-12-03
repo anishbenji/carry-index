@@ -35,8 +35,8 @@ when that release's production deploy step finished. A release that changes noth
   the Dragonfly's front pocket line gives "nearly unusable when full" to the one owner who said it.
 - Bag pages name each build's fabric style (ULTRA 400X, ULTRA 200TX, ALUULA Graflyte) instead of "UHMWPE". A bag
   with one build no longer repeats its weight and volume in a Builds table; its spec sheet gives the build's full
-  name instead (such as Db's "Weigh Darker" colour or Matador's Carryology edition). Bags with several builds keep
-  the table, with a Volume column.
+  name instead (such as Db's "Weigh Darker" colour or Matador's Carryology edition), and marks its weight converted
+  where the table did. Bags with several builds keep the table, with a Volume column.
 - The sources page and every fabric note thank u/strandedvariable for the r/ManyBaggers series on Nylon, X-Pac and
   ULTRA. The sources page drops a line that repeated the one above it and names the main fabric notes page instead
   of calling it "the hub". The 404 page points to the UHMWPE backpacks page by name.

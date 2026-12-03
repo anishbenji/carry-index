@@ -150,9 +150,12 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       } finally {
         done();
       }
+      // A one-build bag page has no Builds table (F-6), so its spec grid's Weight carries the mark.
       const bag = bagPage(1);
       try {
-        const cell = weightCell(bag.root.querySelector(".table-wrap tbody tr"));
+        expect(bag.root.querySelector(".table-wrap")).toBeNull();
+        const weight = [...bag.root.querySelectorAll(".specs dt")].find((dt) => dt.textContent === "Weight");
+        const cell = weight?.nextElementSibling;
         expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
         expect(cell?.querySelector(".cv.u-i")).toBeNull();
       } finally {
