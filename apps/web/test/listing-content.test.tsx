@@ -153,8 +153,8 @@ describe("the fabric section", () => {
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
           "styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times " +
-          "stronger than steel by weight (maker claim). On 23 Oct 2026, Solstice's Spectra page put its fibre at 15 " +
-          "times the strength of steel by weight (maker claim). DSM's brochure gave an upper limit of 15 times on the " +
+          "stronger than steel by weight (maker claim). On 23 Oct 2026, Solstice’s Spectra page put its fibre at 15 " +
+          "times the strength of steel by weight (maker claim). DSM’s brochure gave an upper limit of 15 times on the " +
           "same date.",
       );
       expect(lede).not.toMatch(/made the same claim|qualified the figure/);

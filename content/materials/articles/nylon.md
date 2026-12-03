@@ -22,9 +22,9 @@ Nylon came out of a DuPont research team led by Wallace Carothers in the 1930s. 
 | Dyeing | Light colours can streak | Takes dye more easily | [^8][^9] |
 | Cost | — | Lower | [^8] |
 
-Melting and saturation figures are from resin data sheets; normal-air figures from a textile reference table. The water figures settle a common claim: nylon only reaches "up to 10%" when soaked through, and nylon 6 at that.
+Resin data sheets give melting points and water uptake at saturation [^6][^7]. The textile reference table gives water uptake in normal air [^3]. The water figures settle a common claim: nylon only reaches "up to 10%" when soaked through, and nylon 6 at that.
 
-A 2019 Carryology piece written with EVERGOODS' co-founder puts nylon 6,6 at 20% more abrasion resistance and 15% more tear and tensile strength than conventional nylon. No test method is given *(maker claim)* [^9]. Fulgar, which spins 6,6 yarn, simply calls 6,6 superior in abrasion [^8].
+Writing with EVERGOODS' co-founder on 23 Apr 2019, Carryology put nylon 6,6 at 20% more abrasion resistance and 15% more tear and tensile strength than conventional nylon. The article gives no test method *(maker claim)* [^9]. Fulgar, which spins 6,6 yarn, simply calls 6,6 superior in abrasion [^8].
 
 Both are melt-spun and then drawn out to align the molecules, which is where the strength comes from [^10]. A rope maker's table puts nylon fibre at about 7.5–10.5 grams per denier [^11], and Ascend's airbag yarns are 9–9.5 [^12]. For scale, Dyneema SK75 is 39.8 g/den, about four times as strong for its weight [^13].
 

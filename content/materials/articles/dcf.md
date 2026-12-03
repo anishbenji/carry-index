@@ -72,7 +72,7 @@ From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has 
 
 Dyneema's Fabric Finder pages, undated (©2025 Avient). Hybrid 3.8 and 5.1 show the same tear and puncture figures despite different faces and weights, which may be a copy error on Dyneema's side. 20,000 mm of water is about 2 bar, roughly a seventh of the 13.8 bar that X-Pac and ULTRA claim [^23][^24]. Both are far beyond rain; the [how-to-read page](/fabrics#tests) explains why kneeling on a wet pack is another matter.
 
-Don't line these tear numbers up against ULTRA's or X-Pac's. The slit method gives one number for the whole fabric; tongue tear gives warp and fill separately. In Dyneema's slit test, Woven Composite 3.9 took about 6 times the force to tear as Hybrid 3.2 [^8][^22].
+Don't line these tear numbers up against ULTRA's or X-Pac's. The slit method gives one number for the whole fabric; tongue tear gives warp and fill separately. In Dyneema's slit test, Woven Composite 3.9 needed about 6 times as much force to tear as Hybrid 3.2 *(my calculation)* [^8][^22].
 
 ## Woven Composite {#woven}
 

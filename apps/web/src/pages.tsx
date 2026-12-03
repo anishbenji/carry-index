@@ -760,8 +760,8 @@ export function ListingPage(props: {
           Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
           styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as{" "}
           <a href={`${fabricPath("uhmwpe")}#fibre`}>15 times stronger than steel by weight</a> <em>(maker claim)</em>.
-          On 23 Oct 2026, Solstice's Spectra page put its fibre at 15 times the strength of steel by weight{" "}
-          <em>(maker claim)</em>. DSM's brochure gave an upper limit of 15 times on the same date. ALUULA Graflyte is
+          On 23 Oct 2026, Solstice’s Spectra page put its fibre at 15 times the strength of steel by weight{" "}
+          <em>(maker claim)</em>. DSM’s brochure gave an upper limit of 15 times on the same date. ALUULA Graflyte is
           the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial{" "}
           <em>(maker claim)</em>. The <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and
           how they compare with X-Pac, ECOPAK, DCF and nylon.
@@ -883,16 +883,11 @@ export function ListingPage(props: {
           About and references
         </h2>
         <p class="about-p">
-          Carry Journal is a hobby site. See the makers’ pages, independent reviews, owner posts and reviews, and launch
-          coverage below.
+          Carry Journal is a hobby site. The sites below did the testing and the writing, and I’m grateful for it.
         </p>
         <p class="about-p">
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
           converted sizes are rounded to the whole centimetre.
-        </p>
-        <p class="about-p">
-          For more on any of these bags, go to the sites below. They did the testing and the writing, and I'm grateful
-          for it.
         </p>
         <RefList
           id="ref-makers"

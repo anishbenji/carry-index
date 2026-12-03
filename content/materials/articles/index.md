@@ -32,7 +32,7 @@ A weave and a film joined by heat with no glue, all polyethylene [^3][^4].
 
 Read more: [Graflyte](/fabrics/graflyte).
 
-The fibre cuts across all four. Most bags in the catalogue use [UHMWPE](/fabrics/uhmwpe). [Compare the 4 fabric classes](/fabrics/compare) or [look up a term](/glossary).
+[UHMWPE](/fabrics/uhmwpe) appears in all 4 fabric classes. Most bags in the catalogue use it. [Compare the 4 fabric classes](/fabrics/compare) or [look up a term](/glossary).
 
 ## Fibres {#fibre}
 
@@ -103,7 +103,7 @@ The US Army's specification for 500D textured nylon duck asks for at least 48 by
 
 A shop selling 500D CORDURA at 240 g/m² lists its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
 
-u/strandedvariable's [nylon post on r/ManyBaggers](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/) works this example with 12 by 12 yarns per cm, which gives only about 133 g/m² before crimp and can't reach a real 500D weight. Real 500D bag fabric is woven much tighter than that.
+At 12 × 12 yarns per cm, 500D yarn weighs about 133 g/m² before crimp *(my calculation)*. Coated 500D in the table weighs 220–271 g/m².
 
 ## Coatings and finishes {#coatings}
 
@@ -198,7 +198,7 @@ Grab tests (ASTM D5034) clamp the middle of a wider strip; strip tests (D5035) p
 
 These don't convert. The Association for Contract Textiles says there's no correlation between Wyzenbeek and Martindale results [^91], and a fabric-finish maker says the results aren't directly comparable or convertible [^92]. Even within Taber, the wheel and load must match before two results mean anything together [^84].
 
-Bag-fabric marketing is weakest here. On 23 Oct 2026, DP and Challenge printed abrasion as "ASTM 3884" with no wheel, load or end point [^63][^93]. Without matching settings, their cycle counts are reported results, not a direct comparison. ASTM itself says D3884 results don't predict wear life unless they're tied to real-use data [^77].
+On 23 Oct 2026, DP and Challenge printed abrasion as "ASTM 3884" with no wheel, load or end point [^63][^93]. Without matching settings, their cycle counts are reported results, not a direct comparison. ASTM itself says D3884 results don't predict wear life unless they're tied to real-use data [^77].
 
 ### Waterproofing
 

@@ -68,7 +68,7 @@ A weave with diagonal lines, made by stepping the floats [^2].
 
 ### Taffeta {#g-taffeta}
 
-A plain-weave fabric. Four-layer X-Pac uses a light taffeta backer. VX21 uses 50-denier polyester taffeta [^28][^62]. See [backer](#g-backer).
+A plain-weave fabric. X-Pac's 4-layer laminates use a light taffeta backer. VX21 uses 50-denier polyester taffeta [^28][^62]. See [backer](#g-backer).
 
 ### Ripstop {#g-ripstop}
 

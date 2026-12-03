@@ -39,7 +39,7 @@ Challenge calls the EPLX film "RUV™" and says the matte finish resists abrasio
 ## The families {#families}
 
 - **EPX.** Woven ripstop backer. EPX70RS, EPX200, EPX300RS, EPX400 and EPX600 [^3].
-- **EPLX.** Film inside. EPLX200, EPLX200RS, EPLX400, EPLX450RS, EPLX600, an EPLX600 with a CORDURA re/cor™ face, and two ballistic weaves, EPLX840 and EPLX1680 [^4].
+- **EPLX.** Film inside. EPLX200, EPLX200RS, EPLX400, EPLX450RS, EPLX600, an EPLX600 with a CORDURA re/cor™ face, and 2 ballistic weaves, EPLX840 and EPLX1680 [^4].
 - **Hybrid.** Not 100% recycled. EPX70HH and EPX400HH have "heather" faces of recycled polyester and nylon, about half recycled. There's also an EPX240 Denim and an EPLX600 in MultiCam® [^10].
 
 Two names that aren't ECOPAK, though they turn up next to it:
@@ -95,7 +95,7 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 ## Next to X-Pac {#vs-xpac}
 
-EPX200's nearest X-Pac match is VX21: both have a 200d or 210D face, a diagonal scrim, a film and a woven backer, at 216 and 210 g/m². Both score 500 Taber cycles. On paper EPX200 tears at 147 / 154 N against VX21's 108.5 / 76.5 N [^3][^19].
+ECOPAK EPX200 weighs 216 g/m² and has a 200-denier face. Its closest X-Pac match, VX21, weighs 210 g/m² and has a 210D face. Both use a diagonal scrim, film and a woven backer. Both score 500 Taber cycles. On paper EPX200 tears at 147 / 154 N against VX21's 108.5 / 76.5 N [^3][^19].
 
 On 23 Oct 2026, Challenge named ASTM D2261 and DP named no method; neither gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. The clearer differences are recycled content and the matte film. X-Pac VX21 is nylon-faced; ECOPAK's EPX and EPLX lines are recycled polyester, apart from a CORDURA re/cor™ face option whose fibre Challenge did not state on 23 Oct 2026 [^4][^6][^19].
 
@@ -125,4 +125,4 @@ ECOPAK is a glued laminate, so the same risk applies as for X-Pac and ULTRA. The
 
 Extremtextil carries the widest range. Prices per metre including VAT on 23 Oct 2026: EPX70 RS €31.90, EPX200 €33.40, EPX400 €37.40, EPX600 €37.90, EPLX200 €29.90, EPLX400 €33.40, EPLX840 €36.90, EPLX1680 €39.90 [^17]. In the US, Ripstop by the Roll lists EPX200 at $13.50 a half yard with most colours sold out, and Rockywoods lists EPLX400 ($26.99/yd) and EPLX840 ($30.74/yd), both sold out [^20][^21][^22]. Buying direct from Challenge means at least 10 yards per style and colour and 50 yards per order [^3].
 
-In a Ripstop by the Roll review available on 23 Oct 2026, a buyer described EPX200 as stiff, easy to sew on a home machine and able to hold a crease *(owner report)* [^21]. The shop suggests Tera 80 or Mara 70 thread and an 80/12 to 90/14 needle *(retailer)* [^21].
+A Ripstop by the Roll buyer described EPX200 as stiff, easy to sew on a home machine and able to hold a crease *(owner report)* [^21]. The shop suggests Tera 80 or Mara 70 thread and an 80/12 to 90/14 needle *(retailer)* [^21].

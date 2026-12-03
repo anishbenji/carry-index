@@ -35,8 +35,8 @@ Ascend, a nylon maker, says nylon 6,6 fabric lasts about 40,000 rubs against abo
 
 ## Bag polyesters {#types}
 
-- **Budget weaves.** Budget bags lean on PVC coatings, which are heavier and more waterproof [^9]. Carryology's 2026 history piece also describes cheap Oxford weaves in nylon, with an enormous quality range at the same denier [^9].
-- **1680D polyester.** Looks just like nylon, costs less, wears out faster, according to EVERGOODS' co-founder in a 2019 Carryology piece [^8].
+- **Budget weaves.** Budget bags lean on PVC coatings, which are heavier and more waterproof [^9]. On 23 Mar 2026, Carryology described cheap nylon Oxford weaves and a wide range in quality at the same denier [^9].
+- **1680D polyester.** In Carryology on 23 Apr 2019, an EVERGOODS co-founder said it looks like nylon, costs less and wears out faster *(maker claim)* [^8].
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
