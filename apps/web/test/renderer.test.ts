@@ -28,7 +28,7 @@ describe("the rendered pages", () => {
     // The chart's lede is built from adjacent text parts (a space, a label, "sit at ", a full stop, a tail), each
     // once followed by a mark.
     expect(listing).toMatch(
-      /<p class="lede"> Ultralight builds sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.<\/p>/,
+      /<p class="lede"> Ultralight packs sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.<\/p>/,
     );
   }, 30_000);
 });
