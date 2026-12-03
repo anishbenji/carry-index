@@ -962,16 +962,52 @@ ul.refs {
 /* Below the fold the cards and the comparison table (2,575 of the page's 3,060 elements) are laid out and painted only
    as they near the viewport (site audit P-7). Until then each takes the height given here: the median card and the
    table as measured in Chromium at 390, 768, 1024 and 1280 px; `auto` keeps a box's real height once it has been drawn.
-   Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual. Paint
-   containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a card's
-   links and switches sit inside its padding, and the table's scroll box clips its contents already (the about
-   section's links sit on its edge, so it does not). A browser without the property draws everything at once. */
+   A median, not the tallest: when a card is drawn, what lies below moves by the difference, so a typical height moves
+   it least. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
+   Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
+   card's links and switches sit inside its padding, and the table's scroll box clips its contents already. A card
+   also takes `overflow: hidden`, the same clip in a form axe reads: a skipped card taller than its placeholder still
+   has its contents measured as if laid out, so its last links would land on the next card's switches, and
+   Lighthouse's axe fails both as overlapping targets (#52); axe counts what lies wholly outside a box with
+   `overflow: hidden` as off screen. A browser without the property draws everything at once.
+   The chart and the references (from about 1,900 px down on a phone) are skipped the same way, so the first paint
+   lays out neither the chart's SVG nor the references' columns (#52, LCP). Their links and the chart's scroll box
+   sit on the section's edge, so each takes a gutter wider than a focus ring reaches (2 px, offset 2 px), and its top
+   rule is drawn inside the gutter so it stays the width of the other sections' rules. Their heights here are content
+   heights, without the section's padding and rule. */
 #packs .card,
-.table-scroll {
+.table-scroll,
+#map,
+#about {
   content-visibility: auto;
+}
+#map,
+#about {
+  margin-inline: -0.375rem;
+  padding-inline: 0.375rem;
+  overflow: hidden;
+  border-top-color: transparent;
+  background: linear-gradient(var(--line), var(--line)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
+}
+#map {
+  contain-intrinsic-block-size: auto 775px;
+}
+#about {
+  contain-intrinsic-block-size: auto 4070px;
+}
+@media print {
+  #map,
+  #about {
+    content-visibility: visible;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    border-top-color: var(--line);
+  }
 }
 #packs .card {
   contain-intrinsic-block-size: auto 2030px;
+  overflow: hidden;
 }
 .table-scroll {
   contain-intrinsic-block-size: auto 1840px;
@@ -980,10 +1016,16 @@ ul.refs {
   #packs .card {
     contain-intrinsic-block-size: auto 1620px;
   }
+  #about {
+    contain-intrinsic-block-size: auto 3000px;
+  }
 }
 @media (min-width: 900px) {
   #packs .card {
     contain-intrinsic-block-size: auto 1340px;
+  }
+  #about {
+    contain-intrinsic-block-size: auto 2130px;
   }
 }
 @media (min-width: 1100px) {
@@ -992,6 +1034,12 @@ ul.refs {
   }
   .table-scroll {
     contain-intrinsic-block-size: auto 1780px;
+  }
+  #map {
+    contain-intrinsic-block-size: auto 855px;
+  }
+  #about {
+    contain-intrinsic-block-size: auto 2020px;
   }
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A checked pill takes the

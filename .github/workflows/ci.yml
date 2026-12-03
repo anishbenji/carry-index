@@ -59,6 +59,9 @@ jobs:
         run: bun x playwright install --with-deps chromium
       - name: End-to-end tests
         run: bun run test:e2e
+      - name: Lighthouse on the sealed build served locally (mobile, representative of 3 runs)
+        timeout-minutes: 10
+        run: bun run lighthouse
 
   # Its own job and check, deliberately not one of the three required checks (independent review r2, C2-3): an advisory
   # published today for a pinned package shows red here without blocking every merge until it is fixed.

@@ -4,7 +4,7 @@ import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { buildSwitchCss, listingStylesheet, MAX_BUILDS } from "../src/build-switch.ts";
+import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
 import { ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -266,6 +266,17 @@ describe("the build switch handles as many builds as the schema allows (P3)", ()
       /\.card \[data-bp\]:not\(\[data-bp="1"\]\),\s*\.card:has\(\.bsw input:not\(\[value="1"\]\):checked\) \[data-bp="1"\] \{\s*display: none;\s*\}/,
     );
     expect(listingStylesheet(".a{}")).toBe(`.a{}\n${css}`);
+    // The build writes them only as far as the listing's largest model goes (#52), and with one build, none at all.
+    expect(maxBuilds([{ builds: [1] }, { builds: [1, 2, 3] }, { builds: [1, 2] }])).toBe(3);
+    expect(maxBuilds([])).toBe(1);
+    const three = buildSwitchCss(3);
+    expect(three).toContain('.card:has(.bsw input[value="3"]:checked) .dh[data-bp="3"]');
+    expect(three).not.toContain('[value="4"]');
+    expect(three.match(/:has\(/g)).toHaveLength(2 + 2 * 4);
+    expect(listingStylesheet(".a{}", "", "", 3)).toBe(`.a{}\n${three}`);
+    const one = buildSwitchCss(1);
+    expect(one).not.toMatch(/input\[value="\d+"\]/);
+    expect(one).not.toMatch(/(^|\n)\s*\{/);
     // The hand-written sheet no longer carries its own copy of the switch rules.
     expect(readFileSync(resolve(APP, "src/listing.css"), "utf8")).not.toMatch(/input\[value="2"\]/);
   });

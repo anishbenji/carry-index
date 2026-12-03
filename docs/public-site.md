@@ -596,7 +596,10 @@ holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) ha
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
 which the notes' tables need, when it first moved; an attribute or id named only inside `:not(…)` is not required, so
 the build switch rules, which need `data-bp`, and the cards' `#packs .card` rules do not match bag pages, which have
-neither). The CSS budget applies to each
+neither). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
+section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
+heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
+misplaced in the notes block fails the listing's build. The CSS budget applies to each
 sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
 sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes.css` and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
@@ -607,7 +610,11 @@ On the listing, the cards and the comparison table's scroll box (2,575 of the pa
 P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <median height>` as measured at 390,
 768, 1024 and 1280 px (`auto` keeps a box's real height once drawn). The about section does not: its links sit on its
 edge, and the paint containment that comes with the property would clip their focus rings. It is an extra (ADR-0027):
-a browser without it draws everything at once.
+a browser without it draws everything at once. A card also takes `overflow: hidden`, the clip paint containment
+already applies, in a form axe reads: a skipped card taller than its median keeps that height while its contents are
+measured as if laid out, so its last links landed on the next card's switches and Lighthouse's axe failed both as
+overlapping targets (#52). Raising the height to the tallest card's instead would move the content below each card
+further when it is drawn (a phone's jump to the comparison table lands about 950 px off).
 
 The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
@@ -629,11 +636,11 @@ snippet loads the controls module with `import()`, which Trusted Types does not 
 `src/styles.css` names `src/fonts/archivo-latin.woff2` (Archivo, Latin subset, weight 300 to 900 and width 72 to
 125, 62,312 bytes; `src/fonts/README.md` has its source and how it was cut, `OFL.txt` its licence). Vite emits it as
 `assets/archivo-latin-<hash8>.woff2`, so the `/assets/*` immutable cache rule covers it; `build/static-site.ts` keeps
-that one file in the bundle (a second font file fails the build) and `build/site.ts` puts
-`<link rel="preload" as="font" type="font/woff2" href="/assets/…" crossorigin>` on every page and adds
-`font-src 'self'` to the policy. Bag pages give the preload `fetchpriority="low"`, so the sketch that is their
-largest element goes first on a slow connection (ADR-0050 has the numbers). The face is `font-display: optional`: it is used when it has arrived by first paint
-and never swapped in afterwards, so it cannot shift layout; a first view on a slow connection keeps the system font.
+that one file in the bundle (a second font file fails the build) and `build/site.ts` adds `font-src 'self'` to the
+policy. No page preloads the font ([ADR-0050 amendment](adr/amendments/0050-no-font-preload.md): the preload held
+first paint). The face is `font-display: optional`: it is used when it has arrived by first paint and never swapped in
+afterwards, so it cannot shift layout; the first page of a visit shows the system font and, once the file is cached,
+later pages show Archivo.
 The deploy gate's allow-list has a row for it (a hashed `.woff2` under `assets/`, pinned to the reviewed file's SHA-256, `REVIEWED_FONT_SHA256`
 in `packages/deploy/src/allow-list.ts`, because the scans cannot read a WOFF2's compressed body; a new font
 changes that line),
@@ -667,6 +674,15 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `carryjournal.com` serves it, once with Brotli and once with gzip, after waiting for the live body to be the built
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no size row. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
+- `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
+  Lighthouse CI, mobile profile, three runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra`,
+  every budget judged on each page's representative run (Lighthouse CI's pick): Accessibility, Best Practices and SEO
+  100, Performance 95 or more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
+  2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
+  sealed build on 127.0.0.1:8828 (run `bun run build` first); with `--base-url https://<host> --built <folder>` it
+  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build, and `deploy-public.yml` on
+  `carryjournal.com` once each production deploy step has succeeded (docs/deploy.md, "Lighthouse", which also lists the three readings
+  the owner accepted on 3 Dec 2026).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
   rule groups, process voice (F-1), AI idiom (F-6) and the claim-tag allow-list (the hub's six tags), as
   `docs/writing.md` ("How `copy-check` reads a page") sets out. The rules are in `packages/deploy/src/copy-voice.ts` and
@@ -687,12 +703,13 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
   In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
-  in order, with no console error or CSP violation; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
+  in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the two boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
   practices) on each template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the
-  browser has not laid out the listing's cards below the fold yet, so their targets would measure as false failures);
+  browser has not laid out the listing's cards below the fold yet), and again on the listing as loaded, as Lighthouse
+  runs it, at the project's screen, 320 and 768 px (#52);
   the keyboard reaches every link and revealed control in order with a visible focus ring, the first stop being a
   "Skip to content" link on every page that is hidden until focused and moves focus to an empty target at the start
   of `main` (on a fabric note, after its repeated sheet menu, so the next Tab is past that menu too), which shows a

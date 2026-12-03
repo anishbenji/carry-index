@@ -13,7 +13,9 @@ import {
   needsNoteExtras,
   PAGE_COLOURS,
   sitePages,
+  unmarkNotes,
   withoutNoteExtras,
+  withoutNotes,
 } from "../build/site.ts";
 import { BagPage } from "../src/pages.tsx";
 import type { StaticPage } from "../src/render.tsx";
@@ -267,6 +269,106 @@ describe("the note extras (rules only some fabric notes use)", () => {
   });
 });
 
+describe("the notes' rules (the shared sheet's, which bag pages and the listing never use)", () => {
+  const NOTES = "@supports (--notes:1){.sheet-nav{display:flex}.notes h2{margin:0}}";
+  const EXTRAS = "@supports (--note-extras:1){.glance{display:grid}}";
+
+  it("strips the marked block alone, and leaves the note extras block and a sheet without one unchanged", () => {
+    expect(withoutNotes(`a{color:red}${NOTES}${EXTRAS}b{margin:0}`)).toBe(`a{color:red}${EXTRAS}b{margin:0}`);
+    expect(withoutNotes(`a{color:red}@supports (--notes: 1) {.toc{gap:0}}`)).toBe("a{color:red}");
+    expect(withoutNoteExtras(`a{}${NOTES}${EXTRAS}`)).toBe(`a{}${NOTES}`);
+    expect(withoutNotes("a{color:red}")).toBe("a{color:red}");
+    expect(() => withoutNotes("a{}@supports (--notes:1){.toc{gap:0}")).toThrow(/notes block/);
+    // The pages that use them get the rules without the marker around them.
+    expect(unmarkNotes(`a{}${NOTES}${EXTRAS}`)).toBe(`a{}.sheet-nav{display:flex}.notes h2{margin:0}${EXTRAS}`);
+    expect(unmarkNotes("a{}@supports (--notes: 1) {@media (min-width:1px){.toc{gap:0}}}")).toBe(
+      "a{}@media (min-width:1px){.toc{gap:0}}",
+    );
+  });
+
+  it("gives the bag pages and the listing their sheets without them, and every other page the notes as built", () => {
+    const css = `.num{text-align:right}${NOTES}${EXTRAS}`;
+    const bagCss = `${css}.specs{margin:0}`;
+    const listingCss = `${bagCss}.card{margin:1px}`;
+    // The 404 page stands in for a fabric note with an at-a-glance box; "about.html" is a plain shared page.
+    const plain = { file: "about.html", title: "t", description: "d", page: { kind: "notFound" } as StaticPage };
+    let notFound = 0;
+    const site = assembleSite({
+      pages: [...sitePages(CATALOGUE), plain],
+      renderBody: (page) =>
+        page.kind === "notFound" && ++notFound === 1 ? '<main><dl class="glance"></dl></main>' : fakeRender(page),
+      css,
+      bagCss,
+      listingCss,
+      headers: HEADERS,
+    });
+    const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1];
+    const rules = ".sheet-nav{display:flex}.notes h2{margin:0}";
+    expect(styleOf("404.html")).toBe(`.num{text-align:right}${rules}${EXTRAS}`);
+    expect(styleOf("about.html")).toBe(`.num{text-align:right}${rules}`);
+    expect(styleOf("bags/test-bag-20l.html")).toBe(".num{text-align:right}.specs{margin:0}");
+    expect(styleOf("uhmwpe-backpacks.html")).toBe(".num{text-align:right}.specs{margin:0}.card{margin:1px}");
+  });
+
+  it("fails a bag page or the listing that would match a rule its sheet lost", () => {
+    const css = `p{margin:0}${NOTES}`;
+    for (const kind of ["bag", "listing"] as const) {
+      const render = (page: StaticPage) =>
+        page.kind === kind ? '<main><nav class="sheet-nav"></nav></main>' : `<main>${page.kind}</main>`;
+      expect(() =>
+        assembleSite({
+          pages: sitePages(CATALOGUE),
+          renderBody: render,
+          css,
+          bagCss: css,
+          listingCss: css,
+          headers: HEADERS,
+        }),
+      ).toThrow(/is on the (bag|listing) stylesheet but matches rules only a larger one has: \.sheet-nav \(notes\)/);
+    }
+  });
+
+  it("fails a bag page or the listing whose id matches an id-only rule misplaced in the notes block", () => {
+    const css = "p{margin:0}@supports (--notes: 1) {#map{height:20rem}}";
+    for (const kind of ["bag", "listing"] as const) {
+      const render = (page: StaticPage) =>
+        page.kind === kind ? '<main><div id="map"></div></main>' : `<main>${page.kind}</main>`;
+      expect(() =>
+        assembleSite({
+          pages: sitePages(CATALOGUE),
+          renderBody: render,
+          css,
+          bagCss: css,
+          listingCss: css,
+          headers: HEADERS,
+        }),
+      ).toThrow(/is on the (bag|listing) stylesheet but matches rules only a larger one has: #map \(notes\)/);
+      // The controls: a page without that id builds, and so does one whose id matches an id-only rule only a larger
+      // sheet has (the fabric hub's `{#map}` heading and the listing's `#map` chart).
+      const without = (page: StaticPage) => `<main>${page.kind}</main>`;
+      expect(() =>
+        assembleSite({
+          pages: sitePages(CATALOGUE),
+          renderBody: without,
+          css,
+          bagCss: css,
+          listingCss: css,
+          headers: HEADERS,
+        }),
+      ).not.toThrow();
+    }
+    expect(() =>
+      assembleSite({
+        pages: sitePages(CATALOGUE),
+        renderBody: (page) => (page.kind === "notFound" ? '<main><h2 id="map"></h2></main>' : "<main></main>"),
+        css: "p{margin:0}",
+        listingCss: "p{margin:0}#map{content-visibility:auto}",
+        headers: HEADERS,
+      }),
+    ).not.toThrow();
+  });
+});
+
 describe("assembleSite", () => {
   it("writes every page, _redirects and a _headers whose CSP holds the one stylesheet hash shared by all pages", () => {
     const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS });
@@ -285,18 +387,15 @@ describe("assembleSite", () => {
     expect(site.files.get("bags/test-bag-20l.html")).toContain("<main>bag</main>");
   });
 
-  it("preloads the font on every page, at low priority on bag pages, and allows same-origin fonts only when the site has one (ADR-0050)", () => {
+  it("preloads the font on no page, and allows same-origin fonts only when the site has one (ADR-0050 amendment)", () => {
     const options = { pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS };
     const fontHref = "/assets/archivo-latin-AbCd_9-z.woff2";
     const site = assembleSite({ ...options, fontHref });
-    const preload = `<link rel="preload" as="font" type="font/woff2" href="${fontHref}" crossorigin>`;
-    // A bag page's sketch is its largest element: the font must not compete with it (ADR-0050, owner 2026-11-29).
-    const lowPreload = `<link rel="preload" as="font" type="font/woff2" href="${fontHref}" crossorigin fetchpriority="low">`;
     for (const [file, html] of site.files) {
       if (!file.endsWith(".html")) continue;
-      const bag = file.startsWith("bags/");
-      expect(html.split(bag ? lowPreload : preload), file).toHaveLength(2);
-      expect(html.split('rel="preload"'), file).toHaveLength(2);
+      // A font preload holds first paint (ADR-0050 amendment): it must not come back.
+      expect(html, file).not.toContain("preload");
+      expect(html, file).not.toContain(fontHref);
     }
     expect(site.policy).toContain("; font-src 'self';");
     expect(site.files.get("_headers")).toContain(`  Content-Security-Policy: ${site.policy}\n`);
@@ -455,6 +554,13 @@ describe("largerOnlySelectors", () => {
         attributes: ["data-bp"],
         ids: [],
       },
+    ]);
+  });
+
+  it("lists a selector that names only an id, but not one that names no class and no id", () => {
+    expect(largerOnlySelectors("", "#map{height:20rem}main p,#a:not(#b) > p{margin:0}:not(#c){color:red}")).toEqual([
+      { selector: "#map", classes: [], attributes: [], ids: ["map"] },
+      { selector: "#a:not(#b) > p", classes: [], attributes: [], ids: ["a"] },
     ]);
   });
 

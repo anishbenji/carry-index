@@ -107,10 +107,9 @@ const isArticle = (page: StaticPage): boolean =>
 /**
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
  * ADR-0015; it loads the controls module after the first paint, ADR-0051, so the head names no script file), and the
- * rendered body. Throws if the stylesheet holds `</style`, if `inlineScript` holds `</script` or reaches 1 KB, or if
- * `fontHref` is not a hashed `/assets/*.woff2` path. `fontHref` preloads the site's font (ADR-0050): the
- * stylesheet names the same file, and `crossorigin` matches the anonymous mode fonts are fetched in, so it is fetched
- * once.
+ * rendered body. Throws if the stylesheet holds `</style`, or if `inlineScript` holds `</script` or reaches 1 KB. The
+ * head preloads nothing: the stylesheet names the site's font, and a preload would hold first paint (ADR-0050
+ * amendment).
  *
  * `file` is the page's file in the site: it gives the page its absolute self-canonical link and `og:url` on
  * `SITE_ORIGIN`, so a copy served from another host points back to the site. The 404 page, served at every unknown
@@ -125,9 +124,6 @@ export function documentHtml(options: {
   body: string;
   css: string;
   inlineScript?: string;
-  fontHref?: string;
-  /** Preload the font at low priority, behind an image-led page's largest element (bag pages' sketch). */
-  fontLowPriority?: boolean;
 }): string {
   if (/<\/style/i.test(options.css)) throw new Error("the stylesheet holds </style and cannot be inlined");
   if (options.inlineScript !== undefined) {
@@ -138,9 +134,6 @@ export function documentHtml(options: {
     if (rawBytes >= INLINE_SCRIPT_BUDGET_BYTES) {
       throw new Error(`the inline script is ${rawBytes} B, over the 1 KB inline snippet budget (ADR-0015)`);
     }
-  }
-  if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
-    throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
   }
   const url =
     options.file === undefined || options.file === NOT_FOUND_FILE
@@ -169,9 +162,6 @@ export function documentHtml(options: {
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     options.inlineScript !== undefined ? `<script>${options.inlineScript}</script>` : "",
-    options.fontHref !== undefined
-      ? `<link rel="preload" as="font" type="font/woff2" href="${options.fontHref}" crossorigin${options.fontLowPriority ? ' fetchpriority="low"' : ""}>`
-      : "",
     `<style>${options.css}</style>`,
   ].join("");
   return `<!DOCTYPE html><html lang="en"><head>${head}</head><body>${options.body}</body></html>`;
@@ -209,7 +199,31 @@ const rulesOf = (css: string): string[] =>
  * sheet as it is when it has none; throws on a block that does not close.
  */
 export function withoutNoteExtras(css: string): string {
-  const open = /@supports\s*\(\s*--note-extras\s*:\s*1\s*\)\s*\{/.exec(css);
+  return withoutFlagBlocks(css, "note-extras", "note extras");
+}
+
+/**
+ * The rest of the fabric notes' rules (the notes' row of pages, contents, headings, pager and the like) sit in the
+ * shared sheet inside `@supports (--notes: 1) { … }`, another condition every browser passes (`src/notes.css`). Bag
+ * pages and the listing use none of them, so the build strips that block from their sheets (as it strips the note
+ * extras), and fails a page on either that matches a rule it lost (`assembleSite`). Throws on a block that does not
+ * close.
+ */
+export function withoutNotes(css: string): string {
+  return withoutFlagBlocks(css, "notes", "notes");
+}
+
+/** The sheet with the notes block's marker taken off and its rules kept, as the pages that use them get it. */
+export function unmarkNotes(css: string): string {
+  return withoutFlagBlocks(css, "notes", "notes", true);
+}
+
+/**
+ * The sheet without any `@supports (--<flag>: 1) { … }` block, or with `keepRules` without only its marker; throws,
+ * naming `what`, on one that does not close.
+ */
+function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = false): string {
+  const open = new RegExp(`@supports\\s*\\(\\s*--${flag}\\s*:\\s*1\\s*\\)\\s*\\{`).exec(css);
   if (!open) return css;
   let depth = 1;
   let at = open.index + open[0].length;
@@ -217,8 +231,9 @@ export function withoutNoteExtras(css: string): string {
     if (css[at] === "{") depth++;
     else if (css[at] === "}") depth--;
   }
-  if (depth !== 0) throw new Error("the stylesheet's note extras block does not close");
-  return withoutNoteExtras(css.slice(0, open.index) + css.slice(at));
+  if (depth !== 0) throw new Error(`the stylesheet's ${what} block does not close`);
+  const kept = keepRules ? css.slice(open.index + open[0].length, at - 1) : "";
+  return withoutFlagBlocks(css.slice(0, open.index) + kept + css.slice(at), flag, what, keepRules);
 }
 
 /**
@@ -262,8 +277,8 @@ const withoutNot = (selector: string): string => selector.replace(/:not\((?:[^()
  * Every selector (one per comma-separated part) of the rules a larger sheet has and a smaller one does not (the
  * listing's and the shared sheet, say), with the classes, attributes and ids it names. A page on the smaller sheet
  * whose classes, attributes and ids include all of one such selector's would lose that rule; selectors that name no
- * class are left out (they cannot be matched to a page's markup). An attribute or id named only inside `:not(…)` is
- * not required.
+ * class and no id are left out (they cannot be matched to a page's markup), but an id alone is matched (`#map` needs
+ * an element with `id="map"`). An attribute or id named only inside `:not(…)` is not required.
  */
 export function largerOnlySelectors(smallerCss: string, largerCss: string): LargerSheetSelector[] {
   const smaller = new Set(rulesOf(smallerCss));
@@ -295,7 +310,7 @@ export function largerOnlySelectors(smallerCss: string, largerCss: string): Larg
         ),
       ],
     }))
-    .filter((entry) => entry.classes.length > 0);
+    .filter((entry) => entry.classes.length > 0 || entry.ids.length > 0);
 }
 
 const classesUsed = (html: string): Set<string> =>
@@ -348,9 +363,12 @@ export function assembleSite(options: {
    * same-origin scripts, and the build fails unless each snippet names it.
    */
   scriptSrc?: string;
-  /** The hashed font file every page preloads; with it the policy allows same-origin fonts (ADR-0050). */
+  /** The hashed font file the stylesheets name; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
 }): { files: Map<string, string>; policy: string; served: Map<string, string> } {
+  if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
+    throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
+  }
   if (options.themeScript !== undefined && options.inlineScript === undefined) {
     throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
   }
@@ -378,23 +396,39 @@ export function assembleSite(options: {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
     }
   }
-  // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), and the
-  // bag and listing sheets without them (those pages never use them). The budget above is on the whole sheets.
-  const lite = withoutNoteExtras(options.css);
-  const served = new Map<string, string>([["notes", options.css]]);
-  for (const name of ladder) served.set(name, name === "shared" ? lite : withoutNoteExtras(whole[name] as string));
+  // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), its notes
+  // block unmarked, and the bag and listing sheets without the extras or the rest of the notes' rules (those pages use
+  // neither; checked below). The budget above is on the whole sheets.
+  const notes = unmarkNotes(options.css);
+  const lite = withoutNoteExtras(notes);
+  const served = new Map<string, string>([["notes", notes]]);
+  for (const name of ladder) {
+    served.set(name, name === "shared" ? lite : withoutNotes(withoutNoteExtras(whole[name] as string)));
+  }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
     ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
-  // For each sheet, the selectors of every larger sheet's rules it lacks: a page on it must use none of them.
+  // For each sheet, the selectors of every larger sheet's rules it lacks, and of the rules stripped from it as served
+  // (the bag and listing sheets' notes rules): a page on it must use none of them. Against a larger sheet only
+  // selectors with a class count: an id alone there names that sheet's own section (the listing's `#map` chart), and a
+  // page on a smaller sheet may use the same id for something else (the fabric hub's `## … {#map}` heading), which
+  // must not get that rule. A notes rule names the notes' own markup, so an id alone counts there.
   const lacks = new Map(
     ladder.map((name, at) => [
       name,
-      ladder
-        .slice(at + 1)
-        .flatMap((larger) =>
-          largerOnlySelectors(whole[name] as string, whole[larger] as string).map((entry) => ({ ...entry, larger })),
+      [
+        ...ladder.slice(at + 1).flatMap((larger) =>
+          largerOnlySelectors(whole[name] as string, whole[larger] as string)
+            .filter((entry) => entry.classes.length > 0)
+            .map((entry) => ({ ...entry, larger: larger as string })),
         ),
+        ...(name === "shared"
+          ? []
+          : largerOnlySelectors(served.get(name) as string, whole[name] as string).map((entry) => ({
+              ...entry,
+              larger: "notes",
+            }))),
+      ],
     ]),
   );
   const given = [...served.values()];
@@ -414,15 +448,10 @@ export function assembleSite(options: {
     const docOptions: Parameters<typeof documentHtml>[0] = {
       ...spec,
       body,
-      css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? options.css : lite,
+      css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
     };
     const snippet = options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
     if (snippet !== undefined) docOptions.inlineScript = snippet;
-    if (options.fontHref !== undefined) {
-      docOptions.fontHref = options.fontHref;
-      // A bag page's sketch is its largest element; the font waits behind it (ADR-0050).
-      if (spec.page.kind === "bag") docOptions.fontLowPriority = true;
-    }
     const html = documentHtml(docOptions);
     files.set(spec.file, html);
     const hashes = inlineHashes(html);

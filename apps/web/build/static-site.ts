@@ -7,7 +7,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
-import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
+import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
@@ -70,7 +70,7 @@ const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
  *   with unit labels, the theme-only one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
  *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
  *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
- *   name (ADR-0050) stays in the bundle, and every page preloads it; a second font file fails the build.
+ *   name (ADR-0050) stays in the bundle, and no page preloads it; a second font file fails the build.
  */
 /**
  * Loads `src/render.tsx` under `root` through a Vite module runner, set up as Vite's `runnerImport` sets one up, with
@@ -245,7 +245,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
       for (const [name, file] of Object.entries(bundle)) {
-        // The font the stylesheets name stays in the bundle, at its hashed path, and every page preloads it.
+        // The font the stylesheets name stays in the bundle, at its hashed path.
         if (file.type === "asset" && HASHED_FONT.test(name)) {
           fonts.push(name);
           continue;
@@ -295,15 +295,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const [font] = fonts;
       const base = sitePages(catalogue, drawings.sets);
-      // The listing sheet takes the build switch rules, written for every build a model may have, the drawings' base
-      // alignment rules and the listing chart's line angles, worked out from the same models the listing page draws.
+      // The listing sheet takes the build switch rules, written for as many builds as the listing's largest model has,
+      // the drawings' base alignment rules and the listing chart's line angles, all worked out from the same models the
+      // listing page draws.
       const listing = base.find((spec) => spec.page.kind === "listing")?.page;
       // A stub catalogue (the deploy package's graph tests) may have no listing at all: then there is no chart.
       const chartModels = listing?.kind === "listing" ? (listing.models ?? []) : [];
       const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
       const listingCss =
         listingSheet?.type === "asset"
-          ? listingStylesheet(text(listingSheet.source), drawingRules, chartCss)
+          ? listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels))
           : undefined;
       if (notes)
         checkLinks(

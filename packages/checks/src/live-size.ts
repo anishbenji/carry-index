@@ -295,15 +295,21 @@ function bodyHash(body: Buffer, contentEncoding: string | undefined, maxBytes: n
  * A `RawFetch` over Node's own HTTP client, which neither decodes the body nor follows redirects, so the bytes it
  * counts are the bytes the edge sent (it decodes a copy only to hash it). It sends `Accept-Encoding` with the one encoding asked for. A reply that has not
  * finished within `timeoutMs` of the request is abandoned and the promise rejects, as does one whose body passes
- * `maxBytes`.
+ * `maxBytes`. Once `signal` aborts, the request in flight is abandoned and every later one rejects before it is sent,
+ * each with the signal's reason.
  */
 export function rawFetch(
   timeoutMs: number,
   setTimer: SetTimer = realTimer,
   maxBytes: number = MAX_BODY_BYTES,
+  signal?: AbortSignal,
 ): RawFetch {
   return (url, encoding) =>
     new Promise<RawResponse>((resolve, reject) => {
+      if (signal?.aborted) {
+        reject(signal.reason);
+        return;
+      }
       const send = url.startsWith("http:") ? httpRequest : httpsRequest;
       const req = send(
         url,
@@ -339,12 +345,23 @@ export function rawFetch(
           });
         },
       );
-      const cancel = setTimer(() => {
+      const cancelTimer = setTimer(() => {
+        signal?.removeEventListener("abort", onAbort);
         const late = new Error(`no complete reply within ${timeoutMs} ms`);
         // Rejects first: once a reply has started, destroying the request surfaces as the reply's own "aborted".
         reject(late);
         req.destroy(late);
       }, timeoutMs);
+      const onAbort = (): void => {
+        cancel();
+        reject(signal?.reason);
+        req.destroy(signal?.reason instanceof Error ? signal.reason : new Error("aborted"));
+      };
+      signal?.addEventListener("abort", onAbort, { once: true });
+      const cancel = (): void => {
+        cancelTimer();
+        signal?.removeEventListener("abort", onAbort);
+      };
       req.on("error", (error) => {
         cancel();
         reject(error);

@@ -14,7 +14,7 @@ cannot deploy. Four jobs, each a check name; the first three are the ones to req
 
 | Job | What it runs |
 |---|---|
-| `script contract` | `bun install --frozen-lockfile --ignore-scripts`, then `typecheck`, `lint`, `test`, `build`, `wall`, `size`, `copy-check` (counts only), the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`), Playwright Chromium and `test:e2e` |
+| `script contract` | `bun install --frozen-lockfile --ignore-scripts`, then `typecheck`, `lint`, `test`, `build`, `wall`, `size`, `copy-check` (counts only), the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`), Playwright Chromium, `test:e2e` and `lighthouse` (see "Lighthouse" below) |
 | `data validator` | `tools/validate.py` and the `tools/test_validate_*.py` tests through `uv run --no-project --with pyyaml==6.0.4 --with jsonschema==4.26.0` (the versions uv resolved on 26 Nov 2026; their own dependencies are not pinned). The private `data/my-notes.yaml` is never in the repository, so the validator skips the `my_note` links, as it does on any machine without that file. The log shows only `data validator: N error(s), exit status S`: the validator's messages can quote a rejected value, which may be private, so they and its report stay in the runner's temp folder, which nothing uploads. To read them, run the same `uv run … python tools/validate.py` locally. **Needs PR #4 on `main` first:** the skip and the `tools/test_validate_*.py` tests arrive with it. Before that, the job fails on every clean checkout (two `my_note` errors, and discovery that finds no tests exits 5). That is intended: Python is pinned to 3.12 or later so "no tests" fails, and no step masks a failure (T10) |
 | `secret scan` | gitleaks 8.30.1 over the whole history, downloaded from its GitHub release and checked against the release's SHA-256. Inline `gitleaks:allow` comments are ignored (`--ignore-gitleaks-allow`), and the job fails if the checkout holds a `.gitleaksignore` or `.gitleaks.toml`, so a change cannot quiet the scan. It reads every ref, merge commits against their first parent (so a key added while resolving a merge is seen), file type changes (a symlink replaced by a file) and files Git attributes mark as binary (`--log-opts="--full-history --all --diff-filter=uxdb --text --diff-merges=first-parent"`). gitleaks' own output names each finding's file, commit, author and email, so it and its report stay in the runner's temp folder, which nothing uploads; the log shows only `secret scan: gitleaks found N finding(s), exit status S`, and you read the findings by running the same command locally. gitleaks 8.30.1 logs a Git read error and carries on, so the job refuses an incomplete read: every reachable object must list without error first (`git rev-list --all --objects`), `git log` must produce every patch with the scan's own options (`-p`) without an error, and afterwards the commits gitleaks reports scanned must equal the commits `git log` lists for the same options, or the job fails with `gitleaks scanned … commits, but the history has …`. Its rules come from `.github/gitleaks.toml`. On a pull request the job uses the base commit's copy of that file, not the pull request's, so a pull request cannot loosen the scan that checks it: a pull request that changes or deletes the policy fails with `policy changed: owner review` (merge such a change only after reading it; the next pull request is then scanned with it). Only the first pull request, whose base has no policy yet, uses its own, and the log says which policy ran. A pull request still runs its own `ci.yml`, so it could edit the job itself; every `.github/**` change is owner-reviewed and never auto-merged for that reason. The policy is gitleaks' own default config, copied unchanged except that the global allowlist no longer skips files by name: text formats (SVG, lockfiles, glTF and the like), document and binary extensions (`.pdf`, `.docx`, `.bin`, `.exe`, `.gem` and the like) and the `vendor/` and `bower_components/` folders are all scanned. Only images and fonts stay skipped (the scan reads Git history, where installed packages never appear, so skipping `node_modules` or Python library folders protected nothing); the header of that file says how to refresh it. GitHub's own secret scanning skips that one file (`.github/secret_scanning.yml`), because its allowlist holds gitleaks' 16 public sample Google keys; gitleaks still scans it. Because images and fonts are skipped by extension, the job also fails if a tracked file with an image or font extension is text (it has no NUL byte; each blob is read as Git stores it, so `.gitattributes` cannot mark it binary), printing only how many and their blob ids, never a name. On a pull request it also reads every image- or font-named blob the pull request's own commits add, so a text file under such a name that a later commit removed still fails: gitleaks skips those names, and the email check looks only for addresses. The same job then fails if any tracked file holds an email address outside the noreply and example domains, in its content or in its name; the one other address allowed is the site's public contact alias, hello@carryjournal.com (ADR-0033), and only written exactly so, in lower case, standing alone: another address at that domain, a subdomain, or a longer address containing it still fails, whether the local part goes on before it with any character the email standard allows there (o'hello, bounce=hello, x!hello, a backtick, so the alias is never written in a Markdown code span, or any non-ASCII character, as in an internationalised mailbox such as éhello) or the domain goes on after it (.com1, .com-x, .com.a.b, or any non-ASCII character straight after it or after a dot, as in .com.рф), or an at sign comes straight after it (a second domain), or the next unescaped quote after it on its line is followed by an at sign (a quoted local part that holds the alias, with more text or not), so the alias is allowed only as the complete mailbox. So copy must not glue non-ASCII punctuation to the address: a curly quote, an em dash or a no-break space straight after it fails, while ASCII punctuation (`.`, `,`, `)`) or a space is fine. The step reads bytes (`LC_ALL=C`), matches a local part with every such character (and any byte of 0x80 or above) before the character next to the @, and matches the alias with a continuing domain (a byte of 0x80 or above, an at sign, or text up to a quote followed by an at sign) as a second `-e` pattern of the same `grep -o`, which prints the longer match, more than the alias. (Joined into one `a|b` expression, macOS grep, which the T10 tests run, prints a later match for `hello@…@…`.) It prints only how many files and their blob ids, never a path or an address, because a file's name can hold the address itself; find a file from its id with `git ls-files -s | grep <blob id>`, or any blob with `git log --all --find-object=<blob id>`. On a pull request it also reads every blob the pull request's own commits add (from the base commit to the head; for a merge commit, the files that differ from every parent, so a conflict resolution is read too), so an address committed and then removed in a later commit still fails, and so does an image- or font-named text file that a later commit removed; that can only be fixed by rewriting those commits before merging. History before the base is not read. It ignores case, reads every file as text whatever `.gitattributes` says, allows package versions (`name@1.2.3`) and image density suffixes (`logo@2x.png`), and reads images and fonts too, binary or not, because their metadata (a PNG `tEXt` chunk, XMP) can hold a creator's address; only `bun.lock`'s content is skipped, and every file's name is checked. **Needs PR #4 on `main` first:** until then it reports two files, `data/brands.yaml` and `tools/migrate/migrate.py` (blob ids `84d97096…` and `baa151df…` today), whose brand addresses PR #4 removes. The binary is used rather than `gitleaks/gitleaks-action`: the action's README (github.com/gitleaks/gitleaks-action) has it read the repository token on pull requests and asks organisation accounts for a licence key, and since v2 the action is not under an open-source licence. The binary needs no token and no key |
 | `dependency audit` | `bun install --frozen-lockfile --ignore-scripts`, then `bun audit` with the pinned Bun 1.4.2: every locked package against the published advisories. **Deliberately not a required check.** An advisory published today for a package already in `bun.lock` turns it red on every pull request at once, so requiring it would block every merge, a release-day fix included, until the package is upgraded. It shows red instead; fix it in its own pull request (`bun audit` names the package and the advisory) |
@@ -42,7 +42,7 @@ heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any o
 ### `.github/workflows/deploy-public.yml`: build, then deploy
 
 Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays current, decision #17), and by hand
-(**Actions → deploy-public → Run workflow**, on `main`). Three jobs:
+(**Actions → deploy-public → Run workflow**, on `main`). Four jobs:
 
 1. **`build`** has no environment and no credentials. It installs with `--ignore-scripts` and runs
    `bun run build`. The build's Vite config writes a build-graph report beside the output folder
@@ -97,7 +97,7 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    same way (at most 7 reads), and fails with `live-after-rollback` if it is not the active one by then, after
    printing each problem it found with the reply's HTTP status where there was one.
 
-   **Live size check.** Only when the gate step succeeds, the job's last step runs
+   **Live size check.** Only when the gate step succeeds, the step after it runs
    `node packages/checks/src/cli/live-size.ts live-size-artifact/public-site` (no token, no environment variables;
    site audit P-2). That folder is a second copy of the run's artifact, downloaded with the same digest check before the
    gate step. The check fetches every HTML page in it from `https://carryjournal.com`, twice: once asking for
@@ -127,12 +127,39 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    run. To run it from a machine, with read-only GETs, build the commit that is live, then run
    `node packages/checks/src/cli/live-size.ts` (the folder defaults to `apps/web/dist/client`).
 
+   The live size check is the job's last step; Lighthouse on the live site runs in its own job, `lighthouse`, below.
+
    The reads that guard a write (step 1, step 4, and the two reads before a rollback) are single reads: if one
    fails, the gate changes nothing and stops, printing `live-api-error` with the reply's HTTP status when there
    was one. The confirmations (the preview-URL check, step 3, step 6, the rollback target and the check after a
    rollback) retry an API error up to 3 reads in all, waiting 2 and 4 seconds (step 6 and the check after a
    rollback also wait for convergence, as above), and an API error never triggers a change.
-3. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
+3. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
+   succeeded, so the build is live and the run is a release, even when the live size check after it failed: the deploy
+   job's `deployed` output is `true` only on that step's success, and the job's condition is
+   `!cancelled() && needs.deploy.outputs.deployed == 'true'`. A live size failure still fails the deploy job and the
+   run. It does not run when the gate step failed or never ran, when the deploy job was skipped (an `apply_triggers`
+   run, a branch other than `main`), or when the run was cancelled. It has no environment and no
+   credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
+   commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
+   `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
+   (with a digest check), and runs
+   `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
+   runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
+   as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). Just before and just after
+   the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
+   drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
+   deferred controls script among them), must answer 200 with its built file from that artifact, or the step fails
+   without a verdict; each of those requests must also have got a 200 and the built file's size in the run itself,
+   and carry no query string (no file of the site is named with one, and the bytes a query selects need not be the
+   bare path's), and the body Chromium received for it in each run must hash (SHA-256) to its built file's, since a
+   drawing one digit off is the same size: GitHub's "Re-run failed jobs"
+   re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
+   same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
+   naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
+   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15. It is skipped
+   when `deploy` fails or is skipped (an apply_triggers run, a branch other than `main`).
+4. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
    on that run it replaces `deploy` (which is skipped). It is needed once, **after** the first deploy, on the same
    commit: `wrangler versions deploy` applies none of the config's triggers, so the first deploy leaves workers.dev
    as it was (off, per setup step 1), and this job turns it on. After the same tip-of-`main` check as `deploy`, it
@@ -171,6 +198,112 @@ Every action in both files is pinned by its full commit SHA with the version in 
 actions are used (`actions/checkout`, `actions/setup-node`, `oven-sh/setup-bun`, `astral-sh/setup-uv`,
 `actions/upload-artifact`, `actions/download-artifact`). Every job's permissions are `contents: read`. Checkout never
 keeps the repository token in the working copy. To update an action, change the SHA and the comment together.
+
+## Lighthouse
+
+`bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`)
+runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile: a phone screen, simulated slow 4G
+(150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures three pages three times each, the listing
+(`/uhmwpe-backpacks`, text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note
+(`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
+Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
+reading 3, below). The other runs' values are printed beside it.
+
+| Measure | Budget | Source |
+|---|---|---|
+| Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
+| Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
+| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed) | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017 |
+| Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
+| Total blocking time | 0 ms on content pages, under 50 ms on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing" |
+| LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below) |
+| Requests before LCP | 2 or fewer on text-led pages (the page, the font), 3 or fewer on image-led pages (the page, the font, the LCP image), and no other kind; on an image-led page every run's largest paint must be an image requested before it | ADR-0050 (amended 1 Dec 2026); ADR-0051 (D-4, 30 Nov 2026); counted as the requests the largest paint needs (gate reading 1, below) |
+
+The documents set LCP itself only as a field figure (ADR-0017: "field LCP (p75) under 1.0 s"), and the spike found
+Lighthouse's simulated LCP "not comparable" with it, so the check asserts LCP minus TTFB. It reads that from
+Lighthouse's LCP breakdown (`lcp-breakdown-insight`): the sum of the subparts after "time to first byte" (resource
+load delay, load time and render delay), as measured in the page load. In the simulated profile Lighthouse loads the
+page without throttling and applies slow 4G and 4x CPU in its model afterwards, so this figure is an unthrottled
+one and depends on the machine. Lighthouse's simulated TTFB is an estimate built from the throttling's 150 ms round
+trip, not a measurement, so the simulated LCP and TTFB are printed for reference only.
+
+Three of these readings are set by [the Lighthouse readings amendment](adr/amendments/0017-lighthouse-readings.md)
+(accepted by the owner on 3 Dec 2026, Option A): (1) requests before LCP are counted as the requests the largest
+paint needs, (2) LCP minus TTFB is the unthrottled observed breakdown, and (3) the architecture doc's "median run" is
+Lighthouse CI's representative run. ADR-0051's rule that nothing else starts before LCP is asserted by
+`e2e/site.spec.ts` on the throttled Slow 4G profile, not by this gate.
+
+Lighthouse has no audit for the requests a largest paint needs, so the check builds the list from three it has:
+the document, every render-blocking request (`render-blocking-insight`), every font requested before the observed
+LCP, and, when the LCP element is an image, that image (named by the breakdown's element). Requests that merely
+start before LCP (the favicon, the deferred controls script, other images) are not needed by it; the check prints
+them for each run without a budget. Of the documents, only the page's own (its requested URL) is allowed: another
+document needed before LCP, an eager iframe's, counts against the "other than the page" budget, so it cannot take the
+font's place. The Slow 4G test in `e2e/site.spec.ts` likewise leaves out only the main frame's navigation request,
+never a subframe's. A request counts as started before LCP when it started before the observed largest
+paint on the trace's own clock (`networkStartTimeTs` plus the request's start, against
+`observedLargestContentfulPaintTs`). A result the check cannot read fails it rather than passing: an audit it reads
+that reported an error or has no details (`server-response-time` among them), a run that ended on another page than
+the one requested (`mainDocumentUrl` or `finalDisplayedUrl` differs, as after a redirect), a request table with no
+`Document` row for the page measured, an LCP breakdown that is not whole (no first byte or render delay, either twice,
+a load delay without its load time, or neither for an image), or a missing field.
+
+With no argument the check serves the build sealed by the deploy gate on 127.0.0.1:8828 (`e2e/serve.ts`, so run
+`bun run build` first) with Playwright's Chromium, as the `script contract` job does after the end-to-end tests
+(that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
+exits; it waits at most 60 seconds in all for the server's first answer, however long each try stalls. With
+`--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured page and
+each file its built HTML names in a `src` is that built folder's file just before and just after the runs, and every
+same-origin request the runs made, before or after the largest paint, is just after (each fetched at exactly the URL
+Chromium asked for: a same-origin request with a query string fails the check, and so does one that got other than
+200, or other than its built file's size, in the run). Those fetches, each stopped after 4 seconds, are its only wait for
+the live site (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
+with 2 before anything starts, printing the rule a refused `--base-url` breaks but never the value, which may hold
+credentials or a token. In both modes every Lighthouse run uses `packages/checks/src/lighthouse-config.ts`: only the
+Performance, Accessibility, Best Practices and SEO categories run (Lighthouse 13's Agentic Browsing category, which
+the gate does not read, would fetch manifests a robots.txt points at, possibly on another origin), and a gatherer
+hashes every response body Chromium received in the measured load. After the runs, each same-origin body in every run
+must be its built file's, byte for byte (the `--built` folder, or locally `apps/web/dist/client`, which the sealed
+build is copied from), and a request whose body the run did not keep or could not read fails too; a result that did
+not run with that config is refused. Every line the check prints has its control characters escaped as `\uXXXX`,
+since it names URLs and decoded paths the measured site controls and a raw line break could forge a GitHub Actions
+workflow command. `CHROME_PATH`, when set and not blank, names the browser. Chromium's sandbox stays on, a Linux
+workstation included, except on a GitHub-hosted Linux runner (`GITHUB_ACTIONS=true` and
+`RUNNER_ENVIRONMENT=github-hosted`): Ubuntu 24.04's AppArmor restricts the unprivileged user namespaces the sandbox
+needs, and that runner is a disposable VM loading only this site's pages, so there alone the check passes
+`--no-sandbox` (`chromeFlags`). Reports go to a temp folder that is removed when
+every check passes; when one fails, its path is printed. Lighthouse CI runs in a process group of its own: Ctrl-C or
+SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which
+runs in a group of its own), and kills whatever of the group still runs 10 seconds later. Run it under the heavy-job lock
+on this machine.
+
+## Dependency updates
+
+`.github/dependabot.yml` asks Dependabot for version updates every Monday, for the workflows' actions
+(`github-actions`) and for the Bun workspace (`bun`, read from the repository root: the root `package.json` and
+`bun.lock`, which list every workspace under `apps/`, `packages/` and `workers/`). Each ecosystem's updates come as one
+grouped pull request, with at most two open per ecosystem, and only for a release at least 7 days old (`cooldown`).
+Security updates are separate, are not held back, and follow the repository's Dependabot security setting. T10
+(`packages/deploy/test/t10-workflows.test.ts`) holds the file's shape: version 2, the two ecosystems, the root
+directory and the pull-request limit.
+
+Dependabot does not update these pins; change them by hand, in their own pull request, with the tests that hold them:
+
+| Pin | Where | Held by |
+|---|---|---|
+| Bun (`bun-version: 1.4.2`) | every `oven-sh/setup-bun` step in `ci.yml` and `deploy-public.yml` | T10, "every setup-bun step pins the same Bun" (`BUN`) |
+| uv (`version: 0.13.6`) | `ci.yml`, `data` job, `astral-sh/setup-uv` | |
+| `pyyaml==6.0.4`, `jsonschema==4.26.0` | `ci.yml`, `data` job, both `uv run --with` lines | T10, "every uv --with names an exact version", and the validator step's exact command line |
+| `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |
+| `overrides.ws` | root `package.json` | `bun.lock` (`bun install --frozen-lockfile`) |
+| Node | `.node-version` (every `actions/setup-node` step reads it) | T10, "Node comes from .node-version wherever it is set up" |
+| Playwright for the airline checker | `tools/airline-checker/package.json`, outside the workspace; it runs daily from the main checkout (ADR-0032), so update it there by hand | |
+
+Every Dependabot pull request still needs the owner's OK before it merges: AGENTS.md allows no new dependency
+without it and keeps every version an exact pin, and `.github/**` never auto-merges. Before approving one, check
+that each version in `package.json` is still exact (no `^` or `~`), that an action stays pinned by its full commit
+SHA with the version in the comment, that a package new to the repository is one the owner has approved, and that CI
+is green. Close a pull request that fails any of these.
 
 ## Setup only the owner can do
 

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -78,18 +78,211 @@ test("the listing and every bag page load with only the boot snippet and control
   expect(problems).toEqual([]);
 });
 
-test("the controls module is requested after the load event, and after the largest paint on Slow 4G (ADR-0051)", async ({
-  page,
-}) => {
-  const [bag] = await bagPaths(page);
-  // The page's largest-paint entries, recorded from the first byte.
+/** Records the page's largest-paint entries from the first byte: the latest one's time as `cjLcp`, its image as `cjLcpUrl`. */
+async function recordLcp(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    const w = window as unknown as { cjLcp: number };
+    const w = window as unknown as { cjLcp: number; cjLcpUrl: string };
     w.cjLcp = 0;
+    w.cjLcpUrl = "";
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) w.cjLcp = entry.startTime;
+      for (const entry of list.getEntries() as LargestContentfulPaint[]) {
+        w.cjLcp = entry.startTime;
+        w.cjLcpUrl = entry.url;
+      }
     }).observe({ type: "largest-contentful-paint", buffered: true });
   });
+}
+
+/**
+ * Waits until no later paint can replace the page's largest one without input: the load event, the font, then each
+ * image in view loaded and decoded and a few frames painted, until a pass finds no image in view still loading and no
+ * new entry. A lazy image paints after the load event without delaying it, and can be the final largest paint.
+ */
+async function settleLcp(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    if (document.readyState !== "complete") {
+      await new Promise((resolve) => addEventListener("load", resolve, { once: true }));
+    }
+    await document.fonts.ready;
+    // A task after the frame, so the entry its paint reports has reached the observer.
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    const inView = (img: HTMLImageElement) => {
+      const box = img.getBoundingClientRect();
+      return (
+        box.width > 0 &&
+        box.height > 0 &&
+        box.bottom > 0 &&
+        box.right > 0 &&
+        box.top < innerHeight &&
+        box.left < innerWidth
+      );
+    };
+    const w = window as unknown as { cjLcp: number };
+    let last = -1;
+    for (;;) {
+      // A broken image rejects; it paints nothing, so it cannot be the largest paint.
+      await Promise.all([...document.images].filter(inView).map((img) => img.decode().catch(() => {})));
+      await frame();
+      await frame();
+      if (w.cjLcp === last && ![...document.images].some((img) => inView(img) && !img.complete)) return;
+      last = w.cjLcp;
+    }
+  });
+}
+
+/** The site's one font file (ADR-0050): hashed, same origin. */
+const FONT_FILE = /^\/assets\/[a-z0-9-]+-[A-Za-z0-9_-]{8}\.woff2$/;
+
+/** A request as the page's CDP session saw it start. */
+interface Started {
+  url: string;
+  requestId: string;
+  loader: string;
+  frame: string | undefined;
+  wallTime: number;
+}
+
+/** `Page.getFrameTree`'s reply, as far as `loadRequests` reads it. */
+interface FrameTree {
+  frame: { id: string; loaderId: string };
+  childFrames?: FrameTree[];
+}
+
+/**
+ * Each request as it starts, a lazy sketch still downloading included: the resource timeline lists one only once its
+ * response has ended.
+ */
+function watchStarted(cdp: CDPSession): Started[] {
+  const started: Started[] = [];
+  cdp.on("Network.requestWillBeSent", (event) => {
+    started.push({
+      url: event.request.url,
+      requestId: event.requestId,
+      loader: event.loaderId,
+      frame: event.frameId,
+      wallTime: event.wallTime,
+    });
+  });
+  return started;
+}
+
+/**
+ * This load's requests, but for the page's own document: those of the documents now in the main frame or a subframe
+ * (by loader, so a request the page before made is not one). Only the main frame's navigation is left out; a
+ * subframe's navigation is its document's request, so an iframe is a request like any other.
+ */
+function loadRequests(started: readonly Started[], tree: FrameTree): Started[] {
+  const loaders = new Set<string>();
+  const walk = (node: FrameTree): void => {
+    loaders.add(node.frame.loaderId);
+    for (const child of node.childFrames ?? []) walk(child);
+  };
+  walk(tree);
+  return started.filter(
+    (request) =>
+      loaders.has(request.loader) && !(request.frame === tree.frame.id && request.requestId === tree.frame.loaderId),
+  );
+}
+
+/** Whether `request` is the page's own document: the main frame's navigation, not a subframe's. */
+const isPageDocument = (page: Page, request: Request): boolean =>
+  request.isNavigationRequest() && request.frame() === page.mainFrame();
+
+test.describe("the Slow 4G check's request list", () => {
+  // The site's policy (default-src 'none') refuses any frame, so the page itself can never load one; bypassed here
+  // only so the check's handling of a subframe's document is shown on a real one.
+  test.use({ bypassCSP: true });
+
+  test("leaves out only the page's own document: an iframe's document is a request like any other", async ({
+    page,
+  }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Network.enable");
+    const started = watchStarted(cdp);
+    const others: string[] = [];
+    page.on("request", (request) => {
+      if (!isPageDocument(page, request)) others.push(request.url());
+    });
+    try {
+      await page.goto(LISTING);
+      const embed = new URL(`${ONE_BUILD_BAG}`, page.url()).href;
+      await page.evaluate(async (src) => {
+        const frame = document.createElement("iframe");
+        frame.src = src;
+        const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+        document.body.append(frame);
+        await loaded;
+      }, embed);
+      const { frameTree } = await cdp.send("Page.getFrameTree");
+      expect(frameTree.childFrames, "the iframe is in the frame tree").toHaveLength(1);
+      const urls = loadRequests(started, frameTree).map((request) => request.url);
+      expect(urls, "the iframe's document").toContain(embed);
+      expect(urls, "the page's own document").not.toContain(page.url());
+      expect(others, "the iframe's document").toContain(embed);
+      expect(others, "the page's own document").not.toContain(page.url());
+    } finally {
+      await cdp.detach();
+    }
+  });
+});
+
+test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", async ({
+  page,
+}) => {
+  const [bag = ""] = await bagPaths(page);
+  // What may start before LCP, besides the page itself (ADR-0017 as ADR-0050, its amendment and ADR-0051 set it):
+  // - the listing, text-led: the font, nothing else;
+  // - a bag page, image-led: the font and the sketches the page loads at once (the LCP sketch, counted, and the
+  //   other one above the fold, not counted, as ADR-0051 has it); a lazy image would not be allowed;
+  // - a fabric note, text-led: the font and the note's own figure files. Measured on 3 Dec 2026, the note's first
+  //   figure, which the build loads at once as it may be on a large screen's first view (`apps/web/build/notes.ts`),
+  //   starts before the text LCP on every run, and a lazy figure in reach starts within a few ms either side of it.
+  //   No record counts these figures yet, so whether they should count is left to the owner (ADR-0017's
+  //   Lighthouse readings amendment, reading 1).
+  // Everything else fails: any script (the controls module, the listing island), any stylesheet, a lazy card sketch,
+  // the icons, any file of another origin. Headless Chromium requests no favicon, so it is not in the lists.
+  // Each list is read from the markup ADR-0051 names, never from the page's images at large, so an unrelated image
+  // (a badge, a card sketch, an icon) that starts before LCP fails even when it loads at once.
+  const pages = [
+    { path: LISTING, images: "none" },
+    { path: bag, images: "sketches" },
+    { path: "/fabrics/ultra", images: "figures" },
+  ] as const;
+  /**
+   * The images `kind` lets start before LCP: a bag page's front and side sketches in its sketch figure, as the page
+   * loads them at once, or each figure image in a fabric note's text.
+   */
+  const allowedImages = (kind: (typeof pages)[number]["images"]) =>
+    page.evaluate((kind) => {
+      const selector = { none: "", sketches: "main figure.draw > .views > img", figures: "main figure > img" }[kind];
+      if (selector === "") return [];
+      return [...document.querySelectorAll<HTMLImageElement>(selector)]
+        .filter((img) => kind === "figures" || img.loading !== "lazy")
+        .map((img) => img.src);
+    }, kind);
+  /** Fails unless `urls` are exactly what `kind` permits: the bag's two views, or one or more note figures. */
+  const expectAllowed = (path: string, kind: (typeof pages)[number]["images"], urls: string[]) => {
+    const paths = urls.map((url) => new URL(url).pathname);
+    if (kind === "none") expect(paths, path).toEqual([]);
+    if (kind === "sketches") {
+      const views = paths.map((p) => /^\/drawings\/([a-z0-9-]+)\/sketch\/\1-sketch-(front|side)\.svg$/.exec(p));
+      expect(
+        views.every((view) => view !== null),
+        `${path}: only the bag's sketches, ${paths.join(", ")}`,
+      ).toBe(true);
+      expect(new Set(views.map((view) => view?.[1])).size, `${path}: one bag's sketches`).toBe(1);
+      expect(
+        views.map((view) => view?.[2]),
+        `${path}: its front and side views, in order`,
+      ).toEqual(["front", "side"]);
+    }
+    if (kind === "figures") {
+      expect(paths.length, `${path}: the note's figures`).toBeGreaterThan(0);
+      for (const p of paths)
+        expect(p, `${path}: only the note's figure files`).toMatch(/^\/fabrics\/figures\/[a-z0-9-]+\.svg$/);
+    }
+  };
+  await recordLcp(page);
   const timing = () =>
     page.evaluate(() => ({
       load: performance.getEntriesByType("navigation")[0]?.toJSON().loadEventStart as number,
@@ -98,14 +291,42 @@ test("the controls module is requested after the load event, and after the large
       controls: performance
         .getEntriesByType("resource")
         .find((entry) => /\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))?.startTime,
+      timeOrigin: performance.timeOrigin,
     }));
-  for (const path of [LISTING, bag ?? "/"]) {
+  const origin = new URL(page.url()).origin;
+  for (const { path, images } of pages) {
     // Unthrottled: never before the load event, so never before a resource the first paint needs has arrived.
     await page.goto(path);
     await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
     const fast = await timing();
     expect(fast.load, path).toBeGreaterThan(0);
     expect(fast.controls, path).toBeGreaterThanOrEqual(fast.load);
+    // Control: an eager badge in the page's main content stays out of the list, so the check below would fail it;
+    // so does a sketch in a figure of its own, except on the note, where the list takes it and its path fails.
+    const before = await allowedImages(images);
+    const stray = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      if (main === null) throw new Error("no <main>");
+      const badge = document.createElement("img");
+      badge.src = "/badge.svg";
+      badge.alt = "";
+      const figure = document.createElement("figure");
+      const other = document.createElement("img");
+      other.src = "/drawings/zz/sketch/zz-sketch-front.svg";
+      other.alt = "";
+      figure.append(other);
+      main.prepend(badge, figure);
+      return [badge.src, other.src];
+    });
+    const [badge, sketch] = stray;
+    const after = await allowedImages(images);
+    expect(after, path).not.toContain(badge);
+    if (images === "figures") {
+      expect(after, path).toEqual([sketch, ...before]);
+      expect(() => expectAllowed(path, images, after), `${path}: a sketch is no note figure`).toThrow();
+    } else {
+      expect(after, path).toEqual(before);
+    }
   }
   // Slow 4G (1.6 Mbps, 150 ms round trip, 4x CPU), cold cache: after the first paint and the largest paint.
   const cdp = await page.context().newCDPSession(page);
@@ -118,18 +339,125 @@ test("the controls module is requested after the load event, and after the large
     uploadThroughput: (750 * 1024) / 8,
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const started = watchStarted(cdp);
+  // Every request the page makes, so one the page's own session does not report (a worker's, say) cannot pass unseen.
+  const requested: string[] = [];
+  page.on("request", (request) => {
+    if (!isPageDocument(page, request)) requested.push(request.url());
+  });
   try {
-    for (const path of [LISTING, bag ?? "/"]) {
+    for (const { path, images } of pages) {
+      started.length = 0;
+      requested.length = 0;
       await page.goto(path);
       await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible({ timeout: 15_000 });
+      await settleLcp(page);
       const slow = await timing();
+      const { frameTree } = await cdp.send("Page.getFrameTree");
       expect(slow.paint, path).toBeGreaterThan(0);
       expect(slow.lcp, path).toBeGreaterThan(0);
       expect(slow.controls, path).toBeGreaterThan(Math.max(slow.paint, slow.lcp));
+      // On the paint entries' clock: milliseconds since the page's time origin, both from the wall clock.
+      const resources = loadRequests(started, frameTree).map((request) => ({
+        url: request.url,
+        start: request.wallTime * 1000 - slow.timeOrigin,
+      }));
+      expect(
+        requested.filter((url) => !resources.some((entry) => entry.url === url)),
+        `${path}: requests the page's session did not report`,
+      ).toEqual([]);
+      const allowed = await allowedImages(images);
+      expectAllowed(path, images, allowed);
+      const early = resources.filter((entry) => entry.start < slow.lcp);
+      const unexpected = early
+        .filter((entry) => {
+          const url = new URL(entry.url);
+          if (url.origin !== origin || url.search !== "") return true;
+          return !FONT_FILE.test(url.pathname) && !allowed.includes(entry.url);
+        })
+        .map((entry) => `${entry.url} at ${Math.round(entry.start)} ms, LCP ${Math.round(slow.lcp)} ms`);
+      expect(unexpected, `${path}: started before LCP`).toEqual([]);
+      expect(early.filter((entry) => FONT_FILE.test(new URL(entry.url).pathname)).length, path).toBeLessThanOrEqual(1);
     }
   } finally {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await cdp.detach();
+  }
+});
+
+test("the Slow 4G check reads the final largest paint: a lazy image that paints after the controls replaces the text", async ({
+  page,
+}) => {
+  const [bag = ""] = await bagPaths(page);
+  await page.goto(bag);
+  const front = await page.locator("main figure.draw > .views > img").first().getAttribute("src");
+  const sketch = await page.request.get(front ?? "");
+  expect(sketch.status()).toBe(200);
+  const body = await sketch.body();
+  // A lazy image in view, added after the load event so it cannot delay it, and held until the controls are shown.
+  // It is added only once the text's largest paint has reached the observer, so its request starts after that paint:
+  // on a fast load the load event can come before the first text is presented.
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requested = false;
+  await page.route("**/cj-delayed.svg", async (route) => {
+    requested = true;
+    await gate;
+    await route.fulfill({ status: 200, contentType: "image/svg+xml", body });
+  });
+  await recordLcp(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { cjLcp: number; cjTextLcp: number };
+    addEventListener("load", async () => {
+      await document.fonts.ready;
+      while (w.cjLcp === 0) await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      w.cjTextLcp = w.cjLcp;
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = "";
+      img.src = "/cj-delayed.svg";
+      img.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;z-index:9";
+      document.body.append(img);
+    });
+  });
+  try {
+    await page.goto(LISTING);
+    await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+    await expect.poll(() => requested).toBe(true);
+    const lcp = () =>
+      page.evaluate(() => {
+        const w = window as unknown as { cjLcp: number; cjLcpUrl: string; cjTextLcp: number };
+        return { time: w.cjLcp, url: w.cjLcpUrl, text: w.cjTextLcp };
+      });
+    const early = await lcp();
+    expect(early.url, "the text is the largest paint while the image is held").toBe("");
+    expect(early.time).toBeGreaterThan(0);
+    expect(early.time, "the largest paint the image was added after").toBe(early.text);
+    const settled = settleLcp(page);
+    // The settling waits on the image still loading: it has not finished before the image arrives.
+    let done = false;
+    void settled.then(() => {
+      done = true;
+    });
+    await page.evaluate(async () => {
+      for (let i = 0; i < 10; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    expect(done, "settled before the image in view arrived").toBe(false);
+    release();
+    await settled;
+    const final = await lcp();
+    expect(new URL(final.url).pathname).toBe("/cj-delayed.svg");
+    expect(final.time).toBeGreaterThan(early.time);
+    // Its request started after the text painted, so only the final largest paint puts it before LCP.
+    const start = await page.evaluate(
+      () => performance.getEntriesByType("resource").find((entry) => entry.name.endsWith("/cj-delayed.svg"))?.startTime,
+    );
+    expect(start).toBeGreaterThan(early.time);
+    expect(start).toBeLessThan(final.time);
+  } finally {
+    release();
   }
 });
 
@@ -348,9 +676,10 @@ test("the icons are served with their content types and the security headers, an
 
 /**
  * Turns `content-visibility` off across the page, so every element is laid out. The listing's cards and table take
- * `content-visibility: auto` (site audit P-7), and the browser does not lay out one until it nears the viewport; axe
- * measures boxes (its `target-size` rule among them), so on an unrendered card it measures a placeholder and reports
- * false failures. A constructed stylesheet is used because the page's CSP forbids injected `<style>` elements.
+ * `content-visibility: auto` (site audit P-7), and the browser does not lay out one until it nears the viewport, so
+ * axe, which measures boxes (its `target-size` rule among them), would otherwise check those cards against their
+ * placeholder height rather than as a visitor sees them; the listing is also checked as loaded, as Lighthouse does.
+ * A constructed stylesheet is used because the page's CSP forbids injected `<style>` elements.
  */
 async function layOutEverything(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -370,6 +699,24 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
     expect(
       results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`),
       path,
+    ).toEqual([]);
+  }
+});
+
+test("axe finds no violation on the listing as Lighthouse sees it, with the cards below the fold not laid out", async ({
+  page,
+}) => {
+  // A card skipped by `content-visibility: auto` keeps its placeholder height, yet axe's measures place what it holds
+  // as if laid out, so the end of a card taller than the placeholder lands over the next card's switches; unless the
+  // card clips it in a way axe sees, Lighthouse fails both targets as overlapping (#52). No content-visibility switch
+  // here: this is the page as Lighthouse runs axe on it, at the project's screen and at the narrowest and a middle one.
+  const viewport = page.viewportSize();
+  for (const width of [viewport?.width ?? 1280, 320, 768]) {
+    await page.setViewportSize({ width, height: viewport?.height ?? 800 });
+    await gotoReady(page, LISTING);
+    const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(
+      results.violations.map((v) => `${width}px ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
     ).toEqual([]);
   }
 });
@@ -741,6 +1088,8 @@ test("on a phone, tabbing to a model link under the held header scrolls it clear
 test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(LISTING);
+  // `#map` uses `content-visibility: auto`: bring it into view so the chart is laid out as a reader sees it.
+  await page.locator("#map").scrollIntoViewIfNeeded();
   // The size as drawn: the stated size times the scale from the viewBox to the screen.
   const sizes = await page.locator("svg.chart text").evaluateAll((texts) =>
     texts

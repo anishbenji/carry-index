@@ -16,6 +16,7 @@
     "test": "bun run --filter '*' test",
     "build": "bun run --filter '*' build",
     "test:e2e": "bun packages/checks/src/cli/e2e.ts",
+    "lighthouse": "bun packages/checks/src/cli/lighthouse.ts",
     "size": "bun packages/checks/src/cli/size.ts",
     "wall": "node packages/checks/src/cli/wall.ts",
     "copy-check": "node packages/checks/src/cli/copy-check.ts",

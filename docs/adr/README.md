@@ -81,13 +81,25 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Decision | Status |
 |---|---|---|
 | [0049](0049-privacy-wall-seal.md) | Privacy wall: seal, not scan | Accepted (user, 2026-11-26) |
-| [0050](0050-brand-font.md) | Brand font: Archivo, one self-hosted file (supersedes 0019, amends 0017's "0 KB of web fonts") | Accepted (owner, 2026-11-29) |
+| [0050](0050-brand-font.md) | Brand font: Archivo, one self-hosted file (supersedes 0019, amends 0017's "0 KB of web fonts"; its font preload amended below) | Accepted (owner, 2026-11-29) |
 | [0051](0051-controls-after-paint.md) | The controls script loads after first paint; image-led pages count only the LCP image before LCP (amends the reading of 0017's row) | Accepted (owner, decision D-4, 2026-11-30) |
 | [Amends 0045](amendments/0045-github-actions-deploys.md) | Deploys run in GitHub Actions, not Workers Builds | Accepted (user, 2026-11-26) |
 | [Amends 0045](amendments/0045-no-edge-previews.md) | No edge previews before merge on Saturday; previews in 1.1 on a separate Worker | Accepted (user, 2026-11-26) |
 | [Amends 0026](amendments/0026-scheduled-rebuild.md) | `/performance` rebuilt by a daily scheduled deploy run | Accepted (user, 2026-11-26) |
 | [Amends 0011](amendments/0011-kit-import.md) | Kit Watch's real import waits for the Kit minimum; may move to 1.1 | Accepted (user, 2026-11-26) |
 | [Amends 0004](amendments/0004-publish-review.md) | A publish is reviewed inside Kit Watch before push; the PR is a second look | Accepted (user, 2026-11-26) |
+
+## Accepted by the owner, 1 Dec 2026
+
+| Record | Decision | Status |
+|---|---|---|
+| [Amends 0050](amendments/0050-no-font-preload.md) | No page preloads the brand font; budgets unchanged | Accepted (owner, 2026-12-01) |
+
+## Accepted by the owner, 3 Dec 2026
+
+| Record | Decision | Status |
+|---|---|---|
+| [Amends 0017](amendments/0017-lighthouse-readings.md) | How the Lighthouse gate reads three budgets: requests before LCP as those the largest paint needs, LCP minus TTFB unthrottled, the median run as Lighthouse CI's representative run; no number changes; ADR-0051's "nothing else before LCP" asserted by the end-to-end tests on Slow 4G | Accepted (owner, Option A, 2026-12-03) |
 
 ## Proposed, pending the owner
 

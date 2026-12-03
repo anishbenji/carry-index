@@ -35,6 +35,7 @@ const APPROVED_ACTIONS = new Set([
 const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner\.temp \}\}\/[a-z-]+"?$/;
 
 interface Step {
+  id?: string;
   name?: string;
   if?: string;
   shell?: string | undefined;
@@ -47,6 +48,7 @@ interface Step {
 interface Job {
   if?: string;
   needs?: string | string[];
+  outputs?: Record<string, string>;
   environment?: string | { name?: string; url?: string };
   permissions?: Record<string, string> | string;
   env?: Record<string, unknown>;
@@ -237,6 +239,101 @@ function runStep(
   return { status: result.status ?? -1, output: `${result.stdout}${result.stderr}` };
 }
 
+/** The lighthouse job's condition: the gate step put the build live, and the run was not cancelled. */
+const LIGHTHOUSE_IF = expr("!cancelled() && needs.deploy.outputs.deployed == 'true'");
+
+interface ExpressionScope {
+  cancelled: boolean;
+  /** Every job in `needs` succeeded: what success() reads. */
+  needsSucceeded: boolean;
+  /** The context values the expression may read, by dotted path; any other path throws. */
+  context: Record<string, string>;
+}
+
+/**
+ * Evaluates a job or step condition, or an output's expression, the way GitHub does for the subset the workflows use:
+ * string literals, context paths, `!`, `==`, `!=`, `&&`, `||`, parentheses, `cancelled()` and `success()`. A condition
+ * with no status function is read as `success() && (condition)`, an empty one as `success()`; a value (an output) is
+ * returned as it is.
+ */
+function evaluate(source: string, scope: ExpressionScope, asCondition = true): boolean | string {
+  const whole = /^\$\{\{([\s\S]*)\}\}$/.exec(source.trim());
+  const body = (whole?.[1] ?? source).trim();
+  const tokens = body.match(/'(?:[^']|'')*'|&&|\|\||==|!=|[!()]|[A-Za-z_][\w.-]*/g) ?? [];
+  if (tokens.join("") !== body.replace(/\s+/g, "")) throw new Error(`unsupported expression: ${source}`);
+  let at = 0;
+  const peek = (): string | undefined => tokens[at];
+  const take = (want?: string): string => {
+    const token = tokens[at++];
+    if (token === undefined || (want !== undefined && token !== want)) throw new Error(`unexpected end of ${source}`);
+    return token;
+  };
+  const truthy = (value: boolean | string): boolean => value !== false && value !== "";
+  const primary = (): boolean | string => {
+    const token = take();
+    if (token === "(") {
+      const value = or();
+      take(")");
+      return value;
+    }
+    if (token.startsWith("'")) return token.slice(1, -1).replaceAll("''", "'");
+    if (token === "true" || token === "false") return token === "true";
+    if (peek() === "(") {
+      take("(");
+      take(")");
+      if (token === "cancelled") return scope.cancelled;
+      if (token === "success") return scope.needsSucceeded && !scope.cancelled;
+      throw new Error(`unsupported function ${token}()`);
+    }
+    const value = scope.context[token];
+    if (value === undefined) throw new Error(`unknown context ${token}`);
+    return value;
+  };
+  const unary = (): boolean | string => {
+    if (peek() !== "!") return primary();
+    take("!");
+    return !truthy(unary());
+  };
+  const equality = (): boolean | string => {
+    const left = unary();
+    const op = peek();
+    if (op !== "==" && op !== "!=") return left;
+    take();
+    const right = unary();
+    if (typeof left !== typeof right) throw new Error(`mixed comparison in ${source}`);
+    // GitHub compares strings ignoring case.
+    const same = typeof left === "string" ? left.toLowerCase() === String(right).toLowerCase() : left === right;
+    return op === "==" ? same : !same;
+  };
+  const and = (): boolean | string => {
+    let value = equality();
+    while (peek() === "&&") {
+      take();
+      const right = equality();
+      value = truthy(value) ? right : value;
+    }
+    return value;
+  };
+  const or = (): boolean | string => {
+    let value = and();
+    while (peek() === "||") {
+      take();
+      const right = and();
+      value = truthy(value) ? value : right;
+    }
+    return value;
+  };
+  const success = scope.needsSucceeded && !scope.cancelled;
+  if (tokens.length === 0) return asCondition ? success : "";
+  const value = or();
+  if (at !== tokens.length) throw new Error(`trailing tokens in ${source}`);
+  if (!asCondition) return value;
+  const status = tokens.some(
+    (token, i) => /^(?:success|failure|always|cancelled)$/.test(token) && tokens[i + 1] === "(",
+  );
+  return status ? truthy(value) : success && truthy(value);
+}
+
 /** The index of the deploy job's single gate step, the step that runs `bin.ts deploy`. */
 function gateStepIndex(): number {
   const steps = job("deploy-public.yml", "deploy").steps ?? [];
@@ -269,10 +366,11 @@ describe("T10 the workflow files exist and parse", () => {
 });
 
 describe("T10 the build job never sees a credential", () => {
-  test("deploy-public.yml has exactly the jobs build and deploy, and deploy needs build", () => {
+  test("deploy-public.yml has exactly the jobs build, deploy, lighthouse and triggers, and deploy needs build", () => {
     const { jobs } = file("deploy-public.yml").workflow;
-    // The one-time triggers job (after 92e548c) is the third; it is checked in its own describe below.
-    expect(Object.keys(jobs).sort(byName)).toEqual(["build", "deploy", "triggers"]);
+    // The one-time triggers job (after 92e548c) and the live Lighthouse job (P-4) are checked in their own describes
+    // below.
+    expect(Object.keys(jobs).sort(byName)).toEqual(["build", "deploy", "lighthouse", "triggers"]);
     expect([job("deploy-public.yml", "deploy").needs].flat()).toEqual(["build"]);
   });
 
@@ -1093,7 +1191,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     );
   const TEMP = /runner\.temp|RUNNER_TEMP|\bTMPDIR\b|\/tmp\b|cj-gate-diagnostics|diagnostics\.txt/;
 
-  test("the gate runs in ci.yml's checks and in every deploy-public job", () => {
+  test("the gate runs in ci.yml's checks and in every deploy-public job that builds or deploys", () => {
     expect(gateJobs().map((g) => `${g.file} ${g.job}`)).toEqual(
       expect.arrayContaining([
         "ci.yml checks",
@@ -2124,5 +2222,213 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
       gateWorstSeconds + setupSeconds + liveCheckSeconds,
     );
+  });
+});
+
+describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
+  const LOCAL = "bun run lighthouse";
+  const LIVE = "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
+  const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
+
+  test("ci.yml's script contract job runs it once, on the sealed build, right after the end-to-end tests", () => {
+    const steps = job("ci.yml", "checks").steps ?? [];
+    const found = steps.filter(runsLighthouse);
+    expect(found).toHaveLength(1);
+    const step = found[0] as Step;
+    expect(step.run?.trim()).toBe(LOCAL);
+    const e2e = steps.findIndex((s) => s.run?.trim() === "bun run test:e2e");
+    expect(e2e).toBeGreaterThanOrEqual(0);
+    // After the build and the gate's check, so it measures the site the gate sealed.
+    expect(steps.indexOf(step)).toBe(e2e + 1);
+    expect(step.if).toBeUndefined();
+    expect(step.uses).toBeUndefined();
+    expect(step.env).toBeUndefined();
+    expect(step.shell).toBeUndefined();
+    // Nine runs take a few minutes; a hung Chromium stops here instead of at the job's limit.
+    expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
+  });
+
+  test("the lighthouse job runs it once on the live origin, after the gate step put the build live, with Chrome's path only", () => {
+    const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
+    // Its condition is held by the scenarios below.
+    expect([lighthouse.needs].flat()).toEqual(["deploy"]);
+    expect(lighthouse.if).toBe(LIGHTHOUSE_IF);
+    expect(lighthouse.environment).toBeUndefined();
+    expect(lighthouse.permissions).toStrictEqual(READ_ONLY);
+    expect(lighthouse.env).toBeUndefined();
+    expect(paths(lighthouse, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
+    const steps = lighthouse.steps ?? [];
+    // Set up, install, download the build to compare with, measure: nothing built, no gate command.
+    expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
+      "actions/checkout",
+      "actions/setup-node",
+      "oven-sh/setup-bun",
+      "bun install --frozen-lockfile --ignore-scripts",
+      "actions/download-artifact",
+      LIVE,
+    ]);
+    expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
+    const step = steps[steps.length - 1] as Step & { "timeout-minutes"?: number };
+    expect(step.if).toBeUndefined();
+    expect(step.shell).toBeUndefined();
+    expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
+    expect(step["timeout-minutes"]).toBe(10);
+  });
+
+  test("the deploy job says whether its gate step succeeded, from that step's own outcome", () => {
+    const deploy = job("deploy-public.yml", "deploy");
+    const steps = deploy.steps ?? [];
+    expect(steps[gateStepIndex()]?.id).toBe("deploy");
+    expect(steps.filter((step) => step.id === "deploy")).toHaveLength(1);
+    expect(deploy.outputs).toStrictEqual({ deployed: expr("steps.deploy.outcome == 'success'") });
+  });
+
+  // The release is the production deploy step (AGENTS.md, "Changelog"), not the deploy job's result: a live size
+  // failure after a good gate step fails the job and the run, and Lighthouse still measures the release. `gate` is the
+  // gate step's outcome, or undefined when the deploy job was skipped and set no output.
+  test.each([
+    { when: "the gate step and the live size check succeeded", result: "success", gate: "success", runs: true },
+    {
+      when: "the gate step succeeded, then the live size check failed",
+      result: "failure",
+      gate: "success",
+      runs: true,
+    },
+    { when: "the gate step failed", result: "failure", gate: "failure", runs: false },
+    { when: "a step before the gate step failed", result: "failure", gate: "skipped", runs: false },
+    {
+      when: "the deploy job was skipped (apply_triggers, or not main)",
+      result: "skipped",
+      gate: undefined,
+      runs: false,
+    },
+    { when: "the run was cancelled during the gate step", result: "cancelled", gate: "cancelled", runs: false },
+    { when: "the run was cancelled during the live size check", result: "cancelled", gate: "success", runs: false },
+  ])("the lighthouse job runs when $when: $runs", ({ result, gate, runs }) => {
+    const cancelled = result === "cancelled";
+    const deployed =
+      gate === undefined
+        ? ""
+        : String(
+            evaluate(
+              job("deploy-public.yml", "deploy").outputs?.deployed ?? "",
+              { cancelled, needsSucceeded: true, context: { "steps.deploy.outcome": gate } },
+              false,
+            ),
+          );
+    const value = evaluate(job("deploy-public.yml", "lighthouse").if ?? "", {
+      cancelled,
+      needsSucceeded: result === "success",
+      context: { "needs.deploy.outputs.deployed": deployed, "needs.deploy.result": result },
+    });
+    expect(value).toBe(runs);
+  });
+
+  test("the scenarios' evaluator reads a condition as GitHub does: no status function means success() as well", () => {
+    // The old condition (none: `needs` alone) and a bare output test both skip the job after a live size failure.
+    const scope = {
+      cancelled: false,
+      needsSucceeded: false,
+      context: { "needs.deploy.outputs.deployed": "true", "needs.deploy.result": "failure" },
+    };
+    expect(evaluate("", scope)).toBe(false);
+    expect(evaluate(expr("needs.deploy.outputs.deployed == 'true'"), scope)).toBe(false);
+    expect(evaluate(expr("!cancelled() && needs.deploy.result == 'success'"), scope)).toBe(false);
+    expect(evaluate(LIGHTHOUSE_IF, scope)).toBe(true);
+    expect(evaluate(LIGHTHOUSE_IF, { ...scope, cancelled: true })).toBe(false);
+    expect(
+      evaluate(LIGHTHOUSE_IF, { ...scope, context: { ...scope.context, "needs.deploy.outputs.deployed": "" } }),
+    ).toBe(false);
+    expect(() => evaluate(expr("needs.deploy.outputs.other == 'true'"), scope)).toThrow();
+  });
+
+  test("a live result counts only for this run's build: a re-run of the job after a newer release fails", () => {
+    // GitHub's "Re-run failed jobs" re-runs this job without the deploy job, when a newer release may be live. The
+    // command fails unless each measured page and each file the runs loaded is this run's built file, around the runs
+    // (packages/checks/test/lighthouse.test.ts holds that), so the job must hand it this run's own artifact: downloaded
+    // with a digest check, to a folder of its own (only the downloads and the gate step name the run temp folder).
+    const steps = job("deploy-public.yml", "lighthouse").steps ?? [];
+    const downloads = steps.filter((step) => step.uses?.startsWith("actions/download-artifact@"));
+    expect(downloads).toHaveLength(1);
+    const download = downloads[0] as Step;
+    expect(download.uses).toMatch(/^actions\/download-artifact@[0-9a-f]{40}$/);
+    expect(download.with).toStrictEqual({
+      name: "public-site",
+      path: "lighthouse-artifact",
+      "digest-mismatch": "error",
+    });
+    expect(download.if).toBeUndefined();
+    const measure = steps.findIndex((step) => runsLighthouse(step));
+    expect(steps.indexOf(download)).toBe(measure - 1);
+    expect(steps[measure]?.run?.trim().endsWith(" --built lighthouse-artifact/public-site")).toBe(true);
+    expect(paths(job("deploy-public.yml", "lighthouse"), /runner\.temp|RUNNER_TEMP/)).toEqual([]);
+  });
+
+  test("the deploy job no longer runs it, and still ends with the live size check", () => {
+    const steps = job("deploy-public.yml", "deploy").steps ?? [];
+    expect(steps.filter(runsLighthouse)).toEqual([]);
+    expect(gateStepIndex() + 1).toBe(steps.length - 1);
+    expect(steps[steps.length - 1]?.run?.trim()).toBe(
+      "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site",
+    );
+  });
+
+  test("no other job runs it", () => {
+    for (const f of FILES) {
+      for (const name of Object.keys(f.workflow.jobs)) {
+        if ((f.name === "ci.yml" && name === "checks") || (f.name === "deploy-public.yml" && name === "lighthouse"))
+          continue;
+        const found = (f.workflow.jobs[name]?.steps ?? []).filter(runsLighthouse);
+        expect(found, `${f.name} ${name}`).toEqual([]);
+      }
+    }
+  });
+
+  test("the lighthouse job's 15 minutes cover its setup and the step's own 10", () => {
+    const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
+    // Checkout, Node, Bun and the frozen install: the same five minutes of setup the deploy job allows for. The
+    // deploy job's 90 minutes still cover the gate, its setup and the live size check (the timeout test above).
+    const setupSeconds = 300;
+    const lighthouseSeconds = 10 * 60;
+    expect(lighthouse["timeout-minutes"]).toBe(15);
+    expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(setupSeconds + lighthouseSeconds);
+  });
+});
+
+describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems from the root (audit S-13)", () => {
+  // GitHub rejects the whole file on one unknown key or a wrong value, and then opens no update at all; nothing in
+  // CI would show it. So the shape is held here, with only keys from GitHub's version 2 options reference.
+  const DEPENDABOT = join(REPO_ROOT, ".github", "dependabot.yml");
+  const UPDATE_KEYS = new Set([
+    "package-ecosystem",
+    "directory",
+    "schedule",
+    "open-pull-requests-limit",
+    "cooldown",
+    "groups",
+  ]);
+  const config = (): { version?: unknown; updates?: Record<string, unknown>[] } =>
+    parse(readFileSync(DEPENDABOT, "utf8")) as { version?: unknown; updates?: Record<string, unknown>[] };
+
+  test("it parses, is version 2, and has exactly the github-actions and bun updates", () => {
+    const parsed = config();
+    expect(Object.keys(parsed).sort(byName)).toEqual(["updates", "version"]);
+    expect(parsed.version).toBe(2);
+    expect((parsed.updates ?? []).map((update) => update["package-ecosystem"])).toEqual(["github-actions", "bun"]);
+  });
+
+  test("each update reads the repository root, weekly, with a small pull-request limit and only known keys", () => {
+    for (const update of config().updates ?? []) {
+      const where = String(update["package-ecosystem"]);
+      for (const key of Object.keys(update)) expect(UPDATE_KEYS.has(key), `${where} ${key}`).toBe(true);
+      // `directories` may not sit beside `directory`, and the Bun workspace is read from its root lockfile.
+      expect(update.directory, where).toBe("/");
+      expect(update.schedule, where).toStrictEqual({ interval: "weekly", day: "monday" });
+      const limit = update["open-pull-requests-limit"];
+      expect(Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 5, where).toBe(true);
+      // default-days only: GitHub's semver-*-days do not apply to github-actions.
+      expect(update.cooldown, where).toStrictEqual({ "default-days": 7 });
+      expect(update.groups, where).toEqual({ [where === "bun" ? "packages" : "actions"]: { patterns: ["*"] } });
+    }
   });
 });

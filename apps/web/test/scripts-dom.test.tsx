@@ -25,6 +25,11 @@ function makeDoc(html: string): Document {
   return new DOMParser().parseFromString(html, "text/html");
 }
 
+/** Resolves after the document's window runs its next animation frame callbacks. */
+function nextFrame(doc: Document): Promise<void> {
+  return new Promise((resolve) => (doc.defaultView ?? window).requestAnimationFrame(() => resolve()));
+}
+
 function mountSolid(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
   const root = document.createElement("div");
   document.body.append(root);
@@ -558,6 +563,9 @@ describe("the fabric notes row", () => {
     right = 310;
     settle();
     await ready;
+    // The re-check waits for the next frame, so its read is that frame's own layout, not one more in this task.
+    expect(nav.scrollLeft).toBe(0);
+    await nextFrame(doc);
     expect(nav.scrollLeft).toBe(30);
   });
 
@@ -582,6 +590,7 @@ describe("the fabric notes row", () => {
     right = 310;
     settle();
     await ready;
+    await nextFrame(doc);
     expect(nav.scrollLeft).toBe(50);
   });
 });
