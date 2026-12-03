@@ -9,15 +9,20 @@ import type { LighthousePage } from "../src/lighthouse.ts";
 import {
   baseUrlFromArgs,
   chromeFlags,
+  collectArgs,
   evaluatePage,
+  LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
   liveBuildProblems,
   loadedRequests,
   median,
+  printable,
   readRun,
+  receivedBodyProblems,
   representativeRun,
   waitForOk,
 } from "../src/lighthouse.ts";
+import lighthouseConfig, { RESPONSE_BODIES_AUDIT } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
@@ -66,7 +71,14 @@ interface Synthetic {
   snippet?: string;
   mainDocumentUrl?: string;
   finalDisplayedUrl?: string;
+  /** The response bodies the run received; each request's URL with `EMPTY_SHA256` unless set. */
+  bodies?: ({ url: string; sha256: string } | { url: string; error: string })[];
+  /** `configSettings.onlyCategories`; the gate's four unless set. */
+  onlyCategories?: string[];
 }
+
+/** The SHA-256 of an empty body, the synthetic default. */
+const EMPTY_SHA256 = createHash("sha256").update("").digest("hex");
 
 function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
   if (s.subparts !== undefined) return s.subparts;
@@ -92,6 +104,7 @@ function lhr(path: string, s: Synthetic = {}): unknown {
   const observedLcp = s.observedLcp ?? 60;
   const navigationOffset = s.firstRequestAfterNavigation ?? 0;
   return {
+    configSettings: { onlyCategories: s.onlyCategories ?? ["performance", "accessibility", "best-practices", "seo"] },
     requestedUrl: `${ORIGIN}${path}`,
     mainDocumentUrl: s.mainDocumentUrl ?? `${ORIGIN}${path}`,
     finalDisplayedUrl: s.finalDisplayedUrl ?? `${ORIGIN}${path}`,
@@ -123,6 +136,12 @@ function lhr(path: string, s: Synthetic = {}): unknown {
         details: {
           items: requests.map((request) => ({ statusCode: 200, resourceSize: SIZE, ...request })),
           debugData: { type: "debugdata", networkStartTimeTs: NETWORK_START_TS },
+        },
+      },
+      [RESPONSE_BODIES_AUDIT]: {
+        details: {
+          type: "debugdata",
+          items: s.bodies ?? requests.map((request) => ({ url: request.url, sha256: EMPTY_SHA256 })),
         },
       },
       "render-blocking-insight": {
@@ -182,7 +201,10 @@ describe("readRun", () => {
   });
 
   it("refuses a result it cannot read instead of passing it", () => {
-    expect(() => readRun({ requestedUrl: ORIGIN, categories: {}, audits: {} })).toThrow(/audits.metrics/);
+    const gate = { onlyCategories: ["performance", "accessibility", "best-practices", "seo"] };
+    expect(() => readRun({ configSettings: gate, requestedUrl: ORIGIN, categories: {}, audits: {} })).toThrow(
+      /audits.metrics/,
+    );
     expect(() => readRun({ runtimeError: { code: "NO_FCP", message: "no paint" } })).toThrow(/NO_FCP/);
     const noScore = lhr("/fabrics/ultra") as { categories: { seo: { score: unknown } } };
     noScore.categories.seo.score = null;
@@ -315,6 +337,51 @@ describe("readRun", () => {
       /lcp-breakdown-insight.*resourceLoadDelay/,
     );
     expect(readRun(lhr("/bags/x", { snippet: sketchSnippet })).lcpAfterTtfb).toBe(40);
+  });
+});
+
+describe("readRun on the run's config and response bodies", () => {
+  it("refuses a run Lighthouse ran with other categories than the gate's four, as its default config would", () => {
+    for (const onlyCategories of [
+      ["performance", "accessibility", "best-practices", "seo", "agentic-browsing"],
+      ["performance", "accessibility", "seo"],
+    ]) {
+      expect(() => readRun(lhr("/fabrics/ultra", { onlyCategories }))).toThrow(/not only performance/);
+    }
+    const unset = lhr("/fabrics/ultra") as { configSettings?: unknown };
+    delete unset.configSettings;
+    expect(() => readRun(unset)).toThrow(/configSettings/);
+  });
+
+  it("reads each response body's SHA-256, or why the run has none", () => {
+    const sha256 = createHash("sha256").update("<svg/>").digest("hex");
+    const run = readRun(
+      lhr("/fabrics/ultra", {
+        bodies: [
+          { url: FONT, sha256 },
+          { url: SCRIPT, error: "No resource with given identifier" },
+        ],
+      }),
+    );
+    expect(run.bodies).toEqual([
+      { url: FONT, sha256 },
+      { url: SCRIPT, error: "No resource with given identifier" },
+    ]);
+  });
+
+  it("refuses a run without its response bodies, or with one it cannot read", () => {
+    const missing = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    delete missing.audits[RESPONSE_BODIES_AUDIT];
+    expect(() => readRun(missing)).toThrow(new RegExp(RESPONSE_BODIES_AUDIT));
+    const errored = lhr("/fabrics/ultra") as { audits: Record<string, Record<string, unknown>> };
+    (errored.audits[RESPONSE_BODIES_AUDIT] as Record<string, unknown>).errorMessage =
+      "Required CarryResponseBodies gatherer did not run";
+    expect(() => readRun(errored)).toThrow(/reported an error/);
+    for (const body of [{ url: FONT }, { url: FONT, sha256: "abc" }, { sha256: EMPTY_SHA256 }]) {
+      expect(() => readRun(lhr("/fabrics/ultra", { bodies: [body as { url: string; sha256: string }] }))).toThrow(
+        new RegExp(`${RESPONSE_BODIES_AUDIT} item 0`),
+      );
+    }
   });
 });
 
@@ -907,6 +974,236 @@ describe("liveBuildProblems on what the runs loaded", () => {
     expect(await liveBuildProblems(dir, ORIGIN, origin(dir))).toEqual([
       `lighthouse: ${ORIGIN}${CONTROLS} carries a query string, which no file of this build is served under, so it cannot be this build's`,
     ]);
+  });
+});
+
+describe("receivedBodyProblems", () => {
+  const folders: string[] = [];
+  afterAll(() => {
+    for (const dir of folders) rmSync(dir, { recursive: true, force: true });
+  });
+  const hash = (text: string): string => createHash("sha256").update(text).digest("hex");
+  const bag = page("bag page").path;
+  const DRAWING = "/drawings/tp4/sketch/tp4-sketch-side.svg";
+  const drawingBody = '<svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>';
+  /** One coordinate digit off: the same length as `drawingBody`, other bytes. */
+  const driftedBody = '<svg viewBox="0 0 10 10"><path d="M0 0h19"/></svg>';
+  const CONTROLS = "/assets/controls-abcd1234.js";
+  const controlsBody = "export const controls = 1;";
+  /** A built site of the three measured pages, the bag page showing the drawing, and the controls script. */
+  function built(): string {
+    const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-bodies-"));
+    folders.push(dir);
+    for (const p of LIGHTHOUSE_PAGES) {
+      const file = join(dir, `${p.path.slice(1)}.html`);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(
+        file,
+        p.path === bag ? `<!doctype html><img src="${DRAWING}">` : `<!doctype html><title>${p.name}</title>`,
+      );
+    }
+    mkdirSync(join(dir, "drawings", "tp4", "sketch"), { recursive: true });
+    writeFileSync(join(dir, DRAWING.slice(1)), drawingBody);
+    mkdirSync(join(dir, "assets"));
+    writeFileSync(join(dir, CONTROLS.slice(1)), controlsBody);
+    return dir;
+  }
+  const fileBody = (dir: string, path: string): string =>
+    readFileSync(
+      join(dir, LIGHTHOUSE_PAGES.some((p) => p.path === path) ? `${path.slice(1)}.html` : path.slice(1)),
+      "utf8",
+    );
+  /**
+   * A run of the bag page: the document, the drawing as its largest paint, the controls script after it, and a
+   * font on another origin; each row with its built file's status and size, and the body Chromium received as the
+   * built file unless `bodies` replaces it (a string: that body; undefined: none kept).
+   */
+  function bagRun(dir: string, bodies: Record<string, string | { error: string } | undefined> = {}) {
+    const rows = [
+      { path: bag, resourceType: "Document", networkRequestTime: 0 },
+      { path: DRAWING, resourceType: "Image", networkRequestTime: 20 },
+      { path: CONTROLS, resourceType: "Script", networkRequestTime: 300 },
+    ];
+    const received = rows.flatMap(({ path }) => {
+      const body = path in bodies ? bodies[path] : fileBody(dir, path);
+      if (body === undefined) return [];
+      const url = `${ORIGIN}${path}`;
+      return [typeof body === "string" ? { url, sha256: hash(body) } : { url, error: body.error }];
+    });
+    return readRun(
+      lhr(bag, {
+        snippet: `<img src="${DRAWING}">`,
+        requests: [
+          ...rows.map(({ path, ...row }) => ({
+            url: `${ORIGIN}${path}`,
+            ...row,
+            resourceSize: Buffer.byteLength(fileBody(dir, path)),
+          })),
+          { url: "https://fonts.example.com/font.woff2", resourceType: "Font", networkRequestTime: 12 },
+        ],
+        bodies: [...received, { url: "https://fonts.example.com/font.woff2", sha256: hash("elsewhere") }],
+      }),
+    );
+  }
+  /** The origin answering every probe with the built file, as it does before and after the runs. */
+  const probes =
+    (dir: string) =>
+    async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+      const body = fileBody(dir, new URL(url).pathname);
+      return { status: 200, contentEncoding: encoding, bytes: body.length, sha256: hash(body) };
+    };
+
+  it("passes when every same-origin body each run received is its built file's, byte for byte", () => {
+    const dir = built();
+    expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir), bagRun(dir), bagRun(dir)])).toEqual([]);
+  });
+
+  it("fails a drawing a run received one digit off, at the built size, though the probes before and after match", async () => {
+    const dir = built();
+    expect(driftedBody.length).toBe(drawingBody.length);
+    const runs = [bagRun(dir), bagRun(dir, { [DRAWING]: driftedBody }), bagRun(dir)];
+    // The live site's checks see the built file before and after, and the built size in every run.
+    expect(await liveBuildProblems(dir, ORIGIN, probes(dir), loadedRequests(runs))).toEqual([]);
+    expect(receivedBodyProblems(dir, ORIGIN, runs)).toEqual([
+      `lighthouse: a run received ${ORIGIN}${DRAWING} with a body that is not the built file ${DRAWING.slice(1)}`,
+    ]);
+  });
+
+  it("fails the page or the controls script a run received as another build's", () => {
+    const dir = built();
+    const runs = [bagRun(dir, { [bag]: "<!doctype html><img src=x>", [CONTROLS]: "export const controls = 2;" })];
+    expect(receivedBodyProblems(dir, ORIGIN, runs)).toEqual([
+      `lighthouse: a run received ${ORIGIN}${bag} with a body that is not the built file ${bag.slice(1)}.html`,
+      `lighthouse: a run received ${ORIGIN}${CONTROLS} with a body that is not the built file ${CONTROLS.slice(1)}`,
+    ]);
+  });
+
+  it("fails a same-origin request whose body the run did not keep or could not read: unverified is not verified", () => {
+    const dir = built();
+    expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir, { [DRAWING]: undefined })])).toEqual([
+      `lighthouse: a run kept no response body for ${ORIGIN}${DRAWING}, so it cannot be verified as the built file ${DRAWING.slice(1)}`,
+    ]);
+    const unread = bagRun(dir, { [CONTROLS]: { error: "No resource with given identifier found" } });
+    expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir), unread])).toEqual([
+      `lighthouse: a run's response body for ${ORIGIN}${CONTROLS} could not be read (No resource with given identifier found), so it cannot be verified as the built file ${CONTROLS.slice(1)}`,
+    ]);
+  });
+
+  it("checks a body only the gatherer saw, and refuses a same-origin body the build has no file for", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    run.bodies.push({ url: `${ORIGIN}/favicon.svg`, sha256: hash("<svg/>") });
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
+      expect.stringMatching(/^lighthouse: the built site has no favicon\.svg to compare \/favicon\.svg with/),
+    ]);
+    writeFileSync(join(dir, "favicon.svg"), "<svg/>");
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
+    run.bodies.push({ url: `${ORIGIN}/favicon.svg`, sha256: hash("<svg></svg>") });
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
+      `lighthouse: a run received ${ORIGIN}/favicon.svg with a body that is not the built file favicon.svg`,
+    ]);
+  });
+});
+
+describe("collectArgs", () => {
+  it("runs every Lighthouse with the gate's config, locally and live, whatever Chromium flags follow", () => {
+    for (const [base, flags] of [
+      [ORIGIN, []],
+      ["https://example.com", ["--settings.chromeFlags=--no-sandbox"]],
+    ] as const) {
+      const args = collectArgs(base, flags);
+      expect(args).toContain(`--settings.configPath=${LIGHTHOUSE_CONFIG}`);
+      expect(args.slice(0, 2)).toEqual(["collect", "--numberOfRuns=3"]);
+      expect(args.filter((arg) => arg.startsWith("--url="))).toEqual(
+        LIGHTHOUSE_PAGES.map((p) => `--url=${base}${p.path}`),
+      );
+      expect(args.slice(args.length - flags.length)).toEqual(flags);
+    }
+    expect(statSync(LIGHTHOUSE_CONFIG).isFile()).toBe(true);
+  });
+
+  it("limits Lighthouse to the four categories the gate reads, so no agentic gatherer fetches beyond the origin", () => {
+    expect(lighthouseConfig.settings.onlyCategories).toEqual(["performance", "accessibility", "best-practices", "seo"]);
+    expect(lighthouseConfig.settings.onlyAudits).toEqual([RESPONSE_BODIES_AUDIT]);
+    expect(lighthouseConfig.audits.map((a) => a.implementation.meta.id)).toEqual([RESPONSE_BODIES_AUDIT]);
+  });
+});
+
+describe("diagnostics name what the measured site controls with its control characters escaped", () => {
+  const SITE = "https://example.com";
+  const folders: string[] = [];
+  afterAll(() => {
+    for (const dir of folders) rmSync(dir, { recursive: true, force: true });
+  });
+  /** The three measured pages, built. */
+  function built(): string {
+    const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-escape-"));
+    folders.push(dir);
+    for (const p of LIGHTHOUSE_PAGES) {
+      const file = join(dir, `${p.path.slice(1)}.html`);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
+    }
+    return dir;
+  }
+  const serves =
+    (dir: string) =>
+    async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+      const body = readFileSync(join(dir, `${new URL(url).pathname.slice(1)}.html`), "utf8");
+      return {
+        status: 200,
+        contentEncoding: encoding,
+        bytes: body.length,
+        sha256: createHash("sha256").update(body).digest("hex"),
+      };
+    };
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: the characters this test looks for.
+  const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+
+  it("escapes an encoded line break in a missing same-origin request path, so it cannot forge a workflow command", async () => {
+    const dir = built();
+    const forged = [`${SITE}/%0a::error::forged`, `${SITE}/drawings/%0d%0a::error::forged.svg`];
+    const problems = await liveBuildProblems(
+      dir,
+      SITE,
+      serves(dir),
+      forged.map((url) => ({ url, status: 200, size: 1 })),
+    );
+    expect(problems).toHaveLength(2);
+    for (const problem of problems) {
+      expect(problem).not.toMatch(CONTROL);
+      expect(problem.split("\n")).toHaveLength(1);
+    }
+    expect(problems[0]).toMatch(
+      /^lighthouse: the built site has no \\u000a::error::forged\.html to compare \/%0a::error::forged with/,
+    );
+    expect(problems[1]).toContain("\\u000d\\u000a::error::forged.svg");
+  });
+
+  it("escapes them in the response body check and in a page's result lines too", () => {
+    const dir = built();
+    const run = readRun(
+      lhr("/fabrics/ultra", {
+        requests: [
+          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+          { url: `${ORIGIN}/a\nb`, resourceType: "Font", networkRequestTime: 10 },
+        ],
+        bodies: [{ url: `${ORIGIN}/%0a::error::forged`, error: "gone\r\n::error::forged" }],
+      }),
+    );
+    const lines = [
+      ...receivedBodyProblems(dir, ORIGIN, [run]),
+      ...evaluatePage(page("fabric note"), [run, run, run]).lines,
+    ];
+    expect(lines.some((line) => line.includes("::error::forged"))).toBe(true);
+    for (const line of lines) expect(line).not.toMatch(CONTROL);
+  });
+
+  it("writes each control character as its \\u escape, and leaves printable text alone", () => {
+    expect(printable("a\nb\r\tc\u0000\u007f\u0085\u2028é %0a")).toBe(
+      "a\\u000ab\\u000d\\u0009c\\u0000\\u007f\\u0085\\u2028é %0a",
+    );
+    expect(printable(printable("a\nb"))).toBe(printable("a\nb"));
   });
 });
 

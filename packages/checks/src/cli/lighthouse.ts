@@ -7,12 +7,14 @@ import type { RunMetrics } from "../lighthouse.ts";
 import {
   baseUrlFromArgs,
   chromeFlags,
+  collectArgs,
   evaluatePage,
   LIGHTHOUSE_PAGES,
-  LIGHTHOUSE_RUNS,
   liveBuildProblems,
   loadedRequests,
+  printable,
   readRun,
+  receivedBodyProblems,
   waitForOk,
 } from "../lighthouse.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
@@ -36,6 +38,12 @@ import { REPO_ROOT } from "./root.ts";
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`. Any other argument exits with 2 before anything
  *   starts (`baseUrlFromArgs`).
  *
+ * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
+ * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
+ * built file's, byte for byte (`receivedBodyProblems`; the built folder, or locally `apps/web/dist/client`, which the
+ * sealed build is copied from), or the command fails. Every line it prints has its control characters escaped
+ * (`printable`): they name URLs and paths the measured site controls.
+ *
  * Chromium is `CHROME_PATH` when set and not blank, else Playwright's, with its sandbox on except on a GitHub-hosted
  * Linux runner (`chromeFlags`). The reports go to a temp folder, removed when
  * every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM interrupts Lighthouse CI's whole
@@ -43,6 +51,8 @@ import { REPO_ROOT } from "./root.ts";
  * `COLLECT_GRACE_MS`, and stops the local server before the command exits.
  */
 const LOCAL_PORT = 8828;
+/** The folder `e2e/serve.ts` seals and serves locally. */
+const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
 /** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
 const COLLECT_GRACE_MS = 10_000;
 
@@ -100,7 +110,7 @@ async function requireLiveBuild(when: string, loaded: Parameters<typeof liveBuil
   if (!parsed.ok || parsed.live === undefined) return;
   const problems = await liveBuildProblems(parsed.built, parsed.live, rawFetch(LIVE_REQUEST_TIMEOUT_MS), loaded);
   if (problems.length === 0) return;
-  for (const problem of problems) console.error(problem);
+  for (const problem of problems) console.error(printable(problem));
   throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
 }
 
@@ -131,20 +141,11 @@ try {
   const flags = chromeFlags(process.platform, process.env);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
-  collect = spawnGroup(
-    join(REPO_ROOT, "node_modules", ".bin", "lhci"),
-    [
-      "collect",
-      `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
-      ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
-      ...flags,
-    ],
-    {
-      cwd: work,
-      env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH?.trim() || chromium.executablePath() },
-      stdio: ["ignore", "inherit", "inherit"],
-    },
-  );
+  collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags), {
+    cwd: work,
+    env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH?.trim() || chromium.executablePath() },
+    stdio: ["ignore", "inherit", "inherit"],
+  });
   const collected = await collect.exited;
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   if (collected !== 0) throw new Error(`lhci collect exited with ${collected}`);
@@ -163,20 +164,24 @@ try {
     runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
   }
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
-  await requireLiveBuild("after the runs", loadedRequests([...runs.values()].flat()));
+  const allRuns = [...runs.values()].flat();
+  await requireLiveBuild("after the runs", loadedRequests(allRuns));
+  const bodyProblems = receivedBodyProblems(live === undefined ? LOCAL_BUILT : parsed.built, base, allRuns);
+  for (const problem of bodyProblems) console.error(printable(problem));
+  if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
   const failures: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
     const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? []);
-    for (const line of result.lines) console.log(line);
+    for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
   }
-  for (const failure of failures) console.error(failure);
+  for (const failure of failures) console.error(printable(failure));
   status = failures.length === 0 ? 0 : 1;
   console.log(
     `lighthouse: ${failures.length === 0 ? "every check passed" : `${failures.length} check(s) failed`} in ${Math.round((Date.now() - started) / 1000)} s`,
   );
 } catch (error) {
-  console.error(`lighthouse: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(printable(`lighthouse: ${error instanceof Error ? error.message : String(error)}`));
 } finally {
   // Lighthouse CI exits at once on SIGINT; its Lighthouse processes take a moment to close their Chromium first.
   if (collect !== undefined && interrupted !== undefined && !(await collect.settle(COLLECT_GRACE_MS))) {

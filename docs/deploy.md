@@ -148,7 +148,8 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    deferred controls script among them), must answer 200 with its built file from that artifact, or the step fails
    without a verdict; each of those requests must also have got a 200 and the built file's size in the run itself,
    and carry no query string (no file of the site is named with one, and the bytes a query selects need not be the
-   bare path's): GitHub's "Re-run failed jobs"
+   bare path's), and the body Chromium received for it in each run must hash (SHA-256) to its built file's, since a
+   drawing one digit off is the same size: GitHub's "Re-run failed jobs"
    re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
@@ -251,7 +252,15 @@ Chromium asked for: a same-origin request with a query string fails the check, a
 200, or other than its built file's size, in the run). Those fetches, each stopped after 4 seconds, are its only wait for
 the live site (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
 with 2 before anything starts, printing the rule a refused `--base-url` breaks but never the value, which may hold
-credentials or a token. `CHROME_PATH`, when set and not blank, names the browser. Chromium's sandbox stays on, a Linux
+credentials or a token. In both modes every Lighthouse run uses `packages/checks/src/lighthouse-config.ts`: only the
+Performance, Accessibility, Best Practices and SEO categories run (Lighthouse 13's Agentic Browsing category, which
+the gate does not read, would fetch manifests a robots.txt points at, possibly on another origin), and a gatherer
+hashes every response body Chromium received in the measured load. After the runs, each same-origin body in every run
+must be its built file's, byte for byte (the `--built` folder, or locally `apps/web/dist/client`, which the sealed
+build is copied from), and a request whose body the run did not keep or could not read fails too; a result that did
+not run with that config is refused. Every line the check prints has its control characters escaped as `\uXXXX`,
+since it names URLs and decoded paths the measured site controls and a raw line break could forge a GitHub Actions
+workflow command. `CHROME_PATH`, when set and not blank, names the browser. Chromium's sandbox stays on, a Linux
 workstation included, except on a GitHub-hosted Linux runner (`GITHUB_ACTIONS=true` and
 `RUNNER_ENVIRONMENT=github-hosted`): Ubuntu 24.04's AppArmor restricts the unprivileged user namespaces the sandbox
 needs, and that runner is a disposable VM loading only this site's pages, so there alone the check passes

@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { ReceivedBody } from "./lighthouse-config.ts";
+import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-config.ts";
 import type { RawFetch } from "./live-size.ts";
 
 /**
@@ -85,6 +88,8 @@ export interface RunMetrics {
   lcpImage: string | undefined;
   /** Every request in the run's `network-requests` table, before or after the largest paint, in table order. */
   loaded: LoadedRequest[];
+  /** The SHA-256 of each response body Chromium received in the run, or why it has none (`lighthouse-config.ts`). */
+  bodies: ReceivedBody[];
 }
 
 type Json = Record<string, unknown>;
@@ -177,6 +182,12 @@ export function readRun(lhr: unknown): RunMetrics {
     const error = object(root.runtimeError, "runtimeError");
     throw new Error(`lighthouse result: runtime error ${String(error.code)}: ${String(error.message)}`);
   }
+  // Run with another config, Lighthouse would also run categories that fetch beyond the measured origin, and keep
+  // no response bodies for `receivedBodyProblems`.
+  const only = array(object(root.configSettings, "configSettings").onlyCategories, "configSettings.onlyCategories");
+  if (only.join(",") !== GATE_CATEGORIES.join(",")) {
+    throw new Error(`lighthouse result: ran categories ${only.join(", ")}, not only ${GATE_CATEGORIES.join(", ")}`);
+  }
   const page = string(root.requestedUrl, "requestedUrl");
   const pageHref = URL.parse(page)?.href ?? page;
   const categories = object(root.categories, "categories");
@@ -246,6 +257,15 @@ export function readRun(lhr: unknown): RunMetrics {
   for (const url of blocking) {
     if (!needed.some((request) => request.url === url)) needed.push({ url, resourceType: "render-blocking", start: 0 });
   }
+  const bodies = items(audits, RESPONSE_BODIES_AUDIT).map((item, i): ReceivedBody => {
+    const body = object(item, `${RESPONSE_BODIES_AUDIT} item ${i}`);
+    const url = string(body.url, `${RESPONSE_BODIES_AUDIT} item ${i} url`);
+    if (body.error !== undefined) return { url, error: string(body.error, `${RESPONSE_BODIES_AUDIT} item ${i} error`) };
+    const sha256 = string(body.sha256, `${RESPONSE_BODIES_AUDIT} item ${i} sha256`);
+    if (!/^[0-9a-f]{64}$/.test(sha256))
+      throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} item ${i} sha256 is not one`);
+    return { url, sha256 };
+  });
   const strip = ({ url, resourceType }: Request): Request => ({ url, resourceType });
   return {
     performance: score(categories, "performance"),
@@ -264,6 +284,7 @@ export function readRun(lhr: unknown): RunMetrics {
     startedBeforeLcp: started.map(strip),
     lcpImage,
     loaded: requests.map(({ url, status, size }) => ({ url, status, size })),
+    bodies,
   };
 }
 
@@ -437,7 +458,8 @@ export function evaluatePage(
   });
   const simulated = runs.map((run) => `${asMs(run.simulatedLcp)} - ${asMs(run.simulatedTtfb)}`).join(", ");
   lines.push(`  simulated LCP - TTFB, slow 4G (not a budget; LCP's 1.0 s budget is a field figure): runs ${simulated}`);
-  return { ok: failures.length === 0, lines, failures };
+  // The URLs come from the result, so from the measured site.
+  return { ok: failures.length === 0, lines: lines.map(printable), failures: failures.map(printable) };
 }
 
 /**
@@ -621,40 +643,128 @@ export async function liveBuildProblems(
   const problems = [...found];
   for (const path of paths) {
     const url = `${origin}${path}`;
-    const resolved = builtFile(siteDir, path);
-    if ("refused" in resolved) {
-      problems.push(`lighthouse: ${url} ${resolved.refused}, so it cannot be this build's`);
+    const built = builtDigest(siteDir, path, url);
+    if ("problem" in built) {
+      problems.push(built.problem);
       continue;
     }
-    const file = resolved.file;
-    let built: string;
-    try {
-      const bytes = readFileSync(join(siteDir, file));
-      built = createHash("sha256").update(bytes).digest("hex");
-      for (const size of sizes.get(path) ?? []) {
-        if (size !== bytes.length) {
-          problems.push(
-            `lighthouse: a run loaded ${url} as ${size} bytes, not the ${bytes.length} of the built file ${file}`,
-          );
-        }
+    for (const size of sizes.get(path) ?? []) {
+      if (size !== built.size) {
+        problems.push(
+          `lighthouse: a run loaded ${url} as ${size} bytes, not the ${built.size} of the built file ${built.file}`,
+        );
       }
-    } catch (error) {
-      problems.push(
-        `lighthouse: the built site has no ${file} to compare ${path} with (${error instanceof Error ? error.message : String(error)})`,
-      );
-      continue;
     }
     try {
       const reply = await fetch(url, "br");
       if (reply.status !== 200) problems.push(`lighthouse: ${url} answered HTTP ${reply.status}, not 200`);
-      else if (reply.sha256 !== built) problems.push(`lighthouse: ${url} is not the built file ${file}`);
+      else if (reply.sha256 !== built.sha256) problems.push(`lighthouse: ${url} is not the built file ${built.file}`);
     } catch (error) {
-      problems.push(
-        `lighthouse: ${url} could not be fetched: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      problems.push(`lighthouse: ${url} could not be fetched: ${message(error)}`);
     }
   }
-  return problems;
+  return problems.map(printable);
+}
+
+/**
+ * Checks that every same-origin response a run received is a file of the built site at `siteDir`, byte for byte: the
+ * SHA-256 of the body Chromium got in the run itself (`RunMetrics.bodies`) against its built file. A probe before or
+ * after the runs shows only what the site answered then, and a same-sized body only that the length matched; a
+ * drawing one coordinate digit off passes both. The URLs are every row of each run's `network-requests` table, every
+ * URL the gate read from it (`loadedRequests`) and every response the run's bodies list; each same-origin one must
+ * name a built file (`sitePath`, `builtFile`) and have at least one body in that run, every one of them hashed and
+ * equal to the file's. A body Chromium no longer had, or a request with no body at all, fails: unverified is not
+ * verified. Runs in both modes: locally `siteDir` is the folder the sealed build was copied from. Returns one line per
+ * URL that fails; none when every body is this build's.
+ */
+export function receivedBodyProblems(siteDir: string, origin: string, runs: readonly RunMetrics[]): string[] {
+  const found = new Set<string>();
+  const bare = (url: string): string => url.replace(/#.*$/, "");
+  for (const run of runs) {
+    const bodies = new Map<string, ReceivedBody[]>();
+    for (const body of run.bodies) bodies.set(bare(body.url), [...(bodies.get(bare(body.url)) ?? []), body]);
+    const urls = new Set([...loadedRequests([run]).map((request) => request.url), ...run.bodies.map((b) => b.url)]);
+    for (const url of new Set([...urls].map(bare))) {
+      const site = sitePath(url, origin);
+      if (site === undefined) continue;
+      if ("refused" in site) {
+        found.add(`lighthouse: ${site.url} ${site.refused}, so it cannot be this build's`);
+        continue;
+      }
+      const built = builtDigest(siteDir, site.path, `${origin}${site.path}`);
+      if ("problem" in built) {
+        found.add(built.problem);
+        continue;
+      }
+      const received = bodies.get(url) ?? [];
+      if (received.length === 0) {
+        found.add(
+          `lighthouse: a run kept no response body for ${url}, so it cannot be verified as the built file ${built.file}`,
+        );
+      }
+      for (const body of received) {
+        if ("error" in body) {
+          found.add(
+            `lighthouse: a run's response body for ${url} could not be read (${body.error}), so it cannot be verified as the built file ${built.file}`,
+          );
+        } else if (body.sha256 !== built.sha256) {
+          found.add(`lighthouse: a run received ${url} with a body that is not the built file ${built.file}`);
+        }
+      }
+    }
+  }
+  return [...found].map(printable);
+}
+
+/** The built file a site path is served from, with its size and SHA-256, or the line saying why there is none. */
+function builtDigest(
+  siteDir: string,
+  path: string,
+  url: string,
+): { file: string; size: number; sha256: string } | { problem: string } {
+  const resolved = builtFile(siteDir, path);
+  if ("refused" in resolved) return { problem: `lighthouse: ${url} ${resolved.refused}, so it cannot be this build's` };
+  try {
+    const bytes = readFileSync(join(siteDir, resolved.file));
+    return { file: resolved.file, size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+  } catch (error) {
+    return {
+      problem: `lighthouse: the built site has no ${resolved.file} to compare ${path} with (${message(error)})`,
+    };
+  }
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * `text` with every control character (C0, DEL, C1) and line or paragraph separator written as a `\uXXXX` escape. A
+ * diagnostic names URLs, decoded paths and error messages the measured site controls; a raw line break in one would
+ * start a new log line, which GitHub Actions reads as a workflow command when it begins `::`. Idempotent.
+ */
+export function printable(text: string): string {
+  return text.replace(
+    /[\p{Cc}\u2028\u2029]/gu,
+    (c) => `\\u${(c.codePointAt(0) as number).toString(16).padStart(4, "0")}`,
+  );
+}
+
+/** The Lighthouse config every run uses (`lighthouse-config.ts`). */
+export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts", import.meta.url));
+
+/**
+ * `lhci collect`'s arguments: `LIGHTHOUSE_RUNS` runs of each page at `base`, each Lighthouse run with
+ * `LIGHTHOUSE_CONFIG` (only the gate's categories, and the response bodies hashed), then `flags`.
+ */
+export function collectArgs(base: string, flags: readonly string[]): string[] {
+  return [
+    "collect",
+    `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
+    ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
+    `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
+    ...flags,
+  ];
 }
 
 /**
