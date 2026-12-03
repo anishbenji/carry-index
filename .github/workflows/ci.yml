@@ -48,6 +48,11 @@ jobs:
         run: bun run wall
       - name: Size budgets
         run: bun run size
+      # The same copy rules the gate's check 2 runs (process voice, AI idiom, claim tags), as their own step before the
+      # gate so a copy failure is named by this step. CI is set, so it prints counts only: page names and text never
+      # reach this public log.
+      - name: Copy check (process voice, AI idiom and claim tags; counts only)
+        run: bun run copy-check
       - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
         run: node packages/deploy/src/bin.ts check apps/web/dist/client
       - name: Install Playwright Chromium

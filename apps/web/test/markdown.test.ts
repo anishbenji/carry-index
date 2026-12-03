@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Block } from "../src/markdown.ts";
-import { parseInline, parseMarkdown } from "../src/markdown.ts";
+import { curlyQuotes, parseInline, parseMarkdown } from "../src/markdown.ts";
 
 describe("parseMarkdown", () => {
   it("reads headings, paragraphs joined across lines, and both kinds of list", () => {
@@ -125,7 +125,35 @@ describe("parseInline", () => {
   });
 
   it("keeps markup characters as text for the renderer to escape", () => {
-    expect(parseInline('<script>x</script> & "q"')).toEqual([{ kind: "text", text: '<script>x</script> & "q"' }]);
+    expect(parseInline('<script>x</script> & "q"')).toEqual([{ kind: "text", text: "<script>x</script> & “q”" }]);
+  });
+
+  it("sets straight quotes and apostrophes curly, as S-5 asks of the build", () => {
+    expect(parseInline(`how it's woven, EVERGOODS' nylon and "Ultra-PE" ("400d")`)).toEqual([
+      { kind: "text", text: "how it’s woven, EVERGOODS’ nylon and “Ultra-PE” (“400d”)" },
+    ]);
+    expect(parseInline(`*X-Pac*'s face, "*[A title](https://a.example/)*", 'up to 10%'`)).toEqual([
+      { kind: "em", content: [{ kind: "text", text: "X-Pac" }] },
+      { kind: "text", text: "’s face, “" },
+      {
+        kind: "em",
+        content: [{ kind: "link", href: "https://a.example/", content: [{ kind: "text", text: "A title" }] }],
+      },
+      { kind: "text", text: "”, ‘up to 10%’" },
+    ]);
+  });
+
+  it("sets plain data text curly the same way, with no Markdown read in it (curlyQuotes)", () => {
+    expect(curlyQuotes(`It's Pack Hacker's "very big" bag, EVERGOODS' 'up to 10%' \\"x\\" *a*'s`)).toBe(
+      "It’s Pack Hacker’s “very big” bag, EVERGOODS’ ‘up to 10%’ \\”x\\” *a*’s",
+    );
+  });
+
+  it("leaves an escaped quote and a code span straight", () => {
+    expect(parseInline(`\\"as typed\\" and \`it's\``)).toEqual([
+      { kind: "text", text: '"as typed" and ' },
+      { kind: "code", text: "it's" },
+    ]);
   });
 
   it("refuses an image or an unclosed link", () => {
@@ -160,6 +188,28 @@ describe("parseMarkdown, article constructs", () => {
         ],
       },
     ]);
+  });
+
+  it("reads a header cell ending {quoted} as a quoted column, and drops the mark from the header", () => {
+    expect(
+      parseMarkdown("| Style (as Challenge writes it) {quoted} | g/m² |\n| --- | ---: |\n| Ultra200X | 155 |"),
+    ).toEqual([
+      {
+        kind: "table",
+        align: ["left", "right"],
+        head: [[{ kind: "text", text: "Style (as Challenge writes it)" }], [{ kind: "text", text: "g/m²" }]],
+        rows: [[[{ kind: "text", text: "Ultra200X" }], [{ kind: "text", text: "155" }]]],
+        quoted: [true, false],
+      },
+    ]);
+  });
+
+  it("reads {quoted} only as a whole closing mark after white space", () => {
+    const [glued] = parseMarkdown("| Style{quoted} | b |\n| --- | --- |\n| x | y |");
+    expect(glued).toMatchObject({ head: [[{ kind: "text", text: "Style{quoted}" }], [{ kind: "text", text: "b" }]] });
+    expect(glued).not.toHaveProperty("quoted");
+    const [inner] = parseMarkdown("| a {quoted} b | c |\n| --- | --- |\n| x | y |");
+    expect(inner).not.toHaveProperty("quoted");
   });
 
   it("refuses a table row with the wrong number of cells, or a table without its alignment row", () => {

@@ -4,7 +4,14 @@ import { createMemo, For, Show } from "solid-js";
 import { ArchivedCopy, Card, cardBuilds, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
-import { ABOUT_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH, SOURCES_PATH } from "./content-routes.ts";
+import {
+  ABOUT_PATH,
+  COMPARE_FABRICS_PATH,
+  FABRICS_PATH,
+  fabricPath,
+  GLOSSARY_PATH,
+  SOURCES_PATH,
+} from "./content-routes.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { formatFabric, formatGrams } from "./format.ts";
@@ -590,7 +597,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
 /**
  * The fabric cards for the two UHMWPE families, Challenge ULTRA and ALUULA Graflyte (v29's copy: it describes the
  * fabrics, not any bag's owner). Each card links to the section of the fabric note that sources its claims. `styles` are the listed fabric styles (`data/materials.yaml`) the
- * card covers, for its "Used by" line.
+ * card covers, for its "Used by" line. A card whose `text` ends with a maker's claim carries `afterClaim`: the
+ * "(maker claim)" tag goes between them, after the claim and before what follows (docs/writing.md, Claim tags).
  */
 export const FAMILIES = [
   {
@@ -602,26 +610,30 @@ export const FAMILIES = [
   {
     name: "ULTRA 200TX / 400TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "ULTRA X with a 70-denier recycled-polyester ripstop backer added for durability and stitch-holding. On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart. The backer adds weight.",
+    text: "ULTRA TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    afterClaim:
+      ". It listed the same tear and abrasion figures for each TX style and its X counterpart. The backer adds weight.",
     styles: ["ULTRA 200TX", "ULTRA 400TX"],
   },
   {
     name: "ULTRA 400X",
     href: `${fabricPath("ultra")}#claims`,
-    text: "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter than other 400-denier UHMWPE fabrics, with four times the abrasion resistance. Challenge named neither a specific comparison fabric nor a test method.",
+    text: "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter, with 4 times the abrasion resistance of other 400D UHMWPE fabrics",
+    afterClaim: ". It named no comparison fabric or test.",
     styles: ["ULTRA 400X"],
   },
   {
     // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
-    name: "ULTRA 800 / 800TX",
+    name: "ULTRA 800 / ULTRA 800TX",
     href: `${fabricPath("ultra")}#generations`,
-    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800TX adds a cross-ply and a polyester ripstop backer. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier backer.",
+    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800X uses 0.75 mil film and a cross-ply. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m², with a 70-denier polyester ripstop backer over ULTRA 800X.",
     styles: ["ULTRA 800", "ULTRA 800TX"],
   },
   {
     name: "ALUULA Graflyte",
-    href: fabricPath("graflyte"),
-    text: "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    href: `${fabricPath("graflyte")}#numbers`,
+    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
+    afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },
 ] as const;
@@ -636,11 +648,11 @@ const packables = (models: readonly PublicModel[]) =>
 /** How many packable builds are listed. */
 const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
 
-/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador × Carryology's EDX,"). */
+/** The chart lede's subject for the packable class: the one build by name ("The one packable build, Matador × Carryology’s EDX,"). */
 function packableLabel(models: readonly PublicModel[]): string {
   const all = packables(models);
   const [only] = all;
-  return all.length === 1 && only ? `The one packable build, ${makerLine(only)}'s ${only.name},` : "Packable builds";
+  return all.length === 1 && only ? `The one packable build, ${makerLine(only)}’s ${only.name},` : "Packable builds";
 }
 
 /**
@@ -752,13 +764,13 @@ export function ListingPage(props: {
           Two UHMWPE fabric families
         </h2>
         <p class="lede">
-          Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX
-          styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times stronger
-          than steel by weight. On 23 Oct 2026, Solstice's Spectra page put its fibre at 15 times the strength of steel
-          by weight. DSM's brochure gave an upper limit of 15 times on the same date. ALUULA Graflyte is the newer
-          family. On 13 Nov 2026, Db Journey described it as a 100% polyethylene monomaterial. The{" "}
-          <a href={FABRICS_PATH}>fabric notes</a> explain how these fabrics are built and how they compare with X-Pac,
-          ECOPAK, DCF and nylon.
+          The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
+          PET film. X and TX styles add a cross-ply. See the{" "}
+          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>.{" "}
+          {/* Db Journey's dated claim is in the Graflyte card below, once (73 voice-sol r15). */}
+          <a href={fabricPath("graflyte")}>ALUULA Graflyte is the newer family</a>. See{" "}
+          <a href={FABRICS_PATH}>fabric construction</a> and{" "}
+          <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
         </p>
         <div class="fabric-grid">
           <For each={FAMILIES}>
@@ -771,7 +783,18 @@ export function ListingPage(props: {
                       {f.name}
                     </a>
                   </h3>
-                  <p>{f.text}</p>
+                  <p>
+                    {f.text}
+                    <Show when={"afterClaim" in f ? f.afterClaim : undefined}>
+                      {(after) => (
+                        <>
+                          {" "}
+                          <em>(maker claim)</em>
+                          {after()}
+                        </>
+                      )}
+                    </Show>
+                  </p>
                   <Show when={used !== ""}>
                     <p class="used">Used by: {used}</p>
                   </Show>
@@ -788,8 +811,6 @@ export function ListingPage(props: {
           Weight against volume
         </h2>
         <p class="lede">
-          Construction makes more difference to <span class="u-m">weight per litre</span>
-          <span class="u-i">volume per pound</span> than the choice of fabric.
           <ClassRange label="Ultralight builds" range={ranges.ultralight} />
           <ClassRange
             label="Structured packs"
@@ -866,16 +887,11 @@ export function ListingPage(props: {
           About and references
         </h2>
         <p class="about-p">
-          Carry Journal is a hobby site. The references below include makers' product pages, published reviews, owner
-          posts, owner reviews on makers' and retailers' sites, and launch coverage linked from some "Maker says" lines.
+          Carry Journal is a hobby site. I’m grateful to the makers, reviewers and owners who shared their work.
         </p>
         <p class="about-p">
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
           converted sizes are rounded to the whole centimetre.
-        </p>
-        <p class="about-p">
-          For more on any of these bags, go to the sites below. They did the testing and the writing, and I'm grateful
-          for it.
         </p>
         <RefList
           id="ref-makers"
@@ -1046,7 +1062,7 @@ export function NotFoundPage() {
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
-        There is no page at this address. Every bag is on the <a href={LISTING_PATH}>UHMWPE backpacks</a> page.
+        Browse <a href={LISTING_PATH}>UHMWPE backpacks</a>.
       </p>
     </header>
   );

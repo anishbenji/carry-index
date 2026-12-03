@@ -10,7 +10,9 @@ import { inlineText } from "./markdown.ts";
  * every table needs a heading of its own. The table sits in a focusable region named by that caption, so a keyboard
  * can scroll it on a narrow screen (the controls script takes it out of the tab order while it does not scroll). Its
  * first column holds row headers, and each group row heads its own `<tbody>`. A block quote is a note (the mock's
- * boxed asides), not a quotation. A figure is an `<img>` of a file the site serves (never inlined: the page budget),
+ * boxed asides), not a quotation. A table column marked `{quoted}` holds another publisher's words as written, so its
+ * body cells carry `data-quoted`, which `copy-check`'s AI idiom and claim-tag groups skip (process voice still
+ * reads them). A figure is an `<img>` of a file the site serves (never inlined: the page budget),
  * sized so it shifts nothing as it loads, with its caption; a row of figures sits in one `.figs` box.
  */
 export function Markdown(props: { blocks: readonly Block[] }) {
@@ -102,13 +104,16 @@ function MarkdownBlock(props: { block: Block; caption: string; id: string }): JS
                         <For each={row}>
                           {(cell, index) => {
                             const num = block.align[index()] === "right" ? "num" : undefined;
+                            const quoted = block.quoted?.[index()] === true ? "" : undefined;
                             const content = <InlineContent content={cell} />;
                             return index() === 0 ? (
-                              <th scope="row" class={num}>
+                              <th scope="row" class={num} data-quoted={quoted}>
                                 {content}
                               </th>
                             ) : (
-                              <td class={num}>{content}</td>
+                              <td class={num} data-quoted={quoted}>
+                                {content}
+                              </td>
                             );
                           }}
                         </For>
@@ -174,7 +179,7 @@ function FigureView(props: { figure: Figure }): JSX.Element {
 
 /**
  * Inline content. An outbound link carries `data-cite`, the mark that exempts a quoted citation title from the
- * copy-voice check, only when `cite` is passed down or the link itself was marked as a quoted title when the source
+ * copy-check, only when `cite` is passed down or the link itself was marked as a quoted title when the source
  * list was parsed (`inline.cite`); every other link's text is read.
  */
 export function InlineContent(props: { content: readonly Inline[]; cite?: boolean }) {

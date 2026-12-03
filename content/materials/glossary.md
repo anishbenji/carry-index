@@ -12,7 +12,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 An independent fact-check on 23 Oct 2026 compared every number and claim on this page with its cited source. Report: `factcheck/hub-compare-glossary.md`. Every WRONG, UNSUPPORTED, UNSOURCED, MISCITED and ARITHMETIC row was fixed, and most PARTLY rows; the few minor PARTLY rows left as written are listed in the project doc.
 
-## Sources (61, numbered as on the page)
+## Sources (67, numbered as on the page)
 
 1. [Pratt Textile Resource Library — Wovens](https://textileresearchlab.pratt.edu/construction/wovens)
 2. [CottonWorks (Cotton Incorporated) — Basic woven fabric designs](https://cottonworks.com/learning-hub/weaving/basic-woven-fabric-designs/) — modified 21 Apr 2025
@@ -75,3 +75,9 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 59. [Rockywoods — 1000 denier coated CORDURA HP polyester](https://rockywoods.com/products/1000-denier-coated-cordura-hp-polyester-fabric)
 60. [Hyosung — CREORA nylon products](https://www.hyosungtextile.com/en/product/creora?type=nylon)
 61. [Innovation in Textiles — Osprey and Hyosung collaborate](https://www.innovationintextiles.com/osprey-and-hyosung-collaborate-on-high-performance-backpack-collection) — 5 Aug 2020
+62. [X-Pac — VX21 (incl. Soft and Ciré)](https://www.x-pac.com/product/vx21/) — dated 11 Jun 2025
+63. [CAMEO (MFA Boston) — Moisture regain](https://cameo.mfa.org/wiki/Moisture_regain)
+64. [Rockywoods — What is CORDURA fabric](https://rockywoods.com/pages/what-is-cordura%C2%AE-fabric-and-how-durable-is-it)
+65. [Challenge Outdoor — Hybrid collection](https://www.challenge-outdoor.com/hybrid-collection) — undated
+66. [Challenge Outdoor — EPLX collection](https://www.challenge-outdoor.com/eplx-collection) — undated
+67. [Challenge Outdoor — Sustainability](https://www.challenge-outdoor.com/sustainability) — undated

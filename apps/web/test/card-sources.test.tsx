@@ -89,3 +89,31 @@ describe("a card's source list", () => {
     });
   });
 });
+
+describe("a card's claim text", () => {
+  it("sets straight apostrophes and quotes curly in For, Against, notes and Maker says (S-5)", () => {
+    const said = (text: string) => ({ ...claim([ONE]), text });
+    const model: PublicModel = {
+      ...MODEL,
+      claims: {
+        for: [said(`It's light.`)],
+        against: [said(`Pack Hacker's tester called it "bulky".`)],
+        notes: [said(`It sat close to the tester's back.`)],
+      },
+      makerSays: [{ text: `ULA Equipment's "Robic" nylon.`, sources: [ONE] }],
+    };
+    const root = document.createElement("div");
+    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    try {
+      const lines = [...root.querySelectorAll(".claims li")].map((li) => li.firstChild?.textContent);
+      expect(lines).toEqual([
+        "It’s light.",
+        "Pack Hacker’s tester called it “bulky”.",
+        "It sat close to the tester’s back.",
+        "ULA Equipment’s “Robic” nylon.",
+      ]);
+    } finally {
+      dispose();
+    }
+  });
+});

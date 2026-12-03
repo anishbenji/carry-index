@@ -113,10 +113,10 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
     const { root, done } = listing();
     try {
       const light = pane(root, 812);
-      expect(text(light.querySelector(".specs .u-m.sub"))).toBe("converted from the maker's inches");
+      expect(text(light.querySelector(".specs .u-m.sub"))).toBe("converted from the maker’s inches");
       expect(light.querySelector(".specs .u-i.sub")).toBeNull();
       const single = pane(root, 950);
-      expect(text(single.querySelector(".specs .u-m.sub"))).toBe("converted from the maker's pounds");
+      expect(text(single.querySelector(".specs .u-m.sub"))).toBe("converted from the maker’s pounds");
     } finally {
       done();
     }
@@ -199,7 +199,7 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
     try {
       const heavy = pane(root, 1234);
       expect(imperial(heavy, '.specs [data-unit="mm"]')).toEqual(["19.7\u202fin", "11.8\u202fin", "7.9\u202fin"]);
-      expect(text(heavy.querySelector(".specs .u-i.sub"))).toBe("converted from the maker's centimetres");
+      expect(text(heavy.querySelector(".specs .u-i.sub"))).toBe("converted from the maker’s centimetres");
       expect(heavy.querySelector(".specs .u-m.sub")).toBeNull();
     } finally {
       done();

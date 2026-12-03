@@ -78,7 +78,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     {
       file: LISTING_FILE,
       title: `UHMWPE backpacks · ${SITE}`,
-      description: "EDC and travel backpacks in UHMWPE fabrics, with each build's weight, volume and fabric.",
+      description: "EDC and travel backpacks in UHMWPE fabrics, with each build’s weight, volume and fabric.",
       // The section's builds only (G2); every build still has its bag page.
       page: {
         kind: "listing",

@@ -287,7 +287,7 @@ fabric family notes) is in `src/pages.tsx`.
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
   Links and controls are 44 px high to the touch. The five fabric family cards on the listing link to their fabric notes;
-  every ULTRA or Graflyte grade a card names belongs to one of them (ULTRA 800 / 800TX has its own, D-12, linking to
+  every ULTRA or Graflyte grade a card names belongs to one of them (ULTRA 800 / ULTRA 800TX has its own, D-12, linking to
   the ULTRA note's `#generations` section, which sources the card's dated 800TX build).
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
@@ -384,6 +384,9 @@ build. A table's first column is row headers, and its caption (hidden) is the he
 a heading of its own; the caption names the table's scroll region. Every page marks an outbound link (`https:`, not
 `https://carryjournal.com`) with "↗" from one rule in the shared sheet, kept out of the link's name (`content: "↗" /
 ""`; a browser without that syntax shows no mark); the listing's `.ext` class adds only its link colour.
+A table header cell that ends ` {quoted}` marks its column as another publisher's words as written (the ULTRA note's
+"Style (as Challenge writes it)" column): the mark is dropped from the header and the column's body cells (its row
+headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group and its claim-tag check skip.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
@@ -670,8 +673,15 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
   measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build, and `deploy-public.yml` on
   `carryjournal.com` after each successful deploy (docs/deploy.md, "Lighthouse", which also lists the three readings
   the owner accepted on 3 Dec 2026).
+- `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
+  rule groups, process voice (F-1), AI idiom (F-6) and the claim-tag allow-list (the hub's six tags), as
+  `docs/writing.md` ("How `copy-check` reads a page") sets out. The rules are in `packages/deploy/src/copy-voice.ts` and
+  `copy-idiom.ts`, the report in `packages/checks/src/copy-check-report.ts`. A local run prints opaque references and
+  rule ids, with the detail in a private temp file; with `CI` set it prints counts only. CI runs it as its own step
+  before the gate check, so a copy failure is named by its own step before the gate fails.
 - `node packages/deploy/src/bin.ts check apps/web/dist/client`: the deploy gate's schema check, seal and allow-list,
-  canary and email scans, and headers. It does not run the build-graph check: `deploy` and `triggers` do, and since
+  canary and email scans, headers, and `copy-check`'s three rule groups on the pages (reported by opaque
+  reference). It does not run the build-graph check: `deploy` and `triggers` do, and since
   N2 they require `apps/web/dist/client.module-graph.json` for any site with pages or `assets/` files, with every
   page and asset listed at the sealed file's SHA-256.
 - `e2e/forced-colors.spec.ts` (forced colours emulated, both site themes): pressed toggles and checked pills differ from

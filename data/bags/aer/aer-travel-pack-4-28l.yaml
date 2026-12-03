@@ -498,7 +498,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: tp4-pro-6
   kind: pro
-  text: Good laptop compartment, with a false bottom for drop protection.
+  text: A false bottom keeps the laptop above the base to protect it if the bag is dropped.
   voice: reviewers
   support: two reviews
   scope: design
@@ -519,7 +519,7 @@ claims:
     note: 'Confirmed quotes. visionswell: "a proper false bottom for drop protection"; George DEFINED: "For me, 2026, this is the way to do it"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 21. 2 Dec 2026, F-6 copy review: reworded from ''The laptop compartment is well done, with a false bottom for drop protection.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 21. 2 Dec 2026, F-6 copy review: reworded from ''The laptop compartment is well done, with a false bottom for drop protection.''. 3 Dec 2026, 73 voice-sol r6: reworded from ''Good laptop compartment, with a false bottom for drop protection.''.'
   added_in: reviews-2026-11-17
 - id: tp4-con-5
   kind: con
@@ -587,7 +587,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: tp4-con-7
   kind: con
-  text: Bulky; can feel cumbersome on smaller frames.
+  text: It's bulky and can feel awkward to carry on a smaller frame.
   voice: reviewers
   support: two reviews
   scope: design
@@ -616,7 +616,7 @@ claims:
     note: 'Confirmed quotes. Pack Hacker: "The size feels cumbersome on smaller frames"; The Modern Xplorer: "it''s still a bulky bag."'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 18. 2 Dec 2026, F-6 copy review: reworded from ''Bulky, and can feel cumbersome on smaller frames.''. 2 Dec 2026, settle-r1: reworded from ''Bulky, especially on smaller frames.'', keeping Pack Hacker''s ''cumbersome''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 18. 2 Dec 2026, F-6 copy review: reworded from ''Bulky, and can feel cumbersome on smaller frames.''. 2 Dec 2026, settle-r1: reworded from ''Bulky, especially on smaller frames.'', keeping Pack Hacker''s ''cumbersome''. 3 Dec 2026, voice-sol r13: reworded from ''Bulky; can feel cumbersome on smaller frames.'' into a full sentence.'
   added_in: reviews-2026-11-17
 computed:
 - replaces: tp4-pro-1

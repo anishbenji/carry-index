@@ -25,6 +25,7 @@ import {
   sourcePageNumbers,
   sourceVersion,
 } from "./listing-view.ts";
+import { curlyQuotes } from "./markdown.ts";
 import { ByUnits, Length, Litres, PerLitre, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
 import {
@@ -48,7 +49,7 @@ import {
 /**
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
- * citation title (`data-cite`), which the copy-voice check leaves alone. `labelledBy` names it by the text of other
+ * citation title (`data-cite`), which the copy-check leaves alone. `labelledBy` names it by the text of other
  * elements on the page (`aria-labelledby`) in place of `name`.
  */
 export function ExtLink(props: {
@@ -195,7 +196,7 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
       <For each={props.claims}>
         {(claim) => (
           <li>
-            {claim.text}
+            {curlyQuotes(claim.text)}
             <span class="sup">
               <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
             </span>
@@ -450,16 +451,17 @@ function Specs(props: { build: PublicBuild }) {
         <dt>Weight</dt>
         <dd>
           <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
-          {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. */}
+          <Per source={b.weightSource} what="weight" build={b.name} />
+          {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. The note follows the
+              source line, so the two never read as "the maker's pounds per <source>" (copy-check, idiom-maker-inches). */}
           <Show when={b.converted.weight}>
             {" "}
-            <span class="sub u-m">converted from the maker's pounds</span>
+            <span class="sub u-m">converted from the maker’s pounds</span>
           </Show>
           <Show when={b.imperialWeight.converted}>
             {" "}
-            <span class="sub u-i">converted from the maker's grams</span>
+            <span class="sub u-i">converted from the maker’s grams</span>
           </Show>
-          <Per source={b.weightSource} what="weight" build={b.name} />
         </dd>
       </div>
       <div>
@@ -483,15 +485,15 @@ function Specs(props: { build: PublicBuild }) {
                 <Length mm={d().width} converted={b.converted.dimensions} imperial={inchesOf(b, "width")} /> ×
               </span>{" "}
               <Length mm={d().depth} converted={b.converted.dimensions} imperial={inchesOf(b, "depth")} />
+              <Per source={b.dimensionsSource} what="size" build={b.name} />
               <Show when={b.converted.dimensions}>
                 {" "}
-                <span class="sub u-m">converted from the maker's inches</span>
+                <span class="sub u-m">converted from the maker’s inches</span>
               </Show>
               <Show when={b.dimensionsInches?.converted}>
                 {" "}
-                <span class="sub u-i">converted from the maker's centimetres</span>
+                <span class="sub u-i">converted from the maker’s centimetres</span>
               </Show>
-              <Per source={b.dimensionsSource} what="size" build={b.name} />
             </dd>
           </div>
         )}
@@ -637,8 +639,8 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
             const aboutI = differenceInGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams)
               ? aboutM
               : differenceFromGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams);
-            const noteM = other.converted ? ", converted from the maker's pounds" : "";
-            const noteI = other.imperialWeight.converted ? ", converted from the maker's grams" : "";
+            const noteM = other.converted ? ", converted from the maker’s pounds" : "";
+            const noteI = other.imperialWeight.converted ? ", converted from the maker’s grams" : "";
             return (
               <p class="gl-o">
                 {other.differenceGrams === 0 ? (
@@ -806,7 +808,7 @@ export function Card(props: {
                 <For each={model.makerSays}>
                   {(said) => (
                     <li>
-                      {said.text}
+                      {curlyQuotes(said.text)}
                       <span class="sup">
                         <Sources sources={said.sources} subject={model.name} pages={pages} />
                       </span>

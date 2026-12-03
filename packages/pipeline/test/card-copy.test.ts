@@ -16,8 +16,8 @@ describe("the committed card lines (voice-sol r3)", () => {
     const dragonfly = lines("ula-dragonfly-30l");
     expect(
       dragonfly.includes(
-        "The zipped front mesh pocket has a narrow opening and is hard to use when the pack is full. In a June 2025 " +
-          "review, one owner described it as nearly unusable when full.",
+        "The zipped front mesh pocket has a narrow opening and is hard to use on a full pack. In Jun 2025, an owner " +
+          "called it nearly unusable in that condition.",
       ),
       "the front-pocket line",
     ).toBe(true);
@@ -26,11 +26,18 @@ describe("the committed card lines (voice-sol r3)", () => {
     );
   });
 
-  it("say plainly whom the CT21 Lite suits", () => {
+  it("say what the Travel Pack 4's false bottom does for the laptop (73 voice-sol r6)", () => {
+    const tp4 = lines("aer-travel-pack-4-28l");
+    expect(
+      tp4.includes("A false bottom keeps the laptop above the base to protect it if the bag is dropped."),
+      "the false-bottom line",
+    ).toBe(true);
+    expect(tp4.filter((t) => /\bdrop protection\b/i.test(t)).length, "the bare drop-protection phrase").toBe(0);
+  });
+
+  it("describe the CT21 Lite's layout plainly (voice-sol r15)", () => {
     const ct21 = lines("ctactical-ct21-lite");
-    expect(ct21.includes("A good fit if you want one main compartment and a simple layout."), "the layout line").toBe(
-      true,
-    );
+    expect(ct21.includes("A simple layout with 1 main compartment."), "the layout line").toBe(true);
     expect(ct21.filter((t) => /\blow[- ]fuss carry\b/i.test(t)).length, "the low-fuss phrase").toBe(0);
   });
 

@@ -8,8 +8,8 @@ import {
   hasProcessVoice,
   readerText,
   readingSteps,
-  scanSiteVoice,
-  siteVoiceFailures,
+  scanSiteCopy,
+  siteCopyFailures,
 } from "../../deploy/src/copy-voice.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { makeTree, unboundedQuantifiers } from "./helpers.ts";
@@ -39,6 +39,79 @@ const unlistedQuantifiers = (rules: readonly { id: string; pattern: RegExp }[]):
   );
 
 describe("COPY_VOICE_RULES", () => {
+  it("names the checking and table-selection rules with their own ids", () => {
+    const ids = COPY_VOICE_RULES.map((rule) => rule.id);
+    expect(ids).toContain("every-number-checked");
+    expect(ids).toContain("so-tables-list");
+  });
+
+  it("leaves the reworded fabric-note lines that replaced the selection narration alone (73@voice-sol r1)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>Fabric weight is comparable across test methods. DP specifications by style. Like every glued laminate, " +
+            "it can delaminate. Thanks to u/strandedvariable for the r/ManyBaggers series. Two sources disagree on " +
+            "weight. The figures are DP specifications. Almost everything known about it is in the deck.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves the reworded fabric-note lines that replaced the r2 selection narration alone (73@voice-sol r2)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>A fabric's construction shapes how it behaves. Textile standards treat coated and laminated fabrics " +
+            "separately from plain weaves. Venom uses different test methods from Challenge ULTRA and DP's X-Pac, so " +
+            "their results aren't directly comparable. Challenge uses one-word style names. Bag makers generally write " +
+            "them with a space, as in ULTRA 200X. The weights above 200 g/m² are for the X styles. I write, and so do " +
+            "they.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves the reworded fabric-note lines that replaced the r12 ranking and check narration alone (73@voice-sol r12)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>DCF Composite Fabric 1.3 weighs 43 g/m². Dimension-Polyant lists X-Pac UX10 at 85 g/m² on its product " +
+            "page. The fabrics listed below are laminates. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion " +
+            "figures for its composites. There's nothing to add. Check the seams against the light.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves the nylon table's plain unit line that replaced the r13 conversion narration alone (73@voice-sol r13)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>Fabric weights are in g/m². One oz/yd² equals about 33.9 g/m². That's what the shop printed on the " +
+            "label.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves the reworded fabric-note lines that replaced the r14 page search and domain detour alone (73@voice-sol r14)", () => {
+    expect(
+      phrases(
+        page(
+          '<p>On 23 Oct 2026, Challenge\'s media page listed an "EPL Ultra" launch video. No test method is given. ' +
+            "The page lists no weight. The shop page mentions no test method. On 23 Oct 2026, the unhyphenated domain was listed for sale. Mind the hyphen " +
+            "in X-Pac.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves the fabric hub's plain sourcing line and a table that lists alone", () => {
+    expect(phrases(page("<p>Every figure links to its source. The comparison tables list weight first.</p>"))).toEqual(
+      [],
+    );
+  });
+
   it("gives each rule a distinct fixed id that a report can print", () => {
     const ids = COPY_VOICE_RULES.map((rule) => rule.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -135,6 +208,70 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["I checked every source again.", "I checked every"],
     ["It was sold out on 23 October 2026.", "23 October 2026"],
     ["Avient bought it on 1 September 2022.", "1 September 2022"],
+    ["Every number was checked against the cited sources.", "Every number was checked against"],
+    ["Every figure was checked against its data sheet.", "Every figure was checked against"],
+    ["Every claim was checked against a source.", "Every claim was checked against"],
+    ["No method is given, so the comparison tables list it by weight only.", "so the comparison tables list"],
+    ["So the comparison table shows its weight.", "So the comparison table shows"],
+    ['ALUULA publishes no figures, so its other cells read "not published".', "so its other cells read"],
+    // 73@voice-sol r1: how a table, a note's figures or its topics were assembled.
+    ["After that, fabrics share a table only where their tests match.", "fabrics share a table only where"],
+    ["Where two sources disagree, both are shown.", "Where two sources disagree, both are shown"],
+    [
+      "The deck names no method, so almost everything known comes from the brands.",
+      "so almost everything known comes from",
+    ],
+    ["The figures are DP's own, from each style's page.", "The figures are DP's own, from"],
+    ["That’s covered once, for all laminates, on the hub.", "That's covered once, for all"],
+    ["His series gave these notes their topic outline.", "gave these notes their topic outline"],
+    ["A series that gave the notes their topic outline.", "gave the notes their topic outline"],
+    // 73@voice-sol r2: why the hub groups fabrics as it does, where a table's figures can sit, whose spelling is used.
+    ["These pages sort bag fabrics by how they're put together.", "These pages sort bag fabrics"],
+    ["The grouping is mine, but the standards agree.", "The grouping is mine"],
+    [
+      "So none of these numbers can sit in the same column as ULTRA's.",
+      "none of these numbers can sit in the same column",
+    ],
+    ["None of these results can sit in the same column.", "None of these results can sit in the same column"],
+    ["The weights above come from partner brands.", "The weights above come from"],
+    ["The figures above were taken from shop pages.", "The figures above were taken from"],
+    ["Most bag makers write ULTRA 200X, and so do I.", "write ULTRA 200X, and so do I"],
+    ["Shops spell it X-Pac, and so do I.", "spell it X-Pac, and so do I"],
+    // 73@voice-sol r3: a page's own conventions, how the comparison page and a worked table were put together.
+    ["These pages call it water uptake in normal air.", "These pages call it"],
+    ["Where a fabric note covers a term in full, its entry links there.", "Where a fabric note covers a term in full"],
+    ["The comparison page groups every fabric by its test.", "The comparison page groups every fabric"],
+    ["The comparison page sets all the hyperTEC styles against ULTRA.", "The comparison page sets all the"],
+    ["The first three rows are my arithmetic.", "The first three rows are my arithmetic"],
+    ["The first 3 rows are my arithmetic.", "The first 3 rows are my arithmetic"],
+    // 73@voice-sol r11: where the page files each fabric.
+    [
+      "ULTRA, DCF and Graflyte have their own pages; Venom is covered below.",
+      "have their own pages; Venom is covered below",
+    ],
+    ["Both have their own page. The rest is covered below.", "have their own page. The rest is covered below"],
+    // 73@voice-sol r12: a ranking within the page's own list, and a check narrated as having nothing to check.
+    ["DCF is the lightest fabric listed, at 43 g/m².", "the lightest fabric listed"],
+    ["Among the pack-weight fabrics listed, UX10 is the lightest.", "Among the pack-weight fabrics listed"],
+    [
+      "Dyneema publishes no abrasion figures, so there's nothing to check them against.",
+      "so there's nothing to check them against",
+    ],
+    ["So there’s nothing to check the claim against.", "So there's nothing to check the claim against"],
+    ["There are no figures, so there is nothing to check against.", "so there is nothing to check against"],
+    // 73@voice-sol r13: a table's units narrated as converted from what the shop printed.
+    [
+      "Shop listings; g/m² converted from oz/yd² where that's what the shop printed.",
+      "where that's what the shop printed",
+    ],
+    ["Converted where that’s what the maker printed.", "where that's what the maker printed"],
+    ["Rounded where that is what the source printed.", "where that is what the source printed"],
+    // 73@voice-sol r14: a search across a site's pages, and a detour into how a source was reached.
+    ["On the same day, no Challenge page listed an EPL style.", "no Challenge page listed"],
+    ["No page lists the weight.", "No page lists"],
+    ["No maker's product pages mention a test method.", "No maker's product pages mention"],
+    ["No Challenge pages listed it.", "No Challenge pages listed"],
+    ["Watch for the hyphen: the other domain is for sale.", "Watch for the hyphen"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });
@@ -262,7 +399,7 @@ describe("readerText", () => {
   });
 });
 
-describe("scanSiteVoice", () => {
+describe("scanSiteCopy", () => {
   it("reports each built page's findings by its path, and counts the pages it read", () => {
     const tree = makeTree({
       "index.html": page("<p>Clean.</p>"),
@@ -271,7 +408,7 @@ describe("scanSiteVoice", () => {
       "fabrics/figures/a.svg": "<svg><text>my call</text></svg>",
     });
     try {
-      expect(scanSiteVoice(tree.root)).toEqual({
+      expect(scanSiteCopy(tree.root)).toEqual({
         pages: 2,
         findings: [
           {
@@ -281,6 +418,7 @@ describe("scanSiteVoice", () => {
             sentence: "I found no care guidance.",
           },
         ],
+        omitted: 0,
         unread: [],
       });
     } finally {
@@ -295,7 +433,7 @@ describe("scanSiteVoice", () => {
       "broken.html": page("<p>ok</p><!-- never closed"),
     });
     try {
-      expect(siteVoiceFailures(tree.root)).toEqual({
+      expect(siteCopyFailures(tree.root)).toEqual({
         pages: 3,
         failing: ["fabrics/ultra.html"],
         unread: ["broken.html"],
@@ -308,14 +446,14 @@ describe("scanSiteVoice", () => {
   it("reads no page in a folder with none, so a caller can refuse an empty build", () => {
     const tree = makeTree({ "a.txt": "x" });
     try {
-      expect(scanSiteVoice(tree.root)).toEqual({ pages: 0, findings: [], unread: [] });
+      expect(scanSiteCopy(tree.root)).toEqual({ pages: 0, findings: [], omitted: 0, unread: [] });
     } finally {
       tree.cleanup();
     }
   });
 });
 
-describe("scanSiteVoice and pages it cannot read", () => {
+describe("scanSiteCopy and pages it cannot read", () => {
   it.each([
     [
       "a citation link that never closes",
@@ -326,7 +464,7 @@ describe("scanSiteVoice and pages it cannot read", () => {
   ])("lists a page with %s as unread, so the check fails instead of passing the rest unread", (_, body) => {
     const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "broken.html": page(body) });
     try {
-      expect(scanSiteVoice(tree.root)).toEqual({ pages: 2, findings: [], unread: ["broken.html"] });
+      expect(scanSiteCopy(tree.root)).toEqual({ pages: 2, findings: [], omitted: 0, unread: ["broken.html"] });
     } finally {
       tree.cleanup();
     }
@@ -338,7 +476,7 @@ describe("scanSiteVoice and pages it cannot read", () => {
     const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "real.txt": "I found no data." });
     try {
       symlinkSync(join(tree.root, "real.txt"), join(tree.root, "linked.html"));
-      expect(scanSiteVoice(tree.root)).toEqual({ pages: 1, findings: [], unread: ["linked.html"] });
+      expect(scanSiteCopy(tree.root)).toEqual({ pages: 1, findings: [], omitted: 0, unread: ["linked.html"] });
     } finally {
       tree.cleanup();
     }
@@ -354,26 +492,36 @@ describe("scanSiteVoice and pages it cannot read", () => {
     });
     try {
       // Entry-count cap stops the walk before any page is read.
-      expect(scanSiteVoice(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, findings: [], unread: ["."] });
-      expect(siteVoiceFailures(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, failing: [], unread: ["."] });
+      expect(scanSiteCopy(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, findings: [], omitted: 0, unread: ["."] });
+      expect(siteCopyFailures(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, failing: [], unread: ["."] });
       // Per-file cap refuses the oversized page unread while still scanning pages under the cap.
-      expect(scanSiteVoice(tree.root, { maxFileBytes: 200 })).toEqual({ pages: 2, findings: [], unread: ["big.html"] });
-      expect(siteVoiceFailures(tree.root, { maxFileBytes: 200 })).toEqual({
+      expect(scanSiteCopy(tree.root, { maxFileBytes: 200 })).toEqual({
+        pages: 2,
+        findings: [],
+        omitted: 0,
+        unread: ["big.html"],
+      });
+      expect(siteCopyFailures(tree.root, { maxFileBytes: 200 })).toEqual({
         pages: 2,
         failing: [],
         unread: ["big.html"],
       });
       // Total-byte cap refuses the build before reading any page.
-      expect(scanSiteVoice(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, findings: [], unread: ["."] });
-      expect(siteVoiceFailures(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, failing: [], unread: ["."] });
+      expect(scanSiteCopy(tree.root, { maxTotalBytes: 300 })).toEqual({
+        pages: 0,
+        findings: [],
+        omitted: 0,
+        unread: ["."],
+      });
+      expect(siteCopyFailures(tree.root, { maxTotalBytes: 300 })).toEqual({ pages: 0, failing: [], unread: ["."] });
     } finally {
       tree.cleanup();
     }
     // Default per-file cap matches the seal's MAX_FILE_BYTES without any override.
     const huge = makeTree({ "huge.html": page(`<p>${"x".repeat(MAX_FILE_BYTES + 1)}</p>`) });
     try {
-      expect(scanSiteVoice(huge.root)).toEqual({ pages: 0, findings: [], unread: ["huge.html"] });
-      expect(siteVoiceFailures(huge.root)).toEqual({ pages: 0, failing: [], unread: ["huge.html"] });
+      expect(scanSiteCopy(huge.root)).toEqual({ pages: 0, findings: [], omitted: 0, unread: ["huge.html"] });
+      expect(siteCopyFailures(huge.root)).toEqual({ pages: 0, failing: [], unread: ["huge.html"] });
     } finally {
       huge.cleanup();
     }
@@ -396,7 +544,7 @@ describe("a malformed page is read in one forward pass and reported unread (secu
     expect(findProcessVoice(html)).toEqual([]);
     const tree = makeTree({ "index.html": page("<p>Clean.</p>"), "broken.html": html });
     try {
-      expect(siteVoiceFailures(tree.root)).toEqual({ pages: 2, failing: [], unread: ["broken.html"] });
+      expect(siteCopyFailures(tree.root)).toEqual({ pages: 2, failing: [], unread: ["broken.html"] });
     } finally {
       tree.cleanup();
     }

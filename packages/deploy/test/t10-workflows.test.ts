@@ -290,6 +290,14 @@ describe("T10 the build job never sees a credential", () => {
     expect(paths(ci, /\bsecrets\b|\bvars\b|CLOUDFLARE_/)).toEqual([]);
   });
 
+  test("the script contract job runs copy-check as its own step straight before the gate's check, so it names a copy failure", () => {
+    const runs = (job("ci.yml", "checks").steps ?? []).map((step) => (step.run ?? "").trim());
+    const check = runs.findIndex((run) => /^node packages\/deploy\/src\/bin\.ts check \S+$/.test(run));
+    expect(check).toBeGreaterThan(0);
+    expect(runs.filter((run) => run === "bun run copy-check")).toHaveLength(1);
+    expect(runs[check - 1]).toBe("bun run copy-check");
+  });
+
   test("the build job runs the gate's check on the site it uploads", () => {
     const steps = job("deploy-public.yml", "build").steps ?? [];
     const runs = steps.map((step) => step.run ?? "");
