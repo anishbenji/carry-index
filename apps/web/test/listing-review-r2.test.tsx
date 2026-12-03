@@ -56,7 +56,7 @@ describe("a figure with no source is marked unverified (P2)", () => {
         [...(card?.querySelectorAll(".specs > div") ?? [])]
           .find((d) => text(d.querySelector("dt")) === label)
           ?.querySelector("dd");
-      expect(text(dd("Weight"))).toBe("950 g converted from the maker’s pounds unverified");
+      expect(text(dd("Weight"))).toBe("950 g unverified converted from the maker’s pounds");
       expect(text(dd("H × W × D"))).toBe("42 cm × 28 cm × 15 cm unverified");
       expect(text(card?.querySelector(".buy"))).toBe("$150.50 unverified View on second.example.org");
       expect(text(card?.querySelector(".gl-line"))).toBe("20.5 L · 950 g unverified · 46.3 g/L · $150.50 unverified");

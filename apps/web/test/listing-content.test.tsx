@@ -511,7 +511,7 @@ describe("a single-build card with missing fields", () => {
       expect(text(fabric?.querySelector("dd"))).toBe("Example Laminate");
       expect(fabric?.querySelector("a")).toBeNull();
       expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
-        "950 g converted from the maker’s pounds unverified",
+        "950 g unverified converted from the maker’s pounds",
       );
       // With no source, the metric-only conversion note hides in imperial mode; "unverified" does not.
       expect(texts(c?.querySelectorAll(".specs div:nth-child(2) dd .sub.u-m") ?? [])).toEqual([
@@ -651,8 +651,8 @@ describe("converted figures", () => {
         );
       const weight = spec("Weight")?.querySelector("dd");
       const size = spec("H × W × D")?.querySelector("dd");
-      expect(text(weight)).toBe("812 g converted from the maker’s pounds per Example Maker");
-      expect(text(size)).toBe("46 cm × 28 cm × 13 cm converted from the maker’s inches per Example Size Guide");
+      expect(text(weight)).toBe("812 g per Example Maker converted from the maker’s pounds");
+      expect(text(size)).toBe("46 cm × 28 cm × 13 cm per Example Size Guide converted from the maker’s inches");
       // The metric figures are ours, so metric marks them converted; imperial shows the maker's own pounds and
       // inches, so it marks nothing. The source is in neither unit system's copy: it shows in both.
       for (const [dd, unit] of [

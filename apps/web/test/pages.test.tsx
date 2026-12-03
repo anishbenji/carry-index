@@ -266,7 +266,7 @@ describe("ListingPage", () => {
         "Grams / litreLitres / pound",
         "27.1 g/L",
         "H × W × D",
-        "46 cm × 28 cm × 13 cm converted from the maker’s inches per Example Size Guide",
+        "46 cm × 28 cm × 13 cm per Example Size Guide converted from the maker’s inches",
         "Fabric",
         // The build's grade; the maker's wording for it is not shown.
         "ULTRA 200X",

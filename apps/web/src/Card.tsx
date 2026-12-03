@@ -451,7 +451,9 @@ function Specs(props: { build: PublicBuild }) {
         <dt>Weight</dt>
         <dd>
           <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
-          {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. */}
+          <Per source={b.weightSource} what="weight" build={b.name} />
+          {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. The note follows the
+              source line, so the two never read as "the maker's pounds per <source>" (copy-check, idiom-maker-inches). */}
           <Show when={b.converted.weight}>
             {" "}
             <span class="sub u-m">converted from the maker’s pounds</span>
@@ -460,7 +462,6 @@ function Specs(props: { build: PublicBuild }) {
             {" "}
             <span class="sub u-i">converted from the maker’s grams</span>
           </Show>
-          <Per source={b.weightSource} what="weight" build={b.name} />
         </dd>
       </div>
       <div>
@@ -484,6 +485,7 @@ function Specs(props: { build: PublicBuild }) {
                 <Length mm={d().width} converted={b.converted.dimensions} imperial={inchesOf(b, "width")} /> ×
               </span>{" "}
               <Length mm={d().depth} converted={b.converted.dimensions} imperial={inchesOf(b, "depth")} />
+              <Per source={b.dimensionsSource} what="size" build={b.name} />
               <Show when={b.converted.dimensions}>
                 {" "}
                 <span class="sub u-m">converted from the maker’s inches</span>
@@ -492,7 +494,6 @@ function Specs(props: { build: PublicBuild }) {
                 {" "}
                 <span class="sub u-i">converted from the maker’s centimetres</span>
               </Show>
-              <Per source={b.dimensionsSource} what="size" build={b.name} />
             </dd>
           </div>
         )}
