@@ -41,7 +41,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 
 Sources: X-Pac [^1][^2][^3][^4][^5][^6][^7]; ECOPAK [^8][^9][^10]; ULTRA [^11][^12][^13][^14][^15]; Dyneema [^16][^17][^18][^19]; Graflyte [^20][^21]; coated weaves [^22][^23][^24][^25][^26][^27].
 
-DCF Composite Fabric 1.3 weighs 43 g/m² [^16]. Dimension-Polyant lists X-Pac UX10 at 85 g/m² on its product page [^1] and 82 g/m² in its March 2026 press release [^7]. Durston listed Graflyte V-98 at 98 g/m² on 23 Oct 2026 [^20]. ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². ULTRA TX styles weigh 80–107 g/m² more than their X equivalents by Challenge's g/m² figures *(my calculation)* [^11]. Challenge's 5.9 oz/yd² figure puts ULTRA 200TX at about 200 g/m², about 45 g/m² heavier than ULTRA 200X *(my calculation)* [^11]. At 220–271 g/m², coated 500D CORDURA overlaps the heavier laminates in weight. X-Pac X42 weighs 260 g/m².
+DCF Composite Fabric 1.3 weighs 43 g/m² [^16]. On 23 Oct 2026, Dimension-Polyant listed X-Pac UX10 at 85 g/m² on its product page [^1]. Its March 2026 press release gave 82 g/m² [^7]. Durston listed Graflyte V-98 at 98 g/m² on 23 Oct 2026 [^20]. ULTRA 200X and UX20 sT sit close together at 155 and 161 g/m². ULTRA TX styles weigh 80–107 g/m² more than their X equivalents by Challenge's g/m² figures *(my calculation)* [^11]. Challenge's 5.9 oz/yd² figure puts ULTRA 200TX at about 200 g/m², about 45 g/m² heavier than ULTRA 200X *(my calculation)* [^11]. At 220–271 g/m², coated 500D CORDURA overlaps the heavier laminates in weight. X-Pac X42 weighs 260 g/m².
 
 ## Tear {#tear}
 

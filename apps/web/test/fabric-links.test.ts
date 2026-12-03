@@ -216,7 +216,7 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
       "the comparison rule in the lede",
     ).toBe(true);
     expect(
-      /After that, a direct comparison|methods where they're stated|the rest of the set builds to/.test(lede),
+      /After that, a direct comparison|methods where they['’]re stated|the rest of the set builds to/.test(lede),
       "the old signpost",
     ).toBe(false);
   });
@@ -230,8 +230,8 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     // 73@voice-sol r1 names the source "outdoor materials page" ([^21], the Outdoor page, is another ALUULA page).
     expect(
       missing(lede, [
-        "On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights",
-        "On the same day, Durston listed Graflyte V-98 at 98 g/m² and Arc'teryx listed Graflyte VA at 130 g/m².",
+        "On 23 Oct 2026, ALUULA’s outdoor materials page gave no grade weights",
+        "On the same day, Durston listed Graflyte V-98 at 98 g/m² and Arc’teryx listed Graflyte VA at 130 g/m².",
       ]),
       "the dated gap or partner weights in the lede",
     ).toBe(0);
@@ -327,7 +327,7 @@ describe("the fabric notes after 73@voice-sol r2", () => {
       missing(graflyte, [
         "| Family and partner names | Likely ALUULA catalogue equivalent | g/m² | Source |",
         "| V-98 | 100% UHMWPE weave | 98 (Durston) |",
-        "| VA | 200d weave | 130 (Arc'teryx) |",
+        "| VA | 200-denier weave | 130 (Arc'teryx) |",
         "Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither " +
           "ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7].",
         "Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance " +

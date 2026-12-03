@@ -39,7 +39,7 @@ On 23 Oct 2026, MiniFIBERS and DSM described UHMWPE as UV-resistant without givi
 
 ## Who makes it {#brands}
 
-- **Dyneema** was developed by DSM in the Netherlands. Its timeline runs from an experiment in the 1960s to a gel-spinning patent in the 1970s and commercial fibre in the 1980s [^17]. Avient bought the business, brand included, on 1 Sep 2022 [^4]. You'll still read "DSM's Dyneema" in older articles. The current site carries Avient's name [^18].
+- **Dyneema** was developed by DSM in the Netherlands. Its timeline runs from an experiment in the 1960s to a gel-spinning patent in the 1970s and commercial fibre in the 1980s [^17]. Avient bought the business, brand included, on 1 Sep 2022 [^4]. You'll still read "DSM's Dyneema" in older articles. On 23 Oct 2026, the Dyneema site carried Avient's name [^18].
 - **Spectra** was Honeywell's. Since 30 Oct 2025 it belongs to Solstice Advanced Materials, which Honeywell spun off [^5][^6].
 - **Unbranded.** Garage Grown Gear reported in 2022 that the fibre in ULTRA is unbranded [^7]. Dimension-Polyant (DP) just calls its fibre "Ultra-PE" [^19]. On a product page, "similar to Dyneema" usually means it isn't Dyneema.
 
@@ -91,7 +91,7 @@ Some bag brands sell UHMWPE fabrics under their own names. ALPAKA has two.
 
 ### ALPAKA Ultradyne™
 
-ALPAKA describes the face as "up to 60%" UHMWPE with recycled polyester, over a recycled nylon grid and a recycled PET backing, with no DWR. Its figures are 65 / 80 lb tear, 3,600 abrasion cycles and 200+ psi water resistance, with no test methods named [^34]. No fabric weight is published; product pages call it "Ultradyne™ 100D". It's used across ALPAKA's EDC and travel range, from the Zip Pouch and Flight Satchel to the Metro slings [^35].
+ALPAKA describes the face as "up to 60%" UHMWPE with recycled polyester, over a recycled nylon grid and a recycled PET backing, with no DWR. Its figures are 65 / 80 lb tear, 3,600 abrasion cycles and 200+ psi water resistance, with no test methods named [^34]. On 23 Oct 2026, ALPAKA gave no fabric weight, and its product pages called the fabric "Ultradyne™ 100D". It's used across ALPAKA's EDC and travel range, from the Zip Pouch and Flight Satchel to the Metro slings [^35].
 
 Those numbers are close to Challenge's ULTRA 100X (69.4 / 89.6 lb, 3,600 cycles) [^16]. On 23 Oct 2026, ALPAKA gave no supplier for Ultradyne.
 
@@ -101,7 +101,7 @@ A laminate that ALPAKA describes as UHMWPE fibres and a reinforcing nylon mesh w
 
 ## For home makers {#myog}
 
-ULTRA, X-Pac's hyperTEC styles and DCF can all be bought by the metre; their pages list where. Graflyte can't, because ALUULA sells only to brand partners [^38], and Dyneema Woven Composite isn't expected at retail before 2027 [^39]. Woven, coated UHMWPE is the one type made mainly for home makers.
+[ULTRA](/fabrics/ultra#myog), X-Pac's [hyperTEC styles](/fabrics/x-pac#myog) and [DCF](/fabrics/dcf#myog) can all be bought by the metre. Graflyte can't, because ALUULA sells only to brand partners [^38], and Dyneema Woven Composite isn't expected at retail before 2027 [^39]. Woven, coated UHMWPE is the one type made mainly for home makers.
 
 ### Venom, from Ripstop by the Roll
 
@@ -110,7 +110,7 @@ ULTRA, X-Pac's hyperTEC styles and DCF can all be bought by the metre; their pag
 1. **Woven face** 100D UHMWPE yarn, fully woven. [^29]
 2. **TPU coating** TPU on both sides, which makes it weldable. [^29][^30]
 
-The 3.9 oz Venom is 100% woven UHMWPE in 100 denier, TPU-coated on both sides. The product page says 132 g/m² and over 3,000 mm hydrostatic head. It was sold out on 23 Oct 2026, at $37 a half yard [^29]. The page still links its October 2020 data sheet [^30]:
+The 3.9 oz Venom is 100% woven UHMWPE in 100 denier, TPU-coated on both sides. On 23 Oct 2026, the product page gave 132 g/m² and over 3,000 mm hydrostatic head, and the fabric was sold out at $37 a half yard [^29]. The page linked its October 2020 data sheet [^30]:
 
 | Property | Method | Value |
 | --- | --- | ---: |

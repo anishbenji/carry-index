@@ -53,7 +53,7 @@ On 23 Oct 2026, DP's FAQ and X4 article gave no key to its style codes [^10][^14
 
 - **The digits** are usually the face denier divided by ten. X21 is 210D, X42 is 420D, VX07 is 70D, RX30 is 300D.
 - **V** shows up on every style with a taffeta backer: VX21, VX42, RVX25, UVX40.
-- **R** appears on the polyester-faced styles: RX15, RX30 and RX36, which are recycled, and RVX25, whose page doesn't say [^13][^26].
+- **R** appears on the polyester-faced styles: RX15, RX30 and RX36, which are recycled, and RVX25, whose page didn't say on 23 Oct 2026 [^13][^26].
 - **U** marks Ultra-PE: UX10, UVX40.
 
 And the exceptions, which is why I wouldn't lean on the pattern too hard [^6][^20][^27][^28][^29][^30]:
@@ -114,7 +114,7 @@ DP calls UHMWPE "Ultra-PE", and 3 groups of styles use it.
 
 DP announced hyperTEC on 26 Mar 2026. It has a 100% Ultra-PE woven face, an Ultra-PE X-PLY and a polyester film. The "sT" styles add a polyester taffeta [^30][^37][^39][^40][^41]. On 23 Oct 2026, DP's hyperTEC pages gave no expansion of "sT" [^39][^40]. On 23 Oct 2026, DP described UX20 sT as built for strength and load-bearing rather than long-term abrasion resistance *(maker claim)* [^40].
 
-UX10 is older than the hyperTEC name. Inside Line Equipment was using it in early 2024, when it was known as "Project 85" [^42][^43]. Those early write-ups describe an aramid X-PLY and a 0.5 mil film. DP's current page lists an Ultra-PE X-PLY and puts it at 56% Ultra-PE and 44% polyester, and Ripstop by the Roll lists a 0.25 mil film [^5][^44]. The build seems to have changed, and the sources haven't all caught up.
+UX10 is older than the hyperTEC name. Inside Line Equipment was using it in early 2024, when it was known as "Project 85" [^42][^43]. Those early write-ups describe an aramid X-PLY and a 0.5 mil film. On 23 Oct 2026, DP's UX10 page listed an Ultra-PE X-PLY at 56% Ultra-PE and 44% polyester, and Ripstop by the Roll listed a 0.25 mil film [^5][^44]. The build seems to have changed, and the sources haven't all caught up.
 
 ### UVX40
 

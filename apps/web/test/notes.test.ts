@@ -177,7 +177,7 @@ describe("articleFromMarkdown", () => {
     expect(article.lede[0]).toEqual({ kind: "text", text: "The lede, with a source " });
     expect(article.glance.map((g) => g.term)).toEqual(["Maker", "Weights"]);
     expect(article.glance[0]?.value[0]).toEqual({ kind: "text", text: "Example Maker " });
-    expect(article.toc).toEqual([{ id: "build", text: "How it's built" }]);
+    expect(article.toc).toEqual([{ id: "build", text: "How it’s built" }]);
     expect(article.blocks[0]).toMatchObject({ kind: "heading", level: 2, id: "build" });
     expect(article.sources).toBe(note.sources);
     expect(article.credit).toBe(note.credit);

@@ -83,6 +83,17 @@ describe("COPY_VOICE_RULES", () => {
     ).toEqual([]);
   });
 
+  it("leaves the nylon table's plain unit line that replaced the r13 conversion narration alone (73@voice-sol r13)", () => {
+    expect(
+      phrases(
+        page(
+          "<p>Fabric weights are in g/m². One oz/yd² equals about 33.9 g/m². That's what the shop printed on the " +
+            "label.</p>",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("leaves the fabric hub's plain sourcing line and a table that lists alone", () => {
     expect(phrases(page("<p>Every figure links to its source. The comparison tables list weight first.</p>"))).toEqual(
       [],
@@ -236,6 +247,13 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ],
     ["So there’s nothing to check the claim against.", "So there's nothing to check the claim against"],
     ["There are no figures, so there is nothing to check against.", "so there is nothing to check against"],
+    // 73@voice-sol r13: a table's units narrated as converted from what the shop printed.
+    [
+      "Shop listings; g/m² converted from oz/yd² where that's what the shop printed.",
+      "where that's what the shop printed",
+    ],
+    ["Converted where that’s what the maker printed.", "where that's what the maker printed"],
+    ["Rounded where that is what the source printed.", "where that is what the source printed"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

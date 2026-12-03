@@ -33,16 +33,16 @@ Graflyte joins a woven UHMWPE face to polyethylene film without glue or a polyes
 
 | Grade | Face | g/m² | Used in | Source |
 | --- | --- | ---: | --- | --- |
-| V52 / "V" | 50d plain weave | 52 | Gossamer Gear Mirage 40; Arc'teryx Alpha SL 30 (trim) | [^2][^13][^15] |
+| V52 / "V" | 50-denier plain weave | 52 | Gossamer Gear Mirage 40; Arc'teryx Alpha SL 30 (trim) | [^2][^13][^15] |
 | V-78 | not stated | 78 | Lost Ponies pouches | [^14][^15] |
 | V-98 | 100% UHMWPE weave | 98 (Durston) | Durston Wapta 30 | [^8] |
-| VA | 200d weave | 130 (Arc'teryx) | Arc'teryx Alpha SL 30 (body) | [^2] |
+| VA | 200-denier weave | 130 (Arc'teryx) | Arc'teryx Alpha SL 30 (body) | [^2] |
 
 On 18 Dec 2024, Garage Grown Gear listed Graflyte at 52, 78 and 98 g/m² [^15].
 
 ## Names {#names}
 
-Packs and reviews name ALUULA's outdoor fabrics by family. Carryology names 3 families: Graflyte at 52–125 g/m², Durlyte at 115–220 g/m² and Aeris at 24–98 g/m² [^16]. ALUULA's press release and its Outdoor page both use the Graflyte name [^11][^21], and the Outdoor page also uses Durlyte [^21]. Its outdoor materials page instead lists numbered grades in 3 groups, "Soft handfeel and unique look", "Extra durable reinforcements" and "Light as a feather", and on 23 Oct 2026 gave no weights and no mapping to the families [^7].
+Packs and reviews name ALUULA's outdoor fabrics by family. Carryology names 3 families: Graflyte at 52–125 g/m², Durlyte at 115–220 g/m² and Aeris at 24–98 g/m² [^16]. ALUULA's press release and its Outdoor page both use the Graflyte name [^11][^21], and the Outdoor page also uses Durlyte [^21]. On 23 Oct 2026, its outdoor materials page instead listed numbered grades in 3 groups, "Soft handfeel and unique look", "Extra durable reinforcements" and "Light as a feather", with no weights and no mapping to the families [^7].
 
 | Family and partner names | Likely ALUULA catalogue equivalent | g/m² | Source |
 | --- | --- | ---: | --- |

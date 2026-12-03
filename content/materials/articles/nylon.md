@@ -24,7 +24,7 @@ Nylon came out of a DuPont research team led by Wallace Carothers in the 1930s. 
 
 At saturation, nylon 6 takes up 9–10% of its weight in water and nylon 6,6 takes up 8.5% [^6][^7].
 
-On 23 Apr 2019, Carryology and EVERGOODS' co-founder put nylon 6,6 at 20% more abrasion resistance and 15% more tear and tensile strength than conventional nylon *(maker claim)* [^9]. The article gives no test method. Fulgar, which spins 6,6 yarn, simply calls 6,6 superior in abrasion [^8].
+On 23 Apr 2019, Carryology and EVERGOODS' co-founder put nylon 6,6 at 20% more abrasion resistance and 15% more tear and tensile strength than conventional nylon *(maker claim)* [^9]. The article gives no test method. On 23 Feb 2026, yarn maker Fulgar described nylon 6,6 as more abrasion-resistant *(maker claim)* [^8].
 
 Both are melt-spun and then drawn out to align the molecules, which is where the strength comes from [^10]. A rope maker's table puts nylon fibre at about 7.5–10.5 grams per denier [^11], and Ascend's airbag yarns are 9–9.5 [^12]. For scale, Dyneema SK75 is 39.8 g/den, about four times as strong for its weight [^13].
 
@@ -47,7 +47,7 @@ The same nylon can look and feel very different depending on the yarn.
 | 1050D ballistic | 2×2 basket, high-tenacity yarn, PU back | 536 | [^27] |
 | 1680D ballistic | "Typically" 2×2 basket, PU back | 418 | [^28] |
 
-Shop listings; g/m² converted from oz/yd² where that's what the shop printed. On 23 Oct 2026, Rockywoods listed its 1680D ballistic nylon at 418 g/m² and its 1050D at 536 g/m² [^27][^28]. Denier measures yarn weight per length. Weave density also affects fabric weight.
+Fabric weights are in g/m². One oz/yd² equals about 33.9 g/m². On 23 Oct 2026, Rockywoods listed its 1680D ballistic nylon at 418 g/m² and its 1050D at 536 g/m² [^27][^28]. Denier measures yarn weight per length. Weave density also affects fabric weight.
 
 **Ballistic against CORDURA Classic.** In Carryology's 2017 comparison, ballistic was heavier and stronger in tear and tensile, while AJT CORDURA Classic took abrasion better [^17]. A patch maker's table puts 1000D textured basket weave at 95–110 lb tear against 65–75 lb for a 1000D textured fabric whose weave isn't named, with no test method [^29]. The basket version is heavier too (12–14 against 9.5–11 oz/yd²), so that's not a clean comparison. Carryology's result does fit what textile engineering says about weaves (see the [how-to-read page](/fabrics#weave)).
 
@@ -63,7 +63,7 @@ Secondary sources say DuPont trademarked "CORDURA" in 1929 for a rayon tyre cord
 
 ### Who owns it
 
-INVISTA, a Koch subsidiary since 2004. In July 2025, after reviewing its options, INVISTA said it would keep CORDURA and invest more than US$500 million over 5 years [^34][^35].
+INVISTA, a Koch subsidiary since 2004. On 29 Jul 2025, INVISTA said it would keep CORDURA and invest more than US$500 million over 5 years after reviewing its options [^34][^35].
 
 CORDURA points buyers to its fabric finder for spec sheets, and offers fuller access through MyCORDURA, an account you request [^16].
 
@@ -73,7 +73,7 @@ Robic is a nylon yarn brand from Hyosung in Korea, now listed as "CREORA Robic N
 
 Ripstop by the Roll claims Robic fabrics are up to 50% stronger with up to 2.5 times the tear strength of standard nylon 6 fabrics *(retailer)* [^39].
 
-You'll find it in lightweight packs. ULA Equipment (ULA) uses a 400-denier Robic ripstop with a three-pass PU coat and a C0 DWR as its standard fabric [^41][^42]. Granite Gear's Blaze 60 uses 100D Robic [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44], but the current Talon page doesn't name it [^45].
+You'll find it in lightweight packs. ULA Equipment (ULA) uses a 400-denier Robic ripstop with a three-pass PU coat and a C0 DWR as its standard fabric [^41][^42]. Granite Gear's Blaze 60 uses 100D Robic [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44]. On 23 Oct 2026, Osprey's Talon page did not name that yarn [^45].
 
 ### Robic against ULTRA, from a maker who sells both
 
@@ -82,7 +82,7 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 ## Makers' own nylons {#house}
 
 - **EVERGOODS:** an 840D nylon 6 in a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings; a 420D high-tenacity nylon 6,6 for travel and mountain shells and CIVIC linings; and a 210D nylon 6,6 for cubes and linings [^46]. In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^9].
-- **ALPAKA Axoflux:** a recycled, PFAS-free fabric family. The 400D and 210D versions are ripstop nylon. The 300D is polyester, and ALPAKA's pages don't say which the 600D is [^47][^48][^49][^50].
+- **ALPAKA Axoflux:** a recycled, PFAS-free fabric family. The 400D and 210D versions are ripstop nylon. The 300D is polyester. On 23 Oct 2026, ALPAKA's pages didn't say which the 600D was [^47][^48][^49][^50].
 - **GORUCK GR1 USA:** 1000D CORDURA [^51].
 
 ## Living with it {#living}
@@ -101,7 +101,7 @@ The coating usually fails before the nylon does. PU goes sticky and can flake of
 
 ### Cleaning
 
-CORDURA says to follow the bag maker's instructions, because they cover the whole product [^30]. Red Oxx's advice is typical: mild soap, cold water, a soft brush, air dry, no high heat [^57].
+On 23 Oct 2026, CORDURA advised following the bag maker's care instructions because they cover the whole bag *(maker claim)* [^30]. Red Oxx's advice is typical: mild soap, cold water, a soft brush, air dry, no high heat [^57].
 
 ### Repair
 

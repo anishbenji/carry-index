@@ -44,7 +44,7 @@ Challenge calls the EPLX film "RUV™" and says the matte finish resists abrasio
 
 Two names that aren't ECOPAK, though they turn up next to it:
 
-- **EPL** was an early name for ULTRA. Challenge's own media page lists an "EPL Ultra" launch video, and a 2021 article names "EPL ULTRA 200" [^11][^12]. No current Challenge page lists an EPL style. The naming is loose in both directions: Challenge's own FAQ talks about "the EPLX and ULTRA™ lines of ECOPAK", and Miyagi's ULTRA video calls the fabric "Ecopac Ultra" [^2][^13].
+- **EPL** was an early name for ULTRA. On 23 Oct 2026, Challenge's own media page listed an "EPL Ultra" launch video, and a 2021 article names "EPL ULTRA 200" [^11][^12]. On the same day, no Challenge page listed an EPL style. The naming is loose in both directions: Challenge's own FAQ talks about "the EPLX and ULTRA™ lines of ECOPAK", and Miyagi's ULTRA video calls the fabric "Ecopac Ultra" [^2][^13].
 - **RBC** ("Recycled Bag Cloth") is a single-layer recycled-polyester weave with a PU coating. Challenge calls it water-resistant, not waterproof [^2][^14].
 
 ## Reading the names {#names}
@@ -61,7 +61,7 @@ In 2021, a pack maker on the Backpacking Light forum proposed a reading that fit
 
 ## ECOPAK weight, tear and abrasion {#numbers}
 
-> **How these were tested** Challenge names its tear test, ASTM D2261 (tongue tear), and gives results in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber rotary test, with no wheel, load or end point [^3][^4][^16]. The style pages give no waterproof rating. The FAQ says EPX is waterproof to 200+ psi and EPLX to 200 psi, without a method [^2].
+> **How these were tested** Challenge names its tear test, ASTM D2261 (tongue tear), and gives results in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber rotary test, with no wheel, load or end point [^3][^4][^16]. On 23 Oct 2026, the style pages gave no waterproof rating, and the FAQ said EPX is waterproof to 200+ psi and EPLX to 200 psi, without a method [^2].
 
 | Style | Face | Weight g/m² | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |

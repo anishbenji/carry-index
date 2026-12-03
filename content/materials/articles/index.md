@@ -101,7 +101,7 @@ The US Army's specification for 500D textured nylon duck asks for at least 48 by
 | + PU back coat | 225–234 | 0.75–1.0 oz/yd² of PU, about 25–34 g/m² *(my calculation)* [^43] |
 | Coated 500D as sold | 220–271 | Army coated class: 237–271 [^42]. Shops: 220–271 [^44][^45][^46][^47] |
 
-A shop selling 500D CORDURA at 240 g/m² lists its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
+On 23 Oct 2026, a shop selling 500D CORDURA at 240 g/m² listed its PU at 4% of the fabric weight, which is only about 10 g/m² [^48]. Coatings vary.
 
 At 12 × 12 yarns per cm, 500D yarn weighs about 133 g/m² before crimp *(my calculation)*. The coated 500D CORDURA examples weigh 220–271 g/m².
 
@@ -204,7 +204,7 @@ On 23 Oct 2026, DP and Challenge printed abrasion as "ASTM 3884" with no wheel, 
 
 Hydrostatic head (AATCC 127, ISO 811) clamps the fabric and raises water pressure on one side until the third drop comes through [^94][^95]. It's quoted in mm of water, bar or psi. One bar is about 10,200 mm of water and 14.5 psi, so the "13.8 bar" on X-Pac and ULTRA sheets is about 140 m of water and 200 psi [^40]. Older European sheets may say EN 20811, the withdrawn predecessor of ISO 811 [^96][^97]. ASTM D751's Mullen-type tester applies much higher pressures than a water column [^1][^98]. None of the laminate makers say which method gives their 13.8 bar.
 
-Rain, even wind-driven, comes nowhere near test pressures. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar [^98]. By that estimate the laminates' 13.8 bar has margin to spare, while DCF's 2 bar is right in the range. In reviews of laminate packs, water got in at closures and zips, not through the fabric [^99][^100][^101].
+Rain, even wind-driven, comes nowhere near test pressures. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar [^98]. The laminates' 13.8 bar rating exceeds that estimate. DCF's 2 bar rating falls within that range. In reviews of laminate packs, water got in at closures and zips, not through the fabric [^99][^100][^101].
 
 ### Other numbers you'll see
 

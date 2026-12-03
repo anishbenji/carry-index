@@ -8,7 +8,8 @@
  * as `| **X-Pac** | | |`, heads the rows under it, up to the next such row; a header cell ending ` {quoted}` marks its
  * column as another publisher's words, such as a maker's own spelling of its style names) and block quotes (`> `
  * lines, one paragraph). Inline: links, code spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]`, adjacent
- * ones grouped) and backslash escapes of ASCII punctuation. Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
+ * ones grouped) and backslash escapes of ASCII punctuation. Straight quotes and apostrophes in text become curly
+ * (`curlyQuote`). Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
  * HTML, images, thematic breaks, nested quotes, `*` and `+` lists) throws, so the build stops instead of shipping a
  * construct shown wrongly. A message names the line and the kind of problem, and a rejected token only by its length,
  * never the text itself (35 r12, P1): the build log is public. Parsing a line is linear in its length (35 r12, P2).
@@ -423,6 +424,18 @@ function closingParen(text: string, open: number): number {
 
 const isWordChar = (c: string | undefined): boolean => c !== undefined && /[\p{L}\p{N}]/u.test(c);
 
+/**
+ * The curly form of a straight quote or apostrophe (S-5 in `docs/writing.md`: the build sets them, not the author).
+ * A mark opens only after the start, a space, an opening bracket, a dash or an opening quote, with text straight
+ * after it; anything else closes, so an apostrophe (`it's`, `EVERGOODS'`, `*X-Pac*'s`) always comes out as `’`.
+ * A backslash-escaped mark (`\"`) and code spans stay straight.
+ */
+function curlyQuote(mark: "'" | '"', prev: string | undefined, next: string | undefined): string {
+  const opens = (prev === undefined || /[\s([{\u2013\u2014/“‘-]/u.test(prev)) && next !== undefined && !/\s/.test(next);
+  if (mark === "'") return opens ? "‘" : "’";
+  return opens ? "“" : "”";
+}
+
 /** The next `token` at or after `from` that no backslash escapes, or -1. */
 function unescaped(text: string, token: string, from: number): number {
   for (let at = text.indexOf(token, from); at !== -1; at = text.indexOf(token, at + 1)) {
@@ -546,7 +559,7 @@ export function parseInline(text: string): Inline[] {
         continue;
       }
     }
-    plain += c;
+    plain += c === "'" || c === '"' ? curlyQuote(c, text[i - 1], text[i + 1]) : c;
     i++;
   }
   pushText();

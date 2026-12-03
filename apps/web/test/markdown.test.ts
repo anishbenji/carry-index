@@ -125,7 +125,29 @@ describe("parseInline", () => {
   });
 
   it("keeps markup characters as text for the renderer to escape", () => {
-    expect(parseInline('<script>x</script> & "q"')).toEqual([{ kind: "text", text: '<script>x</script> & "q"' }]);
+    expect(parseInline('<script>x</script> & "q"')).toEqual([{ kind: "text", text: "<script>x</script> & “q”" }]);
+  });
+
+  it("sets straight quotes and apostrophes curly, as S-5 asks of the build", () => {
+    expect(parseInline(`how it's woven, EVERGOODS' nylon and "Ultra-PE" ("400d")`)).toEqual([
+      { kind: "text", text: "how it’s woven, EVERGOODS’ nylon and “Ultra-PE” (“400d”)" },
+    ]);
+    expect(parseInline(`*X-Pac*'s face, "*[A title](https://a.example/)*", 'up to 10%'`)).toEqual([
+      { kind: "em", content: [{ kind: "text", text: "X-Pac" }] },
+      { kind: "text", text: "’s face, “" },
+      {
+        kind: "em",
+        content: [{ kind: "link", href: "https://a.example/", content: [{ kind: "text", text: "A title" }] }],
+      },
+      { kind: "text", text: "”, ‘up to 10%’" },
+    ]);
+  });
+
+  it("leaves an escaped quote and a code span straight", () => {
+    expect(parseInline(`\\"as typed\\" and \`it's\``)).toEqual([
+      { kind: "text", text: '"as typed" and ' },
+      { kind: "code", text: "it's" },
+    ]);
   });
 
   it("refuses an image or an unclosed link", () => {

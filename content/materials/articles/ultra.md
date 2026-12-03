@@ -21,9 +21,9 @@ The X styles have 3 layers:
 2. **CrossPly** Black Ultra-PE yarns at 45°. Ripstop by the Roll says it adds bias strength. [^3][^5]
 3. **Film** 0.75 mil film. Extremtextil describes it as matte, UV-stable PET from recycled bottles. [^3][^6]
 
-The face is a blend, not pure UHMWPE: "Ultra-PE blended with high-tenacity polyester" in Challenge's words [^3]. How much of each is unclear. Extremtextil says 67% UHMWPE in its descriptions but 43% in its own table for 200X [^7][^8], and a pack maker gives 60% of the whole laminate for the first-generation fabric [^9]. Challenge publishes no split.
+The face is a blend, not pure UHMWPE: "Ultra-PE blended with high-tenacity polyester" in Challenge's words [^3]. How much of each is unclear. Extremtextil says 67% UHMWPE in its descriptions but 43% in its own table for 200X [^7][^8], and a pack maker gives 60% of the whole laminate for the first-generation fabric [^9]. On 23 Oct 2026, Challenge gave no split.
 
-The fibre isn't Dyneema or Spectra. In 2022, Garage Grown Gear reported that the fibres in ULTRA are unbranded [^10]. Challenge's pages call it "Ultra-PE", and describe the 400X face as "400d Ultra PE (similar to Dyneema®)" [^3][^4]. For what UHMWPE is and why it's strong, see the [UHMWPE page](/fabrics/uhmwpe).
+The fibre isn't Dyneema or Spectra. In 2022, Garage Grown Gear reported that the fibres in ULTRA are unbranded [^10]. On 23 Oct 2026, Challenge called the fibre "Ultra-PE" and described the ULTRA 400X face as "400d Ultra PE (similar to Dyneema®)" [^3][^4]. For what UHMWPE is and why it's strong, see the [UHMWPE page](/fabrics/uhmwpe).
 
 Challenge describes ULTRA as waterproof to 200 psi, which is about 13.8 bar, with no test method given [^2].
 
@@ -46,7 +46,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 ## ULTRA weight, tear and abrasion {#numbers}
 
-> **How these were tested** Challenge publishes no ULTRA data sheet, only undated product pages at challenge-outdoor.com. Watch for the hyphen: the unhyphenated domain now leads to a domain-sale page [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
+> **How these were tested** On 23 Oct 2026, Challenge published no ULTRA data sheet, only undated product pages at challenge-outdoor.com. Watch for the hyphen: on the same day, the unhyphenated domain led to a domain-sale page [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
 
 | Style (as Challenge writes it) {quoted} | Build | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
