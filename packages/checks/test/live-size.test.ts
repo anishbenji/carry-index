@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LiveClock, LiveEncoding, RawFetch, RawResponse } from "../src/live-size.ts";
 import {
@@ -452,6 +452,22 @@ describe("rawFetch", () => {
     });
     const reply = await rawFetch(5000, () => () => {}, 1000)(`${base}/a`, "gzip");
     expect(reply.sha256).toBeUndefined();
+  });
+
+  it("abandons the request in flight once its signal aborts, and sends none after", async () => {
+    let requests = 0;
+    // Accepts each request and never answers it, as an interrupted check's last probe may find.
+    const { base } = await serve(() => {
+      requests += 1;
+    });
+    const stop = new AbortController();
+    const fetch = rawFetch(60_000, () => () => {}, undefined, stop.signal);
+    const pending = fetch(`${base}/a`, "br");
+    await vi.waitFor(() => expect(requests).toBe(1));
+    stop.abort(new Error("stopped by SIGINT"));
+    await expect(pending).rejects.toThrow("stopped by SIGINT");
+    await expect(fetch(`${base}/b`, "br")).rejects.toThrow("stopped by SIGINT");
+    expect(requests).toBe(1);
   });
 
   /** A server that serves `old` for its first `staleReplies` requests and the deployed page after that. */

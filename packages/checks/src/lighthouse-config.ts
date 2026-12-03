@@ -26,7 +26,8 @@ import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
  *   each document response's headers; the `RESPONSE_BODIES_AUDIT` audit writes those, and the SHA-256 of the
  *   robots.txt Lighthouse scored, into the result, so the gate can compare each with the build
  *   (`receivedBodyProblems` in `lighthouse.ts`). It stops the page and fails the run once one response passes
- *   `RESPONSE_MAX_BYTES` or the load `LOAD_MAX_BYTES`, so the measured site cannot make Chromium download unbounded.
+ *   `RESPONSE_MAX_BYTES` or the load `LOAD_MAX_BYTES`, counted across the page and every worker and frame Lighthouse
+ *   attaches to, so the measured site cannot make Chromium download unbounded.
  * - Error reporting is off, so a Sentry opt-in saved on this machine never sends a run's errors anywhere. The CLI
  *   flag (`collectArgs`) is what Lighthouse reads first; this setting keeps the config itself saying so.
  */
@@ -58,18 +59,35 @@ const ARTIFACT = "CarryResponseBodies";
 
 /** What the gatherer uses of Lighthouse's CDP session (`core/gather/session.js`). */
 interface Session {
-  on(event: string, listener: (params: never) => void): void;
-  off(event: string, listener: (params: never) => void): void;
+  id(): string;
   sendCommand(method: string, params: Record<string, unknown>): Promise<unknown>;
 }
+/** A CDP event from any target, as Lighthouse's `TargetManager` (`core/gather/driver/target-manager.js`) emits it. */
+interface ProtocolEvent {
+  method: string;
+  params: unknown;
+  sessionId: string;
+}
+interface TargetManager {
+  on(event: "protocolevent", listener: (event: ProtocolEvent) => void): void;
+  off(event: "protocolevent", listener: (event: ProtocolEvent) => void): void;
+}
 interface GatherContext {
-  driver: { defaultSession: Session };
+  driver: { defaultSession: Session; targetManager: TargetManager };
 }
 
 interface Response {
   url: string;
+  /** The CDP session of the target that made the request: the page's own, or a worker's or a frame's. */
+  sessionId: string;
+  requestId: string;
   /** Set once the load ends: whether the whole body arrived. */
   finished?: boolean;
+}
+
+/** A request's key: request IDs are unique within one target's session only, so a worker's may repeat the page's. */
+function requestKey(sessionId: string, requestId: string): string {
+  return JSON.stringify([sessionId, requestId]);
 }
 
 /** `ResponseBodies`' artifact. */
@@ -97,16 +115,20 @@ export const RESPONSE_MAX_BYTES = 2 * 1024 * 1024;
 export const LOAD_MAX_BYTES = 16 * 1024 * 1024;
 
 /**
- * Lighthouse's gatherer contract (`core/gather/base-gatherer.js`): listens to the page's Network events from the
- * start of the measured navigation to its end, then asks Chromium for each finished response's body
- * (`Network.getResponseBody`, the decoded bytes it kept) and hashes it. A response whose body Chromium no longer has,
- * or whose load did not finish, is listed with the reason, never left out. Each document response's headers are kept
- * as they arrived: the gate checks the page's own against the built `_headers`.
+ * Lighthouse's gatherer contract (`core/gather/base-gatherer.js`): listens to the Network events of the page and of
+ * every worker and frame target Lighthouse attaches to (its `TargetManager`'s `protocolevent`, which tags each event
+ * with its target's session) from the start of the measured navigation to its end, then asks Chromium for each
+ * finished response's body (`Network.getResponseBody`, the decoded bytes it kept) and hashes it. A response whose body
+ * Chromium no longer has, whose load did not finish, or which another target loaded (its body lives in that target's
+ * session, which may be gone by now) is listed with the reason, never left out: the gate fails it as unverified. Each
+ * document response's headers are kept as they arrived: the gate checks the page's own against the built `_headers`.
  *
  * It also counts the bytes each response brings (`Network.dataReceived`, the larger of the decoded and the wire
- * count). Once one response passes `RESPONSE_MAX_BYTES`, or the load passes `LOAD_MAX_BYTES`, it stops the page
- * (`Page.stopLoading`) so Chromium does not go on downloading what the measured site sends, and the artifact fails,
- * so the run fails the gate.
+ * count), in every target. Once one response passes `RESPONSE_MAX_BYTES`, or the load passes `LOAD_MAX_BYTES`, it
+ * stops the page (`Page.stopLoading`) so Chromium does not go on downloading what the measured site sends, and the
+ * artifact fails, so the run fails the gate. Stopping the page does not stop a worker's requests, so when another
+ * target has received any bytes the page is also sent to `about:blank`, which ends the document that owns its workers
+ * and frames, and their loads with it.
  */
 class ResponseBodies {
   meta = { supportedModes: ["navigation"] };
@@ -115,54 +137,61 @@ class ResponseBodies {
   #received = new Map<string, number>();
   #total = 0;
   #oversized: string | undefined;
-  #session: Session | undefined;
-  #onResponse = (event: {
-    requestId: string;
-    type?: string;
-    response: { url: string; headers?: Record<string, string> };
-  }): void => {
-    this.#responses.set(event.requestId, { url: event.response.url });
+  #page: Session | undefined;
+  #pageSessionId: string | undefined;
+  /** The worker and frame targets that have received any bytes: stopping the page alone stops nothing there. */
+  #otherTargetsLoading = new Set<string>();
+  /** Set once the page has been sent away: it is sent once. */
+  #leftPage: Promise<unknown> | null | undefined;
+  #onEvent = ({ method, params, sessionId }: ProtocolEvent): void => {
+    if (method === "Network.responseReceived") this.#onResponse(sessionId, params as never);
+    else if (method === "Network.loadingFinished") this.#onEnd(sessionId, params as never, true);
+    else if (method === "Network.loadingFailed") this.#onEnd(sessionId, params as never, false);
+    else if (method === "Network.dataReceived") this.#onData(sessionId, params as never);
+  };
+  #onResponse(
+    sessionId: string,
+    event: { requestId: string; type?: string; response: { url: string; headers?: Record<string, string> } },
+  ): void {
+    const { requestId } = event;
+    this.#responses.set(requestKey(sessionId, requestId), { url: event.response.url, sessionId, requestId });
     if (event.type === "Document") {
       this.#documents.push({ url: event.response.url, headers: headerLists(event.response.headers ?? {}) });
     }
-  };
-  #onFinished = (event: { requestId: string }): void => {
-    const response = this.#responses.get(event.requestId);
-    if (response !== undefined) response.finished = true;
-  };
-  #onFailed = (event: { requestId: string }): void => {
-    const response = this.#responses.get(event.requestId);
-    if (response !== undefined) response.finished = false;
-  };
-  #onData = (event: { requestId: string; dataLength: number; encodedDataLength: number }): void => {
+  }
+  #onEnd(sessionId: string, event: { requestId: string }, finished: boolean): void {
+    const response = this.#responses.get(requestKey(sessionId, event.requestId));
+    if (response !== undefined) response.finished = finished;
+  }
+  #onData(sessionId: string, event: { requestId: string; dataLength: number; encodedDataLength: number }): void {
     const bytes = Math.max(event.dataLength, event.encodedDataLength);
-    const received = (this.#received.get(event.requestId) ?? 0) + bytes;
-    this.#received.set(event.requestId, received);
+    const key = requestKey(sessionId, event.requestId);
+    const received = (this.#received.get(key) ?? 0) + bytes;
+    this.#received.set(key, received);
     this.#total += bytes;
-    if (this.#oversized !== undefined) return;
-    if (received > RESPONSE_MAX_BYTES) this.#oversized = `a response passed ${RESPONSE_MAX_BYTES} bytes`;
-    else if (this.#total > LOAD_MAX_BYTES) this.#oversized = `the load passed ${LOAD_MAX_BYTES} bytes`;
-    else return;
-    // The artifact fails whether or not the stop lands, so a refused command changes nothing the gate reads.
-    this.#session?.sendCommand("Page.stopLoading", {}).catch(() => {});
-  };
+    if (sessionId !== this.#pageSessionId && bytes > 0) this.#otherTargetsLoading.add(sessionId);
+    // The artifact fails whether or not a stop lands, so a refused command changes nothing the gate reads.
+    if (this.#oversized === undefined) {
+      if (received > RESPONSE_MAX_BYTES) this.#oversized = `a response passed ${RESPONSE_MAX_BYTES} bytes`;
+      else if (this.#total > LOAD_MAX_BYTES) this.#oversized = `the load passed ${LOAD_MAX_BYTES} bytes`;
+      else return;
+      this.#page?.sendCommand("Page.stopLoading", {}).catch(() => {});
+    }
+    // Also when a worker's bytes arrive only after the page's own passed a cap.
+    if (this.#otherTargetsLoading.size > 0 && this.#leftPage === undefined) {
+      this.#leftPage = this.#page?.sendCommand("Page.navigate", { url: "about:blank" }).catch(() => {}) ?? null;
+    }
+  }
 
   startInstrumentation(context: GatherContext): void {
-    const session = context.driver.defaultSession;
-    this.#session = session;
-    session.on("Network.responseReceived", this.#onResponse);
-    session.on("Network.loadingFinished", this.#onFinished);
-    session.on("Network.loadingFailed", this.#onFailed);
-    session.on("Network.dataReceived", this.#onData);
+    this.#page = context.driver.defaultSession;
+    this.#pageSessionId = this.#page.id();
+    context.driver.targetManager.on("protocolevent", this.#onEvent);
   }
   startSensitiveInstrumentation(): void {}
   stopSensitiveInstrumentation(): void {}
   stopInstrumentation(context: GatherContext): void {
-    const session = context.driver.defaultSession;
-    session.off("Network.responseReceived", this.#onResponse);
-    session.off("Network.loadingFinished", this.#onFinished);
-    session.off("Network.loadingFailed", this.#onFailed);
-    session.off("Network.dataReceived", this.#onData);
+    context.driver.targetManager.off("protocolevent", this.#onEvent);
   }
 
   async getArtifact(context: GatherContext): Promise<ReceivedLoad> {
@@ -170,9 +199,13 @@ class ResponseBodies {
       throw new Error(`the measured load was stopped: ${this.#oversized}, more than the site serves`);
     }
     const bodies: ReceivedBody[] = [];
-    for (const [requestId, { url, finished }] of this.#responses) {
+    for (const { url, finished, sessionId, requestId } of this.#responses.values()) {
       if (finished !== true) {
         bodies.push({ url, error: finished === false ? "its load failed" : "its load had not finished" });
+        continue;
+      }
+      if (sessionId !== this.#pageSessionId) {
+        bodies.push({ url, error: "a worker or frame loaded it, and the gate reads only the page's own bodies" });
         continue;
       }
       try {

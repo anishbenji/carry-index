@@ -9,10 +9,11 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
+  answersOk,
   baseUrlFromArgs,
   chromeFlags,
   collectArgs,
@@ -20,6 +21,7 @@ import {
   evaluatePage,
   LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
+  lhciEnv,
   liveBuildProblems,
   loadedRequests,
   logTail,
@@ -29,7 +31,9 @@ import {
   receivedBodyProblems,
   redactUrls,
   representativeRun,
+  runsByPage,
   safeUrl,
+  WITHHELD_PATH,
   waitForOk,
 } from "../src/lighthouse.ts";
 import { RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
@@ -295,9 +299,9 @@ describe("readRun", () => {
     const other = `${ORIGIN}/fabrics/dcf`;
     expect(() =>
       readRun(lhr("/fabrics/ultra", { requests, mainDocumentUrl: other, finalDisplayedUrl: other })),
-    ).toThrow(/mainDocumentUrl .*\/fabrics\/dcf.* is not the requested .*\/fabrics\/ultra/);
+    ).toThrow(/mainDocumentUrl is not the requested .*\/fabrics\/ultra: redirected off the measured page/);
     expect(() => readRun(lhr("/fabrics/ultra", { finalDisplayedUrl: other }))).toThrow(
-      /finalDisplayedUrl .*\/fabrics\/dcf.* is not the requested .*\/fabrics\/ultra/,
+      /finalDisplayedUrl is not the requested .*\/fabrics\/ultra: redirected off the measured page/,
     );
     const missing = lhr("/fabrics/ultra") as Record<string, unknown>;
     delete missing.mainDocumentUrl;
@@ -469,6 +473,45 @@ describe("representativeRun", () => {
 
   it("picks the earliest of runs equally close", () => {
     expect(representativeRun([run(900, 1200), run(900, 1200), run(900, 1200)])).toBe(0);
+  });
+});
+
+describe("runsByPage", () => {
+  /** A run of `path` collected at `fetchTime`, with its own first paint, time to interactive and server response. */
+  const report = (name: string, fetchTime: string, fcp: number, tti: number, serverResponse: number) => ({
+    name,
+    lhr: { ...(lhr("/fabrics/ultra", { fcp, tti, serverResponse }) as object), fetchTime },
+  });
+  // Runs 1 and 2 tie as the nearest the median; run 1 has a 99 ms server response, run 2 a 101 ms one.
+  const first = report("lhr-3000.json", "2026-12-03T10:00:00.000Z", 900, 1200, 99);
+  const second = report("lhr-2000.json", "2026-12-03T10:00:10.000Z", 900, 1200, 101);
+  const third = report("lhr-1000.json", "2026-12-03T10:00:20.000Z", 1500, 1900, 50);
+
+  it("orders each page's runs by collection time, so a tie on the representative run never depends on file order", () => {
+    for (const reports of [
+      [first, second, third],
+      [third, second, first],
+      [second, third, first],
+    ]) {
+      const runs = runsByPage(reports).get(`${ORIGIN}/fabrics/ultra`) ?? [];
+      expect(runs.map((run) => run.serverResponse)).toEqual([99, 101, 50]);
+      expect(representativeRun(runs)).toBe(0);
+      expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
+    }
+  });
+
+  it("orders runs collected at the same time by file name, and refuses a report without a time or a URL", () => {
+    const same = "2026-12-03T10:00:00.000Z";
+    const runs = runsByPage([
+      report("lhr-b.json", same, 900, 1200, 101),
+      report("lhr-a.json", same, 900, 1200, 99),
+    ]).get(`${ORIGIN}/fabrics/ultra`);
+    expect(runs?.map((run) => run.serverResponse)).toEqual([99, 101]);
+    expect(() => runsByPage([{ name: "lhr-x.json", lhr: lhr("/fabrics/ultra") }])).toThrow(
+      "lhr-x.json has no fetchTime",
+    );
+    const noUrl = { ...(first.lhr as object), requestedUrl: 1 };
+    expect(() => runsByPage([{ name: "lhr-y.json", lhr: noUrl }])).toThrow("lhr-y.json has no requested URL");
   });
 });
 
@@ -788,6 +831,40 @@ describe("liveBuildProblems", () => {
     expect(problems).toEqual([`lighthouse: ${LIVE}/fabrics/ultra is not the built file fabrics/ultra.html`]);
   });
 
+  it("stops at once when interrupted, sending no further probe and passing nothing", async () => {
+    const stop = new AbortController();
+    const asked: string[] = [];
+    const interrupting = async (url: string): Promise<RawResponse> => {
+      asked.push(url);
+      // Ctrl-C arrives while this probe is in flight, which then fails as `rawFetch` fails it: with the reason.
+      stop.abort(new Error("stopped by SIGINT"));
+      throw stop.signal.reason;
+    };
+    await expect(liveBuildProblems(builtSite(), LIVE, interrupting, [], stop.signal)).rejects.toThrow(
+      "stopped by SIGINT",
+    );
+    expect(asked).toEqual([`${LIVE}${LIGHTHOUSE_PAGES[0]?.path}`]);
+    // A probe that succeeds just as the interrupt lands still ends the check, before the next probe.
+    const late = new AbortController();
+    const lateAsked: string[] = [];
+    const succeeding = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+      lateAsked.push(url);
+      late.abort(new Error("stopped by SIGTERM"));
+      return served()(url, encoding);
+    };
+    await expect(liveBuildProblems(builtSite(), LIVE, succeeding, [], late.signal)).rejects.toThrow(
+      "stopped by SIGTERM",
+    );
+    expect(lateAsked).toHaveLength(1);
+    const already = new AbortController();
+    already.abort(new Error("stopped by SIGINT"));
+    const none: string[] = [];
+    await expect(
+      liveBuildProblems(builtSite(), LIVE, servedFrom(builtSite(), {}, none), [], already.signal),
+    ).rejects.toThrow("stopped by SIGINT");
+    expect(none).toEqual([]);
+  });
+
   it("refuses a page that does not answer 200, cannot be fetched, or has no built file", async () => {
     expect(await liveBuildProblems(builtSite(), LIVE, served({}, 404))).toEqual(
       LIGHTHOUSE_PAGES.map((p) => `lighthouse: ${LIVE}${p.path} answered HTTP 404, not 200`),
@@ -799,8 +876,8 @@ describe("liveBuildProblems", () => {
       `lighthouse: ${LIVE}/uhmwpe-backpacks could not be fetched: connection refused`,
     );
     const empty = folder();
-    expect((await liveBuildProblems(empty, LIVE, served()))[0]).toMatch(
-      /^lighthouse: the built site has no uhmwpe-backpacks\.html to compare \/uhmwpe-backpacks with/,
+    expect((await liveBuildProblems(empty, LIVE, served()))[0]).toBe(
+      `lighthouse: ${LIVE}/uhmwpe-backpacks is not a file of the built site (no uhmwpe-backpacks.html), so it cannot be this build's`,
     );
   });
 
@@ -898,14 +975,14 @@ describe("liveBuildProblems", () => {
         `${LIVE}/fabrics/`,
       ].map((url) => ({ url })),
     );
+    // None of these paths is the build's, so none is named: the measured site chose them.
     expect(problems).toEqual([
-      expect.stringMatching(
-        /^lighthouse: the built site has no drawings\/gone\.svg to compare \/drawings\/gone\.svg with/,
-      ),
-      `lighthouse: ${LIVE}/drawings/..%2F..%2Fsecret.txt is not a path inside the built site, so it cannot be this build's`,
-      `lighthouse: ${LIVE}/drawings/%2e%2e%5csecret.txt is not a path inside the built site, so it cannot be this build's`,
-      `lighthouse: ${LIVE}/fabrics/ ends in a slash, which the edge redirects rather than serves, so it cannot be this build's`,
+      `lighthouse: ${LIVE}${WITHHELD_PATH} is not a file of the built site, so it cannot be this build's`,
+      `lighthouse: ${LIVE}${WITHHELD_PATH} is not a path inside the built site, so it cannot be this build's`,
+      `lighthouse: ${LIVE}${WITHHELD_PATH} is not a path inside the built site, so it cannot be this build's`,
+      `lighthouse: ${LIVE}${WITHHELD_PATH} ends in a slash, which the edge redirects rather than serves, so it cannot be this build's`,
     ]);
+    expect(problems.join("\n")).not.toMatch(/gone|secret|fabrics/);
     expect(asked.some((url) => url.includes("secret") || url.includes("gone"))).toBe(false);
     const missing = servedFrom(dir);
     const gone = async (url: string, encoding: LiveEncoding): Promise<RawResponse> =>
@@ -1170,7 +1247,7 @@ describe("receivedBodyProblems", () => {
     const run = bagRun(dir);
     run.bodies.push({ url: `${ORIGIN}/favicon.svg`, sha256: hash("<svg/>") });
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
-      expect.stringMatching(/^lighthouse: the built site has no favicon\.svg to compare \/favicon\.svg with/),
+      `lighthouse: ${ORIGIN}${WITHHELD_PATH} is not a file of the built site, so it cannot be this build's`,
     ]);
     writeFileSync(join(dir, "favicon.svg"), "<svg/>");
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
@@ -1209,7 +1286,7 @@ describe("receivedBodyProblems", () => {
     ]);
     rmSync(join(dir, "robots.txt"));
     expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir)])).toEqual([
-      expect.stringMatching(/^lighthouse: the built site has no robots\.txt to compare \/robots\.txt with/),
+      `lighthouse: ${ORIGIN}/robots.txt is not a file of the built site (no robots.txt), so it cannot be this build's`,
     ]);
   });
 
@@ -1350,11 +1427,12 @@ describe("receivedBodyProblems", () => {
     run.documents.push({ url: "https://example.net/frame", headers: {} });
     const problems = receivedBodyProblems(dir, ORIGIN, [run]);
     expect(problems).toEqual([
-      `lighthouse: a run got a response from https://example.org/beacon, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
-      `lighthouse: a run got a response from http://127.0.0.1:9999/x, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
-      `lighthouse: a run got a response from https://example.net/frame, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
+      `lighthouse: a run got a response from https://example.org${WITHHELD_PATH}, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
+      `lighthouse: a run got a response from http://127.0.0.1:9999${WITHHELD_PATH}, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
+      `lighthouse: a run got a response from https://example.net${WITHHELD_PATH}, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
     ]);
-    for (const leak of ["secr3t", "token", "leak123", "frag"]) expect(problems.join("\n")).not.toContain(leak);
+    for (const leak of ["secr3t", "token", "leak123", "frag", "beacon"])
+      expect(problems.join("\n")).not.toContain(leak);
     // A request the rules refused got no response (-1), and a data: URL never leaves Chromium.
     const refused = bagRun(dir);
     refused.loaded.push({ url: "data:image/png;base64,AAAA", status: 200, size: 4 });
@@ -1370,7 +1448,7 @@ describe("collectArgs", () => {
     ] as const) {
       const args = collectArgs(base, flags);
       expect(args).toContain(`--settings.configPath=${LIGHTHOUSE_CONFIG}`);
-      expect(args.slice(0, 2)).toEqual(["collect", "--numberOfRuns=3"]);
+      expect(args.slice(0, 3)).toEqual(["collect", "--no-lighthouserc", "--numberOfRuns=3"]);
       expect(args.filter((arg) => arg.startsWith("--url="))).toEqual(
         LIGHTHOUSE_PAGES.map((p) => `--url=${base}${p.path}`),
       );
@@ -1388,6 +1466,82 @@ describe("collectArgs", () => {
       expect(yargs(collectArgs(ORIGIN, flags)).parse().settings.enableErrorReporting).toBe(false);
     }
     expect(lighthouseConfig.settings.enableErrorReporting).toBe(false);
+  });
+
+  it("opts out of Lighthouse CI's lighthouserc discovery, as the pinned Lighthouse CI checks for it", () => {
+    const lhciRequire = createRequire(createRequire(import.meta.url).resolve("@lhci/cli/package.json"));
+    const { hasOptedOutOfRcDetection } = lhciRequire("@lhci/utils/src/lighthouserc.js") as {
+      hasOptedOutOfRcDetection: (argv: string[], env: Record<string, string>) => boolean;
+    };
+    expect(hasOptedOutOfRcDetection(["node", "lhci", ...collectArgs(ORIGIN, [])], {})).toBe(true);
+    expect(hasOptedOutOfRcDetection(["node", "lhci", "collect", `--url=${ORIGIN}/`], {})).toBe(false);
+  });
+});
+
+describe("lhciEnv", () => {
+  const inherited = {
+    PATH: "/usr/bin:/bin",
+    HOME: "/home/runner",
+    TMPDIR: "/tmp/x",
+    LANG: "en_GB.UTF-8",
+    LC_ALL: "en_GB.UTF-8",
+    XDG_RUNTIME_DIR: "/run/user/1001",
+    DISPLAY: ":99",
+    CI: "true",
+    NODE_EXTRA_CA_CERTS: "/etc/ssl/extra.pem",
+    CHROME_PATH: "/opt/other-chrome",
+    LHCI_COLLECT__METHOD: "psi",
+    LHCI_COLLECT__SETTINGS__CHROME_FLAGS: "--no-proxy-server",
+    LHCI_CONFIG: "/elsewhere/lighthouserc.json",
+    LHCI_NO_LIGHTHOUSERC: "",
+    LHCITEST_MOCK_LHR: "{}",
+    LIGHTHOUSE_CHROMIUM_PATH: "/opt/old-chromium",
+    NODE_OPTIONS: "--require /tmp/hook.js",
+    HTTPS_PROXY: "http://proxy.example.com:3128",
+    HEADLESS: "1",
+    DEBUG: "*",
+    DEPLOY_SECRET: "example",
+    LC: "not a locale variable",
+    UNSET: undefined,
+  };
+
+  it("passes on only what Node and Chromium need, and the Chromium the gate chose", () => {
+    expect(lhciEnv(inherited, "/opt/chrome")).toEqual({
+      PATH: "/usr/bin:/bin",
+      HOME: "/home/runner",
+      TMPDIR: "/tmp/x",
+      LANG: "en_GB.UTF-8",
+      LC_ALL: "en_GB.UTF-8",
+      XDG_RUNTIME_DIR: "/run/user/1001",
+      DISPLAY: ":99",
+      CI: "true",
+      NODE_EXTRA_CA_CERTS: "/etc/ssl/extra.pem",
+      CHROME_PATH: "/opt/chrome",
+    });
+  });
+
+  it("leaves Lighthouse CI no LHCI option to read, so its parsed collect options are the arguments alone", () => {
+    const lhciRequire = createRequire(createRequire(import.meta.url).resolve("@lhci/cli/package.json"));
+    const yargs = lhciRequire("yargs") as (args: string[]) => {
+      env(prefix: string): { parse(): Record<string, unknown> };
+    };
+    const parse = (env: Record<string, string | undefined>): Record<string, unknown> => {
+      const saved = { ...process.env };
+      try {
+        for (const key of Object.keys(process.env)) delete process.env[key];
+        Object.assign(process.env, env);
+        return yargs(collectArgs(ORIGIN, [])).env("LHCI").parse();
+      } finally {
+        for (const key of Object.keys(process.env)) delete process.env[key];
+        Object.assign(process.env, saved);
+      }
+    };
+    // As Lighthouse CI reads its environment (yargs `.env("LHCI")`), an inherited variable becomes an option...
+    expect(parse(inherited).collect).toEqual({ method: "psi", settings: { chromeFlags: "--no-proxy-server" } });
+    // ...and none survives the gate's environment.
+    const parsed = parse(lhciEnv(inherited, "/opt/chrome"));
+    expect(parsed.collect).toBeUndefined();
+    expect(parsed.config).toBeUndefined();
   });
 });
 
@@ -1468,32 +1622,45 @@ describe("the response bodies gatherer", () => {
     stopInstrumentation(context: unknown): void;
     getArtifact(context: unknown): Promise<{ bodies: unknown[]; documents: unknown[] }>;
   }
-  /** The `CarryResponseBodies` gatherer Lighthouse runs, on a fake CDP session that records each command. */
+  /** The page's own CDP session, and a dedicated worker's, as Lighthouse's `TargetManager` tags their events. */
+  const PAGE = "page-session";
+  const WORKER = "worker-session";
+  /**
+   * The `CarryResponseBodies` gatherer Lighthouse runs, on a fake driver: a page session that records each command,
+   * and a target manager that emits each event as coming from the session named (the page's unless set).
+   */
   async function gathering(): Promise<{
-    emit: (event: string, params: unknown) => void;
+    emit: (event: string, params: unknown, sessionId?: string) => void;
     sent: string[];
+    listening: () => number;
     artifact: () => Promise<{ bodies: unknown[]; documents: unknown[] }>;
   }> {
     const gatherer = (await resolvedConfig()).artifacts.find((a) => a.id === "CarryResponseBodies")?.gatherer
       .instance as Gatherer;
-    const listeners = new Map<string, (params: unknown) => void>();
+    const listeners = new Set<(event: unknown) => void>();
     const sent: string[] = [];
     const context = {
       driver: {
         defaultSession: {
-          on: (event: string, listener: (params: unknown) => void) => listeners.set(event, listener),
-          off: (event: string) => listeners.delete(event),
+          id: () => PAGE,
           sendCommand: async (method: string) => {
             sent.push(method);
             return { body: "", base64Encoded: false };
           },
         },
+        targetManager: {
+          on: (_event: string, listener: (event: unknown) => void) => listeners.add(listener),
+          off: (_event: string, listener: (event: unknown) => void) => listeners.delete(listener),
+        },
       },
     };
     gatherer.startInstrumentation(context);
     return {
-      emit: (event, params) => listeners.get(event)?.(params),
+      emit: (method, params, sessionId = PAGE) => {
+        for (const listener of listeners) listener({ method, params, sessionId });
+      },
       sent,
+      listening: () => listeners.size,
       artifact: async () => {
         gatherer.stopInstrumentation(context);
         return gatherer.getArtifact(context);
@@ -1548,6 +1715,108 @@ describe("the response bodies gatherer", () => {
     }
     expect(sent).toEqual(["Page.stopLoading"]);
     await expect(artifact()).rejects.toThrow(`the load passed ${LOAD_MAX_BYTES} bytes`);
+  });
+
+  /** A response a dedicated worker's session received. */
+  const workerResponse = (requestId: string) => ({
+    requestId,
+    type: "Fetch",
+    response: { url: `${ORIGIN}/worker-${requestId}`, headers: {} },
+  });
+
+  it("listens to every target Lighthouse attaches to, and stops listening when the load ends", async () => {
+    const { listening, artifact } = await gathering();
+    expect(listening()).toBe(1);
+    await artifact();
+    expect(listening()).toBe(0);
+  });
+
+  it("stops a worker's download past the file cap: stops the page, leaves it so the worker ends, and fails the run", async () => {
+    const { emit, sent, artifact } = await gathering();
+    emit("Network.responseReceived", workerResponse("1"), WORKER);
+    emit("Network.dataReceived", { requestId: "1", dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 }, WORKER);
+    expect(sent).toEqual([]);
+    emit("Network.dataReceived", { requestId: "1", dataLength: 1, encodedDataLength: 0 }, WORKER);
+    expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
+    emit("Network.dataReceived", { requestId: "1", dataLength: 1, encodedDataLength: 0 }, WORKER);
+    expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
+    await expect(artifact()).rejects.toThrow(`a response passed ${RESPONSE_MAX_BYTES} bytes`);
+  });
+
+  it("counts the page's and every worker's bytes toward one load cap", async () => {
+    const { emit, sent, artifact } = await gathering();
+    for (const id of ["a", "b", "c", "d", "e", "f", "g"]) {
+      emit("Network.responseReceived", response(id));
+      emit("Network.dataReceived", { requestId: id, dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 });
+    }
+    emit("Network.responseReceived", workerResponse("1"), WORKER);
+    emit("Network.dataReceived", { requestId: "1", dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 }, WORKER);
+    expect(sent).toEqual([]);
+    emit("Network.responseReceived", response("z"));
+    emit("Network.dataReceived", { requestId: "z", dataLength: 1, encodedDataLength: 0 });
+    // The page passed the cap, but a worker had loaded too: stopping the page alone would leave it downloading.
+    expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
+    await expect(artifact()).rejects.toThrow(`the load passed ${LOAD_MAX_BYTES} bytes`);
+  });
+
+  it("leaves the page when a worker's bytes arrive only after the page passed a cap", async () => {
+    const { emit, sent, artifact } = await gathering();
+    emit("Network.responseReceived", response("big"));
+    emit("Network.dataReceived", { requestId: "big", dataLength: RESPONSE_MAX_BYTES + 1, encodedDataLength: 0 });
+    expect(sent).toEqual(["Page.stopLoading"]);
+    emit("Network.dataReceived", { requestId: "1", dataLength: 1, encodedDataLength: 0 }, WORKER);
+    expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
+    await expect(artifact()).rejects.toThrow(`a response passed ${RESPONSE_MAX_BYTES} bytes`);
+  });
+
+  it("keeps a worker's request apart from the page's with the same ID, and lists its body as unverified", async () => {
+    const { emit, sent, artifact } = await gathering();
+    const share = (RESPONSE_MAX_BYTES * 3) / 4;
+    emit("Network.responseReceived", response("1"));
+    emit("Network.responseReceived", workerResponse("1"), WORKER);
+    // Together these pass the file cap; as two responses neither does.
+    emit("Network.dataReceived", { requestId: "1", dataLength: share, encodedDataLength: 0 });
+    emit("Network.dataReceived", { requestId: "1", dataLength: share, encodedDataLength: 0 }, WORKER);
+    // The worker's request ends in failure; the page's, which the worker's must not overwrite, finishes.
+    emit("Network.loadingFailed", { requestId: "1" }, WORKER);
+    emit("Network.loadingFinished", { requestId: "1" });
+    expect(sent).toEqual([]);
+    expect((await artifact()).bodies).toEqual([
+      { url: `${ORIGIN}/1`, sha256: createHash("sha256").update("").digest("hex") },
+      { url: `${ORIGIN}/worker-1`, error: "its load failed" },
+    ]);
+    expect(sent).toEqual(["Network.getResponseBody"]);
+    const finished = await gathering();
+    finished.emit("Network.responseReceived", workerResponse("1"), WORKER);
+    finished.emit("Network.loadingFinished", { requestId: "1" }, WORKER);
+    expect((await finished.artifact()).bodies).toEqual([
+      {
+        url: `${ORIGIN}/worker-1`,
+        error: "a worker or frame loaded it, and the gate reads only the page's own bodies",
+      },
+    ]);
+    // Its body is in the worker's session, never asked of the page's.
+    expect(finished.sent).toEqual([]);
+  });
+
+  it("relies on Lighthouse's target manager tagging each target's events with its session", async () => {
+    const { TargetManager } = (await import(
+      pathToFileURL(join(LIGHTHOUSE_DIR, "core/gather/driver/target-manager.js")).href
+    )) as {
+      TargetManager: new (
+        cdp: unknown,
+      ) => {
+        on(event: string, listener: (event: unknown) => void): void;
+        _getProtocolEventListener(type: string, sessionId: string): (method: string, params: unknown) => void;
+      };
+    };
+    const manager = new TargetManager({});
+    const events: unknown[] = [];
+    manager.on("protocolevent", (event) => events.push(event));
+    manager._getProtocolEventListener("worker", WORKER)("Network.dataReceived", { requestId: "1" });
+    expect(events).toEqual([
+      { method: "Network.dataReceived", params: { requestId: "1" }, targetType: "worker", sessionId: WORKER },
+    ]);
   });
 });
 
@@ -1712,7 +1981,7 @@ describe("diagnostics name what the measured site controls with its control char
   // biome-ignore lint/suspicious/noControlCharactersInRegex: the characters this test looks for.
   const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
 
-  it("escapes an encoded line break in a missing same-origin request path, so it cannot forge a workflow command", async () => {
+  it("withholds a missing same-origin request path, an encoded line break in it too, so it neither leaks nor forges a workflow command", async () => {
     const dir = built();
     const forged = [`${SITE}/%0a::error::forged`, `${SITE}/drawings/%0d%0a::error::forged.svg`];
     const problems = await liveBuildProblems(
@@ -1721,15 +1990,15 @@ describe("diagnostics name what the measured site controls with its control char
       serves(dir),
       forged.map((url) => ({ url, status: 200, size: 1 })),
     );
-    expect(problems).toHaveLength(2);
+    expect(problems).toEqual(
+      forged.map(
+        () => `lighthouse: ${SITE}${WITHHELD_PATH} is not a file of the built site, so it cannot be this build's`,
+      ),
+    );
     for (const problem of problems) {
       expect(problem).not.toMatch(CONTROL);
-      expect(problem.split("\n")).toHaveLength(1);
+      expect(problem).not.toContain("forged");
     }
-    expect(problems[0]).toMatch(
-      /^lighthouse: the built site has no \\u000a:\\u003aerror:\\u003aforged\.html to compare \/%0a:\\u003aerror:\\u003aforged with/,
-    );
-    expect(problems[1]).toContain("\\u000d\\u000a:\\u003aerror:\\u003aforged.svg");
   });
 
   it("breaks every workflow command marker, the legacy ##[ form mid-line too, so no URL forges an annotation", async () => {
@@ -1745,9 +2014,8 @@ describe("diagnostics name what the measured site controls with its control char
     for (const problem of problems) {
       expect(problem).not.toContain("::");
       expect(problem).not.toContain("##[");
+      expect(problem).not.toContain("forged");
     }
-    expect(problems[0]).toMatch(/^lighthouse: the built site has no #\\u0023\[error\]forged\.html to compare/);
-    expect(problems[1]).toMatch(/^lighthouse: the built site has no :\\u003aerror:\\u003aforged\.html to compare/);
   });
 
   it("escapes them in the response body check and in a page's result lines too", () => {
@@ -1758,7 +2026,8 @@ describe("diagnostics name what the measured site controls with its control char
           { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
           { url: `${ORIGIN}/a\nb`, resourceType: "Font", networkRequestTime: 10 },
         ],
-        bodies: [{ url: `${ORIGIN}/%0a::error::forged`, error: "gone\r\n::error::forged" }],
+        // The error is Chromium's, read for a file of the build, so it is printed: escaped.
+        bodies: [{ url: `${ORIGIN}/fabrics/ultra`, error: "gone\r\n::error::forged" }],
       }),
     );
     const lines = [
@@ -1794,26 +2063,35 @@ describe("diagnostics name what the measured site controls with its control char
 
   /** A redirect target carrying credentials, a token and a fragment, none of which may reach a log. */
   const SECRET_URL = "https://user:secr3t@example.com/callback?token=leak123#frag";
-  const LEAKS = ["secr3t", "token", "leak123", "frag"];
+  const LEAKS = ["secr3t", "token", "leak123", "frag", "callback"];
   const leaks = (text: string): string[] => LEAKS.filter((leak) => text.includes(leak));
 
-  it("names a URL by its origin and path only, escaped, or as invalid", () => {
-    expect(safeUrl(SECRET_URL)).toBe("https://example.com/callback");
-    expect(safeUrl("http://127.0.0.1:8828/a?b#c")).toBe("http://127.0.0.1:8828/a");
+  it("names a URL by its origin, and by its path only when the gate asks for it or the build has it, or as invalid", () => {
+    expect(safeUrl(SECRET_URL)).toBe(`https://example.com${WITHHELD_PATH}`);
+    expect(safeUrl("http://127.0.0.1:8828/a?b#c")).toBe(`http://127.0.0.1:8828${WITHHELD_PATH}`);
+    expect(safeUrl("http://127.0.0.1:8828/fabrics/ultra?b#c")).toBe("http://127.0.0.1:8828/fabrics/ultra");
+    expect(safeUrl("https://example.com/robots.txt")).toBe("https://example.com/robots.txt");
     expect(safeUrl("data:text/html,secret")).toBe("data:");
     expect(safeUrl("not a url")).toBe("<invalid url>");
-    expect(safeUrl("https://example.com/::error::x")).toBe("https://example.com/:\\u003aerror:\\u003ax");
+    expect(safeUrl("https://example.com/::error::x")).toBe(`https://example.com${WITHHELD_PATH}`);
+    const dir = built();
+    writeFileSync(join(dir, "favicon.svg"), "<svg/>");
+    expect(safeUrl("https://example.com/favicon.svg?v=1", dir)).toBe("https://example.com/favicon.svg");
+    expect(safeUrl("https://example.com/favicon.svg")).toBe(`https://example.com${WITHHELD_PATH}`);
+    expect(safeUrl("https://example.com/session/opaque-s3cr3t", dir)).toBe(`https://example.com${WITHHELD_PATH}`);
+    expect(safeUrl("https://example.com/..%2Frobots.txt", dir)).toBe(`https://example.com${WITHHELD_PATH}`);
   });
 
   it("cuts down every URL in free text, a quote or bracket inside it included, up to the next whitespace", () => {
     const text = `failed: "${SECRET_URL}" then <https://example.com/a"?token=leak123> and (https://example.com/b'#frag)`;
     const cut = redactUrls(text);
     expect(leaks(cut)).toEqual([]);
-    expect(cut).toContain("https://example.com/callback");
+    expect(cut).toContain(`https://example.com${WITHHELD_PATH}`);
     expect(redactUrls("no url here")).toBe("no url here");
+    expect(redactUrls(`on ${ORIGIN}/uhmwpe-backpacks failed`)).toBe(`on ${ORIGIN}/uhmwpe-backpacks failed`);
   });
 
-  it("never shows a redirect target's credentials, query or fragment", () => {
+  it("never shows a redirect target, its path, credentials, query or fragment", () => {
     for (const key of ["mainDocumentUrl", "finalDisplayedUrl"]) {
       let thrown = "";
       try {
@@ -1821,7 +2099,9 @@ describe("diagnostics name what the measured site controls with its control char
       } catch (error) {
         thrown = (error as Error).message;
       }
-      expect(thrown).toContain("https://example.com/callback is not the requested");
+      expect(thrown).toBe(
+        `lighthouse result: ${key} is not the requested ${ORIGIN}/fabrics/ultra: redirected off the measured page`,
+      );
       expect(leaks(thrown)).toEqual([]);
     }
     const run = readRun(
@@ -1832,9 +2112,69 @@ describe("diagnostics name what the measured site controls with its control char
         ],
       }),
     );
-    const lines = evaluatePage(page("fabric note"), [run, run, run]).lines;
-    expect(lines.some((line) => line.includes("Font https://example.com/callback"))).toBe(true);
+    const lines = evaluatePage(page("fabric note"), [run, run, run], built()).lines;
+    expect(lines.some((line) => line.includes(`Font https://example.com${WITHHELD_PATH}`))).toBe(true);
     expect(leaks(lines.join("\n"))).toEqual([]);
+  });
+
+  /** A same-origin path carrying an opaque credential, which the measured site could redirect to or load. */
+  const OPAQUE = "/session/opaque-s3cr3t-4f9a";
+
+  it("names a request in a page's result lines by its path only when it is a file of the build", () => {
+    const dir = built();
+    mkdirSync(join(dir, "assets"), { recursive: true });
+    writeFileSync(join(dir, FONT.slice(ORIGIN.length + 1)), "font");
+    const run = readRun(
+      lhr("/fabrics/ultra", {
+        requests: [
+          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+          { url: FONT, resourceType: "Font", networkRequestTime: 10 },
+          { url: `${ORIGIN}${OPAQUE}`, resourceType: "Document", networkRequestTime: 11 },
+        ],
+      }),
+    );
+    const lines = evaluatePage(page("fabric note"), [run, run, run], dir).lines.join("\n");
+    expect(lines).toContain(`Font ${FONT}`);
+    expect(lines).toContain(`Document ${ORIGIN}${WITHHELD_PATH}`);
+    expect(lines).not.toContain("opaque");
+    // With no build to look in, only the gate's own paths are named.
+    expect(evaluatePage(page("fabric note"), [run, run, run]).lines.join("\n")).not.toContain("archivo");
+  });
+
+  it("never names a same-origin path outside the build that a run was redirected to or loaded", async () => {
+    const dir = built();
+    const run = readRun(
+      lhr("/fabrics/ultra", {
+        requests: [
+          {
+            url: `${ORIGIN}/fabrics/ultra`,
+            resourceType: "Document",
+            networkRequestTime: 0,
+            resourceSize: readFileSync(join(dir, "fabrics", "ultra.html")).length,
+          },
+          { url: `${ORIGIN}${OPAQUE}`, resourceType: "Document", networkRequestTime: 5, statusCode: 302 },
+          { url: `${ORIGIN}${OPAQUE}/next?token=leak123`, resourceType: "Document", networkRequestTime: 6 },
+        ],
+        documents: [
+          { url: `${ORIGIN}/fabrics/ultra`, headers: SENT },
+          { url: `${ORIGIN}${OPAQUE}`, headers: {} },
+        ],
+      }),
+    );
+    writeFileSync(join(dir, "_headers"), HEADERS);
+    const received = receivedBodyProblems(dir, ORIGIN, [run]);
+    const live = await liveBuildProblems(dir, ORIGIN, serves(dir), loadedRequests([run]));
+    expect(received.length).toBeGreaterThan(0);
+    expect(live).toEqual([
+      `lighthouse: ${ORIGIN}${WITHHELD_PATH} answered a run HTTP 302, not 200`,
+      `lighthouse: ${ORIGIN}${WITHHELD_PATH} carries a query string, which no file of this build is served under, so it cannot be this build's`,
+      `lighthouse: ${ORIGIN}${WITHHELD_PATH} is not a file of the built site, so it cannot be this build's`,
+    ]);
+    for (const line of [...received, ...live]) {
+      expect(line).not.toContain("opaque");
+      expect(line).not.toContain("s3cr3t");
+      expect(line).not.toContain("leak123");
+    }
   });
 
   it("prints none of Lighthouse CI's log in CI, and locally only its last lines with every URL cut down", () => {
@@ -1847,8 +2187,8 @@ describe("diagnostics name what the measured site controls with its control char
     }
     const local = collectFailureLines(log, {});
     expect(local).toEqual([
-      "lhci: Running Lighthouse on https://example.com/callback",
-      "lhci: Runtime error: redirected to https://example.com/callback",
+      `lhci: Running Lighthouse on https://example.com${WITHHELD_PATH}`,
+      `lhci: Runtime error: redirected to https://example.com${WITHHELD_PATH}`,
       "lhci: :\\u003aerror:\\u003aforged",
     ]);
     expect(leaks(local.join("\n"))).toEqual([]);
@@ -1968,6 +2308,40 @@ describe("chromeFlags", () => {
     ]) {
       expect(() => chromeFlags("darwin", {}, base), base).toThrow(/egress rules/);
     }
+  });
+});
+
+describe("answersOk", () => {
+  const servers: { close: () => Promise<void> }[] = [];
+  afterAll(async () => {
+    for (const server of servers) await server.close();
+  });
+
+  it("is ready only on a 200 the server itself answers, never following a redirect", async () => {
+    const elsewhere = await serve((_request, response) => response.end("ok"));
+    const local = await serve((request, response) => {
+      if (request.url === "/moved") response.writeHead(302, { location: `${elsewhere.origin}/taken` });
+      else if (request.url === "/empty") response.writeHead(204);
+      else if (request.url === "/missing") response.writeHead(404);
+      response.end();
+    });
+    servers.push(elsewhere, local);
+    const signal = AbortSignal.timeout(5000);
+    expect(await answersOk(`${local.origin}/`, signal)).toBe(true);
+    expect(await answersOk(`${local.origin}/empty`, signal)).toBe(false);
+    expect(await answersOk(`${local.origin}/missing`, signal)).toBe(false);
+    await expect(answersOk(`${local.origin}/moved`, signal)).rejects.toThrow();
+    expect(elsewhere.asked).toEqual([]);
+  });
+
+  it("gives up at once when its signal aborts", async () => {
+    const stalled = await serve(() => {});
+    servers.push(stalled);
+    const stop = new AbortController();
+    const probe = answersOk(`${stalled.origin}/`, AbortSignal.any([stop.signal, AbortSignal.timeout(60_000)]));
+    await vi.waitFor(() => expect(stalled.asked).toEqual(["/"]));
+    stop.abort(new Error("stopped by SIGINT"));
+    await expect(probe).rejects.toThrow("stopped by SIGINT");
   });
 });
 

@@ -3,20 +3,21 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import type { RunMetrics } from "../lighthouse.ts";
 import {
+  answersOk,
   baseUrlFromArgs,
   chromeFlags,
   collectArgs,
   collectFailureLines,
   evaluatePage,
   LIGHTHOUSE_PAGES,
+  lhciEnv,
   liveBuildProblems,
   loadedRequests,
   printable,
-  readRun,
   receivedBodyProblems,
   redactUrls,
+  runsByPage,
   waitForOk,
 } from "../lighthouse.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
@@ -46,16 +47,19 @@ import { REPO_ROOT } from "./root.ts";
  * sealed build is copied from), or the command fails; so must the robots.txt and each page's `X-Robots-Tag` the
  * SEO score read, and every header the built `_headers` sets on each page. Error reporting is off in every run,
  * whatever this machine once opted into. Every line it prints has its control characters and workflow command markers
- * escaped (`printable`) and names a URL by its origin and path only (`safeUrl`, `redactUrls`): they come from the
- * measured site. For the same reason Lighthouse CI's own output goes to `lhci.log` in the reports folder, never to
- * the log: when it fails, only its last lines are shown, and in CI none (`collectFailureLines`).
+ * escaped (`printable`) and names a URL by its origin, and its path only when that is a measured page or a file of
+ * the built site (`safeUrl`, `redactUrls`): they come from the measured site. For the same reason Lighthouse CI's own
+ * output goes to `lhci.log` in the reports folder, never to the log: when it fails, only its last lines are shown, and
+ * in CI none (`collectFailureLines`).
  *
- * Chromium is `CHROME_PATH` when set and not blank, else Playwright's, with its sandbox on except on a GitHub-hosted
- * Linux runner, and able to reach the measured origin only (`chromeFlags`); robots.txt is fetched from that origin,
- * bounded (`lighthouse-config.ts`). The reports go to a temp folder, removed when
- * every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM interrupts Lighthouse CI's whole
- * process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills what is left of the group after
- * `COLLECT_GRACE_MS`, and stops the local server before the command exits.
+ * Lighthouse CI runs with only the environment it needs (`lhciEnv`) and never reads a `lighthouserc` (`collectArgs`),
+ * so no setting inherited from another project can change how it runs. Chromium is `CHROME_PATH` when set and not
+ * blank, else Playwright's, with its sandbox on except on a GitHub-hosted Linux runner, and able to reach the measured
+ * origin only (`chromeFlags`); robots.txt is fetched from that origin, bounded (`lighthouse-config.ts`). The reports go
+ * to a temp folder, removed when every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM
+ * cancels the request in flight and every later one (the readiness probes and the live checks), interrupts Lighthouse
+ * CI's whole process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills what is left of the group
+ * after `COLLECT_GRACE_MS`, and stops the local server before the command exits; an interrupted command never passes.
  */
 const LOCAL_PORT = 8828;
 /** The folder `e2e/serve.ts` seals and serves locally. */
@@ -101,9 +105,12 @@ const serverGone = server?.exited ?? new Promise<number>(() => {});
 
 let collect: GroupProcess | undefined;
 let interrupted: NodeJS.Signals | undefined;
+/** Aborted on an interrupt: cancels the local readiness probe and the live checks, the one in flight included. */
+const stop = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     interrupted = signal;
+    stop.abort(new Error(`stopped by ${signal}`));
     collect?.interrupt();
     server?.kill();
   });
@@ -115,7 +122,8 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
  */
 async function requireLiveBuild(when: string, loaded: Parameters<typeof liveBuildProblems>[3] = []): Promise<void> {
   if (!parsed.ok || parsed.live === undefined) return;
-  const problems = await liveBuildProblems(parsed.built, parsed.live, rawFetch(LIVE_REQUEST_TIMEOUT_MS), loaded);
+  const fetch = rawFetch(LIVE_REQUEST_TIMEOUT_MS, undefined, undefined, stop.signal);
+  const problems = await liveBuildProblems(parsed.built, parsed.live, fetch, loaded, stop.signal);
   if (problems.length === 0) return;
   for (const problem of problems) console.error(printable(problem));
   throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
@@ -125,7 +133,7 @@ async function requireLiveBuild(when: string, loaded: Parameters<typeof liveBuil
 function waitForLocal(url: string, seconds: number): Promise<boolean> {
   return waitForOk(url, seconds, {
     now: Date.now,
-    probe: async (target, timeoutMs) => (await fetch(target, { signal: AbortSignal.timeout(timeoutMs) })).ok,
+    probe: (target, timeoutMs) => answersOk(target, AbortSignal.any([stop.signal, AbortSignal.timeout(timeoutMs)])),
     sleep: async (ms) => {
       await Promise.race([Bun.sleep(ms), serverGone]);
     },
@@ -154,7 +162,7 @@ try {
     // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
     collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags), {
       cwd: work,
-      env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH?.trim() || chromium.executablePath() },
+      env: lhciEnv(process.env, process.env.CHROME_PATH?.trim() || chromium.executablePath()),
       stdio: ["ignore", log, log],
     });
   } finally {
@@ -172,27 +180,27 @@ try {
   }
 
   const results = join(work, ".lighthouseci");
-  const runs = new Map<string, RunMetrics[]>();
-  for (const name of readdirSync(results).filter((file) => /^lhr-.*\.json$/.test(file))) {
-    const lhr: unknown = JSON.parse(readFileSync(join(results, name), "utf8"));
-    const requested = (lhr as { requestedUrl?: unknown }).requestedUrl;
-    const href = typeof requested === "string" ? URL.parse(requested)?.href : undefined;
-    if (href === undefined) throw new Error(`${name} has no requested URL`);
-    runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
-  }
+  const runs = runsByPage(
+    readdirSync(results)
+      .filter((file) => /^lhr-.*\.json$/.test(file))
+      .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown })),
+  );
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
-  const bodyProblems = receivedBodyProblems(live === undefined ? LOCAL_BUILT : parsed.built, base, allRuns);
+  const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
+  const bodyProblems = receivedBodyProblems(siteDir, base, allRuns);
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
   const failures: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
-    const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? []);
+    const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? [], siteDir);
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
   }
   for (const failure of failures) console.error(printable(failure));
+  // A check cut short by an interrupt is no pass, however the checks before it went.
+  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   status = failures.length === 0 ? 0 : 1;
   console.log(
     `lighthouse: ${failures.length === 0 ? "every check passed" : `${failures.length} check(s) failed`} in ${Math.round((Date.now() - started) / 1000)} s`,
@@ -210,7 +218,7 @@ try {
     server.kill();
     await server.exited;
   }
-  if (status === 0) rmSync(work, { recursive: true, force: true });
+  if (status === 0 && interrupted === undefined) rmSync(work, { recursive: true, force: true });
   else console.error(`lighthouse: reports kept in ${work}`);
 }
 process.exit(interrupted === "SIGINT" ? 130 : interrupted === "SIGTERM" ? 143 : status);

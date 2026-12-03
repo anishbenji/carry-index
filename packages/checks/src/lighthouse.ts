@@ -204,7 +204,10 @@ export function readRun(lhr: unknown): RunMetrics {
   for (const key of ["mainDocumentUrl", "finalDisplayedUrl"]) {
     const ended = string(root[key], key);
     if ((URL.parse(ended)?.href ?? ended) !== pageHref) {
-      throw new Error(`lighthouse result: ${key} ${safeUrl(ended)} is not the requested ${safeUrl(page)}`);
+      // Never named: the measured site picks where it redirects, and the path may carry a credential.
+      throw new Error(
+        `lighthouse result: ${key} is not the requested ${safeUrl(page)}: redirected off the measured page`,
+      );
     }
   }
   const observedLcpTs = number(metrics.observedLargestContentfulPaintTs, "metrics observedLargestContentfulPaintTs");
@@ -246,7 +249,7 @@ export function readRun(lhr: unknown): RunMetrics {
   });
   // The page itself must be among the requests: a table without it was not this page's load.
   if (!requests.some((request) => request.resourceType === "Document" && URL.parse(request.url)?.href === pageHref)) {
-    throw new Error(`lighthouse result: network-requests has no Document request for ${page}`);
+    throw new Error(`lighthouse result: network-requests has no Document request for ${safeUrl(page)}`);
   }
   const started = requests.filter((request) => request.start < observedLcpTs).sort((a, b) => a.start - b.start);
   const blocking = new Set(
@@ -286,7 +289,7 @@ export function readRun(lhr: unknown): RunMetrics {
   });
   // The SEO category scored the page's own response headers; a run without them was not checked against the build.
   if (!documents.some((document) => URL.parse(document.url)?.href === pageHref)) {
-    throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} has no document response for ${page}`);
+    throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} has no document response for ${safeUrl(page)}`);
   }
   const robots = object(received.robotsTxt, `${RESPONSE_BODIES_AUDIT} robotsTxt`);
   const robotsTxt: ReceivedRobotsTxt = {
@@ -315,6 +318,27 @@ export function readRun(lhr: unknown): RunMetrics {
     documents,
     robotsTxt,
   };
+}
+
+/**
+ * The runs of each requested URL (its `href`), read (`readRun`) from the LHRs Lighthouse CI wrote, each `{ name, lhr }`
+ * a report's file name and parsed JSON, in collection order: by `fetchTime`, then by file name. The representative run
+ * of two equally near the median is the earlier (`representativeRun`), so the order the files are listed in must not
+ * decide it. A report without a requested URL or a `fetchTime` is refused.
+ */
+export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
+  const timed = reports.map(({ name, lhr }) => {
+    const root = object(lhr, name);
+    const fetchTime = typeof root.fetchTime === "string" ? Date.parse(root.fetchTime) : Number.NaN;
+    if (Number.isNaN(fetchTime)) throw new Error(`lighthouse result: ${name} has no fetchTime`);
+    const href = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl)?.href : undefined;
+    if (href === undefined) throw new Error(`lighthouse result: ${name} has no requested URL`);
+    return { lhr, href, fetchTime, name };
+  });
+  timed.sort((a, b) => a.fetchTime - b.fetchTime || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const runs = new Map<string, RunMetrics[]>();
+  for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
+  return runs;
 }
 
 /** One assertion on one page: its label, the budget in words, how to read the value from a run and judge it. */
@@ -432,11 +456,14 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
 
 /**
  * The result for one page: each check judged on its representative run, a line per check with every run's value,
- * and the failures, each naming the page and the metric.
+ * and the failures, each naming the page and the metric. `runs` must be in collection order (`runsByPage`): of two
+ * runs equally near the median, the earlier is the representative one. The request lines name a URL's path only when
+ * it is a file of the built site at `siteDir` (`safeUrl`).
  */
 export function evaluatePage(
   page: LighthousePage,
   runs: readonly RunMetrics[],
+  siteDir?: string,
 ): { ok: boolean; lines: string[]; failures: string[] } {
   if (runs.length !== LIGHTHOUSE_RUNS) {
     const failure = `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`;
@@ -481,7 +508,7 @@ export function evaluatePage(
   }
   runs.forEach((run, i) => {
     const list = (requests: Request[]): string =>
-      requests.map((request) => `${request.resourceType} ${safeUrl(request.url)}`).join(", ") || "none";
+      requests.map((request) => `${request.resourceType} ${safeUrl(request.url, siteDir)}`).join(", ") || "none";
     lines.push(`  run ${i + 1} requests LCP needs: ${list(run.neededBeforeLcp)}`);
     lines.push(`  run ${i + 1} all requests started before LCP (not a budget): ${list(run.startedBeforeLcp)}`);
   });
@@ -636,6 +663,7 @@ export async function liveBuildProblems(
   origin: string,
   fetch: RawFetch,
   loaded: readonly (LoadedRequest | { url: string })[] = [],
+  signal?: AbortSignal,
 ): Promise<string[]> {
   // A Set: three runs of a page load the same files, and one wrong file is one line.
   const found = new Set<string>();
@@ -646,13 +674,15 @@ export async function liveBuildProblems(
     const site = sitePath(request.url, origin);
     if (site === undefined) return;
     if ("refused" in site) {
-      found.add(`lighthouse: ${site.url} ${site.refused}, so it cannot be this build's`);
+      found.add(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`);
       return;
     }
     paths.add(site.path);
     if (!("status" in request)) return;
     if (request.status !== 200) {
-      found.add(`lighthouse: ${origin}${site.path} answered a run HTTP ${request.status}, not 200`);
+      found.add(
+        `lighthouse: ${safeUrl(`${origin}${site.path}`, siteDir)} answered a run HTTP ${request.status}, not 200`,
+      );
       return;
     }
     sizes.set(site.path, (sizes.get(site.path) ?? new Set()).add(request.size));
@@ -684,12 +714,15 @@ export async function liveBuildProblems(
         );
       }
     }
+    // An interrupted command must not go on probing the live site, nor read the probes it cut short as failures.
+    signal?.throwIfAborted();
     try {
       const reply = await fetch(url, "br");
       if (reply.status !== 200) problems.push(`lighthouse: ${url} answered HTTP ${reply.status}, not 200`);
       else if (reply.sha256 !== built.sha256) problems.push(`lighthouse: ${url} is not the built file ${built.file}`);
     } catch (error) {
-      problems.push(`lighthouse: ${url} could not be fetched: ${message(error)}`);
+      signal?.throwIfAborted();
+      problems.push(`lighthouse: ${url} could not be fetched: ${redactUrls(message(error))}`);
     }
   }
   return problems.map(printable);
@@ -743,7 +776,7 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
     for (const { url } of answered) {
       if (outside(url)) {
         found.add(
-          `lighthouse: a run got a response from ${safeUrl(url)}, outside ${origin}, so Chromium's egress rules did not hold`,
+          `lighthouse: a run got a response from ${safeUrl(url, siteDir)}, outside ${origin}, so Chromium's egress rules did not hold`,
         );
       }
     }
@@ -758,7 +791,7 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
       const site = sitePath(document.url, origin);
       // A refused URL is reported below: every document response is in the run's bodies too.
       if (site === undefined || "refused" in site) continue;
-      const where = `${origin}${site.path}`;
+      const where = safeUrl(`${origin}${site.path}`, siteDir);
       const xRobotsTag = document.headers["x-robots-tag"] ?? [];
       const expected = headerValues(headers, document.url, "x-robots-tag");
       if (directives(xRobotsTag) !== directives(expected)) {
@@ -784,7 +817,7 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
       const site = sitePath(url, origin);
       if (site === undefined) continue;
       if ("refused" in site) {
-        found.add(`lighthouse: ${site.url} ${site.refused}, so it cannot be this build's`);
+        found.add(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`);
         continue;
       }
       const built = builtDigest(siteDir, site.path, `${origin}${site.path}`);
@@ -801,7 +834,7 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
       for (const body of received) {
         if ("error" in body) {
           found.add(
-            `lighthouse: a run's response body for ${url} could not be read (${body.error}), so it cannot be verified as the built file ${built.file}`,
+            `lighthouse: a run's response body for ${url} could not be read (${redactUrls(body.error)}), so it cannot be verified as the built file ${built.file}`,
           );
         } else if (body.sha256 !== built.sha256) {
           found.add(`lighthouse: a run received ${url} with a body that is not the built file ${built.file}`);
@@ -853,14 +886,22 @@ function builtDigest(
   url: string,
 ): { file: string; size: number; sha256: string } | { problem: string } {
   const resolved = builtFile(siteDir, path);
-  if ("refused" in resolved) return { problem: `lighthouse: ${url} ${resolved.refused}, so it cannot be this build's` };
+  if ("refused" in resolved) {
+    return { problem: `lighthouse: ${safeUrl(url, siteDir)} ${resolved.refused}, so it cannot be this build's` };
+  }
+  // Named only when it is one of the gate's own paths: any other path the measured site chose (`safeUrl`).
+  if (!isFile(join(siteDir, resolved.file))) {
+    const file = GATE_PATHS.has(path) ? ` (no ${resolved.file})` : "";
+    return {
+      problem: `lighthouse: ${safeUrl(url, siteDir)} is not a file of the built site${file}, so it cannot be this build's`,
+    };
+  }
   try {
     const bytes = readFileSync(join(siteDir, resolved.file));
     return { file: resolved.file, size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
   } catch (error) {
-    return {
-      problem: `lighthouse: the built site has no ${resolved.file} to compare ${path} with (${message(error)})`,
-    };
+    // A file of the build, so its path is not the measured site's to choose.
+    return { problem: `lighthouse: the built file ${resolved.file} could not be read (${message(error)})` };
   }
 }
 
@@ -882,20 +923,37 @@ export function printable(text: string): string {
     .replaceAll("##[", "#\\u0023[");
 }
 
+/** The paths the gate itself asks for, which a diagnostic may always name. */
+const GATE_PATHS: ReadonlySet<string> = new Set(["/", "/robots.txt", ...LIGHTHOUSE_PAGES.map((p) => p.path)]);
+
+/** What a diagnostic writes in place of a path it may not name. */
+export const WITHHELD_PATH = "/<path not in the sealed build>";
+
 /**
- * A URL as a diagnostic may name it: its origin and path only, `printable`. Credentials, the query and the fragment
- * are dropped, since a redirect the measured site sends may carry a token there and the lines land in public CI logs;
- * a URL with no origin (`data:`) is only its scheme, and text that is not a URL is `<invalid url>`.
+ * A URL as a diagnostic may name it, `printable`: its origin, then its path only when that is one the gate asks for
+ * (`GATE_PATHS`) or names a file of the built site at `siteDir` (`builtFile`), else `WITHHELD_PATH`. Credentials, the
+ * query and the fragment are always dropped. The lines land in public CI logs, and any other path is the measured
+ * site's to choose: a redirect target or a resource it names may carry a credential or a private identifier there. A
+ * URL with no origin (`data:`) is only its scheme, and text that is not a URL is `<invalid url>`.
  */
-export function safeUrl(raw: string): string {
+export function safeUrl(raw: string, siteDir?: string): string {
   const url = URL.parse(raw);
   if (url === null) return "<invalid url>";
-  return printable(url.origin === "null" ? url.protocol : `${url.origin}${url.pathname}`);
+  if (url.origin === "null") return printable(url.protocol);
+  return printable(`${url.origin}${inBuild(url.pathname, siteDir) ? url.pathname : WITHHELD_PATH}`);
+}
+
+function inBuild(path: string, siteDir: string | undefined): boolean {
+  if (GATE_PATHS.has(path)) return true;
+  if (siteDir === undefined) return false;
+  const resolved = builtFile(siteDir, path);
+  return "file" in resolved && isFile(join(siteDir, resolved.file));
 }
 
 /**
- * `text` with every URL in it cut down by `safeUrl`: from `scheme://` to the next whitespace, whatever stands between
- * (a quote or a bracket would otherwise end it before a query it hides), and `<invalid url>` when that does not parse.
+ * `text` with every URL in it cut down by `safeUrl` (no built site to check against, so only the gate's own paths are
+ * named): from `scheme://` to the next whitespace, whatever stands between (a quote or a bracket would otherwise end
+ * it before a query it hides), and `<invalid url>` when that does not parse.
  */
 export function redactUrls(text: string): string {
   return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, (url) => safeUrl(url));
@@ -940,16 +998,62 @@ export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts",
  * `flags`. Lighthouse reads its CLI flag before any config and, when the flag is unset, uses a Sentry opt-in saved on
  * the machine. `--no-settings.…` is how Lighthouse CI passes it as `false`: `--settings.enableErrorReporting=false`
  * arrives as the string "false", which Lighthouse reads as on.
+ *
+ * `--no-lighthouserc` stops Lighthouse CI 0.16 loading a `lighthouserc` file it finds in its working folder
+ * (`hasOptedOutOfRcDetection` in `@lhci/utils/src/lighthouserc.js`): its settings would be merged with these and could
+ * replace the Chromium flags or the config, or switch the runs to PageSpeed Insights, which sends the URL to Google.
+ * `lhciEnv` keeps the `LHCI_*` variables, which do the same, from reaching it.
  */
 export function collectArgs(base: string, flags: readonly string[]): string[] {
   return [
     "collect",
+    "--no-lighthouserc",
     `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
     ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
     `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
     "--no-settings.enableErrorReporting",
     ...flags,
   ];
+}
+
+/** Variables `lhciEnv` passes on by exact name. */
+const LHCI_ENV_NAMES: ReadonlySet<string> = new Set([
+  "PATH",
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "TMPDIR",
+  "TEMP",
+  "TMP",
+  "LANG",
+  "LANGUAGE",
+  "TZ",
+  "DISPLAY",
+  "WAYLAND_DISPLAY",
+  "DBUS_SESSION_BUS_ADDRESS",
+  "SSL_CERT_FILE",
+  "SSL_CERT_DIR",
+  "NODE_EXTRA_CA_CERTS",
+  "NO_COLOR",
+  "CI",
+]);
+
+/**
+ * The environment Lighthouse CI runs with: `CHROME_PATH` set to `chromePath`, and of `env` only what Node, Chromium and
+ * Lighthouse need to start on macOS and on an Ubuntu runner (`LHCI_ENV_NAMES`, and the `LC_*` and `XDG_*` locale and
+ * user-folder variables). Lighthouse CI 0.16 reads every `LHCI_*` variable as an option (yargs `.env("LHCI")`) and
+ * merges the `collect` ones (`LHCI_COLLECT__…`) over its arguments, so one inherited from another project could change
+ * the Chromium flags or the config, select PageSpeed Insights, or name a `lighthouserc` (`LHCI_CONFIG`); it passes its
+ * whole environment on to each Lighthouse and its Chromium. So everything else is dropped: `NODE_OPTIONS` (code loaded
+ * into each Node process), `LIGHTHOUSE_CHROMIUM_PATH` (another Chromium), `HEADLESS`, `DEBUG`, the proxy variables, and
+ * the `LHCITEST_*` switches that replace a run's result with a canned one.
+ */
+export function lhciEnv(env: Readonly<Record<string, string | undefined>>, chromePath: string): Record<string, string> {
+  const kept = Object.entries(env).filter(
+    (entry): entry is [string, string] =>
+      entry[1] !== undefined && (LHCI_ENV_NAMES.has(entry[0]) || /^(?:LC|XDG)_[A-Z_]+$/.test(entry[0])),
+  );
+  return { ...Object.fromEntries(kept), CHROME_PATH: chromePath };
 }
 
 /** The proxy Chromium sends every request to but the measured origin's: `.invalid` never resolves, so each fails. */
@@ -1010,6 +1114,17 @@ export function chromeFlags(
     "--disable-quic",
   ];
   return [`--settings.chromeFlags=${flags.join(" ")}`];
+}
+
+/**
+ * One readiness probe of the local server: whether `url` answers 200 itself. A redirect is refused, never followed:
+ * this request runs in the command, outside Chromium's egress rules, and in the moment between the port check and the
+ * server binding the port, another listener could take it.
+ */
+export async function answersOk(url: string, signal: AbortSignal): Promise<boolean> {
+  const response = await fetch(url, { redirect: "error", signal });
+  await response.body?.cancel();
+  return response.status === 200;
 }
 
 /** What `waitForOk` needs from the outside, injected so a test can run its clock. */
