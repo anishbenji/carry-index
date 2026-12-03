@@ -769,6 +769,25 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 12 characters\) is not in data\/sources\.yaml/,
       "nowhere-page",
     ],
+    // `constructor` is a valid id that every object inherits: it is not on file either.
+    [
+      "a claim source named `constructor`",
+      MODEL.replace("sources: [example-review, example-video]", "sources: [example-review, constructor]"),
+      /model-0\.yaml.*claim example-pro-1: source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
+    [
+      "a maker statement source named `constructor`",
+      MODEL.replace("sources: [maker-pack-30l-light, example-launch]", "sources: [constructor]"),
+      /model-0\.yaml.*example-feat-1.*: source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
+    [
+      "a check source named `constructor`",
+      MODEL.replace("source: maker-pack-30l-heavy", "source: constructor"),
+      /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 11 characters\) is not in data\/sources\.yaml/,
+      "constructor",
+    ],
   ])("stops on %s, naming the source by its length only", (_name, text, pattern, key) => {
     const message = errorOf(() => exported(one(text)));
     expect(message).toMatch(pattern);
@@ -2325,6 +2344,13 @@ describe("no InputError message carries an input value (35 r10, P3)", () => {
     expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [unknown-mat]\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
     );
+    // `constructor` is a valid id that every object inherits: it is not on file either.
+    expect(run({}, [swap(MODEL, "  brand: example-maker\n", "  brand: constructor\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: model.brand: not in data/brands.yaml",
+    );
+    expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [constructor]\n"), SECOND])).toBe(
+      "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
+    );
     expect(run({}, [swap(MODEL, "    h: 45.7\n", "    h: 45.75\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: dims_cm.h is not a whole number of millimetres",
     );
@@ -2390,6 +2416,272 @@ describe("a key of a keyed file is shown by its length in every message, whateve
   it("still prints fixed field names and list indices in full", () => {
     const model = MODEL.replace("    amount: 249.99\n", "    amount: cheap\n");
     expect(run({}, [model, SECOND])).toBe("data/bags/x/model-0.yaml: variants.0.price.amount: invalid_type");
+  });
+});
+
+describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", () => {
+  // The second model, made with the third maker: before F-8 only a model's own brand was a maker.
+  const COLLAB = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: third-maker\n");
+
+  it("lists the collaborator among the makers, by name with the rest, with its site", () => {
+    const brands = BRANDS.replace(/https:\/\/(\w+)\.\w+/g, "https://$1.example.com");
+    expect(exported(input({ brands }, [MODEL, COLLAB])).references.makers).toEqual([
+      { name: "Example Maker", url: "https://maker.example.com" },
+      { name: "Second Maker", url: "https://second.example.com" },
+      { name: "Third Maker", url: "https://third.example.com" },
+    ]);
+  });
+
+  it("lists only the credited entries, by id, when an unused entry shares a credited maker's name", () => {
+    // Two more entries on file, credited on no model: one named as the collaborator, one as a model's own brand.
+    const brands = `${BRANDS.replace(/https:\/\/(\w+)\.\w+/g, "https://$1.example.com")}unused-third:
+  name: Third Maker
+  site: https://unused-third.example.com
+unused-second:
+  name: Second Maker
+  site: https://unused-second.example.com
+`;
+    expect(exported(input({ brands }, [MODEL, COLLAB])).references.makers).toEqual([
+      { name: "Example Maker", url: "https://maker.example.com" },
+      { name: "Second Maker", url: "https://second.example.com" },
+      { name: "Third Maker", url: "https://third.example.com" },
+    ]);
+  });
+
+  it("exports the collaborator's name with the model, on its bag page and in the listing", () => {
+    const catalogue = exported(input({}, [MODEL, COLLAB]));
+    const of = (models: typeof catalogue.models) => models.find((m) => m.slug === "another-bag-20l");
+    expect(of(catalogue.models)?.collab).toBe("Third Maker");
+    expect(of(catalogue.listing)?.collab).toBe("Third Maker");
+    // The model's own brand stays its maker and its sort key.
+    expect(of(catalogue.models)?.brand).toBe("Second Maker");
+    expect(catalogue.models.find((m) => m.slug === "example-pack-30l")).not.toHaveProperty("collab");
+  });
+
+  it("keeps a brand with no exported model out, collaborator or not", () => {
+    expect(exported().references.makers.map((m) => m.name)).not.toContain("Third Maker");
+    expect(exported(one(MODEL)).references.makers.map((m) => m.name)).toEqual(["Example Maker"]);
+  });
+
+  it("stops the export, naming the field, when the collaborator is not in data/brands.yaml", () => {
+    const unknown = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: no-such-maker\n");
+    expect(errorOf(() => exported(input({}, [MODEL, unknown])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
+    );
+  });
+
+  it("stops the export when the collaborator names a property every object inherits, not a maker on file", () => {
+    // `constructor` is the one `Object.prototype` key that is also a valid id.
+    const inherited = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: constructor\n");
+    expect(errorOf(() => exported(input({}, [MODEL, inherited])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
+    );
+  });
+
+  it("stops the export when a model names its own brand as its collaborator", () => {
+    const self = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: second-maker\n");
+    expect(errorOf(() => exported(input({}, [MODEL, self])))).toBe(
+      "data/bags/x/model-1.yaml: model.collab: names the model's own brand",
+    );
+  });
+});
+
+describe("publicExportFrom: an archived copy of a source (F-8)", () => {
+  const PAGE = "https://www.example.com/products/pack-30l-light";
+  const COPY = `https://web.archive.org/web/20261201093000/${PAGE}`;
+  /** The light build's maker page moved to an example.com address, with `archived` set to `copy` when given. */
+  const sourcesWith = (copy?: string, page = PAGE) =>
+    SOURCES.replace(
+      /maker-pack-30l-light:\n {2}url: \S+\n/,
+      `maker-pack-30l-light:\n  url: ${page}\n${copy === undefined ? "" : `  archived: ${copy}\n`}`,
+    );
+
+  it("carries the copy with the source everywhere the export cites it", () => {
+    const catalogue = exported(input({ sources: sourcesWith(COPY) }));
+    const model = catalogue.models.find((m) => m.slug === "example-pack-30l");
+    const light = model?.builds.find((b) => b.slug === "example-pack-30l-light");
+    for (const checked of [light?.weightSource, light?.priceSource, light?.dimensionsSource, light?.openingSource]) {
+      expect(checked).toEqual({ name: "Example Maker", url: PAGE, checked: "2026-11-13", archived: COPY });
+    }
+    expect(model?.claims.notes[0]?.sources).toEqual([
+      { name: "Example Maker", title: null, url: PAGE, archived: COPY, version: null },
+    ]);
+    expect(model?.makerSays[0]?.sources[0]).toEqual({ name: "Example Maker", title: null, url: PAGE, archived: COPY });
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)).toEqual({
+      name: "Example Maker",
+      title: null,
+      url: PAGE,
+      kind: "maker-page",
+      archived: COPY,
+    });
+  });
+
+  it("leaves the copy out when the source has none, or null", () => {
+    for (const sources of [sourcesWith(), sourcesWith("null")]) {
+      const catalogue = exported(input({ sources }));
+      const light = catalogue.models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+      expect(light?.weightSource).not.toHaveProperty("archived");
+      expect(catalogue.references.reviews.find((r) => r.url === PAGE)).not.toHaveProperty("archived");
+    }
+  });
+
+  it.each([
+    ["another archive", "https://archive.ph/abcde"],
+    ["a Save Page Now address", `https://web.archive.org/save/${PAGE}`],
+    ["the Wayback Machine over http", `http://web.archive.org/web/20261201093000/${PAGE}`],
+    ["a timestamp that is not fourteen digits", `https://web.archive.org/web/2026/${PAGE}`],
+  ])("stops the export, naming the source by its key's length, on %s", (_name, copy) => {
+    // The field and Zod's issue codes only, never the value (35 r9).
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy) })))).toMatch(
+      /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
+    );
+  });
+
+  it("carries a copy of a page whose host keeps a listed query parameter", () => {
+    const page = "https://www.youtube.com/watch?v=abcdefghijk";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, page) }));
+    expect(catalogue.references.reviews.find((r) => r.url === page)?.archived).toBe(copy);
+  });
+
+  it("drops the fragment of the archived page's address, as it does the source's own", () => {
+    const catalogue = exported(input({ sources: sourcesWith(`${COPY}#reviews`) }));
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
+    // The exported address itself may never carry a fragment: only data/sources.yaml may (its JSON schema below).
+    const archived = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived;
+    expect(archived.safeParse(COPY).success).toBe(true);
+    expect(archived.safeParse(`${COPY}#reviews`).success).toBe(false);
+  });
+
+  it.each([
+    ["a fragment", "#section"],
+    ["an empty fragment", "#"],
+  ])("carries a copy pasted with %s, which data/sources.yaml's rule allows, without it", (_name, fragment) => {
+    const catalogue = exported(input({ sources: sourcesWith(`${COPY}${fragment}`) }));
+    expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
+  });
+
+  it("stops the export on a copy whose fragment data/sources.yaml's rule refuses, though the export would drop it", () => {
+    // The fragment is checked before it is dropped, so the export never passes input the data validator rejects.
+    const message = errorOf(() => exported(input({ sources: sourcesWith(`${COPY}#two words`) })));
+    expect(message).toBe("data/sources.yaml: (a key of 20 characters).archived: (top): invalid_format");
+  });
+
+  it("carries a copy whose page differs from the source's own only in the URL parser's form", () => {
+    // The bare site and the site with its "/" are one page; the copy is written as the snapshot address on file.
+    const site = "https://www.example.com";
+    const copy = `https://web.archive.org/web/20261201093000/${site}/`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, site) }));
+    expect(catalogue.references.reviews.find((r) => r.url === site)?.archived).toBe(copy);
+  });
+
+  it.each([
+    ["a preview host", "https://tok123.shopifypreview.com/p", "may not point at a preview host"],
+    ["credentials", "https://user:pw@www.example.com/p", "may not carry credentials"],
+    ["a private host", "https://localhost/p", "may not point at a private or local host"],
+    ["an unlisted query", `${PAGE}?token=abc`, "may keep only its host's listed query parameter"],
+  ])("stops the export when the copy's page has %s", (_name, page, reason) => {
+    const sources = sourcesWith(`https://web.archive.org/web/20261201093000/${page}`);
+    const message = errorOf(() => exported(input({ sources })));
+    expect(message).toContain("data/sources.yaml: (a key of 20 characters).archived: ");
+    expect(message).toContain(reason);
+    expect(message).not.toContain(page);
+  });
+
+  it("keeps the JSON schema of data/sources.yaml to the same pattern", () => {
+    const file = new URL("../../../schema/carry-journal.schema.json", import.meta.url);
+    const found: string[] = [];
+    JSON.parse(readFileSync(file, "utf8"), (key, value) => {
+      if (key === "archived" && typeof value?.pattern === "string") found.push(value.pattern);
+      return value;
+    });
+    const shape = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived.unwrap();
+    const patterns = (shape.def.checks ?? []).flatMap((check) => {
+      const def = check._zod.def as { pattern?: RegExp };
+      return def.pattern === undefined ? [] : [def.pattern.source];
+    });
+    expect(found).toHaveLength(1);
+    expect(patterns).toHaveLength(1);
+    // The file's pattern is the exported one plus an optional fragment at the end, which the export drops: a snapshot
+    // address pasted with its "#reviews" passes the validator, while the exported address never carries one.
+    const outputRule = patterns[0] ?? "";
+    expect(outputRule.endsWith("$")).toBe(true);
+    expect(found[0]).toBe(`${outputRule.slice(0, -1)}(?:#[^\\s]*)?$`);
+    const fileRule = new RegExp(found[0] ?? "");
+    expect(fileRule.test(`${COPY}#reviews`)).toBe(true);
+    expect(fileRule.test(`${COPY}#a b`)).toBe(false);
+    expect(new RegExp(outputRule).test(`${COPY}#reviews`)).toBe(false);
+  });
+
+  it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {
+    // The copy is of the page cited, so only the archived address's pattern can refuse it: a browser would remove the
+    // dot segments from the whole snapshot address and open another page of the archive.
+    const page = "https://www.example.com/products/../../../save/https://www.example.com/p";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(
+      /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
+    );
+  });
+
+  it("carries a copy of a page whose address has a locale path such as /en-us/", () => {
+    // An address is not prose: "us" in a path is not a first-person sentence, for the copy as for the source's own.
+    const page = "https://www.example.com/en-us/products/pack";
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    const catalogue = exported(input({ sources: sourcesWith(copy, page) }));
+    expect(catalogue.references.reviews.find((r) => r.url === page)?.archived).toBe(copy);
+    const light = catalogue.models[0]?.builds.find((b) => b.slug === "example-pack-30l-light");
+    expect(light?.weightSource?.archived).toBe(copy);
+  });
+
+  it.each([
+    [
+      "the internal name",
+      "https://www.example.com/carry-index/products/pack",
+      /exported text names the internal project name/,
+    ],
+    [
+      "an email address",
+      "https://www.example.com/products/someone@example.org",
+      /exported text holds an email address/,
+    ],
+  ])("still stops the export on %s in a copy's address", (_name, page, reason) => {
+    const copy = `https://web.archive.org/web/20261201093000/${page}`;
+    expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(reason);
+  });
+
+  it.each([
+    ["a null", "\\0"],
+    ["a start of heading", "\\x01"],
+    ["a unit separator", "\\x1f"],
+    ["a delete", "\\x7f"],
+    ["a tab", "\\t"],
+    ["a line feed", "\\n"],
+  ])(
+    "stops the export on a copy that ends in a parent segment and %s, before the URL parser drops it",
+    (_name, esc) => {
+      // The URL parser drops a control character at the end, so the copy's own page reads as the site's home page,
+      // while a browser drops it from the whole snapshot address and climbs out of the page (75 security r1, P2).
+      const copy = `"https://web.archive.org/web/20261201093000/https://www.example.com/a/..${esc}"`;
+      expect(errorOf(() => exported(input({ sources: sourcesWith(copy, "https://www.example.com") })))).toBe(
+        "data/sources.yaml: (a key of 20 characters).archived: a published URL may not hold a control character",
+      );
+    },
+  );
+
+  it("stops the export on a source address with a control character, before the URL parser reads it", () => {
+    const message = errorOf(() =>
+      exported(input({ sources: sourcesWith(undefined, `"https://www.example.com/products/a/..\\x01"`) })),
+    );
+    expect(message).toBe(
+      "data/sources.yaml: (a key of 20 characters).url: a published URL may not hold a control character",
+    );
+  });
+
+  it("stops the export when the copy is of another page", () => {
+    const other = "https://web.archive.org/web/20261201093000/https://www.example.com/products/another-pack";
+    expect(errorOf(() => exported(input({ sources: sourcesWith(other) })))).toBe(
+      "data/sources.yaml: (a key of 20 characters).archived: is not a copy of the source's own page",
+    );
   });
 });
 
@@ -2462,9 +2754,10 @@ describe("readPublicExport on the repository's data", () => {
     ]);
   });
 
-  it("lists the seven makers with an exported model, not Carryology", () => {
+  it("lists the eight makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {
     expect(catalogue.references.makers.map((m) => m.name)).toEqual([
       "Aer",
+      "Carryology",
       "Ctactical",
       "Db Journey",
       "Evergoods",
@@ -2527,6 +2820,24 @@ describe("readPublicExport on the repository's data", () => {
       url: "https://aersf.co.uk/products/travel-pack-4-ultra-28l",
       checked: "2026-11-15",
     });
+  });
+
+  it("lists Carryology among the makers as the EDX's collaborator, and the EDX as made with it (F-8)", () => {
+    const makers = catalogue.references.makers;
+    expect(makers.find((m) => m.name === "Carryology")).toEqual({
+      name: "Carryology",
+      url: "https://www.carryology.com",
+    });
+    const edx = catalogue.models.find((m) => m.slug === "matador-edx");
+    expect(edx).toMatchObject({ brand: "Matador", collab: "Carryology" });
+  });
+
+  it("gives the EDX's Matador page an archived copy of that page (F-8)", () => {
+    const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
+    const weight = catalogue.models.find((m) => m.slug === "matador-edx")?.builds[0]?.weightSource;
+    expect(weight?.url).toBe(page);
+    expect(weight?.archived).toMatch(/^https:\/\/web\.archive\.org\/web\/\d{14}\//);
+    expect(weight?.archived?.replace(/^https:\/\/web\.archive\.org\/web\/\d{14}\//, "")).toBe(page);
   });
 
   it("carries no ownership sentence, no internal name and nothing from the owner's private files", () => {

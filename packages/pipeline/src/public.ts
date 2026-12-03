@@ -5,7 +5,7 @@ import { inputReader } from "../../deploy/src/repo-read.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
-import { InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -31,6 +31,8 @@ const sourcesFile = z.record(
     kind: z.string().min(1),
     publisher: z.string().min(1),
     title: z.string().min(1).nullable().optional(),
+    /** A saved copy of the page in the Wayback Machine; checked against `archivedUrl` when the source is cited. */
+    archived: z.string().nullable().optional(),
   }),
 );
 const sectionFile = z.object({
@@ -101,6 +103,8 @@ const lineShape = z.object({
 const modelFile = z.object({
   model: z.object({
     id: idSchema,
+    brand: idSchema,
+    collab: idSchema.optional(),
     build_class: z.enum(["structured", "ultralight", "packable"]),
     drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
     sourcing: z.string().min(1).optional(),
@@ -133,6 +137,14 @@ const sectionSchema = publicCatalogueSchema.shape.section;
 const referencesSchema = publicCatalogueSchema.shape.references;
 const httpsUrl = referencesSchema.shape.makers.element.shape.url;
 const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
+const archivedUrl = referencesSchema.shape.reviews.element.shape.archived.unwrap();
+/**
+ * What `data/sources.yaml` adds to `archivedUrl` for a pasted snapshot address: a fragment at the end, of non-space
+ * characters only (its JSON schema's pattern ends `(?:#[^\s]*)?$`). The rest of the address is held to `archivedUrl`.
+ */
+const archivedFragment = z.string().regex(/^[^#]*(?:#\S*)?$/);
+/** A Wayback Machine snapshot address up to the archived page's own URL. */
+const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/\d{14}\//;
 
 /**
  * Something the export left out, for the owner to decide on: a sentence about what the owner owns (`ownership`), or
@@ -272,15 +284,16 @@ const CURRENCY_AMOUNT = new RegExp(
   `\\p{Sc}\\s?\\d|\\d\\s?\\p{Sc}|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`,
   "u",
 );
-/** Keys whose value is an address or a file path, not prose. */
-const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file"]);
+/** Keys whose value is an address or a file path, not prose: a source's archived copy is an address too. */
+const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file", "archived"]);
 
 /**
  * Stops the export when any exported string names the internal name or holds an email address, or when the site's
  * own prose holds a sentence `withoutOwnership` would withhold or a currency amount. Each string leaf is read on its
  * own, so a newline or tab between two words cannot hide them. A cited page's `name` and `title` are a third
- * party's words ("Why I stopped carrying my old bag"), and URLs and file paths are addresses ("/en-us/"), so the
- * first-person and currency checks are not applied to them; the other two checks are.
+ * party's words ("Why I stopped carrying my old bag"), and URLs (a source's own and its archived copy's) and file
+ * paths are addresses ("/en-us/"), so the first-person and currency checks are not applied to them; the other two
+ * checks are.
  */
 function assertPublicText(value: unknown, where: string): void {
   const visit = (node: unknown, path: string, prose: boolean): void => {
@@ -549,7 +562,7 @@ class Context {
 
   /** A source by id, as a public reference; stops when it is not on file, has no https URL or is the owner's bag. */
   ref(id: string, where: string): ReferenceRef {
-    const source = this.sources[id];
+    const source = entryOf(this.sources, id);
     if (!source) throw new InputError(`${where}: source ${keyByLength(id)} is not in ${SOURCES_PATH}`);
     if (source.kind === "own")
       throw new InputError(`${where}: source ${keyByLength(id)} is the owner's own bag, never cited publicly`);
@@ -559,7 +572,23 @@ class Context {
     if (!url.success) throw new InputError(`${SOURCES_PATH}: ${key}.url: ${issues(url.error, httpsUrl)}`);
     const kind = referenceKind.safeParse(source.kind);
     if (!kind.success) throw new InputError(`${SOURCES_PATH}: ${key}.kind: ${issues(kind.error, referenceKind)}`);
-    return { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
+    const ref: ReferenceRef = { name: source.publisher, title: source.title ?? null, url: url.data, kind: kind.data };
+    if (source.archived === undefined || source.archived === null) return ref;
+    const field = `${SOURCES_PATH}: ${key}.archived`;
+    // Checked before `published` drops the fragment, so the export never passes an address the data validator refuses.
+    const pasted = archivedFragment.safeParse(source.archived);
+    if (!pasted.success) throw new InputError(`${field}: ${issues(pasted.error, archivedFragment)}`);
+    // The public URL rule applies to the archived page's address: its query is that host's, not the archive's.
+    const prefix = SNAPSHOT_PREFIX.exec(source.archived)?.[0] ?? "";
+    const archived = archivedUrl.safeParse(prefix + published(source.archived.slice(prefix.length), field));
+    if (!archived.success) throw new InputError(`${field}: ${issues(archived.error, archivedUrl)}`);
+    // The copy must be of the page cited, so the second link shows what was checked, not some other page. Both are
+    // compared in the URL parser's form (the bare site and the site with its "/" are one page); the copy keeps the
+    // snapshot address as validated.
+    if (new URL(archived.data.replace(SNAPSHOT_PREFIX, "")).href !== new URL(url.data).href) {
+      throw new InputError(`${field}: is not a copy of the source's own page`);
+    }
+    return { ...ref, archived: archived.data };
   }
 
   /**
@@ -570,7 +599,7 @@ class Context {
   checkFor(variant: Variant, field: string, where: string): { date: string; ref: SourceRef } | undefined {
     let latest: { date: string; source: string } | undefined;
     for (const check of variant.checks ?? []) {
-      if (!check.fields.includes(field) || check.basis === "own" || this.sources[check.source]?.kind === "own")
+      if (!check.fields.includes(field) || check.basis === "own" || entryOf(this.sources, check.source)?.kind === "own")
         continue;
       if (latest === undefined || check.date >= latest.date) latest = check;
     }
@@ -589,14 +618,22 @@ class Context {
       if (check.fields.includes("price") && (newest === undefined || check.date >= newest.date)) newest = check;
     }
     if (newest?.basis !== "page") return undefined;
-    const kind = this.sources[newest.source]?.kind;
+    const kind = entryOf(this.sources, newest.source)?.kind;
     if (kind !== "maker-page" && kind !== "retailer") return undefined;
     return { date: newest.date, ref: this.ref(newest.source, where) };
   }
 }
 
-const publicRef = ({ name, title, url }: SourceRef): SourceRef => ({ name, title, url });
-const referenceOf = ({ name, title, url, kind }: ReferenceRef): ReferenceRef => ({ name, title, url, kind });
+/** A source's archived copy as a field to spread in: nothing when it has none. */
+const copyOf = (archived: string | undefined) => (archived === undefined ? {} : { archived });
+const publicRef = ({ name, title, url, archived }: SourceRef): SourceRef => ({ name, title, url, ...copyOf(archived) });
+const referenceOf = ({ name, title, url, kind, archived }: ReferenceRef): ReferenceRef => ({
+  name,
+  title,
+  url,
+  kind,
+  ...copyOf(archived),
+});
 
 function buildOf(
   ctx: Context,
@@ -609,7 +646,7 @@ function buildOf(
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
   const where = `${file.path}: build ${variant.id}`;
   for (const check of variant.checks ?? []) {
-    const source = ctx.sources[check.source];
+    const source = entryOf(ctx.sources, check.source);
     if (!source) throw new InputError(`${where}: check source ${keyByLength(check.source)} is not in ${SOURCES_PATH}`);
     // A reading of the owner's own bag is `basis: own` on a source of kind `own`, and nothing else is either (35 r15,
     // P2): a copied maker check marked `own` would otherwise publish the own-bag reading credited to the maker.
@@ -632,7 +669,7 @@ function buildOf(
     return check;
   };
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
-    c ? { name: c.ref.name, url: c.ref.url, checked: c.date } : null;
+    c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
   // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
   // `listPriceCheck`); without one the amount is withheld with its source and reported.
@@ -662,7 +699,7 @@ function buildOf(
       `variants[${variant.id}].fabric.shell_as_written`,
     ),
     shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
-      const material = materials[id];
+      const material = entryOf(materials, id);
       if (!material?.family)
         throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
       return { style: material.name, family: material.family };
@@ -704,7 +741,7 @@ function buildOf(
 function modelOf(
   ctx: Context,
   file: { path: string; data: ModelFile },
-  base: { slug: string; name: string; brand: string },
+  base: { slug: string; name: string; brand: string; collab?: string | undefined },
   builds: PublicBuild[],
   drawingFiles: ReadonlySet<string>,
 ): PublicModel {
@@ -792,6 +829,22 @@ function modelOf(
 }
 
 /**
+ * The model's collaborator (`model.collab`) by its name in `data/brands.yaml`, as a field to spread in: nothing when it
+ * names none. Stops when the collaborator is not on file or is the model's own brand.
+ */
+function collabOf(
+  { path, data }: { path: string; data: ModelFile },
+  brands: z.infer<typeof brandsFile>,
+): { collab?: string } {
+  const id = data.model.collab;
+  if (id === undefined) return {};
+  if (id === data.model.brand) throw new InputError(`${path}: model.collab: names the model's own brand`);
+  const brand = entryOf(brands, id);
+  if (!brand) throw new InputError(`${path}: model.collab: not in ${BRANDS_PATH}`);
+  return { collab: brand.name };
+}
+
+/**
  * The full public export from the text of `data/` (see `PublicInput`). `onWithheld` hears of each ownership sentence
  * left out. Fails on the first problem, naming the file and field.
  */
@@ -835,7 +888,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     const file = files.get(m.slug);
     if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
     const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, ranks.get(bag.slug) ?? null));
-    return modelOf(ctx, file, m, builds, input.drawings);
+    return modelOf(ctx, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
   });
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const listedSlugs = new Set(listed.map((b) => b.slug));
@@ -865,11 +918,17 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const byName = (a: SourceRef, b: SourceRef) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url);
   const cited = [...ctx.cited.values()];
-  // Only the makers of exported models: a brand on file ahead of its bag, or a partner credited only in a product's
-  // name (Carryology, on the EDX), is not listed.
-  const exportedBrands = new Set(models.map((m) => m.brand));
+  // Only the makers of exported models, a brand on file ahead of its bag left out. A collaborator named on a model
+  // (`collab`: Carryology, on the EDX) is a maker of it, listed with the rest. Picked by id, the one a model credits:
+  // an unused entry that shares a maker's name stays out.
+  const credited = new Set(
+    base.models.flatMap((m) => {
+      const { brand, collab } = (files.get(m.slug) as { data: ModelFile }).data.model;
+      return collab === undefined ? [brand] : [brand, collab];
+    }),
+  );
   const makers = Object.entries(brands)
-    .filter(([, brand]) => exportedBrands.has(brand.name))
+    .filter(([id]) => credited.has(id))
     .map(([id, brand]) => {
       const key = keyByLength(id);
       const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${key}.site`));

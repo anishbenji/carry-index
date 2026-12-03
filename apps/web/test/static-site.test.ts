@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
@@ -154,16 +155,28 @@ describe("staticSite", () => {
       return start === -1 ? "" : html.slice(start, html.indexOf(close, start));
     };
     const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
+    // A link with its closing tag, so a source's archived copy ("archived copy", the site's own words) is told apart.
+    const anchors = (html: string) => [...html.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)];
+    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.trim() === "archived copy";
     // Ordinary unquoted links in a fabric note's source list are NOT marked data-cite, so copy-voice scans them.
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
     expect(sourceList.some(cited)).toBe(false);
-    // The listing's reference lists carry structured titles from data/sources.yaml: all marked.
+    // The listing's reference lists carry structured titles from data/sources.yaml: every title link marked, and
+    // never a source's archived copy, whose text is the site's own.
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
-    const refs = links(within(listing, '<ul class="refs"', "</ul>"));
-    expect(refs.length).toBeGreaterThan(0);
-    expect(refs.every(cited)).toBe(true);
-    // Everything else (ordinary unquoted source links included) is read: only structured reference lists carry data-cite.
+    const refLinks = listing
+      .split('<ul class="refs"')
+      .slice(1)
+      .flatMap((part) => anchors(part.slice(0, part.indexOf("</ul>"))));
+    const copies = refLinks.filter(isCopy);
+    const titles = refLinks.filter((anchor) => !isCopy(anchor));
+    expect(titles.length).toBeGreaterThan(0);
+    expect(titles.every((anchor) => cited(anchor[1] ?? ""))).toBe(true);
+    // (No reference-list entry on file has a copy yet; edx-makers.test.tsx renders one.)
+    expect(copies.some((anchor) => cited(anchor[1] ?? ""))).toBe(false);
+    // Everything else (ordinary unquoted source links and archived copies included) is read: only the title links of
+    // structured reference lists carry data-cite.
     const marked = [...sources.entries()]
       .filter(([file]) => file.endsWith(".html"))
       .flatMap(([, html]) => links(html).filter(cited)).length;
@@ -174,11 +187,142 @@ describe("staticSite", () => {
           .split('<ul class="refs"')
           .slice(1)
           .map((part) => part.slice(0, part.indexOf("</ul>")));
-        return refLists.flatMap(links).length;
+        return refLists.flatMap(anchors).filter((anchor) => !isCopy(anchor)).length;
       })
       .reduce((a, b) => a + b, 0);
     expect(marked).toBe(expected);
   }, 30_000);
+
+  it("lists Carryology as a maker of the EDX, gives Matador's page its archived copy and counts no makers (F-8)", async () => {
+    const { emitted, sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const listing = sources.get("uhmwpe-backpacks.html") ?? "";
+    // The listing's Makers list: every exported model's brand and collaborator, by name.
+    const makersList = /<h3>Makers<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s.exec(listing)?.[1] ?? "";
+    const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
+    // Each check is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built
+    // page is read here before the privacy-wall checks have seen it.
+    const expectedMakers = [
+      "Aer",
+      "Carryology",
+      "Ctactical",
+      "Db Journey",
+      "Evergoods",
+      "Matador",
+      "Tortuga",
+      "ULA Equipment",
+    ];
+    expect(
+      makers.length === expectedMakers.length && makers.every(([name], i) => name === expectedMakers[i]),
+      `the listing's Makers list should name exactly: ${expectedMakers.join(", ")}`,
+    ).toBe(true);
+    // Links are written in the URL parser's form, so the bare site gains its "/".
+    expect(
+      makers.some(([name, url]) => name === "Carryology" && url === "https://www.carryology.com/"),
+      "the Makers list should link Carryology to https://www.carryology.com/",
+    ).toBe(true);
+    // The EDX's maker line on its card and its bag page.
+    expect(
+      /<span class="brand"[^>]*>Matador × Carryology · /.test(listing),
+      "the listing's EDX card should show Matador × Carryology",
+    ).toBe(true);
+    expect(
+      /<p class="maker kicker"[^>]*>Matador × Carryology<\/p>/.test(sources.get("bags/matador-edx.html") ?? ""),
+      "the EDX bag page should show Matador × Carryology",
+    ).toBe(true);
+    const parseHtml = (html: string) => {
+      const win = new Window();
+      const doc = new win.DOMParser().parseFromString(html, "text/html");
+      return { doc, close: () => win.close() };
+    };
+    // /sources lists the EDX under both makers.
+    const sourcesPage = sources.get("sources.html") ?? "";
+    const parsedSources = parseHtml(sourcesPage);
+    try {
+      const makerItems = [...parsedSources.doc.querySelectorAll("ul.makers li")];
+      for (const maker of ["Matador", "Carryology"]) {
+        const item = makerItems.find((li) => (li.textContent ?? "").trimStart().startsWith(`${maker}:`));
+        expect(
+          item?.querySelector('a[href="/bags/matador-edx"]') !== null && item !== undefined,
+          `/sources should list the EDX under ${maker}`,
+        ).toBe(true);
+      }
+    } finally {
+      parsedSources.close();
+    }
+    // Every link to Matador's EDX page is followed by its archived copy, with that link text exactly, and no reason
+    // given. Only the links that follow the EDX page are read, so another source's archived copy does not count here.
+    const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
+    const waybackPrefix = "https://web.archive.org/web/";
+    const waybackSuffix = `/${page}`;
+    const isWaybackCopy = (href: string | null): boolean => {
+      if (!href?.startsWith(waybackPrefix) || !href.endsWith(waybackSuffix)) return false;
+      const stamp = href.slice(waybackPrefix.length, href.length - waybackSuffix.length);
+      return /^\d{14}$/.test(stamp);
+    };
+    const parsedListing = parseHtml(listing);
+    try {
+      const citations = [...parsedListing.doc.querySelectorAll("a")].filter((a) => a.getAttribute("href") === page);
+      expect(citations.length).toBeGreaterThan(0);
+      for (const link of citations) {
+        // Walk past DOM comment nodes (Solid hydration markers) to verify the exact ` (<a ...>archived copy</a>)` sequence.
+        let cursor = link.nextSibling;
+        let openText = "";
+        while (cursor && (cursor.nodeType === 8 || cursor.nodeType === 3)) {
+          if (cursor.nodeType === 3) openText += cursor.textContent ?? "";
+          cursor = cursor.nextSibling;
+        }
+        const copyLink = cursor?.nodeType === 1 && cursor.nodeName === "A" ? (cursor as unknown as Element) : null;
+        let closeText = "";
+        let afterCopy = copyLink?.nextSibling ?? null;
+        while (afterCopy && (afterCopy.nodeType === 8 || afterCopy.nodeType === 3)) {
+          if (afterCopy.nodeType === 3) closeText += afterCopy.textContent ?? "";
+          afterCopy = afterCopy.nextSibling;
+        }
+        expect(
+          openText === " (" &&
+            copyLink !== null &&
+            copyLink.textContent === "archived copy" &&
+            isWaybackCopy(copyLink.getAttribute("href")) &&
+            closeText.startsWith(")"),
+          "each link to Matador's EDX page should be followed by its Wayback Machine copy",
+        ).toBe(true);
+        // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
+        // follows them up to the end of the citation's element, never the rest of the listing.
+        const container = link.closest("span, dd, li");
+        const citation = [
+          container?.textContent ?? "",
+          link.getAttribute("aria-label") ?? "",
+          copyLink?.getAttribute("aria-label") ?? "",
+          copyLink?.getAttribute("title") ?? "",
+        ].join(" ");
+        expect(
+          /redirects|in India|unavailable/i.test(citation),
+          "an archived copy of Matador's EDX page should give no reason for itself",
+        ).toBe(false);
+      }
+    } finally {
+      parsedListing.close();
+    }
+    // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
+    // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
+    const cataloguePages = emitted.filter((f) =>
+      /^(?:uhmwpe-backpacks|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
+    );
+    expect(cataloguePages.length).toBeGreaterThan(10);
+    for (const file of cataloguePages) {
+      const parsed = parseHtml(sources.get(file) ?? "");
+      try {
+        const text = parsed.doc.body?.textContent ?? "";
+        expect(
+          /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:makers|brands)\b/i.test(text),
+          `${file} should not count makers or brands`,
+        ).toBe(false);
+      } finally {
+        parsed.close();
+      }
+    }
+  }, 60_000);
 
   it("puts the boot snippet, which loads the controls module after the first paint, on every page when the controls script is built", async () => {
     const { sources, generate } = await started(["controls", "listing"]);

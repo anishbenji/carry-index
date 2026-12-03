@@ -4,7 +4,7 @@ import { publicCatalogueSchema } from "../src/index.ts";
 import { PUBLIC_QUERY_PARAMS, PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
 
 // The WHATWG URL parser the tests run on; the package's type settings name no runtime (as in `public-url.ts`).
-declare const URL: new (input: string) => { readonly hostname: string };
+declare const URL: new (input: string) => { readonly hostname: string; readonly href: string };
 
 // Synthetic: made-up makers, bags, fabrics and sources in the shape the pipeline exports.
 const source = { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" };
@@ -279,6 +279,191 @@ describe("publicCatalogueSchema", () => {
     }
   });
 
+  describe("a model's collaborator, named as a maker (F-8)", () => {
+    it("accepts a model with a collaborating maker, and one without", () => {
+      const withCollab = withModel({ collab: "Partner Maker" });
+      expect(parse(withCollab).success).toBe(true);
+      expect(publicCatalogueSchema.parse(withCollab).models[0]?.collab).toBe("Partner Maker");
+      expect(parse(sample).success).toBe(true);
+    });
+
+    it.each([
+      ["an empty name", ""],
+      ["a name that is not text", 7],
+      ["a null in place of leaving it out", null],
+    ])("rejects %s", (_name, collab) => {
+      expect(parse(withModel({ collab })).success).toBe(false);
+    });
+  });
+
+  describe("an archived copy of a source (F-8)", () => {
+    const archived = "https://web.archive.org/web/20261201093000/https://www.example.com/products/pack-30l-light";
+    const page = "https://www.example.com/products/pack-30l-light";
+    const sourced = { ...source, url: page, archived };
+    const checked = { name: "Example Maker", url: page, checked: "2026-11-13", archived };
+    const everywhere = (copy: unknown) => {
+      const claimed = { ...claim, sources: [{ ...sourced, archived: copy, version: null }] };
+      const one = { ...checked, archived: copy };
+      return {
+        ...sample,
+        models: [
+          {
+            ...model,
+            claims: { for: [claimed], against: [], notes: [] },
+            makerSays: [{ text: "Stands up on its own.", sources: [{ ...sourced, archived: copy }] }],
+            builds: [
+              {
+                ...build,
+                madeIn: { country: "Testland", source: { ...sourced, archived: copy }, checked: "2026-11-17" },
+                weightSource: one,
+                priceSource: one,
+                dimensionsSource: one,
+                openingSource: one,
+                laptopSource: one,
+              },
+            ],
+          },
+        ],
+        references: {
+          ...sample.references,
+          reviews: [{ ...sourced, archived: copy, kind: "maker-page" }],
+          launchCoverage: [{ ...sourced, archived: copy, kind: "launch-coverage" }],
+        },
+      };
+    };
+
+    it("accepts a Wayback Machine copy on every kind of source, and a source without one", () => {
+      const result = parse(everywhere(archived));
+      expect(result.success).toBe(true);
+      expect(result.data?.models[0]?.builds[0]?.weightSource?.archived).toBe(archived);
+      expect(result.data?.references.reviews[0]?.archived).toBe(archived);
+      expect(parse(sample).success).toBe(true);
+    });
+
+    it.each([
+      ["a path segment that starts with a dot", "https://www.example.com/.well-known/x"],
+      ["a path segment with two dots inside it", "https://www.example.com/a..b"],
+      ["a path segment of three dots", "https://www.example.com/..."],
+    ])("accepts a copy of a page with %s, an address a browser opens as written", (_name, target) => {
+      const copy = `https://web.archive.org/web/20261201093000/${target}`;
+      expect(parse(everywhere(copy)).success).toBe(true);
+      // Not a dot segment: the browser keeps the whole address, so the link opens the snapshot that was checked.
+      expect(new URL(copy).href).toBe(copy);
+    });
+
+    it("accepts a copy of a page whose host keeps a listed query parameter, written as the Wayback Machine does", () => {
+      const copy = "https://web.archive.org/web/20261201093000/https://www.youtube.com/watch?v=abcdefghijk";
+      expect(parse(everywhere(copy)).success).toBe(true);
+    });
+
+    it.each([
+      ["another archive", "https://archive.ph/abcde"],
+      ["the Wayback Machine over http", `http://web.archive.org/web/20261201093000/${page}`],
+      ["a Save Page Now address, not a snapshot", `https://web.archive.org/save/${page}`],
+      ["a timestamp that is not fourteen digits", `https://web.archive.org/web/2026/${page}`],
+      ["a snapshot with no page after it", "https://web.archive.org/web/20261201093000/"],
+      ["a host that only starts like the archive's", `https://web.archive.org.example.com/web/20261201093000/${page}`],
+      ["the archive's host in another case", `https://WEB.archive.org/web/20261201093000/${page}`],
+      ["a snapshot of a page over another scheme", "https://web.archive.org/web/20261201093000/ftp://example.com/x"],
+      [
+        "a snapshot of a preview-token host",
+        "https://web.archive.org/web/20261201093000/https://tok123.shopifypreview.com/products/x",
+      ],
+      [
+        "a snapshot of a page with credentials over http",
+        "https://web.archive.org/web/20261201093000/http://user:pw@example.com/p",
+      ],
+      [
+        "a snapshot of a page with credentials",
+        "https://web.archive.org/web/20261201093000/https://user:pw@example.com/p",
+      ],
+      ["a snapshot of a page over http", "https://web.archive.org/web/20261201093000/http://example.com/p"],
+      ["a snapshot of localhost", "https://web.archive.org/web/20261201093000/https://localhost/p"],
+      ["a snapshot of an IP address", "https://web.archive.org/web/20261201093000/https://10.0.0.1/p"],
+      ["a snapshot of a page with a port", "https://web.archive.org/web/20261201093000/https://example.com:8080/p"],
+      ["a snapshot of a page with a fragment", `https://web.archive.org/web/20261201093000/${page}#reviews`],
+      ["a snapshot of a page with an unlisted query", `https://web.archive.org/web/20261201093000/${page}?token=abc`],
+      [
+        "a snapshot of a listed host with another parameter",
+        "https://web.archive.org/web/20261201093000/https://www.youtube.com/watch?v=abcdefghijk&t=1",
+      ],
+      [
+        "a snapshot of a page with a parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/a/../p",
+      ],
+      [
+        "a snapshot of a page with a current segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/./p",
+      ],
+      [
+        "a snapshot of a page ending in a parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/a/..",
+      ],
+      [
+        "a snapshot of a page ending in a current segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/a/.",
+      ],
+      [
+        "a snapshot of a page with a parent segment before its query",
+        "https://web.archive.org/web/20261201093000/https://www.youtube.com/a/..?v=abcdefghijk",
+      ],
+      [
+        "a snapshot of a page with an encoded parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/%2e%2e/p",
+      ],
+      [
+        "a snapshot of a page with a half-encoded parent segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/.%2E/p",
+      ],
+      [
+        "a snapshot of a page with an encoded current segment",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/%2E/p",
+      ],
+      [
+        "a snapshot whose dot segments climb to a preview-token page",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/../../../https://tok.shopifypreview.com/x",
+      ],
+      [
+        "a snapshot whose dot segments climb to a Save Page Now address",
+        "https://web.archive.org/web/20261201093000/https://www.example.com/../../../../../save/https://www.example.com/p",
+      ],
+      // The Zod URL check trims and strips some of these, and the URL parser drops a control character at either end,
+      // so each is refused as written, before either reads the address (75 security r1, P2).
+      ...[
+        ["a tab", "\t"],
+        ["a line feed", "\n"],
+        ["a carriage return", "\r"],
+        ["a null", "\x00"],
+        ["a start of heading", "\x01"],
+        ["a unit separator", "\x1f"],
+        ["a delete", "\x7f"],
+      ].flatMap(([name = "", char = ""]): [string, string][] => [
+        [
+          `a snapshot of a page ending in a parent segment and ${name}`,
+          `https://web.archive.org/web/20261201093000/https://www.example.com/a/..${char}`,
+        ],
+        [
+          `a snapshot of a page with ${name} in its path`,
+          `https://web.archive.org/web/20261201093000/${page}${char}/p`,
+        ],
+      ]),
+      ["an empty address", ""],
+      ["a null in place of leaving it out", null],
+    ])("rejects %s, wherever the source is", (_name, copy) => {
+      const all = everywhere(copy);
+      const places: unknown[] = [
+        { ...sample, references: { ...sample.references, reviews: all.references.reviews } },
+        { ...sample, references: { ...sample.references, launchCoverage: all.references.launchCoverage } },
+        withModel({ claims: all.models[0]?.claims }),
+        withModel({ makerSays: all.models[0]?.makerSays }),
+        withBuild({ madeIn: all.models[0]?.builds[0]?.madeIn }),
+        withBuild({ weightSource: all.models[0]?.builds[0]?.weightSource }),
+        withBuild({ priceSource: all.models[0]?.builds[0]?.priceSource }),
+      ];
+      for (const [i, value] of places.entries()) expect(parse(value).success, `place ${i}`).toBe(false);
+    });
+  });
+
   it("infers the types from the schema", () => {
     expectTypeOf<PublicBuild["dimensionsMm"]>().toEqualTypeOf<{
       height: number;
@@ -319,6 +504,21 @@ describe("the public URL rule (35 r9, P1)", () => {
     ["a port", "https://maker.example:8443/p"],
   ])("rejects a URL with %s", (_name, url) => {
     expect(parse(withUrl(url)).success).toBe(false);
+  });
+
+  it.each([
+    ["a tab", "\t"],
+    ["a line feed", "\n"],
+    ["a carriage return", "\r"],
+    ["a null", "\x00"],
+    ["a start of heading", "\x01"],
+    ["a unit separator", "\x1f"],
+    ["a delete", "\x7f"],
+  ])("rejects a URL with %s, at its end or in its path, as written (75 security r1, P2)", (_name, char) => {
+    for (const url of [`https://www.example.com/p${char}`, `https://www.example.com/a${char}b`]) {
+      expect(PUBLIC_URL_PATTERN.test(url), JSON.stringify(url)).toBe(false);
+      expect(parse(withUrl(url)).success, JSON.stringify(url)).toBe(false);
+    }
   });
 
   it("compares only the host names without regard to case, never a parameter name or the scheme (35 r11)", () => {
@@ -532,6 +732,17 @@ describe("the public URL rule (35 r9, P1)", () => {
     it("refuses credentials instead of dropping them, and leaves anything but https for the schema to refuse", () => {
       expect(() => publicUrl("https://user:secret@maker.example.com/p")).toThrow(/credentials/);
       expect(publicUrl("http://maker.example/p?x=1")).toBe("http://maker.example/p?x=1");
+    });
+
+    it.each([
+      ["a null at the end, after a parent segment", "https://www.example.com/a/..\x00"],
+      ["a delete at the end", "https://www.example.com/p\x7f"],
+      ["a tab in the path", "https://www.example.com/a\tb"],
+      ["a line feed in the fragment it would drop", "https://www.example.com/p#a\nb"],
+      ["a unit separator before the scheme", "\x1fhttps://www.example.com/p"],
+      ["a carriage return in an address that is not https", "http://www.example.com/p\r"],
+    ])("refuses %s before any URL parser reads it (75 security r1, P2)", (_name, url) => {
+      expect(() => publicUrl(url), JSON.stringify(url)).toThrow(/^a published URL may not hold a control character$/);
     });
   });
 });

@@ -204,6 +204,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       weightGrams: parseOptionalNumber(el.dataset.weightG),
       capacityLitres: parseOptionalNumber(el.dataset.capacityL),
       maker: (el.dataset.maker ?? "").trim(),
+      ...(el.dataset.collab === undefined ? {} : { collab: el.dataset.collab.trim() }),
       fabric: (el.dataset.fabric ?? "").trim(),
       price: parseOptionalNumber(el.dataset.price),
       gramsPerLitre: parseOptionalNumber(el.dataset.gpl),
@@ -267,7 +268,9 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
           }
           if (row.dataset.maker !== undefined || row.dataset.fabric !== undefined) {
             const matches =
-              (filter.maker === "" || (row.dataset.maker ?? "").trim() === filter.maker) &&
+              (filter.maker === "" ||
+                (row.dataset.maker ?? "").trim() === filter.maker ||
+                (row.dataset.collab ?? "").trim() === filter.maker) &&
               (filter.fabric === "" || (row.dataset.fabric ?? "").trim() === filter.fabric) &&
               (filter.classes.length === 0 || filter.classes.includes((row.dataset.class ?? "").trim()));
             row.hidden = !matches;
