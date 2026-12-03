@@ -24,10 +24,11 @@ import type { RawFetch } from "./live-size.ts";
  *   page, the font and the LCP image), and no other kind of request (ADR-0050, amended 1 Dec 2026; ADR-0051, D-4,
  *   30 Nov 2026).
  *
- * Three readings are this gate's own, not owner rulings: which requests count as "before LCP" (those the largest
- * paint needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's
- * "median run" as Lighthouse CI's representative run (`representativeRun`). They are proposed to the owner in
- * docs/adr/amendments/0017-lighthouse-readings.md (Proposed, pending owner acceptance).
+ * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
+ * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
+ * needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's "median run"
+ * as Lighthouse CI's representative run (`representativeRun`). ADR-0051's rule that nothing else starts before LCP is
+ * asserted by e2e/site.spec.ts on the throttled profile.
  */
 
 /** A page the gate measures: its path on the site, and whether its largest paint is text or an image. */

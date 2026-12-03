@@ -95,12 +95,17 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 |---|---|---|
 | [Amends 0050](amendments/0050-no-font-preload.md) | No page preloads the brand font; budgets unchanged | Accepted (owner, 2026-12-01) |
 
+## Accepted by the owner, 3 Dec 2026
+
+| Record | Decision | Status |
+|---|---|---|
+| [Amends 0017](amendments/0017-lighthouse-readings.md) | How the Lighthouse gate reads three budgets: requests before LCP as those the largest paint needs, LCP minus TTFB unthrottled, the median run as Lighthouse CI's representative run; no number changes; ADR-0051's "nothing else before LCP" asserted by the end-to-end tests on Slow 4G | Accepted (owner, Option A, 2026-12-03) |
+
 ## Proposed, pending the owner
 
 | Record | Proposal | Status |
 |---|---|---|
 | [Amends 0051](amendments/0051-controls-import.md) | The boot snippet loads the controls module with `import()`, so the CSP can enforce `trusted-types 'none'`; timing and request counts unchanged | Proposed (2026-12-02, pending owner acceptance with #49) |
-| [Amends 0017](amendments/0017-lighthouse-readings.md) | How the Lighthouse gate reads three budgets: requests before LCP as those the largest paint needs, LCP minus TTFB unthrottled, the median run as Lighthouse CI's representative run; no number changes | Proposed (2026-12-02, pending owner acceptance with #52) |
 
 ## Recorded from the owner's earlier decisions
 

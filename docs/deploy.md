@@ -223,11 +223,11 @@ page without throttling and applies slow 4G and 4x CPU in its model afterwards, 
 one and depends on the machine. Lighthouse's simulated TTFB is an estimate built from the throttling's 150 ms round
 trip, not a measurement, so the simulated LCP and TTFB are printed for reference only.
 
-Three of these readings are the gate's own, not owner rulings, and are proposed to the owner in
-[the Lighthouse readings amendment](adr/amendments/0017-lighthouse-readings.md) (Proposed, pending owner
-acceptance): (1) requests before LCP are counted as the requests the largest paint needs, (2) LCP minus TTFB is the
-unthrottled observed breakdown, and (3) the architecture doc's "median run" is Lighthouse CI's representative run.
-The gate runs with them as written until the owner rules.
+Three of these readings are set by [the Lighthouse readings amendment](adr/amendments/0017-lighthouse-readings.md)
+(accepted by the owner on 3 Dec 2026, Option A): (1) requests before LCP are counted as the requests the largest
+paint needs, (2) LCP minus TTFB is the unthrottled observed breakdown, and (3) the architecture doc's "median run" is
+Lighthouse CI's representative run. ADR-0051's rule that nothing else starts before LCP is asserted by
+`e2e/site.spec.ts` on the throttled Slow 4G profile, not by this gate.
 
 Lighthouse has no audit for the requests a largest paint needs, so the check builds the list from three it has:
 the document, every render-blocking request (`render-blocking-insight`), every font requested before the observed

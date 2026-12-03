@@ -7,7 +7,27 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.03.9] - 2026-12-03
+
+A new automated page-speed check (Lighthouse) now runs in the repository's checks and on carryjournal.com after each
+release, and Dependabot opens weekly grouped dependency update requests for the build's actions and packages; neither
+changes anything on the site.
+
+### Changed
+
+- Pages no longer make the browser fetch the site's typeface before showing anything, so the first paint is no longer
+  held for it. A page shows the typeface when it has already arrived by then (as it usually has from the second page
+  of a visit, once it is cached) and otherwise keeps the device's own for that page; text never shifts either way.
+
+### Fixed
+
+- Each card on the backpack listing now clips anything that would reach past its edge before the card is drawn, so
+  accessibility checkers no longer read a card's last links as overlapping the next card's switches. The page looks
+  the same.
+
 ## [2026.12.03.8] - 2026-12-03
+
+Deployed 23:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47170272407/attempts/1)).
 
 ### Changed
 
@@ -517,7 +537,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...main
+[2026.12.03.9]: https://github.com/anishbenji/carry-index/compare/0477fca...main
+[2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...0477fca
 [2026.12.03.7]: https://github.com/anishbenji/carry-index/compare/8631030...a264f6b
 [2026.12.03.6]: https://github.com/anishbenji/carry-index/compare/3dd7602...8631030
 [2026.12.03.5]: https://github.com/anishbenji/carry-index/compare/c44aab1...3dd7602

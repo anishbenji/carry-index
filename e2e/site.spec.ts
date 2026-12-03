@@ -78,10 +78,29 @@ test("the listing and every bag page load with only the boot snippet and control
   expect(problems).toEqual([]);
 });
 
-test("the controls module is requested after the load event, and after the largest paint on Slow 4G (ADR-0051)", async ({
+/** The site's one font file (ADR-0050): hashed, same origin. */
+const FONT_FILE = /^\/assets\/[a-z0-9-]+-[A-Za-z0-9_-]{8}\.woff2$/;
+
+test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", async ({
   page,
 }) => {
-  const [bag] = await bagPaths(page);
+  const [bag = ""] = await bagPaths(page);
+  // What may start before LCP, besides the page itself (ADR-0017 as ADR-0050, its amendment and ADR-0051 set it):
+  // - the listing, text-led: the font, nothing else;
+  // - a bag page, image-led: the font and the sketches the page loads at once (the LCP sketch, counted, and the
+  //   other one above the fold, not counted, as ADR-0051 has it); a lazy image would not be allowed;
+  // - a fabric note, text-led: the font and the note's own figure files. Measured on 3 Dec 2026, the note's first
+  //   figure, which the build loads at once as it may be on a large screen's first view (`apps/web/build/notes.ts`),
+  //   starts before the text LCP on every run, and a lazy figure in reach starts within a few ms either side of it.
+  //   No record counts these figures yet, so whether they should count is left to the owner (ADR-0017's
+  //   Lighthouse readings amendment, reading 1).
+  // Everything else fails: any script (the controls module, the listing island), any stylesheet, a lazy card sketch,
+  // the icons, any file of another origin. Headless Chromium requests no favicon, so it is not in the lists.
+  const pages = [
+    { path: LISTING, images: "none" },
+    { path: bag, images: "eager" },
+    { path: "/fabrics/ultra", images: "all" },
+  ] as const;
   // The page's largest-paint entries, recorded from the first byte.
   await page.addInitScript(() => {
     const w = window as unknown as { cjLcp: number };
@@ -98,8 +117,13 @@ test("the controls module is requested after the load event, and after the large
       controls: performance
         .getEntriesByType("resource")
         .find((entry) => /\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))?.startTime,
+      // Same clock as the paint entries; cross-origin files are listed too (their start time is never hidden).
+      resources: performance.getEntriesByType("resource").map((entry) => ({ url: entry.name, start: entry.startTime })),
+      eagerImages: [...document.images].filter((img) => img.loading !== "lazy").map((img) => img.src),
+      images: [...document.images].map((img) => img.src),
     }));
-  for (const path of [LISTING, bag ?? "/"]) {
+  const origin = new URL(page.url()).origin;
+  for (const { path } of pages) {
     // Unthrottled: never before the load event, so never before a resource the first paint needs has arrived.
     await page.goto(path);
     await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
@@ -118,14 +142,36 @@ test("the controls module is requested after the load event, and after the large
     uploadThroughput: (750 * 1024) / 8,
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  // Every request the page makes, so one the resource timeline does not list (a worker's, say) cannot pass unseen.
+  const requested: string[] = [];
+  page.on("request", (request) => {
+    if (!request.isNavigationRequest()) requested.push(request.url());
+  });
   try {
-    for (const path of [LISTING, bag ?? "/"]) {
+    for (const { path, images } of pages) {
+      requested.length = 0;
       await page.goto(path);
       await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible({ timeout: 15_000 });
       const slow = await timing();
       expect(slow.paint, path).toBeGreaterThan(0);
       expect(slow.lcp, path).toBeGreaterThan(0);
       expect(slow.controls, path).toBeGreaterThan(Math.max(slow.paint, slow.lcp));
+      expect(
+        requested.filter((url) => !slow.resources.some((entry) => entry.url === url)),
+        `${path}: requests missing from the resource timeline`,
+      ).toEqual([]);
+      const allowedImages = new Set(images === "all" ? slow.images : images === "eager" ? slow.eagerImages : []);
+      const early = slow.resources.filter((entry) => entry.start < slow.lcp);
+      const unexpected = early
+        .filter((entry) => {
+          const url = new URL(entry.url);
+          if (url.origin !== origin || url.search !== "") return true;
+          return !FONT_FILE.test(url.pathname) && !allowedImages.has(entry.url);
+        })
+        .map((entry) => `${entry.url} at ${Math.round(entry.start)} ms, LCP ${Math.round(slow.lcp)} ms`);
+      expect(unexpected, `${path}: started before LCP`).toEqual([]);
+      expect(early.filter((entry) => FONT_FILE.test(new URL(entry.url).pathname)).length, path).toBeLessThanOrEqual(1);
+      if (images === "eager") expect(allowedImages.size, `${path}: sketches loaded at once`).toBeGreaterThan(0);
     }
   } finally {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
