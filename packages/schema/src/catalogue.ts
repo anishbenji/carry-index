@@ -10,6 +10,8 @@ export interface CatalogueModel {
   slug: string;
   name: string;
   brand: string;
+  /** A second maker the model was made with; in the public export only (`publicCatalogueSchema`). */
+  collab?: string | undefined;
   builds: Bag[];
 }
 

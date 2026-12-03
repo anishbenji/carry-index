@@ -213,8 +213,10 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
 
 /**
  * The fabric strip's "Used by" line for a fabric card covering `styles`: the listed models with a build in one of
- * them, grouped by maker in listing order ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical CT21 Lite").
- * With more than one style, each model names the style it uses. Empty when no listed build uses them.
+ * them, grouped by maker line (`makerLine`) in listing order ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical
+ * CT21 Lite"), so a model made with a second maker is listed under both ("Matador × Carryology"), apart from its
+ * brand's own models. With more than one style, each model names the style it uses. Empty when no listed build uses
+ * them.
  */
 export function usedBy(models: readonly PublicModel[], styles: readonly string[]): string {
   const byMaker = new Map<string, string[]>();
@@ -224,9 +226,18 @@ export function usedBy(models: readonly PublicModel[], styles: readonly string[]
     );
     if (used.length === 0) continue;
     const name = styles.length > 1 ? `${model.name} (${used.join(", ")})` : model.name;
-    byMaker.set(model.brand, [...(byMaker.get(model.brand) ?? []), name]);
+    const maker = makerLine(model);
+    byMaker.set(maker, [...(byMaker.get(maker) ?? []), name]);
   }
   return [...byMaker].map(([maker, names]) => `${maker} ${joinAnd(names)}`).join("; ");
+}
+
+/**
+ * The model's maker line: its brand, then the maker it was made with after "×" when it has one ("Matador ×
+ * Carryology"). A collaborator named on a model is a maker of it (F-8).
+ */
+export function makerLine(model: { brand: string; collab?: string | undefined }): string {
+  return model.collab === undefined ? model.brand : `${model.brand} × ${model.collab}`;
 }
 
 /** "a", "a and b", "a, b and c". */
@@ -261,7 +272,10 @@ export interface CardKeys {
   build: string;
   weightGrams: number;
   capacityLitres: number;
+  /** The model's own brand: the sort key for "maker A to Z". */
   maker: string;
+  /** The maker the model was made with, when it has one: the maker filter matches it too. */
+  collab?: string;
   price: number | null;
   gramsPerLitre: number;
   buildClass: BuildClass;
@@ -274,6 +288,7 @@ export function cardKeys(model: PublicModel): CardKeys {
     weightGrams: build.weightGrams,
     capacityLitres: build.capacityLitres,
     maker: model.brand,
+    ...(model.collab === undefined ? {} : { collab: model.collab }),
     price: build.listPrice?.amount ?? null,
     gramsPerLitre: build.gramsPerLitre,
     buildClass: model.buildClass,

@@ -47,6 +47,13 @@ export const idSchema = z
   .max(120)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/**
+ * The entry a keyed file (a record) holds under `key`, or undefined: only the file's own keys count, so an id such as
+ * `constructor` never finds a property every object inherits.
+ */
+export const entryOf = <T>(file: Readonly<Record<string, T>>, key: string): T | undefined =>
+  Object.hasOwn(file, key) ? file[key] : undefined;
+
 /** A key of a keyed file (a record), by its length only: the key is the file's data, not the schema's (35 r14). */
 export const keyByLength = (key: PropertyKey): string => `(a key of ${String(key).length} characters)`;
 
