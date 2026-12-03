@@ -15,7 +15,7 @@ A standard X-Pac style has three layers bonded into one sheet. Dimension-Polyant
 
 !figure x-pac-1 | Exploded view of a three-layer X-Pac (X3) laminate | X3 · three layers | Not to scale
 
-1. **Face fabric** Woven nylon on most styles (210D–500D); also polyester, Cordura, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
+1. **Face fabric** Most styles use 210–500 denier woven nylon, including Cordura. Other styles use polyester, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
 2. **X-PLY** Black recycled-polyester yarns laid at 22° to the warp. [^7]
 3. **Film** Polyester (PET) film, 0.5 mil (13 µm) on X3 styles. This is the waterproof layer. [^8][^9]
 
@@ -46,7 +46,7 @@ Dimension-Polyant has made sailcloth since 1966 [^1][^14]. Its factories are in 
 - **X4.** Four layers with a taffeta backer: VX21, VX42, VX07 Ripstop, RVX25, UVX40 [^4].
 - **RX.** Faces of 100% post-consumer polyester from US bottles, announced in November 2021 as RX15, RX30 and RX36 [^18]. DP's own X-Pac page dates the launch to 2022 [^19].
 - **LS (LiteSkin).** A non-woven polyester face over a 0.5 mil film, with a woven nylon backer. The number names the backer: LS21 has a 210d nylon back. The pages date from 2021 [^20][^21].
-- **hyperTEC.** Ultra-PE (UHMWPE) faces, launched in March 2026. More on these [below](#ultra-pe) .
+- **hyperTEC.** [Ultra-PE (UHMWPE) faces](#ultra-pe), launched in March 2026.
 - **X-Pac Tactical.** A separate site, launched in September 2024 with five fabrics, many of them Berry-compliant [^2]. It now includes MANTA, a 500D Cordura fabric with an Ultra-PE core [^22][^23][^24].
 
 ## Reading the names {#names}

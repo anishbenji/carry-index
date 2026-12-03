@@ -161,6 +161,21 @@ describe("ranges", () => {
     expect(ranges(() => <Spread range={[340, 520]} unit="g" />)[1]).toBe(`12.0${N}oz – 1.15${N}lb`);
   });
 
+  it("give a grams-per-litre range its litres-per-pound copy in the markup, so no script converts it", () => {
+    const root = document.createElement("div");
+    const dispose = render(() => <PerLitreRange range={[42.6, 44.1]} />, root);
+    // The imperial copy is L/lb, ends swapped (the inverse), not the metric range reversed; and it holds no
+    // measurement span for a script to convert, so it reads the same with or without script.
+    expect(root.querySelector(".u-i")?.textContent).toBe(`10.3–10.6${N}L/lb`);
+    expect(root.querySelector(".u-i")?.textContent).not.toContain("g/L");
+    expect(root.querySelector(".u-i [data-unit], .u-m [data-unit]")).toBeNull();
+    dispose();
+    expect(ranges(() => <PerLitreRange range={[17.3, 36.4]} sep=" to " />)).toEqual([
+      `17.3 to 36.4${N}g/L`,
+      `12.5 to 26.2${N}L/lb`,
+    ]);
+  });
+
   it("keep a worded range's word, with the unit once", () => {
     expect(ranges(() => <PerLitreRange range={[20, 40]} sep=" to " />)[0]).toBe(`20.0 to 40.0${N}g/L`);
   });

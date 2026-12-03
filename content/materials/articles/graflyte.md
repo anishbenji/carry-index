@@ -2,12 +2,12 @@
 
 ALUULA's all-polyethylene fabric
 
-Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyethylene film without glue, so the whole sheet is polyethylene. It is light, and the brands using it say it's very strong. What's missing is data: ALUULA publishes no weights or test results, so almost everything known comes from the brands that build with it. The [Db Weigh Lighter Hugger 30L](/bags/db-weigh-lighter-hugger-30l) is made from it [^17].
+Graflyte is ALUULA's fabric for packs. A woven UHMWPE face is joined to a polyethylene film without glue, so the whole sheet is polyethylene. It is light, and the brands using it say it's very strong. ALUULA's outdoor materials page listed Graflyte grades without weights on 23 Oct 2026 [^7]. As of 23 Oct 2026, most published Graflyte specifications came from the brands that use it. Durston listed V-98 at 98 g/m² [^8] and Arc'teryx listed VA at 130 g/m² [^2]. ALUULA's May 2024 tear and abrasion figures give no test method [^25]. The [Db Weigh Lighter Hugger 30L](/bags/db-weigh-lighter-hugger-30l) is made from it [^17].
 
 - **Maker:** ALUULA; fabric origin Canada per Arc'teryx [^1][^2]
 - **Build:** Woven UHMWPE fused to a PE film, no adhesive [^3][^4]
-- **Grades seen:** 52 to 130 g/m² [^2]
-- **Test data:** None published [^5]
+- **Fabric weight:** 52 to 130 g/m² [^2][^15]
+- **Test data:** ALUULA's May 2024 figures give no test method [^5][^25]
 
 ## What ALUULA says {#aluula}
 
@@ -33,26 +33,26 @@ They agree on the essentials: a woven UHMWPE face, a polyethylene film, no glue 
 
 | Grade | Face | g/m² | Used in | Source |
 | --- | --- | ---: | --- | --- |
-| V52 / "V" | 50d plain weave | 52 | Gossamer Gear Mirage 40; Arc'teryx Alpha SL 30 (trim) | [^2][^13] |
+| V52 / "V" | 50d plain weave | 52 | Gossamer Gear Mirage 40; Arc'teryx Alpha SL 30 (trim) | [^2][^13][^15] |
 | V-78 | not stated | 78 | Lost Ponies pouches | [^14][^15] |
 | V-98 | 100% UHMWPE weave | 98 | Durston Wapta 30 | [^8] |
 | VA | 200d weave | 130 | Arc'teryx Alpha SL 30 (body) | [^2] |
 
-Weights from partner brands; ALUULA publishes none. ALUULA's own page lists a "97" where partners write V-98. Carryology gives the Graflyte range as 52–125 g/m², which Arc'teryx's 130 g/m² VA sits just above [^7][^16].
+Partner brands publish grade weights. ALUULA's outdoor materials page listed Graflyte grades without weights on 23 Oct 2026 [^7]. On 18 Dec 2024, Garage Grown Gear listed Graflyte at 52, 78 and 98 g/m² [^15]. ALUULA's own page lists a "97" where partners write V-98. Carryology gives the Graflyte range as 52–125 g/m², which Arc'teryx's 130 g/m² VA sits just above [^7][^16].
 
 ALUULA's heavier fabric for reinforcements is Durlyte, 115 to 220 g/m² [^16]. Durston uses a laser-cut Durlyte for the Wapta's daisy chains [^8].
 
 ## The missing numbers {#numbers}
 
-On 23 Oct 2026, ALUULA's outdoor page gave no Graflyte test figures with a named method [^21]. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
+On 23 Oct 2026, ALUULA's outdoor page gave no Graflyte test figures with a named method [^21]. ALUULA's May 2024 investor deck charts abrasion and tear figures for four grades (V-120, V-98, V-78 and V-52) against unnamed competitors, with no unit or test method [^25]. In January 2024 The Inertia reported that ALUULA's figure of eight times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
 
 What's out there instead:
 
-- Durston says ULTRA 200X is about 30% heavier than Graflyte with about 30% less tear strength and abrasion resistance, and puts the weights at 98 against 130 g/m² for the V-98 it uses. It gives no test method or data *(maker claim)* [^8].
+- On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². It said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance. It gave no test method or data for its comparison with Graflyte V-98 *(maker claim)* [^8].
 - Arc'teryx claims unmatched tear strength for the weight and eight times the strength-to-weight of steel *(maker claim)* [^2].
-- Durston also says, to its credit, that the Wapta 30 hasn't been tested to a waterproofness standard and isn't guaranteed waterproof [^8].
+- On 23 Oct 2026, Durston also said, to its credit, that the Wapta 30 hadn't been tested to a waterproofness standard and wasn't guaranteed waterproof [^8].
 
-Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. But nobody has published a number that shows it, so this site doesn't put Graflyte in any comparison chart.
+Graflyte may well beat ULTRA for its weight. Durston and Arc'teryx clearly think so. See the [fabric comparison](/fabrics/compare).
 
 ## Who uses it {#bags}
 

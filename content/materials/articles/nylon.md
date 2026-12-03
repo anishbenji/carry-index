@@ -2,7 +2,7 @@
 
 Cordura, Robic, ballistic, ripstop and makers' own weaves
 
-Nylon is the default bag fabric. Cordura, ballistic, ripstop and packcloth are all nylon, usually with a coating on the back to keep water out. It's tough, easy to sew and reasonably priced. It's the yardstick everything else gets compared with, so it's worth knowing well.
+Nylon is the default bag fabric. Cordura, ballistic, ripstop and packcloth are usually nylon, most with a coating on the back to keep water out. It's tough, easy to sew and reasonably priced. It's the yardstick everything else gets compared with, so it's worth knowing well.
 
 - **Polymer:** Nylon 6 or nylon 6,6 [^1]
 - **Density:** 1.14 g/cm³ [^2]

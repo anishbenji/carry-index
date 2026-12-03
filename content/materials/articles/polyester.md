@@ -2,7 +2,7 @@
 
 The fibre in budget bags, sailcloth films and most laminates
 
-Polyester has a cheap reputation in bags, and some of it is earned. It's also the film in nearly every laminate on this site, the backer in most of them, the whole of ECOPAK, and part of ULTRA's face. A "UHMWPE bag" is usually a polyester bag too. This page sorts out which polyester is which.
+Polyester has a cheap reputation in bags, and some of it is earned. Polyester is the film in nearly every laminate on this site, the backer in most of them and part of ULTRA's face. ECOPAK is mostly polyester, with nylon in some hybrid faces. A "UHMWPE bag" is usually a polyester bag too. This page sorts out which polyester is which.
 
 - **Polymer:** PET, the same plastic as bottles [^1]
 - **Density:** 1.38 g/cm³ [^2]
@@ -25,7 +25,7 @@ Polyester in bags is PET, polyethylene terephthalate. It's the same polymer that
 | Sunlight | Resists UV better, still degrades | Weakens with long exposure | [^4][^8] |
 | Static | Builds up a charge | — | [^4] |
 
-Two things follow. Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. And it stretches less, which is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9]. "Doesn't stretch" overstates it, though: it stretches less, not not at all [^6].
+Two things follow. Polyester barely takes up water, so a wet polyester bag stays closer to its dry weight. At break, polyester stretches by 12–18%, compared with 15–28% for nylon [^6]. Low stretch is why woven polyester (Dacron) replaced natural fibres as the standard sailcloth by the mid-20th century [^9].
 
 At the same denier, a polyester yarn is about 9% thinner than a nylon one because the fibre is denser (see [denier](/fabrics#denier)).
 
@@ -40,7 +40,7 @@ This is where nylon is usually said to win. The loudest number comes from a nylo
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all Cordura is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
-- **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak) .
+- **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}
 

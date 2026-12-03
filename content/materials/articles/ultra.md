@@ -84,7 +84,7 @@ This site's rule is to lead with the maker's figure, so these pages show Challen
 
 ### "15 times stronger than steel"
 
-This is about the fibre, not the fabric. DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient and Solstice, which now make Dyneema and Spectra, say 15 times "by weight" [^22][^23][^24]. Challenge applies the same figure to UHMWPE [^4]. Only DSM's brochure names one, in its charts: steel wire of 180 kp/mm². A laminate that is part polyester and part film is a different thing, and nobody publishes a steel comparison for ULTRA itself.
+This is about the fibre, not the fabric. DSM's Dyneema brochure says the fibre is "up to 15 times stronger than steel" on a weight-for-weight basis. Avient and Solstice, which now make Dyneema and Spectra, say 15 times "by weight" [^22][^23][^24]. Challenge applies the same figure to UHMWPE [^4]. As of 23 Oct 2026, DSM, Avient, Solstice and Challenge gave no steel grade for the claim. DSM's brochure uses 180 kp/mm² steel wire in its rope charts [^22]. A laminate that is part polyester and part film is a different thing, and nobody publishes a steel comparison for ULTRA itself.
 
 ### "About 20% lighter, with four times the abrasion resistance"
 
@@ -112,9 +112,9 @@ ULTRA is closely tied to one person. Hale Walcoff was a sailor with several worl
 
 After a recycled-laminate project with North Sails was shut down in early 2020, he restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^26]. Backpacker dates the start of that work to 2019 and says ECOPAK came first, then ULTRA [^25]. He died on 30 Sep 2023, aged 67 [^38][^39].
 
-### Two generations
+### Two generations {#generations}
 
-The first ULTRA, sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker forum post)* [^11]. Extremtextil now lists the old styles as discontinued [^7]. Older reviews, and older field reports, are often about the first generation.
+The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker forum post)* [^11]. Extremtextil now lists the old styles as discontinued [^7]. Older reviews, and older field reports, are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70d ripstop backer [^3].
 
 ## Field reports {#field}
 

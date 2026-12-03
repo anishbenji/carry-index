@@ -2,7 +2,7 @@
 
 Every class in one table, grouped by test method
 
-This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, fabrics are only compared where their tests match, and the rest are listed with the test they used. Graflyte appears only in the weight table, because nobody publishes its strength figures.
+This is the page the rest of the set builds to. One thing makes it harder than it looks: makers test with different methods, and often don't say which. Weight is the one number everyone measures the same way, so it goes first. After that, a direct comparison requires the same test method and units. The tables give the methods where they're stated. As of 23 Oct 2026, ALUULA had published abrasion and tear figures for four Graflyte grades, in a May 2024 investor deck, without a test method or unit [^57]. ASTM D3884 measures abrasion and ASTM D2261 measures tear. Graflyte V-98 weighs 98 g/m². Durston's Wapta 30 FAQ said on 23 Oct 2026 that the pack had not been tested to a waterproofness standard [^20].
 
 ## Weight {#weight}
 
@@ -74,7 +74,7 @@ Warp tear is shown; fill tear tells a similar story. On 23 Oct 2026, Challenge l
 
 **For the weight, ULTRA and hyperTEC sit well above ECOPAK.** ULTRA 200X and X-Pac UX20 sT are close: 155 and 161 g/m², 459 and 533 N in the warp [^2][^11]. Recycled-polyester ECOPAK needs its heaviest ballistic weave, EPLX1680 at 417 g/m², to reach about 500 N [^9].
 
-Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3][^4][^5][^6]. Dimension-Polyant's sheets gave no tear test method on 23 Oct 2026 [^5]. Dyneema composites use a single-value slit test [^17]. Venom uses the Elmendorf test [^27]. ALPAKA listed Ultradyne at 65 / 80 lb without a test method on 23 Oct 2026 [^31]. Graflyte had no published tear figures on that date.
+Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3][^4][^5][^6]. Dimension-Polyant's sheets gave no tear test method on 23 Oct 2026 [^5]. Dyneema composites use a single-value slit test [^17]. Venom uses the Elmendorf test [^27]. ALPAKA listed Ultradyne at 65 / 80 lb without a test method on 23 Oct 2026 [^31]. ALUULA's May 2024 investor deck gives Graflyte tear figures without a unit or test method [^57].
 
 ## Abrasion {#abrasion}
 
@@ -96,7 +96,7 @@ Dimension-Polyant and Challenge both print abrasion as "ASTM 3884", the Taber te
 | ECOPAK EPLX840 | 334 | 4,400 | [^9] |
 | ULTRA 800X | 335 | 16,000+ | [^11] |
 
-At similar weight, ULTRA's published figures run from about 3½ times ECOPAK's (800X against EPLX840, both around 335 g/m²) to about 18 times (400X against VX21 and EPX200, all around 210 g/m²). That's large enough that unknown test settings probably don't erase it. Owners and reviewers are more mixed than the lab numbers suggest, though: one reviewer found woven UHMWPE extremely tough against scuffs and granite [^34], while a desert hiker on Backpacking Light wasn't impressed next to plain Cordura *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
+The figures published as of 23 Oct 2026 put ULTRA 800X at 16,000+ abrasion cycles, more than 3½ times ECOPAK EPLX840's 4,400. Both weigh about 335 g/m². ULTRA 400X had about 18 times the cycles of X-Pac VX21 and ECOPAK EPX200. All three weigh about 210 g/m². That's large enough that unknown test settings probably don't erase it. Owners and reviewers are more mixed than the lab numbers suggest, though: one reviewer found woven UHMWPE extremely tough against scuffs and granite [^34], while a desert hiker on Backpacking Light wasn't impressed next to plain Cordura *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
 
 Fabrics tested other ways: Venom claims 10,000+ Martindale rubs [^27]. UltraStretch claims 20,000+ Martindale cycles [^37]. Dyneema publishes no abrasion figures for any composite [^38]. None of these can go in the table above.
 
@@ -134,7 +134,7 @@ One representative style per family, each number with its test. Use the family p
 | DCF Hybrid 3.2 | 108 | 187 N (slit, single value) | not published | >20,000 mm (AATCC 127) | [^17] |
 | Dyneema Woven Composite 3.9 | 132 | 1,112 N (slit, single value) | not published | 20,000 mm (AATCC 127) | [^18] |
 | **Fused** | | | | | |
-| ALUULA Graflyte V-98 | 98 (partner figure) | not published | not published | not tested to a standard | [^20] |
+| ALUULA Graflyte V-98 | 98 (partner figure) | method and unit unstated | method and unit unstated | Wapta 30 pack had no standard waterproofing test (Durston FAQ, 23 Oct 2026) | [^20][^57] |
 
 Newtons converted from pounds where the source printed pounds (1 lbf = 4.448 N). Read across a row, not down a column, unless the method matches.
 
@@ -158,4 +158,4 @@ The lightest by a long way, and waterproof. In exchange: a film face that scuffs
 
 ### Graflyte
 
-Light, glue-free and all polyethylene. In exchange: no published strength, tear or abrasion figures, and no yardage for home makers [^55][^56]. [Graflyte](/fabrics/graflyte)
+Light, glue-free and all polyethylene. The Inertia's 18 Jan 2024 report gives ALUULA's strength-to-weight claim without a test method [^55]. ALUULA's May 2024 deck gives no method for its Graflyte tear or abrasion figures [^57]. As of 23 Oct 2026, ALUULA sold Graflyte through brand partners, with no direct sales by the metre to home sewers [^55][^56]. [Graflyte](/fabrics/graflyte)

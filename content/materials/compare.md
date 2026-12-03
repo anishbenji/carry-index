@@ -2,7 +2,7 @@
 
 Page: `design/materials/v1/compare.html` · written 23 Oct 2026 · sources opened 23 Oct 2026.
 
-Topic outline started from u/strandedvariable's deep-dive series on r/ManyBaggers ([Nylon](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/), [X-Pac](https://www.reddit.com/r/ManyBaggers/comments/1t8242k/deepdive_xpac/), [Ultra](https://www.reddit.com/r/ManyBaggers/comments/1tdvnd5/deepdive_ultra/)). Text is original; every number was checked against the sources below, not taken from the series.
+Topic outline started from u/strandedvariable's deep-dive series on r/ManyBaggers ([Nylon](https://www.reddit.com/r/ManyBaggers/comments/1t696j3/deepdive_nylon/), [X-Pac](https://www.reddit.com/r/ManyBaggers/comments/1t8242k/deepdive_xpac/), [Ultra](https://www.reddit.com/r/ManyBaggers/comments/1tdvnd5/deepdive_ultra/)). Carry Journal wrote these notes.
 
 ## Research files
 
@@ -14,12 +14,13 @@ Topic outline started from u/strandedvariable's deep-dive series on r/ManyBagger
 - Chart colours validated with the dataviz skill's palette validator (ULTRA #E8501A, X-Pac #2a78d6, ECOPAK #16996a; shapes as a second encoding).
 - Abrasion ratio corrected after the fact-check: at similar weight ULTRA's published cycles run 3.6x (800X vs EPLX840) to 17.6x (400X vs VX21/EPX200), not 'four to nine'.
 - ULTRA's trade-off line now claims the highest abrasion for the weight only; X-Pac UX20 sT out-tears ULTRA 200X at similar weight.
+- Graflyte's tear and abrasion cells read "not published to a standard": ALUULA's May 2024 investor deck (p. 13, source 57, opened 2 Dec 2026) charts unitless figures for four grades with no test method.
 
 ## Fact-check
 
 An independent fact-check on 23 Oct 2026 compared every number and claim on this page with its cited source. Report: `factcheck/hub-compare-glossary.md`. Every WRONG, UNSUPPORTED, UNSOURCED, MISCITED and ARITHMETIC row was fixed, and most PARTLY rows; the few minor PARTLY rows left as written are listed in the project doc.
 
-## Sources (56, numbered as on the page)
+## Sources (57, numbered as on the page)
 
 1. [X-Pac — UX10](https://www.x-pac.com/product/ux10/) — dated 20 May 2026
 2. [X-Pac — UX20 sT](https://www.x-pac.com/product/ux20-st/) — dated 20 May 2026
@@ -77,3 +78,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 54. [Extremtextil — Dyneema Composite Hybrid 3.8](https://www.extremtextil.de/en/dyneema-composite-hybrid-3.8-128g-sqm/71740.SW)
 55. [The Inertia — A new, game-changing fabric is set to hit the outdoors market](https://www.theinertia.com/gear/game-changing-fabric-outdoors-market-recyclable/) — 18 Jan 2024
 56. [Garage Grown Gear — Is ALUULA's new Graflyte the ultralight fabric of the future?](https://garagegrowngear.com/blogs/gear-gab/aluula-graflyte-weaving-a-new-future-for-ultralight-fabric) — 18 Dec 2024
+57. [ALUULA — Investor presentation (p. 13)](https://aluula.com/wp-content/uploads/2024/06/Investor-Deck-2024-May-2024.pdf) — May 2024

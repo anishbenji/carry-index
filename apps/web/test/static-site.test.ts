@@ -17,7 +17,8 @@ import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
-import { formatDate } from "../src/listing-view.ts";
+import { fabricNotePath, formatDate } from "../src/listing-view.ts";
+import { FAMILIES } from "../src/pages.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
@@ -144,6 +145,29 @@ describe("staticSite", () => {
     expect(has("fabrics/x-pac.html", "sold out on 23 Oct 2026"), "the X-Pac note's body").toBe(true);
     const failing = pages.filter((page) => hasProcessVoice(sources.get(page) ?? "")).length;
     expect(failing, "pages that narrate the research or the selection; run bun run copy-voice locally").toBe(0);
+  }, 30_000);
+
+  it("puts every fabric grade a built card links to a fabric note in one of the listing's family cards (D-12)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const parser = new Window().DOMParser;
+    const tiles = [...sources.entries()]
+      .filter(([file]) => file.endsWith(".html"))
+      .flatMap(([, html]) => {
+        const doc = new parser().parseFromString(html, "text/html");
+        return [...doc.querySelectorAll("dt")]
+          .filter((dt) => dt.textContent === "Fabric" && dt.nextElementSibling?.tagName === "DD")
+          .map((dt) => dt.nextElementSibling?.textContent ?? "");
+      });
+    // The real catalogue's cards, on the listing and the bag pages.
+    expect(tiles.length).toBeGreaterThan(1);
+    const grades = new Set(tiles.flatMap((text) => text.split(" · ").map((grade) => grade.trim())));
+    const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
+    const linked = [...grades].filter((grade) => fabricNotePath(grade));
+    expect(linked.length).toBeGreaterThan(0);
+    // A count with a fixed message: a raw grade label would reach the public CI log before the deploy privacy scan.
+    const uncovered = linked.filter((grade) => !covered.has(grade)).length;
+    expect(uncovered, "linked fabric grades missing from FAMILIES styles in src/pages.tsx").toBe(0);
   }, 30_000);
 
   it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
