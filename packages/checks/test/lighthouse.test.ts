@@ -9,7 +9,9 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createContext, runInContext } from "node:vm";
 import { afterAll, describe, expect, it, vi } from "vitest";
+import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
@@ -36,7 +38,7 @@ import {
   WITHHELD_PATH,
   waitForOk,
 } from "../src/lighthouse.ts";
-import { RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
+import { RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
 import lighthouseConfig, {
   BoundedRobotsTxt,
   fetchRobotsTxt,
@@ -45,6 +47,7 @@ import lighthouseConfig, {
   NoSourceMaps,
   RESPONSE_MAX_BYTES,
   ROBOTS_TXT_MAX_BYTES,
+  WITHOUT_WORKERS,
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 
@@ -94,8 +97,10 @@ interface Synthetic {
   snippet?: string;
   mainDocumentUrl?: string;
   finalDisplayedUrl?: string;
-  /** The response bodies the run received; each request's URL with `EMPTY_SHA256` unless set. */
-  bodies?: ({ url: string; sha256: string } | { url: string; error: string })[];
+  /** The response bodies the run received; each request's URL with `EMPTY_SHA256` unless set, with `SENT` unless set. */
+  bodies?: (({ url: string; sha256: string } | { url: string; error: string }) & {
+    headers?: Record<string, string[]>;
+  })[];
   /** `configSettings.onlyCategories`; the gate's four unless set. */
   onlyCategories?: string[];
   /** The document responses and their headers; the page's own with `SENT` unless set. */
@@ -183,7 +188,10 @@ function lhr(path: string, s: Synthetic = {}): unknown {
       [RESPONSE_BODIES_AUDIT]: {
         details: {
           type: "debugdata",
-          items: s.bodies ?? requests.map((request) => ({ url: request.url, sha256: EMPTY_SHA256 })),
+          items: (s.bodies ?? requests.map((request) => ({ url: request.url, sha256: EMPTY_SHA256 }))).map((body) => ({
+            headers: SENT,
+            ...body,
+          })),
           documents: s.documents ?? [{ url: `${ORIGIN}${path}`, headers: SENT }],
           robotsTxt: s.robotsTxt ?? { status: 200, sha256: ROBOTS_SHA256 },
         },
@@ -397,20 +405,36 @@ describe("readRun on the run's config and response bodies", () => {
     expect(() => readRun(unset)).toThrow(/configSettings/);
   });
 
-  it("reads each response body's SHA-256, or why the run has none", () => {
+  it("reads each response body's SHA-256, or why the run has none, with the response's recorded headers", () => {
     const sha256 = createHash("sha256").update("<svg/>").digest("hex");
+    const corp = { "cross-origin-resource-policy": ["same-origin"] };
     const run = readRun(
       lhr("/fabrics/ultra", {
         bodies: [
-          { url: FONT, sha256 },
+          { url: FONT, sha256, headers: corp },
           { url: SCRIPT, error: "No resource with given identifier" },
         ],
       }),
     );
     expect(run.bodies).toEqual([
-      { url: FONT, sha256 },
-      { url: SCRIPT, error: "No resource with given identifier" },
+      { url: FONT, sha256, headers: corp },
+      { url: SCRIPT, error: "No resource with given identifier", headers: SENT },
     ]);
+  });
+
+  it("refuses a response without its headers, or with one the gate's gatherer never records", () => {
+    const sha256 = EMPTY_SHA256;
+    const unheaded = [{ url: FONT, sha256, headers: undefined as unknown as Record<string, string[]> }];
+    expect(() => readRun(lhr("/fabrics/ultra", { bodies: unheaded }))).toThrow(/item 0 headers/);
+    const cookie = [{ url: FONT, sha256, headers: { "set-cookie": ["synthetic=fixture-marker"] } }];
+    expect(() => readRun(lhr("/fabrics/ultra", { bodies: cookie }))).toThrow(
+      /item 0 header set-cookie is not one the gate records/,
+    );
+    const page = `${ORIGIN}/fabrics/ultra`;
+    const authorization = [{ url: page, headers: { ...SENT, authorization: ["Bearer synthetic"] } }];
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: authorization }))).toThrow(
+      /document 0 header authorization is not one the gate records/,
+    );
   });
 
   it("refuses a run without its response bodies, or with one it cannot read", () => {
@@ -1165,11 +1189,22 @@ describe("receivedBodyProblems", () => {
       join(dir, LIGHTHOUSE_PAGES.some((p) => p.path === path) ? `${path.slice(1)}.html` : path.slice(1)),
       "utf8",
     );
+  /** The headers the built `_headers` at `dir` has the asset server send with `url`, as the gatherer records them. */
+  function served(dir: string, url: string): Record<string, string[]> {
+    const text = readFileSync(join(dir, "_headers"), "utf8");
+    return Object.fromEntries(
+      headerNames(text).flatMap((name) => {
+        if (!(RECORDED_HEADERS as readonly string[]).includes(name)) return [];
+        const values = headerValues(text, url, name);
+        return values.length === 0 ? [] : [[name, values]];
+      }),
+    );
+  }
   /**
    * A run of the bag page: the document, the drawing as its largest paint, the controls script after it, and a
    * font on another origin that Chromium's egress rules refused (no response); each row with its built file's status
    * and size, and the body Chromium received as the built file unless `bodies` replaces it (a string: that body;
-   * undefined: none kept).
+   * undefined: none kept), with the headers the built `_headers` sends.
    */
   function bagRun(dir: string, bodies: Record<string, string | { error: string } | undefined> = {}) {
     const rows = [
@@ -1181,7 +1216,8 @@ describe("receivedBodyProblems", () => {
       const body = path in bodies ? bodies[path] : fileBody(dir, path);
       if (body === undefined) return [];
       const url = `${ORIGIN}${path}`;
-      return [typeof body === "string" ? { url, sha256: hash(body) } : { url, error: body.error }];
+      const headers = served(dir, url);
+      return [typeof body === "string" ? { url, headers, sha256: hash(body) } : { url, headers, error: body.error }];
     });
     return readRun(
       lhr(bag, {
@@ -1245,13 +1281,13 @@ describe("receivedBodyProblems", () => {
   it("checks a body only the gatherer saw, and refuses a same-origin body the build has no file for", () => {
     const dir = built();
     const run = bagRun(dir);
-    run.bodies.push({ url: `${ORIGIN}/favicon.svg`, sha256: hash("<svg/>") });
+    run.bodies.push({ url: `${ORIGIN}/favicon.svg`, sha256: hash("<svg/>"), headers: SENT });
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
       `lighthouse: ${ORIGIN}${WITHHELD_PATH} is not a file of the built site, so it cannot be this build's`,
     ]);
     writeFileSync(join(dir, "favicon.svg"), "<svg/>");
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
-    run.bodies.push({ url: `${ORIGIN}/favicon.svg`, sha256: hash("<svg></svg>") });
+    run.bodies.push({ url: `${ORIGIN}/favicon.svg`, sha256: hash("<svg></svg>"), headers: SENT });
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
       `lighthouse: a run received ${ORIGIN}/favicon.svg with a body that is not the built file favicon.svg`,
     ]);
@@ -1419,11 +1455,53 @@ describe("receivedBodyProblems", () => {
     ]);
   });
 
+  it("fails a drawing the edge served without Cross-Origin-Resource-Policy, though its bytes and the page's headers are intact", () => {
+    const dir = built();
+    writeFileSync(join(dir, "_headers"), SECURITY_HEADERS);
+    const run = bagRun(dir);
+    run.documents = [{ url: `${ORIGIN}${bag}`, headers: securityReceived() }];
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
+    const drawing = run.bodies.find((body) => body.url === `${ORIGIN}${DRAWING}`);
+    expect(drawing?.headers).toEqual(securityReceived());
+    if (drawing === undefined) return;
+    drawing.headers = securityReceived();
+    delete drawing.headers["cross-origin-resource-policy"];
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
+      `lighthouse: a run received ${ORIGIN}${DRAWING} without the Cross-Origin-Resource-Policy header the built _headers sends, so the result is not this build's`,
+    ]);
+    // A script's Cache-Control is the build's too, under its own rule.
+    drawing.headers = securityReceived();
+    const controls = run.bodies.find((body) => body.url === `${ORIGIN}${CONTROLS}`);
+    expect(controls?.headers["cache-control"]).toEqual(["public, max-age=31536000, immutable"]);
+    if (controls === undefined) return;
+    controls.headers = { ...controls.headers, "cache-control": ["no-store"] };
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
+      `lighthouse: a run received ${ORIGIN}${CONTROLS} with a Cache-Control value other than the built _headers sends, so the result is not this build's`,
+    ]);
+  });
+
+  it("reads X-Robots-Tag on documents only: the SEO score reads the page's", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    const drawing = run.bodies.find((body) => body.url === `${ORIGIN}${DRAWING}`);
+    if (drawing === undefined) throw new Error("no drawing");
+    drawing.headers = { ...drawing.headers, "x-robots-tag": ["noindex"] };
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
+  });
+
+  it("fails a built _headers that sets a header the gate does not record: no run could show it arrived", () => {
+    const dir = built();
+    writeFileSync(join(dir, "_headers"), `${HEADERS}/*\n  X-Frame-Options: DENY\n`);
+    expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir)])).toEqual([
+      "lighthouse: the built _headers sets X-Frame-Options, which the gate does not record, so no run can show it arrived",
+    ]);
+  });
+
   it("fails a run that got a response from another origin: Chromium's egress rules did not hold", () => {
     const dir = built();
     const run = bagRun(dir);
     run.loaded.push({ url: "https://user:secr3t@example.org/beacon?token=leak123#frag", status: 204, size: 0 });
-    run.bodies.push({ url: "http://127.0.0.1:9999/x?q=1", sha256: hash("") });
+    run.bodies.push({ url: "http://127.0.0.1:9999/x?q=1", sha256: hash(""), headers: {} });
     run.documents.push({ url: "https://example.net/frame", headers: {} });
     const problems = receivedBodyProblems(dir, ORIGIN, [run]);
     expect(problems).toEqual([
@@ -1618,7 +1696,7 @@ describe("the Lighthouse config, as Lighthouse resolves it", () => {
 
 describe("the response bodies gatherer", () => {
   interface Gatherer {
-    startInstrumentation(context: unknown): void;
+    startInstrumentation(context: unknown): Promise<void>;
     stopInstrumentation(context: unknown): void;
     getArtifact(context: unknown): Promise<{ bodies: unknown[]; documents: unknown[] }>;
   }
@@ -1631,7 +1709,10 @@ describe("the response bodies gatherer", () => {
    */
   async function gathering(): Promise<{
     emit: (event: string, params: unknown, sessionId?: string) => void;
+    /** Each command sent after the instrumentation started, by method. */
     sent: string[];
+    /** Each command with its parameters, in the order sent, the instrumentation's own two first. */
+    params: { method: string; params: unknown }[];
     listening: () => number;
     artifact: () => Promise<{ bodies: unknown[]; documents: unknown[] }>;
   }> {
@@ -1639,12 +1720,14 @@ describe("the response bodies gatherer", () => {
       .instance as Gatherer;
     const listeners = new Set<(event: unknown) => void>();
     const sent: string[] = [];
+    const params: { method: string; params: unknown }[] = [];
     const context = {
       driver: {
         defaultSession: {
           id: () => PAGE,
-          sendCommand: async (method: string) => {
+          sendCommand: async (method: string, commandParams: unknown) => {
             sent.push(method);
+            params.push({ method, params: commandParams });
             return { body: "", base64Encoded: false };
           },
         },
@@ -1654,12 +1737,14 @@ describe("the response bodies gatherer", () => {
         },
       },
     };
-    gatherer.startInstrumentation(context);
+    await gatherer.startInstrumentation(context);
+    sent.length = 0;
     return {
-      emit: (method, params, sessionId = PAGE) => {
-        for (const listener of listeners) listener({ method, params, sessionId });
+      emit: (method, eventParams, sessionId = PAGE) => {
+        for (const listener of listeners) listener({ method, params: eventParams, sessionId });
       },
       sent,
+      params,
       listening: () => listeners.size,
       artifact: async () => {
         gatherer.stopInstrumentation(context);
@@ -1667,20 +1752,122 @@ describe("the response bodies gatherer", () => {
       },
     };
   }
-  const response = (requestId: string, headers: Record<string, string> = {}) => ({
+  const response = (requestId: string, headers: Record<string, string> = {}, type = "Document") => ({
     requestId,
-    type: "Document",
+    type,
     response: { url: `${ORIGIN}/${requestId}`, headers },
   });
 
-  it("records a header whose name is also a property every object has, such as Constructor", async () => {
+  it("records only the headers the gate compares, of every response: never a cookie or a credential", async () => {
     const { emit, artifact } = await gathering();
-    emit("Network.responseReceived", response("a", JSON.parse('{"Constructor":"x","__proto__":"y","toString":"z"}')));
-    emit("Network.loadingFinished", { requestId: "a" });
-    const { documents } = await artifact();
-    expect(documents).toEqual([
-      { url: `${ORIGIN}/a`, headers: JSON.parse('{"constructor":["x"],"__proto__":["y"],"tostring":["z"]}') },
+    const headers = {
+      "Set-Cookie": "synthetic=fixture-marker; Secure; HttpOnly\nsecond=fixture-marker",
+      Authorization: "Bearer fixture-marker",
+      "X-Fixture-Marker": "fixture-marker",
+      ...JSON.parse('{"Constructor":"fixture-marker","__proto__":"fixture-marker"}'),
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "X-Robots-Tag": "noindex\nnofollow",
+    };
+    emit("Network.responseReceived", response("page", headers));
+    emit("Network.responseReceived", response("drawing.svg", headers, "Image"));
+    for (const id of ["page", "drawing.svg"]) emit("Network.loadingFinished", { requestId: id });
+    const recorded = { "cross-origin-resource-policy": ["same-origin"], "x-robots-tag": ["noindex", "nofollow"] };
+    const gathered = await artifact();
+    expect(gathered).toEqual({
+      bodies: [
+        { url: `${ORIGIN}/page`, headers: recorded, sha256: createHash("sha256").update("").digest("hex") },
+        { url: `${ORIGIN}/drawing.svg`, headers: recorded, sha256: createHash("sha256").update("").digest("hex") },
+      ],
+      documents: [{ url: `${ORIGIN}/page`, headers: recorded }],
+    });
+    const audit = (await resolvedConfig()).audits.find((a) => a.implementation.meta.id === RESPONSE_BODIES_AUDIT)
+      ?.implementation as unknown as { audit(artifacts: unknown): unknown };
+    const result = audit.audit({ CarryResponseBodies: gathered, RobotsTxt: { status: 404, content: null } });
+    for (const text of [JSON.stringify(gathered), JSON.stringify(result)]) {
+      expect(text).toContain("same-origin");
+      expect(text).not.toMatch(/fixture-marker|cookie|authorization|constructor|__proto__/i);
+    }
+  });
+
+  it("records only names the gate reads, so the gate's list is the deploy gate's and every one the site sets", () => {
+    expect(RECORDED_HEADERS).toEqual(expect.arrayContaining([...REQUIRED_HEADERS, "x-robots-tag"]));
+    const site = readFileSync(fileURLToPath(new URL("../../../apps/web/public/_headers", import.meta.url)), "utf8");
+    expect(headerNames(site).length).toBeGreaterThan(REQUIRED_HEADERS.length);
+    expect(RECORDED_HEADERS).toEqual(expect.arrayContaining(headerNames(site)));
+  });
+
+  it("has every frame run the worker guard before the navigation, and the guard removes the worker APIs", async () => {
+    const { params } = await gathering();
+    // Chromium runs a script added this way only while the Page domain is on.
+    expect(params).toEqual([
+      { method: "Page.enable", params: {} },
+      { method: "Page.addScriptToEvaluateOnNewDocument", params: { source: WITHOUT_WORKERS } },
     ]);
+    // A window's globals as Chromium defines them: interfaces and the getter configurable, so deletable.
+    class Navigator {
+      get serviceWorker(): object {
+        return {};
+      }
+    }
+    const window = createContext({
+      Navigator,
+      navigator: new Navigator(),
+      ServiceWorkerContainer: class {},
+      ServiceWorkerRegistration: class {},
+      ServiceWorker: class {},
+      SharedWorker: class {},
+      Worker: class {},
+    });
+    runInContext(WITHOUT_WORKERS, window);
+    expect(
+      runInContext(
+        '[typeof navigator.serviceWorker, "serviceWorker" in navigator, typeof ServiceWorkerContainer, typeof ServiceWorkerRegistration, typeof ServiceWorker, typeof SharedWorker, typeof Worker]',
+        window,
+      ),
+    ).toEqual(["undefined", false, "undefined", "undefined", "undefined", "undefined", "function"]);
+  });
+
+  it("fails the artifact when Chromium refuses the worker guard: a page that could start a worker is not measured", async () => {
+    const gatherer = (await resolvedConfig()).artifacts.find((a) => a.id === "CarryResponseBodies")?.gatherer
+      .instance as Gatherer;
+    const refusing = {
+      driver: {
+        defaultSession: {
+          id: () => PAGE,
+          sendCommand: async () => {
+            throw new Error("Page.addScriptToEvaluateOnNewDocument refused");
+          },
+        },
+        targetManager: { on: () => {}, off: () => {} },
+      },
+    };
+    await expect(gatherer.startInstrumentation(refusing)).rejects.toThrow(/refused/);
+  });
+
+  it("closes a service or shared worker as it attaches, before Lighthouse resumes it, and fails the run", async () => {
+    for (const type of ["service_worker", "shared_worker"]) {
+      const { emit, params, artifact } = await gathering();
+      emit("Target.attachedToTarget", {
+        sessionId: "w",
+        targetInfo: { targetId: "w-1", type },
+        waitingForDebugger: true,
+      });
+      expect(params.slice(2)).toEqual([{ method: "Target.closeTarget", params: { targetId: "w-1" } }]);
+      await expect(artifact()).rejects.toThrow(
+        `the measured load was not bounded: a ${type.replace("_", " ")} started, and Lighthouse counts none of its downloads`,
+      );
+    }
+    // The workers and frames Lighthouse instruments are counted, not closed.
+    const { emit, params, artifact } = await gathering();
+    for (const type of ["worker", "iframe"]) {
+      emit("Target.attachedToTarget", {
+        sessionId: type,
+        targetInfo: { targetId: type, type },
+        waitingForDebugger: true,
+      });
+    }
+    expect(params.slice(2)).toEqual([]);
+    await expect(artifact()).resolves.toEqual({ bodies: [], documents: [] });
   });
 
   it("allows each response up to the site's own file cap and the whole load up to its total cap", async () => {
@@ -1782,8 +1969,8 @@ describe("the response bodies gatherer", () => {
     emit("Network.loadingFinished", { requestId: "1" });
     expect(sent).toEqual([]);
     expect((await artifact()).bodies).toEqual([
-      { url: `${ORIGIN}/1`, sha256: createHash("sha256").update("").digest("hex") },
-      { url: `${ORIGIN}/worker-1`, error: "its load failed" },
+      { url: `${ORIGIN}/1`, headers: {}, sha256: createHash("sha256").update("").digest("hex") },
+      { url: `${ORIGIN}/worker-1`, headers: {}, error: "its load failed" },
     ]);
     expect(sent).toEqual(["Network.getResponseBody"]);
     const finished = await gathering();
@@ -1792,6 +1979,7 @@ describe("the response bodies gatherer", () => {
     expect((await finished.artifact()).bodies).toEqual([
       {
         url: `${ORIGIN}/worker-1`,
+        headers: {},
         error: "a worker or frame loaded it, and the gate reads only the page's own bodies",
       },
     ]);
@@ -2242,7 +2430,7 @@ describe("loadedRequests", () => {
 describe("chromeFlags", () => {
   /** Chromium's egress rules for the local server: only http://127.0.0.1:8828 is reached. */
   const LOCAL_EGRESS =
-    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic';
+    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker';
 
   it("keeps Chromium's sandbox on everywhere but a GitHub-hosted Linux runner", () => {
     const local = [`--settings.chromeFlags=${LOCAL_EGRESS}`];
@@ -2264,7 +2452,7 @@ describe("chromeFlags", () => {
   it("lets Chromium resolve only the measured host and reach only its origin, locally and live", () => {
     expect(chromeFlags("darwin", {}, "http://127.0.0.1:8828")).toEqual([`--settings.chromeFlags=${LOCAL_EGRESS}`]);
     expect(chromeFlags("darwin", {}, "https://carryjournal.com")).toEqual([
-      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic',
+      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker',
     ]);
   });
 
@@ -2289,6 +2477,7 @@ describe("chromeFlags", () => {
       "proxy-bypass-list": "<-loopback>;http://127.0.0.1:8828",
       "force-webrtc-ip-handling-policy": "disable_non_proxied_udp",
       "disable-quic": true,
+      "disable-blink-features": "SharedWorker",
       headless: "new",
     });
   });

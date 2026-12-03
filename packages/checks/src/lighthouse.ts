@@ -3,8 +3,8 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
-import type { ReceivedBody, ReceivedDocument, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
-import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
+import type { ReceivedBody, ReceivedDocument, ReceivedHeaders, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
+import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
 import type { RawFetch } from "./live-size.ts";
 
 /**
@@ -89,7 +89,10 @@ export interface RunMetrics {
   lcpImage: string | undefined;
   /** Every request in the run's `network-requests` table, before or after the largest paint, in table order. */
   loaded: LoadedRequest[];
-  /** The SHA-256 of each response body Chromium received in the run, or why it has none (`lighthouse-config.ts`). */
+  /**
+   * The SHA-256 of each response body Chromium received in the run, or why it has none, with the response's recorded
+   * headers (`lighthouse-config.ts`).
+   */
   bodies: ReceivedBody[];
   /** Each document response of the run with its headers, the page's own among them. */
   documents: ReceivedDocument[];
@@ -268,24 +271,21 @@ export function readRun(lhr: unknown): RunMetrics {
     if (!needed.some((request) => request.url === url)) needed.push({ url, resourceType: "render-blocking", start: 0 });
   }
   const bodies = items(audits, RESPONSE_BODIES_AUDIT).map((item, i): ReceivedBody => {
-    const body = object(item, `${RESPONSE_BODIES_AUDIT} item ${i}`);
-    const url = string(body.url, `${RESPONSE_BODIES_AUDIT} item ${i} url`);
-    if (body.error !== undefined) return { url, error: string(body.error, `${RESPONSE_BODIES_AUDIT} item ${i} error`) };
-    const sha256 = string(body.sha256, `${RESPONSE_BODIES_AUDIT} item ${i} sha256`);
-    if (!/^[0-9a-f]{64}$/.test(sha256))
-      throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} item ${i} sha256 is not one`);
-    return { url, sha256 };
+    const where = `${RESPONSE_BODIES_AUDIT} item ${i}`;
+    const body = object(item, where);
+    const url = string(body.url, `${where} url`);
+    if (body.error !== undefined) {
+      return { url, error: string(body.error, `${where} error`), headers: receivedHeaders(body.headers, where) };
+    }
+    const sha256 = string(body.sha256, `${where} sha256`);
+    if (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error(`lighthouse result: ${where} sha256 is not one`);
+    return { url, sha256, headers: receivedHeaders(body.headers, where) };
   });
   const received = object(audit(audits, RESPONSE_BODIES_AUDIT).details, `audits.${RESPONSE_BODIES_AUDIT}.details`);
   const documents = array(received.documents, `${RESPONSE_BODIES_AUDIT} documents`).map((item, i) => {
-    const document = object(item, `${RESPONSE_BODIES_AUDIT} document ${i}`);
     const where = `${RESPONSE_BODIES_AUDIT} document ${i}`;
-    const headers = Object.entries(object(document.headers, `${where} headers`)).map(([name, values]) => {
-      // The gatherer records names lower case, so one that is not was not recorded by it.
-      if (name !== name.toLowerCase()) throw new Error(`lighthouse result: ${where} header ${name} is not lower case`);
-      return [name, array(values, `${where} ${name}`).map((value, j) => string(value, `${where} ${name} ${j}`))];
-    });
-    return { url: string(document.url, `${where} url`), headers: Object.fromEntries(headers) };
+    const document = object(item, where);
+    return { url: string(document.url, `${where} url`), headers: receivedHeaders(document.headers, where) };
   });
   // The SEO category scored the page's own response headers; a run without them was not checked against the build.
   if (!documents.some((document) => URL.parse(document.url)?.href === pageHref)) {
@@ -318,6 +318,22 @@ export function readRun(lhr: unknown): RunMetrics {
     documents,
     robotsTxt,
   };
+}
+
+const RECORDED = new Set<string>(RECORDED_HEADERS);
+
+/**
+ * A response's headers as the gate's gatherer records them (`ReceivedHeaders`): lower-case names, each one of
+ * `RECORDED_HEADERS`, with a list of string values. Any other name was not recorded by that gatherer, so the result
+ * is refused.
+ */
+function receivedHeaders(value: unknown, where: string): ReceivedHeaders {
+  const headers = Object.entries(object(value, `${where} headers`)).map(([name, values]) => {
+    if (name !== name.toLowerCase()) throw new Error(`lighthouse result: ${where} header ${name} is not lower case`);
+    if (!RECORDED.has(name)) throw new Error(`lighthouse result: ${where} header ${name} is not one the gate records`);
+    return [name, array(values, `${where} ${name}`).map((item, j) => string(item, `${where} ${name} ${j}`))];
+  });
+  return Object.fromEntries(headers);
 }
 
 /**
@@ -744,11 +760,13 @@ export async function liveBuildProblems(
  * the Workers asset server applies the rules; no header when no rule sets one), compared as its comma-separated
  * directives.
  *
- * The page's other headers are the build's too: each one the built `_headers` sets on a document's URL (its security
- * headers) must have reached Chromium with exactly the value the rules give, so an edge that strips or rewrites one
- * fails the result. A header the rules do not set on that URL is the server's own and not checked. The local server
- * (`wrangler dev`) applies `_headers` as the edge does, `Strict-Transport-Security` included over http, so both modes
- * check every one.
+ * Every same-origin response's other headers are the build's too, a drawing's and a script's as much as a page's:
+ * each one the built `_headers` sets on the response's URL (its security headers, its `Cache-Control`) must have
+ * reached Chromium with exactly the value the rules give, so an edge that strips `Cross-Origin-Resource-Policy` from
+ * an image, or rewrites any other, fails the result. A header the rules do not set on that URL is the server's own and
+ * not checked; one the rules set that the gatherer does not record (`RECORDED_HEADERS`) fails, as it cannot be
+ * checked. The local server (`wrangler dev`) applies `_headers` as the edge does, `Strict-Transport-Security`
+ * included over http, so both modes check every one.
  *
  * Chromium may reach only `origin` (`chromeFlags`); a response from any other http(s) origin in a run's requests,
  * bodies or documents shows those rules did not hold, and fails. Runs in both modes: locally `siteDir` is the folder
@@ -761,7 +779,12 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
   const headersFile = join(siteDir, "_headers");
   // No `_headers` is no rules: the asset server then sends no X-Robots-Tag.
   const headers = existsSync(headersFile) ? readFileSync(headersFile, "utf8") : "";
-  const names = headerNames(headers).filter((name) => name !== "x-robots-tag");
+  const names = headerNames(headers).filter((name) => name !== "x-robots-tag" && RECORDED.has(name));
+  for (const name of headerNames(headers).filter((name) => !RECORDED.has(name))) {
+    found.add(
+      `lighthouse: the built _headers sets ${headerName(name)}, which the gate does not record, so no run can show it arrived`,
+    );
+  }
   const outside = (url: string): boolean => {
     const parsed = URL.parse(url);
     return parsed !== null && (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.origin !== origin;
@@ -787,9 +810,25 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
     } else if (run.robotsTxt.sha256 !== robots.sha256) {
       found.add(`lighthouse: a run's SEO score read a robots.txt that is not the built file ${robots.file}`);
     }
+    // A document response is in the run's bodies too; the two lists' lines for it are the same, so it counts once.
+    for (const response of [...run.documents, ...run.bodies]) {
+      const site = sitePath(response.url, origin);
+      // A refused URL is reported below.
+      if (site === undefined || "refused" in site) continue;
+      const where = safeUrl(`${origin}${site.path}`, siteDir);
+      for (const name of names) {
+        const sent = headerValues(headers, response.url, name);
+        if (sent.join(", ") === "") continue;
+        const values = response.headers[name] ?? [];
+        if (values.map(withoutOws).join(", ") !== sent.join(", ")) {
+          found.add(
+            `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent)}, so the result is not this build's`,
+          );
+        }
+      }
+    }
     for (const document of run.documents) {
       const site = sitePath(document.url, origin);
-      // A refused URL is reported below: every document response is in the run's bodies too.
       if (site === undefined || "refused" in site) continue;
       const where = safeUrl(`${origin}${site.path}`, siteDir);
       const xRobotsTag = document.headers["x-robots-tag"] ?? [];
@@ -798,16 +837,6 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
         found.add(
           `lighthouse: a run received ${where} ${headerMismatch("X-Robots-Tag", xRobotsTag, expected)}, so its SEO score is not this build's`,
         );
-      }
-      for (const name of names) {
-        const sent = headerValues(headers, document.url, name);
-        if (sent.join(", ") === "") continue;
-        const values = document.headers[name] ?? [];
-        if (values.map(withoutOws).join(", ") !== sent.join(", ")) {
-          found.add(
-            `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent)}, so the result is not this build's`,
-          );
-        }
       }
     }
     const bodies = new Map<string, ReceivedBody[]>();
@@ -1076,6 +1105,9 @@ const PLAIN_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0
  *   peer connection sends UDP (STUN) to any address it names, past both rules above;
  * - `--disable-quic` keeps every request on TCP: an `Alt-Svc` header the origin sends would otherwise have Chromium
  *   open HTTP/3 (QUIC, over UDP) to another port it names, which the proxy rules do not cover.
+ * - `--disable-blink-features=SharedWorker` removes `SharedWorker` from every frame in every renderer, so the page
+ *   cannot start a shared worker: Lighthouse instruments none, so its downloads would pass the byte caps
+ *   (`WITHOUT_WORKERS` in `lighthouse-config.ts` removes the service worker APIs).
  * `base` must be an http(s) origin whose host is a plain name or IPv4 address, or this throws: the host is written
  * into the rules, where a comma, a quote or a `*` would change what they allow.
  *
@@ -1112,6 +1144,7 @@ export function chromeFlags(
     `--proxy-bypass-list="<-loopback>;${url.protocol}//${url.hostname}:${port}"`,
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--disable-quic",
+    "--disable-blink-features=SharedWorker",
   ];
   return [`--settings.chromeFlags=${flags.join(" ")}`];
 }
