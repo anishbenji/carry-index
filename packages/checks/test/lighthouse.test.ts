@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
   baseUrlFromArgs,
@@ -36,7 +37,9 @@ import lighthouseConfig, {
   BoundedRobotsTxt,
   fetchRobotsTxt,
   LIGHTHOUSE_DIR,
+  LOAD_MAX_BYTES,
   NoSourceMaps,
+  RESPONSE_MAX_BYTES,
   ROBOTS_TXT_MAX_BYTES,
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
@@ -1215,13 +1218,13 @@ describe("receivedBodyProblems", () => {
     const tagged = bagRun(dir);
     tagged.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": ["noindex"] } }];
     expect(receivedBodyProblems(dir, ORIGIN, [tagged])).toEqual([
-      `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag "noindex", not the none the built _headers sends, so its SEO score is not this build's`,
+      `lighthouse: a run received ${ORIGIN}${bag} with an X-Robots-Tag header the built _headers does not send, so its SEO score is not this build's`,
     ]);
     writeFileSync(join(dir, "_headers"), `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n`);
     const untagged = bagRun(dir);
     expect(receivedBodyProblems(dir, ORIGIN, [untagged, tagged])).toEqual([
-      `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag none, not the "noarchive" the built _headers sends, so its SEO score is not this build's`,
-      `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag "noindex", not the "noarchive" the built _headers sends, so its SEO score is not this build's`,
+      `lighthouse: a run received ${ORIGIN}${bag} without the X-Robots-Tag header the built _headers sends, so its SEO score is not this build's`,
+      `lighthouse: a run received ${ORIGIN}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`,
     ]);
   });
 
@@ -1272,19 +1275,59 @@ describe("receivedBodyProblems", () => {
     delete stripped["strict-transport-security"];
     run.documents = [{ url: `${live}${bag}`, headers: stripped }];
     expect(receivedBodyProblems(dir, live, [run])).toContain(
-      `lighthouse: a run received ${live}${bag} without the Strict-Transport-Security header the built _headers sends ("max-age=31536000; includeSubDomains"), so the result is not this build's`,
+      `lighthouse: a run received ${live}${bag} without the Strict-Transport-Security header the built _headers sends, so the result is not this build's`,
     );
     const weakened = { ...securityReceived(), "content-security-policy": ["default-src *"] };
     run.documents = [{ url: `${live}${bag}`, headers: weakened }];
     expect(receivedBodyProblems(dir, live, [run])).toContain(
-      `lighthouse: a run received ${live}${bag} with Content-Security-Policy "default-src *", not the "default-src 'none'; img-src 'self'" the built _headers sends, so the result is not this build's`,
+      `lighthouse: a run received ${live}${bag} with a Content-Security-Policy value other than the built _headers sends, so the result is not this build's`,
     );
     // A second value the edge appended changes what the browser enforces as much as a replaced one.
     const doubled = { ...securityReceived(), "referrer-policy": ["strict-origin-when-cross-origin", "unsafe-url"] };
     run.documents = [{ url: `${live}${bag}`, headers: doubled }];
     expect(receivedBodyProblems(dir, live, [run])).toContain(
-      `lighthouse: a run received ${live}${bag} with Referrer-Policy "strict-origin-when-cross-origin, unsafe-url", not the "strict-origin-when-cross-origin" the built _headers sends, so the result is not this build's`,
+      `lighthouse: a run received ${live}${bag} with a Referrer-Policy value other than the built _headers sends, so the result is not this build's`,
     );
+    // Only HTTP's own whitespace (space, tab) around a value is padding: a no-break space makes it another value.
+    const padded = { ...securityReceived(), "cross-origin-opener-policy": [" \tsame-origin\t "] };
+    run.documents = [{ url: `${live}${bag}`, headers: padded }];
+    expect(receivedBodyProblems(dir, live, [run]).filter((line) => /header|value/i.test(line))).toEqual([]);
+    const nbsp = { ...securityReceived(), "cross-origin-opener-policy": ["same-origin\u00a0"] };
+    run.documents = [{ url: `${live}${bag}`, headers: nbsp }];
+    expect(receivedBodyProblems(dir, live, [run])).toContain(
+      `lighthouse: a run received ${live}${bag} with a Cross-Origin-Opener-Policy value other than the built _headers sends, so the result is not this build's`,
+    );
+    const tagged = { ...securityReceived(), "x-robots-tag": ["noindex\u00a0"] };
+    writeFileSync(join(dir, "_headers"), `${SECURITY_HEADERS}/bags/*\n  X-Robots-Tag: noindex\n`);
+    run.documents = [{ url: `${live}${bag}`, headers: tagged }];
+    expect(receivedBodyProblems(dir, live, [run])).toContain(
+      `lighthouse: a run received ${live}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`,
+    );
+  });
+
+  it("never copies a live header's value into a diagnostic: the edge's answer may carry a credential", () => {
+    const dir = built();
+    writeFileSync(join(dir, "_headers"), `${SECURITY_HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n`);
+    const live = "https://example.com";
+    const run = bagRun(dir);
+    run.documents = [
+      {
+        url: `${live}${bag}`,
+        headers: {
+          ...securityReceived(),
+          "content-security-policy": ["default-src 'none'; report-uri https://example.com/r?token=s3cr3t-csp"],
+          "x-robots-tag": ["noindex, token=s3cr3t-tag"],
+        },
+      },
+    ];
+    const problems = receivedBodyProblems(dir, live, [run]);
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        `lighthouse: a run received ${live}${bag} with a Content-Security-Policy value other than the built _headers sends, so the result is not this build's`,
+        `lighthouse: a run received ${live}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`,
+      ]),
+    );
+    for (const leak of ["s3cr3t", "token", "report-uri", "noindex"]) expect(problems.join("\n")).not.toContain(leak);
   });
 
   it("fails a local page served without a header the built _headers sets, the local server sending them all", () => {
@@ -1295,7 +1338,7 @@ describe("receivedBodyProblems", () => {
     delete stripped["cross-origin-opener-policy"];
     run.documents = [{ url: `${ORIGIN}${bag}`, headers: stripped }];
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
-      `lighthouse: a run received ${ORIGIN}${bag} without the Cross-Origin-Opener-Policy header the built _headers sends ("same-origin"), so the result is not this build's`,
+      `lighthouse: a run received ${ORIGIN}${bag} without the Cross-Origin-Opener-Policy header the built _headers sends, so the result is not this build's`,
     ]);
   });
 
@@ -1416,6 +1459,95 @@ describe("the Lighthouse config, as Lighthouse resolves it", () => {
     ).default;
     await new LighthouseSourceMaps().getArtifact(context);
     expect(asked).toEqual(["https://example.com/x.map"]);
+  });
+});
+
+describe("the response bodies gatherer", () => {
+  interface Gatherer {
+    startInstrumentation(context: unknown): void;
+    stopInstrumentation(context: unknown): void;
+    getArtifact(context: unknown): Promise<{ bodies: unknown[]; documents: unknown[] }>;
+  }
+  /** The `CarryResponseBodies` gatherer Lighthouse runs, on a fake CDP session that records each command. */
+  async function gathering(): Promise<{
+    emit: (event: string, params: unknown) => void;
+    sent: string[];
+    artifact: () => Promise<{ bodies: unknown[]; documents: unknown[] }>;
+  }> {
+    const gatherer = (await resolvedConfig()).artifacts.find((a) => a.id === "CarryResponseBodies")?.gatherer
+      .instance as Gatherer;
+    const listeners = new Map<string, (params: unknown) => void>();
+    const sent: string[] = [];
+    const context = {
+      driver: {
+        defaultSession: {
+          on: (event: string, listener: (params: unknown) => void) => listeners.set(event, listener),
+          off: (event: string) => listeners.delete(event),
+          sendCommand: async (method: string) => {
+            sent.push(method);
+            return { body: "", base64Encoded: false };
+          },
+        },
+      },
+    };
+    gatherer.startInstrumentation(context);
+    return {
+      emit: (event, params) => listeners.get(event)?.(params),
+      sent,
+      artifact: async () => {
+        gatherer.stopInstrumentation(context);
+        return gatherer.getArtifact(context);
+      },
+    };
+  }
+  const response = (requestId: string, headers: Record<string, string> = {}) => ({
+    requestId,
+    type: "Document",
+    response: { url: `${ORIGIN}/${requestId}`, headers },
+  });
+
+  it("records a header whose name is also a property every object has, such as Constructor", async () => {
+    const { emit, artifact } = await gathering();
+    emit("Network.responseReceived", response("a", JSON.parse('{"Constructor":"x","__proto__":"y","toString":"z"}')));
+    emit("Network.loadingFinished", { requestId: "a" });
+    const { documents } = await artifact();
+    expect(documents).toEqual([
+      { url: `${ORIGIN}/a`, headers: JSON.parse('{"constructor":["x"],"__proto__":["y"],"tostring":["z"]}') },
+    ]);
+  });
+
+  it("allows each response up to the site's own file cap and the whole load up to its total cap", async () => {
+    expect(RESPONSE_MAX_BYTES).toBe(MAX_FILE_BYTES);
+    const { emit, sent, artifact } = await gathering();
+    for (const id of ["a", "b", "c", "d", "e", "f", "g", "h"]) {
+      emit("Network.responseReceived", response(id));
+      emit("Network.dataReceived", { requestId: id, dataLength: RESPONSE_MAX_BYTES / 2, encodedDataLength: 0 });
+      emit("Network.dataReceived", { requestId: id, dataLength: 0, encodedDataLength: RESPONSE_MAX_BYTES / 2 });
+      emit("Network.loadingFinished", { requestId: id });
+    }
+    expect(8 * RESPONSE_MAX_BYTES).toBe(LOAD_MAX_BYTES);
+    expect(sent).not.toContain("Page.stopLoading");
+    expect((await artifact()).bodies).toHaveLength(8);
+  });
+
+  it("stops the page as soon as one response passes the file cap, and fails the run", async () => {
+    const { emit, sent, artifact } = await gathering();
+    emit("Network.responseReceived", response("big"));
+    emit("Network.dataReceived", { requestId: "big", dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 });
+    expect(sent).toEqual([]);
+    emit("Network.dataReceived", { requestId: "big", dataLength: 1, encodedDataLength: 1 });
+    expect(sent).toEqual(["Page.stopLoading"]);
+    await expect(artifact()).rejects.toThrow(`a response passed ${RESPONSE_MAX_BYTES} bytes`);
+  });
+
+  it("stops the page as soon as the whole load passes its total cap, and fails the run", async () => {
+    const { emit, sent, artifact } = await gathering();
+    for (const id of ["a", "b", "c", "d", "e", "f", "g", "h", "i"]) {
+      emit("Network.responseReceived", response(id));
+      emit("Network.dataReceived", { requestId: id, dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 });
+    }
+    expect(sent).toEqual(["Page.stopLoading"]);
+    await expect(artifact()).rejects.toThrow(`the load passed ${LOAD_MAX_BYTES} bytes`);
   });
 });
 
@@ -1770,7 +1902,7 @@ describe("loadedRequests", () => {
 describe("chromeFlags", () => {
   /** Chromium's egress rules for the local server: only http://127.0.0.1:8828 is reached. */
   const LOCAL_EGRESS =
-    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp';
+    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic';
 
   it("keeps Chromium's sandbox on everywhere but a GitHub-hosted Linux runner", () => {
     const local = [`--settings.chromeFlags=${LOCAL_EGRESS}`];
@@ -1792,7 +1924,7 @@ describe("chromeFlags", () => {
   it("lets Chromium resolve only the measured host and reach only its origin, locally and live", () => {
     expect(chromeFlags("darwin", {}, "http://127.0.0.1:8828")).toEqual([`--settings.chromeFlags=${LOCAL_EGRESS}`]);
     expect(chromeFlags("darwin", {}, "https://carryjournal.com")).toEqual([
-      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic',
     ]);
   });
 
@@ -1816,6 +1948,7 @@ describe("chromeFlags", () => {
       "proxy-server": "http://egress-blocked.invalid",
       "proxy-bypass-list": "<-loopback>;http://127.0.0.1:8828",
       "force-webrtc-ip-handling-policy": "disable_non_proxied_udp",
+      "disable-quic": true,
       headless: "new",
     });
   });

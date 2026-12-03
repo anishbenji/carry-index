@@ -25,7 +25,8 @@ import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
  * - `ResponseBodies` hashes the body Chromium received for every response the measured page load got and records
  *   each document response's headers; the `RESPONSE_BODIES_AUDIT` audit writes those, and the SHA-256 of the
  *   robots.txt Lighthouse scored, into the result, so the gate can compare each with the build
- *   (`receivedBodyProblems` in `lighthouse.ts`).
+ *   (`receivedBodyProblems` in `lighthouse.ts`). It stops the page and fails the run once one response passes
+ *   `RESPONSE_MAX_BYTES` or the load `LOAD_MAX_BYTES`, so the measured site cannot make Chromium download unbounded.
  * - Error reporting is off, so a Sentry opt-in saved on this machine never sends a run's errors anywhere. The CLI
  *   flag (`collectArgs`) is what Lighthouse reads first; this setting keeps the config itself saying so.
  */
@@ -77,15 +78,23 @@ interface ReceivedLoad {
   documents: ReceivedDocument[];
 }
 
-/** CDP's headers, whose names keep their case and whose repeats join on `\n`, by lower-case name with each value. */
+/**
+ * CDP's headers, whose names keep their case and whose repeats join on `\n`, by lower-case name with each value.
+ * Gathered in a `Map`: on a plain object a header named `Constructor` or `__proto__` would read `Object.prototype`'s.
+ */
 function headerLists(headers: Record<string, string>): Record<string, string[]> {
-  const lists: Record<string, string[]> = {};
+  const lists = new Map<string, string[]>();
   for (const [name, value] of Object.entries(headers)) {
     const key = name.toLowerCase();
-    lists[key] = [...(lists[key] ?? []), ...value.split("\n")];
+    lists.set(key, [...(lists.get(key) ?? []), ...value.split("\n")]);
   }
-  return lists;
+  return Object.fromEntries(lists);
 }
+
+/** The most one response may bring in the measured load: the site's own cap on a file (`MAX_FILE_BYTES`). */
+export const RESPONSE_MAX_BYTES = 2 * 1024 * 1024;
+/** The most the whole measured load may bring; the site's pages load well under 1 MiB each. */
+export const LOAD_MAX_BYTES = 16 * 1024 * 1024;
 
 /**
  * Lighthouse's gatherer contract (`core/gather/base-gatherer.js`): listens to the page's Network events from the
@@ -93,11 +102,20 @@ function headerLists(headers: Record<string, string>): Record<string, string[]> 
  * (`Network.getResponseBody`, the decoded bytes it kept) and hashes it. A response whose body Chromium no longer has,
  * or whose load did not finish, is listed with the reason, never left out. Each document response's headers are kept
  * as they arrived: the gate checks the page's own against the built `_headers`.
+ *
+ * It also counts the bytes each response brings (`Network.dataReceived`, the larger of the decoded and the wire
+ * count). Once one response passes `RESPONSE_MAX_BYTES`, or the load passes `LOAD_MAX_BYTES`, it stops the page
+ * (`Page.stopLoading`) so Chromium does not go on downloading what the measured site sends, and the artifact fails,
+ * so the run fails the gate.
  */
 class ResponseBodies {
   meta = { supportedModes: ["navigation"] };
   #responses = new Map<string, Response>();
   #documents: ReceivedDocument[] = [];
+  #received = new Map<string, number>();
+  #total = 0;
+  #oversized: string | undefined;
+  #session: Session | undefined;
   #onResponse = (event: {
     requestId: string;
     type?: string;
@@ -116,12 +134,26 @@ class ResponseBodies {
     const response = this.#responses.get(event.requestId);
     if (response !== undefined) response.finished = false;
   };
+  #onData = (event: { requestId: string; dataLength: number; encodedDataLength: number }): void => {
+    const bytes = Math.max(event.dataLength, event.encodedDataLength);
+    const received = (this.#received.get(event.requestId) ?? 0) + bytes;
+    this.#received.set(event.requestId, received);
+    this.#total += bytes;
+    if (this.#oversized !== undefined) return;
+    if (received > RESPONSE_MAX_BYTES) this.#oversized = `a response passed ${RESPONSE_MAX_BYTES} bytes`;
+    else if (this.#total > LOAD_MAX_BYTES) this.#oversized = `the load passed ${LOAD_MAX_BYTES} bytes`;
+    else return;
+    // The artifact fails whether or not the stop lands, so a refused command changes nothing the gate reads.
+    this.#session?.sendCommand("Page.stopLoading", {}).catch(() => {});
+  };
 
   startInstrumentation(context: GatherContext): void {
     const session = context.driver.defaultSession;
+    this.#session = session;
     session.on("Network.responseReceived", this.#onResponse);
     session.on("Network.loadingFinished", this.#onFinished);
     session.on("Network.loadingFailed", this.#onFailed);
+    session.on("Network.dataReceived", this.#onData);
   }
   startSensitiveInstrumentation(): void {}
   stopSensitiveInstrumentation(): void {}
@@ -130,9 +162,13 @@ class ResponseBodies {
     session.off("Network.responseReceived", this.#onResponse);
     session.off("Network.loadingFinished", this.#onFinished);
     session.off("Network.loadingFailed", this.#onFailed);
+    session.off("Network.dataReceived", this.#onData);
   }
 
   async getArtifact(context: GatherContext): Promise<ReceivedLoad> {
+    if (this.#oversized !== undefined) {
+      throw new Error(`the measured load was stopped: ${this.#oversized}, more than the site serves`);
+    }
     const bodies: ReceivedBody[] = [];
     for (const [requestId, { url, finished }] of this.#responses) {
       if (finished !== true) {

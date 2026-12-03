@@ -763,21 +763,16 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
       const expected = headerValues(headers, document.url, "x-robots-tag");
       if (directives(xRobotsTag) !== directives(expected)) {
         found.add(
-          `lighthouse: a run received ${where} with X-Robots-Tag ${shown(xRobotsTag)}, not the ${shown(expected)} the built _headers sends, so its SEO score is not this build's`,
+          `lighthouse: a run received ${where} ${headerMismatch("X-Robots-Tag", xRobotsTag, expected)}, so its SEO score is not this build's`,
         );
       }
       for (const name of names) {
-        const sent = headerValues(headers, document.url, name).join(", ");
-        if (sent === "") continue;
+        const sent = headerValues(headers, document.url, name);
+        if (sent.join(", ") === "") continue;
         const values = document.headers[name] ?? [];
-        const got = values.map((value) => value.trim()).join(", ");
-        if (values.length === 0) {
+        if (values.map(withoutOws).join(", ") !== sent.join(", ")) {
           found.add(
-            `lighthouse: a run received ${where} without the ${headerName(name)} header the built _headers sends ("${sent}"), so the result is not this build's`,
-          );
-        } else if (got !== sent) {
-          found.add(
-            `lighthouse: a run received ${where} with ${headerName(name)} "${got}", not the "${sent}" the built _headers sends, so the result is not this build's`,
+            `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent)}, so the result is not this build's`,
           );
         }
       }
@@ -821,14 +816,29 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
 function directives(values: readonly string[]): string {
   return values
     .flatMap((value) => value.split(","))
-    .map((directive) => directive.trim())
+    .map(withoutOws)
     .filter((directive) => directive !== "")
     .sort()
     .join(", ");
 }
 
-function shown(values: readonly string[]): string {
-  return values.length === 0 ? "none" : `"${values.join(", ")}"`;
+/**
+ * `value` without HTTP's optional whitespace (space and tab, RFC 9110 §5.6.3) at either end. `trim()` would also drop
+ * a no-break space or a line separator, which a browser keeps as part of the value, so a changed header would pass.
+ */
+function withoutOws(value: string): string {
+  return value.replace(/^[ \t]+|[ \t]+$/g, "");
+}
+
+/**
+ * How a received header differs from the build's, by kind only: the received value is the measured site's to write,
+ * may carry a token (a CSP `report-uri` query, say), and the line lands in public CI logs.
+ */
+function headerMismatch(name: string, received: readonly string[], sent: readonly string[]): string {
+  if (received.length === 0) return `without the ${name} header the built _headers sends`;
+  const article = /^[AEIOUX]/.test(name) ? "an" : "a";
+  if (sent.length === 0) return `with ${article} ${name} header the built _headers does not send`;
+  return `with ${article} ${name} value other than the built _headers sends`;
 }
 
 /** A lower-case header name as it is usually written: `strict-transport-security` as `Strict-Transport-Security`. */
@@ -959,7 +969,9 @@ const PLAIN_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0
  *   the same host. `<-loopback>` drops Chromium's own exception for loopback addresses, so the local server's other
  *   ports are refused too;
  * - `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` keeps WebRTC to the proxy too: without it a page's
- *   peer connection sends UDP (STUN) to any address it names, past both rules above.
+ *   peer connection sends UDP (STUN) to any address it names, past both rules above;
+ * - `--disable-quic` keeps every request on TCP: an `Alt-Svc` header the origin sends would otherwise have Chromium
+ *   open HTTP/3 (QUIC, over UDP) to another port it names, which the proxy rules do not cover.
  * `base` must be an http(s) origin whose host is a plain name or IPv4 address, or this throws: the host is written
  * into the rules, where a comma, a quote or a `*` would change what they allow.
  *
@@ -995,6 +1007,7 @@ export function chromeFlags(
     `--proxy-server=${EGRESS_BLOCKED_PROXY}`,
     `--proxy-bypass-list="<-loopback>;${url.protocol}//${url.hostname}:${port}"`,
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+    "--disable-quic",
   ];
   return [`--settings.chromeFlags=${flags.join(" ")}`];
 }
