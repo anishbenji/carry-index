@@ -15,8 +15,11 @@ import {
   oversizedClaimTag,
   withoutFootnote,
 } from "../../deploy/src/copy-idiom.ts";
+import type { VoiceSteps } from "../../deploy/src/copy-voice.ts";
 import {
   COPY_VOICE_RULES,
+  copyGateSteps,
+  copyProblemSteps,
   findCopyProblems,
   findProcessVoice,
   hasCopyProblem,
@@ -24,8 +27,9 @@ import {
   scanSiteCopy,
   siteCopyFailures,
 } from "../../deploy/src/copy-voice.ts";
+import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { copyCheckReport } from "../src/copy-check-report.ts";
-import { makeTree } from "./helpers.ts";
+import { findRegexes, makeTree, unboundedQuantifiers } from "./helpers.ts";
 
 /** A synthetic built page: the body as given, inside the shell every page has. */
 const page = (body: string): string =>
@@ -774,54 +778,180 @@ describe("the copy-check report keeps CI logs to counts for the new groups", () 
   });
 });
 
-describe("scanning time grows in step with the page for the new groups (linear patterns)", () => {
-  /** This test thread's CPU time, in milliseconds, for one run of `run`. */
-  const cpuMs = (run: () => unknown): number => {
+/**
+ * The only unbounded quantifiers a rule pattern may use, by rule id, as `unboundedQuantifiers` spells them: the two
+ * linear process-voice exceptions (`VOICE_SHAPE_EXCEPTIONS`) and the single `\s+` the AI idiom shape allows.
+ */
+const RULE_QUANTIFIERS: Readonly<Record<string, readonly string[]>> = {
+  ...VOICE_SHAPE_EXCEPTIONS,
+  "idiom-answered-question": [String.raw`\s+`],
+};
+
+/**
+ * Every pattern in the modules that `copy-check` reads a page with, in source order, pinned as reviewed, with the only
+ * unbounded quantifiers each may use. Each rule table comes first in its module and is pinned through the table (its
+ * shape is held by the `IDIOM_RULES` tests above); every other pattern is spelt out here. Each listed quantifier
+ * repeats a set that the pattern's next atom cannot match (a name before `=`, `"` or `'`; white space before `=` or a
+ * non-space; letters before `'` or a word's end; a name before `;`), or ends a pattern, so the engine never backtracks
+ * along the line. `unboundedQuantifiers` reads `\p{L}+` as `}+`. The step counts (`VoiceSteps`) bound the scan only
+ * while every pattern stays linear like this; any change to a pattern here, or a new one, needs a fresh review and an
+ * entry here.
+ */
+const REVIEWED_PATTERNS: ReadonlyArray<[module: string, patterns: ReadonlyArray<[RegExp, readonly string[]]>]> = [
+  [
+    "copy-voice.ts",
+    [
+      ...COPY_VOICE_RULES.map(({ id, pattern }): [RegExp, readonly string[]] => [pattern, RULE_QUANTIFIERS[id] ?? []]),
+      [/<\/script(?=[\s/>])/gi, []],
+      [/<\/style(?=[\s/>])/gi, []],
+      [/<\/template(?=[\s/>])/gi, []],
+      [/[A-Za-z]/, []],
+      [/[A-Za-z0-9-]/, []],
+      [
+        /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g,
+        ["[^\\s\"'>/=]+", String.raw`\s*`, String.raw`\s*`, '[^"]*', "[^']*", "[^\\s\"'=<>`]+"],
+      ],
+      [/^\s*https?:/i, [String.raw`\s*`]],
+      [/\s+/, [String.raw`\s+`]],
+      [/&#(?:[xX]([0-9A-Fa-f]{1,6})|([0-9]{1,7}));/g, []],
+      [/&(?:lsquo|rsquo|ldquo|rdquo);/g, []],
+      [/[‘’ʼ′]/g, []],
+      [/[“”]/g, []],
+      [/\s+/g, [String.raw`\s+`]],
+      [/[.!?](?=\s|$)/g, []],
+    ],
+  ],
+  [
+    "copy-idiom.ts",
+    [
+      ...IDIOM_RULES.map(({ id, pattern }): [RegExp, readonly string[]] => [pattern, RULE_QUANTIFIERS[id] ?? []]),
+      [/\s+/g, [String.raw`\s+`]],
+      [/[\p{L}\p{N}]/u, []],
+      [/\s/u, []],
+      [/\p{L}+(?:'\p{L}+)*/gu, ["}+", "}+", String.raw`(?:'\p{L}+)*`]],
+      [/[\p{N}_-]/u, []],
+      [/\bnot just\b|\bbut\b|[.!?](?=\s|$)/gi, []],
+      [/^\d{1,4}(?:,\s?\d{1,4}){0,9}$/, []],
+      [/\) ?\d{1,4}(?:,\s?\d{1,4}){0,9}$/, []],
+    ],
+  ],
+  ["named-refs.ts", [[/&([A-Za-z][A-Za-z0-9]*);/g, ["[A-Za-z0-9]*"]]]],
+];
+
+/**
+ * The patterns each module compiles at run time: only a global copy of each rule's own pattern, so a rule finds every
+ * match on a line while the shared rule keeps no state. Each is pinned above through its rule table.
+ */
+const REVIEWED_BUILT: Readonly<Record<string, readonly string[]>> = {
+  "copy-voice.ts": ['line.matchAll(new RegExp(pattern.source, "gi"))', 'new RegExp(pattern.source, "gi")'],
+  "copy-idiom.ts": ["masked.matchAll(new RegExp(pattern.source, flags))", "new RegExp(pattern.source, flags)"],
+  "named-refs.ts": [],
+};
+
+describe("copy-check patterns stay linear (no catastrophic backtracking)", () => {
+  it.each(REVIEWED_PATTERNS)(
+    "%s holds only the reviewed patterns, each with only its listed unbounded quantifiers, and builds no other",
+    (module, patterns) => {
+      const { literals, built } = findRegexes(
+        readFileSync(new URL(`../../deploy/src/${module}`, import.meta.url), "utf8"),
+      );
+      expect(literals).toEqual(patterns.map(([pattern]) => String(pattern)));
+      for (const [pattern, allowed] of patterns) {
+        expect(unboundedQuantifiers(pattern.source), String(pattern)).toEqual(allowed);
+      }
+      // A pattern built at run time from anything but a pinned rule, or a string compiled as one, would escape the pin.
+      expect(built).toEqual(REVIEWED_BUILT[module]);
+    },
+  );
+});
+
+describe("scanning work grows in step with the page for the new groups (linear patterns)", () => {
+  /** Each input built from `n`; the ones the new groups once scanned in quadratic time, or could. */
+  const ADVERSARIAL: ReadonlyArray<[string, (n: number) => string]> = [
+    ["sentences that each match", (n) => page(`<p>${"It does the heavy lifting — not not. ".repeat(n)}</p>`)],
+    ["opening quotation marks that never close", (n) => page(`<p>${' "a'.repeat(n * 4)}</p>`)],
+    ["one long word repeated", (n) => page(`<p>${"word ".repeat(n * 4)}</p>`)],
+    ["'not just' with no 'but'", (n) => page(`<p>${"not just a ".repeat(n * 2)}</p>`)],
+    ["'not just' then 'but' in one long sentence", (n) => page(`<p>not just ${"a ".repeat(n * 4)}but</p>`)],
+    ["quotation marks that each close", (n) => page(`<p>${' "a"'.repeat(n * 2)}</p>`)],
+    ["one long quotation", (n) => page(`<p>"${"robust ".repeat(n * 2)}x"</p>`)],
+    // White space collapses before matching, so only the reading grows here; the matching stays the same.
+    ["a question mark before spaces", (n) => page(`<p>?${" ".repeat(n * 8)}x</p>`)],
+    ["italic parentheticals", (n) => page(`<p>${"<em>(forum)</em> ".repeat(n)}</p>`)],
+    ["nested italics that never close", (n) => page(`<p>${"<em>(".repeat(n)}x</p>`)],
+    // Each closes over the cap, so each is read only at its two ends (73 gate r1, P3).
+    ["nested oversized italics that close", (n) => page(`<p>${"<em>(".repeat(n)}x${")</em>".repeat(n)}</p>`)],
+    ["table cells that each hold a lone dash", (n) => page(`<table><tr>${"<td>—</td>".repeat(n)}</tr></table>`)],
+  ];
+
+  // The work is counted, not timed, so a busy machine cannot move it: four times the input takes four times the work
+  // when the scan is linear (a little over, for sorting the hits and the binary search that finds each sentence) and
+  // sixteen times when it is quadratic.
+  const SMALL = 3_000;
+  const LARGE = 12_000;
+  const LINEAR = 4.5;
+
+  /**
+   * Holds each meter apart within `LINEAR` times the smaller page's count, so a blow-up in one cannot hide behind the
+   * other, and requires both to have counted, so a meter that stops counting fails instead of passing on 0 / 0.
+   */
+  const expectLinear = (small: VoiceSteps, large: VoiceSteps): void => {
+    expect(small.reading).toBeGreaterThan(0);
+    expect(small.matching).toBeGreaterThan(0);
+    expect(large.reading / small.reading).toBeLessThan(LINEAR);
+    expect(large.matching / small.matching).toBeLessThan(LINEAR);
+  };
+
+  it.each(ADVERSARIAL)("scans %s with work linear in the page, in both forms", (_, make) => {
+    const small = make(SMALL);
+    const large = make(LARGE);
+    expect(large.length).toBeLessThan(MAX_FILE_BYTES);
+    expectLinear(copyProblemSteps(small), copyProblemSteps(large));
+    expectLinear(copyGateSteps(small), copyGateSteps(large));
+  });
+
+  /** A first paragraph with a process-voice phrase, which the gate's form checks first, then `n` blocks of `block`. */
+  const firstBlock = (block: string) => (n: number) => page(`<p>I found no data.</p>${block.repeat(n)}`);
+
+  it.each([
+    ["clean", firstBlock("<p>Plain data here.</p>"), () => 1],
+    ["failing", firstBlock("<p>It does the heavy lifting — not not.</p>"), (n: number) => 1 + n],
+  ])(
+    "stops at the first failing block in the gate's form: %s blocks after it add no matching work",
+    (_, make, findings) => {
+      const smallPage = make(SMALL);
+      const largePage = make(LARGE);
+      expect(hasCopyProblem(largePage)).toBe(true);
+      const small = copyGateSteps(smallPage);
+      const large = copyGateSteps(largePage);
+      expect(small.reading).toBeGreaterThan(0);
+      expect(small.matching).toBeGreaterThan(0);
+      expect(large.matching).toBe(small.matching);
+      expect(large.reading / small.reading).toBeLessThan(LINEAR);
+      // The listing form, by contrast, reads and matches every block.
+      expect(findCopyProblems(smallPage)).toHaveLength(findings(SMALL));
+      expect(copyProblemSteps(smallPage).matching).toBeGreaterThan(SMALL * small.matching);
+    },
+  );
+
+  /** The CPU time, in milliseconds, this test's own thread spends on `scan`. */
+  const cpuMs = (scan: () => unknown): number => {
     const started = process.threadCpuUsage();
-    run();
+    scan();
     const used = process.threadCpuUsage(started);
     return (used.user + used.system) / 1000;
   };
 
-  /** The fastest of three runs on each input, taken in turn, so a slow spell does not land on one side only. */
-  const ratio = (scan: (html: string) => unknown, small: string, large: string): number => {
-    const best = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
-    for (let round = 0; round < 3; round++) {
-      best.small = Math.min(
-        best.small,
-        cpuMs(() => scan(small)),
-      );
-      best.large = Math.min(
-        best.large,
-        cpuMs(() => scan(large)),
-      );
-    }
-    return best.large / Math.max(best.small, 0.001);
-  };
+  // The counts leave out the regular-expression engine's own backtracking, and any step a meter misses. So each form
+  // also scans each large input under a generous ceiling of thread CPU time (never wall-clock time). A linear scan
+  // takes from under 1 ms to about 85 ms there (an M-series Mac, under Vitest), ten times inside the ceiling with room
+  // for a slower CI runner, while one pattern that backtracks along the line takes seconds.
+  const CPU_CEILING_MS = 1_500;
 
-  // Each input four times the other: about four times the CPU when linear, sixteen when quadratic; 8 sits between.
-  it.each([
-    ["sentences that each match", (n: number) => page(`<p>${"It does the heavy lifting — not not. ".repeat(n)}</p>`)],
-    ["opening quotation marks that never close", (n: number) => page(`<p>${' "a'.repeat(n * 4)}</p>`)],
-    ["one long word repeated", (n: number) => page(`<p>${"word ".repeat(n * 4)}</p>`)],
-    ["'not just' with no 'but'", (n: number) => page(`<p>${"not just a ".repeat(n * 2)}</p>`)],
-    ["'not just' then 'but' in one long sentence", (n: number) => page(`<p>not just ${"a ".repeat(n * 4)}but</p>`)],
-    ["quotation marks that each close", (n: number) => page(`<p>${' "a"'.repeat(n * 2)}</p>`)],
-    ["one long quotation", (n: number) => page(`<p>"${"robust ".repeat(n * 2)}x"</p>`)],
-    ["a question mark before spaces", (n: number) => page(`<p>?${" ".repeat(n * 8)}x</p>`)],
-    ["italic parentheticals", (n: number) => page(`<p>${"<em>(forum)</em> ".repeat(n)}</p>`)],
-    ["nested italics that never close", (n: number) => page(`<p>${"<em>(".repeat(n)}x</p>`)],
-    // Each closes over the cap, so each is read only at its two ends (73 gate r1, P3).
-    ["nested oversized italics that close", (n: number) => page(`<p>${"<em>(".repeat(n)}x${")</em>".repeat(n)}</p>`)],
-    [
-      "table cells that each hold a lone dash",
-      (n: number) => page(`<table><tr>${"<td>—</td>".repeat(n)}</tr></table>`),
-    ],
-  ])("on %s", (_, make) => {
-    const small = make(3_000);
-    const large = make(12_000);
-    expect(ratio(findCopyProblems, small, large)).toBeLessThan(8);
-    expect(ratio(hasCopyProblem, small, large)).toBeLessThan(8);
+  it.each(ADVERSARIAL)("scans %s in both forms well inside a generous CPU-time ceiling", (_, make) => {
+    const html = make(LARGE);
+    expect(cpuMs(() => findCopyProblems(html))).toBeLessThan(CPU_CEILING_MS);
+    expect(cpuMs(() => hasCopyProblem(html))).toBeLessThan(CPU_CEILING_MS);
   });
 });
 

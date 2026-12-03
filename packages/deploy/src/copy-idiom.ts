@@ -110,6 +110,22 @@ export interface IdiomHit {
   phrase: string;
 }
 
+/**
+ * The work a scan has done so far, as a count rather than a time, so a test can bound it on a busy machine: each
+ * character a search or a pass over a line examined (`VoiceSteps` in `copy-voice.ts`). A scan given none counts into a
+ * meter nobody reads.
+ */
+export interface Meter {
+  steps: number;
+}
+
+/** The index of `needle` at or after `at` in `text`, or -1; the characters searched are added to `meter`. */
+export function find(text: string, needle: string, at: number, meter: Meter): number {
+  const found = text.indexOf(needle, at);
+  meter.steps += (found === -1 ? text.length : found) - at + 1;
+  return found;
+}
+
 /** Stands in for each character of quoted text, so a masked line keeps its length and its indexes. */
 const MASK = "\u0001";
 
@@ -138,11 +154,11 @@ const SPACE = /\s/u;
  * opens nothing, and a double prime (`16″`) is not folded, so it never closes a quotation (73 gate r1, P2). A mark
  * that never closes masks nothing. Each mark is looked at once, so the scan is linear in the line.
  */
-export function maskQuoted(line: string): string {
+export function maskQuoted(line: string, meter: Meter = { steps: 0 }): string {
   const parts: string[] = [];
   let copied = 0;
   let open = -1;
-  for (let at = line.indexOf('"'); at !== -1; at = line.indexOf('"', at + 1)) {
+  for (let at = find(line, '"', 0, meter); at !== -1; at = find(line, '"', at + 1, meter)) {
     const before = line.charAt(at - 1);
     const after = line.charAt(at + 1);
     if (open !== -1 && !SPACE.test(before)) {
@@ -169,7 +185,8 @@ const JOINER = /[\p{N}_-]/u;
  * "co-op op") is part of a figure, unit or compound and is skipped, and punctuation between two words breaks the pair
  * ("table, table"), as does a `GAP` ("in <cite> in").
  */
-export function doubledWords(line: string): IdiomHit[] {
+export function doubledWords(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
+  meter.steps += line.length + 1;
   const hits: IdiomHit[] = [];
   let previous: { word: string; at: number; whole: boolean } | null = null;
   for (const match of line.matchAll(WORD)) {
@@ -196,9 +213,9 @@ export function doubledWords(line: string): IdiomHit[] {
  * A table cell's lone placeholder dash never reaches here (`copy-voice.ts` leaves it out of the idiom text, by element),
  * nor do dashes in reference lists (their element is left out).
  */
-export function emDash(line: string): IdiomHit[] {
+export function emDash(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
   const hits: IdiomHit[] = [];
-  for (let at = line.indexOf("—"); at !== -1; at = line.indexOf("—", at + 1))
+  for (let at = find(line, "—", 0, meter); at !== -1; at = find(line, "—", at + 1, meter))
     hits.push({ at, rule: EM_DASH_RULE, phrase: "—" });
   return hits;
 }
@@ -211,7 +228,8 @@ const NOT_JUST_PARTS = /\bnot just\b|\bbut\b|[.!?](?=\s|$)/gi;
  * with no limit; 73 gate r2, P3): one forward scan, so linear in the line. A sentence's end (`.`, `!` or `?` before
  * white space or the line's end) forgets an open "not just"; a decimal point does not end one.
  */
-export function notJustBut(line: string): IdiomHit[] {
+export function notJustBut(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
+  meter.steps += line.length + 1;
   const hits: IdiomHit[] = [];
   let open = -1;
   for (const match of line.matchAll(NOT_JUST_PARTS)) {
@@ -228,30 +246,37 @@ export function notJustBut(line: string): IdiomHit[] {
   return hits;
 }
 
-/** Every AI idiom in one line of a page's site-written text, in no particular order. */
-export function idiomHits(line: string): IdiomHit[] {
-  const masked = maskQuoted(line);
+/**
+ * Every AI idiom in one line of a page's site-written text, in no particular order. The characters each pass examined
+ * (each pattern counts as a pass over the whole line) go to `meter`.
+ */
+export function idiomHits(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
+  const masked = maskQuoted(line, meter);
   const hits: IdiomHit[] = [];
   for (const { id, pattern } of IDIOM_RULES) {
+    meter.steps += masked.length + 1;
     const flags = pattern.flags.includes("i") ? "gi" : "g";
     for (const match of masked.matchAll(new RegExp(pattern.source, flags)))
       hits.push({ at: match.index, rule: id, phrase: line.slice(match.index, match.index + match[0].length) });
   }
   // One push per hit: a long paragraph can hold more hits than a call may take arguments (73 gate r1, P2).
-  for (const hit of doubledWords(masked)) hits.push(hit);
-  for (const hit of emDash(masked)) hits.push(hit);
-  for (const hit of notJustBut(masked)) hits.push(hit);
+  for (const hit of doubledWords(masked, meter)) hits.push(hit);
+  for (const hit of emDash(masked, meter)) hits.push(hit);
+  for (const hit of notJustBut(masked, meter)) hits.push(hit);
   return hits;
 }
 
-/** Whether a line has any AI idiom: the gate's form. */
-export function hasIdiom(line: string): boolean {
-  const masked = maskQuoted(line);
+/** Whether a line has any AI idiom: the gate's form, which stops at the first pass that finds one (`meter` as above). */
+export function hasIdiom(line: string, meter: Meter = { steps: 0 }): boolean {
+  const masked = maskQuoted(line, meter);
   return (
-    IDIOM_RULES.some(({ pattern }) => pattern.test(masked)) ||
-    doubledWords(masked).length > 0 ||
-    emDash(masked).length > 0 ||
-    notJustBut(masked).length > 0
+    IDIOM_RULES.some(({ pattern }) => {
+      meter.steps += masked.length + 1;
+      return pattern.test(masked);
+    }) ||
+    doubledWords(masked, meter).length > 0 ||
+    emDash(masked, meter).length > 0 ||
+    notJustBut(masked, meter).length > 0
   );
 }
 
