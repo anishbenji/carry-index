@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
-import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
@@ -145,14 +145,63 @@ describe("staticSite", () => {
     }
     // The real pages, not a stand-in: the listing's subtitle and a fabric note's body are there to be read. Each check
     // is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built page is read
-    // here before the privacy-wall checks have seen it. `bun run copy-voice` prints the detail locally.
+    // here before the privacy-wall checks have seen it. `bun run copy-check` prints the detail locally.
     const has = (page: string, words: string) => (sources.get(page) ?? "").includes(words);
     expect(has("uhmwpe-backpacks.html", "My running list of EDC and travel packs"), "the listing's subtitle").toBe(
       true,
     );
     expect(has("fabrics/x-pac.html", "sold out on 23 Oct 2026"), "the X-Pac note's body").toBe(true);
     const failing = pages.filter((page) => hasProcessVoice(sources.get(page) ?? "")).length;
-    expect(failing, "pages that narrate the research or the selection; run bun run copy-voice locally").toBe(0);
+    expect(failing, "pages that narrate the research or the selection; run bun run copy-check locally").toBe(0);
+    // All three copy-check groups (process voice, AI idiom, claim tags) on the same real pages.
+    const breaking = pages.filter((page) => hasCopyProblem(sources.get(page) ?? "")).length;
+    expect(breaking, "pages that break a copy-check rule; run bun run copy-check locally").toBe(0);
+    // `hasCopyProblem` passes a page it could not read whole (the gate lists those as unread, apart from failing), so
+    // the same pages are also held to being read: none may come back with no reader text.
+    const unread = pages.filter((page) => readerText(sources.get(page) ?? "") === "").length;
+    expect(unread, "pages copy-check could not read whole; run bun run copy-check locally").toBe(0);
+  }, 30_000);
+
+  it("puts data-quoted only on table cells, the one place the renderer marks a maker's own words (F11)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
+    // Counts only, with fixed messages: a failure prints no page name or text.
+    const marks = html.reduce((n, page) => n + (page.match(/\sdata-quoted\b/g) ?? []).length, 0);
+    // A body cell is a `td`, or a `th` when it is the row header in the first column.
+    const onCells = html.reduce((n, page) => n + (page.match(/<t[dh]\s[^>]*\bdata-quoted\b[^>]*>/g) ?? []).length, 0);
+    expect(marks > 0, "the ULTRA note's spec table marks its quoted column").toBe(true);
+    expect(onCells === marks, "data-quoted on an element other than a table cell").toBe(true);
+  }, 30_000);
+
+  it("keeps the other sourced classes on the one element each is made for, and renders no quotation element (G8)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
+    // Counts and booleans only, with fixed messages: a failure prints no page name or text.
+    const tagsWithClass = (token: string): string[] =>
+      html.flatMap((page) =>
+        [...page.matchAll(/\sclass="([^"]*)"/g)]
+          .filter((m) => (m[1] ?? "").split(/\s+/).includes(token))
+          // Built pages escape `<` in attribute values, so the last `<` before the attribute opens its tag.
+          .map(
+            (m) => /^<([a-z][a-z0-9-]*)/i.exec(page.slice(page.lastIndexOf("<", m.index)))?.[1]?.toLowerCase() ?? "",
+          ),
+      );
+    for (const [token, tag] of [
+      ["refs", "ul"],
+      ["srclist", "ol"],
+      ["maker-says", "div"],
+    ] as const) {
+      const tags = tagsWithClass(token);
+      expect(tags.length > 0, `the built pages use the ${token} class`).toBe(true);
+      expect(
+        tags.every((t) => t === tag),
+        `the ${token} class on an element other than ${tag}`,
+      ).toBe(true);
+    }
+    const quotations = html.reduce((n, page) => n + (page.match(/<(?:blockquote|q)[\s>/]/gi) ?? []).length, 0);
+    expect(quotations === 0, "a built page renders a blockquote or q element").toBe(true);
   }, 30_000);
 
   it("reads only the linked grades in a card's Fabric row, not plain-text grades (gate r2 P3)", () => {

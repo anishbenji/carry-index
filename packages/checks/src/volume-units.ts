@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { builtPages } from "../../deploy/src/copy-voice.ts";
 import { findCubicInches, hasCubicInches } from "../../deploy/src/volume-units.ts";
 import { escapeControls } from "./ci-log.ts";
-import type { PrivateDiagnosticsOptions } from "./copy-voice-report.ts";
-import { opaqueReferences, quote, writePrivateDiagnostics } from "./copy-voice-report.ts";
+import type { PrivateDiagnosticsOptions } from "./copy-check-report.ts";
+import { opaqueReferences, quote, writePrivateDiagnostics } from "./copy-check-report.ts";
 import { WEB_DIST } from "./gates.ts";
 
 export type { VolumeUnitFinding } from "../../deploy/src/volume-units.ts";

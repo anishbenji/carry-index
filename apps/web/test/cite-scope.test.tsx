@@ -1,9 +1,9 @@
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { findProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { findCopyProblems, findProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { articleFromMarkdown, noteFromMarkdown } from "../build/notes.ts";
-import { InlineContent } from "../src/MarkdownView.tsx";
-import { parseInline } from "../src/markdown.ts";
+import { InlineContent, Markdown } from "../src/MarkdownView.tsx";
+import { parseInline, parseMarkdown } from "../src/markdown.ts";
 import { ContentPageView } from "../src/notes.tsx";
 
 function renderHtml(view: () => unknown): string {
@@ -14,6 +14,20 @@ function renderHtml(view: () => unknown): string {
   } finally {
     dispose();
   }
+}
+
+/**
+ * Expected-clean checks that cannot pass by accident: the page must read whole first (an unread page has no reader text
+ * and no findings, so it would pass any exemption test).
+ */
+function expectVoiceClean(html: string): void {
+  expect(readerText(html), "the page read whole").not.toBe("");
+  expect(findProcessVoice(html)).toEqual([]);
+}
+
+function expectClean(html: string): void {
+  expect(readerText(html), "the page read whole").not.toBe("");
+  expect(findCopyProblems(html)).toEqual([]);
 }
 
 const SHEET = { id: "ultra", path: "/fabrics/ultra", label: "ULTRA" };
@@ -61,7 +75,7 @@ describe("data-cite scope and emphasis (security-sol P2 + gate P2)", () => {
     expect(html).toContain(
       '<strong><a href="https://reviews.example.com/b" data-cite="">When I checked the zip</a></strong>',
     );
-    expect(findProcessVoice(html)).toEqual([]);
+    expectVoiceClean(html);
   });
 
   it("exempts an italicized or bolded quoted title in a numbered Sources list from copy-voice", () => {
@@ -76,7 +90,7 @@ describe("data-cite scope and emphasis (security-sol P2 + gate P2)", () => {
     const article = articleFromMarkdown(SHEET, ARTICLE, note);
     const html = renderHtml(() => <ContentPageView page={{ kind: "article", article, sheets: [SHEET] }} />);
     expect(html).toContain('data-cite=""');
-    expect(findProcessVoice(html)).toEqual([]);
+    expectVoiceClean(html);
   });
 
   it("scans an ordinary unquoted commentary link in a numbered Sources list with copy-voice", () => {
@@ -116,13 +130,39 @@ describe("the sources page", () => {
       const heading = [...root.querySelectorAll("h2")].find((h) => h.textContent === "Sources for Example hub");
       expect(heading?.nextElementSibling?.tagName).toBe("OL");
       expect(root.textContent).not.toMatch(/Numbered as that page cites them/);
-      // The one line about where sources sit is the one over the notes' list.
-      expect(root.textContent).toContain(
-        "The main fabric notes page's sources are below. The other notes list their sources at the end.",
-      );
+      // The notes' links say where each note's sources sit, so no line repeats it above them (73 voice-sol r7).
+      expect(root.textContent).not.toMatch(/sources are below|list their sources at the end/);
       expect(root.textContent).not.toMatch(/\bthe hub's\b/);
     } finally {
       dispose();
     }
+  });
+});
+
+describe("a table column marked {quoted}", () => {
+  const TABLE = [
+    "## Styles",
+    "",
+    "| Style (as Challenge writes it) {quoted} | g/m² |",
+    "| --- | ---: |",
+    "| Ultra200X | 155 |",
+    "",
+  ].join("\n");
+
+  it("marks only that column's body cells data-quoted, so copy-check skips the maker's own spelling there", () => {
+    const html = renderHtml(() => <Markdown blocks={parseMarkdown(TABLE)} />);
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    const body = [...root.querySelectorAll("tbody th, tbody td")];
+    expect(body.map((cell) => cell.hasAttribute("data-quoted"))).toEqual([true, false]);
+    const head = root.querySelector("thead th");
+    expect(head?.textContent).toBe("Style (as Challenge writes it)");
+    expect(head?.hasAttribute("data-quoted")).toBe(false);
+    expectClean(html);
+  });
+
+  it("leaves the same spelling in an unmarked table to the check (refusal path)", () => {
+    const html = renderHtml(() => <Markdown blocks={parseMarkdown(TABLE.replace(" {quoted}", ""))} />);
+    expect(findCopyProblems(html).map((f) => f.rule)).toEqual(["idiom-ultra-run-together"]);
   });
 });

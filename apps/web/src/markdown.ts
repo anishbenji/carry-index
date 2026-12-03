@@ -5,9 +5,11 @@
  * Blocks: ATX headings (`#` to `######`, with an optional `{#id}` anchor), paragraphs (lines joined with a space),
  * `-` lists and `1.` lists (one line per item, lazy continuation lines joined), pipe tables (a header row, an
  * alignment row, then rows with as many cells; a row whose first cell is all bold and whose other cells are empty, such
- * as `| **X-Pac** | | |`, heads the rows under it, up to the next such row) and block quotes (`> ` lines, one
- * paragraph). Inline: links, code spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]`, adjacent ones
- * grouped) and backslash escapes of ASCII punctuation. Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
+ * as `| **X-Pac** | | |`, heads the rows under it, up to the next such row; a header cell ending ` {quoted}` marks its
+ * column as another publisher's words, such as a maker's own spelling of its style names) and block quotes (`> `
+ * lines, one paragraph). Inline: links, code spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]`, adjacent
+ * ones grouped) and backslash escapes of ASCII punctuation. Straight quotes and apostrophes in text become curly
+ * (`curlyQuote`). Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
  * HTML, images, thematic breaks, nested quotes, `*` and `+` lists) throws, so the build stops instead of shipping a
  * construct shown wrongly. A message names the line and the kind of problem, and a rejected token only by its length,
  * never the text itself (35 r12, P1): the build log is public. Parsing a line is linear in its length (35 r12, P2).
@@ -39,6 +41,12 @@ export type Block =
       rows: Inline[][][];
       /** The group rows, if any: each heads the rows from `rows[before]` up to the next group's. */
       groups?: TableGroup[];
+      /**
+       * Present only when a header cell ends ` {quoted}`: marks each column whose body cells hold another publisher's
+       * words as written (the renderer marks them `data-quoted`, so `copy-check`'s AI idiom and claim-tag
+       * groups skip them; process voice still reads them).
+       */
+      quoted?: boolean[];
     }
   | { kind: "quote"; content: Inline[] }
   | { kind: "figures"; items: Figure[] };
@@ -76,6 +84,15 @@ const NUMBERED = /^(\d{1,9})\. +(.*)$/;
 /** Line starts of block constructs this parser does not render. */
 const UNSUPPORTED = /^(?:#|\||>>|```|~~~|\s{4}|\t|<|\*\s|\+\s|\*\*\*|---|___|!\[)/;
 const HEADING_ID = /^(.*?)\s+\{#([^}]*)\}$/;
+/** A table header cell's closing mark, after white space, that its column quotes another publisher's words. */
+const QUOTED_MARK = "{quoted}";
+
+/** A header cell without its `{quoted}` mark, or `null` when it has none. A suffix test, linear in the cell. */
+function quotedColumn(cell: string): string | null {
+  if (!cell.endsWith(QUOTED_MARK)) return null;
+  const rest = cell.slice(0, -QUOTED_MARK.length);
+  return /\s$/.test(rest) ? rest.trimEnd() : null;
+}
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const QUOTE = /^> ?(.*)$/;
 const ALIGN_CELL = /^:?-{3,}(:?)$/;
@@ -148,7 +165,14 @@ export function parseMarkdown(source: string): Block[] {
   let paragraph: Text[] = [];
   let list: { ordered: boolean; start: number; items: Text[] } | undefined;
   let table:
-    | { align: ("left" | "right")[]; head: string[]; headLine: number; rows: Text[][]; groups: Group[] }
+    | {
+        align: ("left" | "right")[];
+        head: string[];
+        quoted: boolean[];
+        headLine: number;
+        rows: Text[][];
+        groups: Group[];
+      }
     | undefined;
   let quote: Text[] = [];
   let figures: Figure[] = [];
@@ -161,7 +185,7 @@ export function parseMarkdown(source: string): Block[] {
       blocks.push({ kind: "list", ordered, start, items: items.map((item) => inlineAt(item.text, item.line)) });
     }
     if (table) {
-      const { align, head, headLine, rows, groups } = table;
+      const { align, head, quoted, headLine, rows, groups } = table;
       const last = groups[groups.length - 1];
       if (last && last.before === rows.length) throw noRowsUnder(last);
       blocks.push({
@@ -170,6 +194,7 @@ export function parseMarkdown(source: string): Block[] {
         head: head.map((cell) => inlineAt(cell, headLine)),
         rows: rows.map((row) => row.map((cell) => inlineAt(cell.text, cell.line))),
         ...(groups.length > 0 ? { groups: groups.map(({ before, content }) => ({ before, content })) } : {}),
+        ...(quoted.includes(true) ? { quoted } : {}),
       });
     }
     if (quote.length > 0) blocks.push({ kind: "quote", content: joined(quote) });
@@ -231,7 +256,9 @@ export function parseMarkdown(source: string): Block[] {
     // Any other line ends a row of figures.
     if (figures.length > 0) flush();
     if (line.startsWith("|") && paragraph.length === 0 && !list && quote.length === 0) {
-      const head = cells(line, where);
+      const written = cells(line, where);
+      const marked = written.map(quotedColumn);
+      const head = written.map((cell, i) => marked[i] ?? cell);
       const next = (lines[index + 1] ?? "").trim();
       if (!next.startsWith("|"))
         throw new Error(`markdown ${where}: unsupported construct: a table needs an alignment row`);
@@ -243,6 +270,7 @@ export function parseMarkdown(source: string): Block[] {
       table = {
         align: align.map((a) => (a?.[1] === ":" ? "right" : "left")),
         head,
+        quoted: marked.map((m) => m !== null),
         headLine: at,
         rows: [],
         groups: [],
@@ -396,6 +424,31 @@ function closingParen(text: string, open: number): number {
 
 const isWordChar = (c: string | undefined): boolean => c !== undefined && /[\p{L}\p{N}]/u.test(c);
 
+/**
+ * The curly form of a straight quote or apostrophe (S-5 in `docs/writing.md`: the build sets them, not the author).
+ * A mark opens only after the start, a space, an opening bracket, a dash or an opening quote, with text straight
+ * after it; anything else closes, so an apostrophe (`it's`, `EVERGOODS'`, `*X-Pac*'s`) always comes out as `’`.
+ * A backslash-escaped mark (`\"`) and code spans stay straight.
+ */
+function curlyQuote(mark: "'" | '"', prev: string | undefined, next: string | undefined): string {
+  const opens = (prev === undefined || /[\s([{\u2013\u2014/“‘-]/u.test(prev)) && next !== undefined && !/\s/.test(next);
+  if (mark === "'") return opens ? "‘" : "’";
+  return opens ? "“" : "”";
+}
+
+/**
+ * `text` with every straight quote and apostrophe set curly by `curlyQuote`, for plain text that is not Markdown, such
+ * as a bag card's claims (S-5): it has no escapes or code spans to keep straight.
+ */
+export function curlyQuotes(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charAt(i);
+    out += c === "'" || c === '"' ? curlyQuote(c, text[i - 1], text[i + 1]) : c;
+  }
+  return out;
+}
+
 /** The next `token` at or after `from` that no backslash escapes, or -1. */
 function unescaped(text: string, token: string, from: number): number {
   for (let at = text.indexOf(token, from); at !== -1; at = text.indexOf(token, at + 1)) {
@@ -519,7 +572,7 @@ export function parseInline(text: string): Inline[] {
         continue;
       }
     }
-    plain += c;
+    plain += c === "'" || c === '"' ? curlyQuote(c, text[i - 1], text[i + 1]) : c;
     i++;
   }
   pushText();

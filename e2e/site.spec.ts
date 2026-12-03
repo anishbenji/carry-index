@@ -207,8 +207,13 @@ test("a bag page with several builds tables them, each by its fabric style, and 
   await expect(page.locator(".hero .lede")).toContainText("3 builds");
   await expect(page.locator("tbody tr")).toHaveCount(3);
   await expect(page.locator("thead th")).toHaveText(["Build", "Weight", "Volume", "Fabric"]);
-  // Each row names the build's own style, as the listing does, never only "UHMWPE".
-  for (const cell of await page.locator("tbody td:last-child").allTextContents()) expect(cell).toMatch(/^ULTRA /);
+  // Each row names the build's own style, as the listing does, never only "UHMWPE". The check runs here and
+  // asserts a boolean, so a failure in public CI logs never prints the rendered catalogue text.
+  const fabrics = await page.locator("tbody td:last-child").allTextContents();
+  expect(
+    fabrics.length > 0 && fabrics.every((cell) => cell.startsWith("ULTRA ")),
+    "every Builds row names its ULTRA style",
+  ).toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });
@@ -220,9 +225,11 @@ test("a one-build bag page has no Builds table: the summary line and spec sheet 
   await expect(page.locator(".hero .lede")).toContainText("1 build");
   await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
   await expect(page.locator("table")).toHaveCount(0);
-  await expect(page.locator(".specs dt:text-is('Fabric') + dd")).toHaveText("ULTRA 200TX");
+  const fabric = await page.locator(".specs dt:text-is('Fabric') + dd").textContent();
+  expect(fabric?.trim() === "ULTRA 200TX", "the spec sheet's Fabric row names ULTRA 200TX").toBe(true);
   // The build's exact name, with its Carryology collaboration, stays on the page without the table.
-  await expect(page.locator(".specs dt:text-is('Full name') + dd")).toContainText("Carryology");
+  const fullName = await page.locator(".specs dt:text-is('Full name') + dd").textContent();
+  expect(fullName?.includes("Carryology") === true, "the spec sheet's Full name row names Carryology").toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });

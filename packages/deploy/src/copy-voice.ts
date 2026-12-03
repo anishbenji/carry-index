@@ -1,3 +1,17 @@
+import type { IdiomHit, Meter } from "./copy-idiom.ts";
+import {
+  CLAIM_TAG_RULE,
+  find,
+  GAP,
+  hasIdiom,
+  idiomHits,
+  isAllowedClaimTag,
+  isClaimTag,
+  isOversizedClaimTag,
+  oversizedClaimTag,
+  readable,
+  withoutFootnote,
+} from "./copy-idiom.ts";
 import { decodeNamedReferences } from "./named-refs.ts";
 import type { Problem } from "./problems.ts";
 import { MAX_FILE_BYTES, MAX_SITE_BYTES, MAX_SITE_FILES } from "./seal.ts";
@@ -5,12 +19,18 @@ import type { WalkEntry } from "./walk.ts";
 import { byCodeUnit, readWalkedEntry, WalkLimitExceeded, walkTree } from "./walk.ts";
 
 /**
- * `copy-voice`: reader copy states what is, never how it was found, chosen or checked (site audit 0.16, AGENTS.md
+ * `copy-check` reads every built page as a reader gets it and runs three rule groups on its text (site audit F-6,
+ * `docs/writing.md`): process voice (`COPY_VOICE_RULES`, below), AI idiom (`IDIOM_RULES` in `copy-idiom.ts`) and the
+ * claim-tag allow-list (`CLAIM_TAGS`). Process voice reads all reader text except quoted citation titles (`data-cite`);
+ * the AI idiom group and the allow-list also leave out other sourced text by element (`isSourced`).
+ *
+ * Process voice (`copy-voice`): reader copy states what is, never how it was found, chosen or checked (site audit 0.16, AGENTS.md
  * "Reader copy states what is"). Reads the built pages as a reader gets them, so page code, data and fabric notes
  * are all covered. Each pattern is matched case-insensitively after typographic apostrophes and quotes are folded.
  * When a review finds a new phrasing, add it here with a new id. An id is fixed once given: a report names the rule by
- * it, never by the page's words (security review r5). Keep each pattern linear: no unbounded quantifier (`*`, `+`,
- * `{n,}`) beyond the two the rules use now, as the scan's step counts assume (`VoiceSteps`); a test enforces it.
+ * it, never by the page's words (security review r5). A test holds every pattern to the AI idiom group's linear shape
+ * (`copy-idiom.ts`), apart from two older, still linear exceptions: the trailing `\w*` of `could-not-find` and the
+ * `\d+` of `sources-agree`. The scan's step counts assume that linearity (`VoiceSteps`).
  */
 export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   { id: "left-out", pattern: /\bleft out\b/i },
@@ -45,7 +65,11 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   // Voice review r4: a table's selection rationale, agreement claimed for the cited sources, the page's own sourcing.
   { id: "only-shown", pattern: /\bso only\b[^.!?\n]{1,60}\bis shown\b/i },
   { id: "cited-consistent", pattern: /\b(?:maker opinion|sources?|evidence) cited here (?:is|are) consistent\b/i },
-  { id: "page-sources", pattern: /\b(?:the )?(?:numbers|figures|specs) on this page come from\b/i },
+  {
+    id: "page-sources",
+    pattern:
+      /\b(?:the )?(?:numbers|figures|specs) on this page come from\b|\bthe figures are DP's own, from\b|\bthat's covered once, for all\b/i,
+  },
   // Gate r4: how the sources were checked ("I opened each one on 23 Oct 2026").
   { id: "opened-each", pattern: /\bI (?:opened|read|visited|checked) (?:each|every|all)\b/i },
   // The house date form is "23 Oct 2026": a full month name marks copy written outside it (May is the same in both).
@@ -53,13 +77,42 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
     id: "full-month-date",
     pattern: /\b\d{1,2} (?:January|February|March|April|June|July|August|September|October|November|December) \d{4}\b/i,
   },
+  // Settle-r1 (71@voice-sol): how the figures were checked, and why a table lists what it lists.
+  { id: "every-number-checked", pattern: /\bevery (?:number|figure|claim) was checked against\b/i },
+  { id: "so-tables-list", pattern: /\bso (?:the comparison tables? (?:lists?|shows?)|its other cells read)\b/i },
+  // 73@voice-sol r1: which fabrics share a table, where the known facts came from, what gave the notes their topics.
+  {
+    id: "table-selection",
+    pattern: /\bfabrics share a table only where\b|\bwhere two sources disagree, both are shown\b/i,
+  },
+  { id: "everything-known-from", pattern: /\bso almost everything known comes from\b/i },
+  { id: "topic-outline", pattern: /\bgave (?:these|the) notes their topic outline\b/i },
+  // 73@voice-sol r2: why the hub groups fabrics as it does, where a table's figures can sit, whose spelling is used.
+  { id: "fabric-grouping", pattern: /\b(?:these pages sort bag fabrics|the grouping is mine)\b/i },
+  { id: "same-column", pattern: /\bnone of these (?:numbers|figures|results) can sit in the same column\b/i },
+  { id: "above-come-from", pattern: /\bthe (?:weights|figures|numbers) above (?:come from|were taken from)\b/i },
+  { id: "and-so-do-i", pattern: /\b(?:write|spell) [^.!?\n]{1,45}, and so do I\b/i },
+  // 73@voice-sol r3: a page's own conventions, how the comparison page and a worked table were put together.
+  { id: "editorial-frame", pattern: /\bthese pages call it\b|\bwhere a fabric note covers a term in full\b/i },
+  { id: "comparison-page-assembly", pattern: /\bthe comparison page (?:groups every fabric|sets all the)\b/i },
+  { id: "my-arithmetic-rows", pattern: /\bthe first (?:three|3) rows are my arithmetic\b/i },
+  // 73@voice-sol r11: where the page files each fabric, said instead of linking the fabric's name.
+  { id: "own-pages-covered-below", pattern: /\bhave their own pages?[;,.] [^.!?\n]{1,60}\bis covered below\b/i },
+  // 73@voice-sol r12: a ranking within the page's own list, and a check narrated as having nothing to check.
+  { id: "listed-ranking", pattern: /\bthe lightest fabric listed\b|\bamong the pack-weight fabrics listed\b/i },
+  { id: "nothing-to-check-against", pattern: /\bso there(?:'s| is) nothing to check(?: [^.!?\n]{1,40})? against\b/i },
+  // 73@voice-sol r13: how a table's units were assembled from what each source printed.
+  { id: "where-source-printed", pattern: /\bwhere that(?:'s| is) what the (?:shop|source|maker) printed\b/i },
+  // 73@voice-sol r14: a search across a site's pages, and a detour into how a source was reached.
+  { id: "no-page-listed", pattern: /\bno [^.!?\n]{0,40}\bpages? (?:lists?|listed|mentions?|mentioned)\b/i },
+  { id: "watch-for-the-hyphen", pattern: /\bwatch for the hyphen\b/i },
 ];
 
 /** The rules' patterns, in rule order. */
 export const COPY_VOICE_PATTERNS: readonly RegExp[] = COPY_VOICE_RULES.map((rule) => rule.pattern);
 
 export interface VoiceFinding {
-  /** The id of the rule that matched (`COPY_VOICE_RULES`). */
+  /** The id of the rule that matched (`COPY_VOICE_RULES`, `IDIOM_RULES` and the scans in `copy-idiom.ts`, or `claim-tag`). */
   rule: string;
   /** The matched words, as the page shows them (apostrophes and quotes folded). */
   phrase: string;
@@ -134,10 +187,15 @@ const READ_META = new Set(["description", "og:description"]);
 /** Marks a block boundary while the text is collected; a newline in the markup is only white space. */
 const BREAK = "\u0000";
 
-/** The end tag of each skipped element: its name in any case, then white space, `/` or `>`. */
-const SKIPPED_END: Readonly<Record<string, RegExp>> = Object.fromEntries(
-  [...SKIPPED].map((name) => [name, new RegExp(`</${name}(?=[\\s/>])`, "gi")]),
-);
+/**
+ * The end tag of each skipped element: its name in any case, then white space, `/` or `>`. Spelt out, not built from
+ * `SKIPPED`, so the test that pins every pattern in this module sees each one.
+ */
+const SKIPPED_END: Readonly<Record<string, RegExp>> = {
+  script: /<\/script(?=[\s/>])/gi,
+  style: /<\/style(?=[\s/>])/gi,
+  template: /<\/template(?=[\s/>])/gi,
+};
 
 /** One token of markup found at a `<`, or why the `<` opens none. */
 type Token =
@@ -149,18 +207,6 @@ type Token =
   | { kind: "other"; end: number }
   /** A start or end tag; `end` is the index just past its `>`. */
   | { kind: "tag"; end: number; closing: boolean; name: string; rawAttrs: string; selfClosing: boolean };
-
-/** What a page's reading has examined so far: each character it compared, so a test can bound the work. */
-interface Meter {
-  steps: number;
-}
-
-/** The index of `needle` at or after `at` in `html`, or -1; the characters searched are added to `meter`. */
-function find(html: string, needle: string, at: number, meter: Meter): number {
-  const found = html.indexOf(needle, at);
-  meter.steps += (found === -1 ? html.length : found) - at + 1;
-  return found;
-}
 
 const NAME_START = /[A-Za-z]/;
 const NAME_CHAR = /[A-Za-z0-9-]/;
@@ -249,6 +295,78 @@ function isCitation(name: string, attrs: ReadonlyMap<string, string>): boolean {
   return name === "a" && attrs.has(CITATION_MARK) && /^\s*https?:/i.test(attrs.get("href") ?? "");
 }
 
+/**
+ * The elements whose text is someone else's words, which the AI idiom group and the claim-tag allow-list leave out
+ * (site-written text only, `docs/writing.md`): quotations (`blockquote`, `q`, or any element marked `data-quoted`, such as a
+ * spec-table column that gives a maker's own spelling), "Maker says" lines (`.maker-says`), and reference and source
+ * lists (`.refs`, `.srclist`). Process voice still reads them; only `data-cite` titles are exempt from it.
+ */
+const SOURCED_ELEMENTS = new Set(["blockquote", "q"]);
+const SOURCED_CLASSES = new Set(["maker-says", "refs", "srclist"]);
+export const QUOTED_MARK = "data-quoted";
+
+function isSourced(name: string, attrs: ReadonlyMap<string, string>): boolean {
+  if (SOURCED_ELEMENTS.has(name) || attrs.has(QUOTED_MARK)) return true;
+  return (attrs.get("class") ?? "").split(/\s+/).some((token) => SOURCED_CLASSES.has(token));
+}
+
+/** Elements with no end tag: never the start of a sourced element, which would otherwise run to the page's end. */
+const VOID = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
+
+/** Italic elements: one whose whole text is a parenthetical is a claim tag. */
+const ITALIC = new Set(["em", "i"]);
+
+/**
+ * The most characters, and markup pieces, an italic element may hold to be read whole as a claim tag: tags are short.
+ * A longer one is read only at its two ends, up to `MAX_TAG_CHARS` characters over `MAX_TAG_PARTS` pieces each
+ * (`italicEnd`), so the work per element stays bounded however the page nests its italics.
+ */
+const MAX_TAG_CHARS = 200;
+const MAX_TAG_PARTS = 400;
+
+/**
+ * One end of an italic element's text too long to read whole: up to `MAX_TAG_CHARS` characters of `parts` from `from`
+ * onwards (`head`) or back from the last part (`tail`), over at most `MAX_TAG_PARTS` parts, as a reader gets them.
+ */
+function italicEnd(parts: readonly string[], from: number, end: "head" | "tail", meter: Meter): string {
+  let text = "";
+  if (end === "head") {
+    const stop = Math.min(parts.length, from + MAX_TAG_PARTS);
+    for (let i = from; i < stop && text.length < MAX_TAG_CHARS; i++) {
+      meter.steps += 1;
+      text += (parts[i] ?? "").slice(0, MAX_TAG_CHARS - text.length);
+    }
+  } else {
+    const stop = Math.max(from, parts.length - MAX_TAG_PARTS);
+    for (let i = parts.length - 1; i >= stop && text.length < MAX_TAG_CHARS; i--) {
+      meter.steps += 1;
+      text = (parts[i] ?? "").slice(-(MAX_TAG_CHARS - text.length)) + text;
+    }
+  }
+  return readable(lines(text.replaceAll(BREAK, " "), meter).join(" "));
+}
+
+/** Table cells: the one element whose lone em dash is a placeholder for an empty value, not prose. */
+const CELLS = new Set(["td", "th"]);
+
+/** The most characters, and pieces, a table cell may hold to be checked for a lone placeholder dash. */
+const MAX_CELL_CHARS = 16;
+const MAX_CELL_PARTS = 32;
+
 /** The attribute values a reader meets on this element, and the page description. */
 function attributeText(name: string, attrs: ReadonlyMap<string, string>): string[] {
   const values: string[] = [];
@@ -270,19 +388,30 @@ function decodeReferences(text: string): string {
     const code = hex === undefined ? Number(dec) : Number.parseInt(hex, 16);
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
   });
+  // Double quotation marks keep their direction here; `fold` folds them where the text wants plain ones.
   return decodeNamedReferences(numeric).replace(/&(?:lsquo|rsquo|ldquo|rdquo);/g, (ref) =>
-    ref === "&lsquo;" || ref === "&rsquo;" ? "'" : '"',
+    ref === "&lsquo;" || ref === "&rsquo;" ? "'" : ref === "&ldquo;" ? "“" : "”",
   );
 }
 
-/** Typographic apostrophes and quotes read as their plain forms. */
-function fold(text: string): string {
-  return text.replace(/[‘’ʼ′]/g, "'").replace(/[“”″]/g, '"');
+/**
+ * Typographic apostrophes and quotes read as their plain forms. With `keepDouble`, curly double quotation marks keep
+ * their direction, for the idiom text: `maskQuoted` closes a `“` only on a `”`, so a straight inch mark inside one
+ * stays quoted (73 gate r3, P2).
+ */
+function fold(text: string, keepDouble = false): string {
+  // A double prime (`16″`) is a measurement, not a quotation mark: folded to `"`, it would close a quotation early.
+  const single = text.replace(/[‘’ʼ′]/g, "'");
+  return keepDouble ? single : single.replace(/[“”]/g, '"');
 }
 
-/** Text as a reader gets it: references decoded, quotes folded, white space collapsed, one line per block. */
-function lines(raw: string): string[] {
-  return fold(decodeReferences(raw))
+/**
+ * Text as a reader gets it: references decoded, quotes folded (double ones kept curly with `keepDouble`, see `fold`),
+ * white space collapsed, one line per block. The passes are linear in `raw`, whose length goes to `meter`.
+ */
+function lines(raw: string, meter: Meter = { steps: 0 }, keepDouble = false): string[] {
+  meter.steps += raw.length + 1;
+  return fold(decodeReferences(raw), keepDouble)
     .split(BREAK)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter((line) => line !== "");
@@ -291,21 +420,27 @@ function lines(raw: string): string[] {
 /** A page's reader text, and whether the whole page was read (see `readPage`). */
 interface PageText {
   text: string;
+  /** The same text without sourced elements (`isSourced`): what the AI idiom group reads. */
+  idiom: string;
+  /** Each italic parenthetical in `idiom`'s elements, as a reader gets it: the claim tags. */
+  claimTags: string[];
   /**
-   * False when the page ends inside a tag, a comment, a declaration, a skipped element or an exempt link: the rest
-   * went unread.
+   * False when the page ends inside a tag, a comment, a declaration, a skipped element or an exempt link, or a sourced
+   * element (`isSourced`) never closes: the rest went unread.
    */
   complete: boolean;
 }
 
-const INCOMPLETE: PageText = { text: "", complete: false };
+const INCOMPLETE: PageText = { text: "", idiom: "", claimTags: [], complete: false };
 
 /**
  * The page's text as a reader gets it, one line per block, with tags, comments, scripts and styles removed, character
  * references decoded and apostrophes and quotes folded. The text of marked citation links is dropped (`isCitation`).
  * The values of `aria-label`, `title`, `alt` and `placeholder` and the meta and `og:` descriptions follow the body
  * text, one line each, collected apart from it so they never split a visible sentence. A page that ends inside a tag,
- * a comment or declaration, a script, style or template, or a citation link is not complete.
+ * a comment or declaration, a script, style or template, or a citation link, or whose sourced element never closes,
+ * is not complete. A sourced block ends a line in both texts; an inline sourced span or a citation title leaves `GAP`
+ * in the idiom text (`copy-idiom.ts`), never in the reader text.
  *
  * One forward pass (security review r5, P2): each search for a `<`, a token's end or a skipped element's end tag starts
  * where the last one ended, so every character is examined a bounded number of times (`readingSteps`).
@@ -314,6 +449,23 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
   const parts: string[] = [];
   const attributeLines: string[] = [];
   let exempt: { name: string; depth: number } | null = null;
+  // The AI idiom group's text: the same as `parts`, less sourced elements (`quoted`), with its length so far.
+  const idiomParts: string[] = [];
+  let idiomLength = 0;
+  let quoted: { name: string; depth: number } | null = null;
+  const toIdiom = (text: string) => {
+    if (exempt !== null || quoted !== null) return;
+    idiomParts.push(text);
+    idiomLength += text.length;
+  };
+  // Open italic elements, by where their text starts in `idiomParts` (-1 when it starts inside sourced text), and where
+  // the first `<sup>` inside each starts and ends (-1 for none, or not yet closed; `supDepth` counts the `<sup>`s open
+  // inside it): footnote numbers are known by that markup (73 gate r2, P3), and the text after it closes is the
+  // italic's own (73 gate r3, P3).
+  const italics: { name: string; part: number; at: number; sup: number; supEnd: number; supDepth: number }[] = [];
+  // Open table cells, by where their text starts in `idiomParts`: a cell that holds only an em dash leaves it out.
+  const cells: { part: number; at: number }[] = [];
+  const claimTags: string[] = [];
   // The end of the last token, where the text not yet copied starts; and where the search for the next `<` starts.
   let last = 0;
   let from = 0;
@@ -325,17 +477,90 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
       continue;
     }
     if (exempt === null) parts.push(html.slice(last, open));
+    toIdiom(html.slice(last, open));
     last = from = token.end;
     if (token.kind === "other") continue;
     const { name, closing } = token;
     meter.steps += token.rawAttrs.length;
     const attrs = closing ? new Map<string, string>() : attributes(token.rawAttrs);
-    if (!closing) attributeLines.push(...attributeText(name, attrs));
+    if (!closing) for (const value of attributeText(name, attrs)) attributeLines.push(value);
+    // Before the sourced-element check, which may end this token's turn: every cell that opens also closes here.
+    if (closing && CELLS.has(name)) {
+      const cell = cells.pop();
+      if (
+        cell !== undefined &&
+        idiomLength - cell.at <= MAX_CELL_CHARS &&
+        idiomParts.length - cell.part <= MAX_CELL_PARTS &&
+        readable(lines(idiomParts.slice(cell.part).join("").replaceAll(BREAK, " "), meter).join(" ")) === "—"
+      ) {
+        // An empty value's placeholder, not prose: the em dash check never sees it (73 gate r1, P3).
+        for (let i = cell.part; i < idiomParts.length; i++) {
+          meter.steps += 1;
+          idiomLength -= (idiomParts[i] ?? "").length;
+          idiomParts[i] = "";
+        }
+      }
+    }
+    if (quoted !== null && name === quoted.name && !token.selfClosing) {
+      quoted.depth += closing ? -1 : 1;
+      if (quoted.depth === 0) {
+        quoted = null;
+        // A sourced block ends a line in every group's text; an inline one leaves a gap in the idiom text only.
+        if (BLOCKS.has(name)) {
+          if (exempt === null) parts.push(BREAK);
+          toIdiom(BREAK);
+        } else {
+          toIdiom(GAP);
+        }
+        // A sourced italic element closes its italic too, so a stray end tag later finds nothing open to read.
+        if (ITALIC.has(name) && italics.at(-1)?.name === name) italics.pop();
+        continue;
+      }
+    }
+    const innermost = italics.at(-1);
+    if (name === "sup" && !token.selfClosing && innermost !== undefined && innermost.supEnd === -1) {
+      if (!closing && innermost.sup === -1) innermost.sup = idiomParts.length;
+      if (innermost.sup !== -1) innermost.supDepth += closing ? -1 : 1;
+      if (innermost.sup !== -1 && innermost.supDepth === 0) innermost.supEnd = idiomParts.length;
+    }
+    if (ITALIC.has(name) && !token.selfClosing) {
+      if (!closing) {
+        const read = exempt === null && quoted === null;
+        italics.push({ name, part: read ? idiomParts.length : -1, at: idiomLength, sup: -1, supEnd: -1, supDepth: 0 });
+      } else if (italics.at(-1)?.name === name) {
+        const italic = italics.pop();
+        if (
+          italic !== undefined &&
+          italic.part !== -1 &&
+          exempt === null &&
+          quoted === null &&
+          idiomLength - italic.at <= MAX_TAG_CHARS &&
+          idiomParts.length - italic.part <= MAX_TAG_PARTS
+        ) {
+          const text = (from: number, to?: number) =>
+            lines(idiomParts.slice(from, to).join("").replaceAll(BREAK, " "), meter).join(" ");
+          const tag =
+            italic.sup === -1
+              ? readable(text(italic.part))
+              : italic.supEnd === -1
+                ? withoutFootnote(text(italic.part, italic.sup), text(italic.sup))
+                : withoutFootnote(text(italic.part, italic.sup), text(italic.sup, italic.supEnd), text(italic.supEnd));
+          if (isClaimTag(tag)) claimTags.push(tag);
+        } else if (italic !== undefined && italic.part !== -1 && exempt === null && quoted === null) {
+          // Too long to be one of the six: a parenthetical this long is reported, never skipped (73 gate r1, P3).
+          const head = italicEnd(idiomParts, italic.part, "head", meter);
+          if (isOversizedClaimTag(head, italicEnd(idiomParts, italic.part, "tail", meter))) {
+            claimTags.push(oversizedClaimTag(head));
+          }
+        }
+      }
+    }
     if (exempt !== null) {
       if (name === exempt.name && !token.selfClosing) exempt.depth += closing ? -1 : 1;
       if (exempt.depth === 0) {
         exempt = null;
         parts.push(" ");
+        toIdiom(GAP);
       }
       continue;
     }
@@ -349,12 +574,26 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
       exempt = { name, depth: 1 };
       continue;
     }
-    if (BLOCKS.has(name)) parts.push(BREAK);
+    if (BLOCKS.has(name)) {
+      parts.push(BREAK);
+      toIdiom(BREAK);
+    }
+    if (!closing && CELLS.has(name) && !token.selfClosing) cells.push({ part: idiomParts.length, at: idiomLength });
+    if (!closing && quoted === null && !token.selfClosing && !VOID.has(name) && isSourced(name, attrs)) {
+      quoted = { name, depth: 1 };
+    }
   }
-  if (exempt !== null) return INCOMPLETE;
+  // A sourced element the page never closes would leave the rest of the page out of the idiom check: unread.
+  if (exempt !== null || quoted !== null) return INCOMPLETE;
   parts.push(html.slice(last));
-  const text = [...lines(parts.join("")), ...lines(attributeLines.join(BREAK))].join("\n");
-  return { text, complete: true };
+  toIdiom(html.slice(last));
+  const attributeTexts = lines(attributeLines.join(BREAK), meter);
+  const text = [...lines(parts.join(""), meter), ...attributeTexts].join("\n");
+  const idiom = [
+    ...lines(idiomParts.join(""), meter, true).filter((line) => readable(line) !== ""),
+    ...attributeTexts,
+  ].join("\n");
+  return { text, idiom, claimTags, complete: true };
 }
 
 /** The page's text as a reader gets it (see `readPage`); empty for a page that is not complete. */
@@ -364,7 +603,8 @@ export function readerText(html: string): string {
 
 /**
  * How many characters reading `html` examined: the work bound that tests hold the reader to, as a count rather than a
- * time (security review r5, P2). It counts the tokenizer's searches and scans, not the phrase matching after it.
+ * time (security review r5, P2). It counts the tokenizer's searches and scans and the text they pass on, not the
+ * phrase matching after it.
  */
 export function readingSteps(html: string): number {
   const meter = { steps: 0 };
@@ -374,14 +614,16 @@ export function readingSteps(html: string): number {
 
 /**
  * The work of one phrase scan, as counts rather than times, so a test can bound it on a busy machine (security review
- * P2): `reading` is the characters the reader examined (`readingSteps`); `matching` is the start positions the phrase
- * patterns were tried at, plus the characters and steps spent finding each finding's sentence.
+ * P2): `reading` is the characters the reader examined (`readingSteps`), with the text it passed on; `matching` is the
+ * start positions the phrase patterns were tried at, the characters the idiom scans examined and the claim tags checked,
+ * plus the characters and steps spent finding each finding's sentence.
  *
  * The counts bound the scanner's own loops, and they bound the whole scan only while every rule pattern is linear: a
  * pattern that backtracks along the line (an unbounded `.*` or `[^…]*` followed by more pattern) costs the regular
  * expression engine time quadratic in the line's length that no count sees. The `COPY_VOICE_RULES` test in
  * `packages/checks/test/copy-voice.test.ts` refuses any unbounded quantifier but the two linear ones the rules use now,
- * and a CPU-time ceiling there catches what the counts miss.
+ * `packages/checks/test/copy-check.test.ts` pins every pattern in this module and `copy-idiom.ts`, and a CPU-time
+ * ceiling in each catches what the counts miss.
  */
 export interface VoiceSteps {
   reading: number;
@@ -414,23 +656,17 @@ function sentenceAt(ends: readonly number[], at: number, meter: Meter): number {
 }
 
 /**
- * Every research or selection phrase in a built page's reader text, one per sentence (the first phrase in it), in page
- * order, and whether it read the page. The work is added to `reading` and `matching` (`VoiceSteps`).
+ * The findings in `text`, one per sentence (the first hit in it, by `hitsOf`), in page order: each names the rule, the
+ * matched words and the sentence they sit in. The work is added to `matching` (`VoiceSteps`).
  */
-function voiceOfPage(
-  html: string,
-  reading: Meter = { steps: 0 },
+function sentenceFindings(
+  text: string,
+  hitsOf: (line: string, matching: Meter) => IdiomHit[],
   matching: Meter = { steps: 0 },
-): { findings: VoiceFinding[]; complete: boolean } {
-  const { text, complete } = readPage(html, reading);
+): VoiceFinding[] {
   const findings: VoiceFinding[] = [];
   for (const line of text.split("\n")) {
-    const hits: { at: number; rule: string; phrase: string }[] = [];
-    for (const { id, pattern } of COPY_VOICE_RULES) {
-      matching.steps += line.length + 1;
-      for (const match of line.matchAll(new RegExp(pattern.source, "gi")))
-        hits.push({ at: match.index, rule: id, phrase: match[0] });
-    }
+    const hits = hitsOf(line, matching);
     if (hits.length === 0) continue;
     const ends = sentenceEnds(line, matching);
     const seen = new Set<number>();
@@ -448,19 +684,60 @@ function voiceOfPage(
       findings.push({ rule: hit.rule, phrase: hit.phrase, sentence: line.slice(start, end).trim() });
     }
   }
-  return { findings, complete };
+  return findings;
+}
+
+/** Every research or selection phrase in one line; the start positions each pattern was tried at go to `matching`. */
+function voiceHits(line: string, matching: Meter): IdiomHit[] {
+  const hits: IdiomHit[] = [];
+  for (const { id, pattern } of COPY_VOICE_RULES) {
+    matching.steps += line.length + 1;
+    for (const match of line.matchAll(new RegExp(pattern.source, "gi")))
+      hits.push({ at: match.index, rule: id, phrase: match[0] });
+  }
+  return hits;
+}
+
+/** A finding for each claim tag on the page that is not one of the hub's six; each tag checked goes to `matching`. */
+function claimTagFindings(tags: readonly string[], matching: Meter = { steps: 0 }): VoiceFinding[] {
+  matching.steps += tags.length;
+  return tags
+    .filter((tag) => !isAllowedClaimTag(tag))
+    .map((tag) => ({ rule: CLAIM_TAG_RULE, phrase: tag, sentence: tag }));
+}
+
+/**
+ * Every finding on a built page, all three rule groups: process voice, then AI idiom, then claim tags, each in page
+ * order with one finding per sentence; and whether it read the page.
+ */
+function copyOfPage(
+  html: string,
+  reading: Meter = { steps: 0 },
+  matching: Meter = { steps: 0 },
+): { findings: VoiceFinding[]; complete: boolean } {
+  const page = readPage(html, reading);
+  const findings = [
+    ...sentenceFindings(page.text, voiceHits, matching),
+    ...sentenceFindings(page.idiom, idiomHits, matching).map((finding) => ({
+      ...finding,
+      phrase: readable(finding.phrase),
+      sentence: readable(finding.sentence),
+    })),
+    ...claimTagFindings(page.claimTags, matching),
+  ];
+  return { findings, complete: page.complete };
 }
 
 /** Every research or selection phrase in a built page's reader text, one per sentence (none for an incomplete page). */
 export function findProcessVoice(html: string): VoiceFinding[] {
-  return voiceOfPage(html).findings;
+  return sentenceFindings(readPage(html).text, voiceHits);
 }
 
 /** The work `findProcessVoice` does on `html` (`VoiceSteps`): the bound that tests hold it to. */
 export function findingSteps(html: string): VoiceSteps {
   const reading = { steps: 0 };
   const matching = { steps: 0 };
-  voiceOfPage(html, reading, matching);
+  sentenceFindings(readPage(html, reading).text, voiceHits, matching);
   return { reading: reading.steps, matching: matching.steps };
 }
 
@@ -483,7 +760,7 @@ export function gateSteps(html: string): VoiceSteps {
  */
 function hasProcessVoiceText(text: string, meter: Meter = { steps: 0 }): boolean {
   return text.split("\n").some((line) =>
-    COPY_VOICE_PATTERNS.some((pattern) => {
+    COPY_VOICE_PATTERNS.some((pattern: RegExp) => {
       const at = line.search(pattern);
       meter.steps += (at === -1 ? line.length : at) + 1;
       return at !== -1;
@@ -491,13 +768,57 @@ function hasProcessVoiceText(text: string, meter: Meter = { steps: 0 }): boolean
   );
 }
 
+/** Every finding of all three rule groups on a built page, one per sentence per group (none for an incomplete page). */
+export function findCopyProblems(html: string): VoiceFinding[] {
+  return copyOfPage(html).findings;
+}
+
+/** The work `findCopyProblems` does on `html` (`VoiceSteps`): the bound that tests hold it to. */
+export function copyProblemSteps(html: string): VoiceSteps {
+  const reading = { steps: 0 };
+  const matching = { steps: 0 };
+  copyOfPage(html, reading, matching);
+  return { reading: reading.steps, matching: matching.steps };
+}
+
+/**
+ * Whether a read page breaks any rule of the three groups: the gate's form, which stops at the first line, pattern or
+ * tag that does, so the work up to there goes to `matching` (`VoiceSteps`).
+ */
+function hasCopyProblemIn(page: PageText, matching: Meter = { steps: 0 }): boolean {
+  return (
+    hasProcessVoiceText(page.text, matching) ||
+    page.idiom.split("\n").some((line) => hasIdiom(line, matching)) ||
+    page.claimTags.some((tag) => {
+      matching.steps += 1;
+      return !isAllowedClaimTag(tag);
+    })
+  );
+}
+
+/** Whether a built page breaks any rule of the three groups. */
+export function hasCopyProblem(html: string): boolean {
+  return hasCopyProblemIn(readPage(html));
+}
+
+/** The work `hasCopyProblem` does on `html` (`VoiceSteps`): the bound that tests hold it to. */
+export function copyGateSteps(html: string): VoiceSteps {
+  const reading = { steps: 0 };
+  const matching = { steps: 0 };
+  hasCopyProblemIn(readPage(html, reading), matching);
+  return { reading: reading.steps, matching: matching.steps };
+}
+
 export interface SiteVoice {
   /** How many `.html` pages were read: a caller refuses a scan that read none. */
   pages: number;
+  /** The first `MAX_REPORTED_FINDINGS` findings in path order, each phrase and sentence cut to `MAX_FINDING_CHARS`. */
   findings: (VoiceFinding & { file: string })[];
+  /** Findings past the cap: counted, not kept. */
+  omitted: number;
   /**
    * Built pages that could not be read (a link or special file), or that end inside a comment, a skipped element or
-   * a citation link: a caller fails on any, as they went unchecked.
+   * a citation link, or whose sourced element never closes: a caller fails on any, as they went unchecked.
    */
   unread: string[];
 }
@@ -509,6 +830,24 @@ export interface SiteVoiceLimits {
   maxFileBytes?: number;
   /** Lower the total-size limit (tests); never raises it above `MAX_SITE_BYTES`. */
   maxTotalBytes?: number;
+  /** Lower the retained-findings cap (tests); never raises it above `MAX_REPORTED_FINDINGS`. */
+  maxFindings?: number;
+}
+
+/**
+ * The most findings a local scan keeps (73@security-sol r1, P2). Every page may be within the size caps and still hold
+ * thousands of short failing sentences; kept whole, their diagnostics could outgrow memory or the engine's string
+ * limit before the report is written. Past the cap the scan only counts, and the run still fails.
+ */
+export const MAX_REPORTED_FINDINGS = 500;
+
+/** The most characters of a kept finding's phrase or sentence; a longer one is cut and marked with "…". */
+export const MAX_FINDING_CHARS = 500;
+
+/** `text` cut to `MAX_FINDING_CHARS`, copied so a kept finding does not hold its whole page in memory. */
+function bounded(text: string): string {
+  if (text.length <= MAX_FINDING_CHARS) return text;
+  return `${Array.from(text.slice(0, MAX_FINDING_CHARS)).join("")}…`;
 }
 
 /**
@@ -566,9 +905,11 @@ export function* builtPages(
   }
 }
 
-/** Every built page under `siteDir`, by its path, sorted, with each sentence found. For local runs. */
-export function scanSiteVoice(siteDir: string, limits?: SiteVoiceLimits): SiteVoice {
+/** Every built page under `siteDir`, by its path, sorted, with each finding of the three groups. For local runs. */
+export function scanSiteCopy(siteDir: string, limits?: SiteVoiceLimits): SiteVoice {
+  const maxFindings = Math.min(limits?.maxFindings ?? MAX_REPORTED_FINDINGS, MAX_REPORTED_FINDINGS);
   let pages = 0;
+  let omitted = 0;
   const findings: SiteVoice["findings"] = [];
   const unread: string[] = [];
   for (const { path, html } of builtPages(siteDir, limits)) {
@@ -577,18 +918,27 @@ export function scanSiteVoice(siteDir: string, limits?: SiteVoiceLimits): SiteVo
       continue;
     }
     pages += 1;
-    const voice = voiceOfPage(html);
-    if (!voice.complete) unread.push(path);
-    for (const finding of voice.findings) findings.push({ file: path, ...finding });
+    const copy = copyOfPage(html);
+    if (!copy.complete) unread.push(path);
+    for (const finding of copy.findings) {
+      if (findings.length >= maxFindings) omitted += 1;
+      else
+        findings.push({
+          file: path,
+          rule: finding.rule,
+          phrase: bounded(finding.phrase),
+          sentence: bounded(finding.sentence),
+        });
+    }
   }
-  return { pages, findings, unread };
+  return { pages, findings, omitted, unread };
 }
 
 /**
  * The pages that fail, without their text: each page is read once and stops at its first phrase. For the gate and CI,
  * whose logs are public: a caller prints these paths only through its own opaque references, or counts them.
  */
-export function siteVoiceFailures(
+export function siteCopyFailures(
   siteDir: string,
   limits?: SiteVoiceLimits,
 ): { pages: number; failing: string[]; unread: string[] } {
@@ -603,14 +953,17 @@ export function siteVoiceFailures(
     pages += 1;
     const read = readPage(html);
     if (!read.complete) unread.push(path);
-    else if (hasProcessVoiceText(read.text)) failing.push(path);
+    else if (hasCopyProblemIn(read)) failing.push(path);
   }
   return { pages, failing, unread };
 }
 
-/** The gate's form: one `copy-voice` problem per page with a finding. Pages are public, but the gate logs only paths. */
-export function copyVoiceProblems(siteDir: string): Problem[] {
-  const scan = siteVoiceFailures(siteDir);
+/**
+ * The gate's form: one `copy-check` problem per page with a finding of any of the three groups, or that could not be
+ * read whole. Pages are public, but the gate logs only paths, by opaque reference.
+ */
+export function copyCheckProblems(siteDir: string): Problem[] {
+  const scan = siteCopyFailures(siteDir);
   const files = new Set([...scan.failing, ...scan.unread]);
-  return [...files].sort(byCodeUnit).map((path): Problem => ({ path, rule: "copy-voice" }));
+  return [...files].sort(byCodeUnit).map((path): Problem => ({ path, rule: "copy-check" }));
 }

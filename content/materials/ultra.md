@@ -29,7 +29,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - What 'RUV' stands for.
 - ULTRA 80 X and TEN X appear only at Extremtextil.
 
-## Sources (50, numbered as on the page)
+## Sources (48, numbered as on the page)
 
 1. [Challenge Sailcloth — About us](https://www.challengesailcloth.com/about-us)
 2. [Challenge Outdoor — FAQ](https://www.challenge-outdoor.com/faq) — undated
@@ -53,31 +53,29 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 20. [Ripstop by the Roll — Challenge ULTRA 400](https://ripstopbytheroll.com/products/challenge-ultra-400) — incl. buyer reviews
 21. [Adventure Alan — What is Challenge Ultra fabric](https://www.adventurealan.com/what-is-challenge-ultra-fabric/) — updated 9 May 2023
 22. [DSM — Dyneema SK75 technical brochure (hosted by Pelican Rope)](https://pelicanrope.com/content/PDFs/DyneemaSK75_Tech_Sheet.pdf) — undated
-23. [Avient — Techtextil 2026 release](https://www.avient.com/es/node/25920) — 15 Apr 2026
-24. [Solstice Advanced Materials — Spectra fibers](https://www.solstice.com/us/en/products/spectra-fibers)
-25. [Backpacker — Is Ultra the new Dyneema?](https://www.backpacker.com/gear/is-ultra-the-new-dyneema/) — 25 Apr 2022
-26. [Carryology — Challenge Sailcloth: the dawn of Ultra fabrics](https://www.carryology.com/materials/challenge-sailcloth-the-dawn-of-ultra-fabrics/) — 2 Nov 2022
-27. [Dyneema — Fabric Finder guide](https://www.dyneema.com/design-with-dyneema/fabric-finder-guide)
-28. [Challenge Outdoor — UltraGrid](https://www.challenge-outdoor.com/ultra-grid) — undated
-29. [Rockywoods — UltraGrid](https://rockywoods.com/products/ultragrid)
-30. [Ctactical — CT15 Lite - ULTRA200X](https://ctactical.com/products/ct15-lite-ultra200x)
-31. [Ctactical — CT21 Lite - ULTRA200X](https://ctactical.com/products/ct21-lite-ultra200x)
-32. [Challenge Outdoor — UltraStretch](https://www.challenge-outdoor.com/ultra-stretch) — undated
-33. [Challenge Outdoor — UltraTNT](https://www.challenge-outdoor.com/ultra-tnt) — undated
-34. [Challenge Outdoor — UltraTNT PSA Tape](https://www.challenge-outdoor.com/ultratnt-psa-tape) — undated
-35. [Extremtextil — ULTRA 80 X](https://www.extremtextil.de/en/ultra-80-x-backpack-laminate-with-uhmwpe-84g-sqm/73104)
-36. [Extremtextil — ULTRA TEN X](https://www.extremtextil.de/en/ultra-ten-x-backpack-laminate-with-uhmwpe-99-sqm/73200)
-37. [Zpacks — home page](https://www.zpacks.com/)
-38. [Sailing Scuttlebutt — Eight Bells: Hale Walcoff](https://www.sailingscuttlebutt.com/2023/10/06/eight-bells-hale-walcoff/) — 6 Oct 2023
-39. [Points East — Hale Walcoff obituary](https://www.pointseast.com/?p=31260)
-40. [Miyagi on the Trail — Can I destroy the new Waymark Gear EVLV Ultra backpack?](https://www.youtube.com/watch?v=YU2IoK_FvE4) — premiered 27 Mar 2022
-41. [SectionHiker — Ultra fabrics for ultralight backpacking gear](https://sectionhiker.com/ultra-fabrics-for-ultralight-backpacking-gear-tents-packs-and-stuff-sacks/) — 2025, updated Jun 2026
-42. [Pack Hacker — Aer Ultra Sling](https://www.packhacker.com/travel-gear/aer/ultra-sling-pack-hacker-aer-collab/) — updated 11 Aug 2026
-43. [SectionHiker — SWD Rugged Long Haul 50 review](https://sectionhiker.com/superior-wilderness-designs-rugged-long-haul-50-backpack-review/) — Dec 2023
-44. [Backpacking Light forum — SWD Long Haul in Ultra400X](https://backpackinglight.com/forums/topic/considering-swd-long-haul-in-ultra400x/) — Jan 2026, owner reports
-45. [Backpacking Light forum — pack fabric for rough off-trail hiking](https://backpackinglight.com/forums/topic/which-pack-fabric-is-best-for-rough-off-trail-hiking-scrambling/) — May 2025, owner reports
-46. [Backpacking Light forum — Ultra 200 delamination after a PCT thru-hike](https://backpackinglight.com/forums/topic/yet-another-story-of-ultra-200-delamination-after-a-pct-thru) — Jan 2023, owner reports
-47. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
-48. [Backpacking Light forum — Bonding to woven UHMWPE fabric](https://backpackinglight.com/forums/topic/bonding-to-woven-uhmwpe-fabric-aka-a-real-pita/) — Jan 2023
-49. [Challenge Outdoor — Distributors](https://www.challenge-outdoor.com/distributors)
-50. [Extremtextil — ULTRA 100 X PSA](https://www.extremtextil.de/en/ultra-100-x-psa-with-adhesive-backing-with-uhmwpe/72684)
+23. [Backpacker — Is Ultra the new Dyneema?](https://www.backpacker.com/gear/is-ultra-the-new-dyneema/) — 25 Apr 2022
+24. [Carryology — Challenge Sailcloth: the dawn of Ultra fabrics](https://www.carryology.com/materials/challenge-sailcloth-the-dawn-of-ultra-fabrics/) — 2 Nov 2022
+25. [Dyneema — Fabric Finder guide](https://www.dyneema.com/design-with-dyneema/fabric-finder-guide)
+26. [Challenge Outdoor — UltraGrid](https://www.challenge-outdoor.com/ultra-grid) — undated
+27. [Rockywoods — UltraGrid](https://rockywoods.com/products/ultragrid)
+28. [Ctactical — CT15 Lite - ULTRA200X](https://ctactical.com/products/ct15-lite-ultra200x)
+29. [Ctactical — CT21 Lite - ULTRA200X](https://ctactical.com/products/ct21-lite-ultra200x)
+30. [Challenge Outdoor — UltraStretch](https://www.challenge-outdoor.com/ultra-stretch) — undated
+31. [Challenge Outdoor — UltraTNT](https://www.challenge-outdoor.com/ultra-tnt) — undated
+32. [Challenge Outdoor — UltraTNT PSA Tape](https://www.challenge-outdoor.com/ultratnt-psa-tape) — undated
+33. [Extremtextil — ULTRA 80 X](https://www.extremtextil.de/en/ultra-80-x-backpack-laminate-with-uhmwpe-84g-sqm/73104)
+34. [Extremtextil — ULTRA TEN X](https://www.extremtextil.de/en/ultra-ten-x-backpack-laminate-with-uhmwpe-99-sqm/73200)
+35. [Zpacks — home page](https://www.zpacks.com/)
+36. [Sailing Scuttlebutt — Eight Bells: Hale Walcoff](https://www.sailingscuttlebutt.com/2023/10/06/eight-bells-hale-walcoff/) — 6 Oct 2023
+37. [Points East — Hale Walcoff obituary](https://www.pointseast.com/?p=31260)
+38. [Miyagi on the Trail — Can I destroy the new Waymark Gear EVLV Ultra backpack?](https://www.youtube.com/watch?v=YU2IoK_FvE4) — premiered 27 Mar 2022
+39. [SectionHiker — Ultra fabrics for ultralight backpacking gear](https://sectionhiker.com/ultra-fabrics-for-ultralight-backpacking-gear-tents-packs-and-stuff-sacks/) — 2025, updated Jun 2026
+40. [Pack Hacker — Aer Ultra Sling](https://www.packhacker.com/travel-gear/aer/ultra-sling-pack-hacker-aer-collab/) — updated 11 Aug 2026
+41. [SectionHiker — SWD Rugged Long Haul 50 review](https://sectionhiker.com/superior-wilderness-designs-rugged-long-haul-50-backpack-review/) — Dec 2023
+42. [Backpacking Light forum — SWD Long Haul in Ultra400X](https://backpackinglight.com/forums/topic/considering-swd-long-haul-in-ultra400x/) — Jan 2026, owner reports
+43. [Backpacking Light forum — pack fabric for rough off-trail hiking](https://backpackinglight.com/forums/topic/which-pack-fabric-is-best-for-rough-off-trail-hiking-scrambling/) — May 2025, owner reports
+44. [Backpacking Light forum — Ultra 200 delamination after a PCT thru-hike](https://backpackinglight.com/forums/topic/yet-another-story-of-ultra-200-delamination-after-a-pct-thru) — Jan 2023, owner reports
+45. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
+46. [Backpacking Light forum — Bonding to woven UHMWPE fabric](https://backpackinglight.com/forums/topic/bonding-to-woven-uhmwpe-fabric-aka-a-real-pita/) — Jan 2023
+47. [Challenge Outdoor — Distributors](https://www.challenge-outdoor.com/distributors)
+48. [Extremtextil — ULTRA 100 X PSA](https://www.extremtextil.de/en/ultra-100-x-psa-with-adhesive-backing-with-uhmwpe/72684)
