@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { escapeControls, inCi } from "../../../packages/checks/src/ci-log.ts";
+import { readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { staticSite } from "../build/static-site.ts";
 
 /*
@@ -19,41 +21,32 @@ const NOUN = /\bbuilds?\b/i;
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-const decode = (text: string) =>
-  text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (whole, dec, hex, name) =>
-    dec
-      ? String.fromCodePoint(Number(dec))
-      : hex
-        ? String.fromCodePoint(Number.parseInt(hex, 16))
-        : (ENTITIES[name] ?? whole),
-  );
-
 /**
- * What a reader can meet on a page: its text (screen-reader-only text and SVG titles and descriptions included), the
- * title, the meta description, and the alt, title and aria-label attributes. Scripts, styles and comments are not.
+ * Each use of the noun left once the allowed verb phrases are taken out, in brackets with a little text either side.
+ * `text` is `readerText`'s: one line per block and per attribute value, so a verb phrase is never read across two of
+ * them ("Two builds" then "Up to 30 L" is the noun), and quoted citation titles (`data-cite`) are already left out.
  */
-function readerText(html: string): string {
-  const attributes = [
-    ...html.matchAll(/<meta\s+name="description"\s+content="([^"]*)"/gi),
-    ...html.matchAll(/\s(?:alt|title|aria-label)="([^"]*)"/gi),
-  ].map((m) => m[1] ?? "");
-  const body = html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]*>/g, " ");
-  return decode([body, ...attributes].join(" ")).replace(/\s+/g, " ");
+function nounUses(text: string): string[] {
+  return text.split("\n").flatMap((line) => {
+    const rest = VERB_PHRASES.reduce((t, phrase) => t.replace(phrase, " "), line);
+    return [...rest.matchAll(new RegExp(NOUN.source, "gi"))].map((m) => {
+      const after = m.index + m[0].length;
+      return `${rest.slice(Math.max(0, m.index - 50), m.index)}[${m[0]}]${rest.slice(after, after + 50)}`.trim();
+    });
+  });
 }
 
-/** Each use of the noun left once the allowed verb phrases are taken out, in brackets with a little text either side. */
-function nounUses(text: string): string[] {
-  const rest = VERB_PHRASES.reduce((t, phrase) => t.replace(phrase, " "), text);
-  const found: string[] = [];
-  for (const m of rest.matchAll(new RegExp(NOUN.source, "gi"))) {
-    const before = rest.slice(Math.max(0, m.index - 50), m.index);
-    found.push(`${before}[${m[0]}]${rest.slice(m.index + m[0].length, m.index + m[0].length + 50)}`.trim());
-  }
-  return found;
+/**
+ * The failure message. Unit tests run before the privacy-wall scan and a CI log in a public repository is public, so
+ * in CI it gives counts only (`inCi`, as `copy-check` does); a local run names each page and quotes the text around
+ * each use, control characters escaped. A page `readerText` cannot read to its end is unread and fails too.
+ */
+function wordingReport(uses: readonly { file: string; use: string }[], unread: readonly string[], ci: boolean): string {
+  const pages = new Set(uses.map((u) => u.file)).size;
+  const counts = `${uses.length} use(s) of the noun on ${pages} page(s), ${unread.length} page(s) unread`;
+  if (ci) return `${counts}; page names and text are not printed in CI, run the test locally`;
+  const lines = [...uses.map((u) => `${u.file}: ${u.use}`), ...unread.map((file) => `${file}: unread`)];
+  return escapeControls([counts, ...lines].join("\n"));
 }
 
 describe("readerText and nounUses", () => {
@@ -63,6 +56,39 @@ describe("readerText and nounUses", () => {
       '<p data-build="x" class="builds-sec">Polyester builds up static; <span aria-label="2 builds">2</span></p>' +
       "<!-- the build --><script>builds()</script><svg><desc>Builds of one model</desc></svg>";
     expect(nounUses(readerText(html)).map((u) => u.match(/\[(\w+)\]/)?.[1])).toEqual(["Builds", "build", "builds"]);
+  });
+});
+
+describe("readerText and nounUses on citations and blocks", () => {
+  const uses = (html: string) => nounUses(readerText(html));
+
+  it("leave a quoted citation title marked data-cite as published, and read its attributes", () => {
+    expect(uses('<a data-cite href="https://example.com/review">The Lighter Build</a>')).toEqual([]);
+    expect(uses("<p>The Lighter Build</p>")).toHaveLength(1);
+    expect(uses('<a data-cite href="https://example.com/review" title="The Lighter Build">Title</a>')).toHaveLength(1);
+  });
+
+  it("allow the verb phrase only within one block or attribute value", () => {
+    expect(uses("<p>Moisture builds up inside</p>")).toEqual([]);
+    expect(uses("<p>Two builds</p><p>Up to 30 L</p>")).toHaveLength(1);
+    expect(uses('<img alt="Two builds" title="up to 30 L">')).toHaveLength(1);
+  });
+});
+
+describe("wordingReport", () => {
+  const uses = [{ file: "bags/private-page.html", use: "Two [builds] of the secret pack" }];
+
+  it("prints counts only in CI, never a page's path or text", () => {
+    const report = wordingReport(uses, ["drafts/unread.html"], true);
+    expect(report).toContain("1 use");
+    expect(report).toContain("1 page");
+    for (const leak of ["private-page", "secret", "builds", "unread.html"]) expect(report).not.toContain(leak);
+  });
+
+  it("names each page and the text around each use in a local run", () => {
+    const report = wordingReport(uses, ["drafts/unread.html"], false);
+    expect(report).toContain("bags/private-page.html: Two [builds] of the secret pack");
+    expect(report).toContain("drafts/unread.html");
   });
 });
 
@@ -106,7 +132,9 @@ describe("the built site's wording", () => {
   });
 
   it("shows no page's reader the noun build or builds", () => {
-    const uses = [...pages].flatMap(([file, html]) => nounUses(readerText(html)).map((use) => `${file}: ${use}`));
-    expect(uses).toEqual([]);
+    const texts = [...pages].map(([file, html]) => ({ file, text: readerText(html) }));
+    const unread = texts.filter((page) => page.text === "").map((page) => page.file);
+    const uses = texts.flatMap(({ file, text }) => nounUses(text).map((use) => ({ file, use })));
+    expect(uses.length + unread.length, wordingReport(uses, unread, inCi(process.env))).toBe(0);
   });
 });
