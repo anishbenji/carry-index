@@ -1342,6 +1342,26 @@ describe("receivedBodyProblems", () => {
     expect(carried(["noindex", "ExampleBot: nosnippet"])).toEqual([changed]);
   });
 
+  it("passes the one comma-joined X-Robots-Tag the asset server sends for two matching rules, and only that", () => {
+    const dir = built();
+    writeFileSync(
+      join(dir, "_headers"),
+      `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n/bags/aer-*\n  X-Robots-Tag: ExampleBot: nosnippet\n`,
+    );
+    const changed = `lighthouse: a run received ${ORIGIN}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`;
+    const carried = (values: string[]) => {
+      const run = bagRun(dir);
+      run.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": values } }];
+      return receivedBodyProblems(dir, ORIGIN, [run]);
+    };
+    expect(carried(["noarchive, ExampleBot: nosnippet"])).toEqual([]);
+    // Two fields: Lighthouse reads `noarchive` on its own line, not scoped as the joined one is.
+    expect(carried(["noarchive", "ExampleBot: nosnippet"])).toEqual([changed]);
+    expect(carried(["ExampleBot: nosnippet, noarchive"])).toEqual([changed]);
+    expect(carried(["noarchive, ExampleBot: nosnippet", "noindex"])).toEqual([changed]);
+    expect(carried(["noarchive"])).toEqual([changed]);
+  });
+
   it("fails a run whose SEO score read a robots.txt other than the built one, or one that did not answer 200", () => {
     const dir = built();
     const changed = bagRun(dir);

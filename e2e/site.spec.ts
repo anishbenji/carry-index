@@ -78,6 +78,58 @@ test("the listing and every bag page load with only the boot snippet and control
   expect(problems).toEqual([]);
 });
 
+/** Records the page's largest-paint entries from the first byte: the latest one's time as `cjLcp`, its image as `cjLcpUrl`. */
+async function recordLcp(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { cjLcp: number; cjLcpUrl: string };
+    w.cjLcp = 0;
+    w.cjLcpUrl = "";
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as LargestContentfulPaint[]) {
+        w.cjLcp = entry.startTime;
+        w.cjLcpUrl = entry.url;
+      }
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  });
+}
+
+/**
+ * Waits until no later paint can replace the page's largest one without input: the load event, the font, then each
+ * image in view loaded and decoded and a few frames painted, until a pass finds no image in view still loading and no
+ * new entry. A lazy image paints after the load event without delaying it, and can be the final largest paint.
+ */
+async function settleLcp(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    if (document.readyState !== "complete") {
+      await new Promise((resolve) => addEventListener("load", resolve, { once: true }));
+    }
+    await document.fonts.ready;
+    // A task after the frame, so the entry its paint reports has reached the observer.
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    const inView = (img: HTMLImageElement) => {
+      const box = img.getBoundingClientRect();
+      return (
+        box.width > 0 &&
+        box.height > 0 &&
+        box.bottom > 0 &&
+        box.right > 0 &&
+        box.top < innerHeight &&
+        box.left < innerWidth
+      );
+    };
+    const w = window as unknown as { cjLcp: number };
+    let last = -1;
+    for (;;) {
+      // A broken image rejects; it paints nothing, so it cannot be the largest paint.
+      await Promise.all([...document.images].filter(inView).map((img) => img.decode().catch(() => {})));
+      await frame();
+      await frame();
+      if (w.cjLcp === last && ![...document.images].some((img) => inView(img) && !img.complete)) return;
+      last = w.cjLcp;
+    }
+  });
+}
+
 /** The site's one font file (ADR-0050): hashed, same origin. */
 const FONT_FILE = /^\/assets\/[a-z0-9-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
@@ -137,14 +189,7 @@ test("nothing but the page, the font and the page's own images starts before the
         expect(p, `${path}: only the note's figure files`).toMatch(/^\/fabrics\/figures\/[a-z0-9-]+\.svg$/);
     }
   };
-  // The page's largest-paint entries, recorded from the first byte.
-  await page.addInitScript(() => {
-    const w = window as unknown as { cjLcp: number };
-    w.cjLcp = 0;
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) w.cjLcp = entry.startTime;
-    }).observe({ type: "largest-contentful-paint", buffered: true });
-  });
+  await recordLcp(page);
   const timing = () =>
     page.evaluate(() => ({
       load: performance.getEntriesByType("navigation")[0]?.toJSON().loadEventStart as number,
@@ -220,6 +265,7 @@ test("nothing but the page, the font and the page's own images starts before the
       requested.length = 0;
       await page.goto(path);
       await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible({ timeout: 15_000 });
+      await settleLcp(page);
       const slow = await timing();
       const { frameTree } = await cdp.send("Page.getFrameTree");
       expect(slow.paint, path).toBeGreaterThan(0);
@@ -249,6 +295,75 @@ test("nothing but the page, the font and the page's own images starts before the
   } finally {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await cdp.detach();
+  }
+});
+
+test("the Slow 4G check reads the final largest paint: a lazy image that paints after the controls replaces the text", async ({
+  page,
+}) => {
+  const [bag = ""] = await bagPaths(page);
+  await page.goto(bag);
+  const front = await page.locator("main figure.draw > .views > img").first().getAttribute("src");
+  const sketch = await page.request.get(front ?? "");
+  expect(sketch.status()).toBe(200);
+  const body = await sketch.body();
+  // A lazy image in view, added after the load event so it cannot delay it, and held until the controls are shown.
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requested = false;
+  await page.route("**/cj-delayed.svg", async (route) => {
+    requested = true;
+    await gate;
+    await route.fulfill({ status: 200, contentType: "image/svg+xml", body });
+  });
+  await recordLcp(page);
+  await page.addInitScript(() => {
+    addEventListener("load", () => {
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = "";
+      img.src = "/cj-delayed.svg";
+      img.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;z-index:9";
+      document.body.append(img);
+    });
+  });
+  try {
+    await page.goto(LISTING);
+    await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+    await expect.poll(() => requested).toBe(true);
+    const lcp = () =>
+      page.evaluate(() => {
+        const w = window as unknown as { cjLcp: number; cjLcpUrl: string };
+        return { time: w.cjLcp, url: w.cjLcpUrl };
+      });
+    const early = await lcp();
+    expect(early.url, "the text is the largest paint while the image is held").toBe("");
+    expect(early.time).toBeGreaterThan(0);
+    const settled = settleLcp(page);
+    // The settling waits on the image still loading: it has not finished before the image arrives.
+    let done = false;
+    void settled.then(() => {
+      done = true;
+    });
+    await page.evaluate(async () => {
+      for (let i = 0; i < 10; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    expect(done, "settled before the image in view arrived").toBe(false);
+    release();
+    await settled;
+    const final = await lcp();
+    expect(new URL(final.url).pathname).toBe("/cj-delayed.svg");
+    expect(final.time).toBeGreaterThan(early.time);
+    // Its request started after the text painted, so only the final largest paint puts it before LCP.
+    const start = await page.evaluate(
+      () => performance.getEntriesByType("resource").find((entry) => entry.name.endsWith("/cj-delayed.svg"))?.startTime,
+    );
+    expect(start).toBeGreaterThan(early.time);
+    expect(start).toBeLessThan(final.time);
+  } finally {
+    release();
   }
 });
 

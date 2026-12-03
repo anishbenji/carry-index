@@ -157,6 +157,8 @@ try {
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
   const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
+  // A signal that came while Playwright loaded found no collector to stop: it must not start one now.
+  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   const logPath = join(work, "lhci.log");
   const log = openSync(logPath, "w");
   try {

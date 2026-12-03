@@ -758,9 +758,10 @@ export async function liveBuildProblems(
  * The SEO score also reads what no body shows, so each run must have scored this build's there too: the robots.txt
  * Lighthouse fetched must have answered 200 with the built `robots.txt`, byte for byte (SHA-256), and each same-origin
  * document response must have carried the `X-Robots-Tag` the built `_headers` sends for its URL (`headerValues`, as
- * the Workers asset server applies the rules; no header when no rule sets one), compared line by line as each line's
- * comma-separated directives, in order: a `name:` prefix scopes the directives after it to one crawler, and Lighthouse
- * reads that prefix once per line, so neither the order nor the lines can change and score the same.
+ * the Workers asset server applies the rules, every matching rule's value joined into one comma-separated line; no
+ * header when no rule sets one), compared line by line as each line's comma-separated directives, in order: a `name:`
+ * prefix scopes the directives after it to one crawler, and Lighthouse reads that prefix once per line, so neither the
+ * order nor the lines can change and score the same.
  *
  * Every same-origin response's other headers are the build's too, a drawing's and a script's as much as a page's:
  * each one the built `_headers` sets on the response's URL (its security headers, its `Cache-Control`) must have
@@ -834,7 +835,9 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
       if (site === undefined || "refused" in site) continue;
       const where = safeUrl(`${origin}${site.path}`, siteDir);
       const xRobotsTag = document.headers["x-robots-tag"] ?? [];
-      const expected = headerValues(headers, document.url, "x-robots-tag");
+      // The asset server joins every matching rule's value into one field; Chromium's own field boundaries stay.
+      const joined = headerValues(headers, document.url, "x-robots-tag").join(", ");
+      const expected = joined === "" ? [] : [joined];
       if (directives(xRobotsTag) !== directives(expected)) {
         found.add(
           `lighthouse: a run received ${where} ${headerMismatch("X-Robots-Tag", xRobotsTag, expected)}, so its SEO score is not this build's`,
