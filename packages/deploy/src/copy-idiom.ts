@@ -6,14 +6,14 @@
  * is quoted too, and is masked before matching (`maskQuoted`).
  *
  * Every pattern is matched after typographic apostrophes and quotes are folded to plain ones, case-insensitively unless
- * its rule says otherwise. Each is linear in the line: a fixed phrase, a bounded gap (`.{1,40}`) or a single `\s+` run;
+ * its rule says otherwise. Each is linear in the line: a fixed phrase or a single `\s+` run;
  * none nests a repeat inside a repeat or backtracks over the line: none uses `*`, another `+`, an open-ended `{n,}`,
  * a quantifier other than `?` on a group, or two `{m,n}` ranges on one branch (a test holds every pattern, and the
  * process voice patterns, to that shape).
  *
  * Where sourced text sat inside a line (an inline quotation or citation title), the line holds `GAP` instead: a word
- * boundary that keeps the sentence on one line but never lets the words either side of it read as adjacent. Doubled words and the em dash are found by a forward
- * scan, not a pattern. An id is fixed once given: a report names the rule by it, never by the page's words.
+ * boundary that keeps the sentence on one line but never lets the words either side of it read as adjacent. Doubled
+ * words, the em dash and "not just … but" are found by a forward scan, not a pattern. An id is fixed once given: a report names the rule by it, never by the page's words.
  */
 export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
   {
@@ -49,7 +49,8 @@ export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
     id: "idiom-signpost",
     pattern: /\b(?:in short|ultimately)\b|\bat the end of the day\b|\bwhen it comes to\b|\bwhether you(?:'?re| are)\b/i,
   },
-  { id: "idiom-not-just", pattern: /\bisn'?t just\b|\bis not just\b|\bnot just .{1,40} but\b/i },
+  // "not just … but" with any clause between is `notJustBut`, a scan (73 gate r2, P3).
+  { id: "idiom-not-just", pattern: /\bisn'?t just\b|\bis not just\b/i },
   {
     id: "idiom-lets-look",
     pattern: /\blet'?s (?:look|dive|take)\b|\bin this section\b|\bThis page (?:covers|sorts out|explains|looks at)\b/i,
@@ -83,6 +84,7 @@ export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
 
 /** The rule ids of the two checks that are scans rather than patterns, and of the claim-tag allow-list. */
 export const DOUBLED_WORD_RULE = "idiom-doubled-word";
+export const NOT_JUST_RULE = "idiom-not-just";
 export const EM_DASH_RULE = "idiom-em-dash";
 export const CLAIM_TAG_RULE = "claim-tag";
 
@@ -123,19 +125,36 @@ export function readable(text: string): string {
   return text.replaceAll(GAP, " ").replace(/\s+/g, " ").trim();
 }
 
-/**
- * Double quotation marks around quoted words, after folding (curly ones read as `"`): an opening mark at the line's start
- * or after white space, an opening bracket or a dash, then 1 to 200 characters with no other mark that neither start nor
- * end with white space, then a closing mark at the line's end or before white space, punctuation, a closing bracket or a
- * digit (a footnote number: `"essentially equal"3`). An inch mark after a figure (`5"`, `5" x 10"`) opens nothing, and
- * a double prime (`16″`) is not folded, so it never closes a quotation (73 gate r1, P2).
- * Each opening mark is tried once over at most 200 characters.
- */
-const QUOTED = /(?<=^|[\s([{—–-])"(?=[^\s"])([^"]{0,198}[^\s"])?"(?=$|[\s.,;:!?)\]}—–\d-])/g;
+/** A letter or a digit: a double quotation mark straight after one closes a quotation or is an inch mark (`5"`). */
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+const SPACE = /\s/u;
 
-/** `line` with the words inside each pair of double quotation marks masked; the marks stay. Same length as `line`. */
+/**
+ * `line` with the words inside each pair of double quotation marks masked; the marks stay. Same length as `line`.
+ * Marks are folded by then (curly ones read as `"`), so one forward scan pairs them by what touches them: a mark opens
+ * when no letter or digit comes before it and no white space after, and the next mark with no white space before it
+ * closes. A quotation of any length is masked (docs/writing.md "Quoted words"), and so is each of two quotations
+ * joined by punctuation, as in `"robust"/"seamless"` (73 gate r2, P2). An inch mark after a figure (`5"`, `5" x 10"`)
+ * opens nothing, and a double prime (`16″`) is not folded, so it never closes a quotation (73 gate r1, P2). A mark
+ * that never closes masks nothing. Each mark is looked at once, so the scan is linear in the line.
+ */
 export function maskQuoted(line: string): string {
-  return line.replace(QUOTED, (whole) => `"${MASK.repeat(whole.length - 2)}"`);
+  const parts: string[] = [];
+  let copied = 0;
+  let open = -1;
+  for (let at = line.indexOf('"'); at !== -1; at = line.indexOf('"', at + 1)) {
+    const before = line.charAt(at - 1);
+    const after = line.charAt(at + 1);
+    if (open !== -1 && !SPACE.test(before)) {
+      parts.push(line.slice(copied, open + 1), MASK.repeat(at - open - 1));
+      copied = at;
+      open = -1;
+    } else if (!WORD_CHAR.test(before) && after !== "" && !SPACE.test(after)) {
+      open = at;
+    }
+  }
+  parts.push(line.slice(copied));
+  return parts.join("");
 }
 
 /** Letters, with apostrophes inside a word ("don't"). */
@@ -184,6 +203,31 @@ export function emDash(line: string): IdiomHit[] {
   return hits;
 }
 
+/** "not just", "but" and a sentence's end, in one pass over the line. */
+const NOT_JUST_PARTS = /\bnot just\b|\bbut\b|[.!?](?=\s|$)/gi;
+
+/**
+ * Each "not just … but" within one sentence, however long the clause between (docs/writing.md bans the construction
+ * with no limit; 73 gate r2, P3): one forward scan, so linear in the line. A sentence's end (`.`, `!` or `?` before
+ * white space or the line's end) forgets an open "not just"; a decimal point does not end one.
+ */
+export function notJustBut(line: string): IdiomHit[] {
+  const hits: IdiomHit[] = [];
+  let open = -1;
+  for (const match of line.matchAll(NOT_JUST_PARTS)) {
+    const part = match[0].toLowerCase();
+    if (part === "but") {
+      if (open !== -1) hits.push({ at: open, rule: NOT_JUST_RULE, phrase: line.slice(open, match.index + 3) });
+      open = -1;
+    } else if (part === "not just") {
+      if (open === -1) open = match.index;
+    } else {
+      open = -1;
+    }
+  }
+  return hits;
+}
+
 /** Every AI idiom in one line of a page's site-written text, in no particular order. */
 export function idiomHits(line: string): IdiomHit[] {
   const masked = maskQuoted(line);
@@ -196,6 +240,7 @@ export function idiomHits(line: string): IdiomHit[] {
   // One push per hit: a long paragraph can hold more hits than a call may take arguments (73 gate r1, P2).
   for (const hit of doubledWords(masked)) hits.push(hit);
   for (const hit of emDash(masked)) hits.push(hit);
+  for (const hit of notJustBut(masked)) hits.push(hit);
   return hits;
 }
 
@@ -205,18 +250,32 @@ export function hasIdiom(line: string): boolean {
   return (
     IDIOM_RULES.some(({ pattern }) => pattern.test(masked)) ||
     doubledWords(masked).length > 0 ||
-    emDash(masked).length > 0
+    emDash(masked).length > 0 ||
+    notJustBut(masked).length > 0
   );
 }
 
+/** Footnote numbers as a `<sup>` holds them: up to ten numbers of up to four digits each, joined by commas. Bounded. */
+const FOOTNOTE_NUMBERS = /^\d{1,4}(?:,\s?\d{1,4}){0,9}$/;
+
 /**
- * An italic element's text without the footnote numbers straight after its closing bracket: `(forum)3`, from
- * `<em>(forum)<sup>3</sup></em>`, reads `(forum)`, and so do a group (`(forum) 3,4`) and a four-digit number
- * (`(forum)1000`), so no number inside the italics can hide a tag from the allow-list. Up to ten numbers of up to four
- * digits each: the pattern is bounded, so each try is short and the whole is linear in the text.
+ * An italic element's text as the allow-list reads it, from `body`, its text before the first `<sup>` inside it, and
+ * `trailing`, the text from that `<sup>` on ("" when it holds none). When `trailing` is only footnote numbers, the tag
+ * is `body`: `<em>(forum)<sup>3</sup></em>` and `<em>(forum) <sup>3,4</sup></em>` read `(forum)`, so no footnote inside
+ * the italics can hide a tag from the allow-list. Anything else is read whole: digits that are not in a `<sup>`, as in
+ * `<em>(Revision) 2026</em>`, are part of the text, which is then no tag (73 gate r2, P3).
  */
-export function withoutFootnote(text: string): string {
-  return text.replace(/\) ?\d{1,4}(?:,\s?\d{1,4}){0,9}$/, ")");
+export function withoutFootnote(body: string, trailing = ""): string {
+  const after = readable(trailing);
+  return readable(after === "" || FOOTNOTE_NUMBERS.test(after) ? body : `${body}${trailing}`);
+}
+
+/**
+ * `tail` without the numbers straight after its closing bracket, for an italic too long to read whole, whose markup is
+ * not kept: a number there may be a footnote, so the element is taken as a candidate and reported, never allowed.
+ */
+function withoutTrailingNumbers(tail: string): string {
+  return tail.replace(/\) ?\d{1,4}(?:,\s?\d{1,4}){0,9}$/, ")");
 }
 
 /**
@@ -242,7 +301,7 @@ export function isClaimTag(text: string): boolean {
  * skipped (73 gate r1, P3).
  */
 export function isOversizedClaimTag(head: string, tail: string): boolean {
-  return head.startsWith("(") && withoutFootnote(tail).endsWith(")");
+  return head.startsWith("(") && withoutTrailingNumbers(tail).endsWith(")");
 }
 
 /** The phrase a finding reports for an oversized claim tag: its opening words, cut short. Never one of the six. */

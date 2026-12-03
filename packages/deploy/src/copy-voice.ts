@@ -440,8 +440,9 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
     idiomParts.push(text);
     idiomLength += text.length;
   };
-  // Open italic elements, by where their text starts in `idiomParts` (-1 when it starts inside sourced text).
-  const italics: { name: string; part: number; at: number }[] = [];
+  // Open italic elements, by where their text starts in `idiomParts` (-1 when it starts inside sourced text), and where
+  // the first `<sup>` inside each starts (-1 for none): footnote numbers are known by that markup (73 gate r2, P3).
+  const italics: { name: string; part: number; at: number; sup: number }[] = [];
   // Open table cells, by where their text starts in `idiomParts`: a cell that holds only an em dash leaves it out.
   const cells: { part: number; at: number }[] = [];
   const claimTags: string[] = [];
@@ -495,10 +496,14 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
         continue;
       }
     }
+    const innermost = italics.at(-1);
+    if (name === "sup" && !closing && !token.selfClosing && innermost !== undefined && innermost.sup === -1) {
+      innermost.sup = idiomParts.length;
+    }
     if (ITALIC.has(name) && !token.selfClosing) {
       if (!closing) {
         const read = exempt === null && quoted === null;
-        italics.push({ name, part: read ? idiomParts.length : -1, at: idiomLength });
+        italics.push({ name, part: read ? idiomParts.length : -1, at: idiomLength, sup: -1 });
       } else if (italics.at(-1)?.name === name) {
         const italic = italics.pop();
         if (
@@ -509,8 +514,12 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
           idiomLength - italic.at <= MAX_TAG_CHARS &&
           idiomParts.length - italic.part <= MAX_TAG_PARTS
         ) {
-          const text = lines(idiomParts.slice(italic.part).join("").replaceAll(BREAK, " ")).join(" ");
-          const tag = withoutFootnote(readable(text));
+          const text = (from: number, to?: number) =>
+            lines(idiomParts.slice(from, to).join("").replaceAll(BREAK, " ")).join(" ");
+          const tag =
+            italic.sup === -1
+              ? readable(text(italic.part))
+              : withoutFootnote(text(italic.part, italic.sup), text(italic.sup));
           if (isClaimTag(tag)) claimTags.push(tag);
         } else if (italic !== undefined && italic.part !== -1 && exempt === null && quoted === null) {
           // Too long to be one of the six: a parenthetical this long is reported, never skipped (73 gate r1, P3).
@@ -745,7 +754,10 @@ export function hasCopyProblem(html: string): boolean {
 export interface SiteVoice {
   /** How many `.html` pages were read: a caller refuses a scan that read none. */
   pages: number;
+  /** The first `MAX_REPORTED_FINDINGS` findings in path order, each phrase and sentence cut to `MAX_FINDING_CHARS`. */
   findings: (VoiceFinding & { file: string })[];
+  /** Findings past the cap: counted, not kept. */
+  omitted: number;
   /**
    * Built pages that could not be read (a link or special file), or that end inside a comment, a skipped element or
    * a citation link, or whose sourced element never closes: a caller fails on any, as they went unchecked.
@@ -760,6 +772,24 @@ export interface SiteVoiceLimits {
   maxFileBytes?: number;
   /** Lower the total-size limit (tests); never raises it above `MAX_SITE_BYTES`. */
   maxTotalBytes?: number;
+  /** Lower the retained-findings cap (tests); never raises it above `MAX_REPORTED_FINDINGS`. */
+  maxFindings?: number;
+}
+
+/**
+ * The most findings a local scan keeps (73@security-sol r1, P2). Every page may be within the size caps and still hold
+ * thousands of short failing sentences; kept whole, their diagnostics could outgrow memory or the engine's string
+ * limit before the report is written. Past the cap the scan only counts, and the run still fails.
+ */
+export const MAX_REPORTED_FINDINGS = 500;
+
+/** The most characters of a kept finding's phrase or sentence; a longer one is cut and marked with "…". */
+export const MAX_FINDING_CHARS = 500;
+
+/** `text` cut to `MAX_FINDING_CHARS`, copied so a kept finding does not hold its whole page in memory. */
+function bounded(text: string): string {
+  if (text.length <= MAX_FINDING_CHARS) return text;
+  return `${Array.from(text.slice(0, MAX_FINDING_CHARS)).join("")}…`;
 }
 
 /**
@@ -819,7 +849,9 @@ export function* builtPages(
 
 /** Every built page under `siteDir`, by its path, sorted, with each finding of the three groups. For local runs. */
 export function scanSiteCopy(siteDir: string, limits?: SiteVoiceLimits): SiteVoice {
+  const maxFindings = Math.min(limits?.maxFindings ?? MAX_REPORTED_FINDINGS, MAX_REPORTED_FINDINGS);
   let pages = 0;
+  let omitted = 0;
   const findings: SiteVoice["findings"] = [];
   const unread: string[] = [];
   for (const { path, html } of builtPages(siteDir, limits)) {
@@ -830,9 +862,18 @@ export function scanSiteCopy(siteDir: string, limits?: SiteVoiceLimits): SiteVoi
     pages += 1;
     const copy = copyOfPage(html);
     if (!copy.complete) unread.push(path);
-    for (const finding of copy.findings) findings.push({ file: path, ...finding });
+    for (const finding of copy.findings) {
+      if (findings.length >= maxFindings) omitted += 1;
+      else
+        findings.push({
+          file: path,
+          rule: finding.rule,
+          phrase: bounded(finding.phrase),
+          sentence: bounded(finding.sentence),
+        });
+    }
   }
-  return { pages, findings, unread };
+  return { pages, findings, omitted, unread };
 }
 
 /**

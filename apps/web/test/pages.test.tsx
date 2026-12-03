@@ -266,7 +266,7 @@ describe("ListingPage", () => {
         "Grams / litreLitres / pound",
         "27.1 g/L",
         "H × W × D",
-        "46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide",
+        "46 cm × 28 cm × 13 cm converted from the maker’s inches per Example Size Guide",
         "Fabric",
         // The build's grade; the maker's wording for it is not shown.
         "ULTRA 200X",
@@ -570,8 +570,8 @@ describe("ListingPage", () => {
       // nor which sources supplied the "Maker says" lines (73 voice-sol r3).
       const about = text(root.querySelector("#about .about-p"));
       expect(about).toBe(
-        "Carry Journal is a hobby site. See makers' product pages, published reviews, owner posts, owner reviews on " +
-          "makers' and retailers' sites, and launch coverage below.",
+        "Carry Journal is a hobby site. See the makers’ pages, independent reviews, owner posts and reviews, and " +
+          "launch coverage below.",
       );
       expect(about).not.toMatch(/\bthe cards draw on\b|\blinked from some\b/i);
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([

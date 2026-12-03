@@ -21,13 +21,13 @@ On 23 Oct 2026, that page listed fabrics by number, and the Graflyte name appear
 
 The brands that use Graflyte describe it in slightly different terms:
 
-- **Durston:** a 100% UHMWPE woven face with a heat-welded UHMWPE film, fused without glue; calls it delamination proof *(maker claim)* [^8].
-- **Nashville Pack:** two layers, a 100% UHMWPE face and a PE film, chemically bonded with no glue [^4][^9].
-- **Arc'teryx:** labels it 100% polyethylene and says it layers polymer films with a patented fusion process [^2]. Its launch post calls it a "three-layer construction" [^10].
+- **Durston:** a 100% UHMWPE woven face heat-welded to its film without glue; calls it delamination proof *(maker claim)* [^8].
+- **Nashville Pack:** a 100% UHMWPE face chemically bonded to its film with no glue [^4][^9].
+- **Arc'teryx:** labels it 100% polyethylene and says it layers polymer films with a patented fusion process [^2].
 - **ALUULA's launch release** (January 2024): no added polyester film, and the fabric can be heat-bonded instead of sewn [^11].
 - **A retailer's copy** for Db's pack calls it an HDPE mono-material and describes it as translucent *(retailer)* [^12].
 
-Graflyte joins a woven UHMWPE face to polyethylene film without glue or a polyester layer. The exact layer count and film grade vary across the descriptions above. As of 23 Oct 2026, ALUULA had published no Graflyte layup.
+Graflyte joins a woven UHMWPE face to polyethylene film without glue or a polyester layer. Nashville Pack describes 2 layers and a polyethylene film [^4][^9]. Arc'teryx describes 3 layers [^10]. Durston specifies a UHMWPE film [^8]. As of 23 Oct 2026, ALUULA had published no Graflyte layup.
 
 ## Grades and weights {#grades}
 
@@ -57,11 +57,11 @@ ALUULA's image file for its 97 is named V98 [^7]. ALUULA 24X and 46X also sit wi
 
 ## The missing numbers {#numbers}
 
-On 23 Oct 2026, ALUULA's Outdoor page gave no Graflyte test figures with a named method [^21]. ALUULA's May 2024 investor deck charts abrasion and tear figures for 4 grades (V-120, V-98, V-78 and V-52) against unnamed competitors [^25]. In January 2024 The Inertia reported that ALUULA's figure of 8 times the strength-to-weight ratio of steel came from its own in-house testing, and that no official test data had been released [^5].
+On 23 Oct 2026, ALUULA's Outdoor page gave no Graflyte test figures with a named method [^21]. ALUULA's May 2024 investor deck charts abrasion and tear figures for 4 grades (V-120, V-98, V-78 and V-52) against unnamed competitors [^25]. On 18 Jan 2024, The Inertia reported that ALUULA's figure of 8 times the strength-to-weight ratio of steel came from in-house testing and that ALUULA had released no official test data [^5].
 
 - On 23 Oct 2026, Durston put its Graflyte V-98 at 98 g/m² and ULTRA 200X at 130 g/m². Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance *(maker claim)* [^8]. It gave no test method or data.
 - Arc'teryx claims unmatched tear strength for the weight and 8 times the strength-to-weight of steel *(maker claim)* [^2].
-- On 23 Oct 2026, Durston also said the Wapta 30 had no standard waterproofing test and was not guaranteed waterproof [^8].
+- On 23 Oct 2026, Durston said the Wapta 30 had no standard waterproofing test and was not guaranteed waterproof [^8].
 
 ALUULA's May 2024 figures give no test method or unit, so they cannot show how Graflyte compares with ULTRA at the same weight [^25]. See the [fabric comparison](/fabrics/compare).
 

@@ -524,7 +524,7 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
       "broken.html": page("<blockquote>Quoted.<p>A robust pack.</p>").replace("</blockquote>", ""),
     });
     try {
-      expect(scanSiteCopy(tree.root)).toEqual({ pages: 2, findings: [], unread: ["broken.html"] });
+      expect(scanSiteCopy(tree.root)).toEqual({ pages: 2, findings: [], omitted: 0, unread: ["broken.html"] });
       expect(siteCopyFailures(tree.root)).toEqual({ pages: 2, failing: [], unread: ["broken.html"] });
     } finally {
       tree.cleanup();
@@ -587,8 +587,62 @@ describe("quoted words inside a sentence", () => {
     expect(masked).not.toContain("essentially");
   });
 
-  it("does not mask a run longer than 200 characters", () => {
-    expect(rules(page(`<p>He said "${"x".repeat(210)} robust".</p>`))).toEqual(["idiom-chatbot-word"]);
+  // 73 gate r2 P2 reverses the 200-character cap that stood here: the writing standard exempts a verbatim quotation
+  // of any length, so a long one is masked whole.
+  it("masks a quotation longer than 250 characters (73 gate r2, P2)", () => {
+    const quotation = `${"word ".repeat(55)}robust`;
+    expect(quotation.length > 250).toBe(true);
+    expectClean(page(`<p>He said “${quotation}”.</p>`));
+    expectClean(page(`<p>He said "${quotation}".</p>`));
+    // The words after the quotation are still read.
+    expect(rules(page(`<p>He said “${quotation}” and it is robust.</p>`))).toEqual(["idiom-chatbot-word"]);
+  });
+});
+
+describe("73 gate r2", () => {
+  it("masks each of two quotations joined by a slash (P2)", () => {
+    expectClean(page("<p>Shops call it “robust”/“seamless” on their pages.</p>"));
+    expectClean(page('<p>Shops call it "robust"/"seamless" on their pages.</p>'));
+    expect(maskQuoted('"robust"/"seamless"').includes("robust")).toBe(false);
+  });
+
+  it("opens no quotation at an inch mark glued to the next character, with no punctuation list to rely on (P2)", () => {
+    expect(maskQuoted('A 5"x10" pocket, essentially flat.')).toBe('A 5"x10" pocket, essentially flat.');
+    expect(maskQuoted('The robust"seamless" panel.')).toBe('The robust"seamless" panel.');
+    expect(rules(page('<p>A 13"-16" sleeve, robust enough.</p>'))).toEqual(["idiom-chatbot-word"]);
+  });
+
+  it("keeps a double prime inside a quotation from closing it (P2)", () => {
+    expectClean(page("<p>The maker says “a 16″ laptop sleeve, robust and seamless”.</p>"));
+    expect(rules(page("<p>The maker says “a 16″ laptop sleeve” and it is robust.</p>"))).toEqual([
+      "idiom-chatbot-word",
+    ]);
+  });
+
+  it("finds “not just … but” across a long clause in one sentence, and not across sentences (P3)", () => {
+    const sentence =
+      "The coating offers not just protection from heavy rain while the pack is in use but easier cleaning.";
+    expect(found(page(`<p>${sentence}</p>`))).toEqual([
+      {
+        rule: "idiom-not-just",
+        phrase: "not just protection from heavy rain while the pack is in use but",
+      },
+    ]);
+    expect(hasCopyProblem(page(`<p>${sentence}</p>`))).toBe(true);
+    expectClean(page("<p>It is light, not just cheap. But it is also dry.</p>"));
+    // A decimal point is no sentence end.
+    expect(rules(page("<p>It offers not just 2.5 kg of lift but dry storage.</p>"))).toEqual(["idiom-not-just"]);
+  });
+
+  it("reads digits outside a footnote as part of the italic text, and strips only footnote markup (P3)", () => {
+    expectClean(page("<p>See <em>(Revision) 2026</em> of the sheet.</p>"));
+    expectClean(page("<p>It stays dry <em>(maker claim)<sup>1</sup></em>.</p>"));
+    expectClean(page('<p>It stays dry <em>(maker claim) <sup><a href="#src-1">1</a></sup></em>.</p>'));
+    expect(findCopyProblems(page("<p>It stays dry <em>(unknown tag)<sup>1</sup></em>.</p>"))).toEqual([
+      { rule: CLAIM_TAG_RULE, phrase: "(unknown tag)", sentence: "(unknown tag)" },
+    ]);
+    // A sup that is not only footnote numbers keeps its text, so no footnote-like text can make a tag.
+    expect(rules(page("<p>Dry <em>(maker claim)<sup>a</sup></em>.</p>"))).toEqual([]);
   });
 });
 
@@ -638,13 +692,15 @@ describe("the claim-tag allow-list", () => {
     expectClean(page('<p>Dry <em>(my view) <sup><a href="#src-3">3</a>,<a href="#src-4">4</a></sup></em>.</p>'));
   });
 
-  it("strips only footnote numbers: other text after the bracket keeps it from reading as a tag (G2)", () => {
-    expect(withoutFootnote("(forum) 3,4")).toBe("(forum)");
-    expect(withoutFootnote("(forum)1000")).toBe("(forum)");
-    expect(withoutFootnote("(forum)10000")).toBe("(forum)10000");
-    expect(withoutFootnote("(forum) 3,4,")).toBe("(forum) 3,4,");
-    expect(withoutFootnote("(forum) 3 4")).toBe("(forum) 3 4");
-    expect(withoutFootnote("(forum) x")).toBe("(forum) x");
+  it("strips only footnote numbers from a sup: other text after the bracket keeps it from reading as a tag (G2)", () => {
+    expect(withoutFootnote("(forum) ", "3,4")).toBe("(forum)");
+    expect(withoutFootnote("(forum)", "1000")).toBe("(forum)");
+    expect(withoutFootnote("(forum)", "10000")).toBe("(forum)10000");
+    expect(withoutFootnote("(forum) ", "3,4,")).toBe("(forum) 3,4,");
+    expect(withoutFootnote("(forum) ", "3 4")).toBe("(forum) 3 4");
+    expect(withoutFootnote("(forum) ", "x")).toBe("(forum) x");
+    // With no sup, nothing is stripped (73 gate r2, P3).
+    expect(withoutFootnote("(forum) 3")).toBe("(forum) 3");
   });
 
   it("leaves italics that are not a whole parenthetical alone", () => {
@@ -749,6 +805,9 @@ describe("scanning time grows in step with the page for the new groups (linear p
     ["opening quotation marks that never close", (n: number) => page(`<p>${' "a'.repeat(n * 4)}</p>`)],
     ["one long word repeated", (n: number) => page(`<p>${"word ".repeat(n * 4)}</p>`)],
     ["'not just' with no 'but'", (n: number) => page(`<p>${"not just a ".repeat(n * 2)}</p>`)],
+    ["'not just' then 'but' in one long sentence", (n: number) => page(`<p>not just ${"a ".repeat(n * 4)}but</p>`)],
+    ["quotation marks that each close", (n: number) => page(`<p>${' "a"'.repeat(n * 2)}</p>`)],
+    ["one long quotation", (n: number) => page(`<p>"${"robust ".repeat(n * 2)}x"</p>`)],
     ["a question mark before spaces", (n: number) => page(`<p>?${" ".repeat(n * 8)}x</p>`)],
     ["italic parentheticals", (n: number) => page(`<p>${"<em>(forum)</em> ".repeat(n)}</p>`)],
     ["nested italics that never close", (n: number) => page(`<p>${"<em>(".repeat(n)}x</p>`)],

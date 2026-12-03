@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, statSync, symlinkSync } from "nod
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { MAX_FINDING_CHARS, MAX_REPORTED_FINDINGS } from "../../deploy/src/copy-voice.ts";
 import { inCi } from "../src/ci-log.ts";
 import { COPY_CHECK_SCAN_FAILED, copyCheckReport, runCopyCheck } from "../src/copy-check-report.ts";
 import { makeTree } from "./helpers.ts";
@@ -116,6 +117,67 @@ describe("copyCheckReport on a local run: opaque references on the terminal, det
       });
       expect(raw.length, "a raw control character was written").toBe(0);
       expect(text).toContain('sentence="I found no \\u001b[31mred\\u009b text\\u202e here."');
+    } finally {
+      tree.cleanup();
+      temp.cleanup();
+    }
+  });
+
+  it("keeps only the capped findings, reports how many it left out, and still fails (73@security-sol r1 P2)", () => {
+    const sentences = Array.from({ length: 5 }, (_, i) => `<p>I found no reply ${i}.</p>`).join("");
+    const tree = makeTree({ "a.html": sentences, "b.html": "<p>I found no answer.</p>" });
+    const temp = scratch();
+    try {
+      const report = copyCheckReport(tree.root, { ci: false, tempDir: temp.root, limits: { maxFindings: 3 } });
+      expect(report.exitCode).toBe(1);
+      expect(report.lines.filter((line) => line.startsWith("FAIL #")).length).toBe(3);
+      expect(report.lines).toContain("copy-check: 2 built page(s) read, 6 finding(s), 0 unread");
+      expect(report.lines).toContain(
+        "FAIL copy-check: 3 more finding(s) omitted after the first 3; fix those and run again",
+      );
+      const [folder] = readdirSync(temp.root);
+      const kept = readFileSync(join(temp.root, folder ?? "", "diagnostics.txt"), "utf8")
+        .trimEnd()
+        .split("\n");
+      expect(kept.length, "the key line and the three kept findings").toBe(4);
+    } finally {
+      tree.cleanup();
+      temp.cleanup();
+    }
+  });
+
+  it("caps a build of many short failing sentences at MAX_REPORTED_FINDINGS by default", () => {
+    const over = MAX_REPORTED_FINDINGS + 40;
+    const tree = makeTree({
+      "many.html": page(Array.from({ length: over }, (_, i) => `<p>I found no reply ${i}.</p>`).join("")),
+    });
+    const temp = scratch();
+    try {
+      const report = copyCheckReport(tree.root, { ci: false, tempDir: temp.root });
+      expect(report.exitCode).toBe(1);
+      expect(report.lines.filter((line) => line.startsWith("FAIL #")).length).toBe(MAX_REPORTED_FINDINGS);
+      expect(report.lines).toContain(
+        `FAIL copy-check: 40 more finding(s) omitted after the first ${MAX_REPORTED_FINDINGS}; fix those and run again`,
+      );
+      // A lowered cap can never raise the built-in one.
+      const raised = copyCheckReport(tree.root, { ci: false, tempDir: temp.root, limits: { maxFindings: over * 2 } });
+      expect(raised.lines.filter((line) => line.startsWith("FAIL #")).length).toBe(MAX_REPORTED_FINDINGS);
+    } finally {
+      tree.cleanup();
+      temp.cleanup();
+    }
+  });
+
+  it("cuts a kept finding's long sentence to MAX_FINDING_CHARS", () => {
+    const tree = makeTree({ "long.html": page(`<p>I found no ${"word ".repeat(400)}end.</p>`) });
+    const temp = scratch();
+    try {
+      copyCheckReport(tree.root, { ci: false, tempDir: temp.root });
+      const [folder] = readdirSync(temp.root);
+      const text = readFileSync(join(temp.root, folder ?? "", "diagnostics.txt"), "utf8");
+      const sentence = /sentence="([^"]*)"/.exec(text)?.[1] ?? "";
+      expect(sentence.length).toBe(MAX_FINDING_CHARS + 1);
+      expect(sentence.endsWith("…")).toBe(true);
     } finally {
       tree.cleanup();
       temp.cleanup();

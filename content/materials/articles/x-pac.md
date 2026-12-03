@@ -15,7 +15,7 @@ A standard X-Pac style has 3 layers bonded into one sheet. DP calls this X3.
 
 !figure x-pac-1 | Exploded view of a 3-layer X-Pac (X3) laminate | X3 · 3 layers | Not to scale
 
-1. **Face fabric** Most styles use 210–500 denier woven nylon, including CORDURA. Other styles use polyester, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
+1. **Face fabric** Most styles use woven nylon in the 210- to 500-denier range, including CORDURA. Other styles use polyester, cotton duck or Ultra-PE. DWR finish on the outside. [^3][^7]
 2. **X-PLY** Black recycled-polyester yarns laid at 22° to the warp. [^7]
 3. **Film** Polyester (PET) film, 0.5 mil (13 µm) on X3 styles. This is the waterproof layer. [^8][^9]
 
@@ -98,13 +98,13 @@ Tear in newtons as DP prints it (DP gives pounds too). Weights as DP prints them
 
 **VX21 takes 52% more force to tear in the warp and 43% more in the fill than X21, for 19% more weight.** VX42 takes 71% more force in the warp and 60% more in the fill than X42, for 14% more weight *(my calculation)*.
 
-**Abrasion goes the other way.** Standard VX21 scores 500 Taber cycles to X21's 900 [^7][^11]. The abrasion wheels only work on the face, so the face finish matters more than the backing: VX21 Ciré, with a face conditioned for abrasion, scores 2,000 [^11].
+**Standard VX21 scores 500 Taber cycles to X21's 900** [^7][^11]. The abrasion wheels only work on the face, so the face finish matters more than the backing: VX21 Ciré, with a face conditioned for abrasion, scores 2,000 [^11].
 
 **Polyester faces aren't automatically weaker.** RX15, with a 150D polyester face, out-tears X21's 210D nylon at 110.4 / 80.5 N against 71.2 / 53.4 N [^7][^35].
 
-**The Ultra-PE styles get far more tear strength per gram.** UX10 weighs less than half of VX21 and needs about 2.5 times the force to tear in the warp and 2.9 times in the fill. Its abrasion figure is the same 500 cycles [^5][^11].
+**DP's published tear figures for UX10 are about 2.5 times VX21's in the warp and 2.9 times in the fill, at less than half the weight** *(my calculation)*. DP gave no tear test method for standard VX21 on 23 Oct 2026. UX10's abrasion figure is the same 500 cycles [^5][^11].
 
-**DP's own pages disagree in places.** RX30's tear figures differ between its product page and the RX line page [^13][^36], and the hyperTEC weights in the March 2026 press release don't match the product pages [^37][^40].
+**On 23 Oct 2026, DP's RX30 product page and RX line page gave different tear figures** [^13][^36]. DP's March 2026 hyperTEC press release gave different weights from the product pages [^37][^40].
 
 ## X-Pac with UHMWPE {#ultra-pe}
 

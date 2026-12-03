@@ -354,7 +354,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: ct15p-con-4
   kind: con
-  text: The number of separate pockets can feel excessive.
+  text: The pocket layout can feel busy.
   voice: reviewers
   support: one review
   scope: design
@@ -372,7 +372,7 @@ claims:
     note: 'Confirmed quotes. George DEFINED: "for some the organization may be too much."'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok for all''). research/reviews-2026-11-17/merged/ct15p.json point 3. 2 Dec 2026, F-6 copy review: reworded from ''The organisation may be too much for some.''. 2 Dec 2026, 73@voice-sol r2: reworded from ''Some will find it over-organised.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok for all''). research/reviews-2026-11-17/merged/ct15p.json point 3. 2 Dec 2026, F-6 copy review: reworded from ''The organisation may be too much for some.''.'
   added_in: reviews-2026-11-17
 computed: []
 legacy:

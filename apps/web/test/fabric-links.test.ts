@@ -1,44 +1,60 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import { checkLinks, loadContent, SHEETS } from "../build/notes.ts";
 import { inlineText } from "../src/markdown.ts";
 import { FAMILIES } from "../src/pages.tsx";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 
+/*
+ * Every assertion in this file is a boolean or a count with a fixed message. These tests run before the deploy
+ * privacy scan, so a failure must not print note prose, credit text or source URLs into the public CI log: Vitest
+ * prints a string matcher's whole subject in its diff (gate r2 P2, 73@security-sol r1 P1). The Markdown is read only
+ * through the build's guarded reader, which refuses a link anywhere in the path (35 r9). The last block of this file
+ * holds the rule to both.
+ */
+
+const articles = () => loadContent(`${repo}content/materials`, repo).articles;
+const articleText = inputReader(repo, "content/materials/articles");
+/** A note's Markdown as written: claim tags and footnote markers stay visible, so a tag's position can be asserted. */
+const markdown = (id: string) => articleText.read(`${id}.md`);
+const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
+/** How many of `phrases` the text lacks. */
+const missing = (text: string, phrases: readonly string[]) => phrases.filter((p) => !text.includes(p)).length;
+
 describe("the listing's fabric family cards", () => {
   it("each link to a fabric note the build makes, at a section it has", () => {
-    const { articles } = loadContent(`${repo}content/materials`);
     // Every heading with an anchor counts, ## and ### alike, as `checkLinks` resolves them.
     const sections = new Map(
-      articles.map((a) => [
+      articles().map((a) => [
         a.sheet.path,
         new Set(a.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))),
       ]),
     );
-    for (const family of FAMILIES) {
+    const broken = FAMILIES.filter((family) => {
       const [path = "", anchor] = family.href.split("#");
-      expect(sections.has(path), family.href).toBe(true);
-      if (anchor !== undefined) expect(sections.get(path)?.has(anchor), family.href).toBe(true);
-    }
+      return !sections.has(path) || (anchor !== undefined && !sections.get(path)?.has(anchor));
+    }).length;
+    expect(broken, "family cards linking to a missing note or section").toBe(0);
   });
 });
 
-// Every assertion on committed note text is a boolean or a count with a fixed message: these tests run before the
-// deploy privacy scan, so a failure diff must not print note prose, credit text or source URLs into the public CI log
-// (gate r2 P2).
 describe("the committed fabric notes (35 r12, P1)", () => {
   it("load through the guarded reader, every link following the public URL rule, with no broken same-site link", () => {
-    const { articles } = loadContent(`${repo}content/materials`, repo);
-    expect(articles.map((a) => a.sheet.path)).toEqual(SHEETS.map((s) => s.path));
-    const bags = articles
+    const loaded = articles();
+    const order = loaded.map((a) => a.sheet.path).join(" ") === SHEETS.map((s) => s.path).join(" ");
+    expect(order, "the notes load in sheet order").toBe(true);
+    const bags = loaded
       .flatMap((a) => JSON.stringify([a.lede, a.blocks, a.sources, a.credit]).match(/"\/bags\/[a-z0-9-]+"/g) ?? [])
       .map((quoted) => JSON.parse(quoted) as string);
     let broken = false;
     try {
-      checkLinks(articles, ["/uhmwpe-backpacks", ...bags]);
+      checkLinks(loaded, ["/uhmwpe-backpacks", ...bags]);
     } catch {
       broken = true;
     }
@@ -49,30 +65,29 @@ describe("the committed fabric notes (35 r12, P1)", () => {
   });
 
   it("credit the series without placing the sources below the credit, which renders after them or on /sources", () => {
-    const { articles } = loadContent(`${repo}content/materials`, repo);
-    const placed = articles.filter((a) => /sources (below|above)/.test(JSON.stringify(a.credit))).length;
+    const placed = articles().filter((a) => /sources (below|above)/.test(JSON.stringify(a.credit))).length;
     expect(placed, "fabric notes whose credit places the sources below or above it").toBe(0);
   });
 
   it("end the series credit with the shared authorship line, without narrating any checking (voice-sol P1)", () => {
-    const { articles } = loadContent(`${repo}content/materials`, repo);
-    const unsigned = articles.filter((a) => {
+    const loaded = articles();
+    const unsigned = loaded.filter((a) => {
       const last = a.credit.at(-1);
       return last?.kind !== "text" || last.text !== ". Carry Journal wrote these notes.";
     }).length;
     expect(unsigned, "fabric notes whose credit does not end with the shared authorship line").toBe(0);
-    const narrating = articles.filter((a) => /checked|Text is original/.test(JSON.stringify(a.credit))).length;
+    const narrating = loaded.filter((a) => /checked|Text is original/.test(JSON.stringify(a.credit))).length;
     expect(narrating, "fabric notes whose credit narrates checking").toBe(0);
   });
 
   it("thank the series' author by name, without the deep-dive label, a defensive contrast or the topic outline (F-6, voice-sol r1)", () => {
-    const { articles } = loadContent(`${repo}content/materials`, repo);
+    const loaded = articles();
     const thanks =
       "Thanks to u/strandedvariable for the r/ManyBaggers series on Nylon, X-Pac and ULTRA. Carry Journal wrote " +
       "these notes.";
-    const credits = articles.map((a) => inlineText(a.credit));
+    const credits = loaded.map((a) => inlineText(a.credit));
     expect(credits.filter((c) => c !== thanks).length, "fabric notes whose credit is not the shared thanks").toBe(0);
-    const linkCounts = articles.map((a) => a.credit.filter((node) => node.kind === "link").length);
+    const linkCounts = loaded.map((a) => a.credit.filter((node) => node.kind === "link").length);
     expect(linkCounts.filter((n) => n !== 3).length, "fabric notes whose credit does not carry three links").toBe(0);
     const outline = /\b(?:gave|provided) (?:these|the) notes (?:with )?(?:their|a) topic outline\b/i;
     expect(credits.filter((c) => outline.test(c)).length, "credits naming a topic outline").toBe(0);
@@ -84,47 +99,39 @@ describe("the committed fabric notes (35 r12, P1)", () => {
 
 describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
   const note = (path: string) => {
-    const found = loadContent(`${repo}content/materials`, repo).articles.find((a) => a.sheet.path === path);
+    const found = articles().find((a) => a.sheet.path === path);
     if (!found) throw new Error("a committed fabric note is missing");
     return found;
   };
-  const article = (path: string) => JSON.stringify(note(path));
-  const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
   it("date ALUULA's missing grade weights and test methods instead of framing them as research findings (voice-sol r1, r2)", () => {
-    const graflyte = article("/fabrics/graflyte");
-    expect(graflyte).not.toMatch(/\bwhat(?:'s| is) missing is (?:the )?(?:data|figures|numbers)\s*:/i);
-    expect(graflyte).not.toMatch(/ALUULA publishes no grade weights|supply most of its published/);
-    // Dated once in the lede, under the source's own name (the Outdoor page, [^21], is another ALUULA page); the
-    // weights paragraph no longer repeats it (73@voice-sol r1).
-    expect(graflyte.match(/On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights/g)).toHaveLength(1);
-    expect(graflyte).not.toMatch(/ALUULA's outdoor page gave no grade weights/);
-    // Dated by the lede's preceding 23 Oct 2026 sentence (72 voice-sol r3 moved the partner weights there).
-    expect(graflyte).toContain("On the same day, Durston listed Graflyte V-98 at 98 g/m²");
-    expect(graflyte).toContain("and Arc'teryx listed Graflyte VA at 130 g/m²");
-    // The recap after the missing-numbers list keeps only its conclusion (fix/71 voice-sol r4).
-    expect(graflyte).toContain(
-      "ALUULA's May 2024 figures give no test method or unit, so they cannot show how Graflyte compares with ULTRA at " +
-        "the same weight",
+    const graflyte = markdown("graflyte");
+    expect(/\bwhat(?:'s| is) missing is (?:the )?(?:data|figures|numbers)\s*:/i.test(graflyte), "a reveal colon").toBe(
+      false,
     );
     expect(/ALUULA publishes no grade weights|supply most of its published/.test(graflyte), "an undated gap").toBe(
       false,
     );
-    expect(count(graflyte, /On 23 Oct 2026, ALUULA's outdoor page gave no grade weights/g), "ALUULA's dated gap").toBe(
-      2,
-    );
-    expect(graflyte.includes("On the same day, Durston listed Graflyte V-98 at 98 g/m²"), "Durston's weight").toBe(
-      true,
-    );
-    expect(graflyte.includes("and Arc'teryx listed Graflyte VA at 130 g/m²"), "Arc'teryx's weight").toBe(true);
-    // The recap after the missing-numbers list keeps only its conclusion (fix/71 voice-sol r4).
+    // Dated once in the lede, under the source's own name (the Outdoor page, [^21], is another ALUULA page); the
+    // weights paragraph no longer repeats it (73@voice-sol r1).
     expect(
-      graflyte.includes(
+      count(graflyte, /On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights/g),
+      "ALUULA's dated gap",
+    ).toBe(1);
+    expect(/ALUULA's outdoor page gave no grade weights/.test(graflyte), "the gap under another page's name").toBe(
+      false,
+    );
+    // Dated by the lede's preceding 23 Oct 2026 sentence (72 voice-sol r3 moved the partner weights there).
+    expect(
+      missing(graflyte, [
+        "On the same day, Durston listed Graflyte V-98 at 98 g/m²",
+        "and Arc'teryx listed Graflyte VA at 130 g/m²",
+        // The recap after the missing-numbers list keeps only its conclusion (fix/71 voice-sol r4).
         "ALUULA's May 2024 figures give no test method or unit, so they cannot show how Graflyte compares with ULTRA " +
           "at the same weight",
-      ),
-      "the missing-numbers conclusion",
-    ).toBe(true);
+      ]),
+      "dated partner weights or the missing-numbers conclusion",
+    ).toBe(0);
     expect(
       /no figures from a standard test showed it|published results from standard tests did not establish/.test(
         graflyte,
@@ -138,15 +145,15 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
   });
 
   it("state Durston's Wapta 30 waterproofing caveat without editorial praise (voice-sol r4)", () => {
-    const graflyte = article("/fabrics/graflyte");
+    const graflyte = markdown("graflyte");
     expect(
       graflyte.includes(
-        "On 23 Oct 2026, Durston said the Wapta 30 hadn't been tested to a waterproofness standard and wasn't " +
-          "guaranteed waterproof",
+        "On 23 Oct 2026, Durston said the Wapta 30 had no standard waterproofing test and was not guaranteed " +
+          "waterproof [^8].",
       ),
       "the Wapta 30 caveat",
     ).toBe(true);
-    expect(/,\s{0,2}to (?:its|their) credit,/i.test(graflyte), "a to-its-credit aside").toBe(false);
+    expect(/,\s{0,2}to (?:its|their) credit,|Durston also said/i.test(graflyte), "a to-its-credit aside").toBe(false);
   });
 
   it("put the comparison link on the Graflyte weight and keep the Wapta 30 waterproofing limit dated (voice-sol r1, r2)", () => {
@@ -167,42 +174,45 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     const toCompare = links.filter((l) => l.href.startsWith("/fabrics/compare"));
     expect(toCompare.length, "links from the Graflyte note to the comparison").toBe(1);
     expect(toCompare[0]?.text === "fabric comparison", "the comparison link's label").toBe(true);
-    const compare = article("/fabrics/compare");
+    const compare = markdown("compare");
     expect(
-      compare.includes("Wapta 30 pack had no standard waterproofing test (Durston FAQ, 23 Oct 2026)"),
-      "the dated Wapta 30 row",
-    ).toBe(true);
+      missing(compare, [
+        "Wapta 30 pack had no standard waterproofing test (Durston FAQ, 23 Oct 2026)",
+        "On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m²",
+      ]),
+      "the dated Wapta 30 row or Durston's dated weight",
+    ).toBe(0);
     expect(/ALUULA publishes none|pack not tested to a standard/.test(compare), "an undated table cell").toBe(false);
-    expect(compare.includes("On 23 Oct 2026, Durston listed Graflyte V-98 at 98 g/m²"), "Durston's dated weight").toBe(
-      true,
-    );
     expect(/Durston lists Graflyte/.test(compare), "Durston's undated weight").toBe(false);
   });
 
-  it("give the abrasion ratios as published figures, each with the weight that makes it fair (voice-sol r3, r4)", () => {
-    const compare = article("/fabrics/compare");
+  it("give the abrasion ratios as calculated from published figures, going straight to the field reports (voice-sol r3, r4)", () => {
+    const compare = markdown("compare");
     expect(
       compare.includes(
-        "By 23 Oct 2026, the published abrasion figures were 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK " +
-          "EPLX840, a ratio above 3½ to 1. Both fabrics weigh about 335 g/m². At roughly 210 g/m², the published " +
-          "figure for ULTRA 400X was about 18 times the figures for X-Pac VX21 and ECOPAK EPX200.",
+        "On 23 Oct 2026, Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840, a ratio above " +
+          "3½ to 1 *(my calculation)*. Both weigh about 335 g/m². At around 210 g/m², the published figures were " +
+          "8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, a ratio of about 18 to 1 *(my " +
+          "calculation)* [^4][^8][^11]. The test settings are unknown. One reviewer found",
       ),
       "the abrasion paragraph",
     ).toBe(true);
     // "Reached" reads as a head-to-head run under one setup, which the sources do not describe.
     expect(/ULTRA [48]00X reached/.test(compare), "abrasion figures framed as a head-to-head result").toBe(false);
     expect(/which are both in the same weight range/.test(compare), "the repeated weight range").toBe(false);
+    expect(/Field reports are more mixed|more mixed than the lab numbers/.test(compare), "a teaser").toBe(false);
   });
 
   it("open the comparison with the rule for a direct comparison, not a signpost (voice-sol r4)", () => {
     const lede = inlineText(note("/fabrics/compare").lede);
     expect(
-      lede.includes(
-        "A direct comparison needs matching test methods and units. The tables name the methods the sources give.",
-      ),
+      lede.includes("a direct comparison requires matching test methods and units"),
       "the comparison rule in the lede",
     ).toBe(true);
-    expect(/After that, a direct comparison|methods where they're stated/.test(lede), "the old signpost").toBe(false);
+    expect(
+      /After that, a direct comparison|methods where they're stated|the rest of the set builds to/.test(lede),
+      "the old signpost",
+    ).toBe(false);
   });
 
   it("date the Graflyte lede's partner weights instead of saying partner brands publish them (voice-sol r3)", () => {
@@ -211,18 +221,14 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
     const lede = inlineText(graflyte.lede)
       .replace(/\s+/g, " ")
       .replace(/ ([.,])/g, "$1");
-    // Counts and booleans with fixed messages keep note text out of the public CI log on failure.
     // 73@voice-sol r1 names the source "outdoor materials page" ([^21], the Outdoor page, is another ALUULA page).
     expect(
-      lede.includes("On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights"),
-      "ALUULA's dated gap",
-    ).toBe(true);
-    expect(
-      lede.includes(
+      missing(lede, [
+        "On 23 Oct 2026, ALUULA's outdoor materials page gave no grade weights",
         "On the same day, Durston listed Graflyte V-98 at 98 g/m² and Arc'teryx listed Graflyte VA at 130 g/m².",
-      ),
-      "the dated partner weights in the lede",
-    ).toBe(true);
+      ]),
+      "the dated gap or partner weights in the lede",
+    ).toBe(0);
     expect(/Partner brands publish/i.test(JSON.stringify(graflyte)), "an undated partner-publishing claim").toBe(false);
     // The grades paragraph keeps ALUULA's gap but leaves the two partner weights to the lede and the table above it.
     const partnerWeights = count(JSON.stringify(graflyte), /Durston listed Graflyte V-98 at 98 g\/m²/g);
@@ -230,37 +236,32 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
   });
 
   it("date Avient's steel claim by its release and attribute Solstice's directly, dated by when its page was read (gate r1 P3, voice-sol r4)", () => {
-    const uhmwpe = article("/fabrics/uhmwpe");
-    expect(uhmwpe.includes("In a release dated 15 Apr 2026, Avient described its fibre as"), "Avient's date").toBe(
-      true,
-    );
+    const uhmwpe = markdown("uhmwpe");
     expect(
-      uhmwpe.includes(
-        "On 23 Oct 2026, Solstice's Spectra page described its fibre as 15 times stronger than steel by weight",
-      ),
-      "Solstice's direct, dated claim",
-    ).toBe(true);
+      missing(uhmwpe, [
+        "In a release dated 15 Apr 2026, Avient described its fibre as",
+        "On 23 Oct 2026, Solstice's Spectra page described its fibre as 15 times stronger than steel by weight " +
+          "*(maker claim)* [^6].",
+      ]),
+      "Avient's date or Solstice's direct, dated claim",
+    ).toBe(0);
     expect(/Solstice's Spectra page said the same/.test(uhmwpe), "Solstice's claim by back-reference").toBe(false);
     expect(/On 23 Oct 2026, Avient/.test(uhmwpe), "Avient's claim dated by the reading day").toBe(false);
-    const ultra = article("/fabrics/ultra");
-    expect(ultra.includes('said 15 times \\"by weight\\" on 15 Apr 2026'), "Avient's date on the ULTRA note").toBe(
-      true,
-    );
+    const ultra = markdown("ultra");
     expect(
-      ultra.includes("as did Solstice's Spectra page as of 23 Oct 2026"),
-      "Solstice's date on the ULTRA note",
-    ).toBe(true);
+      missing(ultra, ['said 15 times "by weight" on 15 Apr 2026', "as did Solstice's Spectra page as of 23 Oct 2026"]),
+      "the steel claims' dates on the ULTRA note",
+    ).toBe(0);
     expect(/Avient and Solstice, which now make/.test(ultra), "the undated ULTRA note sentence").toBe(false);
   });
 
-  it("spell out denier in the X-Pac face-fabric layer (voice-sol r3)", () => {
-    const xpac = JSON.stringify(
-      loadContent(`${repo}content/materials`, repo).articles.find((a) => a.sheet.path === "/fabrics/x-pac"),
-    );
-    // CORDURA as the maker writes it (docs/writing.md S-2).
-    expect(xpac.includes("Most styles use 210–500 denier woven nylon, including CORDURA."), "the face layer").toBe(
-      true,
-    );
+  it("spell out denier on first use in the X-Pac face-fabric layer, with CORDURA as its maker writes it (voice-sol r3, r4)", () => {
+    const xpac = markdown("x-pac");
+    // S-1 asks for "-denier" on first use; S-2 for CORDURA in capitals.
+    expect(
+      xpac.includes("Most styles use woven nylon in the 210- to 500-denier range, including CORDURA."),
+      "the face layer",
+    ).toBe(true);
     expect(/\(210D–500D\)/.test(xpac), "denier shorthand in the face layer").toBe(false);
     expect(/\b\d{2,4}[–-]\d{2,4} denier (?:woven|nylon|polyester)\b/i.test(xpac), "an open denier modifier").toBe(
       false,
@@ -269,90 +270,294 @@ describe("the Graflyte, comparison, UHMWPE, ULTRA and X-Pac notes", () => {
 });
 
 describe("the fabric notes after 73@voice-sol r2", () => {
-  // The Markdown as written: claim tags and footnote markers stay visible, so a tag's position can be asserted.
-  const note = (id: string) => readFileSync(`${repo}content/materials/articles/${id}.md`, "utf8");
-
   it("state facts where the hub, the Venom note and the ULTRA note explained the author's choices", () => {
-    const hub = note("index");
-    expect(hub).toContain(
-      "A fabric's construction shapes how it behaves. Textile standards treat coated and laminated fabrics separately " +
-        "from plain weaves [^1][^2].",
+    const hub = markdown("index");
+    expect(
+      hub.includes(
+        "A fabric's construction shapes how it behaves. Textile standards treat coated and laminated fabrics " +
+          "separately from plain weaves [^1][^2].",
+      ),
+      "the hub's construction sentence",
+    ).toBe(true);
+    expect(/these pages sort bag fabrics|the grouping is mine/i.test(hub), "the hub narrating its grouping").toBe(
+      false,
     );
-    expect(hub).not.toMatch(/these pages sort bag fabrics|the grouping is mine/i);
-    const uhmwpe = note("uhmwpe");
-    expect(uhmwpe).toContain(
-      "Venom uses different test methods from Challenge ULTRA and DP's X-Pac, so their results aren't directly " +
-        "comparable ([test comparison](/fabrics/compare)).",
-    );
-    expect(uhmwpe).not.toMatch(/sit in the same column/);
-    expect(uhmwpe).toContain("UHMWPE is used in 6 fabric constructions.");
-    const ultra = note("ultra");
-    expect(ultra).toContain(
-      "Challenge uses one-word style names. Bag makers generally write them with a space, as in ULTRA 200X.",
-    );
-    expect(ultra).not.toMatch(/and so do I/);
+    const uhmwpe = markdown("uhmwpe");
+    expect(
+      missing(uhmwpe, [
+        "Venom uses different test methods from Challenge ULTRA and DP's X-Pac, so their results aren't directly " +
+          "comparable ([test comparison](/fabrics/compare)).",
+        "UHMWPE is used in 6 fabric constructions.",
+      ]),
+      "the UHMWPE note's Venom and construction sentences",
+    ).toBe(0);
+    expect(/sit in the same column/.test(uhmwpe), "the column aside").toBe(false);
+    const ultra = markdown("ultra");
+    expect(
+      ultra.includes(
+        "Challenge uses one-word style names. Bag makers generally write them with a space, as in ULTRA 200X.",
+      ),
+      "the ULTRA naming sentence",
+    ).toBe(true);
+    expect(/and so do I/.test(ultra), "the author's naming choice").toBe(false);
   });
 
   it("keep the Graflyte construction, name table and claims to what the sources say", () => {
-    const graflyte = note("graflyte");
-    expect(graflyte).not.toMatch(/All of them describe|catalogue-to-family matches are estimates|seven months/);
-    expect(graflyte).toContain(
-      "Graflyte joins a woven UHMWPE face to polyethylene film without glue or a polyester layer. The exact layer " +
-        "count and film grade vary across the descriptions above. As of 23 Oct 2026, ALUULA had published no " +
-        "Graflyte layup.",
-    );
-    expect(graflyte).toContain("| Family and partner names | Likely ALUULA catalogue equivalent | g/m² | Source |");
-    expect(graflyte).toContain("| V-98 | 100% UHMWPE weave | 98 (Durston) |");
-    expect(graflyte).toContain("| VA | 200d weave | 130 (Arc'teryx) |");
-    expect(graflyte).toContain(
-      "Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither " +
-        "ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7].",
-    );
-    expect(graflyte).toContain(
-      "Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance " +
-        "*(maker claim)* [^8]. It gave no test method or data.",
-    );
-    expect(graflyte).toContain("an athlete's account of 7 months of near-daily alpine use");
+    const graflyte = markdown("graflyte");
+    expect(
+      /All of them describe|catalogue-to-family matches are estimates|seven months/.test(graflyte),
+      "an old Graflyte phrasing",
+    ).toBe(false);
+    expect(
+      missing(graflyte, [
+        "| Family and partner names | Likely ALUULA catalogue equivalent | g/m² | Source |",
+        "| V-98 | 100% UHMWPE weave | 98 (Durston) |",
+        "| VA | 200d weave | 130 (Arc'teryx) |",
+        "Arc'teryx's 130 g/m² Graflyte VA is 5 g/m² above Carryology's range [^2][^16]. On 23 Oct 2026, neither " +
+          "ALUULA nor Arc'teryx gave a catalogue number for it [^2][^7].",
+        "Durston said ULTRA 200X was about 30% heavier, with about 30% less tear strength and abrasion resistance " +
+          "*(maker claim)* [^8]. It gave no test method or data.",
+        "an athlete's account of 7 months of near-daily alpine use",
+      ]),
+      "a Graflyte table row or sourced claim",
+    ).toBe(0);
   });
 
   it("date Compare's source gaps and keep its tear, waterproofing and trade-off lines to the evidence", () => {
-    const compare = note("compare");
-    expect(compare).not.toMatch(
-      /publishes no abrasion|tear hardest|tear far harder|Zips and seams leak first|It costs more|won't stay waterproof/,
-    );
-    expect(compare).toContain("### Warp tear at similar weights");
-    expect(compare).toContain(
-      "ULTRA 200X takes 459 N to tear in the warp at 155 g/m², and X-Pac UX20 sT takes 533 N at 161 g/m² [^2][^11].",
-    );
-    expect(compare).toContain(
-      "On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].",
-    );
-    expect(compare).toContain("Laminate pack reviews report leaks at zips and other closures.");
-    expect(compare).toContain(
-      "On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. " +
-        "High heat can damage its UHMWPE fibre [^52].",
-    );
-    expect(compare).toContain(
-      "The exposed film scuffs, and damage to the film can let water through. A woven face protects the film and " +
-        "adds weight [^53][^54]. DCF creases whiten [^53][^54].",
-    );
+    const compare = markdown("compare");
+    expect(
+      /publishes no abrasion|tear hardest|tear far harder|Zips and seams leak first|It costs more|won't stay waterproof/.test(
+        compare,
+      ),
+      "an old Compare phrasing",
+    ).toBe(false);
+    expect(
+      missing(compare, [
+        "### Warp tear at similar weights",
+        "ULTRA 200X takes 459 N to tear in the warp at 155 g/m², and X-Pac UX20 sT takes 533 N at 161 g/m² [^2][^11].",
+        "On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].",
+        "Laminate pack reviews report leaks at zips and other closures.",
+        "On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. " +
+          "High heat can damage its UHMWPE fibre [^52].",
+        "The exposed film scuffs, and damage to the film can let water through. A woven face protects the film and " +
+          "adds weight [^53][^54]. DCF creases whiten [^53][^54].",
+      ]),
+      "a Compare heading or sourced line",
+    ).toBe(0);
   });
 
   it("date X-Pac's naming sources, write generic DCF deniers in the house form and qualify ECOPAK's likeness", () => {
-    const xpac = note("x-pac");
-    expect(xpac).toContain(
-      "In an ALPAKA interview published 1 Aug 2022, a DP sales manager said the number reflects the face denier " +
-        "[^25].\n\n- **The digits**",
-    );
-    expect(xpac).toContain('On 23 Oct 2026, DP\'s hyperTEC pages gave no expansion of "sT" [^39][^40].');
-    expect(xpac).not.toMatch(/once said|Across DP's product pages|doesn't say what "sT" stands for/);
-    const dcf = note("dcf");
+    const xpac = markdown("x-pac");
+    expect(
+      missing(xpac, [
+        "In an ALPAKA interview published 1 Aug 2022, a DP sales manager said the number reflects the face denier " +
+          "[^25].\n\n- **The digits**",
+        'On 23 Oct 2026, DP\'s hyperTEC pages gave no expansion of "sT" [^39][^40].',
+      ]),
+      "a dated X-Pac naming source",
+    ).toBe(0);
+    expect(
+      /once said|Across DP's product pages|doesn't say what "sT" stands for/.test(xpac),
+      "an undated naming source",
+    ).toBe(false);
+    const dcf = markdown("dcf");
     // Dyneema's grade names carry no denier, so every denier on the page is the site's own: one form (S-1).
-    expect(dcf).not.toMatch(/\b\d+d\b/);
-    expect(dcf).toContain("50-denier polyester (3.2, 3.8), 70-denier nylon (5.0) or 150-denier polyester (5.1, 5.9)");
-    expect(note("ecopak")).toContain(
-      "Like standard X-Pac laminates, ECOPAK has a woven face, diagonal reinforcing yarns and a waterproof film. " +
-        "Some styles add a fabric backer.",
+    expect(/\b\d+d\b/.test(dcf), "a lower-case d denier on the DCF note").toBe(false);
+    expect(
+      dcf.includes("50-denier polyester (3.2, 3.8), 70-denier nylon (5.0) or 150-denier polyester (5.1, 5.9)"),
+      "the DCF backer deniers",
+    ).toBe(true);
+    expect(
+      markdown("ecopak").includes(
+        "Like standard X-Pac laminates, ECOPAK has a woven face, diagonal reinforcing yarns and a waterproof film. " +
+          "Some styles add a fabric backer.",
+      ),
+      "ECOPAK's qualified likeness",
+    ).toBe(true);
+  });
+});
+
+describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
+  it("cut the hub's undated research impressions and teaser, and introduce the claim key by what the tags do", () => {
+    const hub = markdown("index");
+    expect(
+      /Bag writing often says the opposite|Every figure links to its source|Abrasion goes the other way/.test(hub),
+      "an undated impression, sourcing narration or teaser on the hub",
+    ).toBe(false);
+    expect(
+      missing(hub, [
+        "tear harder than plain weave for that reason [^31][^32].\n",
+        "Weaves with long floats and fewer crossings wear faster.",
+        "Claim tags identify who made the claim or how a figure was calculated:",
+      ]),
+      "the hub's tear finding, abrasion lead or claim key",
+    ).toBe(0);
+    expect(count(hub, /^- \*\([a-z' ]+\)\*/gm), "claim tag definitions in the key").toBe(6);
+  });
+
+  it("date every live source claim the r4 review named (F-1)", () => {
+    const compare = markdown("compare");
+    expect(
+      missing(compare, [
+        'On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". Neither specified the ' +
+          "Taber wheel, load or end point [^5][^11].",
+        "On 23 Oct 2026, DP listed VX21 and Challenge listed EPX200 at 500 cycles each [^4][^8].",
+        "On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13].",
+      ]),
+      "a dated Compare listing",
+    ).toBe(0);
+    expect(
+      /both print abrasion as|DP and Challenge list VX21|Challenge lists higher weights/.test(compare),
+      "an undated Compare listing",
+    ).toBe(false);
+    const xpac = markdown("x-pac");
+    expect(
+      xpac.includes(
+        "**On 23 Oct 2026, DP's RX30 product page and RX line page gave different tear figures** [^13][^36]. DP's " +
+          "March 2026 hyperTEC press release gave different weights from the product pages [^37][^40].",
+      ),
+      "the dated X-Pac page disagreement",
+    ).toBe(true);
+    expect(/DP's own pages disagree|don't match the product pages/.test(xpac), "the undated disagreement").toBe(false);
+    const ultra = markdown("ultra");
+    expect(
+      ultra.includes("Extremtextil listed the first-generation styles as discontinued on 23 Oct 2026 [^7]."),
+      "the dated discontinuation",
+    ).toBe(true);
+    expect(/now lists? (?:the |its )?[^.\n]{1,60}as discontinued/.test(ultra), "an undated discontinuation").toBe(
+      false,
     );
+  });
+
+  it("give source dates to the day where the sources do (S-3)", () => {
+    expect(
+      markdown("ultra").includes(
+        "On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack.",
+      ),
+      "the Miyagi video's date",
+    ).toBe(true);
+    expect(
+      markdown("graflyte").includes(
+        "On 18 Jan 2024, The Inertia reported that ALUULA's figure of 8 times the strength-to-weight ratio of steel " +
+          "came from in-house testing and that ALUULA had released no official test data [^5].",
+      ),
+      "The Inertia's date",
+    ).toBe(true);
+  });
+
+  it("fold the ULTRA weights note into its calculation and lead the ULTRA comparisons with the figures", () => {
+    const ultra = markdown("ultra");
+    expect(
+      missing(ultra, [
+        "roughly 12 g/m² [^21]. Adding 12 g/m² gives 111, 131, 170 and 300 g/m², close to the shop weights for the 3 " +
+          "lighter styles *(my calculation)*.",
+        "ULTRA 200X has published tear figures of 459 / 592 N and 4,400 Taber cycles. X-Pac VX21 has figures of " +
+          "108.5 / 76.5 N and 500 cycles [^3][^16].",
+        "**ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte).",
+      ]),
+      "an ULTRA calculation or comparison lead",
+    ).toBe(0);
+    expect(
+      /It doesn't explain why|the gap is large on paper|no longer has the only pure-UHMWPE face/.test(ultra),
+      "an ULTRA teaser or verdict",
+    ).toBe(false);
+  });
+
+  it("lead the X-Pac and ECOPAK comparisons with the figures, and give the UX10 ratio as published figures (gate r2 P2)", () => {
+    const xpac = markdown("x-pac");
+    expect(
+      missing(xpac, [
+        "**Standard VX21 scores 500 Taber cycles to X21's 900** [^7][^11].",
+        "**DP's published tear figures for UX10 are about 2.5 times VX21's in the warp and 2.9 times in the fill, at " +
+          "less than half the weight** *(my calculation)*. DP gave no tear test method for standard VX21 on 23 Oct 2026.",
+      ]),
+      "an X-Pac comparison lead",
+    ).toBe(0);
+    expect(
+      /Abrasion goes the other way|get far more tear strength per gram/.test(xpac),
+      "an X-Pac teaser or matched-test claim",
+    ).toBe(false);
+    const ecopak = markdown("ecopak");
+    expect(
+      missing(ecopak, [
+        "Challenge's 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8].",
+        "[^3][^19].\n\nOn 23 Oct 2026, Challenge named ASTM D2261 and DP named no method;",
+      ]),
+      "ECOPAK's named sheet or dated method lead",
+    ).toBe(0);
+    expect(/That tear gap proves little|\. Its 2021 features sheet/.test(ecopak), "an ECOPAK teaser or pronoun").toBe(
+      false,
+    );
+  });
+
+  it("attribute each Graflyte layer and film description to its source once", () => {
+    const graflyte = markdown("graflyte");
+    expect(
+      graflyte.includes(
+        "without glue or a polyester layer. Nashville Pack describes 2 layers and a polyethylene film [^4][^9]. " +
+          "Arc'teryx describes 3 layers [^10]. Durston specifies a UHMWPE film [^8]. As of 23 Oct 2026, ALUULA had " +
+          "published no Graflyte layup.",
+      ),
+      "the attributed construction",
+    ).toBe(true);
+    expect(
+      /vary across the descriptions above|three-layer construction|two layers, a 100% UHMWPE face/.test(graflyte),
+      "a construction detail left vague or repeated",
+    ).toBe(false);
+  });
+});
+
+describe("this file's own log safety (73@security-sol r1 P1)", () => {
+  const marker = "SYNTHETIC PRIVATE NOTE TEXT";
+
+  it("refuses a note reached through a link, without the target's text in the error", () => {
+    const root = mkdtempSync(join(tmpdir(), "fabric-links-"));
+    try {
+      mkdirSync(join(root, "content", "materials", "articles"), { recursive: true });
+      writeFileSync(join(root, "outside.md"), `${marker}\n`);
+      symlinkSync(join(root, "outside.md"), join(root, "content", "materials", "articles", "linked.md"));
+      let code: string | undefined;
+      let leaked = true;
+      try {
+        inputReader(root, "content/materials/articles").read("linked.md");
+      } catch (error) {
+        code = error instanceof RepoInputError ? error.code : undefined;
+        leaked = String(error).includes(marker);
+      }
+      expect(code === "link", "the guarded reader refuses a linked note").toBe(true);
+      expect(leaked, "the refusal carries the target's text").toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("fails a house-style assertion without the note's text in the failure", () => {
+    const note = `An ordinary catalogue line.\n${marker}\nAnother line.`;
+    let failure: unknown;
+    try {
+      expect(note.includes("A required phrase"), "a required phrase").toBe(true);
+    } catch (error) {
+      failure = error;
+    }
+    const shown = failure as { message?: unknown; actual?: unknown; expected?: unknown } | undefined;
+    expect(failure !== undefined, "the house-style assertion fails").toBe(true);
+    expect(
+      [shown?.message, shown?.actual, shown?.expected].some((part) => String(part).includes(marker)),
+      "the failure carries the note's text",
+    ).toBe(false);
+  });
+
+  it("asserts only booleans and counts, and reads no file except through the guarded reader", () => {
+    const source = inputReader(repo, "apps/web/test").read("fabric-links.test.ts");
+    // A string matcher prints its subject on failure; a raw read follows links the guarded reader refuses.
+    const stringMatchers = count(
+      source,
+      /\.(?:not\.)?to(?:Contain|Match|Equal|StrictEqual|HaveLength|MatchObject|MatchSnapshot|MatchInlineSnapshot)\(/g,
+    );
+    expect(stringMatchers, "string or structure matchers in fabric-links.test.ts").toBe(0);
+    const values = [...source.matchAll(/\.toBe\(\s*([^()]*?)\s*,?\s*\)/g)].map((m) => m[1] ?? "");
+    expect(values.filter((v) => !/^(?:true|false|\d+)$/.test(v)).length, "toBe values other than a literal").toBe(0);
+    expect(values.length > 40, "the toBe scan found the file's assertions").toBe(true);
+    expect(/\bread[F]ileSync\b|\bread[F]ile\(|Bun\.[f]ile\(/.test(source), "a raw file read").toBe(false);
   });
 });

@@ -61,7 +61,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 Challenge's figures as printed on 23 Oct 2026. ULTRA 200TX's two weight figures don't agree with each other.
 
-Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. Against X-Pac VX21 the gap is large on paper: ULTRA 200X tears at 459 / 592 N to VX21's 108.5 / 76.5 N, and scores 4,400 Taber cycles to VX21's 500 [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026. See [tear and abrasion results by test method](/fabrics/compare).
+Tear and abrasion climb with face denier: from 100X to 400X, warp tear goes from 69.4 to 187.7 lb and abrasion from 3,600 to 8,800 cycles. ULTRA 200X has published tear figures of 459 / 592 N and 4,400 Taber cycles. X-Pac VX21 has figures of 108.5 / 76.5 N and 500 cycles [^3][^16]. Dimension-Polyant (DP) gave no tear test method on 23 Oct 2026. See [tear and abrasion results by test method](/fabrics/compare).
 
 ## The weight puzzle {#weights}
 
@@ -76,7 +76,7 @@ Challenge lists ULTRA 100X, 200X, 400X and 800X as heavier than the shops do, by
 
 g/m². Sources: [^3][^5][^6][^8][^12][^17][^18][^19][^20]
 
-The gap isn't a constant offset: 10 g on 100X, 22 on 200X, 30 on 400X, 5 on 800X. The first-generation fabrics weighed 99, 119, 158 and 288 g/m² [^7], and Adventure Alan says the X upgrade added about 0.35 oz/yd², roughly 12 g/m² [^21]. Add 12 to the old weights and you get 111, 131, 170 and 300, close to the shop figures for the three lighter styles *(my calculation)*. That makes the shop numbers plausible. It doesn't explain why Challenge prints higher ones, and only Challenge can.
+The gap isn't a constant offset: 10 g on 100X, 22 on 200X, 30 on 400X, 5 on 800X. The first-generation fabrics weighed 99, 119, 158 and 288 g/m² [^7], and Adventure Alan says the X upgrade added about 0.35 oz/yd², roughly 12 g/m² [^21]. Adding 12 g/m² gives 111, 131, 170 and 300 g/m², close to the shop weights for the 3 lighter styles *(my calculation)*.
 
 ## Marketing claims {#claims}
 
@@ -102,7 +102,7 @@ In 2022 Backpacker reported these figures from Walcoff's own tests, without a me
 - **UltraGrid™.** A recycled 210d nylon with a double 200d Ultra grid every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^28][^29]. It's the lining in Ctactical's packs [^30][^31].
 - **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^32].
 - **UltraTNT™.** Two 0.25 mil PET films with Ultra yarns at 0° and ±45° between them, at 32 g/m². It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^33][^34].
-- **ULTRA 80 X and ULTRA TEN X.** Both have 100% UHMWPE faces with a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. Challenge's site listed neither [^35][^36]. Zpacks makes packs in "Ultra TenX" [^37]. Graflyte no longer has the only pure-UHMWPE face.
+- **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. Challenge's site listed neither [^35][^36]. Zpacks makes packs in "Ultra TenX" [^37].
 
 ## Where it came from {#history}
 
@@ -112,13 +112,13 @@ After a recycled-laminate project with North Sails was shut down in early 2020, 
 
 ### Two generations {#generations}
 
-The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil now lists the old styles as discontinued [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier ripstop backer [^3].
+The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil listed the first-generation styles as discontinued on 23 Oct 2026 [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier ripstop backer [^3].
 
 ## Field reports {#field}
 
 ### The Miyagi torture test
 
-In March 2022, Miyagi on the Trail set out to destroy a Waymark EVLV Ultra pack. The video description lists the fabric as "Ecopac Ultra 200 and Ultra 400" and the tests as: frozen in an 8-inch block of ice for 10 days, dropped still frozen from 50 feet onto concrete and brick, dragged 2 miles through mud and rock, washed on the maximum cycle in hot water for 155 minutes, then dried on high for 98 minutes [^40]. This was first-generation ULTRA, before the X styles.
+On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack. The video description lists the fabric as "Ecopac Ultra 200 and Ultra 400" and the tests as: frozen in an 8-inch block of ice for 10 days, dropped still frozen from 50 feet onto concrete and brick, dragged 2 miles through mud and rock, washed on the maximum cycle in hot water for 155 minutes, then dried on high for 98 minutes [^40]. This was first-generation ULTRA, before the X styles.
 
 ### Reviewers
 

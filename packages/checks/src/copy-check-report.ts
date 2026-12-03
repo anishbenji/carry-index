@@ -3,6 +3,7 @@ import { mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { SiteVoiceLimits } from "../../deploy/src/copy-voice.ts";
 import { scanSiteCopy, siteCopyFailures } from "../../deploy/src/copy-voice.ts";
 import { byCodeUnit } from "../../deploy/src/walk.ts";
 import { escapeControls } from "./ci-log.ts";
@@ -22,6 +23,8 @@ export interface PrivateDiagnosticsOptions {
   tempDir?: string;
   /** The repository checkout root diagnostics must stay outside of; this checkout by default. */
   repoRoot?: string;
+  /** Lower the scan's limits (tests), as `scanSiteCopy` allows. */
+  limits?: SiteVoiceLimits;
 }
 
 export interface VoiceReportOptions extends PrivateDiagnosticsOptions {
@@ -82,7 +85,7 @@ export function writePrivateDiagnostics(
  */
 export function copyCheckReport(siteDir: string, options: VoiceReportOptions): VoiceReport {
   if (options.ci) {
-    const { pages, failing, unread } = siteCopyFailures(siteDir);
+    const { pages, failing, unread } = siteCopyFailures(siteDir, options.limits);
     const lines = [
       `copy-check: ${pages} built page(s) read, ${failing.length} with a finding, ${unread.length} unread`,
     ];
@@ -92,7 +95,7 @@ export function copyCheckReport(siteDir: string, options: VoiceReportOptions): V
     if (pages === 0) lines.push("FAIL copy-check: no built page was found; run the build first");
     return { lines, exitCode: pages > 0 && failing.length === 0 && unread.length === 0 ? 0 : 1 };
   }
-  const { pages, findings, unread } = scanSiteCopy(siteDir);
+  const { pages, findings, omitted, unread } = scanSiteCopy(siteDir, options.limits);
   const entries = [
     ...unread.map((file) => ({ file, rule: "unread", detail: "" })),
     ...findings.map((f) => ({
@@ -109,7 +112,13 @@ export function copyCheckReport(siteDir: string, options: VoiceReportOptions): V
     lines.push(`FAIL ${ref}: copy-check/${entry.rule}`);
     diagnostics.push(`${ref} copy-check/${entry.rule} file=${quote(entry.file)}${entry.detail}`);
   }
-  lines.push(`copy-check: ${pages} built page(s) read, ${findings.length} finding(s), ${unread.length} unread`);
+  const found = findings.length + omitted;
+  lines.push(`copy-check: ${pages} built page(s) read, ${found} finding(s), ${unread.length} unread`);
+  if (omitted > 0) {
+    lines.push(
+      `FAIL copy-check: ${omitted} more finding(s) omitted after the first ${findings.length}; fix those and run again`,
+    );
+  }
   if (diagnostics.length > 0) {
     const file = writePrivateDiagnostics("copy-check", siteDir, options, key, diagnostics);
     lines.push(
@@ -117,7 +126,7 @@ export function copyCheckReport(siteDir: string, options: VoiceReportOptions): V
     );
   }
   if (pages === 0) lines.push("FAIL copy-check: no built page was found; run the build first");
-  return { lines, exitCode: pages > 0 && findings.length === 0 && unread.length === 0 ? 0 : 1 };
+  return { lines, exitCode: pages > 0 && found === 0 && unread.length === 0 ? 0 : 1 };
 }
 
 function isInside(path: string, dir: string): boolean {

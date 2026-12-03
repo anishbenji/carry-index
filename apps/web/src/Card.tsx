@@ -453,11 +453,11 @@ function Specs(props: { build: PublicBuild }) {
           {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. */}
           <Show when={b.converted.weight}>
             {" "}
-            <span class="sub u-m">converted from the maker's pounds</span>
+            <span class="sub u-m">converted from the maker’s pounds</span>
           </Show>
           <Show when={b.imperialWeight.converted}>
             {" "}
-            <span class="sub u-i">converted from the maker's grams</span>
+            <span class="sub u-i">converted from the maker’s grams</span>
           </Show>
           <Per source={b.weightSource} what="weight" build={b.name} />
         </dd>
@@ -485,11 +485,11 @@ function Specs(props: { build: PublicBuild }) {
               <Length mm={d().depth} converted={b.converted.dimensions} imperial={inchesOf(b, "depth")} />
               <Show when={b.converted.dimensions}>
                 {" "}
-                <span class="sub u-m">converted from the maker's inches</span>
+                <span class="sub u-m">converted from the maker’s inches</span>
               </Show>
               <Show when={b.dimensionsInches?.converted}>
                 {" "}
-                <span class="sub u-i">converted from the maker's centimetres</span>
+                <span class="sub u-i">converted from the maker’s centimetres</span>
               </Show>
               <Per source={b.dimensionsSource} what="size" build={b.name} />
             </dd>
@@ -637,8 +637,8 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
             const aboutI = differenceInGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams)
               ? aboutM
               : differenceFromGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams);
-            const noteM = other.converted ? ", converted from the maker's pounds" : "";
-            const noteI = other.imperialWeight.converted ? ", converted from the maker's grams" : "";
+            const noteM = other.converted ? ", converted from the maker’s pounds" : "";
+            const noteI = other.imperialWeight.converted ? ", converted from the maker’s grams" : "";
             return (
               <p class="gl-o">
                 {other.differenceGrams === 0 ? (

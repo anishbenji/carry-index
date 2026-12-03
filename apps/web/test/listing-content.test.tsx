@@ -116,8 +116,13 @@ describe("the fabric section", () => {
         "ALUULA Graflyte is the newer family. On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% " +
           "polyethylene monomaterial (maker claim).",
       );
-      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3).
-      expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual(["(maker claim)", "(maker claim)"]);
+      // Db Journey's description is a pack maker's claim, so it carries the tag (73 voice-sol r3), as do Avient's and
+      // Solstice's steel claims, each now attributed in its own sentence (72 voice-sol r4).
+      expect([...(lede?.querySelectorAll("em") ?? [])].map(text)).toEqual([
+        "(maker claim)",
+        "(maker claim)",
+        "(maker claim)",
+      ]);
       expect(text(lede)).not.toMatch(/builds? appears? here/);
       // The steel claim links to its dated fibre discussion (73@voice-sol r1); the notes link closes the paragraph.
       expect([...(lede?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
@@ -148,8 +153,15 @@ describe("the fabric section", () => {
       expect(lede).toContain(
         "Challenge ULTRA has a woven face of UHMWPE and high-tenacity polyester over a waterproof PET film. X and TX " +
           "styles add a cross-ply. In a release dated 15 Apr 2026, Avient described its UHMWPE fibre as 15 times " +
-          "stronger than steel by weight (maker claim). As of 23 Oct 2026, Solstice's Spectra page made the same " +
-          'claim, and DSM\'s brochure qualified the figure with "up to".',
+          "stronger than steel by weight (maker claim). On 23 Oct 2026, Solstice's Spectra page put its fibre at 15 " +
+          "times the strength of steel by weight (maker claim). DSM's brochure gave an upper limit of 15 times on the " +
+          "same date.",
+      );
+      expect(lede).not.toMatch(/made the same claim|qualified the figure/);
+      // The drawings share one scale, which shows external size, not volume (voice-sol r4).
+      expect(text(root.querySelector("#packs .lede"))).toBe(
+        "The front and side drawings share one scale across all cards, so you can compare height, width and depth by " +
+          "eye. A switch shows the back and three-quarter views.",
       );
       // The drawings share one height scale; width and depth come from the dimension labels (gate r3 P2).
       expect(text(root.querySelector("#packs .lede"))).toBe(
@@ -186,11 +198,12 @@ describe("the fabric section", () => {
         ["ULTRA 400X", "(maker claim)"],
         ["ALUULA Graflyte", "(maker claim)"],
       ]);
-      // The match is between Challenge's published figures, so the card names the maker and the date (72 voice-sol r3).
+      // The match is between Challenge's published figures, so the card names the maker and the date (72 voice-sol r3);
+      // the date covers the durability claim too (73 voice-sol r4).
       expect(card("ULTRA 200TX / 400TX")).toBe(
-        "ULTRA TX adds a 70-denier recycled-polyester ripstop backer. Challenge says it improves durability and helps " +
-          "hold stitches (maker claim). On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX " +
-          "style and its X counterpart. The backer adds weight.",
+        "ULTRA TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer " +
+          "improves durability and helps hold stitches (maker claim). It listed the same tear and abrasion figures for " +
+          "each TX style and its X counterpart. The backer adds weight.",
       );
       expect(card("ALUULA Graflyte")).toBe(
         "A UHMWPE monomaterial. On 13 Nov 2026, Db Journey described it as 100% polyethylene, UV-resistant, " +
@@ -309,11 +322,11 @@ describe("a multi-build card", () => {
         "30 L · 812 g · 27.1 g/L · $199",
         "Compared with its other builds",
         "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
-        "About the same weight as Example Pack 30L Old (812 g, converted from the maker's pounds)",
+        "About the same weight as Example Pack 30L Old (812 g, converted from the maker’s pounds)",
       ]);
       // Units rule 2 (ADR-0052): a conversion is marked in the unit system that shows it. Metric shows the other
       // build's grams, converted from the maker's pounds; imperial shows the maker's own pounds, so it has no note.
-      expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker's pounds"]);
+      expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker’s pounds"]);
       expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
@@ -507,11 +520,11 @@ describe("a single-build card with missing fields", () => {
       expect(text(fabric?.querySelector("dd"))).toBe("Example Laminate");
       expect(fabric?.querySelector("a")).toBeNull();
       expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
-        "950 g converted from the maker's pounds unverified",
+        "950 g converted from the maker’s pounds unverified",
       );
       // With no source, the metric-only conversion note hides in imperial mode; "unverified" does not.
       expect(texts(c?.querySelectorAll(".specs div:nth-child(2) dd .sub.u-m") ?? [])).toEqual([
-        "converted from the maker's pounds",
+        "converted from the maker’s pounds",
       ]);
       expect(c?.querySelector(".specs div:nth-child(2) dd .unv")?.closest(".u-m")).toBeNull();
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
@@ -647,15 +660,15 @@ describe("converted figures", () => {
         );
       const weight = spec("Weight")?.querySelector("dd");
       const size = spec("H × W × D")?.querySelector("dd");
-      expect(text(weight)).toBe("812 g converted from the maker's pounds per Example Maker");
-      expect(text(size)).toBe("46 cm × 28 cm × 13 cm converted from the maker's inches per Example Size Guide");
+      expect(text(weight)).toBe("812 g converted from the maker’s pounds per Example Maker");
+      expect(text(size)).toBe("46 cm × 28 cm × 13 cm converted from the maker’s inches per Example Size Guide");
       // The metric figures are ours, so metric marks them converted; imperial shows the maker's own pounds and
       // inches, so it marks nothing. The source is in neither unit system's copy: it shows in both.
       for (const [dd, unit] of [
         [weight, "pounds"],
         [size, "inches"],
       ] as const) {
-        expect(texts(dd?.querySelectorAll(".sub.u-m") ?? [])).toEqual([`converted from the maker's ${unit}`]);
+        expect(texts(dd?.querySelectorAll(".sub.u-m") ?? [])).toEqual([`converted from the maker’s ${unit}`]);
         expect(dd?.querySelector(".u-i")).toBeNull();
         const source = dd?.querySelector(".sub a");
         expect(text(source)).not.toBe("");
@@ -667,9 +680,9 @@ describe("converted figures", () => {
       expect(others.length).toBeGreaterThan(0);
       for (const line of others) {
         expect(text(line)).toMatch(/^About /);
-        expect(text(line)).toMatch(/, converted from the maker's pounds\)$/);
+        expect(text(line)).toMatch(/, converted from the maker’s pounds\)$/);
         expect(texts(line.querySelectorAll(".u-m")).filter((t) => t?.startsWith(","))).toEqual([
-          ", converted from the maker's pounds",
+          ", converted from the maker’s pounds",
         ]);
         expect(texts(line.querySelectorAll(".u-i")).filter((t) => t?.includes("converted"))).toEqual([]);
       }

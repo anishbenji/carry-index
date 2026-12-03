@@ -204,7 +204,15 @@ describe("staticSite", () => {
     expect(quotations === 0, "a built page renders a blockquote or q element").toBe(true);
   }, 30_000);
 
-  it("puts every fabric grade a built card links to a fabric note in one of the listing's family cards (D-12)", async () => {
+  it("reads only the linked grades in a card's Fabric row, not plain-text grades (gate r2 P3)", () => {
+    const html =
+      '<dl><div><dt>Fabric</dt><dd><a href="/fabrics/ultra">ULTRA 400X</a> · Synthetic plain</dd></div>' +
+      '<div><dt>Opening</dt><dd><a href="/fabrics/ultra">Not a fabric</a></dd></div></dl>' +
+      "<dl><div><dt>Fabric</dt><dd>ULTRA 100X</dd></div></dl>";
+    expect(fabricLinks(html)).toEqual(["ULTRA 400X"]);
+  });
+
+  it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     // The listing page only: bag pages keep builds the section rule leaves off the listing (docs/public-site.md,

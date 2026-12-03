@@ -72,9 +72,9 @@ Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How the
 
 ### Tear and abrasion pull in opposite directions
 
-A tear concentrates force on the few yarns at its tip. When yarns can bunch together and share that load, the fabric resists tearing better. Textile engineering notes say basket and twill weaves tear harder than plain weave for that reason [^31][^32]. Bag writing often says the opposite.
+A tear concentrates force on the few yarns at its tip. When yarns can bunch together and share that load, the fabric resists tearing better. Textile engineering notes say basket and twill weaves tear harder than plain weave for that reason [^31][^32].
 
-Abrasion goes the other way. Long floats and fewer crossings wear faster. In one lab study, plain weave lost less to the abradant than twill and satin when rubbed along the warp [^33]. Carryology makes the same point about bags: smooth ballistic nylon tears harder but scuffs worse than textured CORDURA [^34][^35].
+Weaves with long floats and fewer crossings wear faster. In one lab study, plain weave lost less to the abradant than twill and satin when rubbed along the warp [^33]. Carryology makes the same point about bags: smooth ballistic nylon tears harder but scuffs worse than textured CORDURA [^34][^35].
 
 ### Where ballistic nylon and ripstop came from
 
@@ -220,7 +220,7 @@ Seam strength (ASTM D1683) breaks a sewn seam [^102]. Air permeability (ASTM D73
 
 ## How these pages label claims {#labels}
 
-Every figure links to its source. Where a claim isn't a test result, it's tagged:
+Claim tags identify who made the claim or how a figure was calculated:
 
 - *(maker claim)* A fabric maker or pack maker says so, with no test or no method, on its own pages or in forum posts.
 - *(retailer)* A shop's description or advice.

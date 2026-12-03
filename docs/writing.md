@@ -71,22 +71,28 @@ as their own step and inside the deploy gate's `check` (check 2), which `deploy-
 
 1. **Process voice** (F-1): `COPY_VOICE_RULES` in `packages/deploy/src/copy-voice.ts`. It reads everything except the
    title in a quoted citation link (`data-cite`).
-2. **AI idiom** (F-6): `IDIOM_RULES` and two scans in `packages/deploy/src/copy-idiom.ts`, the patterns of the list
+2. **AI idiom** (F-6): `IDIOM_RULES` and three scans in `packages/deploy/src/copy-idiom.ts`, the patterns of the list
    above. It reads site-written text only, so it also leaves out, by element: quotations (`<blockquote>`, `<q>`, and any
    element marked `data-quoted`), "Maker says" lines (`.maker-says`), reference lists (`.refs`) and source lists
    (`.srclist`). Words inside a pair of double quotation marks within a sentence (`"essentially equal"`) are quoted too,
-   with or without a footnote number straight after the closing mark (`"essentially equal"3`); an inch mark after a
+   however long the quotation, with or without a footnote number straight after the closing mark
+   (`"essentially equal"3`), and each of two quotations joined by punctuation (`“robust”/“seamless”`); an inch mark after a
    figure (`5"`, `5" x 10"`) opens no quotation, and a double prime (`16″`) is never read as a quotation mark, so
    `“A 16″ pocket, robust enough.”` stays one quotation. An inline sourced element (a `<q>` or a citation title) leaves a gap
    in the line: the sentence stays whole, so "not just <q>light</q> but" is caught, but the words either side never
-   count as a doubled word. There is no sentence allow-list.
+   count as a doubled word. "not just … but" is caught however long the clause between, as long as both sit in one
+   sentence. There is no sentence allow-list.
 3. **Claim tags**: an italic element (`<em>` or `<i>`) whose whole text is one parenthetical (its opening bracket
    closes only at the end, so `(front) and (back)` is not one) is a claim tag, wherever it sits (in the notes, next to
    a footnote), and must be one of the six tags under "Claim tags" below, exactly as written: `(forum)` and
    `(Maker claim)` fail. One over 200 characters or 400 markup pieces is read only at its two ends; if it opens and
-   closes with a bracket it fails as too long for a claim tag. A footnote number inside the italics, straight after the closing
-   bracket (`<em>(forum)<sup>3</sup></em>`), is read as outside them, and so is a group of them (`<sup>3,4</sup>`, up
-   to ten numbers of up to four digits each). Sourced elements, as in 2, are left out.
+   closes with a bracket it fails as too long for a claim tag. A footnote inside the italics, a `<sup>` after the closing
+   bracket that holds only numbers (`<em>(forum)<sup>3</sup></em>`), is read as outside them, and so is a group of them
+   (`<sup>3,4</sup>`, up to ten numbers of up to four digits each). Digits outside a `<sup>` are text:
+   `<em>(Revision) 2026</em>` is ordinary italics, not a tag. Sourced elements, as in 2, are left out.
+
+A local run keeps the first 500 findings (`MAX_REPORTED_FINDINGS`), each phrase and sentence cut to 500 characters,
+and reports how many more it left out; the run still fails.
 
 Details that decide edge cases:
 

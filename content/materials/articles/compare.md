@@ -76,7 +76,7 @@ Standard X-Pac X21, VX21, X42 and VX42 have warp tear figures of 71 to 238 N [^3
 
 ## Abrasion {#abrasion}
 
-DP and Challenge both print abrasion as "ASTM 3884", the Taber test. On 23 Oct 2026, neither specified the Taber wheel, load or end point [^5][^11]. Taber requires matching test settings for a comparison [^32]. The published cycle counts differ by several times, but the sheets give no matching settings for a direct comparison ([abrasion tests](/fabrics#abrasion)).
+On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". Neither specified the Taber wheel, load or end point [^5][^11]. Taber requires matching test settings for a comparison [^32]. The published cycle counts differ by several times, but the sheets give no matching settings for a direct comparison ([abrasion tests](/fabrics#abrasion)).
 
 | Fabric | g/m² | "ASTM 3884" cycles | Source |
 | --- | ---: | ---: | --- |
@@ -94,7 +94,7 @@ DP and Challenge both print abrasion as "ASTM 3884", the Taber test. On 23 Oct 2
 | ECOPAK EPLX840 | 334 | 4,400 | [^9] |
 | ULTRA 800X | 335 | 16,000+ | [^11] |
 
-In the figures published by 23 Oct 2026, ULTRA 800X reached 16,000+ abrasion cycles, more than 3½ times ECOPAK EPLX840's 4,400. Both fabrics weigh about 335 g/m². At around 210 g/m², ULTRA 400X reached about 18 times as many cycles as X-Pac VX21 and ECOPAK EPX200, which are both in the same weight range. Field reports are more mixed. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light wasn't impressed next to plain CORDURA *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
+On 23 Oct 2026, Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840, a ratio above 3½ to 1 *(my calculation)*. Both weigh about 335 g/m². At around 210 g/m², the published figures were 8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, a ratio of about 18 to 1 *(my calculation)* [^4][^8][^11]. The test settings are unknown. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light wasn't impressed next to plain CORDURA *(owner report)* [^35]. And abrasion is where ASTM itself warns that lab cycles don't predict wear life [^36].
 
 Ripstop by the Roll reports 10,000+ Martindale rubs for Venom [^27]. Challenge reports 20,000+ Martindale cycles for UltraStretch [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
 
@@ -146,7 +146,7 @@ VX21 and EPX200 are waterproof fabrics that hold their shape. On 23 Oct 2026, Ex
 
 ### ULTRA
 
-At about 210 g/m², ULTRA 400X has a published result of 8,800 Taber cycles [^11]. DP and Challenge list VX21 and EPX200 at 500 cycles each [^4][^8]. None of the 3 sheets gave the test settings on 23 Oct 2026. At 155 and 161 g/m² respectively, ULTRA 200X and X-Pac UX20 sT take 459 and 533 N to tear in the warp [^2][^11]. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. Challenge lists higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
+At about 210 g/m², ULTRA 400X has a published result of 8,800 Taber cycles [^11]. On 23 Oct 2026, DP listed VX21 and Challenge listed EPX200 at 500 cycles each [^4][^8]. None of the 3 sheets gave the test settings. At 155 and 161 g/m² respectively, ULTRA 200X and X-Pac UX20 sT take 459 and 533 N to tear in the warp [^2][^11]. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
 
 ### DCF
 
