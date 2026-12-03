@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,10 +8,11 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
   baseUrlFromArgs,
+  chromeFlags,
   evaluatePage,
   LIGHTHOUSE_PAGES,
   liveBuildProblems,
-  loadedUrls,
+  loadedRequests,
   median,
   readRun,
   representativeRun,
@@ -25,6 +26,8 @@ const SCRIPT = `${ORIGIN}/assets/controls-abc123.js`;
 const SKETCH = `${ORIGIN}/drawings/sample/sketch/sample-sketch-side.svg`;
 /** The earliest renderer request, in trace microseconds: `network-requests`' clock origin. */
 const NETWORK_START_TS = 5_000_000_000;
+/** The decoded body size every synthetic request reports unless it sets its own. */
+const SIZE = 1000;
 
 function page(name: string): LighthousePage {
   const found = LIGHTHOUSE_PAGES.find((p) => p.name === name);
@@ -50,7 +53,14 @@ interface Synthetic {
   observedLcp?: number;
   /** How long after navigation start the earliest renderer request went out, in ms. */
   firstRequestAfterNavigation?: number;
-  requests?: { url: string; resourceType: string; networkRequestTime: number }[];
+  /** The `network-requests` rows; `statusCode` is 200 and `resourceSize` is `SIZE` unless set. */
+  requests?: {
+    url: string;
+    resourceType: string;
+    networkRequestTime: number;
+    statusCode?: number;
+    resourceSize?: number;
+  }[];
   renderBlocking?: string[];
   /** The LCP element's snippet; a paragraph unless set. */
   snippet?: string;
@@ -110,7 +120,10 @@ function lhr(path: string, s: Synthetic = {}): unknown {
         },
       },
       "network-requests": {
-        details: { items: requests, debugData: { type: "debugdata", networkStartTimeTs: NETWORK_START_TS } },
+        details: {
+          items: requests.map((request) => ({ statusCode: 200, resourceSize: SIZE, ...request })),
+          debugData: { type: "debugdata", networkStartTimeTs: NETWORK_START_TS },
+        },
       },
       "render-blocking-insight": {
         details: { type: "table", items: (s.renderBlocking ?? []).map((url) => ({ url })) },
@@ -507,6 +520,7 @@ describe("evaluatePage", () => {
 
 describe("baseUrlFromArgs", () => {
   const BUILT = "lighthouse-artifact/public-site";
+  const BAD_BASE_URL = "lighthouse: --base-url must be an https origin with no credentials, path, query, or fragment";
 
   it("measures the sealed build locally with no argument, and a live origin only against the build named with it", () => {
     expect(baseUrlFromArgs([])).toEqual({ ok: true, live: undefined });
@@ -548,12 +562,22 @@ describe("baseUrlFromArgs", () => {
     "https://user:pass@example.com",
     "https://user@example.com",
     "not a url",
-  ])("refuses --base-url %s: only an https origin with no path", (value) => {
+  ])("refuses --base-url %s: only an https origin with no credentials, path, query or fragment", (value) => {
     const result = baseUrlFromArgs(["--base-url", value, "--built", BUILT]);
-    expect(result).toEqual({
-      ok: false,
-      error: `lighthouse: --base-url must be an https origin with no path, got ${JSON.stringify(value)}`,
-    });
+    expect(result).toEqual({ ok: false, error: BAD_BASE_URL });
+  });
+
+  it("never repeats a refused --base-url, so credentials or a token in it stay out of the logs", () => {
+    for (const value of [
+      "https://user:s3cr3t@example.com",
+      "https://carryjournal.com/?token=xyz",
+      "http://user:s3cr3t@example.com/bags?token=xyz#s3cr3t",
+    ]) {
+      const result = baseUrlFromArgs(["--base-url", value, "--built", BUILT]);
+      expect(result.ok).toBe(false);
+      const error = result.ok ? "" : result.error;
+      for (const secret of ["s3cr3t", "token", "xyz", "user"]) expect(error).not.toContain(secret);
+    }
   });
 
   it("makes the command exit with 2, before it serves or measures anything, on a bad argument", () => {
@@ -562,8 +586,16 @@ describe("baseUrlFromArgs", () => {
       encoding: "utf8",
     });
     expect(bad.status).toBe(2);
-    expect(bad.stderr).toContain("--base-url must be an https origin with no path");
+    expect(bad.stderr).toBe(`${BAD_BASE_URL}\n`);
     expect(bad.stdout).toBe("");
+    const secret = spawnSync(
+      "bun",
+      [cli, "--base-url", "https://user:s3cr3t@example.com/?token=xyz", "--built", BUILT],
+      { encoding: "utf8" },
+    );
+    expect(secret.status).toBe(2);
+    expect(secret.stderr).toBe(`${BAD_BASE_URL}\n`);
+    expect(`${secret.stdout}${secret.stderr}`).not.toMatch(/s3cr3t|token|xyz/);
     const unbuilt = spawnSync("bun", [cli, "--base-url", "https://carryjournal.com"], { encoding: "utf8" });
     expect(unbuilt.status).toBe(2);
     expect(unbuilt.stderr).toContain("usage: lighthouse.ts");
@@ -684,7 +716,7 @@ describe("liveBuildProblems", () => {
     writeFileSync(join(plain, DRAWING.slice(1)), drawingBody);
     const loaded = servedFrom(plain, { [DRAWING]: "<svg/>" });
     expect(await liveBuildProblems(plain, LIVE, loaded)).toEqual([]);
-    expect(await liveBuildProblems(plain, LIVE, loaded, [`${LIVE}${DRAWING}`])).toEqual([
+    expect(await liveBuildProblems(plain, LIVE, loaded, [{ url: `${LIVE}${DRAWING}` }])).toEqual([
       `lighthouse: ${LIVE}${DRAWING} is not the built file ${DRAWING.slice(1)}`,
     ]);
   });
@@ -693,14 +725,15 @@ describe("liveBuildProblems", () => {
     const dir = builtSiteWithDrawing();
     writeFileSync(join(dir, "favicon.svg"), "<svg/>");
     const asked: string[] = [];
+    // A fragment is never sent, so it names the same file; a query string would not (see below).
     const loaded = [
       `${LIVE}/uhmwpe-backpacks`,
       `${LIVE}${DRAWING}`,
-      `${LIVE}${DRAWING}?v=2#side`,
+      `${LIVE}${DRAWING}#side`,
       `${LIVE}/favicon.svg`,
       "https://elsewhere.example/font.woff2",
       "data:image/svg+xml,<svg/>",
-    ];
+    ].map((url) => ({ url }));
     expect(await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), loaded)).toEqual([]);
     expect(asked).toEqual([
       `${LIVE}/uhmwpe-backpacks`,
@@ -714,12 +747,17 @@ describe("liveBuildProblems", () => {
   it("refuses a loaded file the build does not have, one that does not answer 200, and a path out of the build", async () => {
     const dir = builtSiteWithDrawing();
     const asked: string[] = [];
-    const problems = await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), [
-      `${LIVE}/drawings/gone.svg`,
-      `${LIVE}/drawings/..%2F..%2Fsecret.txt`,
-      `${LIVE}/drawings/%2e%2e%5csecret.txt`,
-      `${LIVE}/fabrics/`,
-    ]);
+    const problems = await liveBuildProblems(
+      dir,
+      LIVE,
+      servedFrom(dir, {}, asked),
+      [
+        `${LIVE}/drawings/gone.svg`,
+        `${LIVE}/drawings/..%2F..%2Fsecret.txt`,
+        `${LIVE}/drawings/%2e%2e%5csecret.txt`,
+        `${LIVE}/fabrics/`,
+      ].map((url) => ({ url })),
+    );
     expect(problems).toEqual([
       expect.stringMatching(
         /^lighthouse: the built site has no drawings\/gone\.svg to compare \/drawings\/gone\.svg with/,
@@ -740,23 +778,187 @@ describe("liveBuildProblems", () => {
   });
 });
 
-describe("loadedUrls", () => {
-  it("lists what each run loaded before its largest paint, and its LCP image", () => {
+describe("liveBuildProblems on what the runs loaded", () => {
+  const folders: string[] = [];
+  afterAll(() => {
+    for (const dir of folders) rmSync(dir, { recursive: true, force: true });
+  });
+  const hash = (text: string): string => createHash("sha256").update(text).digest("hex");
+  const listing = page("listing").path;
+  /** The listing's deferred controls script: the page imports it after its largest paint. */
+  const CONTROLS = "/assets/controls-abcd1234.js";
+  const controlsBody = "export const controls = 1;";
+  /** A built site of the three measured pages and the controls script. */
+  function built(): string {
+    const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-loaded-"));
+    folders.push(dir);
+    for (const p of LIGHTHOUSE_PAGES) {
+      const file = join(dir, `${p.path.slice(1)}.html`);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
+    }
+    mkdirSync(join(dir, "assets"));
+    writeFileSync(join(dir, CONTROLS.slice(1)), controlsBody);
+    return dir;
+  }
+  /**
+   * A run of the listing at `ORIGIN` as `readRun` reads it: the document, then the controls script 240 ms after the
+   * largest paint, each with its built size unless `controls` says otherwise.
+   */
+  function listingRun(dir: string, controls: { url?: string; statusCode?: number; resourceSize?: number } = {}) {
+    const run = readRun(
+      lhr(listing, {
+        requests: [
+          {
+            url: `${ORIGIN}${listing}`,
+            resourceType: "Document",
+            networkRequestTime: 0,
+            resourceSize: statSync(join(dir, `${listing.slice(1)}.html`)).size,
+          },
+          {
+            url: `${ORIGIN}${CONTROLS}`,
+            resourceType: "Script",
+            networkRequestTime: 300,
+            resourceSize: statSync(join(dir, CONTROLS.slice(1))).size,
+            ...controls,
+          },
+        ],
+      }),
+    );
+    expect(run.startedBeforeLcp.map((request) => request.resourceType)).toEqual(["Document"]);
+    return run;
+  }
+  /**
+   * A live origin serving the built site at `dir` by exact URL, query string and all: `bodies` replaces a URL's
+   * body, and a URL with neither answers 404. Records every URL asked for in `asked`.
+   */
+  function origin(dir: string, bodies: Record<string, string> = {}, asked: string[] = []) {
+    return async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+      asked.push(url);
+      const path = new URL(url).pathname;
+      let body = bodies[url.slice(ORIGIN.length)];
+      for (const file of [path.slice(1), `${path.slice(1)}.html`]) {
+        if (body !== undefined || new URL(url).search !== "") break;
+        try {
+          body = readFileSync(join(dir, file), "utf8");
+        } catch {
+          // Try the page's .html.
+        }
+      }
+      if (body === undefined) return { status: 404, contentEncoding: undefined, bytes: 0, sha256: hash("") };
+      return { status: 200, contentEncoding: encoding, bytes: body.length, sha256: hash(body) };
+    };
+  }
+
+  it("passes a clean build, checking the controls script a run requested after its largest paint", async () => {
+    const dir = built();
+    const asked: string[] = [];
+    const runs = [listingRun(dir), listingRun(dir), listingRun(dir)];
+    expect(await liveBuildProblems(dir, ORIGIN, origin(dir, {}, asked), loadedRequests(runs))).toEqual([]);
+    expect(asked.filter((url) => url === `${ORIGIN}${CONTROLS}`)).toHaveLength(1);
+  });
+
+  it("fails when the controls script a run requested after its largest paint is not this build's", async () => {
+    const dir = built();
+    // A newer release's script, the same length as the built one.
+    const newer = origin(dir, { [CONTROLS]: "export const controls = 2;" });
+    expect(await liveBuildProblems(dir, ORIGIN, newer, loadedRequests([listingRun(dir)]))).toEqual([
+      `lighthouse: ${ORIGIN}${CONTROLS} is not the built file assets/controls-abcd1234.js`,
+    ]);
+  });
+
+  it("fails a same-origin file a run requested with a query string, whatever the bare path serves", async () => {
+    const dir = built();
+    const asked: string[] = [];
+    // `?v=old` selects other bytes on this origin; the bare path is the built file.
+    const live = origin(dir, { [`${CONTROLS}?v=old`]: "export const old = 1;" }, asked);
+    for (const query of ["?v=old", "?"]) {
+      const run = listingRun(dir, { url: `${ORIGIN}${CONTROLS}${query}` });
+      const problems = await liveBuildProblems(dir, ORIGIN, live, loadedRequests([run]));
+      expect(problems).toEqual([
+        `lighthouse: ${ORIGIN}${CONTROLS} carries a query string, which no file of this build is served under, so it cannot be this build's`,
+      ]);
+      expect(problems.join("\n")).not.toContain("v=old");
+    }
+    expect(asked.some((url) => url.includes("?"))).toBe(false);
+  });
+
+  it("fails a same-origin file that did not answer a run 200, though the live site answers 200 now", async () => {
+    const dir = built();
+    for (const statusCode of [404, -1]) {
+      const run = listingRun(dir, { statusCode });
+      expect(await liveBuildProblems(dir, ORIGIN, origin(dir), loadedRequests([run, run]))).toEqual([
+        `lighthouse: ${ORIGIN}${CONTROLS} answered a run HTTP ${statusCode}, not 200`,
+      ]);
+    }
+  });
+
+  it("fails a same-origin file a run loaded at another size than its built file, though the live one matches now", async () => {
+    const dir = built();
+    const run = listingRun(dir, { resourceSize: controlsBody.length + 1 });
+    expect(await liveBuildProblems(dir, ORIGIN, origin(dir), loadedRequests([run]))).toEqual([
+      `lighthouse: a run loaded ${ORIGIN}${CONTROLS} as ${controlsBody.length + 1} bytes, not the ${controlsBody.length} of the built file assets/controls-abcd1234.js`,
+    ]);
+  });
+
+  it("fails a built page that names a same-origin file with a query string", async () => {
+    const dir = built();
+    writeFileSync(join(dir, `${listing.slice(1)}.html`), `<!doctype html><script src="${CONTROLS}?v=1"></script>`);
+    expect(await liveBuildProblems(dir, ORIGIN, origin(dir))).toEqual([
+      `lighthouse: ${ORIGIN}${CONTROLS} carries a query string, which no file of this build is served under, so it cannot be this build's`,
+    ]);
+  });
+});
+
+describe("loadedRequests", () => {
+  it("lists every request of each run, before and after its largest paint, with its status and size, and its LCP image", () => {
     const bag = page("bag page").path;
     const run = readRun(
       lhr(bag, {
         snippet: sketchSnippet,
         requests: [
-          { url: `${ORIGIN}${bag}`, resourceType: "Document", networkRequestTime: 0 },
+          { url: `${ORIGIN}${bag}`, resourceType: "Document", networkRequestTime: 0, resourceSize: 18_113 },
           { url: FONT, resourceType: "Font", networkRequestTime: 12 },
           { url: SKETCH, resourceType: "Image", networkRequestTime: 20 },
-          { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 30 },
+          { url: SCRIPT, resourceType: "Script", networkRequestTime: 300 },
+          { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 310, statusCode: 404 },
         ],
       }),
     );
-    expect(new Set(loadedUrls([run, run]))).toEqual(
-      new Set([`${ORIGIN}${bag}`, FONT, SKETCH, `${ORIGIN}/favicon.svg`]),
-    );
+    expect(loadedRequests([run])).toEqual([
+      { url: `${ORIGIN}${bag}`, status: 200, size: 18_113 },
+      { url: FONT, status: 200, size: SIZE },
+      { url: SKETCH, status: 200, size: SIZE },
+      { url: SCRIPT, status: 200, size: SIZE },
+      { url: `${ORIGIN}/favicon.svg`, status: 404, size: SIZE },
+    ]);
+    // An LCP image the request table does not hold is still checked against the live site, without a status or size.
+    const missing = readRun(lhr(bag, { snippet: sketchSnippet }));
+    expect(loadedRequests([missing])).toContainEqual({ url: SKETCH });
+  });
+
+  it("refuses a request row without its status or decoded size, rather than skipping its check", () => {
+    for (const field of ["statusCode", "resourceSize"]) {
+      const result = lhr("/fabrics/ultra") as {
+        audits: { "network-requests": { details: { items: Record<string, unknown>[] } } };
+      };
+      delete (result.audits["network-requests"].details.items[1] as Record<string, unknown>)[field];
+      expect(() => readRun(result)).toThrow(new RegExp(`network-requests item 1 ${field}`));
+    }
+  });
+});
+
+describe("chromeFlags", () => {
+  it("keeps Chromium's sandbox on everywhere but a GitHub-hosted Linux runner", () => {
+    expect(chromeFlags("darwin", {})).toEqual([]);
+    expect(chromeFlags("darwin", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" })).toEqual([]);
+    expect(chromeFlags("linux", {})).toEqual([]);
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "false", RUNNER_ENVIRONMENT: "github-hosted" })).toEqual([]);
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "self-hosted" })).toEqual([]);
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true" })).toEqual([]);
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" })).toEqual([
+      "--settings.chromeFlags=--no-sandbox",
+    ]);
   });
 });
 

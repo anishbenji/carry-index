@@ -144,8 +144,11 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
    as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). Just before and just after
    the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
-   drawings), and after the runs every same-origin file the runs loaded before the largest paint, must answer 200
-   with its built file from that artifact, or the step fails without a verdict: GitHub's "Re-run failed jobs"
+   drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
+   deferred controls script among them), must answer 200 with its built file from that artifact, or the step fails
+   without a verdict; each of those requests must also have got a 200 and the built file's size in the run itself,
+   and carry no query string (no file of the site is named with one, and the bytes a query selects need not be the
+   bare path's): GitHub's "Re-run failed jobs"
    re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
@@ -243,9 +246,16 @@ With no argument the check serves the build sealed by the deploy gate on 127.0.0
 exits; it waits at most 60 seconds in all for the server's first answer, however long each try stalls. With
 `--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured page and
 each file its built HTML names in a `src` is that built folder's file just before and just after the runs, and every
-same-origin file the runs loaded is just after. Those fetches, each stopped after 4 seconds, are its only wait for
+same-origin request the runs made, before or after the largest paint, is just after (each fetched at exactly the URL
+Chromium asked for: a same-origin request with a query string fails the check, and so does one that got other than
+200, or other than its built file's size, in the run). Those fetches, each stopped after 4 seconds, are its only wait for
 the live site (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
-with 2 before anything starts. `CHROME_PATH`, when set and not blank, names the browser. Reports go to a temp folder that is removed when
+with 2 before anything starts, printing the rule a refused `--base-url` breaks but never the value, which may hold
+credentials or a token. `CHROME_PATH`, when set and not blank, names the browser. Chromium's sandbox stays on, a Linux
+workstation included, except on a GitHub-hosted Linux runner (`GITHUB_ACTIONS=true` and
+`RUNNER_ENVIRONMENT=github-hosted`): Ubuntu 24.04's AppArmor restricts the unprivileged user namespaces the sandbox
+needs, and that runner is a disposable VM loading only this site's pages, so there alone the check passes
+`--no-sandbox` (`chromeFlags`). Reports go to a temp folder that is removed when
 every check passes; when one fails, its path is printed. Lighthouse CI runs in a process group of its own: Ctrl-C or
 SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which
 runs in a group of its own), and kills whatever of the group still runs 10 seconds later. Run it under the heavy-job lock

@@ -50,6 +50,15 @@ export interface Request {
   resourceType: string;
 }
 
+/** A request one run made, as its `network-requests` row records it. */
+export interface LoadedRequest {
+  url: string;
+  /** The HTTP status Chromium got (`statusCode`; Lighthouse writes -1 for a request that got no response). */
+  status: number;
+  /** The decoded body's length in bytes (`resourceSize`). */
+  size: number;
+}
+
 /** What one Lighthouse run measured, read from its LHR. */
 export interface RunMetrics {
   performance: number;
@@ -74,6 +83,8 @@ export interface RunMetrics {
   startedBeforeLcp: Request[];
   /** The LCP element's image URL, when the largest paint is an image. */
   lcpImage: string | undefined;
+  /** Every request in the run's `network-requests` table, before or after the largest paint, in table order. */
+  loaded: LoadedRequest[];
 }
 
 type Json = Record<string, unknown>;
@@ -211,6 +222,8 @@ export function readRun(lhr: unknown): RunMetrics {
       resourceType: string(request.resourceType, `network-requests item ${i} resourceType`),
       start:
         networkStartTs + number(request.networkRequestTime, `network-requests item ${i} networkRequestTime`) * 1000,
+      status: number(request.statusCode, `network-requests item ${i} statusCode`),
+      size: number(request.resourceSize, `network-requests item ${i} resourceSize`),
     };
   });
   // The page itself must be among the requests: a table without it was not this page's load.
@@ -223,7 +236,7 @@ export function readRun(lhr: unknown): RunMetrics {
       string(object(item, `render-blocking-insight item ${i}`).url, `render-blocking-insight item ${i} url`),
     ),
   );
-  const needed = started.filter(
+  const needed: (Request & { start: number })[] = started.filter(
     (request) =>
       request.resourceType === "Document" ||
       request.resourceType === "Font" ||
@@ -250,6 +263,7 @@ export function readRun(lhr: unknown): RunMetrics {
     neededBeforeLcp: needed.map(strip),
     startedBeforeLcp: started.map(strip),
     lcpImage,
+    loaded: requests.map(({ url, status, size }) => ({ url, status, size })),
   };
 }
 
@@ -465,21 +479,31 @@ export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
     url.username !== "" ||
     url.password !== ""
   ) {
+    // Never echo the value: a refused URL may carry credentials or a token, and this line lands in CI logs.
     return {
       ok: false,
-      error: `lighthouse: --base-url must be an https origin with no path, got ${JSON.stringify(value)}`,
+      error: "lighthouse: --base-url must be an https origin with no credentials, path, query, or fragment",
     };
   }
   return { ok: true, live: url.origin, built };
 }
 
 /**
- * The site path a same-origin URL names (still percent-encoded), without its query or fragment; undefined for another
- * origin or a URL that is not one.
+ * The site path a same-origin URL names (still percent-encoded); undefined for another origin or a URL that is not
+ * one. A URL whose request carries a query string, even an empty `?`, is refused rather than read as its bare path:
+ * the bytes a query selects need not be the bare path's, and no file of this sealed static site is named with one
+ * (its HTML's same-origin `src` and `href` values carry none), so such a request was not for one of its files. A
+ * fragment is never sent, so it is dropped.
  */
-function sitePath(url: string, origin: string): string | undefined {
+function sitePath(url: string, origin: string): { path: string } | { refused: string; url: string } | undefined {
   const parsed = URL.parse(url);
-  return parsed === null || parsed.origin !== origin ? undefined : parsed.pathname;
+  if (parsed === null || parsed.origin !== origin) return undefined;
+  const bare = `${origin}${parsed.pathname}`;
+  if (parsed.href.replace(/#.*$/, "") !== bare) {
+    // Named without its query, which the refusal does not need and a log should not carry.
+    return { refused: "carries a query string, which no file of this build is served under", url: bare };
+  }
+  return { path: parsed.pathname };
 }
 
 /**
@@ -519,44 +543,69 @@ function isFile(path: string): boolean {
   }
 }
 
-/** The same-origin paths a built page's `src` attributes name: its drawings and scripts. */
-function referencedPaths(html: string, pageUrl: string, origin: string): string[] {
+/** The URLs a built page's `src` attributes name, resolved against the page: its drawings and scripts. */
+function referencedUrls(html: string, pageUrl: string): string[] {
   return [...html.matchAll(/\ssrc="([^"]*)"/g)].flatMap((match) => {
     const resolved = URL.parse((match[1] as string).replaceAll("&amp;", "&"), pageUrl);
-    const path = resolved === null ? undefined : sitePath(resolved.href, origin);
-    return path === undefined ? [] : [path];
+    return resolved === null ? [] : [resolved.href];
   });
 }
 
 /**
- * Every URL a run loaded that the gate read: the requests the largest paint needed, every request started before it,
- * and the LCP image. `liveBuildProblems` checks these after the runs, since a page's HTML alone does not pin them:
- * drawings keep their URL from one release to the next (`apps/web/build/drawings.ts`).
+ * Every request the runs made (`RunMetrics.loaded`: each row of `network-requests`, so a file requested after the
+ * largest paint, as the deferred controls script is, counts too), with the status and decoded size Chromium got, then
+ * any URL the gate read that the table lacks (a render-blocking request, the LCP image) without either.
+ * `liveBuildProblems` checks these after the runs, since a page's HTML alone does not pin them: drawings keep their
+ * URL from one release to the next (`apps/web/build/drawings.ts`), and scripts import others.
  */
-export function loadedUrls(runs: readonly RunMetrics[]): string[] {
-  return runs.flatMap((run) => [
-    ...run.neededBeforeLcp.map((request) => request.url),
-    ...run.startedBeforeLcp.map((request) => request.url),
-    ...(run.lcpImage === undefined ? [] : [run.lcpImage]),
-  ]);
+export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { url: string })[] {
+  return runs.flatMap((run) => {
+    const inTable = new Set(run.loaded.map((request) => request.url));
+    const read = [...run.neededBeforeLcp.map((request) => request.url), ...(run.lcpImage ? [run.lcpImage] : [])];
+    return [...run.loaded, ...[...new Set(read)].filter((url) => !inTable.has(url)).map((url) => ({ url }))];
+  });
 }
 
 /**
- * Checks that `origin` serves this build: each measured page, every same-origin file its built HTML names in a `src`
- * attribute, and every same-origin URL in `loaded` (`loadedUrls`, after the runs), fetched once per path (asking for
- * Brotli) and decoded, must answer 200 with the body of its file in the built site at `siteDir` (`builtFile`). Run
- * before and after the measurement, so a result is never attributed to a build the live site was not serving, as when
- * a re-run of an older workflow run measures a newer release, whose pages may be byte for byte the same while a
- * drawing they show is not. Returns one line per path that fails; none when every one is this build's.
+ * Checks that `origin` serves this build. The invariant: every same-origin URL the measurement touched is a file of
+ * the built site at `siteDir`, so the result is that build's. Those URLs are each measured page, every same-origin URL
+ * its built HTML names in a `src` attribute, and every same-origin request in `loaded` (`loadedRequests`, after the
+ * runs: all of them, not only those before the largest paint). Each must:
+ * - be requested with no query string (`sitePath`), so the path fetched here is exactly the URL Chromium asked for;
+ * - have answered the run 200, and with a decoded body the length of its built file, when `loaded` says what the run
+ *   got (the live site answering now does not show what it answered then);
+ * - answer 200 now, fetched once per path (asking for Brotli) and decoded, with the body of its built file
+ *   (`builtFile`), byte for byte (SHA-256).
+ * Run before and after the measurement, so a result is never attributed to a build the live site was not serving, as
+ * when a re-run of an older workflow run measures a newer release, whose pages may be byte for byte the same while a
+ * drawing they show is not. Returns one line per URL that fails; none when every one is this build's.
  */
 export async function liveBuildProblems(
   siteDir: string,
   origin: string,
   fetch: RawFetch,
-  loaded: readonly string[] = [],
+  loaded: readonly (LoadedRequest | { url: string })[] = [],
 ): Promise<string[]> {
-  const problems: string[] = [];
+  // A Set: three runs of a page load the same files, and one wrong file is one line.
+  const found = new Set<string>();
   const paths = new Set<string>();
+  /** The decoded sizes the runs got for each path. */
+  const sizes = new Map<string, Set<number>>();
+  const touch = (request: LoadedRequest | { url: string }): void => {
+    const site = sitePath(request.url, origin);
+    if (site === undefined) return;
+    if ("refused" in site) {
+      found.add(`lighthouse: ${site.url} ${site.refused}, so it cannot be this build's`);
+      return;
+    }
+    paths.add(site.path);
+    if (!("status" in request)) return;
+    if (request.status !== 200) {
+      found.add(`lighthouse: ${origin}${site.path} answered a run HTTP ${request.status}, not 200`);
+      return;
+    }
+    sizes.set(site.path, (sizes.get(site.path) ?? new Set()).add(request.size));
+  };
   for (const page of LIGHTHOUSE_PAGES) {
     paths.add(page.path);
     let html: string;
@@ -566,12 +615,10 @@ export async function liveBuildProblems(
       // The page's own check below names the missing file.
       continue;
     }
-    for (const path of referencedPaths(html, `${origin}${page.path}`, origin)) paths.add(path);
+    for (const url of referencedUrls(html, `${origin}${page.path}`)) touch({ url });
   }
-  for (const url of loaded) {
-    const path = sitePath(url, origin);
-    if (path !== undefined) paths.add(path);
-  }
+  for (const request of loaded) touch(request);
+  const problems = [...found];
   for (const path of paths) {
     const url = `${origin}${path}`;
     const resolved = builtFile(siteDir, path);
@@ -582,9 +629,15 @@ export async function liveBuildProblems(
     const file = resolved.file;
     let built: string;
     try {
-      built = createHash("sha256")
-        .update(readFileSync(join(siteDir, file)))
-        .digest("hex");
+      const bytes = readFileSync(join(siteDir, file));
+      built = createHash("sha256").update(bytes).digest("hex");
+      for (const size of sizes.get(path) ?? []) {
+        if (size !== bytes.length) {
+          problems.push(
+            `lighthouse: a run loaded ${url} as ${size} bytes, not the ${bytes.length} of the built file ${file}`,
+          );
+        }
+      }
     } catch (error) {
       problems.push(
         `lighthouse: the built site has no ${file} to compare ${path} with (${error instanceof Error ? error.message : String(error)})`,
@@ -602,6 +655,19 @@ export async function liveBuildProblems(
     }
   }
   return problems;
+}
+
+/**
+ * Lighthouse CI's extra Chromium flags. Chromium's sandbox stays on everywhere, a Linux workstation included, except
+ * on a GitHub-hosted Linux runner: Ubuntu 24.04's AppArmor restricts unprivileged user namespaces there, so the
+ * sandbox cannot start, and that runner is a disposable VM that loads only this site's own pages. `GITHUB_ACTIONS`
+ * alone is also set on a self-hosted runner, which is someone's machine, so `RUNNER_ENVIRONMENT` must say
+ * `github-hosted` as well.
+ */
+export function chromeFlags(platform: string, env: Readonly<Record<string, string | undefined>>): string[] {
+  return platform === "linux" && env.GITHUB_ACTIONS === "true" && env.RUNNER_ENVIRONMENT === "github-hosted"
+    ? ["--settings.chromeFlags=--no-sandbox"]
+    : [];
 }
 
 /** What `waitForOk` needs from the outside, injected so a test can run its clock. */

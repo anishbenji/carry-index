@@ -6,11 +6,12 @@ import { chromium } from "@playwright/test";
 import type { RunMetrics } from "../lighthouse.ts";
 import {
   baseUrlFromArgs,
+  chromeFlags,
   evaluatePage,
   LIGHTHOUSE_PAGES,
   LIGHTHOUSE_RUNS,
   liveBuildProblems,
-  loadedUrls,
+  loadedRequests,
   readRun,
   waitForOk,
 } from "../lighthouse.ts";
@@ -29,12 +30,14 @@ import { REPO_ROOT } from "./root.ts";
  *   something else holds it, and fails as soon as the server exits.
  * - `--base-url https://<host> --built <folder>`: measures the live site at that origin instead (the deploy workflow,
  *   after a deploy). Just before the runs, each measured page and each file its built HTML names in a `src` must be
- *   that built folder's file; just after, those again and every same-origin file the runs loaded (`liveBuildProblems`,
- *   `loadedUrls`), or the command fails: the result belongs to that build only. Those fetches are the live site's
+ *   that built folder's file; just after, those again and every same-origin request the runs made, before or after
+ *   the largest paint, with no query string, a 200 and the built file's size in the run (`liveBuildProblems`,
+ *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`. Any other argument exits with 2 before anything
  *   starts (`baseUrlFromArgs`).
  *
- * Chromium is `CHROME_PATH` when set and not blank, else Playwright's. The reports go to a temp folder, removed when
+ * Chromium is `CHROME_PATH` when set and not blank, else Playwright's, with its sandbox on except on a GitHub-hosted
+ * Linux runner (`chromeFlags`). The reports go to a temp folder, removed when
  * every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM interrupts Lighthouse CI's whole
  * process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills what is left of the group after
  * `COLLECT_GRACE_MS`, and stops the local server before the command exits.
@@ -93,7 +96,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
  * Fails unless the live site serves the build named with `--built`, pages and `loaded` files alike; `when` says which
  * side of the runs this is.
  */
-async function requireLiveBuild(when: string, loaded: readonly string[] = []): Promise<void> {
+async function requireLiveBuild(when: string, loaded: Parameters<typeof liveBuildProblems>[3] = []): Promise<void> {
   if (!parsed.ok || parsed.live === undefined) return;
   const problems = await liveBuildProblems(parsed.built, parsed.live, rawFetch(LIVE_REQUEST_TIMEOUT_MS), loaded);
   if (problems.length === 0) return;
@@ -125,9 +128,7 @@ try {
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
   await requireLiveBuild("before the runs");
-  // GitHub's Ubuntu 24.04 runners stop Chromium's sandbox from starting (AppArmor limits user namespaces); the
-  // pages are this site's own.
-  const flags = process.platform === "linux" ? ["--settings.chromeFlags=--no-sandbox"] : [];
+  const flags = chromeFlags(process.platform, process.env);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
   collect = spawnGroup(
@@ -162,7 +163,7 @@ try {
     runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
   }
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
-  await requireLiveBuild("after the runs", loadedUrls([...runs.values()].flat()));
+  await requireLiveBuild("after the runs", loadedRequests([...runs.values()].flat()));
   const failures: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
     const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? []);
