@@ -2,7 +2,7 @@
 
 Challenge's woven UHMWPE laminates: X, TX and the rest of the family
 
-ULTRA is Challenge's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the build: X styles have 3 layers and TX styles add a ripstop backer. On 23 Oct 2026, Challenge described TX styles as offering "improved durability" *(maker claim)* and listed the same tear and abrasion figures for each TX style and its X equivalent [^3].
+ULTRA is Challenge Outdoor's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the build: X styles have 3 layers and TX styles add a ripstop backer. On 23 Oct 2026, Challenge described TX styles as offering "improved durability" *(maker claim)* and listed the same tear and abrasion figures for each TX style and its X equivalent [^3].
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** China [^2]
@@ -40,7 +40,7 @@ TX is the X fabric with a fourth layer added inside:
 
 On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart [^3]. Challenge described TX as the X fabric "plus a ripstop backing for improved durability and stitch-holding" *(maker claim)* [^3]. The backer adds weight and leaves a fabric surface inside the bag.
 
-Two makers were less keen in 2023. On a forum, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten had found X-Pac's similar DX40 weak after bar-tacking and doubted that a 50-denier backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed its ULTRA 400TX with a white taffeta backer, a weight of 244 g/m² and tear figures of 148+ / 162+ lb. Those figures differ from Challenge's [^12].
+In a 2023 forum post, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten had found X-Pac's similar DX40 weak after bar-tacking and doubted that a 50-denier backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed its ULTRA 400TX with a white taffeta backer, a weight of 244 g/m² and tear figures of 148+ / 162+ lb. Those figures differ from Challenge's [^12].
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 

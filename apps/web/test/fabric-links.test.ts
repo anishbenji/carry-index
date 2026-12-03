@@ -392,7 +392,7 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
     ).toBe(false);
     expect(
       missing(hub, [
-        "tear harder than plain weave for that reason [^31][^32].\n",
+        "tear than plain weave because several yarns share the load [^31][^32].\n",
         "Weaves with long floats and fewer crossings wear faster.",
         "Claim tags identify who made the claim or how a figure was calculated:",
       ]),
@@ -492,7 +492,7 @@ describe("the fabric notes after 73@voice-sol r4 and gate r2", () => {
     expect(
       missing(ecopak, [
         "Challenge's 2021 features sheet pairs EPX with a woven backing and EPLX with a film backing [^8].",
-        "[^3][^19].\n\nOn 23 Oct 2026, Challenge named ASTM D2261 for tear and DP gave no tear method.",
+        "[^3][^19].\n\nOn 23 Oct 2026, neither maker gave the Taber wheel or load.",
       ]),
       "ECOPAK's named sheet or dated method lead",
     ).toBe(0);
@@ -527,7 +527,7 @@ describe("the fabric notes after 73@voice-sol r9", () => {
       ],
       ["graflyte", 'On 23 Oct 2026, ALUULA\'s image filename for grade 97 contained "V98" [^7].'],
       ["ultra", "On 23 Oct 2026, Challenge's site listed neither style [^35][^36]."],
-      ["x-pac", "On 23 Oct 2026, DP gave no tear method for the UX styles [^39]."],
+      ["x-pac", "On 23 Oct 2026, DP gave no tear method for them [^39]."],
       ["x-pac", "On 23 Oct 2026, DP described X-Pac as a pack fabric developed using its sailcloth technology [^14]."],
       [
         "graflyte",
@@ -560,10 +560,63 @@ describe("the fabric notes after 73@voice-sol r9", () => {
     expect(count(polyester, /costs less and wears/g), "the 1680D claim stated more than once").toBe(1);
     expect(
       polyester.includes(
-        "[1680D polyester](#types) also credited polyester with built-in UV resistance and near-zero water uptake *(maker claim)* [^8].",
+        "In Carryology on 23 Apr 2019, an EVERGOODS co-founder said polyester resists UV and takes up almost no water " +
+          "*(maker claim)* [^8].",
       ),
-      "the linked UV and water claim",
+      "the dated, attributed UV and water claim",
     ).toBe(true);
+  });
+});
+
+describe("the fabric notes after 73@voice-sol r10", () => {
+  it("say what the delamination threads give instead of a bare verdict, and attribute each maker figure", () => {
+    const index = markdown("index");
+    expect(
+      index.includes(
+        "The 2017 X-Pac forum thread and the 2023 ULTRA forum threads give individual accounts and no failure rate " +
+          "[^72][^73][^74].",
+      ),
+      "the delamination-threads line",
+    ).toBe(true);
+    expect(/Nobody has published a rate|tears? harder/.test(index), "an old hub verdict").toBe(false);
+    expect(
+      markdown("ecopak").includes(
+        "Challenge lists EPX200 tear at 147 / 154 N under ASTM D2261. DP lists VX21 at 108.5 / 76.5 N and gave no tear " +
+          "method on 23 Oct 2026 [^3][^19].",
+      ),
+      "the attributed EPX200 and VX21 tear figures",
+    ).toBe(true);
+    expect(
+      markdown("x-pac").includes("ULTRA 200X weighs 155 g/m² and lists 459 / 592 N under ASTM D2261."),
+      "the ULTRA 200X tear figures",
+    ).toBe(true);
+    expect(
+      markdown("dcf").includes('On 23 Oct 2026, Ripstop by the Roll sold Hybrid 3.2 as "2.92 oz Hybrid".'),
+      "the dated shop listing",
+    ).toBe(true);
+  });
+
+  it("name the link target, the source of each opinion and the maker on first use", () => {
+    expect(
+      markdown("graflyte").includes("[ALUULA catalogue numbers and family names](#names)"),
+      "the descriptive names link",
+    ).toBe(true);
+    expect(/\[Names\]\(#names\)/.test(markdown("graflyte")), "the bare names link").toBe(false);
+    const compare = markdown("compare");
+    expect(
+      compare.includes("found woven UHMWPE less abrasion-resistant than plain CORDURA"),
+      "the owner's finding",
+    ).toBe(true);
+    expect(
+      /wasn't impressed|less keen|A few notes from people/.test(compare + markdown("ultra") + markdown("x-pac")),
+      "an old vague line",
+    ).toBe(false);
+    expect(
+      ["ecopak", "ultra"].filter(
+        (id) => !/^ULTRA is Challenge Outdoor's|^ECOPAK is Challenge Outdoor's/m.test(markdown(id)),
+      ).length,
+      "a lede naming Challenge before introducing it",
+    ).toBe(0);
   });
 });
 

@@ -15,7 +15,7 @@ ALUULA also makes fabrics for windsports, and its care and repair pages only cov
 
 On 23 Oct 2026, ALUULA's technology page said "the majority" of its fabrics were 100% polyethylene and recycle-ready and that it was "aiming for" all of them to be recycle-ready *(maker claim)* [^3]. Its outdoor materials page said, "Our adhesive-free design minimizes the risk of delamination…" *(maker claim)* [^7].
 
-On 23 Oct 2026, that page listed fabrics by number, and the Graflyte name appeared only in its image file names [^7]. [Names](#names) below matches the numbers to the family names.
+On 23 Oct 2026, that page listed fabrics by number, and the Graflyte name appeared only in its image file names [^7]. [ALUULA catalogue numbers and family names](#names) are matched below.
 
 ## How it's built {#build}
 

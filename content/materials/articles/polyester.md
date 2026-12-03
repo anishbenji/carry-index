@@ -62,7 +62,7 @@ The exception is ALUULA's Graflyte, which is sold as all polyethylene [^32].
 
 ## Polyester and nylon {#reputation}
 
-The Carryology piece cited under [1680D polyester](#types) also credited polyester with built-in UV resistance and near-zero water uptake *(maker claim)* [^8].
+In Carryology on 23 Apr 2019, an EVERGOODS co-founder said polyester resists UV and takes up almost no water *(maker claim)* [^8].
 
 For the polyester inside premium laminates, the reputation doesn't apply. PET films and polyester scrims are there because PET is stable, waterproof as a film and barely takes up water. "Polyester" on a label tells you very little until you know where in the fabric it is *(my view)*.
 

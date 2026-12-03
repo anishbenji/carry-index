@@ -2,7 +2,7 @@
 
 Challenge's recycled-polyester laminates
 
-ECOPAK is Challenge's line of laminated pack fabrics made from recycled polyester. Like standard X-Pac laminates, ECOPAK has a woven face, diagonal reinforcing yarns and a waterproof film. Some styles add a fabric backer.
+ECOPAK is Challenge Outdoor's line of laminated pack fabrics made from recycled polyester. Like standard X-Pac laminates, ECOPAK has a woven face, diagonal reinforcing yarns and a waterproof film. Some styles add a fabric backer.
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** Mostly woven in Thailand, laminated in China [^2]
@@ -95,9 +95,9 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 ## Next to X-Pac {#vs-xpac}
 
-ECOPAK EPX200 weighs 216 g/m² and has a 200-denier face. Its closest X-Pac match, VX21, weighs 210 g/m² and has a 210D face. Both use a diagonal scrim, film and a woven backer. Both score 500 Taber cycles. On paper EPX200 tears at 147 / 154 N against VX21's 108.5 / 76.5 N [^3][^19].
+ECOPAK EPX200 weighs 216 g/m² and has a 200-denier face. X-Pac VX21 weighs 210 g/m² and has a 210D face. Like EPX200, it uses a diagonal scrim, film and a woven backer. Challenge Outdoor and Dimension-Polyant (DP) each list 500 Taber cycles for these fabrics. Challenge lists EPX200 tear at 147 / 154 N under ASTM D2261. DP lists VX21 at 108.5 / 76.5 N and gave no tear method on 23 Oct 2026 [^3][^19].
 
-On 23 Oct 2026, Challenge named ASTM D2261 for tear and DP gave no tear method. Neither gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. VX21 has a nylon face, while EPX200 has a recycled-polyester face. EPLX also uses recycled polyester and leaves its matte film exposed. On 23 Oct 2026, Challenge gave no fibre for the CORDURA re/cor™ face option [^4][^6][^19].
+On 23 Oct 2026, neither maker gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. VX21 has a nylon face, while EPX200 has a recycled-polyester face. EPLX also uses recycled polyester and leaves its matte film exposed. On 23 Oct 2026, Challenge gave no fibre for the CORDURA re/cor™ face option [^4][^6][^19].
 
 ## Living with it {#living}
 

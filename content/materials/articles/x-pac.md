@@ -124,7 +124,7 @@ A 4-layer style whose ripstop face is 40% Ultra-PE and 60% polyester, on a 0.25 
 
 The X-Pac Tactical fabrics MANTA ULTRA CORE and TYRA TEC CORE put an Ultra-PE core under a 500D CORDURA face, with a 200D nylon back. They're 90% nylon and 10% Ultra-PE and weigh 568 to 600 g/m², which is military-gear weight [^23][^24].
 
-UX20 sT and ULTRA 200X are close in weight and tear strength. [Compare hyperTEC, Challenge ULTRA and ALUULA Graflyte](/fabrics/compare). Challenge specifies ASTM D2261 for ULTRA 200X. On 23 Oct 2026, Extremtextil listed ASTM D2261 for the UX styles [^32]. On 23 Oct 2026, DP gave no tear method for the UX styles [^39].
+UX20 sT weighs 161 g/m² and lists tear at 533 / 480 N. ULTRA 200X weighs 155 g/m² and lists 459 / 592 N under ASTM D2261. [Compare hyperTEC, Challenge ULTRA and ALUULA Graflyte](/fabrics/compare). On 23 Oct 2026, Extremtextil listed ASTM D2261 for the UX styles [^32]. On 23 Oct 2026, DP gave no tear method for them [^39].
 
 ## Living with it {#living}
 
@@ -170,4 +170,4 @@ Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold
 
 Prices from [^9][^51][^52][^53] and [^54]. A dash means there was no price listed for that shop and style on 23 Oct 2026. Prices change; check before you plan a project around them.
 
-A few notes from people who've sewn it. Buyers say VX21 sews on a home machine up to 4 layers *(owner report)* [^47]. On the light UX styles, Extremtextil advises backing strap anchors and daisy chains with an extra layer *(retailer)* [^38]. One buyer found glued lap joints on VX42 held less well than hoped and blamed the slick face *(owner report)* [^52].
+Buyers say VX21 sews on a home machine up to 4 layers *(owner report)* [^47]. On the light UX styles, Extremtextil advises backing strap anchors and daisy chains with an extra layer *(retailer)* [^38]. One buyer found glued lap joints on VX42 held less well than hoped and blamed the slick face *(owner report)* [^52].

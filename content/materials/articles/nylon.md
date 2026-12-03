@@ -34,7 +34,7 @@ Nylon weakens with long UV exposure, and also when it stays saturated for long p
 
 The same nylon can look and feel very different depending on the yarn.
 
-- **Air-jet textured (AJT).** Jets of air roughen and loop the filaments [^15]. CORDURA Classic is high-tenacity AJT nylon from 330D to 1000D [^16]. The texturing gives classic CORDURA its matte hand; one reviewer said it makes the fabric look and feel more like cotton canvas [^17].
+- **Air-jet textured (AJT).** Jets of air roughen and loop the filaments [^15]. CORDURA Classic uses high-tenacity AJT nylon from 330 to 1,000 denier [^16]. The texturing gives classic CORDURA its matte hand; one reviewer said it makes the fabric look and feel more like cotton canvas [^17].
 - **Bright filament.** Smooth, untextured, with a sheen. CORDURA Ballistic and CORDURA Lite use high-tenacity nylon 6,6 filament yarn [^18][^19].
 
 ## Common bag nylons {#types}

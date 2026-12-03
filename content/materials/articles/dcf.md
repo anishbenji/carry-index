@@ -2,7 +2,7 @@
 
 Dyneema Composite Fabric, Hybrid and Woven Composite
 
-Dyneema Composite Fabric isn't woven. Straight Dyneema fibres are laid in a grid and sealed between two polyester films. That makes it light (from 19 g/m²) and waterproof, but easy to scuff. The Hybrid and Woven Composite versions add a woven face to protect the film from scuffs. ULTRA was built to compete with it.
+Dyneema Composite Fabric isn't woven. Straight Dyneema fibres are laid in a grid and sealed between 2 polyester films. That makes it light (from 19 g/m²) and waterproof, but easy to scuff. The Hybrid and Woven Composite versions add a woven face to protect the film from scuffs. ULTRA was built to compete with it.
 
 - **Maker:** Dyneema, owned by Avient [^1]
 - **Made in:** Mesa, Arizona [^2]
@@ -46,7 +46,7 @@ Dyneema has regrouped the range as "Dyneema® Composites" and now names each gra
 
 From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has no Woven Composite 5.0; its Woven Composites are 3.1 and 3.9, and its 5.0 is a Hybrid with a nylon face [^4].
 
-> **Two traps** Shops still sell by the old weights. Ripstop by the Roll's "2.92 oz Hybrid" is the fabric Dyneema now lists as Hybrid 3.2, at 108 g/m² [^8][^14]. Its "5.0 oz Hybrid" has a 150D polyester face; Dyneema calls that Hybrid 5.1 [^11][^15]. Dyneema's own Hybrid 5.0 is a different fabric with a 70D nylon face [^10]. If a spec matters, check the product code (CT9HK.18/wov.6 and so on), not the weight in the name.
+**Hybrid shop names.** On 23 Oct 2026, Ripstop by the Roll sold Hybrid 3.2 as "2.92 oz Hybrid". It weighs 108 g/m² [^8][^14]. The shop's "5.0 oz Hybrid" is Dyneema Hybrid 5.1, with a 150D polyester face [^11][^15]. Dyneema Hybrid 5.0 has a 70D nylon face [^10]. Product codes such as CT9HK.18/wov.6 identify the grade.
 
 ## Dyneema composite weight, tear, puncture and hydrostatic head {#numbers}
 

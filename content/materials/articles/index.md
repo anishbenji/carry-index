@@ -72,9 +72,9 @@ Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How the
 
 ### Tear and abrasion pull in opposite directions
 
-A tear concentrates force on the few yarns at its tip. When yarns can bunch together and share that load, the fabric resists tearing better. Textile engineering notes say basket and twill weaves tear harder than plain weave for that reason [^31][^32].
+A tear concentrates force on the few yarns at its tip. When yarns can bunch together and share that load, the fabric resists tearing better. Basket and twill weaves can take more force to tear than plain weave because several yarns share the load [^31][^32].
 
-Weaves with long floats and fewer crossings wear faster. In one lab study, plain weave lost less to the abradant than twill and satin when rubbed along the warp [^33]. Carryology makes the same point about bags: smooth ballistic nylon tears harder but scuffs worse than textured CORDURA [^34][^35].
+Weaves with long floats and fewer crossings wear faster. In one lab study, plain weave lost less to the abradant than twill and satin when rubbed along the warp [^33]. Carryology reports that smooth ballistic nylon takes more force to tear than textured CORDURA and scuffs more readily [^34][^35].
 
 ### Where ballistic nylon and ripstop came from
 
@@ -160,7 +160,7 @@ Glue. On 23 Oct 2026, DP described a "cross-linking sailcloth adhesive system" w
 
 ### Reported cases
 
-A pack maker reported X-Pac panels losing their waterproof layer [^72], and owners report first-generation ULTRA delaminating after thru-hike mileage [^73]. Mountain Laurel Designs said in 2023 it expected the newer ULTRA X fabric to resist it better *(maker claim)* [^74]. These are owner and maker forum reports, not studies. Nobody has published a rate.
+A pack maker reported X-Pac panels losing their waterproof layer [^72], and owners report first-generation ULTRA delaminating after thru-hike mileage [^73]. Mountain Laurel Designs said in 2023 it expected the newer ULTRA X fabric to resist it better *(maker claim)* [^74]. The 2017 X-Pac forum thread and the 2023 ULTRA forum threads give individual accounts and no failure rate [^72][^73][^74].
 
 ### Care that helps
 

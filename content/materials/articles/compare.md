@@ -94,7 +94,7 @@ On 23 Oct 2026, DP and Challenge listed the Taber abrasion test as "ASTM 3884". 
 | ECOPAK EPLX840 | 334 | 4,400 | [^9] |
 | ULTRA 800X | 335 | 16,000+ | [^11] |
 
-On 23 Oct 2026, DP and Challenge gave no wheel, load or end point. At about 335 g/m², Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840. The listed counts differ by more than 3.5 to 1 *(my calculation)*. At about 210 g/m², the listed counts were 8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, about 18 to 1 on the spec sheets *(my calculation)* [^4][^8][^11]. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light wasn't impressed next to plain CORDURA *(owner report)* [^35]. ASTM says D3884 cycle counts cannot predict wear life without real-use data [^36].
+On 23 Oct 2026, DP and Challenge gave no wheel, load or end point. At about 335 g/m², Challenge listed 16,000+ cycles for ULTRA 800X and 4,400 for ECOPAK EPLX840. The listed counts differ by more than 3.5 to 1 *(my calculation)*. At about 210 g/m², the listed counts were 8,800 for ULTRA 400X and 500 each for X-Pac VX21 and ECOPAK EPX200, about 18 to 1 on the spec sheets *(my calculation)* [^4][^8][^11]. One reviewer found woven UHMWPE extremely tough against scuffs and granite *(reviewer)* [^34]. A desert hiker on Backpacking Light found woven UHMWPE less abrasion-resistant than plain CORDURA *(owner report)* [^35]. ASTM says D3884 cycle counts cannot predict wear life without real-use data [^36].
 
 Ripstop by the Roll reports 10,000+ Martindale rubs for Venom [^27]. Challenge reports 20,000+ Martindale cycles for UltraStretch [^37]. On 23 Oct 2026, Dyneema's Fabric Finder gave no abrasion figures for its composites [^38].
 
@@ -110,7 +110,7 @@ Ripstop by the Roll reports 10,000+ Martindale rubs for Venom [^27]. Challenge r
 | Coated CORDURA 500D | 1,000 mm (≈0.1 bar) | not stated | [^41] |
 | Graflyte (Durston Wapta 30) | not tested | — | [^20] |
 
-The laminates' 13.8 bar is far beyond anything rain does. Kneeling or sitting on soaked ground has been estimated at 1.7–3.4 bar, which is where DCF's 2 bar sits [^42]. Coated CORDURA's 1,000 mm (about 0.1 bar) is far below what sitting in a puddle applies [^42]. It's even under the 2 psi (about 1,400 mm) that Kwon and Nam give as the bottom of the rain-resistant range [^42]. Laminate pack reviews report leaks at zips and other closures. Fabric pressure ratings describe the fabric, not the finished pack ([waterproofing tests](/fabrics#tests)).
+X-Pac, ECOPAK and ULTRA have published ratings around 13.8 bar, well above rain pressure. The published estimate for kneeling or sitting on soaked ground is 1.7–3.4 bar. DCF's 2 bar rating falls in that range [^42]. Coated CORDURA's 1,000 mm (about 0.1 bar) is far below what sitting in a puddle applies [^42]. It's even under the 2 psi (about 1,400 mm) that Kwon and Nam give as the bottom of the rain-resistant range [^42]. Laminate pack reviews report leaks at zips and other closures. Fabric pressure ratings describe the fabric, not the finished pack ([waterproofing tests](/fabrics#tests)).
 
 ## Fabric test figures by family {#master}
 
