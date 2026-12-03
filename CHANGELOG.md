@@ -7,7 +7,7 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.03.1] - 2026-12-03
+## [2026.12.03.2] - 2026-12-03
 
 ### Added
 
@@ -27,6 +27,10 @@ when that release's production deploy step finished. A release that changes noth
 - A link whose address hides an invisible control character, or an archived copy whose address points outside the
   page it copies, is now refused before the site is built. The data checker's error messages name the field and the
   rule it broke but no longer repeat the rejected address, so a private token pasted into one cannot reach a log.
+
+## [2026.12.03.1] - 2026-12-03
+
+Deployed 09:18 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47030280999/attempts/1)). The daily scheduled rebuild, with no change to the site.
 
 ## [2026.12.02.11] - 2026-12-02
 
@@ -391,7 +395,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.03.1]: https://github.com/anishbenji/carry-index/compare/41ca9d0...main
+[2026.12.03.2]: https://github.com/anishbenji/carry-index/compare/41ca9d0...main
+[2026.12.03.1]: https://github.com/anishbenji/carry-index/actions/runs/47030280999/attempts/1
 [2026.12.02.11]: https://github.com/anishbenji/carry-index/compare/7efd1d3...41ca9d0
 [2026.12.02.10]: https://github.com/anishbenji/carry-index/compare/dc18fb9...7efd1d3
 [2026.12.02.9]: https://github.com/anishbenji/carry-index/compare/19c5c29...dc18fb9
