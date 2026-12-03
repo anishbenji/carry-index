@@ -8,14 +8,15 @@ import {
   baseUrlFromArgs,
   chromeFlags,
   collectArgs,
+  collectFailureLines,
   evaluatePage,
   LIGHTHOUSE_PAGES,
   liveBuildProblems,
   loadedRequests,
-  logTail,
   printable,
   readRun,
   receivedBodyProblems,
+  redactUrls,
   waitForOk,
 } from "../lighthouse.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
@@ -43,13 +44,15 @@ import { REPO_ROOT } from "./root.ts";
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
  * built file's, byte for byte (`receivedBodyProblems`; the built folder, or locally `apps/web/dist/client`, which the
  * sealed build is copied from), or the command fails; so must the robots.txt and each page's `X-Robots-Tag` the
- * SEO score read. Error reporting is off in every run, whatever this machine once opted into. Every line it prints
- * has its control characters and workflow command markers escaped (`printable`): they name URLs and paths the
- * measured site controls. For the same reason Lighthouse CI's own output goes to `lhci.log` in the reports folder,
- * never to the log: only its last lines are shown, escaped, when it fails.
+ * SEO score read, and every header the built `_headers` sets on each page. Error reporting is off in every run,
+ * whatever this machine once opted into. Every line it prints has its control characters and workflow command markers
+ * escaped (`printable`) and names a URL by its origin and path only (`safeUrl`, `redactUrls`): they come from the
+ * measured site. For the same reason Lighthouse CI's own output goes to `lhci.log` in the reports folder, never to
+ * the log: when it fails, only its last lines are shown, and in CI none (`collectFailureLines`).
  *
  * Chromium is `CHROME_PATH` when set and not blank, else Playwright's, with its sandbox on except on a GitHub-hosted
- * Linux runner (`chromeFlags`). The reports go to a temp folder, removed when
+ * Linux runner, and able to reach the measured origin only (`chromeFlags`); robots.txt is fetched from that origin,
+ * bounded (`lighthouse-config.ts`). The reports go to a temp folder, removed when
  * every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM interrupts Lighthouse CI's whole
  * process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills what is left of the group after
  * `COLLECT_GRACE_MS`, and stops the local server before the command exits.
@@ -59,8 +62,6 @@ const LOCAL_PORT = 8828;
 const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
 /** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
 const COLLECT_GRACE_MS = 10_000;
-/** How many of Lighthouse CI's last log lines a failed collect shows. */
-const LOG_TAIL_LINES = 20;
 
 /** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
 function portIsFree(port: number): Promise<boolean> {
@@ -144,7 +145,7 @@ try {
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
   await requireLiveBuild("before the runs");
-  const flags = chromeFlags(process.platform, process.env);
+  const flags = chromeFlags(process.platform, process.env, base);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   const logPath = join(work, "lhci.log");
@@ -162,7 +163,7 @@ try {
   const collected = await collect.exited;
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   if (collected !== 0) {
-    for (const line of logTail(readFileSync(logPath, "utf8"), LOG_TAIL_LINES)) console.error(`lhci: ${line}`);
+    for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env)) console.error(line);
     throw new Error(`lhci collect exited with ${collected}`);
   }
   // A server that died during the runs leaves reports of error pages; refuse them.
@@ -197,7 +198,7 @@ try {
     `lighthouse: ${failures.length === 0 ? "every check passed" : `${failures.length} check(s) failed`} in ${Math.round((Date.now() - started) / 1000)} s`,
   );
 } catch (error) {
-  console.error(printable(`lighthouse: ${error instanceof Error ? error.message : String(error)}`));
+  console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
 } finally {
   // Lighthouse CI exits at once on SIGINT; its Lighthouse processes take a moment to close their Chromium first.
   if (collect !== undefined && interrupted !== undefined && !(await collect.settle(COLLECT_GRACE_MS))) {

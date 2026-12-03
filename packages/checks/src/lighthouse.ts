@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { headerValues } from "../../deploy/src/headers.ts";
+import { headerNames, headerValues } from "../../deploy/src/headers.ts";
 import type { ReceivedBody, ReceivedDocument, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
 import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
 import type { RawFetch } from "./live-size.ts";
@@ -91,7 +91,7 @@ export interface RunMetrics {
   loaded: LoadedRequest[];
   /** The SHA-256 of each response body Chromium received in the run, or why it has none (`lighthouse-config.ts`). */
   bodies: ReceivedBody[];
-  /** Each document response of the run with its `X-Robots-Tag` values, the page's own among them. */
+  /** Each document response of the run with its headers, the page's own among them. */
   documents: ReceivedDocument[];
   /** The robots.txt Lighthouse fetched and the SEO category scored. */
   robotsTxt: ReceivedRobotsTxt;
@@ -132,7 +132,9 @@ function audit(audits: Json, id: string): Json {
   // Lighthouse keeps an audit that failed to run, with its error and no details; reading that as "nothing found"
   // would pass a run that measured nothing.
   if (found.scoreDisplayMode === "error" || found.errorMessage !== undefined) {
-    throw new Error(`lighthouse result: audits.${id} reported an error: ${String(found.errorMessage ?? "no message")}`);
+    throw new Error(
+      `lighthouse result: audits.${id} reported an error: ${redactUrls(String(found.errorMessage ?? "no message"))}`,
+    );
   }
   return found;
 }
@@ -185,7 +187,7 @@ export function readRun(lhr: unknown): RunMetrics {
   const root = object(lhr, "the result");
   if (root.runtimeError !== undefined) {
     const error = object(root.runtimeError, "runtimeError");
-    throw new Error(`lighthouse result: runtime error ${String(error.code)}: ${String(error.message)}`);
+    throw new Error(`lighthouse result: runtime error ${String(error.code)}: ${redactUrls(String(error.message))}`);
   }
   // Run with another config, Lighthouse would also run categories that fetch beyond the measured origin, and keep
   // no response bodies for `receivedBodyProblems`.
@@ -202,7 +204,7 @@ export function readRun(lhr: unknown): RunMetrics {
   for (const key of ["mainDocumentUrl", "finalDisplayedUrl"]) {
     const ended = string(root[key], key);
     if ((URL.parse(ended)?.href ?? ended) !== pageHref) {
-      throw new Error(`lighthouse result: ${key} ${ended} is not the requested ${page}`);
+      throw new Error(`lighthouse result: ${key} ${safeUrl(ended)} is not the requested ${safeUrl(page)}`);
     }
   }
   const observedLcpTs = number(metrics.observedLargestContentfulPaintTs, "metrics observedLargestContentfulPaintTs");
@@ -275,12 +277,12 @@ export function readRun(lhr: unknown): RunMetrics {
   const documents = array(received.documents, `${RESPONSE_BODIES_AUDIT} documents`).map((item, i) => {
     const document = object(item, `${RESPONSE_BODIES_AUDIT} document ${i}`);
     const where = `${RESPONSE_BODIES_AUDIT} document ${i}`;
-    return {
-      url: string(document.url, `${where} url`),
-      xRobotsTag: array(document.xRobotsTag, `${where} xRobotsTag`).map((value, j) =>
-        string(value, `${where} xRobotsTag ${j}`),
-      ),
-    };
+    const headers = Object.entries(object(document.headers, `${where} headers`)).map(([name, values]) => {
+      // The gatherer records names lower case, so one that is not was not recorded by it.
+      if (name !== name.toLowerCase()) throw new Error(`lighthouse result: ${where} header ${name} is not lower case`);
+      return [name, array(values, `${where} ${name}`).map((value, j) => string(value, `${where} ${name} ${j}`))];
+    });
+    return { url: string(document.url, `${where} url`), headers: Object.fromEntries(headers) };
   });
   // The SEO category scored the page's own response headers; a run without them was not checked against the build.
   if (!documents.some((document) => URL.parse(document.url)?.href === pageHref)) {
@@ -479,7 +481,7 @@ export function evaluatePage(
   }
   runs.forEach((run, i) => {
     const list = (requests: Request[]): string =>
-      requests.map((request) => `${request.resourceType} ${request.url}`).join(", ") || "none";
+      requests.map((request) => `${request.resourceType} ${safeUrl(request.url)}`).join(", ") || "none";
     lines.push(`  run ${i + 1} requests LCP needs: ${list(run.neededBeforeLcp)}`);
     lines.push(`  run ${i + 1} all requests started before LCP (not a budget): ${list(run.startedBeforeLcp)}`);
   });
@@ -707,8 +709,17 @@ export async function liveBuildProblems(
  * Lighthouse fetched must have answered 200 with the built `robots.txt`, byte for byte (SHA-256), and each same-origin
  * document response must have carried the `X-Robots-Tag` the built `_headers` sends for its URL (`headerValues`, as
  * the Workers asset server applies the rules; no header when no rule sets one), compared as its comma-separated
- * directives. Runs in both modes: locally `siteDir` is the folder the sealed build was copied from. Returns one line
- * per URL that fails; none when every body is this build's.
+ * directives.
+ *
+ * The page's other headers are the build's too: each one the built `_headers` sets on a document's URL (its security
+ * headers) must have reached Chromium with exactly the value the rules give, so an edge that strips or rewrites one
+ * fails the result. A header the rules do not set on that URL is the server's own and not checked. The local server
+ * (`wrangler dev`) applies `_headers` as the edge does, `Strict-Transport-Security` included over http, so both modes
+ * check every one.
+ *
+ * Chromium may reach only `origin` (`chromeFlags`); a response from any other http(s) origin in a run's requests,
+ * bodies or documents shows those rules did not hold, and fails. Runs in both modes: locally `siteDir` is the folder
+ * the sealed build was copied from. Returns one line per URL that fails; none when every one is this build's.
  */
 export function receivedBodyProblems(siteDir: string, origin: string, runs: readonly RunMetrics[]): string[] {
   const found = new Set<string>();
@@ -717,7 +728,25 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
   const headersFile = join(siteDir, "_headers");
   // No `_headers` is no rules: the asset server then sends no X-Robots-Tag.
   const headers = existsSync(headersFile) ? readFileSync(headersFile, "utf8") : "";
+  const names = headerNames(headers).filter((name) => name !== "x-robots-tag");
+  const outside = (url: string): boolean => {
+    const parsed = URL.parse(url);
+    return parsed !== null && (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.origin !== origin;
+  };
   for (const run of runs) {
+    // Lighthouse writes -1 for a request that got no response: one the egress rules refused.
+    const answered = [
+      ...run.loaded.filter((request) => request.status !== -1),
+      ...run.bodies.filter((body) => !("error" in body)),
+      ...run.documents,
+    ];
+    for (const { url } of answered) {
+      if (outside(url)) {
+        found.add(
+          `lighthouse: a run got a response from ${safeUrl(url)}, outside ${origin}, so Chromium's egress rules did not hold`,
+        );
+      }
+    }
     if ("problem" in robots) found.add(robots.problem);
     else if (run.robotsTxt.status !== 200) {
       const answered = run.robotsTxt.status === null ? "no response" : `HTTP ${run.robotsTxt.status}`;
@@ -729,11 +758,28 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
       const site = sitePath(document.url, origin);
       // A refused URL is reported below: every document response is in the run's bodies too.
       if (site === undefined || "refused" in site) continue;
+      const where = `${origin}${site.path}`;
+      const xRobotsTag = document.headers["x-robots-tag"] ?? [];
       const expected = headerValues(headers, document.url, "x-robots-tag");
-      if (directives(document.xRobotsTag) !== directives(expected)) {
+      if (directives(xRobotsTag) !== directives(expected)) {
         found.add(
-          `lighthouse: a run received ${origin}${site.path} with X-Robots-Tag ${shown(document.xRobotsTag)}, not the ${shown(expected)} the built _headers sends, so its SEO score is not this build's`,
+          `lighthouse: a run received ${where} with X-Robots-Tag ${shown(xRobotsTag)}, not the ${shown(expected)} the built _headers sends, so its SEO score is not this build's`,
         );
+      }
+      for (const name of names) {
+        const sent = headerValues(headers, document.url, name).join(", ");
+        if (sent === "") continue;
+        const values = document.headers[name] ?? [];
+        const got = values.map((value) => value.trim()).join(", ");
+        if (values.length === 0) {
+          found.add(
+            `lighthouse: a run received ${where} without the ${headerName(name)} header the built _headers sends ("${sent}"), so the result is not this build's`,
+          );
+        } else if (got !== sent) {
+          found.add(
+            `lighthouse: a run received ${where} with ${headerName(name)} "${got}", not the "${sent}" the built _headers sends, so the result is not this build's`,
+          );
+        }
       }
     }
     const bodies = new Map<string, ReceivedBody[]>();
@@ -785,6 +831,11 @@ function shown(values: readonly string[]): string {
   return values.length === 0 ? "none" : `"${values.join(", ")}"`;
 }
 
+/** A lower-case header name as it is usually written: `strict-transport-security` as `Strict-Transport-Security`. */
+function headerName(name: string): string {
+  return name.replace(/(^|-)([a-z])/g, (_match, dash: string, letter: string) => `${dash}${letter.toUpperCase()}`);
+}
+
 /** The built file a site path is served from, with its size and SHA-256, or the line saying why there is none. */
 function builtDigest(
   siteDir: string,
@@ -822,15 +873,52 @@ export function printable(text: string): string {
 }
 
 /**
- * The last `count` non-blank lines of `log`, each `printable`: all the command shows of Lighthouse CI's own output,
- * which names URLs and messages the measured site controls. The whole log stays in the reports folder.
+ * A URL as a diagnostic may name it: its origin and path only, `printable`. Credentials, the query and the fragment
+ * are dropped, since a redirect the measured site sends may carry a token there and the lines land in public CI logs;
+ * a URL with no origin (`data:`) is only its scheme, and text that is not a URL is `<invalid url>`.
+ */
+export function safeUrl(raw: string): string {
+  const url = URL.parse(raw);
+  if (url === null) return "<invalid url>";
+  return printable(url.origin === "null" ? url.protocol : `${url.origin}${url.pathname}`);
+}
+
+/**
+ * `text` with every URL in it cut down by `safeUrl`: from `scheme://` to the next whitespace, whatever stands between
+ * (a quote or a bracket would otherwise end it before a query it hides), and `<invalid url>` when that does not parse.
+ */
+export function redactUrls(text: string): string {
+  return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, (url) => safeUrl(url));
+}
+
+/**
+ * The last `count` non-blank lines of `log`, each with its URLs cut down (`redactUrls`) and `printable`: all the
+ * command shows of Lighthouse CI's own output outside CI, which names URLs and messages the measured site controls.
+ * The whole log stays in the reports folder.
  */
 export function logTail(log: string, count: number): string[] {
   return log
     .split(/\r?\n/)
     .filter((line) => line.trim() !== "")
     .slice(-count)
-    .map(printable);
+    .map((line) => printable(redactUrls(line)));
+}
+
+/** How many of Lighthouse CI's last log lines a failed collect shows, outside CI. */
+const LOG_TAIL_LINES = 20;
+
+/**
+ * What a failed `lhci collect` prints of its log (`log`, the whole of `lhci.log`): in CI (`CI` or `GITHUB_ACTIONS` is
+ * `true`), where the log is public and a line the measured site wrote could carry what URL cutting misses, none of
+ * it, only where it is kept; elsewhere its last `LOG_TAIL_LINES` lines (`logTail`).
+ */
+export function collectFailureLines(log: string, env: Readonly<Record<string, string | undefined>>): string[] {
+  if (env.CI === "true" || env.GITHUB_ACTIONS === "true") {
+    return [
+      "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
+    ];
+  }
+  return logTail(log, LOG_TAIL_LINES).map((line) => `lhci: ${line}`);
 }
 
 /** The Lighthouse config every run uses (`lighthouse-config.ts`). */
@@ -854,17 +942,61 @@ export function collectArgs(base: string, flags: readonly string[]): string[] {
   ];
 }
 
+/** The proxy Chromium sends every request to but the measured origin's: `.invalid` never resolves, so each fails. */
+const EGRESS_BLOCKED_PROXY = "http://egress-blocked.invalid";
+/** A host name or IPv4 address as `URL` writes one: letters, digits and inner hyphens, in dot-separated labels. */
+const PLAIN_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
 /**
- * Lighthouse CI's extra Chromium flags. Chromium's sandbox stays on everywhere, a Linux workstation included, except
- * on a GitHub-hosted Linux runner: Ubuntu 24.04's AppArmor restricts unprivileged user namespaces there, so the
- * sandbox cannot start, and that runner is a disposable VM that loads only this site's own pages. `GITHUB_ACTIONS`
- * alone is also set on a self-hosted runner, which is someone's machine, so `RUNNER_ENVIRONMENT` must say
- * `github-hosted` as well.
+ * Lighthouse CI's extra Chromium flags, as one `--settings.chromeFlags` string: Lighthouse CI appends its own flag to
+ * it, and Lighthouse splits it as a shell would, a quoted value kept whole.
+ *
+ * Chromium may reach only `base`, the measured origin, so no redirect or subresource the measured site names can
+ * make a run send a request anywhere else; each such request fails inside Chromium before it is sent:
+ * - `--host-resolver-rules` resolves no host name but the origin's, so no other name is even looked up;
+ * - `--proxy-server` sends every request to a proxy that does not exist, and `--proxy-bypass-list` lets only the
+ *   origin's scheme, host and port go direct. That catches what the resolver rules cannot: another port or scheme on
+ *   the same host. `<-loopback>` drops Chromium's own exception for loopback addresses, so the local server's other
+ *   ports are refused too;
+ * - `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` keeps WebRTC to the proxy too: without it a page's
+ *   peer connection sends UDP (STUN) to any address it names, past both rules above.
+ * `base` must be an http(s) origin whose host is a plain name or IPv4 address, or this throws: the host is written
+ * into the rules, where a comma, a quote or a `*` would change what they allow.
+ *
+ * Chromium's sandbox stays on everywhere, a Linux workstation included, except on a GitHub-hosted Linux runner:
+ * Ubuntu 24.04's AppArmor restricts unprivileged user namespaces there, so the sandbox cannot start, and that runner
+ * is a disposable VM that loads only this site's own pages. `GITHUB_ACTIONS` alone is also set on a self-hosted
+ * runner, which is someone's machine, so `RUNNER_ENVIRONMENT` must say `github-hosted` as well.
  */
-export function chromeFlags(platform: string, env: Readonly<Record<string, string | undefined>>): string[] {
-  return platform === "linux" && env.GITHUB_ACTIONS === "true" && env.RUNNER_ENVIRONMENT === "github-hosted"
-    ? ["--settings.chromeFlags=--no-sandbox"]
-    : [];
+export function chromeFlags(
+  platform: string,
+  env: Readonly<Record<string, string | undefined>>,
+  base: string,
+): string[] {
+  const url = URL.parse(base);
+  if (
+    url === null ||
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    url.username !== "" ||
+    url.password !== "" ||
+    url.pathname !== "/" ||
+    url.search !== "" ||
+    url.hash !== "" ||
+    !PLAIN_HOST.test(url.hostname)
+  ) {
+    throw new Error("lighthouse: the measured origin cannot be written into Chromium's egress rules");
+  }
+  const port = url.port || (url.protocol === "https:" ? "443" : "80");
+  const sandboxOff =
+    platform === "linux" && env.GITHUB_ACTIONS === "true" && env.RUNNER_ENVIRONMENT === "github-hosted";
+  const flags = [
+    ...(sandboxOff ? ["--no-sandbox"] : []),
+    `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE ${url.hostname}"`,
+    `--proxy-server=${EGRESS_BLOCKED_PROXY}`,
+    `--proxy-bypass-list="<-loopback>;${url.protocol}//${url.hostname}:${port}"`,
+    "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+  ];
+  return [`--settings.chromeFlags=${flags.join(" ")}`];
 }
 
 /** What `waitForOk` needs from the outside, injected so a test can run its clock. */

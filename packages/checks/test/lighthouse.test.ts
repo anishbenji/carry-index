@@ -1,7 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -11,6 +15,7 @@ import {
   baseUrlFromArgs,
   chromeFlags,
   collectArgs,
+  collectFailureLines,
   evaluatePage,
   LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
@@ -21,11 +26,19 @@ import {
   printable,
   readRun,
   receivedBodyProblems,
+  redactUrls,
   representativeRun,
+  safeUrl,
   waitForOk,
 } from "../src/lighthouse.ts";
 import { RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
-import lighthouseConfig, { LIGHTHOUSE_DIR, NoSourceMaps } from "../src/lighthouse-config.ts";
+import lighthouseConfig, {
+  BoundedRobotsTxt,
+  fetchRobotsTxt,
+  LIGHTHOUSE_DIR,
+  NoSourceMaps,
+  ROBOTS_TXT_MAX_BYTES,
+} from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
@@ -78,8 +91,8 @@ interface Synthetic {
   bodies?: ({ url: string; sha256: string } | { url: string; error: string })[];
   /** `configSettings.onlyCategories`; the gate's four unless set. */
   onlyCategories?: string[];
-  /** The document responses and their X-Robots-Tag values; the page's own with none unless set. */
-  documents?: { url: string; xRobotsTag: string[] }[];
+  /** The document responses and their headers; the page's own with `SENT` unless set. */
+  documents?: { url: string; headers: Record<string, string[]> }[];
   /** The robots.txt Lighthouse scored; 200 with `ROBOTS_TXT` unless set. */
   robotsTxt?: { status: number | null; sha256: string | null };
 }
@@ -97,6 +110,10 @@ const HEADERS = [
   "  X-Robots-Tag: noindex",
   "",
 ].join("\n");
+/** The headers `HEADERS` has the server send a page on 127.0.0.1 or example.com, as the gatherer records them. */
+const SENT = { "x-content-type-options": ["nosniff"] };
+/** A font on another origin, which a run asked for and Chromium's egress rules refused. */
+const FOREIGN_FONT = "https://fonts.example.com/font.woff2";
 
 function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
   if (s.subparts !== undefined) return s.subparts;
@@ -160,7 +177,7 @@ function lhr(path: string, s: Synthetic = {}): unknown {
         details: {
           type: "debugdata",
           items: s.bodies ?? requests.map((request) => ({ url: request.url, sha256: EMPTY_SHA256 })),
-          documents: s.documents ?? [{ url: `${ORIGIN}${path}`, xRobotsTag: [] }],
+          documents: s.documents ?? [{ url: `${ORIGIN}${path}`, headers: SENT }],
           robotsTxt: s.robotsTxt ?? { status: 200, sha256: ROBOTS_SHA256 },
         },
       },
@@ -404,29 +421,34 @@ describe("readRun on the run's config and response bodies", () => {
     }
   });
 
-  it("reads each document's X-Robots-Tag and the robots.txt the SEO score read", () => {
+  it("reads each document's headers and the robots.txt the SEO score read", () => {
     const page = `${ORIGIN}/fabrics/ultra`;
+    const headers = { "x-robots-tag": ["noindex", "nofollow"], "strict-transport-security": ["max-age=1"] };
     const run = readRun(
-      lhr("/fabrics/ultra", {
-        documents: [{ url: page, xRobotsTag: ["noindex", "nofollow"] }],
-        robotsTxt: { status: 404, sha256: null },
-      }),
+      lhr("/fabrics/ultra", { documents: [{ url: page, headers }], robotsTxt: { status: 404, sha256: null } }),
     );
-    expect(run.documents).toEqual([{ url: page, xRobotsTag: ["noindex", "nofollow"] }]);
+    expect(run.documents).toEqual([{ url: page, headers }]);
     expect(run.robotsTxt).toEqual({ status: 404, sha256: null });
     expect(readRun(lhr("/fabrics/ultra", { robotsTxt: { status: null, sha256: null } })).robotsTxt.status).toBeNull();
   });
 
   it("refuses a run without the page's document response or the robots.txt it scored", () => {
     expect(() => readRun(lhr("/fabrics/ultra", { documents: [] }))).toThrow(/no document response for/);
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: [{ url: `${ORIGIN}/fabrics`, xRobotsTag: [] }] }))).toThrow(
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: [{ url: `${ORIGIN}/fabrics`, headers: SENT }] }))).toThrow(
       /no document response for/,
     );
     const noRobots = lhr("/fabrics/ultra") as { audits: Record<string, { details: Record<string, unknown> }> };
     delete (noRobots.audits[RESPONSE_BODIES_AUDIT] as { details: Record<string, unknown> }).details.robotsTxt;
     expect(() => readRun(noRobots)).toThrow(/robotsTxt/);
-    const badTag = [{ url: `${ORIGIN}/fabrics/ultra`, xRobotsTag: [1] as unknown as string[] }];
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: badTag }))).toThrow(/xRobotsTag 0/);
+    const badTag = [{ url: `${ORIGIN}/fabrics/ultra`, headers: { "x-robots-tag": [1] as unknown as string[] } }];
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: badTag }))).toThrow(/x-robots-tag 0/);
+    const badHeaders = [
+      { url: `${ORIGIN}/fabrics/ultra`, headers: ["nosniff"] as unknown as Record<string, string[]> },
+    ];
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: badHeaders }))).toThrow(/document 0 headers/);
+    // Recorded lower case, so a name in another case was not recorded by the gate's gatherer.
+    const upper = [{ url: `${ORIGIN}/fabrics/ultra`, headers: { "X-Robots-Tag": ["noindex"] } }];
+    expect(() => readRun(lhr("/fabrics/ultra", { documents: upper }))).toThrow(/not lower case/);
     expect(() =>
       readRun(lhr("/fabrics/ultra", { robotsTxt: { status: 200, sha256: 7 as unknown as string } })),
     ).toThrow(/robotsTxt sha256/);
@@ -1065,8 +1087,9 @@ describe("receivedBodyProblems", () => {
     );
   /**
    * A run of the bag page: the document, the drawing as its largest paint, the controls script after it, and a
-   * font on another origin; each row with its built file's status and size, and the body Chromium received as the
-   * built file unless `bodies` replaces it (a string: that body; undefined: none kept).
+   * font on another origin that Chromium's egress rules refused (no response); each row with its built file's status
+   * and size, and the body Chromium received as the built file unless `bodies` replaces it (a string: that body;
+   * undefined: none kept).
    */
   function bagRun(dir: string, bodies: Record<string, string | { error: string } | undefined> = {}) {
     const rows = [
@@ -1089,9 +1112,9 @@ describe("receivedBodyProblems", () => {
             ...row,
             resourceSize: Buffer.byteLength(fileBody(dir, path)),
           })),
-          { url: "https://fonts.example.com/font.woff2", resourceType: "Font", networkRequestTime: 12 },
+          { url: FOREIGN_FONT, resourceType: "Font", networkRequestTime: 12, statusCode: -1, resourceSize: 0 },
         ],
-        bodies: [...received, { url: "https://fonts.example.com/font.woff2", sha256: hash("elsewhere") }],
+        bodies: received,
       }),
     );
   }
@@ -1158,11 +1181,11 @@ describe("receivedBodyProblems", () => {
     const dir = built();
     const run = bagRun(dir);
     expect(run.robotsTxt).toEqual({ status: 200, sha256: hash(ROBOTS_TXT) });
-    expect(run.documents).toEqual([{ url: `${ORIGIN}${bag}`, xRobotsTag: [] }]);
+    expect(run.documents).toEqual([{ url: `${ORIGIN}${bag}`, headers: SENT }]);
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
     // A rule for the page's path sends the header, and the run carried it, split as Chromium may join it.
     writeFileSync(join(dir, "_headers"), `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive, nosnippet\n`);
-    run.documents = [{ url: `${ORIGIN}${bag}`, xRobotsTag: ["nosnippet", "noarchive"] }];
+    run.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": ["nosnippet", "noarchive"] } }];
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
   });
 
@@ -1190,7 +1213,7 @@ describe("receivedBodyProblems", () => {
   it("fails a page whose X-Robots-Tag is not the one the built _headers sends it, a newer release's for one", () => {
     const dir = built();
     const tagged = bagRun(dir);
-    tagged.documents = [{ url: `${ORIGIN}${bag}`, xRobotsTag: ["noindex"] }];
+    tagged.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": ["noindex"] } }];
     expect(receivedBodyProblems(dir, ORIGIN, [tagged])).toEqual([
       `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag "noindex", not the none the built _headers sends, so its SEO score is not this build's`,
     ]);
@@ -1200,6 +1223,99 @@ describe("receivedBodyProblems", () => {
       `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag none, not the "noarchive" the built _headers sends, so its SEO score is not this build's`,
       `lighthouse: a run received ${ORIGIN}${bag} with X-Robots-Tag "noindex", not the "noarchive" the built _headers sends, so its SEO score is not this build's`,
     ]);
+  });
+
+  /** The site's own security headers, as its built `_headers` sets them on every path. */
+  const SECURITY: Record<string, string> = {
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Content-Security-Policy": "default-src 'none'; img-src 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), geolocation=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+  };
+  const SECURITY_HEADERS = [
+    "/*",
+    ...Object.entries(SECURITY).map(([name, value]) => `  ${name}: ${value}`),
+    "https://:subdomain.workers.dev/*",
+    "  X-Robots-Tag: noindex",
+    "/assets/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+  ].join("\n");
+  /** The headers Chromium received with each document: every one `SECURITY_HEADERS` sets on it, lower case. */
+  const securityReceived = (): Record<string, string[]> =>
+    Object.fromEntries(Object.entries(SECURITY).map(([name, value]) => [name.toLowerCase(), [value]]));
+
+  it("passes a page that carried every header the built _headers sets on it, whatever else the edge added", () => {
+    const dir = built();
+    writeFileSync(join(dir, "_headers"), SECURITY_HEADERS);
+    const run = bagRun(dir);
+    run.documents = [
+      {
+        url: `${ORIGIN}${bag}`,
+        headers: { ...securityReceived(), "cache-control": ["public, max-age=0, must-revalidate"], server: ["x"] },
+      },
+    ];
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
+  });
+
+  it("fails a live page the edge served without Strict-Transport-Security, or with another value of any header", () => {
+    const dir = built();
+    writeFileSync(join(dir, "_headers"), SECURITY_HEADERS);
+    const live = "https://example.com";
+    const run = bagRun(dir);
+    run.documents = [{ url: `${live}${bag}`, headers: securityReceived() }];
+    expect(receivedBodyProblems(dir, live, [run]).filter((line) => /header/i.test(line))).toEqual([]);
+    const stripped = securityReceived();
+    delete stripped["strict-transport-security"];
+    run.documents = [{ url: `${live}${bag}`, headers: stripped }];
+    expect(receivedBodyProblems(dir, live, [run])).toContain(
+      `lighthouse: a run received ${live}${bag} without the Strict-Transport-Security header the built _headers sends ("max-age=31536000; includeSubDomains"), so the result is not this build's`,
+    );
+    const weakened = { ...securityReceived(), "content-security-policy": ["default-src *"] };
+    run.documents = [{ url: `${live}${bag}`, headers: weakened }];
+    expect(receivedBodyProblems(dir, live, [run])).toContain(
+      `lighthouse: a run received ${live}${bag} with Content-Security-Policy "default-src *", not the "default-src 'none'; img-src 'self'" the built _headers sends, so the result is not this build's`,
+    );
+    // A second value the edge appended changes what the browser enforces as much as a replaced one.
+    const doubled = { ...securityReceived(), "referrer-policy": ["strict-origin-when-cross-origin", "unsafe-url"] };
+    run.documents = [{ url: `${live}${bag}`, headers: doubled }];
+    expect(receivedBodyProblems(dir, live, [run])).toContain(
+      `lighthouse: a run received ${live}${bag} with Referrer-Policy "strict-origin-when-cross-origin, unsafe-url", not the "strict-origin-when-cross-origin" the built _headers sends, so the result is not this build's`,
+    );
+  });
+
+  it("fails a local page served without a header the built _headers sets, the local server sending them all", () => {
+    const dir = built();
+    writeFileSync(join(dir, "_headers"), SECURITY_HEADERS);
+    const run = bagRun(dir);
+    const stripped = securityReceived();
+    delete stripped["cross-origin-opener-policy"];
+    run.documents = [{ url: `${ORIGIN}${bag}`, headers: stripped }];
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
+      `lighthouse: a run received ${ORIGIN}${bag} without the Cross-Origin-Opener-Policy header the built _headers sends ("same-origin"), so the result is not this build's`,
+    ]);
+  });
+
+  it("fails a run that got a response from another origin: Chromium's egress rules did not hold", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    run.loaded.push({ url: "https://user:secr3t@example.org/beacon?token=leak123#frag", status: 204, size: 0 });
+    run.bodies.push({ url: "http://127.0.0.1:9999/x?q=1", sha256: hash("") });
+    run.documents.push({ url: "https://example.net/frame", headers: {} });
+    const problems = receivedBodyProblems(dir, ORIGIN, [run]);
+    expect(problems).toEqual([
+      `lighthouse: a run got a response from https://example.org/beacon, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
+      `lighthouse: a run got a response from http://127.0.0.1:9999/x, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
+      `lighthouse: a run got a response from https://example.net/frame, outside ${ORIGIN}, so Chromium's egress rules did not hold`,
+    ]);
+    for (const leak of ["secr3t", "token", "leak123", "frag"]) expect(problems.join("\n")).not.toContain(leak);
+    // A request the rules refused got no response (-1), and a data: URL never leaves Chromium.
+    const refused = bagRun(dir);
+    refused.loaded.push({ url: "data:image/png;base64,AAAA", status: 200, size: 4 });
+    expect(receivedBodyProblems(dir, ORIGIN, [refused])).toEqual([]);
   });
 });
 
@@ -1300,6 +1416,135 @@ describe("the Lighthouse config, as Lighthouse resolves it", () => {
     ).default;
     await new LighthouseSourceMaps().getArtifact(context);
     expect(asked).toEqual(["https://example.com/x.map"]);
+  });
+});
+
+/** A server on 127.0.0.1 answering every request with `handle`, and the paths it was asked for. */
+async function serve(
+  handle: (request: IncomingMessage, response: ServerResponse) => void,
+): Promise<{ origin: string; asked: string[]; close: () => Promise<void> }> {
+  const asked: string[] = [];
+  const server = createServer((request, response) => {
+    asked.push(request.url ?? "");
+    handle(request, response);
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const { port } = server.address() as AddressInfo;
+  return {
+    origin: `http://127.0.0.1:${port}`,
+    asked,
+    close: () =>
+      new Promise((resolve) => {
+        server.closeAllConnections();
+        server.close(() => resolve());
+      }),
+  };
+}
+
+describe("the robots.txt the SEO score reads, fetched bounded", () => {
+  const servers: { close: () => Promise<void> }[] = [];
+  afterAll(async () => {
+    for (const server of servers) await server.close();
+  });
+  async function site(handle: Parameters<typeof serve>[0]): ReturnType<typeof serve> {
+    const server = await serve(handle);
+    servers.push(server);
+    return server;
+  }
+
+  it("returns a small robots.txt's status and exact text, from the page's own origin", async () => {
+    const server = await site((request, response) => {
+      if (request.url === "/robots.txt") response.writeHead(200, { "content-type": "text/plain" }).end(ROBOTS_TXT);
+      else response.writeHead(404).end("not found");
+    });
+    expect(await fetchRobotsTxt(`${server.origin}/fabrics/ultra`)).toEqual({ status: 200, content: ROBOTS_TXT });
+    expect(server.asked).toEqual(["/robots.txt"]);
+    const exact = "x".repeat(ROBOTS_TXT_MAX_BYTES);
+    const full = await site((_request, response) => response.writeHead(200).end(exact));
+    expect(await fetchRobotsTxt(`${full.origin}/`)).toEqual({ status: 200, content: exact });
+    const missing = await site((_request, response) => response.writeHead(404).end("not found"));
+    expect(await fetchRobotsTxt(`${missing.origin}/`)).toEqual({ status: 404, content: "not found" });
+  });
+
+  it("refuses a redirect without following it", async () => {
+    const server = await site((request, response) => {
+      if (request.url === "/robots.txt") response.writeHead(302, { location: "/elsewhere.txt" }).end();
+      else response.writeHead(200).end(ROBOTS_TXT);
+    });
+    const result = await fetchRobotsTxt(`${server.origin}/fabrics/ultra`);
+    expect(result).toMatchObject({ status: null, content: null });
+    expect(result.errorMessage).toMatch(/redirect/);
+    expect(server.asked).toEqual(["/robots.txt"]);
+  });
+
+  it("stops reading a robots.txt over 64 KiB at the limit, though the site never stops sending", async () => {
+    let sent = 0;
+    let closed = false;
+    const chunk = Buffer.alloc(16 * 1024, "a");
+    const server = await site((_request, response) => {
+      response.writeHead(200, { "content-type": "text/plain" });
+      response.on("close", () => {
+        closed = true;
+      });
+      const pump = (): void => {
+        while (!closed) {
+          sent += chunk.length;
+          if (!response.write(chunk)) {
+            response.once("drain", pump);
+            return;
+          }
+        }
+      };
+      pump();
+    });
+    const result = await fetchRobotsTxt(`${server.origin}/`);
+    expect(result).toMatchObject({ status: null, content: null });
+    expect(result.errorMessage).toMatch(/over 65536 bytes/);
+    await expect.poll(() => closed).toBe(true);
+    // Only what the sockets buffered beyond the limit was ever sent; an endless body was never read whole.
+    expect(sent).toBeLessThan(16 * 1024 * 1024);
+    const over = await site((_request, response) => response.writeHead(200).end("x".repeat(ROBOTS_TXT_MAX_BYTES + 1)));
+    expect((await fetchRobotsTxt(`${over.origin}/`)).content).toBeNull();
+  });
+
+  it("gives up on a robots.txt that never finishes, within its time", async () => {
+    const server = await site((_request, response) => {
+      response.writeHead(200);
+      response.write("User-agent: *\n");
+    });
+    const result = await fetchRobotsTxt(`${server.origin}/`, 200);
+    expect(result).toMatchObject({ status: null, content: null });
+    expect(result.errorMessage).toMatch(/time|abort/i);
+  });
+
+  it("is the RobotsTxt gatherer Lighthouse runs, asking only the origin Lighthouse was told to measure", async () => {
+    const resolved = await resolvedConfig();
+    const robots = resolved.artifacts.find((a) => a.id === "RobotsTxt")?.gatherer.instance;
+    expect(robots).toBeInstanceOf(BoundedRobotsTxt);
+    const server = await site((_request, response) => response.writeHead(200).end(ROBOTS_TXT));
+    const elsewhere = await site((_request, response) => response.writeHead(200).end(ROBOTS_TXT));
+    const gatherer = robots as BoundedRobotsTxt;
+    const context = (requestedUrl: string | undefined, finalDisplayedUrl: string) => ({
+      baseArtifacts: { URL: { requestedUrl, finalDisplayedUrl } },
+    });
+    expect(await gatherer.getArtifact(context(`${server.origin}/bags/x`, `${server.origin}/bags/x`))).toEqual({
+      status: 200,
+      content: ROBOTS_TXT,
+    });
+    // The displayed page is the measured site's to choose; the requested URL is the gate's. A page shown on any other
+    // origin (another port here), or Chromium's error page after a failed load, is never fetched from.
+    for (const shown of [`${elsewhere.origin}/bags/x`, "chrome-error://chromewebdata/"]) {
+      const refused = await gatherer.getArtifact(context(`${server.origin}/bags/x`, shown));
+      expect(refused).toMatchObject({ status: null, content: null });
+      expect(refused.errorMessage).toMatch(/not on the measured origin/);
+    }
+    expect(await gatherer.getArtifact(context(undefined, `${server.origin}/bags/x`))).toMatchObject({
+      status: null,
+      content: null,
+    });
+    expect(server.asked).toEqual(["/robots.txt"]);
+    expect(elsewhere.asked).toEqual([]);
   });
 });
 
@@ -1415,6 +1660,68 @@ describe("diagnostics name what the measured site controls with its control char
     expect(printable("https://example.com/a")).toBe("https://example.com/a");
   });
 
+  /** A redirect target carrying credentials, a token and a fragment, none of which may reach a log. */
+  const SECRET_URL = "https://user:secr3t@example.com/callback?token=leak123#frag";
+  const LEAKS = ["secr3t", "token", "leak123", "frag"];
+  const leaks = (text: string): string[] => LEAKS.filter((leak) => text.includes(leak));
+
+  it("names a URL by its origin and path only, escaped, or as invalid", () => {
+    expect(safeUrl(SECRET_URL)).toBe("https://example.com/callback");
+    expect(safeUrl("http://127.0.0.1:8828/a?b#c")).toBe("http://127.0.0.1:8828/a");
+    expect(safeUrl("data:text/html,secret")).toBe("data:");
+    expect(safeUrl("not a url")).toBe("<invalid url>");
+    expect(safeUrl("https://example.com/::error::x")).toBe("https://example.com/:\\u003aerror:\\u003ax");
+  });
+
+  it("cuts down every URL in free text, a quote or bracket inside it included, up to the next whitespace", () => {
+    const text = `failed: "${SECRET_URL}" then <https://example.com/a"?token=leak123> and (https://example.com/b'#frag)`;
+    const cut = redactUrls(text);
+    expect(leaks(cut)).toEqual([]);
+    expect(cut).toContain("https://example.com/callback");
+    expect(redactUrls("no url here")).toBe("no url here");
+  });
+
+  it("never shows a redirect target's credentials, query or fragment", () => {
+    for (const key of ["mainDocumentUrl", "finalDisplayedUrl"]) {
+      let thrown = "";
+      try {
+        readRun(lhr("/fabrics/ultra", { [key]: SECRET_URL }));
+      } catch (error) {
+        thrown = (error as Error).message;
+      }
+      expect(thrown).toContain("https://example.com/callback is not the requested");
+      expect(leaks(thrown)).toEqual([]);
+    }
+    const run = readRun(
+      lhr("/fabrics/ultra", {
+        requests: [
+          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+          { url: SECRET_URL, resourceType: "Font", networkRequestTime: 10 },
+        ],
+      }),
+    );
+    const lines = evaluatePage(page("fabric note"), [run, run, run]).lines;
+    expect(lines.some((line) => line.includes("Font https://example.com/callback"))).toBe(true);
+    expect(leaks(lines.join("\n"))).toEqual([]);
+  });
+
+  it("prints none of Lighthouse CI's log in CI, and locally only its last lines with every URL cut down", () => {
+    const log = `Running Lighthouse on ${SECRET_URL}\nRuntime error: redirected to ${SECRET_URL}\n::error::forged\n`;
+    for (const env of [{ CI: "true" }, { GITHUB_ACTIONS: "true" }]) {
+      const lines = collectFailureLines(log, env);
+      expect(lines).toEqual([
+        "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
+      ]);
+    }
+    const local = collectFailureLines(log, {});
+    expect(local).toEqual([
+      "lhci: Running Lighthouse on https://example.com/callback",
+      "lhci: Runtime error: redirected to https://example.com/callback",
+      "lhci: :\\u003aerror:\\u003aforged",
+    ]);
+    expect(leaks(local.join("\n"))).toEqual([]);
+  });
+
   it("shows only the escaped last lines of Lighthouse CI's own output", () => {
     const log = ["Running Lighthouse 3 time(s) on http://127.0.0.1:8828/", "", "::error::forged", "##[error]forged"];
     expect(logTail(log.join("\r\n"), 2)).toEqual([":\\u003aerror:\\u003aforged", "#\\u0023[error]forged"]);
@@ -1461,16 +1768,73 @@ describe("loadedRequests", () => {
 });
 
 describe("chromeFlags", () => {
+  /** Chromium's egress rules for the local server: only http://127.0.0.1:8828 is reached. */
+  const LOCAL_EGRESS =
+    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp';
+
   it("keeps Chromium's sandbox on everywhere but a GitHub-hosted Linux runner", () => {
-    expect(chromeFlags("darwin", {})).toEqual([]);
-    expect(chromeFlags("darwin", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" })).toEqual([]);
-    expect(chromeFlags("linux", {})).toEqual([]);
-    expect(chromeFlags("linux", { GITHUB_ACTIONS: "false", RUNNER_ENVIRONMENT: "github-hosted" })).toEqual([]);
-    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "self-hosted" })).toEqual([]);
-    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true" })).toEqual([]);
-    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" })).toEqual([
-      "--settings.chromeFlags=--no-sandbox",
+    const local = [`--settings.chromeFlags=${LOCAL_EGRESS}`];
+    expect(chromeFlags("darwin", {}, ORIGIN)).toEqual(local);
+    expect(chromeFlags("darwin", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" }, ORIGIN)).toEqual(
+      local,
+    );
+    expect(chromeFlags("linux", {}, ORIGIN)).toEqual(local);
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "false", RUNNER_ENVIRONMENT: "github-hosted" }, ORIGIN)).toEqual(
+      local,
+    );
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "self-hosted" }, ORIGIN)).toEqual(local);
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true" }, ORIGIN)).toEqual(local);
+    expect(chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" }, ORIGIN)).toEqual([
+      `--settings.chromeFlags=--no-sandbox ${LOCAL_EGRESS}`,
     ]);
+  });
+
+  it("lets Chromium resolve only the measured host and reach only its origin, locally and live", () => {
+    expect(chromeFlags("darwin", {}, "http://127.0.0.1:8828")).toEqual([`--settings.chromeFlags=${LOCAL_EGRESS}`]);
+    expect(chromeFlags("darwin", {}, "https://carryjournal.com")).toEqual([
+      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+    ]);
+  });
+
+  it("reaches Chromium as separate flags with their values whole, through Lighthouse CI and Lighthouse", async () => {
+    const lhciRequire = createRequire(createRequire(import.meta.url).resolve("@lhci/cli/package.json"));
+    const yargs = lhciRequire("yargs") as (args: string[]) => { parse(): { settings: Record<string, unknown> } };
+    const flags = chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" }, ORIGIN);
+    const settings = yargs(collectArgs(ORIGIN, flags)).parse().settings;
+    // Lighthouse CI appends its headless flag to the string, then Lighthouse splits it (`parseChromeFlags`).
+    const yargsParser = createRequire(join(LIGHTHOUSE_DIR, "package.json"))("yargs-parser") as (
+      text: string,
+      options: unknown,
+    ) => Record<string, unknown>;
+    const parsed = yargsParser(`${String(settings.chromeFlags)} --headless=new`, {
+      configuration: { "camel-case-expansion": false, "boolean-negation": false },
+    });
+    expect(parsed).toEqual({
+      _: [],
+      "no-sandbox": true,
+      "host-resolver-rules": "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+      "proxy-server": "http://egress-blocked.invalid",
+      "proxy-bypass-list": "<-loopback>;http://127.0.0.1:8828",
+      "force-webrtc-ip-handling-policy": "disable_non_proxied_udp",
+      headless: "new",
+    });
+  });
+
+  it("refuses an origin whose host could not be written into the rules as one exact name", () => {
+    for (const base of [
+      "https://a,b.example.com",
+      'https://a"b.example.com',
+      "https://a;b.example.com",
+      "https://*.example.com",
+      "https://[::1]",
+      "https://user:pw@example.com",
+      "https://example.com/path",
+      "https://example.com/?q=1",
+      "ftp://example.com",
+      "not a url",
+    ]) {
+      expect(() => chromeFlags("darwin", {}, base), base).toThrow(/egress rules/);
+    }
   });
 });
 

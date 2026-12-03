@@ -9,18 +9,21 @@ import { GATE_CATEGORIES, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
  * The Lighthouse config `bun run lighthouse` runs (Lighthouse CI hands it to each Lighthouse as `configPath`; Node
  * imports this file directly, so it holds only erasable TypeScript).
  *
- * - It is Lighthouse's default config with three changes, built here rather than with `extends: "lighthouse:default"`
+ * - It is Lighthouse's default config with four changes, built here rather than with `extends: "lighthouse:default"`
  *   because `extends` cannot replace a default gatherer with an implementation (Lighthouse's merge refuses an object
- *   over the default's gatherer name). Both the default config and the `SourceMaps` symbol come from the Lighthouse
- *   Lighthouse CI runs (`LIGHTHOUSE_DIR`), so they are the very modules the run uses.
+ *   over the default's gatherer name). The default config and the `SourceMaps` and `RobotsTxt` symbols come from the
+ *   Lighthouse Lighthouse CI runs (`LIGHTHOUSE_DIR`), so they are the very modules the run uses.
  * - Only the four categories the gate scores run (`GATE_CATEGORIES`). Lighthouse 13's default config also runs the
  *   Agentic Browsing category, whose gatherers fetch the robots.txt and the manifests it points at, which may sit on
  *   another origin; nothing in the gate reads them, so they stay off.
  * - `SourceMaps` finds no source maps and fetches nothing (`NoSourceMaps`). Lighthouse's own gatherer fetches the map
  *   each script names in a `sourceMappingURL` comment or a `SourceMap` header, wherever that points: the measured
  *   site could have Lighthouse fetch any URL. This site ships no source maps, so `[]` is its true artifact.
+ * - `RobotsTxt` is fetched by `BoundedRobotsTxt`: from the measured origin only, with no redirect, within
+ *   `ROBOTS_TXT_TIMEOUT_MS` and at most `ROBOTS_TXT_MAX_BYTES`. Lighthouse's own gatherer has Chromium fetch it and
+ *   reads the whole body into memory, however large the measured site makes it.
  * - `ResponseBodies` hashes the body Chromium received for every response the measured page load got and records
- *   each document response's `X-Robots-Tag`; the `RESPONSE_BODIES_AUDIT` audit writes those, and the SHA-256 of the
+ *   each document response's headers; the `RESPONSE_BODIES_AUDIT` audit writes those, and the SHA-256 of the
  *   robots.txt Lighthouse scored, into the result, so the gate can compare each with the build
  *   (`receivedBodyProblems` in `lighthouse.ts`).
  * - Error reporting is off, so a Sentry opt-in saved on this machine never sends a run's errors anywhere. The CLI
@@ -48,6 +51,7 @@ interface LighthouseConfig {
 }
 const defaultConfig = await lighthouseModule<LighthouseConfig>("core/config/default-config.js");
 const LighthouseSourceMaps = await lighthouseModule<{ symbol: symbol }>("core/gather/gatherers/source-maps.js");
+const LighthouseRobotsTxt = await lighthouseModule<{ symbol: symbol }>("core/gather/gatherers/seo/robots-txt.js");
 
 const ARTIFACT = "CarryResponseBodies";
 
@@ -73,19 +77,22 @@ interface ReceivedLoad {
   documents: ReceivedDocument[];
 }
 
-/** Every value of the `X-Robots-Tag` header in CDP's headers, whose names keep their case and repeats join on `\n`. */
-function xRobotsTag(headers: Record<string, string>): string[] {
-  return Object.entries(headers)
-    .filter(([name]) => name.toLowerCase() === "x-robots-tag")
-    .flatMap(([, value]) => value.split("\n"));
+/** CDP's headers, whose names keep their case and whose repeats join on `\n`, by lower-case name with each value. */
+function headerLists(headers: Record<string, string>): Record<string, string[]> {
+  const lists: Record<string, string[]> = {};
+  for (const [name, value] of Object.entries(headers)) {
+    const key = name.toLowerCase();
+    lists[key] = [...(lists[key] ?? []), ...value.split("\n")];
+  }
+  return lists;
 }
 
 /**
  * Lighthouse's gatherer contract (`core/gather/base-gatherer.js`): listens to the page's Network events from the
  * start of the measured navigation to its end, then asks Chromium for each finished response's body
  * (`Network.getResponseBody`, the decoded bytes it kept) and hashes it. A response whose body Chromium no longer has,
- * or whose load did not finish, is listed with the reason, never left out. Each document response's `X-Robots-Tag`
- * is kept as it arrived, since the SEO category scores the page's own.
+ * or whose load did not finish, is listed with the reason, never left out. Each document response's headers are kept
+ * as they arrived: the gate checks the page's own against the built `_headers`.
  */
 class ResponseBodies {
   meta = { supportedModes: ["navigation"] };
@@ -98,7 +105,7 @@ class ResponseBodies {
   }): void => {
     this.#responses.set(event.requestId, { url: event.response.url });
     if (event.type === "Document") {
-      this.#documents.push({ url: event.response.url, xRobotsTag: xRobotsTag(event.response.headers ?? {}) });
+      this.#documents.push({ url: event.response.url, headers: headerLists(event.response.headers ?? {}) });
     }
   };
   #onFinished = (event: { requestId: string }): void => {
@@ -167,18 +174,86 @@ export class NoSourceMaps {
 interface RobotsTxtArtifact {
   status: number | null;
   content: string | null;
+  errorMessage?: string;
+}
+
+/** The largest robots.txt the gate reads; Google reads 500 KiB, and the site's own is a few lines. */
+export const ROBOTS_TXT_MAX_BYTES = 64 * 1024;
+/** How long fetching robots.txt may take in all, headers and body. */
+export const ROBOTS_TXT_TIMEOUT_MS = 10_000;
+
+/**
+ * The robots.txt at the origin of `pageUrl`, as Lighthouse's `RobotsTxt` artifact: the status and the text decoded as
+ * UTF-8. Refused, as Lighthouse's fetcher reports a failure (no status, no content, the reason), when the URL is not
+ * http(s), the answer redirects (never followed), the whole exchange takes over `timeoutMs`, or the body passes
+ * `ROBOTS_TXT_MAX_BYTES`: reading stops there and the connection is dropped, so the measured site cannot make the
+ * run hold more than that.
+ */
+export async function fetchRobotsTxt(pageUrl: string, timeoutMs = ROBOTS_TXT_TIMEOUT_MS): Promise<RobotsTxtArtifact> {
+  const refused = (errorMessage: string): RobotsTxtArtifact => ({ status: null, content: null, errorMessage });
+  const url = URL.parse("/robots.txt", pageUrl);
+  if (url === null || (url.protocol !== "http:" && url.protocol !== "https:")) {
+    return refused("the page has no http(s) origin to fetch robots.txt from");
+  }
+  try {
+    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    if (response.body !== null) {
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > ROBOTS_TXT_MAX_BYTES) {
+          await reader.cancel();
+          return refused(`robots.txt is over ${ROBOTS_TXT_MAX_BYTES} bytes`);
+        }
+        chunks.push(value);
+      }
+    }
+    return { status: response.status, content: Buffer.concat(chunks).toString("utf8") };
+  } catch (error) {
+    // undici says only "fetch failed"; why (a redirect, a refused connection) is the cause.
+    const why = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+    return refused(`robots.txt could not be fetched: ${why instanceof Error ? why.message : String(why)}`);
+  }
+}
+
+/**
+ * Stands in for Lighthouse's `RobotsTxt` gatherer under its symbol, fetching with `fetchRobotsTxt` from the origin
+ * Lighthouse was asked to measure (`requestedUrl`, the gate's own `--url`). The displayed page is the measured site's
+ * to choose, and this fetch runs in Node, outside Chromium's egress rules, so a page displayed on any other origin
+ * (or Chromium's error page) is refused, never fetched from.
+ */
+export class BoundedRobotsTxt {
+  meta = { symbol: LighthouseRobotsTxt.symbol, supportedModes: ["snapshot", "navigation"] };
+  startInstrumentation(): void {}
+  startSensitiveInstrumentation(): void {}
+  stopSensitiveInstrumentation(): void {}
+  stopInstrumentation(): void {}
+  async getArtifact(context: {
+    baseArtifacts: { URL: { requestedUrl?: string | undefined; finalDisplayedUrl: string } };
+  }): Promise<RobotsTxtArtifact> {
+    const { requestedUrl, finalDisplayedUrl } = context.baseArtifacts.URL;
+    const measured = URL.parse(requestedUrl ?? "")?.origin;
+    if (measured === undefined || measured === "null" || URL.parse(finalDisplayedUrl)?.origin !== measured) {
+      return { status: null, content: null, errorMessage: "the displayed page is not on the measured origin" };
+    }
+    return fetchRobotsTxt(measured);
+  }
 }
 
 /**
  * Lighthouse's audit contract (`core/audits/audit.js`), unscored: passes the gatherer's lists through, with the
- * status and SHA-256 of the robots.txt Lighthouse's own gatherer fetched, which the SEO category scored.
+ * status and SHA-256 of the robots.txt `BoundedRobotsTxt` fetched, which the SEO category scored.
  */
 const ResponseBodiesAudit = {
   meta: {
     id: RESPONSE_BODIES_AUDIT,
     title: "Response bodies received",
     description:
-      "The SHA-256 of each response body Chromium received in the measured load, each document's X-Robots-Tag, and the robots.txt scored, for the Carry Index gate.",
+      "The SHA-256 of each response body Chromium received in the measured load, each document's headers, and the robots.txt scored, for the Carry Index gate.",
     scoreDisplayMode: "informative",
     requiredArtifacts: [ARTIFACT, "RobotsTxt"],
   },
@@ -202,9 +277,11 @@ export default {
     enableErrorReporting: false,
   },
   artifacts: [
-    ...defaultConfig.artifacts.map((artifact) =>
-      artifact.id === "SourceMaps" ? { id: artifact.id, gatherer: { implementation: NoSourceMaps } } : artifact,
-    ),
+    ...defaultConfig.artifacts.map((artifact) => {
+      if (artifact.id === "SourceMaps") return { id: artifact.id, gatherer: { implementation: NoSourceMaps } };
+      if (artifact.id === "RobotsTxt") return { id: artifact.id, gatherer: { implementation: BoundedRobotsTxt } };
+      return artifact;
+    }),
     { id: ARTIFACT, gatherer: { implementation: ResponseBodies } },
   ],
   audits: [...defaultConfig.audits, { implementation: ResponseBodiesAudit }],

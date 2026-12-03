@@ -190,6 +190,11 @@ export function headerValues(text: string, url: string, name: string): string[] 
   return values;
 }
 
+/** Every header name `_headers` (its `text`) sets in any rule, lower case, once each. */
+export function headerNames(text: string): string[] {
+  return [...new Set(parse(text).blocks.flatMap((block) => block.headers.map((header) => header.name)))];
+}
+
 /** ASCII whitespace as browsers split header values on it (tab, LF, FF, CR, space), never Unicode spaces. */
 const ASCII_WHITESPACE = /[\t\n\f\r ]+/;
 
