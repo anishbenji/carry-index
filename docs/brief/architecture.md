@@ -225,7 +225,7 @@ Changed:
 - **Navigation model.** The plan had a hydrated router and Speculation Rules together. The router turns link clicks into client navigations, so the rules would never fire. Added `explicitLinks: true` as the recommended option and made it question 10.
 - **`/performance` data path.** A cron Worker cannot write into static assets. It now triggers a deploy hook and the rebuild prerenders the figures.
 - **CI and deploy.** Workers Builds does not gate on tests and its image lists no browser. Gates moved to GitHub Actions as required checks; Workers Builds deploys and makes preview URLs.
-- **Lighthouse gate.** A hard 100 on Performance fails at random. The gate is now the median run, 95 or above, plus the metric budgets.
+- **Lighthouse gate.** A hard 100 on Performance fails at random. The gate now needs Performance 95 or above and the metric budgets, all passing together in at least three of five runs (ADR-0017 readings amendment, 4 Dec 2026).
 - **Web Analytics.** It injects a script on proxied sites, which contradicted the no-third-party-script rule. Now off by default (question 12).
 - **Beacon limits.** Added one beacon per page view, dedup, a size cap and the free rate limiting rule. The 100,000 daily requests are per account, not per Worker.
 - **Added what was missing:** CSP and security headers, fonts, `sitemap.xml`, `robots.txt`, JSON-LD, Open Graph images, a 404 page, a route-coverage gate, version pinning and a version-skew note.

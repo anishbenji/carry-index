@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { join } from "node:path";
+import type { ManifestEntry } from "../../deploy/src/seal.ts";
+import { seal } from "../../deploy/src/seal.ts";
+import { PUBLIC_SITE } from "../../deploy/src/workers.ts";
 import type { LighthousePage, RunMetrics, Verdict } from "./lighthouse.ts";
 import {
   jointVerdict,
@@ -9,6 +12,7 @@ import {
   median,
   printable,
   readRun,
+  redactUrls,
   runNumbers,
 } from "./lighthouse.ts";
 
@@ -317,23 +321,102 @@ export function describeRunner(input: {
   };
 }
 
+/** What the telemetry records for a build it could not seal: no digest from anything the seal did not accept. */
+export const UNAVAILABLE = "unavailable";
+
 /**
- * A digest of a built site: the SHA-256 of every file's path (relative, `/`-separated) and its own SHA-256, in path
- * order. Two folders with the same digest hold the same files, byte for byte.
+ * The digest of a sealed site: the SHA-256 of its manifest, one `<sha256> <size> <path>` line per file in path order
+ * (the lines `manifestTag` hashes). Two sites with the same digest hold the same files, byte for byte.
  */
-export function buildDigest(dir: string): string {
-  const files = readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => {
-      const full = join(entry.parentPath, entry.name);
-      return { name: relative(dir, full).split(sep).join("/"), full };
-    })
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  const digest = createHash("sha256");
-  for (const { name, full } of files) {
-    digest.update(`${name}\0${createHash("sha256").update(readFileSync(full)).digest("hex")}\n`);
+export function manifestDigest(manifest: readonly ManifestEntry[]): string {
+  return createHash("sha256")
+    .update(manifest.map((entry) => `${entry.sha256} ${entry.size} ${entry.path}\n`).join(""))
+    .digest("hex");
+}
+
+/**
+ * A built site's digest, from the manifest the deploy gate's own seal makes of it (in a fresh folder under `parent`,
+ * removed again), so only files the seal accepts are read, each within its size limit and the seal's total (security
+ * r1, P2). `UNAVAILABLE` when the seal refuses the folder or cannot run: a digest never fails the gate.
+ */
+export async function sealedDigest(siteDir: string, parent: string): Promise<string> {
+  try {
+    const sealed = await seal(siteDir, PUBLIC_SITE, { parent });
+    if (!sealed.ok) return UNAVAILABLE;
+    rmSync(sealed.bundle.dir, { recursive: true, force: true });
+    return manifestDigest(sealed.bundle.manifest);
+  } catch {
+    return UNAVAILABLE;
   }
-  return digest.digest("hex");
+}
+
+export type Side = "candidate" | "reference";
+
+/** One run in the telemetry: its build and round, then what was read, or why it could not be. */
+export type RunEntry = { side: Side; round: number } & (RunTelemetry | { page: string; unreadable: string });
+
+/** A report larger than this is not read for the telemetry: Lighthouse's own run near 1 MB. */
+const MAX_REPORT_BYTES = 64 * 1024 * 1024;
+
+/**
+ * Every report one build's rounds left in `dir` (Lighthouse CI's `.lighthouseci` folder), as telemetry. It never
+ * throws, so the gate can call it before it judges the runs and again after an error or an interrupt, from whatever
+ * reports exist (independent r1, P3). A report with a page and a time is numbered among that page's runs in time
+ * order; one the telemetry cannot read says why, and one with neither is listed with page `?` and round 0.
+ */
+export function runsTelemetry(side: Side, dir: string): RunEntry[] {
+  let names: string[];
+  try {
+    names = readdirSync(dir)
+      .filter((name) => /^lhr-[\w.-]*\.json$/.test(name))
+      .sort();
+  } catch {
+    return [];
+  }
+  const placed: { page: string; time: number; name: string; lhr: unknown }[] = [];
+  const lost: RunEntry[] = [];
+  for (const name of names) {
+    let lhr: unknown;
+    try {
+      const file = join(dir, name);
+      if (statSync(file).size > MAX_REPORT_BYTES) throw new Error("the report is too large to read");
+      lhr = JSON.parse(readFileSync(file, "utf8"));
+    } catch (error) {
+      lost.push({
+        side,
+        round: 0,
+        page: "?",
+        unreadable: text(error instanceof Error ? error.message : String(error)),
+      });
+      continue;
+    }
+    const root = typeof lhr === "object" && lhr !== null ? (lhr as Json) : {};
+    const time = typeof root.fetchTime === "string" ? Date.parse(root.fetchTime) : Number.NaN;
+    const url = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl) : null;
+    if (Number.isNaN(time) || url === null) {
+      lost.push({ side, round: 0, page: "?", unreadable: "the report names no page or time" });
+      continue;
+    }
+    placed.push({ page: text(url.pathname, 200), time, name, lhr });
+  }
+  placed.sort((a, b) => a.time - b.time || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const rounds = new Map<string, number>();
+  const runs = placed.map(({ page, lhr }): RunEntry => {
+    const round = (rounds.get(page) ?? 0) + 1;
+    rounds.set(page, round);
+    try {
+      return { side, round, ...readTelemetry(lhr) };
+    } catch (error) {
+      // Lighthouse's own messages can quote a URL of the measured site: named by its origin only.
+      return {
+        side,
+        round,
+        page,
+        unreadable: text(redactUrls(error instanceof Error ? error.message : String(error))),
+      };
+    }
+  });
+  return [...runs, ...lost];
 }
 
 /** Which build a round measures first: the candidate in odd rounds, the reference in even ones, so neither always goes first. */

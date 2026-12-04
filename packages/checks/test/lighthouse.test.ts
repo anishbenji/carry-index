@@ -697,7 +697,7 @@ describe("evaluatePage", () => {
 describe("baseUrlFromArgs", () => {
   const BUILT = "lighthouse-artifact/public-site";
   const USAGE =
-    "usage: lighthouse.ts [--reference <built site folder>] [--telemetry <file>] | --base-url https://<host> --built <built site folder> [--telemetry <file>]";
+    "usage: lighthouse.ts [--reference] [--telemetry <file>] | --base-url https://<host> --built <built site folder> [--telemetry <file>]";
   const BAD_BASE_URL = "lighthouse: --base-url must be an https origin with no credentials, path, query, or fragment";
 
   it("measures the sealed build locally with no argument, and a live origin only against the build named with it", () => {
@@ -714,15 +714,14 @@ describe("baseUrlFromArgs", () => {
     });
   });
 
-  it("takes a reference build locally, and a telemetry file either way, in that order", () => {
-    const REF = "/tmp/runner/lighthouse-reference/apps/web/dist/client";
+  it("takes the reference locally (a flag: the release the reference file names), and a telemetry file either way", () => {
     const FILE = "lighthouse-telemetry/telemetry.json";
-    expect(baseUrlFromArgs(["--reference", REF])).toStrictEqual({ ok: true, live: undefined, reference: REF });
+    expect(baseUrlFromArgs(["--reference"])).toStrictEqual({ ok: true, live: undefined, reference: true });
     expect(baseUrlFromArgs(["--telemetry", FILE])).toStrictEqual({ ok: true, live: undefined, telemetry: FILE });
-    expect(baseUrlFromArgs(["--reference", REF, "--telemetry", FILE])).toStrictEqual({
+    expect(baseUrlFromArgs(["--reference", "--telemetry", FILE])).toStrictEqual({
       ok: true,
       live: undefined,
-      reference: REF,
+      reference: true,
       telemetry: FILE,
     });
     expect(
@@ -732,17 +731,18 @@ describe("baseUrlFromArgs", () => {
   });
 
   it.each([
-    [["--telemetry", "f.json", "--reference", "ref"]],
-    [["--reference"]],
+    [["--telemetry", "f.json", "--reference"]],
+    // A folder is no longer taken: the reference is only ever the release the reference file names, built here.
+    [["--reference", "ref"]],
     [["--reference", ""]],
     [["--reference", "--telemetry"]],
     [["--telemetry", "-x"]],
-    [["--reference", "ref", "--reference", "ref"]],
-    [["--reference", "ref", "--telemetry", "f.json", "extra"]],
-    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--reference", "ref"]],
+    [["--reference", "--reference"]],
+    [["--reference", "--telemetry", "f.json", "extra"]],
+    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--reference"]],
     [["--base-url", "https://carryjournal.com", "--built", BUILT, "--telemetry"]],
     [["--base-url", "https://carryjournal.com", "--built", BUILT, "--telemetry", "f.json", "--extra"]],
-    [["--reference", "ref", "--base-url", "https://carryjournal.com", "--built", BUILT]],
+    [["--reference", "--base-url", "https://carryjournal.com", "--built", BUILT]],
   ])("refuses %j with the usage line: a reference is measured locally only, in its place", (args) => {
     expect(baseUrlFromArgs(args)).toStrictEqual({ ok: false, error: USAGE });
   });

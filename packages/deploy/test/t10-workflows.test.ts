@@ -1207,20 +1207,15 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
     expect(uploads.map((s) => `${s.file} ${s.job}`).sort(byName)).toEqual([
       "ci.yml lighthouse",
-      "ci.yml lighthouse-reference",
       "deploy-public.yml build",
       "deploy-public.yml lighthouse",
     ]);
     for (const { file, job: name, step } of uploads) {
       for (const path of withPaths(step)) expect(path, `${file} ${name}`).not.toMatch(TEMP);
-      if (name === "build" || name === "lighthouse-reference") {
+      if (name === "build") {
         // An upload on failure is how a diagnostics file would leave the runner.
         expect(step.if, `${file} ${name}`).toBeUndefined();
-        for (const path of withPaths(step)) {
-          expect(path).toMatch(
-            name === "build" ? /^apps\/web\/dist\/[\w.-]+$/ : /^lighthouse-reference\/apps\/web\/dist\/client$/,
-          );
-        }
+        for (const path of withPaths(step)) expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
         continue;
       }
       // The telemetry, whether the gate passed or failed: only the one file the gate step writes from its own
@@ -1239,20 +1234,6 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
       );
       expect(steps.indexOf(step), `${file} ${name}`).toBe(steps.length - 1);
     }
-  });
-
-  test("the reference site's upload keeps every file of it, for one day", () => {
-    const steps = job("ci.yml", "lighthouse-reference").steps ?? [];
-    const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads).toHaveLength(1);
-    expect(uploads[0]?.with).toStrictEqual({
-      name: "lighthouse-reference",
-      path: "lighthouse-reference/apps/web/dist/client",
-      "if-no-files-found": "error",
-      "include-hidden-files": true,
-      "retention-days": 1,
-    });
-    expect(steps.indexOf(uploads[0] as Step)).toBe(steps.length - 1);
   });
 
   test("no workflow caches anything or sets the temp folder", () => {
@@ -1511,7 +1492,7 @@ describe("T10 the dependency audit runs on its own (independent review r2, C2-3)
   });
 
   test("the audit is not part of the script contract job", () => {
-    for (const name of ["checks", "lighthouse-reference", "lighthouse", "contract"])
+    for (const name of ["checks", "lighthouse", "contract"])
       for (const step of job("ci.yml", name).steps ?? []) expect(step.run ?? "", name).not.toMatch(/\bbun audit\b/);
   });
 
@@ -2268,7 +2249,7 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
 
 describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
   const TELEMETRY = "--telemetry lighthouse-telemetry/telemetry.json";
-  const LOCAL = `bun run lighthouse --reference lighthouse-reference-site ${TELEMETRY}`;
+  const LOCAL = `bun run lighthouse --reference ${TELEMETRY}`;
   const LIVE = `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site ${TELEMETRY}`;
   // The command, its script or Lighthouse CI itself; not a file or folder that only shares the word.
   const runsLighthouse = (step: Step): boolean =>
@@ -2276,9 +2257,9 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
 
   test("ci.yml's lighthouse job runs it once, on its own build of this commit, with no credential", () => {
     const lighthouse = job("ci.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
-    expect([lighthouse.needs].flat()).toEqual(["lighthouse-reference"]);
-    // Whether or not the reference built: the reference feeds only the verdicts that never gate.
-    expect(lighthouse.if).toBe(expr("!cancelled()"));
+    // Waits on no other job: the reference it measures beside the candidate is built inside its own gate step.
+    expect(lighthouse.needs).toBeUndefined();
+    expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.environment).toBeUndefined();
     expect(lighthouse.permissions).toStrictEqual(READ_ONLY);
     expect(lighthouse.env).toBeUndefined();
@@ -2291,51 +2272,41 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "bun install --frozen-lockfile --ignore-scripts",
       "bun run build",
       "bun x playwright install --with-deps chromium",
-      "actions/download-artifact",
       LOCAL,
       "actions/upload-artifact",
     ]);
     expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false });
-    const step = steps[7] as Step & { "timeout-minutes"?: number };
+    const step = steps[6] as Step & { "timeout-minutes"?: number };
     expect(step.if).toBeUndefined();
     expect(step.env).toBeUndefined();
     expect(step.shell).toBeUndefined();
-    // Fifteen candidate runs and fifteen of the reference take about six minutes; a hung Chromium stops here instead
-    // of at the job's limit.
+    // The reference's install and build, then fifteen candidate runs and fifteen of the reference, take about seven
+    // minutes; a hung Chromium stops here instead of at the job's limit.
     expect(step["timeout-minutes"]).toBe(15);
     expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(300 + 15 * 60);
   });
 
-  test("ci.yml's lighthouse job downloads the reference site only when it built, by digest, to the folder it names", () => {
-    const steps = job("ci.yml", "lighthouse").steps ?? [];
-    const downloads = steps.filter((step) => step.uses?.startsWith("actions/download-artifact@"));
-    expect(downloads).toHaveLength(1);
-    const download = downloads[0] as Step;
-    expect(download.uses).toMatch(/^actions\/download-artifact@[0-9a-f]{40}$/);
-    expect(download.with).toStrictEqual({
-      name: "lighthouse-reference",
-      path: "lighthouse-reference-site",
-      "digest-mismatch": "error",
-    });
-    expect(steps.indexOf(download)).toBe(steps.findIndex(runsLighthouse) - 1);
+  test("ci.yml has no reference job and passes no site between jobs: nothing a pull request builds is handed on", () => {
+    expect(Object.keys(file("ci.yml").workflow.jobs).sort(byName)).toEqual(
+      ["checks", "contract", "data", "dependency-audit", "lighthouse", "secret-scan"].sort(byName),
+    );
+    const ci = allSteps().filter((s) => s.file === "ci.yml");
+    expect(ci.filter((s) => s.step.uses?.startsWith("actions/download-artifact@"))).toEqual([]);
     expect(paths(job("ci.yml", "lighthouse"), /runner\.temp|RUNNER_TEMP/)).toEqual([]);
   });
 
-  test.each([
-    { reference: "success", cancelled: false, job: true, download: true },
-    { reference: "failure", cancelled: false, job: true, download: false },
-    { reference: "cancelled", cancelled: true, job: false, download: false },
-  ])(
-    "ci.yml's lighthouse job runs when the reference job's result is $reference: $job (download: $download)",
-    ({ reference, cancelled, job: runs, download }) => {
-      const lighthouse = job("ci.yml", "lighthouse");
-      const context = { "needs.lighthouse-reference.result": reference };
-      expect(evaluate(lighthouse.if ?? "", { cancelled, needsSucceeded: reference === "success", context })).toBe(runs);
-      const step = (lighthouse.steps ?? []).find((s) => s.uses?.startsWith("actions/download-artifact@"));
-      // A step's success() reads the steps before it in its job, which all succeeded when the download is reached.
-      expect(evaluate(step?.if ?? "", { cancelled, needsSucceeded: !cancelled, context })).toBe(download);
-    },
-  );
+  test("no workflow step fetches or checks out another commit: the gate's own code builds the reference, refusing any outside main's history", () => {
+    for (const { file, job: name, step } of allSteps()) {
+      expect(step.run ?? "", `${file} ${name}`).not.toMatch(/\bgit\s+(fetch|worktree|checkout|switch|reset)\b/);
+    }
+  });
+
+  test("the reference file names a full commit id", () => {
+    const reference = JSON.parse(
+      readFileSync(join(REPO_ROOT, "packages", "checks", "src", "lighthouse-reference.json"), "utf8"),
+    ) as { commit?: unknown };
+    expect(reference.commit).toMatch(/^[0-9a-f]{40}$/);
+  });
 
   test("the lighthouse job runs it once on the live origin, after the gate step put the build live, with Chrome's path only", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
@@ -2534,97 +2505,6 @@ describe("T10 the required check passes only when the checks and the Lighthouse 
       }
     },
   );
-});
-
-describe("T10 the reference job builds only the release the reference file names, with no credential (#81)", () => {
-  const checkoutStep = (): Step => {
-    const steps = (job("ci.yml", "lighthouse-reference").steps ?? []).filter((step) =>
-      /\bgit worktree\b/.test(step.run ?? ""),
-    );
-    expect(steps).toHaveLength(1);
-    return steps[0] as Step;
-  };
-
-  test("its steps: set up, check out the named commit beside this one, install and build it there, upload the site", () => {
-    const reference = job("ci.yml", "lighthouse-reference") as Job & { name?: string; "timeout-minutes"?: number };
-    expect(reference.name).toBe("lighthouse reference (never gates)");
-    expect(reference.needs).toBeUndefined();
-    expect(reference.if).toBeUndefined();
-    expect(reference.environment).toBeUndefined();
-    expect(reference.permissions).toStrictEqual(READ_ONLY);
-    expect(reference.env).toBeUndefined();
-    expect(paths(reference, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
-    expect(reference["timeout-minutes"]).toBe(10);
-    const steps = reference.steps ?? [];
-    expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
-      "actions/checkout",
-      "actions/setup-node",
-      "oven-sh/setup-bun",
-      checkoutStep().run?.trim(),
-      "bun install --frozen-lockfile --ignore-scripts",
-      "bun run build",
-      "actions/upload-artifact",
-    ]);
-    expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false });
-    expect(checkoutStep().shell).toBe("bash");
-    for (const step of steps.slice(4, 6)) {
-      expect((step as Step & { "working-directory"?: string })["working-directory"]).toBe("lighthouse-reference");
-    }
-  });
-
-  test("the reference file names a full commit id", () => {
-    const reference = JSON.parse(
-      readFileSync(join(REPO_ROOT, "packages", "checks", "src", "lighthouse-reference.json"), "utf8"),
-    ) as { commit?: unknown };
-    expect(reference.commit).toMatch(/^[0-9a-f]{40}$/);
-  });
-
-  /** Runs the checkout step in a scratch folder whose reference file names `commit`, with a stub git that logs. */
-  function runCheckout(commit: string): { status: number; output: string; git: string[]; files: string[] } {
-    const dir = tempDir("cj-t10-reference-");
-    try {
-      const src = join(dir.root, "packages", "checks", "src");
-      mkdirSync(src, { recursive: true });
-      writeFileSync(join(src, "lighthouse-reference.json"), JSON.stringify({ commit }));
-      const bin = join(dir.root, ".stub-bin");
-      mkdirSync(bin);
-      writeFileSync(join(bin, "git"), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${join(dir.root, ".git-calls")}"\n`, {
-        mode: 0o755,
-      });
-      const result = runStep(checkoutStep(), dir.root, {}, `${bin}:${process.env.PATH ?? ""}`);
-      const log = join(dir.root, ".git-calls");
-      const git = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
-      const files = readdirSync(dir.root).filter((name) => !name.startsWith("."));
-      return { ...result, git, files };
-    } finally {
-      dir.cleanup();
-    }
-  }
-
-  test("a full commit id is fetched alone and checked out detached, beside this checkout", () => {
-    const commit = "0123456789abcdef0123456789abcdef01234567";
-    const result = runCheckout(commit);
-    expect(result.status, result.output).toBe(0);
-    expect(result.git).toEqual([
-      `fetch --quiet --no-tags --depth=1 origin ${commit}`,
-      `worktree add --quiet --detach lighthouse-reference ${commit}`,
-    ]);
-  });
-
-  test.each([
-    "main",
-    "0123456789abcdef",
-    "0".repeat(41),
-    "A".repeat(40),
-    "--upload-pack=touch pwned",
-    "$(touch pwned)",
-    `${"0".repeat(40)}\n--upload-pack=touch pwned`,
-  ])("anything else (%j) stops the step before git runs", (commit) => {
-    const result = runCheckout(commit);
-    expect(result.status).not.toBe(0);
-    expect(result.git).toEqual([]);
-    expect(result.files).toEqual(["packages"]);
-  });
 });
 
 describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems from the root (audit S-13)", () => {

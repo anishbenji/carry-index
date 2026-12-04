@@ -593,23 +593,25 @@ export function evaluatePage(
 
 /**
  * The command's arguments read: `live` undefined for the sealed build served locally, or the live origin to measure
- * with `built`, the folder of the build that origin must be serving. Locally, `reference` names a second built site
- * measured between the rounds for the verdicts that never gate (`lighthouse-telemetry.ts`). Either way `telemetry`
- * names the file the run's telemetry is written to.
+ * with `built`, the folder of the build that origin must be serving. Locally, `reference` asks for the release
+ * `lighthouse-reference.json` names to be built here and measured between the rounds, for the verdicts that never gate
+ * (`lighthouse-reference-build.ts`, `lighthouse-telemetry.ts`). Either way `telemetry` names the file the run's
+ * telemetry is written to.
  */
 export type BaseUrlArgs =
-  | { ok: true; live: undefined; reference?: string; telemetry?: string }
+  | { ok: true; live: undefined; reference?: true; telemetry?: string }
   | { ok: true; live: string; built: string; telemetry?: string }
   | { ok: false; error: string };
 
 const USAGE =
-  "usage: lighthouse.ts [--reference <built site folder>] [--telemetry <file>] | --base-url https://<host> --built <built site folder> [--telemetry <file>]";
+  "usage: lighthouse.ts [--reference] [--telemetry <file>] | --base-url https://<host> --built <built site folder> [--telemetry <file>]";
 
 /**
- * Reads `bun run lighthouse`'s arguments, in this order only: none, `--reference <folder>`, `--telemetry <file>`, or
- * both (the sealed build, served locally); or `--base-url https://<host> --built <built site folder>`, then
- * optionally `--telemetry <file>`. A live result is only ever attributed to a build the live pages are checked against
- * (`liveBuildProblems`), so the folder is required; a reference is measured locally only. The URL must be an https
+ * Reads `bun run lighthouse`'s arguments, in this order only: none, `--reference`, `--telemetry <file>`, or both (the
+ * sealed build, served locally); or `--base-url https://<host> --built <built site folder>`, then optionally
+ * `--telemetry <file>`. A live result is only ever attributed to a build the live pages are checked against
+ * (`liveBuildProblems`), so the folder is required; a reference is measured locally only, and is only ever the release
+ * the reference file names, never a folder given here. The URL must be an https
  * origin with no path, query, fragment or credentials; the command prints the error and exits with 2 otherwise, before
  * it serves or measures anything.
  */
@@ -621,15 +623,15 @@ export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
   };
   if (args[0] !== "--base-url") {
     let at = 0;
-    const reference = value("--reference", at);
-    if (reference !== undefined) at += 2;
+    const reference = args[0] === "--reference";
+    if (reference) at += 1;
     const telemetry = value("--telemetry", at);
     if (telemetry !== undefined) at += 2;
     if (at !== args.length) return usage;
     return {
       ok: true,
       live: undefined,
-      ...(reference === undefined ? {} : { reference }),
+      ...(reference ? { reference: true as const } : {}),
       ...(telemetry === undefined ? {} : { telemetry }),
     };
   }
@@ -762,7 +764,7 @@ export async function liveBuildProblems(
   loaded: readonly (LoadedRequest | { url: string })[] = [],
   signal?: AbortSignal,
 ): Promise<string[]> {
-  // A Set: three runs of a page load the same files, and one wrong file is one line.
+  // A Set: the five runs of a page load the same files, and one wrong file is one line.
   const found = new Set<string>();
   const paths = new Set<string>();
   /** The decoded sizes the runs got for each path. */

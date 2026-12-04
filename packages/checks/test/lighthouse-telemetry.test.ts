@@ -1,24 +1,28 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import type { RunMetrics } from "../src/lighthouse.ts";
 import { LIGHTHOUSE_PAGES, readRun } from "../src/lighthouse.ts";
 import type { ReferenceValues } from "../src/lighthouse-telemetry.ts";
 import {
   benchmarkShadow,
-  buildDigest,
   calibratedShadow,
   describeRunner,
   loadReference,
+  manifestDigest,
   parseReference,
   readTelemetry,
   regressionShadow,
   roundOrder,
   runLine,
   runnerLines,
+  runsTelemetry,
   scaleRun,
+  sealedDigest,
   shadowLine,
+  UNAVAILABLE,
 } from "../src/lighthouse-telemetry.ts";
 import type { Synthetic } from "./lighthouse-lhr.ts";
 import { lhr, ORIGIN, page } from "./lighthouse-lhr.ts";
@@ -235,53 +239,124 @@ describe("describeRunner", () => {
   });
 });
 
-describe("buildDigest", () => {
+describe("sealedDigest: the digest of a built site is its sealed manifest's, read within the seal's bounds", () => {
   const dirs: string[] = [];
   afterAll(() => {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   });
-  const site = (files: [string, string][]): string => {
+  const temp = (): string => {
     const dir = mkdtempSync(join(tmpdir(), "carry-digest-"));
     dirs.push(dir);
+    return dir;
+  };
+  const site = (files: [string, string | Uint8Array][]): string => {
+    const dir = temp();
     for (const [name, body] of files) {
       mkdirSync(join(dir, name, ".."), { recursive: true });
       writeFileSync(join(dir, name), body);
     }
     return dir;
   };
+  const ROBOTS = "User-agent: *\n";
 
-  it("is the same for the same files whatever order they were written in, and differs for a changed byte or name", () => {
-    const one = buildDigest(
+  it("is the same for the same files whatever order they were written in, and differs for a changed byte or name", async () => {
+    const parent = temp();
+    const one = await sealedDigest(
       site([
-        ["index.html", "<p>a</p>"],
-        ["assets/x.js", "1"],
+        ["robots.txt", ROBOTS],
+        ["sitemap.xml", "<urlset/>"],
       ]),
+      parent,
     );
+    expect(one).toMatch(/^[0-9a-f]{64}$/);
     expect(
-      buildDigest(
+      await sealedDigest(
         site([
-          ["assets/x.js", "1"],
-          ["index.html", "<p>a</p>"],
+          ["sitemap.xml", "<urlset/>"],
+          ["robots.txt", ROBOTS],
         ]),
+        parent,
       ),
     ).toBe(one);
     expect(
-      buildDigest(
+      await sealedDigest(
         site([
-          ["index.html", "<p>b</p>"],
-          ["assets/x.js", "1"],
+          ["robots.txt", "User-agent: x\n"],
+          ["sitemap.xml", "<urlset/>"],
         ]),
+        parent,
       ),
     ).not.toBe(one);
+    expect(await sealedDigest(site([["robots.txt", ROBOTS]]), parent)).not.toBe(one);
+    // The sealed copy is only for the digest: none is left behind.
+    expect(readdirSync(parent)).toEqual([]);
+  });
+
+  it("is the manifest's own digest", async () => {
+    const entries = [{ path: "robots.txt", size: ROBOTS.length, sha256: "a".repeat(64) }];
+    expect(manifestDigest(entries)).toMatch(/^[0-9a-f]{64}$/);
+    expect(manifestDigest(entries)).not.toBe(manifestDigest([{ ...entries[0], size: 1 } as (typeof entries)[0]]));
+  });
+
+  it("is unavailable when the seal refuses the folder: a stray file, a file over its size limit, no folder", async () => {
+    const parent = temp();
     expect(
-      buildDigest(
+      await sealedDigest(
         site([
-          ["index.html", "<p>a</p>"],
-          ["assets/y.js", "1"],
+          ["robots.txt", ROBOTS],
+          [".private-export.json", "{}"],
         ]),
+        parent,
       ),
-    ).not.toBe(one);
-    expect(one).toMatch(/^[0-9a-f]{64}$/);
+    ).toBe(UNAVAILABLE);
+    expect(await sealedDigest(site([["robots.txt", new Uint8Array(MAX_FILE_BYTES + 1)]]), parent)).toBe(UNAVAILABLE);
+    expect(await sealedDigest(join(parent, "missing"), parent)).toBe(UNAVAILABLE);
+    expect(readdirSync(parent)).toEqual([]);
+  });
+});
+
+describe("runsTelemetry: whatever reports a round left, read without ever throwing", () => {
+  const dirs: string[] = [];
+  afterAll(() => {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  });
+  const folder = (files: Record<string, string>): string => {
+    const dir = mkdtempSync(join(tmpdir(), "carry-runs-"));
+    dirs.push(dir);
+    for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), body);
+    return dir;
+  };
+  const at = (time: string, extra: Record<string, unknown> = {}): string =>
+    JSON.stringify(result({}, { fetchTime: time, ...extra }));
+
+  it("keeps every run it can read, numbers each page's runs in time order, and records the rest as unreadable", () => {
+    const dir = folder({
+      "lhr-2.json": at("2026-12-04T10:02:00.000Z"),
+      "lhr-1.json": at("2026-12-04T10:01:00.000Z"),
+      "lhr-3.json": at("2026-12-04T10:03:00.000Z", { environment: { hostUserAgent: "x" } }),
+      "lhr-4.json": "{ cut short",
+      "lhr-5.json": JSON.stringify({ runtimeError: { code: "NO_FCP" } }),
+      "lhci.log": "not a report",
+    });
+    const runs = runsTelemetry("candidate", dir);
+    const read = runs.filter((entry) => !("unreadable" in entry));
+    expect(read.map((entry) => [entry.round, "fetchTime" in entry ? entry.fetchTime : ""])).toEqual([
+      [1, "2026-12-04T10:01:00.000Z"],
+      [2, "2026-12-04T10:02:00.000Z"],
+    ]);
+    const unreadable = runs.filter((entry) => "unreadable" in entry);
+    expect(unreadable).toHaveLength(3);
+    // A report with a page and a time keeps its place; one without either is listed with no page.
+    expect(unreadable.map((entry) => [entry.page, entry.round])).toEqual([
+      [NOTE, 3],
+      ["?", 0],
+      ["?", 0],
+    ]);
+    for (const entry of runs) expect(entry.side).toBe("candidate");
+  });
+
+  it("reads no folder as no runs", () => {
+    expect(runsTelemetry("reference", join(tmpdir(), "carry-runs-missing", ".lighthouseci"))).toEqual([]);
   });
 });
 

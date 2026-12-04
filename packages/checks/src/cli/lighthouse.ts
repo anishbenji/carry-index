@@ -1,16 +1,5 @@
 import { spawnSync } from "node:child_process";
-import {
-  closeSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  openSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { cpus, loadavg, arch as osArch, release, tmpdir, totalmem, type } from "node:os";
 import { dirname, join } from "node:path";
@@ -31,23 +20,24 @@ import {
   printable,
   receivedBodyProblems,
   redactUrls,
-  reportsByPage,
   runsByPage,
   waitForOk,
 } from "../lighthouse.ts";
-import type { ReferenceValues, RunnerFacts, RunTelemetry, Shadow } from "../lighthouse-telemetry.ts";
+import { buildReference, removeReference } from "../lighthouse-reference-build.ts";
+import type { ReferenceValues, RunEntry, RunnerFacts, Shadow, Side } from "../lighthouse-telemetry.ts";
 import {
   benchmarkShadow,
-  buildDigest,
   calibratedShadow,
   describeRunner,
   loadReference,
-  readTelemetry,
   regressionShadow,
   roundOrder,
   runLine,
   runnerLines,
+  runsTelemetry,
+  sealedDigest,
   shadowLine,
+  UNAVAILABLE,
 } from "../lighthouse-telemetry.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
@@ -62,10 +52,12 @@ import { REPO_ROOT } from "./root.ts";
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
  *   something else holds it, and fails as soon as the server exits.
- * - `--reference <folder>` as well: also seals and serves that built site (the release `lighthouse-reference.json`
- *   names, built by CI) on port 8838, and measures it in every round, first in even rounds and second in odd ones,
+ * - `--reference` as well: also builds the release `lighthouse-reference.json` names, here, in a worktree of its own,
+ *   only if it is in main's history, and serves its sealed and privacy-scanned copy on port 8838
+ *   (`../lighthouse-reference-build.ts`); it is measured in every round, first in even rounds and second in odd ones,
  *   for the verdicts that never gate (`../lighthouse-telemetry.ts`). Its runs never change the verdict: a reference
- *   that is missing, does not answer, or fails a run is reported and left out of the remaining rounds.
+ *   that is refused, fails to build, seal or scan, does not answer, or fails a run is recorded in the telemetry and
+ *   left out of the remaining rounds.
  * - `--base-url https://<host> --built <folder>`: measures the live site at that origin instead (the deploy workflow,
  *   after a deploy). Just before the runs, each measured page and each file its built HTML names in a `src` must be
  *   that built folder's file; just after, those again and every same-origin request the runs made, before or after
@@ -73,8 +65,9 @@ import { REPO_ROOT } from "./root.ts";
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`. Any other argument exits with 2 before anything
  *   starts (`baseUrlFromArgs`).
- * - `--telemetry <file>` with either: writes the run's telemetry there as JSON, whether the gate passes or fails
- *   (the runner, each run in full precision, the verdicts that never gate); the log prints it either way.
+ * - `--telemetry <file>` with either: writes the run's telemetry there as JSON, whether the gate passes, fails, errs
+ *   or is interrupted (the runner, each build's sealed digest, each run in full precision from whatever reports the
+ *   rounds left, the verdicts that never gate); the log prints it either way.
  *
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
@@ -103,8 +96,6 @@ const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
 /** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
 const COLLECT_GRACE_MS = 10_000;
 
-type Side = "candidate" | "reference";
-
 /** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
 function portIsFree(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -120,7 +111,7 @@ if (!parsed.ok) {
   process.exit(2);
 }
 const live = parsed.live;
-const referenceDir = parsed.live === undefined ? parsed.reference : undefined;
+const withReference = parsed.live === undefined && parsed.reference === true;
 const telemetryFile = parsed.telemetry;
 if (live === undefined && !(await portIsFree(LOCAL_PORT))) {
   console.error(`lighthouse: 127.0.0.1:${LOCAL_PORT} is already in use; stop whatever holds it and run again`);
@@ -131,14 +122,13 @@ const started = Date.now();
 const base = live ?? `http://127.0.0.1:${LOCAL_PORT}`;
 const referenceBase = `http://127.0.0.1:${REFERENCE_PORT}`;
 /** Why the reference is not measured, or no longer measured; undefined while it is. */
-let referenceProblem: string | undefined =
-  referenceDir === undefined
-    ? "no reference measured (no --reference)"
-    : !existsSync(referenceDir) || !statSync(referenceDir).isDirectory()
-      ? "the reference build folder is missing (its build failed or was skipped)"
-      : !(await portIsFree(REFERENCE_PORT))
-        ? `127.0.0.1:${REFERENCE_PORT} is already in use`
-        : undefined;
+let referenceProblem: string | undefined = !withReference
+  ? "no reference measured (no --reference)"
+  : !(await portIsFree(REFERENCE_PORT))
+    ? `127.0.0.1:${REFERENCE_PORT} is already in use`
+    : undefined;
+/** The reference's sealed, scanned copy once it is built; the only folder of it ever served or read. */
+let referenceSite: string | undefined;
 
 function serve(port: number, folder?: string) {
   return Bun.spawn(
@@ -150,8 +140,8 @@ function serve(port: number, folder?: string) {
   );
 }
 const server = live === undefined ? serve(LOCAL_PORT) : undefined;
-let referenceServer =
-  referenceProblem === undefined && referenceDir !== undefined ? serve(REFERENCE_PORT, referenceDir) : undefined;
+/** Started once the reference is built, sealed and scanned. */
+let referenceServer: ReturnType<typeof serve> | undefined;
 /** The local server's exit code once it has exited, so a dead server fails the wait at once. */
 let serverExit: number | undefined;
 void server?.exited.then((code) => {
@@ -247,28 +237,14 @@ function packageVersion(name: string): string | null {
   }
 }
 
-function digestOf(dir: string): string | { unreadable: string } {
-  try {
-    return buildDigest(dir);
-  } catch {
-    return { unreadable: "the built folder could not be read" };
-  }
+/** The folder Lighthouse CI writes one build's reports to. */
+function resultsOf(side: Side): string {
+  return join(work, side, ".lighthouseci");
 }
 
-type RunEntry = { side: Side; round: number } & (RunTelemetry | { page: string; unreadable: string });
-
-/** Each page's runs of one build with their telemetry, in collection order; a run the telemetry cannot read says why. */
-function telemetryOf(side: Side, reports: { name: string; lhr: unknown }[]): RunEntry[] {
-  return [...reportsByPage(reports)].flatMap(([href, lhrs]) =>
-    lhrs.map((lhr, i): RunEntry => {
-      try {
-        return { side, round: i + 1, ...readTelemetry(lhr) };
-      } catch (error) {
-        const why = error instanceof Error ? error.message : String(error);
-        return { side, round: i + 1, page: new URL(href).pathname, unreadable: printable(redactUrls(why)) };
-      }
-    }),
-  );
+/** Adds one build's runs to the telemetry, unless they are there already; never throws (`runsTelemetry`). */
+function recordRuns(side: Side): void {
+  if (!telemetry.runs.some((run) => run.side === side)) telemetry.runs.push(...runsTelemetry(side, resultsOf(side)));
 }
 
 const commit = /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ? (process.env.GITHUB_SHA as string) : null;
@@ -295,8 +271,9 @@ const telemetry = {
   commit,
   runner,
   builds: {
-    candidate: digestOf(live === undefined ? LOCAL_BUILT : parsed.built),
-    reference: null as null | { commit: string | null; digest: string | { unreadable: string }; problem?: string },
+    /** The sealed manifest's digest (`sealedDigest`), or `UNAVAILABLE` when the seal refused the folder. */
+    candidate: UNAVAILABLE,
+    reference: null as null | { commit: string | null; digest: string; stage?: string; problem?: string },
   },
   runs: [] as RunEntry[],
   pages: [] as {
@@ -308,7 +285,41 @@ const telemetry = {
 
 let status = 1;
 const work = mkdtempSync(join(tmpdir(), "carry-lighthouse-"));
+const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
 try {
+  telemetry.builds.candidate = await sealedDigest(siteDir, work);
+  // The reference file is read once: the calibrated and regression verdicts need the reference built from it, the
+  // benchmarkIndex verdict only its normal runner.
+  let reference: ReferenceValues | undefined;
+  let referenceFileProblem: string | undefined;
+  try {
+    reference = loadReference();
+  } catch (error) {
+    referenceFileProblem = printable(error instanceof Error ? error.message : String(error));
+  }
+  if (withReference) {
+    telemetry.builds.reference = { commit: reference?.commit ?? null, digest: UNAVAILABLE };
+    if (referenceProblem === undefined && reference === undefined) referenceProblem = referenceFileProblem;
+    if (referenceProblem === undefined && reference !== undefined) {
+      console.log(
+        `lighthouse: building the reference release ${reference.commit.slice(0, 12)} for the verdicts that never gate`,
+      );
+      const built = await buildReference({ commit: reference.commit, repo: REPO_ROOT, work, signal: stop.signal });
+      stopped();
+      if (built.ok) {
+        referenceSite = built.siteDir;
+        telemetry.builds.reference.digest = built.digest;
+        try {
+          referenceServer = serve(REFERENCE_PORT, built.siteDir);
+        } catch (error) {
+          referenceProblem = `the reference server did not start: ${error instanceof Error ? error.name : "unknown error"}`;
+        }
+      } else {
+        telemetry.builds.reference.stage = built.stage;
+        referenceProblem = `the reference was not built (${built.stage}): ${built.problem}`;
+      }
+    }
+  }
   const first = LIGHTHOUSE_PAGES[0];
   if (
     live === undefined &&
@@ -346,7 +357,16 @@ try {
   for (let round = 1; round <= LIGHTHOUSE_RUNS; round++) {
     for (const side of roundOrder(round, referenceProblem === undefined)) {
       if (side === "reference" && referenceProblem !== undefined) continue;
-      const code = await collectRound(side, side === "candidate" ? base : referenceBase, chrome);
+      let code: number | NodeJS.Signals;
+      try {
+        code = await collectRound(side, side === "candidate" ? base : referenceBase, chrome);
+      } catch (error) {
+        if (side === "candidate") throw error;
+        stopped();
+        referenceProblem = `round ${round} of the reference did not start: ${error instanceof Error ? error.name : "unknown error"}`;
+        referenceServer?.kill();
+        continue;
+      }
       stopped();
       if (side === "candidate") {
         if (code !== 0) {
@@ -365,35 +385,25 @@ try {
     }
   }
 
-  const candidateReports = reportsOf("candidate");
-  const runs = runsByPage(candidateReports);
-  telemetry.runs.push(...telemetryOf("candidate", candidateReports));
+  // The telemetry first, so a report the gate refuses below is still recorded.
+  recordRuns("candidate");
+  const runs = runsByPage(reportsOf("candidate"));
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
-  const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
   const bodyProblems = receivedBodyProblems(siteDir, base, allRuns);
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
 
   // The reference's runs, only for the verdicts that never gate: anything wrong with them is reported, not failed.
-  let reference: ReferenceValues | undefined;
-  let referenceFileProblem: string | undefined;
-  try {
-    reference = loadReference();
-  } catch (error) {
-    referenceFileProblem = error instanceof Error ? error.message : String(error);
-  }
   /** The reference's runs by the candidate page's URL. */
   let referenceRuns = new Map<string, RunMetrics[]>();
-  if (referenceDir !== undefined) {
-    telemetry.builds.reference = { commit: reference?.commit ?? null, digest: digestOf(referenceDir) };
-    if (referenceProblem === undefined) {
+  if (telemetry.builds.reference !== null) {
+    recordRuns("reference");
+    if (referenceProblem === undefined && referenceSite !== undefined) {
       try {
-        const reports = reportsOf("reference");
-        telemetry.runs.push(...telemetryOf("reference", reports));
-        const byPage = runsByPage(reports);
-        const problems = receivedBodyProblems(referenceDir, referenceBase, [...byPage.values()].flat());
+        const byPage = runsByPage(reportsOf("reference"));
+        const problems = receivedBodyProblems(referenceSite, referenceBase, [...byPage.values()].flat());
         if (problems.length > 0)
           referenceProblem = `${problems.length} reference response(s) were not its build's files`;
         referenceRuns = new Map([...byPage].map(([href, list]) => [new URL(new URL(href).pathname, base).href, list]));
@@ -401,7 +411,6 @@ try {
         referenceProblem = printable(redactUrls(error instanceof Error ? error.message : String(error)));
       }
     }
-    if (referenceProblem !== undefined) telemetry.builds.reference.problem = referenceProblem;
   }
 
   const failures: string[] = [];
@@ -473,6 +482,13 @@ try {
     await running.exited;
   }
   referenceServer = undefined;
+  // An error or an interrupt can come before the runs were recorded: keep whatever reports the rounds left.
+  recordRuns("candidate");
+  if (telemetry.builds.reference !== null) {
+    recordRuns("reference");
+    if (referenceProblem !== undefined) telemetry.builds.reference.problem = referenceProblem;
+  }
+  if (withReference) await removeReference(REPO_ROOT, work);
   runner.loadAverage.end = loadavg();
   telemetry.seconds = Math.round((Date.now() - started) / 1000);
   for (const line of runnerLines(runner)) console.log(line);
