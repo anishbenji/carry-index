@@ -14,6 +14,8 @@ once, so they no longer time out when they share one.
 
 ## [2026.12.05.2] - 2026-12-05
 
+Deployed 02:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47421221698/attempts/1)).
+
 No change to the site. Page-size budgets are now set by page type and checked page by page, so a new pack needs no
 new budget entry.
 
@@ -655,7 +657,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.05.2]: https://github.com/anishbenji/carry-index/compare/304aaa4...main
+[2026.12.05.3]: https://github.com/anishbenji/carry-index/compare/f3df754...main
+[2026.12.05.2]: https://github.com/anishbenji/carry-index/compare/304aaa4...f3df754
 [2026.12.05.1]: https://github.com/anishbenji/carry-index/compare/18066d4...304aaa4
 [2026.12.04.9]: https://github.com/anishbenji/carry-index/compare/c51ea7f...18066d4
 [2026.12.04.8]: https://github.com/anishbenji/carry-index/compare/5ed6718...c51ea7f
