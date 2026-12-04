@@ -13,6 +13,8 @@ No change to the site.
 
 ## [2026.12.04.8] - 2026-12-04
 
+Deployed 22:11 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47378578074/attempts/1)).
+
 No change to the site.
 
 ## [2026.12.04.7] - 2026-12-04
