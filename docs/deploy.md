@@ -29,9 +29,11 @@ Node comes from `.node-version`; Bun is pinned to 1.4.2.
 Each workspace's Vitest runs on a runner of its own (task 86). `bun run test` at the root starts every workspace's
 Vitest at once, each with its own pool of workers (Vitest's default is one fewer than the cores): on a 4-vCPU runner
 that was five processes and 15 workers on four cores, and the heaviest tests, 1 to 2 seconds alone, missed Vitest's
-5-second timeout in 15 of 42 failed CI attempts from 2 to 5 Dec 2026. CI never runs the root `bun run test`; T10 fails
-a workflow step that runs several workspaces' tests at once, and fails if the legs are not exactly the workspaces with
-a `test` script, so a new workspace's tests cannot be left out.
+5-second timeout in 15 of 42 failed CI attempts from 2 to 5 Dec 2026. CI never runs the root `bun run test`. T10 holds the
+`unit-tests` job's steps to a fixed list, the leg's own command the only one that runs tests, and every other job's
+`bun`, `node` and `vitest` command lines to fixed lists, so a test run added anywhere fails however it is written. It
+also fails if the legs are not exactly the workspaces with a `test` script, so a new workspace's tests cannot be left
+out.
 
 CI's test-timeout policy is 15 seconds per test (`--testTimeout=15000`), three times Vitest's default of 5, which
 local runs keep. It is a backstop for a slow runner, not the fix for load. A test that sets its own limit keeps it:

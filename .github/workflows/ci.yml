@@ -137,7 +137,8 @@ jobs:
     steps:
       # needs.unit-tests.result can read success when a leg was cancelled before any runner picked it up (GitHub
       # community discussion 211624), so each leg's own conclusion is read from this run attempt's jobs, which also
-      # lists the jobs a re-run of failed jobs carried over. It fails on a missing, extra, repeated or unsuccessful leg.
+      # lists the jobs a re-run of failed jobs carried over. It fails on a missing, extra, repeated or unsuccessful leg,
+      # and on a response it cannot read.
       - name: Every leg passed
         shell: bash
         env:
@@ -146,31 +147,34 @@ jobs:
           # The unit-tests matrix, written again: T10 checks both equal the workspaces with a test script.
           WORKSPACES: apps/web packages/checks packages/deploy packages/pipeline packages/schema
           GH_TOKEN: ${{ github.token }}
+          # Reads the run attempt's jobs (every page, as gh --slurp prints them) on standard input. Node, not jq: the
+          # runner image has it and every development machine needs it (.node-version), so T10 runs this as written.
+          CHECK_LEGS: |
+            const want = (process.env.WORKSPACES || "").split(" ").filter(Boolean).map((w) => "unit tests (" + w + ")");
+            const pages = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const legs = pages.flatMap((page) => page.jobs).filter((job) => job.name.startsWith("unit tests ("));
+            const problems = want.length === 0 ? ["no unit-test legs expected"] : [];
+            for (const name of want) {
+              const found = legs.filter((job) => job.name === name);
+              if (found.length === 0) problems.push(name + ": missing");
+              else if (found.length > 1) problems.push(name + ": listed " + found.length + " times");
+              else if (found[0].conclusion !== "success") problems.push(name + ": " + (found[0].conclusion || "not finished"));
+            }
+            for (const job of legs) if (!want.includes(job.name)) problems.push(job.name + ": not an expected leg");
+            for (const problem of problems) console.error("script contract: " + problem);
+            if (problems.length > 0) process.exit(1);
+            console.log("script contract: every unit-test leg concluded success");
         run: |
           set -euo pipefail
           echo "script contract: build and browser checks $CHECKS, unit tests $UNIT_TESTS"
           if [ "$CHECKS" != success ] || [ "$UNIT_TESTS" != success ]; then
             exit 1
           fi
-          if [ -z "$WORKSPACES" ]; then
-            echo "script contract: no unit-test legs expected" >&2
+          if [ -z "${CHECK_LEGS:-}" ]; then
+            echo "script contract: the leg check is missing" >&2
             exit 1
           fi
-          pages=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100")
-          problems=$(printf '%s' "$pages" | jq -rs --arg workspaces "$WORKSPACES" '
-            ($workspaces | split(" ") | map(select(. != "")) | map("unit tests (\(.))")) as $want
-            | [.[].jobs[] | select(.name | startswith("unit tests ("))] as $legs
-            | ($want[] as $n | [$legs[] | select(.name == $n)]
-                | if length == 0 then "\($n): missing"
-                  elif length > 1 then "\($n): listed \(length) times"
-                  elif .[0].conclusion != "success" then "\($n): \(.[0].conclusion // "not finished")"
-                  else empty end),
-              ($legs[] | .name as $n | select(any($want[]; . == $n) | not) | "\($n): not an expected leg")')
-          if [ -n "$problems" ]; then
-            printf 'script contract: %s\n' "$problems" >&2
-            exit 1
-          fi
-          echo "script contract: every unit-test leg concluded success"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" | node -e "$CHECK_LEGS"
 
   # Its own job and check, deliberately not one of the three required checks (independent review r2, C2-3): an advisory
   # published today for a pinned package shows red here without blocking every merge until it is fixed.
