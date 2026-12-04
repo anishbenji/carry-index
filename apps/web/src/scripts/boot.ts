@@ -12,14 +12,15 @@ import { US_TIME_ZONE } from "./prefs.ts";
  *   bytes of their 14 kB budget (ADR-0015 amendment, 2026-11-30).
  *
  * Budget: each strictly under 1 KB (`BOOT_SCRIPT_MAX_BYTES = 1000`, ADR-0015 / ADR-0017), the controls path included.
- * Security: self-contained, no `eval`, no external origin, all `localStorage` and `Intl` access in `try/catch`, allowed
+ * Security: self-contained, no `eval`, no external origin, all `localStorage`, Temporal and `Intl` access in `try/catch`, allowed
  * in the site CSP by their SHA-256 hashes (the build hashes each snippet with the controls path written into it).
  *
  * Behaviour:
  * - Both set `:root[data-js="1"]`, and `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
- *   browser's time zone is in the United States (`US_TIME_ZONE` in `prefs.ts`) and metric anywhere else.
+ *   browser's time zone is in the United States (`US_TIME_ZONE` in `prefs.ts`) and metric anywhere else. It reads the
+ *   zone as `browserTimeZone()` does: Temporal's, or `Intl`'s when Temporal is absent, partial or throws.
  * - When the units are imperial, it sets `:root[data-units="imperial"]` synchronously and swaps every
  *   `<span data-unit data-i>` to its imperial text (`data-i`, written at build time from the maker's own figures
  *   where they exist, rule 1), skipping the spans `applyUnits` skips (a unit other than `g`, `mm` or `gpl`, or an
@@ -53,9 +54,18 @@ const LOAD_CAP = "3e3";
 
 const THEME = 'try{l=localStorage;t=l.getItem("cj-theme");if(t=="light"||t=="dark")S.theme=t;';
 
+// `u` ends as the saved choice or, with none, the zone, so one test covers both: a saved "imperial", or a US zone. A
+// saved "metric" and every other zone fail it. No IANA zone is named "imperial".
+if (!US_TIME_ZONE.source.startsWith("^(")) throw new Error("US_TIME_ZONE must open with ^( for the boot snippet");
+const IMPERIAL_OR_US_ZONE = `^(imperial|${US_TIME_ZONE.source.slice(2)}`;
+
 // The saved units are read inside the theme's `try`; the rest runs in a `try` of its own, so a storage error still
-// leaves the time zone default (rule 7) and an `Intl` error leaves metric. `f` swaps every closed label, then, while
-// the document is still parsing, again on the next frame. The last pass runs when the ready state changes (to
+// leaves the time zone default (rule 7) and an error from both zone sources leaves metric. With no saved choice, `u`
+// takes the zone: Temporal's, else (Temporal absent, partial or throwing) `Intl`'s, the order `browserTimeZone()` in
+// `prefs.ts` uses so the controls never switch what the first paint chose. Temporal comes first because the first
+// `Intl.DateTimeFormat()` in a page loads the locale's formatting data inside the parser's first task, before the
+// first paint (#78: 8–18 ms on an M4 under Lighthouse, a task its 4x CPU counts as blocking). `f` swaps every closed
+// label, then, while the document is still parsing, again on the next frame. The last pass runs when the ready state changes (to
 // "interactive", just before `DOMContentLoaded`): `composeBoot` writes that handler, as the controls loader shares it.
 // That pass, the first run once the document is parsed, disarms `f` (`f=0`, and every run checks `f` first), so the
 // change to "complete", or a frame still queued, never runs it again: by then the controls may have switched the page to
@@ -64,7 +74,8 @@ const THEME = 'try{l=localStorage;t=l.getItem("cj-theme");if(t=="light"||t=="dar
 function unitsPart(hasPath: boolean): string {
   return (
     'u=l.getItem("cj-units")}catch{}try{' +
-    `if(u!="metric"&&(u=="imperial"||/${US_TIME_ZONE.source}/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))){` +
+    'try{u!="metric"&&u!="imperial"&&(u=Temporal.Now.timeZoneId())}catch{u=Intl.DateTimeFormat().resolvedOptions().timeZone}' +
+    `if(/${IMPERIAL_OR_US_ZONE}/.test(u)){` +
     'S.units="imperial";' +
     '(f=()=>{if(f)for(e of D.querySelectorAll("[data-i]")){' +
     "for(p=e;L()&&p&&!p.nextSibling;p=p.parentNode);" +

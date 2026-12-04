@@ -8,19 +8,31 @@ import {
   themeBootScript,
 } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
-import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
+import { browserTimeZone, readUnits, THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
 import { formatImperial } from "../src/scripts/units.ts";
 
-/** Pins the time zone the snippet reads, so the default (units rule 7) does not depend on the machine's own. */
+/** Pins the zone `Intl` reports; returns the spy so a test can count the formatters built. */
+function intlZone(timeZone: string) {
+  return vi
+    .spyOn(Intl, "DateTimeFormat")
+    .mockImplementation(() => ({ resolvedOptions: () => ({ timeZone }) }) as unknown as Intl.DateTimeFormat);
+}
+
+/**
+ * Pins the time zone the snippet reads through both of its sources, Temporal and `Intl`, so the default (units rule 7)
+ * depends on neither the machine's zone nor whether the test runtime ships Temporal.
+ */
 function inTimeZone(timeZone: string) {
-  vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
-    () => ({ resolvedOptions: () => ({ timeZone }) }) as unknown as Intl.DateTimeFormat,
-  );
+  intlZone(timeZone);
+  vi.stubGlobal("Temporal", { Now: { timeZoneId: () => timeZone } });
 }
 
 beforeEach(() => inTimeZone("Europe/London"));
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("BOOT_SCRIPT", () => {
   it("stays under 1 KB raw and brotli (ADR-0015 / ADR-0017) and contains no </script or eval", () => {
@@ -156,12 +168,125 @@ describe("BOOT_SCRIPT and the default units (units rule 7)", () => {
     vi.spyOn(Intl, "DateTimeFormat").mockImplementation(() => {
       throw new Error("no Intl");
     });
+    vi.stubGlobal("Temporal", undefined);
     localStorage.clear();
     delete document.documentElement.dataset.units;
     document.body.innerHTML = '<span id="w" data-unit="g" data-v="520" data-i="1.15 lb">520 g</span> end';
     new Function(BOOT_SCRIPT)();
     expect(document.documentElement.dataset.units).toBeUndefined();
     expect(document.getElementById("w")?.textContent).toBe("520 g");
+  });
+});
+
+// 78 (a1): the snippet reads the zone through Temporal first, as `browserTimeZone()` does, because the first
+// `Intl.DateTimeFormat()` in a fresh page loads the locale's formatting data inside the parser's first task, before the
+// first paint (8–18 ms of Lighthouse-measured main-thread time on an M4, 4 Dec 2026). Whatever Temporal does, the
+// first paint and the controls must pick the same units, or the controls switch the page after it has painted.
+describe("BOOT_SCRIPT's time zone: Temporal first, Intl as the fallback, in step with the controls", () => {
+  const SRC = "/assets/controls-AbCd_9-z.js";
+  const US = "America/Chicago";
+  const ELSEWHERE = "Europe/London";
+  type Mode = "working" | "absent" | "partial" | "throwing";
+  const MODES: Mode[] = ["working", "absent", "partial", "throwing"];
+  let temporalCalls = 0;
+
+  /**
+   * Sets up Temporal in `mode`, reporting `zone` when it works. `Intl` reports `zone` too, except under a working
+   * Temporal, where it reports the other zone: a snippet that read `Intl` there would pick the wrong units.
+   */
+  const zoneSources = (mode: Mode, zone: string) => {
+    temporalCalls = 0;
+    const intl = intlZone(mode === "working" ? (zone === US ? ELSEWHERE : US) : zone);
+    intl.mockClear();
+    // `vi.unstubAllGlobals()` puts back whatever the runtime had, deleted here or not.
+    if (mode === "absent") Reflect.deleteProperty(globalThis, "Temporal");
+    else
+      vi.stubGlobal(
+        "Temporal",
+        mode === "partial"
+          ? {}
+          : {
+              Now: {
+                timeZoneId: () => {
+                  temporalCalls++;
+                  if (mode === "throwing") throw new RangeError("no host time zone");
+                  return zone;
+                },
+              },
+            },
+      );
+    return intl;
+  };
+
+  const firstPaint = (snippet: string, saved: string | null) => {
+    document.body.innerHTML = '<span id="w" data-unit="g" data-v="520" data-i="1.15 lb">520 g</span> end';
+    delete document.documentElement.dataset.units;
+    localStorage.clear();
+    if (saved !== null) localStorage.setItem(UNITS_KEY, saved);
+    new Function("I", snippet.replace("import(", "I("))(() => Promise.resolve());
+    document.onreadystatechange = null;
+    window.onload = null;
+    // Annotated: TypeScript keeps the `delete` above as narrowing, though the snippet sets the attribute.
+    const units: string = document.documentElement.dataset.units ?? "metric";
+    expect(document.getElementById("w")?.textContent).toBe(units === "imperial" ? "1.15 lb" : "520 g");
+    return units;
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal("setTimeout", () => 0);
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+  });
+  afterEach(() => {
+    delete document.documentElement.dataset.units;
+    localStorage.clear();
+  });
+
+  it("picks the units the controls pick, for every Temporal, zone and saved choice", () => {
+    for (const snippet of [BOOT_SCRIPT, bootScript(SRC)]) {
+      for (const mode of MODES) {
+        for (const zone of [US, ELSEWHERE]) {
+          for (const choice of [null, "metric", "imperial", "furlongs"]) {
+            const label = `${mode} ${zone} saved=${choice} ${snippet === BOOT_SCRIPT ? "" : "with path"}`;
+            zoneSources(mode, zone);
+            const atFirstPaint = firstPaint(snippet, choice);
+            const controls = readUnits(localStorage, browserTimeZone());
+            const expected =
+              choice === "metric" || choice === "imperial" ? choice : zone === US ? "imperial" : "metric";
+            expect(atFirstPaint, label).toBe(expected);
+            expect(controls, label).toBe(expected);
+          }
+        }
+      }
+    }
+  });
+
+  it("builds no date formatter when Temporal reports the zone", () => {
+    for (const snippet of [BOOT_SCRIPT, bootScript(SRC)]) {
+      const intl = zoneSources("working", US);
+      expect(firstPaint(snippet, null)).toBe("imperial");
+      expect(temporalCalls).toBe(1);
+      expect(intl).not.toHaveBeenCalled();
+    }
+  });
+
+  it("reads no zone at all when the reader has saved a choice", () => {
+    for (const choice of ["metric", "imperial"]) {
+      const intl = zoneSources("working", US);
+      firstPaint(BOOT_SCRIPT, choice);
+      expect(temporalCalls, choice).toBe(0);
+      expect(intl, choice).not.toHaveBeenCalled();
+    }
+  });
+
+  it("stays metric, as the controls do, when neither Temporal nor Intl can give a zone", () => {
+    for (const mode of ["absent", "partial", "throwing"] as const) {
+      zoneSources(mode, US);
+      vi.spyOn(Intl, "DateTimeFormat").mockImplementation(() => {
+        throw new Error("no Intl");
+      });
+      expect(firstPaint(BOOT_SCRIPT, null), mode).toBe("metric");
+      expect(readUnits(localStorage, browserTimeZone()), mode).toBe("metric");
+    }
   });
 });
 
