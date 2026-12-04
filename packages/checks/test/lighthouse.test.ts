@@ -50,170 +50,22 @@ import lighthouseConfig, {
   WITHOUT_WORKERS,
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
-
-const ORIGIN = "http://127.0.0.1:8828";
-const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
-const SCRIPT = `${ORIGIN}/assets/controls-abc123.js`;
-const SKETCH = `${ORIGIN}/drawings/sample/sketch/sample-sketch-side.svg`;
-/** The earliest renderer request, in trace microseconds: `network-requests`' clock origin. */
-const NETWORK_START_TS = 5_000_000_000;
-/** The decoded body size every synthetic request reports unless it sets its own. */
-const SIZE = 1000;
-
-function page(name: string): LighthousePage {
-  const found = LIGHTHOUSE_PAGES.find((p) => p.name === name);
-  if (found === undefined) throw new Error(`no page ${name}`);
-  return found;
-}
-
-interface Synthetic {
-  performance?: number;
-  accessibility?: number;
-  seo?: number;
-  cls?: number;
-  tbt?: number;
-  fcp?: number;
-  tti?: number;
-  /** The `server-response-time` audit's value, in ms. */
-  serverResponse?: number;
-  /** The LCP breakdown's subparts after the first byte, in ms: one is render delay; three are load delay, load time, render delay. */
-  afterTtfb?: number[];
-  /** The whole breakdown table, replacing the one `afterTtfb` builds. */
-  subparts?: { subpart: string; duration: number }[];
-  /** Observed LCP, in ms after the earliest renderer request (the requests' clock). */
-  observedLcp?: number;
-  /** How long after navigation start the earliest renderer request went out, in ms. */
-  firstRequestAfterNavigation?: number;
-  /** The `network-requests` rows; `statusCode` is 200 and `resourceSize` is `SIZE` unless set. */
-  requests?: {
-    url: string;
-    resourceType: string;
-    networkRequestTime: number;
-    statusCode?: number;
-    resourceSize?: number;
-  }[];
-  renderBlocking?: string[];
-  /** The LCP element's snippet; a paragraph unless set. */
-  snippet?: string;
-  mainDocumentUrl?: string;
-  finalDisplayedUrl?: string;
-  /** The response bodies the run received; each request's URL with `EMPTY_SHA256` unless set, with `SENT` unless set. */
-  bodies?: (({ url: string; sha256: string } | { url: string; error: string }) & {
-    headers?: Record<string, string[]>;
-  })[];
-  /** `configSettings.onlyCategories`; the gate's four unless set. */
-  onlyCategories?: string[];
-  /** The document responses and their headers; the page's own with `SENT` unless set. */
-  documents?: { url: string; headers: Record<string, string[]> }[];
-  /** The robots.txt Lighthouse scored; 200 with `ROBOTS_TXT` unless set. */
-  robotsTxt?: { status: number | null; sha256: string | null };
-}
-
-/** The SHA-256 of an empty body, the synthetic default. */
-const EMPTY_SHA256 = createHash("sha256").update("").digest("hex");
-/** The robots.txt every synthetic built site holds and every synthetic run scored unless set. */
-const ROBOTS_TXT = "User-agent: *\nAllow: /\n";
-const ROBOTS_SHA256 = createHash("sha256").update(ROBOTS_TXT).digest("hex");
-/** A `_headers` like the site's: X-Robots-Tag only on workers.dev hosts. */
-const HEADERS = [
-  "/*",
-  "  X-Content-Type-Options: nosniff",
-  "https://:subdomain.workers.dev/*",
-  "  X-Robots-Tag: noindex",
-  "",
-].join("\n");
-/** The headers `HEADERS` has the server send a page on 127.0.0.1 or example.com, as the gatherer records them. */
-const SENT = { "x-content-type-options": ["nosniff"] };
-/** A font on another origin, which a run asked for and Chromium's egress rules refused. */
-const FOREIGN_FONT = "https://fonts.example.com/font.woff2";
-
-function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
-  if (s.subparts !== undefined) return s.subparts;
-  const image = /^<img\b/.test(s.snippet ?? "");
-  const after = s.afterTtfb ?? (image ? [10, 10, 20] : [40]);
-  const names =
-    after.length === 3 ? ["resourceLoadDelay", "resourceLoadDuration", "elementRenderDelay"] : ["elementRenderDelay"];
-  if (after.length !== names.length) throw new Error("afterTtfb holds one or three subparts");
-  return [
-    { subpart: "timeToFirstByte", duration: 9 },
-    ...after.map((duration, i) => ({ subpart: names[i] as string, duration })),
-  ];
-}
-
-/** A synthetic LHR holding only the fields `readRun` reads, shaped as Lighthouse 13 writes them. */
-function lhr(path: string, s: Synthetic = {}): unknown {
-  const requests = s.requests ?? [
-    { url: `${ORIGIN}${path}`, resourceType: "Document", networkRequestTime: 0 },
-    { url: FONT, resourceType: "Font", networkRequestTime: 12 },
-    { url: SCRIPT, resourceType: "Script", networkRequestTime: 14 },
-    { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 300 },
-  ];
-  const observedLcp = s.observedLcp ?? 60;
-  const navigationOffset = s.firstRequestAfterNavigation ?? 0;
-  return {
-    configSettings: { onlyCategories: s.onlyCategories ?? ["performance", "accessibility", "best-practices", "seo"] },
-    requestedUrl: `${ORIGIN}${path}`,
-    mainDocumentUrl: s.mainDocumentUrl ?? `${ORIGIN}${path}`,
-    finalDisplayedUrl: s.finalDisplayedUrl ?? `${ORIGIN}${path}`,
-    categories: {
-      performance: { score: s.performance ?? 1 },
-      accessibility: { score: s.accessibility ?? 1 },
-      "best-practices": { score: 1 },
-      seo: { score: s.seo ?? 1 },
-    },
-    audits: {
-      "cumulative-layout-shift": { numericValue: s.cls ?? 0 },
-      "total-blocking-time": { numericValue: s.tbt ?? 0 },
-      "first-contentful-paint": { numericValue: s.fcp ?? 900 },
-      interactive: { numericValue: s.tti ?? 1200 },
-      "server-response-time": { numericValue: s.serverResponse ?? 20 },
-      metrics: {
-        details: {
-          items: [
-            {
-              largestContentfulPaint: 800,
-              timeToFirstByte: 450,
-              observedLargestContentfulPaint: navigationOffset + observedLcp,
-              observedLargestContentfulPaintTs: NETWORK_START_TS + observedLcp * 1000,
-            },
-          ],
-        },
-      },
-      "network-requests": {
-        details: {
-          items: requests.map((request) => ({ statusCode: 200, resourceSize: SIZE, ...request })),
-          debugData: { type: "debugdata", networkStartTimeTs: NETWORK_START_TS },
-        },
-      },
-      [RESPONSE_BODIES_AUDIT]: {
-        details: {
-          type: "debugdata",
-          items: (s.bodies ?? requests.map((request) => ({ url: request.url, sha256: EMPTY_SHA256 }))).map((body) => ({
-            headers: SENT,
-            ...body,
-          })),
-          documents: s.documents ?? [{ url: `${ORIGIN}${path}`, headers: SENT }],
-          robotsTxt: s.robotsTxt ?? { status: 200, sha256: ROBOTS_SHA256 },
-        },
-      },
-      "render-blocking-insight": {
-        details: { type: "table", items: (s.renderBlocking ?? []).map((url) => ({ url })) },
-      },
-      "lcp-breakdown-insight": {
-        details: {
-          type: "list",
-          items: [
-            { type: "table", items: breakdown(s) },
-            { type: "node", snippet: s.snippet ?? '<p class="lede">' },
-          ],
-        },
-      },
-    },
-  };
-}
-
-const sketchSnippet =
-  '<img src="/drawings/sample/sketch/sample-sketch-side.svg" width="670" height="922" alt="Sketch">';
+import type { Synthetic } from "./lighthouse-lhr.ts";
+import {
+  EMPTY_SHA256,
+  FONT,
+  FOREIGN_FONT,
+  HEADERS,
+  lhr,
+  ORIGIN,
+  page,
+  ROBOTS_TXT,
+  SCRIPT,
+  SENT,
+  SIZE,
+  SKETCH,
+  sketchSnippet,
+} from "./lighthouse-lhr.ts";
 
 describe("readRun", () => {
   it("reads the scores, CLS and TBT, and LCP minus TTFB as the breakdown's subparts after the first byte", () => {
@@ -510,18 +362,27 @@ describe("runsByPage", () => {
   const first = report("lhr-3000.json", "2026-12-03T10:00:00.000Z", 900, 1200, 99);
   const second = report("lhr-2000.json", "2026-12-03T10:00:10.000Z", 900, 1200, 101);
   const third = report("lhr-1000.json", "2026-12-03T10:00:20.000Z", 1500, 1900, 50);
+  const fourth = report("lhr-0500.json", "2026-12-03T10:00:30.000Z", 1600, 2000, 30);
+  const fifth = report("lhr-0100.json", "2026-12-03T10:00:40.000Z", 1700, 2100, 40);
 
-  it("orders each page's runs by collection time, so a tie on the representative run never depends on file order", () => {
+  it("orders each page's runs by collection time, so neither a tie on the representative run nor the printed run numbers depend on file order", () => {
+    const printed = new Set<string>();
     for (const reports of [
-      [first, second, third],
-      [third, second, first],
-      [second, third, first],
+      [first, second, third, fourth, fifth],
+      [fifth, third, second, fourth, first],
+      [second, fourth, third, fifth, first],
     ]) {
       const runs = runsByPage(reports).get(`${ORIGIN}/fabrics/ultra`) ?? [];
-      expect(runs.map((run) => run.serverResponse)).toEqual([99, 101, 50]);
-      expect(representativeRun(runs)).toBe(0);
-      expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
+      expect(runs.map((run) => run.serverResponse)).toEqual([99, 101, 50, 30, 40]);
+      expect(representativeRun(runs.slice(0, 3))).toBe(0);
+      const result = evaluatePage(page("fabric note"), runs);
+      expect(result.ok).toBe(true);
+      expect(result.lines).toContain(
+        "  miss server response (budget under 100 ms) in runs 2: runs 99 ms, 101 ms, 50 ms, 30 ms, 40 ms",
+      );
+      printed.add(result.lines.join("\n"));
     }
+    expect(printed.size).toBe(1);
   });
 
   it("orders runs collected at the same time by file name, and refuses a report without a time or a URL", () => {
@@ -547,106 +408,157 @@ describe("median", () => {
 });
 
 describe("evaluatePage", () => {
-  const three = (path: string, s: Synthetic = {}): ReturnType<typeof readRun>[] =>
-    [0, 1, 2].map(() => readRun(lhr(path, s)));
+  const five = (path: string, s: Synthetic = {}): ReturnType<typeof readRun>[] =>
+    [0, 1, 2, 3, 4].map(() => readRun(lhr(path, s)));
+  const runsOf = (path: string, each: Synthetic[]): ReturnType<typeof readRun>[] =>
+    each.map((s) => readRun(lhr(path, s)));
+  const ALL = "1, 2, 3, 4, 5";
+  const none = (path: string, name: string): string =>
+    `lighthouse: FAIL ${name} (${path}): every budget passes together in 0 of 5 runs, 3 needed`;
 
-  it("passes a text-led content page inside every budget, printing each check's three runs", () => {
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra"));
+  it("passes a text-led content page inside every budget, printing each check's five runs", () => {
+    const result = evaluatePage(page("fabric note"), five("/fabrics/ultra"));
     expect(result.failures).toEqual([]);
     expect(result.ok).toBe(true);
-    expect(result.lines.join("\n")).toMatch(
-      /pass LCP minus TTFB: 40 ms \(budget under 100 ms; runs 40 ms, 40 ms, 40 ms\)/,
+    expect(result.lines[0]).toBe(
+      `lighthouse: fabric note (/fabrics/ultra), text-led: every budget passes together in 5 of 5 runs (3 needed): runs ${ALL}`,
+    );
+    expect(result.lines).toContain(
+      "  pass LCP minus TTFB (budget under 100 ms): runs 40 ms, 40 ms, 40 ms, 40 ms, 40 ms",
     );
   });
 
-  it("fails naming the page, the metric and the representative run, with the three runs, when that run is over budget", () => {
-    // Run 1 is nearest the median paint and interactive times, so it is the run judged.
-    const runs = [
-      { tbt: 5, fcp: 950, tti: 1250 },
-      { tbt: 0, fcp: 900, tti: 1200 },
-      { tbt: 0, fcp: 1000, tti: 1300 },
-    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
+  it("fails naming the page, and each metric with its five runs, when fewer than three runs pass every budget", () => {
+    const runs = runsOf("/fabrics/ultra", [{ tbt: 5 }, {}, { tbt: 3 }, {}, { tbt: 1 }]);
     const result = evaluatePage(page("fabric note"), runs);
     expect(result.ok).toBe(false);
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 5 ms on representative run 1, budget 0 ms (runs 5 ms, 0 ms, 0 ms)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra): every budget passes together in 2 of 5 runs, 3 needed",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: misses budget 0 ms in runs 1, 3, 5 (runs 5 ms, 0 ms, 3 ms, 0 ms, 1 ms)",
     ]);
     expect(result.lines[0]).toBe(
-      "lighthouse: fabric note (/fabrics/ultra), text-led, judged on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
+      "lighthouse: fabric note (/fabrics/ultra), text-led: every budget passes together in 2 of 5 runs (3 needed): runs 2, 4",
     );
   });
 
-  it("passes when only a run other than the representative one is over budget", () => {
-    const runs = [
-      { tbt: 0, fcp: 900, tti: 1200 },
-      { tbt: 0, fcp: 950, tti: 1250 },
-      { tbt: 20, fcp: 1000, tti: 1300 },
-    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
-    expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
+  it("passes when three runs pass every budget and two miss one, and prints the runs that miss", () => {
+    const runs = runsOf("/fabrics/ultra", [{ tbt: 20 }, {}, {}, { afterTtfb: [120] }, {}]);
+    const result = evaluatePage(page("fabric note"), runs);
+    expect(result.failures).toEqual([]);
+    expect(result.ok).toBe(true);
+    expect(result.lines).toContain(
+      "  miss total blocking time (budget 0 ms) in runs 1: runs 20 ms, 0 ms, 0 ms, 0 ms, 0 ms",
+    );
+    expect(result.lines).toContain(
+      "  miss LCP minus TTFB (budget under 100 ms) in runs 4: runs 40 ms, 40 ms, 40 ms, 120 ms, 40 ms",
+    );
   });
 
-  it("fails when every run misses a different budget, though each budget's own median passes", () => {
-    // Judged metric by metric on medians, these three runs would pass: each budget fails in one run only.
-    const runs = [
-      { accessibility: 0.98, fcp: 900, tti: 1200 },
-      { seo: 0.92, fcp: 950, tti: 1250 },
-      { cls: 0.02, fcp: 1000, tti: 1300 },
-    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
+  it("fails when the budgets pass in different runs: LCP minus TTFB in runs 1 to 3, TBT in runs 3 to 5", () => {
+    // Sol's counterexample. Judged budget by budget, on medians or on three passing runs each, this page would pass;
+    // only run 3 passes both.
+    const split: Synthetic[] = [{ tbt: 5 }, { tbt: 5 }, {}, { afterTtfb: [120] }, { afterTtfb: [120] }];
+    const runs = runsOf("/fabrics/ultra", split);
+    expect(runs.map((run) => [run.lcpAfterTtfb, run.tbt])).toEqual([
+      [40, 5],
+      [40, 5],
+      [40, 0],
+      [120, 0],
+      [120, 0],
+    ]);
+    expect(median(runs.map((run) => run.tbt))).toBe(0);
+    expect(median(runs.map((run) => run.lcpAfterTtfb))).toBe(40);
+    const result = evaluatePage(page("fabric note"), runs);
+    expect(result.ok).toBe(false);
+    expect(result.failures[0]).toBe(
+      "lighthouse: FAIL fabric note (/fabrics/ultra): every budget passes together in 1 of 5 runs, 3 needed",
+    );
+    // With run 3 over on CLS as well, both medians still pass and no run passes every budget.
+    const sol = runsOf(
+      "/fabrics/ultra",
+      split.map((s, i) => (i === 2 ? { cls: 0.01 } : s)),
+    );
+    expect(median(sol.map((run) => run.tbt))).toBe(0);
+    expect(median(sol.map((run) => run.lcpAfterTtfb))).toBe(40);
+    const solResult = evaluatePage(page("fabric note"), sol);
+    expect(solResult.ok).toBe(false);
+    expect(solResult.failures[0]).toBe(none("/fabrics/ultra", "fabric note"));
+    expect(solResult.lines[0]).toBe(
+      "lighthouse: fabric note (/fabrics/ultra), text-led: every budget passes together in 0 of 5 runs (3 needed)",
+    );
+  });
+
+  it("fails when every run misses a different budget, though each budget passes in four runs", () => {
+    const runs = runsOf("/fabrics/ultra", [
+      { accessibility: 0.98 },
+      { seo: 0.92 },
+      { cls: 0.02 },
+      { performance: 0.9 },
+      { serverResponse: 120 },
+    ]);
     expect(evaluatePage(page("fabric note"), runs).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) SEO: 92 on representative run 2, budget 100 (runs 100, 92, 100)",
+      none("/fabrics/ultra", "fabric note"),
+      "lighthouse: FAIL fabric note (/fabrics/ultra) Performance: misses budget 95 or more in runs 4 (runs 100, 100, 100, 90, 100)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) Accessibility: misses budget 100 in runs 1 (runs 98, 100, 100, 100, 100)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) SEO: misses budget 100 in runs 2 (runs 100, 92, 100, 100, 100)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) cumulative layout shift: misses budget 0 in runs 3 (runs 0, 0, 0.02, 0, 0)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) server response: misses budget under 100 ms in runs 5 (runs 20 ms, 20 ms, 20 ms, 20 ms, 120 ms)",
     ]);
   });
 
   it("holds the lab server response under 100 ms, apart from LCP minus TTFB", () => {
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 99 })).ok).toBe(true);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 100 })).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+    expect(evaluatePage(page("fabric note"), five("/fabrics/ultra", { serverResponse: 99 })).ok).toBe(true);
+    expect(evaluatePage(page("fabric note"), five("/fabrics/ultra", { serverResponse: 100 })).failures).toEqual([
+      none("/fabrics/ultra", "fabric note"),
+      `lighthouse: FAIL fabric note (/fabrics/ultra) server response: misses budget under 100 ms in runs ${ALL} (runs 100 ms, 100 ms, 100 ms, 100 ms, 100 ms)`,
     ]);
   });
 
   it("allows the listing under 50 ms of blocking time, but not 50", () => {
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 49 })).ok).toBe(true);
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 })).failures[0]).toMatch(
-      /listing \(\/uhmwpe-backpacks\) total blocking time: 50 ms on representative run 1/,
+    expect(evaluatePage(page("listing"), five("/uhmwpe-backpacks", { tbt: 49 })).ok).toBe(true);
+    expect(evaluatePage(page("listing"), five("/uhmwpe-backpacks", { tbt: 50 })).failures[1]).toMatch(
+      /listing \(\/uhmwpe-backpacks\) total blocking time: misses budget under 50 ms in runs 1, 2, 3, 4, 5/,
     );
   });
 
   it("holds CLS at exactly 0 and the scores at 100, Performance at 95", () => {
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { cls: 0.0001 })).failures[0]).toMatch(
-      /cumulative layout shift: 0.0001 on representative run 1/,
+    expect(evaluatePage(page("fabric note"), five("/fabrics/ultra", { cls: 0.0001 })).failures[1]).toMatch(
+      /cumulative layout shift: misses budget 0 in runs 1, 2, 3, 4, 5 \(runs 0.0001,/,
     );
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { accessibility: 0.99 })).failures[0]).toMatch(
-      /Accessibility: 99 on representative run 1, budget 100/,
+    expect(evaluatePage(page("fabric note"), five("/fabrics/ultra", { accessibility: 0.99 })).failures[1]).toMatch(
+      /Accessibility: misses budget 100 in runs 1, 2, 3, 4, 5 \(runs 99,/,
     );
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.95 })).ok).toBe(true);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 })).failures[0]).toMatch(
-      /Performance: 94 on representative run 1/,
+    expect(evaluatePage(page("fabric note"), five("/fabrics/ultra", { performance: 0.95 })).ok).toBe(true);
+    expect(evaluatePage(page("fabric note"), five("/fabrics/ultra", { performance: 0.94 })).failures[1]).toMatch(
+      /Performance: misses budget 95 or more in runs 1, 2, 3, 4, 5 \(runs 94,/,
     );
   });
 
   it("allows LCP minus TTFB under 100 ms on text-led pages and under 300 ms on image-led ones", () => {
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [100] })).failures).toEqual([
-      "lighthouse: FAIL listing (/uhmwpe-backpacks) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+    expect(evaluatePage(page("listing"), five("/uhmwpe-backpacks", { afterTtfb: [100] })).failures).toEqual([
+      none("/uhmwpe-backpacks", "listing"),
+      `lighthouse: FAIL listing (/uhmwpe-backpacks) LCP minus TTFB: misses budget under 100 ms in runs ${ALL} (runs 100 ms, 100 ms, 100 ms, 100 ms, 100 ms)`,
     ]);
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [99] })).ok).toBe(true);
+    expect(evaluatePage(page("listing"), five("/uhmwpe-backpacks", { afterTtfb: [99] })).ok).toBe(true);
     const bagRequests = [
       { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
     ];
     const bag = (afterTtfb: number[]) =>
-      three("/bags/aer-travel-pack-4-28l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
+      five("/bags/aer-travel-pack-4-28l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
     expect(evaluatePage(page("bag page"), bag([100, 100, 99])).ok).toBe(true);
-    expect(evaluatePage(page("bag page"), bag([100, 100, 100])).failures[0]).toMatch(
-      /LCP minus TTFB: 300 ms on representative run 1/,
+    expect(evaluatePage(page("bag page"), bag([100, 100, 100])).failures[1]).toMatch(
+      /LCP minus TTFB: misses budget under 300 ms in runs 1, 2, 3, 4, 5/,
     );
   });
 
   it("allows the page and the font on a text-led page, and fails a render-blocking request", () => {
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { renderBlocking: [SCRIPT] }));
+    const result = evaluatePage(page("fabric note"), five("/fabrics/ultra", { renderBlocking: [SCRIPT] }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      none("/fabrics/ultra", "fabric note"),
+      `lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: misses budget 2 or fewer in runs ${ALL} (runs 3, 3, 3, 3, 3)`,
+      `lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: misses budget 0 in runs ${ALL} (runs 1, 1, 1, 1, 1)`,
     ]);
   });
 
@@ -658,14 +570,15 @@ describe("evaluatePage", () => {
       { url: `${ORIGIN}/embed`, resourceType: "Document", networkRequestTime: 10 },
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 14 },
     ];
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { requests }));
+    const result = evaluatePage(page("fabric note"), five("/fabrics/ultra", { requests }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      none("/fabrics/ultra", "fabric note"),
+      `lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: misses budget 0 in runs ${ALL} (runs 1, 1, 1, 1, 1)`,
     ]);
     // The control: the same page without the iframe passes.
     const alone = evaluatePage(
       page("fabric note"),
-      three("/fabrics/ultra", { requests: requests.filter((r) => r.url !== `${ORIGIN}/embed`) }),
+      five("/fabrics/ultra", { requests: requests.filter((r) => r.url !== `${ORIGIN}/embed`) }),
     );
     expect(alone.failures).toEqual([]);
   });
@@ -685,7 +598,7 @@ describe("evaluatePage", () => {
     ];
     const result = evaluatePage(
       page("bag page"),
-      three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet }),
+      five("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet }),
     );
     expect(result.failures).toEqual([]);
     expect(result.lines.join("\n")).toMatch(
@@ -702,27 +615,41 @@ describe("evaluatePage", () => {
     ];
     const result = evaluatePage(
       page("bag page"),
-      three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
+      five("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
     );
     expect(result.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)",
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      none("/bags/aer-travel-pack-4-28l", "bag page"),
+      `lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: misses budget 3 or fewer in runs ${ALL} (runs 4, 4, 4, 4, 4)`,
+      `lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font and the LCP image: misses budget 0 in runs ${ALL} (runs 1, 1, 1, 1, 1)`,
     ]);
   });
 
   it("fails an image-led page whose largest paint is not an image, or an image it did not request before LCP", () => {
-    const textLcp = evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l"));
+    const textLcp = evaluatePage(page("bag page"), five("/bags/aer-travel-pack-4-28l"));
     expect(textLcp.ok).toBe(false);
     expect(textLcp.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      `lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs ${ALL} have no image as the largest paint among the requests started before it`,
     ]);
     // The breakdown names the sketch, but no request for it started before LCP.
     const notRequested = evaluatePage(
       page("bag page"),
-      three("/bags/aer-travel-pack-4-28l", { snippet: sketchSnippet }),
+      five("/bags/aer-travel-pack-4-28l", { snippet: sketchSnippet }),
     );
     expect(notRequested.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      `lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs ${ALL} have no image as the largest paint among the requests started before it`,
+    ]);
+    // Every run must show it, not three of five.
+    const requests = [
+      { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+    ];
+    const oneMissing = evaluatePage(page("bag page"), [
+      ...five("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet }).slice(0, 4),
+      readRun(lhr("/bags/aer-travel-pack-4-28l")),
+    ]);
+    expect(oneMissing.failures).toEqual([
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 5 have no image as the largest paint among the requests started before it",
     ]);
   });
 
@@ -732,21 +659,45 @@ describe("evaluatePage", () => {
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
     ];
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { requests, snippet: sketchSnippet }));
+    const result = evaluatePage(page("fabric note"), five("/fabrics/ultra", { requests, snippet: sketchSnippet }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      none("/fabrics/ultra", "fabric note"),
+      `lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: misses budget 2 or fewer in runs ${ALL} (runs 3, 3, 3, 3, 3)`,
+      `lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: misses budget 0 in runs ${ALL} (runs 1, 1, 1, 1, 1)`,
     ]);
   });
 
-  it("fails when a page has other than three runs", () => {
-    const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks").slice(0, 2));
-    expect(result.failures).toEqual(["lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 2"]);
+  it("prints Lighthouse CI's representative run beside the verdict, which does not read it", () => {
+    const runs = runsOf("/fabrics/ultra", [
+      { tbt: 5, fcp: 950, tti: 1250 },
+      { fcp: 900, tti: 1200 },
+      { fcp: 1000, tti: 1300 },
+      { fcp: 1100, tti: 1400 },
+      { fcp: 1200, tti: 1500 },
+    ]);
+    expect(representativeRun(runs)).toBe(2);
+    const result = evaluatePage(page("fabric note"), runs);
+    expect(result.ok).toBe(true);
+    expect(result.lines).toContain(
+      "  Lighthouse CI's representative run (printed only; the verdict counts runs): run 3",
+    );
+  });
+
+  it("fails when a page has other than five runs", () => {
+    expect(evaluatePage(page("listing"), five("/uhmwpe-backpacks").slice(0, 4)).failures).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 5 runs, got 4",
+    ]);
+    const six = [...five("/uhmwpe-backpacks"), readRun(lhr("/uhmwpe-backpacks"))];
+    expect(evaluatePage(page("listing"), six).failures).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 5 runs, got 6",
+    ]);
   });
 });
 
 describe("baseUrlFromArgs", () => {
   const BUILT = "lighthouse-artifact/public-site";
+  const USAGE =
+    "usage: lighthouse.ts [--reference <built site folder>] [--telemetry <file>] | --base-url https://<host> --built <built site folder> [--telemetry <file>]";
   const BAD_BASE_URL = "lighthouse: --base-url must be an https origin with no credentials, path, query, or fragment";
 
   it("measures the sealed build locally with no argument, and a live origin only against the build named with it", () => {
@@ -763,6 +714,39 @@ describe("baseUrlFromArgs", () => {
     });
   });
 
+  it("takes a reference build locally, and a telemetry file either way, in that order", () => {
+    const REF = "/tmp/runner/lighthouse-reference/apps/web/dist/client";
+    const FILE = "lighthouse-telemetry/telemetry.json";
+    expect(baseUrlFromArgs(["--reference", REF])).toStrictEqual({ ok: true, live: undefined, reference: REF });
+    expect(baseUrlFromArgs(["--telemetry", FILE])).toStrictEqual({ ok: true, live: undefined, telemetry: FILE });
+    expect(baseUrlFromArgs(["--reference", REF, "--telemetry", FILE])).toStrictEqual({
+      ok: true,
+      live: undefined,
+      reference: REF,
+      telemetry: FILE,
+    });
+    expect(
+      baseUrlFromArgs(["--base-url", "https://carryjournal.com", "--built", BUILT, "--telemetry", FILE]),
+    ).toStrictEqual({ ok: true, live: "https://carryjournal.com", built: BUILT, telemetry: FILE });
+    expect(baseUrlFromArgs([])).toStrictEqual({ ok: true, live: undefined });
+  });
+
+  it.each([
+    [["--telemetry", "f.json", "--reference", "ref"]],
+    [["--reference"]],
+    [["--reference", ""]],
+    [["--reference", "--telemetry"]],
+    [["--telemetry", "-x"]],
+    [["--reference", "ref", "--reference", "ref"]],
+    [["--reference", "ref", "--telemetry", "f.json", "extra"]],
+    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--reference", "ref"]],
+    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--telemetry"]],
+    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--telemetry", "f.json", "--extra"]],
+    [["--reference", "ref", "--base-url", "https://carryjournal.com", "--built", BUILT]],
+  ])("refuses %j with the usage line: a reference is measured locally only, in its place", (args) => {
+    expect(baseUrlFromArgs(args)).toStrictEqual({ ok: false, error: USAGE });
+  });
+
   it.each([
     [["--base-url=https://carryjournal.com"]],
     [["--base-url"]],
@@ -777,7 +761,7 @@ describe("baseUrlFromArgs", () => {
   ])("refuses %j with the usage line", (args) => {
     expect(baseUrlFromArgs(args)).toEqual({
       ok: false,
-      error: "usage: lighthouse.ts [--base-url https://<host> --built <built site folder>]",
+      error: USAGE,
     });
   });
 
@@ -1603,7 +1587,8 @@ describe("collectArgs", () => {
     ] as const) {
       const args = collectArgs(base, flags);
       expect(args).toContain(`--settings.configPath=${LIGHTHOUSE_CONFIG}`);
-      expect(args.slice(0, 3)).toEqual(["collect", "--no-lighthouserc", "--numberOfRuns=3"]);
+      // One round: the command runs five into one folder, keeping each round's results.
+      expect(args.slice(0, 4)).toEqual(["collect", "--no-lighthouserc", "--numberOfRuns=1", "--additive"]);
       expect(args.filter((arg) => arg.startsWith("--url="))).toEqual(
         LIGHTHOUSE_PAGES.map((p) => `--url=${base}${p.path}`),
       );
@@ -2303,7 +2288,7 @@ describe("diagnostics name what the measured site controls with its control char
     );
     const lines = [
       ...receivedBodyProblems(dir, ORIGIN, [run]),
-      ...evaluatePage(page("fabric note"), [run, run, run]).lines,
+      ...evaluatePage(page("fabric note"), [run, run, run, run, run]).lines,
     ];
     expect(lines.some((line) => line.includes(":\\u003aerror:\\u003aforged"))).toBe(true);
     for (const line of lines) {
@@ -2383,7 +2368,7 @@ describe("diagnostics name what the measured site controls with its control char
         ],
       }),
     );
-    const lines = evaluatePage(page("fabric note"), [run, run, run], built()).lines;
+    const lines = evaluatePage(page("fabric note"), [run, run, run, run, run], built()).lines;
     expect(lines.some((line) => line.includes(`Font https://example.com${WITHHELD_PATH}`))).toBe(true);
     expect(leaks(lines.join("\n"))).toEqual([]);
   });
@@ -2404,12 +2389,12 @@ describe("diagnostics name what the measured site controls with its control char
         ],
       }),
     );
-    const lines = evaluatePage(page("fabric note"), [run, run, run], dir).lines.join("\n");
+    const lines = evaluatePage(page("fabric note"), [run, run, run, run, run], dir).lines.join("\n");
     expect(lines).toContain(`Font ${FONT}`);
     expect(lines).toContain(`Document ${ORIGIN}${WITHHELD_PATH}`);
     expect(lines).not.toContain("opaque");
     // With no build to look in, only the gate's own paths are named.
-    expect(evaluatePage(page("fabric note"), [run, run, run]).lines.join("\n")).not.toContain("archivo");
+    expect(evaluatePage(page("fabric note"), [run, run, run, run, run]).lines.join("\n")).not.toContain("archivo");
   });
 
   it("never names a same-origin path outside the build that a run was redirected to or loaded", async () => {

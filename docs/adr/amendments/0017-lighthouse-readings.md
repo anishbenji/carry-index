@@ -62,3 +62,50 @@ throttled profile (reading 1).
 - Not a reading: the architecture doc's lab server-response budget ("Server response under 100 ms in Lighthouse",
   kept by ADR-0017) is asserted as written, on Lighthouse's `server-response-time` audit, apart from LCP minus TTFB,
   which leaves that time out.
+
+## Amendment of 4 Dec 2026: reading 3 is five runs, three of which pass every budget together (#81)
+
+- **Status:** Proposed 2026-12-04 with work item #81. The owner approved the plan on 4 Dec 2026 (phase 2 of #78);
+  the record is accepted when the owner merges its pull request.
+- **Amends:** reading 3 above. Readings 1 and 2 and every budget number stand.
+- **Source:** work item #81, branch `chore/81-lighthouse-gate-telemetry` (`packages/checks/src/lighthouse.ts`,
+  `packages/checks/src/lighthouse-telemetry.ts`, `packages/checks/src/cli/lighthouse.ts`, `.github/workflows/ci.yml`)
+
+### Context
+
+Main's commit `3d3a1b7` failed the gate in both attempts of ci run 47219825268 on 3 Dec 2026, on the fabric note's
+TBT in the first and on the listing's LCP minus TTFB in the re-run, each in the one representative run, while other
+runs of the same page passed. The readings follow the runner's CPU: on one laptop, a 3.7 times lower Lighthouse
+benchmarkIndex gave about four times the LCP minus TTFB. With one representative run of three, a single slow run can
+decide the page. A median per measure over more runs would let a page pass on budgets that each pass in a different
+run, which reading 3 was written to prevent.
+
+### Decision
+
+3. **(Replaces reading 3.) Five runs per page; the page passes when at least three of them pass every budget
+   together.** The gate runs Lighthouse CI in five rounds, one run of each page per round, so a slow minute falls on
+   every page rather than on one page's runs. A run passes when every budget on its page passes in that run: the
+   category scores, CLS, TBT, LCP minus TTFB, the server response and the request limits of reading 1. The page
+   passes when at least three of its five runs pass. Budgets that pass in different runs do not add up: if LCP minus
+   TTFB passes in runs 1 to 3 and TBT in runs 3 to 5, only run 3 passes and the page fails. On an image-led page every
+   run must still show an image as the largest paint, requested before it (reading 1). Lighthouse CI's representative
+   run is printed, and nothing is judged on it.
+4. **Every gate run records its runner and what it measured, and two further verdicts that never gate.** The gate
+   prints, and in CI uploads as a small artifact, the runner's CPU model and core count, the runner image, Chrome's
+   and Lighthouse's versions, each run's benchmarkIndex, every reading at full precision, the LCP subparts and a
+   summary of main-thread work (no page text, no script URLs, no environment beyond the image's name). Beside the
+   candidate, CI measures a fixed reference release (`packages/checks/src/lighthouse-reference.json`) in alternate
+   rounds on the same runner, and prints three verdicts that never gate: the candidate's readings scaled by how much
+   slower the reference ran here than on a normal runner, judged against the unchanged budgets by the rule of reading
+   3; the candidate against the reference on the same runner, within a regression margin; and the readings scaled by
+   the runner's benchmarkIndex. The reference values and margins are provisional until replaced by medians of at
+   least ten normal runners' telemetry. None of them can pass or fail a run: making one gate needs its own record.
+
+### Consequences
+
+- A page fails only when three of its five runs miss at least one budget; a single slow or noisy run no longer
+  decides it, and a page still cannot pass on budgets that pass in different runs.
+- The gate takes 15 runs instead of 9. In CI it runs in a job of its own beside the checks, with 15 reference runs
+  between its rounds; the required check `script contract` passes only when both jobs passed.
+- The telemetry shows whether failures follow slow runners, which the logs of 3 Dec could not show. Whether a
+  calibrated reading should ever gate is left to a later record, with that evidence.

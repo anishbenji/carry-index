@@ -679,14 +679,15 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no size row. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra`,
-  every budget judged on each page's representative run (Lighthouse CI's pick): Accessibility, Best Practices and SEO
+  Lighthouse CI, mobile profile, five runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra`,
+  a page passing when at least three of its runs pass every budget together: Accessibility, Best Practices and SEO
   100, Performance 95 or more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
   sealed build on 127.0.0.1:8828 (run `bun run build` first); with `--base-url https://<host> --built <folder>` it
   measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build, and `deploy-public.yml` on
   `carryjournal.com` once each production deploy step has succeeded (docs/deploy.md, "Lighthouse", which also lists the three readings
-  the owner accepted on 3 Dec 2026).
+  the owner accepted on 3 Dec 2026, reading 3 as amended on 4 Dec 2026, and the telemetry and reference verdicts
+  that never gate).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
   rule groups, process voice (F-1), AI idiom (F-6) and the claim-tag allow-list (the hub's six tags), as
   `docs/writing.md` ("How `copy-check` reads a page") sets out. The rules are in `packages/deploy/src/copy-voice.ts` and

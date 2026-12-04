@@ -171,8 +171,9 @@ jobs:
   # skipped: an apply_triggers run, a branch other than main), where the output is not "true". The same Lighthouse
   # budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed here). Its own job, outside
   # the deploy job's environment, so nothing it installs or runs sits beside the gate's token. A failure names the
-  # page and the metric and fails the run; the deploy itself stands. Nine runs (three pages, three runs each) take a
-  # few minutes; the step stops after 10 and the job after 15, with the setup.
+  # page and the metric and fails the run; the deploy itself stands. Fifteen runs (three pages, five rounds) take a
+  # few minutes; the step stops after 10 and the job after 15, with the setup. Its telemetry (the runner, each run in
+  # full precision) is uploaded whether it passed or failed: a file the gate writes from its own allow-list of fields.
   lighthouse:
     needs: [deploy]
     if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
@@ -204,11 +205,19 @@ jobs:
           name: public-site
           path: lighthouse-artifact
           digest-mismatch: error
-      - name: Lighthouse on the live site (mobile, representative of 3 runs)
+      - name: Lighthouse on the live site (mobile, five rounds, three must pass every budget)
         timeout-minutes: 10
-        run: bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site
+        run: bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site --telemetry lighthouse-telemetry/telemetry.json
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - name: Upload the Lighthouse telemetry
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-telemetry-live
+          path: lighthouse-telemetry/telemetry.json
+          if-no-files-found: warn
+          retention-days: 30
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment

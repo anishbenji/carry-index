@@ -132,7 +132,7 @@ These run in GitHub Actions as required checks, so a pull request can't merge un
 | Accessibility | axe in Playwright, plus keyboard runs | Any serious or critical issue |
 | Hydration | Playwright with the console watched | Any hydration mismatch warning |
 | Bundle size | size-limit | JavaScript or HTML over budget; a sudden jump in the client entry chunk also means validator code leaked in |
-| Performance | Lighthouse CI, mobile profile, 3 runs | On the median run (Lighthouse CI's representative run, as [the Lighthouse readings amendment to ADR-0017](../adr/amendments/0017-lighthouse-readings.md) reads it; accepted 3 Dec 2026): Accessibility, Best Practices or SEO under 100; Performance under 95 (100 stays the target, but the score varies between runs); or LCP, CLS or total blocking time over budget |
+| Performance | Lighthouse CI, mobile profile, 5 runs | In fewer than three of the five runs does every budget pass together (the "median run" as [the Lighthouse readings amendment to ADR-0017](../adr/amendments/0017-lighthouse-readings.md) reads it, reading 3 as amended on 4 Dec 2026): Accessibility, Best Practices or SEO under 100; Performance under 95 (100 stays the target, but the score varies between runs); or LCP, CLS or total blocking time over budget |
 | Visual | Playwright screenshots, light and dark | Unreviewed change to a page |
 | Links | A link checker over the built site | A broken internal link. Dead source links are reported by the weekly source check instead, so one maker's site being down can't block a release |
 | Routes | A script that compares dist/client with the route list from the data | A bag or fabric has no HTML file (the crawler skips pages nothing links to) |

@@ -1,0 +1,22 @@
+{
+  "status": "provisional",
+  "note": "Read only by the Lighthouse gate's shadow verdicts, which never gate (docs/adr/amendments/0017-lighthouse-readings.md, amendment of 4 Dec 2026). commit is the release CI builds and measures beside the candidate on the same runner. Replace it, its normal-runner values and the benchmarkIndex with medians from at least ten CI telemetry artifacts of normal runners, in one change.",
+  "commit": "3d3a1b74a60cf160f8e7c3a36b1ed770b9e25294",
+  "normalRunner": {
+    "benchmarkIndex": 1750,
+    "benchmarkIndexSource": "Provisional: the middle of Lighthouse 13.6.0's 'High-End Desktop' range (1,500 to 2,000, docs/throttling.md), the class its default 4x CPU slowdown is meant for. No CI runner's benchmarkIndex had been recorded before this telemetry.",
+    "pagesSource": "Medians of 9 runs of this commit's tree on the three normal-speed CI runners of 3 Dec 2026 (ci runs 47209479055 attempt 1 on e02ece6, the same tree, and 47219825268 attempts 1 and 2), as their logs printed them, rounded to whole ms.",
+    "pages": {
+      "/uhmwpe-backpacks": { "lcpAfterTtfb": 96, "tbt": 1, "serverResponse": 6 },
+      "/bags/aer-travel-pack-4-28l": { "lcpAfterTtfb": 84, "tbt": 0, "serverResponse": 4 },
+      "/fabrics/ultra": { "lcpAfterTtfb": 84, "tbt": 0, "serverResponse": 5 }
+    }
+  },
+  "regressionMargin": {
+    "note": "How far the candidate's median may sit above the reference's on the same runner (performance: below), before the shadow calls it a regression. Provisional: LCP minus TTFB about twice one run's spread on a normal runner (sd 5 to 10 ms).",
+    "lcpAfterTtfb": 15,
+    "tbt": 10,
+    "serverResponse": 10,
+    "performance": 0.02
+  }
+}

@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   checks:
-    name: script contract
+    name: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -59,9 +59,124 @@ jobs:
         run: bun x playwright install --with-deps chromium
       - name: End-to-end tests
         run: bun run test:e2e
-      - name: Lighthouse on the sealed build served locally (mobile, representative of 3 runs)
-        timeout-minutes: 10
-        run: bun run lighthouse
+
+  # The release packages/checks/src/lighthouse-reference.json names, built from its own commit with its own lockfile
+  # and handed to the Lighthouse gate, which measures it between its own rounds for the verdicts that never gate
+  # (#81). Not a required check: if it fails, the gate runs without it and says those verdicts were not computed.
+  lighthouse-reference:
+    name: lighthouse reference (never gates)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Check out the reference release beside this commit
+        shell: bash
+        run: |
+          ref=$(node -p 'require("./packages/checks/src/lighthouse-reference.json").commit')
+          if [[ ! "$ref" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "lighthouse reference: the reference file must name a full commit id" >&2
+            exit 1
+          fi
+          git fetch --quiet --no-tags --depth=1 origin "$ref"
+          git worktree add --quiet --detach lighthouse-reference "$ref"
+      - name: Install the reference release (frozen lockfile, no package scripts)
+        working-directory: lighthouse-reference
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build the reference release
+        working-directory: lighthouse-reference
+        run: bun run build
+      - name: Upload the reference release's built site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reference
+          path: lighthouse-reference/apps/web/dist/client
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
+  # The Lighthouse gate, in a job of its own beside the checks rather than after them (#81): five rounds of the
+  # candidate, with the reference release measured between them on the same runner, take about as long as the
+  # end-to-end tests. It measures its own build of this commit, served as the checks job's step served it (the gate's
+  # check reads the site folder and never changes it). It runs whether or not the reference built; only a run
+  # cancelled as a whole stops it.
+  lighthouse:
+    name: lighthouse gate
+    needs: [lighthouse-reference]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Install (frozen lockfile, no package scripts)
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build
+        run: bun run build
+      - name: Install Playwright Chromium
+        run: bun x playwright install --with-deps chromium
+      - name: Download the reference release's built site (for the verdicts that never gate)
+        if: ${{ needs.lighthouse-reference.result == 'success' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lighthouse-reference
+          path: lighthouse-reference-site
+          digest-mismatch: error
+      - name: Lighthouse on the sealed build served locally (mobile, five rounds, three must pass every budget)
+        timeout-minutes: 15
+        run: bun run lighthouse --reference lighthouse-reference-site --telemetry lighthouse-telemetry/telemetry.json
+      # The telemetry only, whether the gate passed or failed: a file the gate writes from its own allow-list of fields
+      # (no environment but the runner image's name, no URL but the measured pages'), never the run temp folder.
+      - name: Upload the Lighthouse telemetry
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-telemetry
+          path: lighthouse-telemetry/telemetry.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The required check keeps its name (docs/deploy.md, "Protect main"): it passes only when the checks and the
+  # Lighthouse gate both passed, and it runs whatever they did, so a failed or skipped job is never read as a pass.
+  contract:
+    name: script contract
+    needs: [checks, lighthouse]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Both the checks and the Lighthouse gate passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          LIGHTHOUSE: ${{ needs.lighthouse.result }}
+        run: |
+          echo "script contract: checks $CHECKS, lighthouse gate $LIGHTHOUSE"
+          test "$CHECKS" = success
+          test "$LIGHTHOUSE" = success
 
   # Its own job and check, deliberately not one of the three required checks (independent review r2, C2-3): an advisory
   # published today for a pinned package shows red here without blocking every merge until it is fixed.

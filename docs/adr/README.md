@@ -100,6 +100,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Decision | Status |
 |---|---|---|
 | [Amends 0017](amendments/0017-lighthouse-readings.md) | How the Lighthouse gate reads three budgets: requests before LCP as those the largest paint needs, LCP minus TTFB unthrottled, the median run as Lighthouse CI's representative run; no number changes; ADR-0051's "nothing else before LCP" asserted by the end-to-end tests on Slow 4G | Accepted (owner, Option A, 2026-12-03) |
+| [Amends 0017, 4 Dec](amendments/0017-lighthouse-readings.md#amendment-of-4-dec-2026-reading-3-is-five-runs-three-of-which-pass-every-budget-together-81) | Reading 3 becomes five runs per page, of which three must pass every budget together; every gate run records its runner and readings, with verdicts that never gate against a reference release on the same runner; no number changes | Proposed (#81, 2026-12-04; accepted on the owner's merge) |
 
 ## Proposed, pending the owner
 
