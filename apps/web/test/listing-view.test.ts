@@ -199,7 +199,7 @@ describe("card keys", () => {
 });
 
 describe("reference groups", () => {
-  it("groups cited sources by kind in a fixed order, maker and retailer pages apart from reviews, empty groups out", () => {
+  it("groups cited sources by kind in a fixed order, retailer pages apart from reviews, empty groups out", () => {
     expect(groupReferences(CATALOGUE.references.reviews).map((g) => [g.title, g.items.map((i) => i.name)])).toEqual([
       ["Reviews", ["Example Reviews"]],
       ["Video reviews", ["Sample Video (YouTube)"]],
@@ -213,10 +213,19 @@ describe("reference groups", () => {
         { name: "N", title: null, url, kind: "other" },
         { name: "O", title: null, url, kind: "maker-page" },
       ]).map((g) => [g.title, g.items.map((i) => i.name)]),
-    ).toEqual([
-      ["Makers' own pages", ["M", "O"]],
-      ["Other sources", ["N"]],
-    ]);
+    ).toEqual([["Other sources", ["N"]]]);
+  });
+
+  it("leaves makers' own pages out of every group; the Makers list links each maker once instead", () => {
+    const url = "https://example.com/";
+    const all = (
+      ["review", "video", "forum", "retailer", "maker-page", "maker-other", "launch-coverage", "other"] as const
+    ).map((kind) => ({ name: kind, title: null, url, kind }));
+    const listed = groupReferences(all).flatMap((g) => g.items.map((i) => i.kind));
+    expect(listed).not.toContain("maker-page");
+    expect(listed).not.toContain("maker-other");
+    expect(listed).toEqual(["review", "video", "forum", "retailer", "launch-coverage", "other"]);
+    expect(groupReferences(all.filter((r) => r.kind.startsWith("maker-")))).toEqual([]);
   });
 });
 

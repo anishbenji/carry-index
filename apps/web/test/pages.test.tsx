@@ -554,6 +554,32 @@ describe("ListingPage", () => {
     }
   });
 
+  it("lists no maker's own page among the references; the Makers list keeps one link per maker", () => {
+    const makerPage = "https://www.example.com/products/example-pack";
+    const makerOther = "https://www.example.com/blog/fabric";
+    const references = {
+      ...CATALOGUE.references,
+      reviews: [
+        ...CATALOGUE.references.reviews,
+        { name: "Example Maker", title: "Example Pack", url: makerPage, kind: "maker-page" as const },
+        { name: "Example Maker", title: "Fabric", url: makerOther, kind: "maker-other" as const },
+      ],
+    };
+    const { root, done } = mount(() => (
+      <ListingPage models={CATALOGUE.models} section={CATALOGUE.section} references={references} drawings={{}} />
+    ));
+    try {
+      const hrefs = [...root.querySelectorAll("#about .refs a")].map((a) => a.getAttribute("href"));
+      expect(hrefs).not.toContain(makerPage);
+      expect(hrefs).not.toContain(makerOther);
+      expect([...root.querySelectorAll("#about h3")].map(text)).not.toContain("Makers' own pages");
+      const makers = root.querySelector("#about .refs");
+      expect([...(makers?.querySelectorAll("a") ?? [])].map(text)).toEqual(["Example Maker", "Second Maker"]);
+    } finally {
+      done();
+    }
+  });
+
   it("lists the makers, reviews and launch coverage in the references, and gives every list its role (G4)", () => {
     const { root, done } = listing();
     try {

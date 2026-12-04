@@ -169,13 +169,15 @@ export function sourceCreditName(source: { name: string; checked: string }, what
   return `${source.name}: ${what} source for the ${build}, checked ${formatDate(source.checked)}`;
 }
 
-/** The references' groups by source kind, in the order the page lists them; maker and retailer pages are not reviews. */
+/**
+ * The references' groups by source kind, in the order the page lists them; retailer pages are not reviews. Makers' own
+ * pages (`maker-page`, `maker-other`) are in no group: the Makers list links each maker once (owner, 3 Dec 2026).
+ */
 export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly ReferenceRef["kind"][] }[] = [
   { title: "Reviews", kinds: ["review"] },
   { title: "Video reviews", kinds: ["video"] },
   { title: "Owner posts", kinds: ["forum"] },
   { title: "Owner reviews on retailers' pages", kinds: ["retailer"] },
-  { title: "Makers' own pages", kinds: ["maker-page", "maker-other"] },
   { title: "Other sources", kinds: ["launch-coverage", "other"] },
 ];
 
