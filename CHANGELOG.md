@@ -7,6 +7,11 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.04.8] - 2026-12-04
+
+No change to the site. Page-size budgets are now set by page type and checked page by page, so a new pack needs no
+new budget entry.
+
 ## [2026.12.04.7] - 2026-12-04
 
 No change to the site. New decision records for the coming site restructure: item and collection addresses

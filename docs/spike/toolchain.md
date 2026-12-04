@@ -101,7 +101,7 @@ and `e2e/`.
 | `test` | `vitest run` in every workspace that has tests | 824 tests pass (8 todo) |
 | `build` | `vite build` in apps/web and apps/kit | passes, no HTML emitted |
 | `wall` | lists the three privacy-wall checks as implemented, each with the gate command that runs it (`check` for the schema and canary checks, `deploy` for the bindings check); fails if any file git does not ignore is a Wrangler-style config, or if the built apps/web contains Zod | passes, 272 files, none a Wrangler config; no Zod in the build |
-| `size` | runs size-limit whenever the root `size-limit` list has targets; without targets, "no pages yet" until `apps/web/dist` holds HTML or JavaScript, then fails; once pages exist, every built page must match a target's glob | passes: largest is Brotli 4 at 10,814 B of 15,000 B |
+| `size` | runs size-limit whenever the root `size-limit` list has targets; without targets, "no pages yet" until `apps/web/dist` holds HTML or JavaScript, then fails; once pages exist, every built page must match exactly one route type in `packages/deploy/route-budgets.json` (since the ADR-0017 amendment of 4 Dec 2026; earlier, a target's glob) | passes: largest is Brotli 4 at 10,814 B of 15,000 B |
 | `test:e2e` | "no pages yet" while there is neither a page nor `playwright.config.ts`; fails if one exists without the other (a config with no built pages means the build was skipped); else runs Playwright | passes, no pages and no config |
 
 ## Privacy wall: replaced by design v2
