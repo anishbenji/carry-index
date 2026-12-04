@@ -41,11 +41,17 @@ sitemap entry for each new URL (page updated 2026-08-20, read 4 Dec 2026).
    is the Gear hub. Unfiltered listings are indexed, except under decision 7.
 3. **Collections** are pages built from data at `/collections/<slug>`, indexed and in the sitemap: UHMWPE backpacks at
    `/collections/uhmwpe-backpacks`, later `/collections/totes` and `/collections/packable-bags`. `/uhmwpe-backpacks`
-   301s to it. Reserved names are generated, not typed, and each records its owner: every first path segment the
-   build emits (owned by its route), every category plural (owned by that category), `other-bags`, every collection
-   slug (owned by that collection) and every redirect source (owned by its redirect row), read from the route list,
-   `data/categories.yaml`, `data/collections/` and `data/redirects.yaml`. The build fails only on a competing claim:
-   a name held by two different owners. `/backpacks` claimed by the category `backpacks` is its own reservation.
+   301s to it. Reserved names are generated, not typed, and each records its owner, in two separate sets read from
+   the route list, `data/categories.yaml`, `data/collections/` and `data/redirects.yaml`:
+   - **Top-level namespaces:** every first path segment the build emits, owned by its route or route family (`gear`
+     by the Gear hub and the item pages, `collections` by the collections, each category plural by its category,
+     `other-bags`). Child routes share their namespace's owner, so `/gear` and `/gear/<slug>` do not compete.
+   - **Collection slugs**, within `/collections/`, each owned by its collection.
+   - **Redirect sources**, held as full paths, each owned by its row. A redirect source competes only with a built page
+     at the same full path (decision 9), so `/uhmwpe-backpacks` redirecting to `/collections/uhmwpe-backpacks`
+     coexists with the collection's slug.
+
+   The build fails only on a competing claim: one name in one set held by two different owners.
 4. **Filter and sort state** goes in the listing's query string (`/backpacks?material=uhmwpe&sort=weight`): keys in a
    fixed order, values sorted. Every query variant gets the same static file, whose canonical is the bare listing's
    own canonical target (the collection, under decision 7), so no canonical points at a page that points elsewhere.
@@ -74,8 +80,9 @@ sitemap entry for each new URL (page updated 2026-08-20, read 4 Dec 2026).
    script renders with elements and `textContent`. Without JavaScript the slim card links to the item page. Loaded detail goes into space reserved for
    it, so CLS stays 0. The fragments are not indexed and not in the sitemap; their path is fixed in the PR that
    builds them.
-7. **No duplicate listing.** When a listing holds exactly the same items as a collection (today `/backpacks` and the
-   UHMWPE collection), the listing's canonical points to the collection and the listing stays out of the sitemap. The
+7. **No duplicate listing.** When a listing renders exactly the same models and the same versions as a collection
+   (today `/backpacks` and the UHMWPE collection), compared as sets of model and version ids, since the material rule
+   applies per version, the listing's canonical points to the collection and the listing stays out of the sitemap. The
    rule switches off by itself once the lists differ.
 8. **Redirects** of retired addresses are all 301, and their one source is `data/redirects.yaml` (never
    auto-merges). The one exception to both rules is the home rule, `/` to the collection: it stays a 302, generated in
@@ -120,4 +127,3 @@ to come, filtering before paint over a tap-to-apply control, and in-page slim ca
 over pagination or split listings. Rejected: `/gear/<category>/<slug>` (every category move needs a redirect), keeping
 `/bags/` beside a new `/edc/` (two item namespaces), filter state in the fragment (clashes with the `#bag-<slug>`
 anchors) and redirect sources on each model file (one tracked list instead).
-

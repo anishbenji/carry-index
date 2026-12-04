@@ -33,7 +33,8 @@ it with one home per item.
    - `category_reason`, one line of data that never renders, is required only when the category departs from the
      maker's own word.
    - `group` (Bags or EDC) is derived from the category, not stored. `model.family` keeps its meaning, the model line.
-   - `styles`: one or more of `backpack`, `tote`, `duffel`, `sling`, `messenger`, `satchel`, `briefcase`, `roller`.
+   - `styles`: zero or more of `backpack`, `tote`, `duffel`, `sling`, `messenger`, `satchel`, `briefcase`, `roller`.
+     The list is empty where no style applies (an ordinary pouch or organiser); no style is invented to fill it.
      Totes are a style and a style collection (`/collections/totes`), never a category; a pure tote's home is
      `shoulder-bags` by shape.
    - `carry_modes`: one or more of `hand`, `shoulder`, `backpack_straps`, `wheels`, counted only when the maker sells
@@ -62,7 +63,8 @@ it with one home per item.
    or `{ sizes: [31, 46.5, 62] }` (one bag that reconfigures between set volumes). Sizes sold separately are separate
    models. Litres stay as the maker prints them, with the printed text kept beside them. The smallest configuration
    drives the volume sort, the per-litre figure and its sort, similar-volume lines and airline fit; the full range is
-   always shown. Volume is never converted ([ADR-0052](0052-units.md)).
+   always shown. Airline fit uses the sourced external dimensions and weight of that smallest configuration; when
+   they are not sourced, its fit is unknown, never computed from another configuration's dimensions. Volume is never converted ([ADR-0052](0052-units.md)).
 6. **Schema library.** Zod 4 in every layer. Standard Schema types (copied from the spec, no new dependency) at the
    seams between packages. Zod Mini (`zod/mini`, part of the same `zod` package) may be used in the private Worker if
    its size matters. Effect is revisited only when source re-verification work starts; ADR-0002 stands.

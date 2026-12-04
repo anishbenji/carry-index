@@ -20,21 +20,26 @@ adds route types: items at `/gear/<slug>`, category listings and collections.
 
 1. **Budgets by route type, each page judged on its own**, with ADR-0017's numbers:
 
-   | Route type | HTML (gzip and Brotli) | JavaScript before first use |
+   | Route type | HTML (gzip and Brotli) | JavaScript |
    |---|---|---|
    | Home `/` | 14 KB | 8 KB |
-   | Category listing, collection | 40 KB, the fold in the first 14 KB | 15 KB |
-   | Item `/gear/<slug>` | 14 KB | 8 KB; airline-fit data loads on open, outside the page |
+   | Category listing, collection | 40 KB, the fold in the first 14 KB | 15 KB before a widget opens |
+   | Item `/gear/<slug>` | 14 KB | 8 KB, widget code included; airline-fit data loads on open, outside the cap |
    | Learn note, glossary, hubs | 14 KB | 8 KB |
    | `/sources`, `/about`, 404 | 14 KB | 8 KB |
+
+   The "before a widget opens" cutoff applies to listings and collections only. On every other page, code a widget
+   loads on first use counts toward the 8 KB cap, as ADR-0015 requires; data a widget fetches (the airline-fit data)
+   stays outside the JavaScript cap and gets its own per-file cap (decision 2).
 
 2. **Per-file caps replace the combined rows.** A drawing file is capped at the larger of today's largest file and the
    largest file in the three drawing sets in progress, plus 15%: about 75 kB Brotli on today's numbers, confirmed
    when those sets are measured. A fabric figure is capped at 2.4 kB per file, today's largest-figure row applied to
-   every figure. Photos, airline-fit data, a search index and the listing's card-detail fragments get a per-file cap
+   every figure. Photos, airline-fit data, a search index and the listing's card-detail files get a per-file cap
    when each first ships. There is no per-model drawing cap: the version drawings already queued would fail one set
    just above today's largest four-file set.
-3. **The table lives in `packages/deploy/route-budgets.json`**, a path that never auto-merges. Rows are keyed by route
+3. **The table lives in `packages/deploy/route-budgets.json`**, a path that never auto-merges; it is on the standing
+   never-auto-merge list in `docs/brief/unified-brief.md`. Rows are keyed by route
    type from the route list. The per-file check in `packages/checks` and the live post-deploy check read it;
    `size-limit` keeps the rows that are not per page: the JavaScript bundles, the CSS sheets (ADR-0017's whole-site
    CSS under 10 KB) and the font file (ADR-0050, at most 63 kB). A built page that matches no route type still fails the build.
