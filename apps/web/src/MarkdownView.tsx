@@ -13,7 +13,9 @@ import { inlineText } from "./markdown.ts";
  * boxed asides), not a quotation. A table column marked `{quoted}` holds another publisher's words as written, so its
  * body cells carry `data-quoted`, which `copy-check`'s AI idiom and claim-tag groups skip (process voice still
  * reads them). A figure is an `<img>` of a file the site serves (never inlined: the page budget),
- * sized so it shifts nothing as it loads, with its caption; a row of figures sits in one `.figs` box.
+ * sized so it shifts nothing as it loads, with its caption; a row of figures sits in one `.figs` box. Each section,
+ * a level-2 heading and the blocks up to the next one, sits in its own `<section class="part">`, which the notes'
+ * stylesheet lays out only as it nears the viewport; blocks before the first such heading stay loose.
  */
 export function Markdown(props: { blocks: readonly Block[] }) {
   let heading: string | undefined;
@@ -27,8 +29,20 @@ export function Markdown(props: { blocks: readonly Block[] }) {
     // Underscores are forbidden in authored heading IDs (`markdown.ts` `ID`), so caption IDs never collide with anchors.
     return { block, caption, id: `tcap_${++tables}` };
   });
+  const parts: { part: boolean; items: typeof labelled }[] = [];
+  for (const item of labelled) {
+    const opens = item.block.kind === "heading" && item.block.level === 2;
+    const last = parts.at(-1);
+    if (opens || last === undefined) parts.push({ part: opens, items: [item] });
+    else last.items.push(item);
+  }
+  const blocks = (items: typeof labelled) => (
+    <For each={items}>{(item) => <MarkdownBlock block={item.block} caption={item.caption} id={item.id} />}</For>
+  );
   return (
-    <For each={labelled}>{(item) => <MarkdownBlock block={item.block} caption={item.caption} id={item.id} />}</For>
+    <For each={parts}>
+      {(group) => (group.part ? <section class="part">{blocks(group.items)}</section> : blocks(group.items))}
+    </For>
   );
 }
 
