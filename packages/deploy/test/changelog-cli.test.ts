@@ -1,23 +1,46 @@
 /**
- * The release step reads its inputs from one pinned commit (review r1, Sol): the notes and CHANGELOG.md come from the
- * release ref, the same ref that decides what shipped, and it writes only into a clean checkout of that ref.
+ * The release step end to end, on a scratch repository and a fake GitHub (security review r2, Sol). Three rules: every
+ * input comes from one commit, resolved once; everything is checked before the first write; and anything the inputs
+ * cannot vouch for stops the step.
  */
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { assertCheckoutIsRef, readSnapshot } from "../src/changelog-cli.ts";
+import { release } from "../src/changelog-cli.ts";
+import type { GitHub } from "../src/changelog-github.ts";
 import type { TempDir } from "./helpers.ts";
 import { tempDir, writeTree } from "./helpers.ts";
 
-const CHANGELOG = "# Changelog\n\n## [Unreleased]\n\nNotes wait in docs/changes/.\n";
-const NOTE = "No change to the site. A new check runs in CI.\n";
+const RUNS = "https://github.com/anishbenji/carry-index/actions/runs";
+const ACTIONS = "repos/anishbenji/carry-index/actions";
+const LISTING = `${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=2026-10-31&per_page=100`;
+
+const CHANGELOG = `# Changelog
+
+## [Unreleased]
+
+Notes wait in docs/changes/.
+
+## [2026.12.01.1] - 2026-12-01
+
+Deployed 09:00 IST ([run](${RUNS}/100/attempts/1)).
+
+No change to the site.
+
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/aaaaaaa...main
+[2026.12.01.1]: ${RUNS}/100/attempts/1
+`;
+const NOTE = "### Changed\n\n- The listing loads faster.\n";
 
 let dir: TempDir | undefined;
 afterEach(() => dir?.cleanup());
 
-/** A scratch repository whose `main` holds a changelog and one note; a synthetic identity, isolated from the user's. */
-function scratch() {
+/**
+ * A scratch repository: `main` has the changelog (its last release, run 100, deployed the first commit) and then a
+ * commit adding one note, which run 101 deployed. A synthetic identity, isolated from the user's git config.
+ */
+function scratch(note = "71-a.md") {
   dir = tempDir("cj-changelog-cli-");
   const root = dir.root;
   const email = ["synthetic", "example.com"].join("@");
@@ -35,54 +58,146 @@ function scratch() {
     if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
     return result.stdout.trim();
   };
+  const commit = (files: Record<string, string>): string => {
+    writeTree(root, files);
+    git("add", ".");
+    git("commit", "-q", "-m", "change");
+    return git("rev-parse", "HEAD");
+  };
   git("init", "-q", "-b", "main");
-  writeTree(root, { "CHANGELOG.md": CHANGELOG, "docs/changes/README.md": "# Notes\n", "docs/changes/71-a.md": NOTE });
-  git("add", ".");
-  git("commit", "-q", "-m", "first");
-  return { root, git };
+  const first = commit({ "CHANGELOG.md": CHANGELOG, "docs/changes/README.md": "# Notes\n" });
+  const second = commit({ [`docs/changes/${note}`]: NOTE });
+  return { root, git, commit, first, second };
 }
 
-describe("reading the release ref", () => {
-  test("takes the changelog and notes from the ref, not the working tree, each with the commit that added it", () => {
-    const { root, git } = scratch();
-    writeFileSync(join(root, "docs/changes/71-a.md"), "### Added\n\n- Only in the working tree.\n");
-    writeFileSync(join(root, "docs/changes/72-local.md"), NOTE);
-    const snapshot = readSnapshot(root, "main");
-    expect(snapshot.changelog).toBe(CHANGELOG);
-    expect(snapshot.fragments.map((f) => [f.file, f.commit, f.notes.prose])).toStrictEqual([
-      ["71-a.md", git("rev-parse", "main"), ["A new check runs in CI."]],
-    ]);
-  });
+const run = (id: number, head: string, updated: string) => ({
+  id,
+  run_attempt: 1,
+  head_sha: head,
+  created_at: "2026-12-01T03:00:00Z",
+  updated_at: updated,
+});
 
-  test("refuses a malformed note on the ref", () => {
-    const { root, git } = scratch();
-    writeFileSync(join(root, "docs/changes/73-bad.md"), "## [2026.12.05.3] - 2026-12-05\n");
-    git("add", ".");
-    git("commit", "-q", "-m", "bad note");
-    expect(() => readSnapshot(root, "main")).toThrow(/73-bad\.md/);
+const jobs = (completed: string) => ({
+  jobs: [
+    {
+      name: "deploy",
+      run_attempt: 1,
+      steps: [{ name: "Deploy through the gate (seal)", conclusion: "success", completed_at: completed }],
+    },
+  ],
+});
+
+/** A fake GitHub: run 100 (the recorded release) and the runs in `newer`, as [id, head (read when listed), finish]. */
+function fakeGitHub(
+  first: string,
+  newer: [number, string | (() => string), string][],
+  onFirstRequest = (): void => {},
+): GitHub {
+  let count = 0;
+  const routes: Record<string, unknown> = {
+    [`${ACTIONS}/runs/100`]: run(100, first, "2026-12-01T03:40:00Z"),
+    [`${ACTIONS}/runs/100/attempts/1/jobs?per_page=100`]: jobs("2026-12-01T03:30:00Z"),
+  };
+  for (const [id, , at] of newer) routes[`${ACTIONS}/runs/${id}/attempts/1/jobs?per_page=100`] = jobs(at);
+  const listing = () => [
+    ...newer.map(([id, head]) => run(id, typeof head === "string" ? head : head(), "2026-12-01T06:00:00Z")),
+    run(100, first, "2026-12-01T03:40:00Z"),
+  ];
+  return {
+    get(path) {
+      if (count++ === 0) onFirstRequest();
+      if (!(path in routes)) throw new Error(`fake GitHub: no ${path}`);
+      return routes[path];
+    },
+    pages(path) {
+      count++;
+      if (path !== LISTING) throw new Error(`fake GitHub: no ${path}`);
+      const runs = listing();
+      return [{ total_count: runs.length, workflow_runs: runs }];
+    },
+    requests: () => count,
+  };
+}
+
+async function releaseIn(root: string, argv: string[], github: GitHub): Promise<string[]> {
+  const lines: string[] = [];
+  await release(argv, { root, github: () => github, log: (line) => lines.push(line) });
+  return lines;
+}
+
+describe("a release", () => {
+  test("writes the new release and deletes the note it folded in", async () => {
+    const { root, first, second } = scratch();
+    await releaseIn(root, ["--ref", "main"], fakeGitHub(first, [[101, second, "2026-12-01T04:30:00Z"]]));
+    const text = readFileSync(join(root, "CHANGELOG.md"), "utf8");
+    expect(text).toContain(`## [2026.12.01.2] - 2026-12-01\n\nDeployed 10:00 IST ([run](${RUNS}/101/attempts/1)).`);
+    expect(text).toContain("- The listing loads faster.");
+    expect(existsSync(join(root, "docs/changes/71-a.md"))).toBe(false);
   });
 });
 
-describe("writing only into a clean checkout of the ref", () => {
-  test("passes when HEAD is the ref and nothing is changed", () => {
-    const { root } = scratch();
-    expect(() => assertCheckoutIsRef(root, "main")).not.toThrow();
+describe("one commit, resolved once (review r2: P1, P2 ref, P2 names)", () => {
+  // P1: a fetch while the step waits on GitHub moves the ref to a commit whose note was never read.
+  test("a ref that moves during the run does not change the history read", async () => {
+    const { root, first, second, commit } = scratch();
+    let third = "";
+    // Run 102 deployed the commit that arrived mid-run; the step must not record it from a history its notes miss.
+    const github = fakeGitHub(
+      first,
+      [
+        [101, second, "2026-12-01T04:30:00Z"],
+        [102, () => third, "2026-12-01T05:30:00Z"],
+      ],
+      () => {
+        third = commit({ "docs/changes/72-b.md": NOTE });
+      },
+    );
+    await expect(releaseIn(root, ["--dry-run", "--ref", "main"], github)).rejects.toThrow(/not on main/);
   });
 
-  test("refuses when HEAD is not the ref", () => {
-    const { root, git } = scratch();
-    git("switch", "-q", "-c", "behind");
-    git("switch", "-q", "main");
-    writeTree(root, { "docs/changes/74-new.md": NOTE });
-    git("add", ".");
-    git("commit", "-q", "-m", "newer main");
-    git("switch", "-q", "behind");
-    expect(() => assertCheckoutIsRef(root, "main")).toThrow(/HEAD .* is not main/);
+  test("refuses to write when the checkout changes while the step waits on GitHub", async () => {
+    const { root, first, second } = scratch();
+    const edited = `${CHANGELOG}\nEdited meanwhile.\n`;
+    const github = fakeGitHub(first, [[101, second, "2026-12-01T04:30:00Z"]], () => {
+      writeFileSync(join(root, "CHANGELOG.md"), edited);
+    });
+    await expect(releaseIn(root, ["--ref", "main"], github)).rejects.toThrow(/uncommitted changes/);
+    expect(readFileSync(join(root, "CHANGELOG.md"), "utf8")).toBe(edited);
   });
 
-  test("refuses when the working tree has changes", () => {
-    const { root } = scratch();
-    writeFileSync(join(root, "CHANGELOG.md"), `${CHANGELOG}\nEdited.\n`);
-    expect(() => assertCheckoutIsRef(root, "main")).toThrow(/uncommitted changes/);
+  // P2: git parses a ref that looks like an option, and --output opens its file before anything fails.
+  test("refuses a ref that starts with a dash, before git sees it", async () => {
+    const { root, first } = scratch();
+    const before = readdirSync(root).sort();
+    await expect(
+      releaseIn(root, ["--preview", `--ref=--output=${join(root, "pwned")}`], fakeGitHub(first, [])),
+    ).rejects.toThrow(/--output/);
+    expect(readdirSync(root).sort()).toStrictEqual(before);
+  });
+
+  test("refuses a ref that names no commit", async () => {
+    const { root, first } = scratch();
+    await expect(releaseIn(root, ["--preview", "--ref", "no-such-branch"], fakeGitHub(first, []))).rejects.toThrow(
+      /no-such-branch/,
+    );
+  });
+
+  // P2: `git ls-tree` without -z quotes a non-ASCII name, and the quoted name no longer ends in .md.
+  test("reads a note whose name git would quote", async () => {
+    const { root, first } = scratch("71-café.md");
+    const lines = await releaseIn(root, ["--preview", "--ref", "main"], fakeGitHub(first, []));
+    expect(lines).toStrictEqual(["### Changed\n\n- The listing loads faster."]);
+  });
+});
+
+describe("everything checked before the first write (review r2: P2 sparse)", () => {
+  test("refuses, writing nothing, when a note to delete is not in the working tree", async () => {
+    const { root, git, first, second } = scratch();
+    git("sparse-checkout", "set", "--no-cone", "/CHANGELOG.md");
+    expect(existsSync(join(root, "docs/changes/71-a.md"))).toBe(false);
+    const github = fakeGitHub(first, [[101, second, "2026-12-01T04:30:00Z"]]);
+    await expect(releaseIn(root, ["--ref", "main"], github)).rejects.toThrow(/docs\/changes\/71-a\.md/);
+    expect(readFileSync(join(root, "CHANGELOG.md"), "utf8")).toBe(CHANGELOG);
   });
 });

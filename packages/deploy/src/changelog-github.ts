@@ -32,7 +32,10 @@ const Run = z.object({
   updated_at: instant,
 });
 
-const RunsPages = z.array(z.object({ workflow_runs: z.array(Run) }));
+const RunsPages = z.array(z.object({ total_count: z.number().int().nonnegative(), workflow_runs: z.array(Run) }));
+
+/** A filtered run listing returns at most this many runs, however it is paged (GitHub REST docs, list workflow runs). */
+const LISTING_CAP = 1000;
 
 const Jobs = z.object({
   jobs: z.array(
@@ -83,14 +86,14 @@ export function githubCli(gh: GhRunner = runGh): GitHub {
   let count = 0;
   const call = (args: readonly string[]): string => {
     if (!ready) {
-      const auth = gh(["auth", "status", "--hostname", "github.com"]);
+      const auth = gh(["auth", "status", "--hostname", "github.com", "--active"]);
       if (auth.error) {
         throw new Error("changelog: the GitHub CLI (gh) is not installed; install it, then run gh auth login");
       }
       if (auth.status !== 0) throw new Error("changelog: gh is not logged in to github.com; run gh auth login");
       ready = true;
     }
-    const result = gh(["api", ...HEADERS, ...args]);
+    const result = gh(["api", "--hostname", "github.com", ...HEADERS, ...args]);
     if (result.error || result.status !== 0) {
       throw new Error(
         `changelog: gh api ${args[args.length - 1]} failed: ${(result.stderr || String(result.error)).trim()}`,
@@ -148,6 +151,12 @@ export function fetchDeployAttempts(since: string, github: GitHub): DeployAttemp
   const pages = RunsPages.parse(
     github.pages(`${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=${from}&per_page=100`),
   );
+  const total = pages[0]?.total_count ?? 0;
+  if (total >= LISTING_CAP) {
+    throw new Error(
+      `changelog: ${total} deploy runs since ${from}, at or over GitHub's ${LISTING_CAP.toLocaleString("en")}-run listing cap; some may be missing, so release by hand`,
+    );
+  }
   const found: DeployAttempt[] = [];
   for (const run of pages.flatMap((page) => page.workflow_runs)) {
     if (Date.parse(run.updated_at) < sinceMs) continue;

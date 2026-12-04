@@ -116,11 +116,11 @@ that starts "No change to the site." Separate files mean two pull requests never
 **Releasing** (the director, after deploys; any time, as its own pull request, never a push to `main`):
 
 1. Wait until no `deploy-public` run on `main` is queued or in progress, fetch `origin`, and branch from
-   `origin/main` with no other changes. The GitHub CLI must be signed in (`gh auth login`); the script calls the API
-   only through `gh api`.
-2. Run `bun run changelog:release` (`--dry-run` prints without writing). It reads `CHANGELOG.md`, the notes and the
-   history from `origin/main` (`--ref` names another commit) and writes only when the checkout is that commit with no
-   changes. Through `gh` it reads every attempt that deployed since the newest release in `CHANGELOG.md` (every run
+   `origin/main` in a full (not sparse) checkout with no other changes. The GitHub CLI must be signed in to github.com
+   (`gh auth login`); the script calls the API only through `gh api --hostname github.com`.
+2. Run `bun run changelog:release` (`--dry-run` prints without writing). It resolves `origin/main` (`--ref` names another
+   commit) to one commit at the start, reads `CHANGELOG.md`, the notes and the history from that commit only, and
+   writes only when the checkout is that commit with no changes, checked again just before writing. Through `gh` it reads every attempt that deployed since the newest release in `CHANGELOG.md` (every run
    created within GitHub's 30-day re-run window before it is checked), and for each one, in the order their deploy
    steps finished, writes `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date of that finish; N counts that day's releases), a
    "Deployed HH:MM IST ([run](…/attempts/N))" line, the notes of every file whose commit that attempt deployed and
@@ -129,7 +129,8 @@ that starts "No change to the site." Separate files mean two pull requests never
    entry by hand.
 3. Add the release pull request's own note ("No change to the site.") and open it. The script refuses, rather than
    guesses, when any numbered entry has no Deployed line, a note has any other heading or a line in a section that is
-   not a list item, a note's commit already shipped in a recorded release, or the newest release's run cannot be read.
+   not a list item, a note's commit already shipped in a recorded release, a deployed commit is not in that history, the newest
+   release's run cannot be read, or GitHub lists 1,000 or more runs for the window.
 
 ## Things that must not move
 

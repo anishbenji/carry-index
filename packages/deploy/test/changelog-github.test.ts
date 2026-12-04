@@ -48,7 +48,9 @@ function run(id: number, attempts: number, created: string, updated: string) {
  */
 function fakeGh(routes: Record<string, unknown>, auth: GhResult = { status: 0, stdout: "", stderr: "" }) {
   const asked: string[] = [];
+  const calls: (readonly string[])[] = [];
   const gh = (args: readonly string[]): GhResult => {
+    calls.push(args);
     if (args[0] === "auth") return auth;
     const path = args[args.length - 1] ?? "";
     asked.push(path);
@@ -56,7 +58,7 @@ function fakeGh(routes: Record<string, unknown>, auth: GhResult = { status: 0, s
     if (body === undefined) return { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" };
     return { status: 0, stdout: JSON.stringify(body), stderr: "" };
   };
-  return { client: githubCli(gh), asked };
+  return { client: githubCli(gh), asked, calls };
 }
 
 describe("when a run attempt put a build live", () => {
@@ -111,12 +113,26 @@ describe("the GitHub CLI", () => {
   test("counts its requests, one per page", () => {
     const { client } = fakeGh({
       [`${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=2026-10-31&per_page=100`]: [
-        { workflow_runs: [] },
-        { workflow_runs: [] },
+        { total_count: 0, workflow_runs: [] },
+        { total_count: 0, workflow_runs: [] },
       ],
     });
     fetchDeployAttempts("2026-12-01T04:30:00Z", client);
     expect(client.requests()).toBe(2);
+  });
+
+  // Review r2 (Sol): GH_HOST could send the requests to another host than the one checked, and an expired inactive
+  // github.com account could fail the check although the active one is fine.
+  test("checks the active github.com account and sends every request to github.com", () => {
+    const { client, calls } = fakeGh({
+      [`${ACTIONS}/runs/7`]: run(7, 1, "2026-12-01T04:00:00Z", "2026-12-01T04:40:00Z"),
+    });
+    client.get(`${ACTIONS}/runs/7`);
+    client.get(`${ACTIONS}/runs/7`);
+    expect(calls[0]).toStrictEqual(["auth", "status", "--hostname", "github.com", "--active"]);
+    const api = calls.filter((args) => args[0] === "api");
+    expect(api).toHaveLength(2);
+    for (const args of api) expect(args.slice(0, 3)).toStrictEqual(["api", "--hostname", "github.com"]);
   });
 });
 
@@ -140,6 +156,7 @@ describe("fetching deploy attempts", () => {
     const { client, asked } = fakeGh({
       [`${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=2026-10-31&per_page=100`]: [
         {
+          total_count: 4,
           workflow_runs: [
             run(9, 2, "2026-12-01T06:00:00Z", "2026-12-01T07:00:00Z"),
             run(8, 1, "2026-12-01T05:00:00Z", "2026-12-01T05:10:00Z"),
@@ -147,7 +164,7 @@ describe("fetching deploy attempts", () => {
           ],
         },
         // Created 25 days before the cutoff, re-run after it: still a release.
-        { workflow_runs: [run(3, 2, "2026-11-06T05:00:00Z", "2026-12-01T08:10:00Z")] },
+        { total_count: 4, workflow_runs: [run(3, 2, "2026-11-06T05:00:00Z", "2026-12-01T08:10:00Z")] },
       ],
       [`${ACTIONS}/runs/9/attempts/1/jobs?per_page=100`]: jobs({ conclusion: "failure", completed_at: null }, 1),
       [`${ACTIONS}/runs/9/attempts/2/jobs?per_page=100`]: jobs(ok("2026-12-01T06:50:00Z"), 2),
@@ -163,6 +180,17 @@ describe("fetching deploy attempts", () => {
       [3, 2, "2026-12-01T08:00:00Z"],
     ]);
     expect(asked.filter((path) => path.includes("/runs/7/"))).toStrictEqual([]);
+  });
+
+  // Review r2 (Sol): a filtered run listing returns at most 1,000 runs however it is paged, so at the cap some may be
+  // missing; this repository has about 250 runs in 31 days.
+  test("refuses a run listing at GitHub's 1,000-result cap", () => {
+    const { client } = fakeGh({
+      [`${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=2026-10-31&per_page=100`]: [
+        { total_count: 1000, workflow_runs: [] },
+      ],
+    });
+    expect(() => fetchDeployAttempts("2026-12-01T04:30:00Z", client)).toThrow(/1,000/);
   });
 
   test("refuses a run whose commit is not a full SHA", () => {
