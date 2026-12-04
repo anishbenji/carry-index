@@ -505,7 +505,7 @@ describe("publicExportFrom: a model and its builds", () => {
           gramsPerLitre: 27.1,
           rank: {
             weight: { position: 1, of: 3, line: "Lightest version listed" },
-            gramsPerLitre: { position: 1, of: 3, line: "Lowest weight per litre version listed" },
+            gramsPerLitre: { position: 1, of: 3, line: "Lowest weight per litre of the versions listed" },
           },
           otherBuilds: [
             {
@@ -561,7 +561,7 @@ describe("publicExportFrom: a model and its builds", () => {
           gramsPerLitre: 41.1,
           rank: {
             weight: { position: 2, of: 3, line: "Joint heaviest version listed" },
-            gramsPerLitre: { position: 2, of: 3, line: "2nd lowest weight per litre version listed" },
+            gramsPerLitre: { position: 2, of: 3, line: "2nd lowest weight per litre of the versions listed" },
           },
           otherBuilds: [
             {
@@ -1218,11 +1218,11 @@ describe("derived values", () => {
       { slug: "e", weightGrams: 1200, gramsPerLitre: 40 },
     ]);
     expect([...ranks].map(([slug, r]) => [slug, r.weight.line, r.gramsPerLitre.line])).toEqual([
-      ["a", "Lightest version listed", "2nd lowest weight per litre version listed"],
-      ["b", "Joint 2nd lightest version listed", "3rd lowest weight per litre version listed"],
-      ["c", "Joint 2nd lightest version listed", "Lowest weight per litre version listed"],
-      ["d", "4th lightest version listed", "Joint highest weight per litre version listed"],
-      ["e", "Heaviest version listed", "Joint highest weight per litre version listed"],
+      ["a", "Lightest version listed", "2nd lowest weight per litre of the versions listed"],
+      ["b", "Joint 2nd lightest version listed", "3rd lowest weight per litre of the versions listed"],
+      ["c", "Joint 2nd lightest version listed", "Lowest weight per litre of the versions listed"],
+      ["d", "4th lightest version listed", "Joint highest weight per litre of the versions listed"],
+      ["e", "Heaviest version listed", "Joint highest weight per litre of the versions listed"],
     ]);
     expect(ranks.get("b")?.weight).toMatchObject({ position: 2, of: 5 });
   });
@@ -1235,8 +1235,10 @@ describe("derived values", () => {
         gramsPerLitre: 10 + i,
       }));
       for (const [, rank] of rankBuilds(builds)) {
+        expect(rank.weight.line).toMatch(/^\w[\w ]* version listed$/);
+        // "weight per litre version listed" does not read as English, so this line keeps "of the versions listed".
+        expect(rank.gramsPerLitre.line).toMatch(/^\w[\w ]* weight per litre of the versions listed$/);
         for (const line of [rank.weight.line, rank.gramsPerLitre.line]) {
-          expect(line).not.toMatch(/\bof the\b|\bversions\b/);
           expect(line.replace(/\b\d+(st|nd|rd|th)\b/, "")).not.toMatch(/\d/);
         }
       }
