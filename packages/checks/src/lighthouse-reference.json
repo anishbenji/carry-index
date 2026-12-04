@@ -1,6 +1,6 @@
 {
   "status": "provisional",
-  "note": "Read only by the Lighthouse gate's shadow verdicts, which never gate (docs/adr/amendments/0017-lighthouse-readings.md, amendment of 4 Dec 2026). commit is the release CI builds and measures beside the candidate on the same runner. Replace it, its normal-runner values and the benchmarkIndex with medians from at least ten CI telemetry artifacts of normal runners, in one change.",
+  "note": "Read only by the Lighthouse gate's shadow verdicts, which never gate (docs/adr/amendments/0017-lighthouse-readings.md, amendment of 4 Dec 2026). commit is the release CI builds and measures after the candidate, on the same runner. Replace it, its normal-runner values and the benchmarkIndex with medians from at least ten CI telemetry artifacts of normal runners, in one change.",
   "commit": "3d3a1b74a60cf160f8e7c3a36b1ed770b9e25294",
   "normalRunner": {
     "benchmarkIndex": 1750,

@@ -4,28 +4,31 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import type { RunMetrics } from "../src/lighthouse.ts";
-import { LIGHTHOUSE_PAGES, readRun } from "../src/lighthouse.ts";
+import { jointVerdict, LIGHTHOUSE_PAGES, readRun } from "../src/lighthouse.ts";
 import type { ReferenceValues } from "../src/lighthouse-telemetry.ts";
 import {
   benchmarkShadow,
   calibratedShadow,
   describeRunner,
+  gateRuns,
+  loadGateTelemetry,
   loadReference,
   manifestDigest,
   parseReference,
+  readGateTelemetry,
   readTelemetry,
   regressionShadow,
-  roundOrder,
   runLine,
   runnerLines,
   runsTelemetry,
+  scaledVerdict,
   scaleRun,
   sealedDigest,
   shadowLine,
   UNAVAILABLE,
 } from "../src/lighthouse-telemetry.ts";
 import type { Synthetic } from "./lighthouse-lhr.ts";
-import { lhr, ORIGIN, page } from "./lighthouse-lhr.ts";
+import { lhr, ORIGIN, page, SCRIPT } from "./lighthouse-lhr.ts";
 
 const NOTE = "/fabrics/ultra";
 
@@ -334,7 +337,7 @@ describe("runsTelemetry: whatever reports a round left, read without ever throwi
       "lhr-2.json": at("2026-12-04T10:02:00.000Z"),
       "lhr-1.json": at("2026-12-04T10:01:00.000Z"),
       "lhr-3.json": at("2026-12-04T10:03:00.000Z", { environment: { hostUserAgent: "x" } }),
-      "lhr-4.json": "{ cut short",
+      "lhr-4.json": "{ cut short CJ-REPORT-TEXT-MARKER",
       "lhr-5.json": JSON.stringify({ runtimeError: { code: "NO_FCP" } }),
       "lhci.log": "not a report",
     });
@@ -353,23 +356,25 @@ describe("runsTelemetry: whatever reports a round left, read without ever throwi
       ["?", 0],
     ]);
     for (const entry of runs) expect(entry.side).toBe("candidate");
+    // Fixed reasons only: never a parser's message, which can quote the file (security r2, P2).
+    expect(unreadable.map((entry) => ("unreadable" in entry ? entry.unreadable : ""))).toEqual([
+      "the report's readings could not be read",
+      "the report is not valid JSON",
+      "the report names no page or time",
+    ]);
+    expect(JSON.stringify(runs)).not.toContain("CJ-REPORT-TEXT-MARKER");
+  });
+
+  it("records a report it cannot open with a fixed reason", () => {
+    const dir = folder({});
+    mkdirSync(join(dir, "lhr-1.json"));
+    expect(runsTelemetry("reference", dir)).toEqual([
+      { side: "reference", round: 0, page: "?", unreadable: "the report could not be read" },
+    ]);
   });
 
   it("reads no folder as no runs", () => {
     expect(runsTelemetry("reference", join(tmpdir(), "carry-runs-missing", ".lighthouseci"))).toEqual([]);
-  });
-});
-
-describe("roundOrder", () => {
-  it("alternates which build goes first, candidate in odd rounds, and measures the candidate alone without a reference", () => {
-    expect([1, 2, 3, 4, 5].map((round) => roundOrder(round, true))).toEqual([
-      ["candidate", "reference"],
-      ["reference", "candidate"],
-      ["candidate", "reference"],
-      ["reference", "candidate"],
-      ["candidate", "reference"],
-    ]);
-    expect(roundOrder(2, false)).toEqual(["candidate"]);
   });
 });
 
@@ -381,6 +386,156 @@ describe("scaleRun", () => {
   });
 });
 
+describe("scaledVerdict: what the gate judged, with its times scaled, after the gate has exited", () => {
+  const RUNS: Synthetic[] = [
+    {},
+    { tbt: 30 },
+    { tbt: 60 },
+    { afterTtfb: [95] },
+    { afterTtfb: [140] },
+    { afterTtfb: [250] },
+    { serverResponse: 90 },
+    { serverResponse: 150 },
+    { cls: 0.01 },
+    { performance: 0.9 },
+    { accessibility: 0.9 },
+    { renderBlocking: [SCRIPT] },
+    { tbt: 60, afterTtfb: [140], serverResponse: 150 },
+  ];
+  const FACTORS = [0.4, 0.8, 1, 1.25, 2.5];
+
+  it("matches the gate's joint rule on the scaled runs themselves, for every page, run and factor", () => {
+    for (const p of LIGHTHOUSE_PAGES) {
+      const runs = RUNS.map((s) => readRun(lhr(p.path, s)));
+      for (const factor of FACTORS) {
+        for (let at = 0; at + 5 <= runs.length; at++) {
+          const five = runs.slice(at, at + 5);
+          const factors = five.map((_, i) => factor * (1 + i / 10));
+          const expected = jointVerdict(
+            p,
+            five.map((r, i) => scaleRun(r, factors[i] as number)),
+          );
+          expect(scaledVerdict(p, gateRuns(p, five), factors), `${p.name} ${factor} ${at}`).toEqual({
+            passing: expected.passing,
+            ok: expected.ok,
+          });
+        }
+      }
+    }
+  });
+
+  it("keeps each budget the gate missed that no time scales: a score, CLS or a request is never scaled away", () => {
+    const note = page("fabric note");
+    const runs = gateRuns(note, fiveOf([{ cls: 0.01 }, { performance: 0.9 }, { renderBlocking: [SCRIPT] }, {}, {}]));
+    expect(runs.map((r) => r.failed)).toEqual([
+      ["cumulative layout shift"],
+      ["Performance"],
+      ["requests LCP needs", "requests LCP needs other than the page, the font"],
+      [],
+      [],
+    ]);
+    expect(scaledVerdict(note, runs, [0.1, 0.1, 0.1, 0.1, 0.1])).toEqual({ passing: [3, 4], ok: false });
+  });
+});
+
+describe("readGateTelemetry: the candidate's runs as the gate step recorded them, read strictly", () => {
+  const listing = page("listing");
+  const good = (): Record<string, unknown> => {
+    const pages = LIGHTHOUSE_PAGES.map((p) => ({
+      page: p.path,
+      gate: {
+        ok: true,
+        passingRuns: [1, 2, 3, 4, 5],
+        runs: gateRuns(
+          p,
+          [1, 2, 3, 4, 5].map(() => readRun(lhr(p.path))),
+        ),
+      },
+    }));
+    const runs = LIGHTHOUSE_PAGES.flatMap((p) =>
+      [1, 2, 3, 4, 5].map((round) => ({ side: "candidate", round, ...readTelemetry(result()), page: p.path })),
+    );
+    return JSON.parse(JSON.stringify({ schema: 1, kind: "gate", gate: "local", status: "pass", runs, pages }));
+  };
+
+  it("reads each page's five runs and their benchmarkIndex readings", () => {
+    const read = readGateTelemetry(good());
+    if (!read.ok) throw new Error(read.problem);
+    expect([...read.pages.keys()]).toEqual(LIGHTHOUSE_PAGES.map((p) => p.path));
+    const one = read.pages.get(listing.path);
+    expect(one?.runs).toHaveLength(5);
+    expect(one?.benchmarks).toEqual([1834.5, 1834.5, 1834.5, 1834.5, 1834.5]);
+  });
+
+  it("refuses anything but the local gate's own shape, with a fixed reason", () => {
+    const broken: [string, (t: Record<string, unknown> & { pages: Record<string, unknown>[] }) => void][] = [
+      ["not the local gate's telemetry", (t) => Object.assign(t, { kind: "reference" })],
+      ["not the local gate's telemetry", (t) => Object.assign(t, { gate: "live" })],
+      ["not the local gate's telemetry", (t) => Object.assign(t, { schema: 2 })],
+      ["the gate's telemetry does not list every page once", (t) => t.pages.pop()],
+      [
+        "the gate's telemetry does not list every page once",
+        (t) => t.pages.push(t.pages[0] as Record<string, unknown>),
+      ],
+      [
+        "the gate's telemetry does not hold five runs of every page",
+        (t) => ((t.pages[0] as { gate: { runs: unknown[] } }).gate.runs as unknown[]).pop(),
+      ],
+      [
+        "the gate's telemetry holds a run it cannot read",
+        (t) => Object.assign((t.pages[0] as { gate: { runs: object[] } }).gate.runs[0] as object, { tbt: "1" }),
+      ],
+      [
+        "the gate's telemetry holds a run it cannot read",
+        (t) => Object.assign((t.pages[0] as { gate: { runs: object[] } }).gate.runs[0] as object, { failed: ["x"] }),
+      ],
+      [
+        "the gate's telemetry holds a run it cannot read",
+        (t) => Object.assign((t.pages[0] as { gate: { runs: object[] } }).gate.runs[0] as object, { extra: 1 }),
+      ],
+    ];
+    for (const [problem, change] of broken) {
+      const value = good() as Record<string, unknown> & { pages: Record<string, unknown>[] };
+      change(value);
+      expect(readGateTelemetry(value), problem).toEqual({ ok: false, problem });
+    }
+    expect(readGateTelemetry(null)).toEqual({ ok: false, problem: "not the local gate's telemetry" });
+  });
+
+  it("leaves a page's benchmarkIndex readings out unless all five runs have one", () => {
+    const value = good() as { runs: Record<string, unknown>[] };
+    value.runs = value.runs.filter((r) => !(r.page === listing.path && r.round === 5));
+    const read = readGateTelemetry(value);
+    if (!read.ok) throw new Error(read.problem);
+    expect(read.pages.get(listing.path)?.benchmarks).toBeNull();
+    expect(read.pages.get(page("fabric note").path)?.benchmarks).toHaveLength(5);
+  });
+
+  it("loads the file bounded, and says so with a fixed reason when it is missing, too large or not JSON", () => {
+    const dir = mkdtempSync(join(tmpdir(), "carry-gate-telemetry-"));
+    try {
+      writeFileSync(join(dir, "good.json"), JSON.stringify(good()));
+      expect(loadGateTelemetry(join(dir, "good.json")).ok).toBe(true);
+      writeFileSync(join(dir, "bad.json"), "{ CJ-GATE-TEXT-MARKER");
+      expect(loadGateTelemetry(join(dir, "bad.json"))).toEqual({
+        ok: false,
+        problem: "the gate's telemetry is not valid JSON",
+      });
+      writeFileSync(join(dir, "big.json"), new Uint8Array(16 * 1024 * 1024 + 1));
+      expect(loadGateTelemetry(join(dir, "big.json"))).toEqual({
+        ok: false,
+        problem: "the gate's telemetry is too large to read",
+      });
+      expect(loadGateTelemetry(join(dir, "missing.json"))).toEqual({
+        ok: false,
+        problem: "the gate's telemetry could not be read",
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("calibratedShadow", () => {
   const note = page("fabric note");
 
@@ -388,7 +543,7 @@ describe("calibratedShadow", () => {
     // The reference measures 105 ms here against 84 ms on a normal runner: this runner is 1.25x slower.
     const reference = fiveOf([101, 103, 105, 107, 109].map((ms) => ({ afterTtfb: [ms] })));
     const candidate = fiveOf([110, 110, 110, 110, 110].map((ms) => ({ afterTtfb: [ms] })));
-    const shadow = calibratedShadow(note, candidate, reference, NORMAL);
+    const shadow = calibratedShadow(note, gateRuns(note, candidate), reference, NORMAL);
     expect(shadow).toMatchObject({ computed: true, ok: true, passing: [0, 1, 2, 3, 4] });
     expect(shadow.computed && shadow.detail).toContain("this runner measured the reference 1.25x a normal runner");
   });
@@ -396,13 +551,16 @@ describe("calibratedShadow", () => {
   it("makes the candidate's times larger on a runner faster than a normal one", () => {
     const reference = fiveOf([42, 42, 42, 42, 42].map((ms) => ({ afterTtfb: [ms] })));
     const candidate = fiveOf([60, 60, 60, 60, 60].map((ms) => ({ afterTtfb: [ms] })));
-    expect(calibratedShadow(note, candidate, reference, NORMAL)).toMatchObject({ computed: true, ok: false });
+    expect(calibratedShadow(note, gateRuns(note, candidate), reference, NORMAL)).toMatchObject({
+      computed: true,
+      ok: false,
+    });
   });
 
   it("keeps the budgets together: budgets passing in different runs still fail", () => {
     const reference = fiveOf([84, 84, 84, 84, 84].map((ms) => ({ afterTtfb: [ms] })));
     const candidate = fiveOf([{ tbt: 5 }, { tbt: 5 }, {}, { afterTtfb: [120] }, { afterTtfb: [120] }]);
-    expect(calibratedShadow(note, candidate, reference, NORMAL)).toMatchObject({
+    expect(calibratedShadow(note, gateRuns(note, candidate), reference, NORMAL)).toMatchObject({
       computed: true,
       ok: false,
       passing: [2],
@@ -411,7 +569,7 @@ describe("calibratedShadow", () => {
 
   it("is not computed without all five reference runs", () => {
     const candidate = fiveOf([{}, {}, {}, {}, {}]);
-    expect(calibratedShadow(note, candidate, fiveOf([{}, {}, {}, {}]), NORMAL)).toEqual({
+    expect(calibratedShadow(note, gateRuns(note, candidate), fiveOf([{}, {}, {}, {}]), NORMAL)).toEqual({
       computed: false,
       why: "4 of 5 reference runs",
     });
@@ -445,7 +603,7 @@ describe("regressionShadow", () => {
 
 describe("benchmarkShadow", () => {
   const note = page("fabric note");
-  const candidate = fiveOf([110, 110, 110, 110, 110].map((ms) => ({ afterTtfb: [ms] })));
+  const candidate = gateRuns(note, fiveOf([110, 110, 110, 110, 110].map((ms) => ({ afterTtfb: [ms] }))));
 
   it("multiplies each run's times by its benchmarkIndex over a normal runner's, so a slower run's times shrink", () => {
     expect(benchmarkShadow(note, candidate, [1400, 1400, 1400, 1400, 1400], 1750)).toMatchObject({
@@ -455,7 +613,7 @@ describe("benchmarkShadow", () => {
     expect(
       benchmarkShadow(
         note,
-        fiveOf([90, 90, 90, 90, 90].map((ms) => ({ afterTtfb: [ms] }))),
+        gateRuns(note, fiveOf([90, 90, 90, 90, 90].map((ms) => ({ afterTtfb: [ms] })))),
         [2100, 2100, 2100, 2100, 2100],
         1750,
       ),

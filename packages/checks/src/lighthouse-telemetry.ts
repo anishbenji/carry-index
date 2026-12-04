@@ -1,18 +1,19 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readdirSync, readFileSync, readSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { ManifestEntry } from "../../deploy/src/seal.ts";
 import { seal } from "../../deploy/src/seal.ts";
 import { PUBLIC_SITE } from "../../deploy/src/workers.ts";
-import type { LighthousePage, RunMetrics, Verdict } from "./lighthouse.ts";
+import type { LighthousePage, RunMetrics } from "./lighthouse.ts";
 import {
+  checksFor,
   jointVerdict,
   LIGHTHOUSE_PAGES,
+  LIGHTHOUSE_PASSES,
   LIGHTHOUSE_RUNS,
   median,
   printable,
   readRun,
-  redactUrls,
   runNumbers,
 } from "./lighthouse.ts";
 
@@ -23,13 +24,15 @@ import {
  *
  * - calibrated: the candidate's times scaled by how the reference release measured on this runner against how it
  *   measures on a normal one (`lighthouse-reference.json`), judged on the unchanged budgets, three of five runs;
- * - regression: the candidate's medians against the reference's, measured on the same runner between the rounds;
+ * - regression: the candidate's medians against the reference's, measured on the same runner after the gate;
  * - benchmark: the candidate's times scaled by each run's Lighthouse benchmarkIndex against a normal runner's (the
  *   plan's B4), judged the same way, for comparison.
  *
- * The gate itself reads none of this (`evaluatePage`). Every string from a run or the runner is escaped (`printable`)
- * and cut short; no URL is kept but the measured page's path, and no environment variable but the runner image's
- * name and version.
+ * The gate reads none of this (`evaluatePage`), and computes none of the verdicts: its step records each candidate
+ * run's readings and the budgets it missed (`gateRuns`), and the reference's own step, after it, reads that record
+ * (`loadGateTelemetry`) and judges it with the times scaled (`scaledVerdict`). Every string from a run or the runner is
+ * escaped (`printable`) and cut short; no URL is kept but the measured page's path, and no environment variable but
+ * the runner image's name and version.
  */
 
 /** The reference values, as `lighthouse-reference.json` holds them. */
@@ -350,6 +353,28 @@ export async function sealedDigest(siteDir: string, parent: string): Promise<str
   }
 }
 
+/**
+ * A file's text, read through one descriptor and never past `max` bytes however the file changes meanwhile; "too
+ * large" when it holds more. Throws when it cannot be opened or read.
+ */
+function readBounded(path: string, max: number): string | "too large" {
+  const fd = openSync(path, "r");
+  try {
+    const size = fstatSync(fd).size;
+    if (size > max) return "too large";
+    const buffer = Buffer.alloc(size);
+    let read = 0;
+    while (read < size) {
+      const got = readSync(fd, buffer, read, size - read, read);
+      if (got === 0) break;
+      read += got;
+    }
+    return buffer.subarray(0, read).toString("utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export type Side = "candidate" | "reference";
 
 /** One run in the telemetry: its build and round, then what was read, or why it could not be. */
@@ -360,9 +385,10 @@ const MAX_REPORT_BYTES = 64 * 1024 * 1024;
 
 /**
  * Every report one build's rounds left in `dir` (Lighthouse CI's `.lighthouseci` folder), as telemetry. It never
- * throws, so the gate can call it before it judges the runs and again after an error or an interrupt, from whatever
- * reports exist (independent r1, P3). A report with a page and a time is numbered among that page's runs in time
- * order; one the telemetry cannot read says why, and one with neither is listed with page `?` and round 0.
+ * throws, so a step can call it before it judges the runs and again after an error or an interrupt, from whatever
+ * reports exist (independent r1, P3). A report of a measured page with a time is numbered among that page's runs in
+ * time order; one the telemetry cannot read says why in a fixed phrase, never a parser's message or the file's text,
+ * which can quote it (security r2, P2), and one with no measured page or time is listed with page `?` and round 0.
  */
 export function runsTelemetry(side: Side, dir: string): RunEntry[] {
   let names: string[];
@@ -373,31 +399,39 @@ export function runsTelemetry(side: Side, dir: string): RunEntry[] {
   } catch {
     return [];
   }
+  const measured = new Set(LIGHTHOUSE_PAGES.map((page) => page.path));
   const placed: { page: string; time: number; name: string; lhr: unknown }[] = [];
   const lost: RunEntry[] = [];
+  const unreadable = (why: string): void => {
+    lost.push({ side, round: 0, page: "?", unreadable: why });
+  };
   for (const name of names) {
+    let body: string;
+    try {
+      body = readBounded(join(dir, name), MAX_REPORT_BYTES);
+    } catch {
+      unreadable("the report could not be read");
+      continue;
+    }
+    if (body === "too large") {
+      unreadable("the report is too large to read");
+      continue;
+    }
     let lhr: unknown;
     try {
-      const file = join(dir, name);
-      if (statSync(file).size > MAX_REPORT_BYTES) throw new Error("the report is too large to read");
-      lhr = JSON.parse(readFileSync(file, "utf8"));
-    } catch (error) {
-      lost.push({
-        side,
-        round: 0,
-        page: "?",
-        unreadable: text(error instanceof Error ? error.message : String(error)),
-      });
+      lhr = JSON.parse(body);
+    } catch {
+      unreadable("the report is not valid JSON");
       continue;
     }
     const root = typeof lhr === "object" && lhr !== null ? (lhr as Json) : {};
     const time = typeof root.fetchTime === "string" ? Date.parse(root.fetchTime) : Number.NaN;
     const url = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl) : null;
-    if (Number.isNaN(time) || url === null) {
-      lost.push({ side, round: 0, page: "?", unreadable: "the report names no page or time" });
+    if (Number.isNaN(time) || url === null || !measured.has(url.pathname)) {
+      unreadable("the report names no page or time");
       continue;
     }
-    placed.push({ page: text(url.pathname, 200), time, name, lhr });
+    placed.push({ page: url.pathname, time, name, lhr });
   }
   placed.sort((a, b) => a.time - b.time || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const rounds = new Map<string, number>();
@@ -406,23 +440,11 @@ export function runsTelemetry(side: Side, dir: string): RunEntry[] {
     rounds.set(page, round);
     try {
       return { side, round, ...readTelemetry(lhr) };
-    } catch (error) {
-      // Lighthouse's own messages can quote a URL of the measured site: named by its origin only.
-      return {
-        side,
-        round,
-        page,
-        unreadable: text(redactUrls(error instanceof Error ? error.message : String(error))),
-      };
+    } catch {
+      return { side, round, page, unreadable: "the report's readings could not be read" };
     }
   });
   return [...runs, ...lost];
-}
-
-/** Which build a round measures first: the candidate in odd rounds, the reference in even ones, so neither always goes first. */
-export function roundOrder(round: number, withReference: boolean): ("candidate" | "reference")[] {
-  if (!withReference) return ["candidate"];
-  return round % 2 === 1 ? ["candidate", "reference"] : ["reference", "candidate"];
 }
 
 /** A run with its CPU-bound times (TBT, LCP minus TTFB, server response) multiplied by `factor`; the rest as read. */
@@ -435,17 +457,59 @@ export function scaleRun(run: RunMetrics, factor: number): RunMetrics {
   };
 }
 
+/** The times and Performance score a verdict that never gates reads from a run. */
+export type Readings = Pick<RunMetrics, "performance" | "tbt" | "lcpAfterTtfb" | "serverResponse">;
+
+/** A candidate run as the gate step records it for the step after it: its readings and the budgets it missed. */
+export interface GateRun extends Readings {
+  /** The `metric` of each check the run missed, in the gate's order (`checksFor`). */
+  failed: string[];
+}
+
+/** The gate's runs of `page` as its step records them, in collection order. */
+export function gateRuns(page: LighthousePage, runs: readonly RunMetrics[]): GateRun[] {
+  const verdict = jointVerdict(page, runs);
+  return runs.map((run, i) => ({
+    failed: (verdict.runs[i]?.failed ?? []).map(({ check }) => check.metric),
+    performance: run.performance,
+    tbt: run.tbt,
+    lcpAfterTtfb: run.lcpAfterTtfb,
+    serverResponse: run.serverResponse,
+  }));
+}
+
+/**
+ * The joint rule on recorded runs with run i's times multiplied by `factors[i]`: a run passes when every check that
+ * reads no time passed in the gate and every time check passes on the scaled time. The same verdict as `jointVerdict`
+ * on `scaleRun` of the runs themselves, which only the gate's step still has.
+ */
+export function scaledVerdict(
+  page: LighthousePage,
+  runs: readonly GateRun[],
+  factors: readonly number[],
+): { passing: number[]; ok: boolean } {
+  const checks = checksFor(page);
+  const passing = runs.flatMap((run, i) => {
+    const factor = factors[i] ?? Number.NaN;
+    const passes = checks.every((check) =>
+      check.time === undefined ? !run.failed.includes(check.metric) : check.pass(run[check.time] * factor),
+    );
+    return passes ? [i] : [];
+  });
+  return { passing, ok: passing.length >= LIGHTHOUSE_PASSES };
+}
+
 /** A verdict that never gates: what it found, or why it could not be computed. */
 export type Shadow =
   | { computed: false; why: string }
   | { computed: true; ok: boolean; detail: string; passing?: number[] };
 
-function joint(verdict: Verdict, detail: string): Shadow {
+function joint(verdict: { passing: number[]; ok: boolean }, runs: number, detail: string): Shadow {
   return {
     computed: true,
     ok: verdict.ok,
     passing: verdict.passing,
-    detail: `${detail}; every budget passes together in ${verdict.passing.length} of ${verdict.runs.length} runs${verdict.passing.length > 0 ? ` (runs ${runNumbers(verdict.passing)})` : ""}`,
+    detail: `${detail}; every budget passes together in ${verdict.passing.length} of ${runs} runs${verdict.passing.length > 0 ? ` (runs ${runNumbers(verdict.passing)})` : ""}`,
   };
 }
 
@@ -459,8 +523,8 @@ const round2 = (value: number): number => Math.round(value * 100) / 100;
  */
 export function calibratedShadow(
   page: LighthousePage,
-  candidate: readonly RunMetrics[],
-  reference: readonly RunMetrics[],
+  candidate: readonly GateRun[],
+  reference: readonly Readings[],
   normal: ReferenceValues["normalRunner"]["pages"][string],
 ): Shadow {
   if (candidate.length !== LIGHTHOUSE_RUNS) return { computed: false, why: `${candidate.length} candidate runs` };
@@ -470,24 +534,25 @@ export function calibratedShadow(
   const here = median(reference.map((run) => run.lcpAfterTtfb));
   if (here <= 0) return { computed: false, why: "the reference's median LCP minus TTFB here is 0" };
   const slowdown = here / normal.lcpAfterTtfb;
-  const verdict = jointVerdict(
-    page,
-    candidate.map((run) => scaleRun(run, 1 / slowdown)),
-  );
   return joint(
-    verdict,
+    scaledVerdict(
+      page,
+      candidate,
+      candidate.map(() => 1 / slowdown),
+    ),
+    candidate.length,
     `this runner measured the reference ${round2(slowdown)}x a normal runner (LCP minus TTFB ${round2(here)} ms here, ${normal.lcpAfterTtfb} ms there); candidate times divided by that`,
   );
 }
 
 /**
  * The regression shadow: the candidate's median TBT, LCP minus TTFB and server response against the reference's,
- * measured on the same runner in the same rounds, each within its margin; and its median Performance score no more
- * than its margin below the reference's.
+ * measured on the same runner after the gate, each within its margin; and its median Performance score no more than
+ * its margin below the reference's.
  */
 export function regressionShadow(
-  candidate: readonly RunMetrics[],
-  reference: readonly RunMetrics[],
+  candidate: readonly Readings[],
+  reference: readonly Readings[],
   margin: ReferenceValues["regressionMargin"],
 ): Shadow {
   if (reference.length !== LIGHTHOUSE_RUNS || candidate.length !== LIGHTHOUSE_RUNS) {
@@ -516,7 +581,7 @@ export function regressionShadow(
  */
 export function benchmarkShadow(
   page: LighthousePage,
-  candidate: readonly RunMetrics[],
+  candidate: readonly GateRun[],
   benchmarks: readonly number[],
   normalBenchmarkIndex: number,
 ): Shadow {
@@ -524,14 +589,115 @@ export function benchmarkShadow(
     return { computed: false, why: `${candidate.length} runs, ${benchmarks.length} benchmarkIndex readings` };
   }
   const factors = benchmarks.map((index) => index / normalBenchmarkIndex);
-  const verdict = jointVerdict(
-    page,
-    candidate.map((run, i) => scaleRun(run, factors[i] as number)),
-  );
   return joint(
-    verdict,
+    scaledVerdict(page, candidate, factors),
+    candidate.length,
     `benchmarkIndex ${benchmarks.map(round2).join(", ")} against ${normalBenchmarkIndex}; times multiplied by ${factors.map(round2).join(", ")}`,
   );
+}
+
+/** The candidate's runs as the gate's step recorded them, per page, or why they cannot be read. */
+export type GateTelemetryRead =
+  | { ok: true; pages: Map<string, { runs: GateRun[]; benchmarks: number[] | null }> }
+  | { ok: false; problem: string };
+
+/** The largest gate telemetry file the reference's step reads: the gate's own is well under 1 MB. */
+export const MAX_GATE_TELEMETRY_BYTES = 16 * 1024 * 1024;
+
+const isRecord = (value: unknown): value is Json =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const GATE_RUN_KEYS = ["failed", "lcpAfterTtfb", "performance", "serverResponse", "tbt"].join(",");
+
+/** One recorded run, or undefined unless it is exactly a `GateRun` whose missed budgets are this page's checks. */
+function gateRun(value: unknown, metrics: ReadonlySet<string>): GateRun | undefined {
+  if (
+    !isRecord(value) ||
+    Object.keys(value)
+      .sort((x, y) => x.localeCompare(y))
+      .join(",") !== GATE_RUN_KEYS
+  )
+    return undefined;
+  const { failed, performance, tbt, lcpAfterTtfb, serverResponse } = value;
+  const readings = [performance, tbt, lcpAfterTtfb, serverResponse];
+  if (!readings.every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0)) return undefined;
+  if (!Array.isArray(failed) || new Set(failed).size !== failed.length) return undefined;
+  if (!failed.every((name) => typeof name === "string" && metrics.has(name))) return undefined;
+  return {
+    failed: [...(failed as string[])],
+    performance: performance as number,
+    tbt: tbt as number,
+    lcpAfterTtfb: lcpAfterTtfb as number,
+    serverResponse: serverResponse as number,
+  };
+}
+
+/**
+ * Reads the telemetry the local gate's step wrote (`cli/lighthouse.ts`), strictly: each measured page listed once
+ * with its five recorded runs, each exactly a `GateRun` naming only that page's checks; and each run's benchmarkIndex
+ * from its telemetry, for a page only when all five have one. Anything else is a fixed reason, never the file's text.
+ */
+export function readGateTelemetry(value: unknown): GateTelemetryRead {
+  const refuse = (problem: string): GateTelemetryRead => ({ ok: false, problem });
+  if (
+    !isRecord(value) ||
+    value.schema !== 1 ||
+    value.kind !== "gate" ||
+    value.gate !== "local" ||
+    !Array.isArray(value.pages) ||
+    !Array.isArray(value.runs)
+  ) {
+    return refuse("not the local gate's telemetry");
+  }
+  const listed: unknown[] = value.pages;
+  const recorded: unknown[] = value.runs;
+  if (listed.length !== LIGHTHOUSE_PAGES.length) return refuse("the gate's telemetry does not list every page once");
+  const pages = new Map<string, { runs: GateRun[]; benchmarks: number[] | null }>();
+  for (const page of LIGHTHOUSE_PAGES) {
+    const entries = listed.filter((entry) => isRecord(entry) && entry.page === page.path);
+    if (entries.length !== 1) return refuse("the gate's telemetry does not list every page once");
+    const gate = (entries[0] as Json).gate;
+    if (!isRecord(gate) || !Array.isArray(gate.runs) || gate.runs.length !== LIGHTHOUSE_RUNS) {
+      return refuse("the gate's telemetry does not hold five runs of every page");
+    }
+    const metrics = new Set(checksFor(page).map((check) => check.metric));
+    const runs: GateRun[] = [];
+    for (const entry of gate.runs as unknown[]) {
+      const run = gateRun(entry, metrics);
+      if (run === undefined) return refuse("the gate's telemetry holds a run it cannot read");
+      runs.push(run);
+    }
+    const benchmarks = runs.map((_, i) => {
+      const found = recorded.filter(
+        (entry) => isRecord(entry) && entry.side === "candidate" && entry.page === page.path && entry.round === i + 1,
+      );
+      const index = found.length === 1 ? (found[0] as Json).benchmarkIndex : undefined;
+      return typeof index === "number" && Number.isFinite(index) && index > 0 ? index : undefined;
+    });
+    pages.set(page.path, {
+      runs,
+      benchmarks: benchmarks.every((index) => index !== undefined) ? (benchmarks as number[]) : null,
+    });
+  }
+  return { ok: true, pages };
+}
+
+/** Reads and parses the gate's telemetry file, bounded; never throws. */
+export function loadGateTelemetry(path: string): GateTelemetryRead {
+  let body: string;
+  try {
+    body = readBounded(path, MAX_GATE_TELEMETRY_BYTES);
+  } catch {
+    return { ok: false, problem: "the gate's telemetry could not be read" };
+  }
+  if (body === "too large") return { ok: false, problem: "the gate's telemetry is too large to read" };
+  let value: unknown;
+  try {
+    value = JSON.parse(body);
+  } catch {
+    return { ok: false, problem: "the gate's telemetry is not valid JSON" };
+  }
+  return readGateTelemetry(value);
 }
 
 /** One measured run in the log: the side, round and page, then every reading in full precision. */

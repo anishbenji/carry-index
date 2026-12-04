@@ -70,7 +70,8 @@ throttled profile (reading 1).
 - **Amends:** reading 3 above. Readings 1 and 2 and every budget number stand.
 - **Source:** work item #81, branch `chore/81-lighthouse-gate-telemetry` (`packages/checks/src/lighthouse.ts`,
   `packages/checks/src/lighthouse-telemetry.ts`, `packages/checks/src/lighthouse-reference-build.ts`,
-  `packages/checks/src/cli/lighthouse.ts`, `.github/workflows/ci.yml`)
+  `packages/checks/src/cli/lighthouse.ts`, `packages/checks/src/cli/lighthouse-reference.ts`,
+  `.github/workflows/ci.yml`)
 
 ### Context
 
@@ -94,24 +95,27 @@ run, which reading 3 was written to prevent.
 4. **Every gate run records its runner and what it measured, and two further verdicts that never gate.** The gate
    prints, and in CI uploads as a small artifact, the runner's CPU model and core count, the runner image, Chrome's
    and Lighthouse's versions, each run's benchmarkIndex, every reading at full precision, the LCP subparts and a
-   summary of main-thread work (no page text, no script URLs, no environment beyond the image's name). Beside the
-   candidate, CI measures a fixed reference release (`packages/checks/src/lighthouse-reference.json`) in alternate
-   rounds on the same runner. The gate builds it in its own job, and only a commit in main's history: it is checked
-   out in a worktree of its own, built from its own lockfile, and sealed and privacy-scanned as the candidate is
-   before it is served. A reference that is refused or fails to build, seal or scan is recorded in the telemetry
-   and leaves the gate's result as it was. From it the gate prints three verdicts that never gate: the candidate's readings scaled by how much
-   slower the reference ran here than on a normal runner, judged against the unchanged budgets by the rule of reading
-   3; the candidate against the reference on the same runner, within a regression margin; and the readings scaled by
-   the runner's benchmarkIndex. The reference values and margins are provisional until replaced by medians of at
+   summary of main-thread work (no page text, no script URLs, no environment beyond the image's name). After the
+   candidate, on the same runner, CI measures a fixed reference release (`packages/checks/src/lighthouse-reference.json`)
+   in a step of its own, which continues on error and has its own time limit; the gate's step measures the candidate
+   only and alone decides the result. Only a commit in main's history is built: it is checked out in a worktree of its
+   own, built from its own lockfile, and sealed and privacy-scanned as the candidate is before it is served. A
+   reference that is refused or fails to build, seal, scan or run is recorded in its telemetry and leaves the gate's
+   result as it was. From it that step prints three verdicts that never gate, on the candidate's runs as the gate
+   recorded them: the candidate's readings scaled by how much slower the reference ran here than on a normal runner,
+   judged against the unchanged budgets by the rule of reading 3; the candidate against the reference on the same
+   runner, within a regression margin; and the readings scaled by the runner's benchmarkIndex. Measured after the
+   candidate rather than between its rounds, the reference sees the runner a few minutes later, not in the same
+   minutes; the comparison keeps the same machine. The reference values and margins are provisional until replaced by medians of at
    least ten normal runners' telemetry. None of them can pass or fail a run: making one gate needs its own record.
 
 ### Consequences
 
 - A page fails only when three of its five runs miss at least one budget; a single slow or noisy run no longer
   decides it, and a page still cannot pass on budgets that pass in different runs.
-- The gate takes 15 runs instead of 9. In CI it runs in a job of its own beside the checks, builds the reference
-  first and measures it 15 times between its rounds; the required check `script contract` passes only when both
-  jobs passed.
+- The gate takes 15 runs instead of 9. In CI it runs in a job of its own beside the checks; the reference is built
+  and measured 15 times after it, in the same job, by a step that cannot fail the job; the required check
+  `script contract` passes only when both jobs passed.
 - The listing can still fail on a normal runner with no change to its code. Its LCP minus TTFB had a median of 96 ms
   on the three normal runners of 3 Dec 2026, against a budget of under 100 ms, and one run's spread is about 5 to
   10 ms. Taking runs as independent and normally spread, one run passes 66 to 79% of the time and three of five

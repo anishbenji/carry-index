@@ -659,15 +659,22 @@ describe("T10 the validator's PyPI packages are pinned (security review r1)", ()
 });
 
 describe("T10 a failing check fails its job (security review, Sol round 1, P0)", () => {
-  test("no job or step continues on error", () => {
+  test("no job or step continues on error, but the one step that measures the reference release (#81)", () => {
+    const continuing: string[] = [];
     for (const f of FILES) {
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
         expect(Object.keys(body), `${f.name} ${name}`).not.toContain("continue-on-error");
         for (const step of body.steps ?? []) {
-          expect(Object.keys(step), `${f.name} ${name}`).not.toContain("continue-on-error");
+          if (!Object.keys(step).includes("continue-on-error")) continue;
+          continuing.push(`${f.name} ${name} ${step.run?.trim()}`);
+          expect((step as Step & { "continue-on-error"?: unknown })["continue-on-error"]).toBe(true);
         }
       }
     }
+    // It runs no check: what it measures feeds only the verdicts that never gate.
+    expect(continuing).toEqual([
+      "ci.yml lighthouse bun run lighthouse:reference --candidate lighthouse-telemetry/telemetry.json --telemetry lighthouse-telemetry/reference.json",
+    ]);
   });
 
   test("no run step masks a failure", () => {
@@ -1221,17 +1228,19 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
       // The telemetry, whether the gate passed or failed: only the one file the gate step writes from its own
       // allow-list of fields, straight after that step.
       expect(step.if, `${file} ${name}`).toBe(expr("!cancelled()"));
-      expect(step.with, `${file} ${name}`).toStrictEqual({
-        name: file === "ci.yml" ? "lighthouse-telemetry" : "lighthouse-telemetry-live",
-        path: "lighthouse-telemetry/telemetry.json",
+      const local = file === "ci.yml";
+      expect({ ...step.with, path: withPaths(step) }, `${file} ${name}`).toStrictEqual({
+        name: local ? "lighthouse-telemetry" : "lighthouse-telemetry-live",
+        path: local
+          ? ["lighthouse-telemetry/telemetry.json", "lighthouse-telemetry/reference.json"]
+          : ["lighthouse-telemetry/telemetry.json"],
         "if-no-files-found": "warn",
         "retention-days": 30,
       });
       const steps = job(file, name).steps ?? [];
       const before = steps[steps.indexOf(step) - 1];
-      expect(before?.run?.trim().endsWith(" --telemetry lighthouse-telemetry/telemetry.json"), `${file} ${name}`).toBe(
-        true,
-      );
+      const written = local ? "lighthouse-telemetry/reference.json" : "lighthouse-telemetry/telemetry.json";
+      expect(before?.run?.trim().endsWith(` --telemetry ${written}`), `${file} ${name}`).toBe(true);
       expect(steps.indexOf(step), `${file} ${name}`).toBe(steps.length - 1);
     }
   });
@@ -2249,7 +2258,9 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
 
 describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
   const TELEMETRY = "--telemetry lighthouse-telemetry/telemetry.json";
-  const LOCAL = `bun run lighthouse --reference ${TELEMETRY}`;
+  const LOCAL = `bun run lighthouse ${TELEMETRY}`;
+  const REFERENCE =
+    "bun run lighthouse:reference --candidate lighthouse-telemetry/telemetry.json --telemetry lighthouse-telemetry/reference.json";
   const LIVE = `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site ${TELEMETRY}`;
   // The command, its script or Lighthouse CI itself; not a file or folder that only shares the word.
   const runsLighthouse = (step: Step): boolean =>
@@ -2257,7 +2268,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
 
   test("ci.yml's lighthouse job runs it once, on its own build of this commit, with no credential", () => {
     const lighthouse = job("ci.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
-    // Waits on no other job: the reference it measures beside the candidate is built inside its own gate step.
+    // Waits on no other job: the reference is built and measured in a step of its own, after the gate step.
     expect(lighthouse.needs).toBeUndefined();
     expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.environment).toBeUndefined();
@@ -2273,17 +2284,55 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "bun run build",
       "bun x playwright install --with-deps chromium",
       LOCAL,
+      REFERENCE,
       "actions/upload-artifact",
     ]);
     expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false });
-    const step = steps[6] as Step & { "timeout-minutes"?: number };
-    expect(step.if).toBeUndefined();
-    expect(step.env).toBeUndefined();
-    expect(step.shell).toBeUndefined();
-    // The reference's install and build, then fifteen candidate runs and fifteen of the reference, take about seven
-    // minutes; a hung Chromium stops here instead of at the job's limit.
-    expect(step["timeout-minutes"]).toBe(15);
-    expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(300 + 15 * 60);
+    type Timed = Step & { "timeout-minutes"?: number; "continue-on-error"?: boolean };
+    const gate = steps[6] as Timed;
+    expect(gate.if).toBeUndefined();
+    expect(gate.env).toBeUndefined();
+    expect(gate.shell).toBeUndefined();
+    expect(gate["continue-on-error"]).toBeUndefined();
+    // Fifteen runs take about three minutes; a hung Chromium stops here instead of at the job's limit.
+    expect(gate["timeout-minutes"]).toBe(15);
+    const reference = steps[7] as Timed;
+    expect(reference.env).toBeUndefined();
+    expect(reference.shell).toBeUndefined();
+    expect(reference["timeout-minutes"]).toBe(15);
+    // The job's limit leaves room for the setup steps and both measuring steps at their own limits, so a slow
+    // reference can never run the job out of time: a job stopped at its limit is a failed required check.
+    expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(300 + (15 + 15) * 60);
+  });
+
+  test("the reference step runs after the gate step and can fail neither the job nor the required check (#81)", () => {
+    const steps = (job("ci.yml", "lighthouse").steps ?? []) as (Step & { "continue-on-error"?: boolean })[];
+    const gate = steps.findIndex((step) => step.run?.trim() === LOCAL);
+    const reference = steps.findIndex((step) => step.run?.trim() === REFERENCE);
+    expect(gate).toBeGreaterThan(0);
+    expect(reference).toBe(gate + 1);
+    // The gate decides the job: nothing before it measures, and nothing after it but this step and the upload.
+    expect(steps.slice(0, gate).some(runsLighthouse)).toBe(false);
+    expect(steps.slice(reference + 1).map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, ""))).toEqual([
+      "actions/upload-artifact",
+    ]);
+    const step = steps[reference] as Step & { "continue-on-error"?: boolean };
+    expect(step["continue-on-error"]).toBe(true);
+    // It runs after a failed gate too, for the telemetry, and not after a cancel.
+    expect(step.if).toBe(expr("!cancelled()"));
+    for (const cancelled of [false, true])
+      for (const needsSucceeded of [false, true])
+        expect(evaluate(step.if ?? "", { cancelled, needsSucceeded, context: {} })).toBe(!cancelled);
+    // The required check reads the job's result only, which a step that continues on error cannot change.
+    expect(job("ci.yml", "contract").needs).toEqual(["checks", "lighthouse"]);
+  });
+
+  test("the two measuring commands are the gate's and the reference's own scripts", () => {
+    const scripts = (
+      JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }
+    ).scripts;
+    expect(scripts.lighthouse).toBe("bun packages/checks/src/cli/lighthouse.ts");
+    expect(scripts["lighthouse:reference"]).toBe("bun packages/checks/src/cli/lighthouse-reference.ts");
   });
 
   test("ci.yml has no reference job and passes no site between jobs: nothing a pull request builds is handed on", () => {

@@ -6,15 +6,18 @@ import type { Readable } from "node:stream";
 export interface GroupProcess {
   /** The child's standard output, when `stdio` pipes it. */
   readonly stdout: Readable | null;
+  /** The child's standard error, when `stdio` pipes it. */
+  readonly stderr: Readable | null;
   /** The exit code, or the signal that ended the child; rejects when the command could not start. */
   readonly exited: Promise<number | NodeJS.Signals>;
   /**
    * Sends SIGINT to the whole group, whatever signal stopped the caller: Lighthouse's Chrome launcher starts Chromium
    * in a process group of its own, out of reach of a signal to this one, and closes it only when its Lighthouse
    * process gets SIGINT. A SIGTERM would end that process first and leave Chromium running. Harmless once the group
-   * is gone or never started.
+   * is gone or never started. `signal` replaces SIGINT for a group that needs another (a shell's background jobs
+   * ignore SIGINT).
    */
-  interrupt(): void;
+  interrupt(signal?: NodeJS.Signals): void;
   /**
    * Waits up to `graceMs` for every process in the group to end, then kills what is left with SIGKILL. Resolves true
    * when the group ended on its own.
@@ -54,9 +57,10 @@ export function spawnGroup(
   });
   return {
     stdout: child.stdout,
+    stderr: child.stderr,
     exited,
-    interrupt() {
-      if (child.pid !== undefined) signalGroup(child.pid, "SIGINT");
+    interrupt(signal = "SIGINT") {
+      if (child.pid !== undefined) signalGroup(child.pid, signal);
     },
     async settle(graceMs) {
       const pid = child.pid;

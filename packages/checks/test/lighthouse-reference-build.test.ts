@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { RunCommand } from "../src/lighthouse-reference-build.ts";
-import { buildReference, removeReference } from "../src/lighthouse-reference-build.ts";
+import { buildReference, referenceWorktree, removeReference, runCommand } from "../src/lighthouse-reference-build.ts";
 import { sealedDigest } from "../src/lighthouse-telemetry.ts";
 
 /** Git with no user or system config and a synthetic identity, so the machine's settings change nothing. */
@@ -229,15 +229,89 @@ describe("buildReference: only a commit in main's history is built, and nothing 
     expect(calls.some((call) => call.includes("worktree"))).toBe(false);
   });
 
-  it("removeReference takes the worktree and its registration away, and does nothing when there is none", async () => {
-    const { run } = runner(o.env);
+  it("removeReference takes the worktree away by its exact path, and runs nothing when there is none", async () => {
+    const { run, calls } = runner(o.env);
     const repo = o.clone(false);
     const work = scratch("cj-ref-work-");
     await removeReference(repo, work, run);
+    expect(calls).toEqual([]);
     const result = await buildReference({ commit: o.merged, repo, work, run });
     expect(result.ok).toBe(true);
+    calls.length = 0;
     await removeReference(repo, work, run);
-    expect(existsSync(join(work, "reference"))).toBe(false);
-    expect(o.git(repo, "worktree", "list", "--porcelain")).not.toContain(join(work, "reference"));
+    expect(calls).toEqual([`git worktree remove --force ${referenceWorktree(work)}`]);
+    expect(existsSync(referenceWorktree(work))).toBe(false);
+    expect(o.git(repo, "worktree", "list", "--porcelain")).not.toContain(referenceWorktree(work));
+  });
+
+  it("removeReference leaves every other worktree's registration alone, a stale one included (no prune)", async () => {
+    const { run, calls } = runner(o.env);
+    const repo = o.clone(false);
+    // Another worktree whose folder is gone: `git worktree prune` would drop its registration.
+    const other = join(scratch("cj-ref-other-"), "elsewhere");
+    o.git(repo, "worktree", "add", "--quiet", "--detach", other, o.merged);
+    rmSync(other, { recursive: true, force: true });
+    const work = scratch("cj-ref-work-");
+    expect((await buildReference({ commit: o.merged, repo, work, run })).ok).toBe(true);
+    await removeReference(repo, work, run);
+    expect(calls.some((call) => /\bprune\b/.test(call))).toBe(false);
+    const listed = o.git(repo, "worktree", "list", "--porcelain");
+    expect(listed).toContain(other);
+    expect(listed).not.toContain(referenceWorktree(work));
+  });
+});
+
+/** Whether a process with this id still exists (a zombie counts until it is reaped). */
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code !== "ESRCH";
+  }
+}
+
+/** The id `sh` printed for the process it left running, from the command's output. */
+function leftPid(output: string): number {
+  const pid = Number(/^(\d+)$/m.exec(output)?.[1]);
+  if (!Number.isInteger(pid) || pid <= 0) throw new Error(`no process id in ${JSON.stringify(output)}`);
+  return pid;
+}
+
+describe("runCommand: each command runs in a process group of its own, and nothing of it outlives the call", () => {
+  const cwd = tmpdir();
+
+  it("ends the whole group when the time runs out, a descendant holding its output open included, before it returns", async () => {
+    // The background sleep keeps the output pipe open after its shell is gone (security r2, P2).
+    const result = await runCommand("sh", ["-c", "sleep 30 & echo $!; wait"], cwd, { timeoutMs: 300, graceMs: 1_000 });
+    expect(result.status).toBeNull();
+    expect(result.output).toContain("stopped after 0.3 s");
+    expect(alive(leftPid(result.output))).toBe(false);
+  });
+
+  it("ends the whole group when the gate is interrupted, before it returns", async () => {
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(), 200);
+    const result = await runCommand("sh", ["-c", "sleep 30 & echo $!; wait"], cwd, {
+      timeoutMs: 60_000,
+      graceMs: 1_000,
+      signal: stop.signal,
+    });
+    expect(result.status).toBeNull();
+    expect(alive(leftPid(result.output))).toBe(false);
+  });
+
+  it("ends what a finished command left running in its group before it returns", async () => {
+    const result = await runCommand("sh", ["-c", "sleep 30 & echo $!"], cwd, { timeoutMs: 60_000, graceMs: 1_000 });
+    expect(result.status).toBe(0);
+    expect(alive(leftPid(result.output))).toBe(false);
+  });
+
+  it("returns a command's exit status and output, and a command that cannot start as no status", async () => {
+    const done = await runCommand("sh", ["-c", "echo out; echo err >&2; exit 3"], cwd, { timeoutMs: 60_000 });
+    expect(done.status).toBe(3);
+    // Two pipes: the order between them is not kept.
+    expect(done.output.split("\n").filter(Boolean).sort()).toEqual(["err", "out"]);
+    expect((await runCommand(join(cwd, "cj-no-such-command"), [], cwd, { timeoutMs: 60_000 })).status).toBeNull();
   });
 });

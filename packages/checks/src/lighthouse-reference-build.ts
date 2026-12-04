@@ -1,17 +1,19 @@
-import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import type { Readable } from "node:stream";
 import { scanBundle } from "../../deploy/src/canary.ts";
 import type { Problem } from "../../deploy/src/problems.ts";
 import type { SealResult } from "../../deploy/src/seal.ts";
 import { seal as sealSite } from "../../deploy/src/seal.ts";
 import { PUBLIC_SITE } from "../../deploy/src/workers.ts";
 import { manifestDigest } from "./lighthouse-telemetry.ts";
+import type { GroupProcess } from "./process-group.ts";
+import { spawnGroup } from "./process-group.ts";
 
 /**
- * The reference release the Lighthouse gate measures beside the candidate, for the verdicts that never gate
- * (`lighthouse-telemetry.ts`), built in the gate's own job so both are measured on the same runner (#81, security r1).
- * In order, each stage stopping the build when it fails:
+ * The reference release measured after the Lighthouse gate, for the verdicts that never gate (`lighthouse-telemetry.ts`),
+ * built by `cli/lighthouse-reference.ts` in a step of its own after the gate's, on the same runner (#81, security r1
+ * and r2). In order, each stage stopping the build when it fails:
  *
  * 1. commit: the id `lighthouse-reference.json` names must be a full lowercase commit id, so it can be no option or
  *    ref name.
@@ -26,7 +28,8 @@ import { manifestDigest } from "./lighthouse-telemetry.ts";
  *
  * Nothing here throws: any failure, an unexpected one included, is returned with its stage, for the telemetry, and a
  * reference that was not built is only ever a verdict not computed. Problems name a stage, an exit status or a seal or
- * scan rule, never a file path. Command output goes to `reference-build.log` in the temp folder.
+ * scan rule, never a file path. Command output goes to `reference-build.log` in the temp folder. Each command runs in a
+ * process group of its own, and nothing it started outlives it (`runCommand`).
  */
 
 export type ReferenceStage = "commit" | "fetch" | "ancestry" | "worktree" | "install" | "build" | "seal" | "scan";
@@ -42,7 +45,7 @@ export type RunCommand = (
   command: string,
   args: readonly string[],
   cwd: string,
-  options: { timeoutMs: number; signal?: AbortSignal },
+  options: { timeoutMs: number; signal?: AbortSignal; graceMs?: number },
 ) => Promise<CommandResult>;
 
 export type ReferenceBuild =
@@ -62,10 +65,14 @@ export interface ReferenceBuildOptions {
   scan?: (siteDir: string) => Promise<Problem[]>;
 }
 
-const FETCH_MS = 3 * 60_000;
+const FETCH_MS = 2 * 60_000;
 const GIT_MS = 60_000;
-const INSTALL_MS = 5 * 60_000;
-const BUILD_MS = 5 * 60_000;
+const INSTALL_MS = 3 * 60_000;
+const BUILD_MS = 3 * 60_000;
+/** How long a stopped command's process group has to end before what is left of it is killed. */
+const GRACE_MS = 5_000;
+/** How long to wait for a group that was killed to be gone, and then for its output to close. */
+const GONE_MS = 2_000;
 /** The most of a command's output kept in memory, from its end. */
 const OUTPUT_CHARS = 64 * 1024;
 const MAIN = "refs/remotes/origin/main";
@@ -75,35 +82,68 @@ export function referenceWorktree(work: string): string {
   return join(work, "reference");
 }
 
-/** Spawns the command with this process's environment; output kept to its last `OUTPUT_CHARS`. */
-export const runCommand: RunCommand = (command, args, cwd, { timeoutMs, signal }) =>
-  new Promise((resolve) => {
-    let output = "";
-    let settled = false;
-    const finish = (status: number | null, more = ""): void => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", abort);
-      resolve({ status, output: `${output}${more}`.slice(-OUTPUT_CHARS) });
-    };
-    const child = spawn(command, [...args], { cwd, stdio: ["ignore", "pipe", "pipe"] });
-    const keep = (chunk: Buffer): void => {
-      output = `${output}${chunk.toString("utf8")}`.slice(-OUTPUT_CHARS);
-    };
-    child.stdout?.on("data", keep);
-    child.stderr?.on("data", keep);
-    const abort = (): void => {
-      child.kill("SIGTERM");
-    };
-    const timer = setTimeout(() => {
-      child.kill("SIGKILL");
-      finish(null, `\n(stopped after ${timeoutMs / 1000} s)`);
-    }, timeoutMs);
-    signal?.addEventListener("abort", abort, { once: true });
-    child.once("error", (error) => finish(null, `\n${error.message}`));
-    child.once("close", (code) => finish(code));
+/**
+ * Spawns the command with this process's environment as the leader of a process group of its own, output kept to its
+ * last `OUTPUT_CHARS`. However it ends (by itself, at `timeoutMs` or when `signal` aborts), the whole group gets
+ * SIGTERM, and SIGKILL `graceMs` later, before this returns: a build's own subprocesses never run on beside the
+ * measurement or write after it (security r2, P2). Returns only once the group is gone, or `GONE_MS` after SIGKILL.
+ */
+export const runCommand: RunCommand = async (command, args, cwd, { timeoutMs, signal, graceMs = GRACE_MS }) => {
+  let output = "";
+  const keep = (chunk: Buffer): void => {
+    output = `${output}${chunk.toString("utf8")}`.slice(-OUTPUT_CHARS);
+  };
+  let group: GroupProcess;
+  try {
+    group = spawnGroup(command, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    return { status: null, output: error instanceof Error ? error.message : "the command could not start" };
+  }
+  const streams = [group.stdout, group.stderr].filter((stream): stream is Readable => stream !== null);
+  for (const stream of streams) stream.on("data", keep);
+  const closed = Promise.all(
+    streams.map((stream) => new Promise<void>((resolve) => stream.once("close", () => resolve()))),
+  );
+  let stopped: string | undefined;
+  let wake = (): void => {};
+  const stop = new Promise<void>((resolve) => {
+    wake = resolve;
   });
+  const timer = setTimeout(() => {
+    stopped ??= `(stopped after ${timeoutMs / 1000} s)`;
+    wake();
+  }, timeoutMs);
+  const abort = (): void => {
+    stopped ??= "(stopped)";
+    wake();
+  };
+  if (signal?.aborted) abort();
+  else signal?.addEventListener("abort", abort, { once: true });
+  let status: number | null = null;
+  try {
+    const ended = await Promise.race([
+      group.exited.then(
+        (code) => ({ code }),
+        (error: unknown) => ({ error }),
+      ),
+      stop.then(() => undefined),
+    ]);
+    if (ended !== undefined && "error" in ended) {
+      output = `${output}\n${ended.error instanceof Error ? ended.error.message : "the command could not start"}`;
+    } else if (ended !== undefined && typeof ended.code === "number" && stopped === undefined) {
+      status = ended.code;
+    }
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
+  // A shell's background jobs ignore SIGINT; SIGTERM reaches them, and anything that ignores it gets SIGKILL.
+  group.interrupt("SIGTERM");
+  if (!(await group.settle(graceMs))) await group.settle(GONE_MS);
+  await Promise.race([closed, new Promise((resolve) => setTimeout(resolve, GONE_MS))]);
+  for (const stream of streams) stream.destroy();
+  return { status, output: stopped === undefined ? output : `${output}\n${stopped}`.slice(-OUTPUT_CHARS) };
+};
 
 function rules(problems: readonly Problem[]): string {
   return [...new Set(problems.map((problem) => problem.rule))].sort((a, b) => a.localeCompare(b)).join(", ");
@@ -197,16 +237,17 @@ export async function buildReference(options: ReferenceBuildOptions): Promise<Re
 }
 
 /**
- * Takes the reference worktree away, its registration in the checkout included, whether or not the build got that
- * far. Never throws: it runs while the gate finishes, whatever happened before.
+ * Takes the reference worktree away by its exact path, its registration in the checkout with it, when there is one.
+ * Never a repository-wide `git worktree prune`, which would drop the registration of any other worktree whose folder
+ * is out of reach (security r2, P2). Never throws: it runs while the step finishes, whatever happened before.
  */
 export async function removeReference(repo: string, work: string, run: RunCommand = runCommand): Promise<void> {
   const tree = referenceWorktree(work);
+  if (!existsSync(tree)) return;
   try {
-    if (existsSync(tree)) await run("git", ["worktree", "remove", "--force", tree], repo, { timeoutMs: GIT_MS });
+    await run("git", ["worktree", "remove", "--force", tree], repo, { timeoutMs: GIT_MS });
     rmSync(tree, { recursive: true, force: true });
-    await run("git", ["worktree", "prune"], repo, { timeoutMs: GIT_MS });
   } catch {
-    // A worktree left behind in a temp folder is pruned by the next `git worktree prune`.
+    // The folder is in a temp folder; its registration, if `git worktree remove` failed, names only that path.
   }
 }

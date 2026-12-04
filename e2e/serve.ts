@@ -12,7 +12,7 @@ import { PUBLIC_SITE } from "../packages/deploy/src/workers.ts";
  * `not_found_handling` and `_headers` behave as on Workers Static Assets). Nothing leaves this machine.
  * `bun e2e/serve.ts <port>`; Playwright starts and stops it (playwright.config.ts). `bun e2e/serve.ts <port> <folder>`
  * seals and serves another built site the same way: the Lighthouse gate's reference release (packages/checks/src/
- * cli/lighthouse.ts), measured beside this build for the verdicts that never gate.
+ * cli/lighthouse-reference.ts), measured after the gate on the same machine for the verdicts that never gate.
  */
 const [port, folder, ...extra] = process.argv.slice(2);
 if (!port || !/^\d{4,5}$/.test(port) || folder === "" || extra.length > 0) {
