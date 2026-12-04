@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+# The one gitleaks release the secret scan runs and the script contract job installs for the pre-push hook's tests.
+# The SHA-256 is of gitleaks_8.30.1_linux_x64.tar.gz, from the release's checksums file.
+env:
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -36,6 +42,20 @@ jobs:
           no-cache: true
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
+      # The pre-push hook's tests (packages/checks/test/pre-push.test.ts) run gitleaks and fail without it, so they are
+      # never skipped. The secret scan job's release and checksum check, but in the home folder, not the runner's temp
+      # folder: in this job only the gate may name that (T10, security-sol r2, S2-10).
+      - name: Install gitleaks (pinned release, checksum verified)
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          mkdir "$HOME/gitleaks"
+          # Bounded, so a stalled or oversized download fails the step rather than holding the job or filling the disk.
+          curl -fsSL --proto '=https' --connect-timeout 20 --max-time 120 --max-filesize 52428800 --retry 3 \
+            -o "$HOME/gitleaks/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $HOME/gitleaks/$archive" | sha256sum --check --strict
+          tar -xzf "$HOME/gitleaks/$archive" -C "$HOME/gitleaks" gitleaks
+          echo "$HOME/gitleaks" >> "$GITHUB_PATH"
       - name: Type check
         run: bun run typecheck
       - name: Lint
@@ -196,10 +216,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-    env:
-      GITLEAKS_VERSION: 8.30.1
-      # SHA-256 of gitleaks_8.30.1_linux_x64.tar.gz, from the release's checksums file.
-      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -209,8 +225,9 @@ jobs:
         run: |
           set -euo pipefail
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSL --proto '=https' -o "$RUNNER_TEMP/$archive" \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          # Bounded, so a stalled or oversized download fails the step rather than holding the job or filling the disk.
+          curl -fsSL --proto '=https' --connect-timeout 20 --max-time 120 --max-filesize 52428800 --retry 3 \
+            -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
           echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
           mkdir "$RUNNER_TEMP/gitleaks"
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
