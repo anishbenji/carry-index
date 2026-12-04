@@ -13,6 +13,8 @@ No change to the site.
 
 ## [2026.12.04.6] - 2026-12-04
 
+Deployed 18:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47338776615/attempts/1)).
+
 ### Changed
 
 - On a first visit, pages choose between metric and imperial units from the browser's time zone without first
