@@ -689,9 +689,12 @@ async function layOutEverything(page: Page): Promise<void> {
   });
 }
 
-test("axe finds no WCAG 2.2 AA or best-practice violation on each template", async ({ page }) => {
-  // The EDX has one build and so no Versions table; the Dragonfly's three builds keep the table checked.
-  for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
+// The EDX has one build and so no Versions table; the Dragonfly's three builds keep the table checked.
+// One test per template: the four axe runs in one test took 11-15 s at load 26 with the suite's workers.
+for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
+  test(`axe finds no WCAG 2.2 AA or best-practice violation on the ${path} template`, async ({ page }) => {
+    // The listing's single axe run (3,200 elements) took 11-14 s at load 26; see the Lighthouse-view tests below.
+    if (path === LISTING) test.slow();
     await gotoReady(page, path);
     // Only for the axe step: axe should check content as it is once laid out (see layOutEverything).
     await layOutEverything(page);
@@ -700,26 +703,32 @@ test("axe finds no WCAG 2.2 AA or best-practice violation on each template", asy
       results.violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`),
       path,
     ).toEqual([]);
-  }
-});
+  });
+}
 
-test("axe finds no violation on the listing as Lighthouse sees it, with the cards below the fold not laid out", async ({
-  page,
-}) => {
-  // A card skipped by `content-visibility: auto` keeps its placeholder height, yet axe's measures place what it holds
-  // as if laid out, so the end of a card taller than the placeholder lands over the next card's switches; unless the
-  // card clips it in a way axe sees, Lighthouse fails both targets as overlapping (#52). No content-visibility switch
-  // here: this is the page as Lighthouse runs axe on it, at the project's screen and at the narrowest and a middle one.
-  const viewport = page.viewportSize();
-  for (const width of [viewport?.width ?? 1280, 320, 768]) {
-    await page.setViewportSize({ width, height: viewport?.height ?? 800 });
+// A card skipped by `content-visibility: auto` keeps its placeholder height, yet axe's measures place what it holds
+// as if laid out, so the end of a card taller than the placeholder lands over the next card's switches; unless the
+// card clips it in a way axe sees, Lighthouse fails both targets as overlapping (#52). No content-visibility switch
+// here: this is the page as Lighthouse runs axe on it, at the project's screen and at the narrowest and a middle one.
+// One test per width: the three in one test ran 17-22 s at load 15 and passed the 30 s timeout at load 14-45. Even
+// alone, one axe run over the listing's 3,200 elements cannot be split: 1.8-2.4 s idle, 11-14 s at load 26 and 16-17 s
+// at load 40 with the suite's workers, so it gets the slow-test timeout.
+for (const width of ["the project's", 320, 768] as const) {
+  const name = typeof width === "number" ? `${width}px` : "the project's";
+  test(`axe finds no violation on the listing as Lighthouse sees it at ${name} width, with the cards below the fold not laid out`, async ({
+    page,
+  }) => {
+    test.slow();
+    const viewport = page.viewportSize();
+    const px = typeof width === "number" ? width : (viewport?.width ?? 1280);
+    await page.setViewportSize({ width: px, height: viewport?.height ?? 800 });
     await gotoReady(page, LISTING);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(
-      results.violations.map((v) => `${width}px ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+      results.violations.map((v) => `${px}px ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
     ).toEqual([]);
-  }
-});
+  });
+}
 
 /**
  * Tabs from the top of `path` to its last tab stop, checking each stop has a visible focus ring and that the stops
@@ -731,50 +740,54 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   // table's headers into sort buttons further down the page.
   // The cards' switches are native inputs: Tab enters a radio group once, at its checked radio, so unchecked radios
   // are not tab stops.
-  const focusables = () =>
-    page
-      .locator("a[href], [tabindex='0'], button, select, input:not([type='radio']), input[type='radio']:checked")
-      .evaluateAll((els) =>
-        els
-          .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
-          .map(
-            (el) =>
-              el.getAttribute("href") ??
-              (el.matches("[tabindex='0']")
-                ? `tabindex:${el.className}`
-                : el instanceof HTMLInputElement
-                  ? `INPUT:${el.name || el.type}:${el.value}`
-                  : `${el.tagName}:${el.id || el.textContent}`),
-          ),
-      );
-  let expected = await focusables();
+  // The stop list stays in the page and only its length crosses per step: the listing has about 555 stops, and four
+  // round trips per stop (with the list serialised each time) took 11-17 s under the suite's workers on a loaded
+  // machine, near half the 30 s timeout. The page has no shadow roots, so querySelectorAll matches the locator engine.
+  const focusables = (full: boolean) =>
+    page.evaluate((full) => {
+      const idOf = (el: Element) =>
+        el.getAttribute("href") ??
+        (el.matches("[tabindex='0']")
+          ? `tabindex:${el.className}`
+          : el instanceof HTMLInputElement
+            ? `INPUT:${el.name || el.type}:${el.value}`
+            : `${el.tagName}:${el.id || el.textContent}`);
+      const ids = [
+        ...document.querySelectorAll(
+          "a[href], [tabindex='0'], button, select, input:not([type='radio']), input[type='radio']:checked",
+        ),
+      ]
+        .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
+        .map(idOf);
+      const active = document.activeElement;
+      const focused =
+        !active || active === document.body
+          ? null
+          : {
+              id: idOf(active),
+              ring:
+                getComputedStyle(active).outlineStyle !== "none" &&
+                Number.parseFloat(getComputedStyle(active).outlineWidth) >= 2,
+              inListingControls: active.closest("[data-controls='listing']") != null,
+            };
+      return { count: ids.length, ids: full ? ids : [], focused };
+    }, full);
+  let expectedCount = (await focusables(false)).count;
   const reached: string[] = [];
-  for (let i = 0; i < expected.length; i++) {
+  for (let i = 0; i < expectedCount; i++) {
     await page.keyboard.press("Tab");
-    const focused = await page.evaluate(() => {
-      const el = document.activeElement;
-      if (!el || el === document.body) return null;
-      const style = getComputedStyle(el);
-      return {
-        id:
-          el.getAttribute("href") ??
-          (el.matches("[tabindex='0']")
-            ? `tabindex:${el.className}`
-            : el instanceof HTMLInputElement
-              ? `INPUT:${el.name || el.type}:${el.value}`
-              : `${el.tagName}:${el.id || el.textContent}`),
-        ring: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) >= 2,
-      };
-    });
+    let { count, focused } = await focusables(false);
     expect(focused?.ring, `${path}: focus ring on ${focused?.id}`).toBe(true);
     reached.push(focused?.id ?? "");
     // Focusing the listing controls loads the island, which adds the table's sort buttons further on. Wait for it
     // to mount before tabbing on, so the walk does not outrun the import and pass the headers before they exist.
-    if (await page.evaluate(() => document.activeElement?.closest("[data-controls='listing']") != null)) {
+    if (focused?.inListingControls) {
       await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
+      ({ count } = await focusables(false));
     }
-    expected = await focusables();
+    expectedCount = count;
   }
+  const expected = (await focusables(true)).ids;
   expect(reached[0], `${path}: first tab stop`).toBe("#main");
   expect(reached, path).toEqual(expected);
   return reached;
@@ -784,6 +797,9 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
 test("the keyboard reaches every link and revealed control in page order on the listing, with a visible focus ring", async ({
   page,
 }) => {
+  // About 555 real Tab presses, each a browser round trip that cannot be batched: 3.6-7.1 s at load 15 but 18-30 s at
+  // load 40-80 (it hit the 30 s timeout once with ten CPU burners added), so it gets the slow-test timeout.
+  test.slow();
   await expectKeyboardWalk(page, LISTING);
 });
 
