@@ -22,7 +22,7 @@ export const isObjectId = (text: string): boolean => SHA.test(text);
 /** Reads the lines git gives a pre-push hook; a malformed line throws, so the push is refused rather than half-checked. */
 export function parsePushInput(text: string): PushedRef[] {
   const refs: PushedRef[] = [];
-  for (const line of text.split("\n")) {
+  for (const [n, line] of text.split("\n").entries()) {
     if (line.trim() === "") continue;
     const fields = line.split(" ");
     const [localRef, localSha, remoteRef, remoteSha] = fields;
@@ -35,7 +35,8 @@ export function parsePushInput(text: string): PushedRef[] {
       !SHA.test(localSha) ||
       !SHA.test(remoteSha)
     ) {
-      throw new Error(`unexpected input line from git: ${JSON.stringify(line)}`);
+      // The line is not printed: it holds ref names, which could hold anything.
+      throw new Error(`unexpected input line ${n + 1} from git`);
     }
     refs.push({ localRef, localSha, remoteRef, remoteSha });
   }
@@ -379,26 +380,30 @@ function gitleaksFindings(root: string, scan: Scan, revs: readonly string[]): st
   return [];
 }
 
-/** A pushed commit or annotated tag, whose message the checks read. */
+/** A pushed commit or annotated tag, whose message and names the checks read. */
 interface Message {
   id: string;
   kind: "commit" | "tag";
 }
 
-/** The id and identity headers the email program's `messages` mode leaves out of a commit or tag object. */
-const MESSAGE_SKIPS = /^(tree|parent|object|author|committer|tagger) /;
+/** The id headers the email program's `messages` mode leaves out of a commit or tag object. */
+const ID_HEADERS = /^(tree|parent|object) /;
+/** Identity headers: the program keeps their name and drops the `<email> timestamp zone` the identity check reads. */
+const IDENTITY_HEADERS = /^(author|committer|tagger) /;
+const IDENTITY_TAIL = / <[^<>]*> -?\d+ [+-]\d{4}$/;
 
 /**
- * The same text the email program's `messages` mode reads: the object without its id and identity headers, which sit
- * only in the header block before the first blank line. Every line after it is kept, even one that starts like a
- * header.
+ * The same text the email program's `messages` mode reads: the object without its id headers, and its author,
+ * committer and tagger lines without their email and date, so their names are read. Those headers sit only in the
+ * header block before the first blank line; every line after it is kept as it is, even one that starts like a header.
  */
 export function messageText(object: string): string {
   const split = object.indexOf("\n\n");
   const header = split < 0 ? object : object.slice(0, split);
   const kept = header
     .split("\n")
-    .filter((line) => !MESSAGE_SKIPS.test(line))
+    .filter((line) => !ID_HEADERS.test(line))
+    .map((line) => (IDENTITY_HEADERS.test(line) ? line.replace(IDENTITY_TAIL, "") : line))
     .join("\n");
   return split < 0 ? kept : `${kept}${object.slice(split)}`;
 }
@@ -428,17 +433,17 @@ function messageTexts(root: string, messages: readonly Message[]): string[] {
   return texts;
 }
 
-/** gitleaks with main's policy over the messages, one stdin scan; findings by commit or tag, never the text. */
-function messageSecretFindings(root: string, scan: Scan, messages: readonly Message[]): string[] {
-  const texts = messageTexts(root, messages);
-  const ranges: { first: number; last: number; name: string }[] = [];
-  let line = 1;
-  messages.forEach(({ id, kind }, i) => {
-    const count = (texts[i] ?? "").split("\n").length;
-    ranges.push({ first: line, last: line + count - 1, name: `${kind} ${short(id)}` });
-    line += count + 1;
-  });
-  const report = join(scan.work, `gitleaks-messages-${scan.label}.json`);
+/** What one `gitleaks stdin` scan found: a refusal, or the rule and line of each finding (empty when clean). */
+type StdinScan = { refused: string } | { findings: { rule: string; line: number }[] };
+
+/**
+ * Every stdin scan goes through here. gitleaks 8.30.1 reads a stream that starts like an archive (zip, gzip, bzip2,
+ * zstd, rar) as one, skips all of it and reports "no leaks found" (security-sol r3 P1), so a clean result counts only
+ * when gitleaks says it read exactly the bytes sent ("scanned ~N bytes" in its log, which for stdin is the exact
+ * count). `what` names the text in a refusal.
+ */
+function gitleaksStdin(text: string, scan: Scan, name: string, what: string): StdinScan {
+  const report = join(scan.work, `gitleaks-${name}-${scan.label}.json`);
   const result = run(
     "gitleaks",
     [
@@ -457,27 +462,51 @@ function messageSecretFindings(root: string, scan: Scan, messages: readonly Mess
       "1",
     ],
     scan.source,
-    { input: `${texts.join("\n\n")}\n` },
+    { input: text },
   );
   const log = `${result.stdout}${result.stderr}`;
-  if (result.status === 0 && /no leaks found/.test(log)) return [];
+  if (result.status === 0 && /no leaks found/.test(log)) {
+    const read = /scanned ~(\d+) bytes/.exec(log)?.[1];
+    const sent = Buffer.byteLength(text, "utf8");
+    if (read !== String(sent)) {
+      return {
+        refused: `secret scan: gitleaks read ${read ?? "no"} of ${sent} bytes of ${what}; refusing an incomplete scan`,
+      };
+    }
+    return { findings: [] };
+  }
   const count = result.status === 1 ? /leaks found: (\d+)/.exec(log)?.[1] : undefined;
   if (count === undefined) {
-    return [`secret scan: gitleaks did not complete its scan of commit and tag messages (exit ${result.status})`];
+    return { refused: `secret scan: gitleaks did not complete its scan of ${what} (exit ${result.status})` };
   }
   const findings = readReport(report);
-  if (findings === undefined) {
-    return [
-      `secret scan: gitleaks found ${count} finding(s) in commit and tag messages, and its report cannot be read`,
-    ];
+  if (findings === undefined || findings.length === 0) {
+    return { refused: `secret scan: gitleaks found ${count} finding(s) in ${what}, and its report cannot be read` };
   }
+  return { findings: findings.map(({ RuleID, StartLine }) => ({ rule: RuleID, line: StartLine })) };
+}
+
+/** gitleaks with main's policy over the messages and names, one stdin scan; findings by commit or tag, never text. */
+function messageSecretFindings(root: string, scan: Scan, messages: readonly Message[]): string[] {
+  const texts = messageTexts(root, messages);
+  const ranges: { first: number; last: number; name: string }[] = [];
+  let line = 1;
+  messages.forEach(({ id, kind }, i) => {
+    const count = (texts[i] ?? "").split("\n").length;
+    ranges.push({ first: line, last: line + count - 1, name: `${kind} ${short(id)}` });
+    line += count + 1;
+  });
+  const what = "commit and tag text";
+  const result = gitleaksStdin(`${texts.join("\n\n")}\n`, scan, "messages", what);
+  if ("refused" in result) return [result.refused];
+  if (result.findings.length === 0) return [];
   const named = new Set(
-    findings.map(({ RuleID = "", StartLine = 0 }) => {
-      const where = ranges.find((r) => StartLine >= r.first && StartLine <= r.last)?.name ?? "a commit or tag";
-      return `secret scan: ${printable(RuleID)} in the message of ${where}`;
+    result.findings.map(({ rule, line: at }) => {
+      const where = ranges.find((r) => at >= r.first && at <= r.last)?.name ?? "a commit or tag";
+      return `secret scan: ${printable(rule)} in the message or names of ${where}`;
     }),
   );
-  return [`secret scan: gitleaks found ${count} finding(s) in commit and tag messages`, ...named];
+  return [`secret scan: gitleaks found ${result.findings.length} finding(s) in ${what}`, ...named];
 }
 
 /** Runs the email program; its output names objects and line numbers only, so only that is read from it. */
@@ -503,7 +532,7 @@ function emailFindings(root: string, program: string, tip: string, excludes: rea
   return [`email scan: the email program failed (exit ${status})`];
 }
 
-/** CI's email rule over the messages, with the one exception the program documents; named by commit or tag. */
+/** CI's email rule over the messages and names, with the one exception the program documents; by commit or tag. */
 function messageEmailFindings(root: string, program: string, messages: readonly Message[]): string[] {
   const kinds = new Map(messages.map(({ id, kind }) => [id, kind]));
   const { status, out } = emailProgram(root, program, ["messages"], `${[...kinds.keys()].join("\n")}\n`);
@@ -513,10 +542,23 @@ function messageEmailFindings(root: string, program: string, messages: readonly 
     const kind = id === undefined ? undefined : kinds.get(id);
     return id === undefined || kind === undefined
       ? []
-      : [`email scan: an address in the message of ${kind} ${short(id)}`];
+      : [`email scan: an address in the message or names of ${kind} ${short(id)}`];
   });
   if (status === 1 && found.length > 0) return found;
   return [`email scan: the email program failed on commit and tag messages (exit ${status})`];
+}
+
+/** CI's address rule over the remote ref names, which go public too: the 1-based positions of those holding one. */
+function refNameHits(root: string, program: string, names: readonly string[]): Set<number> | undefined {
+  const { status, out } = emailProgram(root, program, ["refs"], `${names.join("\n")}\n`);
+  if (status === 0) return new Set();
+  const hits = new Set(
+    out.flatMap((line) => {
+      const n = /^ref (\d+)$/.exec(line)?.[1];
+      return n === undefined ? [] : [Number(n)];
+    }),
+  );
+  return status === 1 && hits.size > 0 ? hits : undefined;
 }
 
 /** Author, committer and tagger emails that CI's allow-list does not allow, named by commit or tag, never shown. */
@@ -553,7 +595,7 @@ export interface PushCheck {
 /**
  * Checks what a push would send: for each pushed ref, the commits that neither `main` (origin/main's commit,
  * whose policy the scan uses) nor the remote's copy of that ref already has, their blobs, names, emails and messages,
- * the messages of pushed annotated tags, and the pushed commit's tree. Nothing in the checkout's working tree is read.
+ * the messages and names of pushed annotated tags, the pushed commit's tree and the remote ref names. Nothing in the checkout's working tree is read.
  */
 export function checkPush(root: string, main: string, refs: readonly PushedRef[], program = EMAIL_PROGRAM): PushCheck {
   const failures: string[] = [];
@@ -586,14 +628,29 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
     return { failures, notes };
   }
 
+  // A ref whose name holds an address is named only by its line in git's input; if the names cannot be checked,
+  // every ref is.
+  const nameHits = refNameHits(
+    root,
+    program,
+    refs.filter((ref) => !isDeletion(ref)).map((ref) => ref.remoteRef),
+  );
+  if (nameHits === undefined) {
+    failures.push("email scan: the email program failed on the pushed ref names, so refs are named by position");
+  }
+
   const work = mkdtempSync(join(tmpdir(), "cj-pre-push-"));
   try {
     const policy = join(work, "policy.toml");
     writeFileSync(policy, policyText);
     const source = mkdtempSync(join(work, "source-"));
+    let sent = 0;
     refs.forEach((ref, index) => {
       if (isDeletion(ref)) return;
-      const where = ref.remoteRef;
+      sent += 1;
+      const hit = nameHits?.has(sent) ?? false;
+      const where = hit || nameHits === undefined ? `pushed ref ${index + 1}` : printable(ref.remoteRef);
+      if (hit) failures.push(`${where}: email scan: an address in the remote ref's name`);
       const scan: Scan = { gitDir, source, policy, work, label: String(index) };
       try {
         const { commit: tip, tags } = peel(root, ref.localSha);

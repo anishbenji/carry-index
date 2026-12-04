@@ -5,7 +5,6 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
-  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -14,7 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
-import { installHook, LAUNCHER, LAUNCHER_MARKER, parseInstallArgs } from "../src/hooks.ts";
+import { installHook, LAUNCHER, LAUNCHER_MARKER, parseInstallArgs, verifyHook } from "../src/hooks.ts";
 
 const at = (local: string, domain: string): string => [local, domain].join("@");
 const CHECKS = join(REPO_ROOT, "packages/checks");
@@ -89,7 +88,7 @@ function scratch({ withChecks = true }: { withChecks?: boolean } = {}) {
     commit,
     git: (...args: string[]) => git(work, ...args),
     // The developer's global and system Git config must not reach the installer.
-    install: (options: { force?: boolean; fromLocalMain?: boolean } = {}, checkout = work) =>
+    install: (options: { fromLocalMain?: boolean } = {}, checkout = work) =>
       installHook(checkout, {
         log: (line) => lines.push(line),
         env: { PATH: process.env.PATH ?? "", HOME: root, GIT_CONFIG_NOSYSTEM: "1" },
@@ -150,53 +149,77 @@ describe("bun run hooks:install", () => {
     expect(existsSync(repo.pinned)).toBe(false);
   });
 
-  test("unsets a core.hooksPath that points at this clone's old tracked .githooks folder", () => {
-    for (const value of [".githooks", "./.githooks"]) {
+  // The installer never edits Git config or moves a hook: it refuses, says what to remove, and changes nothing.
+  const unchanged = () => {
+    expect(existsSync(repo.hook)).toBe(false);
+    expect(existsSync(repo.pinned)).toBe(false);
+  };
+
+  test("refuses any core.hooksPath in this clone's config, the old .githooks one included, saying how to remove it", () => {
+    for (const value of [".githooks", join(tmpdir(), "company", ".githooks"), "custom-hooks"]) {
       repo = scratch();
       repo.git("config", "core.hooksPath", value);
-      repo.install();
-      expect(spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo.work }).status).toBe(1);
-      expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+      expect(() => repo.install()).toThrow(
+        /core\.hooksPath is set .* by file:.*\.git\/config; remove it \(in this clone's own config: git config --unset-all core\.hooksPath\)/,
+      );
+      unchanged();
+      expect(repo.git("config", "--get", "core.hooksPath")).toBe(value);
       repo.cleanup();
     }
     repo = scratch();
-    repo.git("config", "core.hooksPath", join(repo.work, ".githooks"));
-    repo.install();
-    expect(spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo.work }).status).toBe(1);
   });
 
-  test("refuses, changing nothing, when core.hooksPath names another .githooks folder, and unsets it with --force", () => {
+  test("refuses a core.hooksPath set in a file the clone's config includes, naming that file", () => {
     repo = scratch();
-    const managed = join(repo.root, "company", ".githooks");
-    repo.git("config", "core.hooksPath", managed);
-    expect(() => repo.install()).toThrow(/core\.hooksPath is set in the local config to another hooks folder.*--force/);
-    expect(existsSync(repo.hook)).toBe(false);
-    expect(existsSync(repo.pinned)).toBe(false);
-    expect(repo.git("config", "--get", "core.hooksPath")).toBe(managed);
-    repo.install({ force: true });
-    expect(spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo.work }).status).toBe(1);
-    expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+    writeFileSync(join(repo.work, ".git", "extra.config"), "[core]\n\thooksPath = elsewhere\n");
+    repo.git("config", "include.path", "extra.config");
+    expect(() => repo.install()).toThrow(
+      /core\.hooksPath is set to elsewhere by file:.*\.git\/extra\.config; remove it\./,
+    );
+    unchanged();
   });
 
-  test("refuses a core.hooksPath from the global config, and overrides it for this clone with --force", () => {
+  test("refuses a core.hooksPath from the global config", () => {
     repo = scratch();
     writeFileSync(join(repo.root, ".gitconfig"), `[core]\n\thooksPath = ${join(repo.root, "global-hooks")}\n`);
-    expect(() => repo.install()).toThrow(/core\.hooksPath is set in the global config/);
-    expect(existsSync(repo.hook)).toBe(false);
-    repo.install({ force: true });
-    expect(realpathSync(repo.git("config", "--local", "--get", "core.hooksPath"))).toBe(realpathSync(repo.hooks));
-    expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+    expect(() => repo.install()).toThrow(/core\.hooksPath is set to .*global-hooks by file:.*\.gitconfig/);
+    unchanged();
   });
 
-  test("never overwrites a pre-push hook it did not write without --force, which keeps it aside", () => {
+  test("refuses a core.hooksPath set only in another worktree's own config", () => {
+    repo = scratch();
+    const other = join(repo.root, "other");
+    repo.git("worktree", "add", "-q", "-b", "elsewhere", other);
+    repo.git("config", "extensions.worktreeConfig", "true");
+    repo.git("-C", other, "config", "--worktree", "core.hooksPath", "other-hooks");
+    expect(() => repo.install()).toThrow(/core\.hooksPath is set to other-hooks by file:.*config\.worktree/);
+    unchanged();
+  });
+
+  test("refuses, changing nothing, when it cannot read a worktree's Git config", () => {
+    repo = scratch();
+    const other = join(repo.root, "other");
+    repo.git("worktree", "add", "-q", "-b", "elsewhere", other);
+    repo.git("config", "extensions.worktreeConfig", "true");
+    const gitdir = repo.git("-C", other, "rev-parse", "--path-format=absolute", "--git-dir");
+    writeFileSync(join(gitdir, "config.worktree"), "[core\n  hooksPath = other-hooks\n");
+    expect(() => repo.install()).toThrow(/cannot read the Git config in .*other \(git config exit \d+\); fix it/);
+    unchanged();
+  });
+
+  test("never overwrites or moves a pre-push hook it did not write, naming it", () => {
     repo = scratch();
     mkdirSync(repo.hooks, { recursive: true });
     writeFileSync(repo.hook, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    expect(() => repo.install()).toThrow(/a pre-push hook this installer did not write is already there.*--force/);
+    const before = readdirSync(repo.hooks).sort();
+    expect(() => repo.install()).toThrow(/a pre-push hook that is not this launcher is at .*pre-push; move it out/);
     expect(readFileSync(repo.hook, "utf8")).toBe("#!/bin/sh\nexit 0\n");
-    repo.install({ force: true });
-    expect(readFileSync(join(repo.hooks, "pre-push.before-hooks-install"), "utf8")).toBe("#!/bin/sh\nexit 0\n");
-    expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+    expect(readdirSync(repo.hooks).sort()).toEqual(before);
+    expect(existsSync(repo.pinned)).toBe(false);
+  });
+
+  test("takes no --force", () => {
+    expect(() => parseInstallArgs(["--force"])).toThrow(/unknown option/);
   });
 
   test("rewrites its own launcher", () => {
@@ -209,14 +232,28 @@ describe("bun run hooks:install", () => {
     expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
   });
 
-  test("checks every conflict before it changes anything", () => {
+  test("lists every problem before it changes anything", () => {
     repo = scratch();
     repo.git("config", "core.hooksPath", ".githooks");
     mkdirSync(repo.hooks, { recursive: true });
     writeFileSync(repo.hook, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    expect(() => repo.install()).toThrow(/a pre-push hook this installer did not write/);
+    expect(() => repo.install()).toThrow(/core\.hooksPath is set to \.githooks.*a pre-push hook that is not this/);
     expect(repo.git("config", "--get", "core.hooksPath")).toBe(".githooks");
     expect(existsSync(repo.pinned)).toBe(false);
+  });
+
+  test("checks, after writing it, that Git runs the launcher as every worktree's pre-push hook", () => {
+    repo = scratch();
+    const other = join(repo.root, "other");
+    repo.git("worktree", "add", "-q", "-b", "elsewhere", other);
+    repo.install();
+    const env = { PATH: process.env.PATH ?? "", HOME: repo.root, GIT_CONFIG_NOSYSTEM: "1" };
+    expect(() => verifyHook(repo.work, env)).not.toThrow();
+    repo.git("config", "core.hooksPath", "custom-hooks");
+    expect(() => verifyHook(other, env)).toThrow(/Git runs .*custom-hooks\/pre-push as the pre-push hook/);
+    repo.git("config", "--unset", "core.hooksPath");
+    writeFileSync(repo.hook, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    expect(() => verifyHook(repo.work, env)).toThrow(/is not the launcher/);
   });
 
   test("says so when the installer running is not main's", () => {
@@ -237,11 +274,9 @@ describe("bun run hooks:install", () => {
 });
 
 describe("hooks:install arguments", () => {
-  test.each<[string[], { force?: boolean; fromLocalMain?: boolean }]>([
+  test.each<[string[], { fromLocalMain?: boolean }]>([
     [[], {}],
-    [["--force"], { force: true }],
     [["--from-local-main"], { fromLocalMain: true }],
-    [["--force", "--from-local-main"], { force: true, fromLocalMain: true }],
   ])("%j", (args, options) => {
     expect(parseInstallArgs(args)).toEqual(options);
   });

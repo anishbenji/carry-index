@@ -9,14 +9,16 @@
 #   email-scan.sh identities                   one address per line on standard input, each read whole, as commit
 #                                              and tag metadata is: it must be one the rule allows
 #   email-scan.sh messages                     one commit or annotated tag id per line on standard input: the
-#                                              object's message and every header but tree, parent, object, author,
-#                                              committer and tagger (those are ids, or the identities above), so a
-#                                              merged tag's text in a mergetag header is read too. The one address
-#                                              the rule refuses that a message may hold is Anthropic's noreply
-#                                              address, which agents put in their Co-Authored-By trailer.
+#                                              object's message and every header but tree, parent and object (ids);
+#                                              author, committer and tagger lines without their email and date (the
+#                                              identities above), so the names are read; a merged tag's text in a
+#                                              mergetag header too. The one address the rule refuses that a message
+#                                              may hold is Anthropic's noreply address, which agents put in their
+#                                              Co-Authored-By trailer.
+#   email-scan.sh refs                         one remote ref name per line on standard input
 #
-# Prints one line per hit, never an address, a path or message text (a file's name can hold the address itself):
-#   content <blob> <commit> | name <blob> <commit> | identity <line number> | message <object>
+# Prints one line per hit, never an address, a path, a ref name or message text (each can hold the address itself):
+#   content <blob> <commit> | name <blob> <commit> | identity <line number> | message <object> | ref <line number>
 # Exit status: 0 no address, 1 an address, 2 a usage error; a git read error stops it with git's status.
 set -euo pipefail
 pattern='([A-Za-z0-9.!#$%&'\''*+/=?^_`{|}~-]|[^[:cntrl:][:print:]])*[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[a-z]{2,}'
@@ -40,9 +42,10 @@ check() {
   hits=$(addresses < "$work/blob")
   if [ -n "$hits" ]; then content_hit=1; fi
 }
-# A commit or tag object on standard input without its id and identity headers. Those sit only in the header block,
-# which ends at the first blank line; everything after it (a message line that starts like a header included) is
-# printed byte for byte.
+# A commit or tag object on standard input without its id headers, and with its identity headers cut to their names
+# (the email and date are what the identities mode reads). Those headers sit only in the header block, which ends at
+# the first blank line; everything after it (a message line that starts like a header included) is printed byte for
+# byte.
 message_text() {
   local line
   while IFS= read -r line || [ -n "$line" ]; do
@@ -51,14 +54,18 @@ message_text() {
       break
     fi
     case "$line" in
-      tree\ * | parent\ * | object\ * | author\ * | committer\ * | tagger\ *) ;;
+      tree\ * | parent\ * | object\ *) ;;
+      author\ * | committer\ * | tagger\ *)
+        printf '%s\n' "$line" | LC_ALL=C sed -E 's/ <[^<>]*> -?[0-9]+ [+-][0-9]{4}$//'
+        ;;
       *) printf '%s\n' "$line" ;;
     esac
   done
   cat
 }
 usage() {
-  echo "usage: email-scan.sh blobs <tip> [<exclude>...] | email-scan.sh identities | email-scan.sh messages" >&2
+  echo "usage: email-scan.sh blobs <tip> [<exclude>...] | email-scan.sh identities | email-scan.sh messages |" \
+    "email-scan.sh refs" >&2
   exit 2
 }
 [ $# -ge 1 ] || usage
@@ -76,6 +83,18 @@ case "$command" in
         { LC_ALL=C grep -avxF -e ":$alias" || test $? = 1; })
       if [ -n "$left" ]; then
         echo "identity $n"
+        hits=$((hits + 1))
+      fi
+    done
+    ;;
+  refs)
+    [ $# -eq 0 ] || usage
+    n=0
+    while IFS= read -r line || [ -n "$line" ]; do
+      n=$((n + 1))
+      left=$(printf '%s\n' "$line" | addresses)
+      if [ -n "$left" ]; then
+        echo "ref $n"
         hits=$((hits + 1))
       fi
     done

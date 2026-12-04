@@ -8,9 +8,10 @@ import {
   realpathSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
-import { basename, dirname, isAbsolute, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The line the installer knows its own launcher by, so it never overwrites a hook someone else wrote. */
@@ -79,25 +80,25 @@ export interface InstallOptions {
   log?: ((line: string) => void) | undefined;
   /** The environment git runs with. */
   env?: NodeJS.ProcessEnv | undefined;
-  /** Install over another hooks setup: keep a foreign pre-push hook aside and take over core.hooksPath. */
-  force?: boolean | undefined;
   /** Pin the checks from the local main branch, which origin/main does not have yet. */
   fromLocalMain?: boolean | undefined;
 }
 
-/** The CLI's options: `--force` and `--from-local-main`. */
-export function parseInstallArgs(args: readonly string[]): { force?: boolean; fromLocalMain?: boolean } {
-  const options: { force?: boolean; fromLocalMain?: boolean } = {};
+/** The CLI's one option, `--from-local-main`. */
+export function parseInstallArgs(args: readonly string[]): { fromLocalMain?: boolean } {
+  const options: { fromLocalMain?: boolean } = {};
   for (const arg of args) {
-    if (arg === "--force") options.force = true;
-    else if (arg === "--from-local-main") options.fromLocalMain = true;
-    else
-      throw new Error(`hooks:install: unknown option ${JSON.stringify(arg)}; it takes --force and --from-local-main`);
+    if (arg === "--from-local-main") options.fromLocalMain = true;
+    else throw new Error(`hooks:install: unknown option ${JSON.stringify(arg)}; it takes only --from-local-main`);
   }
   return options;
 }
 
 const short = (sha: string): string => sha.slice(0, 12);
+
+/** Text as it is safe to print: control and format characters shown as code points. */
+const printable = (text: string): string =>
+  text.replace(/[\p{Cc}\p{Cf}]/gu, (c) => `\\u{${(c.codePointAt(0) ?? 0).toString(16)}}`);
 
 const realOrSelf = (path: string): string => {
   try {
@@ -107,73 +108,101 @@ const realOrSelf = (path: string): string => {
   }
 };
 
-/**
- * Writes the launcher to `<git common dir>/hooks/pre-push` for the repository holding `checkout` and pins a reviewed
- * copy of the checks beside it: origin/main's, or, only with `fromLocalMain`, the local main branch's. Every conflict
- * (another core.hooksPath, a pre-push hook it did not write) is found before anything changes, and stops it unless
- * `force`. A core.hooksPath that resolves to this clone's old tracked `.githooks` folder is unset: with it, any
- * branch checked out could run its own hooks.
- */
-export function installHook(
-  checkout: string,
-  { log = () => {}, env = process.env, force = false, fromLocalMain = false }: InstallOptions = {},
-): void {
+/** git run for the installer, with replace refs off, from `cwd`. */
+function gitIn(env: NodeJS.ProcessEnv) {
   const gitEnv = { ...env, GIT_NO_REPLACE_OBJECTS: "1" };
-  const git = (...args: string[]) => spawnSync("git", args, { cwd: checkout, env: gitEnv, encoding: "utf8" });
-  const out = (...args: string[]): string => {
-    const result = git(...args);
+  const git = (cwd: string, ...args: string[]) => spawnSync("git", args, { cwd, env: gitEnv, encoding: "utf8" });
+  const out = (cwd: string, ...args: string[]): string => {
+    const result = git(cwd, ...args);
     if (result.status !== 0) throw new Error(`hooks:install: git ${args.join(" ")} failed: ${result.stderr.trim()}`);
     return result.stdout.trim();
   };
+  return { git, out };
+}
 
-  const common = out("rev-parse", "--path-format=absolute", "--git-common-dir");
-  const hooks = join(common, "hooks");
-  const target = join(hooks, "pre-push");
-  const worktrees = out("worktree", "list", "--porcelain")
+/** The clone's Git folder, the launcher's path in it, and every worktree of the clone that is on disk. */
+function layout(checkout: string, env: NodeJS.ProcessEnv) {
+  const { out } = gitIn(env);
+  const common = out(checkout, "rev-parse", "--path-format=absolute", "--git-common-dir");
+  const worktrees = out(checkout, "worktree", "list", "--porcelain")
     .split("\n")
     .filter((line) => line.startsWith("worktree "))
-    .map((line) => realOrSelf(line.slice("worktree ".length)));
-  const legacy = (value: string): boolean =>
-    value === ".githooks" ||
-    value === "./.githooks" ||
-    (isAbsolute(value) && basename(value) === ".githooks" && worktrees.includes(realOrSelf(dirname(value))));
+    .map((line) => line.slice("worktree ".length))
+    .filter((path) => existsSync(path));
+  return { common, target: join(common, "hooks", "pre-push"), worktrees };
+}
 
-  // Find every conflict first: nothing changes until all are known.
-  const settings = git("config", "--show-scope", "--get-all", "core.hooksPath")
-    .stdout.split("\n")
-    .filter((line) => line !== "")
-    .map((line) => {
+/**
+ * Checks that Git runs the launcher as the pre-push hook in every worktree of the clone holding `checkout`: the path
+ * `git rev-parse --git-path hooks/pre-push` gives (which follows core.hooksPath from any config) is the launcher's,
+ * and the file there is the launcher, executable. Throws otherwise.
+ */
+export function verifyHook(checkout: string, env: NodeJS.ProcessEnv = process.env): void {
+  const { out } = gitIn(env);
+  const { target, worktrees } = layout(checkout, env);
+  for (const worktree of worktrees) {
+    const hook = out(worktree, "rev-parse", "--path-format=absolute", "--git-path", "hooks/pre-push");
+    if (realOrSelf(hook) !== realOrSelf(target)) {
+      throw new Error(
+        `hooks:install: Git runs ${printable(hook)} as the pre-push hook in ${printable(worktree)}, not the launcher at ${target}`,
+      );
+    }
+  }
+  const executable = existsSync(target) && (statSync(target).mode & 0o111) !== 0;
+  if (!executable || readFileSync(target, "utf8") !== LAUNCHER) {
+    throw new Error(`hooks:install: ${target} is not the launcher, or not executable`);
+  }
+}
+
+/**
+ * Writes the launcher to `<git common dir>/hooks/pre-push` for the repository holding `checkout` and pins a reviewed
+ * copy of the checks beside it: origin/main's, or, only with `fromLocalMain`, the local main branch's. It edits no
+ * Git config and moves no hook: when any `core.hooksPath` is set (in any worktree, from any config file, included
+ * ones too) or a pre-push hook that is not this launcher is there, it refuses, says what to remove, and changes
+ * nothing. It writes the launcher by an atomic rename, then checks that Git runs it in every worktree.
+ */
+export function installHook(
+  checkout: string,
+  { log = () => {}, env = process.env, fromLocalMain = false }: InstallOptions = {},
+): void {
+  const { git, out } = gitIn(env);
+  const { common, target, worktrees } = layout(checkout, env);
+
+  // Find every problem first: nothing changes until there is none.
+  const problems = new Set<string>();
+  for (const worktree of [checkout, ...worktrees]) {
+    const set = git(worktree, "config", "--show-origin", "--get-all", "core.hooksPath");
+    // Exit 1 is "not set"; any other failure leaves the setting unknown, which is not "not set".
+    if (set.status !== 0 && set.status !== 1) {
+      problems.add(
+        `cannot read the Git config in ${printable(worktree)} (git config exit ${set.status ?? -1}); fix it`,
+      );
+      continue;
+    }
+    for (const line of set.stdout.split("\n").filter((l) => l !== "")) {
       const tab = line.indexOf("\t");
-      return { scope: line.slice(0, tab), value: line.slice(tab + 1) };
-    });
-  const foreign = settings.filter((s) => !(s.scope === "local" && legacy(s.value)));
-  const foreignHook = existsSync(target) && !readFileSync(target, "utf8").includes(LAUNCHER_MARKER);
-  const backup = join(hooks, "pre-push.before-hooks-install");
-  const conflicts = [
-    ...foreign.map(
-      ({ scope }) =>
-        `core.hooksPath is set in the ${scope} config to another hooks folder, so Git would not run the launcher`,
-    ),
-    ...(foreignHook ? [`a pre-push hook this installer did not write is already there (${target})`] : []),
-  ];
-  if (conflicts.length > 0 && !force) {
-    throw new Error(
-      `hooks:install: ${conflicts.join("; ")}. Nothing was changed. Run bun run hooks:install --force to install anyway: it unsets core.hooksPath in this clone's config (or overrides one from another config for this clone) and keeps the old pre-push hook as ${basename(backup)}`,
-    );
+      // git prints the repository's own config files relative to where it runs; name every file absolutely.
+      const raw = line.slice(0, tab);
+      const file = raw.startsWith("file:") ? realOrSelf(resolve(worktree, raw.slice("file:".length))) : undefined;
+      const local = file === realOrSelf(join(common, "config"));
+      problems.add(
+        `core.hooksPath is set to ${printable(line.slice(tab + 1))} by ${printable(file === undefined ? raw : `file:${file}`)}; remove it${local ? " (in this clone's own config: git config --unset-all core.hooksPath)" : ""}`,
+      );
+    }
   }
-  if (foreign.some((s) => s.scope !== "local" && s.scope !== "global" && s.scope !== "system")) {
-    throw new Error(
-      "hooks:install: core.hooksPath is set in a worktree or command-line config, which this clone's config cannot override; unset it and run bun run hooks:install again",
-    );
+  if (existsSync(target) && !readFileSync(target, "utf8").includes(LAUNCHER_MARKER)) {
+    problems.add(`a pre-push hook that is not this launcher is at ${target}; move it out of that folder`);
   }
-  if (foreignHook && existsSync(backup)) {
-    throw new Error(`hooks:install: ${backup} is already there; move it away and run bun run hooks:install again`);
+  if (problems.size > 0) {
+    throw new Error(
+      `hooks:install: ${[...problems].join("; ")}. Nothing was changed; run bun run hooks:install again once ${problems.size > 1 ? "these are" : "this is"} gone.`,
+    );
   }
 
   // The checks to pin: origin/main's, else the local main branch's when asked; never a checkout's or another branch's.
   const withChecks = (ref: string): string | undefined => {
-    const sha = git("rev-parse", "--verify", "--quiet", `${ref}^{commit}`).stdout.trim();
-    return sha !== "" && git("cat-file", "-e", `${sha}:${SCRIPT}`).status === 0 ? sha : undefined;
+    const sha = git(checkout, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`).stdout.trim();
+    return sha !== "" && git(checkout, "cat-file", "-e", `${sha}:${SCRIPT}`).status === 0 ? sha : undefined;
   };
   const origin = withChecks("refs/remotes/origin/main");
   const localMain = origin === undefined ? withChecks("refs/heads/main") : undefined;
@@ -196,7 +225,7 @@ export function installHook(
   }
   const staging = mkdtempSync(join(common, `${PINNED_CHECKS}.new-`));
   try {
-    out("archive", "--format=tar", "-o", join(staging, "checks.tar"), pinFrom, ...CHECKS_PATHS);
+    out(checkout, "archive", "--format=tar", "-o", join(staging, "checks.tar"), pinFrom, ...CHECKS_PATHS);
     const tar = spawnSync("tar", ["-xf", join(staging, "checks.tar"), "-C", staging], { encoding: "utf8" });
     if (tar.status !== 0) throw new Error(`hooks:install: the checks cannot be extracted: ${tar.stderr.trim()}`);
     rmSync(join(staging, "checks.tar"));
@@ -212,28 +241,17 @@ export function installHook(
       : `hooks:install: pinned the privacy checks from origin/main (commit ${short(pinFrom)}) in the Git folder; a push runs them only while origin/main has none`,
   );
 
-  // Every local setting left is the legacy folder, or another that --force takes over.
-  if (settings.some((s) => s.scope === "local")) {
-    out("config", "--local", "--unset-all", "core.hooksPath");
-    log("hooks:install: unset core.hooksPath in this clone's config");
-  }
-  if (foreign.some((s) => s.scope === "global" || s.scope === "system")) {
-    out("config", "--local", "core.hooksPath", hooks);
-    log("hooks:install: set core.hooksPath in this clone's config to its own hooks folder, over the global setting");
-  }
-  mkdirSync(hooks, { recursive: true });
-  if (foreignHook) {
-    renameSync(target, backup);
-    log(`hooks:install: kept the old pre-push hook as ${backup}`);
-  }
+  // The launcher replaces only itself, in one rename, so a push never finds the hook missing or half written.
+  mkdirSync(dirname(target), { recursive: true });
   const staged = `${target}.hooks-install`;
   writeFileSync(staged, LAUNCHER, { mode: 0o755 });
   chmodSync(staged, 0o755);
   renameSync(staged, target);
+  verifyHook(checkout, env);
 
   // Running an installer from an unmerged branch is allowed (the launcher is fixed), but never silently.
   const self = readFileSync(fileURLToPath(import.meta.url), "utf8");
-  const onMain = git("show", "refs/remotes/origin/main:packages/checks/src/hooks.ts");
+  const onMain = git(checkout, "show", "refs/remotes/origin/main:packages/checks/src/hooks.ts");
   if (onMain.status !== 0 || onMain.stdout !== self) {
     log(
       "hooks:install: note: this installer is not the copy on origin/main (not merged yet, or changed); the launcher it wrote is this checkout's",

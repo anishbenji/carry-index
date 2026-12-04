@@ -97,7 +97,7 @@ describe("pre-push input and rules", () => {
     expect(isTextBlob(bytes)).toBe(text);
   });
 
-  test("reads a commit or tag object's text without its id and identity headers, only from the header block", () => {
+  test("reads a commit or tag object's text without its id headers and its identities' emails and dates, only from the header block", () => {
     const object = [
       "tree 1111",
       "parent 2222",
@@ -112,11 +112,20 @@ describe("pre-push input and rules", () => {
       "tagger too",
     ].join("\n");
     expect(messageText(object)).toBe(
-      ["mergetag object 3333", " tagger T <t> 1 +0000", "", "subject", "", "author still read", "tagger too"].join(
-        "\n",
-      ),
+      [
+        "author A",
+        "committer C",
+        "mergetag object 3333",
+        " tagger T <t> 1 +0000",
+        "",
+        "subject",
+        "",
+        "author still read",
+        "tagger too",
+      ].join("\n"),
     );
-    expect(messageText("tree 1111\nauthor A <a> 1 +0000")).toBe("");
+    expect(messageText("tree 1111\nauthor A <a> 1 +0000")).toBe("author A");
+    expect(messageText("tree 1111\nauthor Name <a> 1 +0000 extra")).toBe("author Name <a> 1 +0000 extra");
   });
 
   test("reads CI's gitleaks pin from ci.yml", () => {
@@ -550,9 +559,9 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     const secret = repo.commit({ "b.md": "b\n" }, `fix\n\ntoken = "${fakeToken()}"`);
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message of commit ${address.slice(0, 12)}`);
-    expect(hook).not.toContain(`email scan: an address in the message of commit ${secret.slice(0, 12)}`);
-    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message of commit ${secret.slice(0, 12)}`));
+    expect(hook).toContain(`email scan: an address in the message or names of commit ${address.slice(0, 12)}`);
+    expect(hook).not.toContain(`email scan: an address in the message or names of commit ${secret.slice(0, 12)}`);
+    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message or names of commit ${secret.slice(0, 12)}`));
     expect(output).not.toContain(refused);
     expect(output).not.toContain(fakeToken());
     expect(output).not.toContain("friend");
@@ -566,8 +575,8 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     const tag = repo.git(["rev-parse", "refs/tags/v1"]);
     const { status, output, hook } = repo.push(["origin", "refs/tags/v1"]);
     expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message of tag ${tag.slice(0, 12)}`);
-    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message of tag ${tag.slice(0, 12)}`));
+    expect(hook).toContain(`email scan: an address in the message or names of tag ${tag.slice(0, 12)}`);
+    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message or names of tag ${tag.slice(0, 12)}`));
     expect(output).not.toContain(refused);
     expect(output).not.toContain(fakeToken());
     expect(repo.remoteHas("refs/tags/v1")).toBe(false);
@@ -580,8 +589,78 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     const secret = repo.commit({ "b.md": "b\n" }, `fix\n\ntagger token = "${fakeToken()}"`);
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message of commit ${address.slice(0, 12)}`);
-    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message of commit ${secret.slice(0, 12)}`));
+    expect(hook).toContain(`email scan: an address in the message or names of commit ${address.slice(0, 12)}`);
+    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message or names of commit ${secret.slice(0, 12)}`));
+  });
+
+  test("refuses an address in an author or committer name, naming the commit only", () => {
+    const author = repo.commit({ "a.md": "a\n" }, "a", { GIT_AUTHOR_NAME: refused });
+    const committer = repo.commit({ "b.md": "b\n" }, "b", { GIT_COMMITTER_NAME: refused });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain(`email scan: an address in the message or names of commit ${author.slice(0, 12)}`);
+    expect(hook).toContain(`email scan: an address in the message or names of commit ${committer.slice(0, 12)}`);
+    expect(hook).not.toContain("is not on the allow-list");
+    expect(output).not.toContain(refused);
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("refuses an address in an annotated tag's tagger name, naming the tag only", () => {
+    repo.commit({ "notes.md": "fine\n" });
+    expect(repo.push().status).toBe(0);
+    repo.git(["tag", "-a", "-m", "release", "v1"], { GIT_COMMITTER_NAME: refused });
+    const tag = repo.git(["rev-parse", "refs/tags/v1"]);
+    const { status, output, hook } = repo.push(["origin", "refs/tags/v1"]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain(`email scan: an address in the message or names of tag ${tag.slice(0, 12)}`);
+    expect(output).not.toContain(refused);
+    expect(repo.remoteHas("refs/tags/v1")).toBe(false);
+  });
+
+  // gitleaks 8.30.1 reads a stdin stream that starts like an archive (bzip2's "BZh91AY&SY", zip's "PK\3\4") as one,
+  // skips all of it and reports a clean scan of 0 bytes (security-sol r3 P1). A commit object made by hand can put
+  // such a header line first in the text the hook sends.
+  test("refuses a scan of commit and tag text that gitleaks did not read in full", () => {
+    const base = repo.git(["rev-parse", "HEAD"]);
+    const tree = repo.git(["rev-parse", "HEAD^{tree}"]);
+    const identity = `synthetic <${at("synthetic", "example.com")}> 1796380000 +0000`;
+    const object = [
+      `tree ${tree}`,
+      `parent ${base}`,
+      "BZh91AY&SY header",
+      `author ${identity}`,
+      `committer ${identity}`,
+      "",
+      "fix",
+      "",
+      `token = "${fakeToken()}"`,
+      "",
+    ].join("\n");
+    const made = spawnSync("git", ["hash-object", "-t", "commit", "-w", "--literally", "--stdin"], {
+      cwd: repo.work,
+      env: repo.env(),
+      input: object,
+      encoding: "utf8",
+    });
+    expect(made.status, made.stderr).toBe(0);
+    const sha = made.stdout.trim();
+    const { status, output, hook } = repo.push(["origin", `${sha}:refs/heads/topic`]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toMatch(
+      /secret scan: gitleaks read \d+ of \d+ bytes of commit and tag text; refusing an incomplete scan/,
+    );
+    expect(output).not.toContain(fakeToken());
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("refuses an address in a pushed branch or tag name, naming the ref by position", () => {
+    repo.commit({ "notes.md": "fine\n" });
+    const { status, output, hook } = repo.push(["origin", "HEAD:refs/heads/topic", `HEAD:refs/heads/to-${refused}`]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain("pre-push: pushed ref 2: email scan: an address in the remote ref's name");
+    expect(hook).toContain("pre-push: refs/heads/topic: 1 new commit(s) checked");
+    expect(hook).not.toContain(refused);
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
   test("lets through the noreply address agents name in their Co-Authored-By trailer", () => {
