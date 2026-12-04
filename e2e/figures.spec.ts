@@ -253,9 +253,13 @@ const backgroundOf = (page: Page) =>
       return [255, 255, 255];
     }) as Promise<Rgb>;
 
+// One test per article: the five articles in one test took 15 s at load 26 with the suite's workers and passed the
+// 30 s timeout at load 14-45.
 for (const by of ["the system setting", "the theme switch"] as const) {
-  test(`figure text meets 4.5:1 and lines 3:1 against the page in the theme set by ${by}`, async ({ page }) => {
-    for (const path of Object.keys(FIGURES)) {
+  for (const path of Object.keys(FIGURES)) {
+    test(`figure text on ${path} meets 4.5:1 and lines 3:1 against the page in the theme set by ${by}`, async ({
+      page,
+    }) => {
       await page.goto(path);
       const systemDark = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
       let dark = systemDark;
@@ -272,31 +276,38 @@ for (const by of ["the system setting", "the theme switch"] as const) {
       const background = await backgroundOf(page);
       // The sheet is light in the light theme and dark in the dark one, whichever way it was chosen.
       expect(luminance(background) > 0.5, `${path} background`).toBe(!dark);
-      for (const img of await page.locator("main figure img").all()) {
-        const src = (await img.getAttribute("src")) ?? "";
-        const filter = await img.evaluate((el) => getComputedStyle(el).filter);
+      // Read every figure in one evaluate and push each figure's colours through its filter in one canvas pass: one
+      // round trip per colour batch made about 100 per run over all five articles.
+      const imgs = await page
+        .locator("main figure img")
+        .evaluateAll((els) =>
+          els.map((el) => ({ src: el.getAttribute("src") ?? "", filter: getComputedStyle(el).filter })),
+        );
+      for (const { src, filter } of imgs) {
         expect(filter === "none", `${src} filter in ${dark ? "dark" : "light"}`).toBe(!dark);
         const svg = await (await page.request.get(src)).text();
         const { text, strokes, fills } = svgColours(svg);
         expect(text.length + strokes.length, src).toBeGreaterThan(0);
         const surfaces = [...new Set(fills)].map(hex);
-        const shown = (colours: Rgb[]) => throughFilter(page, filter, colours);
-        for (const [i, colour] of (await shown(text.map(hex))).entries()) {
+        // A see-through line is checked as drawn on each surface in the figure (and the page), then shown.
+        const drawn = strokes.map((stroke) =>
+          [...surfaces, [255, 255, 255] as Rgb].map((under) => over(hex(stroke.colour), stroke.opacity, under)),
+        );
+        const shown = await throughFilter(page, filter, [...text.map(hex), ...drawn.flat()]);
+        for (const [i, colour] of shown.slice(0, text.length).entries()) {
           expect(contrast(colour, background), `${src} text ${text[i]} on the page`).toBeGreaterThanOrEqual(4.5);
         }
-        // A see-through line is checked as drawn on each surface in the figure (and the page), then shown.
-        for (const stroke of strokes) {
-          const drawn = [...surfaces, [255, 255, 255] as Rgb].map((under) =>
-            over(hex(stroke.colour), stroke.opacity, under),
-          );
-          for (const colour of await shown(drawn)) {
+        let next = text.length;
+        for (const [s, stroke] of strokes.entries()) {
+          for (const colour of shown.slice(next, next + (drawn[s]?.length ?? 0))) {
             expect(
               contrast(colour, background),
               `${src} line ${stroke.colour} at ${stroke.opacity}`,
             ).toBeGreaterThanOrEqual(3);
           }
+          next += drawn[s]?.length ?? 0;
         }
       }
-    }
-  });
+    });
+  }
 }
