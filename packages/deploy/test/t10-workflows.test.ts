@@ -659,15 +659,23 @@ describe("T10 the validator's PyPI packages are pinned (security review r1)", ()
 });
 
 describe("T10 a failing check fails its job (security review, Sol round 1, P0)", () => {
-  test("no job or step continues on error", () => {
+  test("no job or step continues on error, but the two Lighthouse telemetry uploads (owner's exception, 4 Dec 2026)", () => {
+    const continuing: string[] = [];
     for (const f of FILES) {
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
         expect(Object.keys(body), `${f.name} ${name}`).not.toContain("continue-on-error");
         for (const step of body.steps ?? []) {
-          expect(Object.keys(step), `${f.name} ${name}`).not.toContain("continue-on-error");
+          if (!Object.keys(step).includes("continue-on-error")) continue;
+          continuing.push(`${f.name} ${name} ${step.name} ${step.uses?.replace(/@[0-9a-f]{40}$/, "")}`);
+          expect((step as Step & { "continue-on-error"?: unknown })["continue-on-error"]).toBe(true);
         }
       }
     }
+    // Diagnostics only: a failed upload must not block a merge, while the gate step itself still fails its job.
+    expect(continuing).toEqual([
+      "ci.yml lighthouse Upload the Lighthouse telemetry actions/upload-artifact",
+      "deploy-public.yml lighthouse Upload the Lighthouse telemetry actions/upload-artifact",
+    ]);
   });
 
   test("no run step masks a failure", () => {
@@ -1223,6 +1231,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
       // (security r3, P2), straight after that step and within 2 minutes.
       expect(step.if, `${file} ${name}`).toBe(expr("!cancelled() && steps.gate.outputs.telemetry != ''"));
       expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"], `${file} ${name}`).toBe(2);
+      expect((step as Step & { "continue-on-error"?: boolean })["continue-on-error"], `${file} ${name}`).toBe(true);
       expect(step.with, `${file} ${name}`).toStrictEqual({
         name: file === "ci.yml" ? "lighthouse-telemetry" : "lighthouse-telemetry-live",
         path: expr("steps.gate.outputs.telemetry"),
@@ -2296,9 +2305,11 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "actions/upload-artifact",
     ]);
     expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false });
-    type Timed = Step & { "timeout-minutes"?: number };
+    type Timed = Step & { "timeout-minutes"?: number; "continue-on-error"?: boolean };
     const gate = steps[6] as Timed;
     expect(gate.id).toBe("gate");
+    // The gate decides the job, so a failed gate fails `script contract`; only the upload after it may fail alone.
+    expect(gate["continue-on-error"]).toBeUndefined();
     expect(gate.if).toBeUndefined();
     expect(gate.env).toBeUndefined();
     expect(gate.shell).toBe("bash");
@@ -2306,6 +2317,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(gate["timeout-minutes"]).toBe(15);
     const upload = steps[7] as Timed;
     expect(upload["timeout-minutes"]).toBe(2);
+    expect(upload["continue-on-error"]).toBe(true);
     // The job's limit leaves room for the setup steps, the gate step and the upload at their own limits: a job
     // stopped at its limit is a failed required check.
     expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(300 + (15 + 2) * 60);
@@ -2449,8 +2461,9 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "actions/upload-artifact",
     ]);
     expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
-    const step = steps[5] as Step & { "timeout-minutes"?: number };
+    const step = steps[5] as Step & { "timeout-minutes"?: number; "continue-on-error"?: boolean };
     expect(step.id).toBe("gate");
+    expect(step["continue-on-error"]).toBeUndefined();
     expect(step.if).toBeUndefined();
     expect(step.shell).toBe("bash");
     expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });

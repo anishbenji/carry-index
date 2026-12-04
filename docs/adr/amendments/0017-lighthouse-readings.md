@@ -94,11 +94,13 @@ run, which reading 3 was written to prevent.
 4. **Every gate run records its runner and what it measured, and one further verdict that never gates.** The gate
    prints, and in CI uploads as a small artifact, the runner's CPU model and core count, the runner image, Chrome's
    and Lighthouse's versions, each run's benchmarkIndex, every reading at full precision, the LCP subparts, a summary
-   of main-thread work and the budgets each run missed (no page text, no script URLs, no environment beyond the
-   image's name). The verdict that never gates scales each run's times by its benchmarkIndex against a normal
-   runner's and judges them by the rule of reading 3. The normal runner's benchmarkIndex is provisional until
-   replaced by the median of at least ten normal runners' telemetry. The verdict cannot pass or fail a run: making it
-   gate needs its own record.
+   of main-thread work and the budgets each run missed (no page text, no script URLs, no error messages, no
+   environment beyond the image's name). The verdict that never gates scales each run's times by its benchmarkIndex
+   against a normal runner's and judges them as the gate does, by reading 3 and reading 1's image on every run of an
+   image-led page, so only the times differ. The normal runner's benchmarkIndex is provisional until replaced by the
+   median of at least ten normal runners' telemetry. The verdict cannot pass or fail a run: making it gate needs its
+   own record. The telemetry upload in CI is diagnostics only: it may fail without failing the gate's job, the one
+   step allowed to continue on error.
 5. **A comparison with a fixed reference release, measured on the same runner, is deferred to a separate task.**
 
 ### Consequences

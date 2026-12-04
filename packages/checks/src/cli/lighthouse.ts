@@ -23,12 +23,12 @@ import {
   runsByPage,
   waitForOk,
 } from "../lighthouse.ts";
-import type { GateRun, RunEntry, RunnerFacts, Shadow } from "../lighthouse-telemetry.ts";
+import type { GateStage, RunEntry, RunnerFacts, Shadow } from "../lighthouse-telemetry.ts";
 import {
   benchmarkIndexOf,
   benchmarkShadow,
   describeRunner,
-  gateRuns,
+  gateErrorReason,
   NORMAL_RUNNER_BENCHMARK_INDEX,
   runLine,
   runnerLines,
@@ -60,9 +60,10 @@ import { REPO_ROOT } from "./root.ts";
  *   starts (`baseUrlFromArgs`).
  * - `--telemetry <file>` with either: writes the run's telemetry there as JSON, whether the gate passes, fails, errs
  *   or is interrupted (the runner, the build's sealed digest, each run in full precision from whatever reports the
- *   rounds left, each page's runs with the budgets each missed, `gateRuns`, and the benchmark verdict, which never
- *   gates, `benchmarkShadow`); the log prints it either way. The file must not exist yet: the command writes a new
- *   file only, never through a link or over another file (`writeTelemetryFile`).
+ *   rounds left with the budgets each missed, `runMisses`, and once every check has run, each page's verdict and the
+ *   benchmark verdict, which never gates, `benchmarkShadow`); the log prints it either way. When the gate errs, the
+ *   telemetry names the stage it stopped in, never the error (`gateErrorReason`). The file must not exist yet: the
+ *   command writes a new file only, never through a link or over another file (`writeTelemetryFile`).
  *
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
@@ -168,7 +169,7 @@ void server?.exited.then((code) => {
 const serverGone = server?.exited ?? new Promise<number>(() => {});
 
 let collect: GroupProcess | undefined;
-let interrupted: NodeJS.Signals | undefined;
+let interrupted: "SIGINT" | "SIGTERM" | undefined;
 /** Aborted on an interrupt: cancels the local readiness probe and the live checks, the one in flight included. */
 const stop = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -244,12 +245,8 @@ const telemetry = {
     candidate: UNAVAILABLE,
   },
   runs: [] as RunEntry[],
-  /** Each page's verdict, its runs in collection order (`gateRuns`) and the benchmark verdict, which never gates. */
-  pages: [] as {
-    page: string;
-    gate: { ok: boolean; passingRuns: number[]; runs: GateRun[] };
-    benchmark: Shadow;
-  }[],
+  /** Each page's verdict, its passing runs counted from 1, and the benchmark verdict, which never gates. */
+  pages: [] as { page: string; gate: { ok: boolean; passingRuns: number[] }; benchmark: Shadow }[],
 };
 
 /** Adds the runs to the telemetry, unless they are there already; never throws (`runsTelemetry`). */
@@ -258,6 +255,8 @@ function recordRuns(): void {
 }
 
 let status = 1;
+/** Where the gate is, for its telemetry should it err (`gateErrorReason`). */
+let stage: GateStage = "serving the build";
 const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
 try {
   telemetry.builds.candidate = await sealedDigest(siteDir, work);
@@ -266,8 +265,10 @@ try {
     throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
+  stage = "checking the live site before the runs";
   await requireLiveBuild("before the runs");
   stopped();
+  stage = "running Lighthouse CI";
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
   const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
@@ -291,19 +292,24 @@ try {
 
   // The telemetry first, so a report the gate refuses below is still recorded.
   recordRuns();
+  stage = "reading the reports";
   const reports = reportsIn(work);
   const runs = runsByPage(reports);
   /** The same reports in the same order as `runs`, for each run's benchmarkIndex. */
   const lhrs = reportsByPage(reports);
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
+  stage = "checking what the runs loaded";
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
   const bodyProblems = receivedBodyProblems(siteDir, base, allRuns);
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
 
+  stage = "judging the runs";
   const failures: string[] = [];
   const shadowLines: string[] = [];
+  // Recorded once every page is judged: an error part way leaves no page marked as passing.
+  const judged: typeof telemetry.pages = [];
   for (const page of LIGHTHOUSE_PAGES) {
     const href = new URL(page.path, base).href;
     const pageRuns = runs.get(href) ?? [];
@@ -322,17 +328,17 @@ try {
       // It never gates, so a run it cannot scale costs only this verdict.
       benchmark = { computed: false, why: "a run could not be scaled" };
     }
-    telemetry.pages.push({
+    judged.push({
       page: page.path,
       gate: {
         ok: result.ok,
         passingRuns: pageRuns.length === LIGHTHOUSE_RUNS ? jointVerdict(page, pageRuns).passing.map((i) => i + 1) : [],
-        runs: gateRuns(page, pageRuns),
       },
       benchmark,
     });
     shadowLines.push(shadowLine(page, "scaled by benchmarkIndex (B4)", benchmark));
   }
+  telemetry.pages = judged;
   for (const failure of failures) console.error(printable(failure));
   for (const line of shadowLines) console.log(line);
   // A check cut short by an interrupt is no pass, however the checks before it went.
@@ -344,7 +350,7 @@ try {
   );
 } catch (error) {
   telemetry.status = interrupted === undefined ? "error" : "interrupted";
-  telemetry.error = printable(redactUrls(error instanceof Error ? error.message : String(error)));
+  telemetry.error = gateErrorReason(stage, interrupted);
   console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
 } finally {
   // Lighthouse CI exits at once on SIGINT; its Lighthouse processes take a moment to close their Chromium first.

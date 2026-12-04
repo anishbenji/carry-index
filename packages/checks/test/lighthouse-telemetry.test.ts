@@ -10,7 +10,8 @@ import {
   benchmarkIndexOf,
   benchmarkShadow,
   describeRunner,
-  gateRuns,
+  GATE_STAGES,
+  gateErrorReason,
   manifestDigest,
   readTelemetry,
   runLine,
@@ -23,7 +24,7 @@ import {
   writeTelemetryFile,
 } from "../src/lighthouse-telemetry.ts";
 import type { Synthetic } from "./lighthouse-lhr.ts";
-import { lhr, ORIGIN, page, SCRIPT } from "./lighthouse-lhr.ts";
+import { FONT, lhr, ORIGIN, page, SCRIPT, SKETCH, sketchSnippet } from "./lighthouse-lhr.ts";
 
 const NOTE = "/fabrics/ultra";
 
@@ -290,6 +291,17 @@ describe("runsTelemetry: whatever reports a round left, read without ever throwi
     expect(JSON.stringify(runs)).not.toContain("CJ-REPORT-TEXT-MARKER");
   });
 
+  it("records the budgets each run it read missed, as the gate reads them, whether or not the gate went on to judge it", () => {
+    const dir = folder({
+      "lhr-1.json": JSON.stringify(result({ tbt: 60, cls: 0.01 }, { fetchTime: "2026-12-04T10:01:00.000Z" })),
+      "lhr-2.json": at("2026-12-04T10:02:00.000Z"),
+    });
+    expect(runsTelemetry("candidate", dir).map((entry) => ("missed" in entry ? entry.missed : "unreadable"))).toEqual([
+      ["cumulative layout shift", "total blocking time"],
+      [],
+    ]);
+  });
+
   it("records a report it cannot open with a fixed reason", () => {
     const dir = folder({});
     mkdirSync(join(dir, "lhr-1.json"));
@@ -311,20 +323,6 @@ describe("scaleRun", () => {
   });
 });
 
-describe("gateRuns: each run's readings and the budgets it missed, as the telemetry records them", () => {
-  it("names each budget a run missed, in the gate's order", () => {
-    const note = page("fabric note");
-    const runs = gateRuns(note, fiveOf([{ cls: 0.01 }, { performance: 0.9 }, { renderBlocking: [SCRIPT] }, {}, {}]));
-    expect(runs.map((r) => r.failed)).toEqual([
-      ["cumulative layout shift"],
-      ["Performance"],
-      ["requests LCP needs", "requests LCP needs other than the page, the font"],
-      [],
-      [],
-    ]);
-  });
-});
-
 describe("benchmarkIndexOf", () => {
   it("reads a report's benchmarkIndex, and nothing that is not a positive number", () => {
     expect(benchmarkIndexOf(result())).toBe(1834.5);
@@ -343,7 +341,7 @@ describe("benchmarkShadow: the gate's own rule on each run's times scaled by its
     expect(benchmarkShadow(note, five(110), [1400, 1400, 1400, 1400, 1400], 1750)).toMatchObject({
       computed: true,
       ok: true,
-      passing: [0, 1, 2, 3, 4],
+      passing: [1, 2, 3, 4, 5],
     });
     expect(benchmarkShadow(note, five(90), [2100, 2100, 2100, 2100, 2100], 1750)).toMatchObject({
       computed: true,
@@ -357,8 +355,35 @@ describe("benchmarkShadow: the gate's own rule on each run's times scaled by its
     expect(benchmarkShadow(note, runs, [100, 100, 100, 100, 100], 1750)).toMatchObject({
       computed: true,
       ok: false,
-      passing: [3, 4],
+      passing: [4, 5],
     });
+  });
+
+  it("numbers its passing runs from 1, as the gate's own verdict does", () => {
+    const runs = fiveOf([{ cls: 0.01 }, {}, {}, { cls: 0.01 }, {}]);
+    expect(benchmarkShadow(note, runs, [1750, 1750, 1750, 1750, 1750], 1750)).toMatchObject({ passing: [2, 3, 5] });
+  });
+
+  it("fails as the gate does when a run of an image-led page has no image as its largest paint, at any scale", () => {
+    const bag = page("bag page");
+    const path = "/bags/aer-travel-pack-4-28l";
+    const requests = [
+      { url: `${ORIGIN}${path}`, resourceType: "Document", networkRequestTime: 0 },
+      { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+    ];
+    const runs = [
+      ...[0, 1, 2, 3].map(() => readRun(lhr(path, { requests, snippet: sketchSnippet }))),
+      readRun(lhr(path)),
+    ];
+    for (const index of [700, 1750, 4375]) {
+      const shadow = benchmarkShadow(bag, runs, [index, index, index, index, index], 1750);
+      expect(shadow, String(index)).toMatchObject({ computed: true, ok: false });
+      expect(shadow.computed && shadow.detail, String(index)).toContain("run 5 has no image as the largest paint");
+    }
+    expect(
+      benchmarkShadow(bag, runs.slice(0, 4).concat(runs.slice(0, 1)), [1750, 1750, 1750, 1750, 1750], 1750),
+    ).toMatchObject({ computed: true, ok: true });
   });
 
   it("is not computed without five runs, each with a benchmarkIndex", () => {
@@ -425,6 +450,20 @@ describe("writeTelemetryFile: a new file only, never one a checkout put in its p
     const dir = fresh();
     writeFileSync(join(dir, "a-file"), "");
     expect(writeTelemetryFile(join(dir, "a-file", "telemetry.json"), { schema: 1 })).toBe(false);
+  });
+});
+
+describe("gateErrorReason: why the gate stopped, in a fixed phrase (gate review, P2)", () => {
+  it("names the stage the gate was in, or the signal that stopped it, and nothing an error could carry", () => {
+    expect(gateErrorReason("running Lighthouse CI", undefined)).toBe(
+      "the gate stopped with an error while running Lighthouse CI",
+    );
+    expect(gateErrorReason("reading the reports", "SIGTERM")).toBe("stopped by SIGTERM");
+    expect(gateErrorReason("serving the build", "SIGINT")).toBe("stopped by SIGINT");
+    for (const stage of GATE_STAGES) {
+      expect(gateErrorReason(stage, undefined)).toBe(`the gate stopped with an error while ${stage}`);
+      expect(stage).toMatch(/^[a-z][a-z ]+[a-z]$/i);
+    }
   });
 });
 

@@ -516,6 +516,32 @@ export function jointVerdict(page: LighthousePage, runs: readonly RunMetrics[]):
   return { runs: perRun, passing, ok: passing.length >= LIGHTHOUSE_PASSES };
 }
 
+/**
+ * On an image-led page, the 0-based indexes of the runs whose largest paint is not an image requested before it; none
+ * on a text-led page. The third request such a page is allowed is the LCP image, so every run must show one, not three
+ * of five: otherwise the page was measured as something it is not, and the request budget read against the wrong page.
+ */
+export function runsWithoutLcpImage(page: LighthousePage, runs: readonly RunMetrics[]): number[] {
+  if (page.lead !== "image") return [];
+  return runs.flatMap((run, i) =>
+    run.lcpImage !== undefined && run.startedBeforeLcp.some((request) => request.url === run.lcpImage) ? [] : [i],
+  );
+}
+
+/** The budgets one run missed, by metric, in the gate's order (`checksFor`), then "LCP image" (`runsWithoutLcpImage`). */
+export function runMisses(page: LighthousePage, run: RunMetrics): string[] {
+  const missed = checksFor(page).flatMap((check) => (check.pass(check.value(run)) ? [] : [check.metric]));
+  return runsWithoutLcpImage(page, [run]).length > 0 ? [...missed, "LCP image"] : missed;
+}
+
+/**
+ * Whether the gate passes `page` on these runs, as `evaluatePage` decides it: five runs, at least three passing every
+ * budget together (`jointVerdict`), and on an image-led page an image as every run's largest paint.
+ */
+export function pagePasses(page: LighthousePage, runs: readonly RunMetrics[]): boolean {
+  return runs.length === LIGHTHOUSE_RUNS && jointVerdict(page, runs).ok && runsWithoutLcpImage(page, runs).length === 0;
+}
+
 /** Run numbers as the log prints them, counted from 1. */
 export function runNumbers(indexes: readonly number[]): string {
   return indexes.map((i) => i + 1).join(", ");
@@ -559,20 +585,15 @@ export function evaluatePage(
   }
   if (!verdict.ok)
     failures.unshift(`lighthouse: FAIL ${page.name} (${page.path}): ${together}, ${LIGHTHOUSE_PASSES} needed`);
-  // An image-led page is allowed its third request only for the LCP image, so every run must show one: the
-  // breakdown's element is an image, and a request for it started before LCP. Otherwise the page was measured as
-  // something it is not, and the request budget above would be read against the wrong page.
   if (page.lead === "image") {
-    const missing = runs.flatMap((run, i) =>
-      run.lcpImage !== undefined && run.startedBeforeLcp.some((request) => request.url === run.lcpImage) ? [] : [i + 1],
-    );
+    const missing = runsWithoutLcpImage(page, runs);
     const ok = missing.length === 0;
     lines.push(
-      `  ${ok ? "pass" : "FAIL"} LCP image: ${ok ? "every run's largest paint is an image requested before it" : `runs ${missing.join(", ")} have none`}`,
+      `  ${ok ? "pass" : "FAIL"} LCP image: ${ok ? "every run's largest paint is an image requested before it" : `runs ${runNumbers(missing)} have none`}`,
     );
     if (!ok) {
       failures.push(
-        `lighthouse: FAIL ${page.name} (${page.path}) LCP image: runs ${missing.join(", ")} have no image as the largest paint among the requests started before it`,
+        `lighthouse: FAIL ${page.name} (${page.path}) LCP image: runs ${runNumbers(missing)} have no image as the largest paint among the requests started before it`,
       );
     }
   }

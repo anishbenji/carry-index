@@ -28,11 +28,13 @@ import {
   loadedRequests,
   logTail,
   median,
+  pagePasses,
   printable,
   readRun,
   receivedBodyProblems,
   redactUrls,
   representativeRun,
+  runMisses,
   runsByPage,
   safeUrl,
   WITHHELD_PATH,
@@ -691,6 +693,58 @@ describe("evaluatePage", () => {
     expect(evaluatePage(page("listing"), six).failures).toEqual([
       "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 5 runs, got 6",
     ]);
+  });
+});
+
+describe("runMisses and pagePasses: the gate's own reading of a run and a page, for the telemetry and the B4 verdict", () => {
+  const BAG = "/bags/aer-travel-pack-4-28l";
+  const imageRequests = [
+    { url: `${ORIGIN}${BAG}`, resourceType: "Document", networkRequestTime: 0 },
+    { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+    { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+  ];
+  const imageRun = (s: Synthetic = {}) => readRun(lhr(BAG, { requests: imageRequests, snippet: sketchSnippet, ...s }));
+  const textRun = (path: string, s: Synthetic = {}) => readRun(lhr(path, s));
+
+  it("names every budget a run missed in the gate's order, and an image-led run with no image as its largest paint", () => {
+    const note = page("fabric note");
+    expect(runMisses(note, textRun(note.path))).toEqual([]);
+    expect(runMisses(note, textRun(note.path, { cls: 0.01, tbt: 60 }))).toEqual([
+      "cumulative layout shift",
+      "total blocking time",
+    ]);
+    const bag = page("bag page");
+    expect(runMisses(bag, imageRun())).toEqual([]);
+    expect(runMisses(bag, textRun(BAG))).toEqual(["LCP image"]);
+    expect(runMisses(bag, imageRun({ performance: 0.9 }))).toEqual(["Performance"]);
+    // A text-led page has no image rule: its largest paint being text is what it should be.
+    expect(runMisses(page("listing"), textRun("/uhmwpe-backpacks"))).toEqual([]);
+  });
+
+  it("decides every page as evaluatePage does: five runs, three passing together, and an image in every image-led run", () => {
+    const bag = page("bag page");
+    const note = page("fabric note");
+    const cases: [LighthousePage, ReturnType<typeof readRun>[]][] = [
+      [bag, [0, 1, 2, 3, 4].map(() => imageRun())],
+      [bag, [...[0, 1, 2, 3].map(() => imageRun()), textRun(BAG)]],
+      [bag, [imageRun({ tbt: 10 }), imageRun({ tbt: 10 }), imageRun({ tbt: 10 }), imageRun(), imageRun()]],
+      [bag, [imageRun({ tbt: 10 }), imageRun({ tbt: 10 }), imageRun(), imageRun(), imageRun()]],
+      [bag, [0, 1, 2, 3].map(() => imageRun())],
+      [note, [0, 1, 2, 3, 4].map(() => textRun(note.path))],
+      [note, [0, 1, 2, 3, 4].map((i) => textRun(note.path, { tbt: i < 3 ? 10 : 0 }))],
+      [note, [0, 1, 2, 3, 4].map((i) => textRun(note.path, { tbt: i < 2 ? 10 : 0 }))],
+    ];
+    const decided = cases.map(([p, runs]) => pagePasses(p, runs));
+    expect(decided).toEqual([true, false, false, true, false, true, false, true]);
+    for (const [i, [p, runs]] of cases.entries()) expect(decided[i], String(i)).toBe(evaluatePage(p, runs).ok);
+  });
+});
+
+describe("the gate's telemetry never carries an error's text (gate review, P2)", () => {
+  it("sets its error only from the stage and the signal (gateErrorReason), never from the error itself", () => {
+    const cli = readFileSync(fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url)), "utf8");
+    const assigned = [...cli.matchAll(/telemetry\.error\s*=\s*([^;]+);/g)].map((m) => m[1]);
+    expect(assigned).toEqual(["gateErrorReason(stage, interrupted)"]);
   });
 });
 

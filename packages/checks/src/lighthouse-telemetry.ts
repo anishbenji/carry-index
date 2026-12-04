@@ -5,16 +5,27 @@ import type { ManifestEntry } from "../../deploy/src/seal.ts";
 import { seal } from "../../deploy/src/seal.ts";
 import { PUBLIC_SITE } from "../../deploy/src/workers.ts";
 import type { LighthousePage, RunMetrics } from "./lighthouse.ts";
-import { jointVerdict, LIGHTHOUSE_PAGES, LIGHTHOUSE_RUNS, printable, readRun, runNumbers } from "./lighthouse.ts";
+import {
+  jointVerdict,
+  LIGHTHOUSE_PAGES,
+  LIGHTHOUSE_RUNS,
+  pagePasses,
+  printable,
+  readRun,
+  runMisses,
+  runNumbers,
+  runsWithoutLcpImage,
+} from "./lighthouse.ts";
 
 /**
  * What the Lighthouse gate records beside its verdict, for the runner question the gate cannot answer from one run
  * (task #78): the runner (CPU model, image, versions), each run in full precision with its LCP subparts, a summary of
- * its main-thread tasks and the budgets it missed (`gateRuns`), and one verdict that never gates: the benchmark
+ * its main-thread tasks and the budgets it missed (`runMisses`), and one verdict that never gates: the benchmark
  * verdict (`benchmarkShadow`), each run's times scaled by its Lighthouse benchmarkIndex against a normal runner's
- * (the plan's B4), judged by the gate's own rule, for comparison. The gate's verdict reads none of this
+ * (the plan's B4), judged by the gate's own rule (`pagePasses`), for comparison. The gate's verdict reads none of this
  * (`evaluatePage`). Every string from a run or the runner is escaped (`printable`) and cut short; no URL is kept but
- * the measured page's path, and no environment variable but the runner image's name and version.
+ * the measured page's path, and no environment variable but the runner image's name and version; why the gate
+ * stopped is a fixed phrase (`gateErrorReason`), never an error's message.
  */
 
 /**
@@ -275,8 +286,14 @@ function readBounded(path: string, max: number): string | "too large" {
 /** The build a run measured: the candidate, the only build the gate measures. */
 export type Side = "candidate";
 
-/** One run in the telemetry: its build and round, then what was read, or why it could not be. */
-export type RunEntry = { side: Side; round: number } & (RunTelemetry | { page: string; unreadable: string });
+/**
+ * One run in the telemetry: its build and round, then what was read with the budgets it missed (`runMisses`), or why
+ * it could not be read.
+ */
+export type RunEntry = { side: Side; round: number } & (
+  | (RunTelemetry & { missed: string[] })
+  | { page: string; unreadable: string }
+);
 
 /** A report larger than this is not read for the telemetry: Lighthouse's own run near 1 MB. */
 const MAX_REPORT_BYTES = 64 * 1024 * 1024;
@@ -337,7 +354,8 @@ export function runsTelemetry(side: Side, dir: string): RunEntry[] {
     const round = (rounds.get(page) ?? 0) + 1;
     rounds.set(page, round);
     try {
-      return { side, round, ...readTelemetry(lhr) };
+      const measured = LIGHTHOUSE_PAGES.find((p) => p.path === page) as LighthousePage;
+      return { side, round, ...readTelemetry(lhr), missed: runMisses(measured, readRun(lhr)) };
     } catch {
       return { side, round, page, unreadable: "the report's readings could not be read" };
     }
@@ -355,30 +373,10 @@ export function scaleRun(run: RunMetrics, factor: number): RunMetrics {
   };
 }
 
-/** The times and Performance score the telemetry keeps beside each run's missed budgets. */
-export type Readings = Pick<RunMetrics, "performance" | "tbt" | "lcpAfterTtfb" | "serverResponse">;
-
-/** A run as the gate's telemetry records it: its readings and the budgets it missed. */
-export interface GateRun extends Readings {
-  /** The `metric` of each check the run missed, in the gate's order (`checksFor`). */
-  failed: string[];
-}
-
-/** The gate's runs of `page` as its telemetry records them, in collection order. */
-export function gateRuns(page: LighthousePage, runs: readonly RunMetrics[]): GateRun[] {
-  const verdict = jointVerdict(page, runs);
-  return runs.map((run, i) => ({
-    failed: (verdict.runs[i]?.failed ?? []).map(({ check }) => check.metric),
-    performance: run.performance,
-    tbt: run.tbt,
-    lcpAfterTtfb: run.lcpAfterTtfb,
-    serverResponse: run.serverResponse,
-  }));
-}
-
 /** A verdict that never gates: what it found, or why it could not be computed. */
 export type Shadow =
   | { computed: false; why: string }
+  /** `passing`: the runs that passed every budget together, counted from 1 as the gate's own verdict counts them. */
   | { computed: true; ok: boolean; detail: string; passing: number[] };
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
@@ -391,8 +389,9 @@ export function benchmarkIndexOf(lhr: unknown): number | undefined {
 
 /**
  * The benchmark verdict (the plan's B4, for comparison only): each run's times multiplied by its own benchmarkIndex
- * over a normal runner's, so a slower run's times shrink, then judged by the gate's own rule (`jointVerdict`). Needs
- * all five runs of the page, each with its benchmarkIndex.
+ * over a normal runner's, so a slower run's times shrink, then judged by the gate's own rule (`pagePasses`), the
+ * image every image-led run must show included, so only the times differ from the gate's verdict. Needs all five
+ * runs of the page, each with its benchmarkIndex.
  */
 export function benchmarkShadow(
   page: LighthousePage,
@@ -405,16 +404,39 @@ export function benchmarkShadow(
     return { computed: false, why: `${runs.length} runs, ${known.length} benchmarkIndex readings` };
   }
   const factors = known.map((index) => index / normalBenchmarkIndex);
-  const verdict = jointVerdict(
-    page,
-    runs.map((run, i) => scaleRun(run, factors[i] as number)),
-  );
+  const scaled = runs.map((run, i) => scaleRun(run, factors[i] as number));
+  const verdict = jointVerdict(page, scaled);
+  const withoutImage = runsWithoutLcpImage(page, scaled);
+  const image =
+    withoutImage.length === 0
+      ? ""
+      : `; ${withoutImage.length === 1 ? "run" : "runs"} ${runNumbers(withoutImage)} ${withoutImage.length === 1 ? "has" : "have"} no image as the largest paint`;
   return {
     computed: true,
-    ok: verdict.ok,
-    passing: verdict.passing,
-    detail: `benchmarkIndex ${known.map(round2).join(", ")} against ${normalBenchmarkIndex}; times multiplied by ${factors.map(round2).join(", ")}; every budget passes together in ${verdict.passing.length} of ${runs.length} runs${verdict.passing.length > 0 ? ` (runs ${runNumbers(verdict.passing)})` : ""}`,
+    ok: pagePasses(page, scaled),
+    passing: verdict.passing.map((i) => i + 1),
+    detail: `benchmarkIndex ${known.map(round2).join(", ")} against ${normalBenchmarkIndex}; times multiplied by ${factors.map(round2).join(", ")}; every budget passes together in ${verdict.passing.length} of ${runs.length} runs${verdict.passing.length > 0 ? ` (runs ${runNumbers(verdict.passing)})` : ""}${image}`,
   };
+}
+
+/** Where the gate can stop with an error, in its order; the telemetry names the stage, never the error. */
+export const GATE_STAGES = [
+  "serving the build",
+  "checking the live site before the runs",
+  "running Lighthouse CI",
+  "reading the reports",
+  "checking what the runs loaded",
+  "judging the runs",
+] as const;
+
+export type GateStage = (typeof GATE_STAGES)[number];
+
+/**
+ * Why the gate stopped, as its telemetry says it: the signal that interrupted it, or the stage it erred in. A fixed
+ * phrase, never an error's message, which can quote a report or a response the measured site sent (gate review, P2).
+ */
+export function gateErrorReason(stage: GateStage, interrupted: "SIGINT" | "SIGTERM" | undefined): string {
+  return interrupted === undefined ? `the gate stopped with an error while ${stage}` : `stopped by ${interrupted}`;
 }
 
 /**
