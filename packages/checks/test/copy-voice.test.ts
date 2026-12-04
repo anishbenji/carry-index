@@ -554,7 +554,9 @@ describe("a malformed page is read in one forward pass and reported unread (secu
     const html = page(`<p class="x" title='a > b'>I found no data. <b>Bold</b> text.</p>`.repeat(REPEATS));
     expect(readingSteps(html)).toBeLessThanOrEqual(4 * html.length);
     expect(findProcessVoice(html)).toHaveLength(REPEATS);
-  });
+    // The bound is counted in reading steps, not time; the page is large, so a loaded CI runner passed vitest's 5 s
+    // default (5.1 s and 5.9 s on PR #62, 4 Dec 2026).
+  }, 30_000);
 });
 
 describe("findProcessVoice: text readers meet in attributes and the page description", () => {
