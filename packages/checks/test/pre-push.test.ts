@@ -177,7 +177,8 @@ describe("the secret scan of text the hook builds", () => {
     });
     names.splice(1939, 0, `assets/fixture-1938/z-${fakeToken()}.txt`);
     expect(scanned(names, "path")).toEqual({ hits: [{ item: 1939, rule: "github-pat" }] });
-  });
+    // About 2 s alone on a laptop; on a loaded CI runner it passed vitest's 5 s default (PR #61, 4 Dec 2026).
+  }, 30_000);
 
   test("reads in full, and passes, items that start like a binary", () => {
     expect(scanned(["MZ-notes.md", "PK\u0003\u0004-name.txt", "%PDF-1.7 notes", "BZh91AY&SY.txt"], "path")).toEqual({
