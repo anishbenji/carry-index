@@ -15,7 +15,6 @@
 # Paths the build will add. Any NEW top-level path must be added here in a PR,
 # or git silently ignores it.
 !/.github/
-!/.githooks/
 !/apps/
 !/packages/
 !/workers/

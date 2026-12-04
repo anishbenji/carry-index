@@ -11,7 +11,6 @@
     "workers/*"
   ],
   "scripts": {
-    "prepare": "git rev-parse --git-dir > /dev/null 2>&1 || exit 0; git config core.hooksPath .githooks",
     "typecheck": "tsc --build",
     "lint": "biome ci --error-on-warnings . && node packages/checks/src/cli/imports.ts",
     "test": "bun run --filter '*' test",
@@ -20,6 +19,7 @@
     "lighthouse": "bun packages/checks/src/cli/lighthouse.ts",
     "size": "bun packages/checks/src/cli/size.ts",
     "wall": "node packages/checks/src/cli/wall.ts",
+    "hooks:install": "node packages/checks/src/cli/hooks-install.ts",
     "copy-check": "node packages/checks/src/cli/copy-check.ts",
     "copy-voice": "node packages/checks/src/cli/copy-voice.ts"
   },

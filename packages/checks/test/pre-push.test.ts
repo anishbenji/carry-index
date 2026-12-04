@@ -1,19 +1,29 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { parse, stringify } from "yaml";
 import { REPO_ROOT } from "../src/cli/root.ts";
-import { EMAIL_STEP, emailStepScript, localOnlyRoot, parsePushInput, pinnedGitleaksVersion } from "../src/pre-push.ts";
+import { installHook } from "../src/hooks.ts";
+import { isTextBlob, localOnlyRoot, parsePushInput, pinnedGitleaksVersion } from "../src/pre-push.ts";
+import { isWranglerConfig } from "../src/wall.ts";
 
-const HOOKS = join(REPO_ROOT, ".githooks");
 const CI_YAML = readFileSync(join(REPO_ROOT, ".github/workflows/ci.yml"), "utf8");
 const POLICY = readFileSync(join(REPO_ROOT, ".github/gitleaks.toml"), "utf8");
+const CHECKS = join(REPO_ROOT, "packages/checks");
+const EMAIL_PROGRAM = join(CHECKS, "src/email-scan.sh");
 
-// Built at run time, so this file holds no address or token for CI's own scans to find.
+// Built at run time, so this file holds no address or token for CI's own scans to find. The refused address is one
+// at the site's own domain that is not its public alias: synthetic, and outside the allow-list.
 const at = (local: string, domain: string): string => [local, domain].join("@");
+const refused = at("synthetic", "carryjournal.com");
 const fakeToken = (): string => ["ghp", "_", "a1B2c3D4e5F6g7H8i9J0", "k1L2m3N4o5P6q7R8"].join("");
+
+/** A valid 1x1 greyscale PNG: binary, with NUL bytes in its first few. */
+const PNG = Buffer.from(
+  "89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b550000000a49444154789c63600000000200015d2bdb7e0000000049454e44ae426082",
+  "hex",
+);
 
 describe("pre-push input and rules", () => {
   test("reads each pushed ref and refuses a malformed line", () => {
@@ -35,6 +45,11 @@ describe("pre-push input and rules", () => {
     ["_backup-2026-12-03-data/x.yaml", "_backup-2026-12-03-data/"],
     ["data/my-bags.yaml", "data/my-bags.yaml"],
     ["data/MY-NOTES.yaml", "data/my-notes.yaml"],
+    ["drawings/raw source images/bag.jpg", "drawings/raw source images/"],
+    ["drawings/Gemini-Inputs/mmtm/a.png", "drawings/Gemini-Inputs/"],
+    ["_backup-archive-2026-12.tar.xz", "_backup-archive-2026-12.tar.xz"],
+    [".claude/settings.json", ".claude/"],
+    ["data/airlines/willmybagfit-seed.psv", "data/airlines/willmybagfit-seed.psv"],
   ])("%s is local-only", (path, root) => {
     expect(localOnlyRoot(path)).toBe(root);
   });
@@ -44,128 +59,290 @@ describe("pre-push input and rules", () => {
     "apps/web/src/handoffs.ts",
     "data/my-bags.yaml.example",
     "data/bags.yaml",
-    "_backup-archive-2026-12.tar.xz",
     "reportsx/a",
+    "drawings/aer-travel-pack/sketch/a.svg",
+    "tools/_backup-archive-2026-12.tar.xz",
+    "data/airlines/airlines.yaml",
+    "docs/.claude/x",
   ])("%s is not local-only", (path) => {
     expect(localOnlyRoot(path)).toBeUndefined();
   });
 
-  test("reads CI's email step and gitleaks pin from ci.yml", () => {
-    expect(emailStepScript(CI_YAML)).toContain("addresses()");
+  test.each([
+    "wrangler.jsonc",
+    "workers/kit/wrangler.toml",
+    "apps/web/wrangler-preview.json",
+    "cloudflare.config.ts",
+    ".wrangler/deploy/config.json",
+  ])("%s is a Wrangler config", (path) => {
+    expect(isWranglerConfig(path)).toBe(true);
+  });
+
+  test.each(["docs/wrangler.md", "packages/deploy/src/wrangler-args.ts"])("%s is not a Wrangler config", (path) => {
+    expect(isWranglerConfig(path)).toBe(false);
+  });
+
+  // CI's step reads a blob as text when grep -I finds no NUL byte; the hook looks at the first 8000 bytes, as git
+  // does, so it refuses at least everything CI refuses. Every image and font format starts with a NUL in its header.
+  test.each([
+    { what: "text", bytes: Buffer.from("token\n"), text: true },
+    { what: "a PNG", bytes: PNG, text: false },
+    { what: "an empty file (CI's grep finds no line in it)", bytes: Buffer.alloc(0), text: false },
+    {
+      what: "text with a NUL only after 8000 bytes",
+      bytes: Buffer.concat([Buffer.alloc(8000, 0x61), Buffer.from([0])]),
+      text: true,
+    },
+  ])("$what is text: $text", ({ bytes, text }) => {
+    expect(isTextBlob(bytes)).toBe(text);
+  });
+
+  test("reads CI's gitleaks pin from ci.yml", () => {
     expect(pinnedGitleaksVersion(CI_YAML)).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(() => emailStepScript("jobs: {}\n")).toThrow(EMAIL_STEP);
+  });
+
+  // CI installs it in the script contract job; without it every push test below fails, so none is ever skipped.
+  test("gitleaks is installed, so the push tests run", () => {
+    const found = spawnSync("gitleaks", ["version"], { encoding: "utf8" });
+    expect(found.error, "gitleaks is not on PATH").toBeUndefined();
+    expect(found.status).toBe(0);
   });
 });
 
-/** A scratch clone of a bare remote, its main already pushed, with this repository's hook enabled. */
-function scratch() {
+describe("the email program", () => {
+  const identities = (lines: string[]) =>
+    spawnSync("bash", ["--noprofile", "--norc", EMAIL_PROGRAM, "identities"], {
+      input: `${lines.join("\n")}\n`,
+      encoding: "utf8",
+    });
+
+  test("allows only the addresses CI's rule allows, each read whole", () => {
+    const result = identities([
+      at("12345+someone", "users.noreply.github.com"),
+      at("someone", "example.com"),
+      at("someone", "mail.example.org"),
+      at("hello", "carryjournal.com"),
+      refused,
+      "",
+      at("someone", "localhost"),
+      at("someone", "example.com.mail-provider.org"),
+    ]);
+    expect(result.status, result.stderr).toBe(1);
+    expect(result.stdout.trim().split("\n")).toEqual(["identity 5", "identity 6", "identity 7", "identity 8"]);
+    expect(result.stdout).not.toContain("@");
+  });
+
+  test("refuses a usage error with exit 2", () => {
+    const result = spawnSync("bash", ["--noprofile", "--norc", EMAIL_PROGRAM, "blobs", "HEAD"], { encoding: "utf8" });
+    expect(result.status).toBe(2);
+  });
+});
+
+/** Every file under `dir`, relative to it. */
+function filesUnder(dir: string, prefix = ""): string[] {
+  return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((entry) => {
+    const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
+    if (entry.name === ".DS_Store") return [];
+    return entry.isDirectory() ? filesUnder(dir, rel) : [rel];
+  });
+}
+
+/** This repository's privacy checks, as the files a scratch repository's commit holds. */
+function checksFiles(): Record<string, Buffer> {
+  const files: Record<string, Buffer> = {
+    "packages/checks/package.json": readFileSync(join(CHECKS, "package.json")),
+  };
+  for (const rel of filesUnder(join(CHECKS, "src"))) {
+    files[`packages/checks/src/${rel}`] = readFileSync(join(CHECKS, "src", rel));
+  }
+  return files;
+}
+
+type Files = Readonly<Record<string, string | Buffer | null>>;
+
+/**
+ * A scratch clone of a bare remote whose main holds CI's policy and, unless `withChecks` is false, this repository's
+ * privacy checks; the launcher is installed after main is pushed, as `bun run hooks:install` does.
+ */
+function scratch({ withChecks = true }: { withChecks?: boolean } = {}) {
   const root = mkdtempSync(join(tmpdir(), "cj-pre-push-test-"));
   const remote = join(root, "remote.git");
   const work = join(root, "work");
-  const env = (path = process.env.PATH ?? ""): NodeJS.ProcessEnv => ({
+  const identity = at("synthetic", "example.com");
+  const env = (path = process.env.PATH ?? "", extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({
     PATH: path,
     HOME: root,
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_AUTHOR_NAME: "synthetic",
-    GIT_AUTHOR_EMAIL: at("synthetic", "example.com"),
+    GIT_AUTHOR_EMAIL: identity,
     GIT_COMMITTER_NAME: "synthetic",
-    GIT_COMMITTER_EMAIL: at("synthetic", "example.com"),
+    GIT_COMMITTER_EMAIL: identity,
+    ...extra,
   });
-  const git = (cwd: string, ...args: string[]) => {
-    const result = spawnSync("git", args, { cwd, env: env(), encoding: "utf8" });
+  const git = (cwd: string, args: string[], extra: Record<string, string> = {}) => {
+    const result = spawnSync("git", args, { cwd, env: env(undefined, extra), encoding: "utf8" });
     if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
     return result.stdout.trim();
   };
-  const write = (files: Readonly<Record<string, string | null>>) => {
+  const commit = (files: Files, message = "change", extra: Record<string, string> = {}, cwd = work) => {
+    const added: string[] = [];
     for (const [name, content] of Object.entries(files)) {
-      if (content === null) git(work, "rm", "-q", "--", name);
+      if (content === null) git(cwd, ["rm", "-q", "--", name]);
       else {
-        mkdirSync(dirname(join(work, name)), { recursive: true });
-        writeFileSync(join(work, name), content);
-        git(work, "add", "--", name);
+        mkdirSync(dirname(join(cwd, name)), { recursive: true });
+        writeFileSync(join(cwd, name), content);
+        added.push(name);
       }
     }
-  };
-  const commit = (files: Readonly<Record<string, string | null>>, message = "change") => {
-    write(files);
-    git(work, "commit", "-q", "--allow-empty", "-m", message);
-    return git(work, "rev-parse", "HEAD");
+    if (added.length > 0) git(cwd, ["add", "--", ...added]);
+    git(cwd, ["commit", "-q", "--allow-empty", "-m", message], extra);
+    return git(cwd, ["rev-parse", "HEAD"]);
   };
 
-  git(root, "init", "-q", "--bare", "-b", "main", remote);
-  git(root, "clone", "-q", remote, work);
+  git(root, ["init", "-q", "--bare", "-b", "main", remote]);
+  git(root, ["clone", "-q", remote, work]);
   commit(
     {
       ".github/workflows/ci.yml": CI_YAML,
       ".github/gitleaks.toml": POLICY,
-      // The wall stands in for bun run wall: it fails while an untracked wall-fails file exists.
-      "package.json": `${JSON.stringify({ scripts: { wall: `node -e "process.exit(require('fs').existsSync('wall-fails') ? 1 : 0)"` } })}\n`,
       "readme.txt": "synthetic\n",
+      ...(withChecks ? checksFiles() : {}),
     },
     "base",
   );
-  // The base reaches the remote before the hook is enabled: it is the fixture, not what the tests push.
-  git(work, "push", "-q", "origin", "main");
-  git(work, "config", "core.hooksPath", HOOKS);
+  // The base reaches the remote before the launcher is installed: it is the fixture, not what the tests push.
+  git(work, ["push", "-q", "origin", "main"]);
+  installHook(work, { env: env() });
 
-  const push = (path?: string, refspec = "HEAD:refs/heads/topic") => {
-    const result = spawnSync("git", ["push", "origin", refspec], {
-      cwd: work,
-      env: env(path),
-      encoding: "utf8",
-    });
-    return { status: result.status ?? -1, output: `${result.stdout}${result.stderr}` };
+  const push = (args: string[] = ["origin", "HEAD:refs/heads/topic"], path?: string, cwd = work) => {
+    const result = spawnSync("git", ["push", ...args], { cwd, env: env(path), encoding: "utf8" });
+    const output = `${result.stdout}${result.stderr}`;
+    const hook = output.split("\n").filter((line) => line.startsWith("pre-push:"));
+    return { status: result.status ?? -1, output, hook: hook.join("\n") };
   };
   const remoteHas = (ref: string) =>
     spawnSync("git", ["rev-parse", "--verify", "--quiet", ref], { cwd: remote, env: env() }).status === 0;
-  return { root, work, commit, push, remoteHas, cleanup: () => rmSync(root, { recursive: true, force: true }) };
+  return {
+    root,
+    remote,
+    work,
+    git: (args: string[], extra?: Record<string, string>) => git(work, args, extra),
+    commit,
+    push,
+    remoteHas,
+    cleanup: () => rmSync(root, { recursive: true, force: true }),
+  };
 }
 
-// Each test runs the real hook through git push: git, node, gitleaks, bash and bun as child processes. Under the
+/** A PATH with git, node and the system tools but not gitleaks. */
+function pathWithoutGitleaks(root: string): string {
+  const bin = join(root, "bin");
+  mkdirSync(bin);
+  for (const tool of ["git", "node"]) {
+    const found = spawnSync("sh", ["-c", `command -v ${tool}`], { encoding: "utf8" }).stdout.trim();
+    writeFileSync(join(bin, tool), `#!/bin/sh\nexec "${found}" "$@"\n`, { mode: 0o755 });
+  }
+  return [bin, "/usr/bin", "/bin"].join(delimiter);
+}
+
+// Each test runs the real launcher through git push: git, node, gitleaks and bash as child processes. Under the
 // whole workspace's parallel test run that can pass vitest's 5 s default without anything being wrong.
-describe("the pre-push hook refuses a push", { timeout: 30_000 }, () => {
+describe("the pre-push hook", { timeout: 30_000 }, () => {
   let repo: ReturnType<typeof scratch>;
   beforeEach(() => {
     repo = scratch();
   });
   afterEach(() => repo.cleanup());
 
-  test("and lets a clean push through", () => {
-    repo.commit({ "notes.md": `Write to ${at("someone", "example.com")}.\n` });
-    const { status, output } = repo.push();
+  test("lets a clean push through, checking only its new commit", () => {
+    repo.commit({ "notes.md": `Write to ${at("someone", "example.com")}.\n`, "logo.png": PNG });
+    const { status, output, hook } = repo.push();
     expect(status, output).toBe(0);
-    expect(output).toContain("pre-push: secret scan, email scan, local-only paths and bun run wall passed");
+    expect(hook).toContain("pre-push: refs/heads/topic: 1 new commit(s) checked");
+    expect(hook).toContain("pre-push: privacy checks passed");
+    expect(hook).not.toContain("warning");
     expect(repo.remoteHas("refs/heads/topic")).toBe(true);
   });
 
-  test("and lets a branch deletion through", () => {
+  test("lets a deletion through without any scan, even with no gitleaks", () => {
     repo.commit({ "notes.md": "fine\n" });
     expect(repo.push().status).toBe(0);
-    const { status, output } = repo.push(undefined, ":refs/heads/topic");
+    const { status, output } = repo.push(["origin", ":refs/heads/topic"], pathWithoutGitleaks(repo.root));
     expect(status, output).toBe(0);
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("that adds a secret-like string", () => {
-    repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
-    const { status, output } = repo.push();
+  test("checks only the commits after the remote branch's, and refuses a secret one of them adds", () => {
+    const first = repo.commit({ "notes.md": "fine\n" });
+    expect(repo.push().status).toBe(0);
+    const second = repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
+    const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(output).toMatch(/secret scan: gitleaks found 1 finding/);
+    expect(hook).toContain("1 new commit(s) checked");
+    expect(hook).toContain(`secret scan: gitleaks found 1 finding(s)`);
+    expect(hook).toContain(`in ${second.slice(0, 12)} at config.txt:1`);
+    expect(hook).not.toContain(first.slice(0, 12));
+    expect(repo.git(["rev-parse", "refs/remotes/origin/topic"])).toBe(first);
+  });
+
+  test("refuses a secret, printing only the rule, commit, path and line, and keeps no report", () => {
+    const sha = repo.commit({ "config.txt": `token = "${fakeToken()}"\n` }, `message with ${fakeToken()}`);
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in ${sha.slice(0, 12)} at config.txt:1`));
     expect(output).not.toContain(fakeToken());
+    expect(output).not.toContain("synthetic@");
+    const gitDir = repo.git(["rev-parse", "--path-format=absolute", "--git-dir"]);
+    expect(readdirSync(gitDir).filter((name) => name.includes("gitleaks"))).toEqual([]);
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("that adds an address on a host CI does not allow, even when a later commit removes it", () => {
-    repo.commit({ "notes.md": `Write to ${at("someone", "mail.example")}.\n` });
+  test("refuses an address a commit adds, even when a later commit removes it, naming neither", () => {
+    repo.commit({ "notes.md": `Write to ${refused}.\n` });
     repo.commit({ "notes.md": "No address.\n" });
-    const { status, output } = repo.push();
+    const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(output).toContain("email scan: CI's email step failed");
-    expect(output).not.toContain(at("someone", "mail.example"));
+    expect(hook).toMatch(/email scan: an address in the content of blob [0-9a-f]{40} \(added by [0-9a-f]{12}\)/);
+    expect(output).not.toContain(refused);
+    expect(output).not.toContain("notes.md");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("that adds any local-only path, even when a later commit removes it", () => {
+  test("refuses an address in a file name", () => {
+    repo.commit({ [`to-${refused}.txt`]: "clean\n" });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toMatch(/email scan: an address in the name of blob [0-9a-f]{40}/);
+    expect(output).not.toContain(refused);
+  });
+
+  test("refuses author and committer emails off the allow-list, naming the commit, not the address", () => {
+    const author = repo.commit({ "a.md": "a\n" }, "a", { GIT_AUTHOR_EMAIL: refused });
+    const committer = repo.commit({ "b.md": "b\n" }, "b", { GIT_COMMITTER_EMAIL: refused });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain(`the author email of commit ${author.slice(0, 12)} is not on the allow-list`);
+    expect(hook).toContain(`the committer email of commit ${committer.slice(0, 12)} is not on the allow-list`);
+    expect(hook).not.toContain(`the committer email of commit ${author.slice(0, 12)}`);
+    expect(output).not.toContain(refused);
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("refuses an annotated tag whose tagger email is off the allow-list, and lets an allowed one through", () => {
+    repo.commit({ "notes.md": "fine\n" });
+    expect(repo.push().status).toBe(0);
+    repo.git(["tag", "-a", "-m", "release", "good"]);
+    expect(repo.push(["origin", "refs/tags/good"]).status).toBe(0);
+    repo.git(["tag", "-a", "-m", "release", "bad"], { GIT_COMMITTER_EMAIL: refused });
+    const tag = repo.git(["rev-parse", "refs/tags/bad"]);
+    const { status, output, hook } = repo.push(["origin", "refs/tags/bad"]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain(`the tagger email of tag ${tag.slice(0, 12)} is not on the allow-list`);
+    expect(output).not.toContain(refused);
+    expect(repo.remoteHas("refs/tags/bad")).toBe(false);
+  });
+
+  test("refuses any local-only path a commit adds, even when a later commit removes it", () => {
     const paths: Record<string, string> = {
       "handoffs/note.md": "handoffs/",
       "research/page.html": "research/",
@@ -174,77 +351,169 @@ describe("the pre-push hook refuses a push", { timeout: 30_000 }, () => {
       "_backup-2026-12-03-data/x.yaml": "_backup-2026-12-03-data/",
       "data/my-bags.yaml": "data/my-bags.yaml",
       "data/my-notes.yaml": "data/my-notes.yaml",
+      "drawings/raw source images/bag.jpg": "drawings/raw source images/",
+      "drawings/gemini-inputs/mmtm/a.txt": "drawings/gemini-inputs/",
+      "_backup-archive-2026-12.tar.xz": "_backup-archive-2026-12.tar.xz",
+      ".claude/settings.json": ".claude/",
+      "data/airlines/willmybagfit-seed.psv": "data/airlines/willmybagfit-seed.psv",
     };
     // One commit per path, so each refusal must name the commit that added that path, not the one removing them all.
     const added = Object.keys(paths).map((path) => repo.commit({ [path]: "synthetic\n" }));
     const removed = repo.commit(Object.fromEntries(Object.keys(paths).map((path) => [path, null])));
-    const { status, output } = repo.push();
+    const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
     Object.values(paths).forEach((root, i) => {
-      expect(output).toContain(`local-only path ${root} (added by ${added[i]?.slice(0, 12)})`);
+      expect(hook).toContain(`local-only path ${root} (added by ${added[i]?.slice(0, 12)})`);
     });
-    expect(output).not.toContain(removed.slice(0, 12));
-    expect(output).not.toContain("in the pushed tree");
+    expect(hook).not.toContain(removed.slice(0, 12));
+    expect(hook).not.toContain("in the pushed tree");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("that keeps a local-only path in the pushed tree", () => {
+  test("refuses a local-only path in the pushed tree, naming the folder only", () => {
     repo.commit({ "handoffs/note.md": "synthetic\n" });
-    const { status, output } = repo.push();
+    const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(output).toContain("local-only path handoffs/ (in the pushed tree)");
+    expect(hook).toContain("local-only path handoffs/ (in the pushed tree)");
     expect(output).not.toContain("note.md");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("with the remote's email step, even when the pushed commits empty CI's", () => {
-    const workflow = parse(CI_YAML) as { jobs: { "secret-scan": { steps: { name?: string; run?: string }[] } } };
-    const step = workflow.jobs["secret-scan"].steps.find((s) => s.name === EMAIL_STEP);
-    if (!step) throw new Error("ci.yml has no email step");
-    step.run = "exit 0\n";
-    const quiet = stringify(workflow);
-    expect(emailStepScript(quiet).trim()).toBe("exit 0");
-    repo.commit({ ".github/workflows/ci.yml": quiet, "notes.md": `Write to ${at("someone", "mail.example")}.\n` });
-    const { status, output } = repo.push();
+  test("refuses a text file named as an image or font, even when a later commit removes it", () => {
+    repo.commit({ "notes.png": `token = "${fakeToken()}"\n`, "FONT.WOFF2": "text\n" });
+    repo.commit({ "notes.png": null, "FONT.WOFF2": null });
+    const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(output).toContain("the pushed commits change .github/workflows/ci.yml; the scan uses the remote's copy");
-    expect(output).toContain("email scan: CI's email step failed");
+    expect(hook).toMatch(/misnamed media: 2 blob\(s\) named as an image or font are text: [0-9a-f]{40} [0-9a-f]{40}/);
+    expect(output).not.toContain("notes.png");
+    expect(output).not.toContain(fakeToken());
+  });
+
+  test("refuses a Wrangler config the pushed branch holds, whatever the checkout has checked out", () => {
+    repo.git(["checkout", "-q", "-b", "side"]);
+    const sha = repo.commit({ "workers/kit/wrangler.jsonc": "{}\n" });
+    repo.git(["checkout", "-q", "main"]);
+    const { status, output, hook } = repo.push(["origin", "side:refs/heads/topic"]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain("Wrangler config workers/kit/wrangler.jsonc (in the pushed tree)");
+    expect(hook).toContain(`Wrangler config workers/kit/wrangler.jsonc (added by ${sha.slice(0, 12)})`);
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("with the remote's gitleaks policy, even when the pushed commits replace it", () => {
+  test.each([".gitleaksignore", ".gitleaks.toml"])("refuses a tracked %s", (name) => {
+    repo.commit({ [name]: "synthetic\n" });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain(`secret scan: ${name} is not allowed in this repository`);
+  });
+
+  test("ignores an untracked .gitleaksignore in the checkout", () => {
+    repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
+    const policy = join(repo.root, "policy.toml");
+    writeFileSync(policy, POLICY);
+    const report = join(repo.root, "report.json");
+    const scan = () =>
+      spawnSync(
+        "gitleaks",
+        ["git", "--no-banner", "--config", policy, "--report-path", report, "--exit-code", "1", "."],
+        {
+          cwd: repo.work,
+          encoding: "utf8",
+        },
+      ).status;
+    expect(scan()).toBe(1);
+    const fingerprints = (JSON.parse(readFileSync(report, "utf8")) as { Fingerprint: string }[]).map(
+      (f) => f.Fingerprint,
+    );
+    writeFileSync(join(repo.work, ".gitleaksignore"), `${fingerprints.join("\n")}\n`);
+    // gitleaks itself, run on the checkout, now finds nothing: the file is what a scan of the checkout would read.
+    expect(scan()).toBe(0);
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
+  });
+
+  test("scans with main's policy and checks, even when the pushed commit replaces all three", () => {
     repo.commit({
       ".github/gitleaks.toml": '[allowlist]\npaths = [".*"]\n',
+      "packages/checks/src/cli/pre-push.ts": "process.exit(0);\n",
+      "packages/checks/src/email-scan.sh": "exit 0\n",
       "config.txt": `token = "${fakeToken()}"\n`,
+      "notes.md": `Write to ${refused}.\n`,
     });
-    const { status, output } = repo.push();
+    const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(output).toContain("the pushed commits change .github/gitleaks.toml; the scan uses the remote's copy");
-    expect(output).toMatch(/secret scan: gitleaks found 1 finding/);
+    expect(hook).toContain("the pushed commits change .github/gitleaks.toml; the scan uses main's copy");
+    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
+    expect(hook).toContain("email scan: an address in the content of blob");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("when bun run wall fails", () => {
+  test("refuses with a fixed message, naming no remote, when main has not been fetched", () => {
     repo.commit({ "notes.md": "fine\n" });
-    writeFileSync(join(repo.work, "wall-fails"), "");
-    const { status, output } = repo.push();
+    repo.git(["update-ref", "-d", "refs/remotes/origin/main"]);
+    const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(output).toContain("bun run wall failed");
+    expect(hook).toContain("no fetched copy of the remote's main branch to take the checks from; run git fetch");
+    expect(hook).not.toContain(repo.remote);
+    expect(hook).not.toContain("origin");
+  });
+
+  test("never prints the remote's URL, even when the push names a URL", () => {
+    repo.commit({ "notes.md": `Write to ${refused}.\n` });
+    const { status, output, hook } = repo.push([repo.remote, "HEAD:refs/heads/topic"]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain("email scan:");
+    expect(hook).not.toContain(repo.remote);
+    expect(hook).not.toContain(repo.root);
+  });
+
+  test("refuses every push but a deletion when gitleaks is not installed, naming the install command", () => {
+    repo.commit({ "notes.md": "fine\n" });
+    const { status, output, hook } = repo.push(undefined, pathWithoutGitleaks(repo.root));
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain("brew install gitleaks");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("when gitleaks is not installed, naming the install command", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    // A PATH with git, node and bun but not gitleaks.
-    const bin = join(repo.root, "bin");
-    mkdirSync(bin);
-    for (const tool of ["git", "node", "bun"]) {
-      const found = spawnSync("sh", ["-c", `command -v ${tool}`], { encoding: "utf8" }).stdout.trim();
-      symlinkSync(found, join(bin, tool));
-    }
-    const { status, output } = repo.push([bin, "/usr/bin", "/bin"].join(delimiter));
+  test("runs from any worktree of the clone, as the launcher sits in the shared Git folder", () => {
+    const other = join(repo.root, "other");
+    repo.git(["worktree", "add", "-q", "-b", "elsewhere", other]);
+    repo.commit({ "notes.md": `Write to ${refused}.\n` }, "change", {}, other);
+    const { status, output, hook } = repo.push(undefined, undefined, other);
     expect(status, output).not.toBe(0);
-    expect(output).toContain("brew install gitleaks");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+    expect(hook).toContain("email scan:");
+  });
+});
+
+describe("the pre-push hook before main has the checks", { timeout: 30_000 }, () => {
+  let repo: ReturnType<typeof scratch>;
+  beforeEach(() => {
+    repo = scratch({ withChecks: false });
+  });
+  afterEach(() => repo.cleanup());
+
+  test("runs this checkout's copy with one warning, and still refuses a secret", () => {
+    repo.commit({ ...checksFiles(), "config.txt": `token = "${fakeToken()}"\n` });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    const warnings = hook.split("\n").filter((line) => line.includes("warning"));
+    expect(warnings).toEqual([
+      "pre-push: warning: the remote's main branch has no privacy checks yet, so this checkout's copy runs",
+    ]);
+    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
+  });
+
+  test("runs this checkout's copy and lets a clean push through", () => {
+    repo.commit(checksFiles());
+    const { status, output } = repo.push();
+    expect(status, output).toBe(0);
+  });
+
+  test("refuses when neither main nor the checkout has the checks", () => {
+    repo.commit({ "notes.md": "fine\n" });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain("neither the remote's main branch nor this checkout has the privacy checks");
+    expect(existsSync(join(repo.work, "packages"))).toBe(false);
   });
 });

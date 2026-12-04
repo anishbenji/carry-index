@@ -60,9 +60,6 @@
     "packages/checks": {
       "name": "@cj/checks",
       "version": "0.0.0",
-      "dependencies": {
-        "yaml": "2.9.1",
-      },
     },
     "packages/deploy": {
       "name": "@cj/deploy",

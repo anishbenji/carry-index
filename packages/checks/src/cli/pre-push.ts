@@ -1,19 +1,23 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { checkPush, parsePushInput } from "../pre-push.ts";
+import { checkPush, isObjectId, parsePushInput } from "../pre-push.ts";
 
-// Called by .githooks/pre-push as `pre-push.ts <remote name> <remote url>`, with the pushed refs on standard input,
-// in the root of the checkout being pushed (which in the tests is not this repository).
-const remote = process.argv[2] ?? "origin";
+// Run by the launcher packages/checks/src/hooks.ts writes, as `pre-push.ts <main commit>`: from a copy of the
+// remote's main branch (this checkout's only while main has none), in the root of the checkout being pushed, with
+// git's pre-push lines on standard input. It is never given the remote's name or URL.
+const main = process.argv[2] ?? "";
 let failures: string[];
 try {
-  const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-  failures = checkPush(root, remote, parsePushInput(readFileSync(0, "utf8")));
+  if (!isObjectId(main)) throw new Error("the launcher gave no main-branch commit; run bun run hooks:install again");
+  const result = checkPush(process.cwd(), main, parsePushInput(readFileSync(0, "utf8")));
+  for (const line of result.notes) console.error(`pre-push: ${line}`);
+  failures = result.failures;
 } catch (error) {
   failures = [(error as Error).message];
 }
 if (failures.length === 0) {
-  console.log("pre-push: secret scan, email scan, local-only paths and bun run wall passed");
+  console.log(
+    "pre-push: privacy checks passed (secret scan, email scan, misnamed media, local-only paths, Wrangler configs, commit emails)",
+  );
   process.exit(0);
 }
 console.error("pre-push: push refused; nothing was sent.");
