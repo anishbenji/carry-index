@@ -101,8 +101,25 @@ describe("note files", () => {
     ["a section without a list", "### Added\n\nA page.\n"],
     ["prose without the no-change line and no section", "A new check runs in CI.\n"],
     ["a no-change line beside a visible change", `No change to the site.\n\n${VISIBLE}`],
+    // Review r1 (independent): an unknown heading right under an item, with no blank line between them.
+    ["an unknown heading inside a section's block", "### Added\n\n- A page.\n### Improved\n- Other.\n"],
+    // Review r1 (independent): Markdown would read this paragraph as part of the item above it.
+    ["a paragraph inside a section", "### Added\n\n- A page.\n\nTrailing prose, not an item.\n"],
+    // Review r1 (Sol): a release heading under an item would become a numbered entry with no Deployed line.
+    ["a release heading inside a block", "### Added\n\n- A page.\n## [2026.12.05.3] - 2026-12-05\n"],
+    ["a heading inside the opening prose", "No change to the site.\n# Notes\n"],
+    ["an unindented line inside an item", "### Fixed\n\n- A fix.\nNot part of any item.\n"],
+    ["a Deprecated section, which the site does not use", "### Deprecated\n\n- An old page.\n"],
   ])("refuses %s", (_, text) => {
     expect(() => parseFragment("bad.md", text)).toThrow(/bad\.md/);
+  });
+
+  test("an item may run on over indented lines", () => {
+    const notes = parseFragment(
+      "ok.md",
+      "### Changed\n\n- The listing loads faster\n  on a phone.\n- The chart too.\n",
+    );
+    expect(combineNotes([notes])).toBe("### Changed\n\n- The listing loads faster\n  on a phone.\n- The chart too.");
   });
 });
 
@@ -130,6 +147,17 @@ describe("reading the changelog", () => {
       "## [2026.12.01.3] - 2026-12-01\n\n### Added\n\n- Early.\n\n## [2026.12.01.2]",
     );
     expect(() => parseChangelog(text)).toThrow(/2026\.12\.01\.3.*Deployed/);
+  });
+
+  // Review r1 (Sol): an older entry without its Deployed line would still count towards N for its day.
+  test("refuses an older numbered entry with no Deployed line", () => {
+    const text = CHANGELOG.replace(`Deployed 09:00 IST ([run](${RUNS}/99/attempts/1)).\n\n`, "");
+    expect(() => parseChangelog(text)).toThrow(/2026\.12\.01\.1.*Deployed/);
+  });
+
+  test("a legacy Deployed line with no run link is accepted, with no run", () => {
+    const text = CHANGELOG.replace(`Deployed 09:00 IST ([run](${RUNS}/99/attempts/1)).`, "Deployed 09:00 IST.");
+    expect(parseChangelog(text).releases[1]?.run).toBeNull();
   });
 
   test("refuses a heading whose date disagrees with its number", () => {

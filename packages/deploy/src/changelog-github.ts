@@ -1,24 +1,26 @@
 /**
- * Reads `deploy-public` run attempts from GitHub's public REST API (no token: the repository is public). Every reply
- * is parsed with a schema before use. A run attempt is a release when its production deploy step (the gate step,
- * id `deploy`) succeeded; its finish time is that step's `completed_at` (AGENTS.md, "Changelog").
+ * Reads `deploy-public` run attempts through the GitHub CLI (`gh api`), which is signed in as the person releasing:
+ * 5,000 requests an hour instead of the 60 an unauthenticated client gets, and this code never sees a token. Every
+ * reply is parsed with a schema before use. A run attempt is a release when its production deploy step (the gate
+ * step, id `deploy`) succeeded in that attempt; its finish time is that step's `completed_at` (AGENTS.md, "Changelog").
  */
+import { spawnSync } from "node:child_process";
 import { z } from "zod";
 import type { DeployAttempt, RunAttempt } from "./changelog.ts";
 import { REPO } from "./changelog.ts";
-import type { Fetch } from "./check3.ts";
 
-const API = `https://api.github.com/repos/${REPO}/actions`;
+const ACTIONS = `repos/${REPO}/actions`;
 
 /** The gate step's name starts with this; a test holds it to the workflow's step with id `deploy`. */
 export const GATE_STEP_PREFIX = "Deploy through the gate";
 
-/** A re-run of an older run can deploy only while its commit is still main's tip, so a week back is ample. */
-const LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000;
-/** A page of 100 runs is about 1.1 MB, over the gate fetch's 1 MiB reply cap; 30 is about 350 KB. */
-const RUNS_PER_PAGE = 30;
-const MAX_PAGES = 20;
-const JOBS_PER_PAGE = 100;
+/**
+ * GitHub lets a run, or any of its jobs, be re-run "up to 30 days after its initial run"
+ * (https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs). So a run created more
+ * than 30 days before the last recorded release cannot have started a deploy after it. One day more covers a re-run
+ * started just inside the limit whose deploy step finished after it (the deploy job's timeout is 90 minutes).
+ */
+const RERUN_WINDOW_MS = 31 * 24 * 60 * 60 * 1000;
 
 const instant = z.iso.datetime();
 
@@ -30,12 +32,13 @@ const Run = z.object({
   updated_at: instant,
 });
 
-const RunsPage = z.object({ workflow_runs: z.array(Run) });
+const RunsPages = z.array(z.object({ workflow_runs: z.array(Run) }));
 
 const Jobs = z.object({
   jobs: z.array(
     z.object({
       name: z.string(),
+      run_attempt: z.number().int().positive(),
       steps: z
         .array(z.object({ name: z.string(), conclusion: z.string().nullable(), completed_at: instant.nullable() }))
         .optional(),
@@ -43,59 +46,115 @@ const Jobs = z.object({
   ),
 });
 
-async function get(path: string, fetch: Fetch): Promise<unknown> {
-  const response = await fetch(`${API}${path}`, {
-    method: "GET",
-    headers: {
-      accept: "application/vnd.github+json",
-      "x-github-api-version": "2022-11-28",
-      "user-agent": "carry-index-changelog",
-    },
-  });
-  if (response.status !== 200) throw new Error(`changelog: GitHub answered ${response.status} for ${path}`);
-  return JSON.parse(await response.text()) as unknown;
+/** What one `gh` run returned; `error` is set when it could not start (ENOENT: not installed). */
+export interface GhResult {
+  readonly status: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly error?: Error;
 }
 
-/** When the attempt's production deploy step finished, or null if it did not succeed. */
-export function deployedAt(data: unknown): string | null {
-  const deploy = Jobs.parse(data).jobs.find((job) => job.name === "deploy");
+export type GhRunner = (args: readonly string[]) => GhResult;
+
+export interface GitHub {
+  /** One API request. */
+  get(path: string): unknown;
+  /** Every page of a list, one request each (`--paginate --slurp`). */
+  pages(path: string): unknown[];
+  /** How many API requests have been made so far. */
+  requests(): number;
+}
+
+const runGh: GhRunner = (args) => {
+  const result = spawnSync("gh", args, { encoding: "utf8", timeout: 120_000, maxBuffer: 256 * 1024 * 1024 });
+  return {
+    status: result.status,
+    stdout: result.stdout ?? "",
+    stderr: result.stderr ?? "",
+    ...(result.error ? { error: result.error } : {}),
+  };
+};
+
+const HEADERS = ["-H", "Accept: application/vnd.github+json", "-H", "X-GitHub-Api-Version: 2022-11-28"];
+
+/** A GitHub API client over `gh`; refuses, with the fix, when `gh` is missing or not signed in to github.com. */
+export function githubCli(gh: GhRunner = runGh): GitHub {
+  let ready = false;
+  let count = 0;
+  const call = (args: readonly string[]): string => {
+    if (!ready) {
+      const auth = gh(["auth", "status", "--hostname", "github.com"]);
+      if (auth.error) {
+        throw new Error("changelog: the GitHub CLI (gh) is not installed; install it, then run gh auth login");
+      }
+      if (auth.status !== 0) throw new Error("changelog: gh is not logged in to github.com; run gh auth login");
+      ready = true;
+    }
+    const result = gh(["api", ...HEADERS, ...args]);
+    if (result.error || result.status !== 0) {
+      throw new Error(
+        `changelog: gh api ${args[args.length - 1]} failed: ${(result.stderr || String(result.error)).trim()}`,
+      );
+    }
+    return result.stdout;
+  };
+  return {
+    get(path) {
+      const out = call([path]);
+      count += 1;
+      return JSON.parse(out) as unknown;
+    },
+    pages(path) {
+      const pages = z.array(z.unknown()).parse(JSON.parse(call(["--paginate", "--slurp", path])));
+      count += pages.length;
+      return pages;
+    },
+    requests: () => count,
+  };
+}
+
+/**
+ * When the attempt's production deploy step finished, or null if it did not succeed in this attempt. "Re-run failed
+ * jobs" lists the jobs it did not re-run under the new attempt too, with their old results; those keep the
+ * `run_attempt` they ran in, so a deploy job from an earlier attempt is not this attempt's deploy.
+ */
+export function deployedAt(data: unknown, attempt: number): string | null {
+  const deploy = Jobs.parse(data).jobs.find((job) => job.name === "deploy" && job.run_attempt === attempt);
   const gate = deploy?.steps?.find((step) => step.name.startsWith(GATE_STEP_PREFIX));
   return gate?.conclusion === "success" && gate.completed_at ? gate.completed_at : null;
 }
 
-async function attemptsOf(run: z.infer<typeof Run>, fetch: Fetch): Promise<DeployAttempt[]> {
-  const found: DeployAttempt[] = [];
-  for (let attempt = 1; attempt <= run.run_attempt; attempt++) {
-    const at = deployedAt(await get(`/runs/${run.id}/attempts/${attempt}/jobs?per_page=${JOBS_PER_PAGE}`, fetch));
-    if (at) found.push({ runId: run.id, attempt, headSha: run.head_sha, deployedAt: at });
-  }
-  return found;
+function jobsOf(runId: number, attempt: number, github: GitHub): unknown {
+  return github.get(`${ACTIONS}/runs/${runId}/attempts/${attempt}/jobs?per_page=100`);
 }
 
 /** One recorded attempt; refuses one that did not deploy, since a release must have. */
-export async function fetchAttempt(which: RunAttempt, fetch: Fetch): Promise<DeployAttempt> {
-  const run = Run.parse(await get(`/runs/${which.runId}`, fetch));
+export function fetchAttempt(which: RunAttempt, github: GitHub): DeployAttempt {
+  const run = Run.parse(github.get(`${ACTIONS}/runs/${which.runId}`));
   if (which.attempt > run.run_attempt) throw new Error(`changelog: run ${run.id} has no attempt ${which.attempt}`);
-  const at = deployedAt(await get(`/runs/${run.id}/attempts/${which.attempt}/jobs?per_page=${JOBS_PER_PAGE}`, fetch));
+  const at = deployedAt(jobsOf(run.id, which.attempt, github), which.attempt);
   if (!at) throw new Error(`changelog: run ${run.id} attempt ${which.attempt} did not deploy`);
   return { runId: run.id, attempt: which.attempt, headSha: run.head_sha, deployedAt: at };
 }
 
-/** Every attempt that deployed, of each run on main updated at or after `since` (an ISO instant). */
-export async function fetchDeployAttempts(since: string, fetch: Fetch): Promise<DeployAttempt[]> {
+/**
+ * Every attempt that deployed, of each `deploy-public` run on main that could have deployed at or after `since` (an
+ * ISO instant): all runs created within the re-run window before it are listed, and the jobs of those updated since
+ * are read.
+ */
+export function fetchDeployAttempts(since: string, github: GitHub): DeployAttempt[] {
   const sinceMs = Date.parse(instant.parse(since));
-  const found: DeployAttempt[] = [];
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const { workflow_runs: runs } = RunsPage.parse(
-      await get(`/workflows/deploy-public.yml/runs?branch=main&per_page=${RUNS_PER_PAGE}&page=${page}`, fetch),
-    );
-    for (const run of runs) {
-      if (Date.parse(run.updated_at) >= sinceMs) found.push(...(await attemptsOf(run, fetch)));
-    }
-    const oldest = runs[runs.length - 1];
-    if (runs.length < RUNS_PER_PAGE || !oldest || Date.parse(oldest.created_at) < sinceMs - LOOKBACK_MS) return found;
-  }
-  throw new Error(
-    `changelog: more than ${MAX_PAGES * RUNS_PER_PAGE} deploy runs since ${since}; release in smaller steps`,
+  const from = new Date(sinceMs - RERUN_WINDOW_MS).toISOString().slice(0, 10);
+  const pages = RunsPages.parse(
+    github.pages(`${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=${from}&per_page=100`),
   );
+  const found: DeployAttempt[] = [];
+  for (const run of pages.flatMap((page) => page.workflow_runs)) {
+    if (Date.parse(run.updated_at) < sinceMs) continue;
+    for (let attempt = 1; attempt <= run.run_attempt; attempt++) {
+      const at = deployedAt(jobsOf(run.id, attempt, github), attempt);
+      if (at) found.push({ runId: run.id, attempt, headSha: run.head_sha, deployedAt: at });
+    }
+  }
+  return found;
 }

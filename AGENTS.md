@@ -109,24 +109,27 @@ the daily schedule, a manual run or a re-run. An attempt that skips or fails tha
 
 **A pull request never writes a numbered release and never edits `CHANGELOG.md`.** It adds one note file,
 `docs/changes/<task>-<slug>.md` (format in `docs/changes/README.md`): either `### Added`, `### Changed`,
-`### Deprecated`, `### Removed`, `### Fixed` or `### Security` lists in plain language a reader of the site can follow,
-or a paragraph that starts "No change to the site." Separate files mean two pull requests never conflict over notes.
-`bun run changelog:release --preview` shows the waiting notes as one release.
+`### Removed`, `### Fixed` or `### Security` lists in plain language a reader of the site can follow, or a paragraph
+that starts "No change to the site." Separate files mean two pull requests never conflict over notes.
+`bun run changelog:release --preview` shows the notes committed on the branch as one release.
 
 **Releasing** (the director, after deploys; any time, as its own pull request, never a push to `main`):
 
-1. Wait until no `deploy-public` run on `main` is queued or in progress, then branch from a freshly fetched
-   `origin/main`.
-2. Run `bun run changelog:release` (`--dry-run` prints without writing). From GitHub's public API it reads every
-   attempt that deployed since the newest release in `CHANGELOG.md`, and for each one, in the order their deploy steps
-   finished, writes `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date of that finish; N counts that day's releases), a
+1. Wait until no `deploy-public` run on `main` is queued or in progress, fetch `origin`, and branch from
+   `origin/main` with no other changes. The GitHub CLI must be signed in (`gh auth login`); the script calls the API
+   only through `gh api`.
+2. Run `bun run changelog:release` (`--dry-run` prints without writing). It reads `CHANGELOG.md`, the notes and the
+   history from `origin/main` (`--ref` names another commit) and writes only when the checkout is that commit with no
+   changes. Through `gh` it reads every attempt that deployed since the newest release in `CHANGELOG.md` (every run
+   created within GitHub's 30-day re-run window before it is checked), and for each one, in the order their deploy
+   steps finished, writes `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date of that finish; N counts that day's releases), a
    "Deployed HH:MM IST ([run](…/attempts/N))" line, the notes of every file whose commit that attempt deployed and
    its link reference (the comparison with the previous release's commit, or the run when the commit is the same).
    It deletes the folded note files and names any commit in a release that added no note: write that note into the
    entry by hand.
 3. Add the release pull request's own note ("No change to the site.") and open it. The script refuses, rather than
-   guesses, when a numbered entry has no Deployed line, a note's commit already shipped in a recorded release, or the
-   newest release's run cannot be read.
+   guesses, when any numbered entry has no Deployed line, a note has any other heading or a line in a section that is
+   not a list item, a note's commit already shipped in a recorded release, or the newest release's run cannot be read.
 
 ## Things that must not move
 

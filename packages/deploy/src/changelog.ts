@@ -10,8 +10,8 @@ export const REPO = "anishbenji/carry-index";
 const RUNS_URL = `https://github.com/${REPO}/actions/runs`;
 const COMPARE_URL = `https://github.com/${REPO}/compare`;
 
-/** Keep a Changelog's section names, in its order. */
-export const SECTIONS = ["Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"] as const;
+/** The Keep a Changelog sections the site's notes use, in that format's order (Deprecated is not one). */
+export const SECTIONS = ["Added", "Changed", "Removed", "Fixed", "Security"] as const;
 type Section = (typeof SECTIONS)[number];
 
 export const NO_CHANGE = "No change to the site.";
@@ -74,16 +74,38 @@ export function istParts(iso: string): { date: string; time: string } {
   return { date: shifted.slice(0, 10), time: shifted.slice(11, 16) };
 }
 
-function blocks(text: string): string[] {
-  return text
-    .split(/\n[ \t]*\n/)
-    .map((block) => block.replace(/\s+$/, "").replace(/^\n+/, ""))
-    .filter((block) => block.trim() !== "");
+const HEADING = /^#{1,6}\s/;
+const SECTION_HEADING = new RegExp(`^### (${SECTIONS.join("|")})$`);
+
+/**
+ * Splits a note into blocks at blank lines, with every heading line a block of its own, so a heading written
+ * straight under an item is still seen as a heading.
+ */
+function blocks(text: string): string[][] {
+  const result: string[][] = [];
+  let block: string[] = [];
+  const close = (): void => {
+    if (block.length > 0) result.push(block);
+    block = [];
+  };
+  for (const line of text.split("\n")) {
+    if (line.trim() === "") {
+      close();
+    } else if (HEADING.test(line)) {
+      close();
+      result.push([line.trimEnd()]);
+    } else {
+      block.push(line.trimEnd());
+    }
+  }
+  close();
+  return result;
 }
 
 /**
  * Parses one note file. It is either prose that starts with "No change to the site." (nothing a reader sees
- * changed), or `### <Section>` lists with optional context prose above them. Anything else is refused, so a
+ * changed), or `### <Section>` lists with optional context prose above them. Every line is checked: any other
+ * heading, or a line in a section that is neither a `- ` item nor an indented continuation of one, is refused, so a
  * malformed note stops the release instead of reaching the changelog.
  */
 export function parseFragment(file: string, text: string): Notes {
@@ -95,35 +117,34 @@ export function parseFragment(file: string, text: string): Notes {
   let current: Section | null = null;
   let saysNoChange = false;
   for (const block of blocks(text.replace(/\r\n/g, "\n"))) {
-    const heading = /^(#{1,6})[ \t]+(.*)$/.exec(block.split("\n", 1)[0] ?? "");
-    if (heading) {
-      const name = heading[2]?.trim() ?? "";
-      if (heading[1] !== "###" || !(SECTIONS as readonly string[]).includes(name)) {
-        fail(`"${heading[0]}" is not one of ${SECTIONS.map((s) => `### ${s}`).join(", ")}`);
-      }
+    const first = block[0] ?? "";
+    if (HEADING.test(first)) {
+      const name = SECTION_HEADING.exec(first)?.[1] as Section | undefined;
+      if (!name) fail(`"${first}" is not one of ${SECTIONS.map((s) => `### ${s}`).join(", ")}`);
       current = name as Section;
       if (sections[current]) fail(`### ${current} appears twice`);
       sections[current] = [];
-      const rest = block.split("\n").slice(1).join("\n").trim();
-      if (rest !== "") sections[current]?.push(rest);
       continue;
     }
     if (current) {
-      sections[current]?.push(block);
+      if (!first.startsWith("- ") || block.some((line) => !line.startsWith("- ") && !/^\s+\S/.test(line))) {
+        fail(`under ### ${current}, every line must be a "- " item or an indented continuation of one`);
+      }
+      sections[current]?.push(block.join("\n"));
       continue;
     }
-    if (prose.length === 0 && block.startsWith(NO_CHANGE)) {
+    const paragraph = block.join("\n");
+    if (prose.length === 0 && !saysNoChange && paragraph.startsWith(NO_CHANGE)) {
       saysNoChange = true;
-      const detail = block.slice(NO_CHANGE.length).trim();
+      const detail = paragraph.slice(NO_CHANGE.length).trim();
       if (detail !== "") prose.push(detail);
       continue;
     }
-    prose.push(block);
+    prose.push(paragraph);
   }
   const named = Object.entries(sections) as [Section, string[]][];
   for (const [name, items] of named) {
     if (items.length === 0) fail(`### ${name} is empty`);
-    if (!items[0]?.startsWith("- ")) fail(`### ${name} must be a list ("- " items)`);
   }
   if (named.length === 0 && !saysNoChange) {
     fail(`a note with no ### section must start with "${NO_CHANGE}"`);
@@ -146,13 +167,14 @@ export function combineNotes(notes: readonly Notes[]): string {
 }
 
 const RELEASE_HEADING = /^## \[(\d{4})\.(\d{2})\.(\d{2})\.(\d+)\] - (\d{4}-\d{2}-\d{2})$/;
-const DEPLOYED_RUN =
-  /^Deployed \d{2}:\d{2} IST \(\[run\]\(https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/(\d+)(?:\/attempts\/(\d+))?\)\)/m;
+const DEPLOYED = /^Deployed \d{2}:\d{2} IST\b.*$/m;
+const RUN_LINK =
+  /^Deployed \d{2}:\d{2} IST \(\[run\]\(https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/(\d+)(?:\/attempts\/(\d+))?\)\)/;
 
 /**
- * Reads the numbered releases, newest first. Refuses a changelog with no `## [Unreleased]` section, or whose newest
- * release has no "Deployed" line: under this process only the release step writes numbered entries, and it writes
- * each one from a deploy that happened.
+ * Reads the numbered releases, newest first. Refuses a changelog with no `## [Unreleased]` section, or with a
+ * numbered release that has no "Deployed HH:MM IST" line: only the release step writes numbered entries, each from a
+ * deploy that happened. The oldest entries' Deployed lines link no run; their `run` is null.
  */
 export function parseChangelog(text: string): { releases: ReleaseRecord[] } {
   const lines = text.split("\n");
@@ -166,7 +188,13 @@ export function parseChangelog(text: string): { releases: ReleaseRecord[] } {
     const [, y, m, d, n, date] = match;
     const version = `${y}.${m}.${d}.${n}`;
     if (date !== `${y}-${m}-${d}`) throw new Error(`changelog: release ${version} is dated ${date}`);
-    const run = DEPLOYED_RUN.exec(lines.slice(start + 1, end).join("\n"));
+    const deployed = DEPLOYED.exec(lines.slice(start + 1, end).join("\n"));
+    if (!deployed) {
+      throw new Error(
+        `changelog: release ${version} has no "Deployed HH:MM IST" line; notes go in docs/changes/ until the release step numbers them`,
+      );
+    }
+    const run = RUN_LINK.exec(deployed[0]);
     releases.push({
       version,
       date: date ?? "",
@@ -181,12 +209,6 @@ export function parseChangelog(text: string): { releases: ReleaseRecord[] } {
     }
   });
   finish(lines.length);
-  const newest = releases[0];
-  if (newest && !newest.run) {
-    throw new Error(
-      `changelog: release ${newest.version} has no "Deployed HH:MM IST ([run](...))" line; notes go in docs/changes/ until the release step numbers them`,
-    );
-  }
   return { releases };
 }
 

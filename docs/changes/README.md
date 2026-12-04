@@ -12,8 +12,8 @@ A note is one of two kinds. A change a reader of the site can see is one or more
 - The fabric notes draw sections further down the page only as a reader nears them. The pages look the same.
 ```
 
-The sections are `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` and `### Security`, each a
-`- ` list; a paragraph above them may give context. A change nobody sees on the site is a paragraph that starts
+The sections are `### Added`, `### Changed`, `### Removed`, `### Fixed` and `### Security`, each a `- ` list whose
+items may run on over indented lines; a paragraph above them may give context. A change nobody sees on the site is a paragraph that starts
 "No change to the site.", optionally followed by what changed:
 
 ```markdown
@@ -24,5 +24,6 @@ Write the detail after "No change to the site." so it reads on its own: in a rel
 it appears above their lists without that opening sentence.
 
 Notes are reader copy: they state what changed, in plain language (`docs/writing.md`). The release step refuses a
-file with any other heading, an empty section, or "No change to the site." beside a list of changes.
-`bun run changelog:release --preview` shows the waiting notes as one release; a test parses every file here.
+file with any other heading on any line, an empty section, a line in a section that is not a list item, or
+"No change to the site." beside a list of changes. `bun run changelog:release --preview` shows the notes committed on
+the branch as one release; a test parses every file here.
