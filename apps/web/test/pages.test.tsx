@@ -554,15 +554,18 @@ describe("ListingPage", () => {
     }
   });
 
-  it("lists no maker's own page among the references; the Makers list keeps one link per maker", () => {
+  it("lists no listed maker's own page among the references, and any other maker's page under Other sources", () => {
     const makerPage = "https://www.example.com/products/example-pack";
     const makerOther = "https://www.example.com/blog/fabric";
+    // A fabric maker cited on a card is not one of the Makers list's bag makers: its page must still be listed.
+    const fabricPage = "https://fabric.example.com/ultra";
     const references = {
       ...CATALOGUE.references,
       reviews: [
         ...CATALOGUE.references.reviews,
         { name: "Example Maker", title: "Example Pack", url: makerPage, kind: "maker-page" as const },
         { name: "Example Maker", title: "Fabric", url: makerOther, kind: "maker-other" as const },
+        { name: "Example Fabrics", title: "Ultra fabric", url: fabricPage, kind: "maker-other" as const },
       ],
     };
     const { root, done } = mount(() => (
@@ -575,6 +578,10 @@ describe("ListingPage", () => {
       expect([...root.querySelectorAll("#about h3")].map(text)).not.toContain("Makers' own pages");
       const makers = root.querySelector("#about .refs");
       expect([...(makers?.querySelectorAll("a") ?? [])].map(text)).toEqual(["Example Maker", "Second Maker"]);
+      const other = [...root.querySelectorAll("#about .refs-g")].find(
+        (g) => text(g.querySelector("h3")) === "Other sources",
+      );
+      expect([...(other?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([fabricPage]);
     } finally {
       done();
     }

@@ -200,7 +200,12 @@ describe("card keys", () => {
 
 describe("reference groups", () => {
   it("groups cited sources by kind in a fixed order, retailer pages apart from reviews, empty groups out", () => {
-    expect(groupReferences(CATALOGUE.references.reviews).map((g) => [g.title, g.items.map((i) => i.name)])).toEqual([
+    expect(
+      groupReferences(CATALOGUE.references.reviews, CATALOGUE.references.makers).map((g) => [
+        g.title,
+        g.items.map((i) => i.name),
+      ]),
+    ).toEqual([
       ["Reviews", ["Example Reviews"]],
       ["Video reviews", ["Sample Video (YouTube)"]],
       ["Owner posts", ["Example Forum"]],
@@ -208,24 +213,45 @@ describe("reference groups", () => {
     ]);
     const url = "https://example.com/";
     expect(
-      groupReferences([
-        { name: "M", title: null, url, kind: "maker-other" },
-        { name: "N", title: null, url, kind: "other" },
-        { name: "O", title: null, url, kind: "maker-page" },
-      ]).map((g) => [g.title, g.items.map((i) => i.name)]),
+      groupReferences(
+        [
+          { name: "M", title: null, url, kind: "maker-other" },
+          { name: "N", title: null, url, kind: "other" },
+          { name: "O", title: null, url, kind: "maker-page" },
+        ],
+        [{ name: "M" }, { name: "O" }],
+      ).map((g) => [g.title, g.items.map((i) => i.name)]),
     ).toEqual([["Other sources", ["N"]]]);
   });
 
-  it("leaves makers' own pages out of every group; the Makers list links each maker once instead", () => {
+  it("leaves a listed maker's own pages out of every group; the Makers list links each maker once instead", () => {
     const url = "https://example.com/";
+    const makers = [{ name: "Example Maker" }];
     const all = (
       ["review", "video", "forum", "retailer", "maker-page", "maker-other", "launch-coverage", "other"] as const
-    ).map((kind) => ({ name: kind, title: null, url, kind }));
-    const listed = groupReferences(all).flatMap((g) => g.items.map((i) => i.kind));
-    expect(listed).not.toContain("maker-page");
-    expect(listed).not.toContain("maker-other");
+    ).map((kind) => ({ name: "Example Maker", title: null, url, kind }));
+    const listed = groupReferences(all, makers).flatMap((g) => g.items.map((i) => i.kind));
     expect(listed).toEqual(["review", "video", "forum", "retailer", "launch-coverage", "other"]);
-    expect(groupReferences(all.filter((r) => r.kind.startsWith("maker-")))).toEqual([]);
+    // A maker's page published under a qualified name ("Tortuga (Kickstarter)") is still that maker's.
+    const qualified = [
+      { name: "Example Maker (Kickstarter)", title: null, url, kind: "maker-other" as const },
+      { name: "Example Maker (its regional store)", title: null, url, kind: "maker-page" as const },
+    ];
+    expect(groupReferences(qualified, makers)).toEqual([]);
+  });
+
+  it("lists a maker's page under Other sources when its maker is not in the Makers list, so it never vanishes", () => {
+    const fabric = { name: "Example Fabrics", title: "Ultra fabric", url: "https://fabric.example.com/ultra" };
+    const makers = [{ name: "Example Maker" }];
+    const refs = [
+      { ...fabric, kind: "maker-other" as const },
+      { name: "Example Makers Guild", title: null, url: "https://guild.example.org/", kind: "maker-page" as const },
+      { name: "Example News", title: null, url: "https://news.example.com/", kind: "other" as const },
+    ];
+    expect(groupReferences(refs, makers).map((g) => [g.title, g.items.map((i) => i.name)])).toEqual([
+      ["Other sources", ["Example Fabrics", "Example Makers Guild", "Example News"]],
+    ]);
+    expect(groupReferences(refs, []).flatMap((g) => g.items)).toHaveLength(3);
   });
 });
 

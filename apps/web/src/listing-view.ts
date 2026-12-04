@@ -170,20 +170,31 @@ export function sourceCreditName(source: { name: string; checked: string }, what
 }
 
 /**
- * The references' groups by source kind, in the order the page lists them; retailer pages are not reviews. Makers' own
- * pages (`maker-page`, `maker-other`) are in no group: the Makers list links each maker once (owner, 3 Dec 2026).
+ * The references' groups by source kind, in the order the page lists them; retailer pages are not reviews. A maker's
+ * own page (`maker-page`, `maker-other`) reaches "Other sources" only when its maker is not in the Makers list (see
+ * `groupReferences`).
  */
 export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly ReferenceRef["kind"][] }[] = [
   { title: "Reviews", kinds: ["review"] },
   { title: "Video reviews", kinds: ["video"] },
   { title: "Owner posts", kinds: ["forum"] },
   { title: "Owner reviews on retailers' pages", kinds: ["retailer"] },
-  { title: "Other sources", kinds: ["launch-coverage", "other"] },
+  { title: "Other sources", kinds: ["launch-coverage", "other", "maker-page", "maker-other"] },
 ];
 
-/** The cited sources by group, each group's entries in export order; a group with none is left out. */
-export function groupReferences(refs: readonly ReferenceRef[]): { title: string; items: ReferenceRef[] }[] {
-  return REFERENCE_GROUPS.map((g) => ({ title: g.title, items: refs.filter((r) => g.kinds.includes(r.kind)) })).filter(
+/**
+ * The cited sources by group, each group's entries in export order; a group with none is left out. A listed maker's
+ * own pages are left out, as the Makers list links that maker once (owner, 3 Dec 2026); a source is that maker's when
+ * its publisher is the maker's name, alone or qualified ("Tortuga (Kickstarter)"). Any other maker's page, a fabric
+ * maker's say, stays under "Other sources" so a cited source never drops out of every list.
+ */
+export function groupReferences(
+  refs: readonly ReferenceRef[],
+  makers: readonly { name: string }[],
+): { title: string; items: ReferenceRef[] }[] {
+  const listedMaker = (name: string) => makers.some((m) => name === m.name || name.startsWith(`${m.name} (`));
+  const shown = refs.filter((r) => !((r.kind === "maker-page" || r.kind === "maker-other") && listedMaker(r.name)));
+  return REFERENCE_GROUPS.map((g) => ({ title: g.title, items: shown.filter((r) => g.kinds.includes(r.kind)) })).filter(
     (g) => g.items.length > 0,
   );
 }

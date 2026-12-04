@@ -900,7 +900,7 @@ export function ListingPage(props: {
           title="Makers"
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
-        <For each={groupReferences(props.references.reviews)}>
+        <For each={groupReferences(props.references.reviews, props.references.makers)}>
           {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
         </For>
         <RefList
