@@ -277,6 +277,35 @@ test("the keyboard reaches every link and control on a note and the sources page
   }
 });
 
+// #85: a note's sections sit in `section.part` boxes the browser lays out late. With every box laid out, taking the
+// wrappers away must move nothing, so the wrappers' gutters and margins change no reader's layout.
+test("a fabric note's section wrappers move no box at 320 and 1350 px", async ({ page }) => {
+  for (const width of [320, 1350]) {
+    await page.setViewportSize({ width, height: 800 });
+    await gotoReady(page, "/fabrics/ultra");
+    const result = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync("* { content-visibility: visible !important; }");
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      const parts = [...document.querySelectorAll("section.part")];
+      const elements = [...document.querySelectorAll("body *")].filter((e) => !e.classList.contains("part"));
+      const box = (e: Element) => {
+        const r = e.getBoundingClientRect();
+        return [r.x, r.y + window.scrollY, r.width, r.height];
+      };
+      const wrapped = elements.map(box);
+      for (const part of parts) part.replaceWith(...part.childNodes);
+      const moved = elements.filter((e, i) =>
+        box(e).some((value, k) => Math.abs(value - (wrapped[i]?.[k] ?? Number.NaN)) > 1),
+      );
+      return { parts: parts.length, moved: moved.map((e) => `${e.tagName.toLowerCase()}#${e.id}.${e.className}`) };
+    });
+    expect(result.parts, `${width} px`).toBeGreaterThan(0);
+    expect(result.moved, `${width} px`).toEqual([]);
+  }
+});
+
 test("no content page scrolls sideways at 320 px wide", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of CONTENT) {
