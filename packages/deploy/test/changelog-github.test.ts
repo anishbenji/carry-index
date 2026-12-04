@@ -105,6 +105,12 @@ describe("the GitHub CLI", () => {
     expect(() => fetchAttempt({ runId: 7, attempt: 1 }, client)).toThrow(/not logged in.*gh auth login/);
   });
 
+  // Review r3 (Sol): gh before 2.57.0 has no `auth status --active`; that is an old gh, not a missing sign-in.
+  test("says to upgrade gh when it does not know --active", () => {
+    const { client } = fakeGh({}, { status: 1, stdout: "", stderr: "unknown flag: --active\n\nUsage: gh auth status" });
+    expect(() => fetchAttempt({ runId: 7, attempt: 1 }, client)).toThrow(/upgrade gh to 2\.57\.0 or later/);
+  });
+
   test("refuses when a request fails, with gh's message", () => {
     const { client } = fakeGh({});
     expect(() => fetchAttempt({ runId: 7, attempt: 1 }, client)).toThrow(/HTTP 404/);

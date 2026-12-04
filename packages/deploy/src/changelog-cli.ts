@@ -24,14 +24,38 @@ import { fetchAttempt, fetchDeployAttempts, githubCli } from "./changelog-github
 
 const CHANGES = "docs/changes";
 
-function git(root: string, args: readonly string[]): string {
-  const result = spawnSync("git", ["--literal-pathspecs", ...args], {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (result.status !== 0) throw new Error(`changelog: git ${args.join(" ")} failed: ${result.stderr.trim()}`);
+function gitBytes(root: string, args: readonly string[]): Buffer {
+  const result = spawnSync("git", ["--literal-pathspecs", ...args], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  if (result.status !== 0)
+    throw new Error(`changelog: git ${args.join(" ")} failed: ${result.stderr.toString().trim()}`);
   return result.stdout;
+}
+
+const git = (root: string, args: readonly string[]): string => gitBytes(root, args).toString("utf8");
+
+/** A note's file name (docs/changes/README.md): lowercase ASCII `<task>-<slug>.md`. */
+export const NOTE_NAME = /^[a-z0-9][a-z0-9-]{0,80}\.md$/;
+
+/**
+ * The note names in a NUL-separated `git ls-tree -z --name-only` listing of `docs/changes/`. Each entry is checked
+ * on its raw bytes (read one character per byte, so nothing is lost before the check) and again as UTF-8; any entry
+ * other than README.md that is not a note name, a folder included, refuses the whole release.
+ */
+export function noteNames(raw: Buffer): string[] {
+  const names: string[] = [];
+  for (let start = 0, end = raw.indexOf(0); end >= 0; start = end + 1, end = raw.indexOf(0, start)) {
+    const name = raw.toString("latin1", start, end).slice(CHANGES.length + 1);
+    if (name === "README.md") continue;
+    if (!NOTE_NAME.test(name) || raw.toString("utf8", start, end).slice(CHANGES.length + 1) !== name) {
+      const shown = JSON.stringify(name).replace(
+        /[^\x20-\x7e]/g,
+        (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, "0")}`,
+      );
+      throw new Error(`changelog: ${CHANGES}/ holds ${shown}, which is not a note name (${NOTE_NAME.source})`);
+    }
+    names.push(name);
+  }
+  return names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 /** The commit `ref` names, resolved once; the raw argument reaches git only here, after `--end-of-options`. */
@@ -48,12 +72,7 @@ function resolveCommit(root: string, ref: string): string {
 /** CHANGELOG.md and the note files at commit `sha`, each note with the first-parent commit that added it. */
 function readSnapshot(root: string, sha: string): { changelog: string; fragments: PendingFragment[] } {
   const changelog = git(root, ["show", `${sha}:CHANGELOG.md`]);
-  // -z: names arrive unquoted, NUL-separated, so a name git would quote (non-ASCII, spaces) survives.
-  const files = git(root, ["ls-tree", "-z", "--name-only", sha, "--", `${CHANGES}/`])
-    .split("\0")
-    .map((path) => path.slice(CHANGES.length + 1))
-    .filter((file) => file.endsWith(".md") && file !== "README.md")
-    .sort();
+  const files = noteNames(gitBytes(root, ["ls-tree", "-z", "--name-only", sha, "--", `${CHANGES}/`]));
   const fragments = files.map((file) => {
     const notes = parseFragment(file, git(root, ["show", `${sha}:${CHANGES}/${file}`]));
     const added = git(root, [

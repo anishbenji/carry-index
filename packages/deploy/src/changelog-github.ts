@@ -90,6 +90,9 @@ export function githubCli(gh: GhRunner = runGh): GitHub {
       if (auth.error) {
         throw new Error("changelog: the GitHub CLI (gh) is not installed; install it, then run gh auth login");
       }
+      if (auth.status !== 0 && /unknown flag/.test(auth.stderr)) {
+        throw new Error("changelog: this gh has no `auth status --active`; upgrade gh to 2.57.0 or later");
+      }
       if (auth.status !== 0) throw new Error("changelog: gh is not logged in to github.com; run gh auth login");
       ready = true;
     }

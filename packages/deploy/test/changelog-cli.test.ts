@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { release } from "../src/changelog-cli.ts";
+import { noteNames, release } from "../src/changelog-cli.ts";
 import type { GitHub } from "../src/changelog-github.ts";
 import type { TempDir } from "./helpers.ts";
 import { tempDir, writeTree } from "./helpers.ts";
@@ -182,12 +182,33 @@ describe("one commit, resolved once (review r2: P1, P2 ref, P2 names)", () => {
       /no-such-branch/,
     );
   });
+});
 
-  // P2: `git ls-tree` without -z quotes a non-ASCII name, and the quoted name no longer ends in .md.
-  test("reads a note whose name git would quote", async () => {
-    const { root, first } = scratch("71-café.md");
+// Review r3 (Sol): a note name that is not plain ASCII can decode lossily, collide with another, or (with a newline)
+// forge a line in the step's output. Note names are held to one ASCII pattern instead, checked on the raw bytes.
+describe("note names (review r3: P2 bytes, P3 newline)", () => {
+  test.each([
+    ["a newline", "71-a\nb.md", String.raw`"71-a\nb.md"`],
+    ["a non-ASCII letter", "71-café.md", String.raw`"71-caf\xc3\xa9.md"`],
+    ["an uppercase letter", "71-A.md", `"71-A.md"`],
+    ["a space", "71 a.md", `"71 a.md"`],
+    ["a folder", "nested/71-a.md", `"nested"`],
+  ])("refuses the whole release over a name with %s, naming it escaped", async (_, name, shown) => {
+    const { root, first } = scratch(name);
+    const refusal = releaseIn(root, ["--preview", "--ref", "main"], fakeGitHub(first, []));
+    await expect(refusal).rejects.toThrow(shown);
+  });
+
+  test("reads a note whose name fits the pattern", async () => {
+    const { root, first } = scratch("88-changelog-unreleased.md");
     const lines = await releaseIn(root, ["--preview", "--ref", "main"], fakeGitHub(first, []));
     expect(lines).toStrictEqual(["### Changed\n\n- The listing loads faster."]);
+  });
+
+  // macOS will not store a name that is not valid UTF-8, so the raw listing is given directly.
+  test("refuses a name with a byte that is not valid UTF-8, before decoding it", () => {
+    const raw = Buffer.concat([Buffer.from("docs/changes/71-"), Buffer.from([0xff]), Buffer.from(".md\0")]);
+    expect(() => noteNames(raw)).toThrow(String.raw`"71-\xff.md"`);
   });
 });
 

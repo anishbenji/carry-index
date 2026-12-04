@@ -116,8 +116,9 @@ that starts "No change to the site." Separate files mean two pull requests never
 **Releasing** (the director, after deploys; any time, as its own pull request, never a push to `main`):
 
 1. Wait until no `deploy-public` run on `main` is queued or in progress, fetch `origin`, and branch from
-   `origin/main` in a full (not sparse) checkout with no other changes. The GitHub CLI must be signed in to github.com
-   (`gh auth login`); the script calls the API only through `gh api --hostname github.com`.
+   `origin/main` in a full (not sparse) checkout with no other changes. The GitHub CLI, version 2.57.0 or later
+   (`gh auth status --active`), must be signed in to github.com (`gh auth login`); the script calls the API only
+   through `gh api --hostname github.com`.
 2. Run `bun run changelog:release` (`--dry-run` prints without writing). It resolves `origin/main` (`--ref` names another
    commit) to one commit at the start, reads `CHANGELOG.md`, the notes and the history from that commit only, and
    writes only when the checkout is that commit with no changes, checked again just before writing. Through `gh` it reads every attempt that deployed since the newest release in `CHANGELOG.md` (every run
