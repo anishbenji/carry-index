@@ -11,7 +11,13 @@ when that release's production deploy step finished. A release that changes noth
 
 No change to the site.
 
+## [2026.12.04.8] - 2026-12-04
+
+No change to the site.
+
 ## [2026.12.04.7] - 2026-12-04
+
+Deployed 21:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47372412584/attempts/1)).
 
 No change to the site. New decision records for the coming site restructure: item and collection addresses
 (ADR-0053), the category model (ADR-0054) and page-size budgets by page type (an ADR-0017 amendment).
@@ -626,8 +632,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.04.9]: https://github.com/anishbenji/carry-index/compare/5ed6718...main
-[2026.12.04.7]: https://github.com/anishbenji/carry-index/compare/ed57f3e...main
+[2026.12.04.9]: https://github.com/anishbenji/carry-index/compare/c51ea7f...main
+[2026.12.04.8]: https://github.com/anishbenji/carry-index/compare/5ed6718...c51ea7f
+[2026.12.04.7]: https://github.com/anishbenji/carry-index/compare/ed57f3e...5ed6718
 [2026.12.04.6]: https://github.com/anishbenji/carry-index/compare/1d69b7a...ed57f3e
 [2026.12.04.5]: https://github.com/anishbenji/carry-index/compare/3d3a1b7...1d69b7a
 [2026.12.04.4]: https://github.com/anishbenji/carry-index/actions/runs/47272058063/attempts/1
