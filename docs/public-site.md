@@ -485,7 +485,9 @@ The interactive enhancements follow the static-first architecture (no framework 
 contract shared with the v29 page templates:
 
 - **Inline boot snippet (`apps/web/src/scripts/boot.ts`)**: under 1 KB raw and compressed, runs in `<head>` before
-  first paint with `localStorage` and `Intl` wrapped in `try/catch`. Applies `:root[data-theme="light"|"dark"]` when
+  first paint with `localStorage`, Temporal and `Intl` wrapped in `try/catch`. It reads the time zone as the controls
+  do: `Temporal.Now.timeZoneId()`, or `Intl` when Temporal is absent, partial or throws (the first
+  `Intl.DateTimeFormat()` in a page costs a parse-time task before the first paint, #78). Applies `:root[data-theme="light"|"dark"]` when
   saved (omitting the attribute so `prefers-color-scheme` wins otherwise) and, when the units are imperial (saved, or
   with no saved choice a United States time zone, [`docs/units.md`](units.md) rule 7), sets
   `:root[data-units="imperial"]` and swaps each `<span data-unit="g|mm|gpl" data-i="…">` measurement to its imperial

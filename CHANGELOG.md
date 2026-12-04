@@ -7,6 +7,13 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.04.6] - 2026-12-04
+
+### Changed
+
+- On a first visit, pages choose between metric and imperial units from the browser's time zone without first
+  loading its date formatting, so less work comes before the first paint. Each visitor sees the same units as before.
+
 ## [2026.12.04.5] - 2026-12-04
 
 ### Changed
