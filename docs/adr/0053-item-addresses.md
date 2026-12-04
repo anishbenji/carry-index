@@ -41,11 +41,11 @@ sitemap entry for each new URL (page updated 2026-08-20, read 4 Dec 2026).
    is the Gear hub. Unfiltered listings are indexed, except under decision 7.
 3. **Collections** are pages built from data at `/collections/<slug>`, indexed and in the sitemap: UHMWPE backpacks at
    `/collections/uhmwpe-backpacks`, later `/collections/totes` and `/collections/packable-bags`. `/uhmwpe-backpacks`
-   301s to it. Reserved names are generated, not typed, and each records its owner, in two separate sets read from
+   301s to it. Reserved names are generated, not typed, and each records its owner, in three separate sets read from
    the route list, `data/categories.yaml`, `data/collections/` and `data/redirects.yaml`:
    - **Top-level namespaces:** every first path segment the build emits, owned by its route or route family (`gear`
-     by the Gear hub and the item pages, `collections` by the collections, each category plural by its category,
-     `other-bags`). Child routes share their namespace's owner, so `/gear` and `/gear/<slug>` do not compete.
+     by the Gear hub and the item pages, `collections` by the collections, `other-bags`), and every category plural
+     in `data/categories.yaml`, owned by its category whether or not it has its own listing yet. Child routes share their namespace's owner, so `/gear` and `/gear/<slug>` do not compete.
    - **Collection slugs**, within `/collections/`, each owned by its collection.
    - **Redirect sources**, held as full paths, each owned by its row. A redirect source competes only with a built page
      at the same full path (decision 9), so `/uhmwpe-backpacks` redirecting to `/collections/uhmwpe-backpacks`
@@ -78,7 +78,7 @@ sitemap entry for each new URL (page updated 2026-08-20, read 4 Dec 2026).
    inserted through a string sink (`innerHTML`, `DOMParser.parseFromString`, `createContextualFragment` and the like,
    which the browser refuses). It is inserted by a method that is not a sink, or the build emits it as data that the
    script renders with elements and `textContent`. Without JavaScript the slim card links to the item page. Loaded detail goes into space reserved for
-   it, so CLS stays 0. The fragments are not indexed and not in the sitemap; their path is fixed in the PR that
+   it, so CLS stays 0. The card-detail files are not indexed and not in the sitemap; their path is fixed in the PR that
    builds them.
 7. **No duplicate listing.** When a listing renders exactly the same models and the same versions as a collection
    (today `/backpacks` and the UHMWPE collection), compared as sets of model and version ids, since the material rule
@@ -106,7 +106,7 @@ sitemap entry for each new URL (page updated 2026-08-20, read 4 Dec 2026).
   here.
 - The deploy allow-list gains `gear/` and `collections/` and drops `bags/` once the redirects ship (`packages/deploy`,
   owner merges). The sitemap lists home, hubs, listings, collections, items, notes, about and sources, never filter
-  states, redirect sources, card fragments or the 404.
+  states, redirect sources, card-detail files or the 404.
 - Moving off `/bags/` and `/uhmwpe-backpacks`: the end-to-end specs, the Lighthouse page list, in-content links and
   unit tests that name them change in the same release as the redirects. An end-to-end test keeps every collection
   model's `#bag-<slug>` anchor on the collection page.

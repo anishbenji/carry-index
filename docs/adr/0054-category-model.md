@@ -63,7 +63,7 @@ it with one home per item.
    or `{ sizes: [31, 46.5, 62] }` (one bag that reconfigures between set volumes). Sizes sold separately are separate
    models. Litres stay as the maker prints them, with the printed text kept beside them. The smallest configuration
    drives the volume sort, the per-litre figure and its sort, similar-volume lines and airline fit; the full range is
-   always shown. Airline fit uses the sourced external dimensions and weight of that smallest configuration; when
+   always shown. Airline fit uses the sourced external dimensions of that smallest configuration and the version's sourced weight; when
    they are not sourced, its fit is unknown, never computed from another configuration's dimensions. Volume is never converted ([ADR-0052](0052-units.md)).
 6. **Schema library.** Zod 4 in every layer. Standard Schema types (copied from the spec, no new dependency) at the
    seams between packages. Zod Mini (`zod/mini`, part of the same `zod` package) may be used in the private Worker if
