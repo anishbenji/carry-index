@@ -496,6 +496,15 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(hook).not.toContain("warning");
   });
 
+  test("refuses a pushed object that is not a commit", () => {
+    repo.git(["tag", "tree-tag", "HEAD^{tree}"]);
+    const tree = repo.git(["rev-parse", "HEAD^{tree}"]);
+    const { status, output, hook } = repo.push(["origin", "refs/tags/tree-tag"]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain(`refs/tags/tree-tag: ${tree.slice(0, 12)} is not a commit; the hook checks commits only`);
+    expect(repo.remoteHas("refs/tags/tree-tag")).toBe(false);
+  });
+
   test("runs from any worktree of the clone, as the launcher sits in the shared Git folder", () => {
     const other = join(repo.root, "other");
     repo.git(["worktree", "add", "-q", "-b", "elsewhere", other]);
