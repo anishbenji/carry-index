@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 
-# The one gitleaks release the secret scan runs and the script contract job installs for the pre-push hook's tests.
+# The one gitleaks release the secret scan runs and the unit-test legs install for the pre-push hook's tests.
 # The SHA-256 is of gitleaks_8.30.1_linux_x64.tar.gz, from the release's checksums file.
 env:
   GITLEAKS_VERSION: 8.30.1
@@ -22,8 +22,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Everything the site contract needs except the unit tests, which run beside it in the unit-tests legs; the script
+  # contract job below is the one required check over both.
   checks:
-    name: script contract
+    name: build and browser checks
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -42,26 +44,10 @@ jobs:
           no-cache: true
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
-      # The pre-push hook's tests (packages/checks/test/pre-push.test.ts) run gitleaks and fail without it, so they are
-      # never skipped. The secret scan job's release and checksum check, but in the home folder, not the runner's temp
-      # folder: in this job only the gate may name that (T10, security-sol r2, S2-10).
-      - name: Install gitleaks (pinned release, checksum verified)
-        run: |
-          set -euo pipefail
-          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          mkdir "$HOME/gitleaks"
-          # Bounded, so a stalled or oversized download fails the step rather than holding the job or filling the disk.
-          curl -fsSL --proto '=https' --connect-timeout 20 --max-time 120 --max-filesize 52428800 --retry 3 \
-            -o "$HOME/gitleaks/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
-          echo "${GITLEAKS_SHA256}  $HOME/gitleaks/$archive" | sha256sum --check --strict
-          tar -xzf "$HOME/gitleaks/$archive" -C "$HOME/gitleaks" gitleaks
-          echo "$HOME/gitleaks" >> "$GITHUB_PATH"
       - name: Type check
         run: bun run typecheck
       - name: Lint
         run: bun run lint
-      - name: Unit and contract tests
-        run: bun run test
       - name: Build
         run: bun run build
       - name: Interim wall guard
@@ -82,6 +68,78 @@ jobs:
       - name: Lighthouse on the sealed build served locally (mobile, representative of 3 runs)
         timeout-minutes: 10
         run: bun run lighthouse
+
+  # One leg per workspace that has a test script, each on a runner of its own, all at once. Run together on one
+  # 4-vCPU runner, the five workspaces' Vitest processes each started a pool of three workers (15 workers and five
+  # main processes on four cores), and the heaviest tests, 1-2 s alone, missed Vitest's 5 s timeout: 15 of 42 failed
+  # CI attempts from 2 to 5 Dec 2026 (task 86). Here each Vitest pool has a runner's cores to itself. T10 checks that
+  # the list is exactly the workspaces with a test script, so a new one cannot be left out.
+  unit-tests:
+    name: unit tests (${{ matrix.workspace }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      # Every leg reports, so one red workspace does not hide another's result.
+      fail-fast: false
+      matrix:
+        workspace: [apps/web, packages/checks, packages/deploy, packages/pipeline, packages/schema]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Install (frozen lockfile, no package scripts)
+        run: bun install --frozen-lockfile --ignore-scripts
+      # The pre-push hook's tests (packages/checks/test/pre-push.test.ts) run gitleaks and fail without it, so they are
+      # never skipped. Every leg installs it, so a workspace whose tests start to need it has it. The secret scan job's
+      # release and checksum check, but in the home folder, not the runner's temp folder (T10, security-sol r2, S2-10).
+      - name: Install gitleaks (pinned release, checksum verified)
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          mkdir "$HOME/gitleaks"
+          # Bounded, so a stalled or oversized download fails the step rather than holding the job or filling the disk.
+          curl -fsSL --proto '=https' --connect-timeout 20 --max-time 120 --max-filesize 52428800 --retry 3 \
+            -o "$HOME/gitleaks/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $HOME/gitleaks/$archive" | sha256sum --check --strict
+          tar -xzf "$HOME/gitleaks/$archive" -C "$HOME/gitleaks" gitleaks
+          echo "$HOME/gitleaks" >> "$GITHUB_PATH"
+      # CI's test-timeout policy: 15 s per test, three times Vitest's 5 s default, which local runs keep. A backstop for
+      # a slow runner, not the fix for load (one Vitest pool per runner is); a test that sets its own limit keeps it.
+      - name: Unit and contract tests (15 s per-test timeout)
+        env:
+          WORKSPACE: ${{ matrix.workspace }}
+        run: bun run --cwd "$WORKSPACE" test --testTimeout=15000
+
+  # The required check (with data validator and secret scan): it passes only when the build and browser checks and
+  # every unit-test leg passed. It runs whatever they did, because a required check that is skipped counts as passed.
+  script-contract:
+    name: script contract
+    needs: [checks, unit-tests]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Every leg passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          UNIT_TESTS: ${{ needs.unit-tests.result }}
+        run: |
+          echo "script contract: build and browser checks $CHECKS, unit tests $UNIT_TESTS"
+          if [ "$CHECKS" != success ] || [ "$UNIT_TESTS" != success ]; then
+            exit 1
+          fi
 
   # Its own job and check, deliberately not one of the three required checks (independent review r2, C2-3): an advisory
   # published today for a pinned package shows red here without blocking every merge until it is fixed.

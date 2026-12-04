@@ -46,8 +46,10 @@ interface Step {
 }
 
 interface Job {
+  name?: string;
   if?: string;
   needs?: string | string[];
+  strategy?: { "fail-fast"?: boolean; matrix?: Record<string, unknown> };
   outputs?: Record<string, string>;
   environment?: string | { name?: string; url?: string };
   permissions?: Record<string, string> | string;
@@ -387,7 +389,7 @@ describe("T10 the build job never sees a credential", () => {
     expect(paths(ci, /\bsecrets\b|\bvars\b|CLOUDFLARE_/)).toEqual([]);
   });
 
-  test("the script contract job runs copy-check as its own step straight before the gate's check, so it names a copy failure", () => {
+  test("the build and browser checks job runs copy-check as its own step straight before the gate's check, so it names a copy failure", () => {
     const runs = (job("ci.yml", "checks").steps ?? []).map((step) => (step.run ?? "").trim());
     const check = runs.findIndex((run) => /^node packages\/deploy\/src\/bin\.ts check \S+$/.test(run));
     expect(check).toBeGreaterThan(0);
@@ -1470,7 +1472,7 @@ describe("T10 the dependency audit runs on its own (independent review r2, C2-3)
     expect(audit.if).toBeUndefined();
   });
 
-  test("the audit is not part of the script contract job", () => {
+  test("the audit is not part of the build and browser checks job", () => {
     for (const step of job("ci.yml", "checks").steps ?? []) expect(step.run ?? "").not.toMatch(/\bbun audit\b/);
   });
 
@@ -2230,7 +2232,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   const LIVE = "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
-  test("ci.yml's script contract job runs it once, on the sealed build, right after the end-to-end tests", () => {
+  test("ci.yml's build and browser checks job runs it once, on the sealed build, right after the end-to-end tests", () => {
     const steps = job("ci.yml", "checks").steps ?? [];
     const found = steps.filter(runsLighthouse);
     expect(found).toHaveLength(1);
@@ -2517,7 +2519,7 @@ describe("T10 the pre-push hook's email program reads addresses by the email ste
   });
 });
 
-describe("T10 the script contract job installs the secret scan's gitleaks before the tests (pre-push review r1)", () => {
+describe("T10 the unit-test legs install the secret scan's gitleaks before the tests (pre-push review r1)", () => {
   test("one pinned release and checksum, set once for the whole workflow", () => {
     const ci = file("ci.yml");
     expect(String(ci.workflow.env?.GITLEAKS_VERSION)).toMatch(/^\d+\.\d+\.\d+$/);
@@ -2526,10 +2528,10 @@ describe("T10 the script contract job installs the secret scan's gitleaks before
     expect(ci.text.match(/GITLEAKS_SHA256:/g)).toHaveLength(1);
   });
 
-  test("the checks job downloads it over HTTPS, checks its SHA-256 and puts it on PATH before bun run test", () => {
-    const steps = job("ci.yml", "checks").steps ?? [];
+  test("the unit-tests job downloads it over HTTPS, checks its SHA-256 and puts it on PATH before its tests", () => {
+    const steps = job("ci.yml", "unit-tests").steps ?? [];
     const install = steps.findIndex((step) => /\bgitleaks\b/.test(step.run ?? ""));
-    const tests = steps.findIndex((step) => step.run?.trim() === "bun run test");
+    const tests = steps.findIndex((step) => step.run?.trim() === LEG_TESTS);
     expect(install).toBeGreaterThanOrEqual(0);
     expect(install).toBeLessThan(tests);
     expect(steps.filter((step) => /\bgitleaks\b/.test(step.run ?? ""))).toHaveLength(1);
@@ -2551,7 +2553,7 @@ describe("T10 the script contract job installs the secret scan's gitleaks before
   // A stalled or oversized download must fail the step quickly, not hold the job until its timeout or fill the disk
   // before the checksum check can reject it (pre-push review r2, security-sol P2).
   test("both downloads fail on an HTTP error and are bounded in time, size and retries", () => {
-    const installs = ["checks", "secret-scan"].map(
+    const installs = ["unit-tests", "secret-scan"].map(
       (name) => (job("ci.yml", name).steps ?? []).find((step) => step.name?.startsWith("Install gitleaks"))?.run ?? "",
     );
     for (const run of installs) {
@@ -2562,6 +2564,106 @@ describe("T10 the script contract job installs the secret scan's gitleaks before
       expect(curl).toMatch(/ --max-filesize [1-9]\d{6,7}\b/);
       expect(curl).toMatch(/ --retry [1-5]\b/);
       expect(curl).not.toMatch(/--retry-all-errors/);
+    }
+  });
+});
+
+/** What each unit-test leg runs: its one workspace's tests, with CI's per-test timeout policy (task 86). */
+const LEG_TESTS = 'bun run --cwd "$WORKSPACE" test --testTimeout=15000';
+
+/** Workspace folders, relative to the root, whose package.json has a test script, from the root's workspace globs. */
+function workspacesWithTests(): string[] {
+  const root = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { workspaces?: string[] };
+  return (root.workspaces ?? []).flatMap((glob) => {
+    // Every glob is "<folder>/*"; another shape would need its own reading, so it fails here rather than be skipped.
+    const parent = /^([\w.-]+)\/\*$/.exec(glob)?.[1];
+    if (parent === undefined) throw new Error(`unexpected workspace glob ${glob}`);
+    return readdirSync(join(REPO_ROOT, parent), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && existsSync(join(REPO_ROOT, parent, entry.name, "package.json")))
+      .map((entry) => `${parent}/${entry.name}`)
+      .filter((dir) => {
+        const pkg = JSON.parse(readFileSync(join(REPO_ROOT, dir, "package.json"), "utf8")) as {
+          scripts?: Record<string, string>;
+        };
+        return typeof pkg.scripts?.test === "string";
+      });
+  });
+}
+
+// Five workspaces' Vitest processes started at once on one 4-vCPU runner, each with its own pool, made the heaviest
+// tests miss the 5 s timeout: 15 of 42 failed CI attempts from 2 to 5 Dec 2026 (task 86). These hold the fix: one
+// workspace per runner, all legs at once, and one required check over them.
+describe("T10 CI runs each workspace's unit tests on a runner of its own, under one required check (task 86)", () => {
+  test("no workflow step runs several workspaces' tests at once", () => {
+    for (const { file: name, job: jobName, step } of allSteps()) {
+      for (const line of (step.run ?? "").split("\n").map((l) => l.trim())) {
+        const where = `${name} ${jobName}: ${line}`;
+        expect(line, where).not.toMatch(/^bun run test(?:\s|$)/);
+        expect(line, where).not.toMatch(/\bbun run\b.*(?:--filter|-F|--workspaces|--parallel)\b.*\stest(?:\s|$)/);
+        expect(line, where).not.toMatch(/\bvitest\b.*--project\b/);
+      }
+    }
+  });
+
+  test("the legs are exactly the workspaces with a test script", () => {
+    const legs = job("ci.yml", "unit-tests").strategy?.matrix?.workspace;
+    expect(Array.isArray(legs)).toBe(true);
+    const expected = workspacesWithTests().sort(byName);
+    expect(expected.length).toBeGreaterThan(0);
+    expect([...(legs as string[])].sort(byName)).toEqual(expected);
+  });
+
+  test("each leg runs its one workspace's tests with the CI timeout policy, and every leg reports", () => {
+    const unit = job("ci.yml", "unit-tests");
+    expect(unit.strategy?.["fail-fast"]).toBe(false);
+    expect(Object.keys(unit.strategy?.matrix ?? {})).toEqual(["workspace"]);
+    const tests = (unit.steps ?? []).filter(
+      (step) => /\btest\b/.test(step.run ?? "") && !/gitleaks/.test(step.run ?? ""),
+    );
+    expect(tests).toHaveLength(1);
+    expect(tests[0]?.run?.trim()).toBe(LEG_TESTS);
+    expect(tests[0]?.env).toStrictEqual({ WORKSPACE: expr("matrix.workspace") });
+    expect(tests[0]?.if).toBeUndefined();
+  });
+
+  test("script contract is one job that needs every other ci.yml job that is not a check of its own, whatever they did", () => {
+    const { jobs } = file("ci.yml").workflow;
+    const named = Object.entries(jobs).filter(([, body]) => body.name === "script contract");
+    expect(named.map(([key]) => key)).toEqual(["script-contract"]);
+    const aggregate = job("ci.yml", "script-contract");
+    // data validator and secret scan are required on their own; dependency audit is advisory by design.
+    const separate = new Set(["script-contract", "data", "secret-scan", "dependency-audit"]);
+    const legs = Object.keys(jobs).filter((key) => !separate.has(key));
+    expect([aggregate.needs].flat().map(String).sort(byName)).toEqual(legs.sort(byName));
+    expect(legs).toEqual(expect.arrayContaining(["checks", "unit-tests"]));
+    // A required check that is skipped counts as passed, so it must run when a leg failed or was skipped.
+    expect(aggregate.if).toBe("always()");
+    const steps = aggregate.steps ?? [];
+    expect(steps).toHaveLength(1);
+    expect(steps[0]?.env).toStrictEqual({
+      CHECKS: expr("needs.checks.result"),
+      UNIT_TESTS: expr("needs.unit-tests.result"),
+    });
+  });
+
+  test.each([
+    ["success", "success", 0],
+    ["failure", "success", 1],
+    ["success", "failure", 1],
+    ["cancelled", "success", 1],
+    ["success", "cancelled", 1],
+    ["skipped", "success", 1],
+    ["success", "skipped", 1],
+    ["", "success", 1],
+    ["success", "", 1],
+  ])("the script contract step, with checks %j and unit tests %j, exits %i", (checks, unit, status) => {
+    const step = job("ci.yml", "script-contract").steps?.[0] ?? {};
+    const dir = tempDir("cj-t10-contract-");
+    try {
+      const result = runStep(step, dir.root, { CHECKS: checks, UNIT_TESTS: unit });
+      expect(result.status, result.output).toBe(status);
+    } finally {
+      dir.cleanup();
     }
   });
 });
