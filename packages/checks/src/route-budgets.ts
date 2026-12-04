@@ -85,14 +85,34 @@ export function largestPassingSize(row: RouteType): number {
   return cutoff - 1;
 }
 
-/** Every script element, with its attributes and body; `scriptKind` decides which ones run. */
-const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
-/** Whole attributes only: `data-type=` and `data-src=` are not `type=` and `src=`. */
-const attributeValue = (name: string, attributes: string): string | undefined =>
-  new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i")
-    .exec(attributes)
-    ?.slice(1)
-    .find((value) => value !== undefined);
+/** Every script element, with its attributes (quoted values may hold `>`) and body; `scriptKind` decides which run. */
+const SCRIPT = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\s*>/gi;
+/** One attribute at the current position: a name, then optionally `=` and a double-quoted, single-quoted or bare value. */
+const ATTRIBUTE = /\s*([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/y;
+
+/**
+ * A tag's attributes read in order, as the HTML tokenizer reads them: names in lower case, a name with no value as "",
+ * the first of a repeated name kept. A quoted value is one token, so `data-note='type="importmap"'` holds no `type`.
+ */
+function parseAttributes(text: string): Map<string, string> {
+  const attributes = new Map<string, string>();
+  let at = 0;
+  while (at < text.length) {
+    ATTRIBUTE.lastIndex = at;
+    const match = ATTRIBUTE.exec(text);
+    if (match === null || match[0].length === 0) {
+      at += 1;
+      continue;
+    }
+    const [whole, name = "", double, single, bare] = match;
+    const key = name.toLowerCase();
+    if (!attributes.has(key)) attributes.set(key, double ?? single ?? bare ?? "");
+    at += whole.length;
+  }
+  return attributes;
+}
+
+const attributeValue = (name: string, attributes: string): string | undefined => parseAttributes(attributes).get(name);
 /** The JavaScript MIME type essences in the HTML spec ("JavaScript MIME type"), each of which runs as a classic script. */
 const JS_MIME_TYPES = new Set([
   "application/ecmascript",
@@ -126,16 +146,42 @@ function scriptKind(type: string | undefined): "runs" | "skip" | "unknown" {
   return NON_SCRIPT_TYPES.has(value) ? "skip" : "unknown";
 }
 /** A preload of a script: `<link rel="modulepreload" href>` or `<link rel="preload" as="script" href>`. */
-const LINK = /<link\b([^>]*)>/gi;
+const LINK = /<link\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 /** A root-relative script the page names anywhere, such as the `import()` in the boot snippet. */
 const NAMED_SCRIPT = /["'`(]\/((?:[\w.-]+\/)*[\w.-]+\.m?js)(?=["'`)?#])/g;
-/**
- * A static import or re-export statement: `import "x"`, `import … from "x"`, `export … from "x"`, at the start of the
- * text or after `;`, `}`, a line break or a comment, so a string that only mentions `from 'x'` is not read as one. The
- * clause between the keyword and `from` holds only names, `*`, `as`, braces and commas.
+/*
+ * The import scan fails closed: it may read more imports than a file holds, never fewer. Each specifier it finds is then
+ * either counted as a file or reported, so an import it reads wrongly fails the check rather than counting 0 B.
+ * - `import … from "x"` and `export … from "x"`: anything but a semicolon between the keyword and `from`, so comments,
+ *   quoted names, any identifier and any line break in the clause are crossed.
+ * - `from "x"` alone, when `x` looks like a file (`./`, `../`, `/` or `.js`): catches a clause the first pattern stops
+ *   in, such as a quoted name holding a semicolon, without reading prose such as "from 'Dyneema'".
+ * - `import "x"`, anywhere.
+ * - `import("x")` with a literal; any other `import(` is a dynamic import the check cannot follow, a problem.
  */
-const STATIC_IMPORT = /(?:^|[;}\n]|\*\/)\s*(?:import|export)\s*(?:[\w$*{},\s]*?\bfrom\s*)?["']([^"'\s]+)["']/g;
-const DYNAMIC_IMPORT = /\bimport\s*\(\s*["'`]([^"'`\s]+)["'`]\s*\)/g;
+const IMPORT_FROM = /\b(?:import|export)\b[^;]*?\bfrom\s*(["'])([^"']*)\1/g;
+const PATH_FROM = /\bfrom\s*(["'])((?:\.{1,2}\/|\/)[^"']*|[^"']*\.m?js)\1/g;
+const BARE_IMPORT = /\bimport\s*(["'])([^"']*)\1/g;
+const DYNAMIC_IMPORT = /\bimport\s*\(\s*(["'`])([^"'`]*)\1\s*\)/g;
+const ANY_DYNAMIC_IMPORT = /\bimport\s*\(/g;
+
+/**
+ * The module specifiers `text` imports: always its static imports and re-exports; with `dynamic`, also its literal
+ * `import()` calls, and a problem for each `import(` that is not one.
+ */
+function importSpecifiers(text: string, dynamic: boolean): { specifiers: string[]; problems: string[] } {
+  const specifiers = [IMPORT_FROM, PATH_FROM, BARE_IMPORT].flatMap((pattern) =>
+    [...text.matchAll(pattern)].map(([, , specifier = ""]) => specifier),
+  );
+  const problems: string[] = [];
+  if (dynamic) {
+    const literal = [...text.matchAll(DYNAMIC_IMPORT)];
+    specifiers.push(...literal.map(([, , specifier = ""]) => specifier));
+    const unfollowed = [...text.matchAll(ANY_DYNAMIC_IMPORT)].length - literal.length;
+    if (unfollowed > 0) problems.push("a dynamic import the check cannot follow");
+  }
+  return { specifiers: [...new Set(specifiers)], problems };
+}
 
 /**
  * A script address resolved against the site-relative file at `from` (a page or a module), as a path relative to the
@@ -187,8 +233,9 @@ export function pageScripts(
     size.gzip += inline.gzip;
     size.brotli += inline.brotli;
     // An inline script's imports all run without a widget opening: the boot snippet's `import()` loads the controls.
-    for (const [, specifier = ""] of body.matchAll(STATIC_IMPORT)) queue.push({ address: specifier, from: page });
-    for (const [, specifier = ""] of body.matchAll(DYNAMIC_IMPORT)) queue.push({ address: specifier, from: page });
+    const imports = importSpecifiers(body, true);
+    for (const specifier of imports.specifiers) queue.push({ address: specifier, from: page });
+    problems.push(...imports.problems);
   }
   for (const [, attributes = ""] of html.matchAll(LINK)) {
     const rel = attributeValue("rel", attributes)?.toLowerCase().split(/\s+/) ?? [];
@@ -221,10 +268,9 @@ export function pageScripts(
     size.gzip += known.gzip;
     size.brotli += known.brotli;
     const text = bytes.toString("utf8");
-    for (const [, specifier = ""] of text.matchAll(STATIC_IMPORT)) queue.push({ address: specifier, from: file });
-    if (counts === "widget-code-included") {
-      for (const [, specifier = ""] of text.matchAll(DYNAMIC_IMPORT)) queue.push({ address: specifier, from: file });
-    }
+    const imports = importSpecifiers(text, counts === "widget-code-included");
+    for (const specifier of imports.specifiers) queue.push({ address: specifier, from: file });
+    for (const problem of imports.problems) problems.push(`${problem}, in /${file}`);
   }
   return { size, files: [...seen].sort(byCodeUnit), problems };
 }

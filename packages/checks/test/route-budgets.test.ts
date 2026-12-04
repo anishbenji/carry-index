@@ -306,11 +306,20 @@ describe("evaluateRouteBudgets: script types, root paths and import statements (
     }
   });
 
-  it("reads no import out of a string that only mentions one", () => {
-    const html = page("x", `<script>const note = "woven from 'Dyneema' fibre"; const b = "import 'x'";</script>`);
+  it("reads no import out of a string that only mentions from 'x'", () => {
+    const html = page("x", `<script>const note = "woven from 'Dyneema' fibre";</script>`);
     const result = evaluateRouteBudgets(site({ "a.html": html }, roomy));
     expect(result.lines.join("\n")).not.toMatch(/Dyneema|outside the built site|not in the built site/);
     expect(result.ok).toBe(true);
+  });
+
+  // Review r4: the import scan fails closed, so a string shaped like an import statement is read as one and fails as a
+  // missing file. That makes the check stricter, never looser, and the director accepted it.
+  it("fails closed on a string shaped like an import statement", () => {
+    const html = page("x", `<script>const b = "a;import 'nope.js'";</script>`);
+    const result = evaluateRouteBudgets(site({ "a.html": html }, roomy));
+    expect(result.ok).toBe(false);
+    expect(result.lines.join("\n")).toContain("/nope.js, is not in the built site: FAIL");
   });
 
   it("still counts every form of a real import or re-export statement", () => {
@@ -329,6 +338,69 @@ describe("evaluateRouteBudgets: script types, root paths and import statements (
       expect(result.ok, statement).toBe(false);
       expect(result.lines.join("\n"), statement).toMatch(/JavaScript .*: FAIL/);
     }
+  });
+});
+
+describe("evaluateRouteBudgets: imports the scan must not miss, and attributes (review r4)", () => {
+  const code = Array.from({ length: 300 }, (_, i) => `export const v${i}=${i * 7919}%${i + 3};`).join("");
+  const counted = compressed(code);
+  const largest = Math.max(counted.gzip, counted.brotli);
+  const tight = budgetsWith({ javascript: { limit: `${largest - 1} B`, counts: "widget-code-included" } });
+  const roomy = budgetsWith({ javascript: { limit: "100 kB", counts: "widget-code-included" } });
+
+  const cases: [string, string][] = [
+    ["a block comment in the import list", `import { v1 /* keep */ } from "./x.js";`],
+    ["a line comment in a multi-line import list", `import {\n  v1, // keep\n  v2,\n} from "./x.js";`],
+    ["a quoted import name", `import { "a-b" as c } from "./x.js";`],
+    ["a quoted import name holding a semicolon", `import { "a;b" as c } from "./x.js";`],
+    ["a non-ASCII identifier", `import { café } from "./x.js";`],
+    ["a \\u-escaped identifier", `import { \\u0061 } from "./x.js";`],
+    ["an import after a bare carriage return", `const k = 1\rimport "./x.js";`],
+    ["an import after a U+2028 line break", `const k = 1\u2028import "./x.js";`],
+  ];
+  for (const [name, statement] of cases) {
+    it(`counts the file of an import with ${name}`, () => {
+      const html = page("x", `<script type="module">${statement}</script>`);
+      const result = evaluateRouteBudgets(site({ "a.html": html, "x.js": code }, tight));
+      expect(result.ok).toBe(false);
+      expect(result.lines.join("\n")).toMatch(/JavaScript .*: FAIL/);
+    });
+  }
+
+  it("counts the same imports inside a module file, resolved from its folder", () => {
+    for (const [name, statement] of cases) {
+      const html = page("x", `<script type="module" src="/assets/entry.js"></script>`);
+      const files = { "a.html": html, "assets/entry.js": statement, "assets/x.js": code };
+      expect(evaluateRouteBudgets(site(files, tight)).ok, name).toBe(false);
+    }
+  });
+
+  it("reports a dynamic import it cannot follow, rather than counting 0 B", () => {
+    const html = page("x", `<script type="module">const name = "./x.js"; import(name);</script>`);
+    const result = evaluateRouteBudgets(site({ "a.html": html, "x.js": code }, roomy));
+    expect(result.ok).toBe(false);
+    expect(result.lines.join("\n")).toContain("a dynamic import the check cannot follow: FAIL");
+  });
+
+  it("reads attributes in order, so a value that quotes type= or src= is not taken for the attribute", () => {
+    for (const attributes of [
+      `data-note='see type="importmap"'`,
+      `data-note="src=/x.js"`,
+      `title='type=application/json'`,
+    ]) {
+      const html = page("x", `<script ${attributes}>${code}</script>`);
+      const result = evaluateRouteBudgets(site({ "a.html": html }, tight));
+      expect(result.ok, attributes).toBe(false);
+      expect(result.lines.join("\n"), attributes).toMatch(/JavaScript .*: FAIL/);
+      expect(result.lines.join("\n"), attributes).not.toMatch(/outside the built site|not in the built site/);
+    }
+  });
+
+  it("still reads a real type and src after another attribute whose value is quoted", () => {
+    const skipped = page("x", `<script data-note="a b" type='application/ld+json'>${code}</script>`);
+    expect(evaluateRouteBudgets(site({ "a.html": skipped }, tight)).ok).toBe(true);
+    const external = page("x", `<script data-note="x" src="/assets/x.js"></script>`);
+    expect(evaluateRouteBudgets(site({ "a.html": external, "assets/x.js": code }, tight)).ok).toBe(false);
   });
 });
 

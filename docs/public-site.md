@@ -674,8 +674,11 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   relative path that leaves the site fails the check rather than counting as 0 B; a root-relative path is clamped at
   the site root, as a browser does. A script with no type, an empty one, `module` or a JavaScript MIME type the HTML
   spec lists counts (trimmed, any case); only `application/json`, `application/ld+json`, `importmap` and
-  `speculationrules` are skipped, and any other type fails the check. Imports are read only from import and re-export
-  statements, not from strings that mention `from '…'`. The gate fails on a built page that
+  `speculationrules` are skipped, and any other type fails the check. The import scan fails closed: it reads `import … from`
+  and `export … from` across anything but a semicolon, any `import "…"`, any `from "…"` naming a file, and literal
+  `import()` calls; each specifier it reads is counted as a file or fails the check, and an `import(` it cannot follow
+  fails too. Attributes are read in order as the HTML tokenizer reads them, so a quoted value that mentions `type=` or
+  `src=` is not taken for that attribute. The gate fails on a built page that
   matches no route type or more than one, and on a budget file that does not parse, so a new bag needs no new row; a
   new kind of page needs its route type added to the budget file, which never auto-merges. For each listing it prints a
   forecast line: the most one item (its card, table rows and chart points) adds in gzip and Brotli, how many more such
