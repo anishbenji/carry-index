@@ -30,7 +30,7 @@ the build's JPEG XL measurement.
 | [0020](0020-jpeg-xl.md) | Test JPEG XL against AVIF | N5 | Accepted, provisional |
 | [0021](0021-no-view-transitions.md) | No animated page transitions in Release 1 | N6 | Accepted |
 | [0022](0022-no-public-service-worker.md) | No service worker on the public site | N7 | Accepted |
-| [0023](0023-urls.md) | Public URL scheme | A3 | Accepted |
+| [0023](0023-urls.md) | Public URL scheme | A3 | Superseded in part by [0053](0053-item-addresses.md) |
 | [0024](0024-compare-page.md) | Compare page ships after Release 1 | Compare page | Accepted |
 | [0025](0025-no-public-search.md) | No search on the public site at launch | N8 | Accepted |
 | [0026](0026-performance-page.md) | Public performance page from day one | A5 | Accepted |
@@ -112,3 +112,11 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Decision | Status |
 |---|---|---|
 | [0052](0052-units.md) | Units: volume, laptop size and prices are never switched; the rules live in `docs/units.md`; chart reference values are round in the unit shown | Accepted (owner, 2026-11-13 and 2026-11-30); recorded 2026-11-30 |
+
+## Accepted by the owner, 4 Dec 2026 (the restructure)
+
+| Record | Decision | Status |
+|---|---|---|
+| [0053](0053-item-addresses.md) | Items at `/gear/<slug>`, listings at the top level, collections at `/collections/<slug>`; 301s from one tracked list; filtered links painted filtered; slim listing cards with fetched detail (supersedes 0023 in part) | Accepted (owner, R1 b, R2 e, R3 a+, 2026-12-04) |
+| [0054](0054-category-model.md) | One category per model with style and carry-mode tags; collections replace sections; declared depth of record; volume forms, the smallest driving sort and fit; Zod 4 stays | Accepted (owner, R4 a, R5 a, R6, 2026-12-04) |
+| [Amends 0017](amendments/0017-route-type-budgets.md) | Size budgets by route type, judged per page; combined rows retired; per-file drawing cap; table in `packages/deploy/route-budgets.json` | Accepted (owner, R7 a, 2026-12-04) |

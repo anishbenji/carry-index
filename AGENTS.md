@@ -75,7 +75,7 @@ The repository is public. Private records never enter it.
   schema before use; malformed input stops the build or is rejected, never passed on.
 - TypeScript 7 strict, Biome, Bun workspaces. Exact pins; no new dependency without the owner's OK.
 - Ask the owner first before a new paid service, any change to the never-public list, or any change to a public
-  URL (routes such as `/bags/<model>` are fixed by decision A3). The paths that never auto-merge are listed in
+  URL (routes such as `/gear/<slug>` are fixed by ADR-0053). The paths that never auto-merge are listed in
   `docs/brief/unified-brief.md` (standing rules).
 - Measurements are whole millimetres and grams; every spec has a source link. A failed source check is
   recorded, never dropped.

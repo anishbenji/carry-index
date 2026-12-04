@@ -1,0 +1,56 @@
+# Amendment to ADR-0017: size budgets by route type, judged per page
+
+- **Status:** Accepted (owner, 2026-12-04, restructure question 7, option a)
+- **Amends:** [ADR-0017](../0017-budgets.md) (N2), how its size rows are applied; the three combined rows (every front
+  and side drawing, every back and three-quarter drawing, all fabric figures) are retired and replaced by per-file caps.
+  No other number changes.
+- **Source:** the director's route-budget memo of 4 Dec 2026, revised after one review round; the owner's answer R7 (a)
+  of 4 Dec 2026
+
+## Context
+
+The size gate is `size-limit` rows in the root `package.json`: a gzip and a Brotli row per named page, and a build
+fails when a built page matches no row, so every new bag needs new rows. Three glob rows measure the sum of the files
+they match. Measured live on carryjournal.com on 4 Dec 2026 (`curl` with `Accept-Encoding: br`): front and side
+drawings 221,431 B against 225 kB, back and three-quarter drawings 436,644 B against 440 kB; the largest single drawing
+file 64,795 B. The next bag's drawings fail both combined rows. The restructure ([ADR-0053](../0053-item-addresses.md))
+adds route types: items at `/gear/<slug>`, category listings and collections.
+
+## Decision
+
+1. **Budgets by route type, each page judged on its own**, with ADR-0017's numbers:
+
+   | Route type | HTML (gzip and Brotli) | JavaScript before first use |
+   |---|---|---|
+   | Home `/` | 14 KB | 8 KB |
+   | Category listing, collection | 40 KB, the fold in the first 14 KB | 15 KB |
+   | Item `/gear/<slug>` | 14 KB | 8 KB; airline-fit data loads on open, outside the page |
+   | Learn note, glossary, hubs | 14 KB | 8 KB |
+   | `/sources`, `/about`, 404 | 14 KB | 8 KB |
+
+2. **Per-file caps replace the combined rows.** A drawing file is capped at the larger of today's largest file and the
+   largest file in the three drawing sets in progress, plus 15%: about 75 kB Brotli on today's numbers, confirmed
+   when those sets are measured. A fabric figure is capped at 2.4 kB per file, today's largest-figure row applied to
+   every figure. Photos, airline-fit data, a search index and the listing's card-detail fragments get a per-file cap
+   when each first ships. There is no per-model drawing cap: the version drawings already queued would fail one set
+   just above today's largest four-file set.
+3. **The table lives in `packages/deploy/route-budgets.json`**, a path that never auto-merges. Rows are keyed by route
+   type from the route list. The per-file check in `packages/checks` and the live post-deploy check read it;
+   `size-limit` keeps only the bundle rows. A built page that matches no route type still fails the build.
+4. **A forecast line** prints, for each listing, the marginal bytes per item (card, table row and chart point, gzip
+   and Brotli), how many items still fit and the drawing bytes loaded on first view. It fails at 90% of any page
+   budget.
+5. **Lighthouse pages are named in the budget file**; swapping one is a reviewed change.
+
+## Consequences
+
+- Not decided here: two per-file drawing rows already exist, 28.5 kB per front or side drawing and 65 kB per back or
+  three-quarter drawing (both marked pending the owner's confirmation). They stand until the cap in decision 2 is
+  confirmed; whether they are kept beside it is the owner's call at that point.
+- A new bag is a data-only change; budgets change only in `route-budgets.json`, by a recorded decision.
+- This record adds no budget file: the gate PR adds it, before the Card content release.
+- The listing's per-model growth (about 1.3 to 1.5 KB gzip per model on today's card, measured 4 Dec 2026 by removing
+  cards from the live listing and recompressing with `gzip -6`) is re-measured on the card-content build and again
+  on the slim-card build (ADR-0053, decision 6).
+- Two fabric pages sit at 96 to 97% of 14 KB (Brotli, 4 Dec 2026); new note text waits until they are trimmed or
+  split.
