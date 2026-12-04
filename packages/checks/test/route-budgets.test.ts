@@ -255,6 +255,15 @@ describe("evaluateRouteBudgets: the scripts a page loads (review r2)", () => {
     expect(result.lines.join("\n")).toMatch(/JavaScript .*: FAIL/);
     expect(result.lines.join("\n")).not.toContain("outside the built site");
   });
+
+  it("ends a script at an end tag that carries whitespace and other text, as the HTML tokenizer does (CodeQL)", () => {
+    for (const end of ["</script\t\n bar>", "</script foo>", "</SCRIPT >", "</script/>"]) {
+      const html = page("x", `<script>${code}${end}`);
+      const result = evaluateRouteBudgets(site({ "a.html": html }, tight));
+      expect(result.ok, end).toBe(false);
+      expect(result.lines.join("\n"), end).toMatch(/JavaScript .*: FAIL/);
+    }
+  });
 });
 
 describe("evaluateRouteBudgets: script types, root paths and import statements (review r3)", () => {

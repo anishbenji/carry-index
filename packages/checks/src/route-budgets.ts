@@ -85,8 +85,11 @@ export function largestPassingSize(row: RouteType): number {
   return cutoff - 1;
 }
 
-/** Every script element, with its attributes (quoted values may hold `>`) and body; `scriptKind` decides which run. */
-const SCRIPT = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\s*>/gi;
+/**
+ * Every script element, with its attributes (quoted values may hold `>`) and body; `scriptKind` decides which run. The
+ * body ends at `</script` followed by whitespace, `/` or `>`, whatever comes before the `>`, as the HTML tokenizer ends it.
+ */
+const SCRIPT = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script(?=[\s/>])[^>]*>/gi;
 /** One attribute at the current position: a name, then optionally `=` and a double-quoted, single-quoted or bare value. */
 const ATTRIBUTE = /\s*([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/y;
 
