@@ -109,10 +109,13 @@ describe("bun run hooks:install", () => {
 });
 
 describe("the launcher", () => {
-  test("is a fixed program that reads only the remote's name, never its URL", () => {
+  test("is a fixed program that reads none of the remote's name or URL", () => {
     expect(LAUNCHER.startsWith("#!/bin/sh\n")).toBe(true);
     expect(LAUNCHER).toContain(LAUNCHER_MARKER);
-    expect(LAUNCHER).not.toMatch(/\$2|\$\{2|\$@|\$\*/);
+    // Git passes the remote's name as $1 and its URL as $2; only refuse() may use $1, which is its own argument.
+    const refuse = /^refuse\(\) \{\n[^}]*\n\}\n/m;
+    expect(LAUNCHER).toMatch(refuse);
+    expect(LAUNCHER.replace(refuse, "")).not.toMatch(/\$[1-9#@*]|\$\{[1-9#@*]/);
   });
 
   test("never runs a script taken from a workflow file", () => {
