@@ -9,8 +9,10 @@ when that release's production deploy step finished. A release that changes noth
 
 ## [2026.12.04.10] - 2026-12-04
 
-No change to the site. The fabric notes, the fabric notes hub and the glossary draw sections further down the page
-only as a reader nears them, so the first screen appears sooner.
+### Changed
+
+- The fabric notes, the fabric notes hub and the glossary draw sections further down the page only as a reader
+  nears them, so the first screen appears sooner. The pages look the same.
 
 ## [2026.12.04.9] - 2026-12-04
 

@@ -208,11 +208,14 @@ describe("staticSite", () => {
     expect(quotations === 0, "a built page renders a blockquote or q element").toBe(true);
   }, 30_000);
 
-  it("opens a part at every section heading of every fabric note, which the notes' sheet lays out late (#85)", async () => {
+  it("opens a part at every section heading of every article (the fabric notes, hub and glossary), which the notes' sheet lays out late (#85)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    const notes = [...sources].filter(([name]) => /^fabrics\/[a-z-]+\.html$/.test(name));
-    expect(notes.length).toBeGreaterThan(0);
+    // Every article carries its own contents nav; the about and sources pages do not.
+    const notes = [...sources].filter(([name, html]) => name.endsWith(".html") && html.includes('<nav class="toc"'));
+    expect(notes.map(([name]) => name)).toEqual(
+      expect.arrayContaining(["fabrics.html", "fabrics/ultra.html", "glossary.html"]),
+    );
     for (const [name, html] of notes) {
       const headings = [...html.matchAll(/(<section class="part">)?<h2 id="([^"]+)"/g)].filter(
         (m) => m[2] !== "sources",

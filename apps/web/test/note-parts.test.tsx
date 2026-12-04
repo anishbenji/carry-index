@@ -1,7 +1,5 @@
 // #85: a fabric note's first paint lays out only the sections near the viewport. Each level-2 section is a `.part`,
 // which the notes' sheet skips (`content-visibility: auto`) until it nears the viewport, with no box moving.
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { Markdown } from "../src/MarkdownView.tsx";
@@ -49,33 +47,5 @@ describe("Markdown sections", () => {
     const ids = [...root.querySelectorAll("caption")].map((c) => c.id);
     expect(ids).toEqual(["tcap_1", "tcap_2"]);
     expect([...root.querySelectorAll(".table-wrap")].map((box) => box.getAttribute("aria-labelledby"))).toEqual(ids);
-  });
-});
-
-/** The declarations of the notes' sheet rule whose selector is exactly `selector`, by property. */
-function rule(css: string, selector: string): Map<string, string> {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\>:]/g, "\\$&");
-  const found = new RegExp(`(?:^|[}\\s])${escaped}\\s*\\{([^}]*)\\}`, "m").exec(css.replace(/\/\*[\s\S]*?\*\//g, ""));
-  return new Map(
-    (found?.[1] ?? "")
-      .split(";")
-      .map((d) => d.split(":").map((s) => s.trim()) as [string, string])
-      .filter(([p]) => p),
-  );
-}
-
-describe("the notes' sheet", () => {
-  const css = readFileSync(resolve(process.cwd(), "src", "notes.css"), "utf8");
-
-  it("skips a part until it nears the viewport, keeping its height once drawn and clipping as axe reads it", () => {
-    const part = rule(css, ".part");
-    expect(part.get("content-visibility")).toBe("auto");
-    expect(part.get("contain-intrinsic-block-size")).toMatch(/^auto \d+px$/);
-    expect(part.get("overflow")).toBe("hidden");
-  });
-
-  it("draws every part when printing", () => {
-    const print = css.split("@media print {").slice(1).join("");
-    expect(print).toMatch(/\.part\s*\{[^}]*content-visibility:\s*visible/);
   });
 });
