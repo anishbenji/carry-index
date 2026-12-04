@@ -324,7 +324,7 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
-        "Heaviest of the 2 versions listed",
+        "Heaviest version listed",
         "Compared with the rest of its versions",
         "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
       ]);
@@ -523,7 +523,7 @@ describe("a single-build card with missing fields", () => {
       expect(c?.querySelector(".specs div:nth-child(2) dd .unv")?.closest(".u-m")).toBeNull();
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
         "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
-        "Lightest of the 2 versions listed",
+        "Lightest version listed",
       ]);
       expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
       // No drawing: no views switch.
