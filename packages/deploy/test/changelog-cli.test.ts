@@ -207,8 +207,29 @@ describe("note names (review r3: P2 bytes, P3 newline)", () => {
 
   // macOS will not store a name that is not valid UTF-8, so the raw listing is given directly.
   test("refuses a name with a byte that is not valid UTF-8, before decoding it", () => {
-    const raw = Buffer.concat([Buffer.from("docs/changes/71-"), Buffer.from([0xff]), Buffer.from(".md\0")]);
+    const record = `100644 blob ${"0".repeat(40)}\tdocs/changes/71-`;
+    const raw = Buffer.concat([Buffer.from(record), Buffer.from([0xff]), Buffer.from(".md\0")]);
     expect(() => noteNames(raw)).toThrow(String.raw`"71-\xff.md"`);
+  });
+
+  // Opus r4: listing names only dropped each entry's type, so a folder or symlink named like a note was read as one.
+  test("refuses a folder named like a note", async () => {
+    const { root, commit, first } = scratch();
+    commit({ "docs/changes/72-b.md/notes": NOTE });
+    await expect(releaseIn(root, ["--preview", "--ref", "main"], fakeGitHub(first, []))).rejects.toThrow(
+      `"72-b.md", which is not a note name`,
+    );
+  });
+
+  test("refuses a symlink named like a note, whatever core.symlinks says", async () => {
+    const { root, git, first } = scratch();
+    writeFileSync(join(root, "target"), "No change to the site.\n");
+    const blob = git("hash-object", "-w", "target");
+    git("update-index", "--add", "--cacheinfo", `120000,${blob},docs/changes/72-b.md`);
+    git("commit", "-q", "-m", "link");
+    await expect(releaseIn(root, ["--preview", "--ref", "main"], fakeGitHub(first, []))).rejects.toThrow(
+      `"72-b.md", which is not a note name`,
+    );
   });
 });
 

@@ -36,24 +36,30 @@ const git = (root: string, args: readonly string[]): string => gitBytes(root, ar
 /** A note's file name (docs/changes/README.md): lowercase ASCII `<task>-<slug>.md`. */
 export const NOTE_NAME = /^[a-z0-9][a-z0-9-]{0,80}\.md$/;
 
+/** An entry `git ls-tree -z` lists for a regular file: mode, type and object id, then a tab and the path. */
+const FILE_RECORD = /^100644 blob [0-9a-f]{40,64}\t/;
+
 /**
- * The note names in a NUL-separated `git ls-tree -z --name-only` listing of `docs/changes/`. Each entry is checked
- * on its raw bytes (read one character per byte, so nothing is lost before the check) and again as UTF-8; any entry
- * other than README.md that is not a note name, a folder included, refuses the whole release.
+ * The note names in a NUL-separated `git ls-tree -z` listing of `docs/changes/`, read one character per byte so
+ * nothing is lost before the check. Every entry must be a regular file (a folder, symlink or submodule named like a
+ * note would otherwise be read as one) and, apart from README.md, have a note name; any other entry refuses the whole
+ * release.
  */
 export function noteNames(raw: Buffer): string[] {
   const names: string[] = [];
   for (let start = 0, end = raw.indexOf(0); end >= 0; start = end + 1, end = raw.indexOf(0, start)) {
-    const name = raw.toString("latin1", start, end).slice(CHANGES.length + 1);
-    if (name === "README.md") continue;
-    if (!NOTE_NAME.test(name) || raw.toString("utf8", start, end).slice(CHANGES.length + 1) !== name) {
+    const record = raw.toString("latin1", start, end);
+    const name = record.slice(record.indexOf("\t") + 1).slice(CHANGES.length + 1);
+    if (!FILE_RECORD.test(record) || (name !== "README.md" && !NOTE_NAME.test(name))) {
       const shown = JSON.stringify(name).replace(
         /[^\x20-\x7e]/g,
         (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, "0")}`,
       );
-      throw new Error(`changelog: ${CHANGES}/ holds ${shown}, which is not a note name (${NOTE_NAME.source})`);
+      throw new Error(
+        `changelog: ${CHANGES}/ holds ${shown}, which is not a note name (a regular file matching ${NOTE_NAME.source})`,
+      );
     }
-    names.push(name);
+    if (name !== "README.md") names.push(name);
   }
   return names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
@@ -72,7 +78,7 @@ function resolveCommit(root: string, ref: string): string {
 /** CHANGELOG.md and the note files at commit `sha`, each note with the first-parent commit that added it. */
 function readSnapshot(root: string, sha: string): { changelog: string; fragments: PendingFragment[] } {
   const changelog = git(root, ["show", `${sha}:CHANGELOG.md`]);
-  const files = noteNames(gitBytes(root, ["ls-tree", "-z", "--name-only", sha, "--", `${CHANGES}/`]));
+  const files = noteNames(gitBytes(root, ["ls-tree", "-z", sha, "--", `${CHANGES}/`]));
   const fragments = files.map((file) => {
     const notes = parseFragment(file, git(root, ["show", `${sha}:${CHANGES}/${file}`]));
     const added = git(root, [
