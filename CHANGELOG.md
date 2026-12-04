@@ -16,6 +16,8 @@ when that release's production deploy step finished. A release that changes noth
 
 ## [2026.12.04.5] - 2026-12-04
 
+Deployed 16:45 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47323394599/attempts/1)).
+
 ### Changed
 
 - Each card's "At a glance" rank line no longer counts the versions on the site: it reads "Lightest version listed",
@@ -613,7 +615,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.04.5]: https://github.com/anishbenji/carry-index/compare/3d3a1b7...main
+[2026.12.04.6]: https://github.com/anishbenji/carry-index/compare/1d69b7a...main
+[2026.12.04.5]: https://github.com/anishbenji/carry-index/compare/3d3a1b7...1d69b7a
 [2026.12.04.4]: https://github.com/anishbenji/carry-index/actions/runs/47272058063/attempts/1
 [2026.12.04.3]: https://github.com/anishbenji/carry-index/compare/1c9a2e0...3d3a1b7
 [2026.12.04.2]: https://github.com/anishbenji/carry-index/compare/c7c90f1...1c9a2e0
