@@ -8,9 +8,15 @@
 #                                              <exclude>...` add, merges included (combined diff)
 #   email-scan.sh identities                   one address per line on standard input, each read whole, as commit
 #                                              and tag metadata is: it must be one the rule allows
+#   email-scan.sh messages                     one commit or annotated tag id per line on standard input: the
+#                                              object's message and every header but tree, parent, object, author,
+#                                              committer and tagger (those are ids, or the identities above), so a
+#                                              merged tag's text in a mergetag header is read too. The one address
+#                                              the rule refuses that a message may hold is Anthropic's noreply
+#                                              address, which agents put in their Co-Authored-By trailer.
 #
-# Prints one line per hit, never an address or a path (a file's name can hold the address itself):
-#   content <blob> <commit> | name <blob> <commit> | identity <line number>
+# Prints one line per hit, never an address, a path or message text (a file's name can hold the address itself):
+#   content <blob> <commit> | name <blob> <commit> | identity <line number> | message <object>
 # Exit status: 0 no address, 1 an address, 2 a usage error; a git read error stops it with git's status.
 set -euo pipefail
 pattern='([A-Za-z0-9.!#$%&'\''*+/=?^_`{|}~-]|[^[:cntrl:][:print:]])*[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[a-z]{2,}'
@@ -35,7 +41,7 @@ check() {
   if [ -n "$hits" ]; then content_hit=1; fi
 }
 usage() {
-  echo "usage: email-scan.sh blobs <tip> [<exclude>...] | email-scan.sh identities" >&2
+  echo "usage: email-scan.sh blobs <tip> [<exclude>...] | email-scan.sh identities | email-scan.sh messages" >&2
   exit 2
 }
 [ $# -ge 1 ] || usage
@@ -53,6 +59,28 @@ case "$command" in
         { LC_ALL=C grep -avxF -e ":$alias" || test $? = 1; })
       if [ -n "$left" ]; then
         echo "identity $n"
+        hits=$((hits + 1))
+      fi
+    done
+    ;;
+  messages)
+    [ $# -eq 0 ] || usage
+    # Written in two parts, so CI's scan of this file finds no address in it.
+    trailer="noreply""@anthropic.com"
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
+    while IFS= read -r id || [ -n "$id" ]; do
+      [[ "$id" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || usage
+      type=$(git cat-file -t "$id" < /dev/null)
+      case "$type" in
+        commit | tag) ;;
+        *) usage ;;
+      esac
+      git cat-file "$type" "$id" < /dev/null > "$work/object"
+      left=$({ LC_ALL=C grep -av -E '^(tree|parent|object|author|committer|tagger) ' "$work/object" || test $? = 1; } |
+        addresses | { LC_ALL=C grep -avxF -e ":$trailer" || test $? = 1; })
+      if [ -n "$left" ]; then
+        echo "message $id"
         hits=$((hits + 1))
       fi
     done

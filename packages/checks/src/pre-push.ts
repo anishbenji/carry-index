@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -96,8 +96,20 @@ export function pinnedGitleaksVersion(ciYaml: string): string | undefined {
   return /^\s*GITLEAKS_VERSION:\s*["']?([0-9][0-9.]*)["']?\s*$/m.exec(ciYaml)?.[1];
 }
 
-/** gitleaks' history options in CI, without `--all`: the hook passes the pushed commits instead. */
-const LOG_OPTS = ["--full-history", "--diff-filter=uxdb", "--text", "--diff-merges=first-parent"];
+/**
+ * gitleaks' history options in CI, without `--all`: the hook passes the pushed commits instead. Plus three that keep
+ * the clone's own Git config from changing the patches read: no text conversion (a diff driver could mask a secret),
+ * no external diff, and no colour (colour codes stop gitleaks reading the log).
+ */
+const LOG_OPTS = [
+  "--full-history",
+  "--diff-filter=uxdb",
+  "--text",
+  "--diff-merges=first-parent",
+  "--no-textconv",
+  "--no-ext-diff",
+  "--no-color",
+];
 
 /** CI's email rule as a program (see its header); the copy beside this file, so main's when main's checks run. */
 const EMAIL_PROGRAM = fileURLToPath(new URL("./email-scan.sh", import.meta.url));
@@ -110,21 +122,28 @@ interface Run {
 }
 
 /**
- * Git exports GIT_DIR and friends to hooks; a child git run in another worktree must not inherit them, or it would
- * read this worktree's index and HEAD. BASH_ENV and ENV would make bash run a file before the email program.
+ * Git exports GIT_DIR and friends to hooks; a child git run elsewhere must not inherit them, or it would read this
+ * worktree's index and HEAD. BASH_ENV and ENV would make bash run a file before the email program. Replace refs stay
+ * off for every child (git, bash's git, gitleaks' git): with them, the checks would read other objects than the ones
+ * the push sends.
  */
-function cleanEnv(): NodeJS.ProcessEnv {
+function cleanEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(process.env)) {
     if (!key.startsWith("GIT_") && key !== "BASH_ENV" && key !== "ENV") env[key] = value;
   }
-  return env;
+  return { ...env, GIT_NO_REPLACE_OBJECTS: "1", ...extra };
 }
 
-function run(command: string, args: readonly string[], cwd: string, input?: string): Run {
+function run(
+  command: string,
+  args: readonly string[],
+  cwd: string,
+  { input, env = {} }: { input?: string | undefined; env?: Record<string, string> } = {},
+): Run {
   const result = spawnSync(command, args, {
     cwd,
-    env: cleanEnv(),
+    env: cleanEnv(env),
     encoding: "utf8",
     input,
     maxBuffer: 256 * 1024 * 1024,
@@ -142,7 +161,7 @@ function git(root: string, ...args: string[]): string {
 const lines = (text: string): string[] => text.split("\n").filter((line) => line !== "");
 const short = (sha: string): string => sha.slice(0, 12);
 
-/** A path as it is safe to print: control and format characters (a terminal escape, say) shown as code points. */
+/** Text as it is safe to print: control and format characters (a terminal escape, say) shown as code points. */
 const printable = (text: string): string =>
   text.replace(/[\p{Cc}\p{Cf}]/gu, (c) => `\\u{${(c.codePointAt(0) ?? 0).toString(16)}}`);
 
@@ -185,6 +204,20 @@ function addedBy(root: string, commits: readonly string[]): Added[] {
   return added;
 }
 
+/** Every file in a commit's tree, with its object id. */
+function treeOf(root: string, commit: string): { blob: string; path: string }[] {
+  return git(root, "ls-tree", "-r", "-z", "--full-tree", commit)
+    .split("\0")
+    .filter((entry) => entry !== "")
+    .map((entry) => {
+      // "<mode> <type> <object>\t<path>"
+      const tab = entry.indexOf("\t");
+      const blob = entry.slice(0, tab).split(" ")[2] ?? "";
+      if (tab < 0 || !SHA.test(blob)) throw new Error("git ls-tree printed a record the hook cannot read");
+      return { blob, path: entry.slice(tab + 1) };
+    });
+}
+
 /** The commit a pushed object leads to, and each annotated tag on the way with its tagger's email. */
 function peel(root: string, id: string): { commit?: string; tags: { id: string; email?: string }[] } {
   const tags: { id: string; email?: string }[] = [];
@@ -203,13 +236,17 @@ function peel(root: string, id: string): { commit?: string; tags: { id: string; 
   return { tags };
 }
 
-/** Local-only paths and Wrangler configs among `paths`, each noted with where it was found. */
-function pathFindings(paths: readonly { path: string; where: string }[]): string[] {
+/**
+ * Local-only paths and Wrangler configs among `files`, each noted with where it was found. A Wrangler config is named
+ * by blob id, as its name could hold anything; a local-only folder or file is the owner's own path, so it is named,
+ * with control characters escaped.
+ */
+function pathFindings(files: readonly { path: string; blob: string; where: string }[]): string[] {
   const found = new Set<string>();
-  for (const { path, where } of paths) {
+  for (const { path, blob, where } of files) {
     const root = localOnlyRoot(path);
-    if (root !== undefined) found.add(`local-only path ${root} (${where})`);
-    if (isWranglerConfig(path)) found.add(`Wrangler config ${printable(path)} (${where})`);
+    if (root !== undefined) found.add(`local-only path ${printable(root)} (${where})`);
+    if (isWranglerConfig(path)) found.add(`Wrangler config, blob ${blob} (${where})`);
   }
   return [...found].sort((a, b) => a.localeCompare(b));
 }
@@ -229,15 +266,16 @@ function mediaFindings(root: string, added: readonly Added[]): string[] {
   ];
 }
 
+/** A finding in gitleaks' report, as far as the hook reads it; `stdin` scans have no commit or file. */
 interface GitleaksFinding {
   RuleID: string;
-  Commit: string;
-  File: string;
   StartLine: number;
+  Commit?: string | undefined;
+  File?: string | undefined;
 }
 
-/** The rule, commit, path and line of each finding in gitleaks' JSON report; never its redacted match or metadata. */
-function reportFindings(path: string): string[] | undefined {
+/** The findings in gitleaks' JSON report, checked field by field; never its redacted match or metadata. */
+function readReport(path: string): GitleaksFinding[] | undefined {
   let report: unknown;
   try {
     report = JSON.parse(readFileSync(path, "utf8"));
@@ -245,43 +283,53 @@ function reportFindings(path: string): string[] | undefined {
     return undefined;
   }
   if (!Array.isArray(report)) return undefined;
-  const found: string[] = [];
+  const found: GitleaksFinding[] = [];
   for (const item of report as unknown[]) {
     if (typeof item !== "object" || item === null) return undefined;
     const { RuleID, Commit, File, StartLine } = item as Partial<GitleaksFinding>;
-    if (typeof RuleID !== "string" || typeof Commit !== "string" || !SHA.test(Commit)) return undefined;
-    if (typeof File !== "string" || typeof StartLine !== "number" || !Number.isInteger(StartLine)) return undefined;
-    found.push(`secret scan: ${printable(RuleID)} in ${short(Commit)} at ${printable(File)}:${StartLine}`);
+    if (typeof RuleID !== "string" || typeof StartLine !== "number" || !Number.isInteger(StartLine)) return undefined;
+    found.push({ RuleID, Commit, File, StartLine });
   }
   return found;
 }
 
 /**
- * gitleaks over the pushed commits with main's policy and CI's history options, run against `source`, a worktree
- * with nothing checked out, so no file in the checkout (an untracked .gitleaksignore) can reach the scan. The raw
- * report stays in `work`, the hook's private temporary folder, which is deleted when the hook ends.
+ * How gitleaks is run: from `source`, an empty folder, with GIT_DIR naming the clone's Git folder, so no file in a
+ * checkout (an untracked .gitleaksignore) reaches the scan and no worktree is registered that an interrupted push
+ * would leave behind. The raw report stays in `work`, the hook's private temporary folder.
  */
-function gitleaksFindings(
-  root: string,
-  source: string,
-  revs: readonly string[],
-  policy: string,
-  work: string,
-  label: string,
-): string[] {
-  const expected = lines(
-    git(root, "log", ...LOG_OPTS.filter((o) => o !== "--text"), "--no-patch", "--format=%H", ...revs),
-  ).length;
+interface Scan {
+  gitDir: string;
+  source: string;
+  policy: string;
+  work: string;
+  label: string;
+}
+
+/** gitleaks over the pushed commits with main's policy and CI's history options; findings by commit, blob and line. */
+function gitleaksFindings(root: string, scan: Scan, revs: readonly string[]): string[] {
+  const env = { GIT_DIR: scan.gitDir };
+  const counted = run(
+    "git",
+    ["log", ...LOG_OPTS.filter((o) => o !== "--text"), "--no-patch", "--format=%H", ...revs],
+    scan.source,
+    { env },
+  );
+  if (counted.status !== 0) throw new Error(`git log failed (exit ${counted.status})`);
+  const expected = lines(counted.stdout).length;
   if (expected === 0) return [];
   // CI's patch-read guard: an unreadable patch must stop the scan, not end in a clean result over part of the range.
   // The patch text is discarded, not buffered: a large push would otherwise overflow the buffer and refuse falsely.
-  const read = spawnSync("git", ["log", ...LOG_OPTS, "-p", ...revs], { cwd: source, env: cleanEnv(), stdio: "ignore" });
+  const read = spawnSync("git", ["log", ...LOG_OPTS, "-p", ...revs], {
+    cwd: scan.source,
+    env: cleanEnv(env),
+    stdio: "ignore",
+  });
   if (read.status !== 0) {
     return ["secret scan: the pushed commits' patches cannot be read in full; refusing an incomplete scan"];
   }
-  const ignoreDir = mkdtempSync(join(work, "ignore-"));
-  const report = join(work, `gitleaks-${label}.json`);
-  const scan = run(
+  const report = join(scan.work, `gitleaks-${scan.label}.json`);
+  const result = run(
     "gitleaks",
     [
       "git",
@@ -290,26 +338,36 @@ function gitleaksFindings(
       "--no-color",
       "--ignore-gitleaks-allow",
       "--config",
-      policy,
+      scan.policy,
       "--gitleaks-ignore-path",
-      ignoreDir,
+      mkdtempSync(join(scan.work, "ignore-")),
       `--log-opts=${[...LOG_OPTS, ...revs].join(" ")}`,
       "--report-path",
       report,
       "--exit-code",
       "1",
-      source,
+      scan.source,
     ],
-    source,
+    scan.source,
+    { env },
   );
-  const log = `${scan.stdout}${scan.stderr}`;
-  if (scan.status !== 0) {
+  const log = `${result.stdout}${result.stderr}`;
+  if (result.status !== 0) {
     const count = /leaks found: (\d+)/.exec(log)?.[1];
-    if (count === undefined) return [`secret scan: gitleaks did not complete (exit ${scan.status})`];
-    const findings = reportFindings(report);
+    if (count === undefined) return [`secret scan: gitleaks did not complete (exit ${result.status})`];
+    const findings = readReport(report);
+    const named = findings?.every(
+      (f) => typeof f.Commit === "string" && SHA.test(f.Commit) && typeof f.File === "string",
+    )
+      ? findings.map(({ RuleID = "", Commit = "", File = "", StartLine }) => {
+          const blob = run("git", ["rev-parse", "--verify", "--quiet", `${Commit}:${File}`], root).stdout.trim();
+          const where = SHA.test(blob) ? `blob ${blob}` : "a file it cannot name";
+          return `secret scan: ${printable(RuleID)} in commit ${short(Commit)}, ${where}, line ${StartLine}`;
+        })
+      : undefined;
     return [
-      `secret scan: gitleaks found ${count} finding(s) (exit ${scan.status})`,
-      ...(findings ?? ["secret scan: its report cannot be read; run gitleaks on the commits to see the findings"]),
+      `secret scan: gitleaks found ${count} finding(s) (exit ${result.status})`,
+      ...(named ?? ["secret scan: its report cannot be read; run gitleaks on the commits to see the findings"]),
     ];
   }
   const scanned = /(\d+) commits scanned/.exec(log)?.[1];
@@ -321,27 +379,135 @@ function gitleaksFindings(
   return [];
 }
 
-/** Runs the email program; its output names blobs, commits and line numbers only. */
+/** A pushed commit or annotated tag, whose message the checks read. */
+interface Message {
+  id: string;
+  kind: "commit" | "tag";
+}
+
+/** The same lines the email program's `messages` mode reads: the object without its id and identity headers. */
+const MESSAGE_SKIPS = /^(tree|parent|object|author|committer|tagger) /;
+
+/** Each message's text, read in one `git cat-file --batch`. */
+function messageTexts(root: string, messages: readonly Message[]): string[] {
+  const result = spawnSync("git", ["cat-file", "--batch"], {
+    cwd: root,
+    env: cleanEnv(),
+    input: `${messages.map((m) => m.id).join("\n")}\n`,
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  if (result.status !== 0) throw new Error(`git cat-file failed (exit ${result.status ?? -1})`);
+  const out = result.stdout;
+  const texts: string[] = [];
+  let offset = 0;
+  for (const { id, kind } of messages) {
+    const eol = out.indexOf(0x0a, offset);
+    const header = /^([0-9a-f]+) (commit|tag) (\d+)$/.exec(out.subarray(offset, eol).toString("utf8"));
+    if (eol < 0 || header?.[1] !== id || header[2] !== kind) {
+      throw new Error("git cat-file printed an object the hook cannot read");
+    }
+    const end = eol + 1 + Number(header[3]);
+    const text = out.subarray(eol + 1, end).toString("utf8");
+    texts.push(
+      text
+        .split("\n")
+        .filter((line) => !MESSAGE_SKIPS.test(line))
+        .join("\n"),
+    );
+    offset = end + 1;
+  }
+  return texts;
+}
+
+/** gitleaks with main's policy over the messages, one stdin scan; findings by commit or tag, never the text. */
+function messageSecretFindings(root: string, scan: Scan, messages: readonly Message[]): string[] {
+  const texts = messageTexts(root, messages);
+  const ranges: { first: number; last: number; name: string }[] = [];
+  let line = 1;
+  messages.forEach(({ id, kind }, i) => {
+    const count = (texts[i] ?? "").split("\n").length;
+    ranges.push({ first: line, last: line + count - 1, name: `${kind} ${short(id)}` });
+    line += count + 1;
+  });
+  const report = join(scan.work, `gitleaks-messages-${scan.label}.json`);
+  const result = run(
+    "gitleaks",
+    [
+      "stdin",
+      "--redact",
+      "--no-banner",
+      "--no-color",
+      "--ignore-gitleaks-allow",
+      "--config",
+      scan.policy,
+      "--gitleaks-ignore-path",
+      mkdtempSync(join(scan.work, "ignore-")),
+      "--report-path",
+      report,
+      "--exit-code",
+      "1",
+    ],
+    scan.source,
+    { input: `${texts.join("\n\n")}\n` },
+  );
+  const log = `${result.stdout}${result.stderr}`;
+  if (result.status === 0 && /no leaks found/.test(log)) return [];
+  const count = result.status === 1 ? /leaks found: (\d+)/.exec(log)?.[1] : undefined;
+  if (count === undefined) {
+    return [`secret scan: gitleaks did not complete its scan of commit and tag messages (exit ${result.status})`];
+  }
+  const findings = readReport(report);
+  if (findings === undefined) {
+    return [
+      `secret scan: gitleaks found ${count} finding(s) in commit and tag messages, and its report cannot be read`,
+    ];
+  }
+  const named = new Set(
+    findings.map(({ RuleID = "", StartLine = 0 }) => {
+      const where = ranges.find((r) => StartLine >= r.first && StartLine <= r.last)?.name ?? "a commit or tag";
+      return `secret scan: ${printable(RuleID)} in the message of ${where}`;
+    }),
+  );
+  return [`secret scan: gitleaks found ${count} finding(s) in commit and tag messages`, ...named];
+}
+
+/** Runs the email program; its output names objects and line numbers only, so only that is read from it. */
 function emailProgram(
   root: string,
   program: string,
   args: readonly string[],
   input?: string,
-): { status: number; out: string[]; err: string[] } {
-  const result = run("bash", ["--noprofile", "--norc", "-eo", "pipefail", program, ...args], root, input);
+): { status: number; out: string[] } {
+  const result = run("bash", ["--noprofile", "--norc", "-eo", "pipefail", program, ...args], root, { input });
   if (result.missing) throw new Error("email scan: bash is not on PATH");
-  return { status: result.status, out: lines(result.stdout), err: lines(result.stderr).slice(0, 5).map(printable) };
+  return { status: result.status, out: lines(result.stdout) };
 }
 
 function emailFindings(root: string, program: string, tip: string, excludes: readonly string[]): string[] {
-  const { status, out, err } = emailProgram(root, program, ["blobs", tip, ...excludes]);
+  const { status, out } = emailProgram(root, program, ["blobs", tip, ...excludes]);
   if (status === 0) return [];
   const found = out.flatMap((line) => {
     const hit = /^(content|name) ([0-9a-f]{40,64}) ([0-9a-f]{12})$/.exec(line);
     return hit ? [`email scan: an address in the ${hit[1]} of blob ${hit[2]} (added by ${hit[3]})`] : [];
   });
   if (status === 1 && found.length > 0) return found;
-  return [`email scan: the email program failed (exit ${status})`, ...err.map((l) => `  ${l}`)];
+  return [`email scan: the email program failed (exit ${status})`];
+}
+
+/** CI's email rule over the messages, with the one exception the program documents; named by commit or tag. */
+function messageEmailFindings(root: string, program: string, messages: readonly Message[]): string[] {
+  const kinds = new Map(messages.map(({ id, kind }) => [id, kind]));
+  const { status, out } = emailProgram(root, program, ["messages"], `${[...kinds.keys()].join("\n")}\n`);
+  if (status === 0) return [];
+  const found = out.flatMap((line) => {
+    const id = /^message ([0-9a-f]{40,64})$/.exec(line)?.[1];
+    const kind = id === undefined ? undefined : kinds.get(id);
+    return id === undefined || kind === undefined
+      ? []
+      : [`email scan: an address in the message of ${kind} ${short(id)}`];
+  });
+  if (status === 1 && found.length > 0) return found;
+  return [`email scan: the email program failed on commit and tag messages (exit ${status})`];
 }
 
 /** Author, committer and tagger emails that CI's allow-list does not allow, named by commit or tag, never shown. */
@@ -354,7 +520,7 @@ function identityFindings(
   for (const { label, email } of people) byEmail.set(email, [...(byEmail.get(email) ?? []), label]);
   const emails = [...byEmail.keys()];
   if (emails.length === 0) return [];
-  const { status, out, err } = emailProgram(root, program, ["identities"], `${emails.join("\n")}\n`);
+  const { status, out } = emailProgram(root, program, ["identities"], `${emails.join("\n")}\n`);
   if (status === 0) return [];
   const found = out.flatMap((line) => {
     const n = /^identity (\d+)$/.exec(line)?.[1];
@@ -365,7 +531,7 @@ function identityFindings(
     );
   });
   if (status === 1 && found.length > 0) return found.sort((a, b) => a.localeCompare(b));
-  return [`commit emails: the email program failed (exit ${status})`, ...err.map((l) => `  ${l}`)];
+  return [`commit emails: the email program failed (exit ${status})`];
 }
 
 export interface PushCheck {
@@ -377,13 +543,22 @@ export interface PushCheck {
 
 /**
  * Checks what a push would send: for each pushed ref, the commits that neither `main` (origin/main's commit,
- * whose policy the scan uses) nor the remote's copy of that ref already has, their blobs, names and emails, and the
- * pushed commit's tree. Nothing in the checkout's working tree is read.
+ * whose policy the scan uses) nor the remote's copy of that ref already has, their blobs, names, emails and messages,
+ * the messages of pushed annotated tags, and the pushed commit's tree. Nothing in the checkout's working tree is read.
  */
 export function checkPush(root: string, main: string, refs: readonly PushedRef[], program = EMAIL_PROGRAM): PushCheck {
   const failures: string[] = [];
   const notes: string[] = [];
   if (refs.every(isDeletion)) return { failures, notes };
+  const gitDir = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").trim();
+  // Grafts rewrite parents for every git command but not for what a push sends, as replace refs would; no
+  // environment setting turns them off, so a clone that has them is not checked.
+  if (existsSync(join(gitDir, "info", "grafts"))) {
+    failures.push(
+      "this clone has an info/grafts file, which changes the history the checks read; remove it and push again",
+    );
+    return { failures, notes };
+  }
   const version = run("gitleaks", ["version"], root);
   if (version.missing || version.status !== 0) {
     failures.push("gitleaks is not installed, so the secret scan cannot run. Install it with: brew install gitleaks");
@@ -403,14 +578,14 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
   }
 
   const work = mkdtempSync(join(tmpdir(), "cj-pre-push-"));
-  const source = join(work, "source");
-  let sourceMade = false;
   try {
     const policy = join(work, "policy.toml");
     writeFileSync(policy, policyText);
+    const source = mkdtempSync(join(work, "source-"));
     refs.forEach((ref, index) => {
       if (isDeletion(ref)) return;
       const where = ref.remoteRef;
+      const scan: Scan = { gitDir, source, policy, work, label: String(index) };
       try {
         const { commit: tip, tags } = peel(root, ref.localSha);
         if (tip === undefined) {
@@ -431,28 +606,30 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
         }
 
         const found: string[] = [];
-        const tree = git(root, "ls-tree", "-r", "-z", "--name-only", "--full-tree", tip)
-          .split("\0")
-          .filter((path) => path !== "");
+        const tree = treeOf(root, tip);
         for (const name of [".gitleaksignore", ".gitleaks.toml"]) {
-          if (tree.includes(name)) found.push(`secret scan: ${name} is not allowed in this repository`);
+          if (tree.some((file) => file.path === name))
+            found.push(`secret scan: ${name} is not allowed in this repository`);
         }
         const added = addedBy(root, commits);
         found.push(
           ...pathFindings([
-            ...tree.map((path) => ({ path, where: "in the pushed tree" })),
-            ...added.map((a) => ({ path: a.path, where: `added by ${short(a.commit)}` })),
+            ...tree.map((file) => ({ ...file, where: "in the pushed tree" })),
+            ...added.map((a) => ({ path: a.path, blob: a.blob, where: `added by ${short(a.commit)}` })),
           ]),
         );
         found.push(...mediaFindings(root, added));
         if (commits.length > 0) {
-          if (!sourceMade) {
-            git(root, "worktree", "add", "--detach", "--no-checkout", source, main);
-            sourceMade = true;
-          }
-          const revs = [tip, ...excludes.map((sha) => `^${sha}`)];
-          found.push(...gitleaksFindings(root, source, revs, policy, work, String(index)));
+          found.push(...gitleaksFindings(root, scan, [tip, ...excludes.map((sha) => `^${sha}`)]));
           found.push(...emailFindings(root, program, tip, excludes));
+        }
+        const messages: Message[] = [
+          ...commits.map((id) => ({ id, kind: "commit" as const })),
+          ...tags.map(({ id }) => ({ id, kind: "tag" as const })),
+        ];
+        if (messages.length > 0) {
+          found.push(...messageSecretFindings(root, scan, messages));
+          found.push(...messageEmailFindings(root, program, messages));
         }
         const people = lines(git(root, "log", "--format=%H%x00%ae%x00%ce", tip, "--not", ...excludes)).flatMap(
           (line) => {
@@ -474,7 +651,6 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
       }
     });
   } finally {
-    if (sourceMade) run("git", ["worktree", "remove", "--force", source], root);
     rmSync(work, { recursive: true, force: true });
   }
   return { failures, notes };

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { checkPush, isObjectId, parsePushInput } from "../pre-push.ts";
 
 // Run by the launcher packages/checks/src/hooks.ts writes, as `pre-push.ts <main commit>`: from a copy of
-// origin/main (this checkout's only while origin/main has none), in the root of the checkout being pushed, with
-// git's pre-push lines on standard input. It is never given the remote's name or URL.
+// origin/main (the copy bun run hooks:install pinned while origin/main has none, never the checkout's), in the root of
+// the checkout being pushed, with git's pre-push lines on standard input. It is never given the remote's name or URL.
 const main = process.argv[2] ?? "";
 let failures: string[];
 try {
@@ -16,7 +16,7 @@ try {
 }
 if (failures.length === 0) {
   console.log(
-    "pre-push: privacy checks passed (secret scan, email scan, misnamed media, local-only paths, Wrangler configs, commit emails)",
+    "pre-push: privacy checks passed (secret scan, email scan, commit and tag messages, misnamed media, local-only paths, Wrangler configs, commit emails)",
   );
   process.exit(0);
 }

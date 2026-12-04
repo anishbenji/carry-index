@@ -1,15 +1,39 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { dirname, join } from "node:path";
+import { afterEach, describe, expect, test } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
-import { installHook, LAUNCHER, LAUNCHER_MARKER } from "../src/hooks.ts";
+import { installHook, LAUNCHER, LAUNCHER_MARKER, parseInstallArgs } from "../src/hooks.ts";
 
 const at = (local: string, domain: string): string => [local, domain].join("@");
+const CHECKS = join(REPO_ROOT, "packages/checks");
+const SCRIPT = "packages/checks/src/cli/pre-push.ts";
 
-/** A scratch repository with one commit, as a clone of a bare remote, so it has refs/remotes/origin/main. */
-function scratch() {
+/** Every file under `dir`, relative to it. */
+function filesUnder(dir: string, prefix = ""): string[] {
+  return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((entry) => {
+    const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
+    if (entry.name === ".DS_Store") return [];
+    return entry.isDirectory() ? filesUnder(dir, rel) : [rel];
+  });
+}
+
+/**
+ * A scratch clone of a bare remote. Its main, pushed so it is also origin/main, holds this repository's privacy
+ * checks unless `withChecks` is false.
+ */
+function scratch({ withChecks = true }: { withChecks?: boolean } = {}) {
   const root = mkdtempSync(join(tmpdir(), "cj-hooks-test-"));
   const work = join(root, "work");
   const env: NodeJS.ProcessEnv = {
@@ -26,85 +50,204 @@ function scratch() {
     if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
     return result.stdout.trim();
   };
+  const write = (files: Record<string, string | Buffer>) => {
+    for (const [name, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(work, name)), { recursive: true });
+      writeFileSync(join(work, name), content);
+    }
+  };
+  const commit = (files: Record<string, string | Buffer>, message = "change") => {
+    write(files);
+    git(work, "add", "--", ...Object.keys(files));
+    git(work, "commit", "-q", "-m", message);
+    return git(work, "rev-parse", "HEAD");
+  };
+  const checks = (): Record<string, Buffer> => {
+    const files: Record<string, Buffer> = {
+      "packages/checks/package.json": readFileSync(join(CHECKS, "package.json")),
+    };
+    for (const rel of filesUnder(join(CHECKS, "src"))) {
+      files[`packages/checks/src/${rel}`] = readFileSync(join(CHECKS, "src", rel));
+    }
+    return files;
+  };
   git(root, "init", "-q", "--bare", "-b", "main", join(root, "remote.git"));
   git(root, "clone", "-q", join(root, "remote.git"), work);
-  writeFileSync(join(work, "readme.txt"), "synthetic\n");
-  git(work, "add", "readme.txt");
-  git(work, "commit", "-q", "-m", "base");
+  commit({ "readme.txt": "synthetic\n", ...(withChecks ? checks() : {}) }, "base");
   git(work, "push", "-q", "origin", "main");
-  const hook = join(work, ".git", "hooks", "pre-push");
+  const hooks = join(work, ".git", "hooks");
+  const lines: string[] = [];
   return {
     root,
     work,
-    hook,
+    hooks,
+    hook: join(hooks, "pre-push"),
+    pinned: join(work, ".git", "carry-index-checks"),
+    lines,
+    checks,
+    write,
+    commit,
     git: (...args: string[]) => git(work, ...args),
+    // The developer's global and system Git config must not reach the installer.
+    install: (options: { force?: boolean; fromLocalMain?: boolean } = {}, checkout = work) =>
+      installHook(checkout, {
+        log: (line) => lines.push(line),
+        env: { PATH: process.env.PATH ?? "", HOME: root, GIT_CONFIG_NOSYSTEM: "1" },
+        ...options,
+      }),
     cleanup: () => rmSync(root, { recursive: true, force: true }),
   };
 }
 
 describe("bun run hooks:install", () => {
   let repo: ReturnType<typeof scratch>;
-  // The developer's global and system Git config must not reach the installer.
-  const install = (checkout: string, log?: (line: string) => void) =>
-    installHook(checkout, { log, env: { PATH: process.env.PATH ?? "", HOME: repo.root, GIT_CONFIG_NOSYSTEM: "1" } });
-  beforeEach(() => {
-    repo = scratch();
-  });
   afterEach(() => repo.cleanup());
 
   test("writes the launcher, executable, into the Git folder every worktree shares", () => {
+    repo = scratch();
     const other = join(repo.root, "other");
     repo.git("worktree", "add", "-q", "-b", "elsewhere", other);
-    install(other);
+    repo.install({}, other);
     expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
     expect(statSync(repo.hook).mode & 0o777).toBe(0o755);
     expect(existsSync(join(repo.work, ".git", "worktrees", "other", "hooks"))).toBe(false);
   });
 
-  test("unsets a core.hooksPath that points at the old tracked .githooks folder", () => {
-    repo.git("config", "core.hooksPath", ".githooks");
-    install(repo.work);
+  test("pins origin/main's checks in the Git folder, never the checkout's, with the commit they came from", () => {
+    repo = scratch();
+    const main = repo.git("rev-parse", "refs/remotes/origin/main");
+    repo.write({ [SCRIPT]: "process.exit(0);\n" });
+    repo.install();
+    expect(readFileSync(join(repo.pinned, "commit"), "utf8").trim()).toBe(main);
+    // The base commit holds this repository's copy; the checkout's working tree holds another, which must not be pinned.
+    expect(readFileSync(join(repo.pinned, SCRIPT), "utf8")).toBe(readFileSync(join(REPO_ROOT, SCRIPT), "utf8"));
+    expect(existsSync(join(repo.pinned, "packages/checks/package.json"))).toBe(true);
+    expect(repo.lines).toContain(
+      `hooks:install: pinned the privacy checks from origin/main (commit ${main.slice(0, 12)}) in the Git folder; a push runs them only while origin/main has none`,
+    );
+  });
+
+  test("pins local main's checks only when asked, while origin/main has none", () => {
+    repo = scratch({ withChecks: false });
+    const main = repo.commit(repo.checks(), "add the checks");
+    expect(() => repo.install()).toThrow(/--from-local-main/);
+    expect(existsSync(repo.hook)).toBe(false);
+    expect(existsSync(repo.pinned)).toBe(false);
+    repo.install({ fromLocalMain: true });
+    expect(readFileSync(join(repo.pinned, "commit"), "utf8").trim()).toBe(main);
+    expect(repo.lines).toContain(
+      `hooks:install: pinned the privacy checks from your local main (commit ${main.slice(0, 12)}), which origin/main does not have yet, as --from-local-main asked; a push runs them until origin/main has the checks`,
+    );
+    expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+  });
+
+  test("refuses when neither origin/main nor local main has the checks, even when the checked-out branch does", () => {
+    repo = scratch({ withChecks: false });
+    repo.git("checkout", "-q", "-b", "feature");
+    repo.commit(repo.checks(), "add the checks");
+    expect(() => repo.install({ fromLocalMain: true })).toThrow(/neither origin\/main nor your local main/);
+    expect(existsSync(repo.hook)).toBe(false);
+    expect(existsSync(repo.pinned)).toBe(false);
+  });
+
+  test("unsets a core.hooksPath that points at this clone's old tracked .githooks folder", () => {
+    for (const value of [".githooks", "./.githooks"]) {
+      repo = scratch();
+      repo.git("config", "core.hooksPath", value);
+      repo.install();
+      expect(spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo.work }).status).toBe(1);
+      expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+      repo.cleanup();
+    }
+    repo = scratch();
+    repo.git("config", "core.hooksPath", join(repo.work, ".githooks"));
+    repo.install();
+    expect(spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo.work }).status).toBe(1);
+  });
+
+  test("refuses, changing nothing, when core.hooksPath names another .githooks folder, and unsets it with --force", () => {
+    repo = scratch();
+    const managed = join(repo.root, "company", ".githooks");
+    repo.git("config", "core.hooksPath", managed);
+    expect(() => repo.install()).toThrow(/core\.hooksPath is set in the local config to another hooks folder.*--force/);
+    expect(existsSync(repo.hook)).toBe(false);
+    expect(existsSync(repo.pinned)).toBe(false);
+    expect(repo.git("config", "--get", "core.hooksPath")).toBe(managed);
+    repo.install({ force: true });
     expect(spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo.work }).status).toBe(1);
     expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
   });
 
-  test("refuses, writing nothing, when another core.hooksPath would stop git running the launcher", () => {
-    repo.git("config", "core.hooksPath", "custom-hooks");
-    expect(() => install(repo.work)).toThrow(/core\.hooksPath is set in the local config/);
+  test("refuses a core.hooksPath from the global config, and overrides it for this clone with --force", () => {
+    repo = scratch();
+    writeFileSync(join(repo.root, ".gitconfig"), `[core]\n\thooksPath = ${join(repo.root, "global-hooks")}\n`);
+    expect(() => repo.install()).toThrow(/core\.hooksPath is set in the global config/);
     expect(existsSync(repo.hook)).toBe(false);
-    expect(repo.git("config", "--get", "core.hooksPath")).toBe("custom-hooks");
+    repo.install({ force: true });
+    expect(realpathSync(repo.git("config", "--local", "--get", "core.hooksPath"))).toBe(realpathSync(repo.hooks));
+    expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
   });
 
-  test("never overwrites a pre-push hook it did not write, and rewrites its own", () => {
-    mkdirSync(join(repo.work, ".git", "hooks"), { recursive: true });
+  test("never overwrites a pre-push hook it did not write without --force, which keeps it aside", () => {
+    repo = scratch();
+    mkdirSync(repo.hooks, { recursive: true });
     writeFileSync(repo.hook, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    expect(() => install(repo.work)).toThrow(/a pre-push hook this installer did not write is already there/);
+    expect(() => repo.install()).toThrow(/a pre-push hook this installer did not write is already there.*--force/);
     expect(readFileSync(repo.hook, "utf8")).toBe("#!/bin/sh\nexit 0\n");
+    repo.install({ force: true });
+    expect(readFileSync(join(repo.hooks, "pre-push.before-hooks-install"), "utf8")).toBe("#!/bin/sh\nexit 0\n");
+    expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+  });
+
+  test("rewrites its own launcher", () => {
+    repo = scratch();
+    mkdirSync(repo.hooks, { recursive: true });
     writeFileSync(repo.hook, `#!/bin/sh\n# ${LAUNCHER_MARKER}, an older version\n`, { mode: 0o755 });
-    install(repo.work);
+    repo.install();
     expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
-    install(repo.work);
+    repo.install();
     expect(readFileSync(repo.hook, "utf8")).toBe(LAUNCHER);
+  });
+
+  test("checks every conflict before it changes anything", () => {
+    repo = scratch();
+    repo.git("config", "core.hooksPath", ".githooks");
+    mkdirSync(repo.hooks, { recursive: true });
+    writeFileSync(repo.hook, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    expect(() => repo.install()).toThrow(/a pre-push hook this installer did not write/);
+    expect(repo.git("config", "--get", "core.hooksPath")).toBe(".githooks");
+    expect(existsSync(repo.pinned)).toBe(false);
   });
 
   test("says so when the installer running is not main's", () => {
-    const lines: string[] = [];
-    install(repo.work, (line) => lines.push(line));
-    expect(lines).toContain(
+    repo = scratch();
+    repo.commit({ "packages/checks/src/hooks.ts": "// another installer\n" });
+    repo.git("push", "-q", "origin", "main");
+    repo.install();
+    expect(repo.lines).toContain(
       "hooks:install: note: this installer is not the copy on origin/main (not merged yet, or changed); the launcher it wrote is this checkout's",
     );
   });
 
   test("is silent about it when main has the same installer", () => {
-    const source = readFileSync(join(REPO_ROOT, "packages/checks/src/hooks.ts"));
-    mkdirSync(join(repo.work, "packages/checks/src"), { recursive: true });
-    writeFileSync(join(repo.work, "packages/checks/src/hooks.ts"), source);
-    repo.git("add", "packages/checks/src/hooks.ts");
-    repo.git("commit", "-q", "-m", "installer");
-    repo.git("push", "-q", "origin", "main");
-    const lines: string[] = [];
-    install(repo.work, (line) => lines.push(line));
-    expect(lines.filter((line) => line.includes("note"))).toEqual([]);
+    repo = scratch();
+    repo.install();
+    expect(repo.lines.filter((line) => line.includes("note"))).toEqual([]);
+  });
+});
+
+describe("hooks:install arguments", () => {
+  test.each<[string[], { force?: boolean; fromLocalMain?: boolean }]>([
+    [[], {}],
+    [["--force"], { force: true }],
+    [["--from-local-main"], { fromLocalMain: true }],
+    [["--force", "--from-local-main"], { force: true, fromLocalMain: true }],
+  ])("%j", (args, options) => {
+    expect(parseInstallArgs(args)).toEqual(options);
+  });
+
+  test("refuses anything else", () => {
+    expect(() => parseInstallArgs(["--forse"])).toThrow(/unknown option/);
   });
 });
 
@@ -120,5 +263,19 @@ describe("the launcher", () => {
 
   test("never runs a script taken from a workflow file", () => {
     expect(LAUNCHER).not.toMatch(/ci\.yml|workflows/);
+  });
+
+  // The launcher is fixed when installed: moving the checks' entry point would leave every installed launcher on its
+  // pinned copy, so a move must come with a new launcher and a reinstall.
+  test("runs the checks' entry point at the path it has in this repository", () => {
+    expect(LAUNCHER).toContain(`checks=${SCRIPT}\n`);
+    expect(existsSync(join(REPO_ROOT, SCRIPT))).toBe(true);
+  });
+
+  test("turns off replace refs before its first git command", () => {
+    const first = LAUNCHER.search(/^[^#\n]*\bgit /m);
+    const off = LAUNCHER.search(/^export GIT_NO_REPLACE_OBJECTS=1$/m);
+    expect(off).toBeGreaterThan(0);
+    expect(off).toBeLessThan(first);
   });
 });

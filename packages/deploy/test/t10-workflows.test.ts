@@ -2547,4 +2547,21 @@ describe("T10 the script contract job installs the secret scan's gitleaks before
     expect(run.indexOf("sha256sum")).toBeLessThan(run.indexOf("tar -xzf"));
     expect(run).toContain('echo "$HOME/gitleaks" >> "$GITHUB_PATH"');
   });
+
+  // A stalled or oversized download must fail the step quickly, not hold the job until its timeout or fill the disk
+  // before the checksum check can reject it (pre-push review r2, security-sol P2).
+  test("both downloads fail on an HTTP error and are bounded in time, size and retries", () => {
+    const installs = ["checks", "secret-scan"].map(
+      (name) => (job("ci.yml", name).steps ?? []).find((step) => step.name?.startsWith("Install gitleaks"))?.run ?? "",
+    );
+    for (const run of installs) {
+      const curl = /^\s*curl\b[^\n]*(?:\\\n[^\n]*)*/m.exec(run)?.[0] ?? "";
+      expect(curl).toMatch(/ (?:--fail|-[A-Za-z]*f[A-Za-z]*)\b/);
+      expect(curl).toMatch(/ --connect-timeout [1-9]\d?\b/);
+      expect(curl).toMatch(/ --max-time [1-9]\d{0,2}\b/);
+      expect(curl).toMatch(/ --max-filesize [1-9]\d{6,7}\b/);
+      expect(curl).toMatch(/ --retry [1-5]\b/);
+      expect(curl).not.toMatch(/--retry-all-errors/);
+    }
+  });
 });

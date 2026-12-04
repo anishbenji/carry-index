@@ -50,8 +50,9 @@ jobs:
           set -euo pipefail
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           mkdir "$HOME/gitleaks"
-          curl -fsSL --proto '=https' -o "$HOME/gitleaks/$archive" \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          # Bounded, so a stalled or oversized download fails the step rather than holding the job or filling the disk.
+          curl -fsSL --proto '=https' --connect-timeout 20 --max-time 120 --max-filesize 52428800 --retry 3 \
+            -o "$HOME/gitleaks/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
           echo "${GITLEAKS_SHA256}  $HOME/gitleaks/$archive" | sha256sum --check --strict
           tar -xzf "$HOME/gitleaks/$archive" -C "$HOME/gitleaks" gitleaks
           echo "$HOME/gitleaks" >> "$GITHUB_PATH"
@@ -150,8 +151,9 @@ jobs:
         run: |
           set -euo pipefail
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSL --proto '=https' -o "$RUNNER_TEMP/$archive" \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          # Bounded, so a stalled or oversized download fails the step rather than holding the job or filling the disk.
+          curl -fsSL --proto '=https' --connect-timeout 20 --max-time 120 --max-filesize 52428800 --retry 3 \
+            -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
           echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
           mkdir "$RUNNER_TEMP/gitleaks"
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
