@@ -169,19 +169,32 @@ export function sourceCreditName(source: { name: string; checked: string }, what
   return `${source.name}: ${what} source for the ${build}, checked ${formatDate(source.checked)}`;
 }
 
-/** The references' groups by source kind, in the order the page lists them; maker and retailer pages are not reviews. */
+/**
+ * The references' groups by source kind, in the order the page lists them; retailer pages are not reviews. A maker's
+ * own page (`maker-page`, `maker-other`) that `groupReferences` does not leave out goes under "Other sources".
+ */
 export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly ReferenceRef["kind"][] }[] = [
   { title: "Reviews", kinds: ["review"] },
   { title: "Video reviews", kinds: ["video"] },
   { title: "Owner posts", kinds: ["forum"] },
   { title: "Owner reviews on retailers' pages", kinds: ["retailer"] },
-  { title: "Makers' own pages", kinds: ["maker-page", "maker-other"] },
-  { title: "Other sources", kinds: ["launch-coverage", "other"] },
+  { title: "Other sources", kinds: ["launch-coverage", "other", "maker-page", "maker-other"] },
 ];
 
-/** The cited sources by group, each group's entries in export order; a group with none is left out. */
-export function groupReferences(refs: readonly ReferenceRef[]): { title: string; items: ReferenceRef[] }[] {
-  return REFERENCE_GROUPS.map((g) => ({ title: g.title, items: refs.filter((r) => g.kinds.includes(r.kind)) })).filter(
+/**
+ * The cited sources by group, each group's entries in export order; a group with none is left out. A maker's own page
+ * is left out only when every link its entry would render (the page and its archived copy) is already rendered on the
+ * page, `rendered` (hrefs as `externalHref` writes them): it adds nothing a reader could not reach (owner, 3 Dec 2026).
+ */
+export function groupReferences(
+  refs: readonly ReferenceRef[],
+  rendered: ReadonlySet<string>,
+): { title: string; items: ReferenceRef[] }[] {
+  const redundant = (r: ReferenceRef) =>
+    (r.kind === "maker-page" || r.kind === "maker-other") &&
+    [r.url, r.archived].every((href) => href === undefined || rendered.has(externalHref(href)));
+  const shown = refs.filter((r) => !redundant(r));
+  return REFERENCE_GROUPS.map((g) => ({ title: g.title, items: shown.filter((r) => g.kinds.includes(r.kind)) })).filter(
     (g) => g.items.length > 0,
   );
 }

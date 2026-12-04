@@ -199,24 +199,65 @@ describe("card keys", () => {
 });
 
 describe("reference groups", () => {
-  it("groups cited sources by kind in a fixed order, maker and retailer pages apart from reviews, empty groups out", () => {
-    expect(groupReferences(CATALOGUE.references.reviews).map((g) => [g.title, g.items.map((i) => i.name)])).toEqual([
+  const PAGE = "https://www.example.com/products/pack";
+  const COPY = "https://web.archive.org/web/2026/https://www.example.com/products/pack";
+  const maker = (url: string, archived?: string) => ({
+    name: "Example Maker",
+    title: null,
+    url,
+    kind: "maker-page" as const,
+    ...(archived === undefined ? {} : { archived }),
+  });
+  const titles = (groups: ReturnType<typeof groupReferences>) =>
+    groups.map((g) => [g.title, g.items.map((i) => i.name)]);
+
+  it("groups cited sources by kind in a fixed order, retailer pages apart from reviews, empty groups out", () => {
+    expect(titles(groupReferences(CATALOGUE.references.reviews, new Set()))).toEqual([
       ["Reviews", ["Example Reviews"]],
       ["Video reviews", ["Sample Video (YouTube)"]],
       ["Owner posts", ["Example Forum"]],
       ["Owner reviews on retailers' pages", ["Example Shop"]],
     ]);
-    const url = "https://example.com/";
-    expect(
-      groupReferences([
-        { name: "M", title: null, url, kind: "maker-other" },
-        { name: "N", title: null, url, kind: "other" },
-        { name: "O", title: null, url, kind: "maker-page" },
-      ]).map((g) => [g.title, g.items.map((i) => i.name)]),
-    ).toEqual([
-      ["Makers' own pages", ["M", "O"]],
-      ["Other sources", ["N"]],
+  });
+
+  it("leaves out a maker's page whose every link is already on the page, whoever publishes it", () => {
+    expect(groupReferences([maker(PAGE)], new Set([PAGE]))).toEqual([]);
+    expect(groupReferences([{ ...maker(PAGE), kind: "maker-other" }], new Set([PAGE]))).toEqual([]);
+    expect(groupReferences([{ ...maker(PAGE), name: "Example Maker (its regional store)" }], new Set([PAGE]))).toEqual(
+      [],
+    );
+    expect(groupReferences([maker(PAGE, COPY)], new Set([PAGE, COPY]))).toEqual([]);
+  });
+
+  it("never leaves out a source of another kind, even when its link is on the page", () => {
+    const kinds = ["review", "video", "forum", "retailer", "launch-coverage", "other"] as const;
+    const refs = kinds.map((kind) => ({ ...maker(PAGE), kind }));
+    expect(groupReferences(refs, new Set([PAGE])).flatMap((g) => g.items.map((i) => i.kind))).toEqual([...kinds]);
+  });
+
+  it("keeps a maker's page under Other sources when no card links it (a model off the listing, a fabric maker)", () => {
+    expect(titles(groupReferences([maker(PAGE)], new Set(["https://www.example.com/products/other"])))).toEqual([
+      ["Other sources", ["Example Maker"]],
     ]);
+    const fabric = {
+      name: "Example Fabrics",
+      title: null,
+      url: "https://fabric.example.com/ultra",
+      kind: "maker-other" as const,
+    };
+    expect(titles(groupReferences([fabric], new Set([PAGE])))).toEqual([["Other sources", ["Example Fabrics"]]]);
+  });
+
+  it("keeps a maker's page whose archived copy no card links, so the copy is not lost", () => {
+    expect(titles(groupReferences([maker(PAGE, COPY)], new Set([PAGE])))).toEqual([
+      ["Other sources", ["Example Maker"]],
+    ]);
+  });
+
+  it("compares links as the page writes them, so a host's letter case does not matter", () => {
+    expect(groupReferences([maker("https://WWW.Example.com/products/pack")], new Set([PAGE]))).toEqual([]);
+    // The path is case-sensitive, so a different path is a different page.
+    expect(groupReferences([maker("https://www.example.com/products/PACK")], new Set([PAGE]))).toHaveLength(1);
   });
 });
 

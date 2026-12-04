@@ -38,7 +38,10 @@ const HEAVY: PublicBuild = {
   imperialWeight: { pounds: 2.7, asPrinted: null, converted: false },
   dimensionsInches: { height: 19.7, width: 11.8, depth: 7.9, converted: true },
   gramsPerLitre: 41.1,
-  rank: { weight: rank(2, 2, "Heaviest of the 2 versions listed"), gramsPerLitre: rank(1, 2, "Lowest of the 2") },
+  rank: {
+    weight: rank(2, 2, "Heaviest version listed"),
+    gramsPerLitre: rank(1, 2, "Lowest weight per litre of the versions listed"),
+  },
   otherBuilds: [
     {
       slug: "example-pack-30l-light",
@@ -116,7 +119,10 @@ const SINGLE: PublicBuild = {
   imperialWeight: { pounds: 2.09, asPrinted: null, converted: false },
   dimensionsInches: { height: 16.5, width: 11, depth: 5.9, converted: false },
   gramsPerLitre: 46.3,
-  rank: { weight: rank(1, 2, "Lightest of the 2 versions listed"), gramsPerLitre: rank(2, 2, "Highest of the 2") },
+  rank: {
+    weight: rank(1, 2, "Lightest version listed"),
+    gramsPerLitre: rank(2, 2, "Highest weight per litre of the versions listed"),
+  },
   otherBuilds: [],
 };
 

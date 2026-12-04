@@ -117,6 +117,29 @@ export function cardBuilds(model: PublicModel): PublicBuild[] {
 /** Each pane of a multi-build card is marked with its build's place in the switch, 1 first; a one-build card none. */
 const pane = (multi: boolean, index: number): string | undefined => (multi ? String(index + 1) : undefined);
 
+/** The saved copy of the page at `url`, from any citation of it in the line that has one: it follows the page's link. */
+function archivedCopyOf(sources: readonly (SourceRef | ClaimSourceRef)[], url: string): string | undefined {
+  return sources.find((source) => source.url === url && source.archived)?.archived;
+}
+
+/**
+ * Every outbound link `Card` renders for `model`, as `ExtLink` writes it: each line's sources and their archived
+ * copies, and each build's maker link and figure sources with theirs. It follows `Card`'s own conditions (a figure's
+ * source shows only beside its figure); a test holds it to the rendered card.
+ */
+export function cardHrefs(model: PublicModel): string[] {
+  const lines = [...model.claims.for, ...model.claims.against, ...model.claims.notes, ...model.makerSays];
+  const hrefs = lines.flatMap((l) => l.sources.flatMap((s) => [s.url, archivedCopyOf(l.sources, s.url)]));
+  for (const b of cardBuilds(model)) {
+    hrefs.push(b.productUrl ?? undefined);
+    const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, b.opening && b.openingSource];
+    for (const src of [...shown, b.laptopInches && b.laptopSource, b.madeIn?.source, b.priceSource]) {
+      if (src) hrefs.push(src.url, src.archived);
+    }
+  }
+  return hrefs.filter((h): h is string => Boolean(h)).map(externalHref);
+}
+
 /**
  * A line's sources, each publisher named once: a publisher cited for one page is the link, one cited for several is
  * followed by a numbered link to each. A claim's source that covered another version is followed by that version,
@@ -140,8 +163,7 @@ function Sources(props: {
     }
     return map;
   };
-  /** The saved copy of the page at `url`, from any citation of it that has one: it follows the page's link. */
-  const copy = (url: string) => props.sources.find((source) => source.url === url && source.archived)?.archived;
+  const copy = (url: string) => archivedCopyOf(props.sources, url);
   const version = (url: string) => {
     const source = byUrl().get(url);
     return source && "version" in source ? sourceVersion(source) : "";

@@ -359,7 +359,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       weightGrams: 812,
       imperialWeight: { pounds: 1.8, asPrinted: null, converted: false },
       rank: {
-        weight: { position: 1, of: 3, line: "Joint lightest of the 3 versions listed" },
+        weight: { position: 1, of: 3, line: "Joint lightest version listed" },
         gramsPerLitre: { position: 3, of: 3, line: "Highest of the 3" },
       },
     };
