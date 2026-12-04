@@ -686,8 +686,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   sealed build on 127.0.0.1:8828 (run `bun run build` first); with `--base-url https://<host> --built <folder>` it
   measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build, and `deploy-public.yml` on
   `carryjournal.com` once each production deploy step has succeeded (docs/deploy.md, "Lighthouse", which also lists the three readings
-  the owner accepted on 3 Dec 2026, reading 3 as amended on 4 Dec 2026, and the telemetry and reference verdicts
-  that never gate).
+  the owner accepted on 3 Dec 2026, reading 3 as amended on 4 Dec 2026, with telemetry and a verdict that never
+  gates).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
   rule groups, process voice (F-1), AI idiom (F-6) and the claim-tag allow-list (the hub's six tags), as
   `docs/writing.md` ("How `copy-check` reads a page") sets out. The rules are in `packages/deploy/src/copy-voice.ts` and

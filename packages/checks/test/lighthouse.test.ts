@@ -32,7 +32,6 @@ import {
   readRun,
   receivedBodyProblems,
   redactUrls,
-  referenceArgs,
   representativeRun,
   runsByPage,
   safeUrl,
@@ -715,7 +714,7 @@ describe("baseUrlFromArgs", () => {
     });
   });
 
-  it("takes a telemetry file either way, and no reference: the reference is measured in a step of its own after the gate", () => {
+  it("takes a telemetry file either way", () => {
     const FILE = "lighthouse-telemetry/telemetry.json";
     expect(baseUrlFromArgs(["--telemetry", FILE])).toStrictEqual({ ok: true, live: undefined, telemetry: FILE });
     expect(
@@ -824,7 +823,7 @@ plugin({
       expect(unbuilt.status).toBe(2);
       expect(unbuilt.stderr).toContain("usage: lighthouse.ts");
       expect(unbuilt.stdout).toBe("");
-      // The gate step never measures the reference: asked to, it refuses before it starts anything.
+      // An argument it does not take refuses before it starts anything, a reference release included.
       // A telemetry path in the temp folder: were the arguments taken, nothing would be written into the checkout.
       const reference = run(["--reference", "--telemetry", join(dir, "f.json")]);
       expect(reference.status).toBe(2);
@@ -833,60 +832,6 @@ plugin({
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
-});
-
-describe("the gate step's verdict never depends on the reference (security r2, P1)", () => {
-  const source = (name: string): string =>
-    readFileSync(fileURLToPath(new URL(`../src/cli/${name}`, import.meta.url)), "utf8");
-
-  it("the gate's command imports nothing that builds, serves, reads or judges against the reference", () => {
-    const gate = source("lighthouse.ts");
-    const imports = [...gate.matchAll(/^import[\s\S]*?from\s+"([^"]+)";/gm)].map((m) => m[0]);
-    expect(imports.length).toBeGreaterThan(0);
-    for (const statement of imports) {
-      expect(statement).not.toMatch(
-        /lighthouse-reference|buildReference|removeReference|loadReference|calibratedShadow|regressionShadow|benchmarkShadow|readGateTelemetry/,
-      );
-    }
-    expect(gate).not.toMatch(/REFERENCE_PORT|8838|--reference/);
-  });
-
-  it("the reference's command decides no verdict: it never exits with the gate's failure status", () => {
-    const reference = source("lighthouse-reference.ts");
-    expect(reference).not.toMatch(/\bevaluatePage\b/);
-    const exits = [...reference.matchAll(/process\.exit\(([^)]*)\)/g)].map((m) => m[1]);
-    expect(exits).toEqual(["2", 'interrupted === "SIGINT" ? 130 : interrupted === "SIGTERM" ? 143 : 0']);
-  });
-});
-
-describe("referenceArgs", () => {
-  const USAGE = "usage: lighthouse-reference.ts --candidate <the gate's telemetry file> [--telemetry <file>]";
-
-  it("takes the gate's telemetry file, and a telemetry file of its own", () => {
-    expect(referenceArgs(["--candidate", "a.json"])).toStrictEqual({ ok: true, candidate: "a.json" });
-    expect(referenceArgs(["--candidate", "a.json", "--telemetry", "b.json"])).toStrictEqual({
-      ok: true,
-      candidate: "a.json",
-      telemetry: "b.json",
-    });
-  });
-
-  it.each([
-    [[]],
-    [["--candidate"]],
-    [["--candidate", ""]],
-    [["--candidate", "-x"]],
-    [["--telemetry", "b.json"]],
-    [["--telemetry", "b.json", "--candidate", "a.json"]],
-    [["--candidate", "a.json", "--telemetry"]],
-    [["--candidate", "a.json", "--telemetry", "--x"]],
-    [["--candidate", "a.json", "extra"]],
-    [["--candidate", "a.json", "--telemetry", "b.json", "extra"]],
-    [["--reference"]],
-    [["--base-url", "https://carryjournal.com", "--built", "x"]],
-  ])("refuses %j with the usage line", (args) => {
-    expect(referenceArgs(args)).toStrictEqual({ ok: false, error: USAGE });
   });
 });
 

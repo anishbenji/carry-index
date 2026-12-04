@@ -1,52 +1,52 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
 import { cpus, loadavg, arch as osArch, release, tmpdir, totalmem, type } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import {
   answersOk,
   baseUrlFromArgs,
+  chromeFlags,
+  collectArgs,
   collectFailureLines,
   evaluatePage,
   jointVerdict,
   LIGHTHOUSE_PAGES,
   LIGHTHOUSE_RUNS,
+  lhciEnv,
   liveBuildProblems,
   loadedRequests,
   printable,
   receivedBodyProblems,
   redactUrls,
+  reportsByPage,
   runsByPage,
   waitForOk,
 } from "../lighthouse.ts";
-import type { GateRun, RunEntry, RunnerFacts } from "../lighthouse-telemetry.ts";
+import type { GateRun, RunEntry, RunnerFacts, Shadow } from "../lighthouse-telemetry.ts";
 import {
+  benchmarkIndexOf,
+  benchmarkShadow,
   describeRunner,
   gateRuns,
+  NORMAL_RUNNER_BENCHMARK_INDEX,
   runLine,
   runnerLines,
   runsTelemetry,
   sealedDigest,
+  shadowLine,
   UNAVAILABLE,
+  writeTelemetryFile,
 } from "../lighthouse-telemetry.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
-import {
-  COLLECT_GRACE_MS,
-  chromePath,
-  packageVersion,
-  portIsFree,
-  reportsIn,
-  serveSealed,
-  startCollect,
-  versionOf,
-} from "./lighthouse-run.ts";
+import { spawnGroup } from "../process-group.ts";
 import { REPO_ROOT } from "./root.ts";
 
 /**
  * `bun run lighthouse`: Lighthouse CI (mobile profile: phone screen, simulated slow 4G and 4x CPU slowdown), five
  * rounds of one run of each page in `LIGHTHOUSE_PAGES`; a page passes when at least three of its five runs pass every
- * budget together (`../lighthouse.ts` has the budgets and `jointVerdict`). It measures the candidate only and decides
- * the verdict and the exit code alone: the reference release is built and measured by its own command after this one
- * (`bun run lighthouse:reference`, `lighthouse-reference.ts`), which reads this command's telemetry and never gates.
+ * budget together (`../lighthouse.ts` has the budgets and `jointVerdict`).
  *
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
@@ -60,7 +60,9 @@ import { REPO_ROOT } from "./root.ts";
  *   starts (`baseUrlFromArgs`).
  * - `--telemetry <file>` with either: writes the run's telemetry there as JSON, whether the gate passes, fails, errs
  *   or is interrupted (the runner, the build's sealed digest, each run in full precision from whatever reports the
- *   rounds left, and each page's runs with the budgets each missed, `gateRuns`); the log prints it either way.
+ *   rounds left, each page's runs with the budgets each missed, `gateRuns`, and the benchmark verdict, which never
+ *   gates, `benchmarkShadow`); the log prints it either way. The file must not exist yet: the command writes a new
+ *   file only, never through a link or over another file (`writeTelemetryFile`).
  *
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
@@ -85,6 +87,57 @@ import { REPO_ROOT } from "./root.ts";
 const LOCAL_PORT = 8828;
 /** The folder `e2e/serve.ts` seals and serves locally. */
 const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
+/** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
+const COLLECT_GRACE_MS = 10_000;
+
+/** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
+function portIsFree(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const probe = createServer();
+    probe.once("error", () => resolve(false));
+    probe.listen(port, "127.0.0.1", () => probe.close(() => resolve(true)));
+  });
+}
+
+/**
+ * Starts one round of Lighthouse CI on `origin` in `dir`, in a process group of its own (`spawnGroup`), its output
+ * appended to `lhci.log` there; its reports go to `.lighthouseci` there.
+ */
+function startCollect(dir: string, origin: string, chrome: string): GroupProcess {
+  const log = openSync(join(dir, "lhci.log"), "a");
+  try {
+    return spawnGroup(
+      join(REPO_ROOT, "node_modules", ".bin", "lhci"),
+      collectArgs(origin, chromeFlags(process.platform, process.env, origin)),
+      { cwd: dir, env: lhciEnv(process.env, chrome), stdio: ["ignore", log, log] },
+    );
+  } finally {
+    closeSync(log);
+  }
+}
+
+/** The reports the rounds left in `dir` (Lighthouse CI's `.lighthouseci` folder there). */
+function reportsIn(dir: string): { name: string; lhr: unknown }[] {
+  const results = join(dir, ".lighthouseci");
+  return readdirSync(results)
+    .filter((file) => /^lhr-.*\.json$/.test(file))
+    .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown }));
+}
+
+/** A version string a program prints for `--version`, or null if it does not answer within 10 s. */
+function versionOf(command: string): string | null {
+  const result = spawnSync(command, ["--version"], { encoding: "utf8", timeout: 10_000 });
+  return result.status === 0 ? result.stdout.trim().split("\n")[0] || null : null;
+}
+
+function packageVersion(name: string): string | null {
+  try {
+    const { version } = JSON.parse(readFileSync(join(REPO_ROOT, "node_modules", name, "package.json"), "utf8"));
+    return typeof version === "string" ? version : null;
+  } catch {
+    return null;
+  }
+}
 
 const parsed = baseUrlFromArgs(process.argv.slice(2));
 if (!parsed.ok) {
@@ -100,7 +153,13 @@ if (live === undefined && !(await portIsFree(LOCAL_PORT))) {
 
 const started = Date.now();
 const base = live ?? `http://127.0.0.1:${LOCAL_PORT}`;
-const server = live === undefined ? serveSealed(LOCAL_PORT) : undefined;
+const server =
+  live === undefined
+    ? Bun.spawn(["bun", join(REPO_ROOT, "e2e", "serve.ts"), String(LOCAL_PORT)], {
+        cwd: REPO_ROOT,
+        stdio: ["ignore", "ignore", "inherit"],
+      })
+    : undefined;
 /** The local server's exit code once it has exited, so a dead server fails the wait at once. */
 let serverExit: number | undefined;
 void server?.exited.then((code) => {
@@ -153,9 +212,8 @@ function stopped(): void {
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
 }
 
+/** The folder the rounds write to: Lighthouse CI's log and its `.lighthouseci` reports. */
 const work = mkdtempSync(join(tmpdir(), "carry-lighthouse-"));
-/** The folder this command's rounds write to: Lighthouse CI's log and its `.lighthouseci` reports. */
-const reports = join(work, "candidate");
 
 const commit = /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ? (process.env.GITHUB_SHA as string) : null;
 const runner: RunnerFacts = describeRunner({
@@ -186,13 +244,17 @@ const telemetry = {
     candidate: UNAVAILABLE,
   },
   runs: [] as RunEntry[],
-  /** Each page's verdict, and its runs in collection order as the reference's step reads them (`gateRuns`). */
-  pages: [] as { page: string; gate: { ok: boolean; passingRuns: number[]; runs: GateRun[] } }[],
+  /** Each page's verdict, its runs in collection order (`gateRuns`) and the benchmark verdict, which never gates. */
+  pages: [] as {
+    page: string;
+    gate: { ok: boolean; passingRuns: number[]; runs: GateRun[] };
+    benchmark: Shadow;
+  }[],
 };
 
 /** Adds the runs to the telemetry, unless they are there already; never throws (`runsTelemetry`). */
 function recordRuns(): void {
-  if (telemetry.runs.length === 0) telemetry.runs.push(...runsTelemetry("candidate", join(reports, ".lighthouseci")));
+  if (telemetry.runs.length === 0) telemetry.runs.push(...runsTelemetry("candidate", join(work, ".lighthouseci")));
 }
 
 let status = 1;
@@ -208,16 +270,16 @@ try {
   stopped();
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
-  const chrome = await chromePath();
+  const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
   runner.versions.chrome = versionOf(chrome);
   // A signal that came while Playwright loaded found no collector to stop: it must not start one now.
   stopped();
   for (let round = 1; round <= LIGHTHOUSE_RUNS; round++) {
-    collect = startCollect(reports, base, chrome);
+    collect = startCollect(work, base, chrome);
     const code = await collect.exited;
     stopped();
     if (code !== 0) {
-      const log = readFileSync(join(reports, "lhci.log"), "utf8");
+      const log = readFileSync(join(work, "lhci.log"), "utf8");
       for (const line of collectFailureLines(log, process.env)) console.error(line);
       throw new Error(`lhci collect exited with ${code} in round ${round}`);
     }
@@ -229,7 +291,10 @@ try {
 
   // The telemetry first, so a report the gate refuses below is still recorded.
   recordRuns();
-  const runs = runsByPage(reportsIn(reports));
+  const reports = reportsIn(work);
+  const runs = runsByPage(reports);
+  /** The same reports in the same order as `runs`, for each run's benchmarkIndex. */
+  const lhrs = reportsByPage(reports);
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
@@ -238,11 +303,25 @@ try {
   if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
 
   const failures: string[] = [];
+  const shadowLines: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
-    const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
+    const href = new URL(page.path, base).href;
+    const pageRuns = runs.get(href) ?? [];
     const result = evaluatePage(page, pageRuns, siteDir);
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
+    let benchmark: Shadow;
+    try {
+      benchmark = benchmarkShadow(
+        page,
+        pageRuns,
+        (lhrs.get(href) ?? []).map(benchmarkIndexOf),
+        NORMAL_RUNNER_BENCHMARK_INDEX,
+      );
+    } catch {
+      // It never gates, so a run it cannot scale costs only this verdict.
+      benchmark = { computed: false, why: "a run could not be scaled" };
+    }
     telemetry.pages.push({
       page: page.path,
       gate: {
@@ -250,9 +329,12 @@ try {
         passingRuns: pageRuns.length === LIGHTHOUSE_RUNS ? jointVerdict(page, pageRuns).passing.map((i) => i + 1) : [],
         runs: gateRuns(page, pageRuns),
       },
+      benchmark,
     });
+    shadowLines.push(shadowLine(page, "scaled by benchmarkIndex (B4)", benchmark));
   }
   for (const failure of failures) console.error(printable(failure));
+  for (const line of shadowLines) console.log(line);
   // A check cut short by an interrupt is no pass, however the checks before it went.
   stopped();
   status = failures.length === 0 ? 0 : 1;
@@ -288,14 +370,13 @@ try {
     );
   }
   if (telemetryFile !== undefined) {
-    try {
-      mkdirSync(dirname(telemetryFile), { recursive: true });
-      writeFileSync(telemetryFile, `${JSON.stringify(telemetry, null, 1)}\n`);
-      console.log(printable(`lighthouse: telemetry written to ${telemetryFile}`));
-    } catch {
-      // Telemetry never decides the result; the upload step reports the missing file.
-      console.error(printable(`lighthouse: could not write the telemetry to ${telemetryFile}`));
-    }
+    console.log(
+      printable(
+        writeTelemetryFile(telemetryFile, telemetry)
+          ? `lighthouse: telemetry written to ${telemetryFile}`
+          : `lighthouse: telemetry not written: ${telemetryFile} could not be created as a new file`,
+      ),
+    );
   }
   if (status === 0 && interrupted === undefined) rmSync(work, { recursive: true, force: true });
   else console.error(`lighthouse: reports kept in ${work}`);

@@ -69,9 +69,8 @@ throttled profile (reading 1).
   the record is accepted when the owner merges its pull request.
 - **Amends:** reading 3 above. Readings 1 and 2 and every budget number stand.
 - **Source:** work item #81, branch `chore/81-lighthouse-gate-telemetry` (`packages/checks/src/lighthouse.ts`,
-  `packages/checks/src/lighthouse-telemetry.ts`, `packages/checks/src/lighthouse-reference-build.ts`,
-  `packages/checks/src/cli/lighthouse.ts`, `packages/checks/src/cli/lighthouse-reference.ts`,
-  `.github/workflows/ci.yml`)
+  `packages/checks/src/lighthouse-telemetry.ts`, `packages/checks/src/cli/lighthouse.ts`,
+  `.github/workflows/ci.yml`, `.github/workflows/deploy-public.yml`)
 
 ### Context
 
@@ -92,29 +91,21 @@ run, which reading 3 was written to prevent.
    TTFB passes in runs 1 to 3 and TBT in runs 3 to 5, only run 3 passes and the page fails. On an image-led page every
    run must still show an image as the largest paint, requested before it (reading 1). Lighthouse CI's representative
    run is printed, and nothing is judged on it.
-4. **Every gate run records its runner and what it measured, and two further verdicts that never gate.** The gate
+4. **Every gate run records its runner and what it measured, and one further verdict that never gates.** The gate
    prints, and in CI uploads as a small artifact, the runner's CPU model and core count, the runner image, Chrome's
-   and Lighthouse's versions, each run's benchmarkIndex, every reading at full precision, the LCP subparts and a
-   summary of main-thread work (no page text, no script URLs, no environment beyond the image's name). After the
-   candidate, on the same runner, CI measures a fixed reference release (`packages/checks/src/lighthouse-reference.json`)
-   in a step of its own, which continues on error and has its own time limit; the gate's step measures the candidate
-   only and alone decides the result. Only a commit in main's history is built: it is checked out in a worktree of its
-   own, built from its own lockfile, and sealed and privacy-scanned as the candidate is before it is served. A
-   reference that is refused or fails to build, seal, scan or run is recorded in its telemetry and leaves the gate's
-   result as it was. From it that step prints three verdicts that never gate, on the candidate's runs as the gate
-   recorded them: the candidate's readings scaled by how much slower the reference ran here than on a normal runner,
-   judged against the unchanged budgets by the rule of reading 3; the candidate against the reference on the same
-   runner, within a regression margin; and the readings scaled by the runner's benchmarkIndex. Measured after the
-   candidate rather than between its rounds, the reference sees the runner a few minutes later, not in the same
-   minutes; the comparison keeps the same machine. The reference values and margins are provisional until replaced by medians of at
-   least ten normal runners' telemetry. None of them can pass or fail a run: making one gate needs its own record.
+   and Lighthouse's versions, each run's benchmarkIndex, every reading at full precision, the LCP subparts, a summary
+   of main-thread work and the budgets each run missed (no page text, no script URLs, no environment beyond the
+   image's name). The verdict that never gates scales each run's times by its benchmarkIndex against a normal
+   runner's and judges them by the rule of reading 3. The normal runner's benchmarkIndex is provisional until
+   replaced by the median of at least ten normal runners' telemetry. The verdict cannot pass or fail a run: making it
+   gate needs its own record.
+5. **A comparison with a fixed reference release, measured on the same runner, is deferred to a separate task.**
 
 ### Consequences
 
 - A page fails only when three of its five runs miss at least one budget; a single slow or noisy run no longer
   decides it, and a page still cannot pass on budgets that pass in different runs.
-- The gate takes 15 runs instead of 9. In CI it runs in a job of its own beside the checks; the reference is built
-  and measured 15 times after it, in the same job, by a step that cannot fail the job; the required check
+- The gate takes 15 runs instead of 9. In CI it runs in a job of its own beside the checks; the required check
   `script contract` passes only when both jobs passed.
 - The listing can still fail on a normal runner with no change to its code. Its LCP minus TTFB had a median of 96 ms
   on the three normal runners of 3 Dec 2026, against a budget of under 100 ms, and one run's spread is about 5 to
@@ -124,4 +115,4 @@ run, which reading 3 was written to prevent.
   under 1% of runs that way. The budget does not change.
 - Follow-up: a work item to cut the listing's LCP render delay, so its median sits clear of the budget.
 - The telemetry shows whether failures follow slow runners, which the logs of 3 Dec could not show. Whether a
-  calibrated reading should ever gate is left to a later record, with that evidence.
+  scaled reading should ever gate is left to a later record, with that evidence.

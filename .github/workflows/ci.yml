@@ -60,20 +60,13 @@ jobs:
       - name: End-to-end tests
         run: bun run test:e2e
 
-  # The Lighthouse gate, in a job of its own beside the checks rather than after them (#81). It measures its own build
-  # of this commit, served as the checks job's step served it (the gate's check reads the site folder and never
-  # changes it), and its step alone decides the job's result. The reference release is measured after it, on the same
-  # runner, in a step of its own that continues on error and has its own time limit, so it can never fail the job or
-  # the required check (security r2): `bun run lighthouse:reference` builds the release
-  # packages/checks/src/lighthouse-reference.json names in a worktree of its own (only a commit in main's history,
-  # fetched from origin as main, never by its id; its own lockfile, frozen, no package scripts), seals and
-  # privacy-scans it and serves only the sealed copy, then judges the gate's recorded runs against it for the verdicts
-  # that never gate (packages/checks/src/cli/lighthouse-reference.ts). Nothing of it leaves the runner but its telemetry.
+  # The Lighthouse gate, in a job of its own beside the checks rather than after them (#81): five rounds take about as
+  # long as the end-to-end tests. It measures its own build of this commit, served as the checks job's step served it
+  # (the gate's check reads the site folder and never changes it), and its step decides the job's result.
   lighthouse:
     name: lighthouse gate
     runs-on: ubuntu-24.04
-    # Setup, then both measuring steps at their own limits: a slow reference never runs the job out of time.
-    timeout-minutes: 40
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -94,24 +87,30 @@ jobs:
         run: bun run build
       - name: Install Playwright Chromium
         run: bun x playwright install --with-deps chromium
+      # The telemetry goes to a new file in a fresh folder of the run temp folder, never to a path the checkout could
+      # hold a link at (security r3, P2); the step names it to the upload only once the gate wrote it.
       - name: Lighthouse on the sealed build served locally (mobile, five rounds, three must pass every budget)
+        id: gate
         timeout-minutes: 15
-        run: bun run lighthouse --telemetry lighthouse-telemetry/telemetry.json
-      - name: Lighthouse on the reference release, on the same runner after the gate (never gates)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        timeout-minutes: 15
-        run: bun run lighthouse:reference --candidate lighthouse-telemetry/telemetry.json --telemetry lighthouse-telemetry/reference.json
-      # The telemetry only, whether the gate passed or failed: files the two steps write from their own allow-lists of
-      # fields (no environment but the runner image's name, no URL but the measured pages'), never a temp folder.
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d "$RUNNER_TEMP/lighthouse-telemetry-XXXXXXXX")
+          status=0
+          bun run lighthouse --telemetry "$dir/telemetry.json" || status=$?
+          if [ -f "$dir/telemetry.json" ] && [ ! -L "$dir/telemetry.json" ]; then
+            echo "telemetry=$dir/telemetry.json" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+      # The telemetry only, whether the gate passed or failed: the one file the gate wrote from its own allow-list of
+      # fields (no environment but the runner image's name, no URL but the measured pages').
       - name: Upload the Lighthouse telemetry
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.gate.outputs.telemetry != '' }}
+        timeout-minutes: 2
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-telemetry
-          path: |
-            lighthouse-telemetry/telemetry.json
-            lighthouse-telemetry/reference.json
+          path: ${{ steps.gate.outputs.telemetry }}
           if-no-files-found: warn
           retention-days: 30
 

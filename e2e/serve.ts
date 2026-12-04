@@ -1,6 +1,5 @@
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seal } from "../packages/deploy/src/seal.ts";
 import { PUBLIC_SITE } from "../packages/deploy/src/workers.ts";
@@ -10,18 +9,15 @@ import { PUBLIC_SITE } from "../packages/deploy/src/workers.ts";
  * `apps/web/dist/client` by its allow-list into a fresh folder in the system temp folder, beside the config it emits
  * from `PUBLIC_SITE`, and `wrangler dev` serves that sealed folder locally (assets only: `html_handling`,
  * `not_found_handling` and `_headers` behave as on Workers Static Assets). Nothing leaves this machine.
- * `bun e2e/serve.ts <port>`; Playwright starts and stops it (playwright.config.ts). `bun e2e/serve.ts <port> <folder>`
- * seals and serves another built site the same way: the Lighthouse gate's reference release (packages/checks/src/
- * cli/lighthouse-reference.ts), measured after the gate on the same machine for the verdicts that never gate.
+ * `bun e2e/serve.ts <port>`; Playwright starts and stops it (playwright.config.ts).
  */
-const [port, folder, ...extra] = process.argv.slice(2);
-if (!port || !/^\d{4,5}$/.test(port) || folder === "" || extra.length > 0) {
-  console.error("usage: serve.ts <port> [built site folder]");
+const port = process.argv[2];
+if (!port || !/^\d{4,5}$/.test(port)) {
+  console.error("usage: serve.ts <port>");
   process.exit(2);
 }
 const repo = fileURLToPath(new URL("../", import.meta.url));
-const source = folder === undefined ? `${repo}apps/web/dist/client` : resolve(folder);
-const sealed = await seal(source, PUBLIC_SITE, { parent: tmpdir() });
+const sealed = await seal(`${repo}apps/web/dist/client`, PUBLIC_SITE, { parent: tmpdir() });
 if (!sealed.ok) {
   for (const problem of sealed.problems) console.error(`seal: ${problem.rule}`);
   process.exit(1);

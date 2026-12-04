@@ -376,8 +376,6 @@ export function reportsByPage(reports: readonly { name: string; lhr: unknown }[]
 /** One assertion on one page: its label, the budget in words, how to read the value from a run and judge it. */
 export interface Check {
   metric: string;
-  /** The time this check reads, when it is one a slower runner stretches (`scaleRun`): only these three. */
-  time?: "tbt" | "lcpAfterTtfb" | "serverResponse";
   budget: string;
   value: (run: RunMetrics) => number;
   pass: (value: number) => boolean;
@@ -428,7 +426,6 @@ export function checksFor(page: LighthousePage): Check[] {
     },
     {
       metric: "total blocking time",
-      time: "tbt",
       budget: page.listing ? "under 50 ms" : "0 ms",
       value: (run) => run.tbt,
       pass: (value) => (page.listing ? value < 50 : value === 0),
@@ -436,7 +433,6 @@ export function checksFor(page: LighthousePage): Check[] {
     },
     {
       metric: "LCP minus TTFB",
-      time: "lcpAfterTtfb",
       budget: `under ${lcpLimit} ms`,
       value: (run) => run.lcpAfterTtfb,
       pass: (value) => value < lcpLimit,
@@ -445,7 +441,6 @@ export function checksFor(page: LighthousePage): Check[] {
     // Apart from LCP minus TTFB, which leaves this time out, and from the Performance score, which gives it no weight.
     {
       metric: "server response",
-      time: "serverResponse",
       budget: "under 100 ms",
       value: (run) => run.serverResponse,
       pass: (value) => value < 100,
@@ -599,8 +594,7 @@ export function evaluatePage(
 /**
  * The command's arguments read: `live` undefined for the sealed build served locally, or the live origin to measure
  * with `built`, the folder of the build that origin must be serving. Either way `telemetry` names the file the run's
- * telemetry is written to. The gate measures the candidate only: the reference release is measured by its own command,
- * after the gate's (`cli/lighthouse-reference.ts`, `referenceArgs`).
+ * telemetry is written to.
  */
 export type BaseUrlArgs =
   | { ok: true; live: undefined; telemetry?: string }
@@ -609,12 +603,6 @@ export type BaseUrlArgs =
 
 const USAGE =
   "usage: lighthouse.ts [--telemetry <file>] | --base-url https://<host> --built <built site folder> [--telemetry <file>]";
-
-/** A flag's value at `at + 1`, when `args[at]` is that flag and the value is there, not empty and no flag itself. */
-function flagValue(args: readonly string[], flag: string, at: number): string | undefined {
-  const found = args[at + 1];
-  return args[at] === flag && found !== undefined && found !== "" && !found.startsWith("-") ? found : undefined;
-}
 
 /**
  * Reads `bun run lighthouse`'s arguments, in this order only: none or `--telemetry <file>` (the sealed build, served
@@ -625,7 +613,10 @@ function flagValue(args: readonly string[], flag: string, at: number): string | 
  */
 export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
   const usage = { ok: false as const, error: USAGE };
-  const value = (flag: string, at: number): string | undefined => flagValue(args, flag, at);
+  const value = (flag: string, at: number): string | undefined => {
+    const found = args[at + 1];
+    return args[at] === flag && found !== undefined && found !== "" && !found.startsWith("-") ? found : undefined;
+  };
   if (args[0] !== "--base-url") {
     const telemetry = value("--telemetry", 0);
     if ((telemetry === undefined ? 0 : 2) !== args.length) return usage;
@@ -659,24 +650,6 @@ export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
     };
   }
   return { ok: true, live: parsed.origin, built, ...(telemetry === undefined ? {} : { telemetry }) };
-}
-
-/** The reference command's arguments read: the gate's telemetry file, and the file its own telemetry is written to. */
-export type ReferenceArgs = { ok: true; candidate: string; telemetry?: string } | { ok: false; error: string };
-
-const REFERENCE_USAGE = "usage: lighthouse-reference.ts --candidate <the gate's telemetry file> [--telemetry <file>]";
-
-/**
- * Reads `bun run lighthouse:reference`'s arguments, in this order only: `--candidate <file>`, the telemetry the gate's
- * own step wrote, then optionally `--telemetry <file>`. Anything else exits with 2 before it builds or measures.
- */
-export function referenceArgs(args: readonly string[]): ReferenceArgs {
-  const candidate = flagValue(args, "--candidate", 0);
-  const telemetry = flagValue(args, "--telemetry", 2);
-  if (candidate === undefined || (telemetry === undefined ? 2 : 4) !== args.length) {
-    return { ok: false, error: REFERENCE_USAGE };
-  }
-  return { ok: true, candidate, ...(telemetry === undefined ? {} : { telemetry }) };
 }
 
 /**

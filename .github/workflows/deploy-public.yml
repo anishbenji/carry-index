@@ -172,13 +172,14 @@ jobs:
   # budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed here). Its own job, outside
   # the deploy job's environment, so nothing it installs or runs sits beside the gate's token. A failure names the
   # page and the metric and fails the run; the deploy itself stands. Fifteen runs (three pages, five rounds) take a
-  # few minutes; the step stops after 10 and the job after 15, with the setup. Its telemetry (the runner, each run in
-  # full precision) is uploaded whether it passed or failed: a file the gate writes from its own allow-list of fields.
+  # few minutes; the step stops after 10, the telemetry upload after 2 and the job after 17, with the setup. Its
+  # telemetry (the runner, each run in full precision) is uploaded whether it passed or failed: a file the gate writes
+  # from its own allow-list of fields.
   lighthouse:
     needs: [deploy]
     if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 17
     permissions:
       contents: read
     steps:
@@ -205,17 +206,30 @@ jobs:
           name: public-site
           path: lighthouse-artifact
           digest-mismatch: error
+      # The telemetry goes to a new file in a fresh folder of the run temp folder, never to a path the checkout could
+      # hold a link at (security r3, P2); the step names it to the upload only once the gate wrote it.
       - name: Lighthouse on the live site (mobile, five rounds, three must pass every budget)
+        id: gate
         timeout-minutes: 10
-        run: bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site --telemetry lighthouse-telemetry/telemetry.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d "$RUNNER_TEMP/lighthouse-telemetry-XXXXXXXX")
+          status=0
+          bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site --telemetry "$dir/telemetry.json" || status=$?
+          if [ -f "$dir/telemetry.json" ] && [ ! -L "$dir/telemetry.json" ]; then
+            echo "telemetry=$dir/telemetry.json" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
         env:
           CHROME_PATH: /usr/bin/google-chrome
       - name: Upload the Lighthouse telemetry
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.gate.outputs.telemetry != '' }}
+        timeout-minutes: 2
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-telemetry-live
-          path: lighthouse-telemetry/telemetry.json
+          path: ${{ steps.gate.outputs.telemetry }}
           if-no-files-found: warn
           retention-days: 30
 
