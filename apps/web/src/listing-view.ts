@@ -183,26 +183,17 @@ export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly Referen
 
 /**
  * The cited sources by group, each group's entries in export order; a group with none is left out. A maker's own page
- * is left out only when it is on a listed maker's own site (the maker is known by its site, never by a publisher's name,
- * which a namesake can share) and a card on this page cites it, so the card carries the link (owner, 3 Dec 2026). Any
- * other maker's page, a fabric maker's or one cited only off this page, stays under "Other sources".
+ * is left out only when every link its entry would render (the page and its archived copy) is already rendered on the
+ * page, `rendered` (hrefs as `externalHref` writes them): it adds nothing a reader could not reach (owner, 3 Dec 2026).
  */
 export function groupReferences(
   refs: readonly ReferenceRef[],
-  makers: readonly { url: string }[],
-  models: readonly Pick<PublicModel, "claims" | "makerSays">[],
+  rendered: ReadonlySet<string>,
 ): { title: string; items: ReferenceRef[] }[] {
-  const makerSites = new Set(makers.map((m) => hostOf(m.url)));
-  const onCards = new Set(
-    models.flatMap((m) =>
-      [...m.claims.for, ...m.claims.against, ...m.claims.notes, ...m.makerSays].flatMap((l) =>
-        l.sources.map((s) => s.url),
-      ),
-    ),
-  );
-  const carried = (r: ReferenceRef) =>
-    (r.kind === "maker-page" || r.kind === "maker-other") && makerSites.has(hostOf(r.url)) && onCards.has(r.url);
-  const shown = refs.filter((r) => !carried(r));
+  const redundant = (r: ReferenceRef) =>
+    (r.kind === "maker-page" || r.kind === "maker-other") &&
+    [r.url, r.archived].every((href) => href === undefined || rendered.has(externalHref(href)));
+  const shown = refs.filter((r) => !redundant(r));
   return REFERENCE_GROUPS.map((g) => ({ title: g.title, items: shown.filter((r) => g.kinds.includes(r.kind)) })).filter(
     (g) => g.items.length > 0,
   );

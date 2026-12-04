@@ -1,7 +1,7 @@
 import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, Card, cardBuilds, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
+import { ArchivedCopy, Card, cardBuilds, cardHrefs, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
@@ -900,7 +900,7 @@ export function ListingPage(props: {
           title="Makers"
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
-        <For each={groupReferences(props.references.reviews, props.references.makers, props.models)}>
+        <For each={groupReferences(props.references.reviews, new Set(models.flatMap(cardHrefs)))}>
           {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
         </For>
         <RefList

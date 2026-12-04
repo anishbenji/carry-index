@@ -193,9 +193,9 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
-  retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page on a listed maker's own
-  site that a card on the page cites is left out, as the card links it, and any other maker's page goes under other
-  sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
+  retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
+  every link its entry would show, the page and its archived copy, is already linked from a card on the listing, and
+  otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
   model and `src/measures.tsx` the measurement spans. A For, Against or good-to-know line ends with its sources'
   links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,

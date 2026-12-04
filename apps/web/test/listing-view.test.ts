@@ -199,29 +199,20 @@ describe("card keys", () => {
 });
 
 describe("reference groups", () => {
-  const MAKER = { name: "Example Maker", url: "https://www.example.com" };
-  /** A listing card whose For line cites `urls`. */
-  const card = (...urls: string[]) => ({
-    claims: {
-      for: [
-        {
-          text: "A line.",
-          buildNote: null,
-          sources: urls.map((url) => ({ name: "x", title: null, url, version: null })),
-        },
-      ],
-      against: [],
-      notes: [],
-    },
-    makerSays: [],
+  const PAGE = "https://www.example.com/products/pack";
+  const COPY = "https://web.archive.org/web/2026/https://www.example.com/products/pack";
+  const maker = (url: string, archived?: string) => ({
+    name: "Example Maker",
+    title: null,
+    url,
+    kind: "maker-page" as const,
+    ...(archived === undefined ? {} : { archived }),
   });
   const titles = (groups: ReturnType<typeof groupReferences>) =>
     groups.map((g) => [g.title, g.items.map((i) => i.name)]);
 
   it("groups cited sources by kind in a fixed order, retailer pages apart from reviews, empty groups out", () => {
-    expect(
-      titles(groupReferences(CATALOGUE.references.reviews, CATALOGUE.references.makers, CATALOGUE.models)),
-    ).toEqual([
+    expect(titles(groupReferences(CATALOGUE.references.reviews, new Set()))).toEqual([
       ["Reviews", ["Example Reviews"]],
       ["Video reviews", ["Sample Video (YouTube)"]],
       ["Owner posts", ["Example Forum"]],
@@ -229,44 +220,44 @@ describe("reference groups", () => {
     ]);
   });
 
-  it("leaves out a listed maker's own page that a card on the page cites, whatever name it is published under", () => {
-    const url = "https://example.com/products/pack";
-    const all = (
-      ["review", "video", "forum", "retailer", "maker-page", "maker-other", "launch-coverage", "other"] as const
-    ).map((kind) => ({ name: "Example Maker", title: null, url, kind }));
-    const listed = groupReferences(all, [MAKER], [card(url)]).flatMap((g) => g.items.map((i) => i.kind));
-    expect(listed).toEqual(["review", "video", "forum", "retailer", "launch-coverage", "other"]);
-    // Attribution is by the maker's own site, not the publisher's name.
-    const renamed = { name: "Example Maker (its regional store)", title: null, url, kind: "maker-page" as const };
-    expect(groupReferences([renamed], [MAKER], [card(url)])).toEqual([]);
+  it("leaves out a maker's page whose every link is already on the page, whoever publishes it", () => {
+    expect(groupReferences([maker(PAGE)], new Set([PAGE]))).toEqual([]);
+    expect(groupReferences([{ ...maker(PAGE), kind: "maker-other" }], new Set([PAGE]))).toEqual([]);
+    expect(groupReferences([{ ...maker(PAGE), name: "Example Maker (its regional store)" }], new Set([PAGE]))).toEqual(
+      [],
+    );
+    expect(groupReferences([maker(PAGE, COPY)], new Set([PAGE, COPY]))).toEqual([]);
   });
 
-  it("keeps a listed maker's page under Other sources when no card on the page cites it (a model off the listing)", () => {
-    const url = "https://www.example.com/products/unlisted";
-    const ref = { name: "Example Maker", title: null, url, kind: "maker-page" as const };
-    expect(titles(groupReferences([ref], [MAKER], [card("https://www.example.com/products/other")]))).toEqual([
+  it("never leaves out a source of another kind, even when its link is on the page", () => {
+    const kinds = ["review", "video", "forum", "retailer", "launch-coverage", "other"] as const;
+    const refs = kinds.map((kind) => ({ ...maker(PAGE), kind }));
+    expect(groupReferences(refs, new Set([PAGE])).flatMap((g) => g.items.map((i) => i.kind))).toEqual([...kinds]);
+  });
+
+  it("keeps a maker's page under Other sources when no card links it (a model off the listing, a fabric maker)", () => {
+    expect(titles(groupReferences([maker(PAGE)], new Set(["https://www.example.com/products/other"])))).toEqual([
       ["Other sources", ["Example Maker"]],
     ]);
-    expect(titles(groupReferences([ref], [MAKER], []))).toEqual([["Other sources", ["Example Maker"]]]);
+    const fabric = {
+      name: "Example Fabrics",
+      title: null,
+      url: "https://fabric.example.com/ultra",
+      kind: "maker-other" as const,
+    };
+    expect(titles(groupReferences([fabric], new Set([PAGE])))).toEqual([["Other sources", ["Example Fabrics"]]]);
   });
 
-  it("keeps a namesake maker's page under Other sources when its site is not the listed maker's", () => {
-    const url = "https://namesake.example.org/products/pack";
-    const ref = { name: "Example Maker", title: null, url, kind: "maker-page" as const };
-    expect(titles(groupReferences([ref], [MAKER], [card(url)]))).toEqual([["Other sources", ["Example Maker"]]]);
-  });
-
-  it("lists a maker's page under Other sources when its maker is not in the Makers list, so it never vanishes", () => {
-    const fabric = { name: "Example Fabrics", title: "Ultra fabric", url: "https://fabric.example.com/ultra" };
-    const refs = [
-      { ...fabric, kind: "maker-other" as const },
-      { name: "Example News", title: null, url: "https://news.example.com/", kind: "other" as const },
-    ];
-    const cards = [card(fabric.url, "https://news.example.com/")];
-    expect(titles(groupReferences(refs, [MAKER], cards))).toEqual([
-      ["Other sources", ["Example Fabrics", "Example News"]],
+  it("keeps a maker's page whose archived copy no card links, so the copy is not lost", () => {
+    expect(titles(groupReferences([maker(PAGE, COPY)], new Set([PAGE])))).toEqual([
+      ["Other sources", ["Example Maker"]],
     ]);
-    expect(groupReferences(refs, [], cards).flatMap((g) => g.items)).toHaveLength(2);
+  });
+
+  it("compares links as the page writes them, so a host's letter case does not matter", () => {
+    expect(groupReferences([maker("https://WWW.Example.com/products/pack")], new Set([PAGE]))).toEqual([]);
+    // The path is case-sensitive, so a different path is a different page.
+    expect(groupReferences([maker("https://www.example.com/products/PACK")], new Set([PAGE]))).toHaveLength(1);
   });
 });
 
