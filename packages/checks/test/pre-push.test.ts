@@ -163,6 +163,65 @@ describe("the email program", () => {
     expect(result.stdout).not.toContain("@");
   });
 
+  test("cuts identity headers without a process per header, so 1,500 of them cost no more processes than one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cj-email-program-"));
+    try {
+      const env = { PATH: process.env.PATH ?? "", HOME: dir, GIT_CONFIG_NOSYSTEM: "1" };
+      expect(spawnSync("git", ["init", "-q", dir], { env }).status).toBe(0);
+      const shims = join(dir, "shims");
+      const count = join(dir, "count");
+      mkdirSync(shims);
+      // Each external tool the program runs, wrapped to count its starts.
+      for (const tool of ["cat", "git", "grep", "mktemp", "rm", "sed"]) {
+        const real = spawnSync("bash", ["-c", `command -v ${tool}`], { encoding: "utf8" }).stdout.trim();
+        writeFileSync(join(shims, tool), `#!/bin/sh\necho ${tool} >> "${count}"\nexec "${real}" "$@"\n`, {
+          mode: 0o755,
+        });
+      }
+      const identity = `synthetic <${at("synthetic", "example.com")}> 1796380000 +0000`;
+      const scan = (taggers: string[]) => {
+        const object = [
+          "tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+          `author ${identity}`,
+          `committer ${identity}`,
+          ...taggers.map((name) => `tagger ${name} <${at("t", "example.com")}> 1 +0000`),
+          "",
+          "fix",
+          "",
+        ].join("\n");
+        const made = spawnSync("git", ["hash-object", "-t", "commit", "-w", "--literally", "--stdin"], {
+          cwd: dir,
+          env,
+          input: object,
+          encoding: "utf8",
+        });
+        expect(made.status, made.stderr).toBe(0);
+        writeFileSync(count, "");
+        const result = spawnSync("bash", ["--noprofile", "--norc", EMAIL_PROGRAM, "messages"], {
+          cwd: dir,
+          env: { ...env, PATH: `${shims}${delimiter}${env.PATH}` },
+          input: made.stdout,
+          encoding: "utf8",
+        });
+        const processes = readFileSync(count, "utf8")
+          .split("\n")
+          .filter((l) => l !== "").length;
+        return { result, sha: made.stdout.trim(), processes };
+      };
+      const one = scan(["T"]);
+      const many = scan(Array.from({ length: 1500 }, (_, i) => `T${i}`));
+      expect(one.result.status, one.result.stderr).toBe(0);
+      expect(many.result.status, many.result.stderr).toBe(0);
+      expect(one.processes).toBeGreaterThan(0);
+      expect(many.processes).toBe(one.processes);
+      const hidden = scan([...Array.from({ length: 1499 }, (_, i) => `T${i}`), `T ${refused}`]);
+      expect(hidden.result.status, hidden.result.stderr).toBe(1);
+      expect(hidden.result.stdout).toBe(`message ${hidden.sha}\n`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
+
   test("refuses a usage error with exit 2", () => {
     const result = spawnSync("bash", ["--noprofile", "--norc", EMAIL_PROGRAM, "blobs", "HEAD"], { encoding: "utf8" });
     expect(result.status).toBe(2);
@@ -362,6 +421,8 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(hook).toContain(`the author email of commit ${author.slice(0, 12)} is not on the allow-list`);
     expect(hook).toContain(`the committer email of commit ${committer.slice(0, 12)} is not on the allow-list`);
     expect(hook).not.toContain(`the committer email of commit ${author.slice(0, 12)}`);
+    // The identity check alone reads identity emails; the message scan reads only the names.
+    expect(hook).not.toContain("in the message or names of");
     expect(output).not.toContain(refused);
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
@@ -376,6 +437,7 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     const { status, output, hook } = repo.push(["origin", "refs/tags/bad"]);
     expect(status, output).not.toBe(0);
     expect(hook).toContain(`the tagger email of tag ${tag.slice(0, 12)} is not on the allow-list`);
+    expect(hook).not.toContain("in the message or names of");
     expect(output).not.toContain(refused);
     expect(repo.remoteHas("refs/tags/bad")).toBe(false);
   });

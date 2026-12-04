@@ -47,7 +47,8 @@ check() {
 # the first blank line; everything after it (a message line that starts like a header included) is printed byte for
 # byte.
 message_text() {
-  local line
+  local line LC_ALL=C
+  local tail='^(.*) <[^<>]*> -?[0-9]+ [+-][0-9]{4}$'
   while IFS= read -r line || [ -n "$line" ]; do
     if [ -z "$line" ]; then
       echo
@@ -56,7 +57,9 @@ message_text() {
     case "$line" in
       tree\ * | parent\ * | object\ *) ;;
       author\ * | committer\ * | tagger\ *)
-        printf '%s\n' "$line" | LC_ALL=C sed -E 's/ <[^<>]*> -?[0-9]+ [+-][0-9]{4}$//'
+        # In this shell, not a process per header: a commit can carry any number of them.
+        if [[ "$line" =~ $tail ]]; then line=${BASH_REMATCH[1]}; fi
+        printf '%s\n' "$line"
         ;;
       *) printf '%s\n' "$line" ;;
     esac

@@ -196,6 +196,27 @@ describe("bun run hooks:install", () => {
     unchanged();
   });
 
+  test("reads every worktree, one whose folder name holds a newline included", () => {
+    repo = scratch();
+    const other = join(repo.root, "odd\nname");
+    repo.git("worktree", "add", "-q", "-b", "elsewhere", other);
+    repo.git("config", "extensions.worktreeConfig", "true");
+    repo.git("-C", other, "config", "--worktree", "core.hooksPath", "other-hooks");
+    expect(() => repo.install()).toThrow(/core\.hooksPath is set to other-hooks by file:.*config\.worktree/);
+    unchanged();
+  });
+
+  test("refuses, changing nothing, a registered worktree whose folder Git no longer ties to this clone", () => {
+    repo = scratch();
+    const stale = join(repo.root, "stale");
+    repo.git("worktree", "add", "-q", "-b", "gone", stale);
+    rmSync(join(stale, ".git"));
+    expect(() => repo.install()).toThrow(
+      /the worktree at .*stale is registered in this clone, but Git there does not use this clone.s Git folder/,
+    );
+    unchanged();
+  });
+
   test("refuses, changing nothing, when it cannot read a worktree's Git config", () => {
     repo = scratch();
     const other = join(repo.root, "other");

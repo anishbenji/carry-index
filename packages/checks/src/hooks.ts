@@ -124,8 +124,9 @@ function gitIn(env: NodeJS.ProcessEnv) {
 function layout(checkout: string, env: NodeJS.ProcessEnv) {
   const { out } = gitIn(env);
   const common = out(checkout, "rev-parse", "--path-format=absolute", "--git-common-dir");
-  const worktrees = out(checkout, "worktree", "list", "--porcelain")
-    .split("\n")
+  // NUL-separated, so a worktree path that holds a newline stays whole.
+  const worktrees = out(checkout, "worktree", "list", "--porcelain", "-z")
+    .split("\0")
     .filter((line) => line.startsWith("worktree "))
     .map((line) => line.slice("worktree ".length))
     .filter((path) => existsSync(path));
@@ -176,6 +177,14 @@ export function installHook(
     if (set.status !== 0 && set.status !== 1) {
       problems.add(
         `cannot read the Git config in ${printable(worktree)} (git config exit ${set.status ?? -1}); fix it`,
+      );
+      continue;
+    }
+    // A stale registration reads no config of this clone and fails only after the write, so check it first.
+    const owner = git(worktree, "rev-parse", "--path-format=absolute", "--git-common-dir");
+    if (owner.status !== 0 || realOrSelf(owner.stdout.replace(/\n$/, "")) !== realOrSelf(common)) {
+      problems.add(
+        `the worktree at ${printable(worktree)} is registered in this clone, but Git there does not use this clone's Git folder; repair it (git worktree repair) or drop its registration (git worktree prune)`,
       );
       continue;
     }
