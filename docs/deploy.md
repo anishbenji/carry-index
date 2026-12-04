@@ -204,18 +204,22 @@ keeps the repository token in the working copy. To update an action, change the 
 CI's checks run after a push has reached the public repository. `.githooks/pre-push` runs the privacy ones on the Mac
 first, and refuses the push if any fails:
 
-- gitleaks with CI's policy (`.github/gitleaks.toml`, read from the pushed commit), the same history options as the
+- gitleaks with CI's policy (`.github/gitleaks.toml`), the same history options as the
   `secret scan` job (without `--all`: the range is the pushed commits), `--ignore-gitleaks-allow`, no
   `.gitleaksignore` (a tracked `.gitleaksignore` or `.gitleaks.toml` is refused), and the same check that gitleaks
   scanned every commit in the range. The redacted report is written to the checkout's Git folder (`git rev-parse --git-path pre-push-gitleaks-<n>.json`).
-- CI's email step itself: the `run:` script of "No email addresses in tracked files" is read from the pushed commit's
-  `ci.yml` and run unchanged, as a pull request from the remote's commit to the pushed one, in a temporary worktree
+- CI's email step itself: the `run:` script of "No email addresses in tracked files" is read from `ci.yml` and run
+  unchanged, as a pull request from the remote's commit to the pushed one, in a temporary worktree
   with nothing checked out. So every tracked file of the pushed commit is read, and an address one commit adds and a
   later one removes still fails.
 - A refusal of any path, in the pushed tree or added by a pushed commit, under `handoffs/`, `research/`, `design/`,
   `reports/` or `_backup-*/`, or `data/my-bags.yaml` or `data/my-notes.yaml` (any case). It names the folder and the
   commit, not the file.
 - `bun run wall`, in the checkout being pushed from.
+
+The policy and `ci.yml` come from the commit the pushed ones are compared with (below), as CI takes the base commit's
+policy on a pull request, so the pushed commits cannot loosen the scan that checks them or have the hook run a script
+only they hold; the hook notes when they change either file. Only when that commit has no copy is the pushed one used.
 
 The pushed commits are those after the remote's commit for that branch, or, for a new branch, after the point where it
 leaves the remote's default branch (`origin/main`); with neither, the push is refused until `git fetch`. A missing

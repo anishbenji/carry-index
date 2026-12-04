@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { parse, stringify } from "yaml";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import { EMAIL_STEP, emailStepScript, localOnlyRoot, parsePushInput, pinnedGitleaksVersion } from "../src/pre-push.ts";
 
@@ -187,6 +188,33 @@ describe("the pre-push hook refuses a push", () => {
     expect(status, output).not.toBe(0);
     expect(output).toContain("local-only path handoffs/ (in the pushed tree)");
     expect(output).not.toContain("note.md");
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("with the remote's email step, even when the pushed commits empty CI's", () => {
+    const workflow = parse(CI_YAML) as { jobs: { "secret-scan": { steps: { name?: string; run?: string }[] } } };
+    const step = workflow.jobs["secret-scan"].steps.find((s) => s.name === EMAIL_STEP);
+    if (!step) throw new Error("ci.yml has no email step");
+    step.run = "exit 0\n";
+    const quiet = stringify(workflow);
+    expect(emailStepScript(quiet).trim()).toBe("exit 0");
+    repo.commit({ ".github/workflows/ci.yml": quiet, "notes.md": `Write to ${at("someone", "mail.example")}.\n` });
+    const { status, output } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(output).toContain("the pushed commits change .github/workflows/ci.yml; the scan uses the remote's copy");
+    expect(output).toContain("email scan: CI's email step failed");
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("with the remote's gitleaks policy, even when the pushed commits replace it", () => {
+    repo.commit({
+      ".github/gitleaks.toml": '[allowlist]\npaths = [".*"]\n',
+      "config.txt": `token = "${fakeToken()}"\n`,
+    });
+    const { status, output } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(output).toContain("the pushed commits change .github/gitleaks.toml; the scan uses the remote's copy");
+    expect(output).toMatch(/secret scan: gitleaks found 1 finding/);
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 

@@ -161,16 +161,33 @@ export function localOnlyHits(root: string, base: string, commit: string): strin
   return [...hits].sort((a, b) => a.localeCompare(b));
 }
 
+/**
+ * A file the scans run from (the gitleaks policy, ci.yml), taken from the base commit, as CI does on a pull request:
+ * the pushed commits must not choose the scan that checks them, and the hook must not run a script only they hold.
+ * Only when the base has no copy (the bootstrap) is the pushed commit's used. Undefined when neither has one.
+ */
+export function trustedFile(root: string, base: string, commit: string, path: string): string | undefined {
+  const fromBase = run("git", ["show", `${base}:${path}`], root);
+  if (fromBase.status === 0) {
+    if (run("git", ["diff", "--quiet", base, commit, "--", path], root).status !== 0) {
+      console.error(`pre-push: note: the pushed commits change ${path}; the scan uses the remote's copy, as CI does`);
+    }
+    return fromBase.stdout;
+  }
+  const fromCommit = run("git", ["show", `${commit}:${path}`], root);
+  return fromCommit.status === 0 ? fromCommit.stdout : undefined;
+}
+
 function gitleaksScan(root: string, base: string, commit: string, label: string, work: string): string[] {
   const failures: string[] = [];
   for (const name of [".gitleaksignore", ".gitleaks.toml"]) {
     if (gitOk(root, "cat-file", "-e", `${commit}:${name}`))
       failures.push(`secret scan: ${name} is not allowed in this repository`);
   }
-  const policy = run("git", ["show", `${commit}:.github/gitleaks.toml`], root);
-  if (policy.status !== 0) return [...failures, "secret scan: the pushed commit has no .github/gitleaks.toml policy"];
+  const policy = trustedFile(root, base, commit, ".github/gitleaks.toml");
+  if (policy === undefined) return [...failures, "secret scan: no .github/gitleaks.toml policy to scan with"];
   const policyPath = join(work, `${label}-policy.toml`);
-  writeFileSync(policyPath, policy.stdout);
+  writeFileSync(policyPath, policy);
 
   const range = `${base}..${commit}`;
   const expected = git(root, "log", ...LOG_OPTS.filter((o) => o !== "--text"), "--no-patch", "--format=%H", range)
@@ -178,7 +195,9 @@ function gitleaksScan(root: string, base: string, commit: string, label: string,
     .filter(Boolean).length;
   if (expected === 0) return failures;
   // CI's patch-read guard: an unreadable patch must stop the scan, not end in a clean result over part of the range.
-  if (run("git", ["log", ...LOG_OPTS, "-p", range], root).status !== 0) {
+  // The patch text is discarded, not buffered: a large push would otherwise overflow the buffer and refuse falsely.
+  const read = spawnSync("git", ["log", ...LOG_OPTS, "-p", range], { cwd: root, env: cleanEnv(), stdio: "ignore" });
+  if (read.status !== 0) {
     return [
       ...failures,
       "secret scan: the pushed commits' patches cannot be read in full; refusing an incomplete scan",
@@ -236,11 +255,11 @@ function gitleaksScan(root: string, base: string, commit: string, label: string,
  * index are the pushed commit (nothing is checked out; the step reads blobs from the object store).
  */
 function emailScan(root: string, base: string, commit: string, label: string, work: string): string[] {
-  const ci = run("git", ["show", `${commit}:.github/workflows/ci.yml`], root);
-  if (ci.status !== 0) return ["email scan: the pushed commit has no .github/workflows/ci.yml to read the scan from"];
+  const ci = trustedFile(root, base, commit, ".github/workflows/ci.yml");
+  if (ci === undefined) return ["email scan: no .github/workflows/ci.yml to read the scan from"];
   let script: string;
   try {
-    script = emailStepScript(ci.stdout);
+    script = emailStepScript(ci);
   } catch (error) {
     return [`email scan: ${(error as Error).message}`];
   }
@@ -258,9 +277,8 @@ function emailScan(root: string, base: string, commit: string, label: string, wo
       cleanEnv({ EVENT_NAME: "pull_request", BASE_SHA: base }),
     );
     if (scan.status === 0) return [];
-    const lines = `${scan.stdout}${scan.stderr}`
-      .split("\n")
-      .filter((l) => l.includes("email address") || /cannot|missing/.test(l));
+    // The step prints only counts and blob ids, never a path or an address, so its whole output is safe to show.
+    const lines = `${scan.stdout}${scan.stderr}`.split("\n").filter((l) => l.trim() !== "");
     return [`email scan: CI's email step failed (exit ${scan.status})`, ...lines.map((l) => `  ${l.trim()}`)];
   } finally {
     run("git", ["worktree", "remove", "--force", tree], root);
