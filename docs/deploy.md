@@ -254,9 +254,10 @@ read.
   `.gitleaksignore` in a checkout reaches it; plus CI's checks that every patch can be read and that gitleaks scanned
   every commit. A tracked `.gitleaksignore` or `.gitleaks.toml` in the pushed tree is refused.
 - The same gitleaks policy over the message and the author, committer and tagger names of every new commit and every
-  pushed annotated tag (`gitleaks stdin`). gitleaks reads a stream that starts like an archive as one and can skip all
-  of it, so a clean result counts only when gitleaks reports it scanned exactly the bytes sent; otherwise the push is
-  refused.
+  pushed annotated tag. Every scan of text the hook builds (this one and the two below) writes each item, one
+  commit's or tag's text or one name, to its own file and runs one `gitleaks dir` over them, so no scanner fragment
+  and no match spans two items. gitleaks skips a file that starts like an archive and still reports no leaks, so a
+  clean result counts only when gitleaks reports it scanned exactly the bytes written; otherwise the push is refused.
 - CI's email rule, over the content and name of every blob the new commits add, merges included, so an address one
   commit adds and a later one removes still fails. It runs as a program, `packages/checks/src/email-scan.sh`, whose rule
   lines a T10 test holds equal to those of CI's step "No email addresses in tracked files".
@@ -265,9 +266,9 @@ read.
   (checked below), so an address in a name is refused. The one address it lets through there is Anthropic's noreply
   address in the Co-Authored-By trailer agents add.
 - The same rule over the name of every pushed branch or tag (each remote ref a push does not delete).
-- The same gitleaks policy over those branch and tag names (one `gitleaks stdin` scan per push, even one that sends no
-  new commit) and over the name of every file the new commits add (one more scan per push): gitleaks' history scan
-  reads a patch's text, not the path it adds. Both have the same byte-count check.
+- The same gitleaks policy over those branch and tag names (one scan per push, even one that sends no new commit) and
+  over the name of every file the new commits add (one more scan per push): gitleaks' history scan reads a patch's
+  text, not the path it adds.
 - The author and committer email of every new commit, and the tagger email of every pushed annotated tag, each read
   whole against the same allow-list (a noreply address, one at example.com, example.org or example.net, or the public
   contact alias).

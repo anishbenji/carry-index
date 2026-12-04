@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isWranglerConfig } from "./wall.ts";
 
@@ -24,8 +24,13 @@ export function parsePushInput(text: string): PushedRef[] {
   const refs: PushedRef[] = [];
   for (const [n, line] of text.split("\n").entries()) {
     if (line.trim() === "") continue;
-    // From the right: the local ref is the push source as written (`HEAD@{1 day ago}`), so it may hold spaces.
-    const [, localRef, localSha, remoteRef, remoteSha] = /^(.+) (\S+) (\S+) (\S+)$/.exec(line) ?? [];
+    // From the right, on ASCII spaces only: the local ref is the push source as written (`HEAD@{1 day ago}`), so it may
+    // hold them; a ref name holds none, but may hold any other space (a no-break space); an object id holds neither.
+    const fields = line.split(" ");
+    const remoteSha = fields.pop();
+    const remoteRef = fields.pop();
+    const localSha = fields.pop();
+    const localRef = fields.join(" ");
     if (!localRef || !remoteRef || !localSha || !remoteSha || !SHA.test(localSha) || !SHA.test(remoteSha)) {
       // The line is not printed: it holds ref names, which could hold anything.
       throw new Error(`unexpected input line ${n + 1} from git`);
@@ -434,101 +439,93 @@ function messageTexts(root: string, messages: readonly Message[]): string[] {
   return texts;
 }
 
-/** What one `gitleaks stdin` scan found: a refusal, or the rule and line of each finding (empty when clean). */
-type StdinScan = { refused: string } | { findings: { rule: string; line: number }[] };
+/** What one scan of text the hook builds found: a refusal, or each finding's rule and 0-based item (none when clean). */
+export type ItemScan = { refused: string } | { hits: { item: number; rule: string }[] };
 
 /**
- * Every stdin scan goes through here. gitleaks 8.30.1 reads a stream that starts like an archive (zip, gzip, bzip2,
- * zstd, rar) as one, skips all of it and reports "no leaks found" (security-sol r3 P1), so a clean result counts only
- * when gitleaks says it read exactly the bytes sent ("scanned ~N bytes" in its log, which for stdin is the exact
- * count). `what` names the text in a refusal.
+ * Every gitleaks scan of text the hook builds (commit and tag text, ref names, added file names) goes through here.
+ * Each item is its own file, `<kind>-<index>.txt` in a fresh folder, and one `gitleaks dir` reads them all, so no
+ * scanner fragment and no match spans two items, as both did in one joined stream. gitleaks 8.30.1 skips a file that
+ * starts like an archive (zip, gzip, bzip2, zstd, rar) and still reports "no leaks found", so a result counts only when
+ * its log says it scanned exactly the bytes written ("scanned ~N bytes", exact for files). `what` names the text in a
+ * refusal; a finding is placed by its file's name, never by its text.
  */
-function gitleaksStdin(text: string, scan: Scan, name: string, what: string): StdinScan {
-  const report = join(scan.work, `gitleaks-${name}-${scan.label}.json`);
+export function secretScan(
+  items: readonly string[],
+  kind: "message" | "ref" | "path",
+  policy: string,
+  work: string,
+  what: string,
+): ItemScan {
+  const dir = mkdtempSync(join(work, `${kind}-`));
+  let written = 0;
+  items.forEach((text, i) => {
+    writeFileSync(join(dir, `${kind}-${i}.txt`), text);
+    written += Buffer.byteLength(text, "utf8");
+  });
+  const report = `${dir}.json`;
   const result = run(
     "gitleaks",
     [
-      "stdin",
+      "dir",
       "--redact",
       "--no-banner",
       "--no-color",
       "--ignore-gitleaks-allow",
       "--config",
-      scan.policy,
+      policy,
       "--gitleaks-ignore-path",
-      mkdtempSync(join(scan.work, "ignore-")),
+      mkdtempSync(join(work, "ignore-")),
       "--report-path",
       report,
       "--exit-code",
       "1",
+      dir,
     ],
-    scan.source,
-    { input: text },
+    mkdtempSync(join(work, "source-")),
   );
   const log = `${result.stdout}${result.stderr}`;
-  if (result.status === 0 && /no leaks found/.test(log)) {
-    const read = /scanned ~(\d+) bytes/.exec(log)?.[1];
-    const sent = Buffer.byteLength(text, "utf8");
-    if (read !== String(sent)) {
-      return {
-        refused: `secret scan: gitleaks read ${read ?? "no"} of ${sent} bytes of ${what}; refusing an incomplete scan`,
-      };
-    }
-    return { findings: [] };
-  }
-  const count = result.status === 1 ? /leaks found: (\d+)/.exec(log)?.[1] : undefined;
+  const count =
+    result.status === 0 && /no leaks found/.test(log)
+      ? "0"
+      : result.status === 1
+        ? /leaks found: (\d+)/.exec(log)?.[1]
+        : undefined;
   if (count === undefined) {
     return { refused: `secret scan: gitleaks did not complete its scan of ${what} (exit ${result.status})` };
   }
-  const findings = readReport(report);
-  if (findings === undefined || findings.length === 0) {
+  const read = /scanned ~(\d+) bytes/.exec(log)?.[1];
+  if (read !== String(written)) {
+    return {
+      refused: `secret scan: gitleaks read ${read ?? "no"} of ${written} bytes of ${what}; refusing an incomplete scan`,
+    };
+  }
+  if (count === "0") return { hits: [] };
+  const named = new RegExp(`^${kind}-(\\d+)\\.txt$`);
+  const hits = (readReport(report) ?? []).map(({ RuleID, File }) => ({
+    rule: RuleID,
+    item: Number(named.exec(basename(File ?? ""))?.[1] ?? -1),
+  }));
+  if (hits.length === 0 || hits.some(({ item }) => !(item >= 0 && item < items.length))) {
     return { refused: `secret scan: gitleaks found ${count} finding(s) in ${what}, and its report cannot be read` };
   }
-  return { findings: findings.map(({ RuleID, StartLine }) => ({ rule: RuleID, line: StartLine })) };
-}
-
-/** One gitleaks stdin scan over `items`, one after another; each finding with the 0-based index of its item. */
-function secretItems(
-  items: readonly string[],
-  scan: Scan,
-  name: string,
-  what: string,
-): { refused: string } | { hits: { item: number; rule: string }[] } {
-  const ends: number[] = [];
-  let line = 0;
-  for (const item of items) {
-    line += item.split("\n").length;
-    ends.push(line);
-  }
-  const result = gitleaksStdin(`${items.join("\n")}\n`, scan, name, what);
-  if ("refused" in result) return result;
-  const hits = result.findings.map(({ rule, line: at }) => ({ rule, item: ends.findIndex((end) => at <= end) }));
-  if (hits.some(({ item }) => item < 0))
-    return { refused: `secret scan: a finding in ${what} that the hook cannot place` };
   return { hits };
 }
 
-/** gitleaks with main's policy over the messages and names, one stdin scan; findings by commit or tag, never text. */
+/** gitleaks with main's policy over each message and its names on its own; findings by commit or tag, never text. */
 function messageSecretFindings(root: string, scan: Scan, messages: readonly Message[]): string[] {
-  const texts = messageTexts(root, messages);
-  const ranges: { first: number; last: number; name: string }[] = [];
-  let line = 1;
-  messages.forEach(({ id, kind }, i) => {
-    const count = (texts[i] ?? "").split("\n").length;
-    ranges.push({ first: line, last: line + count - 1, name: `${kind} ${short(id)}` });
-    line += count + 1;
-  });
   const what = "commit and tag text";
-  const result = gitleaksStdin(`${texts.join("\n\n")}\n`, scan, "messages", what);
+  const result = secretScan(messageTexts(root, messages), "message", scan.policy, scan.work, what);
   if ("refused" in result) return [result.refused];
-  if (result.findings.length === 0) return [];
+  if (result.hits.length === 0) return [];
   const named = new Set(
-    result.findings.map(({ rule, line: at }) => {
-      const where = ranges.find((r) => at >= r.first && at <= r.last)?.name ?? "a commit or tag";
+    result.hits.map(({ item, rule }) => {
+      const message = messages[item];
+      const where = message ? `${message.kind} ${short(message.id)}` : "a commit or tag";
       return `secret scan: ${printable(rule)} in the message or names of ${where}`;
     }),
   );
-  return [`secret scan: gitleaks found ${result.findings.length} finding(s) in ${what}`, ...named];
+  return [`secret scan: gitleaks found ${result.hits.length} finding(s) in ${what}`, ...named];
 }
 
 /** Runs the email program; its output names objects and line numbers only, so only that is read from it. */
@@ -662,12 +659,7 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
     if (nameHits === undefined) {
       failures.push("email scan: the email program failed on the pushed ref names, so refs are named by position");
     }
-    const nameSecrets = secretItems(
-      names,
-      { gitDir, source, policy, work, label: "push" },
-      "refs",
-      "the pushed ref names",
-    );
+    const nameSecrets = secretScan(names, "ref", policy, work, "the pushed ref names");
     if ("refused" in nameSecrets) failures.push(`${nameSecrets.refused}; refs are named by position`);
     const files: { path: string; where: string; label: string }[] = [];
     const seen = new Set<string>();
@@ -761,10 +753,11 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
     // Added file names, all in one scan: gitleaks reads a patch's text, not the path it adds. Named by position only.
     if (files.length > 0) {
       const what = "the added file names";
-      const found = secretItems(
+      const found = secretScan(
         files.map(({ path }) => path),
-        { gitDir, source, policy, work, label: "push" },
-        "paths",
+        "path",
+        policy,
+        work,
         what,
       );
       if ("refused" in found) failures.push(found.refused);

@@ -5,7 +5,14 @@ import { delimiter, dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import { installHook } from "../src/hooks.ts";
-import { isTextBlob, localOnlyRoot, messageText, parsePushInput, pinnedGitleaksVersion } from "../src/pre-push.ts";
+import {
+  isTextBlob,
+  localOnlyRoot,
+  messageText,
+  parsePushInput,
+  pinnedGitleaksVersion,
+  secretScan,
+} from "../src/pre-push.ts";
 import { isWranglerConfig } from "../src/wall.ts";
 
 const CI_YAML = readFileSync(join(REPO_ROOT, ".github/workflows/ci.yml"), "utf8");
@@ -40,6 +47,10 @@ describe("pre-push input and rules", () => {
       { localRef: "HEAD@{1 day ago}", localSha: a, remoteRef: "refs/heads/x", remoteSha: zero },
     ]);
     expect(() => parsePushInput(`HEAD@{1 day ago} ${a} refs/heads/x  ${zero}`)).toThrow(/unexpected input/);
+    // A ref name may hold any space but an ASCII one (Git allows a no-break space); only ASCII spaces split fields.
+    expect(parsePushInput(`refs/heads/topic name ${a} refs/heads/topic name ${zero}`)).toEqual([
+      { localRef: "refs/heads/topic name", localSha: a, remoteRef: "refs/heads/topic name", remoteSha: zero },
+    ]);
   });
 
   test.each([
@@ -142,6 +153,41 @@ describe("pre-push input and rules", () => {
     const found = spawnSync("gitleaks", ["version"], { encoding: "utf8" });
     expect(found.error, "gitleaks is not on PATH").toBeUndefined();
     expect(found.status).toBe(0);
+  });
+});
+
+describe("the secret scan of text the hook builds", () => {
+  const scanned = (items: string[], kind: "message" | "ref" | "path") => {
+    const work = mkdtempSync(join(tmpdir(), "cj-secret-scan-"));
+    try {
+      const policy = join(work, "policy.toml");
+      writeFileSync(policy, POLICY);
+      return secretScan(items, kind, policy, work, "the test items");
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  };
+
+  test("finds a token in one of 3,501 added file names, wherever it falls among them", () => {
+    // 3,500 harmless names and one holding the token, placed where one joined stream of all the names split the token
+    // across two of gitleaks 8.30.1's fragments while every byte was counted (found by search): each is read alone.
+    const names = Array.from({ length: 3500 }, (_, i) => {
+      const n = String(i).padStart(4, "0");
+      return `assets/fixture-${n}/harmless-file-name-${n}.txt`;
+    });
+    names.splice(1939, 0, `assets/fixture-1938/z-${fakeToken()}.txt`);
+    expect(scanned(names, "path")).toEqual({ hits: [{ item: 1939, rule: "github-pat" }] });
+  });
+
+  test("never matches across two items", () => {
+    expect(scanned(["refs/tags/token=", "refs/tags/V26Q4ZX498jrpWxL"], "ref")).toEqual({ hits: [] });
+  });
+
+  test("refuses a scan in which gitleaks skipped an item that starts like an archive", () => {
+    const result = scanned(["fine", "BZh91AY&SY header", `token = "${fakeToken()}"`], "message");
+    expect(result).toEqual({
+      refused: expect.stringMatching(/^secret scan: gitleaks read \d+ of \d+ bytes of the test items; refusing/),
+    });
   });
 });
 
@@ -775,6 +821,26 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     const { status, output, hook } = repo.push(["origin", "HEAD@{0 seconds ago}:refs/heads/topic"]);
     expect(status, output).toBe(0);
     expect(hook).toContain("pre-push: refs/heads/topic: 1 new commit(s) checked");
+  });
+
+  test("pushes to a branch whose name holds a no-break space, which Git allows", () => {
+    repo.commit({ "notes.md": "fine\n" });
+    const { status, output, hook } = repo.push(["origin", "HEAD:refs/heads/topic name"]);
+    expect(status, output).toBe(0);
+    expect(hook).toContain("pre-push: refs/heads/topic name: 1 new commit(s) checked");
+  });
+
+  test("scans each pushed ref name on its own, so two names never match as one", () => {
+    const main = repo.git(["rev-parse", "refs/remotes/origin/main"]);
+    // Each is clean alone; read as one text, `token=` and the next line look like a generic API key.
+    const { status, output, hook } = repo.push([
+      "origin",
+      `${main}:refs/tags/token=`,
+      `${main}:refs/tags/V26Q4ZX498jrpWxL`,
+    ]);
+    expect(status, output).toBe(0);
+    expect(hook).not.toContain("secret scan:");
+    expect(hook).not.toContain("pushed ref");
   });
 
   test("lets through the noreply address agents name in their Co-Authored-By trailer", () => {
