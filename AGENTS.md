@@ -102,27 +102,31 @@ build, enforces the phrase list; only link text the renderer marks `data-cite` (
 
 ## Changelog
 
-`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every `deploy-public` run whose
-production deploy step runs and succeeds is a release, whatever triggered it: a merge to `main`, the daily schedule, a
-manual run or a re-run. A run that skips or fails that step is not one (a manual `apply_triggers` run only applies
-triggers): its changes go in the entry of the release that first deployed them. A release's changes are those between
-the previous release's commit and its own, whatever its trigger. If the commits differ, write normal notes and link
-that comparison; if they are the same, write one line and link the run.
+`CHANGELOG.md` holds the release notes for the site (Keep a Changelog format). Every `deploy-public` run attempt whose
+production deploy step (the gate step, id `deploy`) succeeds is a release, whatever triggered it: a merge to `main`,
+the daily schedule, a manual run or a re-run. An attempt that skips or fails that step is not one (a manual
+`apply_triggers` run only applies triggers): its changes ship with the next attempt that deploys their commit.
 
-Every pull request adds its own entry at the top: a heading `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date; N counts that
-day's releases), then plain-language notes a reader of the site can follow, under Added, Changed, Fixed, Removed or
-Security; a release with nothing visible on the site says "No change to the site." An entry is provisional until it has
-a "Deployed HH:MM IST" line, giving when the production deploy step finished (not when the workflow started). Just
-before the merge, the pull request's author (or the director) does these in order:
+**A pull request never writes a numbered release and never edits `CHANGELOG.md`.** It adds one note file,
+`docs/changes/<task>-<slug>.md` (format in `docs/changes/README.md`): either `### Added`, `### Changed`,
+`### Deprecated`, `### Removed`, `### Fixed` or `### Security` lists in plain language a reader of the site can follow,
+or a paragraph that starts "No change to the site." Separate files mean two pull requests never conflict over notes.
+`bun run changelog:release --preview` shows the waiting notes as one release.
 
-1. Wait until no `deploy-public` run on `main` is queued or in progress.
-2. Reconcile every provisional entry already on `main`, not only the latest, and every deploy attempt whose production
-   deploy step finished after the last confirmed entry's, by run ID and attempt number (a re-run of an older run counts
-   when it deploys): add missing releases, fold the notes of an attempt that did not deploy into the release that
-   first shipped them, and correct each date, N, time, note and link (a deploy may finish after midnight IST). Link a
-   run's specific attempt.
-3. Set the new entry's date and the next free N for that day. Its link compares the previous release's commit with
-   `main`; the next reconciliation replaces `main` with the merged commit.
+**Releasing** (the director, after deploys; any time, as its own pull request, never a push to `main`):
+
+1. Wait until no `deploy-public` run on `main` is queued or in progress, then branch from a freshly fetched
+   `origin/main`.
+2. Run `bun run changelog:release` (`--dry-run` prints without writing). From GitHub's public API it reads every
+   attempt that deployed since the newest release in `CHANGELOG.md`, and for each one, in the order their deploy steps
+   finished, writes `## [YYYY.MM.DD.N] - YYYY-MM-DD` (IST date of that finish; N counts that day's releases), a
+   "Deployed HH:MM IST ([run](…/attempts/N))" line, the notes of every file whose commit that attempt deployed and
+   its link reference (the comparison with the previous release's commit, or the run when the commit is the same).
+   It deletes the folded note files and names any commit in a release that added no note: write that note into the
+   entry by hand.
+3. Add the release pull request's own note ("No change to the site.") and open it. The script refuses, rather than
+   guesses, when a numbered entry has no Deployed line, a note's commit already shipped in a recorded release, or the
+   newest release's run cannot be read.
 
 ## Things that must not move
 
