@@ -1,7 +1,10 @@
+import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { cardHrefs } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
+import { externalHref } from "../src/listing-view.ts";
 import { BagPage, byWeight, ListingPage, largestView, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { CATALOGUE } from "./fixtures.ts";
@@ -549,6 +552,98 @@ describe("ListingPage", () => {
         ["same-point-b", "6"],
       ]);
       expect(new Set(dots.map((d) => `${d.getAttribute("cx")},${d.getAttribute("cy")}`)).size).toBe(1);
+    } finally {
+      done();
+    }
+  });
+
+  it("leaves out only a maker's page whose every link a card already renders; every link it drops is on a card", () => {
+    const [first, second, ...rest] = CATALOGUE.models as [PublicModel, PublicModel, ...PublicModel[]];
+    const page = (p: string) => `https://www.example.com/${p}`;
+    const copy = (p: string) => `https://web.archive.org/web/2026/${page(p)}`;
+    const cite = (url: string, archived?: string) => ({
+      name: "Example Maker",
+      title: null,
+      url,
+      version: null,
+      ...(archived === undefined ? {} : { archived }),
+    });
+    const [heavy, ...builds] = first.builds as [PublicBuild, ...PublicBuild[]];
+    const models = [
+      {
+        ...first,
+        claims: {
+          ...first.claims,
+          notes: [
+            { text: "A note.", buildNote: null, sources: [cite(page("claim"), copy("claim")), cite(page("live"))] },
+          ],
+        },
+        // A spec citation counts as much as a claim's.
+        builds: [
+          {
+            ...heavy,
+            dimensionsSource: { name: "Example Maker", title: null, url: page("size-guide"), checked: "2026-11-17" },
+          },
+          ...builds,
+        ],
+      },
+      // A figure's source the card does not show (no opening or laptop size to put it beside) is no link on the page.
+      {
+        ...second,
+        builds: second.builds.map((b) => ({
+          ...b,
+          openingSource: { name: "Second Maker", title: null, url: page("hidden-opening"), checked: "2026-11-17" },
+          laptopSource: { name: "Second Maker", title: null, url: page("hidden-laptop"), checked: "2026-11-17" },
+        })),
+      },
+      ...rest,
+    ];
+    const ref = (p: string, archived?: string, name = "Example Maker") => ({
+      name,
+      title: null,
+      url: page(p),
+      kind: "maker-page" as const,
+      ...(archived === undefined ? {} : { archived }),
+    });
+    const references = {
+      ...CATALOGUE.references,
+      reviews: [
+        ...CATALOGUE.references.reviews,
+        ref("claim", copy("claim")),
+        { ...ref("size-guide"), url: "https://WWW.EXAMPLE.COM/size-guide" },
+        ref("live", copy("live")),
+        ref("off-listing"),
+        ref("hidden-opening"),
+        { name: "Example Fabrics", title: null, url: "https://fabric.example.com/ultra", kind: "maker-other" as const },
+      ],
+    };
+    const { root, done } = mount(() => (
+      <ListingPage models={models} section={CATALOGUE.section} references={references} drawings={{}} />
+    ));
+    try {
+      const onCards = new Set([...root.querySelectorAll(".cards a.ext")].map((a) => a.getAttribute("href")));
+      const inLists = new Set([...root.querySelectorAll("#about .refs a")].map((a) => a.getAttribute("href")));
+      // The page-level href set the filter uses is exactly what the cards render.
+      expect(new Set(models.flatMap(cardHrefs))).toEqual(onCards);
+      const dropped = references.reviews.filter((r) => !inLists.has(externalHref(r.url)));
+      expect(dropped.map((r) => r.url)).toEqual([page("claim"), "https://WWW.EXAMPLE.COM/size-guide"]);
+      for (const r of dropped) {
+        expect(r.kind === "maker-page" || r.kind === "maker-other").toBe(true);
+        for (const href of [r.url, ...("archived" in r && r.archived ? [r.archived] : [])]) {
+          expect(onCards.has(externalHref(href)), href).toBe(true);
+        }
+      }
+      const other = [...root.querySelectorAll("#about .refs-g")].find(
+        (g) => text(g.querySelector("h3")) === "Other sources",
+      );
+      expect([...(other?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
+        page("live"),
+        copy("live"),
+        page("off-listing"),
+        page("hidden-opening"),
+        "https://fabric.example.com/ultra",
+      ]);
+      expect([...root.querySelectorAll("#about h3")].map(text)).not.toContain("Makers' own pages");
     } finally {
       done();
     }

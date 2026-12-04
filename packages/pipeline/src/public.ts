@@ -358,18 +358,20 @@ function standings(values: readonly number[]): Map<number, Standing> {
   return out;
 }
 
-function rankOf(of: number, standing: Standing, words: { low: string; high: string }): Rank {
+function rankOf(of: number, standing: Standing, words: { low: string; high: string; ending: string }): Rank {
   const { position, tie, highest } = standing;
   if (of === 1) return { position, of, line: "The only version listed" };
   const phrase = position === 1 ? words.low : highest ? words.high : `${ordinal(position)} ${words.low}`;
   const said = tie ? `joint ${phrase}` : phrase;
-  return { position, of, line: `${said.charAt(0).toUpperCase()}${said.slice(1)} of the ${of} versions listed` };
+  return { position, of, line: `${said.charAt(0).toUpperCase()}${said.slice(1)} ${words.ending}` };
 }
 
 /**
  * Each build's place among `builds` by weight (lightest first) and by grams per litre (lowest first), with a line
- * such as "Heaviest of the 18 versions listed". Builds with the same figure share a place and are "joint". One sort per
- * figure, so the work grows as n log n.
+ * such as "Heaviest version listed" or "Lowest weight per litre of the versions listed" (the weight-per-litre phrase
+ * takes "of the versions" to read as English). The line gives no count of versions (owner, 4 Dec 2026); `position` and
+ * `of` keep the numbers. Builds with the same figure share a place and are "joint". One sort per figure, so the work grows as
+ * n log n.
  */
 export function rankBuilds(
   builds: readonly { slug: string; weightGrams: number; gramsPerLitre: number }[],
@@ -385,10 +387,15 @@ export function rankBuilds(
     builds.map((b) => [
       b.slug,
       {
-        weight: rankOf(of, weights.get(b.weightGrams) as Standing, { low: "lightest", high: "heaviest" }),
+        weight: rankOf(of, weights.get(b.weightGrams) as Standing, {
+          low: "lightest",
+          high: "heaviest",
+          ending: "version listed",
+        }),
         gramsPerLitre: rankOf(of, perLitre.get(b.gramsPerLitre) as Standing, {
           low: "lowest weight per litre",
           high: "highest weight per litre",
+          ending: "of the versions listed",
         }),
       },
     ]),

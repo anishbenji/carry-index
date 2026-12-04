@@ -7,11 +7,46 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
-## [2026.12.04.4] - 2026-12-04
+## [2026.12.04.9] - 2026-12-04
 
 No change to the site.
 
+## [2026.12.04.7] - 2026-12-04
+
+No change to the site. New decision records for the coming site restructure: item and collection addresses
+(ADR-0053), the category model (ADR-0054) and page-size budgets by page type (an ADR-0017 amendment).
+
+## [2026.12.04.6] - 2026-12-04
+
+Deployed 18:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47338776615/attempts/1)).
+
+### Changed
+
+- On a first visit, pages choose between metric and imperial units from the browser's time zone without first
+  loading its date formatting, so less work comes before the first paint. Each visitor sees the same units as before.
+
+## [2026.12.04.5] - 2026-12-04
+
+Deployed 16:45 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47323394599/attempts/1)).
+
+### Changed
+
+- Each card's "At a glance" rank line no longer counts the versions on the site: it reads "Lightest version listed",
+  "Joint heaviest version listed" and so on.
+
+### Removed
+
+- The references at the foot of the backpack listing no longer have a "Makers' own pages" list. Each maker is still
+  linked once in the Makers list, and each card still links to its maker's page.
+
+## [2026.12.04.4] - 2026-12-04
+
+Deployed 10:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47272058063/attempts/1)). The daily
+scheduled rebuild of the same commit as 2026.12.04.3; no change to the site.
+
 ## [2026.12.04.3] - 2026-12-04
+
+Deployed 04:11 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47219825594/attempts/1)).
 
 A new automated page-speed check (Lighthouse) now runs in the repository's checks and on carryjournal.com after each
 release, and Dependabot opens weekly grouped dependency update requests for the build's actions and packages; neither
@@ -591,7 +626,12 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[2026.12.04.3]: https://github.com/anishbenji/carry-index/compare/1c9a2e0...main
+[2026.12.04.9]: https://github.com/anishbenji/carry-index/compare/5ed6718...main
+[2026.12.04.7]: https://github.com/anishbenji/carry-index/compare/ed57f3e...main
+[2026.12.04.6]: https://github.com/anishbenji/carry-index/compare/1d69b7a...ed57f3e
+[2026.12.04.5]: https://github.com/anishbenji/carry-index/compare/3d3a1b7...1d69b7a
+[2026.12.04.4]: https://github.com/anishbenji/carry-index/actions/runs/47272058063/attempts/1
+[2026.12.04.3]: https://github.com/anishbenji/carry-index/compare/1c9a2e0...3d3a1b7
 [2026.12.04.2]: https://github.com/anishbenji/carry-index/compare/c7c90f1...1c9a2e0
 [2026.12.04.1]: https://github.com/anishbenji/carry-index/compare/0477fca...c7c90f1
 [2026.12.03.8]: https://github.com/anishbenji/carry-index/compare/a264f6b...0477fca
