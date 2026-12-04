@@ -204,57 +204,78 @@ keeps the repository token in the working copy. To update an action, change the 
 CI's checks run after a push has reached the public repository. The pre-push hook runs the privacy ones on the Mac
 first, on what the push would send, and refuses the push if any fails.
 
+**Threat model.** The hook guards against accidental leaks by the owner and by agents: a private address, a token or
+a local-only file in a commit, a file name or a commit or tag message. It is hardened against code and policy chosen
+by the branch being pushed, the branch or working tree checked out, or another remote, and against these local Git
+settings: replace refs, grafts, text-conversion and external diff drivers, and coloured output. The clone's other
+local Git config, the Mac's tools on `PATH`, and anyone who can write into the clone's Git folder are trusted. It is a
+first line, not the authority: CI's checks run on every pull request and on `main` whatever the hook did.
+
 **Install once per clone** with `bun run hooks:install`. It writes a small fixed launcher into the Git folder that every
 worktree of the clone shares (`$(git rev-parse --git-common-dir)/hooks/pre-push`), so one install covers the main
-checkout and every worktree. It never overwrites a pre-push hook it did not write, unsets a `core.hooksPath` that points
-at the old tracked `.githooks` folder, and stops with a message when another `core.hooksPath` is set (Git would then
-skip the launcher). Run from a branch whose installer differs from `origin/main`'s, it says so. Nothing installs it
-automatically; `bun install` runs no hook setup.
+checkout and every worktree, and pins a reviewed copy of the checks beside it (`carry-index-checks/` in that folder):
+`origin/main`'s, or, while `origin/main` has none, the local `main` branch's, only when asked with
+`--from-local-main`, never a checkout's or another branch's. It finds every conflict before it changes anything and
+stops with a message: a `core.hooksPath` other than this clone's old tracked `.githooks` folder (which it unsets), in
+any config, or a pre-push hook it did not write. `--force` installs anyway: it unsets `core.hooksPath` in the clone's
+config, overrides a global one for this clone, and keeps the old hook as `pre-push.before-hooks-install`. Run from a
+branch whose installer differs from `origin/main`'s, it says so. Nothing installs it automatically; `bun install` runs
+no hook setup. A change to the launcher reaches a clone only when `bun run hooks:install` runs again.
 
 **Where the checks come from.** The launcher takes them from origin's main branch, whatever remote the push goes to:
-not from the branch being pushed, the one checked out, or another remote's branches (a fork fetched as a second remote
-cannot supply them). It extracts `packages/checks` from `refs/remotes/origin/main` into a private temporary folder and
-runs `packages/checks/src/cli/pre-push.ts` from there with `node`. With no fetched `origin/main` it refuses the push
-until `git fetch origin`. Only while `origin/main` has no checks yet (the push of the change that adds them) does it
-run the pushing checkout's copy, with one warning line. The gitleaks policy (`.github/gitleaks.toml`) also comes from
-`origin/main`, so a branch cannot loosen the scan or change the code that checks it; the hook notes when the pushed
-commits change the policy. No step is read out of a workflow file and run.
+it extracts `packages/checks` from `refs/remotes/origin/main` into a private temporary folder and runs
+`packages/checks/src/cli/pre-push.ts` from there with `node`. While `origin/main` has no checks at that path (before
+they merge, or if they move), it runs the pinned copy, with one note naming the commit it came from; with no pinned
+copy either, it refuses. It never runs the checkout's own copy. With no fetched `origin/main` it refuses the push until
+`git fetch origin`. The gitleaks policy (`.github/gitleaks.toml`) also comes from `origin/main`, so a branch cannot
+loosen the scan or change the code that checks it; the hook notes when the pushed commits change the policy. No step is
+read out of a workflow file and run. The launcher sets `GIT_NO_REPLACE_OBJECTS=1` for itself and everything it runs,
+so replace refs cannot show the checks other objects than the ones the push sends, and the checks refuse a clone with
+an `info/grafts` file.
 
 **What is checked.** For each pushed ref, the new commits are those that neither `origin/main` nor the remote's copy of
 that ref already has (`git rev-list <pushed> --not <origin/main> <remote's commit>`). Nothing in the working tree is
 read.
 
 - gitleaks with `origin/main`'s policy and the `secret scan` job's history options (without `--all`: the range is the
-  new commits), `--ignore-gitleaks-allow`, an empty folder as its ignore path and, as its source, a temporary worktree
-  with nothing checked out, so no `.gitleaksignore` in the checkout reaches it; plus CI's checks that every patch can be
-  read and that gitleaks scanned every commit. A tracked `.gitleaksignore` or `.gitleaks.toml` in the pushed tree is
-  refused. The raw report stays in the hook's private temporary folder, deleted when the hook ends; the hook prints only
-  each finding's rule, commit, path and line.
+  new commits), plus `--no-textconv`, `--no-ext-diff` and `--no-color`, `--ignore-gitleaks-allow`, an empty folder as
+  its ignore path and, as its source, an empty folder with `GIT_DIR` naming the clone's Git folder, so no
+  `.gitleaksignore` in a checkout reaches it; plus CI's checks that every patch can be read and that gitleaks scanned
+  every commit. A tracked `.gitleaksignore` or `.gitleaks.toml` in the pushed tree is refused.
+- The same gitleaks policy over the message of every new commit and every pushed annotated tag (`gitleaks stdin`).
 - CI's email rule, over the content and name of every blob the new commits add, merges included, so an address one
   commit adds and a later one removes still fails. It runs as a program, `packages/checks/src/email-scan.sh`, whose rule
-  lines a T10 test holds equal to those of CI's step "No email addresses in tracked files". It prints blob and commit
-  ids, never an address or a path.
+  lines a T10 test holds equal to those of CI's step "No email addresses in tracked files".
+- The same rule over the message of every new commit and pushed annotated tag, and its headers other than ids and
+  identities (a merged tag's text in a `mergetag` header). The one address it lets through there is Anthropic's
+  noreply address in the Co-Authored-By trailer agents add.
 - The author and committer email of every new commit, and the tagger email of every pushed annotated tag, each read
   whole against the same allow-list (a noreply address, one at example.com, example.org or example.net, or the public
-  contact alias). It names the commit or tag, not the address.
+  contact alias).
 - CI's "No text files named as images or fonts" rule, over every blob the new commits add under an image or font name:
-  one with no NUL byte in its first 8000 bytes (where git looks to call a file binary) is refused, by blob id. CI's
-  `grep -I` test reads more than that before it calls a file binary, so this refuses everything CI refuses; real images
-  and fonts, which have a NUL in their header, pass.
+  one with no NUL byte in its first 8000 bytes (where git looks to call a file binary) is refused. CI's `grep -I` test
+  reads more than that before it calls a file binary, so this refuses everything CI refuses; real images and fonts,
+  which have a NUL in their header, pass.
 - A refusal of any local-only path in the pushed tree or added by a new commit: `handoffs/`, `research/`, `design/`,
   `reports/`, `_backup-*/`, `drawings/raw source images/`, `drawings/gemini-inputs/`, `.claude/`, a top-level
   `_backup-archive-*.tar.xz`, `data/my-bags.yaml`, `data/my-notes.yaml` and `data/airlines/willmybagfit-seed.psv` (any
-  case). It names the folder and the commit, not the file.
+  case).
 - The wall's Wrangler-config rule (`isWranglerConfig` in `packages/checks/src/wall.ts`, which `bun run wall` also
   uses), on the pushed tree and on every path a new commit adds. The rest of `bun run wall` (configs on disk, the
   build's Zod check) reads the checkout and stays in CI.
 
+**What it prints.** A refusal names objects, never what they hold: the rule and the commit, tag or blob id, and for a
+secret the line. It never prints an address, a token, message text, the remote's name or URL (which can hold
+credentials), or a file name, except the local-only folder or file a refusal is about, which is the owner's own path,
+with control characters escaped. gitleaks' raw reports stay in the hook's private temporary folder, which the launcher
+deletes however the checks end, an interrupted push included.
+
 A push that only deletes refs sends nothing and runs no check. A missing `gitleaks` refuses every other push with the
 install command (`brew install gitleaks`; CI pins 8.30.1, and the hook notes a different local version). The hook needs
-`git`, `node` and `bash` on `PATH`, not `bun install`. It never prints the remote's name or URL, which can hold
-credentials. CI's `script contract` job installs the same pinned, checksum-verified gitleaks before its tests, which run
-the hook end to end and fail, never skip, without it. The hook matches patterns, so private facts in prose pass, and
-pull request text and screenshots never go through it. Never push with `--no-verify`.
+`git`, `node` and `bash` on `PATH`, not `bun install`. CI's `script contract` job installs the same pinned,
+checksum-verified gitleaks before its tests, which run the hook end to end and fail, never skip, without it. The hook
+matches patterns, so private facts in prose pass, and pull request text and screenshots never go through it. Never
+push with `--no-verify`.
 
 ## Lighthouse
 
