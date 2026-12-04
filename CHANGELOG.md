@@ -9,8 +9,7 @@ when that release's production deploy step finished. A release that changes noth
 
 ## [2026.12.04.4] - 2026-12-04
 
-No change to the site. A pre-push hook now runs the secret scan, the email check, the privacy-wall check and a refusal
-of local-only folders on the Mac before commits reach the public repository.
+No change to the site.
 
 ## [2026.12.04.3] - 2026-12-04
 
