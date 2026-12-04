@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { CallExpression, Node } from "typescript/unstable/ast";
@@ -16,6 +16,7 @@ import {
   isTypeReferenceNode,
   isVariableDeclaration,
 } from "typescript/unstable/ast/is";
+import { readCatalogue } from "../../pipeline/src/catalogue.ts";
 import { walk, withParsedFiles } from "../src/parse.ts";
 
 /** Creates a throwaway directory tree from a map of relative path to file content. */
@@ -27,6 +28,33 @@ export function makeTree(files: Record<string, string | Uint8Array>): { root: st
     writeFileSync(full, content);
   }
   return { root, cleanup: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+/**
+ * The content pages the build writes (apps/web/src/content-routes.ts), relative to the built site: one per
+ * fabric-notes sheet in `content/materials/articles/<id>.md` (the hub at `fabrics.html`, the glossary at
+ * `glossary.html`, the others under `fabrics/`), and the about and sources pages (35 r18, P2).
+ */
+export function contentPages(root: string): string[] {
+  const articles = join(root, "content/materials/articles");
+  if (!existsSync(articles)) return [];
+  const sheets = readdirSync(articles)
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => name.slice(0, -".md".length))
+    .sort();
+  const file = (id: string) =>
+    id === "index" ? "fabrics.html" : id === "glossary" ? "glossary.html" : `fabrics/${id}.html`;
+  return [...sheets.map(file), "about.html", "sources.html"];
+}
+
+/**
+ * The pages the build writes, relative to the built site, from the sources rather than a build: the listing, one per
+ * catalogue model (read with the build's own reader, packages/pipeline, so the routes come from validated data), the
+ * content pages and 404.html.
+ */
+export function sourcePages(root: string): string[] {
+  const models = readCatalogue(root).map((model) => model.slug);
+  return ["uhmwpe-backpacks.html", ...models.map((id) => `bags/${id}.html`), ...contentPages(root), "404.html"];
 }
 
 /**

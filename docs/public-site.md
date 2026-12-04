@@ -670,25 +670,45 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 
 ## Checks
 
-- `bun run size`: two size-limit targets per built page, one gzip and one Brotli (the listing under 40 kB, each bag
-  page, content page and the 404 page under 14 kB, CSS included), measured again at Cloudflare's edge levels. The gate fails on a
-  built page with no target, and `packages/checks/test/repo.test.ts` fails unless every page has both rows, so a new
-  bag needs two rows in the root `package.json`. The scripts have rows too (controls, the listing island, and both
-  together), and the build refuses any script chunk other than `controls` and `listing`
+- `bun run size`: every built page against its route type in `packages/deploy/route-budgets.json` (ADR-0017
+  amendment of 4 Dec 2026), each page judged on its own in gzip and in Brotli, at the larger of size-limit's levels and
+  Cloudflare's edge levels (gzip 8 and 9, Brotli 4 and 11; `packages/checks/src/route-budgets.ts`). The route types:
+  home, item (`/gear/<slug>`, and `/bags/<slug>` until the redirects ship), learn notes, glossary and hubs, and
+  `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; category listings and
+  collections (today `/uhmwpe-backpacks`), 40 KB of HTML with everything before the first lazily laid-out section
+  (`<section id="map"`) in 14 KB, and 15 KB of JavaScript before a widget opens. A listing or collection fails at 90% of
+  its HTML budget (36,000 B fails, 35,999 B passes), every other page above 100%. A page's JavaScript is its inline
+  scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
+  in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
+  outside listings and collections every module those files can load with `import()` counts too, so the controls
+  script's listing island is counted on every content page. A script from another origin, a `data:` script or a
+  relative path that leaves the site fails the check rather than counting as 0 B; a root-relative path is clamped at
+  the site root, as a browser does. A script with no type, an empty one, `module` or a JavaScript MIME type the HTML
+  spec lists counts (trimmed, any case); only `application/json`, `application/ld+json`, `importmap` and
+  `speculationrules` are skipped, and any other type fails the check. The import scan fails closed: it reads `import … from`
+  and `export … from` across anything but a semicolon, any `import "…"`, any `from "…"` naming a file, and literal
+  `import()` calls; each specifier it reads is counted as a file or fails the check, and an `import(` it cannot follow
+  fails too. Attributes are read in order as the HTML tokenizer reads them, so a quoted value that mentions `type=` or
+  `src=` is not taken for that attribute. The gate fails on a built page that
+  matches no route type or more than one, and on a budget file that does not parse, so a new bag needs no new row; a
+  new kind of page needs its route type added to the budget file, which never auto-merges. For each listing it prints a
+  forecast line: the most one item (its card, table rows and chart points) adds in gzip and Brotli, how many more such
+  items fit under the largest size the page may be, and the bytes of the front and side drawings the cards show before their switch is
+  used. Per-file caps in the same file hold each drawing file under 74.5 kB (the largest built drawing, `slite` back at
+  64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
+  and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the
+  scripts (controls, the listing island, and both together), the four CSS sheets (whole-site CSS under 10 KB) and the
+  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls` and `listing`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
-  boot snippet counted. The drawings have new measures, not N2 budgets and pending the owner's confirmation: two
-  size-limit rows hold the front and side views together under 225 kB, and the root `size-limit-each-file` key (read
-  by `packages/checks/src/edge.ts`, because size-limit can only sum the files a glob matches) holds each front and side
-  view on its own under 28.5 kB, as measured when only those views shipped. The back and ¾ views have their own new
-  measures, for the owner to confirm: under 440 kB together and 65 kB each (today 436,136 B and, for the largest,
-  `slite` back, 64,722 B). Each limit sits just above the compacted size at the largest of gzip 8 and 9 and Brotli 4
-  and 11. The back and ¾ files load lazily, only once a card's views switch shows them: their `<img>` tags are
-  `loading="lazy"` inside a pair hidden until the switch is on, and `e2e/listing-content.spec.ts` checks that loading
-  and scrolling the listing fetches none of them and that turning a card's switch on fetches its back view.
+  boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
+  front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
+  under the amendment. The back and ¾ files load lazily, only once a card's views switch shows them: their `<img>` tags
+  are `loading="lazy"` inside a pair hidden until the switch is on, and `e2e/listing-content.spec.ts` checks that
+  loading and scrolling the listing fetches none of them and that turning a card's switch on fetches its back view.
 - `node packages/checks/src/cli/live-size.ts [site folder]`: every built page against the same budgets, measured as
   `carryjournal.com` serves it, once with Brotli and once with gzip, after waiting for the live body to be the built
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
-  unreachable, or with no size row. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
+  unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
   Lighthouse CI, mobile profile, three runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra`,
   every budget judged on each page's representative run (Lighthouse CI's pick): Accessibility, Best Practices and SEO

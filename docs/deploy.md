@@ -104,12 +104,13 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    Brotli alone (`Accept-Encoding: br`) and once for gzip alone. The not-found page is fetched as readers get it, at a
    path no page has (`/carry-journal-live-size-missing-page`), and must answer 404 (ADR-0046), not 200.
 
-   - **Budgets and coverage.** Each page's budget comes from the root `package.json`'s `size-limit` rows, so the two
-     checks can never disagree on a number (`apps/web/dist/client/fabrics/ultra.html` is `/fabrics/ultra`). A row may
-     name one file, a glob or a list; each page it matches is held to the row's limit on its own (the smallest, where
-     several rows match). Before any request, the check refuses the configuration if a built page has no row for
-     either encoding, a row names an HTML file that was not built, or a page row uses a `!` exclusion or has no
-     readable limit or single encoding.
+   - **Budgets and coverage.** Each page's budget comes from its route type in `packages/deploy/route-budgets.json`
+     (ADR-0017 amendment of 4 Dec 2026), the same largest passing size `bun run size` holds it to (a listing or
+     collection fails at 90% of its 40 KB, so 35,999 B passes and 36,000 B fails; every other page passes up to its
+     14 KB), so the two checks can never disagree on a number (`apps/web/dist/client/fabrics/ultra.html` is
+     `/fabrics/ultra`). Each built page gets one gzip and one Brotli target. Before any request, the check refuses the
+     configuration if the budget file does not parse, a built page matches no route type or more than one, or the
+     folder has pages but no `404.html`, whose probe below ADR-0046 requires.
    - **Freshness.** A deploy takes a while to reach every edge location, so a reply is measured only when it answers
      200 and its decoded body is byte for byte the built file. Pages that do not are asked for again every 5 seconds
      (`LIVE_RETRY_DELAY_MS`), with no new round starting after 90 seconds (`LIVE_FRESH_WINDOW_MS`); a page that still

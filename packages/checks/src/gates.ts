@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join, matchesGlob } from "node:path";
+import { join } from "node:path";
+import { ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { listFiles } from "./files.ts";
+import { loadRouteBudgets, matchRouteTypes, SITE_DIR } from "./route-budgets.ts";
 
 /** Where `apps/web` writes its build. Pages are the HTML files under it. */
 export const WEB_DIST = "apps/web/dist";
@@ -18,8 +20,9 @@ export function findBuiltPages(root: string): string[] {
 /**
  * `bun run size`: runs size-limit whenever the root package.json has `size-limit` targets. Without targets it
  * passes with a "no pages yet" line only while apps/web/dist holds neither HTML nor JavaScript, and fails once
- * it holds either, so built code is never left unmeasured. Once pages exist, every
- * built page must match the glob of some target.
+ * it holds either, so built code is never left unmeasured. Once pages exist, every built page must sit in the built
+ * site and match exactly one route type in `packages/deploy/route-budgets.json` (ADR-0017 amendment of 4 Dec 2026),
+ * which `evaluateRouteBudgets` then judges it against.
  */
 export function evaluateSizeGate(root: string): GateResult {
   const targets = readRootPackage(root)["size-limit"];
@@ -41,20 +44,30 @@ export function evaluateSizeGate(root: string): GateResult {
     };
   }
   const pages = output.filter((file) => file.endsWith(".html"));
-  const globs = targets.flatMap((target: unknown) => {
-    const path = typeof target === "object" && target !== null ? (target as { path?: unknown }).path : undefined;
-    return (Array.isArray(path) ? path : [path]).filter((p): p is string => typeof p === "string");
-  });
-  const unmeasured = pages.filter((page) => !globs.some((glob) => matchesGlob(page, glob)));
-  if (unmeasured.length > 0) {
-    return {
-      kind: "fail",
-      lines: [
-        `size: ${unmeasured.length} of ${pages.length} built HTML page(s) fall outside every "size-limit" target:`,
-        ...unmeasured.map((page) => `  ${page}`),
-        "Every page needs an N2 HTML budget; add or widen a size-limit target.",
-      ],
-    };
+  if (pages.length > 0) {
+    const loaded = loadRouteBudgets(root);
+    if (!loaded.ok) {
+      return {
+        kind: "fail",
+        lines: [`size: ${pages.length} built HTML page(s), but the route budgets cannot be read:`, ...loaded.problems],
+      };
+    }
+    const outside = pages.filter((page) => !page.startsWith(`${SITE_DIR}/`));
+    const { problems } = matchRouteTypes(
+      pages.filter((page) => page.startsWith(`${SITE_DIR}/`)).map((page) => page.slice(SITE_DIR.length + 1)),
+      loaded.budgets,
+    );
+    if (outside.length > 0 || problems.length > 0) {
+      return {
+        kind: "fail",
+        lines: [
+          `size: ${outside.length + problems.length} of ${pages.length} built HTML page(s) have no single route type:`,
+          ...outside.map((page) => `  ${page}: outside the built site ${SITE_DIR}`),
+          ...problems.map((problem) => `  ${problem}`),
+          `Every page needs an N2 HTML budget; add its route type to ${ROUTE_BUDGETS_FILE} (a recorded decision).`,
+        ],
+      };
+    }
   }
   return {
     kind: "run",
