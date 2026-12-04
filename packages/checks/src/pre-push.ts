@@ -445,10 +445,11 @@ export type ItemScan = { refused: string } | { hits: { item: number; rule: strin
 /**
  * Every gitleaks scan of text the hook builds (commit and tag text, ref names, added file names) goes through here.
  * Each item is its own file, `<kind>-<index>.txt` in a fresh folder, and one `gitleaks dir` reads them all, so no
- * scanner fragment and no match spans two items, as both did in one joined stream. gitleaks 8.30.1 skips a file that
- * starts like an archive (zip, gzip, bzip2, zstd, rar) and still reports "no leaks found", so a result counts only when
- * its log says it scanned exactly the bytes written ("scanned ~N bytes", exact for files). `what` names the text in a
- * refusal; a finding is placed by its file's name, never by its text.
+ * scanner fragment and no match spans two items, as both did in one joined stream. gitleaks 8.30.1 skips a file whose
+ * first bytes are a binary's magic number (MZ, PK, %PDF, BZh) and still reports "no leaks found", so each file starts
+ * with one newline, keeping every item off byte 0. It still skips some files (a tar header, "ustar" at byte 257), so a
+ * result counts only when its log says it scanned exactly the bytes written ("scanned ~N bytes", exact for files).
+ * `what` names the text in a refusal; a finding is placed by its file's name, never by its text.
  */
 export function secretScan(
   items: readonly string[],
@@ -460,8 +461,8 @@ export function secretScan(
   const dir = mkdtempSync(join(work, `${kind}-`));
   let written = 0;
   items.forEach((text, i) => {
-    writeFileSync(join(dir, `${kind}-${i}.txt`), text);
-    written += Buffer.byteLength(text, "utf8");
+    writeFileSync(join(dir, `${kind}-${i}.txt`), `\n${text}`);
+    written += 1 + Buffer.byteLength(text, "utf8");
   });
   const report = `${dir}.json`;
   const result = run(

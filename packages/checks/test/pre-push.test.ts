@@ -179,12 +179,19 @@ describe("the secret scan of text the hook builds", () => {
     expect(scanned(names, "path")).toEqual({ hits: [{ item: 1939, rule: "github-pat" }] });
   });
 
+  test("reads in full, and passes, items that start like a binary", () => {
+    expect(scanned(["MZ-notes.md", "PK\u0003\u0004-name.txt", "%PDF-1.7 notes", "BZh91AY&SY.txt"], "path")).toEqual({
+      hits: [],
+    });
+  });
+
   test("never matches across two items", () => {
     expect(scanned(["refs/tags/token=", "refs/tags/V26Q4ZX498jrpWxL"], "ref")).toEqual({ hits: [] });
   });
 
   test("refuses a scan in which gitleaks skipped an item that starts like an archive", () => {
-    const result = scanned(["fine", "BZh91AY&SY header", `token = "${fakeToken()}"`], "message");
+    // "ustar" at byte 257 of the file (256 of the item, after the scan's one-line lead) is a tar header to gitleaks.
+    const result = scanned(["fine", `${"a".repeat(256)}ustar header`, `token = "${fakeToken()}"`], "message");
     expect(result).toEqual({
       refused: expect.stringMatching(/^secret scan: gitleaks read \d+ of \d+ bytes of the test items; refusing/),
     });
@@ -735,9 +742,9 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(repo.remoteHas("refs/tags/v1")).toBe(false);
   });
 
-  // gitleaks 8.30.1 reads a stdin stream that starts like an archive (bzip2's "BZh91AY&SY", zip's "PK\3\4") as one,
-  // skips all of it and reports a clean scan of 0 bytes (security-sol r3 P1). A commit object made by hand can put
-  // such a header line first in the text the hook sends.
+  // gitleaks 8.30.1 skips a file it reads as an archive and reports a clean scan without its bytes (security-sol r3
+  // P1). The scan's one-line lead keeps a magic number off byte 0, but a tar header ("ustar" at byte 257) still makes
+  // it skip one; a commit object made by hand can put such a header line first in the text the hook scans.
   test("refuses a scan of commit and tag text that gitleaks did not read in full", () => {
     const base = repo.git(["rev-parse", "HEAD"]);
     const tree = repo.git(["rev-parse", "HEAD^{tree}"]);
@@ -745,7 +752,7 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     const object = [
       `tree ${tree}`,
       `parent ${base}`,
-      "BZh91AY&SY header",
+      `x-pad ${"a".repeat(250)}ustar header`,
       `author ${identity}`,
       `committer ${identity}`,
       "",
@@ -805,8 +812,39 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
+  test("lets through file names and commit text that start like a binary", () => {
+    const files = repo.commit({ "MZ-notes.md": "fine\n", "PK\u0003\u0004-name.txt": "fine\n" });
+    const tree = repo.git(["rev-parse", `${files}^{tree}`]);
+    const identity = `synthetic <${at("synthetic", "example.com")}> 1796380000 +0000`;
+    // A commit made by hand whose scanned text starts with a PDF's magic number.
+    const object = [
+      `tree ${tree}`,
+      `parent ${files}`,
+      "%PDF-1.7 header",
+      `author ${identity}`,
+      `committer ${identity}`,
+      "",
+      "notes",
+      "",
+    ].join("\n");
+    const made = spawnSync("git", ["hash-object", "-t", "commit", "-w", "--literally", "--stdin"], {
+      cwd: repo.work,
+      env: repo.env(),
+      input: object,
+      encoding: "utf8",
+    });
+    expect(made.status, made.stderr).toBe(0);
+    const { status, output, hook } = repo.push(["origin", `${made.stdout.trim()}:refs/heads/topic`]);
+    expect(status, output).toBe(0);
+    expect(hook).toContain("pre-push: refs/heads/topic: 2 new commit(s) checked");
+  });
+
   test("refuses a scan of added file names that gitleaks did not read in full", () => {
-    repo.commit({ "BZh91AY&SY.txt": "fine\n", [`config-${fakeToken()}.txt`]: "fine\n" });
+    // "ustar" at byte 257 of the name's scan file: a tar header to gitleaks, which then skips it.
+    repo.commit({
+      [`${"a".repeat(200)}/${"b".repeat(55)}ustar.txt`]: "fine\n",
+      [`config-${fakeToken()}.txt`]: "fine\n",
+    });
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
     expect(hook).toMatch(

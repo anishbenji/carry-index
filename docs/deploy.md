@@ -256,8 +256,10 @@ read.
 - The same gitleaks policy over the message and the author, committer and tagger names of every new commit and every
   pushed annotated tag. Every scan of text the hook builds (this one and the two below) writes each item, one
   commit's or tag's text or one name, to its own file and runs one `gitleaks dir` over them, so no scanner fragment
-  and no match spans two items. gitleaks skips a file that starts like an archive and still reports no leaks, so a
-  clean result counts only when gitleaks reports it scanned exactly the bytes written; otherwise the push is refused.
+  and no match spans two items. gitleaks skips a file whose first bytes are a binary's magic number and still reports
+  no leaks, so each file starts with one newline, keeping every item off byte 0. It still skips some files (a tar
+  header further in), so a clean result counts only when gitleaks reports it scanned exactly the bytes written;
+  otherwise the push is refused.
 - CI's email rule, over the content and name of every blob the new commits add, merges included, so an address one
   commit adds and a later one removes still fails. It runs as a program, `packages/checks/src/email-scan.sh`, whose rule
   lines a T10 test holds equal to those of CI's step "No email addresses in tracked files".
