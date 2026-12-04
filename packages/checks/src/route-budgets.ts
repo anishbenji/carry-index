@@ -85,7 +85,7 @@ export function largestPassingSize(row: RouteType): number {
   return cutoff - 1;
 }
 
-/** Script elements that hold JavaScript: no `type`, or a JavaScript or module one (not JSON-LD or an import map). */
+/** Every script element, with its attributes and body; `scriptKind` decides which ones run. */
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 /** Whole attributes only: `data-type=` and `data-src=` are not `type=` and `src=`. */
 const attributeValue = (name: string, attributes: string): string | undefined =>
@@ -93,12 +93,48 @@ const attributeValue = (name: string, attributes: string): string | undefined =>
     .exec(attributes)
     ?.slice(1)
     .find((value) => value !== undefined);
-const JS_TYPES = new Set(["module", "text/javascript", "application/javascript"]);
+/** The JavaScript MIME type essences in the HTML spec ("JavaScript MIME type"), each of which runs as a classic script. */
+const JS_MIME_TYPES = new Set([
+  "application/ecmascript",
+  "application/javascript",
+  "application/x-ecmascript",
+  "application/x-javascript",
+  "text/ecmascript",
+  "text/javascript",
+  "text/javascript1.0",
+  "text/javascript1.1",
+  "text/javascript1.2",
+  "text/javascript1.3",
+  "text/javascript1.4",
+  "text/javascript1.5",
+  "text/jscript",
+  "text/livescript",
+  "text/x-ecmascript",
+  "text/x-javascript",
+]);
+/** The only types skipped: data blocks and rules that never run as script. */
+const NON_SCRIPT_TYPES = new Set(["application/json", "application/ld+json", "importmap", "speculationrules"]);
+
+/**
+ * Whether a script element runs, from its `type`, failing closed: no type, an empty one, `module` or a JavaScript MIME
+ * type runs (trimmed, any case, as browsers read it); a listed non-script type is skipped; anything else is `unknown`,
+ * which the caller reports rather than counting as 0 B.
+ */
+function scriptKind(type: string | undefined): "runs" | "skip" | "unknown" {
+  const value = type?.trim().toLowerCase() ?? "";
+  if (value === "" || value === "module" || JS_MIME_TYPES.has(value)) return "runs";
+  return NON_SCRIPT_TYPES.has(value) ? "skip" : "unknown";
+}
 /** A preload of a script: `<link rel="modulepreload" href>` or `<link rel="preload" as="script" href>`. */
 const LINK = /<link\b([^>]*)>/gi;
 /** A root-relative script the page names anywhere, such as the `import()` in the boot snippet. */
 const NAMED_SCRIPT = /["'`(]\/((?:[\w.-]+\/)*[\w.-]+\.m?js)(?=["'`)?#])/g;
-const STATIC_IMPORT = /(?:\bimport|\bfrom)\s*["'`]([^"'`\s]+)["'`]/g;
+/**
+ * A static import or re-export statement: `import "x"`, `import … from "x"`, `export … from "x"`, at the start of the
+ * text or after `;`, `}`, a line break or a comment, so a string that only mentions `from 'x'` is not read as one. The
+ * clause between the keyword and `from` holds only names, `*`, `as`, braces and commas.
+ */
+const STATIC_IMPORT = /(?:^|[;}\n]|\*\/)\s*(?:import|export)\s*(?:[\w$*{},\s]*?\bfrom\s*)?["']([^"'\s]+)["']/g;
 const DYNAMIC_IMPORT = /\bimport\s*\(\s*["'`]([^"'`\s]+)["'`]\s*\)/g;
 
 /**
@@ -109,7 +145,8 @@ const DYNAMIC_IMPORT = /\bimport\s*\(\s*["'`]([^"'`\s]+)["'`]\s*\)/g;
 function resolveScript(address: string, from: string): string | undefined {
   const path = address.replace(/[?#].*$/, "");
   if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith("//")) return undefined;
-  if (path.startsWith("/")) return posix.normalize(path.slice(1));
+  // A browser clamps `..` at the root of a root-relative path: `/../assets/x.js` is `/assets/x.js`.
+  if (path.startsWith("/")) return posix.normalize(path).slice(1);
   if (!path.startsWith("./") && !path.startsWith("../") && from.endsWith(".js")) return undefined;
   const resolved = posix.normalize(posix.join(posix.dirname(from), path));
   return resolved.startsWith("../") || resolved === ".." ? undefined : resolved;
@@ -131,9 +168,15 @@ export function pageScripts(
 ): { size: Compressed; files: string[]; problems: string[] } {
   const size: Compressed = { gzip: 0, brotli: 0 };
   const queue: { address: string; from: string }[] = [];
+  const problems: string[] = [];
   for (const [, attributes = "", body = ""] of html.matchAll(SCRIPT)) {
-    const type = attributeValue("type", attributes)?.toLowerCase();
-    if (type !== undefined && !JS_TYPES.has(type)) continue;
+    const type = attributeValue("type", attributes);
+    const kind = scriptKind(type);
+    if (kind === "skip") continue;
+    if (kind === "unknown") {
+      problems.push(`a script of type ${JSON.stringify(type?.trim().toLowerCase())}, which the check cannot classify`);
+      continue;
+    }
     const src = attributeValue("src", attributes);
     if (src !== undefined) {
       queue.push({ address: src, from: page });
@@ -156,7 +199,6 @@ export function pageScripts(
   }
   for (const [, file = ""] of html.matchAll(NAMED_SCRIPT)) queue.push({ address: `/${file}`, from: page });
   const seen = new Set<string>();
-  const problems: string[] = [];
   const outside = new Set<string>();
   while (queue.length > 0) {
     const { address, from } = queue.shift() ?? { address: "", from: page };

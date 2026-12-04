@@ -297,6 +297,27 @@ export async function evaluateLiveSizes(
   return { ok, lines };
 }
 
+/**
+ * The live size check as the deploy runs it: the route budgets (as `loadRouteBudgets` returns them) turned into size
+ * rows for the built site at `siteDir`, then `evaluateLiveSizes`. A budget file that did not load, a page with no single
+ * route type or a missing `404.html` fails before the first request, so nothing is fetched.
+ */
+export async function evaluateLiveRouteSizes(
+  loaded: { ok: true; budgets: RouteBudgets } | { ok: false; problems: string[] },
+  siteDir: string,
+  origin: string,
+  fetch: RawFetch,
+  onLine: (line: string) => void = () => {},
+  clock: LiveClock = realClock,
+): Promise<LiveResult> {
+  const rows = loaded.ok ? routeBudgetRows(loaded.budgets, siteDir) : { pkg: {}, problems: loaded.problems };
+  if (rows.problems.length > 0) {
+    for (const problem of rows.problems) onLine(problem);
+    return { ok: false, lines: rows.problems };
+  }
+  return evaluateLiveSizes(rows.pkg, siteDir, origin, fetch, onLine, clock);
+}
+
 /** Starts a timer and returns its cancel; a seam so tests can fire a deadline without waiting for it. */
 export type SetTimer = (callback: () => void, ms: number) => () => void;
 

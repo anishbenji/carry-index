@@ -257,6 +257,81 @@ describe("evaluateRouteBudgets: the scripts a page loads (review r2)", () => {
   });
 });
 
+describe("evaluateRouteBudgets: script types, root paths and import statements (review r3)", () => {
+  const code = Array.from({ length: 300 }, (_, i) => `export const v${i}=${i * 7919}%${i + 3};`).join("");
+  const counted = compressed(code);
+  const largest = Math.max(counted.gzip, counted.brotli);
+  const tight = budgetsWith({ javascript: { limit: `${largest - 1} B`, counts: "widget-code-included" } });
+  const roomy = budgetsWith({ javascript: { limit: "100 kB", counts: "widget-code-included" } });
+
+  it("counts a script whose type is empty, padded, upper case or a JavaScript MIME type the HTML spec lists", () => {
+    for (const type of [
+      "",
+      " module ",
+      "MODULE",
+      "text/ecmascript",
+      "application/x-javascript",
+      "text/jscript",
+      "text/livescript",
+      "text/javascript1.5",
+    ]) {
+      const html = page("x", `<script type="${type}">${code}</script>`);
+      const result = evaluateRouteBudgets(site({ "a.html": html }, tight));
+      expect(result.ok, JSON.stringify(type)).toBe(false);
+      expect(result.lines.join("\n"), JSON.stringify(type)).toMatch(/JavaScript widget-code-included .*: FAIL/);
+    }
+  });
+
+  it("skips only the listed types that never run, and reports any other type as a problem", () => {
+    for (const type of ["application/json", "application/ld+json", " IMPORTMAP ", "speculationrules"]) {
+      const html = page("x", `<script type="${type}">${code}</script>`);
+      expect(evaluateRouteBudgets(site({ "a.html": html }, tight)).ok, type).toBe(true);
+    }
+    for (const type of ["module;", "text/javascript; charset=utf-8", "text/x-unknown"]) {
+      const html = page("x", `<script type="${type}">1</script>`);
+      const result = evaluateRouteBudgets(site({ "a.html": html }, roomy));
+      expect(result.ok, type).toBe(false);
+      expect(result.lines.join("\n"), type).toContain(
+        `a script of type ${JSON.stringify(type.trim().toLowerCase())}, which the check cannot classify: FAIL`,
+      );
+    }
+  });
+
+  it("clamps a root-relative path at the site root, as a browser does", () => {
+    for (const src of ["/../assets/x.js", "/../../assets/./x.js"]) {
+      const html = page("x", `<script type="module" src="${src}"></script>`);
+      const result = evaluateRouteBudgets(site({ "a.html": html, "assets/x.js": code }, tight));
+      expect(result.lines.join("\n"), src).not.toContain("outside the built site");
+      expect(result.lines.join("\n"), src).toMatch(/JavaScript .*: FAIL/);
+    }
+  });
+
+  it("reads no import out of a string that only mentions one", () => {
+    const html = page("x", `<script>const note = "woven from 'Dyneema' fibre"; const b = "import 'x'";</script>`);
+    const result = evaluateRouteBudgets(site({ "a.html": html }, roomy));
+    expect(result.lines.join("\n")).not.toMatch(/Dyneema|outside the built site|not in the built site/);
+    expect(result.ok).toBe(true);
+  });
+
+  it("still counts every form of a real import or re-export statement", () => {
+    for (const statement of [
+      `import "./x.js";`,
+      `import{a as b}from"./x.js";`,
+      `import * as ns from './x.js';`,
+      `import d, { e } from "./x.js";`,
+      `import {\n  v1,\n  v2,\n} from "./x.js";`,
+      `export{v1}from"./x.js";`,
+      `export * from "./x.js";`,
+      `const k = 1;import"./x.js";`,
+    ]) {
+      const html = page("x", `<script type="module">${statement}</script>`);
+      const result = evaluateRouteBudgets(site({ "a.html": html, "x.js": code }, tight));
+      expect(result.ok, statement).toBe(false);
+      expect(result.lines.join("\n"), statement).toMatch(/JavaScript .*: FAIL/);
+    }
+  });
+});
+
 describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
   /** A listing page whose larger compressed size is a multiple of 9, and that size. */
   function listingAtMultipleOfNine(): { html: string; size: number } {

@@ -11,6 +11,7 @@ import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-bu
 import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LiveClock, LiveEncoding, RawFetch, RawResponse } from "../src/live-size.ts";
 import {
+  evaluateLiveRouteSizes,
   evaluateLiveSizes,
   LIVE_CONCURRENCY,
   LIVE_FRESH_WINDOW_MS,
@@ -241,6 +242,31 @@ describe("routeBudgetRows", () => {
     expect(rows.problems).toEqual([
       "live size: the built site has no 404.html, so the not-found probe (ADR-0046) cannot run",
     ]);
+  });
+
+  // Review r3: the refusal happens before the first request, so nothing is fetched at all.
+  it("makes no request for a built site with no 404.html", async () => {
+    const { fetch, asked } = stub((_url, encoding) => ok(1, encoding));
+    const lines: string[] = [];
+    const result = await evaluateLiveRouteSizes(
+      { ok: true, budgets: repoBudgets() },
+      site("about.html"),
+      ORIGIN,
+      fetch,
+      (line) => lines.push(line),
+      fakeClock(),
+    );
+    expect(result.ok).toBe(false);
+    expect(asked).toEqual([]);
+    expect(lines).toEqual(["live size: the built site has no 404.html, so the not-found probe (ADR-0046) cannot run"]);
+  });
+
+  it("makes no request when the budget file does not load", async () => {
+    const { fetch, asked } = stub((_url, encoding) => ok(1, encoding));
+    const problems = ["packages/deploy/route-budgets.json: not valid JSON"];
+    const result = await evaluateLiveRouteSizes({ ok: false, problems }, site("404.html"), ORIGIN, fetch);
+    expect(result).toEqual({ ok: false, lines: problems });
+    expect(asked).toEqual([]);
   });
 
   // Review r2 (Sol P3): a listing fails at 90% of its 40 KB, so 36,000 B fails here as it does in `bun run size`.

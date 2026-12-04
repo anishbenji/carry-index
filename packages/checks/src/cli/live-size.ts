@@ -1,5 +1,5 @@
 import { join, resolve } from "node:path";
-import { evaluateLiveSizes, LIVE_REQUEST_TIMEOUT_MS, rawFetch, routeBudgetRows } from "../live-size.ts";
+import { evaluateLiveRouteSizes, LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
 import { loadRouteBudgets } from "../route-budgets.ts";
 import { REPO_ROOT } from "./root.ts";
 
@@ -15,15 +15,13 @@ import { REPO_ROOT } from "./root.ts";
 const ORIGIN = "https://carryjournal.com";
 
 const siteDir = resolve(process.argv[2] ?? join(REPO_ROOT, "apps/web/dist/client"));
-const loaded = loadRouteBudgets(REPO_ROOT);
-const rows = loaded.ok ? routeBudgetRows(loaded.budgets, siteDir) : { pkg: {}, problems: loaded.problems };
-for (const problem of rows.problems) console.log(problem);
-const result =
-  rows.problems.length > 0
-    ? { ok: false }
-    : await evaluateLiveSizes(rows.pkg, siteDir, ORIGIN, rawFetch(LIVE_REQUEST_TIMEOUT_MS), (line) =>
-        console.log(line),
-      );
+const result = await evaluateLiveRouteSizes(
+  loadRouteBudgets(REPO_ROOT),
+  siteDir,
+  ORIGIN,
+  rawFetch(LIVE_REQUEST_TIMEOUT_MS),
+  (line) => console.log(line),
+);
 if (!result.ok) {
   console.log(
     `live size: FAIL: a page on ${ORIGIN} is over its size budget, uncompressed, not the deployed build, did not load, or has no size row (lines above)`,

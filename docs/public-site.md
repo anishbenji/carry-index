@@ -671,7 +671,11 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
   outside listings and collections every module those files can load with `import()` counts too, so the controls
   script's listing island is counted on every content page. A script from another origin, a `data:` script or a
-  relative path that leaves the site fails the check rather than counting as 0 B. The gate fails on a built page that
+  relative path that leaves the site fails the check rather than counting as 0 B; a root-relative path is clamped at
+  the site root, as a browser does. A script with no type, an empty one, `module` or a JavaScript MIME type the HTML
+  spec lists counts (trimmed, any case); only `application/json`, `application/ld+json`, `importmap` and
+  `speculationrules` are skipped, and any other type fails the check. Imports are read only from import and re-export
+  statements, not from strings that mention `from '…'`. The gate fails on a built page that
   matches no route type or more than one, and on a budget file that does not parse, so a new bag needs no new row; a
   new kind of page needs its route type added to the budget file, which never auto-merges. For each listing it prints a
   forecast line: the most one item (its card, table rows and chart points) adds in gzip and Brotli, how many more such
