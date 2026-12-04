@@ -199,6 +199,35 @@ actions are used (`actions/checkout`, `actions/setup-node`, `oven-sh/setup-bun`,
 `actions/upload-artifact`, `actions/download-artifact`). Every job's permissions are `contents: read`. Checkout never
 keeps the repository token in the working copy. To update an action, change the SHA and the comment together.
 
+## Pre-push hook (on the Mac)
+
+CI's checks run after a push has reached the public repository. `.githooks/pre-push` runs the privacy ones on the Mac
+first, and refuses the push if any fails:
+
+- gitleaks with CI's policy (`.github/gitleaks.toml`, read from the pushed commit), the same history options as the
+  `secret scan` job (without `--all`: the range is the pushed commits), `--ignore-gitleaks-allow`, no
+  `.gitleaksignore` (a tracked `.gitleaksignore` or `.gitleaks.toml` is refused), and the same check that gitleaks
+  scanned every commit in the range. The redacted report is written to the checkout's Git folder (`git rev-parse --git-path pre-push-gitleaks-<n>.json`).
+- CI's email step itself: the `run:` script of "No email addresses in tracked files" is read from the pushed commit's
+  `ci.yml` and run unchanged, as a pull request from the remote's commit to the pushed one, in a temporary worktree
+  with nothing checked out. So every tracked file of the pushed commit is read, and an address one commit adds and a
+  later one removes still fails.
+- A refusal of any path, in the pushed tree or added by a pushed commit, under `handoffs/`, `research/`, `design/`,
+  `reports/` or `_backup-*/`, or `data/my-bags.yaml` or `data/my-notes.yaml` (any case). It names the folder and the
+  commit, not the file.
+- `bun run wall`, in the checkout being pushed from.
+
+The pushed commits are those after the remote's commit for that branch, or, for a new branch, after the point where it
+leaves the remote's default branch (`origin/main`); with neither, the push is refused until `git fetch`. A missing
+`gitleaks` refuses the push with the install command (`brew install gitleaks`; CI pins 8.30.1, and the hook notes a
+different local version). The hook needs `node` and `bun` on `PATH` and `bun install` run in the checkout.
+
+`bun install` enables it (the root `prepare` script runs `git config core.hooksPath .githooks`; CI installs with
+`--ignore-scripts`, so it does not run there). By hand, once per clone: `git config core.hooksPath .githooks`. The path
+is relative, so each worktree runs its own branch's copy; a worktree on a branch cut before the hook was added has no
+`.githooks/` and runs no hook until it is rebased onto `main`. It matches patterns, so private facts in prose pass,
+and pull request text and screenshots never go through it. Never push with `--no-verify`.
+
 ## Lighthouse
 
 `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`)

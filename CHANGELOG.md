@@ -7,6 +7,11 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.04.4] - 2026-12-04
+
+No change to the site. A pre-push hook now runs the secret scan, the email check, the privacy-wall check and a refusal
+of local-only folders on the Mac before commits reach the public repository.
+
 ## [2026.12.04.3] - 2026-12-04
 
 A new automated page-speed check (Lighthouse) now runs in the repository's checks and on carryjournal.com after each

@@ -49,6 +49,9 @@ The repository is public. Private records never enter it.
   `research/`, `reports/`, `handoffs/`, `_backup-*/`, `drawings/raw source images/` and
   `drawings/gemini-inputs/` are reference only and are never committed (no `git add -f`). A new top-level
   path needs an allow-list entry in its own reviewed PR.
+- A pre-push hook (`.githooks/pre-push`) runs CI's secret scan and email check, `bun run wall` and a refusal of the
+  local-only paths above on the commits being pushed. `bun install` enables it; by hand, once per clone:
+  `git config core.hooksPath .githooks`. Never push with `--no-verify`.
 - Backups go into an archive, not a loose folder. A pass may take a backup as a top-level
   `_backup-YYYY-MM-DD-<what>/` folder while it needs it; when the pass is done, add that folder to the month's
   archive `_backup-archive-YYYY-MM.tar.xz` (top level; make it if it is missing), check the archive lists the
