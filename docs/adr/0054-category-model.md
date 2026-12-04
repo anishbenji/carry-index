@@ -2,7 +2,8 @@
 
 - **Status:** Accepted (owner, 4 Dec 2026; restructure questions 4, 5 and 6)
 - **Date:** 2026-12-04
-- **Supersedes:** the ruling of 17 Nov 2026 that a bag fitting two categories is listed in each
+- **Supersedes:** an earlier owner instruction that a bag fitting two categories is listed in each (no written record
+  of it is in the repository; see Context)
 - **Leaves standing:** [ADR-0002](0002-effect-pipeline.md) (A13, no Effect in v1) and the AGENTS.md stack rule (Zod 4
   schemas in `packages/schema`)
 - **Source:** the restructure plan of 3 Dec 2026 (sections 2 and 3) and the director's category-model memo of 4 Dec
@@ -16,7 +17,9 @@ category is a free string), and the public export (`packages/schema/src/public.t
 deploy gate compares with `packages/deploy/public-surface.json`. Today `model.category` is one of `backpack`, `sling`,
 `pouch`, `duffel`, `tote`, `other`, and `variant.volume_l` is one number. The restructure needs one home per item
 ([ADR-0053](0053-item-addresses.md)), collections instead of the one section, a declared depth of record, and bags
-whose volume is a range or a set of sizes.
+whose volume is a range or a set of sizes. An earlier owner instruction, given before the restructure plan and not
+recorded in the repository, said that a bag fitting two categories is listed in each; the restructure plan replaces
+it with one home per item.
 
 ## Decision
 
@@ -38,10 +41,12 @@ whose volume is a range or a set of sizes.
 2. **Listings are the owner's decision** (`data/categories.yaml`, ADR-0053). The build fails closed: every published
    model lands in its category's listing or `/other-bags`, a collection whose filter matches no model fails, and a
    category outside the enum fails validation.
-3. **Collections replace sections.** Each is `data/collections/<slug>.yaml`: an intro, a filter over the facets
-   (material, maker, `use`, packable, made in, price, weight, airline fit) and optional pins and exclusions, whose
-   reasons stay data only. UHMWPE backpacks is category `backpacks` with every shell material in the UHMWPE section,
-   the rule the pipeline applies today. The export's `section` becomes a list of collections, and its readers change
+3. **Collections replace sections.** Each is `data/collections/<slug>.yaml`: an intro, a filter and optional pins
+   and exclusions, whose reasons stay data only. The filter's predicates are `category` (one or more enum values),
+   `styles` (contains a given style) and the facets (material, maker, `use`, packable, made in, price, weight, airline
+   fit); its format is validated like every other input. UHMWPE backpacks is category `backpacks` with every shell
+   material in the UHMWPE section, the rule the pipeline applies today; Totes is every item whose `styles` contains
+   `tote`, whatever its category. The export's `section` becomes a list of collections, and its readers change
    in the same PR.
 4. **Depth of record is declared and checked:** `depth: listed | researched | reviewed`, a discriminated union in which
    each depth requires its fields; a record claiming a depth without them stops the build. Pages render what is

@@ -4,6 +4,10 @@
 - **Date:** 2026-12-04
 - **Supersedes in part:** [ADR-0023](0023-urls.md) (A3): its listing at `/uhmwpe-backpacks` and its bag pages at
   `/bags/<model>`. The rest of A3 stands (decision 10).
+- **Amends:** the [ADR-0015 amendment](amendments/0015-spike-results.md)'s rule that `script-src` lists `'self'` and
+  exactly the two boot snippets' hashes: the listing's two filter scripts (decision 5) join that list. It stays one
+  hash set for the whole site, as the [ADR-0018 amendment](amendments/0018-spike-results.md) requires, and the build
+  still fails on any inline script outside it or any hash no page uses.
 - **Source:** the restructure plan of 3 Dec 2026 (section 1) and the director's address memo of 4 Dec 2026, revised
   after one review round; the owner's answers of 4 Dec 2026: R1 (b), R2 (e), R3 (a+)
 
@@ -27,42 +31,60 @@ sitemap entry for each new URL (page updated 2026-08-20, read 4 Dec 2026).
 
 1. **Items.** Each model has one page at `/gear/<slug>`, in every category. The slug is today's model id
    (lowercase kebab-case), follows the maker's product name, and contains a category word only when the name does
-   (`tortuga-superlite-backpack`). A slug never changes; a renamed model gets a redirect row. Versions stay on the
+   (`tortuga-superlite-backpack`). A slug changes only together with a row in `data/redirects.yaml` from the old
+   address to the new one; the build fails on a slug change without that row. Versions stay on the
    model's page, addressed by fragment (`/gear/<slug>#<version-id>`).
 2. **Category listings** sit at the top level under the category's plural (`/backpacks` first). A category gets its
    own listing only by the owner's decision in `data/categories.yaml` (`listing: own | other-bags`); the others share
    `/other-bags`. No item count creates or removes a public URL. The build fails if an `own` listing has no items. An
    item's address never moves when its listing changes; withdrawing a listing adds its redirect in the same PR. `/gear`
-   is the Gear hub. Unfiltered listings are indexed.
+   is the Gear hub. Unfiltered listings are indexed, except under decision 7.
 3. **Collections** are pages built from data at `/collections/<slug>`, indexed and in the sitemap: UHMWPE backpacks at
    `/collections/uhmwpe-backpacks`, later `/collections/totes` and `/collections/packable-bags`. `/uhmwpe-backpacks`
-   301s to it. Reserved names are generated, not typed: the build reads every first path segment it emits, every
-   category plural, `other-bags` and every redirect source from the route list, `data/categories.yaml` and
-   `data/redirects.yaml`, and fails if a new listing, top-level page or collection slug collides with that set.
+   301s to it. Reserved names are generated, not typed, and each records its owner: every first path segment the
+   build emits (owned by its route), every category plural (owned by that category), `other-bags`, every collection
+   slug (owned by that collection) and every redirect source (owned by its redirect row), read from the route list,
+   `data/categories.yaml`, `data/collections/` and `data/redirects.yaml`. The build fails only on a competing claim:
+   a name held by two different owners. `/backpacks` claimed by the category `backpacks` is its own reservation.
 4. **Filter and sort state** goes in the listing's query string (`/backpacks?material=uhmwpe&sort=weight`): keys in a
-   fixed order, values sorted. Every query variant gets the same static file, whose canonical is the bare listing.
+   fixed order, values sorted. Every query variant gets the same static file, whose canonical is the bare listing's
+   own canonical target (the collection, under decision 7), so no canonical points at a page that points elsewhere.
    Filter controls are buttons, not links, so no filter URL appears in the HTML; filter states are not in the sitemap,
    and `robots.txt` disallows nothing (ADR-0045's gate fails a disallowed public path). A control renders only when
    its values split the listing.
-5. **A shared filtered link paints filtered.** A head snippet of at most 1 KB hides the list when the address carries
-   filter or sort state. An inline script placed right after the list reorders and filters the cards in the DOM, so
-   visual, tab and reading order match, and reveals the list before first paint; it reveals the list even when the
-   query cannot be read. Both scripts are hashed into the CSP like the boot snippet (no `unsafe-inline`) and count in
-   the listing's JavaScript budget. Without JavaScript the full list shows. Lighthouse and the end-to-end tests run on
-   a filtered address as well as the bare one.
+5. **A shared filtered link paints filtered.** A head snippet of at most 1 KB, when the address carries filter or sort
+   state, hides the list and everything after it in the page (the rest of the main content and the footer). An inline
+   script placed right after the list reorders and filters the cards in the DOM, so visual, tab and reading order
+   match, and then reveals them; it reveals them even when the query cannot be read. If the response pauses before
+   that script arrives, the browser can paint only what comes before the list, so the reveal adds content below
+   everything already painted and moves none of it: CLS stays 0. Both scripts are hashed into the CSP (see Amends;
+   no `unsafe-inline`) and count in the listing's JavaScript budget. Without JavaScript the full list shows.
+   - The deferred listing controls (ADR-0051) initialise from the same parsed URL state as the inline script, one
+     shared parser, so the first interaction keeps the shared filter and sort instead of re-applying the controls'
+     defaults.
+   - Required tests: Lighthouse and the end-to-end tests run on a filtered address as well as the bare one; an
+     end-to-end test serves a filtered listing whose response is split and paused just before the after-list script,
+     and asserts that nothing below the list paints before it and CLS is 0; a handoff test opens a shared filtered
+     link, makes a first interaction and asserts the filter and sort are kept.
 6. **Slim listing cards.** The listing keeps every item in the page as a slim card. Each card's full detail (pitch,
-   features checklist, For and Against, photos) is fetched as a built HTML fragment when the card nears the viewport
-   or is opened. Without JavaScript the slim card links to the item page. Loaded detail goes into space reserved for
+   features checklist, For and Against, photos) is fetched when the card nears the viewport or is opened. Trusted
+   Types `'none'` is already enforced on every page (`apps/web/build/csp.ts`, since #45), so fetched detail is never
+   inserted through a string sink (`innerHTML`, `DOMParser.parseFromString`, `createContextualFragment` and the like,
+   which the browser refuses). It is inserted by a method that is not a sink, or the build emits it as data that the
+   script renders with elements and `textContent`. Without JavaScript the slim card links to the item page. Loaded detail goes into space reserved for
    it, so CLS stays 0. The fragments are not indexed and not in the sitemap; their path is fixed in the PR that
    builds them.
 7. **No duplicate listing.** When a listing holds exactly the same items as a collection (today `/backpacks` and the
    UHMWPE collection), the listing's canonical points to the collection and the listing stays out of the sitemap. The
    rule switches off by itself once the lists differ.
-8. **Redirects** are all 301, and their one source is `data/redirects.yaml` (never auto-merges). The build writes
-   `_redirects` from it plus the home rule; a unit test fails on any other source. One static row per former page:
+8. **Redirects** of retired addresses are all 301, and their one source is `data/redirects.yaml` (never
+   auto-merges). The one exception to both rules is the home rule, `/` to the collection: it stays a 302, generated in
+   code as today (`HOME_REDIRECT` in `apps/web/src/routes.ts`), because it is temporary and a cached 301 would keep
+   sending returning readers away from `/` after the home page ships. The build writes `_redirects` from
+   `data/redirects.yaml` plus the home rule; a unit test fails on any other source. One static row per former page:
    each `/bags/<slug>` to `/gear/<slug>` (a splat would send an unknown slug to a 404 through a 301) and
-   `/uhmwpe-backpacks` to `/collections/uhmwpe-backpacks`. The home rule points straight at the collection until the
-   home page ships. Rows are kept at least a year, in practice indefinitely.
+   `/uhmwpe-backpacks` to `/collections/uhmwpe-backpacks`. The home rule points straight at the collection and is
+   removed when the home page ships. Rows are kept at least a year, in practice indefinitely.
 9. **Redirect integrity**, checked in the build: it fails if a destination is not a built page, a destination is also
    a source, a source is a built page, or an internal link points at a source. After each deploy the live check
    requests each retired address bare, with a trailing `/`, with `.html` and with a query string; each must reach its
@@ -81,9 +103,8 @@ sitemap entry for each new URL (page updated 2026-08-20, read 4 Dec 2026).
 - Moving off `/bags/` and `/uhmwpe-backpacks`: the end-to-end specs, the Lighthouse page list, in-content links and
   unit tests that name them change in the same release as the redirects. An end-to-end test keeps every collection
   model's `#bag-<slug>` anchor on the collection page.
-- The card-detail fragments are a new kind of file: the insertion method is chosen in the PR that builds them to work
-  under the site's CSP without `unsafe-inline`, and under `trusted-types 'none'` if the pending ADR-0051 amendment is
-  accepted. The listing's size is re-measured on the card-content build.
+- The card-detail files are a new kind of file; their format (HTML or data) is chosen in the PR that builds them,
+  within decision 6's rule. The listing's size is re-measured on the card-content build.
 - Any query on any page returns that page with status 200; the canonical covers nonsense filter combinations.
 - Edge rendering (a Worker that renders or rewrites HTML per request) would make decisions 5, 6 and 9 simpler. The site
   stays static; the director keeps a watch list of every case a static workaround covers, reviewed at each restructure

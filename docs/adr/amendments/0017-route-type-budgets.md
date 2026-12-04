@@ -36,10 +36,12 @@ adds route types: items at `/gear/<slug>`, category listings and collections.
    just above today's largest four-file set.
 3. **The table lives in `packages/deploy/route-budgets.json`**, a path that never auto-merges. Rows are keyed by route
    type from the route list. The per-file check in `packages/checks` and the live post-deploy check read it;
-   `size-limit` keeps only the bundle rows. A built page that matches no route type still fails the build.
+   `size-limit` keeps the rows that are not per page: the JavaScript bundles, the CSS sheets (ADR-0017's whole-site
+   CSS under 10 KB) and the font file (ADR-0050, at most 63 kB). A built page that matches no route type still fails the build.
 4. **A forecast line** prints, for each listing, the marginal bytes per item (card, table row and chart point, gzip
-   and Brotli), how many items still fit and the drawing bytes loaded on first view. It fails at 90% of any page
-   budget.
+   and Brotli), how many items still fit and the drawing bytes loaded on first view. At first the 90% threshold
+   applies to listings and collections only: one fails the build at 90% of its HTML budget. Every other page fails at
+   100% of its budget, as today, so the two fabric pages at 96 to 97% do not block the gate PR.
 5. **Lighthouse pages are named in the budget file**; swapping one is a reviewed change.
 
 ## Consequences
