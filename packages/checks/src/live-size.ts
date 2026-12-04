@@ -7,12 +7,12 @@ import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
 import { parseLimit } from "./edge.ts";
 import { listFiles } from "./files.ts";
-import { failingSize, matchRouteTypes } from "./route-budgets.ts";
+import { largestPassingSize, matchRouteTypes } from "./route-budgets.ts";
 
 /**
  * The live size check (site audit P-2): after a deploy, every built page is fetched from the live site twice, asking
  * for Brotli alone and for gzip alone, and the bytes the edge sends are held to the budget its route type gives in
- * `packages/deploy/route-budgets.json` (ADR-0017 amendment of 4 Dec 2026), the same failing size `bun run size` uses. `bun run size` measures the built files at the edge's levels (`edge.ts`); this checks
+ * `packages/deploy/route-budgets.json` (ADR-0017 amendment of 4 Dec 2026), the same largest passing size `bun run size` uses. `bun run size` measures the built files at the edge's levels (`edge.ts`); this checks
  * what the edge actually serves. A deploy takes a while to reach every edge location, so a reply is measured only
  * once its decoded body is the built file's, and a stale one is asked for again within a bounded window. A page that
  * never serves the built file with a 200, arrives uncompressed (the edge's compression rule stopped applying) or in
@@ -140,8 +140,9 @@ export function liveTargets(pkg: unknown, siteDir: string): { targets: LiveTarge
 
 /**
  * Size rows for the built site at `siteDir` from the route budgets: a gzip and a Brotli row per built page, at its
- * route type's failing size (`failingSize`). A page that matches no route type, or several, is a problem; so is a
- * site with no page.
+ * route type's largest passing size (`largestPassingSize`). A page that matches no route type, or several, is a
+ * problem; so is a site with pages but no `404.html`, whose probe ADR-0046 requires. A site with no page gets no rows,
+ * which `liveTargets` refuses.
  */
 export function routeBudgetRows(
   budgets: RouteBudgets,
@@ -149,10 +150,13 @@ export function routeBudgetRows(
 ): { pkg: { "size-limit": { path: string; gzip?: true; brotli?: true; limit: string }[] }; problems: string[] } {
   const pages = listFiles(siteDir, ".", (name) => name.endsWith(".html"));
   const { types, problems } = matchRouteTypes(pages, budgets);
+  if (pages.length > 0 && !pages.includes(NOT_FOUND_FILE)) {
+    problems.push("route size: the built site has no 404.html, so the not-found probe (ADR-0046) cannot run");
+  }
   const rows = [...types].flatMap(([page, type]) => {
     const row = budgets.routeTypes[type];
     if (row === undefined) return [];
-    const limit = `${failingSize(row)} B`;
+    const limit = `${largestPassingSize(row)} B`;
     const path = `${SITE_PREFIX}${page}`;
     return [
       { path, gzip: true as const, limit },

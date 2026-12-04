@@ -212,8 +212,8 @@ describe("liveTargets", () => {
     expect(problems).toEqual([]);
     expect(rows).toBe(files.length * 2);
     expect(targets).toHaveLength(rows);
-    // A listing fails at 90% of its 40 KB (ADR-0017 amendment of 4 Dec 2026, decision 4).
-    expect(targets).toContainEqual({ path: "/uhmwpe-backpacks", encoding: "br", limit: 36000, sha256 });
+    // A listing fails at 90% of its 40 KB (ADR-0017 amendment of 4 Dec 2026, decision 4): 35,999 B is the most that passes.
+    expect(targets).toContainEqual({ path: "/uhmwpe-backpacks", encoding: "br", limit: 35999, sha256 });
     expect(targets).toContainEqual({ path: "/bags/ula-cicada-22l", encoding: "gzip", limit: 14000, sha256 });
     expect(targets).toContainEqual({ path: "/fabrics/ultra", encoding: "gzip", limit: 14000, sha256 });
     // The not-found page is measured as readers get it: a missing URL, answered 404 by the not-found handler (ADR-0046).
@@ -230,8 +230,31 @@ describe("liveTargets", () => {
 
 describe("routeBudgetRows", () => {
   it("refuses a built page that matches no route type, before anything is fetched", () => {
-    const rows = routeBudgetRows(repoBudgets(), site("about.html", "press.html"));
+    const rows = routeBudgetRows(repoBudgets(), site("404.html", "about.html", "press.html"));
     expect(rows.problems).toEqual(["live size: press.html: a built page that matches no route type"]);
+  });
+
+  // Review r2 (Sol P2): without the not-found page the 404 probe (ADR-0046) would be dropped without a word.
+  it("refuses a built site with pages but no 404.html, before anything is fetched", async () => {
+    const folder = site("about.html", "fabrics/ultra.html");
+    const rows = routeBudgetRows(repoBudgets(), folder);
+    expect(rows.problems).toEqual([
+      "live size: the built site has no 404.html, so the not-found probe (ADR-0046) cannot run",
+    ]);
+  });
+
+  // Review r2 (Sol P3): a listing fails at 90% of its 40 KB, so 36,000 B fails here as it does in `bun run size`.
+  it("fails the listing live at exactly 36,000 B and passes it at 35,999 B", async () => {
+    const folder = site("uhmwpe-backpacks.html", "404.html");
+    const { pkg, problems } = routeBudgetRows(repoBudgets(), folder);
+    expect(problems).toEqual([]);
+    const listingOnly = { "size-limit": pkg["size-limit"].filter((row) => row.path.endsWith("uhmwpe-backpacks.html")) };
+    const at = async (bytes: number) => {
+      const { fetch } = stub((_url, encoding) => ok(bytes, encoding));
+      return evaluateLiveSizes(listingOnly, site("uhmwpe-backpacks.html"), ORIGIN, fetch, () => {}, fakeClock());
+    };
+    expect((await at(36_000)).ok).toBe(false);
+    expect((await at(35_999)).ok).toBe(true);
   });
 
   it("gives a site with no page no rows, which the live check then refuses", () => {

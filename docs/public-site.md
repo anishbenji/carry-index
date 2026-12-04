@@ -666,13 +666,16 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; category listings and
   collections (today `/uhmwpe-backpacks`), 40 KB of HTML with everything before the first lazily laid-out section
   (`<section id="map"`) in 14 KB, and 15 KB of JavaScript before a widget opens. A listing or collection fails at 90% of
-  its HTML budget, every other page at 100%. A page's JavaScript is its inline scripts plus the script files it names
-  and their static imports; outside listings and collections every module those files can load with `import()` counts
-  too, so the controls script's listing island is counted on every content page. The gate fails on a built page that
+  its HTML budget (36,000 B fails, 35,999 B passes), every other page above 100%. A page's JavaScript is its inline
+  scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
+  in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
+  outside listings and collections every module those files can load with `import()` counts too, so the controls
+  script's listing island is counted on every content page. A script from another origin, a `data:` script or a
+  relative path that leaves the site fails the check rather than counting as 0 B. The gate fails on a built page that
   matches no route type or more than one, and on a budget file that does not parse, so a new bag needs no new row; a
   new kind of page needs its route type added to the budget file, which never auto-merges. For each listing it prints a
   forecast line: the most one item (its card, table rows and chart points) adds in gzip and Brotli, how many more such
-  items fit under the failing size, and the bytes of the front and side drawings the cards show before their switch is
+  items fit under the largest size the page may be, and the bytes of the front and side drawings the cards show before their switch is
   used. Per-file caps in the same file hold each drawing file under 74.5 kB (the largest built drawing, `slite` back at
   64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
   and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the

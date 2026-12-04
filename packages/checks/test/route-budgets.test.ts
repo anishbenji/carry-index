@@ -3,7 +3,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
-import { compressed, evaluateRouteBudgets, forecastLine, matchRouteTypes, pageScripts } from "../src/route-budgets.ts";
+import {
+  compressed,
+  evaluateRouteBudgets,
+  forecastLine,
+  largestPassingSize,
+  matchRouteTypes,
+  pageScripts,
+} from "../src/route-budgets.ts";
 import { makeTree } from "./helpers.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
@@ -73,7 +80,7 @@ describe("evaluateRouteBudgets", () => {
     const atGzip = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${size.gzip} B` })));
     expect(atGzip.ok).toBe(false);
     expect(atGzip.lines.join("\n")).toContain(
-      `HTML gzip ${size.gzip} B, brotli ${size.brotli} B, fails over ${size.gzip} B: FAIL`,
+      `HTML gzip ${size.gzip} B, brotli ${size.brotli} B, limit ${size.gzip} B: FAIL`,
     );
     expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${size.brotli} B` }))).ok).toBe(true);
   });
@@ -145,7 +152,7 @@ describe("evaluateRouteBudgets", () => {
     };
     const over = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(row)));
     expect(over.ok).toBe(false);
-    expect(over.lines.join("\n")).toContain(`(90% of ${budget} B): FAIL`);
+    expect(over.lines.join("\n")).toContain(`, failing at 90% of ${budget} B: FAIL`);
     expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ ...row, failAt: 1 }))).ok).toBe(true);
   });
 
@@ -171,7 +178,7 @@ describe("evaluateRouteBudgets", () => {
     const code = Array.from({ length: 300 }, (_, i) => `export const v${i}=${i * 7919}%${i + 3};`).join("");
     const html = page("x", `<script>import("/assets/main-AbCd.js")</script>`);
     const files = { "a.html": html, "assets/main-AbCd.js": code };
-    const js = pageScripts(join(site(files), SITE), html, "widget-code-included");
+    const js = pageScripts(join(site(files), SITE), "a.html", html, "widget-code-included");
     expect(js.problems).toEqual([]);
     const at = Math.max(js.size.gzip, js.size.brotli);
     const row = (limit: number) => ({ javascript: { limit: `${limit} B`, counts: "widget-code-included" } });
@@ -188,6 +195,106 @@ describe("evaluateRouteBudgets", () => {
     const result = evaluateRouteBudgets(site({ "about.html": page("x") }));
     expect(result.ok).toBe(false);
     expect(result.lines.join("\n")).toMatch(/file size: drawings\/\*\*\/\*\.svg: matches no file; failing/);
+  });
+});
+
+describe("evaluateRouteBudgets: the scripts a page loads (review r2)", () => {
+  const code = Array.from({ length: 300 }, (_, i) => `export const v${i}=${i * 7919}%${i + 3};`).join("");
+  const counted = compressed(code);
+  const largest = Math.max(counted.gzip, counted.brotli);
+  /** A JavaScript cap just under one copy of `code`, so a page that loads it must fail. */
+  const tight = budgetsWith({ javascript: { limit: `${largest - 1} B`, counts: "widget-code-included" } });
+
+  it("counts a script whose src is relative to the page's folder", () => {
+    for (const src of ["../assets/x.js", "./../assets/x.js"]) {
+      const html = page("x", `<script type="module" src="${src}"></script>`);
+      const result = evaluateRouteBudgets(site({ "notes/a.html": html, "assets/x.js": code }, tight));
+      expect(result.ok, src).toBe(false);
+      expect(result.lines.join("\n"), src).toMatch(/notes\/a\.html \(only\): JavaScript .*: FAIL/);
+    }
+    const sibling = page("x", `<script type="module" src="assets/x.js"></script>`);
+    expect(evaluateRouteBudgets(site({ "a.html": sibling, "assets/x.js": code }, tight)).ok).toBe(false);
+  });
+
+  it("counts a module an inline script imports with a page-relative specifier", () => {
+    for (const body of [`import "./x.js";`, `import { v1 } from "./x.js";`, `import("./x.js")`]) {
+      const html = page("x", `<script type="module">${body}</script>`);
+      const result = evaluateRouteBudgets(site({ "notes/a.html": html, "notes/x.js": code }, tight));
+      expect(result.ok, body).toBe(false);
+      expect(result.lines.join("\n"), body).toMatch(/JavaScript .*: FAIL/);
+    }
+  });
+
+  it("follows the static imports of a page-relative script from its own folder", () => {
+    const html = page("x", `<script type="module" src="assets/entry.js"></script>`);
+    const files = { "a.html": html, "assets/entry.js": `import "./chunk.js";`, "assets/chunk.js": code };
+    expect(evaluateRouteBudgets(site(files, tight)).ok).toBe(false);
+  });
+
+  it("reports a script from outside the site, or a relative one that leaves it, as a problem, never as 0 B", () => {
+    for (const src of [
+      "https://cdn.example.com/x.js",
+      "//cdn.example.com/x.js",
+      "data:text/javascript,1",
+      "../../x.js",
+    ]) {
+      const html = page("x", `<script src="${src}"></script>`);
+      const result = evaluateRouteBudgets(site({ "notes/a.html": html }, budgetsWith({})));
+      expect(result.ok, src).toBe(false);
+      expect(result.lines.join("\n"), src).toContain(`loads a script from outside the built site, ${src}: FAIL`);
+    }
+  });
+
+  it("reads src and type only as whole attributes, not inside data-src or data-type", () => {
+    const inline = page("x", `<script data-type="application/ld+json">${code}</script>`);
+    expect(evaluateRouteBudgets(site({ "a.html": inline }, tight)).ok).toBe(false);
+    // A data-src is not the script's own source: its body is what runs, so it counts.
+    const named = page("x", `<script data-src="later">${code}</script>`);
+    const result = evaluateRouteBudgets(site({ "a.html": named }, tight));
+    expect(result.ok).toBe(false);
+    expect(result.lines.join("\n")).toMatch(/JavaScript .*: FAIL/);
+    expect(result.lines.join("\n")).not.toContain("outside the built site");
+  });
+});
+
+describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
+  /** A listing page whose larger compressed size is a multiple of 9, and that size. */
+  function listingAtMultipleOfNine(): { html: string; size: number } {
+    for (let n = 0; n < 400; n++) {
+      const html = page(`<header>top</header><section id="map">${"Item row, ".repeat(50)}${"x".repeat(n)}</section>`);
+      const size = compressed(html);
+      const larger = Math.max(size.gzip, size.brotli);
+      if (larger % 9 === 0) return { html, size: larger };
+    }
+    throw new Error("no fixture size was a multiple of 9");
+  }
+  const listingRow = (budget: number) => ({
+    html: `${budget} B`,
+    failAt: 0.9,
+    fold: { before: '<section id="map"', html: "14 kB" },
+    javascript: { limit: "15 kB", counts: "before-widget-opens" },
+  });
+
+  it("fails a listing at exactly 90% of its HTML budget and passes it one byte under", () => {
+    const { html, size } = listingAtMultipleOfNine();
+    const exactly = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(listingRow((size * 10) / 9))));
+    expect(exactly.ok).toBe(false);
+    expect(exactly.lines.join("\n")).toMatch(/HTML .*: FAIL/);
+    // A budget 10/9 B larger moves 90% one byte up, past the page.
+    expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(listingRow(((size + 1) * 10) / 9)))).ok).toBe(
+      true,
+    );
+  });
+
+  it("holds the committed listing to under 36,000 B: 36,000 B fails, 35,999 B passes", () => {
+    const parsed = parseRouteBudgets(REAL);
+    if (!parsed.ok) throw new Error("the committed budgets do not parse");
+    const listing = parsed.budgets.routeTypes.listing;
+    if (listing === undefined) throw new Error("no listing route type");
+    expect(largestPassingSize(listing)).toBe(35_999);
+    const item = parsed.budgets.routeTypes.item;
+    if (item === undefined) throw new Error("no item route type");
+    expect(largestPassingSize(item)).toBe(14_000);
   });
 });
 
@@ -294,7 +401,7 @@ describe("forecastLine", () => {
       .map((id) => compressed(drawings[`drawings/${id}/sketch/${id}-sketch-front.svg`] ?? ""))
       .reduce((sum, size) => ({ gzip: sum.gzip + size.gzip, brotli: sum.brotli + size.brotli }));
     expect(line).toMatch(/^forecast: a\.html: 3 item\(s\); one item adds up to gzip [1-9]\d* B, brotli [1-9]\d* B; /);
-    expect(line).toMatch(/of the 36000 B failing size: [1-9]\d* more item\(s\) fit; /);
+    expect(line).toMatch(/of the 35999 B the page may be: [1-9]\d* more item\(s\) fit; /);
     expect(line).toContain(`first-view drawings (3): gzip ${front.gzip} B, brotli ${front.brotli} B`);
   });
 

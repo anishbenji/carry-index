@@ -73,55 +73,99 @@ export function matchRouteTypes(
   return { types, problems };
 }
 
-/** The bytes at which a page of this route type fails: its HTML budget times `failAt`. */
-export const failingSize = (row: RouteType): number => Math.floor(row.html * row.failAt);
+/**
+ * The most bytes a page of this route type may be, per encoding. A page fails at `failAt` of its HTML budget: at 90% the
+ * cutoff itself fails, so a 40 KB listing passes at 35,999 B and fails at 36,000 B. At 100% the budget itself passes,
+ * as size-limit's rows held it.
+ */
+export function largestPassingSize(row: RouteType): number {
+  if (row.failAt >= 1) return row.html;
+  // Rounded first so a share such as 0.9 cannot land a hair above a whole byte and move the cutoff.
+  const cutoff = Math.ceil(Math.round(row.html * row.failAt * 1e6) / 1e6);
+  return cutoff - 1;
+}
 
 /** Script elements that hold JavaScript: no `type`, or a JavaScript or module one (not JSON-LD or an import map). */
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
-const SCRIPT_TYPE = /\btype\s*=\s*["']?([^"'\s>]+)/i;
-const SCRIPT_SRC = /\bsrc\s*=\s*["']?([^"'\s>]+)/i;
+/** Whole attributes only: `data-type=` and `data-src=` are not `type=` and `src=`. */
+const attributeValue = (name: string, attributes: string): string | undefined =>
+  new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i")
+    .exec(attributes)
+    ?.slice(1)
+    .find((value) => value !== undefined);
 const JS_TYPES = new Set(["module", "text/javascript", "application/javascript"]);
-/** A site-relative script the page names anywhere: a `src`, an `import()` in the boot snippet, a preload. */
+/** A preload of a script: `<link rel="modulepreload" href>` or `<link rel="preload" as="script" href>`. */
+const LINK = /<link\b([^>]*)>/gi;
+/** A root-relative script the page names anywhere, such as the `import()` in the boot snippet. */
 const NAMED_SCRIPT = /["'`(]\/((?:[\w.-]+\/)*[\w.-]+\.m?js)(?=["'`)?#])/g;
-const STATIC_IMPORT = /(?:\bimport|\bfrom)\s*["'`]((?:\.\.?\/|\/)[^"'`]+\.m?js)["'`]/g;
-const DYNAMIC_IMPORT = /\bimport\s*\(\s*["'`]((?:\.\.?\/|\/)[^"'`]+\.m?js)["'`]\s*\)/g;
+const STATIC_IMPORT = /(?:\bimport|\bfrom)\s*["'`]([^"'`\s]+)["'`]/g;
+const DYNAMIC_IMPORT = /\bimport\s*\(\s*["'`]([^"'`\s]+)["'`]\s*\)/g;
 
-/** A module specifier resolved to a path relative to the site, from the module at `from` (site-relative). */
-function resolveScript(specifier: string, from: string): string {
-  return specifier.startsWith("/") ? specifier.slice(1) : posix.normalize(posix.join(posix.dirname(from), specifier));
+/**
+ * A script address resolved against the site-relative file at `from` (a page or a module), as a path relative to the
+ * site, or undefined when it is not a file in the site: an absolute URL (`https:`, `data:`, `//host`), a bare module
+ * name, or a relative path that climbs out of the site. A query or fragment is dropped.
+ */
+function resolveScript(address: string, from: string): string | undefined {
+  const path = address.replace(/[?#].*$/, "");
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith("//")) return undefined;
+  if (path.startsWith("/")) return posix.normalize(path.slice(1));
+  if (!path.startsWith("./") && !path.startsWith("../") && from.endsWith(".js")) return undefined;
+  const resolved = posix.normalize(posix.join(posix.dirname(from), path));
+  return resolved.startsWith("../") || resolved === ".." ? undefined : resolved;
 }
 
 /**
- * The JavaScript a page loads, compressed: each inline script and each script file on its own, summed per encoding.
- * Files are the ones the page names and, transitively, their static imports; with `widget-code-included`, also every
- * module they can load with `import()`. A named file missing from the site is a problem.
+ * The JavaScript the page at `page` (relative to the site) loads, compressed: each inline script and each script file
+ * on its own, summed per encoding. Files are the ones the page names (a `src`, a script preload, a root-relative path in
+ * its markup, an import in an inline script), resolved against the page's folder, and, transitively, their static
+ * imports, resolved against their own; with `widget-code-included`, also every module they can load with `import()`.
+ * A script from outside the site, or named but missing from it, is a problem, never 0 B.
  */
 export function pageScripts(
   siteDir: string,
+  page: string,
   html: string,
   counts: RouteType["javascript"]["counts"],
   cache: Map<string, Compressed> = new Map(),
 ): { size: Compressed; files: string[]; problems: string[] } {
   const size: Compressed = { gzip: 0, brotli: 0 };
-  const queue: string[] = [];
+  const queue: { address: string; from: string }[] = [];
   for (const [, attributes = "", body = ""] of html.matchAll(SCRIPT)) {
-    const type = SCRIPT_TYPE.exec(attributes)?.[1]?.toLowerCase();
+    const type = attributeValue("type", attributes)?.toLowerCase();
     if (type !== undefined && !JS_TYPES.has(type)) continue;
-    const src = SCRIPT_SRC.exec(attributes)?.[1];
+    const src = attributeValue("src", attributes);
     if (src !== undefined) {
-      if (src.startsWith("/")) queue.push(src.slice(1));
+      queue.push({ address: src, from: page });
       continue;
     }
     if (body.trim() === "") continue;
     const inline = compressed(body);
     size.gzip += inline.gzip;
     size.brotli += inline.brotli;
+    // An inline script's imports all run without a widget opening: the boot snippet's `import()` loads the controls.
+    for (const [, specifier = ""] of body.matchAll(STATIC_IMPORT)) queue.push({ address: specifier, from: page });
+    for (const [, specifier = ""] of body.matchAll(DYNAMIC_IMPORT)) queue.push({ address: specifier, from: page });
   }
-  for (const [, file = ""] of html.matchAll(NAMED_SCRIPT)) queue.push(file);
+  for (const [, attributes = ""] of html.matchAll(LINK)) {
+    const rel = attributeValue("rel", attributes)?.toLowerCase().split(/\s+/) ?? [];
+    const preloadsScript =
+      rel.includes("modulepreload") || (rel.includes("preload") && attributeValue("as", attributes) === "script");
+    const href = attributeValue("href", attributes);
+    if (preloadsScript && href !== undefined) queue.push({ address: href, from: page });
+  }
+  for (const [, file = ""] of html.matchAll(NAMED_SCRIPT)) queue.push({ address: `/${file}`, from: page });
   const seen = new Set<string>();
   const problems: string[] = [];
+  const outside = new Set<string>();
   while (queue.length > 0) {
-    const file = queue.shift() ?? "";
+    const { address, from } = queue.shift() ?? { address: "", from: page };
+    const file = resolveScript(address, from);
+    if (file === undefined) {
+      if (!outside.has(address)) problems.push(`loads a script from outside the built site, ${address}`);
+      outside.add(address);
+      continue;
+    }
     if (seen.has(file)) continue;
     seen.add(file);
     const path = join(siteDir, file);
@@ -135,9 +179,9 @@ export function pageScripts(
     size.gzip += known.gzip;
     size.brotli += known.brotli;
     const text = bytes.toString("utf8");
-    for (const [, specifier = ""] of text.matchAll(STATIC_IMPORT)) queue.push(resolveScript(specifier, file));
+    for (const [, specifier = ""] of text.matchAll(STATIC_IMPORT)) queue.push({ address: specifier, from: file });
     if (counts === "widget-code-included") {
-      for (const [, specifier = ""] of text.matchAll(DYNAMIC_IMPORT)) queue.push(resolveScript(specifier, file));
+      for (const [, specifier = ""] of text.matchAll(DYNAMIC_IMPORT)) queue.push({ address: specifier, from: file });
     }
   }
   return { size, files: [...seen].sort(byCodeUnit), problems };
@@ -233,7 +277,7 @@ export function forecastLine(
     marginal.gzip = Math.max(marginal.gzip, full.gzip - rest.gzip);
     marginal.brotli = Math.max(marginal.brotli, full.brotli - rest.brotli);
   }
-  const limit = failingSize(row);
+  const limit = largestPassingSize(row);
   const roomFor = (encoding: keyof Compressed): number =>
     marginal[encoding] > 0 ? Math.max(0, Math.floor((limit - full[encoding]) / marginal[encoding])) : 0;
   const drawings = [...new Set([...html.matchAll(/["'(]\/(drawings\/[^"'()\s]+\.svg)/g)].map(([, file = ""]) => file))]
@@ -256,7 +300,7 @@ export function forecastLine(
   return {
     line:
       `forecast: ${page}: ${ids.length} item(s); one item adds up to gzip ${marginal.gzip} B, brotli ${marginal.brotli} B; ` +
-      `page gzip ${full.gzip} B, brotli ${full.brotli} B of the ${limit} B failing size: ${itemsFit}; ` +
+      `page gzip ${full.gzip} B, brotli ${full.brotli} B of the ${limit} B the page may be: ${itemsFit}; ` +
       `first-view drawings (${drawings.length}): gzip ${drawn.gzip} B, brotli ${drawn.brotli} B`,
     problems,
   };
@@ -292,11 +336,11 @@ export function evaluateRouteBudgets(root: string): RouteResult {
     if (type === undefined || row === undefined) continue;
     const html = readFileSync(join(siteDir, page), "utf8");
     const size = compressed(html);
-    const limit = failingSize(row);
-    const share = row.failAt < 1 ? ` (${Math.round(row.failAt * 100)}% of ${row.html} B)` : "";
+    const limit = largestPassingSize(row);
+    const share = row.failAt < 1 ? `, failing at ${Math.round(row.failAt * 100)}% of ${row.html} B` : "";
     report(
       size.gzip <= limit && size.brotli <= limit,
-      `route size: ${page} (${type}): HTML gzip ${size.gzip} B, brotli ${size.brotli} B, fails over ${limit} B${share}`,
+      `route size: ${page} (${type}): HTML gzip ${size.gzip} B, brotli ${size.brotli} B, limit ${limit} B${share}`,
     );
     if (row.fold !== undefined) {
       const at = html.indexOf(row.fold.before);
@@ -312,7 +356,7 @@ export function evaluateRouteBudgets(root: string): RouteResult {
         );
       }
     }
-    const js = pageScripts(siteDir, html, row.javascript.counts, scriptCache);
+    const js = pageScripts(siteDir, page, html, row.javascript.counts, scriptCache);
     for (const problem of js.problems) fail(`route size: ${page} (${type}): ${problem}: FAIL`);
     report(
       js.size.gzip <= row.javascript.limit && js.size.brotli <= row.javascript.limit,
