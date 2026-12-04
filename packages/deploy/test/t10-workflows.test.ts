@@ -2432,3 +2432,136 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
     }
   });
 });
+
+describe("T10 the pre-push hook's email program reads addresses by the email step's rule (pre-push review r1)", () => {
+  // The hook runs this program from origin/main's copy, never a step taken from a workflow file.
+  const PROGRAM = join(REPO_ROOT, "packages/checks/src/email-scan.sh");
+  const stepRun = (): string => {
+    const found = (job("ci.yml", "secret-scan").steps ?? []).filter(
+      (step) => step.name === "No email addresses in tracked files",
+    );
+    expect(found).toHaveLength(1);
+    return found[0]?.run ?? "";
+  };
+
+  /** The lines that make the rule: the five variables, then addresses() and check(), each line trimmed. */
+  function rule(text: string): string[] {
+    const out: string[] = [];
+    for (const name of ["pattern", "allowed", "alias", "continued", "quoted"]) {
+      const found = text.split("\n").filter((line) => line.trimStart().startsWith(`${name}=`));
+      expect(found, name).toHaveLength(1);
+      out.push((found[0] ?? "").trim());
+    }
+    for (const fn of ["addresses", "check"]) {
+      const body = new RegExp(`^( *)${fn}\\(\\) \\{\\n[\\s\\S]*?\\n\\1\\}$`, "m").exec(text)?.[0];
+      expect(body, fn).toBeDefined();
+      out.push(...(body ?? "").split("\n").map((line) => line.trim()));
+    }
+    return out;
+  }
+
+  test("its rule lines are the step's, unchanged", () => {
+    const program = rule(readFileSync(PROGRAM, "utf8"));
+    expect(program.length).toBeGreaterThan(15);
+    expect(program).toEqual(rule(stepRun()));
+  });
+
+  const alias = at("hello", "carryjournal.com");
+  const address = at("synthetic.person", "mail-provider.test");
+  test.each<[string, boolean, ReadonlyArray<Readonly<Record<string, string | Buffer | null>>>]>([
+    [
+      "noreply and example addresses",
+      false,
+      [{ "a.txt": `${at("x", "users.noreply.github.com")} ${at("y", "mail.example.org")}\n` }],
+    ],
+    ["the public contact alias", false, [{ "a.txt": `<a href="mailto:${alias}">${alias}</a>.\n` }]],
+    ["a version and an image density suffix", false, [{ "a.txt": "pkg@1.2.3-beta logo@3x.webp\n" }]],
+    ["another address at the alias's domain", true, [{ "a.txt": `${at("owner", "carryjournal.com")}\n` }]],
+    ["the alias as a prefix of a longer domain", true, [{ "a.txt": `${alias}.mail-provider.org\n` }]],
+    ["the alias inside a quoted mailbox", true, [{ "a.txt": `"x ${alias}"@example.org\n` }]],
+    ["a non-ASCII character before the alias", true, [{ "a.txt": `\u00e9${alias}\n` }]],
+    ["an address in a file name", true, [{ [`to-${address}.txt`]: "clean\n" }]],
+    ["an address one commit adds and the next removes", true, [{ "a.txt": `${address}\n` }, { "a.txt": "clean\n" }]],
+    ["an address in an image's metadata", true, [{ "photo.png": syntheticPng(address) }]],
+    ["an address in bun.lock's content", false, [{ "bun.lock": `${address}\n` }]],
+  ])("agrees with the step on %s (refused: %s)", (_shape, refused, commits) => {
+    const repo = scratchRepo("cj-t10-program-");
+    try {
+      const base = repo.commit({ "readme.txt": "base\n" }, "base");
+      for (const [i, files] of commits.entries()) {
+        for (const [name, content] of Object.entries(files)) {
+          if (content === null) repo.git("rm", "-q", "--", name);
+          else {
+            writeFileSync(join(repo.root, name), content);
+            repo.git("add", "--", name);
+          }
+        }
+        repo.git("commit", "-q", "-m", `pull request ${i}`);
+      }
+      const head = repo.git("rev-parse", "HEAD");
+      const step = runStep({ shell: "bash", run: stepRun() }, repo.root, {
+        EVENT_NAME: "pull_request",
+        BASE_SHA: base,
+      });
+      const program = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", PROGRAM, "blobs", head, base], {
+        cwd: repo.root,
+        encoding: "utf8",
+        env: { PATH: process.env.PATH ?? "", HOME: repo.root, GIT_CONFIG_NOSYSTEM: "1" },
+      });
+      expect(step.status, step.output).toBe(refused ? 1 : 0);
+      expect(program.status, `${program.stdout}${program.stderr}`).toBe(step.status);
+      expect(`${program.stdout}${program.stderr}`).not.toContain(address);
+    } finally {
+      repo.cleanup();
+    }
+  });
+});
+
+describe("T10 the script contract job installs the secret scan's gitleaks before the tests (pre-push review r1)", () => {
+  test("one pinned release and checksum, set once for the whole workflow", () => {
+    const ci = file("ci.yml");
+    expect(String(ci.workflow.env?.GITLEAKS_VERSION)).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(String(ci.workflow.env?.GITLEAKS_SHA256)).toMatch(/^[0-9a-f]{64}$/);
+    expect(ci.text.match(/GITLEAKS_VERSION:/g)).toHaveLength(1);
+    expect(ci.text.match(/GITLEAKS_SHA256:/g)).toHaveLength(1);
+  });
+
+  test("the checks job downloads it over HTTPS, checks its SHA-256 and puts it on PATH before bun run test", () => {
+    const steps = job("ci.yml", "checks").steps ?? [];
+    const install = steps.findIndex((step) => /\bgitleaks\b/.test(step.run ?? ""));
+    const tests = steps.findIndex((step) => step.run?.trim() === "bun run test");
+    expect(install).toBeGreaterThanOrEqual(0);
+    expect(install).toBeLessThan(tests);
+    expect(steps.filter((step) => /\bgitleaks\b/.test(step.run ?? ""))).toHaveLength(1);
+    const run = steps[install]?.run ?? "";
+    expect(run).toMatch(/^set -euo pipefail$/m);
+    const download = "curl -fsSL --proto '=https'";
+    const release = `https://github.com/gitleaks/gitleaks/releases/download/v\${GITLEAKS_VERSION}/\${archive}`;
+    const archive = `archive="gitleaks_\${GITLEAKS_VERSION}_linux_x64.tar.gz"`;
+    const scan = (job("ci.yml", "secret-scan").steps ?? []).find((step) => step.name?.startsWith("Install gitleaks"));
+    for (const part of [download, release, archive, `echo "\${GITLEAKS_SHA256}  `, "| sha256sum --check --strict"]) {
+      expect(run, part).toContain(part);
+      expect(scan?.run ?? "", part).toContain(part);
+    }
+    // Extracted only after the checksum check passed (set -e), and put on PATH for the steps after this one.
+    expect(run.indexOf("sha256sum")).toBeLessThan(run.indexOf("tar -xzf"));
+    expect(run).toContain('echo "$HOME/gitleaks" >> "$GITHUB_PATH"');
+  });
+
+  // A stalled or oversized download must fail the step quickly, not hold the job until its timeout or fill the disk
+  // before the checksum check can reject it (pre-push review r2, security-sol P2).
+  test("both downloads fail on an HTTP error and are bounded in time, size and retries", () => {
+    const installs = ["checks", "secret-scan"].map(
+      (name) => (job("ci.yml", name).steps ?? []).find((step) => step.name?.startsWith("Install gitleaks"))?.run ?? "",
+    );
+    for (const run of installs) {
+      const curl = /^\s*curl\b[^\n]*(?:\\\n[^\n]*)*/m.exec(run)?.[0] ?? "";
+      expect(curl).toMatch(/ (?:--fail|-[A-Za-z]*f[A-Za-z]*)\b/);
+      expect(curl).toMatch(/ --connect-timeout [1-9]\d?\b/);
+      expect(curl).toMatch(/ --max-time [1-9]\d{0,2}\b/);
+      expect(curl).toMatch(/ --max-filesize [1-9]\d{6,7}\b/);
+      expect(curl).toMatch(/ --retry [1-5]\b/);
+      expect(curl).not.toMatch(/--retry-all-errors/);
+    }
+  });
+});
