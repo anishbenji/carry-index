@@ -2728,7 +2728,7 @@ function runContract(
   pages: { jobs: LegJob[] }[] | undefined,
   env: Readonly<Record<string, string>> = {},
   prefix = "cj-t10-contract-",
-): { status: number; output: string; args: string } {
+): { status: number; output: string; args: string; jqOnPath: boolean } {
   const step = job("ci.yml", "script-contract").steps?.[0] ?? {};
   const dir = tempDir(prefix);
   try {
@@ -2749,6 +2749,13 @@ function runContract(
       { mode: 0o755 },
     );
     symlinkSync(process.execPath, join(bin, "node"));
+    // Only the system commands the step and the stub run, never a system folder: on Ubuntu runners /bin is
+    // /usr/bin, which holds jq, so "/bin" on PATH did not prove the step works without jq.
+    const sys = join(dir.root, "sys");
+    mkdirSync(sys);
+    for (const tool of ["bash", "cat"]) symlinkSync(`/bin/${tool}`, join(sys, tool));
+    const path = `${bin}:${sys}`;
+    const jqOnPath = spawnSync("bash", ["-c", "command -v jq"], { env: { PATH: path } }).status === 0;
     const stepEnv = (step.env ?? {}) as Record<string, string | undefined>;
     const result = runStep(
       step,
@@ -2767,10 +2774,10 @@ function runContract(
         ...(pages === undefined ? { STUB_FAIL: "1" } : {}),
         ...env,
       },
-      `${bin}:/bin`,
+      path,
     );
     const args = existsSync(argsFile) ? readFileSync(argsFile, "utf8").trim() : "";
-    return { ...result, args };
+    return { ...result, args, jqOnPath };
   } finally {
     dir.cleanup();
   }
@@ -2944,9 +2951,8 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
   });
 
   test("script contract runs with no jq on PATH", () => {
-    const probe = spawnSync("bash", ["-c", "command -v jq"], { env: { PATH: "/bin" }, encoding: "utf8" });
-    expect(probe.status).not.toBe(0);
     const result = runContract([{ jobs: passingLegs() }]);
+    expect(result.jqOnPath).toBe(false);
     expect(result.status, result.output).toBe(0);
     expect(result.output).not.toMatch(/jq/);
   });
