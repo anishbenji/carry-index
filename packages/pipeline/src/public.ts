@@ -363,13 +363,14 @@ function rankOf(of: number, standing: Standing, words: { low: string; high: stri
   if (of === 1) return { position, of, line: "The only version listed" };
   const phrase = position === 1 ? words.low : highest ? words.high : `${ordinal(position)} ${words.low}`;
   const said = tie ? `joint ${phrase}` : phrase;
-  return { position, of, line: `${said.charAt(0).toUpperCase()}${said.slice(1)} of the ${of} versions listed` };
+  return { position, of, line: `${said.charAt(0).toUpperCase()}${said.slice(1)} version listed` };
 }
 
 /**
  * Each build's place among `builds` by weight (lightest first) and by grams per litre (lowest first), with a line
- * such as "Heaviest of the 18 versions listed". Builds with the same figure share a place and are "joint". One sort per
- * figure, so the work grows as n log n.
+ * such as "Heaviest version listed". The line gives no count of versions (owner, 4 Dec 2026); `position` and `of` keep
+ * the numbers. Builds with the same figure share a place and are "joint". One sort per figure, so the work grows as
+ * n log n.
  */
 export function rankBuilds(
   builds: readonly { slug: string; weightGrams: number; gramsPerLitre: number }[],
