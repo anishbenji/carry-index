@@ -7,6 +7,18 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.04.4] - 2026-12-04
+
+### Changed
+
+- Each card's "At a glance" rank line no longer counts the versions on the site: it reads "Lightest version listed",
+  "Joint heaviest version listed" and so on.
+
+### Removed
+
+- The references at the foot of the backpack listing no longer have a "Makers' own pages" list. Each maker is still
+  linked once in the Makers list, and each card still links to its maker's page.
+
 ## [2026.12.04.3] - 2026-12-04
 
 A new automated page-speed check (Lighthouse) now runs in the repository's checks and on carryjournal.com after each

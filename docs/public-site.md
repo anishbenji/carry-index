@@ -122,7 +122,7 @@ table and weight range), volume, fabric class and listed styles (`shellFabrics`)
    sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page built from
    the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's
    rank by weight and by grams
-   per litre ("Heaviest of the 18 versions listed"), and the weight difference to the model's other builds,
+   per litre ("Heaviest version listed"; the line gives no count), and the weight difference to the model's other builds,
    comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
    as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each
    model's sourcing line. Never read: `migration`, `legacy`,
@@ -193,7 +193,8 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
-  retailers' pages, makers' own pages, other sources; maker and retailer pages are never listed as reviews), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
+  retailers' pages, other sources; retailer pages are never listed as reviews, and makers' own pages are in no group,
+  as the Makers list links each maker once), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
   model and `src/measures.tsx` the measurement spans. A For, Against or good-to-know line ends with its sources'
   links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,
