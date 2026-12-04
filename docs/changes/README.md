@@ -20,6 +20,9 @@ The sections are `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `#
 No change to the site. Page-size budgets are now set by page type and checked page by page.
 ```
 
+Write the detail after "No change to the site." so it reads on its own: in a release that also has visible changes,
+it appears above their lists without that opening sentence.
+
 Notes are reader copy: they state what changed, in plain language (`docs/writing.md`). The release step refuses a
 file with any other heading, an empty section, or "No change to the site." beside a list of changes.
 `bun run changelog:release --preview` shows the waiting notes as one release; a test parses every file here.
