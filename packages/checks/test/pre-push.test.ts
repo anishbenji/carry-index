@@ -148,7 +148,7 @@ describe("pre-push input and rules", () => {
     expect(pinnedGitleaksVersion(CI_YAML)).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  // CI installs it in the unit-test legs; without it every push test below fails, so none is ever skipped.
+  // CI installs it in the packages/checks unit-test leg; without it every push test below fails, so none is ever skipped.
   test("gitleaks is installed, so the push tests run", () => {
     const found = spawnSync("gitleaks", ["version"], { encoding: "utf8" });
     expect(found.error, "gitleaks is not on PATH").toBeUndefined();

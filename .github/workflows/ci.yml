@@ -100,9 +100,11 @@ jobs:
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
       # The pre-push hook's tests (packages/checks/test/pre-push.test.ts) run gitleaks and fail without it, so they are
-      # never skipped. Every leg installs it, so a workspace whose tests start to need it has it. The secret scan job's
-      # release and checksum check, but in the home folder, not the runner's temp folder (T10, security-sol r2, S2-10).
+      # never skipped. Only that leg downloads it, so the other legs carry no download that could fail them. The secret
+      # scan job's release and checksum check, but in the home folder, not the runner's temp folder (T10, security-sol
+      # r2, S2-10).
       - name: Install gitleaks (pinned release, checksum verified)
+        if: matrix.workspace == 'packages/checks'
         run: |
           set -euo pipefail
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
@@ -128,18 +130,47 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # actions: read lets its one step list this run's jobs. It checks out no code and runs nothing from the repository.
     permissions:
       contents: read
+      actions: read
     steps:
+      # needs.unit-tests.result can read success when a leg was cancelled before any runner picked it up (GitHub
+      # community discussion 211624), so each leg's own conclusion is read from this run attempt's jobs, which also
+      # lists the jobs a re-run of failed jobs carried over. It fails on a missing, extra, repeated or unsuccessful leg.
       - name: Every leg passed
+        shell: bash
         env:
           CHECKS: ${{ needs.checks.result }}
           UNIT_TESTS: ${{ needs.unit-tests.result }}
+          # The unit-tests matrix, written again: T10 checks both equal the workspaces with a test script.
+          WORKSPACES: apps/web packages/checks packages/deploy packages/pipeline packages/schema
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           echo "script contract: build and browser checks $CHECKS, unit tests $UNIT_TESTS"
           if [ "$CHECKS" != success ] || [ "$UNIT_TESTS" != success ]; then
             exit 1
           fi
+          if [ -z "$WORKSPACES" ]; then
+            echo "script contract: no unit-test legs expected" >&2
+            exit 1
+          fi
+          pages=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100")
+          problems=$(printf '%s' "$pages" | jq -rs --arg workspaces "$WORKSPACES" '
+            ($workspaces | split(" ") | map(select(. != "")) | map("unit tests (\(.))")) as $want
+            | [.[].jobs[] | select(.name | startswith("unit tests ("))] as $legs
+            | ($want[] as $n | [$legs[] | select(.name == $n)]
+                | if length == 0 then "\($n): missing"
+                  elif length > 1 then "\($n): listed \(length) times"
+                  elif .[0].conclusion != "success" then "\($n): \(.[0].conclusion // "not finished")"
+                  else empty end),
+              ($legs[] | .name as $n | select(any($want[]; . == $n) | not) | "\($n): not an expected leg")')
+          if [ -n "$problems" ]; then
+            printf 'script contract: %s\n' "$problems" >&2
+            exit 1
+          fi
+          echo "script contract: every unit-test leg concluded success"
 
   # Its own job and check, deliberately not one of the three required checks (independent review r2, C2-3): an advisory
   # published today for a pinned package shows red here without blocking every merge until it is fixed.
