@@ -2434,7 +2434,7 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
 });
 
 describe("T10 the pre-push hook's email program reads addresses by the email step's rule (pre-push review r1)", () => {
-  // The hook runs this program from the remote's main branch, never a step taken from a workflow file.
+  // The hook runs this program from origin/main's copy, never a step taken from a workflow file.
   const PROGRAM = join(REPO_ROOT, "packages/checks/src/email-scan.sh");
   const stepRun = (): string => {
     const found = (job("ci.yml", "secret-scan").steps ?? []).filter(

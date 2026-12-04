@@ -91,7 +91,7 @@ describe("bun run hooks:install", () => {
     const lines: string[] = [];
     install(repo.work, (line) => lines.push(line));
     expect(lines).toContain(
-      "hooks:install: note: this installer is not the copy on the remote's main branch (not merged yet, or changed); the launcher it wrote is this checkout's",
+      "hooks:install: note: this installer is not the copy on origin/main (not merged yet, or changed); the launcher it wrote is this checkout's",
     );
   });
 

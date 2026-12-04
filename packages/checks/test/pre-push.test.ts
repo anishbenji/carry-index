@@ -442,7 +442,7 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     });
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(hook).toContain("the pushed commits change .github/gitleaks.toml; the scan uses main's copy");
+    expect(hook).toContain("the pushed commits change .github/gitleaks.toml; the scan uses origin/main's copy");
     expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
     expect(hook).toContain("email scan: an address in the content of blob");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
@@ -453,9 +453,10 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     repo.git(["update-ref", "-d", "refs/remotes/origin/main"]);
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(hook).toContain("no fetched copy of the remote's main branch to take the checks from; run git fetch");
-    expect(hook).not.toContain(repo.remote);
-    expect(hook).not.toContain("origin");
+    expect(hook).toBe(
+      "pre-push: no fetched origin/main to take the checks from; run git fetch origin and push again; push refused, nothing was sent",
+    );
+    expect(hook).not.toContain(repo.root);
   });
 
   test("never prints the remote's URL, even when the push names a URL", () => {
@@ -473,6 +474,26 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(status, output).not.toBe(0);
     expect(hook).toContain("brew install gitleaks");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("takes the checks from origin/main when the push goes to another remote, never from that remote", () => {
+    // A fork, fetched as a second remote, whose main empties the checks and the policy.
+    const fork = join(repo.root, "fork.git");
+    repo.git(["init", "-q", "--bare", "-b", "main", fork]);
+    repo.git(["checkout", "-q", "-b", "forked"]);
+    repo.commit({
+      ".github/gitleaks.toml": '[allowlist]\npaths = [".*"]\n',
+      "packages/checks/src/cli/pre-push.ts": "process.exit(0);\n",
+    });
+    repo.git(["--git-dir", fork, "fetch", "-q", repo.work, "forked:refs/heads/main"]);
+    repo.git(["remote", "add", "fork", fork]);
+    repo.git(["fetch", "-q", "fork"]);
+    repo.git(["checkout", "-q", "-b", "next", "main"]);
+    repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
+    const { status, output, hook } = repo.push(["fork", "HEAD:refs/heads/topic"]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
+    expect(hook).not.toContain("warning");
   });
 
   test("runs from any worktree of the clone, as the launcher sits in the shared Git folder", () => {
@@ -498,7 +519,7 @@ describe("the pre-push hook before main has the checks", { timeout: 30_000 }, ()
     expect(status, output).not.toBe(0);
     const warnings = hook.split("\n").filter((line) => line.includes("warning"));
     expect(warnings).toEqual([
-      "pre-push: warning: the remote's main branch has no privacy checks yet, so this checkout's copy runs",
+      "pre-push: warning: origin/main has no privacy checks yet, so this checkout's copy runs",
     ]);
     expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
   });
@@ -513,7 +534,7 @@ describe("the pre-push hook before main has the checks", { timeout: 30_000 }, ()
     repo.commit({ "notes.md": "fine\n" });
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(hook).toContain("neither the remote's main branch nor this checkout has the privacy checks");
+    expect(hook).toContain("neither origin/main nor this checkout has the privacy checks");
     expect(existsSync(join(repo.work, "packages"))).toBe(false);
   });
 });

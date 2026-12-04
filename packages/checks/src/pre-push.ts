@@ -376,7 +376,7 @@ export interface PushCheck {
 }
 
 /**
- * Checks what a push would send: for each pushed ref, the commits that neither `main` (the remote's main branch,
+ * Checks what a push would send: for each pushed ref, the commits that neither `main` (origin/main's commit,
  * whose policy the scan uses) nor the remote's copy of that ref already has, their blobs, names and emails, and the
  * pushed commit's tree. Nothing in the checkout's working tree is read.
  */
@@ -398,7 +398,7 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
   if (pinned && local && pinned !== local) notes.push(`note: gitleaks ${local} is installed; CI pins ${pinned}`);
   const policyText = show(".github/gitleaks.toml");
   if (policyText === undefined) {
-    failures.push("secret scan: the remote's main branch has no .github/gitleaks.toml to scan with");
+    failures.push("secret scan: origin/main has no .github/gitleaks.toml to scan with");
     return { failures, notes };
   }
 
@@ -426,7 +426,7 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
         notes.push(`${where}: ${commits.length} new commit(s) checked`);
         if (run("git", ["diff", "--quiet", main, tip, "--", ".github/gitleaks.toml"], root).status !== 0) {
           notes.push(
-            `note: ${where}: the pushed commits change .github/gitleaks.toml; the scan uses main's copy, as CI does`,
+            `note: ${where}: the pushed commits change .github/gitleaks.toml; the scan uses origin/main's copy, as CI uses the base's`,
           );
         }
 

@@ -1,4 +1,4 @@
-# The pre-push hook's email check (packages/checks/src/pre-push.ts), run from the remote's main branch. It reads
+# The pre-push hook's email check (packages/checks/src/pre-push.ts), run from origin/main's copy. It reads
 # addresses by the rule of CI's "No email addresses in tracked files" step (.github/workflows/ci.yml): the five rule
 # variables, addresses() and check() below are that step's lines, unchanged, and a T10 test
 # (packages/deploy/test/t10-workflows.test.ts) fails when they differ, so change both together. The hook runs this

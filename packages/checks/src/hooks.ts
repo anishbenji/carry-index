@@ -8,32 +8,26 @@ export const LAUNCHER_MARKER = "carry-index pre-push launcher";
 
 /**
  * The pre-push hook `bun run hooks:install` writes into the Git folder every worktree shares. It is fixed and
- * branch-independent: it runs the privacy checks from the remote's main branch (packages/checks/src/cli/pre-push.ts
- * there), so the branch being pushed, or any branch checked out, never chooses the code or policy that checks it.
- * Git passes the remote's name or, when a push names a URL, the URL, which can hold credentials: the launcher reads
- * only the first argument, to find a configured remote's main, and prints neither.
+ * branch-independent: it runs the privacy checks from origin's main branch (packages/checks/src/cli/pre-push.ts at
+ * `refs/remotes/origin/main`), so the branch being pushed, any branch checked out, and any other remote's branches
+ * (a fork fetched as a second remote, say) never choose the code or policy that checks a push. It reads none of its
+ * arguments: Git passes the remote's name or URL, and a URL can hold credentials.
  */
 export const LAUNCHER = `#!/bin/sh
 # ${LAUNCHER_MARKER}, written by bun run hooks:install (packages/checks/src/hooks.ts). It runs
-# the privacy checks from the remote's main branch, so the branch being pushed cannot change the checks that scan
-# it. Only while main has no checks yet does it run this checkout's copy, with a warning. Never push with
-# --no-verify.
+# the privacy checks from origin/main, whatever remote the push goes to, so neither the branch being pushed nor
+# another remote can change the checks that scan it. Only while origin/main has no checks yet does it run this
+# checkout's copy, with a warning. Never push with --no-verify.
 set -u
 refuse() {
   echo "pre-push: $1; push refused, nothing was sent" >&2
   exit 1
 }
-[ $# -ge 1 ] || refuse "git named no remote"
-remote=$1
 command -v node > /dev/null 2>&1 || refuse "node is not on PATH, so the privacy checks cannot run"
 top=$(git rev-parse --show-toplevel < /dev/null) || refuse "this is not a Git checkout"
 cd "$top" || refuse "the checkout cannot be entered"
-main=
-if git remote < /dev/null | grep -qxF -e "$remote"; then
-  main=$(git rev-parse --verify --quiet "refs/remotes/$remote/main^{commit}" < /dev/null)
-fi
-[ -n "$main" ] || main=$(git rev-parse --verify --quiet "refs/remotes/origin/main^{commit}" < /dev/null)
-[ -n "$main" ] || refuse "no fetched copy of the remote's main branch to take the checks from; run git fetch and push again"
+main=$(git rev-parse --verify --quiet "refs/remotes/origin/main^{commit}" < /dev/null)
+[ -n "$main" ] || refuse "no fetched origin/main to take the checks from; run git fetch origin and push again"
 tmp=$(mktemp -d) || refuse "no temporary folder could be made"
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
@@ -41,13 +35,13 @@ checks=packages/checks/src/cli/pre-push.ts
 if git cat-file -e "$main:$checks" < /dev/null 2> /dev/null; then
   git archive --format=tar -o "$tmp/checks.tar" "$main" packages/checks/package.json packages/checks/src < /dev/null &&
     tar -xf "$tmp/checks.tar" -C "$tmp" ||
-    refuse "the privacy checks cannot be read from the remote's main branch"
+    refuse "the privacy checks cannot be read from origin/main"
   program=$tmp/$checks
 elif [ -f "$checks" ]; then
-  echo "pre-push: warning: the remote's main branch has no privacy checks yet, so this checkout's copy runs" >&2
+  echo "pre-push: warning: origin/main has no privacy checks yet, so this checkout's copy runs" >&2
   program=$top/$checks
 else
-  refuse "neither the remote's main branch nor this checkout has the privacy checks"
+  refuse "neither origin/main nor this checkout has the privacy checks"
 fi
 node "$program" "$main"
 exit $?
@@ -107,8 +101,10 @@ export function installHook(checkout: string, { log = () => {}, env = process.en
   const onMain = git("show", "refs/remotes/origin/main:packages/checks/src/hooks.ts");
   if (onMain.status !== 0 || onMain.stdout !== self) {
     log(
-      "hooks:install: note: this installer is not the copy on the remote's main branch (not merged yet, or changed); the launcher it wrote is this checkout's",
+      "hooks:install: note: this installer is not the copy on origin/main (not merged yet, or changed); the launcher it wrote is this checkout's",
     );
   }
-  log("hooks:install: the pre-push launcher is installed; every worktree of this clone runs main's privacy checks");
+  log(
+    "hooks:install: the pre-push launcher is installed; every worktree of this clone runs origin/main's privacy checks",
+  );
 }

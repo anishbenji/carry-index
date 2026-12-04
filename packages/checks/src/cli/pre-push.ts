@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { checkPush, isObjectId, parsePushInput } from "../pre-push.ts";
 
-// Run by the launcher packages/checks/src/hooks.ts writes, as `pre-push.ts <main commit>`: from a copy of the
-// remote's main branch (this checkout's only while main has none), in the root of the checkout being pushed, with
+// Run by the launcher packages/checks/src/hooks.ts writes, as `pre-push.ts <main commit>`: from a copy of
+// origin/main (this checkout's only while origin/main has none), in the root of the checkout being pushed, with
 // git's pre-push lines on standard input. It is never given the remote's name or URL.
 const main = process.argv[2] ?? "";
 let failures: string[];
