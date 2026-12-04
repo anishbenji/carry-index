@@ -199,59 +199,74 @@ describe("card keys", () => {
 });
 
 describe("reference groups", () => {
+  const MAKER = { name: "Example Maker", url: "https://www.example.com" };
+  /** A listing card whose For line cites `urls`. */
+  const card = (...urls: string[]) => ({
+    claims: {
+      for: [
+        {
+          text: "A line.",
+          buildNote: null,
+          sources: urls.map((url) => ({ name: "x", title: null, url, version: null })),
+        },
+      ],
+      against: [],
+      notes: [],
+    },
+    makerSays: [],
+  });
+  const titles = (groups: ReturnType<typeof groupReferences>) =>
+    groups.map((g) => [g.title, g.items.map((i) => i.name)]);
+
   it("groups cited sources by kind in a fixed order, retailer pages apart from reviews, empty groups out", () => {
     expect(
-      groupReferences(CATALOGUE.references.reviews, CATALOGUE.references.makers).map((g) => [
-        g.title,
-        g.items.map((i) => i.name),
-      ]),
+      titles(groupReferences(CATALOGUE.references.reviews, CATALOGUE.references.makers, CATALOGUE.models)),
     ).toEqual([
       ["Reviews", ["Example Reviews"]],
       ["Video reviews", ["Sample Video (YouTube)"]],
       ["Owner posts", ["Example Forum"]],
       ["Owner reviews on retailers' pages", ["Example Shop"]],
     ]);
-    const url = "https://example.com/";
-    expect(
-      groupReferences(
-        [
-          { name: "M", title: null, url, kind: "maker-other" },
-          { name: "N", title: null, url, kind: "other" },
-          { name: "O", title: null, url, kind: "maker-page" },
-        ],
-        [{ name: "M" }, { name: "O" }],
-      ).map((g) => [g.title, g.items.map((i) => i.name)]),
-    ).toEqual([["Other sources", ["N"]]]);
   });
 
-  it("leaves a listed maker's own pages out of every group; the Makers list links each maker once instead", () => {
-    const url = "https://example.com/";
-    const makers = [{ name: "Example Maker" }];
+  it("leaves out a listed maker's own page that a card on the page cites, whatever name it is published under", () => {
+    const url = "https://example.com/products/pack";
     const all = (
       ["review", "video", "forum", "retailer", "maker-page", "maker-other", "launch-coverage", "other"] as const
     ).map((kind) => ({ name: "Example Maker", title: null, url, kind }));
-    const listed = groupReferences(all, makers).flatMap((g) => g.items.map((i) => i.kind));
+    const listed = groupReferences(all, [MAKER], [card(url)]).flatMap((g) => g.items.map((i) => i.kind));
     expect(listed).toEqual(["review", "video", "forum", "retailer", "launch-coverage", "other"]);
-    // A maker's page published under a qualified name ("Tortuga (Kickstarter)") is still that maker's.
-    const qualified = [
-      { name: "Example Maker (Kickstarter)", title: null, url, kind: "maker-other" as const },
-      { name: "Example Maker (its regional store)", title: null, url, kind: "maker-page" as const },
-    ];
-    expect(groupReferences(qualified, makers)).toEqual([]);
+    // Attribution is by the maker's own site, not the publisher's name.
+    const renamed = { name: "Example Maker (its regional store)", title: null, url, kind: "maker-page" as const };
+    expect(groupReferences([renamed], [MAKER], [card(url)])).toEqual([]);
+  });
+
+  it("keeps a listed maker's page under Other sources when no card on the page cites it (a model off the listing)", () => {
+    const url = "https://www.example.com/products/unlisted";
+    const ref = { name: "Example Maker", title: null, url, kind: "maker-page" as const };
+    expect(titles(groupReferences([ref], [MAKER], [card("https://www.example.com/products/other")]))).toEqual([
+      ["Other sources", ["Example Maker"]],
+    ]);
+    expect(titles(groupReferences([ref], [MAKER], []))).toEqual([["Other sources", ["Example Maker"]]]);
+  });
+
+  it("keeps a namesake maker's page under Other sources when its site is not the listed maker's", () => {
+    const url = "https://namesake.example.org/products/pack";
+    const ref = { name: "Example Maker", title: null, url, kind: "maker-page" as const };
+    expect(titles(groupReferences([ref], [MAKER], [card(url)]))).toEqual([["Other sources", ["Example Maker"]]]);
   });
 
   it("lists a maker's page under Other sources when its maker is not in the Makers list, so it never vanishes", () => {
     const fabric = { name: "Example Fabrics", title: "Ultra fabric", url: "https://fabric.example.com/ultra" };
-    const makers = [{ name: "Example Maker" }];
     const refs = [
       { ...fabric, kind: "maker-other" as const },
-      { name: "Example Makers Guild", title: null, url: "https://guild.example.org/", kind: "maker-page" as const },
       { name: "Example News", title: null, url: "https://news.example.com/", kind: "other" as const },
     ];
-    expect(groupReferences(refs, makers).map((g) => [g.title, g.items.map((i) => i.name)])).toEqual([
-      ["Other sources", ["Example Fabrics", "Example Makers Guild", "Example News"]],
+    const cards = [card(fabric.url, "https://news.example.com/")];
+    expect(titles(groupReferences(refs, [MAKER], cards))).toEqual([
+      ["Other sources", ["Example Fabrics", "Example News"]],
     ]);
-    expect(groupReferences(refs, []).flatMap((g) => g.items)).toHaveLength(3);
+    expect(groupReferences(refs, [], cards).flatMap((g) => g.items)).toHaveLength(2);
   });
 });
 

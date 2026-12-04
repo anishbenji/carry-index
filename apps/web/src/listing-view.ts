@@ -171,8 +171,7 @@ export function sourceCreditName(source: { name: string; checked: string }, what
 
 /**
  * The references' groups by source kind, in the order the page lists them; retailer pages are not reviews. A maker's
- * own page (`maker-page`, `maker-other`) reaches "Other sources" only when its maker is not in the Makers list (see
- * `groupReferences`).
+ * own page (`maker-page`, `maker-other`) that `groupReferences` does not leave out goes under "Other sources".
  */
 export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly ReferenceRef["kind"][] }[] = [
   { title: "Reviews", kinds: ["review"] },
@@ -183,17 +182,27 @@ export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly Referen
 ];
 
 /**
- * The cited sources by group, each group's entries in export order; a group with none is left out. A listed maker's
- * own pages are left out, as the Makers list links that maker once (owner, 3 Dec 2026); a source is that maker's when
- * its publisher is the maker's name, alone or qualified ("Tortuga (Kickstarter)"). Any other maker's page, a fabric
- * maker's say, stays under "Other sources" so a cited source never drops out of every list.
+ * The cited sources by group, each group's entries in export order; a group with none is left out. A maker's own page
+ * is left out only when it is on a listed maker's own site (the maker is known by its site, never by a publisher's name,
+ * which a namesake can share) and a card on this page cites it, so the card carries the link (owner, 3 Dec 2026). Any
+ * other maker's page, a fabric maker's or one cited only off this page, stays under "Other sources".
  */
 export function groupReferences(
   refs: readonly ReferenceRef[],
-  makers: readonly { name: string }[],
+  makers: readonly { url: string }[],
+  models: readonly Pick<PublicModel, "claims" | "makerSays">[],
 ): { title: string; items: ReferenceRef[] }[] {
-  const listedMaker = (name: string) => makers.some((m) => name === m.name || name.startsWith(`${m.name} (`));
-  const shown = refs.filter((r) => !((r.kind === "maker-page" || r.kind === "maker-other") && listedMaker(r.name)));
+  const makerSites = new Set(makers.map((m) => hostOf(m.url)));
+  const onCards = new Set(
+    models.flatMap((m) =>
+      [...m.claims.for, ...m.claims.against, ...m.claims.notes, ...m.makerSays].flatMap((l) =>
+        l.sources.map((s) => s.url),
+      ),
+    ),
+  );
+  const carried = (r: ReferenceRef) =>
+    (r.kind === "maker-page" || r.kind === "maker-other") && makerSites.has(hostOf(r.url)) && onCards.has(r.url);
+  const shown = refs.filter((r) => !carried(r));
   return REFERENCE_GROUPS.map((g) => ({ title: g.title, items: shown.filter((r) => g.kinds.includes(r.kind)) })).filter(
     (g) => g.items.length > 0,
   );

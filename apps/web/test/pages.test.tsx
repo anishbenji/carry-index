@@ -1,3 +1,4 @@
+import type { PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
@@ -568,8 +569,13 @@ describe("ListingPage", () => {
         { name: "Example Fabrics", title: "Ultra fabric", url: fabricPage, kind: "maker-other" as const },
       ],
     };
+    // The maker's pages are cited on a card on this page; the fabric maker's too, but it is not a listed maker.
+    const [first, ...rest] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
+    const cite = (url: string) => ({ name: "x", title: null, url, version: null });
+    const note = { text: "A note.", buildNote: null, sources: [makerPage, makerOther, fabricPage].map(cite) };
+    const models = [{ ...first, claims: { ...first.claims, notes: [...first.claims.notes, note] } }, ...rest];
     const { root, done } = mount(() => (
-      <ListingPage models={CATALOGUE.models} section={CATALOGUE.section} references={references} drawings={{}} />
+      <ListingPage models={models} section={CATALOGUE.section} references={references} drawings={{}} />
     ));
     try {
       const hrefs = [...root.querySelectorAll("#about .refs a")].map((a) => a.getAttribute("href"));
