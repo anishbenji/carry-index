@@ -620,6 +620,17 @@ measured as if laid out, so its last links landed on the next card's switches an
 overlapping targets (#52). Raising the height to the tallest card's instead would move the content below each card
 further when it is drawn (a phone's jump to the comparison table lands about 950 px off).
 
+The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
+and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes
+`content-visibility: auto`, sized meanwhile by the median section's height across the fabric notes (940 px under
+700 px wide, 640 px from there up), and so does the source list at the end of a note. Before, the first paint of the
+ULTRA note waited on two layouts of all 1,084 of its boxes, once as parsed and again when Archivo arrived. A part
+gives up its last block's bottom margin, which no longer collapses through it, and takes a 6 px gutter its negative
+margins take back, so every box sits where it did (checked on every note at 320, 412, 768 and 1350 px in both themes);
+the gutter keeps focus rings inside the paint containment, and `overflow: hidden` gives axe the same clip. Paint
+containment can place a line of text one device pixel higher or lower than before where the section's top falls
+between pixels.
+
 The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
 too: the build fails unless some page carries the full snippet and some page the theme-only one.

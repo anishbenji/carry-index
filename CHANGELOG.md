@@ -7,6 +7,11 @@ release, whether a merge to `main`, the daily scheduled rebuild or a manual run 
 `YYYY.MM.DD.N`, where `N` counts that day's deployments. Dates and times are India Standard Time (IST); each time is
 when that release's production deploy step finished. A release that changes nothing a reader sees says so.
 
+## [2026.12.04.10] - 2026-12-04
+
+No change to the site. The fabric notes, the fabric notes hub and the glossary draw sections further down the page
+only as a reader nears them, so the first screen appears sooner.
+
 ## [2026.12.04.9] - 2026-12-04
 
 No change to the site.

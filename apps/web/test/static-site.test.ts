@@ -208,6 +208,23 @@ describe("staticSite", () => {
     expect(quotations === 0, "a built page renders a blockquote or q element").toBe(true);
   }, 30_000);
 
+  it("opens a part at every section heading of every fabric note, which the notes' sheet lays out late (#85)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const notes = [...sources].filter(([name]) => /^fabrics\/[a-z-]+\.html$/.test(name));
+    expect(notes.length).toBeGreaterThan(0);
+    for (const [name, html] of notes) {
+      const headings = [...html.matchAll(/(<section class="part">)?<h2 id="([^"]+)"/g)].filter(
+        (m) => m[2] !== "sources",
+      );
+      expect(headings.length, name).toBeGreaterThan(0);
+      expect(
+        headings.every((m) => m[1] !== undefined),
+        name,
+      ).toBe(true);
+    }
+  }, 30_000);
+
   it("reads only the linked grades in a card's Fabric row, not plain-text grades (gate r2 P3)", () => {
     const html =
       '<dl><div><dt>Fabric</dt><dd><a href="/fabrics/ultra">ULTRA 400X</a> · Synthetic plain</dd></div>' +

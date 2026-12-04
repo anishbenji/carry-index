@@ -183,8 +183,34 @@ sup a {
       contain-intrinsic-block-size: auto 1290px;
     }
   }
+  /* The sections of a fabric note, the hub and the glossary (`.part`, one per level-2 heading: MarkdownView.tsx) are
+     laid out only as they near
+     the viewport (#85). Every box on the page was laid out twice before the first paint, once as parsed and again
+     when Archivo arrived, about 24 ms and 11 ms in Chromium on an M-series Mac for the ULTRA note's 1,084 boxes, and
+     the first paint waited for both. A skipped section takes the median section's height, measured in Chromium
+     across the fabric notes at 390 and 412 px and from 768 to 1350 px; `auto` keeps its real height once drawn.
+     Containment stops the margins collapsing through a section, so its last block gives up its bottom margin
+     and the next heading's wider top margin spaces the two, as before. The gutter is as wide as the source list's
+     and for the same reason: paint containment clips at the padding edge. The negative margins take it back, so no
+     box moves. `overflow: hidden` is the same clip in a form axe reads. */
+  .part {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 940px;
+    overflow: hidden;
+    margin: 0 -0.375rem -0.375rem;
+    padding: 0 0.375rem 0.375rem;
+  }
+  .part > :last-child {
+    margin-bottom: 0;
+  }
+  @media (min-width: 700px) {
+    .part {
+      contain-intrinsic-block-size: auto 640px;
+    }
+  }
   @media print {
-    .notes .srclist {
+    .notes .srclist,
+    .part {
       content-visibility: visible;
       overflow: visible;
     }
