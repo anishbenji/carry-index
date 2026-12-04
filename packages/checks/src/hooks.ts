@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -188,18 +189,39 @@ export function installHook(
       );
       continue;
     }
+    // git prints the repository's own config files relative to where it runs; name every file absolutely.
+    const origin = (raw: string) => {
+      const file = raw.startsWith("file:") ? realOrSelf(resolve(worktree, raw.slice("file:".length))) : undefined;
+      return { file, by: printable(file === undefined ? raw : `file:${file}`) };
+    };
     for (const line of set.stdout.split("\n").filter((l) => l !== "")) {
       const tab = line.indexOf("\t");
-      // git prints the repository's own config files relative to where it runs; name every file absolutely.
-      const raw = line.slice(0, tab);
-      const file = raw.startsWith("file:") ? realOrSelf(resolve(worktree, raw.slice("file:".length))) : undefined;
+      const { file, by } = origin(line.slice(0, tab));
       const local = file === realOrSelf(join(common, "config"));
       problems.add(
-        `core.hooksPath is set to ${printable(line.slice(tab + 1))} by ${printable(file === undefined ? raw : `file:${file}`)}; remove it${local ? " (in this clone's own config: git config --unset-all core.hooksPath)" : ""}`,
+        `core.hooksPath is set to ${printable(line.slice(tab + 1))} by ${by}; remove it${local ? " (in this clone's own config: git config --unset-all core.hooksPath)" : ""}`,
+      );
+    }
+    // An onbranch include applies only on its branch, so no check run now can see what it sets on another one.
+    const branchy = git(worktree, "config", "--show-origin", "--get-regexp", "^includeif\\.onbranch:");
+    if (branchy.status !== 0 && branchy.status !== 1)
+      problems.add(`cannot read the Git config in ${printable(worktree)}`);
+    for (const line of branchy.stdout.split("\n").filter((l) => l !== "")) {
+      const tab = line.indexOf("\t");
+      const key = line.slice(tab + 1).split(" ")[0] ?? "";
+      problems.add(
+        `a branch-conditional include (${printable(key)}) is set by ${origin(line.slice(0, tab)).by}; remove it, as on its branch it could set core.hooksPath`,
       );
     }
   }
-  if (existsSync(target) && !readFileSync(target, "utf8").includes(LAUNCHER_MARKER)) {
+  // lstat, not exists: a symbolic link whose target is missing is still someone's hook setup.
+  const existing = lstatSync(target, { throwIfNoEntry: false });
+  if (existing?.isSymbolicLink()) {
+    problems.add(`the pre-push hook at ${target} is a symbolic link; move it out of that folder`);
+  } else if (
+    existing !== undefined &&
+    (!existing.isFile() || !readFileSync(target, "utf8").includes(LAUNCHER_MARKER))
+  ) {
     problems.add(`a pre-push hook that is not this launcher is at ${target}; move it out of that folder`);
   }
   if (problems.size > 0) {

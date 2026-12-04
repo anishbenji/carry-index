@@ -35,6 +35,11 @@ describe("pre-push input and rules", () => {
     expect(parsePushInput("")).toEqual([]);
     expect(() => parsePushInput(`refs/heads/x ${a} refs/heads/x`)).toThrow(/unexpected input/);
     expect(() => parsePushInput(`refs/heads/x nope refs/heads/x ${zero}`)).toThrow(/unexpected input/);
+    // Git passes a revision expression as written, spaces included: the three fields after it hold none.
+    expect(parsePushInput(`HEAD@{1 day ago} ${a} refs/heads/x ${zero}\n`)).toEqual([
+      { localRef: "HEAD@{1 day ago}", localSha: a, remoteRef: "refs/heads/x", remoteSha: zero },
+    ]);
+    expect(() => parsePushInput(`HEAD@{1 day ago} ${a} refs/heads/x  ${zero}`)).toThrow(/unexpected input/);
   });
 
   test.each([
@@ -462,9 +467,14 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     const removed = repo.commit(Object.fromEntries(Object.keys(paths).map((path) => [path, null])));
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    Object.values(paths).forEach((root, i) => {
-      expect(hook).toContain(`local-only path ${root} (added by ${added[i]?.slice(0, 12)})`);
+    Object.entries(paths).forEach(([path, root], i) => {
+      // A backup's name is free text, so it is named by its family and blob only.
+      const shown = root.startsWith("_backup-")
+        ? `${root.endsWith("/") ? "_backup-*/" : "_backup-archive-*.tar.xz"}, blob ${repo.git(["rev-parse", `${added[i]}:${path}`])}`
+        : root;
+      expect(hook).toContain(`local-only path ${shown} (added by ${added[i]?.slice(0, 12)})`);
     });
+    expect(hook).not.toContain("2026-12");
     expect(hook).not.toContain(removed.slice(0, 12));
     expect(hook).not.toContain("in the pushed tree");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
@@ -725,6 +735,48 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
+  test("refuses a token in a pushed branch or tag name, naming the ref by position, even with no new commit", () => {
+    const main = repo.git(["rev-parse", "refs/remotes/origin/main"]);
+    const { status, output, hook } = repo.push([
+      "origin",
+      `${main}:refs/heads/plain`,
+      `${main}:refs/tags/v-${fakeToken()}`,
+    ]);
+    expect(status, output).not.toBe(0);
+    expect(hook).toMatch(/pre-push: pushed ref 2: secret scan: \S+ in the remote ref's name/);
+    expect(hook).toContain("pre-push: refs/heads/plain: 0 new commit(s) checked");
+    expect(output).not.toContain(fakeToken());
+    expect(repo.remoteHas("refs/heads/plain")).toBe(false);
+  });
+
+  test("refuses a token in the name of a file a commit adds, naming the commit and the file's position only", () => {
+    const tip = repo.commit({ [`config-${fakeToken()}.txt`]: "fine\n", "notes.md": "fine\n" });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toMatch(new RegExp(`secret scan: \\S+ in the name of added file 1 of commit ${tip.slice(0, 12)}`));
+    expect(hook).not.toContain("added file 2 of");
+    expect(output).not.toContain(fakeToken());
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("refuses a scan of added file names that gitleaks did not read in full", () => {
+    repo.commit({ "BZh91AY&SY.txt": "fine\n", [`config-${fakeToken()}.txt`]: "fine\n" });
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toMatch(
+      /secret scan: gitleaks read \d+ of \d+ bytes of the added file names; refusing an incomplete scan/,
+    );
+    expect(output).not.toContain(fakeToken());
+    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
+  });
+
+  test("checks a push whose source is a revision expression with spaces", () => {
+    repo.commit({ "notes.md": "fine\n" });
+    const { status, output, hook } = repo.push(["origin", "HEAD@{0 seconds ago}:refs/heads/topic"]);
+    expect(status, output).toBe(0);
+    expect(hook).toContain("pre-push: refs/heads/topic: 1 new commit(s) checked");
+  });
+
   test("lets through the noreply address agents name in their Co-Authored-By trailer", () => {
     repo.commit({ "notes.md": "fine\n" }, `fix\n\nCo-Authored-By: Claude <${at("noreply", "anthropic.com")}>`);
     const { status, output } = repo.push();
@@ -785,12 +837,15 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test("escapes a local-only path's control characters", () => {
-    repo.commit({ "_backup-\u001b[2Kx/a.txt": "synthetic\n" });
+  test("names a backup folder by its family and blob, never by its name", () => {
+    const tip = repo.commit({ [`_backup-\u001b[2Kx-${refused}/a.txt`]: "synthetic\n" });
+    const blob = repo.git(["rev-parse", `${tip}:_backup-\u001b[2Kx-${refused}/a.txt`]);
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(hook).toContain("local-only path _backup-\\u{1b}[2Kx/ (in the pushed tree)");
+    expect(hook).toContain(`local-only path _backup-*/, blob ${blob} (in the pushed tree)`);
     expect(output).not.toContain("\u001b");
+    expect(output).not.toContain("[2Kx");
+    expect(output).not.toContain(refused);
   });
 
   test("leaves no temporary folder or worktree behind when its scan is killed", async () => {

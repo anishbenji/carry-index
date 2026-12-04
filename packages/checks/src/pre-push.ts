@@ -24,17 +24,9 @@ export function parsePushInput(text: string): PushedRef[] {
   const refs: PushedRef[] = [];
   for (const [n, line] of text.split("\n").entries()) {
     if (line.trim() === "") continue;
-    const fields = line.split(" ");
-    const [localRef, localSha, remoteRef, remoteSha] = fields;
-    if (
-      fields.length !== 4 ||
-      !localRef ||
-      !remoteRef ||
-      !localSha ||
-      !remoteSha ||
-      !SHA.test(localSha) ||
-      !SHA.test(remoteSha)
-    ) {
+    // From the right: the local ref is the push source as written (`HEAD@{1 day ago}`), so it may hold spaces.
+    const [, localRef, localSha, remoteRef, remoteSha] = /^(.+) (\S+) (\S+) (\S+)$/.exec(line) ?? [];
+    if (!localRef || !remoteRef || !localSha || !remoteSha || !SHA.test(localSha) || !SHA.test(remoteSha)) {
       // The line is not printed: it holds ref names, which could hold anything.
       throw new Error(`unexpected input line ${n + 1} from git`);
     }
@@ -239,14 +231,23 @@ function peel(root: string, id: string): { commit?: string; tags: { id: string; 
 
 /**
  * Local-only paths and Wrangler configs among `files`, each noted with where it was found. A Wrangler config is named
- * by blob id, as its name could hold anything; a local-only folder or file is the owner's own path, so it is named,
- * with control characters escaped.
+ * by blob id, as its name could hold anything, and so is a backup, by its family; any other local-only folder or file
+ * has a fixed name, which is printed.
  */
 function pathFindings(files: readonly { path: string; blob: string; where: string }[]): string[] {
   const found = new Set<string>();
   for (const { path, blob, where } of files) {
     const root = localOnlyRoot(path);
-    if (root !== undefined) found.add(`local-only path ${printable(root)} (${where})`);
+    const family = /^_backup-/i.test(root ?? "")
+      ? root?.endsWith("/")
+        ? "_backup-*/"
+        : "_backup-archive-*.tar.xz"
+      : "";
+    if (root !== undefined) {
+      found.add(
+        family ? `local-only path ${family}, blob ${blob} (${where})` : `local-only path ${printable(root)} (${where})`,
+      );
+    }
     if (isWranglerConfig(path)) found.add(`Wrangler config, blob ${blob} (${where})`);
   }
   return [...found].sort((a, b) => a.localeCompare(b));
@@ -486,6 +487,27 @@ function gitleaksStdin(text: string, scan: Scan, name: string, what: string): St
   return { findings: findings.map(({ RuleID, StartLine }) => ({ rule: RuleID, line: StartLine })) };
 }
 
+/** One gitleaks stdin scan over `items`, one after another; each finding with the 0-based index of its item. */
+function secretItems(
+  items: readonly string[],
+  scan: Scan,
+  name: string,
+  what: string,
+): { refused: string } | { hits: { item: number; rule: string }[] } {
+  const ends: number[] = [];
+  let line = 0;
+  for (const item of items) {
+    line += item.split("\n").length;
+    ends.push(line);
+  }
+  const result = gitleaksStdin(`${items.join("\n")}\n`, scan, name, what);
+  if ("refused" in result) return result;
+  const hits = result.findings.map(({ rule, line: at }) => ({ rule, item: ends.findIndex((end) => at <= end) }));
+  if (hits.some(({ item }) => item < 0))
+    return { refused: `secret scan: a finding in ${what} that the hook cannot place` };
+  return { hits };
+}
+
 /** gitleaks with main's policy over the messages and names, one stdin scan; findings by commit or tag, never text. */
 function messageSecretFindings(root: string, scan: Scan, messages: readonly Message[]): string[] {
   const texts = messageTexts(root, messages);
@@ -628,29 +650,40 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
     return { failures, notes };
   }
 
-  // A ref whose name holds an address is named only by its line in git's input; if the names cannot be checked,
-  // every ref is.
-  const nameHits = refNameHits(
-    root,
-    program,
-    refs.filter((ref) => !isDeletion(ref)).map((ref) => ref.remoteRef),
-  );
-  if (nameHits === undefined) {
-    failures.push("email scan: the email program failed on the pushed ref names, so refs are named by position");
-  }
-
   const work = mkdtempSync(join(tmpdir(), "cj-pre-push-"));
   try {
     const policy = join(work, "policy.toml");
     writeFileSync(policy, policyText);
     const source = mkdtempSync(join(work, "source-"));
+    // Ref names and added file names go public with the push: CI's address rule and main's secret policy read them. A
+    // ref whose name holds a hit is named only by its line in git's input; if the names cannot be checked, every ref is.
+    const names = refs.filter((ref) => !isDeletion(ref)).map((ref) => ref.remoteRef);
+    const nameHits = refNameHits(root, program, names);
+    if (nameHits === undefined) {
+      failures.push("email scan: the email program failed on the pushed ref names, so refs are named by position");
+    }
+    const nameSecrets = secretItems(
+      names,
+      { gitDir, source, policy, work, label: "push" },
+      "refs",
+      "the pushed ref names",
+    );
+    if ("refused" in nameSecrets) failures.push(`${nameSecrets.refused}; refs are named by position`);
+    const files: { path: string; where: string; label: string }[] = [];
+    const seen = new Set<string>();
     let sent = 0;
     refs.forEach((ref, index) => {
       if (isDeletion(ref)) return;
       sent += 1;
       const hit = nameHits?.has(sent) ?? false;
-      const where = hit || nameHits === undefined ? `pushed ref ${index + 1}` : printable(ref.remoteRef);
+      const secrets = "hits" in nameSecrets ? nameSecrets.hits.filter(({ item }) => item === sent - 1) : [];
+      const where =
+        hit || secrets.length > 0 || nameHits === undefined || "refused" in nameSecrets
+          ? `pushed ref ${index + 1}`
+          : printable(ref.remoteRef);
       if (hit) failures.push(`${where}: email scan: an address in the remote ref's name`);
+      for (const { rule } of secrets)
+        failures.push(`${where}: secret scan: ${printable(rule)} in the remote ref's name`);
       const scan: Scan = { gitDir, source, policy, work, label: String(index) };
       try {
         const { commit: tip, tags } = peel(root, ref.localSha);
@@ -678,6 +711,15 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
             found.push(`secret scan: ${name} is not allowed in this repository`);
         }
         const added = addedBy(root, commits);
+        const position = new Map<string, number>();
+        for (const { commit, path } of added) {
+          const k = (position.get(commit) ?? 0) + 1;
+          position.set(commit, k);
+          if (!seen.has(`${commit}\0${path}`)) {
+            seen.add(`${commit}\0${path}`);
+            files.push({ path, where, label: `added file ${k} of commit ${short(commit)}` });
+          }
+        }
         found.push(
           ...pathFindings([
             ...tree.map((file) => ({ ...file, where: "in the pushed tree" })),
@@ -716,6 +758,23 @@ export function checkPush(root: string, main: string, refs: readonly PushedRef[]
         failures.push(`${where}: ${(error as Error).message}; refusing a push the hook could not check`);
       }
     });
+    // Added file names, all in one scan: gitleaks reads a patch's text, not the path it adds. Named by position only.
+    if (files.length > 0) {
+      const what = "the added file names";
+      const found = secretItems(
+        files.map(({ path }) => path),
+        { gitDir, source, policy, work, label: "push" },
+        "paths",
+        what,
+      );
+      if ("refused" in found) failures.push(found.refused);
+      else {
+        for (const { item, rule } of found.hits) {
+          const file = files[item];
+          if (file) failures.push(`${file.where}: secret scan: ${printable(rule)} in the name of ${file.label}`);
+        }
+      }
+    }
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

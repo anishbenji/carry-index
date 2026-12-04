@@ -1,12 +1,15 @@
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -226,6 +229,26 @@ describe("bun run hooks:install", () => {
     writeFileSync(join(gitdir, "config.worktree"), "[core\n  hooksPath = other-hooks\n");
     expect(() => repo.install()).toThrow(/cannot read the Git config in .*other \(git config exit \d+\); fix it/);
     unchanged();
+  });
+
+  test("refuses a branch-conditional include, which could set core.hooksPath on another branch", () => {
+    repo = scratch();
+    repo.git("config", "includeIf.onbranch:other.path", "extra.config");
+    expect(() => repo.install()).toThrow(
+      /a branch-conditional include \(includeif\.onbranch:other\.path\) is set by file:.*\.git\/config; remove it/,
+    );
+    unchanged();
+  });
+
+  test("never replaces a pre-push symlink, even one whose target is missing", () => {
+    repo = scratch();
+    mkdirSync(repo.hooks, { recursive: true });
+    const missing = join(repo.root, "missing-hook");
+    symlinkSync(missing, repo.hook);
+    expect(() => repo.install()).toThrow(/the pre-push hook at .*pre-push is a symbolic link; move it out/);
+    expect(lstatSync(repo.hook).isSymbolicLink()).toBe(true);
+    expect(readlinkSync(repo.hook)).toBe(missing);
+    expect(existsSync(repo.pinned)).toBe(false);
   });
 
   test("never overwrites or moves a pre-push hook it did not write, naming it", () => {
