@@ -31,7 +31,9 @@ Vitest at once, each with its own pool of workers (Vitest's default is one fewer
 that was five processes and 15 workers on four cores, and the heaviest tests, 1 to 2 seconds alone, missed Vitest's
 5-second timeout in 15 of 42 failed CI attempts from 2 to 5 Dec 2026. CI never runs the root `bun run test`. T10 holds the
 `unit-tests` job's steps to a fixed list, the leg's own command the only one that runs tests, and every other job's
-`bun`, `node` and `vitest` command lines to fixed lists, so a test run added anywhere fails however it is written. It
+`bun`, `node` and `vitest` command lines to fixed lists, so a test run added with one of those commands fails. It is a
+guard against the root run coming back by accident, not a boundary: `npm test`, a wrapper script or a custom `shell:`
+is not caught. It
 also fails if the legs are not exactly the workspaces with a `test` script, so a new workspace's tests cannot be left
 out.
 
