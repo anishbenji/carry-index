@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
+import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LiveClock, LiveEncoding, RawFetch, RawResponse } from "../src/live-size.ts";
 import {
@@ -17,7 +19,9 @@ import {
   liveTargets,
   NOT_FOUND_PROBE,
   rawFetch,
+  routeBudgetRows,
 } from "../src/live-size.ts";
+import { sourcePages } from "./helpers.ts";
 
 const ORIGIN = "https://www.example.com";
 
@@ -66,16 +70,19 @@ function fakeClock(): LiveClock & { time: number; slept: number[] } {
   return clock;
 }
 
-/** The repository's literal page rows, as built files. */
-function repoPages(): { pkg: { "size-limit": { path: unknown; limit: string }[] }; files: string[]; rows: number } {
-  const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as {
-    "size-limit": { path: unknown; limit: string }[];
-  };
-  const pages = pkg["size-limit"].flatMap((row) => {
-    const file = typeof row.path === "string" ? /^apps\/web\/dist\/client\/(.+\.html)$/.exec(row.path)?.[1] : undefined;
-    return file === undefined ? [] : [file];
-  });
-  return { pkg, files: [...new Set(pages)], rows: pages.length };
+/** The repository's route budgets, as packages/deploy/route-budgets.json gives them. */
+function repoBudgets(): RouteBudgets {
+  const parsed = parseRouteBudgets(readFileSync(join(REPO_ROOT, ROUTE_BUDGETS_FILE), "utf8"));
+  if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
+  return parsed.budgets;
+}
+
+/** The repository's pages, as the build writes them from today's sources, with their size rows from the budgets. */
+function repoPages(): { pkg: ReturnType<typeof routeBudgetRows>["pkg"]; files: string[]; rows: number } {
+  const files = sourcePages(REPO_ROOT);
+  const { pkg, problems } = routeBudgetRows(repoBudgets(), site(...files));
+  if (problems.length > 0) throw new Error(problems.join("\n"));
+  return { pkg, files, rows: pkg["size-limit"].length };
 }
 
 /** A fetch that answers every request from `answer`, recording what it was asked. */
@@ -199,12 +206,15 @@ describe("liveTargets", () => {
     expect(liveTargets({}, join(folder, "missing")).problems).toEqual(none);
   });
 
-  it("reads this repository's rows: every built page, at Brotli and gzip, at the budget its size rows give", () => {
+  it("reads this repository's route budgets: every built page, at Brotli and gzip, at its route type's failing size", () => {
     const { pkg, files, rows } = repoPages();
     const { targets, problems } = liveTargets(pkg, site(...files));
     expect(problems).toEqual([]);
+    expect(rows).toBe(files.length * 2);
     expect(targets).toHaveLength(rows);
-    expect(targets).toContainEqual({ path: "/uhmwpe-backpacks", encoding: "br", limit: 40000, sha256 });
+    // A listing fails at 90% of its 40 KB (ADR-0017 amendment of 4 Dec 2026, decision 4).
+    expect(targets).toContainEqual({ path: "/uhmwpe-backpacks", encoding: "br", limit: 36000, sha256 });
+    expect(targets).toContainEqual({ path: "/bags/ula-cicada-22l", encoding: "gzip", limit: 14000, sha256 });
     expect(targets).toContainEqual({ path: "/fabrics/ultra", encoding: "gzip", limit: 14000, sha256 });
     // The not-found page is measured as readers get it: a missing URL, answered 404 by the not-found handler (ADR-0046).
     expect(targets).toContainEqual({ path: NOT_FOUND_PROBE, status: 404, encoding: "br", limit: 14000, sha256 });
@@ -215,6 +225,20 @@ describe("liveTargets", () => {
         path,
       ).toEqual(["gzip", "br"]);
     }
+  });
+});
+
+describe("routeBudgetRows", () => {
+  it("refuses a built page that matches no route type, before anything is fetched", () => {
+    const rows = routeBudgetRows(repoBudgets(), site("about.html", "press.html"));
+    expect(rows.problems).toEqual(["live size: press.html: a built page that matches no route type"]);
+  });
+
+  it("gives a site with no page no rows, which the live check then refuses", () => {
+    const folder = site();
+    const rows = routeBudgetRows(repoBudgets(), folder);
+    expect(rows).toEqual({ pkg: { "size-limit": [] }, problems: [] });
+    expect(liveTargets(rows.pkg, folder).problems).toEqual([`live size: the built site ${folder} holds no HTML page`]);
   });
 });
 

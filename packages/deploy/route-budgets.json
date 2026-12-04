@@ -1,0 +1,63 @@
+{
+  "$comment": "Size budgets by route type (ADR-0017 and its amendment of 4 Dec 2026, docs/adr/amendments/0017-route-type-budgets.md). Never auto-merges; a budget changes here only by a recorded decision. Page patterns are relative to the built site (apps/web/dist/client). A kB is 1,000 bytes. Every size is held at the larger of the build's compression levels and the edge's (gzip 8 and 9, Brotli 4 and 11).",
+  "routeTypes": {
+    "home": {
+      "description": "Home /",
+      "pages": ["index.html"],
+      "html": "14 kB",
+      "failAt": 1,
+      "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
+    },
+    "listing": {
+      "description": "Category listing (ADR-0053 decision 2); /uhmwpe-backpacks until it becomes a collection",
+      "pages": ["uhmwpe-backpacks.html", "backpacks.html", "other-bags.html"],
+      "html": "40 kB",
+      "failAt": 0.9,
+      "fold": { "before": "<section id=\"map\"", "html": "14 kB" },
+      "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
+      "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
+    },
+    "collection": {
+      "description": "Collection /collections/<slug> (ADR-0053 decision 3)",
+      "pages": ["collections/*.html"],
+      "html": "40 kB",
+      "failAt": 0.9,
+      "fold": { "before": "<section id=\"map\"", "html": "14 kB" },
+      "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
+      "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
+    },
+    "item": {
+      "description": "Item /gear/<slug> (ADR-0053 decision 1); /bags/<slug> until the redirects ship",
+      "pages": ["gear/*.html", "bags/*.html"],
+      "html": "14 kB",
+      "failAt": 1,
+      "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
+    },
+    "learn": {
+      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn, /gear)",
+      "pages": ["fabrics.html", "fabrics/*.html", "glossary.html", "learn.html", "gear.html"],
+      "html": "14 kB",
+      "failAt": 1,
+      "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
+    },
+    "site": {
+      "description": "/sources, /about and the 404 page",
+      "pages": ["sources.html", "about.html", "404.html"],
+      "html": "14 kB",
+      "failAt": 1,
+      "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
+    }
+  },
+  "files": [
+    {
+      "description": "A drawing file, each on its own: the largest built drawing (64,722 B, slite back view, Brotli 4, 4 Dec 2026) plus 15%, rounded up to 0.5 kB (amendment decision 2); confirmed when the drawing sets in progress are measured",
+      "files": ["drawings/**/*.svg"],
+      "limit": "74.5 kB"
+    },
+    {
+      "description": "A fabric note figure, each on its own (amendment decision 2)",
+      "files": ["fabrics/figures/*.svg"],
+      "limit": "2.4 kB"
+    }
+  ]
+}

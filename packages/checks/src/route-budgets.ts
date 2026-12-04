@@ -1,0 +1,347 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join, matchesGlob, posix } from "node:path";
+import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import type { RouteBudgets, RouteType } from "../../deploy/src/route-budgets.ts";
+import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
+import { listFiles } from "./files.ts";
+
+/**
+ * The per-page size check (ADR-0017 amendment of 4 Dec 2026): every built page is matched to one route type in
+ * `packages/deploy/route-budgets.json` and judged on its own against that row, in gzip and in Brotli; every file a
+ * per-file cap names is judged on its own too. A page that matches no route type, or more than one, fails.
+ */
+
+/** The built site; route-budget patterns are relative to it. */
+export const SITE_DIR = "apps/web/dist/client";
+
+export interface Compressed {
+  gzip: number;
+  brotli: number;
+}
+
+export interface RouteResult {
+  ok: boolean;
+  lines: string[];
+}
+
+/**
+ * The size of `bytes` at the larger of size-limit's level and the edge's, per encoding: gzip 9 and 8, Brotli 11 and 4
+ * (Cloudflare recompresses at gzip 8 or Brotli 4, see edge.ts). Either may be the larger, so both are taken.
+ */
+export function compressed(bytes: Uint8Array | string): Compressed {
+  const brotli = (quality: number) =>
+    brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length;
+  return {
+    gzip: Math.max(gzipSync(bytes, { level: 9 }).length, gzipSync(bytes, { level: 8 }).length),
+    brotli: Math.max(brotli(11), brotli(4)),
+  };
+}
+
+/** The budgets at `root`, or the problems that stop them loading (a missing file is one). */
+export function loadRouteBudgets(
+  root: string,
+): { ok: true; budgets: RouteBudgets } | { ok: false; problems: string[] } {
+  const path = join(root, ROUTE_BUDGETS_FILE);
+  if (!existsSync(path)) return { ok: false, problems: [`${ROUTE_BUDGETS_FILE}: missing`] };
+  return parseRouteBudgets(readFileSync(path, "utf8"));
+}
+
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+const matchesAny = (file: string, patterns: readonly string[]): boolean =>
+  patterns.some((pattern) => matchesGlob(file, pattern));
+
+/**
+ * Each page's route type. `pages` are relative to the built site. A page that matches no route type, or several, is a
+ * problem: a page is never judged against a budget picked by the order of the rows.
+ */
+export function matchRouteTypes(
+  pages: readonly string[],
+  budgets: RouteBudgets,
+): { types: Map<string, string>; problems: string[] } {
+  const types = new Map<string, string>();
+  const problems: string[] = [];
+  for (const page of pages) {
+    const matched = Object.entries(budgets.routeTypes)
+      .filter(([, row]) => matchesAny(page, row.pages))
+      .map(([name]) => name);
+    const [only] = matched;
+    if (matched.length === 1 && only !== undefined) types.set(page, only);
+    else if (matched.length === 0) problems.push(`route size: ${page}: a built page that matches no route type`);
+    else problems.push(`route size: ${page}: a built page that matches several route types (${matched.join(", ")})`);
+  }
+  return { types, problems };
+}
+
+/** The bytes at which a page of this route type fails: its HTML budget times `failAt`. */
+export const failingSize = (row: RouteType): number => Math.floor(row.html * row.failAt);
+
+/** Script elements that hold JavaScript: no `type`, or a JavaScript or module one (not JSON-LD or an import map). */
+const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+const SCRIPT_TYPE = /\btype\s*=\s*["']?([^"'\s>]+)/i;
+const SCRIPT_SRC = /\bsrc\s*=\s*["']?([^"'\s>]+)/i;
+const JS_TYPES = new Set(["module", "text/javascript", "application/javascript"]);
+/** A site-relative script the page names anywhere: a `src`, an `import()` in the boot snippet, a preload. */
+const NAMED_SCRIPT = /["'`(]\/((?:[\w.-]+\/)*[\w.-]+\.m?js)(?=["'`)?#])/g;
+const STATIC_IMPORT = /(?:\bimport|\bfrom)\s*["'`]((?:\.\.?\/|\/)[^"'`]+\.m?js)["'`]/g;
+const DYNAMIC_IMPORT = /\bimport\s*\(\s*["'`]((?:\.\.?\/|\/)[^"'`]+\.m?js)["'`]\s*\)/g;
+
+/** A module specifier resolved to a path relative to the site, from the module at `from` (site-relative). */
+function resolveScript(specifier: string, from: string): string {
+  return specifier.startsWith("/") ? specifier.slice(1) : posix.normalize(posix.join(posix.dirname(from), specifier));
+}
+
+/**
+ * The JavaScript a page loads, compressed: each inline script and each script file on its own, summed per encoding.
+ * Files are the ones the page names and, transitively, their static imports; with `widget-code-included`, also every
+ * module they can load with `import()`. A named file missing from the site is a problem.
+ */
+export function pageScripts(
+  siteDir: string,
+  html: string,
+  counts: RouteType["javascript"]["counts"],
+  cache: Map<string, Compressed> = new Map(),
+): { size: Compressed; files: string[]; problems: string[] } {
+  const size: Compressed = { gzip: 0, brotli: 0 };
+  const queue: string[] = [];
+  for (const [, attributes = "", body = ""] of html.matchAll(SCRIPT)) {
+    const type = SCRIPT_TYPE.exec(attributes)?.[1]?.toLowerCase();
+    if (type !== undefined && !JS_TYPES.has(type)) continue;
+    const src = SCRIPT_SRC.exec(attributes)?.[1];
+    if (src !== undefined) {
+      if (src.startsWith("/")) queue.push(src.slice(1));
+      continue;
+    }
+    if (body.trim() === "") continue;
+    const inline = compressed(body);
+    size.gzip += inline.gzip;
+    size.brotli += inline.brotli;
+  }
+  for (const [, file = ""] of html.matchAll(NAMED_SCRIPT)) queue.push(file);
+  const seen = new Set<string>();
+  const problems: string[] = [];
+  while (queue.length > 0) {
+    const file = queue.shift() ?? "";
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const path = join(siteDir, file);
+    if (!existsSync(path)) {
+      problems.push(`a script the page loads, /${file}, is not in the built site`);
+      continue;
+    }
+    const bytes = readFileSync(path);
+    const known = cache.get(file) ?? compressed(bytes);
+    cache.set(file, known);
+    size.gzip += known.gzip;
+    size.brotli += known.brotli;
+    const text = bytes.toString("utf8");
+    for (const [, specifier = ""] of text.matchAll(STATIC_IMPORT)) queue.push(resolveScript(specifier, file));
+    if (counts === "widget-code-included") {
+      for (const [, specifier = ""] of text.matchAll(DYNAMIC_IMPORT)) queue.push(resolveScript(specifier, file));
+    }
+  }
+  return { size, files: [...seen].sort(byCodeUnit), problems };
+}
+
+/** One start tag found in a page, with the span of its whole element. */
+interface Element {
+  tag: string;
+  start: number;
+  end: number;
+  openTag: string;
+}
+
+const START_TAG = /<([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
+
+/**
+ * Every element whose start tag passes `accept`, with the span up to its matching end tag (same-name tags nested inside
+ * are counted). A self-closing tag, or one with no end tag, spans only itself.
+ */
+function elements(html: string, accept: (openTag: string, tag: string) => boolean): Element[] {
+  const found: Element[] = [];
+  for (const match of html.matchAll(START_TAG)) {
+    const [openTag, tag = ""] = match;
+    if (!accept(openTag, tag)) continue;
+    const start = match.index;
+    let end = start + openTag.length;
+    if (!openTag.endsWith("/>")) {
+      const same = new RegExp(`<(/?)${tag}(?=[\\s>/])[^>]*>`, "gi");
+      same.lastIndex = end;
+      let depth = 1;
+      for (let next = same.exec(html); next !== null; next = same.exec(html)) {
+        depth += next[1] === "/" ? -1 : next[0].endsWith("/>") ? 0 : 1;
+        if (depth === 0) {
+          end = next.index + next[0].length;
+          break;
+        }
+      }
+    }
+    found.push({ tag, start, end, openTag });
+  }
+  return found;
+}
+
+/** `html` without the given spans; overlapping or nested spans are removed once. */
+function without(html: string, spans: readonly { start: number; end: number }[]): string {
+  const sorted = [...spans].sort((a, b) => a.start - b.start);
+  let out = "";
+  let at = 0;
+  for (const { start, end } of sorted) {
+    if (end <= at) continue;
+    out += html.slice(at, Math.max(at, start));
+    at = end;
+  }
+  return out + html.slice(at);
+}
+
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const attribute = (name: string, value: string): RegExp => new RegExp(`\\s${name}="${escapeRegExp(value)}"`);
+
+/**
+ * The parts of a listing page one item adds: its card (the element carrying `data-model="<id>"`), its chart points
+ * (`data-m="<id>"`) and its comparison-table rows (each `<tr>` linking to the item's page, `/<folder>/<id>`).
+ */
+function itemSpans(html: string, id: string): Element[] {
+  const card = attribute("data-model", id);
+  const point = attribute("data-m", id);
+  const link = new RegExp(`href="/[a-z0-9-]+/${escapeRegExp(id)}"`);
+  return [
+    ...elements(html, (openTag) => card.test(openTag) || point.test(openTag)),
+    ...elements(html, (_openTag, tag) => tag.toLowerCase() === "tr").filter((row) =>
+      link.test(html.slice(row.start, row.end)),
+    ),
+  ];
+}
+
+/**
+ * The forecast line for a listing (decision 4): the most bytes one item adds (card, table rows and chart points,
+ * measured by removing each item in turn and recompressing), how many more such items fit under the page's failing
+ * size, and the bytes of the drawings its cards show before a switch is used.
+ */
+export function forecastLine(
+  siteDir: string,
+  page: string,
+  html: string,
+  row: RouteType,
+  firstViewDrawings: readonly string[],
+): { line: string; problems: string[] } {
+  const full = compressed(html);
+  const ids = [...new Set([...html.matchAll(/\sdata-model="([^"]+)"/g)].map(([, id = ""]) => id))].sort(byCodeUnit);
+  const marginal: Compressed = { gzip: 0, brotli: 0 };
+  for (const id of ids) {
+    const rest = compressed(without(html, itemSpans(html, id)));
+    marginal.gzip = Math.max(marginal.gzip, full.gzip - rest.gzip);
+    marginal.brotli = Math.max(marginal.brotli, full.brotli - rest.brotli);
+  }
+  const limit = failingSize(row);
+  const roomFor = (encoding: keyof Compressed): number =>
+    marginal[encoding] > 0 ? Math.max(0, Math.floor((limit - full[encoding]) / marginal[encoding])) : 0;
+  const drawings = [...new Set([...html.matchAll(/["'(]\/(drawings\/[^"'()\s]+\.svg)/g)].map(([, file = ""]) => file))]
+    .filter((file) => matchesAny(file, firstViewDrawings))
+    .sort(byCodeUnit);
+  const drawn: Compressed = { gzip: 0, brotli: 0 };
+  const problems: string[] = [];
+  for (const file of drawings) {
+    const path = join(siteDir, file);
+    if (!existsSync(path)) {
+      problems.push(`forecast: ${page}: a drawing the page shows, /${file}, is not in the built site`);
+      continue;
+    }
+    const size = compressed(readFileSync(path));
+    drawn.gzip += size.gzip;
+    drawn.brotli += size.brotli;
+  }
+  const itemsFit =
+    ids.length === 0 ? "no items found" : `${Math.min(roomFor("gzip"), roomFor("brotli"))} more item(s) fit`;
+  return {
+    line:
+      `forecast: ${page}: ${ids.length} item(s); one item adds up to gzip ${marginal.gzip} B, brotli ${marginal.brotli} B; ` +
+      `page gzip ${full.gzip} B, brotli ${full.brotli} B of the ${limit} B failing size: ${itemsFit}; ` +
+      `first-view drawings (${drawings.length}): gzip ${drawn.gzip} B, brotli ${drawn.brotli} B`,
+    problems,
+  };
+}
+
+/**
+ * Judges the built site at `root`/apps/web/dist/client against the route budgets: each page's HTML (and a listing's
+ * fold) and JavaScript, every file under a per-file cap, and a forecast line per listing. Fails on a malformed budget
+ * file, a page with no single route type, a missing fold marker, a missing script and a per-file cap that matches no
+ * file.
+ */
+export function evaluateRouteBudgets(root: string): RouteResult {
+  const loaded = loadRouteBudgets(root);
+  if (!loaded.ok) return { ok: false, lines: loaded.problems };
+  const { budgets } = loaded;
+  const siteDir = join(root, SITE_DIR);
+  const pages = listFiles(siteDir, ".", (name) => name.endsWith(".html"));
+  if (pages.length === 0) return { ok: false, lines: [`route size: ${SITE_DIR} holds no page; build first`] };
+  const { types, problems } = matchRouteTypes(pages, budgets);
+  const lines: string[] = [...problems];
+  let ok = problems.length === 0;
+  const fail = (line: string): void => {
+    ok = false;
+    lines.push(line);
+  };
+  const report = (pass: boolean, line: string): void =>
+    pass ? void lines.push(`${line}: pass`) : fail(`${line}: FAIL`);
+  const scriptCache = new Map<string, Compressed>();
+  const forecasts: string[] = [];
+  for (const page of pages) {
+    const type = types.get(page);
+    const row = type === undefined ? undefined : budgets.routeTypes[type];
+    if (type === undefined || row === undefined) continue;
+    const html = readFileSync(join(siteDir, page), "utf8");
+    const size = compressed(html);
+    const limit = failingSize(row);
+    const share = row.failAt < 1 ? ` (${Math.round(row.failAt * 100)}% of ${row.html} B)` : "";
+    report(
+      size.gzip <= limit && size.brotli <= limit,
+      `route size: ${page} (${type}): HTML gzip ${size.gzip} B, brotli ${size.brotli} B, fails over ${limit} B${share}`,
+    );
+    if (row.fold !== undefined) {
+      const at = html.indexOf(row.fold.before);
+      if (at < 0) {
+        fail(
+          `route size: ${page} (${type}): the fold marker ${JSON.stringify(row.fold.before)} is not in the page: FAIL`,
+        );
+      } else {
+        const fold = compressed(html.slice(0, at));
+        report(
+          fold.gzip <= row.fold.html && fold.brotli <= row.fold.html,
+          `route size: ${page} (${type}): above the fold gzip ${fold.gzip} B, brotli ${fold.brotli} B, limit ${row.fold.html} B`,
+        );
+      }
+    }
+    const js = pageScripts(siteDir, html, row.javascript.counts, scriptCache);
+    for (const problem of js.problems) fail(`route size: ${page} (${type}): ${problem}: FAIL`);
+    report(
+      js.size.gzip <= row.javascript.limit && js.size.brotli <= row.javascript.limit,
+      `route size: ${page} (${type}): JavaScript ${row.javascript.counts} gzip ${js.size.gzip} B, brotli ${js.size.brotli} B, limit ${row.javascript.limit} B`,
+    );
+    if (row.forecast !== undefined) {
+      const forecast = forecastLine(siteDir, page, html, row, row.forecast.firstViewDrawings);
+      forecasts.push(forecast.line);
+      for (const problem of forecast.problems) fail(`${problem}: FAIL`);
+    }
+  }
+  const files = listFiles(siteDir, ".", () => true);
+  for (const cap of budgets.files) {
+    const label = cap.files.join(", ");
+    const matched = files.filter((file) => matchesAny(file, cap.files));
+    if (matched.length === 0) {
+      fail(`file size: ${label}: matches no file; failing`);
+      continue;
+    }
+    let largest = { file: "", size: 0 };
+    for (const file of matched) {
+      const { gzip, brotli } = compressed(readFileSync(join(siteDir, file)));
+      const size = Math.max(gzip, brotli);
+      if (size > cap.limit) fail(`file size: ${file}: ${size} B, limit ${cap.limit} B: FAIL`);
+      if (size > largest.size) largest = { file, size };
+    }
+    lines.push(
+      `file size: ${label}: ${matched.length} file(s), largest ${largest.file} ${largest.size} B, limit ${cap.limit} B each`,
+    );
+  }
+  return { ok, lines: [...lines, ...forecasts] };
+}

@@ -1,0 +1,344 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
+import { compressed, evaluateRouteBudgets, forecastLine, matchRouteTypes, pageScripts } from "../src/route-budgets.ts";
+import { makeTree } from "./helpers.ts";
+
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
+const REAL = readFileSync(join(ROOT, ROUTE_BUDGETS_FILE), "utf8");
+const SITE = "apps/web/dist/client";
+
+let cleanups: Array<() => void> = [];
+afterEach(() => {
+  for (const c of cleanups) c();
+  cleanups = [];
+});
+
+/** A repo root holding `budgets` (the committed file by default) and these built-site files. */
+function site(files: Record<string, string | Uint8Array>, budgets: string = REAL): string {
+  const entries = Object.entries(files).map(([path, content]) => [`${SITE}/${path}`, content] as const);
+  const t = makeTree({ [ROUTE_BUDGETS_FILE]: budgets, ...Object.fromEntries(entries) });
+  cleanups.push(t.cleanup);
+  return t.root;
+}
+
+const page = (body: string, head = "") => `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
+/** The per-file caps match no file in a bare fixture site, which fails on its own; these give each cap one file. */
+const CAPPED = {
+  "drawings/x/sketch/x-sketch-front.svg": "<svg></svg>",
+  "fabrics/figures/x-1.svg": "<svg></svg>",
+};
+
+/** A budget file with one route type and the given fields, for fixtures that need their own numbers. */
+function budgetsWith(row: Record<string, unknown>, files: unknown[] = []): string {
+  return JSON.stringify({
+    routeTypes: {
+      only: {
+        description: "test",
+        pages: ["**/*.html"],
+        html: "14 kB",
+        failAt: 1,
+        javascript: { limit: "8 kB", counts: "widget-code-included" },
+        ...row,
+      },
+    },
+    files,
+  });
+}
+
+describe("evaluateRouteBudgets", () => {
+  it("passes a small site whose every page matches one route type", () => {
+    const result = evaluateRouteBudgets(site({ "about.html": page("<p>About</p>"), ...CAPPED }));
+    expect(result.lines.join("\n")).toMatch(/about\.html \(site\): HTML .*: pass/);
+    expect(result.ok).toBe(true);
+  });
+
+  it("fails a built page that matches no route type, naming it", () => {
+    const result = evaluateRouteBudgets(site({ "about.html": page("x"), "press.html": page("x"), ...CAPPED }));
+    expect(result.ok).toBe(false);
+    expect(result.lines).toContain("route size: press.html: a built page that matches no route type");
+  });
+
+  it("fails a page over its route's budget in Brotli only", () => {
+    let seed = 7;
+    const text = Array.from({ length: 3000 }, () => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return "abcdefghijklmnop"[seed % 16];
+    }).join("");
+    const html = page(`<p>${text}</p>`);
+    const size = compressed(html);
+    expect(size.brotli).toBeGreaterThan(size.gzip);
+    const atGzip = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${size.gzip} B` })));
+    expect(atGzip.ok).toBe(false);
+    expect(atGzip.lines.join("\n")).toContain(
+      `HTML gzip ${size.gzip} B, brotli ${size.brotli} B, fails over ${size.gzip} B: FAIL`,
+    );
+    expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${size.brotli} B` }))).ok).toBe(true);
+  });
+
+  it("fails a fabric figure over 2.4 kB on its own, under the committed cap", () => {
+    let seed = 3;
+    const noise = Array.from({ length: 4000 }, () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed.toString(36);
+    }).join("");
+    const big = `<svg><desc>${noise}</desc></svg>`;
+    expect(Math.max(compressed(big).gzip, compressed(big).brotli)).toBeGreaterThan(2400);
+    const result = evaluateRouteBudgets(site({ "about.html": page("x"), ...CAPPED, "fabrics/figures/x-2.svg": big }));
+    expect(result.ok).toBe(false);
+    expect(result.lines.join("\n")).toMatch(/file size: fabrics\/figures\/x-2\.svg: \d+ B, limit 2400 B: FAIL/);
+  });
+
+  it("fails on a malformed route-budgets.json without measuring anything", () => {
+    const files = { "about.html": page("x"), ...CAPPED };
+    for (const bad of [
+      "{ not json",
+      JSON.stringify({ routeTypes: {}, files: [] }),
+      budgetsWith({ html: "14 KB" }),
+      budgetsWith({ html: "-1 kB" }),
+      budgetsWith({ failAt: 1.2 }),
+      budgetsWith({ pages: ["!about.html"] }),
+      budgetsWith({ pages: ["../secret.html"] }),
+      budgetsWith({ javascript: { limit: "8 kB", counts: "sometimes" } }),
+      budgetsWith({ extra: true }),
+    ]) {
+      const result = evaluateRouteBudgets(site(files, bad));
+      expect(result.ok, bad).toBe(false);
+      expect(
+        result.lines.every((line) => line.startsWith(ROUTE_BUDGETS_FILE)),
+        bad,
+      ).toBe(true);
+    }
+  });
+
+  it("fails when the budget file is missing", () => {
+    const t = makeTree({ [`${SITE}/about.html`]: page("x") });
+    cleanups.push(t.cleanup);
+    expect(evaluateRouteBudgets(t.root)).toEqual({ ok: false, lines: [`${ROUTE_BUDGETS_FILE}: missing`] });
+  });
+
+  it("fails when there is no built page", () => {
+    expect(evaluateRouteBudgets(site({ ...CAPPED })).ok).toBe(false);
+  });
+
+  it("fails a listing at 90% of its HTML budget and passes it just under", () => {
+    const filler = (n: number) => {
+      let seed = 11;
+      return Array.from({ length: n }, () => {
+        seed = (seed * 48271) % 2147483647;
+        return seed.toString(36);
+      }).join(" ");
+    };
+    const listing = (words: number) => page(`<header>top</header><section id="map">${filler(words)}</section>`);
+    // Find a size between 90% and 100% of a small budget, so only the 90% rule can fail it.
+    const html = listing(400);
+    const size = compressed(html);
+    const larger = Math.max(size.gzip, size.brotli);
+    const budget = Math.ceil(larger / 0.95);
+    const row = {
+      html: `${budget} B`,
+      failAt: 0.9,
+      fold: { before: '<section id="map"', html: "14 kB" },
+      javascript: { limit: "15 kB", counts: "before-widget-opens" },
+    };
+    const over = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(row)));
+    expect(over.ok).toBe(false);
+    expect(over.lines.join("\n")).toContain(`(90% of ${budget} B): FAIL`);
+    expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ ...row, failAt: 1 }))).ok).toBe(true);
+  });
+
+  it("fails a listing whose fold marker is missing, or whose part above the fold is over its limit", () => {
+    const row = (foldHtml: string) => ({
+      html: "40 kB",
+      failAt: 0.9,
+      fold: { before: '<section id="map"', html: foldHtml },
+    });
+    const missing = evaluateRouteBudgets(site({ "a.html": page("<p>no map</p>") }, budgetsWith(row("14 kB"))));
+    expect(missing.ok).toBe(false);
+    expect(missing.lines.join("\n")).toMatch(/fold marker .* is not in the page: FAIL/);
+    const html = page(`<header>${"Top of the page. ".repeat(40)}</header><section id="map">rest</section>`);
+    const top = compressed(html.slice(0, html.indexOf('<section id="map"')));
+    const at = Math.max(top.gzip, top.brotli);
+    expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(row(`${at} B`)))).ok).toBe(true);
+    const over = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(row(`${at - 1} B`))));
+    expect(over.ok).toBe(false);
+    expect(over.lines.join("\n")).toMatch(/above the fold .*: FAIL/);
+  });
+
+  it("holds a page's JavaScript to its route's cap and fails a script the page names that is missing", () => {
+    const code = Array.from({ length: 300 }, (_, i) => `export const v${i}=${i * 7919}%${i + 3};`).join("");
+    const html = page("x", `<script>import("/assets/main-AbCd.js")</script>`);
+    const files = { "a.html": html, "assets/main-AbCd.js": code };
+    const js = pageScripts(join(site(files), SITE), html, "widget-code-included");
+    expect(js.problems).toEqual([]);
+    const at = Math.max(js.size.gzip, js.size.brotli);
+    const row = (limit: number) => ({ javascript: { limit: `${limit} B`, counts: "widget-code-included" } });
+    expect(evaluateRouteBudgets(site(files, budgetsWith(row(at)))).ok).toBe(true);
+    const over = evaluateRouteBudgets(site(files, budgetsWith(row(at - 1))));
+    expect(over.ok).toBe(false);
+    expect(over.lines.join("\n")).toMatch(/JavaScript widget-code-included .*: FAIL/);
+    const gone = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(row(at))));
+    expect(gone.ok).toBe(false);
+    expect(gone.lines.join("\n")).toContain("/assets/main-AbCd.js, is not in the built site: FAIL");
+  });
+
+  it("fails a per-file cap that matches no file", () => {
+    const result = evaluateRouteBudgets(site({ "about.html": page("x") }));
+    expect(result.ok).toBe(false);
+    expect(result.lines.join("\n")).toMatch(/file size: drawings\/\*\*\/\*\.svg: matches no file; failing/);
+  });
+});
+
+describe("matchRouteTypes", () => {
+  const parsed = parseRouteBudgets(REAL);
+  if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
+  const { budgets } = parsed;
+
+  it("gives today's and the restructure's pages their route types", () => {
+    const pages = [
+      "index.html",
+      "uhmwpe-backpacks.html",
+      "backpacks.html",
+      "collections/uhmwpe-backpacks.html",
+      "gear/ula-cicada-22l.html",
+      "bags/ula-cicada-22l.html",
+      "fabrics.html",
+      "fabrics/ultra.html",
+      "glossary.html",
+      "gear.html",
+      "about.html",
+      "sources.html",
+      "404.html",
+    ];
+    const { types, problems } = matchRouteTypes(pages, budgets);
+    expect(problems).toEqual([]);
+    expect(Object.fromEntries(types)).toEqual({
+      "index.html": "home",
+      "uhmwpe-backpacks.html": "listing",
+      "backpacks.html": "listing",
+      "collections/uhmwpe-backpacks.html": "collection",
+      "gear/ula-cicada-22l.html": "item",
+      "bags/ula-cicada-22l.html": "item",
+      "fabrics.html": "learn",
+      "fabrics/ultra.html": "learn",
+      "glossary.html": "learn",
+      "gear.html": "learn",
+      "about.html": "site",
+      "sources.html": "site",
+      "404.html": "site",
+    });
+  });
+
+  it("refuses a page two route types claim", () => {
+    const twice = parseRouteBudgets(
+      JSON.stringify({
+        routeTypes: {
+          one: {
+            description: "a",
+            pages: ["*.html"],
+            html: "14 kB",
+            failAt: 1,
+            javascript: { limit: "8 kB", counts: "widget-code-included" },
+          },
+          two: {
+            description: "b",
+            pages: ["a.html"],
+            html: "14 kB",
+            failAt: 1,
+            javascript: { limit: "8 kB", counts: "widget-code-included" },
+          },
+        },
+        files: [],
+      }),
+    );
+    if (!twice.ok) throw new Error(twice.problems.join("\n"));
+    expect(matchRouteTypes(["a.html"], twice.budgets).problems).toEqual([
+      "route size: a.html: a built page that matches several route types (one, two)",
+    ]);
+  });
+});
+
+describe("forecastLine", () => {
+  it("prints what one item adds, how many more fit and the first-view drawing bytes", () => {
+    const card = (id: string) =>
+      `<li class="card" data-model="${id}"><h3>${id}</h3><img src="/drawings/${id}/sketch/${id}-sketch-front.svg">` +
+      `<img src="/drawings/${id}/sketch/${id}-sketch-back.svg"><p>${`Notes on ${id}. `.repeat(8)}</p></li>`;
+    const row = (id: string) => `<tr data-build="${id}-v1"><td><a href="/bags/${id}">${id}</a></td><td>520 g</td></tr>`;
+    const ids = ["alpha-pack", "beta-pack", "gamma-pack"];
+    const html = page(
+      `<svg>${ids.map((id) => `<circle data-m="${id}"></circle>`).join("")}</svg>` +
+        `<ol>${ids.map(card).join("")}</ol><table>${ids.map(row).join("")}</table>`,
+    );
+    const drawings = Object.fromEntries(
+      ids.flatMap((id) => [
+        [`drawings/${id}/sketch/${id}-sketch-front.svg`, `<svg><path d="M0 0L${id.length} 9"/></svg>`],
+        [`drawings/${id}/sketch/${id}-sketch-back.svg`, "<svg></svg>"],
+      ]),
+    );
+    const root = site({ "a.html": html, ...drawings });
+    const parsed = parseRouteBudgets(REAL);
+    if (!parsed.ok) throw new Error("the committed budgets do not parse");
+    const listing = parsed.budgets.routeTypes.listing;
+    if (listing?.forecast === undefined) throw new Error("the listing row has no forecast");
+    const { line, problems } = forecastLine(
+      join(root, SITE),
+      "a.html",
+      html,
+      listing,
+      listing.forecast.firstViewDrawings,
+    );
+    expect(problems).toEqual([]);
+    const front = ids
+      .map((id) => compressed(drawings[`drawings/${id}/sketch/${id}-sketch-front.svg`] ?? ""))
+      .reduce((sum, size) => ({ gzip: sum.gzip + size.gzip, brotli: sum.brotli + size.brotli }));
+    expect(line).toMatch(/^forecast: a\.html: 3 item\(s\); one item adds up to gzip [1-9]\d* B, brotli [1-9]\d* B; /);
+    expect(line).toMatch(/of the 36000 B failing size: [1-9]\d* more item\(s\) fit; /);
+    expect(line).toContain(`first-view drawings (3): gzip ${front.gzip} B, brotli ${front.brotli} B`);
+  });
+
+  it("fails the run when a listing shows a first-view drawing that is not in the built site", () => {
+    const html = page(
+      `<ol><li data-model="alpha-pack"><img src="/drawings/alpha/sketch/alpha-sketch-front.svg"></li></ol>` +
+        `<section id="map">chart</section>`,
+    );
+    const result = evaluateRouteBudgets(site({ "uhmwpe-backpacks.html": html, ...CAPPED }));
+    expect(result.ok).toBe(false);
+    expect(result.lines).toContain(
+      "forecast: uhmwpe-backpacks.html: a drawing the page shows, /drawings/alpha/sketch/alpha-sketch-front.svg, is not in the built site: FAIL",
+    );
+  });
+});
+
+describe("the committed route budgets", () => {
+  const parsed = parseRouteBudgets(REAL);
+
+  it("parse", () => {
+    expect(parsed.ok ? [] : parsed.problems).toEqual([]);
+  });
+
+  // ADR-0017 and its amendment of 4 Dec 2026 set these numbers; a budget here never goes above them.
+  it("stay within ADR-0017 and its route-type amendment", () => {
+    if (!parsed.ok) throw new Error("the committed budgets do not parse");
+    const { routeTypes, files } = parsed.budgets;
+    const listingTypes = new Set(["listing", "collection"]);
+    for (const [name, row] of Object.entries(routeTypes)) {
+      if (listingTypes.has(name)) {
+        expect(row.html, name).toBeLessThanOrEqual(40_000);
+        expect(row.failAt, name).toBeLessThanOrEqual(0.9);
+        expect(row.fold?.html, name).toBeLessThanOrEqual(14_000);
+        expect(row.javascript.limit, name).toBeLessThanOrEqual(15_000);
+        expect(row.forecast, name).toBeDefined();
+      } else {
+        expect(row.html, name).toBeLessThanOrEqual(14_000);
+        expect(row.failAt, name).toBeLessThanOrEqual(1);
+        expect(row.javascript.limit, name).toBeLessThanOrEqual(8_000);
+        expect(row.javascript.counts, name).toBe("widget-code-included");
+      }
+    }
+    const cap = (pattern: string) => files.find((row) => row.files.includes(pattern))?.limit;
+    expect(cap("fabrics/figures/*.svg")).toBeLessThanOrEqual(2_400);
+    expect(cap("drawings/**/*.svg")).toBeLessThanOrEqual(74_500);
+  });
+});

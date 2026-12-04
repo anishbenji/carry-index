@@ -1,13 +1,16 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, matchesGlob, relative, sep } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { readCatalogue } from "../../pipeline/src/catalogue.ts";
+import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
+import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { listFiles } from "../src/files.ts";
 import { scanImports } from "../src/imports.ts";
 import { publicDirs, TYPE_ONLY_MODULES, TYPE_ONLY_PATHS } from "../src/policy.ts";
+import { matchRouteTypes } from "../src/route-budgets.ts";
 import { evaluateWall, repoFiles } from "../src/wall.ts";
+import { contentPages, sourcePages } from "./helpers.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 
@@ -41,81 +44,49 @@ describe("Vite dev servers", () => {
 });
 
 describe("size budgets", () => {
-  // Owner decision #23 (2026-11-28), option (a): the budgets are held per page. Every built page needs a gzip and a Brotli size-limit row at or under its N2 HTML budget (Cloudflare
-  // recompresses at gzip 8 or Brotli 4, size-limit measures gzip 9 and Brotli 11, so both are reported and both must
-  // pass). The scripts have rows of their own (the controls script, the listing island and both together), and the
-  // build checks the content and listing JavaScript budgets with the boot snippet counted (apps/web/build/static-site.ts).
-  const DIST = "apps/web/dist/client";
+  // Owner decision #23 (2026-11-28), option (a): the budgets are held per page, now by route type (ADR-0017 amendment
+  // of 4 Dec 2026). Every built page must match exactly one route type in packages/deploy/route-budgets.json whose HTML
+  // budget is at or under its N2 budget; `bun run size` measures it there in both gzip and Brotli, at the larger of
+  // size-limit's levels and the edge's (packages/checks/src/route-budgets.ts). The scripts keep size-limit rows of
+  // their own, and the build checks the content and listing JavaScript budgets with the boot snippet counted
+  // (apps/web/build/static-site.ts).
   const LISTING_BUDGET = 40_000;
   const CONTENT_BUDGET = 14_000;
 
-  /**
-   * The content pages the build writes (apps/web/src/content-routes.ts): one per fabric-notes sheet in
-   * `content/materials/articles/<id>.md` (the hub at `fabrics.html`, the glossary at `glossary.html`, the others under
-   * `fabrics/`), and the about and sources pages (35 r18, P2).
-   */
-  function contentPages(root: string): string[] {
-    const articles = join(root, "content/materials/articles");
-    if (!existsSync(articles)) return [];
-    const sheets = readdirSync(articles)
-      .filter((name) => name.endsWith(".md"))
-      .map((name) => name.slice(0, -".md".length))
-      .sort();
-    const file = (id: string) =>
-      id === "index" ? "fabrics.html" : id === "glossary" ? "glossary.html" : `fabrics/${id}.html`;
-    return [...sheets.map(file), "about.html", "sources.html"];
+  /** The pages the build writes, each with its N2 budget. */
+  function builtPages(root: string = ROOT): { path: string; budget: number }[] {
+    return sourcePages(root).map((path) => ({
+      path,
+      budget: path === "uhmwpe-backpacks.html" ? LISTING_BUDGET : CONTENT_BUDGET,
+    }));
   }
 
-  /**
-   * The pages the build writes, each with its N2 budget: the listing, one per catalogue model, the content pages and
-   * 404.html.
-   */
-  function builtPages(root: string = ROOT): { path: string; budget: number }[] {
-    // The build's own reader (packages/pipeline), so the routes are the ones the build writes, from validated data.
-    const models = readCatalogue(root).map((model) => model.slug);
+  /** Each page with no single route type, or whose route type's HTML budget is over its N2 budget. */
+  function budgetGaps(budgets: RouteBudgets, pages: { path: string; budget: number }[]): string[] {
+    const { types, problems } = matchRouteTypes(
+      pages.map((page) => page.path),
+      budgets,
+    );
     return [
-      { path: `${DIST}/uhmwpe-backpacks.html`, budget: LISTING_BUDGET },
-      ...models.map((id) => ({ path: `${DIST}/bags/${id}.html`, budget: CONTENT_BUDGET })),
-      ...contentPages(root).map((file) => ({ path: `${DIST}/${file}`, budget: CONTENT_BUDGET })),
-      { path: `${DIST}/404.html`, budget: CONTENT_BUDGET },
+      ...problems,
+      ...pages.flatMap((page) => {
+        const type = types.get(page.path);
+        const html = type === undefined ? undefined : budgets.routeTypes[type]?.html;
+        return html !== undefined && html > page.budget ? [`${page.path}: ${type} allows ${html} B`] : [];
+      }),
     ];
   }
 
-  /** "<page> <gzip|brotli>" for every page with no row of that compression covering it within its budget. */
-  function budgetGaps(rows: unknown, pages: { path: string; budget: number }[]): string[] {
-    const list = (Array.isArray(rows) ? rows : []) as { path?: unknown; limit?: unknown; [key: string]: unknown }[];
-    return pages.flatMap((page) =>
-      (["gzip", "brotli"] as const)
-        .filter(
-          (compression) =>
-            !list.some(
-              (row) =>
-                // @size-limit/file takes gzip over brotli: a row with both flags measures gzip only.
-                (compression === "gzip" ? row.gzip === true : row.brotli === true && row.gzip !== true) &&
-                (Array.isArray(row.path) ? row.path : [row.path]).some(
-                  (glob) => typeof glob === "string" && (glob === page.path || matchesGlob(page.path, glob)),
-                ) &&
-                typeof row.limit === "string" &&
-                kiloBytes(row.limit) <= page.budget,
-            ),
-        )
-        .map((compression) => `${page.path} ${compression}`),
-    );
-  }
+  const parsed = parseRouteBudgets(readFileSync(join(ROOT, ROUTE_BUDGETS_FILE), "utf8"));
+  if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
+  const { budgets } = parsed;
 
-  /** size-limit's reading of a limit: kB is 1,000 bytes. Anything else counts as over every budget. */
-  function kiloBytes(limit: string): number {
-    const match = /^(\d+(?:\.\d+)?)\s*kB$/.exec(limit.trim());
-    return match ? Number(match[1]) * 1000 : Number.POSITIVE_INFINITY;
-  }
-
-  it("hold every built page to its N2 HTML budget in both gzip and Brotli, so the larger one gates", () => {
-    const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { "size-limit"?: unknown };
+  it("hold every built page to its N2 HTML budget through exactly one route type", () => {
     const pages = builtPages();
-    expect(pages.filter((p) => p.path.includes("/bags/")).length).toBeGreaterThan(0);
+    expect(pages.filter((p) => p.path.startsWith("bags/")).length).toBeGreaterThan(0);
     // The hub, eight fabric notes, the comparison, the glossary, about and sources.
     expect(contentPages(ROOT)).toHaveLength(13);
-    expect(budgetGaps(pkg["size-limit"], pages)).toEqual([]);
+    expect(budgetGaps(budgets, pages)).toEqual([]);
   });
 
   it("finds the bag routes as the build does, whatever the YAML spelling of a model id (G3)", () => {
@@ -144,36 +115,25 @@ describe("size budgets", () => {
         writeFileSync(join(root, file), text);
       }
       expect(builtPages(root).map((p) => p.path)).toEqual([
-        `${DIST}/uhmwpe-backpacks.html`,
-        `${DIST}/bags/example-pack-30l.html`,
-        `${DIST}/404.html`,
+        "uhmwpe-backpacks.html",
+        "bags/example-pack-30l.html",
+        "404.html",
       ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 
-  it("finds a page with no row, a row over budget, and a missing compression (the check above is not vacuous)", () => {
-    const page = { path: `${DIST}/bags/x.html`, budget: CONTENT_BUDGET };
-    const row = (extra: object) => ({ path: page.path, limit: "14 kB", ...extra });
-    expect(budgetGaps([row({ gzip: true }), row({ brotli: true })], [page])).toEqual([]);
-    expect(budgetGaps([], [page])).toEqual([`${page.path} gzip`, `${page.path} brotli`]);
-    expect(budgetGaps([row({ gzip: true }), { ...row({ brotli: true }), limit: "15 kB" }], [page])).toEqual([
-      `${page.path} brotli`,
+  it("finds a page with no route type and a route type over its N2 budget (the check above is not vacuous)", () => {
+    const page = { path: "bags/x.html", budget: CONTENT_BUDGET };
+    expect(budgetGaps(budgets, [page])).toEqual([]);
+    expect(budgetGaps(budgets, [{ path: "press/x.html", budget: CONTENT_BUDGET }])).toEqual([
+      "route size: press/x.html: a built page that matches no route type",
     ]);
-    expect(budgetGaps([row({ brotli: true })], [page])).toEqual([`${page.path} gzip`]);
-    const glob = { path: `${DIST}/bags/*.html`, limit: "14 kB" };
-    expect(
-      budgetGaps(
-        [
-          { ...glob, gzip: true },
-          { ...glob, brotli: true },
-        ],
-        [page],
-      ),
-    ).toEqual([]);
-    // @size-limit/file measures gzip whenever gzip is true, ignoring brotli: a combined row is a gzip row only (N17).
-    expect(budgetGaps([{ ...glob, gzip: true, brotli: true }], [page])).toEqual([`${page.path} brotli`]);
+    const item = budgets.routeTypes.item;
+    if (item === undefined) throw new Error("no item route type");
+    const loose = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
+    expect(budgetGaps(loose, [page])).toEqual(["bags/x.html: item allows 15000 B"]);
   });
 });
 

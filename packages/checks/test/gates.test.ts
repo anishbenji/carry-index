@@ -15,6 +15,25 @@ function tree(files: Record<string, string>): string {
 
 const ROOT_PKG = JSON.stringify({ name: "carry-index", private: true });
 
+/** A route-budgets.json whose route types claim these page patterns (relative to apps/web/dist/client). */
+const budgets = (...patterns: string[][]) =>
+  JSON.stringify({
+    routeTypes: Object.fromEntries(
+      patterns.map((pages, i) => [
+        `type-${"abcdefgh"[i]}`,
+        {
+          description: "test",
+          pages,
+          html: "14 kB",
+          failAt: 1,
+          javascript: { limit: "8 kB", counts: "widget-code-included" },
+        },
+      ]),
+    ),
+    files: [],
+  });
+const BUDGETS = "packages/deploy/route-budgets.json";
+
 describe("findBuiltPages", () => {
   it("lists HTML files under apps/web/dist only", () => {
     const root = tree({
@@ -64,53 +83,79 @@ describe("evaluateSizeGate", () => {
     expect(evaluateSizeGate(tree({ "package.json": pkg, "apps/web/dist/client/index.html": "x" })).kind).toBe("fail");
   });
 
-  it("runs size-limit once pages and targets both exist", () => {
+  it("runs size-limit once pages, targets and route budgets all exist", () => {
     const pkg = JSON.stringify({
       name: "carry-index",
-      "size-limit": [
-        { path: "apps/web/dist/client/**/*.js", limit: "8 KB" },
-        { path: "apps/web/dist/client/**/*.html", limit: "14 KB" },
-      ],
+      "size-limit": [{ path: "apps/web/dist/client/**/*.js", limit: "8 KB" }],
     });
-    const result = evaluateSizeGate(tree({ "package.json": pkg, "apps/web/dist/client/index.html": "x" }));
+    const result = evaluateSizeGate(
+      tree({ "package.json": pkg, [BUDGETS]: budgets(["index.html"]), "apps/web/dist/client/index.html": "x" }),
+    );
     expect(result).toMatchObject({ kind: "run", command: ["size-limit"] });
   });
 });
 
 describe("evaluateSizeGate: HTML coverage", () => {
   const js = { path: "apps/web/dist/client/assets/*.js", limit: "15 kB" };
-  const html = { path: "apps/web/dist/client/**/*.html", limit: "14 kB" };
-  const pkg = (targets: unknown[]) => JSON.stringify({ name: "carry-index", "size-limit": targets });
+  const pkg = JSON.stringify({ name: "carry-index", "size-limit": [js] });
 
-  it("fails once pages exist and no target measures HTML, even with a JavaScript target", () => {
-    const result = evaluateSizeGate(tree({ "package.json": pkg([js]), "apps/web/dist/client/index.html": "x" }));
+  it("fails once pages exist and there is no route-budgets.json, even with a JavaScript target", () => {
+    const result = evaluateSizeGate(tree({ "package.json": pkg, "apps/web/dist/client/index.html": "x" }));
     expect(result.kind).toBe("fail");
     expect(result.lines.join("\n")).toMatch(/HTML/);
+    expect(result.lines.join("\n")).toContain(`${BUDGETS}: missing`);
   });
 
-  it("runs once pages exist and a target measures HTML", () => {
-    const result = evaluateSizeGate(tree({ "package.json": pkg([js, html]), "apps/web/dist/client/index.html": "x" }));
+  it("fails once pages exist and route-budgets.json is malformed", () => {
+    const result = evaluateSizeGate(
+      tree({ "package.json": pkg, [BUDGETS]: "{", "apps/web/dist/client/index.html": "x" }),
+    );
+    expect(result.kind).toBe("fail");
+    expect(result.lines.join("\n")).toContain(`${BUDGETS}: not valid JSON`);
+  });
+
+  it("runs once pages exist and a route type covers them", () => {
+    const result = evaluateSizeGate(
+      tree({ "package.json": pkg, [BUDGETS]: budgets(["*.html"]), "apps/web/dist/client/index.html": "x" }),
+    );
     expect(result).toMatchObject({ kind: "run", command: ["size-limit"] });
   });
 
-  it("fails when some built page is outside every size-limit glob, naming the page", () => {
-    const onlyIndex = { path: "apps/web/dist/client/index.html", limit: "14 kB" };
+  it("fails when some built page matches no route type, naming the page", () => {
     const result = evaluateSizeGate(
       tree({
-        "package.json": pkg([js, onlyIndex]),
+        "package.json": pkg,
+        [BUDGETS]: budgets(["index.html"]),
         "apps/web/dist/client/index.html": "x",
         "apps/web/dist/client/bags/a/index.html": "x",
       }),
     );
     expect(result.kind).toBe("fail");
-    expect(result.lines.join("\n")).toMatch(/apps\/web\/dist\/client\/bags\/a\/index\.html/);
+    expect(result.lines.join("\n")).toMatch(/bags\/a\/index\.html: a built page that matches no route type/);
   });
 
-  it("runs when the globs together cover every built page, a path list included", () => {
-    const listed = { path: ["apps/web/dist/client/index.html", "apps/web/dist/client/bags/**/*.html"], limit: "14 kB" };
+  it("fails a page that two route types claim, and a page outside the built site", () => {
+    const twice = evaluateSizeGate(
+      tree({
+        "package.json": pkg,
+        [BUDGETS]: budgets(["*.html"], ["index.html"]),
+        "apps/web/dist/client/index.html": "x",
+      }),
+    );
+    expect(twice.kind).toBe("fail");
+    expect(twice.lines.join("\n")).toMatch(/several route types/);
+    const outside = evaluateSizeGate(
+      tree({ "package.json": pkg, [BUDGETS]: budgets(["**/*.html"]), "apps/web/dist/server/page.html": "x" }),
+    );
+    expect(outside.kind).toBe("fail");
+    expect(outside.lines.join("\n")).toContain("apps/web/dist/server/page.html: outside the built site");
+  });
+
+  it("runs when the route types together cover every built page", () => {
     const result = evaluateSizeGate(
       tree({
-        "package.json": pkg([js, listed]),
+        "package.json": pkg,
+        [BUDGETS]: budgets(["index.html"], ["bags/**/*.html"]),
         "apps/web/dist/client/index.html": "x",
         "apps/web/dist/client/bags/a/index.html": "x",
       }),
@@ -119,7 +164,7 @@ describe("evaluateSizeGate: HTML coverage", () => {
   });
 
   it("keeps the JavaScript-only scaffold green while there are no pages", () => {
-    const result = evaluateSizeGate(tree({ "package.json": pkg([js]), "apps/web/dist/client/assets/main.js": "x" }));
+    const result = evaluateSizeGate(tree({ "package.json": pkg, "apps/web/dist/client/assets/main.js": "x" }));
     expect(result).toMatchObject({ kind: "run", command: ["size-limit"] });
   });
 });
