@@ -385,8 +385,23 @@ interface Message {
   kind: "commit" | "tag";
 }
 
-/** The same lines the email program's `messages` mode reads: the object without its id and identity headers. */
+/** The id and identity headers the email program's `messages` mode leaves out of a commit or tag object. */
 const MESSAGE_SKIPS = /^(tree|parent|object|author|committer|tagger) /;
+
+/**
+ * The same text the email program's `messages` mode reads: the object without its id and identity headers, which sit
+ * only in the header block before the first blank line. Every line after it is kept, even one that starts like a
+ * header.
+ */
+export function messageText(object: string): string {
+  const split = object.indexOf("\n\n");
+  const header = split < 0 ? object : object.slice(0, split);
+  const kept = header
+    .split("\n")
+    .filter((line) => !MESSAGE_SKIPS.test(line))
+    .join("\n");
+  return split < 0 ? kept : `${kept}${object.slice(split)}`;
+}
 
 /** Each message's text, read in one `git cat-file --batch`. */
 function messageTexts(root: string, messages: readonly Message[]): string[] {
@@ -407,13 +422,7 @@ function messageTexts(root: string, messages: readonly Message[]): string[] {
       throw new Error("git cat-file printed an object the hook cannot read");
     }
     const end = eol + 1 + Number(header[3]);
-    const text = out.subarray(eol + 1, end).toString("utf8");
-    texts.push(
-      text
-        .split("\n")
-        .filter((line) => !MESSAGE_SKIPS.test(line))
-        .join("\n"),
-    );
+    texts.push(messageText(out.subarray(eol + 1, end).toString("utf8")));
     offset = end + 1;
   }
   return texts;

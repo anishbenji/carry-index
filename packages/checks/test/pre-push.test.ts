@@ -5,7 +5,7 @@ import { delimiter, dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import { installHook } from "../src/hooks.ts";
-import { isTextBlob, localOnlyRoot, parsePushInput, pinnedGitleaksVersion } from "../src/pre-push.ts";
+import { isTextBlob, localOnlyRoot, messageText, parsePushInput, pinnedGitleaksVersion } from "../src/pre-push.ts";
 import { isWranglerConfig } from "../src/wall.ts";
 
 const CI_YAML = readFileSync(join(REPO_ROOT, ".github/workflows/ci.yml"), "utf8");
@@ -95,6 +95,28 @@ describe("pre-push input and rules", () => {
     },
   ])("$what is text: $text", ({ bytes, text }) => {
     expect(isTextBlob(bytes)).toBe(text);
+  });
+
+  test("reads a commit or tag object's text without its id and identity headers, only from the header block", () => {
+    const object = [
+      "tree 1111",
+      "parent 2222",
+      "author A <a> 1 +0000",
+      "committer C <c> 1 +0000",
+      "mergetag object 3333",
+      " tagger T <t> 1 +0000",
+      "",
+      "subject",
+      "",
+      "author still read",
+      "tagger too",
+    ].join("\n");
+    expect(messageText(object)).toBe(
+      ["mergetag object 3333", " tagger T <t> 1 +0000", "", "subject", "", "author still read", "tagger too"].join(
+        "\n",
+      ),
+    );
+    expect(messageText("tree 1111\nauthor A <a> 1 +0000")).toBe("");
   });
 
   test("reads CI's gitleaks pin from ci.yml", () => {
@@ -549,6 +571,17 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(output).not.toContain(refused);
     expect(output).not.toContain(fakeToken());
     expect(repo.remoteHas("refs/tags/v1")).toBe(false);
+  });
+
+  // Only the object's header block (before its first blank line) has id and identity lines to skip; a message line
+  // that starts like one is message text and is read (automated commit review of 7004be0).
+  test("reads a message line that starts like a header", () => {
+    const address = repo.commit({ "a.md": "a\n" }, `fix\n\nauthor friend <${refused}>`);
+    const secret = repo.commit({ "b.md": "b\n" }, `fix\n\ntagger token = "${fakeToken()}"`);
+    const { status, output, hook } = repo.push();
+    expect(status, output).not.toBe(0);
+    expect(hook).toContain(`email scan: an address in the message of commit ${address.slice(0, 12)}`);
+    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message of commit ${secret.slice(0, 12)}`));
   });
 
   test("lets through the noreply address agents name in their Co-Authored-By trailer", () => {

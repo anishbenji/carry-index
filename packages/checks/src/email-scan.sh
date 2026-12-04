@@ -40,6 +40,23 @@ check() {
   hits=$(addresses < "$work/blob")
   if [ -n "$hits" ]; then content_hit=1; fi
 }
+# A commit or tag object on standard input without its id and identity headers. Those sit only in the header block,
+# which ends at the first blank line; everything after it (a message line that starts like a header included) is
+# printed byte for byte.
+message_text() {
+  local line
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ -z "$line" ]; then
+      echo
+      break
+    fi
+    case "$line" in
+      tree\ * | parent\ * | object\ * | author\ * | committer\ * | tagger\ *) ;;
+      *) printf '%s\n' "$line" ;;
+    esac
+  done
+  cat
+}
 usage() {
   echo "usage: email-scan.sh blobs <tip> [<exclude>...] | email-scan.sh identities | email-scan.sh messages" >&2
   exit 2
@@ -77,8 +94,7 @@ case "$command" in
         *) usage ;;
       esac
       git cat-file "$type" "$id" < /dev/null > "$work/object"
-      left=$({ LC_ALL=C grep -av -E '^(tree|parent|object|author|committer|tagger) ' "$work/object" || test $? = 1; } |
-        addresses | { LC_ALL=C grep -avxF -e ":$trailer" || test $? = 1; })
+      left=$(message_text < "$work/object" | addresses | { LC_ALL=C grep -avxF -e ":$trailer" || test $? = 1; })
       if [ -n "$left" ]; then
         echo "message $id"
         hits=$((hits + 1))
