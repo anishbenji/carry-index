@@ -10,11 +10,14 @@ workflow change that breaks it fails `bun run test`.
 ### `.github/workflows/ci.yml`: checks, no credentials
 
 Runs on every pull request and every push to `main`. It has no secrets, no variables and no environment, so it
-cannot deploy. Four jobs, each a check name; the first three are the ones to require in branch protection:
+cannot deploy. Six jobs, each a check name; `script contract`, `data validator` and `secret scan` are the ones to
+require in branch protection:
 
 | Job | What it runs |
 |---|---|
-| `script contract` | `bun install --frozen-lockfile --ignore-scripts`, then `typecheck`, `lint`, `test`, `build`, `wall`, `size`, `copy-check` (counts only), the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`), Playwright Chromium, `test:e2e` and `lighthouse` (see "Lighthouse" below) |
+| `checks` | `bun install --frozen-lockfile --ignore-scripts`, then `typecheck`, `lint`, `test`, `build`, `wall`, `size`, `copy-check` (counts only), the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`), Playwright Chromium and `test:e2e` |
+| `lighthouse gate` | Runs beside `checks`, not after it (#81): the same install and `build` of this commit, Playwright Chromium, then `bun run lighthouse --telemetry <file>`, the gate itself, which decides the job's result (see "Lighthouse" below; the step stops after 15 minutes). The telemetry file is a new file in a fresh folder of the run temp folder (`mktemp -d`), never a path in the checkout, which could hold a link to a runner file in its place (security r3); the step names it to the upload only when the gate wrote it there as a file, and exits with the gate's own status. The upload, `lighthouse-telemetry`, kept 30 days, runs whether the gate passed or failed, stops after 2 minutes, and is one of the two steps in any workflow that continue on error, with the live job's telemetry upload in `deploy-public.yml` (the owner's exception of 4 Dec 2026): a failed upload never fails the job, while a failed, skipped or cancelled gate step still fails it and `script contract`. The job's limit (30 minutes) covers the setup, the gate and the upload at their limits. Nothing is downloaded, and no site is handed from one job to another |
+| `script contract` | Needs `checks` and `lighthouse gate`, runs whatever they did (`always()`, so a failed or cancelled job is never read as a skipped, passing check), and passes only when both passed. The required check keeps the name the single job had before #81, so branch protection needs no change |
 | `data validator` | `tools/validate.py` and the `tools/test_validate_*.py` tests through `uv run --no-project --with pyyaml==6.0.4 --with jsonschema==4.26.0` (the versions uv resolved on 26 Nov 2026; their own dependencies are not pinned). The private `data/my-notes.yaml` is never in the repository, so the validator skips the `my_note` links, as it does on any machine without that file. The log shows only `data validator: N error(s), exit status S`: the validator's messages can quote a rejected value, which may be private, so they and its report stay in the runner's temp folder, which nothing uploads. To read them, run the same `uv run … python tools/validate.py` locally. **Needs PR #4 on `main` first:** the skip and the `tools/test_validate_*.py` tests arrive with it. Before that, the job fails on every clean checkout (two `my_note` errors, and discovery that finds no tests exits 5). That is intended: Python is pinned to 3.12 or later so "no tests" fails, and no step masks a failure (T10) |
 | `secret scan` | gitleaks 8.30.1 over the whole history, downloaded from its GitHub release and checked against the release's SHA-256. Inline `gitleaks:allow` comments are ignored (`--ignore-gitleaks-allow`), and the job fails if the checkout holds a `.gitleaksignore` or `.gitleaks.toml`, so a change cannot quiet the scan. It reads every ref, merge commits against their first parent (so a key added while resolving a merge is seen), file type changes (a symlink replaced by a file) and files Git attributes mark as binary (`--log-opts="--full-history --all --diff-filter=uxdb --text --diff-merges=first-parent"`). gitleaks' own output names each finding's file, commit, author and email, so it and its report stay in the runner's temp folder, which nothing uploads; the log shows only `secret scan: gitleaks found N finding(s), exit status S`, and you read the findings by running the same command locally. gitleaks 8.30.1 logs a Git read error and carries on, so the job refuses an incomplete read: every reachable object must list without error first (`git rev-list --all --objects`), `git log` must produce every patch with the scan's own options (`-p`) without an error, and afterwards the commits gitleaks reports scanned must equal the commits `git log` lists for the same options, or the job fails with `gitleaks scanned … commits, but the history has …`. Its rules come from `.github/gitleaks.toml`. On a pull request the job uses the base commit's copy of that file, not the pull request's, so a pull request cannot loosen the scan that checks it: a pull request that changes or deletes the policy fails with `policy changed: owner review` (merge such a change only after reading it; the next pull request is then scanned with it). Only the first pull request, whose base has no policy yet, uses its own, and the log says which policy ran. A pull request still runs its own `ci.yml`, so it could edit the job itself; every `.github/**` change is owner-reviewed and never auto-merged for that reason. The policy is gitleaks' own default config, copied unchanged except that the global allowlist no longer skips files by name: text formats (SVG, lockfiles, glTF and the like), document and binary extensions (`.pdf`, `.docx`, `.bin`, `.exe`, `.gem` and the like) and the `vendor/` and `bower_components/` folders are all scanned. Only images and fonts stay skipped (the scan reads Git history, where installed packages never appear, so skipping `node_modules` or Python library folders protected nothing); the header of that file says how to refresh it. GitHub's own secret scanning skips that one file (`.github/secret_scanning.yml`), because its allowlist holds gitleaks' 16 public sample Google keys; gitleaks still scans it. Because images and fonts are skipped by extension, the job also fails if a tracked file with an image or font extension is text (it has no NUL byte; each blob is read as Git stores it, so `.gitattributes` cannot mark it binary), printing only how many and their blob ids, never a name. On a pull request it also reads every image- or font-named blob the pull request's own commits add, so a text file under such a name that a later commit removed still fails: gitleaks skips those names, and the email check looks only for addresses. The same job then fails if any tracked file holds an email address outside the noreply and example domains, in its content or in its name; the one other address allowed is the site's public contact alias, hello@carryjournal.com (ADR-0033), and only written exactly so, in lower case, standing alone: another address at that domain, a subdomain, or a longer address containing it still fails, whether the local part goes on before it with any character the email standard allows there (o'hello, bounce=hello, x!hello, a backtick, so the alias is never written in a Markdown code span, or any non-ASCII character, as in an internationalised mailbox such as éhello) or the domain goes on after it (.com1, .com-x, .com.a.b, or any non-ASCII character straight after it or after a dot, as in .com.рф), or an at sign comes straight after it (a second domain), or the next unescaped quote after it on its line is followed by an at sign (a quoted local part that holds the alias, with more text or not), so the alias is allowed only as the complete mailbox. So copy must not glue non-ASCII punctuation to the address: a curly quote, an em dash or a no-break space straight after it fails, while ASCII punctuation (`.`, `,`, `)`) or a space is fine. The step reads bytes (`LC_ALL=C`), matches a local part with every such character (and any byte of 0x80 or above) before the character next to the @, and matches the alias with a continuing domain (a byte of 0x80 or above, an at sign, or text up to a quote followed by an at sign) as a second `-e` pattern of the same `grep -o`, which prints the longer match, more than the alias. (Joined into one `a|b` expression, macOS grep, which the T10 tests run, prints a later match for `hello@…@…`.) It prints only how many files and their blob ids, never a path or an address, because a file's name can hold the address itself; find a file from its id with `git ls-files -s | grep <blob id>`, or any blob with `git log --all --find-object=<blob id>`. On a pull request it also reads every blob the pull request's own commits add (from the base commit to the head; for a merge commit, the files that differ from every parent, so a conflict resolution is read too), so an address committed and then removed in a later commit still fails, and so does an image- or font-named text file that a later commit removed; that can only be fixed by rewriting those commits before merging. History before the base is not read. It ignores case, reads every file as text whatever `.gitattributes` says, allows package versions (`name@1.2.3`) and image density suffixes (`logo@2x.png`), and reads images and fonts too, binary or not, because their metadata (a PNG `tEXt` chunk, XMP) can hold a creator's address; only `bun.lock`'s content is skipped, and every file's name is checked. **Needs PR #4 on `main` first:** until then it reports two files, `data/brands.yaml` and `tools/migrate/migrate.py` (blob ids `84d97096…` and `baa151df…` today), whose brand addresses PR #4 removes. The binary is used rather than `gitleaks/gitleaks-action`: the action's README (github.com/gitleaks/gitleaks-action) has it read the repository token on pull requests and asks organisation accounts for a licence key, and since v2 the action is not under an open-source licence. The binary needs no token and no key |
 | `dependency audit` | `bun install --frozen-lockfile --ignore-scripts`, then `bun audit` with the pinned Bun 1.4.2: every locked package against the published advisories. **Deliberately not a required check.** An advisory published today for a package already in `bun.lock` turns it red on every pull request at once, so requiring it would block every merge, a release-day fix included, until the package is upgraded. It shows red instead; fix it in its own pull request (`bun audit` names the package and the advisory) |
@@ -144,7 +147,8 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
    `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
    (with a digest check), and runs
-   `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
+   `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site --telemetry <file>`
+   in the
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
    as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). Just before and just after
    the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
@@ -156,8 +160,10 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    drawing one digit off is the same size: GitHub's "Re-run failed jobs"
    re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
-   naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
-   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15. It is skipped
+   naming the page, the metric and the runs that missed it, and fails the run; the deploy has already happened and
+   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 17. Whether it passed
+   or failed, the job uploads the telemetry file, written as in `ci.yml` to a fresh folder of the run temp folder, as
+   `lighthouse-telemetry-live` for 30 days; the upload stops after 2 minutes and, failing, never fails the run. It is skipped
    when `deploy` fails or is skipped (an apply_triggers run, a branch other than `main`).
 4. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
    on that run it replaces `deploy` (which is skipped). It is needed once, **after** the first deploy, on the same
@@ -306,11 +312,14 @@ push with `--no-verify`.
 
 `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`)
 runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile: a phone screen, simulated slow 4G
-(150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures three pages three times each, the listing
-(`/uhmwpe-backpacks`, text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note
-(`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
-Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
-reading 3, below). The other runs' values are printed beside it.
+(150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures three pages, the listing (`/uhmwpe-backpacks`,
+text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note (`/fabrics/ultra`, text-led),
+in five rounds, one run of each page per round, so a slow minute falls on every page rather than on one page's runs. A
+run passes when every budget below passes in it, and a page passes when at least three of its five runs pass (gate
+reading 3, below, as amended on 4 Dec 2026): budgets that pass in different runs do not add up, so a page whose LCP
+passes in runs 1 to 3 and whose blocking time passes in runs 3 to 5 has one passing run and fails. Each budget's
+line lists every run's value and the runs that missed it. Lighthouse CI's representative run is printed too, and
+nothing is judged on it.
 
 | Measure | Budget | Source |
 |---|---|---|
@@ -332,8 +341,9 @@ trip, not a measurement, so the simulated LCP and TTFB are printed for reference
 
 Three of these readings are set by [the Lighthouse readings amendment](adr/amendments/0017-lighthouse-readings.md)
 (accepted by the owner on 3 Dec 2026, Option A): (1) requests before LCP are counted as the requests the largest
-paint needs, (2) LCP minus TTFB is the unthrottled observed breakdown, and (3) the architecture doc's "median run" is
-Lighthouse CI's representative run. ADR-0051's rule that nothing else starts before LCP is asserted by
+paint needs, (2) LCP minus TTFB is the unthrottled observed breakdown, and (3) the architecture doc's "median run"
+was Lighthouse CI's representative run of three; its amendment of 4 Dec 2026 (#81) reads it as five runs of which
+three must pass every budget together. ADR-0051's rule that nothing else starts before LCP is asserted by
 `e2e/site.spec.ts` on the throttled Slow 4G profile, not by this gate.
 
 Lighthouse has no audit for the requests a largest paint needs, so the check builds the list from three it has:
@@ -352,8 +362,8 @@ the one requested (`mainDocumentUrl` or `finalDisplayedUrl` differs, as after a 
 a load delay without its load time, or neither for an image), or a missing field.
 
 With no argument the check serves the build sealed by the deploy gate on 127.0.0.1:8828 (`e2e/serve.ts`, so run
-`bun run build` first) with Playwright's Chromium, as the `script contract` job does after the end-to-end tests
-(that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
+`bun run build` first) with Playwright's Chromium, as the `lighthouse gate` job does on its own build of the commit
+(that step stops after 15 minutes). It stops at once if port 8828 is already in use, and as soon as the server
 exits; it waits at most 60 seconds in all for the server's first answer, however long each try stalls. With
 `--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured page and
 each file its built HTML names in a `src` is that built folder's file just before and just after the runs, and every
@@ -379,6 +389,28 @@ every check passes; when one fails, its path is printed. Lighthouse CI runs in a
 SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which
 runs in a group of its own), and kills whatever of the group still runs 10 seconds later. Run it under the heavy-job lock
 on this machine.
+
+`--telemetry <file>`, in either mode, writes what the runner was and what each run measured as JSON, whether the gate
+passed or failed, and prints the same in the log (`packages/checks/src/lighthouse-telemetry.ts`): the CPU model,
+core count, memory and load average, the runner image's name and version, Node, Bun, Chrome and Lighthouse CI
+versions, the digest of the built site measured (of its sealed manifest: each file's path, size and SHA-256, as the
+deploy gate's seal reads them within its size caps; `unavailable` when the seal refuses the folder), for each run its
+benchmarkIndex, every reading at full precision, the LCP subparts, Lighthouse's diagnostics and a summary of
+main-thread work (task groups and long tasks, never a script URL) and the budgets it missed (an image-led run with
+no image as its largest paint misses "LCP image"), recorded for every report read even when the gate stops before
+judging; and, once every check has run, each page's verdict with its passing runs. Nothing else from the environment
+is read into it, and every string in it is escaped and cut short. An unreadable report is recorded with a fixed
+reason, never the parser's message or the file's text, and a gate that stops with an error is recorded by the stage
+it stopped in, never the error's message.
+
+The telemetry also holds one verdict that never gates, marked `lighthouse shadow (never gates)` in the log: each
+page's runs with their times (blocking time, LCP minus TTFB, server response) multiplied by the run's benchmarkIndex
+over a normal runner's, judged as the gate judges (the three-of-five rule and, on an image-led page, an image as every
+run's largest paint), so only the times differ from the gate's verdict (the plan's B4); its passing runs are counted
+from 1, as the gate's are. The normal runner's benchmarkIndex is provisional (`NORMAL_RUNNER_BENCHMARK_INDEX` in
+`lighthouse-telemetry.ts` says how to replace it). `--telemetry` writes a new file only: it refuses a path that
+already holds a file, a link or a pipe, and the run's result stands either way. A comparison with a fixed reference
+release measured on the same runner is deferred to a separate task.
 
 ## Dependency updates
 

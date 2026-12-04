@@ -252,7 +252,7 @@ interface ExpressionScope {
 
 /**
  * Evaluates a job or step condition, or an output's expression, the way GitHub does for the subset the workflows use:
- * string literals, context paths, `!`, `==`, `!=`, `&&`, `||`, parentheses, `cancelled()` and `success()`. A condition
+ * string literals, context paths, `!`, `==`, `!=`, `&&`, `||`, parentheses, `always()`, `cancelled()` and `success()`. A condition
  * with no status function is read as `success() && (condition)`, an empty one as `success()`; a value (an output) is
  * returned as it is.
  */
@@ -281,6 +281,7 @@ function evaluate(source: string, scope: ExpressionScope, asCondition = true): b
     if (peek() === "(") {
       take("(");
       take(")");
+      if (token === "always") return true;
       if (token === "cancelled") return scope.cancelled;
       if (token === "success") return scope.needsSucceeded && !scope.cancelled;
       throw new Error(`unsupported function ${token}()`);
@@ -658,15 +659,23 @@ describe("T10 the validator's PyPI packages are pinned (security review r1)", ()
 });
 
 describe("T10 a failing check fails its job (security review, Sol round 1, P0)", () => {
-  test("no job or step continues on error", () => {
+  test("no job or step continues on error, but the two Lighthouse telemetry uploads (owner's exception, 4 Dec 2026)", () => {
+    const continuing: string[] = [];
     for (const f of FILES) {
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
         expect(Object.keys(body), `${f.name} ${name}`).not.toContain("continue-on-error");
         for (const step of body.steps ?? []) {
-          expect(Object.keys(step), `${f.name} ${name}`).not.toContain("continue-on-error");
+          if (!Object.keys(step).includes("continue-on-error")) continue;
+          continuing.push(`${f.name} ${name} ${step.name} ${step.uses?.replace(/@[0-9a-f]{40}$/, "")}`);
+          expect((step as Step & { "continue-on-error"?: unknown })["continue-on-error"]).toBe(true);
         }
       }
     }
+    // Diagnostics only: a failed upload must not block a merge, while the gate step itself still fails its job.
+    expect(continuing).toEqual([
+      "ci.yml lighthouse Upload the Lighthouse telemetry actions/upload-artifact",
+      "deploy-public.yml lighthouse Upload the Lighthouse telemetry actions/upload-artifact",
+    ]);
   });
 
   test("no run step masks a failure", () => {
@@ -1202,16 +1211,40 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     );
   });
 
-  test("the one artifact upload in any workflow names only repository-relative build paths", () => {
+  test("the artifact uploads in any workflow are the built sites, by repository-relative paths, and the Lighthouse telemetry, by the one file its gate step wrote", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["deploy-public.yml build"]);
-    for (const { step } of uploads) {
-      // An upload on failure is how a diagnostics file would leave the runner.
-      expect(step.if).toBeUndefined();
-      for (const path of withPaths(step)) {
-        expect(path).not.toMatch(TEMP);
-        expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
+    expect(uploads.map((s) => `${s.file} ${s.job}`).sort(byName)).toEqual([
+      "ci.yml lighthouse",
+      "deploy-public.yml build",
+      "deploy-public.yml lighthouse",
+    ]);
+    for (const { file, job: name, step } of uploads) {
+      for (const path of withPaths(step)) expect(path, `${file} ${name}`).not.toMatch(TEMP);
+      if (name === "build") {
+        // An upload on failure is how a diagnostics file would leave the runner.
+        expect(step.if, `${file} ${name}`).toBeUndefined();
+        for (const path of withPaths(step)) expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
+        continue;
       }
+      // The telemetry, whether the gate passed or failed: only the one file the gate step wrote from its own
+      // allow-list of fields, in a fresh folder of the run temp folder, named by that step once it was written
+      // (security r3, P2), straight after that step and within 2 minutes.
+      expect(step.if, `${file} ${name}`).toBe(expr("!cancelled() && steps.gate.outputs.telemetry != ''"));
+      expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"], `${file} ${name}`).toBe(2);
+      expect((step as Step & { "continue-on-error"?: boolean })["continue-on-error"], `${file} ${name}`).toBe(true);
+      expect(step.with, `${file} ${name}`).toStrictEqual({
+        name: file === "ci.yml" ? "lighthouse-telemetry" : "lighthouse-telemetry-live",
+        path: expr("steps.gate.outputs.telemetry"),
+        "if-no-files-found": "warn",
+        "retention-days": 30,
+      });
+      const steps = job(file, name).steps ?? [];
+      expect(steps[steps.indexOf(step) - 1]?.id, `${file} ${name}`).toBe("gate");
+      expect(
+        steps.filter((s) => s.id === "gate"),
+        `${file} ${name}`,
+      ).toHaveLength(1);
+      expect(steps.indexOf(step), `${file} ${name}`).toBe(steps.length - 1);
     }
   });
 
@@ -1471,7 +1504,8 @@ describe("T10 the dependency audit runs on its own (independent review r2, C2-3)
   });
 
   test("the audit is not part of the script contract job", () => {
-    for (const step of job("ci.yml", "checks").steps ?? []) expect(step.run ?? "").not.toMatch(/\bbun audit\b/);
+    for (const name of ["checks", "lighthouse", "contract"])
+      for (const step of job("ci.yml", name).steps ?? []) expect(step.run ?? "", name).not.toMatch(/\bbun audit\b/);
   });
 
   test("every setup-bun step pins the same Bun", () => {
@@ -2226,26 +2260,183 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
 });
 
 describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
-  const LOCAL = "bun run lighthouse";
-  const LIVE = "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
-  const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
+  /**
+   * A gate step's script: the gate writes its telemetry to a new file in a fresh folder of the run temp folder, never
+   * to a path the checkout could hold a link at, and the step names that file to the upload only once it is there,
+   * keeping the gate's own exit status (security r3, P2).
+   */
+  const gateScript = (command: string): string =>
+    [
+      "set -euo pipefail",
+      'dir=$(mktemp -d "$RUNNER_TEMP/lighthouse-telemetry-XXXXXXXX")',
+      "status=0",
+      `${command} --telemetry "$dir/telemetry.json" || status=$?`,
+      'if [ -f "$dir/telemetry.json" ] && [ ! -L "$dir/telemetry.json" ]; then',
+      '  echo "telemetry=$dir/telemetry.json" >> "$GITHUB_OUTPUT"',
+      "fi",
+      'exit "$status"',
+    ].join("\n");
+  const LOCAL = gateScript("bun run lighthouse");
+  const LIVE = gateScript(
+    "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+  );
+  const TEMP_FOLDER = /runner\.temp|RUNNER_TEMP/;
+  // The command, its script or Lighthouse CI itself; not a file or folder that only shares the word.
+  const runsLighthouse = (step: Step): boolean =>
+    /\bbun run lighthouse\b|\blighthouse\.ts\b|\blhci\b/.test(step.run ?? "");
 
-  test("ci.yml's script contract job runs it once, on the sealed build, right after the end-to-end tests", () => {
-    const steps = job("ci.yml", "checks").steps ?? [];
-    const found = steps.filter(runsLighthouse);
-    expect(found).toHaveLength(1);
-    const step = found[0] as Step;
-    expect(step.run?.trim()).toBe(LOCAL);
-    const e2e = steps.findIndex((s) => s.run?.trim() === "bun run test:e2e");
-    expect(e2e).toBeGreaterThanOrEqual(0);
-    // After the build and the gate's check, so it measures the site the gate sealed.
-    expect(steps.indexOf(step)).toBe(e2e + 1);
-    expect(step.if).toBeUndefined();
-    expect(step.uses).toBeUndefined();
-    expect(step.env).toBeUndefined();
-    expect(step.shell).toBeUndefined();
-    // Nine runs take a few minutes; a hung Chromium stops here instead of at the job's limit.
-    expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
+  test("ci.yml's lighthouse job runs it once, on its own build of this commit, with no credential", () => {
+    const lighthouse = job("ci.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
+    expect(lighthouse.needs).toBeUndefined();
+    expect(lighthouse.if).toBeUndefined();
+    expect(lighthouse.environment).toBeUndefined();
+    expect(lighthouse.permissions).toStrictEqual(READ_ONLY);
+    expect(lighthouse.env).toBeUndefined();
+    expect(paths(lighthouse, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
+    const steps = lighthouse.steps ?? [];
+    expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
+      "actions/checkout",
+      "actions/setup-node",
+      "oven-sh/setup-bun",
+      "bun install --frozen-lockfile --ignore-scripts",
+      "bun run build",
+      "bun x playwright install --with-deps chromium",
+      LOCAL,
+      "actions/upload-artifact",
+    ]);
+    expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false });
+    type Timed = Step & { "timeout-minutes"?: number; "continue-on-error"?: boolean };
+    const gate = steps[6] as Timed;
+    expect(gate.id).toBe("gate");
+    // The gate decides the job, so a failed gate fails `script contract`; only the upload after it may fail alone.
+    expect(gate["continue-on-error"]).toBeUndefined();
+    expect(gate.if).toBeUndefined();
+    expect(gate.env).toBeUndefined();
+    expect(gate.shell).toBe("bash");
+    // Fifteen runs take about three minutes; a hung Chromium stops here instead of at the job's limit.
+    expect(gate["timeout-minutes"]).toBe(15);
+    const upload = steps[7] as Timed;
+    expect(upload["timeout-minutes"]).toBe(2);
+    expect(upload["continue-on-error"]).toBe(true);
+    // The job's limit leaves room for the setup steps, the gate step and the upload at their own limits: a job
+    // stopped at its limit is a failed required check.
+    expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(300 + (15 + 2) * 60);
+  });
+
+  test.each([
+    ["ci.yml", "bun run lighthouse"],
+    [
+      "deploy-public.yml",
+      "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+    ],
+  ])(
+    "%s: the gate step names its telemetry to the upload only once the gate wrote it, and keeps the gate's exit status",
+    (name, command) => {
+      const gate = (job(name, "lighthouse").steps ?? []).find((step) => step.id === "gate") as Step;
+      const tmp = tempDir("cj-t10-gate-step-");
+      const dir = tmp.root;
+      try {
+        const bin = join(dir, "bin");
+        const temp = join(dir, "runner-temp");
+        mkdirSync(bin);
+        mkdirSync(temp);
+        // A stand-in for bun: records its arguments, then does to the telemetry file what MODE says and exits with CODE.
+        writeFileSync(
+          join(bin, "bun"),
+          [
+            "#!/bin/bash",
+            'printf "%s\\n" "$@" > "$ARGS"',
+            'for file in "$@"; do :; done',
+            'case "$MODE" in',
+            '  write) printf "{}" > "$file" ;;',
+            '  link) ln -s "$ARGS" "$file" ;;',
+            "esac",
+            'exit "$CODE"',
+            "",
+          ].join("\n"),
+          { mode: 0o755 },
+        );
+        const step = (mode: string, code: number) => {
+          const output = join(dir, `output-${mode}-${code}`);
+          writeFileSync(output, "");
+          const args = join(dir, `args-${mode}-${code}`);
+          const result = runStep(
+            gate,
+            dir,
+            { RUNNER_TEMP: temp, GITHUB_OUTPUT: output, ARGS: args, MODE: mode, CODE: String(code) },
+            `${bin}:${process.env.PATH ?? ""}`,
+          );
+          return { status: result.status, output: readFileSync(output, "utf8"), args: readFileSync(args, "utf8") };
+        };
+        const written = step("write", 0);
+        expect(written.status).toBe(0);
+        const named = /^telemetry=(.+)\n$/.exec(written.output)?.[1] ?? "";
+        expect(named.startsWith(`${temp}/`)).toBe(true);
+        expect(named.slice(temp.length)).toMatch(/^\/lighthouse-telemetry-[A-Za-z0-9]{8}\/telemetry\.json$/);
+        expect(readFileSync(named, "utf8")).toBe("{}");
+        expect(written.args).toBe(`${[...command.split(" ").slice(1), "--telemetry", named].join("\n")}\n`);
+        // A failed gate's telemetry is uploaded too, and the step fails with the gate's own status.
+        const failed = step("write", 1);
+        expect(failed.status).toBe(1);
+        expect(failed.output).toMatch(/^telemetry=.+\/telemetry\.json\n$/);
+        // Each run writes into a folder of its own, never one an earlier run left.
+        expect(failed.output).not.toBe(written.output);
+        // No file, or a link in its place: nothing is named, so nothing is uploaded.
+        for (const mode of ["none", "link"]) {
+          for (const code of [0, 1]) {
+            const result = step(mode, code);
+            expect(result.status, `${mode} ${code}`).toBe(code);
+            expect(result.output, `${mode} ${code}`).toBe("");
+          }
+        }
+      } finally {
+        tmp.cleanup();
+      }
+    },
+  );
+
+  test.each([["ci.yml"], ["deploy-public.yml"]])(
+    "%s: the upload runs after the gate passed or failed, only when the gate named its telemetry, and not after a cancel",
+    (name) => {
+      const steps = job(name, "lighthouse").steps ?? [];
+      const upload = steps[steps.length - 1] as Step;
+      expect(upload.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
+      for (const cancelled of [false, true]) {
+        for (const needsSucceeded of [false, true]) {
+          for (const telemetry of ["", "/home/runner/work/_temp/lighthouse-telemetry-AbCd1234/telemetry.json"]) {
+            const value = evaluate(upload.if ?? "", {
+              cancelled,
+              needsSucceeded,
+              context: { "steps.gate.outputs.telemetry": telemetry },
+            });
+            expect(value, `${cancelled} ${needsSucceeded} ${telemetry}`).toBe(!cancelled && telemetry !== "");
+          }
+        }
+      }
+      // Only the gate step names the run temp folder, to make the telemetry's folder there.
+      expect(steps.filter((step) => paths(step, TEMP_FOLDER).length > 0).map((step) => step.id)).toEqual(["gate"]);
+    },
+  );
+
+  test("the measuring command is the gate's own script", () => {
+    const scripts = (
+      JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }
+    ).scripts;
+    expect(scripts.lighthouse).toBe("bun packages/checks/src/cli/lighthouse.ts");
+  });
+
+  test("ci.yml passes no site between jobs: nothing a pull request builds is handed on", () => {
+    expect(Object.keys(file("ci.yml").workflow.jobs).sort(byName)).toEqual(
+      ["checks", "contract", "data", "dependency-audit", "lighthouse", "secret-scan"].sort(byName),
+    );
+    const ci = allSteps().filter((s) => s.file === "ci.yml");
+    expect(ci.filter((s) => s.step.uses?.startsWith("actions/download-artifact@"))).toEqual([]);
+  });
+
+  test("no workflow step fetches or checks out another commit", () => {
+    for (const { file, job: name, step } of allSteps()) {
+      expect(step.run ?? "", `${file} ${name}`).not.toMatch(/\bgit\s+(fetch|worktree|checkout|switch|reset)\b/);
+    }
   });
 
   test("the lighthouse job runs it once on the live origin, after the gate step put the build live, with Chrome's path only", () => {
@@ -2258,7 +2449,8 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(lighthouse.env).toBeUndefined();
     expect(paths(lighthouse, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
     const steps = lighthouse.steps ?? [];
-    // Set up, install, download the build to compare with, measure: nothing built, no gate command.
+    // Set up, install, download the build to compare with, measure, upload the telemetry: nothing built, no gate
+    // command.
     expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
@@ -2266,11 +2458,14 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "bun install --frozen-lockfile --ignore-scripts",
       "actions/download-artifact",
       LIVE,
+      "actions/upload-artifact",
     ]);
     expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
-    const step = steps[steps.length - 1] as Step & { "timeout-minutes"?: number };
+    const step = steps[5] as Step & { "timeout-minutes"?: number; "continue-on-error"?: boolean };
+    expect(step.id).toBe("gate");
+    expect(step["continue-on-error"]).toBeUndefined();
     expect(step.if).toBeUndefined();
-    expect(step.shell).toBeUndefined();
+    expect(step.shell).toBe("bash");
     expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
     expect(step["timeout-minutes"]).toBe(10);
   });
@@ -2360,8 +2555,8 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(download.if).toBeUndefined();
     const measure = steps.findIndex((step) => runsLighthouse(step));
     expect(steps.indexOf(download)).toBe(measure - 1);
-    expect(steps[measure]?.run?.trim().endsWith(" --built lighthouse-artifact/public-site")).toBe(true);
-    expect(paths(job("deploy-public.yml", "lighthouse"), /runner\.temp|RUNNER_TEMP/)).toEqual([]);
+    expect(steps[measure]?.run?.trim()).toBe(LIVE);
+    expect(paths(download, TEMP_FOLDER)).toEqual([]);
   });
 
   test("the deploy job no longer runs it, and still ends with the live size check", () => {
@@ -2376,23 +2571,76 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   test("no other job runs it", () => {
     for (const f of FILES) {
       for (const name of Object.keys(f.workflow.jobs)) {
-        if ((f.name === "ci.yml" && name === "checks") || (f.name === "deploy-public.yml" && name === "lighthouse"))
-          continue;
+        if ((f.name === "ci.yml" || f.name === "deploy-public.yml") && name === "lighthouse") continue;
         const found = (f.workflow.jobs[name]?.steps ?? []).filter(runsLighthouse);
         expect(found, `${f.name} ${name}`).toEqual([]);
       }
     }
   });
 
-  test("the lighthouse job's 15 minutes cover its setup and the step's own 10", () => {
+  test("the lighthouse job's 17 minutes cover its setup, the step's own 10 and the upload's 2", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
     // Checkout, Node, Bun and the frozen install: the same five minutes of setup the deploy job allows for. The
     // deploy job's 90 minutes still cover the gate, its setup and the live size check (the timeout test above).
     const setupSeconds = 300;
     const lighthouseSeconds = 10 * 60;
-    expect(lighthouse["timeout-minutes"]).toBe(15);
-    expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(setupSeconds + lighthouseSeconds);
+    const uploadSeconds = 2 * 60;
+    expect(lighthouse["timeout-minutes"]).toBe(17);
+    expect((lighthouse["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
+      setupSeconds + lighthouseSeconds + uploadSeconds,
+    );
   });
+});
+
+describe("T10 the required check passes only when the checks and the Lighthouse gate both passed (#81)", () => {
+  const RESULTS = ["success", "failure", "cancelled", "skipped"] as const;
+
+  test("ci.yml's script contract job needs both, runs whatever they did, and holds no credential", () => {
+    const contract = job("ci.yml", "contract") as Job & { name?: string };
+    expect(contract.name).toBe("script contract");
+    expect([contract.needs].flat()).toEqual(["checks", "lighthouse"]);
+    expect(contract.if).toBe(expr("always()"));
+    expect(contract.environment).toBeUndefined();
+    expect(contract.permissions).toStrictEqual(READ_ONLY);
+    expect(contract.env).toBeUndefined();
+    expect(paths(contract, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
+    const steps = contract.steps ?? [];
+    expect(steps).toHaveLength(1);
+    expect(steps[0]?.uses).toBeUndefined();
+    expect(steps[0]?.if).toBeUndefined();
+    expect(steps[0]?.env).toStrictEqual({
+      CHECKS: expr("needs.checks.result"),
+      LIGHTHOUSE: expr("needs.lighthouse.result"),
+    });
+    // A skipped required check reads as a pass, so the job must run even when a job it needs failed or the run was
+    // cancelled.
+    for (const cancelled of [false, true])
+      for (const needsSucceeded of [false, true])
+        expect(evaluate(contract.if ?? "", { cancelled, needsSucceeded, context: {} })).toBe(true);
+  });
+
+  test("no other ci.yml job is named script contract, and the checks job keeps its own name", () => {
+    const names = Object.entries(file("ci.yml").workflow.jobs).map(([id, body]) => [
+      id,
+      (body as { name?: string }).name,
+    ]);
+    expect(names.filter(([, name]) => name === "script contract")).toEqual([["contract", "script contract"]]);
+    expect((job("ci.yml", "checks") as Job & { name?: string }).name).toBe("checks");
+  });
+
+  test.each(RESULTS.flatMap((checks) => RESULTS.map((lighthouse) => ({ checks, lighthouse }))))(
+    "its step with checks $checks and lighthouse $lighthouse",
+    ({ checks, lighthouse }) => {
+      const step = (job("ci.yml", "contract").steps ?? [])[0] as Step;
+      const dir = tempDir("cj-t10-contract-");
+      try {
+        const result = runStep(step, dir.root, { CHECKS: checks, LIGHTHOUSE: lighthouse });
+        expect(result.status === 0, result.output).toBe(checks === "success" && lighthouse === "success");
+      } finally {
+        dir.cleanup();
+      }
+    },
+  );
 });
 
 describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems from the root (audit S-13)", () => {

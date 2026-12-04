@@ -8,9 +8,9 @@ import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./ligh
 import type { RawFetch } from "./live-size.ts";
 
 /**
- * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each page's
- * representative run of three (the median run, as Lighthouse CI picks it), and how a Lighthouse result (LHR) is read.
- * The runner is `cli/lighthouse.ts`.
+ * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each page's five runs
+ * (a page passes when at least three of them pass every budget together), and how a Lighthouse result (LHR) is read.
+ * The runner is `cli/lighthouse.ts`; `lighthouse-telemetry.ts` records each run and the verdicts that never gate.
  *
  * Budgets, as ADR-0017 (amended by ADR-0050 and read by ADR-0051) and the architecture doc's quality-gate row state
  * them:
@@ -26,9 +26,11 @@ import type { RawFetch } from "./live-size.ts";
  *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
- * needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's "median run"
- * as Lighthouse CI's representative run (`representativeRun`). ADR-0051's rule that nothing else starts before LCP is
- * asserted by e2e/site.spec.ts on the throttled profile.
+ * needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's "median run".
+ * The third was Lighthouse CI's representative run of three; its amendment of 4 Dec 2026 (#81) reads it as five runs
+ * of which three must pass every budget together (`jointVerdict`), so a page still cannot pass on budgets that each
+ * pass in a different run. ADR-0051's rule that nothing else starts before LCP is asserted by e2e/site.spec.ts on the
+ * throttled profile.
  */
 
 /** A page the gate measures: its path on the site, and whether its largest paint is text or an image. */
@@ -46,8 +48,10 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
 ];
 
-/** Runs per page; each check is judged on the representative run (architecture doc, "Quality gates"). */
-export const LIGHTHOUSE_RUNS = 3;
+/** Runs per page (architecture doc, "Quality gates", as the readings amendment to ADR-0017 reads its median run). */
+export const LIGHTHOUSE_RUNS = 5;
+/** How many of a page's runs must pass every budget together for the page to pass: a majority of five. */
+export const LIGHTHOUSE_PASSES = 3;
 
 /** A request as the gate reports it. */
 export interface Request {
@@ -74,6 +78,8 @@ export interface RunMetrics {
   tbt: number;
   /** LCP minus TTFB: the LCP breakdown's subparts after the first byte (load delay, load time, render delay). */
   lcpAfterTtfb: number;
+  /** Every subpart of the LCP breakdown, the first byte's included, in ms as Lighthouse wrote them. */
+  lcpSubparts: { name: string; ms: number }[];
   /** The `server-response-time` audit: the observed wait for the document's first byte, in ms. */
   serverResponse: number;
   /** First contentful paint and time to interactive, which pick the representative run. */
@@ -308,6 +314,7 @@ export function readRun(lhr: unknown): RunMetrics {
     cls: number(audit(audits, "cumulative-layout-shift").numericValue, "cumulative-layout-shift"),
     tbt: number(audit(audits, "total-blocking-time").numericValue, "total-blocking-time"),
     lcpAfterTtfb: subparts.filter((s) => s.name !== "timeToFirstByte").reduce((sum, s) => sum + s.ms, 0),
+    lcpSubparts: subparts,
     serverResponse: number(audit(audits, "server-response-time").numericValue, "server-response-time"),
     fcp: number(audit(audits, "first-contentful-paint").numericValue, "first-contentful-paint"),
     tti: number(audit(audits, "interactive").numericValue, "interactive"),
@@ -347,6 +354,11 @@ function receivedHeaders(value: unknown, where: string): ReceivedHeaders {
  * decide it. A report without a requested URL or a `fetchTime` is refused.
  */
 export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
+  return new Map([...reportsByPage(reports)].map(([href, lhrs]) => [href, lhrs.map(readRun)]));
+}
+
+/** Each page's reports, by requested URL, in the collection order `runsByPage` reads them in. */
+export function reportsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, unknown[]> {
   const timed = reports.map(({ name, lhr }) => {
     const root = object(lhr, name);
     const fetchTime = typeof root.fetchTime === "string" ? Date.parse(root.fetchTime) : Number.NaN;
@@ -356,13 +368,13 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     return { lhr, href, fetchTime, name };
   });
   timed.sort((a, b) => a.fetchTime - b.fetchTime || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  const runs = new Map<string, RunMetrics[]>();
-  for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
-  return runs;
+  const byPage = new Map<string, unknown[]>();
+  for (const { lhr, href } of timed) byPage.set(href, [...(byPage.get(href) ?? []), lhr]);
+  return byPage;
 }
 
 /** One assertion on one page: its label, the budget in words, how to read the value from a run and judge it. */
-interface Check {
+export interface Check {
   metric: string;
   budget: string;
   value: (run: RunMetrics) => number;
@@ -464,8 +476,8 @@ export function median(values: readonly number[]): number {
 /**
  * The index of the representative run, picked as Lighthouse CI 0.16 picks it (`computeRepresentativeRuns` in
  * `@lhci/utils`): the run nearest the median first contentful paint and the median time to interactive, by the sum
- * of the squared distances, and the earliest run of those equally near. Every check is judged on that one run, so a
- * page cannot pass on budgets that each pass in a different run.
+ * of the squared distances, and the earliest run of those equally near. The gate printed it as its judged run until
+ * the five-run reading of 4 Dec 2026 (`jointVerdict`); it is still printed beside the verdict, which no longer reads it.
  */
 export function representativeRun(runs: readonly RunMetrics[]): number {
   const fcp = median(runs.map((run) => run.fcp));
@@ -478,11 +490,68 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
   return best;
 }
 
+/** Which runs of a page passed every check together, and what each failing run missed. */
+export interface Verdict {
+  /** For each run, in order, the checks it failed and their values there. */
+  runs: { failed: { check: Check; value: number }[] }[];
+  /** The 0-based indexes of the runs that passed every check. */
+  passing: number[];
+  /** Whether at least `LIGHTHOUSE_PASSES` runs passed every check. */
+  ok: boolean;
+}
+
 /**
- * The result for one page: each check judged on its representative run, a line per check with every run's value,
- * and the failures, each naming the page and the metric. `runs` must be in collection order (`runsByPage`): of two
- * runs equally near the median, the earlier is the representative one. The request lines name a URL's path only when
- * it is a file of the built site at `siteDir` (`safeUrl`).
+ * The budgets judged together, run by run: a run passes only when every check passes in it, and the page passes
+ * when at least `LIGHTHOUSE_PASSES` of its runs do. Checks that each pass in a different run never add up to a pass.
+ */
+export function jointVerdict(page: LighthousePage, runs: readonly RunMetrics[]): Verdict {
+  const checks = checksFor(page);
+  const perRun = runs.map((run) => ({
+    failed: checks.flatMap((check) => {
+      const value = check.value(run);
+      return check.pass(value) ? [] : [{ check, value }];
+    }),
+  }));
+  const passing = perRun.flatMap((run, i) => (run.failed.length === 0 ? [i] : []));
+  return { runs: perRun, passing, ok: passing.length >= LIGHTHOUSE_PASSES };
+}
+
+/**
+ * On an image-led page, the 0-based indexes of the runs whose largest paint is not an image requested before it; none
+ * on a text-led page. The third request such a page is allowed is the LCP image, so every run must show one, not three
+ * of five: otherwise the page was measured as something it is not, and the request budget read against the wrong page.
+ */
+export function runsWithoutLcpImage(page: LighthousePage, runs: readonly RunMetrics[]): number[] {
+  if (page.lead !== "image") return [];
+  return runs.flatMap((run, i) =>
+    run.lcpImage !== undefined && run.startedBeforeLcp.some((request) => request.url === run.lcpImage) ? [] : [i],
+  );
+}
+
+/** The budgets one run missed, by metric, in the gate's order (`checksFor`), then "LCP image" (`runsWithoutLcpImage`). */
+export function runMisses(page: LighthousePage, run: RunMetrics): string[] {
+  const missed = checksFor(page).flatMap((check) => (check.pass(check.value(run)) ? [] : [check.metric]));
+  return runsWithoutLcpImage(page, [run]).length > 0 ? [...missed, "LCP image"] : missed;
+}
+
+/**
+ * Whether the gate passes `page` on these runs, as `evaluatePage` decides it: five runs, at least three passing every
+ * budget together (`jointVerdict`), and on an image-led page an image as every run's largest paint.
+ */
+export function pagePasses(page: LighthousePage, runs: readonly RunMetrics[]): boolean {
+  return runs.length === LIGHTHOUSE_RUNS && jointVerdict(page, runs).ok && runsWithoutLcpImage(page, runs).length === 0;
+}
+
+/** Run numbers as the log prints them, counted from 1. */
+export function runNumbers(indexes: readonly number[]): string {
+  return indexes.map((i) => i + 1).join(", ");
+}
+
+/**
+ * The result for one page: the joint verdict on its runs (`jointVerdict`), a line per check with every run's value
+ * and the runs that miss its budget, and the failures, each naming the page, and the metric with its runs. `runs` must be in
+ * collection order (`runsByPage`). The request lines name a URL's path only when it is a file of the built site at
+ * `siteDir` (`safeUrl`).
  */
 export function evaluatePage(
   page: LighthousePage,
@@ -493,43 +562,44 @@ export function evaluatePage(
     const failure = `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`;
     return { ok: false, lines: [failure], failures: [failure] };
   }
-  const representative = representativeRun(runs);
-  const judged = `representative run ${representative + 1}`;
+  const verdict = jointVerdict(page, runs);
+  const together = `every budget passes together in ${verdict.passing.length} of ${runs.length} runs`;
   const lines = [
-    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, judged on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
+    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led: ${together} (${LIGHTHOUSE_PASSES} needed)${verdict.passing.length > 0 ? `: runs ${runNumbers(verdict.passing)}` : ""}`,
   ];
   const failures: string[] = [];
   for (const check of checksFor(page)) {
     const values = runs.map(check.value);
-    const value = values[representative] as number;
+    const missed = values.flatMap((value, i) => (check.pass(value) ? [] : [i]));
     const runsText = values.map(check.format).join(", ");
-    const ok = check.pass(value);
     lines.push(
-      `  ${ok ? "pass" : "FAIL"} ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`,
+      missed.length === 0
+        ? `  pass ${check.metric} (budget ${check.budget}): runs ${runsText}`
+        : `  miss ${check.metric} (budget ${check.budget}) in runs ${runNumbers(missed)}: runs ${runsText}`,
     );
-    if (!ok) {
+    if (!verdict.ok && missed.length > 0) {
       failures.push(
-        `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText})`,
+        `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: misses budget ${check.budget} in runs ${runNumbers(missed)} (runs ${runsText})`,
       );
     }
   }
-  // An image-led page is allowed its third request only for the LCP image, so every run must show one: the
-  // breakdown's element is an image, and a request for it started before LCP. Otherwise the page was measured as
-  // something it is not, and the request budget above would be read against the wrong page.
+  if (!verdict.ok)
+    failures.unshift(`lighthouse: FAIL ${page.name} (${page.path}): ${together}, ${LIGHTHOUSE_PASSES} needed`);
   if (page.lead === "image") {
-    const missing = runs.flatMap((run, i) =>
-      run.lcpImage !== undefined && run.startedBeforeLcp.some((request) => request.url === run.lcpImage) ? [] : [i + 1],
-    );
+    const missing = runsWithoutLcpImage(page, runs);
     const ok = missing.length === 0;
     lines.push(
-      `  ${ok ? "pass" : "FAIL"} LCP image: ${ok ? "every run's largest paint is an image requested before it" : `runs ${missing.join(", ")} have none`}`,
+      `  ${ok ? "pass" : "FAIL"} LCP image: ${ok ? "every run's largest paint is an image requested before it" : `runs ${runNumbers(missing)} have none`}`,
     );
     if (!ok) {
       failures.push(
-        `lighthouse: FAIL ${page.name} (${page.path}) LCP image: runs ${missing.join(", ")} have no image as the largest paint among the requests started before it`,
+        `lighthouse: FAIL ${page.name} (${page.path}) LCP image: runs ${runNumbers(missing)} have no image as the largest paint among the requests started before it`,
       );
     }
   }
+  lines.push(
+    `  Lighthouse CI's representative run (printed only; the verdict counts runs): run ${representativeRun(runs) + 1}`,
+  );
   runs.forEach((run, i) => {
     const list = (requests: Request[]): string =>
       requests.map((request) => `${request.resourceType} ${safeUrl(request.url, siteDir)}`).join(", ") || "none";
@@ -544,42 +614,55 @@ export function evaluatePage(
 
 /**
  * The command's arguments read: `live` undefined for the sealed build served locally, or the live origin to measure
- * with `built`, the folder of the build that origin must be serving.
+ * with `built`, the folder of the build that origin must be serving. Either way `telemetry` names the file the run's
+ * telemetry is written to.
  */
 export type BaseUrlArgs =
-  | { ok: true; live: undefined }
-  | { ok: true; live: string; built: string }
+  | { ok: true; live: undefined; telemetry?: string }
+  | { ok: true; live: string; built: string; telemetry?: string }
   | { ok: false; error: string };
 
+const USAGE =
+  "usage: lighthouse.ts [--telemetry <file>] | --base-url https://<host> --built <built site folder> [--telemetry <file>]";
+
 /**
- * Reads `bun run lighthouse`'s arguments: none (the sealed build, served locally), or exactly
- * `--base-url https://<host> --built <built site folder>`. A live result is only ever attributed to a build the live
- * pages are checked against (`liveBuildProblems`), so the folder is required. The URL must be an https origin with no
- * path, query, fragment or credentials; the command prints the error and exits with 2 otherwise, before it serves or
- * measures anything.
+ * Reads `bun run lighthouse`'s arguments, in this order only: none or `--telemetry <file>` (the sealed build, served
+ * locally); or `--base-url https://<host> --built <built site folder>`, then optionally `--telemetry <file>`. A live
+ * result is only ever attributed to a build the live pages are checked against (`liveBuildProblems`), so the folder is
+ * required. The URL must be an https origin with no path, query, fragment or credentials; the command prints the
+ * error and exits with 2 otherwise, before it serves or measures anything.
  */
 export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
-  if (args.length === 0) return { ok: true, live: undefined };
-  const [flag, value, builtFlag, built, ...rest] = args;
+  const usage = { ok: false as const, error: USAGE };
+  const value = (flag: string, at: number): string | undefined => {
+    const found = args[at + 1];
+    return args[at] === flag && found !== undefined && found !== "" && !found.startsWith("-") ? found : undefined;
+  };
+  if (args[0] !== "--base-url") {
+    const telemetry = value("--telemetry", 0);
+    if ((telemetry === undefined ? 0 : 2) !== args.length) return usage;
+    return { ok: true, live: undefined, ...(telemetry === undefined ? {} : { telemetry }) };
+  }
+  const [, url, builtFlag, built, ...rest] = args;
+  const telemetry = rest.length === 2 ? value("--telemetry", 4) : undefined;
   if (
-    flag !== "--base-url" ||
-    value === undefined ||
+    url === undefined ||
     builtFlag !== "--built" ||
     built === undefined ||
     built === "" ||
-    rest.length > 0
+    (rest.length > 0 && telemetry === undefined)
   ) {
-    return { ok: false, error: "usage: lighthouse.ts [--base-url https://<host> --built <built site folder>]" };
+    return usage;
   }
-  const url = URL.parse(value);
+  const parsed = URL.parse(url);
   if (
-    url === null ||
-    url.protocol !== "https:" ||
-    url.pathname !== "/" ||
-    url.search !== "" ||
-    url.hash !== "" ||
-    url.username !== "" ||
-    url.password !== ""
+    parsed === null ||
+    parsed.protocol !== "https:" ||
+    parsed.pathname !== "/" ||
+    parsed.search !== "" ||
+    parsed.hash !== "" ||
+    parsed.username !== "" ||
+    parsed.password !== ""
   ) {
     // Never echo the value: a refused URL may carry credentials or a token, and this line lands in CI logs.
     return {
@@ -587,7 +670,7 @@ export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
       error: "lighthouse: --base-url must be an https origin with no credentials, path, query, or fragment",
     };
   }
-  return { ok: true, live: url.origin, built };
+  return { ok: true, live: parsed.origin, built, ...(telemetry === undefined ? {} : { telemetry }) };
 }
 
 /**
@@ -689,7 +772,7 @@ export async function liveBuildProblems(
   loaded: readonly (LoadedRequest | { url: string })[] = [],
   signal?: AbortSignal,
 ): Promise<string[]> {
-  // A Set: three runs of a page load the same files, and one wrong file is one line.
+  // A Set: the five runs of a page load the same files, and one wrong file is one line.
   const found = new Set<string>();
   const paths = new Set<string>();
   /** The decoded sizes the runs got for each path. */
@@ -1042,9 +1125,11 @@ export function collectFailureLines(log: string, env: Readonly<Record<string, st
 export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts", import.meta.url));
 
 /**
- * `lhci collect`'s arguments: `LIGHTHOUSE_RUNS` runs of each page at `base`, each Lighthouse run with
- * `LIGHTHOUSE_CONFIG` (only the gate's categories, and the response bodies hashed) and error reporting off, then
- * `flags`. Lighthouse reads its CLI flag before any config and, when the flag is unset, uses a Sentry opt-in saved on
+ * `lhci collect`'s arguments for one round: one run of each page at `base`, in `LIGHTHOUSE_PAGES` order, each
+ * Lighthouse run with `LIGHTHOUSE_CONFIG` (only the gate's categories, and the response bodies hashed) and error
+ * reporting off, then `flags`. The command runs `LIGHTHOUSE_RUNS` rounds into one folder: `--additive` keeps the
+ * earlier rounds' results, which Lighthouse CI would otherwise delete, and a round of a reference build can run
+ * between two of the candidate's (`cli/lighthouse.ts`). Lighthouse reads its CLI flag before any config and, when the flag is unset, uses a Sentry opt-in saved on
  * the machine. `--no-settings.…` is how Lighthouse CI passes it as `false`: `--settings.enableErrorReporting=false`
  * arrives as the string "false", which Lighthouse reads as on.
  *
@@ -1057,7 +1142,8 @@ export function collectArgs(base: string, flags: readonly string[]): string[] {
   return [
     "collect",
     "--no-lighthouserc",
-    `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
+    "--numberOfRuns=1",
+    "--additive",
     ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
     `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
     "--no-settings.enableErrorReporting",

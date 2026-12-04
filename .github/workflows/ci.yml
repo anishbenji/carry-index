@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   checks:
-    name: script contract
+    name: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -79,9 +79,83 @@ jobs:
         run: bun x playwright install --with-deps chromium
       - name: End-to-end tests
         run: bun run test:e2e
-      - name: Lighthouse on the sealed build served locally (mobile, representative of 3 runs)
-        timeout-minutes: 10
-        run: bun run lighthouse
+
+  # The Lighthouse gate, in a job of its own beside the checks rather than after them (#81): five rounds take about as
+  # long as the end-to-end tests. It measures its own build of this commit, served as the checks job's step served it
+  # (the gate's check reads the site folder and never changes it), and its step decides the job's result.
+  lighthouse:
+    name: lighthouse gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Install (frozen lockfile, no package scripts)
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build
+        run: bun run build
+      - name: Install Playwright Chromium
+        run: bun x playwright install --with-deps chromium
+      # The telemetry goes to a new file in a fresh folder of the run temp folder, never to a path the checkout could
+      # hold a link at (security r3, P2); the step names it to the upload only once the gate wrote it.
+      - name: Lighthouse on the sealed build served locally (mobile, five rounds, three must pass every budget)
+        id: gate
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d "$RUNNER_TEMP/lighthouse-telemetry-XXXXXXXX")
+          status=0
+          bun run lighthouse --telemetry "$dir/telemetry.json" || status=$?
+          if [ -f "$dir/telemetry.json" ] && [ ! -L "$dir/telemetry.json" ]; then
+            echo "telemetry=$dir/telemetry.json" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+      # The telemetry only, whether the gate passed or failed: the one file the gate wrote from its own allow-list of
+      # fields (no environment but the runner image's name, no URL but the measured pages'). Diagnostics only, so the
+      # one step that continues on error (the owner's exception of 4 Dec 2026): a failed upload never fails the job,
+      # while a failed, skipped or cancelled gate step still does.
+      - name: Upload the Lighthouse telemetry
+        if: ${{ !cancelled() && steps.gate.outputs.telemetry != '' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-telemetry
+          path: ${{ steps.gate.outputs.telemetry }}
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The required check keeps its name (docs/deploy.md, "Protect main"): it passes only when the checks and the
+  # Lighthouse gate both passed, and it runs whatever they did, so a failed or skipped job is never read as a pass.
+  contract:
+    name: script contract
+    needs: [checks, lighthouse]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Both the checks and the Lighthouse gate passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          LIGHTHOUSE: ${{ needs.lighthouse.result }}
+        run: |
+          echo "script contract: checks $CHECKS, lighthouse gate $LIGHTHOUSE"
+          test "$CHECKS" = success
+          test "$LIGHTHOUSE" = success
 
   # Its own job and check, deliberately not one of the three required checks (independent review r2, C2-3): an advisory
   # published today for a pinned package shows red here without blocking every merge until it is fixed.

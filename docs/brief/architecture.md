@@ -132,7 +132,7 @@ These run in GitHub Actions as required checks, so a pull request can't merge un
 | Accessibility | axe in Playwright, plus keyboard runs | Any serious or critical issue |
 | Hydration | Playwright with the console watched | Any hydration mismatch warning |
 | Bundle size | size-limit | JavaScript or HTML over budget; a sudden jump in the client entry chunk also means validator code leaked in |
-| Performance | Lighthouse CI, mobile profile, 3 runs | On the median run (Lighthouse CI's representative run, as [the Lighthouse readings amendment to ADR-0017](../adr/amendments/0017-lighthouse-readings.md) reads it; accepted 3 Dec 2026): Accessibility, Best Practices or SEO under 100; Performance under 95 (100 stays the target, but the score varies between runs); or LCP, CLS or total blocking time over budget |
+| Performance | Lighthouse CI, mobile profile, 5 runs | In fewer than three of the five runs does every budget pass together (the "median run" as [the Lighthouse readings amendment to ADR-0017](../adr/amendments/0017-lighthouse-readings.md) reads it, reading 3 as amended on 4 Dec 2026): Accessibility, Best Practices or SEO under 100; Performance under 95 (100 stays the target, but the score varies between runs); or LCP, CLS or total blocking time over budget |
 | Visual | Playwright screenshots, light and dark | Unreviewed change to a page |
 | Links | A link checker over the built site | A broken internal link. Dead source links are reported by the weekly source check instead, so one maker's site being down can't block a release |
 | Routes | A script that compares dist/client with the route list from the data | A bag or fabric has no HTML file (the crawler skips pages nothing links to) |
@@ -225,7 +225,7 @@ Changed:
 - **Navigation model.** The plan had a hydrated router and Speculation Rules together. The router turns link clicks into client navigations, so the rules would never fire. Added `explicitLinks: true` as the recommended option and made it question 10.
 - **`/performance` data path.** A cron Worker cannot write into static assets. It now triggers a deploy hook and the rebuild prerenders the figures.
 - **CI and deploy.** Workers Builds does not gate on tests and its image lists no browser. Gates moved to GitHub Actions as required checks; Workers Builds deploys and makes preview URLs.
-- **Lighthouse gate.** A hard 100 on Performance fails at random. The gate is now the median run, 95 or above, plus the metric budgets.
+- **Lighthouse gate.** A hard 100 on Performance fails at random. The gate now needs Performance 95 or above and the metric budgets, all passing together in at least three of five runs (ADR-0017 readings amendment, 4 Dec 2026).
 - **Web Analytics.** It injects a script on proxied sites, which contradicted the no-third-party-script rule. Now off by default (question 12).
 - **Beacon limits.** Added one beacon per page view, dedup, a size cap and the free rate limiting rule. The 100,000 daily requests are per account, not per Worker.
 - **Added what was missing:** CSP and security headers, fonts, `sitemap.xml`, `robots.txt`, JSON-LD, Open Graph images, a 404 page, a route-coverage gate, version pinning and a version-skew note.

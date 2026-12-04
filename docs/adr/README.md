@@ -106,6 +106,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Proposal | Status |
 |---|---|---|
 | [Amends 0051](amendments/0051-controls-import.md) | The boot snippet loads the controls module with `import()`, so the CSP can enforce `trusted-types 'none'`; timing and request counts unchanged | Proposed (2026-12-02, pending owner acceptance with #49) |
+| [Amends 0017, 4 Dec](amendments/0017-lighthouse-readings.md#amendment-of-4-dec-2026-reading-3-is-five-runs-three-of-which-pass-every-budget-together-81) | Reading 3 becomes five runs per page, of which three must pass every budget together; every gate run records its runner and readings, with a benchmarkIndex-scaled verdict that never gates; a same-runner reference comparison is deferred; no number changes | Proposed (#81, 2026-12-04; accepted on the owner's merge) |
 
 ## Recorded from the owner's earlier decisions
 

@@ -62,3 +62,59 @@ throttled profile (reading 1).
 - Not a reading: the architecture doc's lab server-response budget ("Server response under 100 ms in Lighthouse",
   kept by ADR-0017) is asserted as written, on Lighthouse's `server-response-time` audit, apart from LCP minus TTFB,
   which leaves that time out.
+
+## Amendment of 4 Dec 2026: reading 3 is five runs, three of which pass every budget together (#81)
+
+- **Status:** Proposed 2026-12-04 with work item #81. The owner approved the plan on 4 Dec 2026 (phase 2 of #78);
+  the record is accepted when the owner merges its pull request.
+- **Amends:** reading 3 above. Readings 1 and 2 and every budget number stand.
+- **Source:** work item #81, branch `chore/81-lighthouse-gate-telemetry` (`packages/checks/src/lighthouse.ts`,
+  `packages/checks/src/lighthouse-telemetry.ts`, `packages/checks/src/cli/lighthouse.ts`,
+  `.github/workflows/ci.yml`, `.github/workflows/deploy-public.yml`)
+
+### Context
+
+Main's commit `3d3a1b7` failed the gate in both attempts of ci run 47219825268 on 3 Dec 2026, on the fabric note's
+TBT in the first and on the listing's LCP minus TTFB in the re-run, each in the one representative run, while other
+runs of the same page passed. The readings follow the runner's CPU: on one laptop, a 3.7 times lower Lighthouse
+benchmarkIndex gave about four times the LCP minus TTFB. With one representative run of three, a single slow run can
+decide the page. A median per measure over more runs would let a page pass on budgets that each pass in a different
+run, which reading 3 was written to prevent.
+
+### Decision
+
+3. **(Replaces reading 3.) Five runs per page; the page passes when at least three of them pass every budget
+   together.** The gate runs Lighthouse CI in five rounds, one run of each page per round, so a slow minute falls on
+   every page rather than on one page's runs. A run passes when every budget on its page passes in that run: the
+   category scores, CLS, TBT, LCP minus TTFB, the server response and the request limits of reading 1. The page
+   passes when at least three of its five runs pass. Budgets that pass in different runs do not add up: if LCP minus
+   TTFB passes in runs 1 to 3 and TBT in runs 3 to 5, only run 3 passes and the page fails. On an image-led page every
+   run must still show an image as the largest paint, requested before it (reading 1). Lighthouse CI's representative
+   run is printed, and nothing is judged on it.
+4. **Every gate run records its runner and what it measured, and one further verdict that never gates.** The gate
+   prints, and in CI uploads as a small artifact, the runner's CPU model and core count, the runner image, Chrome's
+   and Lighthouse's versions, each run's benchmarkIndex, every reading at full precision, the LCP subparts, a summary
+   of main-thread work and the budgets each run missed (no page text, no script URLs, no error messages, no
+   environment beyond the image's name). The verdict that never gates scales each run's times by its benchmarkIndex
+   against a normal runner's and judges them as the gate does, by reading 3 and reading 1's image on every run of an
+   image-led page, so only the times differ. The normal runner's benchmarkIndex is provisional until replaced by the
+   median of at least ten normal runners' telemetry. The verdict cannot pass or fail a run: making it gate needs its
+   own record. The telemetry upload in CI is diagnostics only: it may fail without failing the gate's job, the one
+   step allowed to continue on error.
+5. **A comparison with a fixed reference release, measured on the same runner, is deferred to a separate task.**
+
+### Consequences
+
+- A page fails only when three of its five runs miss at least one budget; a single slow or noisy run no longer
+  decides it, and a page still cannot pass on budgets that pass in different runs.
+- The gate takes 15 runs instead of 9. In CI it runs in a job of its own beside the checks; the required check
+  `script contract` passes only when both jobs passed.
+- The listing can still fail on a normal runner with no change to its code. Its LCP minus TTFB had a median of 96 ms
+  on the three normal runners of 3 Dec 2026, against a budget of under 100 ms, and one run's spread is about 5 to
+  10 ms. Taking runs as independent and normally spread, one run passes 66 to 79% of the time and three of five
+  pass 77 to 93% of the time, so about 7 to 23% of normal-runner CI runs can fail on the listing alone (11 to 27%
+  under the median of three runs this replaces). The bag page and the fabric note, with medians of 84 ms, fail
+  under 1% of runs that way. The budget does not change.
+- Follow-up: a work item to cut the listing's LCP render delay, so its median sits clear of the budget.
+- The telemetry shows whether failures follow slow runners, which the logs of 3 Dec could not show. Whether a
+  scaled reading should ever gate is left to a later record, with that evidence.
