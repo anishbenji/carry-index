@@ -121,7 +121,9 @@ function scratch() {
   return { root, work, commit, push, remoteHas, cleanup: () => rmSync(root, { recursive: true, force: true }) };
 }
 
-describe("the pre-push hook refuses a push", () => {
+// Each test runs the real hook through git push: git, node, gitleaks, bash and bun as child processes. Under the
+// whole workspace's parallel test run that can pass vitest's 5 s default without anything being wrong.
+describe("the pre-push hook refuses a push", { timeout: 30_000 }, () => {
   let repo: ReturnType<typeof scratch>;
   beforeEach(() => {
     repo = scratch();
@@ -163,20 +165,24 @@ describe("the pre-push hook refuses a push", () => {
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
   });
 
-  test.each([
-    "handoffs/note.md",
-    "research/page.html",
-    "design/mock.html",
-    "reports/run.md",
-    "_backup-2026-12-03-data/x.yaml",
-    "data/my-bags.yaml",
-    "data/my-notes.yaml",
-  ])("that adds the local-only path %s, even when a later commit removes it", (path) => {
-    const added = repo.commit({ [path]: "synthetic\n" });
-    const removed = repo.commit({ [path]: null });
+  test("that adds any local-only path, even when a later commit removes it", () => {
+    const paths: Record<string, string> = {
+      "handoffs/note.md": "handoffs/",
+      "research/page.html": "research/",
+      "design/mock.html": "design/",
+      "reports/run.md": "reports/",
+      "_backup-2026-12-03-data/x.yaml": "_backup-2026-12-03-data/",
+      "data/my-bags.yaml": "data/my-bags.yaml",
+      "data/my-notes.yaml": "data/my-notes.yaml",
+    };
+    // One commit per path, so each refusal must name the commit that added that path, not the one removing them all.
+    const added = Object.keys(paths).map((path) => repo.commit({ [path]: "synthetic\n" }));
+    const removed = repo.commit(Object.fromEntries(Object.keys(paths).map((path) => [path, null])));
     const { status, output } = repo.push();
     expect(status, output).not.toBe(0);
-    expect(output).toContain(`(added by ${added.slice(0, 12)})`);
+    Object.values(paths).forEach((root, i) => {
+      expect(output).toContain(`local-only path ${root} (added by ${added[i]?.slice(0, 12)})`);
+    });
     expect(output).not.toContain(removed.slice(0, 12));
     expect(output).not.toContain("in the pushed tree");
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
