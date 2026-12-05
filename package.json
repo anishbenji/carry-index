@@ -21,7 +21,8 @@
     "wall": "node packages/checks/src/cli/wall.ts",
     "hooks:install": "node packages/checks/src/cli/hooks-install.ts",
     "copy-check": "node packages/checks/src/cli/copy-check.ts",
-    "copy-voice": "node packages/checks/src/cli/copy-voice.ts"
+    "copy-voice": "node packages/checks/src/cli/copy-voice.ts",
+    "changelog:release": "node packages/deploy/src/changelog-cli.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
