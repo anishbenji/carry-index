@@ -1481,6 +1481,23 @@ describe("T10 the dependency audit runs on its own (independent review r2, C2-3)
     expect(audit.if).toBeUndefined();
   });
 
+  test("the chrome-launcher override lasts only while @lhci/cli still asks for 0.13", () => {
+    // @lhci/cli 0.16.1 (the latest release) asks for chrome-launcher ^0.13.4, whose rimraf 3 locks glob 7
+    // (GHSA-c6wh-w8c3-cv3g, fixed only in glob 14). Lighthouse CI's main branch moved to 1.2.3 with no code change
+    // (GoogleChrome/lighthouse-ci#1214), so the root override does the same (task 90). Once a release asks for 1.x
+    // itself, this fails so the override is removed.
+    const root = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as {
+      overrides?: Record<string, string>;
+    };
+    expect(root.overrides?.["chrome-launcher"]).toBe("1.2.3");
+    const lhci = JSON.parse(readFileSync(join(REPO_ROOT, "node_modules", "@lhci", "cli", "package.json"), "utf8")) as {
+      dependencies?: Record<string, string>;
+    };
+    expect(lhci.dependencies?.["chrome-launcher"], "@lhci/cli no longer asks for 0.13: remove the override").toMatch(
+      /^\^0\.13\./,
+    );
+  });
+
   test("the audit is not part of the build and browser checks job", () => {
     for (const step of job("ci.yml", "checks").steps ?? []) expect(step.run ?? "").not.toMatch(/\bbun audit\b/);
   });
