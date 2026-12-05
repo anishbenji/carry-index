@@ -81,17 +81,20 @@ jobs:
       # reach this public log.
       - name: Copy check (process voice, AI idiom and claim tags; counts only)
         run: bun run copy-check
-      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
-        run: node packages/deploy/src/bin.ts check apps/web/dist/client
-      # The one folder the browser tests and Lighthouse read, and only after the gate's check passed on it. A job
-      # re-run in a later attempt downloads it from this run: download-artifact reads the current run, and the run id
-      # stays the same across attempts. "Re-run all jobs" runs this job again, so it replaces its own earlier upload
-      # (artifact names are unique within a run).
+      # --keep-sealed keeps the gate's own sealed copy, the bytes it scanned (regular files only, checked against its
+      # manifest), in a folder that must not exist yet; the build output itself is never uploaded (security-sol P1).
+      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; keeps the sealed copy; spawns nothing)
+        run: node packages/deploy/src/bin.ts check apps/web/dist/client --keep-sealed apps/web/dist/checked-site
+      # The one folder the browser tests and Lighthouse read, made only when the gate's check passed. A job re-run in
+      # a later attempt downloads it from this run: download-artifact reads the current run, and the run id stays the
+      # same across attempts. "Re-run all jobs" runs this job again, so it replaces its own earlier upload (artifact
+      # names are unique within a run). Any signed-in GitHub user can download it while it is kept: it is the public
+      # site, built from this commit with no private input.
       - name: Upload the checked site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checked-site
-          path: apps/web/dist/client
+          path: apps/web/dist/checked-site
           if-no-files-found: error
           include-hidden-files: true
           overwrite: true
@@ -125,7 +128,17 @@ jobs:
           no-cache: true
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
-      # Only data: the built pages the suite serves (sealed again by e2e/serve.ts) and reads. Nothing in it is run.
+      # The checked site goes where the suite and Lighthouse read the build. A build folder already in the checkout
+      # would be merged with it and tested though the gate never saw it, so the job stops instead.
+      - name: Refuse a build folder in the checkout
+        shell: bash
+        run: |
+          if [ -e apps/web/dist ] || [ -L apps/web/dist ]; then
+            echo "apps/web/dist is in the checkout; the checked site must be the only build here" >&2
+            exit 1
+          fi
+      # The built site the suite serves (sealed again by e2e/serve.ts) to Chromium, which runs its scripts, and reads;
+      # the same run and commit as before the split, so the same trust. No step runs a file from it outside Chromium.
       - name: Download the checked site
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -160,7 +173,17 @@ jobs:
           no-cache: true
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
-      # Only data: the built pages Lighthouse serves (sealed again by e2e/serve.ts) and compares each response with.
+      # The checked site goes where the suite and Lighthouse read the build. A build folder already in the checkout
+      # would be merged with it and tested though the gate never saw it, so the job stops instead.
+      - name: Refuse a build folder in the checkout
+        shell: bash
+        run: |
+          if [ -e apps/web/dist ] || [ -L apps/web/dist ]; then
+            echo "apps/web/dist is in the checkout; the checked site must be the only build here" >&2
+            exit 1
+          fi
+      # The built site Lighthouse serves (sealed again by e2e/serve.ts) to Chromium, which runs its scripts, and compares
+      # each response with; the same trust as before the split. No step runs a file from it outside Chromium.
       - name: Download the checked site
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
