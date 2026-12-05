@@ -76,6 +76,8 @@ moment (under a second) between the gate's last read and Wrangler's write; that 
 If you promote by hand, do not run `deploy-public` at the same time, and after a `deployment-changed` failure check
 which version is live before running it again.
 
-`node packages/deploy/src/bin.ts check <siteDir>` runs on any machine with no credentials and spawns nothing.
+`node packages/deploy/src/bin.ts check <siteDir>` runs on any machine with no credentials and spawns nothing. With
+`--keep-sealed <dir>` after the site folder it also keeps the sealed, scanned copy at `<dir>`, which must not exist
+yet; CI uploads and tests that copy, never the build folder (task 89).
 
 Changes to this package, `public-surface.json` and `never-public.ts` are never auto-merged.

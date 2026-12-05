@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as catalogue from "@cj/schema";
 import { scanBundle } from "./canary.ts";
@@ -23,7 +23,7 @@ import type { CheckResult, Problem, Rule } from "./problems.ts";
 import type { RunOptions, Spawn, SpawnResult } from "./runner.ts";
 import { runWrangler } from "./runner.ts";
 import type { SealedBundle } from "./seal.ts";
-import { manifestTag, seal } from "./seal.ts";
+import { keepSealed, manifestTag, seal } from "./seal.ts";
 import {
   neverPublicFields,
   openShapes,
@@ -38,13 +38,24 @@ import { PUBLIC_SITE } from "./workers.ts";
 
 export type GateCommand = "check" | "deploy" | "triggers";
 
-export type CliArgs = { ok: true; command: GateCommand; siteDir: string } | { ok: false; reason: string };
+export type CliArgs =
+  | { ok: true; command: GateCommand; siteDir: string; keepSealed?: string }
+  | { ok: false; reason: string };
 
 /**
- * Accepts exactly `check <siteDir>`, `deploy <siteDir>` or `triggers <siteDir>`. Every other argument, flag or extra
- * positional is refused: nothing reaches Wrangler's command line from outside the gate.
+ * Accepts exactly `check <siteDir>`, `check <siteDir> --keep-sealed <dir>`, `deploy <siteDir>` or
+ * `triggers <siteDir>`. Every other argument, flag or extra positional is refused: nothing reaches Wrangler's command
+ * line from outside the gate.
  */
 export function parseCliArgs(argv: readonly string[]): CliArgs {
+  if (argv.length === 4 && argv[0] === "check" && argv[2] === "--keep-sealed") {
+    const keep = argv[3];
+    if (keep === undefined || keep === "" || keep.startsWith("-")) {
+      return { ok: false, reason: "the keep folder must be a path, not a flag" };
+    }
+    const base = parseCliArgs(argv.slice(0, 2));
+    return base.ok ? { ...base, keepSealed: keep } : base;
+  }
   if (argv.length !== 2) return { ok: false, reason: "expected exactly a command and a site folder" };
   const [command, siteDir] = argv;
   if (command !== "check" && command !== "deploy" && command !== "triggers") {
@@ -56,7 +67,7 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
   return { ok: true, command, siteDir };
 }
 
-const USAGE = "usage: check <siteDir> | deploy <siteDir> | triggers <siteDir>";
+const USAGE = "usage: check <siteDir> [--keep-sealed <dir>] | deploy <siteDir> | triggers <siteDir>";
 
 const SNAPSHOT = fileURLToPath(new URL("../public-surface.json", import.meta.url));
 
@@ -193,7 +204,27 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     return 1;
   }
 
-  const sealed = await seal(args.siteDir, PUBLIC_SITE);
+  // The kept copy is the sealed one moved by a rename, so the bundle is made beside it, on the same file system.
+  let keepParent: string | undefined;
+  if (args.keepSealed !== undefined) {
+    const keep = resolve(args.keepSealed);
+    try {
+      keepParent = realpathSync(dirname(keep));
+    } catch {
+      io.log("gate: the keep folder's parent folder does not exist; nothing was sealed");
+      return 1;
+    }
+    if (pathExists(keep)) {
+      io.log("gate: the keep folder already exists; nothing was sealed");
+      return 1;
+    }
+    if (isInsideDir(join(keepParent, basename(keep)), realpathSync(resolve(args.siteDir)))) {
+      io.log("gate: the keep folder must be outside the site folder; nothing was sealed");
+      return 1;
+    }
+  }
+
+  const sealed = await seal(args.siteDir, PUBLIC_SITE, keepParent === undefined ? {} : { parent: keepParent });
   if (!sealed.ok) {
     logFileProblems(io, sealed.problems);
     io.log(`gate: seal failed with ${sealed.problems.length} problem(s); nothing was uploaded`);
@@ -213,6 +244,15 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       return 1;
     }
     io.log(`gate: sealed and scanned ${bundle.manifest.length} file(s)`);
+    if (args.command === "check" && args.keepSealed !== undefined) {
+      const kept = keepSealed(bundle, args.keepSealed);
+      if (!kept.ok) {
+        io.log(`gate: ${kept.reason}; nothing was kept`);
+        return 1;
+      }
+      io.log(`gate: kept the sealed copy of ${bundle.manifest.length} file(s)`);
+      return 0;
+    }
     if (args.command === "check" || !apiToken || !accountId) return 0;
 
     // The build-graph check: the bundled code must come from a build whose resolved modules were all public.
@@ -588,4 +628,19 @@ async function uploadVerifyPromote(
     io.log("gate: the live Worker still does not match after the rollback; it needs attention now");
   }
   return 1;
+}
+
+/** Whether anything, a dangling link included, is at `path`. */
+function pathExists(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isInsideDir(path: string, dir: string): boolean {
+  const rel = relative(dir, path);
+  return rel === "" || !(rel === ".." || rel.startsWith(`..${sep}`) || rel.startsWith(sep));
 }

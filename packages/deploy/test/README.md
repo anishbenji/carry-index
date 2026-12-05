@@ -100,7 +100,9 @@ hold.
 
 ## Decisions these tests fix
 
-- The CLI takes exactly `check <siteDir>`, `deploy <siteDir>` or `triggers <siteDir>` and deploys the site; the
+- The CLI takes exactly `check <siteDir>`, `check <siteDir> --keep-sealed <dir>` (`keep-sealed.test.ts`: keeps the
+  sealed, scanned copy at a folder that must not exist, for CI to test and upload), `deploy <siteDir>` or
+  `triggers <siteDir>` and deploys the site; the
   beacon's own gate is not specified here. `triggers` (`triggers.test.ts`, `sol-r5-first-deploy.test.ts`) runs
   `wrangler triggers deploy --config <sealed>/wrangler.json` once after the first deploy, on the same commit
   (workers.dev on, preview URLs off), because `versions deploy` applies no triggers. The first deploy runs with both
