@@ -23,8 +23,8 @@ concurrency:
 
 jobs:
   # The site contract's checks run as separate jobs, so "Re-run failed jobs" re-runs only the part that failed (task
-  # 89): static checks and build need nothing, browser tests and lighthouse test the build job's checked site, and the
-  # unit tests run in legs of their own. The script contract job below is the one required check over all of them.
+  # 89): static checks, build, the browser-test shards and lighthouse all start at once, each test job building the
+  # site for itself, and the unit tests run in legs of their own. The script contract job below is the one required check over all of them.
   static-checks:
     name: static checks
     runs-on: ubuntu-24.04
@@ -81,30 +81,15 @@ jobs:
       # reach this public log.
       - name: Copy check (process voice, AI idiom and claim tags; counts only)
         run: bun run copy-check
-      # --keep-sealed keeps the gate's own sealed copy, the bytes it scanned (regular files only, checked against its
-      # manifest), in a folder that must not exist yet; the build output itself is never uploaded (security-sol P1).
-      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; keeps the sealed copy; spawns nothing)
-        run: node packages/deploy/src/bin.ts check apps/web/dist/client --keep-sealed apps/web/dist/checked-site
-      # The one folder the browser tests and Lighthouse read, made only when the gate's check passed. A job re-run in
-      # a later attempt downloads it from this run: download-artifact reads the current run, and the run id stays the
-      # same across attempts. "Re-run all jobs" runs this job again, so it replaces its own earlier upload (artifact
-      # names are unique within a run). Any signed-in GitHub user can download it while it is kept: it is the public
-      # site, built from this commit with no private input.
-      - name: Upload the checked site
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: checked-site
-          path: apps/web/dist/checked-site
-          if-no-files-found: error
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 3
+      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
+        run: node packages/deploy/src/bin.ts check apps/web/dist/client
 
   # The end-to-end suite in Playwright shards, one runner each, all at once: each shard is a job "Re-run failed jobs"
-  # can re-run alone. SHARDS in script contract lists the same shards, and T10 checks both cover the suite.
+  # can re-run alone. SHARDS in script contract lists the same shards, and T10 checks both cover the suite. No needs:
+  # the test jobs build for themselves, so they start with the build job rather than half a minute after it; a broken
+  # build fails each of them at its own build step.
   browser-tests:
     name: browser tests (${{ matrix.shard }})
-    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -128,23 +113,13 @@ jobs:
           no-cache: true
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
-      # The checked site goes where the suite and Lighthouse read the build. A build folder already in the checkout
-      # would be merged with it and tested though the gate never saw it, so the job stops instead.
-      - name: Refuse a build folder in the checkout
-        shell: bash
-        run: |
-          if [ -e apps/web/dist ] || [ -L apps/web/dist ]; then
-            echo "apps/web/dist is in the checkout; the checked site must be the only build here" >&2
-            exit 1
-          fi
-      # The built site the suite serves (sealed again by e2e/serve.ts) to Chromium, which runs its scripts, and reads;
-      # the same run and commit as before the split, so the same trust. No step runs a file from it outside Chromium.
-      - name: Download the checked site
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: checked-site
-          path: apps/web/dist/client
-          digest-mismatch: error
+      # Each test job builds and gate-checks the site itself and tests what it just built, as the single job did: no
+      # artifact passes between jobs (task 89 round 3). The build takes seconds; sharing it cost a public download and
+      # a gap between the check and the upload.
+      - name: Build
+        run: bun run build
+      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
+        run: node packages/deploy/src/bin.ts check apps/web/dist/client
       - name: Install Playwright Chromium
         run: bun x playwright install --with-deps chromium
       - name: End-to-end tests (one shard)
@@ -154,7 +129,6 @@ jobs:
 
   lighthouse:
     name: lighthouse
-    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -173,23 +147,13 @@ jobs:
           no-cache: true
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
-      # The checked site goes where the suite and Lighthouse read the build. A build folder already in the checkout
-      # would be merged with it and tested though the gate never saw it, so the job stops instead.
-      - name: Refuse a build folder in the checkout
-        shell: bash
-        run: |
-          if [ -e apps/web/dist ] || [ -L apps/web/dist ]; then
-            echo "apps/web/dist is in the checkout; the checked site must be the only build here" >&2
-            exit 1
-          fi
-      # The built site Lighthouse serves (sealed again by e2e/serve.ts) to Chromium, which runs its scripts, and compares
-      # each response with; the same trust as before the split. No step runs a file from it outside Chromium.
-      - name: Download the checked site
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: checked-site
-          path: apps/web/dist/client
-          digest-mismatch: error
+      # Each test job builds and gate-checks the site itself and tests what it just built, as the single job did: no
+      # artifact passes between jobs (task 89 round 3). The build takes seconds; sharing it cost a public download and
+      # a gap between the check and the upload.
+      - name: Build
+        run: bun run build
+      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
+        run: node packages/deploy/src/bin.ts check apps/web/dist/client
       # The Chromium Lighthouse ran with when it shared a job with the end-to-end tests.
       - name: Install Playwright Chromium
         run: bun x playwright install --with-deps chromium

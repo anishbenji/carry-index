@@ -391,9 +391,7 @@ describe("T10 the build job never sees a credential", () => {
 
   test("ci.yml's build job runs copy-check as its own step straight before the gate's check, so it names a copy failure", () => {
     const runs = (job("ci.yml", "build").steps ?? []).map((step) => (step.run ?? "").trim());
-    const check = runs.findIndex((run) =>
-      /^node packages\/deploy\/src\/bin\.ts check \S+(?: --keep-sealed \S+)?$/.test(run),
-    );
+    const check = runs.findIndex((run) => /^node packages\/deploy\/src\/bin\.ts check \S+$/.test(run));
     expect(check).toBeGreaterThan(0);
     expect(runs.filter((run) => run === "bun run copy-check")).toHaveLength(1);
     expect(runs[check - 1]).toBe("bun run copy-check");
@@ -1215,9 +1213,9 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     );
   });
 
-  test("the two artifact uploads, one per workflow's build job, name only repository-relative build paths", () => {
+  test("the one artifact upload in any workflow names only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["ci.yml build", "deploy-public.yml build"]);
+    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["deploy-public.yml build"]);
     for (const { step } of uploads) {
       // An upload on failure is how a diagnostics file would leave the runner.
       expect(step.if).toBeUndefined();
@@ -2246,22 +2244,21 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   const LIVE = "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
-  test("ci.yml's lighthouse job runs it once, on the build job's checked site, with Playwright's Chromium", () => {
+  test("ci.yml's lighthouse job runs it once, on the site it built and gate-checked, with Playwright's Chromium", () => {
     const lighthouse = job("ci.yml", "lighthouse");
-    // After the build job's gate check, so it measures the site the gate sealed (the artifact tests below).
-    expect([lighthouse.needs].flat()).toEqual(["build"]);
+    // It builds for itself, so it waits for no other job (the task 89 tests below hold the order).
+    expect(lighthouse.needs).toBeUndefined();
     expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.env).toBeUndefined();
     const steps = lighthouse.steps ?? [];
-    // Set up, install, refuse a build folder in the checkout (its exact script is held below), download the checked
-    // site, install the Chromium it always ran with, measure: nothing built.
+    // Set up, install, build and gate-check the site it measures, install the Chromium it always ran with, measure.
     expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
       "oven-sh/setup-bun",
       "bun install --frozen-lockfile --ignore-scripts",
-      expect.stringMatching(/^if \[ -e apps\/web\/dist \]/),
-      "actions/download-artifact",
+      "bun run build",
+      "node packages/deploy/src/bin.ts check apps/web/dist/client",
       "bun x playwright install --with-deps chromium",
       LOCAL,
     ]);
@@ -2681,15 +2678,19 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun run wall",
     "bun run size",
     "bun run copy-check",
-    "node packages/deploy/src/bin.ts check apps/web/dist/client --keep-sealed apps/web/dist/checked-site",
+    "node packages/deploy/src/bin.ts check apps/web/dist/client",
   ],
   "ci.yml browser-tests": [
     "bun install --frozen-lockfile --ignore-scripts",
+    "bun run build",
+    "node packages/deploy/src/bin.ts check apps/web/dist/client",
     "bun x playwright install --with-deps chromium",
     'bun run test:e2e --shard="$SHARD"',
   ],
   "ci.yml lighthouse": [
     "bun install --frozen-lockfile --ignore-scripts",
+    "bun run build",
+    "node packages/deploy/src/bin.ts check apps/web/dist/client",
     "bun x playwright install --with-deps chromium",
     "bun run lighthouse",
   ],
@@ -3100,148 +3101,73 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
   });
 });
 
-// The browser tests and Lighthouse used to share one job with the build; split, they must still test exactly the site
-// the build job's gate check passed, and "Re-run failed jobs" on one of them must not need the build again (task 89).
-describe("T10 ci.yml's browser tests and Lighthouse test the build job's checked site, downloaded (task 89)", () => {
-  /** Where the build writes the site, and where the browser tests and Lighthouse read it. */
-  const SITE = "apps/web/dist/client";
-  /** Where the gate keeps its sealed, scanned copy: the only folder uploaded (security-sol P1). */
-  const KEPT = "apps/web/dist/checked-site";
-  const ARTIFACT = "checked-site";
-  const GUARD = [
-    "if [ -e apps/web/dist ] || [ -L apps/web/dist ]; then",
-    '  echo "apps/web/dist is in the checkout; the checked site must be the only build here" >&2',
-    "  exit 1",
-    "fi",
-  ].join("\n");
+// The browser tests and Lighthouse used to share one job with the build; split, each builds the site and runs the
+// gate's check on it before testing it, so every job tests exactly what it built and checked, and nothing passes
+// between jobs (task 89 round 3: an artifact cost a public download and a gap between the check and the upload).
+describe("T10 ci.yml's browser tests and Lighthouse build and check the site they test, with no artifact (task 89)", () => {
+  const SETUP = [
+    "actions/checkout",
+    "actions/setup-node",
+    "oven-sh/setup-bun",
+    "bun install --frozen-lockfile --ignore-scripts",
+  ];
+  const BUILD_AND_CHECK = ["bun run build", "node packages/deploy/src/bin.ts check apps/web/dist/client"];
+  const CHROMIUM = "bun x playwright install --with-deps chromium";
   const shape = (steps: readonly Step[]): (string | undefined)[] =>
     steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim());
 
+  test("no ci.yml job uploads or downloads an artifact", () => {
+    const steps = allSteps().filter((s) => s.file === "ci.yml");
+    expect(steps.length).toBeGreaterThan(0);
+    for (const { job: name, step } of steps) {
+      expect(step.uses ?? "", name).not.toMatch(/^actions\/(?:upload|download)-artifact@/);
+    }
+    expect(file("ci.yml").text).not.toMatch(/upload-artifact|download-artifact/);
+  });
+
   test("the static checks job type-checks and lints, and nothing else", () => {
-    expect(shape(job("ci.yml", "static-checks").steps ?? [])).toEqual([
-      "actions/checkout",
-      "actions/setup-node",
-      "oven-sh/setup-bun",
-      "bun install --frozen-lockfile --ignore-scripts",
-      "bun run typecheck",
-      "bun run lint",
-    ]);
+    expect(shape(job("ci.yml", "static-checks").steps ?? [])).toEqual([...SETUP, "bun run typecheck", "bun run lint"]);
     expect(job("ci.yml", "static-checks").needs).toBeUndefined();
   });
 
-  test("the build job uploads the gate's kept sealed copy, never the build folder, after the check, for a few days", () => {
-    const steps = job("ci.yml", "build").steps ?? [];
-    const check = steps.findIndex(
-      (s) => (s.run ?? "").trim() === `node packages/deploy/src/bin.ts check ${SITE} --keep-sealed ${KEPT}`,
-    );
-    const uploads = steps.flatMap((s, i) => (s.uses?.startsWith("actions/upload-artifact@") ? [i] : []));
-    expect(check).toBeGreaterThan(0);
-    expect(uploads).toEqual([steps.length - 1]);
-    expect(uploads[0]).toBeGreaterThan(check);
-    const upload = steps[uploads[0] ?? -1];
-    expect(upload?.uses).toBe("actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9");
-    expect(upload?.if).toBeUndefined();
-    expect(withPaths(upload)).toStrictEqual([KEPT]);
-    expect(upload?.with).toStrictEqual({
-      name: ARTIFACT,
-      path: KEPT,
-      "if-no-files-found": "error",
-      "include-hidden-files": true,
-      // "Re-run all jobs" runs the build again in the same run, where an artifact's name is already taken.
-      overwrite: true,
-      "retention-days": 3,
-    });
+  test("the build job keeps every build check and uploads nothing", () => {
+    expect(shape(job("ci.yml", "build").steps ?? [])).toEqual([
+      ...SETUP,
+      "bun run build",
+      "bun run wall",
+      "bun run size",
+      "bun run copy-check",
+      "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    ]);
+    expect(job("ci.yml", "build").needs).toBeUndefined();
   });
 
-  test.each(["browser-tests", "lighthouse"])(
-    "the %s job needs only the build, downloads its checked site with a digest check before testing it, and never builds",
-    (name) => {
+  test.each([
+    ["browser-tests", 'bun run test:e2e --shard="$SHARD"'],
+    ["lighthouse", "bun run lighthouse"],
+  ])(
+    "the %s job builds, runs the gate's check, then tests what it built, waiting for no other job",
+    (name, command) => {
       const body = job("ci.yml", name);
-      expect([body.needs].flat()).toEqual(["build"]);
+      expect(body.needs).toBeUndefined();
       const steps = body.steps ?? [];
-      const downloads = steps.flatMap((s, i) => (s.uses?.startsWith("actions/download-artifact@") ? [i] : []));
-      expect(downloads).toHaveLength(1);
-      const download = steps[downloads[0] ?? -1];
-      expect(download?.uses).toBe("actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333");
-      // This run's artifact only: no token, repository or run id that could point it at another run's.
-      expect(download?.with).toStrictEqual({ name: ARTIFACT, path: SITE, "digest-mismatch": "error" });
-      expect(download?.if).toBeUndefined();
-      // A build folder in the checkout would be merged with the download and tested unscanned (Opus P3-1).
-      const guard = steps.findIndex((s) => s.run?.trim() === GUARD);
-      expect(guard, name).toBe((downloads[0] ?? 0) - 1);
-      expect(steps[guard]?.shell).toBe("bash");
-      expect(steps[guard]?.if).toBeUndefined();
-      const install = steps.findIndex((s) => (s.run ?? "").trim() === "bun install --frozen-lockfile --ignore-scripts");
-      const firstTool = steps.findIndex((s) => /\bplaywright\b|\blighthouse\b|test:e2e/.test(s.run ?? ""));
-      expect(install).toBeGreaterThan(0);
-      expect(downloads[0]).toBeGreaterThan(install);
-      expect(firstTool).toBeGreaterThan(downloads[0] ?? Number.POSITIVE_INFINITY);
+      expect(shape(steps)).toEqual([...SETUP, ...BUILD_AND_CHECK, CHROMIUM, command]);
       for (const step of steps) {
-        expect(step.run ?? "", name).not.toMatch(/\bbun run build\b|\bvite\b|\bbin\.ts\b/);
+        expect(step.if, `${name} ${step.name ?? step.uses ?? ""}`).toBeUndefined();
       }
+      expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
     },
   );
 
-  test("only the browser tests and Lighthouse download anything in ci.yml, and only the build uploads", () => {
-    const steps = allSteps().filter((s) => s.file === "ci.yml");
-    const downloads = steps.filter((s) => s.step.uses?.startsWith("actions/download-artifact@")).map((s) => s.job);
-    const uploads = steps.filter((s) => s.step.uses?.startsWith("actions/upload-artifact@")).map((s) => s.job);
-    expect(downloads.sort(byName)).toEqual(["browser-tests", "lighthouse"]);
-    expect(uploads).toEqual(["build"]);
-  });
-
-  test("each browser-tests shard runs the end-to-end gate on its own shard, as its last step", () => {
+  test("each browser-tests shard passes its shard to the end-to-end gate as data", () => {
     const steps = job("ci.yml", "browser-tests").steps ?? [];
-    expect(shape(steps)).toEqual([
-      "actions/checkout",
-      "actions/setup-node",
-      "oven-sh/setup-bun",
-      "bun install --frozen-lockfile --ignore-scripts",
-      GUARD,
-      "actions/download-artifact",
-      "bun x playwright install --with-deps chromium",
-      'bun run test:e2e --shard="$SHARD"',
-    ]);
     const tests = steps[steps.length - 1];
     // The shard reaches the shell as data, never as workflow-expression text inside the script.
     expect(tests?.env).toStrictEqual({ SHARD: expr("matrix.shard") });
-    expect(tests?.if).toBeUndefined();
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
   });
 
-  test("the guard stops on a build folder, a file or a link in its place, and passes on a clean checkout", () => {
-    for (const [what, make, status] of [
-      ["nothing there", () => undefined, 0],
-      ["a build folder", (root: string) => mkdirSync(join(root, "apps/web/dist/client"), { recursive: true }), 1],
-      [
-        "a file",
-        (root: string) => {
-          mkdirSync(join(root, "apps/web"), { recursive: true });
-          writeFileSync(join(root, "apps/web/dist"), "x");
-        },
-        1,
-      ],
-      [
-        "a dangling link",
-        (root: string) => {
-          mkdirSync(join(root, "apps/web"), { recursive: true });
-          symlinkSync("nowhere", join(root, "apps/web/dist"));
-        },
-        1,
-      ],
-    ] as const) {
-      const dir = tempDir("cj-t10-guard-");
-      try {
-        make(dir.root);
-        const result = spawnSync("bash", ["-e", "-c", GUARD], { cwd: dir.root, encoding: "utf8" });
-        expect(result.status, what).toBe(status);
-      } finally {
-        dir.cleanup();
-      }
-    }
-  });
-
-  test("nothing under apps/web/dist is tracked, so a clean checkout has no build folder", () => {
+  test("nothing under apps/web/dist is tracked, so each job's build is the only build it tests", () => {
     const tracked = spawnSync("git", ["ls-files", "--", "apps/web/dist"], { cwd: REPO_ROOT, encoding: "utf8" });
     expect(tracked.status).toBe(0);
     expect(tracked.stdout).toBe("");
