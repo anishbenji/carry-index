@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { evaluateE2eGate, evaluateSizeGate, findBuiltPages } from "../src/gates.ts";
+import { E2E_MAX_SHARDS, evaluateE2eGate, evaluateSizeGate, findBuiltPages } from "../src/gates.ts";
 import { makeTree } from "./helpers.ts";
 
 let cleanups: Array<() => void> = [];
@@ -206,7 +206,7 @@ describe("evaluateE2eGate", () => {
       "apps/web/dist/client/index.html": "x",
     });
 
-  it.each(["--shard=1/1", "--shard=1/3", "--shard=3/3", "--shard=12/12"])(
+  it.each(["--shard=1/1", "--shard=1/3", "--shard=3/3", "--shard=12/12", "--shard=1/16", "--shard=16/16"])(
     "passes %s on to Playwright, so CI can run the suite as shards",
     (shard) => {
       const result = evaluateE2eGate(built(), [shard]);
@@ -225,10 +225,19 @@ describe("evaluateE2eGate", () => {
     ["another Playwright option", ["--grep=site"]],
     ["a test file", ["e2e/site.spec.ts"]],
     ["an empty argument", [""]],
+    ["a total above the maximum of 16", ["--shard=1/17"]],
+    ["a shard and total above the maximum", ["--shard=17/17"]],
+    ["a total Playwright cannot make an array of", ["--shard=1/4294967296"]],
+    ["numbers past the safe integers", ["--shard=9007199254740993/9007199254740993"]],
   ])("fails on %s instead of running a different set of tests", (_, args) => {
     const result = evaluateE2eGate(built(), args);
     expect(result.kind).toBe("fail");
     expect(result.lines.join("\n")).toMatch(/--shard=<i>\/<n>/);
+    expect(result.lines.join("\n")).toContain(`n <= ${E2E_MAX_SHARDS}`);
+  });
+
+  it("documents 16 as the most shards", () => {
+    expect(E2E_MAX_SHARDS).toBe(16);
   });
 
   it("checks for pages before it reads the arguments, so a shard of an unbuilt site still says to build", () => {
