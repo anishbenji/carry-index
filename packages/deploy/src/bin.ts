@@ -1,6 +1,5 @@
 /**
- * Runs the public deploy gate: `node packages/deploy/src/bin.ts check|deploy|triggers <siteDir>`, or
- * `check <siteDir> --keep-sealed <dir>`. Uses the pinned Wrangler in the repository's node_modules, the real process environment, a child
+ * Runs the public deploy gate: `node packages/deploy/src/bin.ts check|deploy|triggers <siteDir>`. Uses the pinned Wrangler in the repository's node_modules, the real process environment, a child
  * process per Wrangler run and the platform `fetch`. Every line goes to stdout; the exit code is the gate's.
  */
 import { realpathSync } from "node:fs";

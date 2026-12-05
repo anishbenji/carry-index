@@ -1,20 +1,5 @@
 import { createHash } from "node:crypto";
-import {
-  closeSync,
-  constants,
-  fstatSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  openSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { allowListRow } from "./allow-list.ts";
@@ -193,78 +178,4 @@ function refusal(path: string, reason: ReadRefusal): Problem {
 function isInside(path: string, dir: string): boolean {
   const rel = relative(dir, path);
   return rel === "" || !(rel === ".." || rel.startsWith(`..${sep}`) || rel.startsWith(sep));
-}
-
-export type KeepResult =
-  | { ok: true }
-  | { ok: false; reason: "the keep folder already exists" | "the kept copy differs from the manifest" };
-
-/**
- * Moves a sealed bundle's site copy to `keepDir`, which must not exist, then checks the kept folder holds exactly the
- * manifest: folders and regular files with one link each, every file's size and SHA-256 the manifest's, nothing else.
- * Used by `check --keep-sealed` (task 89) so CI tests and uploads the bytes the gate scanned. `keepDir` is claimed with
- * an exclusive `mkdir`, so a folder, file or link already there is refused and left as it was. The bundle must sit on
- * the same file system as `keepDir` (seal it with `parent` beside it): the move is a rename, never a copy. On a
- * mismatch the kept folder is removed.
- */
-export function keepSealed(bundle: SealedBundle, keepDir: string): KeepResult {
-  const target = resolve(keepDir);
-  try {
-    mkdirSync(target);
-  } catch (error) {
-    if (errorCode(error) === "EEXIST") return { ok: false, reason: "the keep folder already exists" };
-    throw error;
-  }
-  try {
-    // Replaces the empty folder just made; fails if anything was put in it meanwhile.
-    renameSync(bundle.siteDir, target);
-  } catch (error) {
-    const code = errorCode(error);
-    if (code === "ENOTEMPTY" || code === "EEXIST") return { ok: false, reason: "the keep folder already exists" };
-    rmdirSync(target);
-    throw error;
-  }
-  if (!matchesManifest(target, bundle.manifest)) {
-    rmSync(target, { recursive: true, force: true });
-    return { ok: false, reason: "the kept copy differs from the manifest" };
-  }
-  return { ok: true };
-}
-
-function errorCode(error: unknown): unknown {
-  return error instanceof Error && "code" in error ? error.code : undefined;
-}
-
-/** Whether `root` holds only folders and single-link regular files, exactly the manifest's paths, sizes and hashes. */
-function matchesManifest(root: string, manifest: readonly ManifestEntry[]): boolean {
-  const expected = new Map(manifest.map((e) => [e.path, e]));
-  let seen = 0;
-  const visit = (rel: string): boolean => {
-    for (const name of readdirSync(rel === "" ? root : join(root, ...rel.split("/")))) {
-      const path = rel === "" ? name : `${rel}/${name}`;
-      const full = join(root, ...path.split("/"));
-      const stat = lstatSync(full);
-      if (stat.isDirectory()) {
-        if (!visit(path)) return false;
-        continue;
-      }
-      const entry = expected.get(path);
-      if (!stat.isFile() || entry === undefined) return false;
-      // O_NOFOLLOW: a file swapped for a link since the lstat is refused, not followed.
-      const fd = openSync(full, constants.O_RDONLY | constants.O_NOFOLLOW);
-      try {
-        const opened = fstatSync(fd);
-        if (!opened.isFile() || opened.nlink !== 1) return false;
-        const bytes = readFileSync(fd);
-        if (bytes.length !== entry.size || createHash("sha256").update(bytes).digest("hex") !== entry.sha256) {
-          return false;
-        }
-      } finally {
-        closeSync(fd);
-      }
-      seen += 1;
-    }
-    return true;
-  };
-  return visit("") && seen === expected.size;
 }
