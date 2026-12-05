@@ -89,6 +89,17 @@ export const E2E_MAX_SHARDS = 16;
  * tests the check runs, and no total can make Playwright allocate per shard (it sizes an array by the total).
  */
 export function evaluateE2eGate(root: string, args: readonly string[] = []): GateResult {
+  // The arguments are checked first, so a bad one fails in every state, the no-pages-yet scaffold included. At most
+  // two digits each, so both are small safe integers before they are compared.
+  const shard = args.length === 1 ? /^--shard=([1-9]\d?)\/([1-9]\d?)$/.exec(args[0] ?? "") : null;
+  const index = Number(shard?.[1]);
+  const total = Number(shard?.[2]);
+  if (args.length > 0 && (shard === null || index > total || total > E2E_MAX_SHARDS)) {
+    return {
+      kind: "fail",
+      lines: [`test:e2e: the only argument it takes is --shard=<i>/<n>, with 1 <= i <= n <= ${E2E_MAX_SHARDS}`],
+    };
+  }
   const pages = findBuiltPages(root);
   const configured = existsSync(join(root, "playwright.config.ts"));
   if (pages.length === 0 && configured) {
@@ -106,16 +117,6 @@ export function evaluateE2eGate(root: string, args: readonly string[] = []): Gat
         `test:e2e: apps/web emits ${pages.length} page(s) but there is no playwright.config.ts at the repo root.`,
         "Add the Playwright config and end-to-end tests before building pages.",
       ],
-    };
-  }
-  // At most two digits each, so both are small safe integers before they are compared.
-  const shard = args.length === 1 ? /^--shard=([1-9]\d?)\/([1-9]\d?)$/.exec(args[0] ?? "") : null;
-  const index = Number(shard?.[1]);
-  const total = Number(shard?.[2]);
-  if (args.length > 0 && (shard === null || index > total || total > E2E_MAX_SHARDS)) {
-    return {
-      kind: "fail",
-      lines: [`test:e2e: the only argument it takes is --shard=<i>/<n>, with 1 <= i <= n <= ${E2E_MAX_SHARDS}`],
     };
   }
   return {

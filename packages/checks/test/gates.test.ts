@@ -236,6 +236,20 @@ describe("evaluateE2eGate", () => {
     expect(result.lines.join("\n")).toContain(`n <= ${E2E_MAX_SHARDS}`);
   });
 
+  it.each([
+    ["no pages and no config", { "package.json": ROOT_PKG }],
+    ["a config but no pages", { "package.json": ROOT_PKG, "playwright.config.ts": "export default {};" }],
+  ])("refuses an invalid shard before anything else, even with %s", (_, files) => {
+    const result = evaluateE2eGate(tree(files), ["--shard=3/2"]);
+    expect(result.kind).toBe("fail");
+    expect(result.lines.join("\n")).toMatch(/--shard=<i>\/<n>/);
+  });
+
+  it("still passes a bare run with no pages yet", () => {
+    expect(evaluateE2eGate(tree({ "package.json": ROOT_PKG })).kind).toBe("pass");
+    expect(evaluateE2eGate(tree({ "package.json": ROOT_PKG }), ["--shard=1/3"]).kind).toBe("pass");
+  });
+
   it("documents 16 as the most shards", () => {
     expect(E2E_MAX_SHARDS).toBe(16);
   });
