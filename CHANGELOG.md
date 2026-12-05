@@ -12,6 +12,13 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.05.3] - 2026-12-05
+
+Deployed 10:39 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47482286761/attempts/1)).
+
+No change to the site. The checks on each change now run every part's unit tests on a machine of its own, all at
+once, so they no longer time out when they share one.
+
 ## [2026.12.05.2] - 2026-12-05
 
 Deployed 02:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47421221698/attempts/1)).
@@ -657,7 +664,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/f3df754...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/a70ca30...main
+[2026.12.05.3]: https://github.com/anishbenji/carry-index/compare/f3df754...a70ca30
 [2026.12.05.2]: https://github.com/anishbenji/carry-index/compare/304aaa4...f3df754
 [2026.12.05.1]: https://github.com/anishbenji/carry-index/compare/18066d4...304aaa4
 [2026.12.04.9]: https://github.com/anishbenji/carry-index/compare/c51ea7f...18066d4
