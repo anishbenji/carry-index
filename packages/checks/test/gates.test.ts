@@ -198,4 +198,44 @@ describe("evaluateE2eGate", () => {
     );
     expect(result).toMatchObject({ kind: "run", command: ["playwright", "test"] });
   });
+
+  const built = (): string =>
+    tree({
+      "package.json": ROOT_PKG,
+      "playwright.config.ts": "export default {};",
+      "apps/web/dist/client/index.html": "x",
+    });
+
+  it.each(["--shard=1/1", "--shard=1/3", "--shard=3/3", "--shard=12/12"])(
+    "passes %s on to Playwright, so CI can run the suite as shards",
+    (shard) => {
+      const result = evaluateE2eGate(built(), [shard]);
+      expect(result).toMatchObject({ kind: "run", command: ["playwright", "test", shard] });
+      expect(result.lines.join("\n")).toContain(shard.slice("--shard=".length));
+    },
+  );
+
+  it.each([
+    ["a shard past the total", ["--shard=4/3"]],
+    ["shard zero", ["--shard=0/3"]],
+    ["a total of zero", ["--shard=0/0"]],
+    ["a leading zero", ["--shard=01/3"]],
+    ["a separate value", ["--shard", "1/3"]],
+    ["two shards", ["--shard=1/3", "--shard=2/3"]],
+    ["another Playwright option", ["--grep=site"]],
+    ["a test file", ["e2e/site.spec.ts"]],
+    ["an empty argument", [""]],
+  ])("fails on %s instead of running a different set of tests", (_, args) => {
+    const result = evaluateE2eGate(built(), args);
+    expect(result.kind).toBe("fail");
+    expect(result.lines.join("\n")).toMatch(/--shard=<i>\/<n>/);
+  });
+
+  it("checks for pages before it reads the arguments, so a shard of an unbuilt site still says to build", () => {
+    const result = evaluateE2eGate(tree({ "package.json": ROOT_PKG, "playwright.config.ts": "export default {};" }), [
+      "--shard=1/3",
+    ]);
+    expect(result.kind).toBe("fail");
+    expect(result.lines.join("\n")).toMatch(/build/);
+  });
 });

@@ -80,8 +80,11 @@ export function evaluateSizeGate(root: string): GateResult {
  * `bun run test:e2e`: passes with a "no pages yet" line while there is neither a page nor a Playwright config.
  * Once either exists it needs both: a config without pages means the build was skipped, so it fails rather than
  * skipping the end-to-end, axe, header and bfcache runs; pages without a config fail too. Then runs Playwright.
+ *
+ * `args` may be empty or one `--shard=<i>/<n>` (1 <= i <= n), which CI's browser-tests legs pass to run the suite as
+ * shards. Anything else fails: no other argument can narrow or change the tests the check runs.
  */
-export function evaluateE2eGate(root: string): GateResult {
+export function evaluateE2eGate(root: string, args: readonly string[] = []): GateResult {
   const pages = findBuiltPages(root);
   const configured = existsSync(join(root, "playwright.config.ts"));
   if (pages.length === 0 && configured) {
@@ -101,10 +104,14 @@ export function evaluateE2eGate(root: string): GateResult {
       ],
     };
   }
+  const shard = args.length === 1 ? /^--shard=([1-9]\d*)\/([1-9]\d*)$/.exec(args[0] ?? "") : null;
+  if (args.length > 0 && (shard === null || Number(shard[1]) > Number(shard[2]))) {
+    return { kind: "fail", lines: ["test:e2e: the only argument it takes is --shard=<i>/<n>, with 1 <= i <= n"] };
+  }
   return {
     kind: "run",
-    lines: [`test:e2e: ${pages.length} page(s); running Playwright`],
-    command: ["playwright", "test"],
+    lines: [`test:e2e: ${pages.length} page(s); running Playwright${shard ? `, shard ${shard[1]}/${shard[2]}` : ""}`],
+    command: ["playwright", "test", ...args],
   };
 }
 
