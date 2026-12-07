@@ -165,6 +165,56 @@ aer-city-pack-pro-2-24l:
   archived: null
   last_ok: '2026-11-13'
   opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
+aer-city-pack-pro-2-ultra-20l:
+  url: https://aersf.com/products/city-pack-pro-2-ultra-20l
+  kind: maker-page
+  publisher: Aer
+  title: City Pack Pro 2 Ultra 20L
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Claude through Firecrawl (live scrape) on 7 Dec 2026; first read on 17 Nov 2026 by a research subagent and Claude, with the owner reviews
+danny-packs-video-aer-city-pack-pro-2-ultra-20l:
+  url: https://www.youtube.com/watch?v=jN4QjDLcm8g
+  kind: video
+  publisher: Danny Packs (YouTube)
+  published: '2026-03-30'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+john-scott-video-aer-city-pack-pro-2-20l:
+  url: https://www.youtube.com/watch?v=jhIqfuNsrao
+  kind: video
+  publisher: John Scott (YouTube)
+  published: '2026-03-29'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+the-mountainborn-video-aer-city-pack-pro-2-20l:
+  url: https://www.youtube.com/watch?v=iMV7a48km9E
+  kind: video
+  publisher: The Mountainborn (YouTube)
+  published: '2026-04-03'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+nomads-nation-aer-city-pack-pro-2-20l-review:
+  url: https://nomadsnation.com/aer-city-pack-pro-2-20l-review/
+  kind: review
+  publisher: Nomads Nation
+  published: '2026-04-06'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+pack-hacker-city-pack-pro-2-20l:
+  url: https://www.packhacker.com/travel-gear/aer/city-pack-pro-2-20l/
+  kind: review
+  publisher: Pack Hacker
+  published: '2026-04-06'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
 nomads-nation-evergoods-ctb26-review:
   url: https://nomadsnation.com/evergoods-ctb26-review/
   kind: review
