@@ -6,7 +6,7 @@ import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { UNITS_KEY } from "../src/scripts/prefs.ts";
-import { CATALOGUE } from "./fixtures.ts";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 /** Slice C's scripts against slice A's real v29 listing markup (cards one per model). */
 
@@ -213,7 +213,7 @@ describe("volume stays in litres in imperial", () => {
         drawings={{}}
       />
     ),
-    "bag page": () => <BagPage model={CATALOGUE.models[0] as PublicModel} drawing={undefined} />,
+    "bag page": () => <BagPage model={CATALOGUE.models[0] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />,
   };
 
   for (const [name, view] of Object.entries(pages)) {

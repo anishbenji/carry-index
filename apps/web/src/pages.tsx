@@ -1,7 +1,7 @@
-import type { CatalogueModel, PublicCatalogue, PublicModel } from "@cj/schema";
+import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, Card, cardBuilds, cardHrefs, ExtLink, tiedAcrossUnits, Unverified } from "./Card.tsx";
+import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
@@ -12,16 +12,16 @@ import {
   GLOSSARY_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
-import type { Drawing, DrawingSet } from "./drawings.ts";
+import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { formatFabric, formatGrams } from "./format.ts";
 import {
   BUILD_CLASSES,
+  bagReferences,
   CLASS_NAMES,
   cardKeys,
   classRanges,
   fabricGrade,
-  fabricGrades,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -30,6 +30,7 @@ import {
   makerLine,
   referenceName,
   singleCurrency,
+  tiedAcrossUnits,
   usedBy,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, poundsOf, Spread, Weight } from "./measures.tsx";
@@ -111,124 +112,6 @@ export function SiteLayout(props: {
 
 /** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
-
-/**
- * A model's fabrics on its bag page: each build's styles in the order its listing card's switch lists the builds
- * (`cardBuilds`), each named once, with the listing's separator ("ULTRA 200X · ULTRA 400X").
- */
-const fabricsOf = (model: PublicModel): string =>
-  [
-    ...new Set(
-      cardBuilds(model).flatMap((b) => (b.shellFabrics.length > 0 ? fabricGrades(b) : [formatFabric(b.fabric)])),
-    ),
-  ].join(" · ");
-
-/** A bag page sketch's height in CSS pixels, before a view's body correction. */
-const SKETCH_PX = 200;
-
-/** A bag page sketch's `width` and `height`: `SKETCH_PX` times the view's body correction, at its own aspect ratio. */
-const sketchSize = (drawing: Drawing): { width: number; height: number } => {
-  const height = Math.round(SKETCH_PX * (drawing.scale ?? 1));
-  return { width: Math.round((height * drawing.width) / drawing.height), height };
-};
-
-/**
- * Which of a bag page's two views is drawn largest: the page's largest element (LCP), so it is the one fetched
- * first. Each is drawn at `sketchSize`, and where the row is too narrow (a phone) both shrink by the same share, so
- * the larger area stays the larger at every width; the front on a tie.
- */
-export function largestView(drawing: DrawingSet): "front" | "side" {
-  const drawn = (view: Drawing): number => {
-    const { width, height } = sketchSize(view);
-    return width * height;
-  };
-  return drawn(drawing.side) > drawn(drawing.front) ? "side" : "front";
-}
-
-/**
- * The front and side line-art sketches, side by side at one height (each view's body the same height, `sketchSize`),
- * on a bag page. The view drawn largest is the page's largest element on a phone (LCP), so it loads at once at high
- * priority and is decoded with the page; the other loads at once too (both are above the fold) at the normal priority.
- */
-function Sketch(props: { model: CatalogueModel; drawing: DrawingSet | undefined }) {
-  return (
-    <figure class="draw">
-      <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
-        {(drawing) => {
-          const lcp = largestView(drawing());
-          return (
-            <div class="views">
-              <For each={["front", "side"] as const}>
-                {(view) => (
-                  <img
-                    src={drawing()[view].src}
-                    {...sketchSize(drawing()[view])}
-                    alt={`Line-art sketch of the ${props.model.name}, ${view} view`}
-                    fetchpriority={view === lcp ? "high" : undefined}
-                    decoding={view === lcp ? undefined : "async"}
-                  />
-                )}
-              </For>
-            </div>
-          );
-        }}
-      </Show>
-      <figcaption class="fig-cap">
-        {/* The fabric is in the spec grid beside the sketch, once. */}
-        <span>{props.drawing ? "Sketch · front and side" : "Drawing to follow"}</span>
-      </figcaption>
-    </figure>
-  );
-}
-
-/**
- * The spec grid in v29's order: volume, weight, grams per litre and fabric, as ranges across the model's builds. The
- * fabric names each build's listed style, as the listing does, not only its class. A one-build model has no Builds
- * table, so its build's exact name ("… Weigh Darker", "Matador® x Carryology …") closes the grid instead.
- */
-function Specs(props: { model: PublicModel }) {
-  const s = modelSummary(props.model);
-  const [only, ...rest] = props.model.builds;
-  return (
-    <dl class="specs">
-      <div>
-        <dt>Volume</dt>
-        <dd>
-          <Spread range={s.capacity} unit="l" />
-        </dd>
-      </div>
-      <div>
-        <dt>Weight</dt>
-        <dd>
-          <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} />
-          {/* Units rule 2: a one-build page has no Builds table to mark a converted weight, so its spec grid does. */}
-          <Show when={rest.length === 0 ? only : undefined}>{(build) => <ConvertedWeight build={build()} />}</Show>
-        </dd>
-      </div>
-      <div>
-        <dt>
-          <span class="u-m">Grams / litre</span>
-          <span class="u-i">Litres / pound</span>
-        </dt>
-        <dd>
-          <PerLitreRange range={s.gramsPerLitre} />
-        </dd>
-      </div>
-      <div>
-        <dt>Fabric</dt>
-        <dd>{fabricsOf(props.model)}</dd>
-      </div>
-      <Show when={rest.length === 0 ? only : undefined}>
-        {(build) => (
-          <div>
-            <dt>Full name</dt>
-            <dd>{build().name}</dd>
-          </div>
-        )}
-      </Show>
-    </dl>
-  );
-}
 
 /** Label offsets for the chart (v29's), by drawing code; the text is the model's name. */
 const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start" | "end" }>> = {
@@ -903,11 +786,7 @@ export function ListingPage(props: {
         <For each={groupReferences(props.references.reviews, new Set(models.flatMap(cardHrefs)))}>
           {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
         </For>
-        <RefList
-          id="ref-launch"
-          title="Launch coverage behind “Maker says” lines"
-          items={props.references.launchCoverage}
-        />
+        <RefList id="ref-launch" title={LAUNCH_TITLE} items={props.references.launchCoverage} />
       </section>
 
       <div class="titleblock">
@@ -923,6 +802,8 @@ export function ListingPage(props: {
     </>
   );
 }
+
+const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
 
 /**
  * One of the references' link lists, each entry followed by its archived copy when it has one; left out when empty.
@@ -981,12 +862,20 @@ function RefList(props: {
 }
 
 /**
- * A bag page: the summary line, the spec sheet and, for a model with more than one build, the Builds table. A
- * one-build page has no table: its one build's weight and volume are already in the summary line and the spec sheet.
+ * A bag page: the summary line, the spec sheet (the full card), for a model with more than one build the Builds table,
+ * and the reviews and sources the card's lines cite. A one-build page has no table: its one build's figures are already
+ * in the spec sheet. `references` is the catalogue's; `tied` is `tiedAcrossUnits` of the listed builds, the ones ranked.
  */
-export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undefined }) {
+export function BagPage(props: {
+  model: PublicModel;
+  drawing: DrawingSet | undefined;
+  references: PublicCatalogue["references"];
+  tied: ReadonlySet<number>;
+}) {
   const n = props.model.builds.length;
   const s = modelSummary(props.model);
+  const cited = bagReferences(props.model, props.references);
+  const groups = groupReferences(cited.reviews, new Set(cardHrefs(props.model)));
   return (
     <>
       <header class="hero bag-hero">
@@ -1002,14 +891,7 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
         <h2 class="display" id="specH">
           Spec sheet
         </h2>
-        <div class="card">
-          <div class="card-body">
-            <Sketch model={props.model} drawing={props.drawing} />
-            <div class="card-info">
-              <Specs model={props.model} />
-            </div>
-          </div>
-        </div>
+        <BagCard model={props.model} drawing={props.drawing} tied={props.tied} />
       </section>
       <Show when={n > 1}>
         <div class="builds-sec">
@@ -1050,6 +932,17 @@ export function BagPage(props: { model: PublicModel; drawing: DrawingSet | undef
             </table>
           </section>
         </div>
+      </Show>
+      <Show when={groups.length > 0 || cited.launchCoverage.length > 0}>
+        <section class="bag-refs" aria-labelledby="refsH">
+          <h2 class="display" id="refsH">
+            Reviews and sources
+          </h2>
+          <For each={groups}>
+            {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
+          </For>
+          <RefList id="ref-launch" title={LAUNCH_TITLE} items={cited.launchCoverage} />
+        </section>
       </Show>
       <p class="back">
         <a href={LISTING_PATH}>All backpacks</a>

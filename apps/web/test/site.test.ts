@@ -19,7 +19,7 @@ import {
 } from "../build/site.ts";
 import { BagPage } from "../src/pages.tsx";
 import type { StaticPage } from "../src/render.tsx";
-import { CATALOGUE } from "./fixtures.ts";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 const hash = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 const HEADERS = "# source\n/*\n  Content-Security-Policy: default-src 'none'\n  X-Content-Type-Options: nosniff\n";
@@ -41,7 +41,7 @@ describe("sitePages", () => {
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
-    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
+    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     // The listing shows the section's builds; bag pages keep every build (G2).
     expect(pages[0]?.page).toEqual({
       kind: "listing",
@@ -74,8 +74,13 @@ describe("sitePages", () => {
       references: CATALOGUE.references,
       drawings,
     });
-    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined });
-    expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[1], drawing: drawings["test-bag-20l"] });
+    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
+    expect(pages[2]?.page).toEqual({
+      kind: "bag",
+      model: CATALOGUE.models[1],
+      drawing: drawings["test-bag-20l"],
+      ...FROM_CATALOGUE,
+    });
   });
 
   it("throws when two models share a slug", () => {
@@ -702,7 +707,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     const realListing = `${realBag} ${readSheet("listing.css")}`;
     const renderBag = (page: Extract<StaticPage, { kind: "bag" }>): string => {
       const box = document.createElement("div");
-      const dispose = mount(() => BagPage({ model: page.model, drawing: undefined }), box);
+      const dispose = mount(() => BagPage({ ...page, drawing: undefined }), box);
       try {
         return box.innerHTML;
       } finally {

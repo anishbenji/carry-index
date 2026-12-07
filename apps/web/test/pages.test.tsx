@@ -2,12 +2,12 @@ import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { cardHrefs } from "../src/Card.tsx";
+import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
 import { externalHref } from "../src/listing-view.ts";
-import { BagPage, byWeight, ListingPage, largestView, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
-import { CATALOGUE } from "./fixtures.ts";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
   const root = document.createElement("div");
@@ -24,15 +24,10 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
 
 /** Text with every run of white space (the narrow no-break space in "1 150 g" included) as one space. */
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
-/** The spec sheet's Fabric value on a bag page. */
-const specCell = (root: Element, label: string): Element | undefined =>
-  [...root.querySelectorAll(".specs > div")].find((d) => text(d.querySelector("dt")) === label);
-const specFabric = (root: Element): string | undefined =>
-  text(
-    [...root.querySelectorAll(".specs > div")]
-      .find((d) => text(d.querySelector("dt")) === "Fabric")
-      ?.querySelector("dd"),
-  );
+/** Every version's spec cell of that label on a bag page, in the order the version switch lists them. */
+const specCells = (root: Element, label: string): Element[] =>
+  [...root.querySelectorAll(".specs > div")].filter((d) => text(d.querySelector("dt")) === label);
+const specValues = (root: Element, label: string) => specCells(root, label).map((d) => text(d.querySelector("dd")));
 
 describe("SiteLayout", () => {
   it("marks the current section in the nav", () => {
@@ -700,7 +695,7 @@ describe("BagPage", () => {
   it("names the bag and its maker, shows its spec sheet and tables every build's public facts", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
-    const { root, done } = mount(() => <BagPage model={model} drawing={DRAWING} />);
+    const { root, done } = mount(() => <BagPage model={model} drawing={DRAWING} {...FROM_CATALOGUE} />);
     try {
       expect(text(root.querySelector("h1"))).toBe("Example Pack 30L");
       expect(text(root.querySelector(".maker"))).toBe("Example Maker");
@@ -709,18 +704,24 @@ describe("BagPage", () => {
         DRAWING.front.src,
         DRAWING.side.src,
       ]);
-      expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Versions"]);
+      expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Versions", "Reviews and sources"]);
       expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Version", "Weight", "Volume", "Fabric"]);
       // Each build's own fabric style, as the listing names it, not only "UHMWPE".
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
         ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
         ["Example Pack 30L Light", "812 g", "30 L", "ULTRA 200X"],
       ]);
-      // The spec sheet names every build's style once, in the order the listing card's switch lists the builds
-      // (the lightest first), so the bag page and the card agree.
-      expect(specFabric(root)).toBe("ULTRA 200X · ULTRA 400X");
+      // Each build's spec grid names its own style, in the order the switch lists the builds (the lightest first), as
+      // on the listing card.
+      expect(specValues(root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X"]);
+      expect(specValues(root, "Weight")).toEqual(["812 g per Example Maker", "1 234 g per Example Maker"]);
+      // Beside each build's own figure, the range across the builds, low to high in each unit system.
+      expect(specValues(root, "Grams / litreLitres / pound")).toEqual([
+        "27.1 g/L 27.1–41.1 g/L11.0–16.7 L/lb across its versions",
+        "41.1 g/L 27.1–41.1 g/L11.0–16.7 L/lb across its versions",
+      ]);
       // The table's row headers carry each build's exact name, so the spec sheet does not repeat one.
-      expect(specCell(root, "Full name")).toBeUndefined();
+      expect(specCells(root, "Full name")).toEqual([]);
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
     } finally {
@@ -736,9 +737,9 @@ describe("BagPage", () => {
       ...model,
       builds: model.builds.map((b) => (b.slug === "example-pack-30l-light" ? { ...b, shellFabrics: [] } : b)),
     };
-    const { root, done } = mount(() => <BagPage model={mixed} drawing={undefined} />);
+    const { root, done } = mount(() => <BagPage model={mixed} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
-      expect(specFabric(root)).toBe("UHMWPE · ULTRA 400X");
+      expect(specValues(root, "Fabric")).toEqual(["UHMWPE", "ULTRA 400X"]);
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
         ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
         ["Example Pack 30L Light", "812 g", "30 L", "UHMWPE"],
@@ -747,6 +748,107 @@ describe("BagPage", () => {
       done();
     }
   });
+
+  it("holds the listing card's contents, without the listing's link to this page, maker and list attributes", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const bag = mount(() => <BagPage model={model} drawing={DRAWING} {...FROM_CATALOGUE} />);
+    const listing = mount(() => (
+      <ListingPage
+        models={CATALOGUE.models}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{ "example-pack-30l": DRAWING }}
+      />
+    ));
+    try {
+      const onBag = bag.root.querySelector(".spec-sheet > .card");
+      const onListing = listing.root.querySelector("#bag-example-pack-30l");
+      expect(onBag?.getAttributeNames()).toEqual(["class"]);
+      expect(text(onBag?.querySelector("h3"))).toBe("Ultralight Example Pack 30L");
+      expect(onBag?.querySelector("h3 a")).toBeNull();
+      const same = [".buy", ".bsw label", "[data-bsw-status]", ".dim", ".fig-cap", ".ataglance", ".claims li", "h4"];
+      for (const selector of same) {
+        const all = (card: Element | null | undefined) => [...(card?.querySelectorAll(selector) ?? [])].map(text);
+        expect(all(onBag).length, selector).toBeGreaterThan(0);
+        expect(all(onBag), selector).toEqual(all(onListing));
+      }
+      const links = (card: Element | null | undefined) =>
+        [...(card?.querySelectorAll("a.ext") ?? [])].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label")]);
+      expect(links(onBag).length).toBeGreaterThan(0);
+      expect(links(onBag)).toEqual(links(onListing));
+      // Every point and maker line is under `#reviews`.
+      expect(onBag?.querySelectorAll("#reviews .claims li")).toHaveLength(
+        onBag?.querySelectorAll(".claims li").length ?? 0,
+      );
+      expect(listing.root.querySelector("#reviews")).toBeNull();
+    } finally {
+      bag.done();
+      listing.done();
+    }
+  });
+
+  it("marks each version's own size on the drawing's rules, for the switch to show one", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const { root, done } = mount(() => <BagPage model={model} drawing={DRAWING} {...FROM_CATALOGUE} />);
+    try {
+      const labels = (rule: string) =>
+        [...root.querySelectorAll(`.draw ${rule} [data-bp]`)].map((el) => [el.getAttribute("data-bp"), text(el)]);
+      expect(labels(".dh")).toEqual([
+        ["1", "46 cm"],
+        ["2", "50 cm"],
+      ]);
+      expect(labels(".dw")).toEqual([
+        ["1", "28 cm"],
+        ["2", "30 cm"],
+        ["1", "13 cm"],
+        ["2", "20 cm"],
+      ]);
+    } finally {
+      done();
+    }
+  });
+
+  it("lists the references its own points cite, by kind, with titles and archived copies, and no others", () => {
+    const [model, other] = CATALOGUE.models;
+    if (!model || !other) throw new Error("fixture has two models");
+    const launch = { name: "Example News", title: "A launch story", url: "https://news.example.com/launch" };
+    const archived = "https://web.archive.org/web/20261101000000/https://news.example.com/launch";
+    const launched = { ...model, makerSays: [...model.makerSays, { text: "New in 2026.", sources: [launch] }] };
+    const references = {
+      ...CATALOGUE.references,
+      launchCoverage: [{ ...launch, archived, kind: "launch-coverage" as const }],
+    };
+    const { root, done } = mount(() => (
+      <BagPage model={launched} drawing={undefined} {...FROM_CATALOGUE} references={references} />
+    ));
+    try {
+      const groups = [...root.querySelectorAll(".bag-refs .refs-g")].map((g) => [
+        text(g.querySelector("h3")),
+        [...g.querySelectorAll("a")].map((a) => [text(a), a.getAttribute("href"), a.hasAttribute("data-cite")]),
+      ]);
+      // The retailer page is cited only for where a build is made, so it stays beside that figure.
+      expect(groups).toEqual([
+        ["Reviews", [["Example Reviews: Example Pack 30L, a long test", "https://reviews.example.com/a", true]]],
+        ["Video reviews", [["Sample Video (YouTube)", "https://video.example.org/watch?v=1&t=2", true]]],
+        ["Owner posts", [["Example Forum: Owner thread", "https://forum.example.net/t/1", true]]],
+        [
+          "Launch coverage behind “Maker says” lines",
+          [
+            ["Example News: A launch story", launch.url, true],
+            ["archived copy", archived, false],
+          ],
+        ],
+      ]);
+    } finally {
+      done();
+    }
+    // A bag whose points cite none of them has no such section.
+    const without = mount(() => <BagPage model={other} drawing={undefined} {...FROM_CATALOGUE} />);
+    expect(without.root.querySelector(".bag-refs")).toBeNull();
+    without.done();
+  });
 });
 
 describe("BagPage with one build", () => {
@@ -754,16 +856,20 @@ describe("BagPage with one build", () => {
   if (!single) throw new Error("fixture has a one-build model");
 
   it("drops the Versions table, keeping the summary line and the spec sheet", () => {
-    const { root, done } = mount(() => <BagPage model={single} drawing={undefined} />);
+    const { root, done } = mount(() => <BagPage model={single} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
       expect(text(root.querySelector(".hero .lede"))).toBe("1 version · 950 g · 20.5 L");
       expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet"]);
       expect(root.querySelector("table")).toBeNull();
       expect(root.querySelector(".builds-sec")).toBeNull();
       expect(root.querySelector("#builds")).toBeNull();
-      expect(specFabric(root)).toBe("Example Laminate");
-      // Without the table, the spec sheet keeps the build's exact name, which differs from the model's (gate r1 P2).
-      expect(text(specCell(root, "Full name")?.querySelector("dd"))).toBe("Test Bag 20L");
+      expect(specValues(root, "Fabric")).toEqual(["Example Laminate"]);
+      // Without the table, the card's heading keeps the build's exact name, which differs from the model's (gate r1 P2).
+      expect(text(root.querySelector(".card h3"))).toBe("Structured Test Bag 20L");
+      expect(text(root.querySelector("h1"))).toBe('Test Bag <20L> & "Co"');
+      // One build has no range across builds, no switch, no points and so no sources.
+      expect(specValues(root, "Grams / litreLitres / pound")).toEqual(["46.3 g/L"]);
+      expect(root.querySelector(".bsw, [data-bp], #reviews, .bag-refs")).toBeNull();
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
     } finally {
       done();
@@ -772,9 +878,9 @@ describe("BagPage with one build", () => {
 
   it("falls back to the fabric class where a build lists no style", () => {
     const bare = { ...single, builds: single.builds.map((b) => ({ ...b, shellFabrics: [] })) };
-    const { root, done } = mount(() => <BagPage model={bare} drawing={undefined} />);
+    const { root, done } = mount(() => <BagPage model={bare} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
-      expect(specFabric(root)).toBe("X-Pac");
+      expect(specValues(root, "Fabric")).toEqual(["X-Pac"]);
     } finally {
       done();
     }
@@ -870,7 +976,7 @@ describe("body corrections on the drawings", () => {
       [DRAWING, ["150", "200"]],
       [SCALED, ["158", "210"]],
     ] as const) {
-      const { root, done } = mount(() => <BagPage model={model} drawing={drawing} />);
+      const { root, done } = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
       try {
         const imgs = [...root.querySelectorAll(".draw img")];
         expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
@@ -920,7 +1026,7 @@ describe("review round 5", () => {
     }
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
-    const bag = mount(() => <BagPage model={model} drawing={DRAWING} />);
+    const bag = mount(() => <BagPage model={model} drawing={DRAWING} {...FROM_CATALOGUE} />);
     try {
       const imgs = [...bag.root.querySelectorAll(".draw img")];
       // The fixture's front view (3:4) is drawn wider than its side view (3:10) at the same height: it is the LCP.
@@ -939,6 +1045,31 @@ describe("review round 5", () => {
     }
   });
 
+  it("leaves the bag page's back and ¾ views to load when their switch shows them", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const drawing = { ...DRAWING, back: DRAWING.front, iso: DRAWING.side };
+    const bag = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
+    try {
+      const loading = (pair: string) =>
+        [...bag.root.querySelectorAll(`${pair} img`)].map((img) => [
+          img.getAttribute("loading"),
+          img.getAttribute("fetchpriority"),
+        ]);
+      expect(loading(".v-fs")).toEqual([
+        [null, "high"],
+        [null, null],
+      ]);
+      expect(loading(".v-bi")).toEqual([
+        ["lazy", null],
+        ["lazy", null],
+      ]);
+      expect(bag.root.querySelectorAll(".vsw input[type=checkbox]")).toHaveLength(1);
+    } finally {
+      bag.done();
+    }
+  });
+
   it("gives the bag page's side view the high priority when it is drawn larger on a phone (P-9)", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
@@ -946,7 +1077,7 @@ describe("review round 5", () => {
       front: { src: "/drawings/expk/sketch/expk-sketch-front.svg", width: 628, height: 988 },
       side: { src: "/drawings/expk/sketch/expk-sketch-side.svg", width: 627, height: 976 },
     };
-    const bag = mount(() => <BagPage model={model} drawing={drawing} />);
+    const bag = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
     try {
       const imgs = [...bag.root.querySelectorAll(".draw img")];
       expect(
