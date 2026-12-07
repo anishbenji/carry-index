@@ -66,6 +66,12 @@ def _parse_iso_date(value):
         return None
 
 
+def _source_kind(sources, sid):
+    """The source's kind; None for an entry that is not a mapping, which the schema check has already reported."""
+    entry = sources[sid]
+    return entry.get('kind') if isinstance(entry, dict) else None
+
+
 def _check_date(label, where, value, today, errors):
     parsed = _parse_iso_date(value)
     if parsed is None:
@@ -85,7 +91,7 @@ def _validate_card(label, v, sources, today, errors):
     def check_source(field, sid):
         if sid not in sources:
             errors.append(f'{label}: {vid}: card.{field}: source "{sid}" is not in sources.yaml')
-        elif sources[sid].get('kind') == 'own':
+        elif _source_kind(sources, sid) == 'own':
             errors.append(f'{label}: {vid}: card.{field}: source "{sid}" has kind "own" (never cited in card)')
 
     def check_entry(field, entry):
@@ -117,7 +123,7 @@ def _validate_pitch(label, m, sources, today, errors):
     sid = pitch['source']
     if sid not in sources:
         errors.append(f'{label}: model.pitch: source "{sid}" is not in sources.yaml')
-    elif sources[sid].get('kind') == 'own':
+    elif _source_kind(sources, sid) == 'own':
         errors.append(f'{label}: model.pitch: source "{sid}" has kind "own" (never cited in pitch)')
     date_key = 'failed' if 'failed' in pitch else 'decided'
     _check_date(label, f'model.pitch.{date_key}', pitch[date_key], today, errors)

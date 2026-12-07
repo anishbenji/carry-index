@@ -91,6 +91,8 @@ class ValidatorCardTest(unittest.TestCase):
             ('unquoted read date', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'read': datetime.date(2026, 12, 7)}), 'max_load'),
             ('zero-width space in quote', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'quote': 'MAX LOAD: 25 LBS |\u200b 11 KG'}), 'max_load'),
             ('numeric zip quote', EVERGOODS, lambda d: d['variants'][0]['card']['zips'][0].update({'quote': 12345}), 'zips'),
+            ('source without a body', SOURCES, lambda d: d.update({'ula-ultra-cicada': None}), 'ula-ultra-cicada'),
+            ('pitch source without a body', SOURCES, lambda d: d.update({'evergoods-civic-travel-bag-ultra': None}), 'evergoods-civic-travel-bag-ultra'),
         )
         for label, bag, mutate, field in cases:
             with self.subTest(label):

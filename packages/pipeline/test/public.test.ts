@@ -2971,15 +2971,15 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 9, ours: 6, empty: 3 },
-      laptopAccess: { page: 7, ours: 1, empty: 10 },
+      opens: { page: 9, ours: 8, empty: 1 },
+      laptopAccess: { page: 7, ours: 8, empty: 3 },
       laptopFits: { page: 0, ours: 3, empty: 15 },
       zips: { page: 17, ours: 0, empty: 1 },
       maxLoad: { page: 6, ours: 0, empty: 12 },
       hipBelt: { page: 13, ours: 2, empty: 3 },
       loadLifters: { page: 2, ours: 0, empty: 16 },
       frameSheet: { page: 8, ours: 3, empty: 7 },
-      bottlePockets: { page: 0, ours: 17, empty: 1 },
+      bottlePockets: { page: 0, ours: 18, empty: 0 },
       hiddenPocket: { page: 12, ours: 1, empty: 5 },
       luggagePassThrough: { page: 15, ours: 0, empty: 3 },
     });
