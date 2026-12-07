@@ -22,7 +22,7 @@ Run these steps in order for every bag being added or audited:
    - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`; the new ADR decides whether to add `waist`) **only** for modes the maker documents and for which everything needed comes with the bag. A secondary or less comfortable mode counts; put its limits in a data note. Improvised rigging the maker does not document never counts. For a bag in the approved rulings, use the modes listed there.
 5. **Write `category_reason`** (one concise data-only line; never rendered on the public site) whenever the assigned Primary Type departs from the maker's own product name or stated category.
 
-**Done when:** Primary Type is grounded in verified physical specs (not product name), every applicable boundary rule has been checked, sub-style and out-of-the-box `carry_modes` are recorded, and `category_reason` is present for every name departure.
+**Done when:** Primary Type is grounded in verified physical specs (not product name), every applicable boundary rule has been checked, any applicable sub-style and all `carry_modes` that meet step 4 are recorded, and `category_reason` is present for every name departure.
 
 ---
 
@@ -90,7 +90,7 @@ Run these steps in order for every bag being added or audited:
 - **Sub-styles:**
   - `helmet-bag`: a **broad, shallow** tote with **two short top handles**, a zipped main compartment and **paired exterior front pockets**, in the form of the US military flyer's helmet bag (MIL-B-43290). Pocket construction varies, and modern versions may add a single shoulder strap (e.g. **Db Helmet Bag 32L**).
   - `work-tote`: structured zippered tote with laptop sleeve and shoulder-drop handles (e.g. **ALPAKA Flight Tote L**).
-  - `totepack`: tote with stowable or convertible backpack straps. Record `shoulder` only with shoulder-drop handles or a dedicated shoulder strap.
+  - `totepack`: tote with stowable or convertible backpack straps. Apply step 4 to record its carry modes.
   - `gear-tote`: oversized rugged haul tote for camp, car, or beach gear.
 
 #### `duffel`
@@ -166,7 +166,7 @@ When a bag fits characteristics of two types, apply the rules that name those ty
    - Duffel sub-style: ships with dedicated backpack straps → `convertible-duffel`. Otherwise, packs into its own pocket or a supplied stuff sack → `packable-duffel`. *Worked rulings:* **Piorama A10** → `convertible-duffel` (`carry_modes: [hand, shoulder, backpack_straps]`); **Matador Freefly (30L)** → `packable-duffel` (`carry_modes: [hand, shoulder, backpack_straps]`: Matador documents turning the supplied compression straps into backpack straps, but they are not dedicated ones, so it is not a `convertible-duffel`).
 
 4. **`pouch` vs. `crossbody` (core organiser role & micro-volume win over clip-on straps):**
-   - Small bag (usually ≤1L, up to ~3L) built fundamentally as an **internal or handheld organiser** (card slots, passport sleeves, internal loops) → **`pouch`**, even when it ships with a removable wrist or crossbody strap. Record the modes its included hardware supports. *Worked ruling:* **ALPAKA Flight Pouch Pro (0.7L)** → `pouch`, sub-style `travel-pouch` (`carry_modes: [hand, shoulder]`).
+   - Small bag (usually ≤1L, up to ~3L) built fundamentally as an **internal or handheld organiser** (card slots, passport sleeves, internal loops) → **`pouch`**, even when it ships with a removable wrist or crossbody strap. Apply step 4 to record its carry modes. *Worked ruling:* **ALPAKA Flight Pouch Pro (0.7L)** → `pouch`, sub-style `travel-pouch` (`carry_modes: [hand, shoulder]`).
    - Bag built primarily as an **on-body worn bag** with fixed or dedicated crossbody strap geometry (at any volume, including a `mini-crossbody`) → **`crossbody`** (e.g. Pioneer A4U 2.0), or **`sling`** where rule 1 says so (e.g. Fyro Citta 1L, despite its organiser layout). Volume alone never decides.
 
 5. **`tote` vs. `helmet-bag`:**
@@ -200,7 +200,7 @@ When a bag fits characteristics of two types, apply the rules that name those ty
 
 ## Approved rulings
 
-A dash means no ruling was made: record it from the build.
+A dash marks an undecided field. Follow the classification procedure to determine any applicable sub-style or carry modes.
 
 | Bag | Type | Sub-style | `carry_modes` |
 |---|---|---|---|
