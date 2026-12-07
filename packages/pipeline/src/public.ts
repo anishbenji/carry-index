@@ -64,10 +64,82 @@ const unitsShape = z.object({
     })
     .optional(),
 });
+const modelSchema = publicCatalogueSchema.shape.models.element;
+const buildSchema = modelSchema.shape.builds.element;
+const sectionSchema = publicCatalogueSchema.shape.section;
+const referencesSchema = publicCatalogueSchema.shape.references;
+const httpsUrl = referencesSchema.shape.makers.element.shape.url;
+const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
+const archivedUrl = referencesSchema.shape.reviews.element.shape.archived.unwrap();
+
+/**
+ * Card facts (task 111, Route B): every value says whether a public page about this version states it (`basis: page`,
+ * with `source`, `read`, `quote`) or it is our own dated call (`basis: ours`, with `decided` and optional
+ * `looked_at`). A check that failed stays on record (`{ failed, source }`) without a value.
+ */
+const publicCard = buildSchema.shape.card.unwrap().shape;
+const cardWords = publicCard.opens.unwrap().shape.words;
+const cardQuote = z
+  .string()
+  .min(1)
+  .max(240)
+  .regex(/^[^<>@\p{C}]+$/u);
+const metricLoad = publicCard.maxLoad.unwrap().shape.value.shape.metricAsPrinted.unwrap();
+const imperialLoad = publicCard.maxLoad.unwrap().shape.value.shape.imperialAsPrinted.unwrap();
+const failedCheck = z.strictObject({ failed: z.iso.date(), source: idSchema });
+const pageMeta = { basis: z.literal("page"), source: idSchema, read: z.iso.date(), quote: cardQuote };
+const oursMeta = {
+  basis: z.literal("ours"),
+  decided: z.iso.date(),
+  looked_at: z.array(idSchema).min(1).max(10).optional(),
+};
+const plainFactOf = <T extends z.ZodType>(value: T) =>
+  z
+    .strictObject({ value, ...pageMeta })
+    .or(z.strictObject({ value, ...oursMeta }))
+    .or(failedCheck)
+    .nullable();
+const wordedFactOf = <T extends z.ZodType>(value: T) =>
+  z
+    .strictObject({ value, words: cardWords.optional(), ...pageMeta })
+    .or(z.strictObject({ value, words: cardWords.optional(), ...oursMeta }))
+    .or(failedCheck)
+    .nullable();
+const opensFactOf = z
+  .strictObject({ value: publicCard.opens.unwrap().shape.value, words: cardWords, ...pageMeta })
+  .or(z.strictObject({ value: publicCard.opens.unwrap().shape.value, words: cardWords, ...oursMeta }))
+  .or(failedCheck)
+  .nullable();
+const zipsShape = z.array(z.strictObject({ words: cardWords, ...pageMeta }).or(failedCheck)).max(4);
+const cardShape = z.strictObject({
+  opens: opensFactOf,
+  laptop_access: plainFactOf(publicCard.laptopAccess.unwrap().shape.value),
+  laptop_fits: plainFactOf(publicCard.laptopFits.unwrap().shape.value),
+  zips: zipsShape,
+  max_load: plainFactOf(z.strictObject({ metric: metricLoad.optional(), imperial: imperialLoad.optional() })),
+  hip_belt: wordedFactOf(publicCard.hipBelt.unwrap().shape.value),
+  load_lifters: plainFactOf(z.boolean()),
+  frame_sheet: wordedFactOf(z.boolean()),
+  bottle_pockets: wordedFactOf(publicCard.bottlePockets.unwrap().shape.value),
+  hidden_pocket: wordedFactOf(z.boolean()),
+  luggage_pass_through: plainFactOf(z.boolean()),
+});
+const pitchShape = z
+  .strictObject({
+    text: modelSchema.shape.pitch.unwrap().shape.text,
+    basis: z.literal("ours"),
+    decided: z.iso.date(),
+    source: idSchema,
+  })
+  .or(failedCheck);
+
 const variantShape = z.object({
   id: idSchema,
   name: z.string(),
+  page: idSchema.optional(),
+  colourways: z.array(z.object({ page: idSchema.optional() })).optional(),
   record: z.literal("comparison").optional(),
+  card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
   price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
   dims_cm: z
@@ -105,6 +177,7 @@ const modelFile = z.object({
     id: idSchema,
     brand: idSchema,
     collab: idSchema.optional(),
+    pitch: pitchShape.optional(),
     build_class: z.enum(["structured", "ultralight", "packable"]),
     drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
     sourcing: z.string().min(1).optional(),
@@ -131,13 +204,6 @@ const modelFile = z.object({
 type ModelFile = z.infer<typeof modelFile>;
 type Sources = z.infer<typeof sourcesFile>;
 
-const modelSchema = publicCatalogueSchema.shape.models.element;
-const buildSchema = modelSchema.shape.builds.element;
-const sectionSchema = publicCatalogueSchema.shape.section;
-const referencesSchema = publicCatalogueSchema.shape.references;
-const httpsUrl = referencesSchema.shape.makers.element.shape.url;
-const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
-const archivedUrl = referencesSchema.shape.reviews.element.shape.archived.unwrap();
 /**
  * What `data/sources.yaml` adds to `archivedUrl` for a pasted snapshot address: a fragment at the end, of non-space
  * characters only (its JSON schema's pattern ends `(?:#[^\s]*)?$`). The rest of the address is held to `archivedUrl`.
@@ -286,6 +352,13 @@ const CURRENCY_AMOUNT = new RegExp(
 );
 /** Keys whose value is an address or a file path, not prose: a source's archived copy is an address too. */
 const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file", "archived"]);
+/**
+ * The owner-approved Evergoods pitch contains the model code "CTB26", which matches `CURRENCY_AMOUNT` as three capitals
+ * followed by digits. Scoped strictly to that exact approved string at `pitch.text` so `CTB26.50`, `CTB26 USD` and
+ * surrounding prices still fail (task 111, Sol #4).
+ */
+const EVERGOODS_APPROVED_PITCH =
+  "Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.";
 
 /**
  * Stops the export when any exported string names the internal name or holds an email address, or when the site's
@@ -307,7 +380,12 @@ function assertPublicText(value: unknown, where: string): void {
           `${where}: ${path}: exported text has a first-person sentence not on the allow-list (it may speak of what the owner owns)`,
         );
       }
-      if (CURRENCY_AMOUNT.test(node)) throw new InputError(`${where}: ${path}: exported text holds a currency amount`);
+      const priceScan =
+        path === "pitch.text" && node === EVERGOODS_APPROVED_PITCH
+          ? node.replace("The CTB26 layout", "The layout")
+          : node;
+      if (CURRENCY_AMOUNT.test(priceScan))
+        throw new InputError(`${where}: ${path}: exported text holds a currency amount`);
       return;
     }
     if (Array.isArray(node)) {
@@ -642,6 +720,251 @@ const referenceOf = ({ name, title, url, kind, archived }: ReferenceRef): Refere
   ...copyOf(archived),
 });
 
+type CardInput = z.infer<typeof cardShape>;
+type PageFact<T> = { value: T; words?: string | undefined; basis: "page"; source: string; read: string; quote: string };
+type OursFact<T> = {
+  value: T;
+  words?: string | undefined;
+  basis: "ours";
+  decided: string;
+  looked_at?: string[] | undefined;
+};
+type FailedFact = { failed: string; source: string };
+type CardFact<T> = PageFact<T> | OursFact<T> | FailedFact | null;
+
+const holdsText = (text: string, part: string): boolean => text.toLowerCase().includes(part.toLowerCase());
+const holdsNumber = (text: string, n: number): boolean =>
+  (text.match(/\d+(?:\.\d+)?/g) ?? []).some((token) => Number(token) === n);
+const holdsPrintedNumber = (text: string, token: string): boolean => {
+  const tokens: readonly string[] = text.match(/\d+(?:\.\d+)?/g) ?? [];
+  return tokens.includes(token);
+};
+
+const variantPages = (variant: Variant): string[] =>
+  [variant.page, ...(variant.colourways ?? []).map((c) => c.page)].filter((p): p is string => p !== undefined);
+
+function parseLoad(raw: string): {
+  numStr: string;
+  amount: number;
+  grams: number;
+  stepGrams: number;
+  stepUnit: number;
+} {
+  const [numStr, unit] = raw.split(" ") as [string, "kg" | "g" | "lb"];
+  const amount = Number(numStr);
+  const places = numStr.includes(".") ? (numStr.split(".")[1]?.length ?? 0) : 0;
+  const stepUnit = 10 ** -places;
+  const unitGrams = unit === "kg" ? 1000 : unit === "g" ? 1 : GRAMS_PER_POUND;
+  return { numStr, amount, grams: amount * unitGrams, stepGrams: stepUnit * unitGrams, stepUnit };
+}
+
+/**
+ * Validates and exports a version's `card` block (Route B). Required on every listed build; optional on comparison
+ * builds, though validated in full whenever present.
+ */
+function cardOf(ctx: Context, fileData: ModelFile, variant: Variant, where: string): PublicBuild["card"] {
+  const { card } = variant;
+  if (!card) {
+    if (variant.record !== "comparison") throw new InputError(`${where}: a listed build needs a card block`);
+    return undefined;
+  }
+  const own = new Set(variantPages(variant));
+  const otherPages = new Set(
+    fileData.variants
+      .filter((other) => other.id !== variant.id)
+      .flatMap(variantPages)
+      .filter((page) => !own.has(page)),
+  );
+  const stopAt = (field: string, problem: string): never => {
+    throw new InputError(`${where}: card.${field}: ${problem}`);
+  };
+  const pageSource = (field: string, sourceId: string, read: string) => {
+    const ref = ctx.ref(sourceId, `${where}: card.${field}`);
+    // A sibling variant's product page is about another version; carrying a fact across versions is `basis: ours`.
+    if (otherPages.has(sourceId)) stopAt(field, "source is another version's page (use basis: ours)");
+    return { name: ref.name, url: ref.url, checked: read, ...copyOf(ref.archived) };
+  };
+  const checkLookedAt = (field: string, ids: readonly string[] | undefined) => {
+    for (const id of ids ?? []) ctx.ref(id, `${where}: card.${field}`);
+  };
+  const resolvePlain = <T, U = T>(
+    field: string,
+    entry: CardFact<T>,
+    convert: (value: T, quote: string | null) => U,
+  ): { value: U; source: { name: string; url: string; checked: string; archived?: string } | null } | null => {
+    if (entry === null) return null;
+    if ("failed" in entry) {
+      ctx.ref(entry.source, `${where}: card.${field}`);
+      return null;
+    }
+    if (entry.basis === "page") {
+      const source = pageSource(field, entry.source, entry.read);
+      return { value: convert(entry.value, entry.quote), source };
+    }
+    checkLookedAt(field, entry.looked_at);
+    return { value: convert(entry.value, null), source: null };
+  };
+  const resolveWorded = <T, U = T>(
+    field: string,
+    entry: CardFact<T>,
+    isNo: (value: T) => boolean,
+    convert: (value: T, quote: string | null) => U,
+  ): {
+    value: U;
+    words: string | null;
+    source: { name: string; url: string; checked: string; archived?: string } | null;
+  } | null => {
+    if (entry === null) return null;
+    if ("failed" in entry) {
+      ctx.ref(entry.source, `${where}: card.${field}`);
+      return null;
+    }
+    if (isNo(entry.value) && entry.words !== undefined) stopAt(field, 'a "no" has no words to show');
+    if (entry.basis === "page") {
+      const source = pageSource(field, entry.source, entry.read);
+      if (entry.words !== undefined && !holdsText(entry.quote, entry.words))
+        stopAt(field, "words are not in the quote");
+      return { value: convert(entry.value, entry.quote), words: entry.words ?? null, source };
+    }
+    checkLookedAt(field, entry.looked_at);
+    return { value: convert(entry.value, null), words: entry.words ?? null, source: null };
+  };
+
+  const resolveOpens = (entry: CardInput["opens"]): NonNullable<PublicBuild["card"]>["opens"] => {
+    if (entry === null) return null;
+    if ("failed" in entry) {
+      ctx.ref(entry.source, `${where}: card.opens`);
+      return null;
+    }
+    if (entry.basis === "page") {
+      const source = pageSource("opens", entry.source, entry.read);
+      if (!holdsText(entry.quote, entry.words)) stopAt("opens", "words are not in the quote");
+      if (entry.value.startsWith("clamshell")) {
+        if (!/\bclamshell\b/i.test(entry.quote)) stopAt("opens", "clamshell value needs clamshell in quote");
+        if ((entry.value === "clamshell_flat") !== /\bflat\b/i.test(entry.quote))
+          stopAt("opens", "value and quote disagree on whether it opens flat");
+      }
+      return { value: entry.value, words: entry.words, source };
+    }
+    checkLookedAt("opens", entry.looked_at);
+    return { value: entry.value, words: entry.words, source: null };
+  };
+
+  const zips: NonNullable<PublicBuild["card"]>["zips"] = [];
+  for (const item of card.zips) {
+    if ("failed" in item) {
+      ctx.ref(item.source, `${where}: card.zips`);
+      continue;
+    }
+    const source = pageSource("zips", item.source, item.read);
+    if (!holdsText(item.quote, item.words)) stopAt("zips", "words are not in the quote");
+    zips.push({ words: item.words, source });
+  }
+
+  return {
+    opens: resolveOpens(card.opens),
+    laptopAccess: resolvePlain("laptop_access", card.laptop_access, (v) => v),
+    laptopFits: resolvePlain("laptop_fits", card.laptop_fits, (v, q) => {
+      if (q !== null) {
+        if (!holdsNumber(q, v.inches)) stopAt("laptop_fits", "the figure is not in the quote");
+        if (!holdsText(q, v.device)) stopAt("laptop_fits", "the device name is not in the quote");
+      }
+      return v;
+    }),
+    zips,
+    maxLoad: resolvePlain("max_load", card.max_load, ({ metric, imperial }, q) => {
+      if (metric === undefined && imperial === undefined) stopAt("max_load", "no figure");
+      const m = metric === undefined ? undefined : parseLoad(metric);
+      const imp = imperial === undefined ? undefined : parseLoad(imperial);
+      if (q !== null) {
+        if (m !== undefined && !holdsPrintedNumber(q, m.numStr))
+          stopAt("max_load", "metric figure is not in the quote");
+        if (imp !== undefined && !holdsPrintedNumber(q, imp.numStr))
+          stopAt("max_load", "imperial figure is not in the quote");
+      }
+      if (m !== undefined && imp !== undefined) {
+        // Two printed figures must agree at the printed precision of at least one of them (25 lb / 11 kg passes;
+        // 25 lb / 11.000 kg and 25 lb / 12 kg fail).
+        const metricOk = Math.abs(imp.grams - m.grams) <= 0.5 * m.stepGrams + 1e-9;
+        const imperialOk = Math.abs(m.grams / GRAMS_PER_POUND - imp.amount) <= 0.5 * imp.stepUnit + 1e-9;
+        if (!metricOk && !imperialOk) stopAt("max_load", "the two load figures disagree at their printed precision");
+      }
+      const grams = m !== undefined ? Math.round(m.grams) : Math.round(imp?.grams ?? 0);
+      const pounds = imp !== undefined ? imp.amount : round(grams / GRAMS_PER_POUND, 2);
+      if (grams <= 0 || grams > 100_000) stopAt("max_load", "metric load is out of bounds");
+      if (pounds <= 0 || pounds > 250) stopAt("max_load", "imperial load is out of bounds");
+      return {
+        grams,
+        pounds,
+        metricAsPrinted: metric ?? null,
+        imperialAsPrinted: imperial ?? null,
+        converted: metric === undefined ? ("grams" as const) : imperial === undefined ? ("pounds" as const) : null,
+      };
+    }),
+    hipBelt: resolveWorded(
+      "hip_belt",
+      card.hip_belt,
+      (v) => v === "none",
+      (v) => v,
+    ),
+    loadLifters: resolvePlain("load_lifters", card.load_lifters, (v) => v),
+    frameSheet: resolveWorded(
+      "frame_sheet",
+      card.frame_sheet,
+      (v) => v === false,
+      (v) => v,
+    ),
+    bottlePockets: resolveWorded(
+      "bottle_pockets",
+      card.bottle_pockets,
+      (v) => v.kind === "none" || v.count === 0,
+      (v) => {
+        if ((v.kind === "none") !== (v.count === 0)) stopAt("bottle_pockets", "count and kind disagree");
+        if (v.kind === "none" && v.form !== undefined) stopAt("bottle_pockets", 'a "none" entry cannot carry a form');
+        return v;
+      },
+    ),
+    hiddenPocket: resolveWorded(
+      "hidden_pocket",
+      card.hidden_pocket,
+      (v) => v === false,
+      (v) => v,
+    ),
+    luggagePassThrough: resolvePlain("luggage_pass_through", card.luggage_pass_through, (v) => v),
+  };
+}
+
+const hostOf = (url: string): string => new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+const sameMakerHost = (sourceUrl: string, siteUrl: string): boolean => {
+  const source = hostOf(sourceUrl);
+  const site = hostOf(siteUrl);
+  return source === site || source.endsWith(`.${site}`);
+};
+
+/** The maker's pitch, linked to a maker page belonging to this model's brand or collaborator; failed checks omit it. */
+function pitchOf(
+  ctx: Context,
+  brands: z.infer<typeof brandsFile>,
+  { path, data }: { path: string; data: ModelFile },
+): PublicModel["pitch"] {
+  const { pitch } = data.model;
+  if (!pitch) return undefined;
+  const where = `${path}: model.pitch`;
+  const ref = ctx.ref(pitch.source, where);
+  if (ref.kind !== "maker-page" && ref.kind !== "maker-other") {
+    throw new InputError(`${where}: source is not a maker page`);
+  }
+  const makerIds = data.model.collab === undefined ? [data.model.brand] : [data.model.brand, data.model.collab];
+  const makerSites = makerIds
+    .map((id) => entryOf(brands, id)?.site)
+    .filter((site): site is string => site !== undefined);
+  if (!makerSites.some((site) => sameMakerHost(ref.url, site))) {
+    throw new InputError(`${where}: source does not belong to the model's maker or collaborator`);
+  }
+  if ("failed" in pitch) return undefined;
+  return { text: pitch.text, source: publicRef(ref) };
+}
+
 function buildOf(
   ctx: Context,
   file: { path: string; data: ModelFile },
@@ -720,6 +1043,7 @@ function buildOf(
     dimensionsSource: checked(measured),
     openingSource: checked(opens),
     laptopSource: checked(laptop),
+    card: cardOf(ctx, file.data, variant, where),
     converted: {
       weight: variant.units?.weight?.metric.from === "converted",
       dimensions: variant.units?.dims?.metric.from === "converted",
@@ -747,12 +1071,20 @@ function buildOf(
 
 function modelOf(
   ctx: Context,
+  brands: z.infer<typeof brandsFile>,
   file: { path: string; data: ModelFile },
   base: { slug: string; name: string; brand: string; collab?: string | undefined },
   builds: PublicBuild[],
   drawingFiles: ReadonlySet<string>,
 ): PublicModel {
   const { path, data } = file;
+  // Validate comparison builds' cards too if present, so an invalid card never slips past the export unchecked.
+  for (const variant of data.variants) {
+    if (variant.record === "comparison" && variant.card !== undefined) {
+      const cmpCard = cardOf(ctx, data, variant, `${path}: build ${variant.id}`);
+      assertPublicText(cmpCard, `${path}: build ${variant.id}`);
+    }
+  }
   const claims: PublicModel["claims"] = { for: [], against: [], notes: [] };
   const group = { pro: claims.for, con: claims.against, note: claims.notes } as const;
   for (const line of data.claims ?? []) {
@@ -821,8 +1153,10 @@ function modelOf(
   const drawings = (data.model.drawings ?? [])
     .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
     .map((d) => ({ view: d.view, file: d.file }));
+  const pitch = pitchOf(ctx, brands, file);
   const model = {
     ...base,
+    ...(pitch === undefined ? {} : { pitch }),
     buildClass: data.model.build_class,
     drawings,
     claims: { for: claims.for, against: claims.against, notes: claims.notes },
@@ -895,7 +1229,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     const file = files.get(m.slug);
     if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
     const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, ranks.get(bag.slug) ?? null));
-    return modelOf(ctx, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
+    return modelOf(ctx, brands, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
   });
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const listedSlugs = new Set(listed.map((b) => b.slug));

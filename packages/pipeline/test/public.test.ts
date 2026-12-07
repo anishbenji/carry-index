@@ -131,6 +131,33 @@ changelog:
   note: CJ-CANARY-changelog
 `;
 
+const EMPTY_CARD_YAML = `  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null`;
+
+const EMPTY_CARD = {
+  opens: null,
+  laptopAccess: null,
+  laptopFits: null,
+  zips: [],
+  maxLoad: null,
+  hipBelt: null,
+  loadLifters: null,
+  frameSheet: null,
+  bottlePockets: null,
+  hiddenPocket: null,
+  luggagePassThrough: null,
+};
+
 const MODEL = `
 migration:
   source: CJ-CANARY-migration
@@ -224,6 +251,7 @@ variants:
       imperial:
         in: [18, 11, 5]
         from: maker
+${EMPTY_CARD_YAML}
 - id: example-pack-30l-heavy
   name: Example Pack 30L Heavy
   link:
@@ -247,6 +275,7 @@ variants:
       imperial:
         lb: 2.72
         from: maker
+${EMPTY_CARD_YAML}
 - id: example-pack-30l-nylon
   name: Example Pack 30L Nylon
   record: comparison
@@ -355,6 +384,7 @@ variants:
     source: second-page
     basis: page
     fields: [weight_g]
+${EMPTY_CARD_YAML}
 `;
 
 const DRAWINGS = new Set([
@@ -499,6 +529,7 @@ describe("publicExportFrom: a model and its builds", () => {
             url: "https://maker.example/products/pack-30l-light",
             checked: "2026-11-13",
           },
+          card: EMPTY_CARD,
           converted: { weight: false, dimensions: true },
           imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
           dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
@@ -555,6 +586,7 @@ describe("publicExportFrom: a model and its builds", () => {
           dimensionsSource: null,
           openingSource: null,
           laptopSource: null,
+          card: EMPTY_CARD,
           converted: { weight: true, dimensions: false },
           imperialWeight: { pounds: 2.72, asPrinted: null, converted: false },
           dimensionsInches: null,
@@ -2278,6 +2310,7 @@ describe("the export's list caps are checked before any build is ranked (35 r14,
         { length: count },
         (_, i) =>
           `- id: ${id}-b${i}\n  name: Build ${i}\n  fabric:\n    shell: [test-200b]\n  volume_l: 20\n  weight_g: ${1000 + i}\n` +
+          `${EMPTY_CARD_YAML}\n` +
           (i === 0 ? "  price:\n    amount: 1.005\n    currency: USD\n" : ""),
       ),
     ].join("");
@@ -2871,5 +2904,722 @@ describe("readPublicExport on the repository's data", () => {
     const ignored = readFileSync(join(repo, ".gitignore"), "utf8");
     expect(ignored).toMatch(/^\/data\/my-bags\.yaml$/m);
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
+  });
+
+  it("exports all 18 listed cards, all 12 approved pitch lines, and the verified Route B counts (task 111)", () => {
+    const approvedPitches: Record<string, string> = {
+      "aer-city-pack-pro-2-24l":
+        "Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.",
+      "aer-travel-pack-4-28l": "Aer's carry-on backpack for trips that run from city streets to airport gates.",
+      "ctactical-ct15-lite":
+        "The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.",
+      "ctactical-ct15-plus":
+        "The CT15 with a separate Plus section of fixed slots for small accessories. Redesigned for 2026 with a new back panel.",
+      "ctactical-ct21-lite":
+        "The lighter, simpler CT21, for people who pack in pouches. Redesigned for 2026 to carry more comfortably.",
+      "ctactical-ct21-plus":
+        "The CT21 with a separate Plus section of fixed slots for small accessories. Ctactical calls it the completion of the CT21 line.",
+      "db-weigh-lighter-hugger-30l":
+        "The Hugger shape in ALUULA Graflyte, for commutes and weekend trips. Db gives 520 g and calls it 54% lighter than the Hugger.",
+      "evergoods-civic-travel-bag-26l":
+        "Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.",
+      "matador-edx":
+        "A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.",
+      "tortuga-superlite-backpack":
+        "Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.",
+      "ula-cicada-22l":
+        "ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.",
+      "ula-dragonfly-30l":
+        "A travel and day pack for weekend trips, built in Ultra to take rough handling and to go from the plane to the trail.",
+    };
+    const actualPitches = Object.fromEntries(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? null]));
+    expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
+      true,
+    );
+    expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
+    expect(builds.every((b) => b.card !== undefined)).toBe(true);
+
+    const rows = [
+      "opens",
+      "laptopAccess",
+      "laptopFits",
+      "zips",
+      "maxLoad",
+      "hipBelt",
+      "loadLifters",
+      "frameSheet",
+      "bottlePockets",
+      "hiddenPocket",
+      "luggagePassThrough",
+    ] as const;
+    const counts = Object.fromEntries(rows.map((r) => [r, { page: 0, ours: 0, empty: 0 }]));
+    for (const b of builds) {
+      const card = b.card;
+      if (!card) continue;
+      for (const r of rows) {
+        const entry = counts[r];
+        if (!entry) continue;
+        if (r === "zips") {
+          if (card.zips.length === 0) entry.empty++;
+          else entry.page++;
+        } else {
+          const val = card[r];
+          if (val === null) entry.empty++;
+          else if (val.source !== null) entry.page++;
+          else entry.ours++;
+        }
+      }
+    }
+    expect(counts).toEqual({
+      opens: { page: 9, ours: 6, empty: 3 },
+      laptopAccess: { page: 7, ours: 1, empty: 10 },
+      laptopFits: { page: 0, ours: 3, empty: 15 },
+      zips: { page: 17, ours: 0, empty: 1 },
+      maxLoad: { page: 6, ours: 0, empty: 12 },
+      hipBelt: { page: 13, ours: 2, empty: 3 },
+      loadLifters: { page: 2, ours: 0, empty: 16 },
+      frameSheet: { page: 8, ours: 3, empty: 7 },
+      bottlePockets: { page: 0, ours: 17, empty: 1 },
+      hiddenPocket: { page: 13, ours: 0, empty: 5 },
+      luggagePassThrough: { page: 15, ours: 0, empty: 3 },
+    });
+
+    const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;
+    expect(cicada?.laptopFits).toEqual({ value: { inches: 16, device: "MacBook Pro" }, source: null });
+    expect(cicada?.maxLoad?.value).toEqual({
+      grams: 11000,
+      pounds: 25,
+      metricAsPrinted: "11 kg",
+      imperialAsPrinted: "25 lb",
+      converted: null,
+    });
+    expect(builds.find((b) => b.slug === "weigh-lighter-hugger-backpack-30l-weigh-darker")?.card?.zips).toEqual([]);
+    expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toBeNull();
+  });
+});
+
+describe("publicExportFrom: card facts and pitch (task 111)", () => {
+  const CARD_BRANDS = `
+alpha-maker:
+  name: Alpha Maker
+  site: https://alpha.example.com
+beta-maker:
+  name: Beta Maker
+  site: https://beta.example.org
+gamma-maker:
+  name: Gamma Maker
+  site: https://gamma.example.net
+`;
+  const CARD_SOURCES = `
+alpha-pack-v1:
+  url: https://alpha.example.com/products/pack-v1
+  kind: maker-page
+  publisher: Alpha Maker
+  archived: https://web.archive.org/web/20261201093000/https://alpha.example.com/products/pack-v1
+alpha-pack-v2:
+  url: https://alpha.example.com/products/pack-v2
+  kind: maker-page
+  publisher: Alpha Maker
+beta-release:
+  url: https://beta.example.org/projects/alpha-x-beta
+  kind: maker-other
+  publisher: Beta Maker
+  title: Alpha x Beta Release
+gamma-pack:
+  url: https://gamma.example.net/products/other-pack
+  kind: maker-page
+  publisher: Gamma Maker
+alpha-review:
+  url: https://reviews.example.com/alpha-pack-v1
+  kind: review
+  publisher: Example Reviews
+  title: Alpha Pack Review
+own-source:
+  kind: own
+  publisher: CJ-CANARY-owner
+`;
+
+  function baseModelObj(): Record<string, unknown> {
+    return {
+      model: {
+        id: "alpha-pack",
+        brand: "alpha-maker",
+        label: "Alpha Pack",
+        category: "backpack",
+        build_class: "ultralight",
+        drawings: [],
+        pitch: {
+          text: "A light pack built for fast trips.",
+          basis: "ours",
+          decided: "2026-12-03",
+          source: "alpha-pack-v1",
+        },
+      },
+      variants: [
+        {
+          id: "alpha-pack-v1",
+          name: "Alpha Pack V1",
+          page: "alpha-pack-v1",
+          link: { url: "https://alpha.example.com/products/pack-v1", kind: "product-page" },
+          fabric: { shell: ["test-400a"] },
+          volume_l: 25,
+          weight_g: 800,
+          checks: [{ date: "2026-12-03", source: "alpha-pack-v1", basis: "page", fields: ["weight_g"] }],
+          card: {
+            opens: {
+              value: "clamshell_flat",
+              words: "opens flat",
+              basis: "page",
+              source: "alpha-pack-v1",
+              read: "2026-12-07",
+              quote: "Full clamshell opening opens flat for packing.",
+            },
+            laptop_access: {
+              value: "side_zip",
+              basis: "page",
+              source: "alpha-pack-v1",
+              read: "2026-12-07",
+              quote: "Zippered laptop sleeve accessible from the left side.",
+            },
+            laptop_fits: {
+              value: { inches: 16, device: "MacBook Pro" },
+              basis: "ours",
+              decided: "2026-12-03",
+              looked_at: ["alpha-pack-v1", "alpha-review"],
+            },
+            zips: [
+              {
+                words: "YKK AquaGuard",
+                basis: "page",
+                source: "alpha-pack-v1",
+                read: "2026-12-07",
+                quote: "Built with YKK AquaGuard zippers.",
+              },
+            ],
+            max_load: {
+              value: { metric: "11 kg", imperial: "25 lb" },
+              basis: "page",
+              source: "alpha-pack-v1",
+              read: "2026-12-07",
+              quote: "MAX LOAD: 25 LBS | 11 KG",
+            },
+            hip_belt: {
+              value: "attachment_points",
+              words: "sold separately",
+              basis: "page",
+              source: "alpha-pack-v1",
+              read: "2026-12-07",
+              quote: "Hip belt loops (sold separately).",
+            },
+            load_lifters: {
+              value: true,
+              basis: "page",
+              source: "alpha-pack-v1",
+              read: "2026-12-07",
+              quote: "Shoulder straps with load lifters.",
+            },
+            frame_sheet: {
+              value: true,
+              words: "HDPE",
+              basis: "page",
+              source: "alpha-pack-v1",
+              read: "2026-12-07",
+              quote: "Frame Sheet: HDPE",
+            },
+            bottle_pockets: {
+              value: { count: 2, kind: "stretch" },
+              words: "stretch mesh",
+              basis: "ours",
+              decided: "2026-12-03",
+              looked_at: ["alpha-pack-v1"],
+            },
+            hidden_pocket: {
+              value: true,
+              words: "passport",
+              basis: "page",
+              source: "alpha-pack-v1",
+              read: "2026-12-07",
+              quote: "Hidden passport pocket on back panel.",
+            },
+            luggage_pass_through: {
+              value: false,
+              basis: "page",
+              source: "alpha-review",
+              read: "2026-12-07",
+              quote: "No luggage pass-through.",
+            },
+          },
+        },
+        {
+          id: "alpha-pack-v2",
+          name: "Alpha Pack V2",
+          record: "comparison",
+          page: "alpha-pack-v2",
+          fabric: { shell: ["test-nylon"] },
+          volume_l: 25,
+          weight_g: 900,
+          checks: [{ date: "2026-12-03", source: "alpha-pack-v2", basis: "page", fields: ["weight_g"] }],
+        },
+      ],
+      claims: [],
+    };
+  }
+
+  function runCard(mutate: (doc: Record<string, unknown>) => void = () => {}) {
+    const doc = baseModelObj();
+    mutate(doc);
+    return publicExportFrom(input({ brands: CARD_BRANDS, sources: CARD_SOURCES }, [JSON.stringify(doc)]));
+  }
+
+  const cardOf = (doc: Record<string, unknown>) =>
+    ((doc.variants as Record<string, unknown>[])[0] as Record<string, unknown>).card as Record<string, unknown>;
+
+  it("exports page facts with source and date, ours facts with null source, and strips quote, looked_at and decided", () => {
+    const catalogue = runCard();
+    const model = catalogue.models[0];
+    const card = model?.builds[0]?.card;
+    expect(model?.pitch).toEqual({
+      text: "A light pack built for fast trips.",
+      source: {
+        name: "Alpha Maker",
+        title: null,
+        url: "https://alpha.example.com/products/pack-v1",
+        archived: "https://web.archive.org/web/20261201093000/https://alpha.example.com/products/pack-v1",
+      },
+    });
+    expect(card?.opens).toEqual({
+      value: "clamshell_flat",
+      words: "opens flat",
+      source: {
+        name: "Alpha Maker",
+        url: "https://alpha.example.com/products/pack-v1",
+        checked: "2026-12-07",
+        archived: "https://web.archive.org/web/20261201093000/https://alpha.example.com/products/pack-v1",
+      },
+    });
+    expect(card?.laptopFits).toEqual({ value: { inches: 16, device: "MacBook Pro" }, source: null });
+    expect(card?.bottlePockets).toEqual({
+      value: { count: 2, kind: "stretch" },
+      words: "stretch mesh",
+      source: null,
+    });
+    expect(card?.luggagePassThrough).toEqual({
+      value: false,
+      source: { name: "Example Reviews", url: "https://reviews.example.com/alpha-pack-v1", checked: "2026-12-07" },
+    });
+    const serialized = JSON.stringify(catalogue);
+    expect(serialized).not.toContain("quote");
+    expect(serialized).not.toContain("looked_at");
+    expect(serialized).not.toContain("decided");
+  });
+
+  it("requires card on every listed version and still validates card when present on a comparison version", () => {
+    const missing = errorOf(() =>
+      runCard((doc) => {
+        delete ((doc.variants as Record<string, unknown>[])[0] as Record<string, unknown>).card;
+      }),
+    );
+    expect(missing).toContain("card");
+
+    const badComparison = errorOf(() =>
+      runCard((doc) => {
+        const cmp = (doc.variants as Record<string, unknown>[])[1] as Record<string, unknown>;
+        cmp.card = {
+          opens: null,
+          laptop_access: null,
+          laptop_fits: null,
+          zips: [],
+          max_load: null,
+          hip_belt: null,
+          load_lifters: null,
+          frame_sheet: null,
+          bottle_pockets: { value: { count: 0, kind: "stretch" }, basis: "ours", decided: "2026-12-03" },
+          hidden_pocket: null,
+          luggage_pass_through: null,
+        };
+      }),
+    );
+    expect(badComparison).toContain("card.bottle_pockets");
+  });
+
+  it("keeps failed checks on record without exporting a value, and still checks their sources", () => {
+    const ok = runCard((doc) => {
+      cardOf(doc).opens = { failed: "2026-12-08", source: "alpha-pack-v1" };
+      cardOf(doc).zips = [{ failed: "2026-12-08", source: "alpha-pack-v1" }];
+      (doc.model as Record<string, unknown>).pitch = { failed: "2026-12-08", source: "alpha-pack-v1" };
+    });
+    expect(ok.models[0]?.builds[0]?.card?.opens).toBeNull();
+    expect(ok.models[0]?.builds[0]?.card?.zips).toEqual([]);
+    expect(ok.models[0]?.pitch).toBeUndefined();
+
+    for (const [label, mutate] of [
+      [
+        "failed card fact with own source",
+        (doc: Record<string, unknown>) => {
+          cardOf(doc).opens = { failed: "2026-12-08", source: "own-source" };
+        },
+      ],
+      [
+        "failed card fact with unknown source",
+        (doc: Record<string, unknown>) => {
+          cardOf(doc).opens = { failed: "2026-12-08", source: "no-such-source" };
+        },
+      ],
+      [
+        "failed zip entry with own source",
+        (doc: Record<string, unknown>) => {
+          cardOf(doc).zips = [{ failed: "2026-12-08", source: "own-source" }];
+        },
+      ],
+      [
+        "failed pitch with own source",
+        (doc: Record<string, unknown>) => {
+          (doc.model as Record<string, unknown>).pitch = { failed: "2026-12-08", source: "own-source" };
+        },
+      ],
+      [
+        "failed pitch with another maker's source",
+        (doc: Record<string, unknown>) => {
+          (doc.model as Record<string, unknown>).pitch = { failed: "2026-12-08", source: "gamma-pack" };
+        },
+      ],
+    ] as const) {
+      expect(
+        errorOf(() => runCard(mutate)),
+        label,
+      ).not.toBe("");
+    }
+  });
+
+  it("rejects cross-version pages on basis: page, own or unknown sources, and extra or missing keys", () => {
+    const cases: [string, (doc: Record<string, unknown>) => void][] = [
+      [
+        "basis: page pointing at a sibling variant's page",
+        (doc) => {
+          (cardOf(doc).load_lifters as Record<string, unknown>).source = "alpha-pack-v2";
+        },
+      ],
+      [
+        "basis: page pointing at an own source",
+        (doc) => {
+          (cardOf(doc).load_lifters as Record<string, unknown>).source = "own-source";
+        },
+      ],
+      [
+        "basis: ours with own source in looked_at",
+        (doc) => {
+          (cardOf(doc).bottle_pockets as Record<string, unknown>).looked_at = ["own-source"];
+        },
+      ],
+      [
+        "basis: ours with unknown source in looked_at",
+        (doc) => {
+          (cardOf(doc).bottle_pockets as Record<string, unknown>).looked_at = ["missing-source"];
+        },
+      ],
+      [
+        "covers key no longer allowed",
+        (doc) => {
+          (cardOf(doc).load_lifters as Record<string, unknown>).covers = "other version";
+        },
+      ],
+      [
+        "failed beside value",
+        (doc) => {
+          (cardOf(doc).load_lifters as Record<string, unknown>).failed = "2026-12-08";
+        },
+      ],
+      [
+        "missing card row",
+        (doc) => {
+          delete cardOf(doc).hidden_pocket;
+        },
+      ],
+      [
+        "also row rejected",
+        (doc) => {
+          cardOf(doc).also = [];
+        },
+      ],
+      [
+        "opens without words",
+        (doc) => {
+          delete (cardOf(doc).opens as Record<string, unknown>).words;
+        },
+      ],
+      [
+        "words not in quote on basis: page",
+        (doc) => {
+          (cardOf(doc).frame_sheet as Record<string, unknown>).words = "carbon";
+        },
+      ],
+      [
+        "zips words not in quote",
+        (doc) => {
+          ((cardOf(doc).zips as Record<string, unknown>[])[0] as Record<string, unknown>).words = "plastic";
+        },
+      ],
+      [
+        "clamshell_flat without flat in quote",
+        (doc) => {
+          (cardOf(doc).opens as Record<string, unknown>).quote = "Full clamshell opening opens wide.";
+          (cardOf(doc).opens as Record<string, unknown>).words = "Full clamshell";
+        },
+      ],
+      [
+        "clamshell_flat without clamshell in quote on basis: page",
+        (doc) => {
+          (cardOf(doc).opens as Record<string, unknown>).quote = "Lay-flat main compartment for easy packing.";
+          (cardOf(doc).opens as Record<string, unknown>).words = "Lay-flat main compartment";
+        },
+      ],
+      [
+        "bottle count 0 with non-none kind",
+        (doc) => {
+          cardOf(doc).bottle_pockets = {
+            value: { count: 0, kind: "stretch" },
+            basis: "ours",
+            decided: "2026-12-03",
+          };
+        },
+      ],
+      [
+        "bottle count 0 with words",
+        (doc) => {
+          cardOf(doc).bottle_pockets = {
+            value: { count: 0, kind: "none" },
+            words: "none",
+            basis: "ours",
+            decided: "2026-12-03",
+          };
+        },
+      ],
+      [
+        "bottle kind none with form",
+        (doc) => {
+          cardOf(doc).bottle_pockets = {
+            value: { count: 0, kind: "none", form: "fold_away" },
+            basis: "ours",
+            decided: "2026-12-03",
+          };
+        },
+      ],
+      [
+        "hip_belt none with words",
+        (doc) => {
+          cardOf(doc).hip_belt = {
+            value: "none",
+            words: "none",
+            basis: "ours",
+            decided: "2026-12-03",
+          };
+        },
+      ],
+      [
+        "frame_sheet false with words",
+        (doc) => {
+          cardOf(doc).frame_sheet = {
+            value: false,
+            words: "none",
+            basis: "ours",
+            decided: "2026-12-03",
+          };
+        },
+      ],
+      [
+        "laptop_fits on basis: page with inches missing from quote",
+        (doc) => {
+          cardOf(doc).laptop_fits = {
+            value: { inches: 17, device: "MacBook Pro" },
+            basis: "page",
+            source: "alpha-pack-v1",
+            read: "2026-12-07",
+            quote: "Fits a 16-inch MacBook Pro.",
+          };
+        },
+      ],
+      [
+        "laptop_fits on basis: page with device missing from quote",
+        (doc) => {
+          cardOf(doc).laptop_fits = {
+            value: { inches: 16, device: "MacBook Pro" },
+            basis: "page",
+            source: "alpha-pack-v1",
+            read: "2026-12-07",
+            quote: "Fits a 16-inch laptop.",
+          };
+        },
+      ],
+    ];
+    for (const [label, mutate] of cases) {
+      expect(
+        errorOf(() => runCard(mutate)),
+        label,
+      ).not.toBe("");
+    }
+  });
+
+  it("checks max_load printed precision and converts only a missing unit", () => {
+    // Missing metric -> converted grams
+    const imperialOnly = runCard((doc) => {
+      cardOf(doc).max_load = {
+        value: { imperial: "25 lb" },
+        basis: "page",
+        source: "alpha-pack-v1",
+        read: "2026-12-07",
+        quote: "Max load: 25 lb",
+      };
+    });
+    expect(imperialOnly.models[0]?.builds[0]?.card?.maxLoad?.value).toEqual({
+      grams: 11340,
+      pounds: 25,
+      metricAsPrinted: null,
+      imperialAsPrinted: "25 lb",
+      converted: "grams",
+    });
+
+    // Missing imperial -> converted pounds to 2 decimals
+    const metricOnly = runCard((doc) => {
+      cardOf(doc).max_load = {
+        value: { metric: "11.5 kg" },
+        basis: "page",
+        source: "alpha-pack-v1",
+        read: "2026-12-07",
+        quote: "Max load: 11.5 kg",
+      };
+    });
+    expect(metricOnly.models[0]?.builds[0]?.card?.maxLoad?.value).toEqual({
+      grams: 11500,
+      pounds: 25.35,
+      metricAsPrinted: "11.5 kg",
+      imperialAsPrinted: null,
+      converted: "pounds",
+    });
+
+    // Sol P2 & precision refusals
+    const badLoads: [string, Record<string, unknown>, string][] = [
+      ["25 lb and 11.000 kg", { metric: "11.000 kg", imperial: "25 lb" }, "25 lb / 11.000 kg"],
+      ["25 lb and 11.0 kg", { metric: "11.0 kg", imperial: "25 lb" }, "25 lb / 11.0 kg"],
+      ["25 lb and 12 kg", { metric: "12 kg", imperial: "25 lb" }, "25 lb / 12 kg"],
+      ["1 g and 1 lb", { metric: "1 g", imperial: "1 lb" }, "1 g / 1 lb"],
+      ["empty load object", {}, "MAX LOAD: 25 LBS"],
+      ["printed figure missing from quote", { metric: "11.3 kg", imperial: "25 lb" }, "MAX LOAD: 25 LBS | 11 KG"],
+    ];
+    for (const [label, value, quote] of badLoads) {
+      const err = errorOf(() =>
+        runCard((doc) => {
+          cardOf(doc).max_load = {
+            value,
+            basis: "page",
+            source: "alpha-pack-v1",
+            read: "2026-12-07",
+            quote,
+          };
+        }),
+      );
+      expect(err, label).not.toBe("");
+    }
+  });
+
+  it("checks pitch attribution against the model's maker or collaborator and scopes the CTB26 price exception", () => {
+    // Collaborator source allowed when collab is declared
+    const withCollab = runCard((doc) => {
+      (doc.model as Record<string, unknown>).collab = "beta-maker";
+      ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "beta-release";
+    });
+    expect(withCollab.models[0]?.pitch?.source.url).toBe("https://beta.example.org/projects/alpha-x-beta");
+
+    // Unrelated maker source refused (Sol #2)
+    expect(
+      errorOf(() =>
+        runCard((doc) => {
+          ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "gamma-pack";
+        }),
+      ),
+    ).toContain("model.pitch");
+
+    // Review source refused
+    expect(
+      errorOf(() =>
+        runCard((doc) => {
+          ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "alpha-review";
+        }),
+      ),
+    ).toContain("model.pitch");
+
+    // Exact approved Evergoods pitch passes the price check
+    const exactEvergoods =
+      "Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.";
+    expect(
+      runCard((doc) => {
+        ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).text = exactEvergoods;
+      }).models[0]?.pitch?.text,
+    ).toBe(exactEvergoods);
+
+    // CTB26.50, CTB26 USD, CTB26 $215, and CTB26 outside that exact approved line all fail (Sol #4)
+    for (const bad of [
+      "The CTB26.50 layout in ULTRA 200X.",
+      "The CTB26 USD layout in ULTRA 200X.",
+      `${exactEvergoods.replace("CTB26", "CTB26 $215")}`,
+      "Another pack called CTB26.",
+    ]) {
+      expect(
+        errorOf(() =>
+          runCard((doc) => {
+            ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).text = bad;
+          }),
+        ),
+        bad,
+      ).toMatch(/currency amount/);
+    }
+  });
+
+  it("keeps schema/carry-journal.schema.json card enums and load patterns equal to Zod's", () => {
+    const file = new URL("../../../schema/carry-journal.schema.json", import.meta.url);
+    const json = JSON.parse(readFileSync(file, "utf8")) as { $defs: Record<string, unknown> };
+    const cardSchema = publicCatalogueSchema.shape.models.element.shape.builds.element.shape.card.unwrap().shape;
+    expect((json.$defs.cardOpensValue as { enum: string[] }).enum).toEqual(
+      cardSchema.opens.unwrap().shape.value.options,
+    );
+    expect((json.$defs.cardLaptopAccessValue as { enum: string[] }).enum).toEqual(
+      cardSchema.laptopAccess.unwrap().shape.value.options,
+    );
+    expect((json.$defs.cardHipBeltValue as { enum: string[] }).enum).toEqual(
+      cardSchema.hipBelt.unwrap().shape.value.options,
+    );
+    const jsonBottle = (
+      json.$defs.cardBottlePocketsValue as { properties: Record<"kind" | "form", { enum: string[] }> }
+    ).properties;
+    const zodBottle = cardSchema.bottlePockets.unwrap().shape.value.shape;
+    expect(jsonBottle.kind.enum).toEqual(zodBottle.kind.options);
+    expect(jsonBottle.form.enum).toEqual(zodBottle.form.unwrap().options);
+  });
+
+  it("never echoes rejected card or pitch strings in InputError messages", () => {
+    const canary = "CANARY-secret-card-value";
+    for (const [label, mutate] of [
+      [
+        "markup in quote",
+        (doc: Record<string, unknown>) => {
+          (cardOf(doc).opens as Record<string, unknown>).quote = `<b>${canary}</b>`;
+        },
+      ],
+      [
+        "email in pitch text",
+        (doc: Record<string, unknown>) => {
+          ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).text = `Ask ${canary}@example.com.`;
+        },
+      ],
+      [
+        "first-person sentence in ours words",
+        (doc: Record<string, unknown>) => {
+          (cardOf(doc).bottle_pockets as Record<string, unknown>).words = `I own ${canary}`;
+        },
+      ],
+    ] as const) {
+      const err = errorOf(() => runCard(mutate));
+      expect(err, label).not.toBe("");
+      expect(err, label).not.toContain(canary);
+    }
   });
 });
