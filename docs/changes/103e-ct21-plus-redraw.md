@@ -1,6 +1,6 @@
 ### Changed
 
-- New line drawings, in finer detail, for the CTactical CT21 Plus.
+- New line drawings for the CTactical CT21 Plus.
 
 ### Fixed
 
