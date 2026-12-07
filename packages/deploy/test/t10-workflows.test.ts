@@ -2269,24 +2269,35 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.env).toBeUndefined();
     const steps = lighthouse.steps ?? [];
-    // Set up, install, build and gate-check the site it measures, install the Chromium it always ran with, measure.
-    expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim())).toEqual([
+    // Set up, fingerprint base on pull requests before installing PR code, install, build and gate-check the PR site,
+    // compare fingerprints, install Playwright Chromium, measure.
+    expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
       "oven-sh/setup-bun",
+      "base-install",
+      "base-fingerprint",
       "bun install --frozen-lockfile --ignore-scripts",
       "bun run build",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
+      "compare",
       "bun x playwright install --with-deps chromium",
-      LOCAL,
+      [
+        "set -euo pipefail",
+        'if [ -n "${WARN_SPEED_BUDGETS:-}" ]; then',
+        '  bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
+        "else",
+        `  ${LOCAL}`,
+        "fi",
+      ].join("\n"),
     ]);
     const found = steps.filter(runsLighthouse);
     expect(found).toHaveLength(1);
     const step = found[0] as Step;
     expect(step.if).toBeUndefined();
     expect(step.uses).toBeUndefined();
-    expect(step.env).toBeUndefined();
-    expect(step.shell).toBeUndefined();
+    expect(step.env).toStrictEqual({ WARN_SPEED_BUDGETS: expr("steps.compare.outputs.warn_reason") });
+    expect(step.shell).toBe("bash");
     // Nine runs take a few minutes; a hung Chromium stops here instead of at the job's limit.
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
   });
@@ -2708,8 +2719,13 @@ const COMMAND_LINES: Record<string, string[]> = {
   "ci.yml lighthouse": [
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
+    "fp=$(node packages/checks/src/cli/site-fingerprint.ts)",
+    "bun install --frozen-lockfile --ignore-scripts",
+    "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    "head_fp=$(node packages/checks/src/cli/site-fingerprint.ts)",
     "bun x playwright install --with-deps chromium",
+    'bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
     "bun run lighthouse",
   ],
   "ci.yml script-contract": [
@@ -3160,22 +3176,45 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(job("ci.yml", "build").needs).toBeUndefined();
   });
 
-  test.each([
-    ["browser-tests", 'bun run test:e2e --shard="$SHARD"'],
-    ["lighthouse", "bun run lighthouse"],
-  ])(
-    "the %s job builds, runs the gate's check, then tests what it built, waiting for no other job",
-    (name, command) => {
-      const body = job("ci.yml", name);
-      expect(body.needs).toBeUndefined();
-      const steps = body.steps ?? [];
-      expect(shape(steps)).toEqual([...SETUP, ...BUILD_AND_CHECK, CHROMIUM, command]);
-      for (const step of steps) {
-        expect(step.if, `${name} ${step.name ?? step.uses ?? ""}`).toBeUndefined();
-      }
-      expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
-    },
-  );
+  test("the browser-tests job builds, runs the gate's check, then tests what it built, waiting for no other job", () => {
+    const body = job("ci.yml", "browser-tests");
+    expect(body.needs).toBeUndefined();
+    const steps = body.steps ?? [];
+    expect(shape(steps)).toEqual([...SETUP, ...BUILD_AND_CHECK, CHROMIUM, 'bun run test:e2e --shard="$SHARD"']);
+    for (const step of steps) {
+      expect(step.if, `browser-tests ${step.name ?? step.uses ?? ""}`).toBeUndefined();
+    }
+    expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
+  });
+
+  test("the lighthouse job fingerprints base before installing PR code, builds and gate-checks the PR site, compares, then tests what it built", () => {
+    const body = job("ci.yml", "lighthouse");
+    expect(body.needs).toBeUndefined();
+    const steps = body.steps ?? [];
+    expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
+      "actions/checkout",
+      "actions/setup-node",
+      "oven-sh/setup-bun",
+      "base-install",
+      "base-fingerprint",
+      "bun install --frozen-lockfile --ignore-scripts",
+      ...BUILD_AND_CHECK,
+      "compare",
+      CHROMIUM,
+      [
+        "set -euo pipefail",
+        'if [ -n "${WARN_SPEED_BUDGETS:-}" ]; then',
+        '  bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
+        "else",
+        "  bun run lighthouse",
+        "fi",
+      ].join("\n"),
+    ]);
+    for (const step of steps) {
+      expect(step.if, `lighthouse ${step.name ?? step.uses ?? ""}`).toBeUndefined();
+    }
+    expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
+  });
 
   test("each browser-tests shard passes its shard to the end-to-end gate as data", () => {
     const steps = job("ci.yml", "browser-tests").steps ?? [];
@@ -3189,5 +3228,366 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     const tracked = spawnSync("git", ["ls-files", "--", "apps/web/dist"], { cwd: REPO_ROOT, encoding: "utf8" });
     expect(tracked.status).toBe(0);
     expect(tracked.stdout).toBe("");
+  });
+});
+
+describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017 amendment)", () => {
+  const lhSteps = (): Step[] => job("ci.yml", "lighthouse").steps ?? [];
+  const byId = (id: string): Step => {
+    const found = lhSteps().filter((step) => step.id === id);
+    expect(found, `step id ${id}`).toHaveLength(1);
+    return found[0] as Step;
+  };
+
+  /** Parses `key=value` lines written to a mock GITHUB_OUTPUT file. */
+  function readOutputs(path: string): Record<string, string> {
+    if (!existsSync(path)) return {};
+    const out: Record<string, string> = {};
+    for (const line of readFileSync(path, "utf8").split("\n")) {
+      const idx = line.indexOf("=");
+      if (idx > 0) out[line.slice(0, idx)] = line.slice(idx + 1);
+    }
+    return out;
+  }
+
+  /**
+   * Builds a tiny stub `bin/` on PATH with `bun` and `node` controlled by environment variables, plus the real `git`,
+   * `bash`, `tar`, `mktemp`, `wc`, `tr`, `rm` so the actual workflow steps run unmodified.
+   */
+  function makeStubBin(root: string): string {
+    const bin = join(root, "stub-bin");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(
+      join(bin, "bun"),
+      [
+        "#!/bin/bash",
+        'if [ "$1" = "install" ]; then',
+        '  if [ -n "${STUB_INSTALL_FAIL:-}" ]; then exit 1; fi',
+        "  exit 0",
+        "fi",
+        'if [ "$1" = "run" ] && [ "$2" = "build" ]; then',
+        '  if [ -n "${STUB_BUILD_FAIL:-}" ]; then exit 1; fi',
+        "  exit 0",
+        "fi",
+        'if [ "$1" = "run" ] && [ "$2" = "lighthouse" ]; then',
+        '  printf "%s\\n" "$*" > "${STUB_LH_ARGS}"',
+        "  exit 0",
+        "fi",
+        "exit 1",
+        "",
+      ].join("\n"),
+      { mode: 0o755 },
+    );
+    writeFileSync(
+      join(bin, "node"),
+      [
+        "#!/bin/bash",
+        'if [ "$1" = "packages/checks/src/cli/site-fingerprint.ts" ]; then',
+        '  if [ -n "${STUB_FP_FAIL:-}" ]; then exit 1; fi',
+        '  printf "%s\\n" "${STUB_FP_VALUE:-}"',
+        "  exit 0",
+        "fi",
+        "exit 1",
+        "",
+      ].join("\n"),
+      { mode: 0o755 },
+    );
+    return `${bin}:${process.env.PATH ?? ""}`;
+  }
+
+  /** Creates a scratch repo with a two-parent merge commit at HEAD whose base has the fingerprint script. */
+  function mergeRepo(withBaseScript = true): ReturnType<typeof scratchRepo> {
+    const repo = scratchRepo("cj-t10-lh-merge-");
+    repo.commit(
+      withBaseScript
+        ? { "packages/checks/src/cli/site-fingerprint.ts": "// stub\n", "site.txt": "v1\n" }
+        : { "site.txt": "v1\n" },
+      "base",
+    );
+    repo.git("checkout", "-q", "-b", "pr");
+    repo.commit({ "changelog.txt": "note\n" }, "pr change");
+    repo.git("checkout", "-q", "main");
+    repo.git("merge", "-q", "--no-ff", "pr", "-m", "merge pr");
+    return repo;
+  }
+
+  const FP_A = "a".repeat(64);
+  const FP_B = "b".repeat(64);
+
+  test("checks out with fetch-depth 2 and records the base fingerprint before installing PR code", () => {
+    const steps = lhSteps();
+    const checkout = steps[0];
+    expect(checkout?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
+    const baseInstall = steps.findIndex((s) => s.id === "base-install");
+    const baseFp = steps.findIndex((s) => s.id === "base-fingerprint");
+    const prInstall = steps.findIndex((s) => s.run?.trim() === "bun install --frozen-lockfile --ignore-scripts");
+    const compare = steps.findIndex((s) => s.id === "compare");
+    expect(baseInstall).toBeGreaterThan(0);
+    expect(baseFp).toBe(baseInstall + 1);
+    expect(prInstall).toBeGreaterThan(baseFp);
+    expect(compare).toBeGreaterThan(prInstall);
+  });
+
+  test("pull request with identical site and serving config sets warn_reason=identical-to-base and passes it to lighthouse", () => {
+    const repo = mergeRepo(true);
+    const out = tempDir("cj-t10-lh-out-");
+    try {
+      const path = makeStubBin(out.root);
+      const out1 = join(out.root, "out1");
+      const r1 = runStep(byId("base-install"), repo.root, { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1 }, path);
+      expect(r1.status).toBe(0);
+      const o1 = readOutputs(out1);
+      expect(o1.ok).toBe("true");
+      expect(o1.base_dir).toBeTruthy();
+
+      const out2 = join(out.root, "out2");
+      const r2 = runStep(
+        byId("base-fingerprint"),
+        repo.root,
+        {
+          EVENT_NAME: "pull_request",
+          BASE_OK: o1.ok ?? "",
+          BASE_DIR: o1.base_dir ?? "",
+          BASE_SHA: o1.base_sha ?? "",
+          BASE_REASON: o1.reason ?? "",
+          GITHUB_OUTPUT: out2,
+          STUB_FP_VALUE: FP_A,
+        },
+        path,
+      );
+      expect(r2.status).toBe(0);
+      const o2 = readOutputs(out2);
+      expect(o2.fingerprint).toBe(FP_A);
+      // Base temp folder is cleaned up after fingerprinting.
+      expect(existsSync(o1.base_dir ?? "")).toBe(false);
+
+      const out3 = join(out.root, "out3");
+      const r3 = runStep(
+        byId("compare"),
+        repo.root,
+        {
+          EVENT_NAME: "pull_request",
+          REF: "refs/pull/96/merge",
+          BASE_FINGERPRINT: o2.fingerprint ?? "",
+          BASE_REASON: o2.reason ?? "",
+          GITHUB_OUTPUT: out3,
+          STUB_FP_VALUE: FP_A,
+        },
+        path,
+      );
+      expect(r3.status).toBe(0);
+      const o3 = readOutputs(out3);
+      expect(o3.warn_reason).toBe("identical-to-base");
+
+      const argsFile = join(out.root, "lh-args");
+      const lhStep = lhSteps()[lhSteps().length - 1] as Step;
+      const r4 = runStep(lhStep, repo.root, { WARN_SPEED_BUDGETS: o3.warn_reason ?? "", STUB_LH_ARGS: argsFile }, path);
+      expect(r4.status).toBe(0);
+      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse --warn-speed-budgets identical-to-base");
+    } finally {
+      repo.cleanup();
+      out.cleanup();
+    }
+  });
+
+  test("pull request with a differing site or config leaves warn_reason empty and runs lighthouse in fail mode", () => {
+    const out = tempDir("cj-t10-lh-diff-");
+    try {
+      const path = makeStubBin(out.root);
+      const out3 = join(out.root, "out3");
+      const r3 = runStep(
+        byId("compare"),
+        out.root,
+        {
+          EVENT_NAME: "pull_request",
+          REF: "refs/pull/96/merge",
+          BASE_FINGERPRINT: FP_A,
+          BASE_REASON: "",
+          GITHUB_OUTPUT: out3,
+          STUB_FP_VALUE: FP_B,
+        },
+        path,
+      );
+      expect(r3.status).toBe(0);
+      expect(readOutputs(out3).warn_reason).toBe("");
+      expect(r3.output).toContain("differs from base");
+
+      const argsFile = join(out.root, "lh-args");
+      const lhStep = lhSteps()[lhSteps().length - 1] as Step;
+      const r4 = runStep(lhStep, out.root, { WARN_SPEED_BUDGETS: "", STUB_LH_ARGS: argsFile }, path);
+      expect(r4.status).toBe(0);
+      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse");
+    } finally {
+      out.cleanup();
+    }
+  });
+
+  test("pull request whose HEAD is not a two-parent merge falls back to fail mode and says why", () => {
+    const repo = scratchRepo("cj-t10-lh-single-");
+    const out = tempDir("cj-t10-lh-single-out-");
+    try {
+      repo.commit({ "a.txt": "1\n" }, "one");
+      repo.commit({ "b.txt": "2\n" }, "two");
+      const path = makeStubBin(out.root);
+      const out1 = join(out.root, "out1");
+      const r1 = runStep(byId("base-install"), repo.root, { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1 }, path);
+      expect(r1.status).toBe(0);
+      const o1 = readOutputs(out1);
+      expect(o1.ok).toBe("false");
+      expect(o1.reason).toContain("two-parent merge");
+      expect(r1.output).toContain("two-parent merge");
+
+      const out2 = join(out.root, "out2");
+      const r2 = runStep(
+        byId("base-fingerprint"),
+        repo.root,
+        {
+          EVENT_NAME: "pull_request",
+          BASE_OK: o1.ok ?? "",
+          BASE_DIR: "",
+          BASE_SHA: "",
+          BASE_REASON: o1.reason ?? "",
+          GITHUB_OUTPUT: out2,
+        },
+        path,
+      );
+      expect(r2.status).toBe(0);
+      const o2 = readOutputs(out2);
+      expect(o2.fingerprint).toBe("");
+
+      const out3 = join(out.root, "out3");
+      const r3 = runStep(
+        byId("compare"),
+        repo.root,
+        {
+          EVENT_NAME: "pull_request",
+          REF: "refs/pull/96/merge",
+          BASE_FINGERPRINT: o2.fingerprint ?? "",
+          BASE_REASON: o2.reason ?? "",
+          GITHUB_OUTPUT: out3,
+          STUB_FP_VALUE: FP_A,
+        },
+        path,
+      );
+      expect(r3.status).toBe(0);
+      expect(readOutputs(out3).warn_reason).toBe("");
+      expect(r3.output).toContain("two-parent merge");
+    } finally {
+      repo.cleanup();
+      out.cleanup();
+    }
+  });
+
+  test.each([
+    ["base has no site-fingerprint script", false, {}],
+    ["base build fails", true, { STUB_BUILD_FAIL: "1" }],
+    ["base fingerprint fails", true, { STUB_FP_FAIL: "1" }],
+    ["base fingerprint is malformed", true, { STUB_FP_VALUE: "not-a-sha256" }],
+  ])("pull request falls back to fail mode and says why when %s", (_label, withScript, extraEnv) => {
+    const repo = mergeRepo(withScript);
+    const out = tempDir("cj-t10-lh-basefail-");
+    try {
+      const path = makeStubBin(out.root);
+      const out1 = join(out.root, "out1");
+      const r1 = runStep(byId("base-install"), repo.root, { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1 }, path);
+      expect(r1.status).toBe(0);
+      const o1 = readOutputs(out1);
+      const out2 = join(out.root, "out2");
+      const r2 = runStep(
+        byId("base-fingerprint"),
+        repo.root,
+        {
+          EVENT_NAME: "pull_request",
+          BASE_OK: o1.ok ?? "",
+          BASE_DIR: o1.base_dir ?? "",
+          BASE_SHA: o1.base_sha ?? "",
+          BASE_REASON: o1.reason ?? "",
+          GITHUB_OUTPUT: out2,
+          ...extraEnv,
+        },
+        path,
+      );
+      expect(r2.status).toBe(0);
+      expect(readOutputs(out2).fingerprint).toBe("");
+      expect(readOutputs(out2).reason).toBeTruthy();
+      expect(r2.output).toContain("will fail as today");
+      expect(existsSync(o1.base_dir ?? "")).toBe(false);
+    } finally {
+      repo.cleanup();
+      out.cleanup();
+    }
+  });
+
+  test.each([
+    ["missing", undefined],
+    ["empty", ""],
+    ["short", "a".repeat(12)],
+    ["uppercase", "A".repeat(64)],
+    ["malformed", "not-hex"],
+  ])("compare falls back to fail mode when BASE_FINGERPRINT is %s", (_label, fp) => {
+    const out = tempDir("cj-t10-lh-badfp-");
+    try {
+      const path = makeStubBin(out.root);
+      const out3 = join(out.root, "out3");
+      const env: Record<string, string> = {
+        EVENT_NAME: "pull_request",
+        REF: "refs/pull/96/merge",
+        BASE_REASON: "",
+        GITHUB_OUTPUT: out3,
+        STUB_FP_VALUE: FP_A,
+      };
+      if (fp !== undefined) env.BASE_FINGERPRINT = fp;
+      const r3 = runStep(byId("compare"), out.root, env, path);
+      expect(r3.status).toBe(0);
+      expect(readOutputs(out3).warn_reason).toBe("");
+      expect(r3.output).toContain("will fail as today");
+    } finally {
+      out.cleanup();
+    }
+  });
+
+  test("push to main skips base build and sets warn_reason=main; push to another ref fails closed", () => {
+    const out = tempDir("cj-t10-lh-push-");
+    try {
+      const path = makeStubBin(out.root);
+      const out1 = join(out.root, "out1");
+      const r1 = runStep(byId("base-install"), out.root, { EVENT_NAME: "push", GITHUB_OUTPUT: out1 }, path);
+      expect(r1.status).toBe(0);
+      expect(readOutputs(out1).ok).toBe("false");
+
+      const outMain = join(out.root, "out-main");
+      const rMain = runStep(
+        byId("compare"),
+        out.root,
+        {
+          EVENT_NAME: "push",
+          REF: "refs/heads/main",
+          BASE_FINGERPRINT: "",
+          BASE_REASON: "",
+          GITHUB_OUTPUT: outMain,
+        },
+        path,
+      );
+      expect(rMain.status).toBe(0);
+      expect(readOutputs(outMain).warn_reason).toBe("main");
+
+      const outOther = join(out.root, "out-other");
+      const rOther = runStep(
+        byId("compare"),
+        out.root,
+        {
+          EVENT_NAME: "push",
+          REF: "refs/heads/feature",
+          BASE_FINGERPRINT: "",
+          BASE_REASON: "",
+          GITHUB_OUTPUT: outOther,
+        },
+        path,
+      );
+      expect(rOther.status).toBe(0);
+      expect(readOutputs(outOther).warn_reason).toBe("");
+    } finally {
+      out.cleanup();
+    }
   });
 });
