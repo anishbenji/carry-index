@@ -1639,6 +1639,19 @@ describe("publicExportFrom: opening and laptop need a source (round 3, P2)", () 
     expect(build?.[`${field}Source` as "openingSource" | "laptopSource"]).toBeNull();
     expect(withheld).toContainEqual({ file: "data/bags/x/model-0.yaml", field: reported, reason: "no-source" });
   });
+
+  it("withholds an opening whose only check is of basis own, and reports exactly that", () => {
+    const text = MODEL.replace(
+      "    fields: [name, price, volume_l, weight_g, dims_cm, opening, laptop]\n",
+      "    fields: [name, price, volume_l, weight_g, dims_cm, laptop]\n",
+    );
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(text), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build?.opening).toBeNull();
+    expect(withheld.filter((w) => w.reason === "no-source")).toEqual([
+      { file: "data/bags/x/model-0.yaml", field: "variants[example-pack-30l-light].opening", reason: "no-source" },
+    ]);
+  });
 });
 
 describe("publicExportFrom: weight, price and dimensions sources (round 3, P2)", () => {
@@ -2758,18 +2771,12 @@ describe("readPublicExport on the repository's data", () => {
     );
   });
 
-  it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {
+  it("exports no opening for the EDX, whose record holds none, and withholds no value for want of a source", () => {
     const withheld: Withheld[] = [];
     const real = readPublicExport(repo, (w) => withheld.push(w));
     const edx = real.models.find((m) => m.slug === "matador-edx")?.builds[0];
     expect(edx?.opening).toBeNull();
-    expect(withheld.filter((w) => w.reason === "no-source")).toEqual([
-      {
-        file: "data/bags/matador/matador-edx.yaml",
-        field: "variants[matador-x-carryology-edx-ultra-backpack].opening",
-        reason: "no-source",
-      },
-    ]);
+    expect(withheld.filter((w) => w.reason === "no-source")).toEqual([]);
   });
 
   it("lists the eight makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {
