@@ -430,7 +430,7 @@ claims:
     size: Same, 26L (the owner names the CTB26)
     fabric: 420D nylon
     assigned: 'yes'
-    found: Nothing on the ULTRA page covers it. Anish kept it because it matches his own use of the 26L ULTRA.
+    found: Nothing on the ULTRA page covers it.
     decided: '2026-11-13'
   status: approved
   source_notes:
@@ -439,7 +439,6 @@ claims:
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-pro-3
   wording_note: One 420D owner. Cross-shopping half names other brands (Tom Bihn, GoRuck, GR2) and is dropped.
-  my_note: note-ctb26-handles
 - id: ctb26-con-2
   kind: con
   text: The back panel could breathe better; some owners report a sweaty back.
@@ -513,7 +512,6 @@ claims:
   - source: nomads-nation-evergoods-ctb26-review
     version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
-  my_note: note-ctb26-back-panel
   wording_note: 'New on 13 Nov 2026, added at Anish''s call. Not on the old page. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 6); was ''one owner review''. Nomads Nation (420D) says a small share of users feel the curved back panel press into the lower back. A Mukama ULTRA owner found the back pad more comfortable than expected. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds.'
   from_build:
     label: Also from a review of the 420D nylon version

@@ -39,7 +39,7 @@ changelog:
   note: Airline limits re-read on the airlines' own sites, 177 of 198 now. The 30L Dragonfly Pass Thru's fabric is ULTRA 400TX.
 - rev: AH
   date: '2026-11-14'
-  note: Airline limits show the airline's own inches and pounds where it prints them; figures I converted are marked ≈. How the EDX opens, from my own bag.
+  note: Airline limits show the airline's own inches and pounds where it prints them; figures I converted are marked ≈.
 - rev: AG
   date: '2026-11-13'
   note: 'Units: a switch in the header shows weights, sizes and airline limits in metric or imperial. Weight per litre is L/lb in imperial.'
