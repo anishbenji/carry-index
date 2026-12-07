@@ -148,6 +148,33 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
   return placed;
 }
 
+/**
+ * Checks one drawing panel, its front and side pair and then, by its views switch, its back view, and returns how many
+ * views were compared by their position on the page.
+ */
+async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
+  const frontSide = await measure(draw.locator(".v-fs"), code);
+  expect(drawn(frontSide), `${where} ${code}: the boxed front and side views drawn`).toEqual(
+    boxedViews(slug, ["front", "side"]),
+  );
+  const toggle = draw.locator(".vsw input");
+  if ((await toggle.count()) > 0) await toggle.check();
+  // The back view is compared with the side view's measurement: the switch shows one pair at a time.
+  const back = (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
+  expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
+  const placed = check(frontSide, back, code, where);
+  // A shifted back view's translated bottom must clear the "Back" label beneath it (36 independent, P3).
+  const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
+    views.map((view) => {
+      const img = view.querySelector("img");
+      const label = view.querySelector(".vlab");
+      return img && label ? label.getBoundingClientRect().top - img.getBoundingClientRect().bottom : 0;
+    }),
+  );
+  for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
+  return placed;
+}
+
 async function cards(page: Page): Promise<string[]> {
   await page.goto(LISTING);
   return page.locator("li.card").evaluateAll((els) => els.map((e) => e.getAttribute("data-model") ?? ""));
@@ -160,42 +187,19 @@ test("each card's front, side and back views stand their bodies on one base line
   for (const slug of await cards(page)) {
     const code = DRAWINGS[slug];
     if (!code) continue;
-    const draw = page.locator(`#bag-${slug} .draw`);
-    const frontSide = await measure(draw.locator(".v-fs"), code);
-    expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
-      boxedViews(slug, ["front", "side"]),
-    );
-    const toggle = draw.locator(".vsw input");
-    if ((await toggle.count()) > 0) await toggle.check();
-    // The back view is compared with the side view's measurement: the switch shows one pair at a time.
-    const back = (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
-    expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
-    placed += check(frontSide, back, code, "card");
-    // A shifted back view's translated bottom must clear the "Back" label beneath it (36 independent, P3).
-    const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
-      views.map((view) => {
-        const img = view.querySelector("img");
-        const label = view.querySelector(".vlab");
-        return img && label ? label.getBoundingClientRect().top - img.getBoundingClientRect().bottom : 0;
-      }),
-    );
-    for (const gap of gaps) expect(gap, `card ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
+    placed += await checkDrawing(page.locator(`#bag-${slug} .draw`), slug, code, "card");
   }
   // At least one front view was compared with its side view where both are drawn, so the check is never vacuous.
   expect(placed).toBeGreaterThan(0);
 });
 
-test("each bag page's front and side sketches stand their bodies on one base line, at one body height", async ({
+test("each bag page's front, side and back views stand their bodies on one base line, at one body height", async ({
   page,
 }) => {
   let placed = 0;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     await page.goto(`/bags/${slug}`);
-    const sketches = await measure(page.locator(".spec-sheet .draw"), code);
-    expect(drawn(sketches), `bag page ${code}: the boxed front and side views drawn`).toEqual(
-      boxedViews(slug, ["front", "side"]),
-    );
-    placed += check(sketches, [], code, "bag page");
+    placed += await checkDrawing(page.locator(".spec-sheet .draw"), slug, code, "bag page");
   }
   expect(placed).toBeGreaterThan(0);
 });
