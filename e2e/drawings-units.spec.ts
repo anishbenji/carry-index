@@ -314,12 +314,11 @@ test("the grid's rounding bound allows a long 45° line and still fails an added
 
 /**
  * Chromium adds each relative step to its current point in single precision, so the served drawings' points land
- * within 0.003 px of the committed ones (the unit test proves them exact in decimal), and Skia's anti-aliasing,
- * which samples each pixel on a 4 x 4 grid, can flip one or two of the 16 samples of an edge pixel (16 to 32 levels
- * of 255). So the comparison is against a control: the committed drawing moved by 0.003 px. The served drawing
- * must differ from the committed one in no more pixels than that control does, and in any pixel by no more than two
- * samples, or than the control's worst pixel where that is higher (several edges of fine line work can cross one
- * pixel); a 0.5 px move must fail both, so the comparison can see a real change.
+ * within 0.003 units of the committed ones (the unit test proves them exact in decimal), and anti-aliasing turns that
+ * into small changes in edge pixels. So the comparison is against a control: the committed drawing moved by 0.003
+ * units. The served drawing must differ from the committed one in no more pixels than that control does, and in any
+ * pixel by no more than 32 levels of 255, or than the control's worst pixel where that is higher; a move of 0.5 units
+ * must fail both, so the comparison can see a real change.
  *
  * A drawing the build redraws on its grid (`gridDrawing`) is held to that bound against the grid's own drawing, and
  * against the committed one to fewer changed pixels, and no larger a change in any pixel, than the larger of both
@@ -332,7 +331,7 @@ test("the served drawings draw what the build's grid draws, closer than a 0.003 
   request,
 }) => {
   test.setTimeout(120_000);
-  const TWO_SAMPLES = 32;
+  const WORST_LEVELS = 32;
   await page.setContent("<!doctype html><title>compare</title>");
   for (const code of Object.values(DRAWINGS)) {
     for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
@@ -367,7 +366,7 @@ test("the served drawings draw what the build's grid draws, closer than a 0.003 
       test.info().annotations.push({ type: "pixels", description: summary });
       expect(result.inked, summary).toBeGreaterThan(1000);
       expect(result.served?.pixels, summary).toBeLessThanOrEqual(result.tiny?.pixels ?? 0);
-      const worst = Math.max(TWO_SAMPLES, result.tiny?.worst ?? 0);
+      const worst = Math.max(WORST_LEVELS, result.tiny?.worst ?? 0);
       expect(result.served?.worst, summary).toBeLessThanOrEqual(worst);
       expect(result.visible?.worst, summary).toBeGreaterThan(worst);
       expect(result.visible?.pixels, summary).toBeGreaterThan(result.tiny?.pixels ?? 0);
