@@ -111,7 +111,7 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   {
     id: "page-points-at-itself",
     pattern:
-      /\bthe (?:comparison )?tables? (?:gives?|shows?)\b|\b(?:lines|pairing|references|sites|names) below\b|\b(?:is|are) (?:matched |given |shown )?below(?=[.;,]|$)|\bmore on (?:this|these|that|it) below\b|(?<=^|[.!?] )below (?:is|are)\b|\bthe cited\b|\bcited (?:here|under|above|below)\b/i,
+      /\bthe (?:comparison )?tables? (?:gives?|shows?)\b|\b(?:lines|pairing|references|sites|names) below\b(?! \d)|\b(?:is|are) (?:matched |given |shown )?below(?=[.;,]|$)|\bmore on (?:this|these|that|it) below\b|(?<=^|[.!?] )below (?:is|are)\b|\bthe cited\b|\bcited (?:here|under|above|below)\b/i,
   },
 ];
 

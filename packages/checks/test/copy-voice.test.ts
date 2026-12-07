@@ -116,7 +116,7 @@ describe("COPY_VOICE_RULES", () => {
     const html = page(
       "<p>Coated CORDURA's 1,000 mm is far below what sitting in a puddle applies. Its weight is below 100 g/m². " +
         "The numbers fall below Durlyte's range. The comparison table below lists every version. " +
-        "The size table gives the back length. Extremtextil cites the same standard.</p>",
+        "The X-Pac lines below 200 g/m² have no scrim. The size table gives the back length. Extremtextil cites the same standard.</p>",
     );
     expect(findProcessVoice(html)).toEqual([]);
   });
