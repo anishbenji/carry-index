@@ -2258,7 +2258,8 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
 
 describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
   const LOCAL = "bun run lighthouse";
-  const LIVE = "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
+  const LIVE =
+    "bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
   test("ci.yml's lighthouse job runs it once, on the site it built and gate-checked, with Playwright's Chromium", () => {
@@ -2729,7 +2730,7 @@ const COMMAND_LINES: Record<string, string[]> = {
   ],
   "deploy-public.yml lighthouse": [
     "bun install --frozen-lockfile --ignore-scripts",
-    "bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+    "bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
   ],
   "deploy-public.yml triggers": [
     "bun install --frozen-lockfile --ignore-scripts",
