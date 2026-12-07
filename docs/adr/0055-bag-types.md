@@ -44,8 +44,8 @@ the five-bucket split with sixteen construction-based primary bag types, defined
    or on pipeline input before export.
 
 3. **Add `waist` to `carry_modes`.** Recommended: **yes**. `carry_modes` holds `hand`, `shoulder`, `backpack_straps`,
-   `waist` and `wheels`, recorded only for modes the maker ships and supports out of the box (never DIY strap rerouting).
-   `docs/bag-types.md` already uses `waist` and defines `hip-pack` as a primary type; without `waist`, a hip pack cannot
+   `waist` and `wheels`, recorded only for modes the maker documents and for which everything needed comes with the bag
+   (never improvised rigging the maker does not document). `docs/bag-types.md` defines `hip-pack` as a primary type; without `waist`, a hip pack cannot
    record its defining carry mode without leaving the field empty or mislabelling it as `shoulder`. A load-bearing hip
    belt on a backpack is part of `backpack_straps`, not standalone `waist` carry.
 
