@@ -611,6 +611,84 @@ export function compactDrawing(svg: string): string {
   return rewritePaths(svg, relativePathData) ?? svg;
 }
 
+/** How many steps of the served drawings' grid one viewBox unit of the committed drawing is divided into. */
+const GRID = 3;
+/** The elements of a plain line drawing, each with the only attributes it may have for `gridDrawing` to rewrite it. */
+const PLAIN: Readonly<Record<string, readonly string[]>> = {
+  svg: ["xmlns", "viewBox"],
+  title: [],
+  path: ["d", "fill", "fill-rule"],
+};
+
+type GridPoint = readonly [x: number, y: number];
+
+/** Whether `p` lies on the straight line from `a` to `b`, between them (a hairpin's tip is on the line, not between). */
+function between(a: GridPoint, p: GridPoint, b: GridPoint): boolean {
+  const [ax, ay, bx, by] = [p[0] - a[0], p[1] - a[1], b[0] - p[0], b[1] - p[1]];
+  return ax * by === ay * bx && ax * bx + ay * by > 0;
+}
+
+/** Path data on the grid, in whole numbers, or undefined when it holds anything but M, lines and Z. */
+function gridPathData(d: string): string | undefined {
+  const outlines: Array<{ points: GridPoint[]; closed: boolean }> = [];
+  for (const { letter, args } of parsePathData(d) ?? []) {
+    if (letter === "M") outlines.push({ points: [], closed: false });
+    const outline = outlines.at(-1);
+    // A line after a Z starts where the closed outline did: no drawing has one, so it is left to the file as drawn.
+    if (letter === "Q" || !outline || outline.closed) return undefined;
+    if (letter === "Z") outline.closed = true;
+    for (let i = 0; i < args.length; i += 2) {
+      // `args` are whole tenths of a unit.
+      const p: GridPoint = [Math.round(((args[i] ?? 0) * GRID) / 10), Math.round(((args[i + 1] ?? 0) * GRID) / 10)];
+      const last = outline.points.at(-1);
+      if (!last || last[0] !== p[0] || last[1] !== p[1]) outline.points.push(p);
+    }
+  }
+  if (outlines.length === 0) return undefined;
+  return outlines
+    .map(({ points, closed }) => {
+      const kept = points.filter((p, i) => {
+        const [a, b] = [points[i - 1], points[i + 1]];
+        return !a || !b || !between(a, p, b);
+      });
+      return `M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`;
+    })
+    .join("");
+}
+
+/**
+ * A drawing made only of filled line paths (`PLAIN`), redrawn on a grid of a third of a viewBox unit: the viewBox and
+ * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
+ * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
+ * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. Any other drawing comes back
+ * unchanged. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
+ */
+export function gridDrawing(svg: string): string {
+  const paths = readDrawing(svg);
+  // `readDrawing` has checked the markup: no `<` or `>` in a title or a value, and every value double-quoted.
+  for (const [, name = "", attributes = ""] of svg.matchAll(/<([A-Za-z]+)([^>]*)>/g)) {
+    for (const [, attribute = ""] of attributes.matchAll(/([\w:-]+)="[^"]*"/g)) {
+      if (!PLAIN[name]?.includes(attribute)) return svg;
+    }
+    if (!PLAIN[name]) return svg;
+  }
+  let out = "";
+  let from = 0;
+  for (const { start, end } of paths) {
+    const d = gridPathData(svg.slice(start, end));
+    if (d === undefined) return svg;
+    out += svg.slice(from, start) + d;
+    from = end;
+  }
+  if (from === 0) return svg;
+  // To a thousandth, so a fractional viewBox gains no floating-point tail.
+  const viewBox = viewBoxOf(svg).map((n) => Math.round(n * GRID * 1000) / 1000);
+  return (out + svg.slice(from)).replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.join(" ")}"`);
+}
+
+/** A cleaned drawing as the site serves it: on the grid where it can be, then in relative commands. */
+export const servedDrawing = (cleaned: string): string => compactDrawing(gridDrawing(cleaned));
+
 /** The root element's viewBox, all four numbers: what each body box records it was measured on. */
 export function viewBoxOf(svg: string): ViewBox {
   const match = /<svg\b[^>]*\sviewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
@@ -706,8 +784,11 @@ export function loadDrawings(
       const file = drawingFile(code, view);
       let text: string;
       try {
-        text = compactDrawing(cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing")));
-        const viewBox = viewBoxOf(text);
+        const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
+        text = servedDrawing(cleaned);
+        // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
+        // `<img>` size matters to the page.
+        const viewBox = viewBoxOf(cleaned);
         viewBoxes[view] = viewBox;
         set[view] = { src: `/${file}`, width: viewBox[2], height: viewBox[3] };
       } catch (error) {
