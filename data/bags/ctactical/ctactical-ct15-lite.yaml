@@ -90,6 +90,11 @@ model:
     covers: 'Page title confirmed: ''CT15 Lite - ROBIC® Nylon 420D Ripstop'' (2026 generation Lite, different fabric; listed at $109 regular price). One anonymous Judge.me review dated 04/14/2026, ''Very nice backpack''. Discloses: Maker''s own store page. Anonymous reviewer; ''Review collected via store invitation''.'
     used_for: []
   sourcing: Based on Ctactical's own pages, an owner review of the CT15 Plus on Ctactical's site, and PK Shiu's first-look video of the waxed canvas CT15 Lite.
+  pitch:
+    text: The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.
+    basis: ours
+    decided: '2026-12-03'
+    source: ctactical-ct15-lite-ultra200x
 variants:
 - id: ct15-lite-ultra200x
   name: CT15 Lite - ULTRA200X
@@ -192,6 +197,64 @@ variants:
         - 11.4
         - 6.3
         from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct15-lite-ultra200x
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-03'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-07'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-07'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-07'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct15-lite-ultra200x
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-07'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-07'
+      quote: Breathable mesh padding back panel, luggage pass through.
 features:
 - id: ct15l-feat-3
   text: Four internal webbing straps attach the CT Admin Panel and Molle Panel add-ons.
