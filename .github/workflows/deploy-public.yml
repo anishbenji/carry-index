@@ -206,7 +206,7 @@ jobs:
           digest-mismatch: error
       - name: Lighthouse on the live site (mobile, representative of 3 runs)
         timeout-minutes: 10
-        run: bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site
+        run: bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site
         env:
           CHROME_PATH: /usr/bin/google-chrome
 

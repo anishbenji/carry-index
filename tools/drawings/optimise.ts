@@ -1,5 +1,5 @@
 import { matchesGlob } from "node:path";
-import { cleanDrawing, compactDrawing, lineOutlines, rewritePaths, viewBoxOf } from "../../apps/web/build/drawings.ts";
+import { cleanDrawing, lineOutlines, rewritePaths, servedDrawing, viewBoxOf } from "../../apps/web/build/drawings.ts";
 import { parseLimit } from "../../packages/checks/src/edge.ts";
 import { compressed, loadRouteBudgets, SITE_DIR } from "../../packages/checks/src/route-budgets.ts";
 
@@ -78,9 +78,9 @@ export function simplifyDrawing(svg: string, tolerance: number): string {
   return text;
 }
 
-/** The bytes a drawing takes as the site serves it: compacted by the build, at the size gate's largest measure. */
+/** The bytes a drawing takes as the site build serves it, at the size gate's largest measure. */
 export function servedSize(svg: string): number {
-  const { gzip, brotli } = compressed(compactDrawing(cleanDrawing(svg)));
+  const { gzip, brotli } = compressed(servedDrawing(cleanDrawing(svg)));
   return Math.max(gzip, brotli);
 }
 
