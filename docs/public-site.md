@@ -342,8 +342,9 @@ they are committed (`tools/drawings/optimise-cli.ts`): rounded to tenths and sim
 0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. `apps/web/test/drawings.test.ts` recovers every absolute point from the
 relative form (exact in decimal) and checks that every point of a drawing lies within 1/3 of a unit of its served
 outline and every served point within 1/3 of a unit of the drawing, and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
-2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the committed one by less than a 0.003 px move of it does
-(single-precision rounding of the relative steps). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
+2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the one it was written from (the grid's, or the committed one) by less than a
+0.003 px move of it does (single-precision rounding of the relative steps), and a drawing on the grid from the
+committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
 is its largest element on a phone (LCP), so both views load at once, and the one drawn largest gets
 `fetchpriority="high"` and is decoded with the page (`largestView` in `src/pages.tsx` compares the areas the two are
 drawn at, their body corrections below included; the other view keeps the normal priority and `decoding="async"`).
