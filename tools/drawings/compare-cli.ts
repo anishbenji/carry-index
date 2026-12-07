@@ -15,8 +15,12 @@ import { readSketch, SERVED_VIEWS, setArguments, sketchName } from "./sketches.t
 
 /** The height in CSS pixels of the tallest bag's drawing on a listing card. */
 const CARD_HEIGHT = 200;
-/** Above this share of changed ink a view is flagged for a closer look. */
-const FLAG_ABOVE = 0.005;
+/**
+ * Above this share of changed ink a view is flagged for a closer look. Lines are a few pixels wide at this size, so
+ * rounding their edges alone changes 1 to 5 % of the ink: the finer grid was approved on 7 Dec 2026 from pictures with
+ * 2.2 to 4.8 % changed. A lower threshold flags every view and so says nothing.
+ */
+const FLAG_ABOVE = 0.05;
 
 const usage = "compare-cli.ts <set> <signed-off sketch folder> <sheet.png> [<folder of the replaced set>]";
 const { set, folder, rest } = setArguments(process.argv.slice(2), usage);

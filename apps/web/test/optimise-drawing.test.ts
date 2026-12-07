@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   fitDrawing,
   inkDifference,
@@ -12,7 +12,7 @@ import {
   simplifyPathData,
   TOLERANCES,
 } from "../../../tools/drawings/optimise.ts";
-import { readSketch, setArguments, sketchName } from "../../../tools/drawings/sketches.ts";
+import { optimiseSet, readSketch, SERVED_VIEWS, setArguments, sketchName } from "../../../tools/drawings/sketches.ts";
 import { compactDrawing, viewBoxOf } from "../build/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
@@ -197,5 +197,63 @@ describe("the command line's inputs", () => {
     } finally {
       rmSync(folder, { recursive: true });
     }
+  });
+});
+
+describe("optimiseSet", () => {
+  const view = drawing(circle(50, 50, 40, 300));
+  const VIEWS = SERVED_VIEWS.map((name) => sketchName("abc", name));
+  const SHEET = sketchName("abc", "");
+  let root: string;
+  let folder: string;
+  let out: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "cj-set-"));
+    folder = join(root, "in");
+    out = join(root, "out");
+    mkdirSync(folder);
+    mkdirSync(out);
+    for (const name of VIEWS) writeFileSync(join(folder, name), view);
+    for (const name of [...VIEWS, SHEET]) writeFileSync(join(out, name), "replaced");
+  });
+  afterEach(() => rmSync(root, { recursive: true }));
+
+  const contents = () =>
+    Object.fromEntries(readdirSync(out).map((name) => [name, readFileSync(join(out, name), "utf8")]));
+  const optimised = simplifyDrawing(view, 0.3);
+
+  it("writes the four views and the sheet", () => {
+    writeFileSync(join(folder, SHEET), view);
+    expect(optimiseSet("abc", folder, out, () => 10_000).fits).toBe(true);
+    expect(contents()).toEqual(Object.fromEntries([...VIEWS, SHEET].map((name) => [name, optimised])));
+  });
+
+  it.each([
+    [
+      "is larger than the build takes",
+      `${view}${" ".repeat(1_000_000)}`,
+      /abc-sketch\.svg: skipped, not served: .*larger/,
+    ],
+    ["has nothing to simplify", drawing("M0 0 Q5 5 10 0Z"), /abc-sketch\.svg: skipped, not served: no path/],
+    ["is missing", undefined, /abc-sketch\.svg: the replaced file is removed/],
+  ])("writes the four views and leaves no replaced sheet when the new one %s", (_, sheet, line) => {
+    if (sheet) writeFileSync(join(folder, SHEET), sheet);
+    const { fits, report } = optimiseSet("abc", folder, out, () => 10_000);
+    expect(fits).toBe(true);
+    expect(contents()).toEqual(Object.fromEntries(VIEWS.map((name) => [name, optimised])));
+    expect(report.join("\n")).toMatch(line);
+  });
+
+  it("changes nothing when one served view is over its limit, or missing", () => {
+    const before = contents();
+    const back = sketchName("abc", "back");
+    const { fits, report } = optimiseSet("abc", folder, out, (name) => (name === back ? 10 : 10_000));
+    expect(fits).toBe(false);
+    expect(report.join("\n")).toMatch(/abc-sketch-back\.svg: .*OVER at the largest tolerance, 0\.6/);
+    expect(contents()).toEqual(before);
+    rmSync(join(folder, back));
+    expect(() => optimiseSet("abc", folder, out, () => 10_000)).toThrow("abc-sketch-back.svg: not in");
+    expect(contents()).toEqual(before);
   });
 });

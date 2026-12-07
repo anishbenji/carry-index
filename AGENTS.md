@@ -123,8 +123,9 @@ They never wait on that work and never ride along with it.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
-  of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. There is
-  no design or code review beyond that.
+  of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. For a bag
+  entry, a reviewer from another model family also checks each figure against its source link, and reader copy against
+  `docs/writing.md`. There is no design or code review beyond these.
 - A few sets per pull request, merged once the checks pass and the owner OKs it.
 
 ## Changelog

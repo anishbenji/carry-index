@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
 import { EXTRA_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
 /** The views the site serves; a set must have all four. */
 export const SERVED_VIEWS = [...VIEWS, ...EXTRA_VIEWS] as const;
@@ -23,4 +24,54 @@ export function setArguments(args: readonly string[], usage: string): { set: str
   const [set, folder, ...rest] = args;
   if (!set || !folder || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(set)) throw new Error(`usage: bun tools/drawings/${usage}`);
   return { set, folder, rest };
+}
+
+/**
+ * Optimises the set in `folder` into `out`, or writes nothing (`fits` false) when a served view is over its limit at the
+ * largest tolerance. A file the site never serves cannot stop the set: one that is missing or cannot be optimised is
+ * left out, and the file it would have replaced is removed, so no old sheet stays beside new views.
+ */
+export function optimiseSet(
+  set: string,
+  folder: string,
+  out: string,
+  limitOf: (name: string) => number,
+): { fits: boolean; report: string[] } {
+  const written = new Map<string, string>();
+  const report: string[] = [];
+  let over = false;
+  for (const view of SERVED_VIEWS) {
+    const name = sketchName(set, view);
+    const svg = readSketch(folder, name);
+    if (svg === undefined) throw new Error(`${name}: not in ${folder}`);
+    const limit = limitOf(name);
+    const { text, tolerance, size, fits } = fitDrawing(svg, limit);
+    written.set(name, text);
+    if (!fits) over = true;
+    const verdict = fits ? "" : `: OVER at the largest tolerance, ${TOLERANCES.at(-1)}`;
+    report.push(
+      `${name}: ${svg.length} B to ${text.length} B, tolerance ${tolerance}, served ${size} B of ${limit} B${verdict}`,
+    );
+  }
+  for (const view of UNSERVED_VIEWS) {
+    const name = sketchName(set, view);
+    try {
+      const svg = readSketch(folder, name);
+      if (svg === undefined) continue;
+      const { text, tolerance } = fitDrawing(svg, Number.POSITIVE_INFINITY);
+      written.set(name, text);
+      report.push(`${name}: ${svg.length} B to ${text.length} B, tolerance ${tolerance} (not served)`);
+    } catch (error) {
+      report.push(`${name}: skipped, not served: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+  if (over) return { fits: false, report: [...report, `${set}: nothing written`] };
+  mkdirSync(out, { recursive: true });
+  for (const [name, text] of written) writeFileSync(join(out, name), text);
+  for (const name of UNSERVED_VIEWS.map((view) => sketchName(set, view))) {
+    if (written.has(name) || !existsSync(join(out, name))) continue;
+    rmSync(join(out, name));
+    report.push(`${name}: the replaced file is removed`);
+  }
+  return { fits: true, report: [...report, `${set}: ${written.size} files written`] };
 }
