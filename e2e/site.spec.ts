@@ -254,7 +254,7 @@ test("nothing but the page, the font and the page's own images starts before the
    */
   const allowedImages = (kind: (typeof pages)[number]["images"]) =>
     page.evaluate((kind) => {
-      const selector = { none: "", sketches: "main figure.draw > .views > img", figures: "main figure > img" }[kind];
+      const selector = { none: "", sketches: "main figure.draw > .v-fs img", figures: "main figure > img" }[kind];
       if (selector === "") return [];
       return [...document.querySelectorAll<HTMLImageElement>(selector)]
         .filter((img) => kind === "figures" || img.loading !== "lazy")
@@ -390,7 +390,7 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
 }) => {
   const [bag = ""] = await bagPaths(page);
   await page.goto(bag);
-  const front = await page.locator("main figure.draw > .views > img").first().getAttribute("src");
+  const front = await page.locator("main figure.draw > .v-fs img").first().getAttribute("src");
   const sketch = await page.request.get(front ?? "");
   expect(sketch.status()).toBe(200);
   const body = await sketch.body();
@@ -551,15 +551,66 @@ test("a one-version bag page has no Versions table: the summary line and spec sh
 }) => {
   await page.goto(ONE_BUILD_BAG);
   await expect(page.locator(".hero .lede")).toContainText("1 version");
-  await expect(page.locator("h2")).toHaveText(["Spec sheet"]);
+  await expect(page.locator("h2")).toHaveText(["Spec sheet", "Reviews and sources"]);
   await expect(page.locator("table")).toHaveCount(0);
   const fabric = await page.locator(".specs dt:text-is('Fabric') + dd").textContent();
   expect(fabric?.trim() === "ULTRA 200TX", "the spec sheet's Fabric row names ULTRA 200TX").toBe(true);
   // The build's exact name, with its Carryology collaboration, stays on the page without the table.
-  const fullName = await page.locator(".specs dt:text-is('Full name') + dd").textContent();
-  expect(fullName?.includes("Carryology") === true, "the spec sheet's Full name row names Carryology").toBe(true);
+  const fullName = await page.locator(".spec-sheet .card h3").textContent();
+  expect(fullName?.includes("Carryology") === true, "the spec sheet's heading names Carryology").toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
+});
+
+/** What a bag page's card shows for the chosen version: its price, maker link and weight. */
+const shownVersion = async (page: Page) => {
+  const card = page.locator(".spec-sheet .card");
+  await expect(card.locator(".buy:visible")).toHaveCount(1);
+  await expect(card.locator(".bp:visible")).toHaveCount(1);
+  return {
+    price: await card.locator(".price:visible").textContent(),
+    link: await card.locator(".buy:visible a").getAttribute("href"),
+    weight: await card.locator('.bp:visible .specs [data-unit="g"]').first().textContent(),
+  };
+};
+
+test("a bag page's version switch changes the price, maker link and specs, and says the version chosen", async ({
+  page,
+}) => {
+  await page.goto(MULTI_BUILD_BAG);
+  await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+  const before = await shownVersion(page);
+  // Pass Thru: the version that differs from the first in price, link and weight.
+  await page.getByRole("radio", { name: "Pass Thru" }).check();
+  const after = await shownVersion(page);
+  for (const part of ["price", "link", "weight"] as const) {
+    expect(Boolean(after[part]) && after[part] !== before[part], `${part} follows the switch`).toBe(true);
+  }
+  const said = (await page.locator("[data-bsw-status]").textContent()) ?? "";
+  expect(said.includes(`Pass Thru weighs ${after.weight}. List price ${after.price}.`), "the status line").toBe(true);
+});
+
+test("a bag page's switches, points and sources work without scripts", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${MULTI_BUILD_BAG}#reviews`);
+    await expect(page.locator("#reviews")).toBeInViewport();
+    await expect(page.locator("#reviews h4")).toHaveText(["For", "Against"]);
+    for (const point of await page.locator("#reviews .claims li").all()) {
+      await expect(point.locator(".sup a").first()).toBeVisible();
+    }
+    expect(await page.locator(".bag-refs .refs a:visible").count()).toBeGreaterThan(0);
+    const before = await shownVersion(page);
+    await page.getByRole("radio", { name: "Pass Thru" }).check();
+    const after = await shownVersion(page);
+    expect(after.price !== before.price && after.weight !== before.weight, "the specs follow the switch").toBe(true);
+    await page.getByRole("checkbox", { name: "Back & ¾ views" }).check();
+    await expect(page.locator(".v-bi img").first()).toBeVisible();
+    await expect(page.locator(".v-fs")).toBeHidden();
+  } finally {
+    await context.close();
+  }
 });
 
 test("/ redirects to the listing with a temporary redirect", async ({ page }) => {

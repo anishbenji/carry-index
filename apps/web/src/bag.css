@@ -1,9 +1,24 @@
 /* The bag pages' stylesheet: the shared sheet plus the rules a bag page uses (section titles, the header's units
-   switch, the small uppercase label, the spec-sheet card with its sketch and spec grid, the builds table, the back
+   switch, the small uppercase label, the full card with its switches, the builds table, the reference lists, the back
    link and unit labels). The listing's sheet (`listing.css`) imports this one and adds its own rules, so a rule both
    use lives here once. The build inlines this sheet into the bag pages and fails if a bag page uses a class defined
    only in the listing's sheet. Order matters: these rules come before every listing rule in the listing's sheet. */
 @import "./styles.css";
+/* For and Against, and the comparison table's best and weakest marks. */
+:root {
+  --good: #1f7a4d;
+  --bad: #a4243b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --good: #5bc48c;
+    --bad: #f48ca0;
+  }
+}
+:root[data-theme="dark"] {
+  --good: #5bc48c;
+  --bad: #f48ca0;
+}
 /* Titles of the page's sections, in the display face (styles.css sets it for h1). */
 .display {
   font-stretch: 125%;
@@ -100,27 +115,13 @@ main > section,
   flex-direction: column;
   justify-content: flex-end;
 }
-.views {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 8%;
-}
-/* Each sketch at its own width and height (200 px, times its body correction); where the row is too narrow, both
-   shrink by the same share of their width, so the two views stay to one scale. */
-.views img {
-  flex: 0 1 auto;
-  min-width: 0;
-  height: auto;
-  filter: var(--sk-filter);
-}
 .no-draw {
   color: var(--ink-soft);
   font-size: 0.84375rem;
   padding: 2rem 0;
   text-align: center;
 }
-/* The caption: what the drawing is and its fabric on one line (on the listing's cards, the views switch under them). */
+/* The caption: what the drawing is, with the views switch under it. */
 .fig-cap {
   display: flex;
   flex-wrap: wrap;
@@ -170,13 +171,373 @@ main > section,
 .specs dd .rng {
   white-space: normal;
 }
-/* The bag page: a short hero, the spec sheet and the builds, close together under small titles. */
+/* An outbound link's colour (its "↗" mark is in the shared sheet). Its underline is thin and pale until the pointer is
+   on it, so a card full of sources reads as text first. */
+.ext {
+  color: var(--signal-text);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.ext:hover {
+  text-decoration-color: currentColor;
+}
+
+.claims,
+.refs {
+  list-style: none;
+  padding: 0;
+}
+/* Each link at least 24 px high (WCAG 2.2 target size). */
+.refs a {
+  display: inline-block;
+  padding: 0.25rem 0;
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.375rem 1rem;
+  padding: 1rem 1.25rem 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+/* The maker and class open the heading's markup and show above the name, in the same order. */
+.card-head .brand {
+  display: block;
+  margin-bottom: 0.25rem;
+  /* Not the heading's display type: the label's own, as when it sat outside the heading. */
+  font-stretch: normal;
+  line-height: 1.55;
+}
+.card-head h3,
+.price {
+  font-stretch: 112%;
+  font-size: 1.3125rem;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.buy {
+  max-width: 100%;
+  text-align: right;
+  overflow-wrap: anywhere;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
+}
+/* The build switch and the views switch: native inputs, drawn as pills. The input has no look of its own and covers
+   its pill exactly, so it takes the click and draws the focus ring in the pill's shape; the pill shows the state, and
+   a margin above and below it takes touches too (44 px in all). */
+.bsw {
+  /* A fieldset is as wide as its content by default; at 200% text the build names must wrap instead. */
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.5rem;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.bsw legend {
+  float: left;
+  margin-right: 0.375rem;
+}
+.pill {
+  position: relative;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+  background: var(--sheet);
+}
+.pill:hover {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+.pill::before {
+  content: "";
+  position: absolute;
+  inset: -0.5rem 0;
+}
+.pill input {
+  appearance: none;
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  margin: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pill input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.pill:has(input:checked) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+}
+/* The drawings sit at the top of their column. */
+.draw:has(.dviews) {
+  justify-content: flex-start;
+}
+.vsw {
+  order: 2;
+}
+/* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
+   rules are written by the build (src/build-switch.ts) and appended to the bag pages' and the listing's sheets.
+   Both show their first choice by default, so nothing above a switch the parser has not reached yet shows and then
+   collapses (no layout shift while the page loads). */
+.draw:has(.vsw input:checked) .v-fs {
+  display: none;
+}
+.dviews {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1.25rem;
+  padding: 0 0 0 1.25rem;
+}
+/* Only where :has() works does the views switch hide a pair; elsewhere every build and view shows, and the switches,
+   which would do nothing, are hidden. */
+@supports selector(:has(*)) {
+  .v-bi {
+    display: none;
+  }
+  .draw:has(.vsw input:checked) .v-bi {
+    display: flex;
+  }
+}
+@supports not selector(:has(*)) {
+  .bsw,
+  .vsw {
+    display: none;
+  }
+}
+.vw {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.im {
+  position: relative;
+}
+.vw img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  filter: var(--sk-filter);
+}
+/* Back views shifted down to stand their body on the side view's base line have no width line beneath them; leave room
+   so hanging straps clear the Back label (36 independent, P3). */
+.v-bi .vw img {
+  margin-bottom: 0.875rem;
+}
+/* A bag page (its card is a div, the listing's a list item) draws a small bag larger, so its views shift further. */
+div.card .v-bi .vw img {
+  margin-bottom: 1rem;
+}
+.dim {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--signal-text);
+}
+/* The height line: as long as its hidden strut (the published height), from the foot of the front view, with the
+   label laid over the strut in one grid cell. The line itself stays a flex box, the display the build switch gives a
+   chosen build's line (`build-switch.ts`). */
+.dh {
+  position: absolute;
+  bottom: 0;
+  right: 100%;
+  margin-right: 0.3rem;
+  border-right: 1px solid var(--signal);
+  display: flex;
+  align-items: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding-left: 0.15rem;
+}
+.dh > span {
+  display: grid;
+  align-items: center;
+}
+.dh > span > * {
+  grid-area: 1 / 1;
+}
+.dw {
+  align-self: stretch;
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--signal);
+  text-align: center;
+}
+.vlab {
+  font-weight: 600;
+}
+/* A card's spec grid rules each cell with a 1 px shadow in the 1 px gap, inside the grid's own border. */
+.bp .specs {
+  background: none;
+  overflow: hidden;
+}
+:where(.bp) .specs > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  box-shadow: 0 0 0 1px var(--line);
+}
+/* A size breaks after a "×", never inside "32 cm". */
+.nb {
+  white-space: nowrap;
+}
+.specs > .w2,
+.specs > .wide {
+  flex-basis: 100%;
+}
+.sub,
+.sub-i,
+.sup {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.sub,
+.sup {
+  display: block;
+}
+/* A numbered source link: a target of at least 24 px (WCAG 2.5.8). */
+.ext.pg {
+  display: inline-block;
+  min-width: 1.5rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+/* "unverified": a figure no check covers, said in words. */
+.unv {
+  letter-spacing: 0.06em;
+  color: var(--signal-text);
+}
+.ataglance {
+  margin-top: 1.25rem;
+  padding: 0.125rem 0 0.125rem 1rem;
+  border-left: 3px solid var(--signal);
+}
+.ataglance h4,
+.maker-says h4 {
+  color: var(--signal-text);
+}
+.gl-line {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.gl-rank,
+.gl-o {
+  color: var(--ink-soft);
+}
+.gl-k {
+  margin-top: 0.625rem;
+}
+.pros {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+.pros,
+.good {
+  margin-top: 1.5rem;
+}
+.pc {
+  min-width: 0;
+}
+.pc.for h4 {
+  color: var(--good);
+}
+.pc.against h4 {
+  color: var(--bad);
+}
+.claims li {
+  position: relative;
+  margin-top: 0.625rem;
+  padding-left: 1.125rem;
+  line-height: 1.45;
+}
+.claims li::before {
+  position: absolute;
+  left: 0;
+  font-weight: 800;
+  content: "·";
+}
+.for li::before {
+  content: "+";
+  color: var(--good);
+}
+.against li::before {
+  content: "−";
+  color: var(--bad);
+}
+.maker-says li::before {
+  content: "›";
+}
+/* Spaced so each source link, a line of small text, keeps clear of the next line's (beyond WCAG 2.5.8's inline
+   exception). */
+.sup {
+  margin-top: 0.125rem;
+  line-height: 1.9;
+}
+.sup a {
+  padding-block: 0.2em;
+}
+.maker-says {
+  margin-top: 1.5rem;
+  padding: 0.875rem 1rem 1rem;
+  border: 1px dashed var(--line);
+  background: var(--paper);
+}
+.reviews {
+  scroll-margin-top: 1.125rem;
+}
+/* Each group of references: a rule, its label, and its links in columns, one to a line. */
+.refs-g {
+  margin-top: 1.25rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+ul.refs {
+  margin-top: 0.25rem;
+  columns: 2 24rem;
+  column-gap: 2.5rem;
+}
+.refs li {
+  break-inside: avoid;
+}
+/* The bag page: a short hero, the spec sheet, the builds and the sources, close together under small titles. */
 .spec-sheet,
-.builds-sec {
+.builds-sec,
+.bag-refs {
   padding: 0 0 2.5rem;
   border-top: 0;
 }
-:is(.spec-sheet, .builds-sec) h2 {
+.bag-refs {
+  font-size: 0.8125rem;
+}
+/* The section's title stands in for the first group's rule. */
+.bag-refs h2 + .refs-g {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+:is(.spec-sheet, .builds-sec, .bag-refs) h2 {
   font-size: 1.375rem;
   margin-bottom: 1rem;
 }
@@ -217,6 +578,9 @@ main > section,
   main > section {
     padding: 3.5rem 0;
   }
+  .pros {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 @media (min-width: 900px) {
   .card-body {
@@ -231,13 +595,20 @@ main > section,
   .card-info .specs > div {
     flex-basis: max(calc(25% - 1px), 7rem);
   }
+  .card-info .specs > .w2 {
+    flex-basis: calc(50% - 1px);
+  }
+  .card-info .specs > .wide {
+    flex-basis: 100%;
+  }
 }
 [data-unit],
 .litres {
   font-variant-numeric: tabular-nums;
 }
-/* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A pressed toggle takes the
-   theme's highlight and an inset ring of two bands (HighlightText at the edge, ButtonText inside) so it always shows.
+/* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A pressed toggle and a checked
+   pill take the theme's highlight and an inset ring of two bands (HighlightText at the edge; ButtonText inside a
+   toggle's, CanvasText inside a pill's) so they always show.
    The line drawings keep a white tile, uninverted. */
 @media (forced-colors: active) {
   .control-group button[aria-pressed="true"] {
@@ -253,7 +624,20 @@ main > section,
   .control-group button[aria-pressed="true"]:focus-visible {
     outline-color: CanvasText;
   }
-  .views img {
+  .pill:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    box-shadow:
+      inset 0 0 0 1.5px HighlightText,
+      inset 0 0 0 3px CanvasText;
+  }
+  /* forced-color-adjust is inherited, so the focus ring inside would keep the site's orange: use the theme's. */
+  .pill input:focus-visible {
+    outline-color: CanvasText;
+  }
+  .vw img {
     forced-color-adjust: none;
     background: #fff;
     filter: none;
