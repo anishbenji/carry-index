@@ -63,6 +63,7 @@ variants:
     laptop: Up to 16-inch laptop
   laptop:
     max_in: 16
+  opening: Panel-loading main compartment
   price:
     amount: 235
     currency: USD
@@ -73,7 +74,7 @@ variants:
   notes:
     units: 'Tortuga prints both systems, and they do not agree closely: 1.5 lbs against 0.7 kg (680 g against 700 g, 2.9% apart) and 18 x 10.5 x 7 inches against 45 x 27 x 17 cm (the inches are 45.7 x 26.7 x 17.8 cm). The metric figures read as the inches and pounds rounded down or to a tenth of a kilo, so the pounds and inches are kept as the maker''s and the metric is worked out from them, marked converted. Storing both as the maker''s fails tools/validate.py (grams more than 2% from the pounds; two sides more than 0.7 cm from the inches). Settled by the owner on 3 Dec 2026: 1.5 lbs is the correct weight and the metric is converted from it.'
     dims_cm: 'Tortuga prints the three sides with no labels. Stored in the printed order as height, width, depth, as on the Superlite Backpack record.'
-    opening: 'Left out. The product page says only "Easy, top-loading access to your computer and the quick access pocket", which is about the laptop compartment and the front pocket, not the main compartment. The Kickstarter FAQ of 7 Jul 2026 described a panel-loading main compartment that opens downward, but that was before the design was final.'
+    opening: 'Read from Tortuga''s gallery photo of the open bag on the product page ("Panel-loading main compartment"); the page text mentions only top-loading access for the laptop and quick-access pocket.'
     colourways: 'Left out. The product page lists no colour options (3 Dec 2026). A Tortuga reply in the Kickstarter comments (about 10 Nov 2026) says black and white in Spring 2027; not on the product page.'
     made_in: 'Read from the sewn label in Tortuga''s gallery photo of the open bag, a studio sample of a bag that has not shipped: "MADE IN VIETNAM". Tortuga does not state the country in its text. Shown by Anish''s ruling of 3 Dec 2026, credited to the label on Tortuga''s sample.'
     release: 'Tortuga''s page said "Launches Spring 2027" on 17 Nov 2026 and "PREORDER (SHIPS BY MAY 2027)" on 3 Dec 2026. Not shipped either day.'
@@ -106,6 +107,13 @@ variants:
     - laptop
     - fabric.shell
     note: 'Every figure as on 3 Dec 2026; still a pre-order.'
+  - date: '2026-12-07'
+    source: tortuga-superlite-daily
+    basis: page
+    method: Product-page open-bag gallery photo fetched and read on 7 Dec 2026
+    fields:
+    - opening
+    note: 'Text overlay on Tortuga''s product-page gallery photo (tortuga-superlite-daily-open-bag-photo) reads "Panel-loading main compartment".'
   - date: '2026-11-17'
     source: tortuga-superlite-daily
     basis: page
@@ -219,7 +227,7 @@ features:
 claims:
 - id: slited-note-1
   kind: note
-  text: Pre-order, ships by May 2027. Details may change before it ships.
+  text: Pre-order, ships by May 2027.
   support: Tortuga's product page
   scope: general
   basis: unstated
@@ -229,6 +237,6 @@ claims:
   - superlite-daily
   status: approved
   about: release
-  wording_note: 'Anish''s own wording, ruled on 3 Dec 2026. Tortuga''s page says "PREORDER (SHIPS BY MAY 2027)"; its Kickstarter FAQ of 7 Jul 2026 listed changes still to come before production.'
+  wording_note: 'Anish''s wording of 3 Dec 2026, shortened on 7 Dec 2026 from "Pre-order, ships by May 2027. Details may change before it ships." because Tortuga''s product page states "Pre-order. Ships by May 2027." and does not say details may change.'
   added_in: slited-2026-12-03
 computed: []
