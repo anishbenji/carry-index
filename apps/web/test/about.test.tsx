@@ -52,7 +52,7 @@ const OWNER_SECTIONS: readonly { heading: string; sentences: readonly string[] }
       "The site's code is MIT-licensed.",
       "The catalogue data is CC BY 4.0; the airline size data is not licensed for reuse.",
       "The writing and line drawings are all rights reserved.",
-      "Quoted reviews belong to their authors, and product names and trademarks to their owners.",
+      "Quoted reviews and makers' descriptions belong to their authors, and product names and trademarks to their owners.",
     ],
   },
 ];
