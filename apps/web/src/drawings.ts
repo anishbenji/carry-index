@@ -124,7 +124,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`), as the owner approved on 29 Nov 2026: 13 views,
- * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (0.8 %, the owner's own report) and
+ * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (1.6 % since its redraw, approved 7 Dec 2026) and
  * the CT15 Lite front (1.9 %; the CT15 Plus front's drawing). Every other boxed view agrees within 2 % and keeps its size.
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */

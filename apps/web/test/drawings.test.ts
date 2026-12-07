@@ -1373,7 +1373,9 @@ describe("bodyScale: one body height across a bag's views", () => {
 describe("loadDrawings: body corrections", () => {
   it("stops on a body box measured on another drawing, naming the file", () => {
     const side = committedBox("ct21p", "side");
-    const front = [79, 885.5, [214, 96, 672, 900]] as const;
+    const committed = committedBox("ct21p", "front");
+    const [minX, minY, width, height] = committed[2];
+    const front = [committed[0], committed[1], [minX, minY, width, height - 1]] as const;
     expect(() => loadDrawings(REPO, approvals(REPO), { ct21p: { side, front } }, {})).toThrow(
       /ct21p-sketch-front\.svg: .*remeasure this body box/,
     );
@@ -1503,7 +1505,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       loadDrawings(
         REPO,
         refused,
-        { ...BODY_BOXES, ct21p: { side: [64.5, 839.5, [1238, 1072, 583, 873]] } },
+        { ...BODY_BOXES, ct21p: { side: committedBox("ct21p", "side") } },
         {
           ct21p: ["back"],
         },
