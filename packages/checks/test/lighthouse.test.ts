@@ -28,6 +28,7 @@ import {
   loadedRequests,
   logTail,
   median,
+  parseLighthouseArgs,
   printable,
   readRun,
   receivedBodyProblems,
@@ -37,6 +38,7 @@ import {
   safeUrl,
   WITHHELD_PATH,
   waitForOk,
+  warningAnnotation,
 } from "../src/lighthouse.ts";
 import { RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
 import lighthouseConfig, {
@@ -2663,5 +2665,168 @@ describe("waitForOk", () => {
     };
     await expect(waitForOk("http://127.0.0.1:8828/", 60, exited.deps)).rejects.toThrow("the local server exited");
     expect(exited.elapsed()).toBe(6000);
+  });
+});
+
+describe("evaluatePage warn mode for the two runner-sensitive speed budgets", () => {
+  const three = (path: string, s: Synthetic = {}): ReturnType<typeof readRun>[] =>
+    [0, 1, 2].map(() => readRun(lhr(path, s)));
+
+  const bagRequests = [
+    { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+    { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+    { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+  ];
+
+  it.each(["identical-to-base", "main", "live"] as const)(
+    "warns on text-led LCP minus TTFB (>= 100 ms) and content-page TBT (> 0 ms) in %s warn mode",
+    (warnReason) => {
+      const listing = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [145] }), undefined, {
+        warnReason,
+      });
+      expect(listing.ok).toBe(true);
+      expect(listing.failures).toEqual([]);
+      expect(listing.warnings).toHaveLength(1);
+      expect(listing.warnings[0]).toContain("LCP minus TTFB: 145 ms");
+      expect(listing.warnings[0]).toContain("budget under 100 ms");
+      expect(listing.warnings[0]).toContain("warning only:");
+      expect(listing.lines.join("\n")).toContain("  WARN LCP minus TTFB: 145 ms");
+
+      const fabric = evaluatePage(
+        page("fabric note"),
+        three("/fabrics/ultra", { afterTtfb: [120], tbt: 15 }),
+        undefined,
+        { warnReason },
+      );
+      expect(fabric.ok).toBe(true);
+      expect(fabric.failures).toEqual([]);
+      expect(fabric.warnings).toHaveLength(2);
+      expect(fabric.warnings[0]).toContain("total blocking time: 15 ms");
+      expect(fabric.warnings[0]).toContain("budget 0 ms");
+      expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
+      expect(fabric.warnings[1]).toContain("budget under 100 ms");
+
+      const bag = evaluatePage(
+        page("bag page"),
+        three("/bags/aer-travel-pack-4-28l", { tbt: 12, snippet: sketchSnippet, requests: bagRequests }),
+        undefined,
+        { warnReason },
+      );
+      expect(bag.ok).toBe(true);
+      expect(bag.failures).toEqual([]);
+      expect(bag.warnings).toHaveLength(1);
+      expect(bag.warnings[0]).toContain("total blocking time: 12 ms");
+      expect(bag.warnings[0]).toContain("budget 0 ms");
+    },
+  );
+
+  it("still fails every other check in warn mode: scores, CLS, server response, requests before LCP, image-led LCP, listing TBT and wrong run count", () => {
+    const warn = { warnReason: "identical-to-base" as const };
+    // Listing TBT (under 50 ms) is NOT one of the two warn budgets.
+    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, warn).ok).toBe(false);
+    // Image-led LCP minus TTFB (under 300 ms) is NOT one of the two warn budgets.
+    const slowBag = three("/bags/aer-travel-pack-4-28l", {
+      afterTtfb: [100, 100, 100],
+      snippet: sketchSnippet,
+      requests: bagRequests,
+    });
+    expect(evaluatePage(page("bag page"), slowBag, undefined, warn).ok).toBe(false);
+    // Missing LCP image on image-led page still fails.
+    expect(evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l"), undefined, warn).ok).toBe(false);
+    // Scores still fail.
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 }), undefined, warn).ok).toBe(
+      false,
+    );
+    expect(
+      evaluatePage(page("fabric note"), three("/fabrics/ultra", { accessibility: 0.99 }), undefined, warn).ok,
+    ).toBe(false);
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { seo: 0.99 }), undefined, warn).ok).toBe(false);
+    const badBp = lhr("/fabrics/ultra") as { categories: { "best-practices": { score: number } } };
+    badBp.categories["best-practices"].score = 0.99;
+    expect(
+      evaluatePage(page("fabric note"), [readRun(badBp), readRun(badBp), readRun(badBp)], undefined, warn).ok,
+    ).toBe(false);
+    // CLS still fails.
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { cls: 0.001 }), undefined, warn).ok).toBe(false);
+    // Server response still fails.
+    expect(
+      evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 100 }), undefined, warn).ok,
+    ).toBe(false);
+    // Requests before LCP (count and kind) still fail.
+    expect(
+      evaluatePage(page("fabric note"), three("/fabrics/ultra", { renderBlocking: [SCRIPT] }), undefined, warn).ok,
+    ).toBe(false);
+    // Wrong number of runs still fails.
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra").slice(0, 2), undefined, warn).ok).toBe(false);
+    // A warning alongside a real failure still fails overall and keeps both lists.
+    const both = evaluatePage(
+      page("fabric note"),
+      three("/fabrics/ultra", { afterTtfb: [130], cls: 0.05 }),
+      undefined,
+      warn,
+    );
+    expect(both.ok).toBe(false);
+    expect(both.warnings).toHaveLength(1);
+    expect(both.failures).toHaveLength(1);
+  });
+
+  it("formats GitHub warning annotations with control characters, markers and % escaped", () => {
+    const line = warningAnnotation("lighthouse: WARN fabric note (/fabrics/ultra) 100% bad\n::error::x");
+    expect(line).toBe(
+      "::warning title=Lighthouse speed budget::lighthouse: WARN fabric note (/fabrics/ultra) 100%25 bad\\u000a:\\u003aerror:\\u003ax",
+    );
+  });
+});
+
+describe("parseLighthouseArgs", () => {
+  const BUILT = "lighthouse-artifact/public-site";
+
+  it("accepts local default, warn-only local, live default and warn live arguments", () => {
+    expect(parseLighthouseArgs([])).toEqual({ ok: true, live: undefined, warnReason: undefined });
+    expect(parseLighthouseArgs(["--warn-speed-budgets", "identical-to-base"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: "identical-to-base",
+    });
+    expect(parseLighthouseArgs(["--warn-speed-budgets", "main"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: "main",
+    });
+    expect(parseLighthouseArgs(["--base-url", "https://carryjournal.com", "--built", BUILT])).toEqual({
+      ok: true,
+      live: "https://carryjournal.com",
+      built: BUILT,
+      warnReason: undefined,
+    });
+    expect(
+      parseLighthouseArgs(["--warn-speed-budgets", "live", "--base-url", "https://carryjournal.com", "--built", BUILT]),
+    ).toEqual({
+      ok: true,
+      live: "https://carryjournal.com",
+      built: BUILT,
+      warnReason: "live",
+    });
+  });
+
+  it.each([
+    [["--warn-speed-budgets"]],
+    [["--warn-speed-budgets", ""]],
+    [["--warn-speed-budgets", "unknown"]],
+    [["--warn-speed-budgets=main"]],
+    [["--warn-speed-budgets", "main", "--warn-speed-budgets", "main"]],
+    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--warn-speed-budgets", "live"]],
+  ])("refuses invalid warn flag %j", (args) => {
+    const result = parseLighthouseArgs(args);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain("usage: lighthouse.ts");
+  });
+
+  it("makes the CLI exit with 2 before loading Playwright on a bad --warn-speed-budgets flag", () => {
+    const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+    const res = spawnSync("bun", [cli, "--warn-speed-budgets", "bogus"], { encoding: "utf8" });
+    expect(res.status).toBe(2);
+    expect(res.stdout).toBe("");
+    expect(res.stderr).toContain("usage: lighthouse.ts");
   });
 });

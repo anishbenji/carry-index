@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   answersOk,
-  baseUrlFromArgs,
   chromeFlags,
   collectArgs,
   collectFailureLines,
@@ -13,15 +12,18 @@ import {
   lhciEnv,
   liveBuildProblems,
   loadedRequests,
+  parseLighthouseArgs,
   printable,
   receivedBodyProblems,
   redactUrls,
   runsByPage,
   waitForOk,
+  warningAnnotation,
 } from "../lighthouse.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
 import { spawnGroup } from "../process-group.ts";
+import { WARN_REASON_LABELS } from "../site-fingerprint.ts";
 import { REPO_ROOT } from "./root.ts";
 
 /**
@@ -75,12 +77,13 @@ function portIsFree(port: number): Promise<boolean> {
   });
 }
 
-const parsed = baseUrlFromArgs(process.argv.slice(2));
+const parsed = parseLighthouseArgs(process.argv.slice(2));
 if (!parsed.ok) {
   console.error(parsed.error);
   process.exit(2);
 }
 const live = parsed.live;
+const warnReason = parsed.warnReason;
 if (live === undefined && !(await portIsFree(LOCAL_PORT))) {
   console.error(`lighthouse: 127.0.0.1:${LOCAL_PORT} is already in use; stop whatever holds it and run again`);
   process.exit(1);
@@ -196,18 +199,29 @@ try {
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
   const failures: string[] = [];
+  const warnings: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
-    const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? [], siteDir);
+    const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? [], siteDir, { warnReason });
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
+    warnings.push(...result.warnings);
+  }
+  for (const warning of warnings) {
+    console.warn(printable(warning));
+    if (process.env.GITHUB_ACTIONS === "true") console.log(warningAnnotation(warning));
   }
   for (const failure of failures) console.error(printable(failure));
   // A check cut short by an interrupt is no pass, however the checks before it went.
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   status = failures.length === 0 ? 0 : 1;
-  console.log(
-    `lighthouse: ${failures.length === 0 ? "every check passed" : `${failures.length} check(s) failed`} in ${Math.round((Date.now() - started) / 1000)} s`,
-  );
+  const elapsed = Math.round((Date.now() - started) / 1000);
+  const summary =
+    failures.length > 0
+      ? `${failures.length} check(s) failed${warnings.length > 0 ? ` (${warnings.length} speed-budget warning(s))` : ""}`
+      : warnings.length > 0 && warnReason !== undefined
+        ? `passed with ${warnings.length} speed-budget warning(s) (${WARN_REASON_LABELS[warnReason]})`
+        : "every check passed";
+  console.log(`lighthouse: ${summary} in ${elapsed} s`);
 } catch (error) {
   console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
 } finally {
