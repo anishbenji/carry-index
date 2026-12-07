@@ -18,7 +18,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
-| `/about` | `about.html` | What the site is, and links to the listing, the fabric notes and the sources page; it counts no models or makers |
+| `/about` | `about.html` | What Carry Journal is, how specs and reviews are checked, independence, privacy, the public contact alias (hello@carryjournal.com, ADR-0033) and licences; it counts no models or makers. The address works only while Email Address Obfuscation is off in the Cloudflare zone: that setting rewrites addresses in the page, and the CSP blocks the script that would restore them. |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
@@ -723,9 +723,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   every budget judged on each page's representative run (Lighthouse CI's pick): Accessibility, Best Practices and SEO
   100, Performance 95 or more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
-  sealed build on 127.0.0.1:8828 (run `bun run build` first); with `--base-url https://<host> --built <folder>` it
-  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build, and `deploy-public.yml` on
-  `carryjournal.com` once each production deploy step has succeeded (docs/deploy.md, "Lighthouse", which also lists the three readings
+  sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets identical-to-base|main|live` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (0 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
+  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build (warning on those two budgets only on pushes to `main` or when the pull request's sealed built site and `PUBLIC_SITE` config fingerprint matches its base, and failing as today otherwise), and `deploy-public.yml` on
+  `carryjournal.com` once each production deploy step has succeeded, with `--warn-speed-budgets live` (docs/deploy.md, "Lighthouse", which also lists the three readings
   the owner accepted on 3 Dec 2026).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
   rule groups, process voice (F-1), AI idiom (F-6) and the claim-tag allow-list (the hub's six tags), as
@@ -803,9 +803,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 
 The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
-the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page. The about page
-has no contact address yet: ADR-0033's public contact alias is published only in `/.well-known/security.txt` and
-`SECURITY.md`, not in the catalogue data or on the about page.
+the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page.
 
 v29 shows product photos, which the public surface does not hold, so the pages leave them out (a photo row is added
 with the first permitted photo, ADR-0013).

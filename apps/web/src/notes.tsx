@@ -1,10 +1,17 @@
 import { For, Show } from "solid-js";
-import { FABRICS_PATH, HUB_SOURCES_ID, SOURCES_PATH } from "./content-routes.ts";
+import { FABRICS_PATH, HUB_SOURCES_ID } from "./content-routes.ts";
 import { isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
-import { bagPath, LISTING_PATH } from "./routes.ts";
+import { curlyQuotes } from "./markdown.ts";
+import { bagPath } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
+
+/**
+ * The site's public contact alias (ADR-0033), the one email address the address scans allow (CI's and
+ * `PUBLIC_CONTACT_ALIAS` in `packages/deploy/src/canary.ts`), written standalone with plain ASCII punctuation beside it.
+ */
+const CONTACT_ALIAS = "hello@carryjournal.com";
 
 /**
  * The fabric notes (an article per sheet, ported from the mock's `materials/v1` pages into
@@ -170,13 +177,38 @@ export function ContentPageView(props: { page: ContentPage }) {
       return (
         <div class="notes">
           <h1>About Carry Journal</h1>
-          <p class="lede">
-            Carry Journal is a catalogue of backpacks, with each version's weight, capacity and main fabric.
-          </p>
+          <h2>{curlyQuotes("What's here")}</h2>
           <p>
-            The <a href={LISTING_PATH}>backpack listing</a> shows every version; the{" "}
-            <a href={FABRICS_PATH}>fabric notes</a> explain the materials, and <a href={SOURCES_PATH}>sources</a> lists
-            the makers and the references behind the notes.
+            {curlyQuotes(
+              "Hi, I'm Anish. Carry Journal is where I write about the bags and kit I use every day and when I travel, and the fabrics they're made from.",
+            )}
+          </p>
+          <h2>{curlyQuotes("How it's checked")}</h2>
+          <p>
+            {curlyQuotes(
+              "Specs and prices come from each maker's own store unless the card names another source, and every card gives the date its price was checked. For and Against points come from reviews and owner reports, each linked to where it was said.",
+            )}
+          </p>
+          <h2>Independence</h2>
+          <p>
+            {curlyQuotes(
+              "No ads or sponsored posts. Nobody pays to be listed, and makers don't see a page before it goes up.",
+            )}
+          </p>
+          <h2>Privacy</h2>
+          <p>
+            No cookies, no trackers, and nothing loads from other sites. Your theme and units choice is saved in your
+            own browser.
+          </p>
+          <h2>Contact</h2>
+          <p>
+            To report a mistake or suggest a pack, write to <a href={`mailto:${CONTACT_ALIAS}`}>{CONTACT_ALIAS}</a>.
+          </p>
+          <h2>Licences</h2>
+          <p>
+            {curlyQuotes(
+              "The site's code is MIT-licensed. The catalogue data is CC BY 4.0; the airline size data is not licensed for reuse. The writing and line drawings are all rights reserved. Quoted reviews and makers' descriptions belong to their authors, and product names and trademarks to their owners.",
+            )}
           </p>
         </div>
       );
