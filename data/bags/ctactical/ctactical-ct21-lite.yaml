@@ -104,6 +104,11 @@ model:
     covers: 'CT21 21 L ''Heritage'' Project Alchemy group buy in Halley Stevenson waxed canvas with lilac lining he chose, posted 8 Oct 2024; earlier special run, not the Lite. Discloses: He joined the Facebook group buy, so he presumably bought it (payment not stated outright). Channel policy: no payments from bag makers; Amazon affiliate links used'
     used_for: []
   sourcing: Based on The Perfect Bag's video of the CT21 Lite, plus Ctactical's own pages.
+  pitch:
+    text: The lighter, simpler CT21, for people who pack in pouches. Redesigned for 2026 to carry more comfortably.
+    basis: ours
+    decided: '2026-12-03'
+    source: ctactical-ct21-lite-ultra200x
 variants:
 - id: ct21-lite-ultra200x
   name: CT21 Lite - ULTRA200X
@@ -206,6 +211,64 @@ variants:
         - 13.4
         - 7.3
         from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct21-lite-ultra200x
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct21-lite-ultra200x
+      read: '2026-12-03'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 16-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct21-lite-ultra200x
+      read: '2026-12-07'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct21-lite-ultra200x
+      read: '2026-12-07'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct21-lite-ultra200x
+      read: '2026-12-07'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct21-lite-ultra200x
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct21-lite-ultra200x
+      read: '2026-12-07'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct21-lite-ultra200x
+      read: '2026-12-07'
+      quote: Breathable mesh padding back panel, luggage pass through.
 - id: ct21-lite-ultra400x
   name: CT21 Lite - ULTRA400X
   page: ctactical-ct21-lite-ultra400x
@@ -299,6 +362,64 @@ variants:
         - 13.4
         - 7.3
         from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct21-lite-ultra400x
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct21-lite-ultra400x
+      read: '2026-12-03'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 16-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct21-lite-ultra400x
+      read: '2026-12-07'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct21-lite-ultra400x
+      read: '2026-12-07'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct21-lite-ultra400x
+      read: '2026-12-07'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct21-lite-ultra400x
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct21-lite-ultra400x
+      read: '2026-12-07'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct21-lite-ultra400x
+      read: '2026-12-07'
+      quote: Breathable mesh padding back panel, luggage pass through.
 features:
 - id: ct21l-feat-3
   text: Two zip-expandable bottle pockets, a zipped passport pocket and a luggage pass-through.

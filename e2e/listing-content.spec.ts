@@ -150,7 +150,7 @@ test("the back and ¾ drawings are not fetched on load or while scrolling, only 
 });
 
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
-  // A bag page whose weight is a range between its versions, so a real range element sits in a half-width cell.
+  // A bag page whose grams per litre differ between its versions, so a real range element sits in a half-width cell.
   await page.goto("/bags/ctactical-ct21-lite");
   await page.setViewportSize({ width: 320, height: 900 });
   const spill = await page.evaluate(() => {
@@ -159,41 +159,50 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
     );
     const cell = range?.closest<HTMLElement>(".specs > div");
     if (!range || !cell || cell.getBoundingClientRect().width > 160) return null;
-    // No model has a capacity range today: give the real range element the longest likely one.
-    range.textContent = "1\u202f251\u20131\u202f831\u202fcu\u00a0in";
-    const inner = cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight);
-    return range.getBoundingClientRect().right - inner;
+    // Longer than any real range, so that it can't fit the cell on one line at the range's small text size.
+    range.textContent = "12\u202f251\u201318\u202f831\u202fcu\u00a0in";
+    const past = () =>
+      range.getBoundingClientRect().right -
+      (cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight));
+    const wrapped = past();
+    range.style.whiteSpace = "nowrap";
+    return { wrapped, oneLine: past() };
   });
   expect(spill).not.toBeNull();
-  expect(spill ?? 1).toBeLessThanOrEqual(0.5);
+  expect(spill?.wrapped).toBeLessThanOrEqual(0.5);
+  // The control: kept on one line, the same range does spill.
+  expect(spill?.oneLine).toBeGreaterThan(0.5);
 });
 
 test("a card's spec grid has two columns on a phone and no empty cell at any width", async ({ page }) => {
-  await page.goto(LISTING);
-  for (const width of [320, 375, 768, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    // Every shown grid's rows: how many cells each holds, and how much of the row's width they leave uncovered.
-    const rows = await page.locator(".card .specs").evaluateAll((grids) =>
-      grids
-        .filter((grid) => grid.getClientRects().length > 0)
-        .flatMap((grid) => {
-          const byTop = new Map<number, DOMRect[]>();
-          for (const cell of grid.children) {
-            const box = cell.getBoundingClientRect();
-            byTop.set(Math.round(box.top), [...(byTop.get(Math.round(box.top)) ?? []), box]);
-          }
-          return [...byTop.values()].map((cells) => ({
-            cells: cells.length,
-            // The 1 px gaps between cells are the grid's rules, not empty space.
-            uncovered: grid.clientWidth - cells.reduce((sum, box) => sum + box.width, 0) - (cells.length - 1),
-          }));
-        }),
-    );
-    expect(rows.length, `${width} px`).toBeGreaterThan(0);
-    expect(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${width} px`).toBeLessThan(1.5);
-    if (width <= 375) expect(Math.max(...rows.map((row) => row.cells)), `${width} px`).toBe(2);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+  // A bag page holds the same card, with the range across its versions in one cell.
+  for (const path of [LISTING, "/bags/ctactical-ct21-lite"]) {
+    await page.goto(path);
+    for (const width of [320, 375, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      // Every shown grid's rows: how many cells each holds, and how much of the row's width they leave uncovered.
+      const rows = await page.locator(".card .specs").evaluateAll((grids) =>
+        grids
+          .filter((grid) => grid.getClientRects().length > 0)
+          .flatMap((grid) => {
+            const byTop = new Map<number, DOMRect[]>();
+            for (const cell of grid.children) {
+              const box = cell.getBoundingClientRect();
+              byTop.set(Math.round(box.top), [...(byTop.get(Math.round(box.top)) ?? []), box]);
+            }
+            return [...byTop.values()].map((cells) => ({
+              cells: cells.length,
+              // The 1 px gaps between cells are the grid's rules, not empty space.
+              uncovered: grid.clientWidth - cells.reduce((sum, box) => sum + box.width, 0) - (cells.length - 1),
+            }));
+          }),
+      );
+      expect(rows.length, `${width} px`).toBeGreaterThan(0);
+      expect(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${width} px`).toBeLessThan(1.5);
+      if (width <= 375) expect(Math.max(...rows.map((row) => row.cells)), `${width} px`).toBe(2);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
   }
 });
 
@@ -201,18 +210,21 @@ test("spec values stay unclipped at 320 px with 200% text size", async ({ page, 
   test.skip(browserName !== "chromium", "text size is set through the Chromium DevTools protocol");
   await page.setViewportSize({ width: 320, height: 900 });
   await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
-  await page.goto(LISTING);
-  const clipped = await page.locator(".card .specs > div").evaluateAll((cells) =>
-    cells
-      .filter((c) => c.getClientRects().length > 0)
-      .flatMap((c) => {
-        const limit = c.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(c).paddingRight) + 1;
-        return [...c.querySelectorAll<HTMLElement>("dd .nb")]
-          .filter((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().right > limit)
-          .map((el) => el.textContent);
-      }),
-  );
-  expect(clipped).toEqual([]);
+  // A bag page holds the same card, with the range across its versions in one cell.
+  for (const path of [LISTING, "/bags/ctactical-ct21-lite"]) {
+    await page.goto(path);
+    const clipped = await page.locator(".card .specs > div").evaluateAll((cells) =>
+      cells
+        .filter((c) => c.getClientRects().length > 0)
+        .flatMap((c) => {
+          const limit = c.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(c).paddingRight) + 1;
+          return [...c.querySelectorAll<HTMLElement>("dd .nb")]
+            .filter((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().right > limit)
+            .map((el) => el.textContent);
+        }),
+    );
+    expect(clipped).toEqual([]);
+  }
 });
 
 /** The pressed unit's fill and the theme's `--ink` as the same kind of value, both read in the first frame after `act`. */

@@ -134,6 +134,11 @@ model:
     covers: 'Thread page loads at topic 875 page 1885; the quoted post (903505, 2025-07-21) is about a 36L Ultra Dragonfly Pass-Through, Ultra fabric: a different size. Discloses: Owner forum post; no disclosures.'
     used_for: []
   sourcing: Based on Treeline Review's review of the 30L Ultra Dragonfly, video reviews from The Mountainborn, Pack & Roam and Danny Packs, owner reviews on ULA's site and r/onebag, Nomads Nation's review of the Pass Thru, reviews of earlier versions from Pack Hacker and Carryology, plus ULA's own pages.
+  pitch:
+    text: A travel and day pack for weekend trips, built in Ultra to take rough handling and to go from the plane to the trail.
+    basis: ours
+    decided: '2026-12-03'
+    source: ula-ultra-30l-patchless-dragonfly
 variants:
 - id: 30l-patchless-ultra-dragonfly
   name: 30L Patchless Ultra Dragonfly
@@ -239,6 +244,66 @@ variants:
         - 11
         - 7
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-ultra-30l-patchless-dragonfly
+      read: '2026-12-07'
+      quote: Front-loading, the Ultra 30L Dragonfly is quick to pack
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-30l-patchless-dragonfly
+      - ula-ultra-dragonfly
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-ultra-30l-patchless-dragonfly
+      read: '2026-12-07'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot'
+      basis: page
+      source: ula-ultra-30l-patchless-dragonfly
+      read: '2026-12-07'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-ultra-30l-patchless-dragonfly
+      read: '2026-12-07'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-ultra-30l-patchless-dragonfly
+      read: '2026-12-07'
+      quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
+    load_lifters: null
+    frame_sheet:
+      value: false
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - carryology-ula-ultra-dragonfly-review
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-ultra-30l-patchless-dragonfly
+    hidden_pocket: null
+    luggage_pass_through: null
 - id: 30l-ultra-dragonfly
   name: 30L Ultra Dragonfly
   page: ula-ultra-dragonfly
@@ -346,6 +411,65 @@ variants:
         - 11
         - 7
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-ultra-dragonfly
+      read: '2026-12-07'
+      quote: Front-loading, the Ultra 30L Dragonfly is quick to pack
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-dragonfly
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-ultra-dragonfly
+      read: '2026-12-07'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot'
+      basis: page
+      source: ula-ultra-dragonfly
+      read: '2026-12-07'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-ultra-dragonfly
+      read: '2026-12-07'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-ultra-dragonfly
+      read: '2026-12-07'
+      quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
+    load_lifters: null
+    frame_sheet:
+      value: false
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - carryology-ula-ultra-dragonfly-review
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-ultra-dragonfly
+    hidden_pocket: null
+    luggage_pass_through: null
 - id: 30l-dragonfly-pass-thru
   name: 30L Dragonfly Pass Thru
   page: ula-30l-dragonfly-pass-thru
@@ -444,6 +568,78 @@ variants:
         - 11
         - 7
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: front-loading panel bags
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-07'
+      quote: As one of the lightest front-loading panel bags in its category
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-30l-dragonfly-pass-thru
+      - ula-ultra-dragonfly
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-07'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot'
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-07'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-07'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-07'
+      quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
+    load_lifters: null
+    frame_sheet:
+      value: false
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - carryology-ula-ultra-dragonfly-review
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-30l-dragonfly-pass-thru
+      - ula-ultra-dragonfly
+    hidden_pocket:
+      value: true
+      words: passport
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-07'
+      quote: hidden storage for valuables like passports
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-07'
+      quote: Pass-Through Sleeve
 features: []
 claims:
 - id: dfly-pro-1
