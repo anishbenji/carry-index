@@ -404,7 +404,10 @@ each file its built HTML names in a `src` is that built folder's file just befor
 same-origin request the runs made, before or after the largest paint, is just after (each fetched at exactly the URL
 Chromium asked for: a same-origin request with a query string fails the check, and so does one that got other than
 200, or other than its built file's size, in the run). Those fetches, each stopped after 4 seconds, are its only wait for
-the live site (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
+the live site: before the runs, files that do not answer 200 with the built file yet (an edge can serve the previous
+release's copy for a few seconds after a deploy) are asked for again every 5 seconds, with no repeat request starting
+more than 90 seconds after the first (`LIVE_FRESH_WINDOW_MS`), and one that still differs fails the check; after the
+runs a file that differs fails at once (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
 with 2 before anything starts, printing the rule a refused `--base-url` breaks but never the value, which may hold
 credentials or a token. In both modes every Lighthouse run uses `packages/checks/src/lighthouse-config.ts`: only the
 Performance, Accessibility, Best Practices and SEO categories run (Lighthouse 13's Agentic Browsing category, which
