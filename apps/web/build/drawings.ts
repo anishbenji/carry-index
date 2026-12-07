@@ -690,8 +690,9 @@ function gridPathData(d: string): string | undefined {
  * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
  * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
  * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing in which rounding would
- * collapse an outline that had ink to none, or any other drawing, comes back unchanged. Throws, as `cleanDrawing` does,
- * on a drawing the allow-list refuses.
+ * collapse an outline that had ink to none, or any other drawing, comes back unchanged. Each outline is judged alone: a
+ * ring thinner than the rounding, drawn as two outlines, can still close. Throws, as `cleanDrawing` does, on a drawing
+ * the allow-list refuses.
  */
 export function gridDrawing(svg: string): string {
   readDrawing(svg);
@@ -709,7 +710,7 @@ export function gridDrawing(svg: string): string {
 }
 
 /**
- * A cleaned drawing as the site serves it: in relative commands, on the grid where that keeps every shape and makes
+ * A cleaned drawing as the site serves it: in relative commands, on the grid where that keeps every outline and makes
  * the file shorter.
  */
 export function servedDrawing(cleaned: string): string {
