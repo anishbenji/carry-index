@@ -1,7 +1,7 @@
 /**
  * Sol security r3, S5-5 (director-sanctioned contract): `triggers` turned workers.dev on while the Worker still served
  * the dashboard placeholder, which never passed the seal. Now:
- * - `versions upload` tags each version with the sealed manifest's tag (`--tag <first 12 hex of its SHA-256>`);
+ * - `versions upload` tags each version with the build's deploy tag (12 hex; `compare.test.ts` holds what it covers);
  * - `deploy` runs with workers.dev off as well as on, preview URLs off either way, so the first deploy promotes the
  *   sealed site before any public hostname is on;
  * - `triggers` turns workers.dev on only when the active deployment is one version at 100% (`live-version-not-sole`)
@@ -11,12 +11,12 @@
  */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
-import { manifestTag } from "../src/seal.ts";
+import { deployTag, siteFingerprintFromManifest } from "../src/seal.ts";
 import type { FakeCloudflareOptions } from "./fake-cloudflare.ts";
 import { ENV, fakeCloudflare, PREVIOUS, SCRIPT, UPLOADED } from "./fake-cloudflare.ts";
 import { fakeIo } from "./gate-io.ts";
 import type { TempDir } from "./helpers.ts";
-import { builtSite, MINIMAL_PAGE, sealedTag } from "./helpers.ts";
+import { builtSite, FAKE_WRANGLER_VERSION, MINIMAL_PAGE, sealedTag } from "./helpers.ts";
 
 const temps: TempDir[] = [];
 afterEach(() => {
@@ -49,7 +49,7 @@ async function run(command: "deploy" | "triggers", options: (tag: string) => Fak
   return { code, cf, fake, events, tag, has };
 }
 
-describe("the manifest tag (S5-5)", () => {
+describe("the deploy tag (S5-5)", () => {
   test("is 12 lower-case hex characters and follows the sealed content", async () => {
     const a = builtSite();
     const b = builtSite({ "about.html": MINIMAL_PAGE });
@@ -58,12 +58,12 @@ describe("the manifest tag (S5-5)", () => {
     expect(tagA).toMatch(/^[0-9a-f]{12}$/);
     expect(await sealedTag(a.root)).toBe(tagA);
     expect(await sealedTag(b.root)).not.toBe(tagA);
-    expect(manifestTag([])).toMatch(/^[0-9a-f]{12}$/);
+    expect(deployTag(siteFingerprintFromManifest("{}", []), FAKE_WRANGLER_VERSION)).toMatch(/^[0-9a-f]{12}$/);
   });
 });
 
 describe("the first deploy runs with workers.dev off (S5-5)", () => {
-  test("deploy uploads with --tag <manifest tag> and promotes with both public hostnames off", async () => {
+  test("deploy uploads with --tag <deploy tag> and promotes with both public hostnames off", async () => {
     const { code, cf, fake, tag } = await run("deploy", () => ({
       previous: { bindings: [] },
       subdomain: { enabled: false, previews_enabled: false },
