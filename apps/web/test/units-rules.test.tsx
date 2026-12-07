@@ -2,6 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { sitePages } from "../build/site.ts";
 import { formatRange, poundsOf, Spread } from "../src/measures.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
@@ -13,7 +14,7 @@ import {
   formatPounds,
   formatWeightDifference,
 } from "../src/scripts/units.ts";
-import { CATALOGUE } from "./fixtures.ts";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 /*
  * The owner's units rules (docs/units.md), one block per rule the pages enforce. Rule 3 (sort order) is pinned in
@@ -45,7 +46,8 @@ const listing = () =>
       drawings={{}}
     />
   ));
-const bagPage = (i: number) => mount(() => <BagPage model={CATALOGUE.models[i] as PublicModel} drawing={undefined} />);
+const bagPage = (i: number) =>
+  mount(() => <BagPage model={CATALOGUE.models[i] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />);
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 /** The imperial text the scripts write into each matching span. */
 const imperial = (root: ParentNode, selector: string) =>
@@ -94,6 +96,22 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
       // Converted from the maker's inches, so to the whole centimetre (rounding table).
       expect(text(pane(root, 812).querySelector('.specs [data-unit="mm"]'))).toBe("46 cm");
     } finally {
+      done();
+    }
+  });
+
+  it("writes the maker's figures into a bag page's card too, and leaves its points as written", () => {
+    const { root, done } = bagPage(0);
+    try {
+      const points = [...root.querySelectorAll(".claims")].map(text);
+      expect(points.length).toBeGreaterThan(0);
+      applyUnits(document, "imperial");
+      expect(text(pane(root, 812).querySelector('.specs [data-unit="g"]'))).toBe("28.6 oz (1.79 lb)");
+      expect(text(pane(root, 1234).querySelector('.specs [data-unit="g"]'))).toBe("2.7 lb");
+      expect(text(pane(root, 812).querySelector('.specs [data-unit="mm"]'))).toBe("18 in");
+      expect([...root.querySelectorAll(".claims")].map(text)).toEqual(points);
+    } finally {
+      applyUnits(document, "metric");
       done();
     }
   });
@@ -156,8 +174,8 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
         expect(bag.root.querySelector(".table-wrap")).toBeNull();
         const weight = [...bag.root.querySelectorAll(".specs dt")].find((dt) => dt.textContent === "Weight");
         const cell = weight?.nextElementSibling;
-        expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
-        expect(cell?.querySelector(".cv.u-i")).toBeNull();
+        expect(text(cell?.querySelector(".sub.u-m"))).toBe("converted from the maker’s pounds");
+        expect(cell?.querySelector(".u-i")).toBeNull();
       } finally {
         bag.done();
       }
@@ -182,7 +200,9 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       } finally {
         done();
       }
-      const bag = mount(() => <BagPage model={oursInPounds[0] as PublicModel} drawing={undefined} />);
+      const bag = mount(() => (
+        <BagPage model={oursInPounds[0] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />
+      ));
       try {
         const [heavy, light] = [...bag.root.querySelectorAll(".table-wrap tbody tr")].map(weightCell);
         expect(text(heavy?.querySelector(".cv.u-i"))).toBe("converted");
@@ -379,6 +399,22 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     } finally {
       done();
     }
+    // The bag's own page says the same, from the listed builds' ties.
+    const tiedPage = sitePages({ ...CATALOGUE, models, listing: models }).find(
+      (p) => p.file === "bags/test-bag-20l.html",
+    );
+    const page = tiedPage?.page;
+    if (page?.kind !== "bag") throw new Error("no bag page");
+    const bag = mount(() => <BagPage {...page} />);
+    try {
+      expect(text(bag.root.querySelector(".gl-rank"))).toBe("Joint lightest version listed (812 g each)");
+      expect(text(bag.root.querySelector(".gl-rank .u-i"))).toBe("(812 g each)");
+    } finally {
+      bag.done();
+    }
+    // A build that is not listed is not ranked, so it ties with none.
+    const unlisted = sitePages({ ...CATALOGUE, models, listing: models.slice(1) }).map((p) => p.page);
+    expect(unlisted.flatMap((p) => (p.kind === "bag" ? [p.tied.size] : []))).toEqual([0, 0]);
     // No tie, or a tie whose pounds agree, adds nothing.
     const plain = listing();
     try {

@@ -2,7 +2,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import type { DrawingSet } from "../src/drawings.ts";
-import { makerLine } from "../src/listing-view.ts";
+import { makerLine, tiedAcrossUnits } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
@@ -62,6 +62,8 @@ export interface PageSpec {
  */
 export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
   const slugs = new Set<string>();
+  // The ranks on a bag page are among the listed builds, so its ties are too. A stub catalogue may have no listing.
+  const tied = tiedAcrossUnits((catalogue.listing ?? []).flatMap((model) => model.builds));
   const bags = catalogue.models.map((model): PageSpec => {
     if (slugs.has(model.slug)) throw new Error(`two models share the slug ${model.slug}`);
     slugs.add(model.slug);
@@ -71,7 +73,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: bagFile(model.slug),
       title: `${name} · ${SITE}`,
       description: `Weight, volume and fabric of every version of the ${name}.`,
-      page: { kind: "bag", model, drawing: drawings[model.slug] },
+      page: { kind: "bag", model, drawing: drawings[model.slug], references: catalogue.references, tied },
     };
   });
   return [

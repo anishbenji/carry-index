@@ -11,7 +11,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | --- | --- | --- |
 | `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against and Notes, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume), its spec sheet (sketches and spec grid, whose Fabric names each build's listed style, such as ULTRA 400X, not only "UHMWPE", in the order the listing card lists the builds) and, for a model with more than one build, a table of its builds (weight, volume, fabric style). A one-build page has no table: the summary line and spec sheet already give its figures, and the spec grid ends with the build's full name ("Full name"), which the table's row header would otherwise carry, and marks its Weight "converted" where the table's cell would (units rule 2) (F-6, 2 Dec 2026; gate r1, 3 Dec 2026) |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a table of its builds (weight, volume, fabric style), and "Reviews and sources". The spec sheet is the listing's card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build's specs with their sources, "At a glance", For, Against, Notes and "Maker says" (under `#reviews`). It differs from the listing's card in four ways: its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing's scale; a build that lists no fabric style names its fabric class; and where builds differ in grams per litre, the range across them follows each build's own figure. A one-build page has no table (F-6, 2 Dec 2026): the card's heading gives the build's full name, and its Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag's own points cite (`bagReferences`), in the listing's groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
@@ -64,11 +64,9 @@ theme button). Every page but the 404 page also has an absolute canonical link a
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
 (`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
-(`ListingPage` takes the section, the listed `PublicModel`s and the references); a bag page takes its `PublicModel`
-too (`BagPage`), reading its builds' weight (with each build's `imperialWeight`, the maker's own pounds, in its builds
-table and weight range), volume, fabric class and listed styles (`shellFabrics`); its sketches read the narrower
-`CatalogueModel` (slug, name, maker, the optional `collab` — the second maker it was made with — and its builds as
-`Bag`s: `slug`, `name`, `brand`, `weightGrams`, `capacityLitres`, `fabric`).
+(`ListingPage` takes the section, the listed `PublicModel`s and the references); a bag page (`BagPage`) takes its
+`PublicModel` with every build, the references, and which listed weights tie across unit systems (`tiedAcrossUnits` of
+the listed builds, the ones ranked), so its "At a glance" reads as the listing's does.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -218,8 +216,8 @@ fabric family notes) is in `src/pages.tsx`.
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
   shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
-  switch's rules are written by the build for every build a model may have (20, the schema's limit;
-  `src/build-switch.ts`) and appended to the listing stylesheet before it is inlined and hashed. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
+  switch's rules are written by the build for as many builds as the largest model on the listing, or on any bag page,
+  has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
@@ -345,8 +343,8 @@ outline and every served point within 1/3 of a unit of the drawing, and `e2e/dra
 2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the one it was written from (the grid's, or the committed one) by less than a
 0.003 px move of it does (single-precision rounding of the relative steps), and a drawing on the grid from the
 committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
-is its largest element on a phone (LCP), so both views load at once, and the one drawn largest gets
-`fetchpriority="high"` and is decoded with the page (`largestView` in `src/pages.tsx` compares the areas the two are
+is its largest element on a phone (LCP), so its front and side views load at once, and the one drawn largest gets
+`fetchpriority="high"` and is decoded with the page (`largestView` in `src/Card.tsx` compares the areas the two are
 drawn at, their body corrections below included; the other view keeps the normal priority and `decoding="async"`).
 On the Dragonfly and Travel Pack 4 pages that is the side view, which Chromium also reports as their LCP element. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
@@ -375,8 +373,8 @@ approves that view) or a code in either table that `DRAWINGS` does not map. A vi
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
-both sketches are 200 px high times their factor, and on a narrow page they shrink by the same share instead of one
-being capped alone. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
+the drawings are 180 px high times their factor, and the second of a pair moves to a row of its own where the two do
+not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
 height.
@@ -584,12 +582,11 @@ Three inline stylesheets, split by source file so a rule lives in one place, eac
 generic tables where fabric-note tables style `tbody th[scope="row"]` at normal weight and leave `th[scope="rowgroup"]`
 bold, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
 sources and 404 pages; `src/bag.css` imports it and adds the rules a bag page uses (section titles and sections, the
-header's units switch, the small uppercase label, the spec-sheet card with its sketch and spec grid, the builds
-table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages;
+header's units switch, the small uppercase label, the full card with its switches and drawings, the reference lists, the
+builds table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages, with the build switch rules (`src/build-switch.ts`) after it;
 `src/listing.css` imports `bag.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
-chart, the cards' heads, switches and drawings, listing controls, comparison table and its bold row headers scoped to
-`.table-scroll tbody th`, references,
-title block) and is inlined into the listing, with the build switch rules (`src/build-switch.ts`) after it. The bag
+chart, the list of cards, listing controls, comparison table and its bold row headers scoped to
+`.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
 283 rules matching nothing there). Because `listing.css` comes after `bag.css`, a rule both use lives in `bag.css`,
 and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
@@ -607,9 +604,8 @@ stays under its 14 kB budget.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
-which the notes' tables need, when it first moved; an attribute or id named only inside `:not(…)` is not required, so
-the build switch rules, which need `data-bp`, and the cards' `#packs .card` rules do not match bag pages, which have
-neither). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
+which the notes' tables need, when it first moved; an attribute or id named only inside `:not(…)` is not required; the cards' `#packs .card` rules do not match bag pages,
+which have no `#packs`). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
 section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
 misplaced in the notes block fails the listing's build. The CSS budget applies to each

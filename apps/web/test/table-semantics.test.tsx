@@ -11,7 +11,7 @@ import { parseMarkdown } from "../src/markdown.ts";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { applyUnits, initControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import { CATALOGUE } from "./fixtures.ts";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 /** apps/web: Vitest runs from the package folder (happy-dom gives `import.meta.url` no file path). */
 const css = (name: string) => readFileSync(resolve(process.cwd(), "src", name), "utf8");
@@ -155,7 +155,7 @@ describe("the bag page's builds table (A-6, A-16)", () => {
   it("has a caption that names its scroll box", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("no model");
-    const { root } = mount(() => <BagPage model={model} drawing={undefined} />);
+    const { root } = mount(() => <BagPage model={model} drawing={undefined} {...FROM_CATALOGUE} />);
     const caption = root.querySelector(".builds-sec table > caption");
     expect(text(caption)).toBe(`Versions of the ${model.name}`);
     const box = root.querySelector(".builds-sec .table-wrap");
@@ -484,8 +484,8 @@ describe("the stylesheets (A-17, A-18)", () => {
   });
 
   it("spaces the cards' source lines and the notes' footnote links for touch", () => {
-    expect(css("listing.css")).toMatch(/\.sup \{[^}]*line-height: 1\.9;/);
-    expect(css("listing.css")).toMatch(/\.sup a \{[^}]*padding-block: 0\.2em;/);
+    expect(css("bag.css")).toMatch(/\.sup \{[^}]*line-height: 1\.9;/);
+    expect(css("bag.css")).toMatch(/\.sup a \{[^}]*padding-block: 0\.2em;/);
     expect(css("notes.css")).toMatch(/sup a \{\s*padding: 0 0\.2em;/);
   });
 

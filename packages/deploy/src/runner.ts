@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { SealedBundle } from "./seal.ts";
-import { manifestTag } from "./seal.ts";
+import { DEPLOY_TAG } from "./seal.ts";
 import type { SetTimer } from "./timer.ts";
 import { realTimer } from "./timer.ts";
 
@@ -32,6 +32,8 @@ export type WranglerCommand = "dry-run" | "upload" | "promote" | "rollback" | "t
 export interface RunOptions {
   /** Absolute path of the Wrangler executable (the pinned 4.168.0 install). */
   wrangler: string;
+  /** `deployTag` of the bundle; `upload` needs it and the other commands do not use it. */
+  tag?: string;
   spawn: Spawn;
   /** The ambient environment; only allow-listed variables are passed on. */
   env: Readonly<Record<string, string | undefined>>;
@@ -124,15 +126,20 @@ function decode(chunks: readonly Uint8Array[]): string {
 }
 
 /** The constant arguments after the Wrangler executable, per command. Nothing from outside the gate is added. */
-function argsFor(command: WranglerCommand, bundle: SealedBundle, versionId: string | undefined): string[] {
+function argsFor(
+  command: WranglerCommand,
+  bundle: SealedBundle,
+  versionId: string | undefined,
+  tag: string | undefined,
+): string[] {
   const configPath = bundle.configPath;
   switch (command) {
     case "dry-run":
       return ["deploy", "--config", configPath, "--dry-run"];
     case "upload":
-      // A new version with no traffic; Wrangler prints "Worker Version ID: <id>". The tag is the sealed manifest's
-      // (12 hex characters, derived from the sealed bytes only), so triggers can recognise this build's version.
-      return ["versions", "upload", "--config", configPath, "--tag", manifestTag(bundle.manifest)];
+      // A new version with no traffic; Wrangler prints "Worker Version ID: <id>". The tag is the gate's own
+      // (12 hex characters), so triggers and compare can recognise this build's version.
+      return ["versions", "upload", "--config", configPath, "--tag", String(tag)];
     case "promote":
       return ["versions", "deploy", `${versionId}@100%`, "--config", configPath, "--yes"];
     case "rollback":
@@ -190,8 +197,11 @@ export function runWrangler(
   if (needsId !== (versionId !== undefined) || (versionId !== undefined && !VERSION_ID.test(versionId))) {
     return Promise.reject(new Error(`runWrangler: ${command} ${needsId ? "needs" : "takes no"} version id`));
   }
+  if (command === "upload" && !DEPLOY_TAG.test(options.tag ?? "")) {
+    return Promise.reject(new Error("runWrangler: upload needs a deploy tag"));
+  }
   return options.spawn({
-    argv: [options.wrangler, ...argsFor(command, bundle, versionId)],
+    argv: [options.wrangler, ...argsFor(command, bundle, versionId, options.tag)],
     cwd: bundle.dir,
     env: childEnv(bundle, options.env),
   });
