@@ -2,7 +2,7 @@
 
 Authoritative guide for classifying bags in Carry Journal and Kit Watch. Classify every bag by **physical construction, carry geometry, and normal real-world use**—never by the maker's product name or marketing label.
 
-**Schema status (ADR-0054 / proposed ADR-0055):** [ADR-0054](adr/0054-category-model.md) currently fixes five broad `category` values (`backpacks`, `shoulder-bags`, `duffels`, `luggage`, `pouches`) and eight `styles`. The owner has decided to supersede ADR-0054's five-category model with the finer primary types and sub-styles defined below; [ADR-0055](adr/0055-bag-types.md) (Proposed) specifies the schema and address changes. Until ADR-0055 is accepted and the schema change lands on `main`, classify bags against this document and flag any enum value not yet accepted by `packages/schema` and `schema/carry-journal.schema.json`.
+**Schema status:** this reference changes no schema. [ADR-0054](adr/0054-category-model.md) decided five categories and eight styles, which are not in the code yet. For `data/bags/`, `schema/carry-journal.schema.json` accepts only `backpack`, `sling`, `pouch`, `duffel`, `tote` and `other` as `model.category`, and has no field for a sub-style, `carry_modes` or `category_reason`. The owner has decided to adopt the types and sub-styles below through a new ADR, [ADR-0055](adr/0055-bag-types.md) (proposed). Until that ADR is accepted and the schema change is on `main`, put only values and fields the current schema accepts into `data/bags/`, and record a catalogue bag's type in the pull request or audit notes. Keep Kit Watch audit results out of this repository and its pull requests: it is public.
 
 ---
 
@@ -10,19 +10,19 @@ Authoritative guide for classifying bags in Carry Journal and Kit Watch. Classif
 
 Run these steps in order for every bag being added or audited:
 
-1. **Inspect physical build from primary sources** (maker spec sheet, photos from front/back/side, and independent hands-on reviews). Verify:
+1. **Inspect the physical build from primary sources** (maker spec sheet and photos from front, back and side); use independent hands-on reviews to cross-check. Verify:
    - **Carry harness & geometry:** number of straps, padding/frame, and where weight sits on the body (back, chest/upper back, hip/side, waist, hand, wheels).
    - **Strap attachment:** angled/winged side anchors vs. vertical top-corner D-rings/clips vs. fixed dual harness vs. clip-on secondary straps.
    - **Closure & silhouette:** fold-over front flap vs. top zip vs. clamshell/split-shell vs. roll-top; vertical vs. horizontal vs. flat envelope vs. cylindrical barrel.
-   - **Internal structure & volume:** structured frame/stiffeners vs. soft open cavity vs. small divider organiser.
+   - **Internal structure, dimensions & volume:** structured frame/stiffeners vs. soft open cavity vs. small divider organiser.
 2. **Assign one Primary Type** from the canonical list below. Every model has exactly one primary home.
 3. **Apply the Boundary & Tie-Breaker Rules** whenever a bag straddles two types (hybrids, convertibles, or misleading product names).
 4. **Assign Sub-Style and Carry Modes:**
    - Add a **sub-style** where a specific structural variant applies (for example `helmet-bag` under `tote`, `sacoche` under `crossbody`, `haul-pack` under `backpack`). Omit if none applies; never invent one to fill a field.
-   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `waist`, `wheels`) **only** for modes the maker ships and supports out of the box (never DIY rerouting of compression straps).
+   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`; the new ADR decides whether to add `waist`) **only** for modes the maker documents and for which everything needed comes with the bag. A secondary or less comfortable mode counts; put its limits in a data note. Improvised rigging the maker does not document never counts. For a bag in the approved rulings, use the modes listed there.
 5. **Write `category_reason`** (one concise data-only line; never rendered on the public site) whenever the assigned Primary Type departs from the maker's own product name or stated category.
 
-**Done when:** Primary Type is grounded in verified physical specs (not product name), every applicable boundary rule has been checked, sub-style and out-of-the-box `carry_modes` are recorded, and `category_reason` is present for every name departure.
+**Done when:** Primary Type is grounded in verified physical specs (not product name), every applicable boundary rule has been checked, any applicable sub-style and all `carry_modes` that meet step 4 are recorded, and `category_reason` is present for every name departure.
 
 ---
 
@@ -35,7 +35,7 @@ Run these steps in order for every bag being added or audited:
 - **Construction:** Built around a back panel and integrated harness (soft or framed); clamshell, panel-load, top-load, or roll-top opening.
 - **Normal use:** Hands-free commuting, EDC, day hiking, one-bag travel, or heavy gear haulage (~15–70L+).
 - **Sub-styles:** `daypack`, `travel-pack`, `packable-daypack`, `rucksack`, `haul-pack` (framed/integrated-harness duffel-pack).
-- **Examples:** Rework Gear Toshi 20L/25L, Fyro Levo 36L, DSPTCH Daypack, Matador ReFraction Pro, Pioneer Panda Pack, Almond Oak V1/V2, Piorama Delta, **Db Split Duffel 70L** (`haul-pack`—see tie-breaker below).
+- **Examples:** Rework Gear Toshi 20L/25L, Fyro Levo 36L, DSPTCH Daypack, Matador 18L Personal Item Travel Pack, Matador 24L Adventure Pack, Matador ReFraction Pro (16L), Pioneer Panda Pack (25L), Pioneer Panda Pack XL (28L), Scarters Terminal Backpack, Almond Oak V1/V2, Piorama Delta (16–42L), **Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter)** (`haul-pack`—see tie-breaker below).
 
 #### `sling`
 - **Carry & geometry:** Single strap worn diagonally so the bag rides **high and snug against the chest or upper back**, swinging cleanly to the front for access without removal.
@@ -88,13 +88,13 @@ Run these steps in order for every bag being added or audited:
 - **Construction:** Wide-mouth vertical or horizontal body with one generous open main cavity (open-top, snap, or recessed top zip); minimal rigid harness (~10–35L).
 - **Normal use:** Fast drop-in daily carry, work/gym, errands, flight personal item.
 - **Sub-styles:**
-  - `helmet-bag`: derived from the USAF flyer's helmet bag (MIL-B-43290)—**oversized, tall/square, flat-when-empty** main cavity (~18–35L) with **two signature deep pleated/gusseted exterior front pockets**, a wide top zip, **dual short top grab handles**, and a **detachable or tuckable single shoulder/crossbody strap** (e.g. **Db Helmet Bag 32L**).
+  - `helmet-bag`: a **broad, shallow** tote with **two short top handles**, a zipped main compartment and **paired exterior front pockets**, in the form of the US military flyer's helmet bag (MIL-B-43290). Pocket construction varies, and modern versions may add a single shoulder strap (e.g. **Db Helmet Bag 32L**).
   - `work-tote`: structured zippered tote with laptop sleeve and shoulder-drop handles (e.g. **ALPAKA Flight Tote L**).
-  - `totepack`: tote with stowable/convertible backpack straps (`carry_modes: [hand, shoulder, backpack_straps]`).
+  - `totepack`: tote with stowable or convertible backpack straps. Apply step 4 to record its carry modes.
   - `gear-tote`: oversized rugged haul tote for camp, car, or beach gear.
 
 #### `duffel`
-- **Carry & geometry:** **Horizontal cargo haulage** via paired wrap-around side/top handles, end haul handles, and a detachable single shoulder strap (convertible models add clip-on or stowable backpack straps as a secondary carry mode).
+- **Carry & geometry:** **Horizontal cargo haulage** via grab handles (top, side or end) and, where supplied, a single shoulder strap (convertible models add clip-on or stowable backpack straps as a secondary carry mode).
 - **Construction:** Elongated cylindrical or boxy **open-cavity hauler** with a long top or U-shaped zip and minimal internal dividers (~25–90L+).
 - **Normal use:** Gym, road trips, weekend/checked travel, sports and expedition gear.
 - **Sub-styles:** `convertible-duffel` (e.g. **Piorama A10**), `packable-duffel` (e.g. **Matador Freefly**), `gym-duffel`, `expedition-duffel`.
@@ -149,11 +149,11 @@ All four types below are **primarily strap-free containers built to live inside 
 
 ## Boundary & tie-breaker rules
 
-When a bag fits characteristics of two types, apply these rules in order:
+When a bag fits characteristics of two types, apply the rules that name those types. Use the approved ruling for a model listed at the end. Dimensions and volumes in this guide are typical, not limits.
 
 1. **`sling` vs. `crossbody` (strap geometry & ride height):**
    - Rides **high and snug on chest/upper back** with angled side-wing/pivoting attachment, contoured back, or quick-release/stabiliser ergonomics → **`sling`** (e.g. Aer Day Sling 4 Max, ALPAKA Momentum Sling, Fyro Citta 1L/3L, NIID NEO Nomad 5L/9L).
-   - Hangs **lower at the hip/side** from vertical top-corner attachments, or is a **flat envelope/sacoche** with a straight top zip → **`crossbody`** (e.g. **Pioneer A4U 2.0** → `crossbody`, sub-style `sacoche`).
+   - Otherwise, a bag designed to hang **lower at the hip/side**, with vertical top-corner attachments or as a **flat envelope/sacoche** with a straight top zip → **`crossbody`** (e.g. **Pioneer A4U 2.0** → `crossbody`, sub-style `sacoche`).
 
 2. **`crossbody` vs. `messenger` vs. `satchel` (flap & structure):**
    - **No fold-over flap** (top-zip soft shoulder/crossbody bag) → **`crossbody`** (e.g. **ALPAKA Flight Satchel** → `crossbody`, sub-style `commuter-crossbody`).
@@ -161,19 +161,21 @@ When a bag fits characteristics of two types, apply these rules in order:
    - **Fold-over front flap** + structured flat-bottom hip/side carry at walking pace → **`satchel`**.
 
 3. **`backpack` vs. `duffel` (carry architecture & frame win over name/volume):**
-   - Integrated ergonomic **backpack harness** (padded straps, sternum strap, load lifters, and/or internal frame) **with no single duffel shoulder strap** → **`backpack`** (sub-style `haul-pack`). *Worked ruling:* **Db Split Duffel 70L** → `backpack` (`carry_modes: [backpack_straps, hand]`; requires `category_reason`).
-   - Soft cylindrical or boxy **duffel barrel** with duffel grab handles and a single duffel shoulder strap, where backpack straps are clip-on add-ons or rerouted compression straps → **`duffel`** (sub-style `convertible-duffel` or `packable-duffel`). *Worked rulings:* **Piorama A10** → `duffel` (`carry_modes: [hand, shoulder, backpack_straps]`); **Matador Freefly** → `duffel` (`carry_modes: [hand, shoulder]`, since compression-strap backpack carry is secondary/makeshift).
+   - A fixed, ergonomic harness **and** a dedicated back panel or frame define how the bag carries its load → **`backpack`**. Use `haul-pack` for a cargo hauler built this way. *Worked ruling:* **Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter)** → `backpack`, `haul-pack` (`carry_modes: [backpack_straps, hand]`; requires `category_reason`).
+   - Otherwise, an open cargo barrel designed for horizontal haulage by its grab handles → **`duffel`**. A single shoulder strap is optional, and clip-on or stowable backpack straps can be a secondary carry.
+   - Duffel sub-style: ships with dedicated backpack straps → `convertible-duffel`. Otherwise, packs into its own pocket or a supplied stuff sack → `packable-duffel`. *Worked rulings:* **Piorama A10** → `convertible-duffel` (`carry_modes: [hand, shoulder, backpack_straps]`); **Matador Freefly (30L)** → `packable-duffel` (`carry_modes: [hand, shoulder, backpack_straps]`: Matador documents turning the supplied compression straps into backpack straps, but they are not dedicated ones, so it is not a `convertible-duffel`).
 
 4. **`pouch` vs. `crossbody` (core organiser role & micro-volume win over clip-on straps):**
-   - Micro-volume (~≤1L) bag built fundamentally as an **internal or handheld organiser** (card slots, passport sleeves, internal loops) that ships with removable wrist/crossbody straps → **`pouch`** (with `carry_modes: [hand, shoulder]`). *Worked ruling:* **ALPAKA Flight Pouch Pro (0.7L)** → `pouch` (sub-style `travel-pouch`).
-   - Bag built primarily as an **on-body worn bag** with fixed or dedicated crossbody strap geometry (and larger everyday-carry volume) → **`crossbody`** (e.g. Pioneer A4U 2.0).
+   - Small bag (usually ≤1L, up to ~3L) built fundamentally as an **internal or handheld organiser** (card slots, passport sleeves, internal loops) → **`pouch`**, even when it ships with a removable wrist or crossbody strap. Apply step 4 to record its carry modes. *Worked ruling:* **ALPAKA Flight Pouch Pro (0.7L)** → `pouch`, sub-style `travel-pouch` (`carry_modes: [hand, shoulder]`).
+   - Bag built primarily as an **on-body worn bag** with fixed or dedicated crossbody strap geometry (at any volume, including a `mini-crossbody`) → **`crossbody`** (e.g. Pioneer A4U 2.0), or **`sling`** where rule 1 says so (e.g. Fyro Citta 1L, despite its organiser layout). Volume alone never decides.
 
 5. **`tote` vs. `helmet-bag`:**
-   - `helmet-bag` is a **sub-style of `tote`**, not a separate top-level category. Any classic flyer's helmet bag (square flat-when-empty silhouette, twin deep front pockets, top zip, dual grab handles + tuckable/detachable shoulder strap) gets primary **`tote`**, sub-style **`helmet-bag`**, `carry_modes: [hand, shoulder]` (e.g. **Db Helmet Bag 32L**).
+   - `helmet-bag` is a **sub-style of `tote`**, not a separate top-level category. A bag in the flyer's helmet bag form (broad and shallow, two short top handles, zipped main compartment, paired front pockets) gets primary **`tote`**, sub-style **`helmet-bag`**. *Worked ruling:* **Db Helmet Bag 32L** → `carry_modes: [hand, shoulder]`.
 
 6. **`briefcase` vs. `crossbody` / `satchel`:**
-   - Hand-carried first via dual structured top handles with a slim rigid/semi-rigid laptop-and-document box → **`briefcase`** (e.g. Mokobara Briefcase).
-   - Soft, malleable body carried primarily on its shoulder strap with only a single grab loop → **`crossbody`** (e.g. ALPAKA Flight Satchel).
+   - Hand-carried first via one or more sturdy top handles with a slim rigid/semi-rigid laptop-and-document box → **`briefcase`** (e.g. Mokobara Briefcase).
+   - Soft, malleable body carried primarily on its shoulder strap with at most a single grab loop → **`crossbody`** (e.g. ALPAKA Flight Satchel).
+   - A slim, structured laptop-and-document case built for hand carry first is a **`briefcase`** even with a locking flap. For flap bags carried on the shoulder first, rule 2 decides between `messenger` and `satchel`.
 
 7. **`duffel` vs. `weekender`:**
    - Utilitarian cylindrical/boxy gear hauler (gym, packable, weatherproof, expedition) → **`duffel`**.
@@ -184,3 +186,36 @@ When a bag fits characteristics of two types, apply these rules in order:
    - Clothing compartment/compression box → **`packing-cube`**.
    - Slim protective device envelope/folio → **`laptop-sleeve`**.
    - General tech, EDC tool, first-aid/repair, or passport organiser → **`pouch`**.
+
+9. **`sling` vs. `hip-pack` (strap geometry, not habit):**
+   - Strap leaves angled or pivoting side anchors shaped for diagonal wear → **`sling`**, even if it can also be buckled at the waist.
+   - Strap leaves wide-set wings straight off the left and right edges, shaped to wrap the waist → **`hip-pack`**, even if it is often worn across the chest.
+
+10. **`backpack` vs. `tote` / `briefcase` (convertibles):**
+    - A dedicated back panel and fixed harness define the main carry → **`backpack`**.
+    - Otherwise, a structured horizontal document layout and a sturdy top handle define it → **`briefcase`**, sub-style `3-way-briefpack`.
+    - Otherwise, paired top handles and a wide drop-in opening define it, and the backpack straps stow or convert → **`tote`**, sub-style `totepack`.
+
+---
+
+## Approved rulings
+
+A dash marks an undecided field. Follow the classification procedure to determine any applicable sub-style or carry modes.
+
+| Bag | Type | Sub-style | `carry_modes` |
+|---|---|---|---|
+| ALPAKA Flight Satchel | `crossbody` | `commuter-crossbody` | `[shoulder]` |
+| Pioneer A4U 2.0 | `crossbody` | `sacoche` | `[shoulder]` |
+| Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter) | `backpack` | `haul-pack` | `[backpack_straps, hand]` |
+| Db Helmet Bag 32L | `tote` | `helmet-bag` | `[hand, shoulder]` |
+| Piorama A10 | `duffel` | `convertible-duffel` | `[hand, shoulder, backpack_straps]` |
+| Matador Freefly (30L) | `duffel` | `packable-duffel` | `[hand, shoulder, backpack_straps]` |
+| ALPAKA Momentum Duffel (35L) | `duffel` | — | — |
+| ALPAKA Flight Pouch Pro (0.7L) | `pouch` | `travel-pouch` | `[hand, shoulder]` |
+| ALPAKA Flight Tote L (20L) | `tote` | `work-tote` | `[hand, shoulder]` |
+| Mokobara Briefcase (9.5L) | `briefcase` | `soft-briefcase` | `[hand, shoulder]` |
+| Matador × Carryology EDX Ultra Messenger (10L) | `messenger` | `tech-messenger` | — |
+| Maxpedition pocket organisers | `pouch` | `edc-organizer` | — |
+| Raide FAR Clamshell | `pouch` | `field-pouch` | — |
+
+The bags named as `backpack` and `sling` examples above are approved for those types too.
