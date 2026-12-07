@@ -12,6 +12,7 @@ import {
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
+import { edgeBytes } from "./site.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
 export const MAX_DRAWING_BYTES = 1_000_000;
@@ -592,12 +593,16 @@ export function relativePathData(d: string): string {
 /**
  * The drawing with the `d` value of each `<path>` element, as `readDrawing` finds them, rewritten by `rewrite`; nothing
  * else changes. Undefined when it has no path, or when `rewrite` returns undefined for any of them. Throws, as
- * `cleanDrawing` does, on a drawing the allow-list refuses.
+ * `cleanDrawing` does, on a drawing `profile`'s allow-list refuses.
  */
-export function rewritePaths(svg: string, rewrite: (d: string) => string | undefined): string | undefined {
+export function rewritePaths(
+  svg: string,
+  rewrite: (d: string) => string | undefined,
+  profile: Profile = DRAWING,
+): string | undefined {
   let out = "";
   let from = 0;
-  for (const { start, end } of readDrawing(svg)) {
+  for (const { start, end } of readDrawing(svg, profile)) {
     const d = rewrite(svg.slice(start, end));
     if (d === undefined) return undefined;
     out += svg.slice(from, start) + d;
@@ -609,6 +614,113 @@ export function rewritePaths(svg: string, rewrite: (d: string) => string | undef
 /** The drawing with each path rewritten by `relativePathData`; a drawing the allow-list refuses throws. */
 export function compactDrawing(svg: string): string {
   return rewritePaths(svg, relativePathData) ?? svg;
+}
+
+/** How many steps of the served drawings' grid one viewBox unit of the committed drawing is divided into. */
+const GRID = 3;
+/** Some of the attributes `ALLOWED` lists for an element, with their rules. */
+const only = (element: string, ...names: string[]): Readonly<Record<string, ValueRule>> =>
+  Object.fromEntries(Object.entries(ALLOWED[element] ?? {}).filter(([name]) => names.includes(name)));
+/** The only elements and attributes a drawing may have for `gridDrawing` to rewrite it. */
+const PLAIN: Profile = {
+  ...DRAWING,
+  elements: {
+    svg: only("svg", "xmlns", "viewBox"),
+    title: only("title"),
+    path: only("path", "d", "fill", "fill-rule"),
+  },
+};
+
+type GridPoint = readonly [x: number, y: number];
+
+/** Whether `p` lies on the straight line from `a` to `b`, between them (a hairpin's tip is on the line, not between). */
+function between(a: GridPoint, p: GridPoint, b: GridPoint): boolean {
+  const [ax, ay, bx, by] = [p[0] - a[0], p[1] - a[1], b[0] - p[0], b[1] - p[1]];
+  return ax * by === ay * bx && ax * bx + ay * by > 0;
+}
+
+/** Twice the signed area of a polygon, shifted to its first point so coordinates stay small. */
+function twiceArea(points: readonly GridPoint[]): number {
+  const [ox, oy] = points[0] ?? [0, 0];
+  let sum = 0;
+  for (let i = 1; i + 1 < points.length; i++) {
+    const [ax, ay] = points[i] as GridPoint;
+    const [bx, by] = points[i + 1] as GridPoint;
+    sum += (ax - ox) * (by - oy) - (bx - ox) * (ay - oy);
+  }
+  return sum;
+}
+
+/** Whether every point lies on one straight line, so a filled outline draws no ink. */
+function collinear(points: readonly GridPoint[]): boolean {
+  const first = points[0];
+  if (!first) return true;
+  const second = points.find(([x, y]) => x !== first[0] || y !== first[1]);
+  if (!second) return true;
+  const [dx, dy] = [second[0] - first[0], second[1] - first[1]];
+  return points.every(([x, y]) => (x - first[0]) * dy === (y - first[1]) * dx);
+}
+
+/**
+ * Path data on the grid, in whole numbers, or undefined when it holds anything but M, lines and Z or when rounding
+ * would collapse an outline that had ink to none.
+ */
+function gridPathData(d: string): string | undefined {
+  const outlines = lineOutlines(d);
+  if (!outlines) return undefined;
+  const parts: string[] = [];
+  for (const { points, closed } of outlines) {
+    // The points are in whole tenths of a unit.
+    const onGrid = points
+      .map(([x, y]): GridPoint => [Math.round((x * GRID) / 10), Math.round((y * GRID) / 10)])
+      .filter((p, i, all) => i === 0 || p[0] !== all[i - 1]?.[0] || p[1] !== all[i - 1]?.[1]);
+    const kept = onGrid.filter((p, i) => {
+      const [a, b] = [onGrid[i - 1], onGrid[i + 1]];
+      return !a || !b || !between(a, p, b);
+    });
+    // Signed areas can cancel in an outline that has ink, so only one that lies on a line may end with none.
+    if (!collinear(points) && twiceArea(kept) === 0) return undefined;
+    parts.push(`M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`);
+  }
+  return parts.join("");
+}
+
+/**
+ * A drawing made only of filled line paths (`PLAIN`), redrawn on a grid of a third of a viewBox unit: the viewBox and
+ * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
+ * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
+ * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing whose viewBox is not in
+ * whole numbers, one in which rounding would collapse an outline that had ink to none, or any other drawing, comes back
+ * unchanged. Each outline is judged alone, by its area: a ring thinner than the rounding, drawn as two outlines or as two
+ * turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing
+ * the allow-list refuses.
+ */
+export function gridDrawing(svg: string): string {
+  readDrawing(svg);
+  let redrawn: string | undefined;
+  try {
+    redrawn = rewritePaths(svg, gridPathData, PLAIN);
+  } catch (error) {
+    // The drawing passed the allow-list above, so this is only something `PLAIN` does not list.
+    if (!(error instanceof DrawingProblem)) throw error;
+  }
+  if (redrawn === undefined) return svg;
+  const viewBox = viewBoxOf(svg);
+  // Whole numbers scale exactly, so the drawing keeps its proportions.
+  if (!viewBox.every(Number.isInteger)) return svg;
+  return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.map((n) => n * GRID).join(" ")}"`);
+}
+
+/**
+ * A cleaned drawing as the site serves it: in relative commands, on the grid where that keeps every outline and makes
+ * the file smaller to download. Mesh can go the other way: equal shapes compress well until rounding makes them differ.
+ */
+export function servedDrawing(cleaned: string): string {
+  const plain = compactDrawing(cleaned);
+  const onGrid = gridDrawing(cleaned);
+  if (onGrid === cleaned) return plain;
+  const gridded = compactDrawing(onGrid);
+  return edgeBytes(gridded) < edgeBytes(plain) ? gridded : plain;
 }
 
 /** The root element's viewBox, all four numbers: what each body box records it was measured on. */
@@ -706,8 +818,11 @@ export function loadDrawings(
       const file = drawingFile(code, view);
       let text: string;
       try {
-        text = compactDrawing(cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing")));
-        const viewBox = viewBoxOf(text);
+        const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
+        text = servedDrawing(cleaned);
+        // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
+        // `<img>` size matters to the page.
+        const viewBox = viewBoxOf(cleaned);
         viewBoxes[view] = viewBox;
         set[view] = { src: `/${file}`, width: viewBox[2], height: viewBox[3] };
       } catch (error) {
