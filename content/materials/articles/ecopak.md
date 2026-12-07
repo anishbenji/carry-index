@@ -89,7 +89,7 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 ### What the table says
 
-**Abrasion doesn't rise neatly with denier.** EPX400 and EPLX400 both score 3,000 cycles, while their 600d siblings score 2,000. The ballistic weaves are the outliers: 4,400 cycles for EPLX840 and 10,200 for EPLX1680. EPX400HH, with its part-nylon heather face, tops the page at 15,000 [^3][^4][^10].
+**Abrasion doesn't rise neatly with denier.** EPX400 and EPLX400 both score 3,000 cycles, while their 600D siblings score 2,000. The ballistic weaves are the outliers: 4,400 cycles for EPLX840 and 10,200 for EPLX1680. EPX400HH, with its part-nylon heather face, tops the page at 15,000 [^3][^4][^10].
 
 **The backer adds weight and some tear strength.** EPX200 against EPLX200: 216 against 162 g/m², and 33.1 / 34.6 against 21.3 / 24.2 lb [^3][^4]. Abrasion is the same 500 cycles, which fits the Taber test only touching the face.
 
@@ -111,7 +111,7 @@ Fold it and the crease stays. Rockywoods and Extremtextil both suggest ordering 
 
 ### Seams and repairs
 
-The bare film on EPLX takes pressure-sensitive seam tape. No ECOPAK can be welded, because there is no TPU film to melt [^2]. Ripstop by the Roll lists EPX200 as neither tapeable nor bondable [^21]. Challenge says EPLX needs an extra layer under bar-tacks and webbing, and recommends 400d or 600d for bottoms and high-wear panels [^2][^3].
+The bare film on EPLX takes pressure-sensitive seam tape. No ECOPAK can be welded, because there is no TPU film to melt [^2]. Ripstop by the Roll lists EPX200 as neither tapeable nor bondable [^21]. Challenge says EPLX needs an extra layer under bar-tacks and webbing, and recommends 400D or 600D for bottoms and high-wear panels [^2][^3].
 
 ### Sun
 
