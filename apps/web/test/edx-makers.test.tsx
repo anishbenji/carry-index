@@ -152,11 +152,11 @@ describe("a model made with a second maker (F-8)", () => {
 });
 
 describe("no count of makers (F-8)", () => {
-  it("describes the catalogue on the about page without a count", () => {
+  it("describes the site on the about page without a count", () => {
     const { root, done } = mount(() => <ContentPageView page={{ kind: "about" }} />);
     try {
-      expect(text(root.querySelector(".lede"))).toBe(
-        "Carry Journal is a catalogue of backpacks, with each version's weight, capacity and main fabric.",
+      expect(text(root.querySelector("p"))).toBe(
+        "Hi, I’m Anish. Carry Journal is where I write about the bags and kit I use every day and when I travel, and the fabrics they’re made from.",
       );
       expect(text(root)).not.toMatch(/\d+\s+(?:bags|makers|brands)\b/);
     } finally {
