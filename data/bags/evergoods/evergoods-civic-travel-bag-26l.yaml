@@ -264,10 +264,10 @@ variants:
       - evergoods-civic-travel-bag-ultra
     hidden_pocket:
       value: true
-      basis: page
-      source: evergoods-civic-travel-bag-ultra
-      read: '2026-12-07'
-      quote: Security zipper pocket with drop-in organization
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
     luggage_pass_through:
       value: true
       basis: page

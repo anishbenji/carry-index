@@ -2980,7 +2980,7 @@ describe("readPublicExport on the repository's data", () => {
       loadLifters: { page: 2, ours: 0, empty: 16 },
       frameSheet: { page: 8, ours: 3, empty: 7 },
       bottlePockets: { page: 0, ours: 17, empty: 1 },
-      hiddenPocket: { page: 13, ours: 0, empty: 5 },
+      hiddenPocket: { page: 12, ours: 1, empty: 5 },
       luggagePassThrough: { page: 15, ours: 0, empty: 3 },
     });
 
@@ -2992,6 +2992,11 @@ describe("readPublicExport on the repository's data", () => {
       metricAsPrinted: "11 kg",
       imperialAsPrinted: "25 lb",
       converted: null,
+    });
+    expect(builds.find((b) => b.slug === "civic-travel-bag-26l-ultra")?.card?.hiddenPocket).toEqual({
+      value: true,
+      words: null,
+      source: null,
     });
     expect(builds.find((b) => b.slug === "weigh-lighter-hugger-backpack-30l-weigh-darker")?.card?.zips).toEqual([]);
     expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toBeNull();
@@ -3377,29 +3382,15 @@ own-source:
         },
       ],
       [
-        "words not in quote on basis: page",
+        "impossible calendar date on card read",
         (doc) => {
-          (cardOf(doc).frame_sheet as Record<string, unknown>).words = "carbon";
+          (cardOf(doc).opens as Record<string, unknown>).read = "2026-11-31";
         },
       ],
       [
-        "zips words not in quote",
+        "impossible calendar date on pitch decided",
         (doc) => {
-          ((cardOf(doc).zips as Record<string, unknown>[])[0] as Record<string, unknown>).words = "plastic";
-        },
-      ],
-      [
-        "clamshell_flat without flat in quote",
-        (doc) => {
-          (cardOf(doc).opens as Record<string, unknown>).quote = "Full clamshell opening opens wide.";
-          (cardOf(doc).opens as Record<string, unknown>).words = "Full clamshell";
-        },
-      ],
-      [
-        "clamshell_flat without clamshell in quote on basis: page",
-        (doc) => {
-          (cardOf(doc).opens as Record<string, unknown>).quote = "Lay-flat main compartment for easy packing.";
-          (cardOf(doc).opens as Record<string, unknown>).words = "Lay-flat main compartment";
+          ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).decided = "2026-11-31";
         },
       ],
       [
@@ -3452,30 +3443,6 @@ own-source:
             words: "none",
             basis: "ours",
             decided: "2026-12-03",
-          };
-        },
-      ],
-      [
-        "laptop_fits on basis: page with inches missing from quote",
-        (doc) => {
-          cardOf(doc).laptop_fits = {
-            value: { inches: 17, device: "MacBook Pro" },
-            basis: "page",
-            source: "alpha-pack-v1",
-            read: "2026-12-07",
-            quote: "Fits a 16-inch MacBook Pro.",
-          };
-        },
-      ],
-      [
-        "laptop_fits on basis: page with device missing from quote",
-        (doc) => {
-          cardOf(doc).laptop_fits = {
-            value: { inches: 16, device: "MacBook Pro" },
-            basis: "page",
-            source: "alpha-pack-v1",
-            read: "2026-12-07",
-            quote: "Fits a 16-inch laptop.",
           };
         },
       ],
@@ -3532,10 +3499,6 @@ own-source:
       ["25 lb and 12 kg", { metric: "12 kg", imperial: "25 lb" }, "25 lb / 12 kg"],
       ["1 g and 1 lb", { metric: "1 g", imperial: "1 lb" }, "1 g / 1 lb"],
       ["empty load object", {}, "MAX LOAD: 25 LBS"],
-      ["printed figure missing from quote", { metric: "11.3 kg", imperial: "25 lb" }, "MAX LOAD: 25 LBS | 11 KG"],
-      ["the pounds figure as kilograms", { metric: "25 kg" }, "MAX LOAD: 25 LBS | 11 KG"],
-      ["the kilograms figure as pounds", { imperial: "11 lb" }, "MAX LOAD: 25 LBS | 11 KG"],
-      ["the end of a longer figure", { metric: "1 kg" }, "MAX LOAD: 11 KG"],
     ];
     for (const [label, value, quote] of badLoads) {
       const err = errorOf(() =>

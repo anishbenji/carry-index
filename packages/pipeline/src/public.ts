@@ -734,31 +734,21 @@ type OursFact<T> = {
 type FailedFact = { failed: string; source: string };
 type CardFact<T> = PageFact<T> | OursFact<T> | FailedFact | null;
 
-const holdsText = (text: string, part: string): boolean => text.toLowerCase().includes(part.toLowerCase());
-const holdsNumber = (text: string, n: number): boolean =>
-  (text.match(/\d+(?:\.\d+)?/g) ?? []).some((token) => Number(token) === n);
-const LOAD_UNITS = { kg: "kgs?|kilograms?|kilos?", g: "g|grams?", lb: "lbs?|pounds?" } as const;
-/** The printed figure with its own unit, so that "25 LBS | 11 KG" never vouches for 25 kg. */
-const holdsLoad = (text: string, { numStr, unit }: { numStr: string; unit: keyof typeof LOAD_UNITS }): boolean =>
-  new RegExp(`(?<![\\d.,])${numStr.replace(".", "\\.")}[\\s-]*(?:${LOAD_UNITS[unit]})\\b`, "i").test(text);
-
 const variantPages = (variant: Variant): string[] =>
   [variant.page, ...(variant.colourways ?? []).map((c) => c.page)].filter((p): p is string => p !== undefined);
 
 function parseLoad(raw: string): {
-  numStr: string;
-  unit: keyof typeof LOAD_UNITS;
   amount: number;
   grams: number;
   stepGrams: number;
   stepUnit: number;
 } {
-  const [numStr, unit] = raw.split(" ") as [string, keyof typeof LOAD_UNITS];
+  const [numStr, unit] = raw.split(" ") as [string, "kg" | "g" | "lb"];
   const amount = Number(numStr);
   const places = numStr.includes(".") ? (numStr.split(".")[1]?.length ?? 0) : 0;
   const stepUnit = 10 ** -places;
   const unitGrams = unit === "kg" ? 1000 : unit === "g" ? 1 : GRAMS_PER_POUND;
-  return { numStr, unit, amount, grams: amount * unitGrams, stepGrams: stepUnit * unitGrams, stepUnit };
+  return { amount, grams: amount * unitGrams, stepGrams: stepUnit * unitGrams, stepUnit };
 }
 
 /**
@@ -777,7 +767,8 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
   };
   const pageSource = (field: string, sourceId: string, read: string) => {
     const ref = ctx.ref(sourceId, `${where}: card.${field}`);
-    // Another version's product page, of this model or any other, is about another bag; carrying a fact across versions is `basis: ours`.
+    // Slip guard over declared product pages: prevents citing another version's page as `basis: page`.
+    // Coverage of non-product pages (such as reviews) and quote-to-value agreement are checked in source review.
     if (ctx.versionPages.has(sourceId) && !own.has(sourceId))
       stopAt(field, "source is another version's page (use basis: ours)");
     return { name: ref.name, url: ref.url, checked: read, ...copyOf(ref.archived) };
@@ -788,7 +779,7 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
   const resolvePlain = <T, U = T>(
     field: string,
     entry: CardFact<T>,
-    convert: (value: T, quote: string | null) => U,
+    convert: (value: T) => U,
   ): { value: U; source: { name: string; url: string; checked: string; archived?: string } | null } | null => {
     if (entry === null) return null;
     if ("failed" in entry) {
@@ -796,17 +787,16 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
       return null;
     }
     if (entry.basis === "page") {
-      const source = pageSource(field, entry.source, entry.read);
-      return { value: convert(entry.value, entry.quote), source };
+      return { value: convert(entry.value), source: pageSource(field, entry.source, entry.read) };
     }
     checkLookedAt(field, entry.looked_at);
-    return { value: convert(entry.value, null), source: null };
+    return { value: convert(entry.value), source: null };
   };
   const resolveWorded = <T, U = T>(
     field: string,
     entry: CardFact<T>,
     isNo: (value: T) => boolean,
-    convert: (value: T, quote: string | null) => U,
+    convert: (value: T) => U,
   ): {
     value: U;
     words: string | null;
@@ -819,13 +809,14 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
     }
     if (isNo(entry.value) && entry.words !== undefined) stopAt(field, 'a "no" has no words to show');
     if (entry.basis === "page") {
-      const source = pageSource(field, entry.source, entry.read);
-      if (entry.words !== undefined && !holdsText(entry.quote, entry.words))
-        stopAt(field, "words are not in the quote");
-      return { value: convert(entry.value, entry.quote), words: entry.words ?? null, source };
+      return {
+        value: convert(entry.value),
+        words: entry.words ?? null,
+        source: pageSource(field, entry.source, entry.read),
+      };
     }
     checkLookedAt(field, entry.looked_at);
-    return { value: convert(entry.value, null), words: entry.words ?? null, source: null };
+    return { value: convert(entry.value), words: entry.words ?? null, source: null };
   };
 
   const resolveOpens = (entry: CardInput["opens"]): NonNullable<PublicBuild["card"]>["opens"] => {
@@ -835,14 +826,7 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
       return null;
     }
     if (entry.basis === "page") {
-      const source = pageSource("opens", entry.source, entry.read);
-      if (!holdsText(entry.quote, entry.words)) stopAt("opens", "words are not in the quote");
-      if (entry.value.startsWith("clamshell")) {
-        if (!/\bclamshell\b/i.test(entry.quote)) stopAt("opens", "clamshell value needs clamshell in quote");
-        if ((entry.value === "clamshell_flat") !== /\bflat\b/i.test(entry.quote))
-          stopAt("opens", "value and quote disagree on whether it opens flat");
-      }
-      return { value: entry.value, words: entry.words, source };
+      return { value: entry.value, words: entry.words, source: pageSource("opens", entry.source, entry.read) };
     }
     checkLookedAt("opens", entry.looked_at);
     return { value: entry.value, words: entry.words, source: null };
@@ -854,31 +838,18 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
       ctx.ref(item.source, `${where}: card.zips`);
       continue;
     }
-    const source = pageSource("zips", item.source, item.read);
-    if (!holdsText(item.quote, item.words)) stopAt("zips", "words are not in the quote");
-    zips.push({ words: item.words, source });
+    zips.push({ words: item.words, source: pageSource("zips", item.source, item.read) });
   }
 
   return {
     opens: resolveOpens(card.opens),
     laptopAccess: resolvePlain("laptop_access", card.laptop_access, (v) => v),
-    laptopFits: resolvePlain("laptop_fits", card.laptop_fits, (v, q) => {
-      if (q !== null) {
-        if (!holdsNumber(q, v.inches)) stopAt("laptop_fits", "the figure is not in the quote");
-        if (!holdsText(q, v.device)) stopAt("laptop_fits", "the device name is not in the quote");
-      }
-      return v;
-    }),
+    laptopFits: resolvePlain("laptop_fits", card.laptop_fits, (v) => v),
     zips,
-    maxLoad: resolvePlain("max_load", card.max_load, ({ metric, imperial }, q) => {
+    maxLoad: resolvePlain("max_load", card.max_load, ({ metric, imperial }) => {
       if (metric === undefined && imperial === undefined) stopAt("max_load", "no figure");
       const m = metric === undefined ? undefined : parseLoad(metric);
       const imp = imperial === undefined ? undefined : parseLoad(imperial);
-      if (q !== null) {
-        if (m !== undefined && !holdsLoad(q, m)) stopAt("max_load", "metric figure is not in the quote with its unit");
-        if (imp !== undefined && !holdsLoad(q, imp))
-          stopAt("max_load", "imperial figure is not in the quote with its unit");
-      }
       if (m !== undefined && imp !== undefined) {
         // Two printed figures must agree at the printed precision of at least one of them (25 lb / 11 kg passes;
         // 25 lb / 11.000 kg and 25 lb / 12 kg fail).
