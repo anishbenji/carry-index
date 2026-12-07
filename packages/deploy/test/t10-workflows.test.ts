@@ -2260,6 +2260,14 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   const LOCAL = "bun run lighthouse";
   const LIVE =
     "bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
+  const LOCAL_STEP = [
+    "set -euo pipefail",
+    `if [ -n "\${WARN_SPEED_BUDGETS:-}" ]; then`,
+    '  bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
+    "else",
+    `  ${LOCAL}`,
+    "fi",
+  ].join("\n");
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
   test("ci.yml's lighthouse job runs it once, on the site it built and gate-checked, with Playwright's Chromium", () => {
@@ -2282,14 +2290,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
       "compare",
       "bun x playwright install --with-deps chromium",
-      [
-        "set -euo pipefail",
-        'if [ -n "${WARN_SPEED_BUDGETS:-}" ]; then',
-        '  bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
-        "else",
-        `  ${LOCAL}`,
-        "fi",
-      ].join("\n"),
+      LOCAL_STEP,
     ]);
     const found = steps.filter(runsLighthouse);
     expect(found).toHaveLength(1);
@@ -3203,7 +3204,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       CHROMIUM,
       [
         "set -euo pipefail",
-        'if [ -n "${WARN_SPEED_BUDGETS:-}" ]; then',
+        `if [ -n "\${WARN_SPEED_BUDGETS:-}" ]; then`,
         '  bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
         "else",
         "  bun run lighthouse",
@@ -3240,9 +3241,9 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
   };
 
   /** Parses `key=value` lines written to a mock GITHUB_OUTPUT file. */
-  function readOutputs(path: string): Record<string, string> {
+  function readOutputs(path: string): Record<string, string | undefined> {
     if (!existsSync(path)) return {};
-    const out: Record<string, string> = {};
+    const out: Record<string, string | undefined> = {};
     for (const line of readFileSync(path, "utf8").split("\n")) {
       const idx = line.indexOf("=");
       if (idx > 0) out[line.slice(0, idx)] = line.slice(idx + 1);
@@ -3262,15 +3263,15 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
       [
         "#!/bin/bash",
         'if [ "$1" = "install" ]; then',
-        '  if [ -n "${STUB_INSTALL_FAIL:-}" ]; then exit 1; fi',
+        `  if [ -n "\${STUB_INSTALL_FAIL:-}" ]; then exit 1; fi`,
         "  exit 0",
         "fi",
         'if [ "$1" = "run" ] && [ "$2" = "build" ]; then',
-        '  if [ -n "${STUB_BUILD_FAIL:-}" ]; then exit 1; fi',
+        `  if [ -n "\${STUB_BUILD_FAIL:-}" ]; then exit 1; fi`,
         "  exit 0",
         "fi",
         'if [ "$1" = "run" ] && [ "$2" = "lighthouse" ]; then',
-        '  printf "%s\\n" "$*" > "${STUB_LH_ARGS}"',
+        `  printf "%s\\n" "$*" > "\${STUB_LH_ARGS}"`,
         "  exit 0",
         "fi",
         "exit 1",
@@ -3283,8 +3284,8 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
       [
         "#!/bin/bash",
         'if [ "$1" = "packages/checks/src/cli/site-fingerprint.ts" ]; then',
-        '  if [ -n "${STUB_FP_FAIL:-}" ]; then exit 1; fi',
-        '  printf "%s\\n" "${STUB_FP_VALUE:-}"',
+        `  if [ -n "\${STUB_FP_FAIL:-}" ]; then exit 1; fi`,
+        `  printf "%s\\n" "\${STUB_FP_VALUE:-}"`,
         "  exit 0",
         "fi",
         "exit 1",
