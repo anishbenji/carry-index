@@ -26,6 +26,9 @@ import { WARN_REASON_LABELS } from "./site-fingerprint.ts";
  *   page, the font and the LCP image), and no other kind of request (ADR-0050, amended 1 Dec 2026; ADR-0051, D-4,
  *   30 Nov 2026).
  *
+ * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and the 0 ms of blocking
+ * time on content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md).
+ *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
  * needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's "median run"

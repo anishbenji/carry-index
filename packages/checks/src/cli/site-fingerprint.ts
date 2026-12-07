@@ -6,8 +6,8 @@ import { REPO_ROOT } from "./root.ts";
  * Prints the 64-character lowercase hex SHA-256 fingerprint of the sealed built site and `PUBLIC_SITE` serving config
  * from this checkout: `node packages/checks/src/cli/site-fingerprint.ts [siteDir]`.
  *
- * Refuses flags or extra arguments with exit 2. On a seal failure, prints only the problem rules (never file paths,
- * which may be private in public CI logs) and exits 1.
+ * Refuses flags or extra arguments with exit 2. On a seal failure, prints only the problem rules, and on any other
+ * error only its code (never file paths, which may be private in public CI logs), and exits 1.
  */
 const args = process.argv.slice(2);
 if (args.length > 1 || (args.length === 1 && (args[0] === "" || args[0]?.startsWith("-")))) {
@@ -25,6 +25,8 @@ try {
   }
   process.stdout.write(`${result.fingerprint}\n`);
 } catch (error) {
-  console.error(`site-fingerprint: ${error instanceof Error ? error.message : String(error)}`);
+  // Only the error's code or class: a filesystem error's message quotes the path.
+  const code = error instanceof Error ? ((error as NodeJS.ErrnoException).code ?? error.name) : "error";
+  console.error(`site-fingerprint: stopped on an unexpected ${code}`);
   process.exit(1);
 }

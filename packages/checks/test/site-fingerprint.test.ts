@@ -6,12 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { AssetsOnlyWorker } from "../../deploy/src/workers.ts";
 import { emitConfig, PUBLIC_SITE } from "../../deploy/src/workers.ts";
-import {
-  decideSpeedBudgetMode,
-  isValidFingerprint,
-  siteFingerprint,
-  siteFingerprintFromManifest,
-} from "../src/site-fingerprint.ts";
+import { siteFingerprint, siteFingerprintFromManifest } from "../src/site-fingerprint.ts";
 
 const folders: string[] = [];
 
@@ -122,101 +117,6 @@ describe("siteFingerprint", () => {
   });
 });
 
-describe("isValidFingerprint", () => {
-  it("accepts only 64 lowercase hexadecimal characters", () => {
-    expect(isValidFingerprint("0123456789abcdef".repeat(4))).toBe(true);
-    for (const bad of [
-      undefined,
-      "",
-      " ",
-      "a".repeat(63),
-      "a".repeat(65),
-      "A".repeat(64),
-      ` ${"a".repeat(64)}`,
-      `${"a".repeat(64)}\n`,
-      `${"a".repeat(63)}g`,
-    ]) {
-      expect(isValidFingerprint(bad), String(bad)).toBe(false);
-    }
-  });
-});
-
-describe("decideSpeedBudgetMode", () => {
-  const FP_A = "a".repeat(64);
-  const FP_B = "b".repeat(64);
-
-  it("warns on pull_request when base and head fingerprints are valid and identical", () => {
-    expect(
-      decideSpeedBudgetMode({
-        eventName: "pull_request",
-        ref: "refs/pull/96/merge",
-        baseFingerprint: FP_A,
-        headFingerprint: FP_A,
-      }),
-    ).toEqual({
-      mode: "warn",
-      warnReason: "identical-to-base",
-      summary: "built site and serving config are identical to base: the two speed budgets warn",
-    });
-  });
-
-  it("fails as today on pull_request when built site or serving config differs", () => {
-    const decision = decideSpeedBudgetMode({
-      eventName: "pull_request",
-      ref: "refs/pull/96/merge",
-      baseFingerprint: FP_A,
-      headFingerprint: FP_B,
-    });
-    expect(decision.mode).toBe("fail");
-    expect(decision.summary).toContain("differs");
-  });
-
-  it("fails as today on pull_request when base failed to build or compare, naming why", () => {
-    const decision = decideSpeedBudgetMode({
-      eventName: "pull_request",
-      ref: "refs/pull/96/merge",
-      baseFingerprint: FP_A,
-      headFingerprint: FP_A,
-      baseError: "HEAD is not a two-parent merge commit",
-    });
-    expect(decision.mode).toBe("fail");
-    expect(decision.summary).toContain("HEAD is not a two-parent merge commit");
-  });
-
-  it.each([
-    ["missing base", undefined, FP_A],
-    ["empty base", "", FP_A],
-    ["short base", "a".repeat(12), FP_A],
-    ["uppercase base", "A".repeat(64), FP_A],
-    ["non-hex base", "z".repeat(64), FP_A],
-    ["missing head", FP_A, undefined],
-    ["empty head", FP_A, ""],
-    ["malformed head", FP_A, "not-a-hash"],
-    ["both empty", "", ""],
-    ["both malformed identical", "bad", "bad"],
-  ])("fails as today when fingerprint is %s", (_label, baseFingerprint, headFingerprint) => {
-    const decision = decideSpeedBudgetMode({
-      eventName: "pull_request",
-      ref: "refs/pull/96/merge",
-      baseFingerprint,
-      headFingerprint,
-    });
-    expect(decision.mode).toBe("fail");
-  });
-
-  it("warns on push to main and fails closed on push to any other ref or unknown event", () => {
-    expect(decideSpeedBudgetMode({ eventName: "push", ref: "refs/heads/main" })).toEqual({
-      mode: "warn",
-      warnReason: "main",
-      summary: "push to main: the two speed budgets warn",
-    });
-    expect(decideSpeedBudgetMode({ eventName: "push", ref: "refs/heads/feature" }).mode).toBe("fail");
-    expect(decideSpeedBudgetMode({ eventName: "push", ref: undefined }).mode).toBe("fail");
-    expect(decideSpeedBudgetMode({ eventName: "workflow_dispatch", ref: "refs/heads/main" }).mode).toBe("fail");
-    expect(decideSpeedBudgetMode({ eventName: undefined, ref: undefined }).mode).toBe("fail");
-  });
-});
-
 describe("site-fingerprint CLI", () => {
   const cli = fileURLToPath(new URL("../src/cli/site-fingerprint.ts", import.meta.url));
 
@@ -242,5 +142,11 @@ describe("site-fingerprint CLI", () => {
     expect(failed.stdout).toBe("");
     expect(failed.stderr).toContain("no-matching-row");
     expect(failed.stderr).not.toContain("private-secret-name");
+
+    const missing = spawnSync("node", [cli, join(makeSite(), "private-secret-name")], { encoding: "utf8" });
+    expect(missing.status).toBe(1);
+    expect(missing.stdout).toBe("");
+    expect(missing.stderr).toContain("ENOENT");
+    expect(missing.stderr).not.toContain("private-secret-name");
   });
 });

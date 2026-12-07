@@ -13,8 +13,6 @@ import { PUBLIC_SITE } from "../../deploy/src/workers.ts";
  * data) and its `wrangler.json` config are validated and hashed from that checkout alone.
  */
 
-const FINGERPRINT_HEX = /^[0-9a-f]{64}$/;
-
 /** The three cases in which the two runner-sensitive speed budgets warn instead of failing. */
 export type WarnReason = "identical-to-base" | "main" | "live";
 
@@ -24,11 +22,6 @@ export const WARN_REASON_LABELS: Readonly<Record<WarnReason, string>> = {
   main: "push to main",
   live: "live site after deploy",
 };
-
-/** Whether `value` is a 64-character lowercase hexadecimal SHA-256 fingerprint. */
-export function isValidFingerprint(value: string | undefined): value is string {
-  return typeof value === "string" && FINGERPRINT_HEX.test(value);
-}
 
 /**
  * Deterministic SHA-256 digest of the emitted serving config and every sealed file's path, size and content hash.
@@ -64,57 +57,4 @@ export async function siteFingerprint(
   } finally {
     rmSync(sealed.bundle.dir, { recursive: true, force: true });
   }
-}
-
-export interface SpeedBudgetDecisionInput {
-  eventName: string | undefined;
-  ref: string | undefined;
-  baseFingerprint?: string | undefined;
-  headFingerprint?: string | undefined;
-  baseError?: string | undefined;
-}
-
-export type SpeedBudgetDecision =
-  | { mode: "warn"; warnReason: WarnReason; summary: string }
-  | { mode: "fail"; summary: string };
-
-/**
- * Decides whether the two runner-sensitive speed budgets warn or fail as today in `ci.yml`. Fails closed on any
- * missing, empty, malformed or unmatched fingerprint, any base error, or any event/ref outside the table.
- */
-export function decideSpeedBudgetMode(input: SpeedBudgetDecisionInput): SpeedBudgetDecision {
-  if (input.eventName === "push" && input.ref === "refs/heads/main") {
-    return { mode: "warn", warnReason: "main", summary: "push to main: the two speed budgets warn" };
-  }
-  if (input.eventName !== "pull_request") {
-    return {
-      mode: "fail",
-      summary: "event is not a pull request or push to main: the two speed budgets fail as today",
-    };
-  }
-  if (input.baseError !== undefined && input.baseError !== "") {
-    return {
-      mode: "fail",
-      summary: `base could not be built or compared (${input.baseError}): the two speed budgets fail as today`,
-    };
-  }
-  if (!isValidFingerprint(input.baseFingerprint)) {
-    const why = input.baseFingerprint === undefined || input.baseFingerprint === "" ? "missing or empty" : "malformed";
-    return { mode: "fail", summary: `base fingerprint is ${why}: the two speed budgets fail as today` };
-  }
-  if (!isValidFingerprint(input.headFingerprint)) {
-    const why = input.headFingerprint === undefined || input.headFingerprint === "" ? "missing or empty" : "malformed";
-    return { mode: "fail", summary: `pull request fingerprint is ${why}: the two speed budgets fail as today` };
-  }
-  if (input.baseFingerprint === input.headFingerprint) {
-    return {
-      mode: "warn",
-      warnReason: "identical-to-base",
-      summary: "built site and serving config are identical to base: the two speed budgets warn",
-    };
-  }
-  return {
-    mode: "fail",
-    summary: "built site or serving config differs from base: the two speed budgets fail as today",
-  };
 }

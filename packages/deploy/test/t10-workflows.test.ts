@@ -3547,6 +3547,82 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
     }
   });
 
+  test.each([
+    ["is empty", { STUB_FP_VALUE: "" }, 0],
+    ["is malformed", { STUB_FP_VALUE: "not-a-sha256" }, 0],
+    // The gate check before it seals the same build, so this stops the job rather than measuring an unsealable site.
+    ["fails", { STUB_FP_FAIL: "1" }, 1],
+  ])("compare never warns when the pull request's own fingerprint %s", (_label, extraEnv, status) => {
+    const out = tempDir("cj-t10-lh-badhead-");
+    try {
+      const path = makeStubBin(out.root);
+      const out3 = join(out.root, "out3");
+      const r3 = runStep(
+        byId("compare"),
+        out.root,
+        {
+          EVENT_NAME: "pull_request",
+          REF: "refs/pull/96/merge",
+          BASE_FINGERPRINT: FP_A,
+          BASE_REASON: "",
+          GITHUB_OUTPUT: out3,
+          ...extraEnv,
+        },
+        path,
+      );
+      expect(r3.status).toBe(status);
+      if (status === 0) {
+        expect(readOutputs(out3).warn_reason).toBe("");
+        expect(r3.output).toContain("will fail as today");
+      } else {
+        expect(existsSync(out3)).toBe(false);
+      }
+    } finally {
+      out.cleanup();
+    }
+  });
+
+  test("a failed install of the base leaves the job running in fail mode and says why", () => {
+    const repo = mergeRepo(true);
+    const out = tempDir("cj-t10-lh-baseinstall-");
+    try {
+      const path = makeStubBin(out.root);
+      const out1 = join(out.root, "out1");
+      const r1 = runStep(
+        byId("base-install"),
+        repo.root,
+        { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1, STUB_INSTALL_FAIL: "1" },
+        path,
+      );
+      expect(r1.status).toBe(0);
+      const o1 = readOutputs(out1);
+      expect(o1.ok).toBe("false");
+      expect(o1.reason).toBe("base install failed");
+      expect(r1.output).toContain("will fail as today");
+
+      const out2 = join(out.root, "out2");
+      const r2 = runStep(
+        byId("base-fingerprint"),
+        repo.root,
+        {
+          EVENT_NAME: "pull_request",
+          BASE_OK: o1.ok ?? "",
+          BASE_DIR: o1.base_dir ?? "",
+          BASE_SHA: o1.base_sha ?? "",
+          BASE_REASON: o1.reason ?? "",
+          GITHUB_OUTPUT: out2,
+        },
+        path,
+      );
+      expect(r2.status).toBe(0);
+      expect(readOutputs(out2).fingerprint).toBe("");
+      expect(readOutputs(out2).reason).toBe("base install failed");
+    } finally {
+      repo.cleanup();
+      out.cleanup();
+    }
+  });
+
   test("push to main skips base build and sets warn_reason=main; push to another ref fails closed", () => {
     const out = tempDir("cj-t10-lh-push-");
     try {

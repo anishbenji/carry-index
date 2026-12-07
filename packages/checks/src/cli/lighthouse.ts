@@ -39,8 +39,12 @@ import { REPO_ROOT } from "./root.ts";
  *   that built folder's file; just after, those again and every same-origin request the runs made, before or after
  *   the largest paint, with no query string, a 200 and the built file's size in the run (`liveBuildProblems`,
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
- *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`. Any other argument exits with 2 before anything
- *   starts (`baseUrlFromArgs`).
+ *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`.
+ * - `--warn-speed-budgets <reason>` before either form: LCP minus TTFB on text-led pages and total blocking time
+ *   on content pages (not the listing) warn instead of failing, naming the reason: `identical-to-base`, `main` or `live` (ADR-0017 amendment,
+ *   docs/adr/amendments/0017-two-speed-budgets-warn.md). Every other check fails as always.
+ *
+ * Any other argument exits with 2 before anything starts (`parseLighthouseArgs`).
  *
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
