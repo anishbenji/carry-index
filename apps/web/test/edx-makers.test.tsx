@@ -7,7 +7,7 @@ import { Card } from "../src/Card.tsx";
 import { ContentPageView } from "../src/notes.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
-import { CATALOGUE } from "./fixtures.ts";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 /*
  * F-8: a collaborator named on a model is a maker of it, and a source can carry an archived copy of its page. All
@@ -136,13 +136,13 @@ describe("a model made with a second maker (F-8)", () => {
   });
 
   it("reads 'Second Maker × Partner Maker' as the maker line on its bag page", () => {
-    const { root, done } = mount(() => <BagPage model={SECOND} drawing={undefined} />);
+    const { root, done } = mount(() => <BagPage model={SECOND} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
       expect(text(root.querySelector(".bag-hero .maker"))).toBe("Second Maker × Partner Maker");
     } finally {
       done();
     }
-    const plain = mount(() => <BagPage model={FIRST} drawing={undefined} />);
+    const plain = mount(() => <BagPage model={FIRST} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
       expect(text(plain.root.querySelector(".bag-hero .maker"))).toBe("Example Maker");
     } finally {

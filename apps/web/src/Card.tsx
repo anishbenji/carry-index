@@ -26,7 +26,7 @@ import {
   sourceVersion,
 } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { ByUnits, Length, Litres, PerLitre, Weight } from "./measures.tsx";
+import { ByUnits, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
 import { bagPath } from "./routes.ts";
 import {
   differenceFromGrams,
@@ -36,10 +36,12 @@ import {
   formatPounds,
   formatWeightDifference,
 } from "./scripts/units.ts";
+import type { Range } from "./view.ts";
+import { modelSummary } from "./view.ts";
 
 /**
- * One listing card per model (v29's card anatomy, items 1 to 7): the header with the price and maker link, the
- * dimensioned drawing panel with its "Back & ¾ views" switch, the spec grid, "At a glance", For and Against, and
+ * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
+ * price and maker link, the dimensioned drawing panel with its "Back & ¾ views" switch, the spec grid, "At a glance", For and Against, and
  * "Maker says". A model with more than one build keeps one card with a build switch; the price, maker
  * link, spec grid and "At a glance" follow the chosen build. Both switches are native inputs styled by CSS
  * (`:has()`), so they work, keyboard and screen reader included, without any script; where `:has()` is missing every
@@ -230,13 +232,45 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
 }
 
 /**
- * A drawing as an `<img>`, its height to the listing's one scale (`pxPerMm` of the bag's published height), times the
- * view's body correction where it has one (`bodyScale`), so every view's body is drawn the same height.
+ * The height in CSS pixels of a bag page's drawings, and of a listing card's whose bag has no published height. At 180
+ * the front and side views of every bag listed on 7 December 2026 fit side by side on a 390 px phone.
  */
-function View(props: { drawing: Drawing; heightPx: number; alt: string }) {
-  const height = Math.round(props.heightPx * (props.drawing.scale ?? 1));
-  const width = Math.round((height * props.drawing.width) / props.drawing.height);
-  return <img src={props.drawing.src} width={width} height={height} alt={props.alt} loading="lazy" decoding="async" />;
+const SKETCH_PX = 180;
+
+/** A drawing's `width` and `height`: `heightPx` times the view's body correction (`bodyScale`), at its own aspect ratio. */
+const viewSize = (drawing: Drawing, heightPx: number): { width: number; height: number } => {
+  const height = Math.round(heightPx * (drawing.scale ?? 1));
+  return { width: Math.round((height * drawing.width) / drawing.height), height };
+};
+
+/**
+ * Which of a bag page's front and side views is drawn largest: the page's largest element on a phone (LCP), so it is
+ * the one fetched first; the front on a tie.
+ */
+export function largestView(drawing: DrawingSet): "front" | "side" {
+  const area = (view: Drawing): number => {
+    const { width, height } = viewSize(view, SKETCH_PX);
+    return width * height;
+  };
+  return area(drawing.side) > area(drawing.front) ? "side" : "front";
+}
+
+/**
+ * A drawing as an `<img>`, every view's body drawn the same height (`viewSize`). It loads lazily unless `eager` is
+ * given: a bag page's front and side views open its card, so both load at once, the largest ("first") at high priority
+ * and decoded with the page.
+ */
+function View(props: { drawing: Drawing; heightPx: number; alt: string; eager?: "first" | "next" | undefined }) {
+  return (
+    <img
+      src={props.drawing.src}
+      {...viewSize(props.drawing, props.heightPx)}
+      alt={props.alt}
+      loading={props.eager ? undefined : "lazy"}
+      fetchpriority={props.eager === "first" ? "high" : undefined}
+      decoding={props.eager === "first" ? undefined : "async"}
+    />
+  );
 }
 
 /** A dimension's imperial text: the maker's own inches as printed, or ours to one decimal (docs/units.md). */
@@ -345,11 +379,14 @@ function DrawingPanel(props: {
   builds: readonly PublicBuild[];
   multi: boolean;
   drawing: DrawingSet | undefined;
-  pxPerMm: number;
+  /** The listing's one scale; a bag page, which shows one bag, has none. */
+  pxPerMm: number | undefined;
 }) {
   const first = props.builds[0] as PublicBuild;
-  // The listing's one scale: a bag's published height, so a smaller drawing really is a smaller bag.
-  const heightPx = Math.round((first.dimensionsMm?.height ?? 0) * props.pxPerMm) || 200;
+  // On the listing, a bag's published height to one scale, so a smaller drawing really is a smaller bag.
+  const heightPx = Math.round((first.dimensionsMm?.height ?? 0) * (props.pxPerMm ?? 0)) || SKETCH_PX;
+  const eager = (drawing: DrawingSet, view: "front" | "side") =>
+    props.pxPerMm !== undefined ? undefined : largestView(drawing) === view ? "first" : "next";
   const dims = first.dimensionsMm !== null;
   return (
     <figure class="draw">
@@ -364,6 +401,7 @@ function DrawingPanel(props: {
                     drawing={drawing().front}
                     heightPx={heightPx}
                     alt={`Line-art sketch of the ${props.model.name}, front view`}
+                    eager={eager(drawing(), "front")}
                   />
                 </div>
                 <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" />
@@ -376,6 +414,7 @@ function DrawingPanel(props: {
                   drawing={drawing().side}
                   heightPx={heightPx}
                   alt={`Line-art sketch of the ${props.model.name}, side view`}
+                  eager={eager(drawing(), "side")}
                 />
                 <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
                 <span class="vlab" aria-hidden="true">
@@ -458,9 +497,14 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
   );
 }
 
-function Specs(props: { build: PublicBuild }) {
+/**
+ * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
+ * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
+ */
+function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
-  const grades = fabricGrades(b);
+  const styles = fabricGrades(b);
+  const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   return (
     <dl class="specs">
       <div>
@@ -493,6 +537,16 @@ function Specs(props: { build: PublicBuild }) {
         </dt>
         <dd>
           <PerLitre v={b.gramsPerLitre} />
+          <Show when={props.perLitre}>
+            {(range) => (
+              <>
+                {" "}
+                <span class="sub">
+                  <PerLitreRange range={range()} /> across its versions
+                </span>
+              </>
+            )}
+          </Show>
         </dd>
       </div>
       <Show when={b.dimensionsMm}>
@@ -594,20 +648,6 @@ function Specs(props: { build: PublicBuild }) {
       </Show>
     </dl>
   );
-}
-
-/**
- * The listed weights (grams) shared by builds whose makers' own imperial figures differ: their joint rank, a verdict
- * from the grams (units rule 3), carries the deciding metric figure in imperial, "(520 g each)".
- */
-export function tiedAcrossUnits(builds: readonly PublicBuild[]): ReadonlySet<number> {
-  const pounds = new Map<number, Set<string>>();
-  for (const b of builds) {
-    const seen = pounds.get(b.weightGrams) ?? new Set<string>();
-    seen.add(formatPounds(b.imperialWeight));
-    pounds.set(b.weightGrams, seen);
-  }
-  return new Set([...pounds].filter(([, seen]) => seen.size > 1).map(([grams]) => grams));
 }
 
 /**
@@ -720,33 +760,58 @@ function cardAttributes(model: PublicModel) {
   };
 }
 
-export function Card(props: {
+interface CardProps {
   model: PublicModel;
   drawing: DrawingSet | undefined;
-  pxPerMm: number;
   /** `tiedAcrossUnits` of the listed builds. */
   tied?: ReadonlySet<number>;
-}) {
+}
+
+/** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
+export function Card(props: CardProps & { pxPerMm: number }) {
+  return (
+    <li class="card" id={`bag-${props.model.slug}`} {...cardAttributes(props.model)}>
+      <CardContents {...props} />
+    </li>
+  );
+}
+
+/** The same card on the bag's own page, whose heading already names the maker and the bag. */
+export function BagCard(props: CardProps) {
+  return (
+    <div class="card">
+      <CardContents {...props} />
+    </div>
+  );
+}
+
+/** What both cards hold. `pxPerMm`, the listing's drawing scale, is given on the listing only. */
+function CardContents(props: CardProps & { pxPerMm?: number }) {
+  const bag = props.pxPerMm === undefined;
   const model = props.model;
   const builds = cardBuilds(model);
   const multi = builds.length > 1;
   const first = builds[0] as PublicBuild;
   const claims = model.claims;
-  const pages = sourcePageNumbers(
-    [...claims.for, ...claims.against, ...claims.notes, ...model.makerSays].flatMap((line) => line.sources),
-  );
+  const lines = [...claims.for, ...claims.against, ...claims.notes, ...model.makerSays];
+  const pages = sourcePageNumbers(lines.flatMap((line) => line.sources));
+  const perLitre = modelSummary(model).gramsPerLitre;
+  const name = multi ? model.name : first.name;
   return (
-    <li class="card" id={`bag-${model.slug}`} {...cardAttributes(model)}>
+    <>
       <div class="card-head">
         <div>
           {/* The maker and class open the heading, above the name, so heading navigation hears them in visual order. */}
           <h3>
             <span class="brand">
-              {makerLine(model)} · {CLASS_NAMES[model.buildClass]}
+              {bag ? "" : `${makerLine(model)} · `}
+              {CLASS_NAMES[model.buildClass]}
             </span>{" "}
-            <a class="card-link" href={bagPath(model.slug)}>
-              {multi ? model.name : first.name}
-            </a>
+            <Show when={!bag} fallback={name}>
+              <a class="card-link" href={bagPath(model.slug)}>
+                {name}
+              </a>
+            </Show>
           </h3>
         </div>
         <For each={builds}>
@@ -795,54 +860,59 @@ export function Card(props: {
           <For each={builds}>
             {(build, i) => (
               <div class="bp" data-bp={pane(multi, i())}>
-                <Specs build={build} />
+                <Specs build={build} bag={bag} perLitre={bag && perLitre[0] !== perLitre[1] ? perLitre : undefined} />
                 <Glance build={build} tied={props.tied ?? new Set()} />
               </div>
             )}
           </For>
-          <Show when={claims.for.length > 0 || claims.against.length > 0}>
-            <div class="pros">
-              <Show when={claims.for.length > 0}>
-                <div class="pc for">
-                  <h4>For</h4>
-                  <Claims claims={claims.for} subject={model.name} pages={pages} />
+          <Show when={lines.length > 0}>
+            {/* A bag page's `#reviews`: the points and their sources. */}
+            <div class="reviews" id={bag ? "reviews" : undefined}>
+              <Show when={claims.for.length > 0 || claims.against.length > 0}>
+                <div class="pros">
+                  <Show when={claims.for.length > 0}>
+                    <div class="pc for">
+                      <h4>For</h4>
+                      <Claims claims={claims.for} subject={model.name} pages={pages} />
+                    </div>
+                  </Show>
+                  <Show when={claims.against.length > 0}>
+                    <div class="pc against">
+                      <h4>Against</h4>
+                      <Claims claims={claims.against} subject={model.name} pages={pages} />
+                    </div>
+                  </Show>
                 </div>
               </Show>
-              <Show when={claims.against.length > 0}>
-                <div class="pc against">
-                  <h4>Against</h4>
-                  <Claims claims={claims.against} subject={model.name} pages={pages} />
+              <Show when={claims.notes.length > 0}>
+                <div class="pc good">
+                  <h4>Notes</h4>
+                  <Claims claims={claims.notes} subject={model.name} pages={pages} />
                 </div>
               </Show>
-            </div>
-          </Show>
-          <Show when={claims.notes.length > 0}>
-            <div class="pc good">
-              <h4>Notes</h4>
-              <Claims claims={claims.notes} subject={model.name} pages={pages} />
-            </div>
-          </Show>
-          <Show when={model.makerSays.length > 0}>
-            <div class="maker-says">
-              <h4>Maker says</h4>
-              {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
-              <ul class="claims" role="list">
-                <For each={model.makerSays}>
-                  {(said) => (
-                    <li>
-                      {curlyQuotes(said.text)}
-                      <span class="sup">
-                        <Sources sources={said.sources} subject={model.name} pages={pages} />
-                      </span>
-                    </li>
-                  )}
-                </For>
-              </ul>
+              <Show when={model.makerSays.length > 0}>
+                <div class="maker-says">
+                  <h4>Maker says</h4>
+                  {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+                  <ul class="claims" role="list">
+                    <For each={model.makerSays}>
+                      {(said) => (
+                        <li>
+                          {curlyQuotes(said.text)}
+                          <span class="sup">
+                            <Sources sources={said.sources} subject={model.name} pages={pages} />
+                          </span>
+                        </li>
+                      )}
+                    </For>
+                  </ul>
+                </div>
+              </Show>
             </div>
           </Show>
           {/* Airline fit (card anatomy item 8) is a later slice; it goes here, after "Maker says". */}
         </div>
       </div>
-    </li>
+    </>
   );
 }
