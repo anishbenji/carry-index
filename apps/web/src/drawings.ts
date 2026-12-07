@@ -16,6 +16,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "tortuga-superlite-backpack": "slite",
   "ula-cicada-22l": "cicada",
   "ula-dragonfly-30l": "dfly",
+  "ula-dragonfly-36l": "dfly36",
 };
 
 /** The views every drawing set has: front and side, drawn on the cards and bag pages. */
@@ -104,6 +105,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [90, 958, [252, 26, 628, 988]],
     back: [133.5, 912.5, [336, 1002, 550, 1003]],
   },
+  dfly36: {
+    side: [65, 1769, [2477, 2190, 995, 1798]],
+    front: [179.5, 1931, [512, 34, 1193, 1962]],
+    back: [53.5, 1762, [518, 2197, 1184, 1792]],
+  },
   edx: {
     side: [70, 1008, [67, 1228, 757, 1039]],
     front: [74.5, 981.5, [78, 140, 720, 1012]],
@@ -137,6 +143,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   ct21p: ["front", "back"],
   ctb26: ["front", "back"],
   dfly: ["back"],
+  dfly36: ["front"], // 6.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
   tp4: ["front"],
 };
