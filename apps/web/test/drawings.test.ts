@@ -1515,7 +1515,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
     expect(ct21p.back).toBeUndefined();
-    expect(ct21p.front.scale).toBeLessThan(0.99);
+    expect(ct21p.front.scale).toBeCloseTo(0.984, 3);
   });
 
   it("stops on a code in either table that is not a mapped drawing set", () => {
