@@ -1,0 +1,234 @@
+model:
+  id: tortuga-superlite-daily
+  legacy_id: slited
+  brand: tortuga
+  label: Superlite Daily 20L
+  family: Superlite
+  category: backpack
+  use:
+  - edc
+  - travel
+  build_class: ultralight
+  drawings:
+  - file: drawings/slited/sketch/slited-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/slited/sketch/slited-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/slited/sketch/slited-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/slited/sketch/slited-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  sourcing: Based on Tortuga's own pages.
+variants:
+- id: superlite-daily
+  name: Superlite Daily
+  page: tortuga-superlite-daily
+  link:
+    url: https://www.tortugabackpacks.com/products/superlite-daily
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-200tx
+    shell_as_written: 'ULTRA™ 200TX: UHMWPE and high-tenacity polyester'
+    other: YKK zips, Woojin buckles
+  volume_l: 20
+  weight_g: 680
+  dims_cm:
+    h: 45.7
+    w: 26.7
+    d: 17.8
+  as_written:
+    volume: 20L
+    weight: 1.5 lbs (0.7 kg)
+    dims: 18 x 10.5 x 7 inches (45 x 27 x 17 cm)
+    laptop: Up to 16-inch laptop
+  laptop:
+    max_in: 16
+  price:
+    amount: 235
+    currency: USD
+    seller: tortuga
+  release: pre-launch
+  made_in: Vietnam
+  warranty: Worldwide Warranty, covering the original owner for the bag's practical lifetime against defects in materials and construction
+  notes:
+    units: 'Tortuga prints both systems, and they do not agree closely: 1.5 lbs against 0.7 kg (680 g against 700 g, 2.9% apart) and 18 x 10.5 x 7 inches against 45 x 27 x 17 cm (the inches are 45.7 x 26.7 x 17.8 cm). The metric figures read as the inches and pounds rounded down or to a tenth of a kilo, so the pounds and inches are kept as the maker''s and the metric is worked out from them, marked converted. Storing both as the maker''s fails tools/validate.py (grams more than 2% from the pounds; two sides more than 0.7 cm from the inches). Settled by the owner on 3 Dec 2026: 1.5 lbs is the correct weight and the metric is converted from it.'
+    dims_cm: 'Tortuga prints the three sides with no labels. Stored in the printed order as height, width, depth, as on the Superlite Backpack record.'
+    opening: 'Left out. The product page says only "Easy, top-loading access to your computer and the quick access pocket", which is about the laptop compartment and the front pocket, not the main compartment. The Kickstarter FAQ of 7 Jul 2026 described a panel-loading main compartment that opens downward, but that was before the design was final.'
+    colourways: 'Left out. The product page lists no colour options (3 Dec 2026). A Tortuga reply in the Kickstarter comments (about 10 Nov 2026) says black and white in Spring 2027; not on the product page.'
+    made_in: 'Read from the sewn label in Tortuga''s gallery photo of the open bag, a studio sample of a bag that has not shipped: "MADE IN VIETNAM". Tortuga does not state the country in its text. Shown by Anish''s ruling of 3 Dec 2026, credited to the label on Tortuga''s sample.'
+    release: 'Tortuga''s page said "Launches Spring 2027" on 17 Nov 2026 and "PREORDER (SHIPS BY MAY 2027)" on 3 Dec 2026. Not shipped either day.'
+  checks:
+  - date: '2026-12-03'
+    source: tortuga-superlite-daily
+    basis: page
+    method: Page scraped by Claude through Firecrawl (live, markdown) on 3 Dec 2026. Not yet spot-checked by Anish.
+    fields:
+    - name
+    - price
+    - release
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    note: 'Specs block: Volume 20L; Weight 1.5 lbs (0.7 kg); Dimensions 18 x 10.5 x 7 inches (45 x 27 x 17 cm); Electronics Up to 16-inch laptop; Fabric ULTRA™ 200TX: UHMWPE and high-tenacity polyester; Hardware YKK® zippers, Woojin buckles; Trolley Sleeve Yes. Regular price $235 (US store). The heading now reads "Superlite Daily [PREORDER]"; the name is stored without the sale tag, as the page''s image text writes it ("Tortuga Superlite Daily backpack"). Release: the page offers it as a pre-order that "SHIPS BY MAY 2027". Weight and dimensions are checked against the pounds and inches; the metric is ours (see notes.units).'
+  - date: '2026-12-07'
+    source: tortuga-superlite-daily
+    basis: page
+    method: Page read by Claude through Firecrawl (live scrape) on 7 Dec 2026
+    fields:
+    - name
+    - price
+    - release
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    note: 'Every figure as on 3 Dec 2026; still a pre-order.'
+  - date: '2026-11-17'
+    source: tortuga-superlite-daily
+    basis: page
+    method: Research subagent through WebFetch, a raw curl of the HTML and Chrome with the accordions open, 17 Nov 2026; fact-checked the same day by a separate subagent (research/first-batch/tortuga-superlite-daily/specs.json)
+    fields:
+    - name
+    - price
+    - release
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    note: 'Same figures as on 3 Dec 2026; the heading was "Superlite Daily" and the page said "Launches Spring 2027".'
+  - date: '2026-12-07'
+    source: tortuga-superlite-daily-open-bag-photo
+    basis: page
+    method: The same photo opened again by Claude on 7 Dec 2026; the label reads as before
+    fields:
+    - made_in
+  - date: '2026-11-29'
+    source: tortuga-superlite-daily-open-bag-photo
+    basis: page
+    method: Label read by two subagents on 28 Nov 2026 and by Claude on 29 Nov 2026 from a crop of the 2048 px file; the same file is still fifth in the page's gallery on 3 Dec 2026
+    fields:
+    - made_in
+    note: 'Read from the label on Tortuga''s studio sample, not a Tortuga statement. The sewn label inside the main compartment reads "TORTUGA / TRAVEL BACKPACKS, LLC / www.tortugabackpacks.com / MADE IN VIETNAM". The bag has not shipped, so this is evidence about the sample, not about production.'
+  - date: '2026-11-17'
+    source: tortuga-warranty
+    basis: page
+    method: Research subagent, page opened through WebFetch on 17 Nov 2026
+    fields:
+    - warranty
+    note: 'Tortuga''s warranty page covers its products in general; nothing Daily-specific is published. The product page shows a "Worldwide Warranty" badge (3 Dec 2026), and the Kickstarter FAQ says the Superlite is covered by it.'
+  units:
+    weight:
+      metric:
+        g: 680
+        from: converted
+      imperial:
+        lb: 1.5
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 45.7
+        - 26.7
+        - 17.8
+        from: converted
+      imperial:
+        in:
+        - 18
+        - 10.5
+        - 7
+        from: maker
+features:
+- id: slited-feat-1
+  text: ULTRA 200TX shell, with YKK zips and Woojin buckles.
+  scope: material
+  sources:
+  - tortuga-superlite-daily
+  applies_to:
+  - superlite-daily
+  status: approved
+  checked: 'Specs block and Premium Materials and Hardware list of Tortuga''s page, read 3 Dec 2026: "ULTRA™ 200TX is ultralight yet made of fibers 15x stronger than steel by weight". Same on 17 Nov 2026. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+- id: slited-feat-2
+  text: Personal-item size, made to fit under the seat on most flights.
+  scope: design
+  sources:
+  - tortuga-superlite-daily
+  applies_to:
+  - superlite-daily
+  status: approved
+  checked: 'Personal-Item-Sized list of Tortuga''s page, read 3 Dec 2026: "20L, fits under the seat on most flights". Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+- id: slited-feat-3
+  text: A laptop compartment with a padded, suspended sleeve, reached from the top.
+  scope: design
+  sources:
+  - tortuga-superlite-daily
+  applies_to:
+  - superlite-daily
+  status: approved
+  checked: 'Just Right Organization list of Tortuga''s page, read 3 Dec 2026: "Laptop compartment with padded, suspended sleeve and top access". The laptop size is a data field, so it is left out. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+- id: slited-feat-4
+  text: A quick-access pocket with a key clip, a mesh pocket inside, and two stretch mesh bottle pockets.
+  scope: design
+  sources:
+  - tortuga-superlite-daily
+  applies_to:
+  - superlite-daily
+  status: approved
+  checked: 'Just Right Organization list of Tortuga''s page, read 3 Dec 2026: "Quick-access pocket with key clip", "Internal mesh pocket", "Two stretch mesh water bottle pockets". The page does not say whether the bottle pockets are outside. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+- id: slited-feat-5
+  text: A luggage pass-through sleeve, so it rides on a suitcase handle.
+  scope: design
+  sources:
+  - tortuga-superlite-daily
+  applies_to:
+  - superlite-daily
+  status: approved
+  checked: 'Personal-Item-Sized list and specs of Tortuga''s page, read 3 Dec 2026: "Luggage handle pass-through sleeve for hands-free carry with a suitcase"; "Trolley Sleeve: Yes". The Kickstarter FAQ of 7 Jul 2026 planned to shorten it so it lies flatter. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+- id: slited-feat-6
+  text: Dual-density foam shoulder straps, a breathable mesh back panel and a sternum strap.
+  scope: design
+  sources:
+  - tortuga-superlite-daily
+  applies_to:
+  - superlite-daily
+  status: approved
+  checked: 'All Day Comfort list of Tortuga''s page, read 3 Dec 2026: "Dual-density, foam-padded shoulder straps with breathable mesh back panel", "Sternum strap for load balancing". The Kickstarter FAQ of 7 Jul 2026 planned to move the straps to the top seam of the back panel; the line does not say where they sit. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+claims:
+- id: slited-note-1
+  kind: note
+  text: Pre-order, ships by May 2027. Details may change before it ships.
+  support: Tortuga's product page
+  scope: general
+  basis: unstated
+  sources:
+  - tortuga-superlite-daily
+  observed_on:
+  - superlite-daily
+  status: approved
+  about: release
+  wording_note: 'Anish''s own wording, ruled on 3 Dec 2026. Tortuga''s page says "PREORDER (SHIPS BY MAY 2027)"; its Kickstarter FAQ of 7 Jul 2026 listed changes still to come before production.'
+  added_in: slited-2026-12-03
+computed: []
