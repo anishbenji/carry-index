@@ -18,6 +18,7 @@ import {
   viewBoxOf,
   viewBoxSize,
 } from "../build/drawings.ts";
+import { edgeBytes } from "../build/site.ts";
 import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
@@ -589,6 +590,7 @@ describe("gridDrawing", () => {
     ["a tiny filled triangle that collapses to one point", plain("M5 5 5.1 5 5 5.1Z", "0 0 20 20")],
     ["a thin L-shape whose rounded corners keep no area", plain("M0 0 10 0 10 10 9.9 10 9.9 0.1 0 0.1Z", "0 0 20 20")],
     ["a thin bowtie that collapses onto a line", plain("M5 0 5.1 10 5.1 0 5 10Z", "0 0 20 20")],
+    ["two thin triangles of opposite winding", plain("M0 0 30 0.1 30 0 0 0 0.1 30 0 30Z", "0 0 40 40")],
     ["one vanishing outline beside a large one", plain("M0 0 50 0 50 50 0 50ZM2 5 18 5 18 5.1 2 5.1Z")],
     ["a vanishing outline in a second path", plain(`${d}"/><path fill="#111" d="M2 5 18 5 18 5.1 2 5.1Z`)],
     ["an open filled outline that collapses on the grid", plain("M2 5 18 5 18 5.1 2 5.1", "0 0 20 20")],
@@ -596,29 +598,35 @@ describe("gridDrawing", () => {
     expect(gridDrawing(svg)).toBe(svg);
   });
 
-  it("serves the shorter of the gridded and ungridded forms", () => {
-    const small =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path fill="#111" d="M1 1 5 1 9 4 9 9 5 9 1 6 1 3Z"/></svg>';
-    const onGrid = gridDrawing(small);
-    expect(onGrid).not.toBe(small);
-    expect(compactDrawing(onGrid).length).toBeGreaterThan(compactDrawing(small).length);
-    const served = servedDrawing(small);
-    expect(served).toBe(compactDrawing(small));
-    expect(served.length).toBeLessThanOrEqual(small.length);
+  it("serves the form that is smaller to download", () => {
+    // Decimals becoming whole numbers: the grid's form compresses better.
+    const varied = plain(
+      `M${Array.from({ length: 400 }, (_, i) => `${((i * 7919) % 3000) / 10} ${((i * 104729) % 3000) / 10}`).join(" ")}Z`,
+      "0 0 300 300",
+    );
+    const variedGrid = compactDrawing(gridDrawing(varied));
+    expect(edgeBytes(variedGrid)).toBeLessThan(edgeBytes(compactDrawing(varied)));
+    expect(servedDrawing(varied)).toBe(variedGrid);
 
-    // Equal length prefers the ungridded form, avoiding unnecessary rounding.
-    const tied =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path fill="#111" d="M0.1 0.1 4.1 0.1 4.1 2.1Z"/></svg>';
-    const tiedGrid = gridDrawing(tied);
-    expect(tiedGrid).not.toBe(tied);
-    expect(compactDrawing(tiedGrid).length).toBe(compactDrawing(tied).length);
-    expect(servedDrawing(tied)).toBe(compactDrawing(tied));
-
-    // When the grid shortens the file (decimals becoming whole numbers), it is served.
-    const decimal = plain("M1.1 1.1 2.2 1.1 3.3 2.2 4.4 3.3 5.5 4.4 6.6 5.5 1.1 5.5Z");
-    const decimalGrid = gridDrawing(decimal);
-    expect(compactDrawing(decimalGrid).length).toBeLessThan(compactDrawing(decimal).length);
-    expect(servedDrawing(decimal)).toBe(compactDrawing(decimalGrid));
+    // One small shape repeated, as mesh is drawn: rounding makes the copies differ, so the shorter text compresses worse.
+    const mesh = plain(
+      Array.from({ length: 900 }, (_, i) => {
+        const [x, y] = [(i % 30) * 10 + ((i * 7919) % 61) / 10, Math.floor(i / 30) * 10 + ((i * 104729) % 59) / 10];
+        const points = [
+          [0, 0],
+          [2.2, 0.4],
+          [3.1, 2.2],
+          [2.3, 4.1],
+          [0.4, 3.2],
+        ] as const;
+        return `M${points.map(([dx, dy]) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`).join(" ")}Z`;
+      }).join(""),
+      "0 0 310 310",
+    );
+    const meshGrid = compactDrawing(gridDrawing(mesh));
+    expect(meshGrid.length).toBeLessThan(compactDrawing(mesh).length);
+    expect(edgeBytes(meshGrid)).toBeGreaterThan(edgeBytes(compactDrawing(mesh)));
+    expect(servedDrawing(mesh)).toBe(compactDrawing(mesh));
   });
 
   it("shows the replaced drawing as served in the comparison sheet", () => {

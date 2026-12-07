@@ -12,6 +12,7 @@ import {
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
+import { edgeBytes } from "./site.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
 export const MAX_DRAWING_BYTES = 1_000_000;
@@ -677,9 +678,8 @@ function gridPathData(d: string): string | undefined {
       const [a, b] = [onGrid[i - 1], onGrid[i + 1]];
       return !a || !b || !between(a, p, b);
     });
-    if ((twiceArea(points) !== 0 && twiceArea(kept) === 0) || (!collinear(points) && collinear(kept))) {
-      return undefined;
-    }
+    // Signed areas can cancel in an outline that has ink, so only one that lies on a line may end with none.
+    if (!collinear(points) && twiceArea(kept) === 0) return undefined;
     parts.push(`M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`);
   }
   return parts.join("");
@@ -711,14 +711,14 @@ export function gridDrawing(svg: string): string {
 
 /**
  * A cleaned drawing as the site serves it: in relative commands, on the grid where that keeps every outline and makes
- * the file shorter.
+ * the file smaller to download. Mesh can go the other way: equal shapes compress well until rounding makes them differ.
  */
 export function servedDrawing(cleaned: string): string {
   const plain = compactDrawing(cleaned);
   const onGrid = gridDrawing(cleaned);
   if (onGrid === cleaned) return plain;
   const gridded = compactDrawing(onGrid);
-  return gridded.length < plain.length ? gridded : plain;
+  return edgeBytes(gridded) < edgeBytes(plain) ? gridded : plain;
 }
 
 /** The root element's viewBox, all four numbers: what each body box records it was measured on. */
