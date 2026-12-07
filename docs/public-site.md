@@ -329,15 +329,22 @@ and join on a group), each with a value rule (numbers, colours, keywords, `matri
 SVG namespace, references only as a literal `#id` or `url(#id)`, each to an id the same file defines). Anything else stops the build with the line and column: another
 element or attribute, any `style`, comments, CDATA, processing instructions, a DOCTYPE, character or entity
 references, non-ASCII or control characters, single-quoted values, text outside a `<title>`. It reads the viewBox so
-each `<img>` has its size (no layout shift), then rewrites the `d` value of each `path` element the tokenizer found
-in relative commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which halves the files; path data using any
+each `<img>` has its size (no layout shift). A drawing made only of filled paths of `M`, lines and `Z` (most of them),
+with a viewBox in whole numbers, is then redrawn on a grid of a third of a viewBox unit (`gridDrawing`): the viewBox and the coordinates are multiplied
+by 3 and the coordinates rounded to whole numbers, and repeated and in-line points are dropped, unless rounding would
+collapse a filled outline to zero area; the build serves the gridded form only when it is smaller to download (compressed as the edge does) than the ungridded
+relative form, which takes about a fifth off the files together. The committed files, the body boxes and the `<img>` sizes keep the drawing's own units.
+Last, the build rewrites the `d` value of each `path` element the tokenizer found
+in relative commands (`m`, `l`, `q`, `z`) at the same precision, which halves the files; path data using any
 other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
 form would not shorten, ships unchanged. Signed-off drawings come at 0.01 precision, so they are optimised before
 they are committed (`tools/drawings/optimise-cli.ts`): rounded to tenths and simplified by the smallest tolerance from
 0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. `apps/web/test/drawings.test.ts` recovers every absolute point from the
-output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
-2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the committed one by less than a 0.003 px move of it does
-(single-precision rounding of the relative steps). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
+relative form (exact in decimal) and checks that every point of a drawing lies within 1/3 of a unit of its served
+outline and every served point within 1/3 of a unit of the drawing, and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
+2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the one it was written from (the grid's, or the committed one) by less than a
+0.003 px move of it does (single-precision rounding of the relative steps), and a drawing on the grid from the
+committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
 is its largest element on a phone (LCP), so both views load at once, and the one drawn largest gets
 `fetchpriority="high"` and is decoded with the page (`largestView` in `src/pages.tsx` compares the areas the two are
 drawn at, their body corrections below included; the other view keeps the normal priority and `decoding="async"`).
