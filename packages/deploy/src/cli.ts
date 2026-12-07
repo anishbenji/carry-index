@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +23,7 @@ import type { CheckResult, Problem, Rule } from "./problems.ts";
 import type { RunOptions, Spawn, SpawnResult } from "./runner.ts";
 import { runWrangler } from "./runner.ts";
 import type { SealedBundle } from "./seal.ts";
-import { manifestTag, seal } from "./seal.ts";
+import { bundleFingerprint, deployTag, seal } from "./seal.ts";
 import {
   neverPublicFields,
   openShapes,
@@ -36,19 +36,19 @@ import {
 import { volumeUnitProblems } from "./volume-units.ts";
 import { PUBLIC_SITE } from "./workers.ts";
 
-export type GateCommand = "check" | "deploy" | "triggers";
+export type GateCommand = "check" | "compare" | "deploy" | "triggers";
 
 export type CliArgs = { ok: true; command: GateCommand; siteDir: string } | { ok: false; reason: string };
 
 /**
- * Accepts exactly `check <siteDir>`, `deploy <siteDir>` or `triggers <siteDir>`. Every other argument, flag or extra
+ * Accepts exactly `check`, `compare`, `deploy` or `triggers` and a site folder. Every other argument, flag or extra
  * positional is refused: nothing reaches Wrangler's command line from outside the gate.
  */
 export function parseCliArgs(argv: readonly string[]): CliArgs {
   if (argv.length !== 2) return { ok: false, reason: "expected exactly a command and a site folder" };
   const [command, siteDir] = argv;
-  if (command !== "check" && command !== "deploy" && command !== "triggers") {
-    return { ok: false, reason: "the command must be check, deploy or triggers" };
+  if (command !== "check" && command !== "compare" && command !== "deploy" && command !== "triggers") {
+    return { ok: false, reason: "the command must be check, compare, deploy or triggers" };
   }
   if (siteDir === undefined || siteDir === "" || siteDir.startsWith("-")) {
     return { ok: false, reason: "the site folder must be a path, not a flag" };
@@ -56,7 +56,7 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
   return { ok: true, command, siteDir };
 }
 
-const USAGE = "usage: check <siteDir> | deploy <siteDir> | triggers <siteDir>";
+const USAGE = "usage: check <siteDir> | compare <siteDir> | deploy <siteDir> | triggers <siteDir>";
 
 const SNAPSHOT = fileURLToPath(new URL("../public-surface.json", import.meta.url));
 
@@ -147,6 +147,8 @@ export interface CliIo {
   spawn: Spawn;
   fetch: Fetch;
   wrangler: string;
+  /** The exact version of that Wrangler (`4.168.0`). */
+  wranglerVersion: string;
   /** Waits between live-check retries; a real timer by default. */
   sleep?: (ms: number) => Promise<void>;
   /** The run temp folder, for the private diagnostics file; `RUNNER_TEMP` or the system temp folder by default. */
@@ -161,7 +163,8 @@ const RETRY_WAIT_MS = 2_000;
  * The public deploy gate. `check`: check 1 on the catalogue schemas, then seal, validate and scan the site folder
  * (check 2, with `copy-check` on its pages: process voice, AI idiom and claim tags, and `volume-units`); nothing is spawned or fetched. `deploy`: the same, then the build-graph check (`graph-check.ts`), check
  * 3 before upload (the dry run), the
- * deploy, and the live check with rollback. Returns the exit code; never throws.
+ * deploy, and the live check with rollback. `compare`: the checks of `deploy` up to the build graph, then whether the
+ * live site already is this build (`compareWithLive`). Returns the exit code; never throws.
  */
 export async function main(argv: readonly string[], io: CliIo): Promise<number> {
   try {
@@ -169,7 +172,9 @@ export async function main(argv: readonly string[], io: CliIo): Promise<number> 
   } catch (error) {
     // Only the error's class: a message can quote input (a file's contents, a reply body).
     io.log(`gate: stopped on an unexpected ${error instanceof Error ? error.name : "error"}`);
-    return 1;
+    // A failed compare step would stop the job before the deploy step, and an error here is a doubt, not a verdict:
+    // the deploy step runs every check again itself.
+    return argv[0] === "compare" ? 0 : 1;
   }
 }
 
@@ -223,7 +228,11 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       return 1;
     }
 
-    const options: RunOptions = { wrangler: io.wrangler, spawn: io.spawn, env: io.env };
+    const api = { accountId, apiToken, fetch: io.fetch };
+    const tag = deployTag(bundleFingerprint(bundle), io.wranglerVersion);
+    if (args.command === "compare") return await compareWithLive(io, tag, api);
+
+    const options: RunOptions = { wrangler: io.wrangler, tag, spawn: io.spawn, env: io.env };
     const dryRun = await runWrangler(bundle, "dry-run", options);
     logWranglerCodes(io, dryRun);
     const before =
@@ -236,8 +245,7 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       return 1;
     }
 
-    const api = { accountId, apiToken, fetch: io.fetch };
-    if (args.command === "triggers") return await applyTriggers(io, bundle, options, api);
+    if (args.command === "triggers") return await applyTriggers(io, bundle, tag, options, api);
     return await uploadVerifyPromote(io, bundle, options, api);
   } finally {
     rmSync(bundle.dir, { recursive: true, force: true });
@@ -247,16 +255,72 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
 type ApiOptions = { accountId: string; apiToken: string; fetch: Fetch };
 
 /**
+ * `compare` (ADR-0049 amendment): writes the step output `same=true` when the live site is this build and in order,
+ * which is the only thing that skips the workflow's deploy step. It runs no Wrangler and only reads from Cloudflare.
+ * Anything else, a read that fails included, writes nothing and still exits 0, so the deploy step runs.
+ */
+async function compareWithLive(io: CliIo, tag: string, api: ApiOptions): Promise<number> {
+  const problems = await liveDifferences(tag, api);
+  if (problems.length > 0) {
+    logProblems(io, problems);
+    io.log("gate: the live site is not confirmed to be this build; the deploy step decides what happens");
+    return 0;
+  }
+  if (io.env.GITHUB_OUTPUT) appendFileSync(io.env.GITHUB_OUTPUT, "same=true\n");
+  io.log("gate: the live site already is this build and is in order; there is nothing to deploy");
+  return 0;
+}
+
+/**
+ * Why the live Worker is not known to be exactly what a deploy of the build tagged `tag` would leave; empty when it
+ * is. Each read is tried once (seven at most, which the deploy job's time limit allows for): a retry would only save a
+ * deploy that is harmless. The remote tag is never printed (S6-3).
+ */
+async function liveDifferences(tag: string, api: ApiOptions): Promise<readonly Problem[]> {
+  const path = PUBLIC_SITE.name;
+  const before = await activeDeployment(PUBLIC_SITE, api);
+  if (!before.ok) return [before.missing ? { path, rule: "worker-missing" } : deploymentReadProblem(before.status)];
+  const live = soleVersion(before);
+  if (!live) return [{ path, rule: "live-version-not-sole" }];
+  const tagged = await versionTag(PUBLIC_SITE, api, live);
+  if (!tagged.ok && "status" in tagged) return [deploymentReadProblem(tagged.status)];
+  if (!tagged.ok && "untagged" in tagged) return [{ path, rule: "live-version-untagged" }];
+  if (!tagged.ok || tagged.tag !== tag) return [{ path, rule: "live-version-not-sealed" }];
+  for (const check of [
+    () => checkVersion(PUBLIC_SITE, api, live),
+    () => checkLive(PUBLIC_SITE, api),
+    // As before an upload: preview URLs must be off, workers.dev may be either.
+    () => checkSubdomain(PUBLIC_SITE, api, true),
+  ]) {
+    const result = await check();
+    if (!result.ok) return result.problems;
+  }
+  // Last, so a rollback or a deployment by hand during the reads above is not missed.
+  const still = await activeDeployment(PUBLIC_SITE, api);
+  if (!still.ok) return [deploymentReadProblem(still.status)];
+  // An empty id proves nothing.
+  return still.id && still.id === before.id && soleVersion(still) === live
+    ? []
+    : [{ path, rule: "deployment-changed" }];
+}
+
+/**
  * The one-time `wrangler triggers deploy` after the first deploy, on the same commit (`versions deploy` applies no
  * triggers): it sets workers.dev on and preview URLs off, as the definition says, and uploads no code. Turning
  * workers.dev on serves whatever the Worker already runs, so the live Worker is checked first (security-sol r2, S2-1):
  * the active deployment must be readable (any lookup error but "Worker missing" stops the gate), and the script
  * settings and every version that deployment serves must show exactly the expected bindings and no tail consumer.
- * Then (S5-5) that deployment must be one version at 100% whose `workers/tag` is this build's manifest tag, and it is
+ * Then (S5-5) that deployment must be one version at 100% whose `workers/tag` is this build's deploy tag, and it is
  * re-read just before the write. A failing check leaves workers.dev untouched. Afterwards the bindings and the subdomain settings are confirmed again; triggers cannot
  * change bindings, so a mismatch then is reported, not rolled back.
  */
-async function applyTriggers(io: CliIo, bundle: SealedBundle, options: RunOptions, api: ApiOptions): Promise<number> {
+async function applyTriggers(
+  io: CliIo,
+  bundle: SealedBundle,
+  expected: string,
+  options: RunOptions,
+  api: ApiOptions,
+): Promise<number> {
   const before = await activeDeployment(PUBLIC_SITE, api);
   if (!before.ok && before.missing) return workerMissing(io);
   if (!before.ok) {
@@ -286,7 +350,6 @@ async function applyTriggers(io: CliIo, bundle: SealedBundle, options: RunOption
     return 1;
   }
   const tagged = await versionTag(PUBLIC_SITE, api, live);
-  const expected = manifestTag(bundle.manifest);
   // The remote tag is never printed (sol security r4, S6-3): an operator may have set it to anything.
   const notSealed = (): number => {
     logProblems(io, [{ path: name, rule: "live-version-not-sealed" }]);

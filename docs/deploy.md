@@ -80,7 +80,8 @@ heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any o
 ### `.github/workflows/deploy-public.yml`: build, then deploy
 
 Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays current, decision #17), and by hand
-(**Actions → deploy-public → Run workflow**, on `main`). Four jobs:
+(**Actions → deploy-public → Run workflow**, on `main`). A push or a daily run whose build already is the live site
+deploys nothing (see "When nothing changed" below). Four jobs:
 
 1. **`build`** has no environment and no credentials. It installs with `--ignore-scripts` and runs
    `bun run build`. The build's Vite config writes a build-graph report beside the output folder
@@ -93,15 +94,16 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
 2. **`deploy`** needs `build` and runs only when the ref is `main`, in the environment `public-production`. It
    checks out the same commit, installs with `--ignore-scripts`, downloads `public-site` into the run temp folder
    (the folder and its report side by side; the download fails if the artifact's digest does not match what was
-   uploaded), stops unless the run's commit is still the tip of `main` (`git ls-remote`, so a re-run of an older
-   run cannot deploy an older commit), then runs one step. It never builds: no build tool runs in a job that holds
-   the token.
+   uploaded), compares the build with the live site (`id: compare`, not on a manual run), stops unless the run's
+   commit is still the tip of `main` (`git ls-remote`, so a re-run of an older run cannot deploy an older commit),
+   then, unless the comparison said "same", runs the gate step (`id: deploy`). It never builds: no build tool runs in
+   a job that holds the token.
 
    ```sh
    node packages/deploy/src/bin.ts deploy "$RUNNER_TEMP/public-site"
    ```
 
-   with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in that step's `env:` only. The gate seals and scans
+   with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in that step's and the compare step's `env:` only. The gate seals and scans
    the folder again, then checks the build-graph report beside it (`public-site.module-graph.json`): it must be
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
@@ -111,9 +113,10 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    1. reads the active deployment (the version to return to), and stops unless preview URLs are off
       (`live-subdomain`: they would serve even a version the gate then refuses). workers.dev may be off, as on the
       first deploy, or on;
-   2. `wrangler versions upload --tag <manifest tag>`: a new version with no traffic. The tag is the first 12
-      hexadecimal characters of the SHA-256 of the sealed manifest (every sealed file's hash, size and path), so
-      the version records exactly which sealed build it is; `triggers` relies on it;
+   2. `wrangler versions upload --tag <deploy tag>`: a new version with no traffic. The tag is the first 12
+      hexadecimal characters of a SHA-256 over the site's fingerprint (every sealed file's path, size and hash, and
+      the emitted `wrangler.json`; the same one CI's `lighthouse` job compares) and Wrangler's installed version, so
+      the version records exactly which sealed build it is; `triggers` and `compare` rely on it;
    3. checks that exact version's bindings, and the script's settings, through the API: no tail consumers
       (`tail_consumers` or `streaming_tail_consumers`), logpush off and no observability export (no
       `observability.logs` or `observability.traces` destinations);
@@ -135,7 +138,7 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    same way (at most 7 reads), and fails with `live-after-rollback` if it is not the active one by then, after
    printing each problem it found with the reply's HTTP status where there was one.
 
-   **Live size check.** Only when the gate step succeeds, the step after it runs
+   **Live size check.** When the gate step succeeds, or was skipped because the build is live already, the step after it runs
    `node packages/checks/src/cli/live-size.ts live-size-artifact/public-site` (no token, no environment variables;
    site audit P-2). That folder is a second copy of the run's artifact, downloaded with the same digest check before the
    gate step. The check fetches every HTML page in it from `https://carryjournal.com`, twice: once asking for
@@ -175,10 +178,12 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    rollback also wait for convergence, as above), and an API error never triggers a change.
 3. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
    succeeded, so the build is live and the run is a release, even when the live size check after it failed: the deploy
-   job's `deployed` output is `true` only on that step's success, and the job's condition is
-   `!cancelled() && needs.deploy.outputs.deployed == 'true'`. A live size failure still fails the deploy job and the
-   run. It does not run when the gate step failed or never ran, when the deploy job was skipped (an `apply_triggers`
-   run, a branch other than `main`), or when the run was cancelled. It has no environment and no
+   job's `deployed` output is `true` only on that step's success. It also runs on a daily run whose compare step said
+   "same" (the job's `same` output), because it notices missing security headers and outdated files on the live site,
+   which the comparison cannot see. The job's condition is `!cancelled() && (needs.deploy.outputs.deployed == 'true' ||
+   (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))`. A live size failure still fails the
+   deploy job and the run. It does not run after a push that deployed nothing, when the gate step failed, when the
+   deploy job was skipped (an `apply_triggers` run, a branch other than `main`), or when the run was cancelled. It has no environment and no
    credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
    commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
    `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
@@ -199,8 +204,7 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
-   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15. It is skipped
-   when `deploy` fails or is skipped (an apply_triggers run, a branch other than `main`).
+   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15.
 4. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
    on that run it replaces `deploy` (which is skipped). It is needed once, **after** the first deploy, on the same
    commit: `wrangler versions deploy` applies none of the config's triggers, so the first deploy leaves workers.dev
@@ -211,7 +215,7 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    - the active deployment must be readable, and the script settings and every version it serves must show
      exactly the expected bindings, no tail consumer, logpush off and no observability export;
    - it must be one version at 100% (`live-version-not-sole`);
-   - that version's `workers/tag` must equal the manifest tag of the build this run sealed: a version with no tag,
+   - that version's `workers/tag` must equal the deploy tag of the build this run sealed: a version with no tag,
      such as the dashboard placeholder, is `live-version-untagged`, and another build's is
      `live-version-not-sealed`. There is no fallback, so workers.dev only ever goes on for a build the gate
      sealed, checked and promoted;
@@ -223,6 +227,38 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    workers.dev and preview-URL settings. The config has
    no routes, so routes and custom domains attached in the dashboard are left as they are (Wrangler 4.168 publishes
    routes and domains only when the config lists some).
+
+#### When nothing changed
+
+On a push and on the daily run, the compare step runs `node packages/deploy/src/bin.ts compare
+"$RUNNER_TEMP/public-site"`: check 1, the seal, the scan and the build-graph check (a failure fails the job, as it would
+in the gate step), then up to seven single reads from Cloudflare. It runs no Wrangler and changes nothing. It writes
+`same=true`, the only thing that skips the gate step, when all of this holds:
+
+- the active deployment is one version at 100%, and its `workers/tag` is this build's deploy tag;
+- that version and the script settings show no binding, tail consumer, logpush or observability export, and preview
+  URLs are off;
+- the active deployment, read again last, has not changed.
+
+Anything else, a failed, slow or malformed read included, prints its rule and passes without `same=true`, and the gate
+step runs as it always did.
+
+- **What counts as a change:** the site's files with `_headers` and `_redirects`, the settings in the emitted
+  `wrangler.json`, and Wrangler's version.
+- **What does not:** a change only to the gate's scripts or the workflow. The new scripts still check every build, and
+  the next deploy uses them in full. To use them sooner, run the workflow by hand.
+- **A manual run never compares.** With **apply_triggers** off, one that reaches the gate step at the tip of `main`
+  tries to deploy, whatever is live. With it on, the `triggers` job runs instead and uploads nothing.
+- **Rolled back or replaced by hand:** the next push or daily run that gets that far finds the difference and deploys
+  `main` again. Whether workers.dev is on is not compared.
+- **Releases:** a run that skips the gate step is not a release, so merging a changelog pull request creates none. A
+  gate step that succeeds is one, even when nothing changed, as on a manual run.
+
+Two things stay open. If a deploy goes live but its gate step then fails (the confirmation ran out, or Wrangler exited
+non-zero), later pushes and daily runs of the same build say "same", so that release gets no changelog entry, and until a
+daily run no live Lighthouse check either: run the workflow by hand with **apply_triggers** off, which deploys the current
+`main` again. And if something at Cloudflare removes the security headers, the daily Lighthouse run is what notices,
+which can take a day or more.
 
 One deploy runs at a time and a running deploy is never cancelled (`concurrency: deploy-public-<ref>`,
 `cancel-in-progress: false`). Both jobs that write to the Worker, `deploy` and `triggers`, run only on `main`, so
@@ -509,11 +545,11 @@ first use with no branch rule.
    environment; nothing runs from the Mac. With step 1.1 done, nothing is public until the second run.
    1. **Deploy first:** merge to `main` (which starts `deploy-public`), or Actions → deploy-public → Run workflow
       → branch `main`, **apply_triggers** left off. This run does `build` then `deploy`: it uploads the site as a
-      version tagged with its manifest tag, checks it and promotes it to 100%, replacing the placeholder. With
+      version tagged with its deploy tag, checks it and promotes it to 100%, replacing the placeholder. With
       workers.dev and Preview URLs off, the site is not reachable yet.
    2. **Then triggers, on the same commit:** Actions → deploy-public → Run workflow → branch `main`, tick
       **apply_triggers**, Run, before anything else is merged to `main`. This run does `build` then `triggers` and
-      skips `deploy`. It rebuilds the same commit, which must seal to the same manifest tag, and turns workers.dev
+      skips `deploy`. It rebuilds the same commit, which must seal to the same deploy tag, and turns workers.dev
       on (and keeps Preview URLs off) only if the live Worker is that build's version alone at 100%. Check
       afterwards: dashboard → Workers & Pages → `carry-journal` → Settings → Domains & Routes shows workers.dev
       **enabled** and Preview URLs **disabled**.
@@ -556,11 +592,14 @@ Only `_headers`, `_redirects` and the site folder itself (`.`) are printed by na
 **Re-running.** Where a row below says re-run: re-run only the newest `deploy-public` run; otherwise run the
 workflow again from `main` (**Actions → deploy-public → Run workflow**, on `main`). A re-run keeps its run's
 commit, so re-running an older run would put an older commit back live. The `deploy` and `triggers` jobs
-therefore stop before the gate unless the run's commit is still the tip of `main` (the row just below).
+therefore stop before the gate writes anything unless the run's commit is still the tip of `main` (the row just below).
+If the failed run's version did go live, a re-run of a push or daily run finds the build live and skips the gate step,
+so it makes no release: run the workflow by hand with **apply_triggers** off instead ("When nothing changed", above).
 
 | Summary line | What happened | What to do |
 |---|---|---|
-| `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (the step before the gate) | This run, or a re-run of it, is for a commit that is no longer the tip of `main`. `main is now at nothing` means the repository showed no `main`; if `git ls-remote` itself failed, its own error line shows instead. Nothing ran through the gate and nothing changed | Nothing to undo. If a newer run exists, it deploys `main`; otherwise run the workflow again from `main` |
+| `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (the step before the gate) | This run, or a re-run of it, is for a commit that is no longer the tip of `main`. `main is now at nothing` means the repository showed no `main`; if `git ls-remote` itself failed, its own error line shows instead. At most the read-only compare step ran; nothing changed | Nothing to undo. If a newer run exists, it deploys `main`; otherwise run the workflow again from `main` |
+| Any rule line, then `the live site is not confirmed to be this build; the deploy step decides what happens` (compare step) | Not a failure. The live site is another build (`live-version-not-sealed`), was replaced by hand (`live-version-untagged`, `live-version-not-sole`, `deployment-changed`), has a setting out of order, or could not be read (`live-api-error`) | Nothing here: read the gate step, which runs next |
 | `check 1 failed`, `seal failed` or `bundle scan failed` | The build broke a wall rule. Nothing was uploaded | Fix the cause the problem lines name, in a pull request |
 | `copy-check` lines (as `#<n> <ref8>`), with `bundle scan failed` | Not a wall rule: a built page breaks one of `copy-check`'s three rule groups (`docs/writing.md`, "How `copy-check` reads a page"): it narrates the research or the selection (a phrase in `COPY_VOICE_PATTERNS` in `packages/deploy/src/copy-voice.ts`, such as "I couldn't find" or "my call"), uses an AI idiom (`IDIOM_RULES` in `packages/deploy/src/copy-idiom.ts`, a doubled word or an em dash in prose, in text not marked as sourced), or carries a claim tag that is not one of the hub's six; or a page could not be read whole (it ends inside a tag, a comment or declaration, a script, style or template, or a citation link, or a quotation or other sourced element never closes; the reader reads forward once and stops there), so it went unchecked. For process voice only the text of a link marked `data-cite` (a quoted citation title) is exempt; ordinary link text and attributes are read. The AI idiom group and the claim-tag check also skip quotations, `data-quoted` elements, "Maker says" lines and reference and source lists, and the AI idiom group skips words inside a pair of double quotation marks within a sentence. The gate logs only the reference. Nothing was uploaded | Run `bun run build && bun run copy-check` on that commit on your own machine: it prints each failing page as `FAIL #<n> <ref8>: copy-check/<rule id>` (`copy-check/unread` for a page it could not read), never the page's name or words, and names a `diagnostics.txt` in a fresh owner-only folder under the system temp folder that holds each reference's file, phrase and sentence, with control characters escaped. Read it there; never paste or upload it. With `CI` set it prints counts only, as Actions logs are public, and a scan that fails outright prints one fixed line and exits 1. Reword the copy to state what the source says, without the idiom, or with one of the six tags, or fix the markup, in a pull request |
 | `volume-units` lines (as `#<n> <ref8>`), with `bundle scan failed` | Not a wall rule: a built page names cubic inches (units rule 5, ADR-0052: volume reads in litres in both unit systems), found by `findCubicInches` in `packages/deploy/src/volume-units.ts`, or a page could not be read (a link, a special file or over the size caps), so it went unchecked. The gate logs only the reference. Nothing was uploaded | Run `bun run build && bun run size` on that commit on your own machine: it prints each failing page by an opaque reference and writes its name, line, phrase and the text around it to an owner-only file under the temp folder, named on the last line (with `CI` set, counts only). Write the volume in litres, in a pull request |
@@ -599,7 +638,7 @@ therefore stop before the gate unless the run's commit is still the tip of `main
 | `could not read the active deployment; workers.dev was not changed` (triggers job) | The deployments API failed before the triggers deploy (`live-api-error`, with its status) | As `live-api-error` above. Nothing changed |
 | `live-version-not-sole: "carry-journal"`, then `the active deployment is not one version at 100%; workers.dev was not changed. Run deploy-public first, then apply_triggers` (triggers job) | The active deployment splits traffic between versions (a gradual deployment made in the dashboard), so there is no single sealed build to turn workers.dev on for. Nothing changed | Run `deploy-public` (it promotes this build to 100%), then **apply_triggers** on the same commit |
 | `live-version-untagged: "carry-journal"`, then `version … has no workers/tag, so it was not uploaded by deploy-public (a dashboard placeholder?); workers.dev was not changed` (triggers job) | The live version carries no tag, so the gate did not upload it: usually the dashboard placeholder, because **apply_triggers** ran before the first deploy, or a version uploaded by hand. Never upload a version by hand: only `deploy-public` uploads, so that every live version passed the gate. Nothing changed | Run `deploy-public` first, then **apply_triggers** on the same commit (setup step 4) |
-| `live-version-not-sealed: "carry-journal"`, then `version … is not the site this build sealed (its tag is not …); workers.dev was not changed` (triggers job) | The live version's tag is not this build's manifest tag, which is printed; the live tag itself never is, since anyone with access can set it to anything, and a tag that is not 12 lower-case hexadecimal characters is treated the same way (sol security r4, S6-3). The version was uploaded for a different build: **apply_triggers** ran on another commit than the last deploy, `main` moved in between, or the build is not reproducible (the same commit sealed to a different manifest tag). Nothing changed | Run `deploy-public` for the current `main`, then **apply_triggers** right after, before anything else merges. If it fails again on the same commit, the build is not reproducible: report it |
+| `live-version-not-sealed: "carry-journal"`, then `version … is not the site this build sealed (its tag is not …); workers.dev was not changed` (triggers job) | The live version's tag is not this build's deploy tag, which is printed; the live tag itself never is, since anyone with access can set it to anything, and a tag that is not 12 lower-case hexadecimal characters is treated the same way (sol security r4, S6-3). The version was uploaded for a different build: **apply_triggers** ran on another commit than the last deploy, `main` moved in between, or the build is not reproducible (the same commit sealed to a different deploy tag). Nothing changed | Run `deploy-public` for the current `main`, then **apply_triggers** right after, before anything else merges. If it fails again on the same commit, the build is not reproducible: report it |
 | `could not read version …'s tag; workers.dev was not changed` (triggers job) | The versions API failed reading the live version's tag (`live-api-error`, with its status) | As `live-api-error` above. Nothing changed |
 | `deployment-changed: "carry-journal"`, then `the active deployment changed while it was checked; workers.dev was not changed` (triggers job) | Something deployed `carry-journal` between the gate's checks and its write | Nothing changed. Check what is live, then run `deploy-public` and **apply_triggers** again in order |
 | `could not confirm the live Worker; workers.dev was not changed` or `the live Worker does not match its definition; workers.dev was not changed` (triggers job) | Before turning workers.dev on, the gate could not read the live Worker, or it found a binding, tail consumer or logpush the definition does not allow, in the script settings or in a version the active deployment serves (also `live-observability-export`) | Nothing changed. Re-run once Cloudflare answers, or remove the binding, tail consumer or observability destination, or turn Logpush off, in the dashboard first |
@@ -610,10 +649,10 @@ therefore stop before the gate unless the run's commit is still the tip of `main
 
 The gate changes the live Worker only by promoting a version it has just checked, or by rolling back to a
 previous version it has checked; an API error never leads to a change. Every API read stops after 60 seconds
-(30 for the reply, 30 for its body) and every Wrangler run after 10 minutes. The deploy job's 90-minute limit
-covers its worst case, the rollback path: four Wrangler runs (dry run, upload, promote, rollback), the single
+(30 for the reply, 30 for its body) and every Wrangler run after 10 minutes. The deploy job's 97-minute limit
+covers its worst case, the compare step's seven reads (420 seconds), then the rollback path: four Wrangler runs (dry run, upload, promote, rollback), the single
 reads, the confirmations with their retries, and up to 7 reads after each of the two writes (626 seconds each at
-worst), about 4,810 seconds (80 minutes), plus five minutes for setup. The triggers job's 45-minute limit covers its worst case with one active
+worst), about 4,810 seconds (80 minutes), then the live size check's 4 minutes, plus five minutes for setup. The triggers job's 45-minute limit covers its worst case with one active
 version: about 1,584 seconds of reads and `wrangler triggers deploy`, two more single reads for S5-5 (the live
 version's tag and the compare-and-swap read, 120 seconds) and the 10-minute dry run, about 2,304 seconds
 (38 minutes), plus five minutes for setup. T10 computes both sums from the gate's limits and fails if a job's
