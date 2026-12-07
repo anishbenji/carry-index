@@ -1430,9 +1430,9 @@ describe("loadDrawings: body corrections", () => {
     }
     const [ct21p, edx] = [sets["ctactical-ct21-plus"], sets["matador-edx"]];
     if (!ct21p || !edx) throw new Error("the CT21 Plus or the EDX has no drawing set");
-    // The owner's report: the CT21 Plus front body is drawn about 0.8 % shorter than its side body.
-    expect(ct21p.front.scale).toBeGreaterThan(1.005);
-    expect(ct21p.front.scale).toBeLessThan(1.02);
+    // The redraw's front body is drawn about 1.6 % taller than its side body (owner approved the scale, 7 Dec 2026).
+    expect(ct21p.front.scale).toBeGreaterThan(0.98);
+    expect(ct21p.front.scale).toBeLessThan(0.99);
     expect(ct21p.side.scale).toBeUndefined();
     // The Matador EDX's three views already agree: no factor anywhere.
     expect([edx.front.scale, edx.side.scale, edx.back?.scale, edx.iso?.scale]).toEqual([
@@ -1513,7 +1513,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
     expect(ct21p.back).toBeUndefined();
-    expect(ct21p.front.scale).toBeGreaterThan(1);
+    expect(ct21p.front.scale).toBeLessThan(0.99);
   });
 
   it("stops on a code in either table that is not a mapped drawing set", () => {
