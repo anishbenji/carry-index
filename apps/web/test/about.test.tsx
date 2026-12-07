@@ -24,7 +24,7 @@ const OWNER_SECTIONS: readonly { heading: string; sentences: readonly string[] }
   {
     heading: "How it's checked",
     sentences: [
-      "Specs and prices come from each maker's own store, and every card gives the date they were checked.",
+      "Specs and prices come from each maker's own store unless the card names another source, and every card gives the date its price was checked.",
       "For and Against points come from reviews and owner reports, each linked to where it was said.",
     ],
   },
