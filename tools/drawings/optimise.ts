@@ -1,5 +1,5 @@
 import { matchesGlob } from "node:path";
-import { cleanDrawing, compactDrawing } from "../../apps/web/build/drawings.ts";
+import { cleanDrawing, compactDrawing, lineOutlines, rewritePaths, viewBoxOf } from "../../apps/web/build/drawings.ts";
 import { parseLimit } from "../../packages/checks/src/edge.ts";
 import { compressed, loadRouteBudgets, SITE_DIR } from "../../packages/checks/src/route-budgets.ts";
 
@@ -52,46 +52,29 @@ function simplifyRing(ring: readonly Point[], tolerance: number): readonly Point
   return simplified.length < 3 ? ring : simplified;
 }
 
-const SUBPATH = /M([^MZ]*)(Z?)/g;
-const COORDINATES = /^\s*-?\d+(?:\.\d+)?(?:[\s,]+-?\d+(?:\.\d+)?)*\s*$/;
-
 /**
- * Path data rounded to whole tenths and simplified to `tolerance` viewBox units, or undefined when it uses anything
- * but absolute `M`, implicit lines and `Z`. Every point written is one of the drawing's own, rounded.
+ * Path data rounded to whole tenths and simplified to `tolerance` viewBox units, or undefined when it is malformed or
+ * uses anything but absolute `M`, lines and `Z`. Every point written is one of the drawing's own, rounded.
  */
 export function simplifyPathData(d: string, tolerance: number): string | undefined {
-  if (d.replace(SUBPATH, "").trim() !== "") return undefined;
-  let out = "";
-  for (const [, body = "", close = ""] of d.matchAll(SUBPATH)) {
-    if (!COORDINATES.test(body)) return undefined;
-    const numbers = body.trim().split(/[\s,]+/);
-    if (numbers.length % 2 !== 0) return undefined;
-    const points: Point[] = [];
-    for (let i = 0; i < numbers.length; i += 2) {
-      const p: Point = [Math.round(Number(numbers[i]) * 10), Math.round(Number(numbers[i + 1]) * 10)];
-      const last = points.at(-1);
-      if (!last || last[0] !== p[0] || last[1] !== p[1]) points.push(p);
-    }
-    const kept = (close ? simplifyRing : simplifyLine)(points, tolerance * 10);
-    out += `M${kept.map(([x, y]) => `${x / 10} ${y / 10}`).join(" ")}${close}`;
-  }
-  return out;
+  return lineOutlines(d, true)
+    ?.map(({ points, closed }) => {
+      const distinct = points.filter(([x, y], i) => i === 0 || x !== points[i - 1]?.[0] || y !== points[i - 1]?.[1]);
+      const kept = (closed ? simplifyRing : simplifyLine)(distinct, tolerance * 10);
+      return `M${kept.map(([x, y]) => `${x / 10} ${y / 10}`).join(" ")}${closed ? "Z" : ""}`;
+    })
+    .join("");
 }
 
 /**
- * The drawing with its metadata dropped and every line path simplified. Throws on a drawing the site build would
- * refuse, and on one with no path to simplify. A path with other commands (a clip rectangle) is left as drawn.
+ * The drawing with its metadata dropped and every path simplified. Throws on a drawing the site build would refuse, its
+ * viewBox included, and on one with any path but a line path: what cannot be read is never half imported.
  */
 export function simplifyDrawing(svg: string, tolerance: number): string {
-  let simplified = 0;
-  // `cleanDrawing` has checked the markup: attribute values are double-quoted, and only a path has a `d`.
-  const text = cleanDrawing(svg).replace(/ d="([^"]*)"/g, (whole, d: string) => {
-    const path = simplifyPathData(d, tolerance);
-    if (path === undefined) return whole;
-    simplified++;
-    return ` d="${path}"`;
-  });
-  if (simplified === 0) throw new Error("no path made only of M, lines and Z to simplify");
+  const cleaned = cleanDrawing(svg);
+  viewBoxOf(cleaned);
+  const text = rewritePaths(cleaned, (d) => simplifyPathData(d, tolerance));
+  if (text === undefined) throw new Error("not a line drawing: it needs a path, and every path only M, lines and Z");
   return text;
 }
 

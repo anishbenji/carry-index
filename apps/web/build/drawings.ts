@@ -480,8 +480,12 @@ function tenths(n: number): string {
   return n < 0 ? `-${text}` : text;
 }
 
-/** Path data split into commands, numbers in whole tenths, or undefined if `relativePathData` cannot rewrite it. */
-function parsePathData(d: string): Array<{ letter: string; args: number[] }> | undefined {
+/**
+ * Path data split into commands, numbers in whole tenths, or undefined if it is malformed or holds anything but
+ * absolute M, L, Q and Z. A number finer than a tenth is refused too, or rounded to one when `round` is true.
+ */
+function parsePathData(d: string, round = false): Array<{ letter: string; args: number[] }> | undefined {
+  const readable = round ? IS_NUMBER : TENTHS;
   const commands: Array<{ letter: string; args: number[] }> = [];
   PATH_TOKEN.lastIndex = 0;
   let end = 0;
@@ -502,7 +506,7 @@ function parsePathData(d: string): Array<{ letter: string; args: number[] }> | u
       commands.push({ letter, args: [] });
     } else {
       const last = commands.at(-1);
-      if (!last || number === undefined || !TENTHS.test(number)) return undefined;
+      if (!last || number === undefined || !readable.test(number)) return undefined;
       last.args.push(Math.round(Number(number) * 10));
     }
   }
@@ -512,6 +516,29 @@ function parsePathData(d: string): Array<{ letter: string; args: number[] }> | u
     if (arity === 0 ? args.length > 0 : args.length === 0 || args.length % arity !== 0) return undefined;
   }
   return commands;
+}
+
+/** One outline of a line path: its points in whole tenths of a viewBox unit, and whether a Z closes it. */
+export interface Outline {
+  points: Array<readonly [x: number, y: number]>;
+  closed: boolean;
+}
+
+/**
+ * The outlines of path data made only of absolute M, lines and Z, or undefined for any other, read by the one path
+ * grammar this build has (`parsePathData`, which `round` is passed to).
+ */
+export function lineOutlines(d: string, round = false): Outline[] | undefined {
+  const outlines: Outline[] = [];
+  for (const { letter, args } of parsePathData(d, round) ?? []) {
+    if (letter === "M") outlines.push({ points: [], closed: false });
+    const outline = outlines.at(-1);
+    // A line after a Z starts where the closed outline did: no drawing has one, so it is not read.
+    if (letter === "Q" || !outline || outline.closed) return undefined;
+    if (letter === "Z") outline.closed = true;
+    for (let i = 0; i < args.length; i += 2) outline.points.push([args[i] ?? 0, args[i + 1] ?? 0]);
+  }
+  return outlines.length > 0 ? outlines : undefined;
 }
 
 /**
@@ -563,17 +590,25 @@ export function relativePathData(d: string): string {
 }
 
 /**
- * The drawing with the `d` value of each `<path>` element, as `readDrawing` finds them, rewritten by
- * `relativePathData`; nothing else changes. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
+ * The drawing with the `d` value of each `<path>` element, as `readDrawing` finds them, rewritten by `rewrite`; nothing
+ * else changes. Undefined when it has no path, or when `rewrite` returns undefined for any of them. Throws, as
+ * `cleanDrawing` does, on a drawing the allow-list refuses.
  */
-export function compactDrawing(svg: string): string {
+export function rewritePaths(svg: string, rewrite: (d: string) => string | undefined): string | undefined {
   let out = "";
   let from = 0;
   for (const { start, end } of readDrawing(svg)) {
-    out += svg.slice(from, start) + relativePathData(svg.slice(start, end));
+    const d = rewrite(svg.slice(start, end));
+    if (d === undefined) return undefined;
+    out += svg.slice(from, start) + d;
     from = end;
   }
-  return out + svg.slice(from);
+  return from === 0 ? undefined : out + svg.slice(from);
+}
+
+/** The drawing with each path rewritten by `relativePathData`; a drawing the allow-list refuses throws. */
+export function compactDrawing(svg: string): string {
+  return rewritePaths(svg, relativePathData) ?? svg;
 }
 
 /** The root element's viewBox, all four numbers: what each body box records it was measured on. */

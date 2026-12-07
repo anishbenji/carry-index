@@ -13,7 +13,10 @@ import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
 import { inkDifference } from "./optimise.ts";
 import { readSketch, SERVED_VIEWS, setArguments, sketchName } from "./sketches.ts";
 
-/** The height in CSS pixels of the tallest bag's drawing on a listing card. */
+/**
+ * The height in CSS pixels of the tallest bag's drawing on a listing card. Every set is compared at twice this, whatever
+ * its own bag's height: shorter bags are then judged larger than readers see them, and the figures compare between bags.
+ */
 const CARD_HEIGHT = 200;
 /**
  * Above this share of changed ink a view is flagged for a closer look. Lines are a few pixels wide at this size, so

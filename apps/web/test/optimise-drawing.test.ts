@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -92,6 +92,9 @@ describe("simplifyPathData", () => {
     ["a moveto without coordinates", "MZ"],
     ["a number it cannot read", "M0 0 1e3 0 10 10Z"],
     ["anything before the first moveto", "5 5M0 0 10 0 10 10Z"],
+    ["two commas between numbers", "M0 0 10 0,, 10 10Z"],
+    ["a comma after a command", "M,0 0 10 0 10 10Z"],
+    ["a line after a closed outline", "M0 0 10 0 10 10Z L5 5"],
   ])("does not touch path data with %s", (_, d) => {
     expect(simplifyPathData(d, 0.3)).toBeUndefined();
   });
@@ -105,11 +108,18 @@ describe("simplifyDrawing", () => {
     expect(viewBoxOf(after)).toEqual([5, 6, 70, 80]);
   });
 
-  it("leaves a clip rectangle as drawn and simplifies the line paths beside it", () => {
-    const before =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="keep"><path d="M0 0h9v9h-9Z"/></clipPath>' +
-      '<path clip-path="url(#keep)" d="M0.01 0 5 0.1 10 0 10 10Z"/></svg>';
-    expect(simplifyDrawing(before, 0.3)).toBe(before.replace("M0.01 0 5 0.1 10 0 10 10Z", "M0 0 10 0 10 10Z"));
+  it.each([
+    ["a newline before d", (svg: string) => svg.replace(" d=", "\nd=")],
+    ["spaces around =", (svg: string) => svg.replace(" d=", " d = ")],
+  ])("finds the path data with %s, as the build does", (_, respell) => {
+    const before = respell(drawing("M10.04 10.01 20.02 10.12 30.01 9.98 30.00 30.00 10.00 30.00Z"));
+    expect(simplifyDrawing(before, 0.3)).toBe(respell(drawing("M10 10 30 10 30 30 10 30Z")));
+  });
+
+  it("reads only a d attribute as path data", () => {
+    const title = '<title>a d="M0 0 5 0.1 10 0"</title><path';
+    const before = drawing("M0 0 5 0.1 10 0 10 10Z").replace("<path", title);
+    expect(simplifyDrawing(before, 0.3)).toBe(drawing("M0 0 10 0 10 10Z").replace("<path", title));
   });
 
   it("writes what the build can rewrite to relative commands, which the handoff's precision prevents", () => {
@@ -118,9 +128,24 @@ describe("simplifyDrawing", () => {
     expect(compactDrawing(simplifyDrawing(before, 0.3))).toContain(' d="m');
   });
 
-  it("refuses a drawing the build would refuse, and one with nothing to simplify", () => {
-    expect(() => simplifyDrawing(drawing("M0 0 9 0 9 9Z").replace("<path", "<script/><path"), 0.3)).toThrow();
-    expect(() => simplifyDrawing(drawing("M0 0 Q5 5 10 0Z"), 0.3)).toThrow("no path made only of M, lines and Z");
+  it.each([
+    [
+      "an element the build refuses",
+      drawing("M0 0 9 0 9 9Z").replace("<path", "<script/><path"),
+      "not a plain drawing",
+    ],
+    ["no viewBox", drawing("M0 0 9 0 9 9Z").replace(' viewBox="0 0 100 100"', ""), "no viewBox"],
+    ["a viewBox of negative width", drawing("M0 0 9 0 9 9Z", "0 0 -9 9"), "no viewBox"],
+    ["a curve", drawing("M0 0 Q5 5 10 0Z"), "only M, lines and Z"],
+    ["malformed path data", drawing("M0 0 10 0,, 10 10Z"), "only M, lines and Z"],
+    [
+      "one path it cannot read beside one it can",
+      drawing('M0 0 9 0 9 9Z"/><path d="M0 0h9v9h-9Z'),
+      "only M, lines and Z",
+    ],
+    ["no path", '<svg viewBox="0 0 9 9"><title>empty</title></svg>', "only M, lines and Z"],
+  ])("refuses a drawing with %s", (_, svg, reason) => {
+    expect(() => simplifyDrawing(svg, 0.3)).toThrow(reason);
   });
 });
 
@@ -235,7 +260,11 @@ describe("optimiseSet", () => {
       `${view}${" ".repeat(1_000_000)}`,
       /abc-sketch\.svg: skipped, not served: .*larger/,
     ],
-    ["has nothing to simplify", drawing("M0 0 Q5 5 10 0Z"), /abc-sketch\.svg: skipped, not served: no path/],
+    [
+      "has nothing to simplify",
+      drawing("M0 0 Q5 5 10 0Z"),
+      /abc-sketch\.svg: skipped, not served: .*only M, lines and Z/,
+    ],
     ["is missing", undefined, /abc-sketch\.svg: the replaced file is removed/],
   ])("writes the four views and leaves no replaced sheet when the new one %s", (_, sheet, line) => {
     if (sheet) writeFileSync(join(folder, SHEET), sheet);
@@ -255,5 +284,26 @@ describe("optimiseSet", () => {
     rmSync(join(folder, back));
     expect(() => optimiseSet("abc", folder, out, () => 10_000)).toThrow("abc-sketch-back.svg: not in");
     expect(contents()).toEqual(before);
+  });
+
+  it("changes nothing when a served view has no viewBox", () => {
+    const before = contents();
+    writeFileSync(join(folder, sketchName("abc", "iso")), view.replace(/ viewBox="[^"]*"/, ""));
+    expect(() => optimiseSet("abc", folder, out, () => 10_000)).toThrow("no viewBox");
+    expect(contents()).toEqual(before);
+  });
+
+  it("refuses to overwrite the signed-off files: the same folder, a link to it, or a link to one file", () => {
+    for (const name of VIEWS) writeFileSync(join(out, name), view);
+    const before = contents();
+    const link = join(root, "link");
+    symlinkSync(out, link);
+    const back = sketchName("abc", "back");
+    rmSync(join(folder, back));
+    symlinkSync(join(out, back), join(folder, back));
+    for (const source of [out, link, folder]) {
+      expect(() => optimiseSet("abc", source, out, () => 10_000)).toThrow("signed-off file itself");
+      expect(contents()).toEqual(before);
+    }
   });
 });

@@ -26,10 +26,19 @@ export function setArguments(args: readonly string[], usage: string): { set: str
   return { set, folder, rest };
 }
 
+/** Whether two paths lead to one file, through links or a different spelling. */
+function isSameFile(a: string, b: string): boolean {
+  if (!existsSync(a) || !existsSync(b)) return false;
+  const [x, y] = [statSync(a, { bigint: true }), statSync(b, { bigint: true })];
+  return x.dev === y.dev && x.ino === y.ino;
+}
+
 /**
  * Optimises the set in `folder` into `out`, or writes nothing (`fits` false) when a served view is over its limit at the
  * largest tolerance. A file the site never serves cannot stop the set: one that is missing or cannot be optimised is
  * left out, and the file it would have replaced is removed, so no old sheet stays beside new views.
+ * Throws, with nothing written, on a served view the build would refuse, and when a file in `out` is the signed-off
+ * file itself: overwriting it would leave nothing to compare the result with.
  */
 export function optimiseSet(
   set: string,
@@ -37,6 +46,10 @@ export function optimiseSet(
   out: string,
   limitOf: (name: string) => number,
 ): { fits: boolean; report: string[] } {
+  for (const name of [...SERVED_VIEWS, ...UNSERVED_VIEWS].map((view) => sketchName(set, view))) {
+    if (isSameFile(join(folder, name), join(out, name)))
+      throw new Error(`${name}: ${out} holds the signed-off file itself`);
+  }
   const written = new Map<string, string>();
   const report: string[] = [];
   let over = false;
