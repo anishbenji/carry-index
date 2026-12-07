@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createContext, runInContext } from "node:vm";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
@@ -52,6 +52,7 @@ import lighthouseConfig, {
   WITHOUT_WORKERS,
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
+import { LIVE_FRESH_WINDOW_MS, LIVE_REQUEST_TIMEOUT_MS, LIVE_RETRY_DELAY_MS, liveClock } from "../src/live-size.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
@@ -1058,6 +1059,167 @@ describe("liveBuildProblems", () => {
     expect(await liveBuildProblems(dir, LIVE, gone)).toEqual([
       `lighthouse: ${LIVE}${DRAWING} answered HTTP 404, not 200`,
     ]);
+  });
+
+  describe("waiting for the new files before the runs", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const STALE = "<svg/>";
+    const notBuilt = `lighthouse: ${LIVE}${DRAWING} is not the built file ${DRAWING.slice(1)}`;
+    /** Serves the build at `dir`, but the drawing as `stale` gives it until `freshAfterMs` from now. */
+    function staleUntil(
+      dir: string,
+      freshAfterMs: number,
+      asked: string[],
+      stale = servedFrom(dir, { [DRAWING]: STALE }),
+    ) {
+      const start = performance.now();
+      const fresh = servedFrom(dir);
+      return async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+        asked.push(url);
+        return url.endsWith(DRAWING) && performance.now() - start < freshAfterMs
+          ? stale(url, encoding)
+          : fresh(url, encoding);
+      };
+    }
+    const drawings = (asked: string[]): number => asked.filter((url) => url.endsWith(DRAWING)).length;
+
+    it("passes once an edge that served the old drawing serves the new one, asking again for that file only", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const start = performance.now();
+      const fetch = staleUntil(dir, 2 * LIVE_RETRY_DELAY_MS, asked);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual([]);
+      expect(performance.now() - start).toBe(2 * LIVE_RETRY_DELAY_MS);
+      expect(drawings(asked)).toBe(3);
+      expect(asked).toHaveLength(LIGHTHOUSE_PAGES.length + 3);
+    });
+
+    it("waits for a new file an edge does not have yet (a 404)", async () => {
+      const dir = builtSiteWithDrawing();
+      const missing = async (): Promise<RawResponse> => ({
+        status: 404,
+        contentEncoding: undefined,
+        bytes: 0,
+        sha256: undefined,
+      });
+      const fetch = staleUntil(dir, LIVE_RETRY_DELAY_MS, [], missing);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual([]);
+    });
+
+    it("fails with the same line when the old drawing is served to the end of the window", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const start = performance.now();
+      const fetch = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual([notBuilt]);
+      expect(performance.now() - start).toBe(LIVE_FRESH_WINDOW_MS - LIVE_RETRY_DELAY_MS);
+      expect(drawings(asked)).toBe(LIVE_FRESH_WINDOW_MS / LIVE_RETRY_DELAY_MS);
+    });
+
+    /** Every file stale, each reply taking `replyMs`; resolves to the URLs asked for, the problems and the time spent. */
+    async function allStale(replyMs: number): Promise<{ asked: string[]; problems: string[]; spent: number }> {
+      const asked: string[] = [];
+      const start = performance.now();
+      const old = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+        asked.push(url);
+        await new Promise((done) => setTimeout(done, replyMs));
+        return { status: 200, contentEncoding: encoding, bytes: 3, sha256: hash("old") };
+      };
+      const result = liveBuildProblems(builtSiteWithDrawing(), LIVE, old, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      return { asked, problems: await result, spent: performance.now() - start };
+    }
+
+    it("starts no repeat request after the window, however many files are stale, and names each file once", async () => {
+      const { asked, problems, spent } = await allStale(LIVE_REQUEST_TIMEOUT_MS);
+      const files = new Set(asked).size;
+      expect(files).toBe(LIGHTHOUSE_PAGES.length + 1);
+      expect(asked.length).toBeGreaterThan(files);
+      expect(new Set(problems).size).toBe(files);
+      expect(problems).toHaveLength(files);
+      expect(spent).toBeLessThanOrEqual(LIVE_FRESH_WINDOW_MS + LIVE_REQUEST_TIMEOUT_MS);
+    });
+
+    it("adds nothing to a first round that already took the whole window", async () => {
+      const files = LIGHTHOUSE_PAGES.length + 1;
+      const { asked, problems, spent } = await allStale(LIVE_FRESH_WINDOW_MS / files);
+      expect(asked).toHaveLength(files);
+      expect(problems).toHaveLength(files);
+      expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
+    });
+
+    it("fits the workflow step: the window, its last request and the runs", () => {
+      const workflow = readFileSync(new URL("../../../.github/workflows/deploy-public.yml", import.meta.url), "utf8");
+      const step = /timeout-minutes:\s*(\d+)\s*\n\s*run: bun run lighthouse /.exec(workflow);
+      expect(step, "the live Lighthouse step and its timeout-minutes").not.toBeNull();
+      // The longest of 25 deploys' steps up to 7 Dec 2026, which had no wait, took 161 s.
+      const withoutWait = 200_000;
+      expect(LIVE_FRESH_WINDOW_MS + LIVE_REQUEST_TIMEOUT_MS + withoutWait).toBeLessThan(Number(step?.[1]) * 60_000);
+    });
+
+    it("does not delay a site that already serves the build", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const result = await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), [], undefined, liveClock);
+      expect(result).toEqual([]);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(asked).toHaveLength(LIGHTHOUSE_PAGES.length + 1);
+    });
+
+    it("fails at once on a drawing that differs after the runs, where no clock is given", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const fetch = staleUntil(dir, LIVE_RETRY_DELAY_MS, asked);
+      expect(await liveBuildProblems(dir, LIVE, fetch, [{ url: `${LIVE}${DRAWING}` }])).toEqual([notBuilt]);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(drawings(asked)).toBe(1);
+    });
+
+    it.each([0, LIGHTHOUSE_PAGES.length - 1])(
+      "does not wait when page %i failed for a reason waiting cannot mend, and names the stale file too",
+      async (index) => {
+        const dir = builtSiteWithDrawing();
+        const asked: string[] = [];
+        const stale = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
+        const broken = `${LIVE}${LIGHTHOUSE_PAGES[index]?.path}`;
+        const fetch = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+          if (url === broken) throw new Error("connection refused");
+          return stale(url, encoding);
+        };
+        const problems = await liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+        expect(new Set(problems)).toEqual(
+          new Set([`lighthouse: ${broken} could not be fetched: connection refused`, notBuilt]),
+        );
+        expect(problems).toHaveLength(2);
+        expect(drawings(asked)).toBe(1);
+      },
+    );
+
+    it("stops during the pause when interrupted, asking for nothing more", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const stop = new AbortController();
+      const fetch = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], stop.signal, liveClock);
+      const rejected = expect(result).rejects.toThrow("stopped by SIGINT");
+      await vi.advanceTimersByTimeAsync(LIVE_RETRY_DELAY_MS / 2);
+      expect(drawings(asked)).toBe(1);
+      stop.abort(new Error("stopped by SIGINT"));
+      await rejected;
+      expect(vi.getTimerCount()).toBe(0);
+      expect(drawings(asked)).toBe(1);
+    });
   });
 });
 
