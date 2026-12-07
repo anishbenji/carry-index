@@ -1020,6 +1020,129 @@ alpaka-video-what-is-axodyne:
   archived: null
   last_ok: '2026-11-13'
   opened_by: Claude, Firecrawl (transcript)
+alpaka-momentum-backpack:
+  url: https://alpakagear.com/products/momentum-backpack
+  kind: maker-page
+  publisher: ALPAKA
+  title: Momentum Backpack
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Claude through Firecrawl on 7 Dec 2026; before that, Claude through Firecrawl (live scrape) and a subagent through WebFetch on 17 Nov 2026; re-opened by a separate checking subagent the same day; the owner reviews behind the widget's Show More control opened by Claude in a Firecrawl browser session
+alpaka-momentum-backpack-json:
+  url: https://alpakagear.com/products/momentum-backpack.json
+  kind: maker-page
+  publisher: ALPAKA
+  title: Momentum Backpack product data (Shopify .json)
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Subagent, WebFetch, 17 Nov 2026
+alpaka-warranty:
+  url: https://alpakagear.com/pages/warranty
+  kind: maker-other
+  publisher: ALPAKA
+  title: Warranty
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: WebFetch, 17 Nov 2026
+pack-hacker-alpaka-momentum-backpack:
+  url: https://www.packhacker.com/travel-gear/alpaka/momentum-backpack-22l/
+  kind: review
+  publisher: Pack Hacker
+  published: '2026-06-02'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, page opened through WebFetch on 17 Nov 2026; re-read in full by a separate checking subagent
+pack-hacker-video-alpaka-momentum-backpack:
+  url: https://www.youtube.com/watch?v=QsTX-dwEZRs
+  kind: video
+  publisher: Pack Hacker (Pack Hacker Reviews on YouTube)
+  published: '2026-06-02'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through Firecrawl on 17 Nov 2026; read in full by a separate checking subagent
+nomads-nation-alpaka-momentum-backpack-review:
+  url: https://nomadsnation.com/alpaka-momentum-backpack-review/
+  kind: review
+  publisher: Nomads Nation
+  published: '2026-08-03'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, page opened through WebFetch on 17 Nov 2026; re-read in full by a separate checking subagent
+nomads-nation-video-alpaka-momentum-backpack:
+  url: https://www.youtube.com/watch?v=euZSm60PY0E
+  kind: video
+  publisher: Nomads Nation (YouTube)
+  published: '2026-07-30'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through Firecrawl on 17 Nov 2026; read in full by a separate checking subagent
+nomads-nation-alpaka-momentum-collection-review:
+  url: https://nomadsnation.com/alpaka-momentum-collection-review/
+  kind: review
+  publisher: Nomads Nation
+  published: '2026-02-15'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, page opened through WebFetch on 17 Nov 2026
+the-mountainborn-video-alpaka-momentum-backpack:
+  url: https://www.youtube.com/watch?v=gnSlMsBv3WU
+  kind: video
+  publisher: The Mountainborn (YouTube)
+  published: '2026-06-26'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through Firecrawl on 17 Nov 2026; read in full by a separate checking subagent
+desy-cheng-video-alpaka-momentum:
+  url: https://www.youtube.com/watch?v=mWsNwxgQZ3U
+  kind: video
+  publisher: Desy Cheng (YouTube)
+  published: '2025-12-15'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through Firecrawl on 17 Nov 2026; read in full by a separate checking subagent
+gearbywomen-video-alpaka-momentum-backpack:
+  url: https://www.youtube.com/watch?v=NI6GPnd81QE
+  kind: video
+  publisher: GearByWomen (YouTube)
+  published: '2025-12-15'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through Firecrawl on 17 Nov 2026; read in full by a separate checking subagent
+visionswell-video-alpaka-momentum-collection:
+  url: https://www.youtube.com/watch?v=-ZnAL9YL-1o
+  kind: video
+  publisher: visionswell (YouTube)
+  published: '2026-06-10'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript and chapters through Firecrawl on 17 Nov 2026; checked at chapter level by a separate checking subagent
+technbags-video-alpaka-momentum-collection:
+  url: https://www.youtube.com/watch?v=BYwLcnmzNUc
+  kind: video
+  publisher: TechNbags (YouTube)
+  published: '2025-12-16'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through Firecrawl on 17 Nov 2026; read in full by a separate checking subagent
+kickstarter-alpaka-momentum-collection-comments:
+  url: https://www.kickstarter.com/projects/alpaka/momentum-collection-light-on-weight-heavy-on-durability/comments
+  kind: forum
+  publisher: Kickstarter backer comments (Momentum campaign page)
+  published: null
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, page opened through Firecrawl on 17 Nov 2026 (newest 25 of 130 comments); re-opened by a separate checking subagent
+alpaka-our-quality:
+  url: https://alpakagear.com/pages/our-quality
+  kind: maker-other
+  publisher: ALPAKA
+  title: Our Quality
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Claude through Firecrawl on 7 Dec 2026
 alpaka-video-momentum-collection-deep-dive:
   url: https://www.youtube.com/watch?v=JU0IFOcYZyw
   kind: video

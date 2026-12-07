@@ -306,6 +306,7 @@ describe("staticSite", () => {
     // Each check is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built
     // page is read here before the privacy-wall checks have seen it.
     const expectedMakers = [
+      "ALPAKA",
       "Aer",
       "Carryology",
       "Ctactical",

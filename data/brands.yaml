@@ -77,3 +77,11 @@ db-journey:
     terms: Commercial or public reuse needs prior permission
     terms_url: https://dbjourney.com/en-no/pages/terms-conditions
     contact: Contact form; it has creator and partnership pages
+alpaka:
+  name: ALPAKA
+  site: https://alpakagear.com
+  country: Australia
+  country_checked: false
+  image_permission:
+    status: not_asked
+  country_note: Kickstarter and Kicktraq list ALPAKA in Melbourne (read 17 Nov 2026); no ALPAKA page read says where the company is based. Its Our Quality page says production is overseen in China.
