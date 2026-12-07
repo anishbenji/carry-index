@@ -124,7 +124,7 @@ function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
 
 const pathData = (svg: string): string[] => [...svg.matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map((m) => m[1] ?? "");
 
-/** Every committed sketch file (the build ships the mapped front and side views; the allow-list must take all 59). */
+/** Every committed sketch file (the build ships the mapped front and side views; the allow-list must take all 58). */
 function committedSketches(): string[] {
   const out: string[] = [];
   for (const set of readdirSync(`${REPO}drawings`, { withFileTypes: true })) {
@@ -175,9 +175,9 @@ describe("cleanDrawing", () => {
     );
   });
 
-  it("takes all 59 committed sketches, changing nothing but the stripped metadata and its namespace", () => {
+  it("takes all 58 committed sketches, changing nothing but the stripped metadata and its namespace", () => {
     const files = committedSketches();
-    expect(files).toHaveLength(59);
+    expect(files).toHaveLength(58);
     for (const file of files) {
       const raw = readFileSync(`${REPO}${file}`, "utf8");
       const stripped = raw.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
