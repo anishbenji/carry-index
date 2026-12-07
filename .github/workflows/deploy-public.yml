@@ -103,11 +103,12 @@ jobs:
     permissions:
       contents: read
     # "true" once the gate step has succeeded: the build is live, and the run is a release (AGENTS.md, "Changelog"),
-    # whatever the live size check after it finds. "same" is "true" when the compare step found the build live already.
+    # whatever the live size check after it finds. "same" is "true" when the compare step found the build live already
+    # and the commit was still the tip of main: a stale run must not hold the queue for Lighthouse.
     # The lighthouse job reads these, not the job's result.
     outputs:
       deployed: ${{ steps.deploy.outcome == 'success' }}
-      same: ${{ steps.compare.outputs.same }}
+      same: ${{ steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -152,6 +153,7 @@ jobs:
       # older commit back live. Stop unless this run's commit is still the tip of main (security review r2, C2-2).
       # Environment variables only; the public repository is read without a token.
       - name: Stop unless this commit is still the tip of main
+        id: tip
         run: |
           set -euo pipefail
           if ! [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then

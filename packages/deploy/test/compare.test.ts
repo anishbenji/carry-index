@@ -203,6 +203,15 @@ describe("a live version that is not this build's, alone and clean, deploys", ()
     expectDeploys(await compare({ intercept }), "live-version-not-sole");
   });
 
+  test("deployments without a usable id, which cannot show that nothing changed", async () => {
+    const reply = (id: string) => (url: string) =>
+      url === `${SCRIPT}/deployments`
+        ? ok({ deployments: [{ id, versions: [{ version_id: PREVIOUS, percentage: 100 }] }] })
+        : undefined;
+    expect(await compare({ intercept: reply("d-same") })).toMatchObject({ code: 0, written: "same=true\n" });
+    expectDeploys(await compare({ intercept: reply("") }), "deployment-changed");
+  });
+
   test("no deployment, or no Worker", async () => {
     expectDeploys(await compare({ previous: undefined }), "live-version-not-sole");
     expectDeploys(await compare({ missing: true }), "worker-missing");

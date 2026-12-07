@@ -2415,9 +2415,24 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(steps.filter((step) => step.id === "deploy")).toHaveLength(1);
     expect(deploy.outputs).toStrictEqual({
       deployed: expr("steps.deploy.outcome == 'success'"),
-      same: expr("steps.compare.outputs.same"),
+      same: expr("steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true'"),
     });
+    expect(steps[gateStepIndex() - 1]?.id).toBe("tip");
   });
+
+  test.each([
+    { tip: "success", same: "true", said: true },
+    { tip: "failure", same: "true", said: false },
+    { tip: "success", same: "", said: false },
+    { tip: "skipped", same: "", said: false },
+  ])(
+    "the deploy job says the build is live already only at the tip of main ($tip, $same): $said",
+    ({ tip, same, said }) => {
+      const context = { "steps.tip.outcome": tip, "steps.compare.outputs.same": same };
+      const output = job("deploy-public.yml", "deploy").outputs?.same ?? "";
+      expect(evaluate(output, { cancelled: false, needsSucceeded: true, context })).toBe(said);
+    },
+  );
 
   // The release is the production deploy step (AGENTS.md, "Changelog"), not the deploy job's result: a live size
   // failure after a good gate step fails the job and the run, and Lighthouse still measures the release. `gate` is the

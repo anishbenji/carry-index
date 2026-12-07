@@ -298,7 +298,10 @@ async function liveDifferences(tag: string, api: ApiOptions): Promise<readonly P
   // Last, so a rollback or a deployment by hand during the reads above is not missed.
   const still = await activeDeployment(PUBLIC_SITE, api);
   if (!still.ok) return [deploymentReadProblem(still.status)];
-  return still.id === before.id && soleVersion(still) === live ? [] : [{ path, rule: "deployment-changed" }];
+  // An empty id proves nothing.
+  return still.id && still.id === before.id && soleVersion(still) === live
+    ? []
+    : [{ path, rule: "deployment-changed" }];
 }
 
 /**
