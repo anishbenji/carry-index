@@ -348,6 +348,10 @@ main > section,
 .v-bi .vw img {
   margin-bottom: 0.875rem;
 }
+/* A bag page (its card is a div, the listing's a list item) draws a small bag larger, so its views shift further. */
+div.card .v-bi .vw img {
+  margin-bottom: 1rem;
+}
 .dim {
   font-size: 0.6875rem;
   font-weight: 700;
