@@ -54,7 +54,7 @@ Polyester shows up inside almost every fabric on this site:
 
 - **Films.** The waterproof film in X-Pac, ECOPAK, ULTRA and DCF is polyester (PET) [^20][^22][^23][^24].
 - **Scrims.** X21's X-PLY is recycled polyester [^12], and ECOPAK's CrossPly is recycled polyester [^25].
-- **Backers.** The taffeta on X4 X-Pac is 50D polyester [^26]. ECOPAK EPX and ULTRA TX use a 70d recycled-polyester ripstop [^25][^27].
+- **Backers.** The taffeta on X4 X-Pac is 50D polyester [^26]. ECOPAK EPX and ULTRA TX use a 70D recycled-polyester ripstop [^25][^27].
 - **Faces.** ULTRA's face is UHMWPE blended with high-tenacity polyester [^27]. DCF Hybrids mostly have polyester faces [^28][^29]. ALPAKA's Ultradyne face is UHMWPE and recycled polyester [^30].
 - **Linings.** ALPAKA lines its bags with polyester ripstops [^31].
 

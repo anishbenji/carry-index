@@ -45,7 +45,7 @@ DCF Composite Fabric 1.3 weighs 43 g/m² [^16]. On 23 Oct 2026, Dimension-Polyan
 
 ## Tear {#tear}
 
-Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are listed together. That's Challenge's ECOPAK and ULTRA ranges [^8][^9][^11] and X-Pac's hyperTEC styles, for which Extremtextil cites the same standard [^28][^29][^30]. Even then, the labs differ, and none of them publishes sample counts.
+Only fabrics whose tear figures come from ASTM D2261, the tongue tear test, are listed together. That's Challenge's ECOPAK and ULTRA ranges [^8][^9][^11] and X-Pac's hyperTEC styles, for which Extremtextil cites the same standard [^28][^29][^30]. Even then, the labs differ, and Challenge publishes no sample counts.
 
 | Fabric | g/m² | Warp tear, N |
 | --- | ---: | ---: |
