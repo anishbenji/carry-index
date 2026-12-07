@@ -301,17 +301,6 @@ features:
   replaces: ctb26-pro-4
   was_kind: pro
   status: approved
-- id: ctb26-feat-c3
-  text: Evergoods offers no hip belt for this size.
-  scope: design
-  sources:
-  - evergoods-civic-travel-bag-ultra
-  - evergoods-civic-travel-bag-26l
-  applies_to:
-  - civic-travel-bag-26l-ultra
-  replaces: ctb26-con-3
-  was_kind: con
-  status: approved
 claims:
 - id: ctb26-pro-1
   kind: pro
@@ -763,6 +752,7 @@ legacy:
       about: same build; maker specs plus 7 owner reviews dated 2026-09 to 2026-11
     outcome:
     - 'ctb26-con-3: moved to features (maker statement).'
+    - 'ctb26-feat-c3: taken off the card, decided on 3 Dec 2026.'
   - id: ctb26-con-4
     kind: con
     text: Harness rated good, not class-leading; owners rank Able Carry comfier
