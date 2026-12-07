@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
 import {
   baseAlignCss,
   cleanDrawing,
@@ -584,8 +585,53 @@ describe("gridDrawing", () => {
     ["another shape", `<svg viewBox="0 0 9 9"><path d="${d}"/><circle cx="1" cy="1" r="1"/></svg>`],
     ["its own size", `<svg viewBox="0 0 9 9" width="9" height="9"><path d="${d}"/></svg>`],
     ["no path", '<svg viewBox="0 0 9 9"><title>empty</title></svg>'],
+    ["a thin filled bar that collapses on the grid", plain("M2 5 18 5 18 5.1 2 5.1Z", "0 0 20 20")],
+    ["a tiny filled triangle that collapses to one point", plain("M5 5 5.1 5 5 5.1Z", "0 0 20 20")],
+    ["a thin L-shape whose rounded corners keep no area", plain("M0 0 10 0 10 10 9.9 10 9.9 0.1 0 0.1Z", "0 0 20 20")],
+    ["a thin bowtie that collapses onto a line", plain("M5 0 5.1 10 5.1 0 5 10Z", "0 0 20 20")],
+    ["one vanishing outline beside a large one", plain("M0 0 50 0 50 50 0 50ZM2 5 18 5 18 5.1 2 5.1Z")],
+    ["a vanishing outline in a second path", plain(`${d}"/><path fill="#111" d="M2 5 18 5 18 5.1 2 5.1Z`)],
+    ["an open filled outline that collapses on the grid", plain("M2 5 18 5 18 5.1 2 5.1", "0 0 20 20")],
   ])("leaves a drawing with %s unchanged", (_, svg) => {
     expect(gridDrawing(svg)).toBe(svg);
+  });
+
+  it("serves the shorter of the gridded and ungridded forms", () => {
+    const small =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path fill="#111" d="M1 1 5 1 9 4 9 9 5 9 1 6 1 3Z"/></svg>';
+    const onGrid = gridDrawing(small);
+    expect(onGrid).not.toBe(small);
+    expect(compactDrawing(onGrid).length).toBeGreaterThan(compactDrawing(small).length);
+    const served = servedDrawing(small);
+    expect(served).toBe(compactDrawing(small));
+    expect(served.length).toBeLessThanOrEqual(small.length);
+
+    // Equal length prefers the ungridded form, avoiding unnecessary rounding.
+    const tied =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path fill="#111" d="M0.1 0.1 4.1 0.1 4.1 2.1Z"/></svg>';
+    const tiedGrid = gridDrawing(tied);
+    expect(tiedGrid).not.toBe(tied);
+    expect(compactDrawing(tiedGrid).length).toBe(compactDrawing(tied).length);
+    expect(servedDrawing(tied)).toBe(compactDrawing(tied));
+
+    // When the grid shortens the file (decimals becoming whole numbers), it is served.
+    const decimal = plain("M1.1 1.1 2.2 1.1 3.3 2.2 4.4 3.3 5.5 4.4 6.6 5.5 1.1 5.5Z");
+    const decimalGrid = gridDrawing(decimal);
+    expect(compactDrawing(decimalGrid).length).toBeLessThan(compactDrawing(decimal).length);
+    expect(servedDrawing(decimal)).toBe(compactDrawing(decimalGrid));
+  });
+
+  it("shows the replaced drawing as served in the comparison sheet", () => {
+    const drawing = plain("M10.1 20.1 15.5 20.2 15.5 25.2 10.1 25.1Z");
+    const withMetadata = drawing.replace("<title>", "<metadata>m</metadata><title>");
+    const rows = sheetDrawings(drawing, drawing, withMetadata);
+    expect(rows.replaced).toBe(servedDrawing(drawing));
+    expect(rows.replaced).toBe(rows.served);
+    expect(rows["signed off"]).toBe(drawing);
+    expect(sheetDrawings(drawing, drawing).replaced).toBeUndefined();
+    expect(() => sheetDrawings(drawing, drawing, '<svg viewBox="0 0 9 9"><script/></svg>')).toThrow(
+      /not a plain drawing/,
+    );
   });
 
   it("refuses a drawing the allow-list refuses", () => {
@@ -599,8 +645,9 @@ describe("gridDrawing", () => {
   it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
     const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
     const after = servedDrawing(before);
-    if (gridDrawing(before) === before) {
-      expect(after).toBe(compactDrawing(before));
+    const ungridded = compactDrawing(before);
+    if (after === ungridded) {
+      expect(after).toBe(ungridded);
       return;
     }
     expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
@@ -619,7 +666,7 @@ describe("gridDrawing", () => {
   it("redraws most of the committed drawings, so the test above checks the grid", () => {
     const redrawn = committed.filter(({ file }) => {
       const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      return gridDrawing(before) !== before;
+      return servedDrawing(before) !== compactDrawing(before);
     });
     expect(redrawn.length).toBeGreaterThan(committed.length / 2);
   });

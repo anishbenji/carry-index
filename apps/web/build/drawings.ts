@@ -638,29 +638,60 @@ function between(a: GridPoint, p: GridPoint, b: GridPoint): boolean {
   return ax * by === ay * bx && ax * bx + ay * by > 0;
 }
 
-/** Path data on the grid, in whole numbers, or undefined when it holds anything but M, lines and Z. */
+/** Twice the signed area of a polygon, shifted to its first point so coordinates stay small. */
+function twiceArea(points: readonly GridPoint[]): number {
+  const [ox, oy] = points[0] ?? [0, 0];
+  let sum = 0;
+  for (let i = 1; i + 1 < points.length; i++) {
+    const [ax, ay] = points[i] as GridPoint;
+    const [bx, by] = points[i + 1] as GridPoint;
+    sum += (ax - ox) * (by - oy) - (bx - ox) * (ay - oy);
+  }
+  return sum;
+}
+
+/** Whether every point lies on one straight line, so a filled outline draws no ink. */
+function collinear(points: readonly GridPoint[]): boolean {
+  const first = points[0];
+  if (!first) return true;
+  const second = points.find(([x, y]) => x !== first[0] || y !== first[1]);
+  if (!second) return true;
+  const [dx, dy] = [second[0] - first[0], second[1] - first[1]];
+  return points.every(([x, y]) => (x - first[0]) * dy === (y - first[1]) * dx);
+}
+
+/**
+ * Path data on the grid, in whole numbers, or undefined when it holds anything but M, lines and Z or when rounding
+ * would collapse an outline that had ink to none.
+ */
 function gridPathData(d: string): string | undefined {
-  return lineOutlines(d)
-    ?.map(({ points, closed }) => {
-      // The points are in whole tenths of a unit.
-      const onGrid = points
-        .map(([x, y]): GridPoint => [Math.round((x * GRID) / 10), Math.round((y * GRID) / 10)])
-        .filter((p, i, all) => i === 0 || p[0] !== all[i - 1]?.[0] || p[1] !== all[i - 1]?.[1]);
-      const kept = onGrid.filter((p, i) => {
-        const [a, b] = [onGrid[i - 1], onGrid[i + 1]];
-        return !a || !b || !between(a, p, b);
-      });
-      return `M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`;
-    })
-    .join("");
+  const outlines = lineOutlines(d);
+  if (!outlines) return undefined;
+  const parts: string[] = [];
+  for (const { points, closed } of outlines) {
+    // The points are in whole tenths of a unit.
+    const onGrid = points
+      .map(([x, y]): GridPoint => [Math.round((x * GRID) / 10), Math.round((y * GRID) / 10)])
+      .filter((p, i, all) => i === 0 || p[0] !== all[i - 1]?.[0] || p[1] !== all[i - 1]?.[1]);
+    const kept = onGrid.filter((p, i) => {
+      const [a, b] = [onGrid[i - 1], onGrid[i + 1]];
+      return !a || !b || !between(a, p, b);
+    });
+    if ((twiceArea(points) !== 0 && twiceArea(kept) === 0) || (!collinear(points) && collinear(kept))) {
+      return undefined;
+    }
+    parts.push(`M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`);
+  }
+  return parts.join("");
 }
 
 /**
  * A drawing made only of filled line paths (`PLAIN`), redrawn on a grid of a third of a viewBox unit: the viewBox and
  * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
  * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
- * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. Any other drawing comes back
- * unchanged. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
+ * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing in which rounding would
+ * collapse an outline that had ink to none, or any other drawing, comes back unchanged. Throws, as `cleanDrawing` does,
+ * on a drawing the allow-list refuses.
  */
 export function gridDrawing(svg: string): string {
   readDrawing(svg);
@@ -677,8 +708,17 @@ export function gridDrawing(svg: string): string {
   return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.join(" ")}"`);
 }
 
-/** A cleaned drawing as the site serves it: on the grid where it can be, then in relative commands. */
-export const servedDrawing = (cleaned: string): string => compactDrawing(gridDrawing(cleaned));
+/**
+ * A cleaned drawing as the site serves it: in relative commands, on the grid where that keeps every shape and makes
+ * the file shorter.
+ */
+export function servedDrawing(cleaned: string): string {
+  const plain = compactDrawing(cleaned);
+  const onGrid = gridDrawing(cleaned);
+  if (onGrid === cleaned) return plain;
+  const gridded = compactDrawing(onGrid);
+  return gridded.length < plain.length ? gridded : plain;
+}
 
 /** The root element's viewBox, all four numbers: what each body box records it was measured on. */
 export function viewBoxOf(svg: string): ViewBox {
