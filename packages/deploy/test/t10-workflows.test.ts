@@ -34,6 +34,9 @@ const APPROVED_ACTIONS = new Set([
 /** The one command line the deploy job may give the token to. */
 const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner\.temp \}\}\/[a-z-]+"?$/;
 
+/** The read-only command line the deploy job gives the token to first (task 118, ADR-0049 amendment). */
+const GATE_COMPARE = `node packages/deploy/src/bin.ts compare "\${{ runner.temp }}/public-site"`;
+
 interface Step {
   id?: string;
   name?: string;
@@ -241,8 +244,13 @@ function runStep(
   return { status: result.status ?? -1, output: `${result.stdout}${result.stderr}` };
 }
 
-/** The lighthouse job's condition: the gate step put the build live, and the run was not cancelled. */
-const LIGHTHOUSE_IF = expr("!cancelled() && needs.deploy.outputs.deployed == 'true'");
+/**
+ * The lighthouse job's condition: the run was not cancelled, and the gate step put the build live, or the daily run
+ * found it live already (task 118).
+ */
+const LIGHTHOUSE_IF = expr(
+  "!cancelled() && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))",
+);
 
 interface ExpressionScope {
   cancelled: boolean;
@@ -344,6 +352,14 @@ function gateStepIndex(): number {
   return found[0] ?? -1;
 }
 
+/** The index of the deploy job's single compare step, the step that runs `bin.ts compare`. */
+function compareStepIndex(): number {
+  const steps = job("deploy-public.yml", "deploy").steps ?? [];
+  const found = steps.flatMap((step, i) => (/\bbin\.ts compare\b/.test(step.run ?? "") ? [i] : []));
+  expect(found).toHaveLength(1);
+  return found[0] ?? -1;
+}
+
 /** The index of the triggers job's single gate step, the step that runs `bin.ts triggers`. */
 function triggersStepIndex(): number {
   const steps = job("deploy-public.yml", "triggers").steps ?? [];
@@ -433,8 +449,11 @@ describe("T10 the token is only in the gate step's env", () => {
 
   test("no other place in any workflow names a secret, a variable or a Cloudflare credential", () => {
     const gate = `jobs.deploy.steps[${gateStepIndex()}].env`;
+    const compare = `jobs.deploy.steps[${compareStepIndex()}].env`;
     const trig = `jobs.triggers.steps[${triggersStepIndex()}].env`;
     const allowed = new Set([
+      `${compare}.CLOUDFLARE_API_TOKEN`,
+      `${compare}.CLOUDFLARE_ACCOUNT_ID`,
       `${gate}.CLOUDFLARE_API_TOKEN`,
       `${gate}.CLOUDFLARE_ACCOUNT_ID`,
       `${trig}.CLOUDFLARE_API_TOKEN`,
@@ -456,12 +475,12 @@ describe("T10 the token is only in the gate step's env", () => {
     }
   });
 
-  test("the raw text names secrets exactly once in deploy-public.yml and never in other public workflows", () => {
+  test("the raw text names secrets once per gate step in deploy-public.yml and never in other public workflows", () => {
     for (const f of FILES) {
       if (f.name === "deploy-kit.yml") continue;
       const count = f.text.match(/\bsecrets\b/g)?.length ?? 0;
-      // One per gate step: the deploy job's and the triggers job's.
-      expect(count, f.name).toBe(f.name === "deploy-public.yml" ? 2 : 0);
+      // One per gate step: the deploy job's compare and deploy, and the triggers job's.
+      expect(count, f.name).toBe(f.name === "deploy-public.yml" ? 3 : 0);
     }
   });
 
@@ -517,6 +536,62 @@ describe("T10 the token is only in the gate step's env", () => {
     expect(download).toBeGreaterThanOrEqual(0);
     expect(download).toBeLessThan(gateStepIndex());
     expect(steps[download]?.with?.["digest-mismatch"]).toBe("error");
+  });
+});
+
+describe("T10 the deploy step is skipped only when the live site is this build (task 118)", () => {
+  const steps = (): Step[] => job("deploy-public.yml", "deploy").steps ?? [];
+
+  test("the compare step runs the fixed read-only command line with only the token and the account id", () => {
+    const step = steps()[compareStepIndex()];
+    expect(step?.id).toBe("compare");
+    expect(steps().filter((s) => s.id === "compare")).toHaveLength(1);
+    expect(step?.uses).toBeUndefined();
+    expect(step?.run?.trim()).toBe(GATE_COMPARE);
+    expect(step?.env).toStrictEqual({
+      CLOUDFLARE_API_TOKEN: expr("secrets.CLOUDFLARE_API_TOKEN"),
+      CLOUDFLARE_ACCOUNT_ID: expr("vars.CLOUDFLARE_ACCOUNT_ID"),
+    });
+  });
+
+  test("it runs after the checked download and before the tip-of-main guard, which stays next to the deploy step", () => {
+    const download = steps().findIndex((step) => step.uses?.startsWith("actions/download-artifact@"));
+    expect(compareStepIndex()).toBeGreaterThan(download);
+    expect(compareStepIndex()).toBe(gateStepIndex() - 2);
+  });
+
+  // `same` is the compare step's output: empty when it was skipped, found any doubt or wrote nothing.
+  test.each([
+    { event: "push", same: "true", compares: true, deploys: false },
+    { event: "push", same: "", compares: true, deploys: true },
+    { event: "push", same: "false", compares: true, deploys: true },
+    { event: "push", same: "tru", compares: true, deploys: true },
+    { event: "schedule", same: "true", compares: true, deploys: false },
+    { event: "schedule", same: "", compares: true, deploys: true },
+    { event: "workflow_dispatch", same: "", compares: false, deploys: true },
+  ])("$event, same=$same: compares $compares, deploys $deploys", ({ event, same, compares, deploys }) => {
+    const context = { "github.event_name": event, "steps.compare.outputs.same": same };
+    const run = { cancelled: false, needsSucceeded: true, context };
+    expect(evaluate(steps()[compareStepIndex()]?.if ?? "", run)).toBe(compares);
+    expect(evaluate(steps()[gateStepIndex()]?.if ?? "", run)).toBe(deploys);
+    // A failed step before it (the tip-of-main guard) or a cancelled run still stops the deploy.
+    expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, needsSucceeded: false })).toBe(false);
+    expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, cancelled: true })).toBe(false);
+  });
+
+  // A manual run starts one of the two jobs: deploy, which then always tries to deploy, or triggers.
+  test.each([
+    { apply: "", deploy: true, triggers: false },
+    { apply: "true", deploy: false, triggers: true },
+  ])("a manual run with apply_triggers=$apply: deploy $deploy, triggers $triggers", ({ apply, deploy, triggers }) => {
+    const context = {
+      "github.ref": "refs/heads/main",
+      "github.event_name": "workflow_dispatch",
+      "inputs.apply_triggers": apply,
+    };
+    const run = { cancelled: false, needsSucceeded: true, context };
+    expect(evaluate(job("deploy-public.yml", "deploy").if ?? "", run)).toBe(deploy);
+    expect(evaluate(job("deploy-public.yml", "triggers").if ?? "", run)).toBe(triggers);
   });
 });
 
@@ -1252,7 +1327,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
       for (const step of body.steps ?? []) {
         const where = `${name} ${jobName} ${step.uses ?? step.name ?? ""}`;
         const isGate =
-          /^node packages\/deploy\/src\/bin\.ts (?:check [\w./-]+|(?:deploy|triggers) "\$\{\{ runner\.temp \}\}\/[\w.-]+")$/.test(
+          /^node packages\/deploy\/src\/bin\.ts (?:check [\w./-]+|(?:compare|deploy|triggers) "\$\{\{ runner\.temp \}\}\/[\w.-]+")$/.test(
             step.run?.trim() ?? "",
           );
         const isDownload = step.uses?.startsWith("actions/download-artifact@") === true;
@@ -1971,7 +2046,7 @@ describe("T10 a text file named as an image or font in a pull request's commits 
 });
 
 describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 and N12)", () => {
-  test("timeout-minutes is 90, above the gate's worst case on the rollback path plus the job's setup", () => {
+  test("timeout-minutes is 97, above the gate's worst case on the rollback path plus the job's setup", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     // API reads of up to 60 s each (bin.ts: 30 s for the reply, 30 s for the body). A confirmed read retries an API
     // error to LIVE_TRIES (3) reads, waiting 2 and 4 s; after a write it also retries a not-yet-converged deployment
@@ -2002,8 +2077,10 @@ describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 a
     const setupSeconds = 300;
     expect(converged).toBe(626);
     expect(worstSeconds).toBe(4810);
-    expect(deploy["timeout-minutes"]).toBe(90);
-    expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(worstSeconds + setupSeconds);
+    // compare tries each of its reads once (compare.test.ts holds the number).
+    const compareSeconds = 7 * read;
+    expect(deploy["timeout-minutes"]).toBe(97);
+    expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(compareSeconds + worstSeconds + setupSeconds);
   });
 });
 
@@ -2208,13 +2285,13 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
   const liveSteps = (jobName: string): Step[] =>
     (job("deploy-public.yml", jobName).steps ?? []).filter((step) => (step.run ?? "").includes("live-size.ts"));
 
-  test("the deploy job runs it once, as the step right after the gate step, on the gate's success only", () => {
+  test("the deploy job runs it once, as the step right after the gate step, never after a failed one", () => {
     const steps = job("deploy-public.yml", "deploy").steps ?? [];
     expect(liveSteps("deploy")).toHaveLength(1);
     const step = steps[gateStepIndex() + 1] as Step & { "timeout-minutes"?: number };
     expect(step.run?.trim()).toBe(LIVE);
-    // No `if`: GitHub runs a step only when every step before it succeeded, so the check follows a deploy that
-    // promoted and confirmed its build, and never a failed one.
+    // No `if`: GitHub runs a step only when no step before it failed, so the check follows a deploy that promoted and
+    // confirmed its build, or one skipped because the build was live already, and never a failed one.
     expect(step.if).toBeUndefined();
     expect(step.uses).toBeUndefined();
     expect(step.env).toBeUndefined();
@@ -2245,13 +2322,14 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     }
   });
 
-  test("the deploy job's 90 minutes still cover the gate's worst case, the setup and the check's own 4 minutes", () => {
+  test("the deploy job's 97 minutes cover compare, the gate's worst case, the setup and the check's own 4 minutes", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
+    const compareSeconds = 7 * 60;
     const gateWorstSeconds = 4810; // the rollback path, worked out in the timeout test above
     const setupSeconds = 300;
     const liveCheckSeconds = 4 * 60;
     expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
-      gateWorstSeconds + setupSeconds + liveCheckSeconds,
+      compareSeconds + gateWorstSeconds + setupSeconds + liveCheckSeconds,
     );
   });
 });
@@ -2335,7 +2413,10 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const steps = deploy.steps ?? [];
     expect(steps[gateStepIndex()]?.id).toBe("deploy");
     expect(steps.filter((step) => step.id === "deploy")).toHaveLength(1);
-    expect(deploy.outputs).toStrictEqual({ deployed: expr("steps.deploy.outcome == 'success'") });
+    expect(deploy.outputs).toStrictEqual({
+      deployed: expr("steps.deploy.outcome == 'success'"),
+      same: expr("steps.compare.outputs.same"),
+    });
   });
 
   // The release is the production deploy step (AGENTS.md, "Changelog"), not the deploy job's result: a live size
@@ -2374,9 +2455,34 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const value = evaluate(job("deploy-public.yml", "lighthouse").if ?? "", {
       cancelled,
       needsSucceeded: result === "success",
-      context: { "needs.deploy.outputs.deployed": deployed, "needs.deploy.result": result },
+      context: {
+        "needs.deploy.outputs.deployed": deployed,
+        "needs.deploy.outputs.same": "",
+        "needs.deploy.result": result,
+        "github.event_name": "push",
+      },
     });
     expect(value).toBe(runs);
+  });
+
+  // The daily run measures a site it did not have to deploy: Lighthouse also notices missing security headers and
+  // outdated files on the live site, which the comparison cannot see (task 118).
+  test.each([
+    { when: "a daily run found the build live", event: "schedule", same: "true", cancelled: false, runs: true },
+    { when: "a push found the build live", event: "push", same: "true", cancelled: false, runs: false },
+    { when: "a daily run's deploy step failed", event: "schedule", same: "", cancelled: false, runs: false },
+    { when: "that daily run was cancelled", event: "schedule", same: "true", cancelled: true, runs: false },
+  ])("with nothing deployed, the lighthouse job runs when $when: $runs", ({ event, same, cancelled, runs }) => {
+    // Whatever the live size check then found: the job's result is not read.
+    for (const needsSucceeded of [true, false]) {
+      const context = {
+        "needs.deploy.outputs.deployed": "false",
+        "needs.deploy.outputs.same": same,
+        "github.event_name": event,
+      };
+      const condition = job("deploy-public.yml", "lighthouse").if ?? "";
+      expect(evaluate(condition, { cancelled, needsSucceeded, context })).toBe(runs);
+    }
   });
 
   test("the scenarios' evaluator reads a condition as GitHub does: no status function means success() as well", () => {
@@ -2384,7 +2490,12 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const scope = {
       cancelled: false,
       needsSucceeded: false,
-      context: { "needs.deploy.outputs.deployed": "true", "needs.deploy.result": "failure" },
+      context: {
+        "needs.deploy.outputs.deployed": "true",
+        "needs.deploy.outputs.same": "",
+        "needs.deploy.result": "failure",
+        "github.event_name": "push",
+      },
     };
     expect(evaluate("", scope)).toBe(false);
     expect(evaluate(expr("needs.deploy.outputs.deployed == 'true'"), scope)).toBe(false);
@@ -2441,7 +2552,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   test("the lighthouse job's 15 minutes cover its setup and the step's own 10", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
     // Checkout, Node, Bun and the frozen install: the same five minutes of setup the deploy job allows for. The
-    // deploy job's 90 minutes still cover the gate, its setup and the live size check (the timeout test above).
+    // deploy job's 97 minutes still cover the gate, its setup and the live size check (the timeout test above).
     const setupSeconds = 300;
     const lighthouseSeconds = 10 * 60;
     expect(lighthouse["timeout-minutes"]).toBe(15);
@@ -2742,6 +2853,7 @@ const COMMAND_LINES: Record<string, string[]> = {
   ],
   "deploy-public.yml deploy": [
     "bun install --frozen-lockfile --ignore-scripts",
+    GATE_COMPARE,
     `node packages/deploy/src/bin.ts deploy "${expr("runner.temp")}/public-site"`,
     "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site",
   ],
