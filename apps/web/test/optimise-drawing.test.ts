@@ -289,7 +289,30 @@ describe("optimiseSet", () => {
   it("changes nothing when a served view has no viewBox", () => {
     const before = contents();
     writeFileSync(join(folder, sketchName("abc", "iso")), view.replace(/ viewBox="[^"]*"/, ""));
-    expect(() => optimiseSet("abc", folder, out, () => 10_000)).toThrow("no viewBox");
+    expect(() => optimiseSet("abc", folder, out, () => 10_000)).toThrow("abc-sketch-iso.svg: drawing has no viewBox");
+    expect(contents()).toEqual(before);
+  });
+
+  it("removes and reports every other old sketch of the set, and nothing else", () => {
+    writeFileSync(join(out, "abc-sketch-with-frame.svg"), "replaced");
+    const kept = ["abc-sketch.png", "abcd-sketch.svg", "notes.svg"];
+    for (const name of kept) writeFileSync(join(out, name), "kept");
+    const older = join(out, "_prev", "abc-sketch-with-frame.svg");
+    mkdirSync(join(out, "_prev"));
+    writeFileSync(older, "kept");
+    mkdirSync(join(out, "abc-sketch-folder.svg"));
+    const { report } = optimiseSet("abc", folder, out, () => 10_000);
+    expect(report).toContain("abc-sketch-with-frame.svg: the replaced file is removed");
+    expect(readdirSync(out).sort((a, b) => a.localeCompare(b, "en"))).toEqual(
+      [...VIEWS, ...kept, "_prev", "abc-sketch-folder.svg"].sort((a, b) => a.localeCompare(b, "en")),
+    );
+    expect(readFileSync(older, "utf8")).toBe("kept");
+  });
+
+  it("removes no old sketch when a served view is over its limit", () => {
+    writeFileSync(join(out, "abc-sketch-with-frame.svg"), "replaced");
+    const before = contents();
+    expect(optimiseSet("abc", folder, out, () => 10).fits).toBe(false);
     expect(contents()).toEqual(before);
   });
 

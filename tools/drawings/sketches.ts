@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
 import { EXTRA_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
 /** The views the site serves; a set must have all four. */
@@ -36,7 +37,7 @@ function isSameFile(a: string, b: string): boolean {
 /**
  * Optimises the set in `folder` into `out`, or writes nothing (`fits` false) when a served view is over its limit at the
  * largest tolerance. A file the site never serves cannot stop the set: one that is missing or cannot be optimised is
- * left out, and the file it would have replaced is removed, so no old sheet stays beside new views.
+ * left out. Any other sketch of the set directly in `out` is then removed, so no old drawing stays beside new views.
  * Throws, with nothing written, on a served view the build would refuse, and when a file in `out` is the signed-off
  * file itself: overwriting it would leave nothing to compare the result with.
  */
@@ -58,7 +59,13 @@ export function optimiseSet(
     const svg = readSketch(folder, name);
     if (svg === undefined) throw new Error(`${name}: not in ${folder}`);
     const limit = limitOf(name);
-    const { text, tolerance, size, fits } = fitDrawing(svg, limit);
+    let fit: Fit;
+    try {
+      fit = fitDrawing(svg, limit);
+    } catch (error) {
+      throw new Error(`${name}: ${error instanceof Error ? error.message : error}`);
+    }
+    const { text, tolerance, size, fits } = fit;
     written.set(name, text);
     if (!fits) over = true;
     const verdict = fits ? "" : `: OVER at the largest tolerance, ${TOLERANCES.at(-1)}`;
@@ -81,8 +88,10 @@ export function optimiseSet(
   if (over) return { fits: false, report: [...report, `${set}: nothing written`] };
   mkdirSync(out, { recursive: true });
   for (const [name, text] of written) writeFileSync(join(out, name), text);
-  for (const name of UNSERVED_VIEWS.map((view) => sketchName(set, view))) {
-    if (written.has(name) || !existsSync(join(out, name))) continue;
+  for (const entry of readdirSync(out, { withFileTypes: true })) {
+    const { name } = entry;
+    if (entry.isDirectory() || written.has(name) || !name.startsWith(`${set}-sketch`) || !name.endsWith(".svg"))
+      continue;
     rmSync(join(out, name));
     report.push(`${name}: the replaced file is removed`);
   }

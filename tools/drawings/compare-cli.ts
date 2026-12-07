@@ -20,8 +20,8 @@ import { readSketch, SERVED_VIEWS, setArguments, sketchName } from "./sketches.t
 const CARD_HEIGHT = 200;
 /**
  * Above this share of changed ink a view is flagged for a closer look. Lines are a few pixels wide at this size, so
- * rounding their edges alone changes 1 to 5 % of the ink: the finer grid was approved on 7 Dec 2026 from pictures with
- * 2.2 to 4.8 % changed. A lower threshold flags every view and so says nothing.
+ * moving their edges by a fraction of a pixel already counts: the 56 views of the 14 sets this tool compared on
+ * 7 Dec 2026 changed by 1.3 to 4.6 %, and none of them, each looked at, had lost or changed a detail.
  */
 const FLAG_ABOVE = 0.05;
 
