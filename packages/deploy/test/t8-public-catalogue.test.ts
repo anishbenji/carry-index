@@ -45,6 +45,59 @@ const build = {
   dimensionsSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
   openingSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
   laptopSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
+  card: {
+    opens: {
+      value: "front_panel",
+      words: "Front-loading",
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    laptopAccess: {
+      value: "own_compartment",
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    laptopFits: {
+      value: { inches: 16, device: "MacBook Pro" },
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    zips: [
+      {
+        words: "YKK AquaGuard",
+        source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+      },
+    ],
+    maxLoad: {
+      value: { grams: 11000, pounds: 25, metricAsPrinted: "11 kg", imperialAsPrinted: "25 lb", converted: null },
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    hipBelt: {
+      value: "attachment_points",
+      words: "sold separately",
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    loadLifters: {
+      value: true,
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    frameSheet: {
+      value: true,
+      words: "HDPE",
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    bottlePockets: {
+      value: { count: 2, kind: "external", form: "zip_expandable" },
+      words: "stretch woven",
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    hiddenPocket: {
+      value: true,
+      words: "passport",
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+    luggagePassThrough: {
+      value: true,
+      source: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-12-07", archived },
+    },
+  },
   converted: { weight: false, dimensions: true },
   imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
   dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
@@ -70,6 +123,7 @@ const model = {
   name: "Example Pack 30L",
   brand: "Example Maker",
   collab: "Partner Maker",
+  pitch: { text: "A light travel pack.", source },
   buildClass: "ultralight",
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
   claims: { for: [claim], against: [claim], notes: [claim] },
@@ -153,6 +207,8 @@ describe("T8 check 1: the full public catalogue export", () => {
   test("T8 each reference-list entry declares its kind as a closed list, and no other source does", () => {
     const kinds = publicSurface(module).filter((line) => line.endsWith(".kind: string"));
     expect(kinds).toEqual([
+      "publicCatalogueSchema.listing[].builds[].card.bottlePockets.value.kind: string",
+      "publicCatalogueSchema.models[].builds[].card.bottlePockets.value.kind: string",
       "publicCatalogueSchema.references.launchCoverage[].kind: string",
       "publicCatalogueSchema.references.reviews[].kind: string",
     ]);

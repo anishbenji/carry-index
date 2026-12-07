@@ -1,0 +1,150 @@
+"""Card facts and pitch validation: tools/validate.py enforces schema-first parsing, card presence,
+public sources, valid non-future calendar dates, and no-echo redaction.
+
+Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_card.py
+"""
+
+import datetime
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import yaml
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+EVERGOODS = os.path.join('data', 'bags', 'evergoods', 'evergoods-civic-travel-bag-26l.yaml')
+ULA = os.path.join('data', 'bags', 'ula-equipment', 'ula-cicada-22l.yaml')
+SOURCES = os.path.join('data', 'sources.yaml')
+CANARY = 'CANARY-card-redaction-9a8b7c'
+
+
+class ValidatorCardTest(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix='cj-card-')
+        shutil.copytree(os.path.join(REPO, 'data'), os.path.join(self.root, 'data'),
+                        ignore=shutil.ignore_patterns('my-notes.yaml', 'my-bags.yaml'))
+        shutil.copytree(os.path.join(REPO, 'schema'), os.path.join(self.root, 'schema'))
+        os.makedirs(os.path.join(self.root, 'tools'))
+        shutil.copy(os.path.join(REPO, 'tools', 'validate.py'), os.path.join(self.root, 'tools'))
+        self.report = os.path.join(self.root, 'report.md')
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def reset(self):
+        self.tearDown()
+        self.setUp()
+
+    def run_validator(self, today=None):
+        cmd = [sys.executable, os.path.join(self.root, 'tools', 'validate.py'), '--report', self.report]
+        if today is not None:
+            cmd.extend(['--today', today])
+        return subprocess.run(cmd, capture_output=True, text=True)
+
+    def edit_yaml(self, relpath, mutate):
+        path = os.path.join(self.root, relpath)
+        with open(path, encoding='utf-8') as f:
+            doc = yaml.safe_load(f)
+        mutate(doc)
+        with open(path, 'w', encoding='utf-8') as f:
+            yaml.safe_dump(doc, f, sort_keys=False, allow_unicode=True)
+
+    def add_own_source(self):
+        def add(doc):
+            doc['synthetic-own'] = {'kind': 'own', 'publisher': 'Synthetic'}
+        self.edit_yaml(SOURCES, add)
+
+    def test_catalogue_as_committed_passes(self):
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_missing_card_on_listed_build_is_rejected(self):
+        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0].pop('card'))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('a listed build needs a card block', result.stdout)
+
+    def test_own_and_unknown_sources_rejected_on_card_zips_and_pitch(self):
+        today = datetime.date.today().isoformat()
+        cases = (
+            ('page own', lambda d: d['variants'][0]['card']['opens'].update({'source': 'synthetic-own'}), 'kind "own"'),
+            ('ours own', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'looked_at': ['synthetic-own']}), 'kind "own"'),
+            ('failed own', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': today, 'source': 'synthetic-own'}), 'kind "own"'),
+            ('zips own', lambda d: d['variants'][0]['card']['zips'][0].update({'source': 'synthetic-own'}), 'kind "own"'),
+            ('pitch own', lambda d: d['model'].__setitem__('pitch', {'failed': today, 'source': 'synthetic-own'}), 'kind "own"'),
+            ('unknown source', lambda d: d['variants'][0]['card']['opens'].update({'source': 'no-such-source'}), 'not in sources.yaml'),
+        )
+        for label, mutate, expected in cases:
+            with self.subTest(label):
+                self.reset()
+                self.add_own_source()
+                self.edit_yaml(EVERGOODS, mutate)
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(expected, result.stdout)
+
+    def test_malformed_values_report_schema_error_and_write_report_without_crashing(self):
+        cases = (
+            ('numeric max_load', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'value': {'metric': 11}}), 'max_load'),
+            ('unquoted read date', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'read': datetime.date(2026, 12, 7)}), 'max_load'),
+            ('zero-width space in quote', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'quote': 'MAX LOAD: 25 LBS |\u200b 11 KG'}), 'max_load'),
+            ('numeric zip quote', EVERGOODS, lambda d: d['variants'][0]['card']['zips'][0].update({'quote': 12345}), 'zips'),
+            ('source without a body', SOURCES, lambda d: d.update({'ula-ultra-cicada': None}), 'ula-ultra-cicada'),
+            ('pitch source without a body', SOURCES, lambda d: d.update({'evergoods-civic-travel-bag-ultra': None}), 'evergoods-civic-travel-bag-ultra'),
+        )
+        for label, bag, mutate, field in cases:
+            with self.subTest(label):
+                self.reset()
+                self.edit_yaml(bag, mutate)
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
+                self.assertIn(field, result.stdout)
+                self.assertTrue(os.path.exists(self.report))
+
+    def test_impossible_calendar_dates_are_rejected(self):
+        cases = (
+            ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': '2026-11-31'})),
+            ('card decided', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'decided': '2026-02-29'})),
+            ('card failed', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': '2026-11-31', 'source': 'evergoods-civic-travel-bag-ultra'})),
+            ('zips read', lambda d: d['variants'][0]['card']['zips'][0].update({'read': '2026-11-31'})),
+            ('pitch decided', lambda d: d['model']['pitch'].update({'decided': '2026-11-31'})),
+        )
+        for label, mutate in cases:
+            with self.subTest(label):
+                self.reset()
+                self.edit_yaml(EVERGOODS, mutate)
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
+                self.assertIn('not a valid calendar date', result.stdout)
+
+    def test_future_card_and_pitch_dates_rejected_relative_to_today(self):
+        tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
+        cases = (
+            ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': tomorrow})),
+            ('card decided', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'decided': tomorrow})),
+            ('pitch decided', lambda d: d['model']['pitch'].update({'decided': tomorrow})),
+        )
+        for label, mutate in cases:
+            with self.subTest(label):
+                self.reset()
+                self.edit_yaml(EVERGOODS, mutate)
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('future', result.stdout)
+
+    def test_rejected_card_quote_is_not_echoed(self):
+        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['opens'].update({'quote': f'<b>{CANARY}</b>'}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        with open(self.report, encoding='utf-8') as f:
+            report = f.read()
+        for name, text in (('stdout', result.stdout), ('stderr', result.stderr), ('report', report)):
+            self.assertNotIn(CANARY, text, name)
+
+
+if __name__ == '__main__':
+    unittest.main()

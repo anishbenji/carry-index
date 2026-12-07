@@ -92,6 +92,11 @@ model:
     covers: 'EDX Ultra backpack product page. The WebFetch feature list matches s4 word for word (foam-padded shoulder straps, secondary main zipper, internal admin pocket, magnetic laptop sleeve with standoff, expandable magnetic bottle pockets). Version history only. Discloses: Co-maker''s own store page.'
     used_for: []
   sourcing: The For points and one Against point come from a video review of the first EDX (2023). Also based on Matador's and Carryology's own pages.
+  pitch:
+    text: A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.
+    basis: ours
+    decided: '2026-12-03'
+    source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
 variants:
 - id: matador-x-carryology-edx-ultra-backpack
   name: Matador® x Carryology EDX Ultra™ Backpack
@@ -176,6 +181,46 @@ variants:
         - 10.8
         - 7.8
         from: maker
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-03'
+      quote: We added a rear tech sleeve on the back interior wall of each product to keep your phone, tablet, or laptop secured, and it closes neatly with magnets.
+    laptop_fits: null
+    zips:
+    - words: Number 5 YKK® PU coated sealing zippers
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-07'
+      quote: Number 5 YKK® PU coated sealing zippers
+    - words: YKK reverse coil sealing zips
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-07'
+      quote: YKK reverse coil sealing zips
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: fold_away
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-07'
+      quote: Rolling luggage handle pass-through
 features:
 - id: edx-feat-1-b
   text: Lays flat or packs into its included mesh zipper bag.
