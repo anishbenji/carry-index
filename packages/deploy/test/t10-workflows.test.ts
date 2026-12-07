@@ -2430,7 +2430,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     ({ tip, same, said }) => {
       const context = { "steps.tip.outcome": tip, "steps.compare.outputs.same": same };
       const output = job("deploy-public.yml", "deploy").outputs?.same ?? "";
-      expect(evaluate(output, { cancelled: false, needsSucceeded: true, context })).toBe(said);
+      expect(evaluate(output, { cancelled: false, needsSucceeded: true, context }, false)).toBe(said);
     },
   );
 
