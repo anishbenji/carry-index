@@ -561,8 +561,8 @@ describe("gridDrawing", () => {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">\n<title>front view</title>\n<path fill="#111" fill-rule="evenodd" d="${d}"/>\n</svg>`;
 
   it("triples the viewBox and the coordinates and rounds the coordinates to whole numbers", () => {
-    expect(gridDrawing(plain("M10.0,20.0 15.5,20.1 L15.5,25.2Z M30 20 31 21.9", "-5 6.5 70.1 80"))).toBe(
-      plain("M30 60 47 60 47 76ZM90 60 93 66", "-15 19.5 210.3 240"),
+    expect(gridDrawing(plain("M10.0,20.0 15.5,20.1 L15.5,25.2Z M30 20 31 21.9", "-5 6 70 80"))).toBe(
+      plain("M30 60 47 60 47 76ZM90 60 93 66", "-15 18 210 240"),
     );
   });
 
@@ -574,6 +574,7 @@ describe("gridDrawing", () => {
   const d = "M10.0,20.0 15.5,20.0 15.5,25.0Z";
   it.each([
     ["a curve", plain("M10 20 Q15 20 15 25Z")],
+    ["a viewBox in fractions, which rounding could stretch", plain(d, "0 0 80.1249 100")],
     ["a horizontal line", plain("M10 20H15V25Z")],
     ["a relative path", plain("m10 20 5 0 0 5z")],
     ["numbers finer than a tenth", plain("M10.25 20 15 20 15 25Z")],

@@ -689,9 +689,10 @@ function gridPathData(d: string): string | undefined {
  * A drawing made only of filled line paths (`PLAIN`), redrawn on a grid of a third of a viewBox unit: the viewBox and
  * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
  * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
- * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing in which rounding would
- * collapse an outline that had ink to none, or any other drawing, comes back unchanged. Each outline is judged alone: a
- * ring thinner than the rounding, drawn as two outlines, can still close. Throws, as `cleanDrawing` does, on a drawing
+ * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing whose viewBox is not in
+ * whole numbers, one in which rounding would collapse an outline that had ink to none, or any other drawing, comes back
+ * unchanged. Each outline is judged alone, by its area: a ring thinner than the rounding, drawn as two outlines or as two
+ * turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing
  * the allow-list refuses.
  */
 export function gridDrawing(svg: string): string {
@@ -704,9 +705,10 @@ export function gridDrawing(svg: string): string {
     if (!(error instanceof DrawingProblem)) throw error;
   }
   if (redrawn === undefined) return svg;
-  // To a thousandth, so a fractional viewBox gains no floating-point tail.
-  const viewBox = viewBoxOf(svg).map((n) => Math.round(n * GRID * 1000) / 1000);
-  return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.join(" ")}"`);
+  const viewBox = viewBoxOf(svg);
+  // Whole numbers scale exactly, so the drawing keeps its proportions.
+  if (!viewBox.every(Number.isInteger)) return svg;
+  return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.map((n) => n * GRID).join(" ")}"`);
 }
 
 /**
