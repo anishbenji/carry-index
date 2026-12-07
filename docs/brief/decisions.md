@@ -283,13 +283,13 @@ Answers to the open questions in the unified build brief (B1 to B12, N1 to N12) 
 ## R1, R2, R3: Item, listing and collection addresses
 - Decision: Each item has one page at `/gear/<slug>`; category listings sit at the top level and exist only by the owner's decision in `data/categories.yaml`; collections live at `/collections/<slug>`, UHMWPE backpacks at `/collections/uhmwpe-backpacks` with a 301 from `/uhmwpe-backpacks` (R1 b). The listing keeps every item as a slim card and fetches each card's full detail near the viewport or on open, in a format the implementation PR chooses; without JavaScript the card links to the item page; loaded detail has reserved space (R2 e). A shared filtered link is filtered before first paint by a head snippet of at most 1 KB and an inline script right after the list that reorders the DOM; Lighthouse and the end-to-end tests run on a filtered address (R3 a+). Retired addresses redirect with 301s from one tracked list, `data/redirects.yaml`, checked for chains and dead targets in the build; the home rule stays a temporary 302 generated in code. Recorded as ADR-0053, superseding A3 in part.
 - Why: One address per item that never moves; collections in one namespace; the listing stays under its 40 KB budget; a shared link paints without a shift. Edge rendering stays a future option.
-- Status: decided
+- Status: decided (partial amendment proposed on 2026-12-08 in ADR-0055, `docs/adr/0055-bag-types.md`: explicit plural listing slugs for singular categories, and dropping `/collections/totes`)
 - Date: 2026-12-04
 
 ## R4, R5, R6: Category model, record depth, volume forms and schema library
 - Decision: One category per model from a shared enum, with `styles` and `carry_modes` tags; collections replace sections; depth of record (listed, researched, reviewed) is declared and checked; Reviewed's "notes" are reader-facing text inside the published review only, and the never-public list is unchanged (R4 a); volume is fixed, a range or sizes, and the smallest configuration drives sort, per-litre and airline fit (R5 a); Zod 4 everywhere, Standard Schema types at package seams, Zod Mini in the private Worker if its size matters, Effect revisited only when source re-verification work starts (R6). Recorded as ADR-0054.
 - Why: One spec table per listing and one card per bag; a missing field stops the build instead of demoting a record; no private note becomes public; ADR-0002 stands.
-- Status: decided
+- Status: decided (partial supersession proposed on 2026-12-08 in ADR-0055, `docs/adr/0055-bag-types.md`: 16 singular primary bag types from `docs/bag-types.md`, one optional category-scoped `sub_style` replacing `styles`, `waist` in `carry_modes`, and dropping `/collections/totes`)
 - Date: 2026-12-04
 
 ## R7: Size budgets by route type

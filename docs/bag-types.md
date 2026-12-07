@@ -2,7 +2,7 @@
 
 Authoritative guide for classifying bags in Carry Journal and Kit Watch. Classify every bag by **physical construction, carry geometry, and normal real-world use**—never by the maker's product name or marketing label.
 
-**Schema status (ADR-0054):** [ADR-0054](adr/0054-category-model.md) currently fixes five broad `category` values (`backpacks`, `shoulder-bags`, `duffels`, `luggage`, `pouches`) and eight `styles`. The owner has decided to supersede ADR-0054's five-category model with the finer primary types and sub-styles defined below. Until that superseding ADR and schema change land on `main`, classify bags against this document and flag any enum value not yet accepted by `packages/schema` and `schema/carry-journal.schema.json`.
+**Schema status (ADR-0054 / proposed ADR-0055):** [ADR-0054](adr/0054-category-model.md) currently fixes five broad `category` values (`backpacks`, `shoulder-bags`, `duffels`, `luggage`, `pouches`) and eight `styles`. The owner has decided to supersede ADR-0054's five-category model with the finer primary types and sub-styles defined below; [ADR-0055](adr/0055-bag-types.md) (Proposed) specifies the schema and address changes. Until ADR-0055 is accepted and the schema change lands on `main`, classify bags against this document and flag any enum value not yet accepted by `packages/schema` and `schema/carry-journal.schema.json`.
 
 ---
 

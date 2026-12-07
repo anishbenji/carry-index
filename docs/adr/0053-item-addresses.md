@@ -1,6 +1,6 @@
 # ADR-0053: Item, listing and collection addresses
 
-- **Status:** Accepted (owner, 4 Dec 2026; restructure questions 1, 2 and 3)
+- **Status:** Accepted (owner, 4 Dec 2026; restructure questions 1, 2 and 3); [ADR-0055](0055-bag-types.md) (Proposed) would amend decision 2 (listing slugs for singular categories) and decision 3 (dropping `/collections/totes`)
 - **Date:** 2026-12-04
 - **Supersedes in part:** [ADR-0023](0023-urls.md) (A3): its listing at `/uhmwpe-backpacks` and its bag pages at
   `/bags/<model>`. The rest of A3 stands (decision 10).
