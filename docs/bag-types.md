@@ -19,7 +19,7 @@ Run these steps in order for every bag being added or audited:
 3. **Apply the Boundary & Tie-Breaker Rules** whenever a bag straddles two types (hybrids, convertibles, or misleading product names).
 4. **Assign Sub-Style and Carry Modes:**
    - Add a **sub-style** where a specific structural variant applies (for example `helmet-bag` under `tote`, `sacoche` under `crossbody`, `haul-pack` under `backpack`). Omit if none applies; never invent one to fill a field.
-   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`; the new ADR decides whether to add `waist`) **only** for modes the bag supports out of the box, with handles, straps or wheels made for that mode. A secondary mode counts. Rerouted compression straps never count, even if the maker shows them used that way. For a bag in the approved rulings, use the modes listed there.
+   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`; the new ADR decides whether to add `waist`) **only** for modes the maker documents and for which everything needed comes with the bag. A secondary or less comfortable mode counts; put its limits in a data note. Improvised rigging the maker does not document never counts. For a bag in the approved rulings, use the modes listed there.
 5. **Write `category_reason`** (one concise data-only line; never rendered on the public site) whenever the assigned Primary Type departs from the maker's own product name or stated category.
 
 **Done when:** Primary Type is grounded in verified physical specs (not product name), every applicable boundary rule has been checked, sub-style and out-of-the-box `carry_modes` are recorded, and `category_reason` is present for every name departure.
@@ -163,7 +163,7 @@ When a bag fits characteristics of two types, apply the rules that name those ty
 3. **`backpack` vs. `duffel` (carry architecture & frame win over name/volume):**
    - A fixed, ergonomic harness **and** a dedicated back panel or frame define how the bag carries its load → **`backpack`**. Use `haul-pack` for a cargo hauler built this way. *Worked ruling:* **Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter)** → `backpack`, `haul-pack` (`carry_modes: [backpack_straps, hand]`; requires `category_reason`).
    - Otherwise, an open cargo barrel designed for horizontal haulage by its grab handles → **`duffel`**. A single shoulder strap is optional, and clip-on or stowable backpack straps can be a secondary carry.
-   - Duffel sub-style: ships with dedicated backpack straps → `convertible-duffel`. Otherwise, packs into its own pocket or a supplied stuff sack → `packable-duffel`. *Worked rulings:* **Piorama A10** → `convertible-duffel` (`carry_modes: [hand, shoulder, backpack_straps]`); **Matador Freefly (30L)** → `packable-duffel` (`carry_modes: [hand, shoulder]`, since backpack carry means rerouting the compression straps).
+   - Duffel sub-style: ships with dedicated backpack straps → `convertible-duffel`. Otherwise, packs into its own pocket or a supplied stuff sack → `packable-duffel`. *Worked rulings:* **Piorama A10** → `convertible-duffel` (`carry_modes: [hand, shoulder, backpack_straps]`); **Matador Freefly (30L)** → `packable-duffel` (`carry_modes: [hand, shoulder, backpack_straps]`: Matador documents turning the supplied compression straps into backpack straps, but they are not dedicated ones, so it is not a `convertible-duffel`).
 
 4. **`pouch` vs. `crossbody` (core organiser role & micro-volume win over clip-on straps):**
    - Small bag (usually ≤1L, up to ~3L) built fundamentally as an **internal or handheld organiser** (card slots, passport sleeves, internal loops) → **`pouch`**, even when it ships with a removable wrist or crossbody strap. Record the modes its included hardware supports. *Worked ruling:* **ALPAKA Flight Pouch Pro (0.7L)** → `pouch`, sub-style `travel-pouch` (`carry_modes: [hand, shoulder]`).
@@ -209,7 +209,7 @@ A dash means no ruling was made: record it from the build.
 | Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter) | `backpack` | `haul-pack` | `[backpack_straps, hand]` |
 | Db Helmet Bag 32L | `tote` | `helmet-bag` | `[hand, shoulder]` |
 | Piorama A10 | `duffel` | `convertible-duffel` | `[hand, shoulder, backpack_straps]` |
-| Matador Freefly (30L) | `duffel` | `packable-duffel` | `[hand, shoulder]` |
+| Matador Freefly (30L) | `duffel` | `packable-duffel` | `[hand, shoulder, backpack_straps]` |
 | ALPAKA Momentum Duffel (35L) | `duffel` | — | — |
 | ALPAKA Flight Pouch Pro (0.7L) | `pouch` | `travel-pouch` | `[hand, shoulder]` |
 | ALPAKA Flight Tote L (20L) | `tote` | `work-tote` | `[hand, shoulder]` |
