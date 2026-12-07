@@ -332,7 +332,9 @@ references, non-ASCII or control characters, single-quoted values, text outside 
 each `<img>` has its size (no layout shift), then rewrites the `d` value of each `path` element the tokenizer found
 in relative commands (`m`, `l`, `q`, `z`) at the same 0.1 precision, which halves the files; path data using any
 other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
-form would not shorten, ships unchanged. `apps/web/test/drawings.test.ts` recovers every absolute point from the
+form would not shorten, ships unchanged. Signed-off drawings come at 0.01 precision, so they are optimised before
+they are committed (`tools/drawings/optimise-cli.ts`): rounded to tenths and simplified by the smallest tolerance from
+0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. `apps/web/test/drawings.test.ts` recovers every absolute point from the
 output (exact in decimal), and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
 2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the committed one by less than a 0.003 px move of it does
 (single-precision rounding of the relative steps). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch

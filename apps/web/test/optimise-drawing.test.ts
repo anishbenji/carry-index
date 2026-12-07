@@ -1,0 +1,201 @@
+// @vitest-environment node
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  fitDrawing,
+  inkDifference,
+  limitFor,
+  servedSize,
+  simplifyDrawing,
+  simplifyPathData,
+  TOLERANCES,
+} from "../../../tools/drawings/optimise.ts";
+import { readSketch, setArguments, sketchName } from "../../../tools/drawings/sketches.ts";
+import { compactDrawing, viewBoxOf } from "../build/drawings.ts";
+
+const REPO = new URL("../../../", import.meta.url).pathname;
+
+const drawing = (d: string, viewBox = "0 0 100 100") =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path fill="#111" fill-rule="evenodd" d="${d}"/></svg>`;
+
+type Point = [number, number];
+
+/** A path's subpaths as points, for data made only of M, implicit lines and Z. */
+const subpaths = (d: string): Point[][] =>
+  [...d.matchAll(/M([^MZ]*)/g)].map(([, body = ""]) => {
+    const n = body.trim().split(/\s+/).map(Number);
+    return Array.from({ length: n.length / 2 }, (_, i): Point => [n[2 * i] ?? Number.NaN, n[2 * i + 1] ?? Number.NaN]);
+  });
+
+/** A circle as the handoffs draw one: many points at 0.01 precision. */
+const circle = (cx: number, cy: number, r: number, points: number): string =>
+  `M${Array.from({ length: points }, (_, i) => {
+    const angle = (2 * Math.PI * i) / points;
+    return `${(cx + r * Math.cos(angle)).toFixed(2)} ${(cy + r * Math.sin(angle)).toFixed(2)}`;
+  }).join(" ")}Z`;
+
+/** The distance from `p` to the closed outline `ring`. */
+function distanceToRing(p: Point, ring: Point[]): number {
+  return Math.min(
+    ...ring.map((a, i) => {
+      const b = ring[(i + 1) % ring.length] as Point;
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const length = dx * dx + dy * dy;
+      const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length));
+      return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+    }),
+  );
+}
+
+describe("simplifyPathData", () => {
+  it("rounds to whole tenths and drops the points a straight edge does not need", () => {
+    expect(simplifyPathData("M10.04 10.01 20.02 10.12 30.01 9.98 30.00 30.00 10.00 30.00Z", 0.3)).toBe(
+      "M10 10 30 10 30 30 10 30Z",
+    );
+  });
+
+  it("keeps a corner that stands out by more than the tolerance and drops one that does not", () => {
+    expect(simplifyPathData("M0 0 10 0.4 20 0 20 20 0 20Z", 0.3)).toBe("M0 0 10 0.4 20 0 20 20 0 20Z");
+    expect(simplifyPathData("M0 0 10 0.4 20 0 20 20 0 20Z", 0.5)).toBe("M0 0 20 0 20 20 0 20Z");
+  });
+
+  it.each(TOLERANCES)("keeps every point of a curve within %d of the new outline", (tolerance) => {
+    const d = circle(50, 50, 30, 400);
+    const [before = []] = subpaths(d);
+    const [after = []] = subpaths(simplifyPathData(d, tolerance) ?? "");
+    expect(after.length).toBeGreaterThan(8);
+    expect(after.length).toBeLessThan(before.length / 4);
+    // Rounding moves a point by at most half a tenth each way, on top of the tolerance.
+    for (const p of before) expect(distanceToRing(p, after)).toBeLessThanOrEqual(tolerance + Math.hypot(0.05, 0.05));
+  });
+
+  it("keeps the tip of a hairpin, which lies on the line through its ends", () => {
+    expect(simplifyPathData("M0 0 50 0 10 0", 0.6)).toBe("M0 0 50 0 10 0");
+  });
+
+  it("keeps every outline: one too small for the tolerance keeps its points", () => {
+    expect(simplifyPathData("M5 5 5.4 5 5.4 5.4 5 5.4ZM0 0 9 0 9 9Z", 0.6)).toBe(
+      "M5 5 5.4 5 5.4 5.4 5 5.4ZM0 0 9 0 9 9Z",
+    );
+  });
+
+  it("holds both ends of an open line", () => {
+    expect(simplifyPathData("M0 0 5 0.1 10 0", 0.3)).toBe("M0 0 10 0");
+  });
+
+  it.each([
+    ["a curve", "M0 0 Q5 5 10 0Z"],
+    ["a relative command", "M0 0h10v10h-10z"],
+    ["an odd number of coordinates", "M0 0 10 0 10Z"],
+    ["a moveto without coordinates", "MZ"],
+    ["a number it cannot read", "M0 0 1e3 0 10 10Z"],
+    ["anything before the first moveto", "5 5M0 0 10 0 10 10Z"],
+  ])("does not touch path data with %s", (_, d) => {
+    expect(simplifyPathData(d, 0.3)).toBeUndefined();
+  });
+});
+
+describe("simplifyDrawing", () => {
+  it("changes only the path data: the viewBox, the fill and the fill rule stay", () => {
+    const before = drawing("M10.04 10.01 20.02 10.12 30.01 9.98 30.00 30.00 10.00 30.00Z", "5 6 70 80");
+    const after = simplifyDrawing(before, 0.3);
+    expect(after).toBe(drawing("M10 10 30 10 30 30 10 30Z", "5 6 70 80"));
+    expect(viewBoxOf(after)).toEqual([5, 6, 70, 80]);
+  });
+
+  it("leaves a clip rectangle as drawn and simplifies the line paths beside it", () => {
+    const before =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="keep"><path d="M0 0h9v9h-9Z"/></clipPath>' +
+      '<path clip-path="url(#keep)" d="M0.01 0 5 0.1 10 0 10 10Z"/></svg>';
+    expect(simplifyDrawing(before, 0.3)).toBe(before.replace("M0.01 0 5 0.1 10 0 10 10Z", "M0 0 10 0 10 10Z"));
+  });
+
+  it("writes what the build can rewrite to relative commands, which the handoff's precision prevents", () => {
+    const before = drawing(circle(50, 50, 30, 400));
+    expect(compactDrawing(before)).toBe(before);
+    expect(compactDrawing(simplifyDrawing(before, 0.3))).toContain(' d="m');
+  });
+
+  it("refuses a drawing the build would refuse, and one with nothing to simplify", () => {
+    expect(() => simplifyDrawing(drawing("M0 0 9 0 9 9Z").replace("<path", "<script/><path"), 0.3)).toThrow();
+    expect(() => simplifyDrawing(drawing("M0 0 Q5 5 10 0Z"), 0.3)).toThrow("no path made only of M, lines and Z");
+  });
+});
+
+describe("fitDrawing", () => {
+  // Different radii, so the outlines do not compress to one.
+  const before = drawing(Array.from({ length: 30 }, (_, i) => circle(50, 50, 10 + i * 1.23, 300)).join(""));
+
+  it("stops at the smallest tolerance that fits", () => {
+    const sizes = TOLERANCES.map((tolerance) => servedSize(simplifyDrawing(before, tolerance)));
+    const limit = sizes[2] ?? 0;
+    const expected = sizes.findIndex((size) => size <= limit);
+    expect(expected).toBeGreaterThan(0);
+    expect(fitDrawing(before, limit)).toMatchObject({ tolerance: TOLERANCES[expected], size: limit, fits: true });
+    expect(fitDrawing(before, Number.POSITIVE_INFINITY).tolerance).toBe(0.3);
+  });
+
+  it("says so when the drawing is over its limit at 0.6, and never goes further", () => {
+    expect(fitDrawing(before, 10)).toMatchObject({ tolerance: 0.6, fits: false });
+    expect(Math.max(...TOLERANCES)).toBe(0.6);
+  });
+});
+
+describe("limitFor", () => {
+  const rows = [{ path: "apps/web/dist/client/drawings/**/*-{front,side}.svg", limit: "2 kB" }];
+
+  it("takes the smaller of the two size checks that cover a drawing", () => {
+    const front = limitFor(REPO, "drawings/abc/sketch/abc-sketch-front.svg", rows);
+    const back = limitFor(REPO, "drawings/abc/sketch/abc-sketch-back.svg", rows);
+    expect(front).toBe(2000);
+    expect(back).toBeGreaterThan(2000);
+    expect(limitFor(REPO, "drawings/abc/sketch/abc-sketch-front.svg", [])).toBe(back);
+  });
+
+  it("refuses a file no limit covers, and a limit it cannot read", () => {
+    expect(() => limitFor(REPO, "elsewhere/abc.svg", rows)).toThrow("no readable size limit");
+    const unreadable = [{ path: "apps/web/dist/client/drawings/**/*.svg", limit: "small" }];
+    expect(() => limitFor(REPO, "drawings/abc/sketch/abc-sketch-front.svg", unreadable)).toThrow(
+      "no readable size limit",
+    );
+  });
+});
+
+describe("inkDifference", () => {
+  it("counts pixels that turn from ink to paper or back, over the original's ink", () => {
+    expect(inkDifference([0, 0, 0, 0, 255, 255], [0, 0, 0, 255, 0, 255])).toBe(0.5);
+    expect(inkDifference([0, 100, 255], [20, 127, 128])).toBe(0);
+  });
+
+  it("refuses renders it cannot compare", () => {
+    expect(() => inkDifference([0, 0], [0])).toThrow("different sizes");
+    expect(() => inkDifference([255], [0])).toThrow("no ink");
+  });
+});
+
+describe("the command line's inputs", () => {
+  it("names the files of a set", () => {
+    expect(sketchName("cpp2-20", "front")).toBe("cpp2-20-sketch-front.svg");
+    expect(sketchName("cpp2", "")).toBe("cpp2-sketch.svg");
+  });
+
+  it("takes only a plain set name, which becomes a folder", () => {
+    expect(setArguments(["cpp2-20", "in", "x"], "u")).toEqual({ set: "cpp2-20", folder: "in", rest: ["x"] });
+    for (const args of [[], ["cpp2"], ["../cpp2", "in"], ["a/b", "in"], ["", "in"]]) {
+      expect(() => setArguments(args, "u")).toThrow("usage");
+    }
+  });
+
+  it("refuses a file larger than the build takes, and returns nothing for a missing one", () => {
+    const folder = mkdtempSync(join(tmpdir(), "cj-sketch-"));
+    try {
+      writeFileSync(join(folder, "a.svg"), "x".repeat(1_000_001));
+      expect(() => readSketch(folder, "a.svg")).toThrow("larger than");
+      expect(readSketch(folder, "b.svg")).toBeUndefined();
+    } finally {
+      rmSync(folder, { recursive: true });
+    }
+  });
+});
