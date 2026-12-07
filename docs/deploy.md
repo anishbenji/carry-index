@@ -438,6 +438,7 @@ Dependabot does not update these pins; change them by hand, in their own pull re
 | `pyyaml==6.0.4`, `jsonschema==4.26.0` | `ci.yml`, `data` job, both `uv run --with` lines | T10, "every uv --with names an exact version", and the validator step's exact command line |
 | `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |
 | `overrides.ws` | root `package.json` | `bun.lock` (`bun install --frozen-lockfile`) |
+| `overrides.chrome-launcher` (`1.2.3`) | root `package.json`. `@lhci/cli` 0.16.1 asks for `^0.13.4`, whose `rimraf` 3 locks a `glob` 7 with advisory GHSA-c6wh-w8c3-cv3g; Lighthouse CI's main branch made the same move with no code change (GoogleChrome/lighthouse-ci#1214). Remove it once a `@lhci/cli` release asks for 1.x | T10, "the chrome-launcher override lasts only while @lhci/cli still asks for 0.13" |
 | Node | `.node-version` (every `actions/setup-node` step reads it) | T10, "Node comes from .node-version wherever it is set up" |
 | Playwright for the airline checker | `tools/airline-checker/package.json`, outside the workspace; it runs daily from the main checkout (ADR-0032), so update it there by hand | |
 
