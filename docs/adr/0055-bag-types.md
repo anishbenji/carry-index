@@ -1,114 +1,76 @@
 # ADR-0055: Bag types by construction
 
-- **Status:** Proposed (2026-12-08; awaiting owner approval before any schema or pipeline change)
+- **Status:** Proposed (2026-12-08; for the owner's approval together with [ADR-0056](0056-addresses.md)). No schema,
+  pipeline or data change before that.
 - **Date:** 2026-12-08
-- **Supersedes in part:** [ADR-0054](0054-category-model.md): its five bag category values and their mapping, `styles`,
-  totes as a style and collection, and collections replacing sections (`data/sections/uhmwpe-backpacks.yaml` stays). Everything else in ADR-0054 stands: one home per model,
-  `category_reason`, `carry_modes` (extended with `waist`), Kit Watch's free category until publish, derived `group`,
-  `model.family`, owner-decided listings, fail-closed validation, declared depth of
-  record, the volume union, and the Zod 4, Standard Schema and [ADR-0002](0002-effect-pipeline.md) decisions.
-- **Supersedes in part:** [ADR-0053](0053-item-addresses.md): decision 1's `/gear/<slug>` for bags, decision 2's `/gear` hub
-  and `/other-bags`, decision 3's `/collections/<slug>` and the `/uhmwpe-backpacks` redirect, and decision 8's rows for
-  those moves and its single 302 (the type redirects are 302 too). Its rules on slugs, versions, filter and sort state,
-  listing cards, duplicate listings, reserved names and redirect integrity stand, applied to the addresses below.
-- **Source:** the owner's bag-type direction of 7 Dec 2026 and [the bag-type classification reference](../bag-types.md)
+- **Supersedes:** [ADR-0054](0054-category-model.md) decision 1 (categories, `styles`, carry modes) and its first
+  consequence, which adds `styles` to every model file. What stays of them is repeated here. ADR-0056 replaces decisions
+  2 and 3 (listings and collections). Decisions 4, 5 and 6 (depth of record, volume, schema library) stand as written.
+- **Source:** the owner's directions of 7 Dec 2026 and [the bag-type reference](../bag-types.md)
 
 ## Context
 
-ADR-0054 grouped every bag into five broad categories (`backpacks`, `shoulder-bags`, `duffels`, `luggage`, `pouches`)
-and used a multi-value `styles` list for slings, totes, messengers, satchels and briefcases. Checking the full catalogue
-and waiting drawing queue showed that grouping slings, crossbodies, messengers, satchels, briefcases and totes under
-`shoulder-bags` hides real differences in construction and carry geometry, while marketing labels (a top-zip crossbody
-called a "satchel", or a framed harness pack called a "duffel") pull bags into the wrong buckets. The owner replaced
-the five-bucket split with sixteen construction-based primary bag types, defined in
-[`docs/bag-types.md`](../bag-types.md).
+ADR-0054 put every bag in one of five broad categories and left slings, totes, messengers, satchels and briefcases to a
+list of `styles`. Makers' labels don't fill that gap: a top-zip crossbody is sold as a "satchel", and a pack with a frame
+and a fixed harness as a "duffel". The owner replaced the categories with types that follow how a bag is built.
 
-## Decision
+## Decided by the owner, 7 Dec 2026
 
-1. **Sixteen singular primary bag types.** `model.category` takes one value from a shared enum in `packages/schema`,
-   enforced in `schema/carry-journal.schema.json`, `tools/validate.py` and `packages/pipeline`:
-   - **Body-carried:** `backpack`, `sling`, `crossbody`, `hip-pack`, `messenger`, `satchel`
-   - **Hand-, shoulder- and haul-carried:** `briefcase`, `tote`, `duffel`, `weekender`, `garment-bag`, `roller`
-   - **Modular organisers and sleeves:** `pouch`, `dopp-kit`, `packing-cube`, `laptop-sleeve`
+1. **One type per model, by construction, whatever the maker calls it.** `model.category` is one of sixteen:
+   - worn on the body: `backpack`, `sling`, `crossbody`, `hip-pack`, `messenger`, `satchel`;
+   - carried by hand or on the shoulder, or wheeled: `briefcase`, `tote`, `duffel`, `weekender`, `garment-bag`, `roller`;
+   - organisers and sleeves: `pouch`, `dopp-kit`, `packing-cube`, `laptop-sleeve`.
 
-   Definitions, physical criteria, sub-styles, boundary tie-breakers and worked rulings live in
-   [`docs/bag-types.md`](../bag-types.md) and are not repeated here. Every model still has exactly one primary home;
-   `category_reason` stays data-only (never rendered) and required whenever `category` departs from the maker's product
-   name or stated category.
+   [`docs/bag-types.md`](../bag-types.md) defines them and settles borderline cases.
+2. **At most one sub-style**, `model.sub_style`, from those the reference lists for that type, and only where one
+   genuinely applies. It replaces `styles`.
+3. **`carry_modes` holds each way of carrying that the maker documents and that needs nothing beyond what comes with the
+   bag.** A secondary mode counts. Improvised rigging the maker does not document never does.
+4. **`category_reason`**, one line of data that never renders, is required when the type differs from the maker's wording.
+5. **The approved rulings in the reference apply.** The ones a product name would mislead on:
+   - ALPAKA Flight Satchel: `crossbody` / `commuter-crossbody`, `[shoulder]`.
+   - Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter): `backpack` / `haul-pack`, `[backpack_straps, hand]`.
+   - Matador Freefly 30L: `duffel` / `packable-duffel`, `[hand, shoulder, backpack_straps]`. A data note gives the limit
+     of its backpack carry: thin, unpadded webbing, best for short carries. A comment on fit goes on the site only with a
+     source.
 
-2. **One optional, type-scoped `sub_style` replaces `styles`.** `model.sub_style` is an optional single string (`subStyle`
-   if exposed in `packages/schema/src/public.ts`). Omit it when no specific structural variant applies; never invent one
-   to fill the field. Each sub-style in [`docs/bag-types.md`](../bag-types.md) is valid only under its own primary
-   `category`; pairing a sub-style with another category, or setting one on a type with no defined sub-styles, fails
-   validation. Collection filters replace `styles` predicates with `category`, optional `sub_style` and `carry_modes`.
-   Because `packages/schema/src/public.ts` stays validate-only for the deploy gate's surface check (no `.refine()`
-   callbacks), any public export enforces `(category, sub_style)` pairing either structurally via a discriminated union
-   or on pipeline input before export.
+## Proposed, for approval with this record
 
-3. **Add `waist` to `carry_modes`.** Recommended: **yes**. `carry_modes` holds `hand`, `shoulder`, `backpack_straps`,
-   `waist` and `wheels`, recorded only for modes the maker documents and for which everything needed comes with the bag
-   (never improvised rigging the maker does not document). `docs/bag-types.md` defines `hip-pack` as a primary type; without `waist`, a hip pack cannot
-   record its defining carry mode without leaving the field empty or mislabelling it as `shoulder`. A load-bearing hip
-   belt on a backpack is part of `backpack_straps`, not standalone `waist` carry.
+6. **Add `waist` to `carry_modes`**, beside `hand`, `shoulder`, `backpack_straps` and `wheels`. Without it a hip pack
+   cannot record its main way of being carried. A backpack's hip belt is part of `backpack_straps`.
+7. **A handle counts as `hand` only if the maker mentions it** as something to carry or grab the bag by. A loop that only
+   shows in photos, or is only for hanging the bag, does not count. This is decision 3 applied to handles.
+8. **`carry_modes` may be empty for `pouch`, `dopp-kit`, `packing-cube` and `laptop-sleeve` only.** Some organisers have no
+   documented carry of their own. Every other type needs at least one mode.
+9. **The sub-style definitions** in the reference's section
+   ["Proposed with ADR-0055"](../bag-types.md#proposed-with-adr-0055), which also states rules 6 to 8 for people
+   classifying a bag.
+10. **No `other`.** A bag that fits none of the sixteen types waits for the owner. Categories for things that are not bags
+    are chosen when the first one is added.
+11. **Invalid values stop the build:** an unknown type, sub-style or mode, or a sub-style under another type.
 
-4. **Mapping today's data, `other` and later EDC categories.**
-   - Today's `schema/carry-journal.schema.json` enum (`backpack`, `sling`, `pouch`, `duffel`, `tote`, `other`) maps 1:1
-     for the five named types (`backpack`, `sling`, `pouch`, `duffel`, `tote` stay as written; all twelve live models
-     keep `category: backpack`).
-   - `other` is dropped from the published enum. Unpublished Kit Watch entries keep ADR-0054's free category until the
-     publish step. A bag whose construction fits none of the sixteen types waits for an owner decision and ADR amendment
-     rather than falling into `other`.
-   - Later EDC categories (`watches`, `pens`, `multitools`, `wallets` in ADR-0054) stay deferred until EDC items are
-     added, using the same singular form when introduced (`watch`, `pen`, `multitool`, `wallet`), with `group` (`bags`
-     or `edc`) still derived from `category`.
-
-5. **Pages and addresses** (the owner's answers of 7 Dec 2026; the build rules are proposed).
-   - **Each bag lives at `/bags/<slug>`**, today's address, whatever its type. Types change as builds are checked; being a
-     bag does not. ADR-0053's move of bags to `/gear/<slug>` and its redirects are dropped.
-   - **`/bags` is the main listing**, with one section per type that has a live bag, under three headings that are not
-     pages: worn on the body; carried by hand or on the shoulder; pouches and organisers.
-   - **There is no `/other-bags`.** A small type is a section of `/bags` (`/bags#totes`). A type gets its own page only when
-     the owner sets `listing: own` in `data/categories.yaml`; the default is `section`. `/backpacks` is first; `/slings`
-     and `/pouches` are expected at about four live bags each. `/bags` then shows that type's first bags and a link to
-     its page. No item count creates or removes a page.
-   - **Every type with a live bag has a permanent short address** (`/totes`). While the type is a section, the build
-     writes a 302 from it to the section; when it gets its own page, the page opens at that address. A type with no
-     live bag has no redirect. Each type's row in `data/categories.yaml` states its plural `slug` (`crossbody` →
-     `crossbodies`); the build fails on a type without a row, on two rows with one `slug`, and on a redirect to a section
-     that is not in the page. Internal links point at the section, never at the redirect. All 16 slugs are reserved.
-   - **Sub-style, carry mode and packable are filters, not pages**, in the query string as in ADR-0053 decisions 4 and 5
-     (`/bags?style=helmet-bag`, `/bags?carry=backpack_straps`). A hybrid is listed once and found by either filter.
-   - **`/uhmwpe-backpacks` keeps its address**, with `category: backpack` in its rule, and the home redirect still points
-     to it. The `/collections/` addresses are dropped. While `/backpacks` would show the same bags and versions,
-     ADR-0053 decision 7 applies with `/uhmwpe-backpacks` as the canonical page. Each fabric page lists the live bags made in that fabric, across types.
-   - **Anything that is not a bag** is reserved, not built: `/gear/<slug>` for each item, and `/edc` and `/travel` as lists
-     by use, where an item or a bag can be on both. A type of item can get its own listing as bags do.
+Kept from ADR-0054 decision 1: the list of types binds published records only, so a Kit Watch entry may hold any category
+until the publish step; `group` (Bags or EDC) is derived from the category, not stored; `model.family` is the model line.
 
 ## What changes after approval
 
-No code, schema or data file changes in this proposal. Once the owner accepts this record, the implementation PR updates:
+This record changes documents only. The classification pull request then changes, together:
 
-- `packages/schema/src/` (new shared `category`, `sub_style` map and `carry_modes` schemas/types; `public.ts`,
-  `catalogue.ts` and `bag.ts` if exposed publicly) and `packages/deploy/public-surface.json` (owner-merge path);
-- `schema/carry-journal.schema.json` (16-value `category`, category-scoped `sub_style`, 5-value `carry_modes`,
-  `category_reason`, dropping `other`);
-- `tools/validate.py` (`sub_style`-to-`category`, `carry_modes` and `category_reason` checks);
-- `packages/pipeline/src/catalogue.ts` and `packages/pipeline/src/public.ts` (parse and enforce the shared enums instead
-  of `z.string().optional()`, keeping `category_reason` data-only and checked against
-  `packages/deploy/src/never-public.ts`);
-- `data/categories.yaml` (new, declaring all 16 bag types, their plural `slug`s and `listing: own | section`) and
-  `data/bags/<maker>/*.yaml` (adding `carry_modes`, optional `sub_style`, and `category_reason` where required);
-- `AGENTS.md` (the line that gives `/gear/<slug>` as a fixed route) and the build order for the address move, which is no
-  longer needed for bags;
-- `packages/schema/test/`, `packages/pipeline/test/` and `packages/deploy/test/` for the new enums and fail-closed rules.
+- `packages/schema`: the types, the sub-styles of each type and the modes, defined once; `category`, `subStyle` and
+  `carryModes` in the strict public export. `category_reason` stays out of the export. New public field names are checked
+  against `packages/deploy/src/never-public.ts`, and `packages/deploy/public-surface.json` is regenerated for the owner.
+- `packages/pipeline`: `catalogue.ts` requires a type where it now accepts any string or none; `public.ts`, which reads
+  no category today, reads the new fields. The type and sub-style pair is checked here, before export, because the
+  export schema cannot hold custom checks.
+- `schema/carry-journal.schema.json`, kept by hand and read by `tools/validate.py`: the same values and pairs, without
+  `other`. One test compares the values in `packages/schema`, this schema and the reference, and both validators must
+  reject the same bad records. Whether a `category_reason` is needed is checked in source review, not by code.
+- `data/bags/`: `carry_modes` in every model file, `sub_style` and `category_reason` where they apply. All twelve live
+  models are already `backpack`.
+- `docs/bag-types.md` (its schema status, and the heading "Proposed with ADR-0055") and `README-data.md`.
 
 ## Why
 
-Sixteen construction-based types let every listing hold comparable bags without hiding slings, totes,
-briefcases and messengers under one generic `shoulder-bags` bucket. Replacing multi-value `styles` with one
-category-scoped `sub_style` stops tags drifting into duplicate categories while keeping structural distinctions
-(`helmet-bag`, `sacoche`, `haul-pack`). Singular data values with explicit plural `slug`s preserve
-today's `backpack` data and avoid brittle pluralisation rules. An address without the type in it survives a
-reclassification, and keeping `/bags/<slug>` and `/uhmwpe-backpacks` avoids moving every live page. A leftover page for
-small types would mix bags nobody compares, and bags would keep leaving it; sections of `/bags` do not have that
-problem, and the short addresses keep shared links working when a section becomes a page.
+A type that follows construction puts comparable bags side by side and does not move when a maker renames a product.
+One sub-style per type keeps `helmet-bag` or `sacoche` findable without tags growing into a second set of categories. A
+carry mode tied to the maker's words can be checked by anyone with the link; one read from photos depends on who looks.

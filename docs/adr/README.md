@@ -30,7 +30,7 @@ the build's JPEG XL measurement.
 | [0020](0020-jpeg-xl.md) | Test JPEG XL against AVIF | N5 | Accepted, provisional |
 | [0021](0021-no-view-transitions.md) | No animated page transitions in Release 1 | N6 | Accepted |
 | [0022](0022-no-public-service-worker.md) | No service worker on the public site | N7 | Accepted |
-| [0023](0023-urls.md) | Public URL scheme | A3 | Superseded in part by [0053](0053-item-addresses.md) |
+| [0023](0023-urls.md) | Public URL scheme | A3 | Superseded in part by [0053](0053-item-addresses.md); full supersession proposed in [0056](0056-addresses.md) |
 | [0024](0024-compare-page.md) | Compare page ships after Release 1 | Compare page | Accepted |
 | [0025](0025-no-public-search.md) | No search on the public site at launch | N8 | Accepted |
 | [0026](0026-performance-page.md) | Public performance page from day one | A5 | Accepted |
@@ -108,7 +108,8 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0051](amendments/0051-controls-import.md) | The boot snippet loads the controls module with `import()`, so the CSP can enforce `trusted-types 'none'`; timing and request counts unchanged | Proposed (2026-12-02, pending owner acceptance with #49) |
 | [Amends 0017](amendments/0017-two-speed-budgets-warn.md) | LCP minus TTFB under 100 ms on text-led pages and 0 ms total blocking time on content pages warn on pull requests whose built site and serving config match base, on pushes to `main` and on live deploys, and fail as today whenever the site or serving config differs or base cannot be compared; no number changes and every other check still fails everywhere | Proposed (2026-12-07; accepted when the owner merges the PR that carries it) |
 | [Amends 0049](amendments/0049-no-empty-deploys.md) | A push or daily run whose build already is the live site deploys nothing; the public deploy token also reaches one read-only compare step of the gate | Proposed (owner approved the plan, 2026-12-07; accepted when the owner merges it) |
-| [0055](0055-bag-types.md) | Bag types by construction: 16 singular primary bag types from `docs/bag-types.md`, one optional category-scoped `sub_style`, `waist` added to `carry_modes`, bags stay at `/bags/<slug>`, `/bags` with a section per type, short type addresses (would supersede 0053 and 0054 in part) | Proposed (2026-12-08; awaiting owner approval before any schema or pipeline change) |
+| [0055](0055-bag-types.md) | Bag types by construction: sixteen types, at most one sub-style and carry modes the maker documents (decided by the owner, 7 Dec); `waist`, the evidence for `hand`, empty modes for organisers and the sub-style definitions (proposed). Would supersede 0054 decision 1 | Proposed (2026-12-08; with 0056) |
+| [0056](0056-addresses.md) | Every public address in one record: `/bags/<slug>`, `/bags` with a section per type, short type addresses, filter links, `/gear`, `/edc` and `/travel` reserved (decided by the owner, 7 Dec); `/uhmwpe-backpacks` stays, and the listing, redirect and canonical rules (proposed). Would supersede 0023 and 0053 in full, and 0054 decisions 2 and 3 | Proposed (2026-12-08; with 0055) |
 
 ## Recorded from the owner's earlier decisions
 
@@ -120,6 +121,6 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 
 | Record | Decision | Status |
 |---|---|---|
-| [0053](0053-item-addresses.md) | Items at `/gear/<slug>`, listings at the top level, collections at `/collections/<slug>`; 301s from one tracked list; filtered links painted filtered; slim listing cards with fetched detail (supersedes 0023 in part) | Accepted (owner, R1 b, R2 e, R3 a+, 2026-12-04); partial supersession proposed in [0055](0055-bag-types.md) |
-| [0054](0054-category-model.md) | One category per model with style and carry-mode tags; collections replace sections; declared depth of record; volume forms, the smallest driving sort and fit; Zod 4 stays | Accepted (owner, R4 a, R5 a, R6, 2026-12-04); partial supersession proposed in [0055](0055-bag-types.md) |
+| [0053](0053-item-addresses.md) | Items at `/gear/<slug>`, listings at the top level, collections at `/collections/<slug>`; 301s from one tracked list; filtered links painted filtered; slim listing cards with fetched detail (supersedes 0023 in part) | Accepted (owner, R1 b, R2 e, R3 a+, 2026-12-04); full supersession proposed in [0056](0056-addresses.md) |
+| [0054](0054-category-model.md) | One category per model with style and carry-mode tags; collections replace sections; declared depth of record; volume forms, the smallest driving sort and fit; Zod 4 stays | Accepted (owner, R4 a, R5 a, R6, 2026-12-04); supersession of decision 1 proposed in [0055](0055-bag-types.md), of 2 and 3 in [0056](0056-addresses.md) |
 | [Amends 0017](amendments/0017-route-type-budgets.md) | Size budgets by route type, judged per page; combined rows retired; per-file drawing cap; table in `packages/deploy/route-budgets.json` | Accepted (owner, R7 a, 2026-12-04) |

@@ -1,1 +1,1 @@
-No change to the site. Added the proposed decision record on bag types and page addresses.
+No change to the site. Added two proposed decision records, one on bag types and one on page addresses.

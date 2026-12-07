@@ -2,7 +2,7 @@
 
 Authoritative guide for classifying bags in Carry Journal and Kit Watch. Classify every bag by **physical construction, carry geometry, and normal real-world use**—never by the maker's product name or marketing label.
 
-**Schema status:** this reference changes no schema. [ADR-0054](adr/0054-category-model.md) decided five categories and eight styles, which are not in the code yet. For `data/bags/`, `schema/carry-journal.schema.json` accepts only `backpack`, `sling`, `pouch`, `duffel`, `tote` and `other` as `model.category`, and has no field for a sub-style, `carry_modes` or `category_reason`. The owner has decided to adopt the types and sub-styles below through a new ADR, [ADR-0055](adr/0055-bag-types.md) (proposed). Until that ADR is accepted and the schema change is on `main`, put only values and fields the current schema accepts into `data/bags/`, and record a catalogue bag's type in the pull request or audit notes. Keep Kit Watch audit results out of this repository and its pull requests: it is public.
+**Schema status:** this reference changes no schema. [ADR-0054](adr/0054-category-model.md) decided five categories and eight styles, which are not in the code yet. For `data/bags/`, `schema/carry-journal.schema.json` accepts only `backpack`, `sling`, `pouch`, `duffel`, `tote` and `other` as `model.category`, and has no field for a sub-style, `carry_modes` or `category_reason`. The owner has decided to adopt the types and sub-styles below through a new ADR, [ADR-0055](adr/0055-bag-types.md) (proposed). What that ADR adds for approval is in [Proposed with ADR-0055](#proposed-with-adr-0055). Until that ADR is accepted and the schema change is on `main`, put only values and fields the current schema accepts into `data/bags/`, and record a catalogue bag's type in the pull request or audit notes. Keep Kit Watch audit results out of this repository and its pull requests: it is public.
 
 ---
 
@@ -19,7 +19,7 @@ Run these steps in order for every bag being added or audited:
 3. **Apply the Boundary & Tie-Breaker Rules** whenever a bag straddles two types (hybrids, convertibles, or misleading product names).
 4. **Assign Sub-Style and Carry Modes:**
    - Add a **sub-style** where a specific structural variant applies (for example `helmet-bag` under `tote`, `sacoche` under `crossbody`, `haul-pack` under `backpack`). Omit if none applies; never invent one to fill a field.
-   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`; the new ADR decides whether to add `waist`) **only** for modes the maker documents and for which everything needed comes with the bag. A secondary or less comfortable mode counts; put its limits in a data note. Improvised rigging the maker does not document never counts. For a bag in the approved rulings, use the modes listed there.
+   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`; ADR-0055 proposes `waist`) **only** for modes the maker documents and for which everything needed comes with the bag. A secondary or less comfortable mode counts; put its limits in a data note. Improvised rigging the maker does not document never counts. For a bag in the approved rulings, use the modes listed there.
 5. **Write `category_reason`** (one concise data-only line; never rendered on the public site) whenever the assigned Primary Type departs from the maker's own product name or stated category.
 
 **Done when:** Primary Type is grounded in verified physical specs (not product name), every applicable boundary rule has been checked, any applicable sub-style and all `carry_modes` that meet step 4 are recorded, and `category_reason` is present for every name departure.
@@ -219,3 +219,51 @@ A dash marks an undecided field. Follow the classification procedure to determin
 | Raide FAR Clamshell | `pouch` | `field-pouch` | — |
 
 The bags named as `backpack` and `sling` examples above are approved for those types too.
+
+---
+
+## Proposed with ADR-0055
+
+Not approved yet. Until the owner accepts [ADR-0055](adr/0055-bag-types.md), treat this section as a proposal. The approved rulings above win over it.
+
+**Carry modes and reasons**
+
+- `waist` is a carry mode: the bag is worn around the waist or hips on its own strap. A backpack's hip belt is part of `backpack_straps`.
+- A handle counts as `hand` only if the maker mentions it as something to carry or grab the bag by (handle, grab handle, haul loop). A loop that only shows in photos, or is only for hanging the bag, does not count. Keep the link to the maker's words.
+- `carry_modes` may be empty for `pouch`, `dopp-kit`, `packing-cube` and `laptop-sleeve` only.
+- A product name that names no bag type ("Clamshell", "Zipper Pocket") is not a departure, so it needs no `category_reason`.
+
+**Sub-styles that are only named above.** Go down the list for the type and take the first that fits. If the maker's page does not show whether one fits, stop there and leave the sub-style out. If none fits, leave it out too.
+
+| Type | Sub-style | Fits when |
+|---|---|---|
+| `backpack` | `haul-pack` | Tie-breaker 3 says so |
+| | `packable-daypack` | The maker says it packs into its own pocket or a supplied bag |
+| | `travel-pack` | The maker calls it a travel or carry-on pack in its name or its own description, and the main compartment opens fully or flat |
+| | `rucksack` | The main compartment loads from the top, under a lid or drawstring |
+| | `daypack` | The maker sells it for daily carry or day trips |
+| `sling` | `camera-sling` | It comes with padded camera dividers |
+| | `tech-sling` | It has a pocket or sleeve made for a tablet or laptop |
+| | `edc-sling` | Any other sling |
+| `hip-pack` | `lumbar-pack` | It is built to sit on the lower back, with a padded back panel and straps that steady the load |
+| | `waist-pack` | Any other hip pack |
+| `messenger` | `tech-messenger` | It has a pocket or sleeve made for a tablet or laptop |
+| | `courier-messenger` | Any other messenger |
+| `briefcase` | `3-way-briefpack` | It has stowable backpack straps |
+| | `attache` | It is a rigid case that opens on a hinge |
+| | `soft-briefcase` | Any other briefcase |
+| `duffel` | `convertible-duffel`, `packable-duffel` | Tie-breaker 3 says so |
+| | `expedition-duffel` | The maker sells it for expeditions, and it has lash points |
+| | `gym-duffel` | It has a separate compartment for shoes or wet kit |
+| `garment-bag` | `garment-duffel` | The garment panel wraps around a duffel compartment |
+| | `folding-garment-sleeve` | Any other garment bag |
+| `roller` | `rolling-duffel` | It is a soft duffel body on wheels |
+| | `checked-suitcase` | The maker sells it as checked luggage |
+| | `carry-on-spinner` | The maker sells it as a carry-on, and it has four wheels |
+| | `two-wheel-roller` | It has two wheels |
+| `pouch` | `field-pouch` | The maker sells it for first aid or repairs |
+| | `travel-pouch` | It has a place for a passport or travel documents |
+| | `tech-pouch` | The maker sells it mainly for cables, chargers or devices |
+| | `edc-organizer` | The maker sells it for tools or small everyday items |
+
+`crossbody` and `tote` sub-styles are defined under their types. The other types have none.
