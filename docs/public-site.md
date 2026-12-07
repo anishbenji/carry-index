@@ -373,7 +373,7 @@ approves that view) or a code in either table that `DRAWINGS` does not map. A vi
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
-the drawings are 200 px high times their factor, and the second of a pair moves to a row of its own where the two do
+the drawings are 180 px high times their factor, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's

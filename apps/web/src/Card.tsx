@@ -231,8 +231,11 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
   );
 }
 
-/** The height in CSS pixels of a bag page's drawings, and of a listing card's whose bag has no published height. */
-const SKETCH_PX = 200;
+/**
+ * The height in CSS pixels of a bag page's drawings, and of a listing card's whose bag has no published height. At 180
+ * the front and side views of every bag listed on 7 December 2026 fit side by side on a 390 px phone.
+ */
+const SKETCH_PX = 180;
 
 /** A drawing's `width` and `height`: `heightPx` times the view's body correction (`bodyScale`), at its own aspect ratio. */
 const viewSize = (drawing: Drawing, heightPx: number): { width: number; height: number } => {

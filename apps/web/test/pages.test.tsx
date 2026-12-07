@@ -983,19 +983,19 @@ describe("body corrections on the drawings", () => {
     }
   });
 
-  it("sizes the bag page's sketches to 200 px, a corrected view by its factor, with its own aspect ratio", () => {
+  it("sizes the bag page's sketches to 180 px, a corrected view by its factor, with its own aspect ratio", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
     for (const [drawing, front] of [
-      [DRAWING, ["150", "200"]],
-      [SCALED, ["158", "210"]],
+      [DRAWING, ["135", "180"]],
+      [SCALED, ["142", "189"]],
     ] as const) {
       const { root, done } = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
       try {
         const imgs = [...root.querySelectorAll(".draw img")];
         expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
           front,
-          ["60", "200"],
+          ["54", "180"],
         ]);
       } finally {
         done();
