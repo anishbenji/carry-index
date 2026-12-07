@@ -1976,7 +1976,7 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
       for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
         expect(inputs).toContain(`${data}${file}`);
       }
-      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(12);
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(13);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -2708,10 +2708,10 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
-  it("exports 12 models and 18 builds, all listed, through the strict schema", () => {
-    expect(catalogue.models).toHaveLength(12);
-    expect(builds).toHaveLength(18);
-    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(18);
+  it("exports 13 models and 19 builds, all listed, through the strict schema", () => {
+    expect(catalogue.models).toHaveLength(13);
+    expect(builds).toHaveLength(19);
+    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(19);
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
