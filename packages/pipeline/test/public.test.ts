@@ -116,7 +116,7 @@ rule:
   - The fibre does real work.
   - The maker sells it as a test fabric.
   disqualifier: A grid alone does not count.
-scope_note: 'Example packs with a test shell. I own three of these bags (they''re marked). Three things I look at:'
+scope_note: 'Example packs with a test shell. I own two of these packs (they''re marked). Three things I look at:'
 approach_note: Checked specs next to what reviewers agree on. As I get to review bags myself, I'll add my own reviews or link to them.
 exclusions:
 - name: Example Absent Pack
@@ -1386,8 +1386,8 @@ describe("derived values", () => {
   it.each([
     ["Based on a review. Plus my own bag for how it opens.", "Based on a review."],
     ["From a review; same on my own bag", null],
-    ["Hard to stand up (approx. 22 L build I own); bottom isn't flat.", null],
-    ["I own three of these bags (they're marked). Three things I look at:", null],
+    ["Hard to close (approx. 30 L build I own); the lid isn't flat.", null],
+    ["I own two of these packs (they're marked). Three things I look at:", null],
     ["I'll add my own reviews.", null],
     ["Based on owner reviews, my own use, and the maker's own pages.", null],
   ])("withoutOwnership(%j) is %j", (text, expected) => {
@@ -1554,17 +1554,17 @@ describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", ()
     "The maker sent one to me.",
     "We bought two for a trip.",
     "Our bag arrived dented.",
-    "Our EDX has held up.",
+    "Our Example Pack has held up.",
     "Ours has held up.",
     "Mine has held up for a year.",
-    "Same on my EDX Ultra.",
+    "Same on my Example Pack.",
     "Plus my own bag for how it opens.",
-    "Once my own review unit of the EDX arrives, it goes here.",
+    "Once my own review unit of the Example Pack arrives, it goes here.",
     "Owned since 2024.",
     "Picked one up last spring.",
     "Got it for $250 on sale.",
     "Bought separately, the strap costs extra.",
-    "Hard to stand up (approx. 22 L build I own); bottom isn't flat.",
+    "Hard to close (approx. 30 L build I own); the lid isn't flat.",
   ])("withholds %j whole", (sentence) => {
     expect(withoutOwnership(`Light bag. ${sentence}`)).toBe("Light bag.");
     expect(withoutOwnership(sentence)).toBeNull();
@@ -1638,6 +1638,19 @@ describe("publicExportFrom: opening and laptop need a source (round 3, P2)", () 
     expect(build?.[key as "opening" | "laptopInches"]).toBeNull();
     expect(build?.[`${field}Source` as "openingSource" | "laptopSource"]).toBeNull();
     expect(withheld).toContainEqual({ file: "data/bags/x/model-0.yaml", field: reported, reason: "no-source" });
+  });
+
+  it("withholds an opening whose only check is of basis own, and reports exactly that", () => {
+    const text = MODEL.replace(
+      "    fields: [name, price, volume_l, weight_g, dims_cm, opening, laptop]\n",
+      "    fields: [name, price, volume_l, weight_g, dims_cm, laptop]\n",
+    );
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(text), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build?.opening).toBeNull();
+    expect(withheld.filter((w) => w.reason === "no-source")).toEqual([
+      { file: "data/bags/x/model-0.yaml", field: "variants[example-pack-30l-light].opening", reason: "no-source" },
+    ]);
   });
 });
 
@@ -2724,8 +2737,8 @@ describe("readPublicExport on the repository's data", () => {
     expect(missing).toEqual([]);
   });
 
-  // The three ownership sentences once on file were reworded in data/ (PR #15). What is left to withhold is the
-  // section's selection and research narration, kept in data/ as an internal record (site audit 0.16).
+  // What the filter withholds from data/ is the section's selection and research narration, kept there as an internal
+  // record (site audit 0.16).
   it("leaves out only the section's selection and research sentences", () => {
     const withheld: Withheld[] = [];
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
@@ -2758,18 +2771,12 @@ describe("readPublicExport on the repository's data", () => {
     );
   });
 
-  it("withholds the EDX's opening, which only the owner's own bag covers, and reports it", () => {
+  it("exports no opening for the EDX, whose record holds none, and withholds no value for want of a source", () => {
     const withheld: Withheld[] = [];
     const real = readPublicExport(repo, (w) => withheld.push(w));
     const edx = real.models.find((m) => m.slug === "matador-edx")?.builds[0];
     expect(edx?.opening).toBeNull();
-    expect(withheld.filter((w) => w.reason === "no-source")).toEqual([
-      {
-        file: "data/bags/matador/matador-edx.yaml",
-        field: "variants[matador-x-carryology-edx-ultra-backpack].opening",
-        reason: "no-source",
-      },
-    ]);
+    expect(withheld.filter((w) => w.reason === "no-source")).toEqual([]);
   });
 
   it("lists the eight makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {

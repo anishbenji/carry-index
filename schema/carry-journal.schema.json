@@ -1236,7 +1236,7 @@
             "url"
           ]
         },
-        "description": "One page or video. kind own is Anish's own bag or measurement and has no url."
+        "description": "One page or video. kind own is a first-hand reading: it has no url and is never cited publicly."
       }
     },
     "sectionFile": {
@@ -1367,7 +1367,7 @@
     },
     "ownedFile": {
       "type": "array",
-      "description": "Bags Anish owns. His own record, kept apart from sourced data; each entry points at a listed build.",
+      "description": "Optional local file, ignored by git and kept apart from sourced data; each entry points at a listed build.",
       "items": {
         "type": "object",
         "required": [
@@ -1381,14 +1381,14 @@
           },
           "date": {
             "$ref": "#/$defs/date",
-            "description": "The day he said so."
+            "description": "The day of the entry."
           },
           "review": {
             "enum": [
               "planned",
               "published"
             ],
-            "description": "Whether his own review exists yet."
+            "description": "Whether a review exists yet."
           },
           "review_url": {
             "type": "string"
