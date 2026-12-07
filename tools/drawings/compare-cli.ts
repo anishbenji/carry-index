@@ -20,8 +20,9 @@ import { readSketch, SERVED_VIEWS, setArguments, sketchName } from "./sketches.t
 const CARD_HEIGHT = 200;
 /**
  * Above this share of changed ink a view is flagged for a closer look. Lines are a few pixels wide at this size, so
- * moving their edges by a fraction of a pixel already counts: the 56 views of the 14 sets this tool compared on
- * 7 Dec 2026 changed by 1.3 to 4.6 %, and none of them, each looked at, had lost or changed a detail.
+ * moving their edges by a fraction of a pixel already counts: on 7 Dec 2026 the build's grid alone changed 38 of the 41
+ * committed views it redraws by 2.3 to 4.9 %. The other three, the EDX's front, side and back, have the thinnest lines:
+ * 5.7 to 7.4 %, flagged, and no detail lost when looked at.
  */
 const FLAG_ABOVE = 0.05;
 
