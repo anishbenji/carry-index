@@ -9,7 +9,6 @@ import { parseCliArgs } from "../src/cli.ts";
 import type { SpawnRequest, WranglerCommand } from "../src/runner.ts";
 import { runWrangler } from "../src/runner.ts";
 import type { SealedBundle } from "../src/seal.ts";
-import { manifestTag } from "../src/seal.ts";
 import type { TempDir } from "./helpers.ts";
 import { isInside, REPO_ROOT, tempDir } from "./helpers.ts";
 
@@ -25,6 +24,7 @@ const ALLOWED_ENV = [
 ];
 
 const WRANGLER = "/opt/cj-test/node_modules/.bin/wrangler";
+const TAG = "0123456789ab";
 
 /** An ambient environment full of variables that would redirect or loosen Wrangler. Values are synthetic. */
 const AMBIENT = {
@@ -60,6 +60,7 @@ async function spawnedFor(command: WranglerCommand): Promise<{ sealed: SealedBun
   const requests: SpawnRequest[] = [];
   await runWrangler(sealed, command, {
     wrangler: WRANGLER,
+    tag: TAG,
     env: AMBIENT,
     spawn: async (request) => {
       requests.push(request);
@@ -75,15 +76,28 @@ async function spawnedFor(command: WranglerCommand): Promise<{ sealed: SealedBun
 describe("T5 Wrangler runs exactly as intended", () => {
   test.each([
     ["dry-run", ["deploy", "--config", "<config>", "--dry-run"]],
-    // S5-5: each upload is tagged with the sealed manifest's tag, so triggers can tell this build's version.
+    // S5-5: each upload carries the build's deploy tag, so triggers and compare can tell this build's version.
     ["upload", ["versions", "upload", "--config", "<config>", "--tag", "<tag>"]],
   ] as const)(
     "T5 %s runs Wrangler with the constant argv and --config naming the sealed wrangler.json",
     async (command, args) => {
       const { sealed, request } = await spawnedFor(command);
-      const fill = (a: string): string =>
-        a === "<config>" ? sealed.configPath : a === "<tag>" ? manifestTag(sealed.manifest) : a;
+      const fill = (a: string): string => (a === "<config>" ? sealed.configPath : a === "<tag>" ? TAG : a);
       expect(request.argv).toEqual([WRANGLER, ...args.map(fill)]);
+    },
+  );
+
+  test.each([undefined, "", "0123456789AB", "0123456789abc", "--env=staging"])(
+    "T5 an upload without the gate's own 12-hex tag (%j) never spawns",
+    async (tag) => {
+      const requests: SpawnRequest[] = [];
+      const spawn = async (request: SpawnRequest) => {
+        requests.push(request);
+        return { exitCode: 0, stdout: "", stderr: "" };
+      };
+      const options = { wrangler: WRANGLER, env: AMBIENT, spawn, ...(tag === undefined ? {} : { tag }) };
+      await expect(runWrangler(bundle(), "upload", options)).rejects.toThrow(/needs a deploy tag/);
+      expect(requests).toEqual([]);
     },
   );
 
@@ -121,6 +135,8 @@ describe("T5 Wrangler runs exactly as intended", () => {
     [["deploy", "dist/static/inline", "--", "--dry-run"]],
     [["deploy", "dist/static/inline", "extra"]],
     [["deploy"]],
+    [["compare", "dist/static/inline", "--force"]],
+    [["compare"]],
     [["publish", "dist/static/inline"]],
     [[]],
   ])("T5 the gate CLI refuses extra or unknown arguments: %j", (argv) => {
@@ -130,6 +146,7 @@ describe("T5 Wrangler runs exactly as intended", () => {
 
   test.each([
     ["check", "dist/static/inline"],
+    ["compare", "dist/static/inline"],
     ["deploy", "dist/static/external"],
   ] as const)("T5 the gate CLI accepts exactly `%s <siteDir>` (positive control)", (command, siteDir) => {
     expect(parseCliArgs([command, siteDir])).toEqual({ ok: true, command, siteDir });
