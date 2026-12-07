@@ -204,7 +204,7 @@ A dash means no ruling was made: record it from the build.
 
 | Bag | Type | Sub-style | `carry_modes` |
 |---|---|---|---|
-| ALPAKA Flight Satchel | `crossbody` | `commuter-crossbody` | `[shoulder, hand]` |
+| ALPAKA Flight Satchel | `crossbody` | `commuter-crossbody` | `[shoulder]` |
 | Pioneer A4U 2.0 | `crossbody` | `sacoche` | `[shoulder]` |
 | Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter) | `backpack` | `haul-pack` | `[backpack_straps, hand]` |
 | Db Helmet Bag 32L | `tote` | `helmet-bag` | `[hand, shoulder]` |
