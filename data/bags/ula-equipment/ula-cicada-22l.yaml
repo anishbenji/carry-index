@@ -215,7 +215,12 @@ variants:
       source: ula-ultra-cicada
       read: '2026-12-07'
       quote: The ULTRA Cicada is a sleek, front-loading backpack designed for seamless organization.
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-cicada
     laptop_fits:
       value:
         inches: 16
@@ -374,7 +379,12 @@ variants:
       source: ula-ultra-cicada-ewp
       read: '2026-12-07'
       quote: The ULTRA Cicada is a sleek, front-loading backpack designed for seamless organization.
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-cicada-ewp
     laptop_fits:
       value:
         inches: 16
@@ -533,7 +543,12 @@ variants:
       source: ula-ultra-muse-cicada
       read: '2026-12-07'
       quote: The ULTRA Muse Cicada EWP is a sleek, front-loading backpack designed for seamless organization.
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-muse-cicada
     laptop_fits:
       value:
         inches: 16

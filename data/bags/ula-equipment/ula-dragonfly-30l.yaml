@@ -252,7 +252,13 @@ variants:
       source: ula-ultra-30l-patchless-dragonfly
       read: '2026-12-07'
       quote: Front-loading, the Ultra 30L Dragonfly is quick to pack
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-30l-patchless-dragonfly
+      - ula-ultra-dragonfly
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -413,7 +419,12 @@ variants:
       source: ula-ultra-dragonfly
       read: '2026-12-07'
       quote: Front-loading, the Ultra 30L Dragonfly is quick to pack
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-dragonfly
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -565,7 +576,13 @@ variants:
       source: ula-30l-dragonfly-pass-thru
       read: '2026-12-07'
       quote: As one of the lightest front-loading panel bags in its category
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-30l-dragonfly-pass-thru
+      - ula-ultra-dragonfly
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'

@@ -245,7 +245,13 @@ variants:
         - 8
         from: maker
   card:
-    opens: null
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - aer-travel-pack-4-ultra-28l
     laptop_access: null
     laptop_fits: null
     zips:

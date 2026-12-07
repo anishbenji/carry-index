@@ -234,7 +234,13 @@ variants:
         - 7
         from: maker
   card:
-    opens: null
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - aer-city-pack-pro-2-ultra-24l
     laptop_access: null
     laptop_fits: null
     zips:

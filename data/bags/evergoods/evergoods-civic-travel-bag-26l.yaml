@@ -230,7 +230,12 @@ variants:
       source: evergoods-civic-travel-bag-ultra
       read: '2026-12-07'
       quote: Full clamshell opening allows for easy packing when loading CTB.
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
     laptop_fits: null
     zips:
     - words: '#10 and #8 YKK RCPU coated zippers'

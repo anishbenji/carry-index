@@ -230,7 +230,15 @@ variants:
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - db-weigh-lighter-hugger-30l-weigh-darker
+      - dream-big-travel-far-db-hugger-backpack-review
     hidden_pocket: null
     luggage_pass_through: null
 - id: hugger-backpack-30l-oatmilk
