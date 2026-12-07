@@ -687,9 +687,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 2020px;
   }
 }
-/* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A checked pill takes the
-   theme's highlight and an inset ring of two bands (HighlightText at the edge, CanvasText inside) so it always shows
-   (pressed toggles and `.views img` have their rules in `bag.css`). The card sketches keep a white tile, uninverted.
+/* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).
    The chart and its legend take the theme's text and page colours, so the site theme cannot paint dark marks on a dark
    theme; the classes still differ by shape. The range bars, faint fills elsewhere, are full-strength outlines under
    the dots. */

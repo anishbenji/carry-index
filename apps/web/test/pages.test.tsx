@@ -855,6 +855,20 @@ describe("BagPage with one build", () => {
   const single = CATALOGUE.models[1];
   if (!single) throw new Error("fixture has a one-build model");
 
+  it("leaves out the version count when the card compares the bag with a version the page doesn't list", () => {
+    const build = single.builds[0] as (typeof single.builds)[number];
+    const other = CATALOGUE.models.flatMap((m) => m.builds).flatMap((b) => b.otherBuilds)[0];
+    if (!other) throw new Error("fixture has a build compared with another");
+    const compared = { ...single, builds: [{ ...build, otherBuilds: [{ ...other, slug: "not-listed" }] }] };
+    const { root, done } = mount(() => <BagPage model={compared} drawing={undefined} {...FROM_CATALOGUE} />);
+    try {
+      expect(text(root.querySelector(".hero .lede"))).toBe("950 g · 20.5 L");
+      expect(text(root.querySelector(".gl-k"))).toBe("Compared with the rest of its versions");
+    } finally {
+      done();
+    }
+  });
+
   it("drops the Versions table, keeping the summary line and the spec sheet", () => {
     const { root, done } = mount(() => <BagPage model={single} drawing={undefined} {...FROM_CATALOGUE} />);
     try {

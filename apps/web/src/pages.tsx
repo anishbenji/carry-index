@@ -873,6 +873,8 @@ export function BagPage(props: {
   tied: ReadonlySet<number>;
 }) {
   const n = props.model.builds.length;
+  // With one version listed, the card may still compare it with others of the same bag: "1 version" would contradict it.
+  const counted = n > 1 || props.model.builds.every((b) => b.otherBuilds.length === 0);
   const s = modelSummary(props.model);
   const cited = bagReferences(props.model, props.references);
   const groups = groupReferences(cited.reviews, new Set(cardHrefs(props.model)));
@@ -882,7 +884,7 @@ export function BagPage(props: {
         <p class="maker kicker">{makerLine(props.model)}</p>
         <h1 class="display">{props.model.name}</h1>
         <p class="lede">
-          {n === 1 ? "1 version" : `${n} versions`} ·{" "}
+          <Show when={counted}>{n === 1 ? "1 version" : `${n} versions`} · </Show>
           <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} /> ·{" "}
           <Spread range={s.capacity} unit="l" />
         </p>
