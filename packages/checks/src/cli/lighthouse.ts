@@ -20,7 +20,8 @@ import {
   waitForOk,
   warningAnnotation,
 } from "../lighthouse.ts";
-import { LIVE_REQUEST_TIMEOUT_MS, rawFetch } from "../live-size.ts";
+import type { LiveClock } from "../live-size.ts";
+import { LIVE_REQUEST_TIMEOUT_MS, liveClock, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
 import { spawnGroup } from "../process-group.ts";
 import { WARN_REASON_LABELS } from "../site-fingerprint.ts";
@@ -39,7 +40,8 @@ import { REPO_ROOT } from "./root.ts";
  *   that built folder's file; just after, those again and every same-origin request the runs made, before or after
  *   the largest paint, with no query string, a 200 and the built file's size in the run (`liveBuildProblems`,
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
- *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`.
+ *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`; before the runs only, a file an edge still serves from
+ *   the previous release is asked for again within `LIVE_FRESH_WINDOW_MS`.
  * - `--warn-speed-budgets <reason>` before either form: LCP minus TTFB on text-led pages and total blocking time
  *   on content pages (not the listing) warn instead of failing, naming the reason: `identical-to-base`, `main` or `live` (ADR-0017 amendment,
  *   docs/adr/amendments/0017-two-speed-budgets-warn.md). Every other check fails as always.
@@ -124,12 +126,16 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 
 /**
  * Fails unless the live site serves the build named with `--built`, pages and `loaded` files alike; `when` says which
- * side of the runs this is.
+ * side of the runs this is. With a `clock` it waits for files that are not the build's yet (`liveBuildProblems`).
  */
-async function requireLiveBuild(when: string, loaded: Parameters<typeof liveBuildProblems>[3] = []): Promise<void> {
+async function requireLiveBuild(
+  when: string,
+  loaded: Parameters<typeof liveBuildProblems>[3] = [],
+  clock?: LiveClock,
+): Promise<void> {
   if (!parsed.ok || parsed.live === undefined) return;
   const fetch = rawFetch(LIVE_REQUEST_TIMEOUT_MS, undefined, undefined, stop.signal);
-  const problems = await liveBuildProblems(parsed.built, parsed.live, fetch, loaded, stop.signal);
+  const problems = await liveBuildProblems(parsed.built, parsed.live, fetch, loaded, stop.signal, clock);
   if (problems.length === 0) return;
   for (const problem of problems) console.error(printable(problem));
   throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
@@ -158,7 +164,7 @@ try {
     throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
-  await requireLiveBuild("before the runs");
+  await requireLiveBuild("before the runs", [], liveClock);
   const flags = chromeFlags(process.platform, process.env, base);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
