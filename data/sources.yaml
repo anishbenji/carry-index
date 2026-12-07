@@ -1019,6 +1019,14 @@ ula-36l-dragonfly-pass-thru:
   archived: null
   last_ok: '2026-12-07'
   opened_by: Page fetched and read by Claude on 7 Dec 2026; before that, page text fetched on 3 Dec 2026 (research/feature-fields-2026-12-03/text) and read by Claude; on 17 Nov 2026 the research listed this address and read the bag's price and weight on ULA's category page only
+ula-warranty:
+  url: https://www.ula-equipment.com/warranty/
+  kind: maker-other
+  publisher: ULA Equipment
+  title: ULA Warranty + Repairs
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Live page fetched and read on 7 Dec 2026
 unpackd-video-ula-ultra-36l-dragonfly:
   url: https://www.youtube.com/watch?v=lwnW6fe6w3o
   kind: video

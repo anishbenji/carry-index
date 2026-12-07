@@ -42,7 +42,6 @@ model:
     - dfly36-pro-1
     - dfly36-pro-2
     - dfly36-pro-3
-    - dfly36-pro-4
     - dfly36-note-3
     - dfly36-con-2
     - dfly36-con-4
@@ -131,13 +130,13 @@ variants:
     currency: USD
     seller: ula-equipment
   made_in: USA
+  warranty: Lifetime warranty for the original owner against defects in materials and workmanship; ULA repairs or replaces at its discretion
   colourways:
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
   notes:
     colourways: 'By the owner''s ruling of 3 Dec 2026 only options on sale are recorded. On 3 Dec 2026 the page''s markup offered only ULTRA 400TX Black Magic for sale; the other options in the selector were switched off and are left out until they are sold again.'
     release: 'Not recorded. The page prints no release date, no NEW badge and no limited, drop or pre-order wording; its description says the pack "has landed". Left out rather than read as regular from that silence (17 Nov 2026 and 3 Dec 2026).'
-    warranty: 'Not recorded. The page prints "LIFETIME WARRANTY*" and "TUNE-UPS & REPAIRS*"; the terms behind the asterisks are not on the page, and ULA''s warranty page has not been read for this bag.'
   checks:
   - date: '2026-11-17'
     source: ula-36l-ultra-dragonfly
@@ -186,6 +185,13 @@ variants:
     - opening
     - made_in
     note: 'Every figure as on 3 Dec 2026. The page''s markup offers one option for sale, ULTRA 400TX Black Magic.'
+  - date: '2026-12-07'
+    source: ula-warranty
+    basis: page
+    method: Live page fetched and read on 7 Dec 2026
+    fields:
+    - warranty
+    note: 'Product page prints "LIFETIME WARRANTY*" and links to ULA''s Warranty + Repairs page: "All Ultralight Adventure Equipment products are warranted, to the original owner, against defects in materials and workmanship. If a ULA product fails due to manufacturing defects, ULA Equipment will replace or repair the product free of charge at our discretion." Customer pays shipping to ULA; unauthorized modifications void coverage.'
   units:
     weight:
       metric:
@@ -240,13 +246,13 @@ variants:
     currency: USD
     seller: ula-equipment
   made_in: USA
+  warranty: Lifetime warranty for the original owner against defects in materials and workmanship; ULA repairs or replaces at its discretion
   colourways:
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
   notes:
     colourways: 'By the owner''s ruling of 3 Dec 2026 only options on sale are recorded. On 3 Dec 2026 the page''s markup offered only ULTRA 400TX Black Magic for sale; the other options in the selector were switched off and are left out until they are sold again.'
     release: Not recorded, as for the 36L ULTRA Dragonfly; the page prints no release, limited or pre-order wording.
-    warranty: 'Not recorded. The page prints "LIFETIME WARRANTY*"; the terms are not on the page.'
   checks:
   - date: '2026-12-03'
     source: ula-36l-patchless-ultra-dragonfly
@@ -280,6 +286,13 @@ variants:
     - opening
     - made_in
     note: 'Every figure as on 3 Dec 2026. The page''s markup offers one option for sale, ULTRA 400TX Black Magic.'
+  - date: '2026-12-07'
+    source: ula-warranty
+    basis: page
+    method: Live page fetched and read on 7 Dec 2026
+    fields:
+    - warranty
+    note: 'Product page prints "LIFETIME WARRANTY*" and links to ULA''s Warranty + Repairs page: "All Ultralight Adventure Equipment products are warranted, to the original owner, against defects in materials and workmanship. If a ULA product fails due to manufacturing defects, ULA Equipment will replace or repair the product free of charge at our discretion." Customer pays shipping to ULA; unauthorized modifications void coverage.'
   units:
     weight:
       metric:
@@ -334,12 +347,12 @@ variants:
     currency: USD
     seller: ula-equipment
   made_in: USA
+  warranty: Lifetime warranty for the original owner against defects in materials and workmanship; ULA repairs or replaces at its discretion
   colourways:
   - name: Black Magic
     shell: ultra-400tx
   notes:
     release: 'Not recorded. The page says "NEW Pass-through Ultra 36L Dragonfly" but prints no date and no limited or pre-order wording.'
-    warranty: 'Not recorded. The page prints "LIFETIME WARRANTY*" and "Backed by a lifetime warranty"; the terms are not on the page.'
   checks:
   - date: '2026-12-03'
     source: ula-36l-dragonfly-pass-thru
@@ -373,6 +386,13 @@ variants:
     - opening
     - made_in
     note: 'Every figure as on 3 Dec 2026.'
+  - date: '2026-12-07'
+    source: ula-warranty
+    basis: page
+    method: Live page fetched and read on 7 Dec 2026
+    fields:
+    - warranty
+    note: 'Product page prints "LIFETIME WARRANTY*" and "Backed by a lifetime warranty" and links to ULA''s Warranty + Repairs page: "All Ultralight Adventure Equipment products are warranted, to the original owner, against defects in materials and workmanship. If a ULA product fails due to manufacturing defects, ULA Equipment will replace or repair the product free of charge at our discretion." Customer pays shipping to ULA; unauthorized modifications void coverage.'
   units:
     weight:
       metric:
@@ -518,7 +538,7 @@ claims:
   added_in: dfly36-2026-12-03
 - id: dfly36-pro-2
   kind: pro
-  text: Very light for its size.
+  text: Light for its size.
   voice: reviewers
   support: five reviewers and owners agree
   scope: material
@@ -553,7 +573,7 @@ claims:
     note: 'Videos and Pack Hacker from the fact-checked findings (paraphrased there; no verbatim quotes on file): Pack Hacker: much lighter than a comparable travel pack it names, and the light weight keeps fatigue down; UnPack''D: measured about 1.8 lb; TechNbags: about 900 g on the reviewer''s scale with the belt and pocket off, about 100 g more than the smaller Dragonfly for 6 L more, and about half the weight of the other bag in the 2026 video; Away Together: about a pound and a half lighter than another travel pack the video names. Owners, verbatim from the page text of 3 Dec 2026: "Pros: lightweight"; "a light and efficient bag is essential and the Dragonfly could not be better". UnPack''D quotes ULA as listing 2.1 lb, which ULA''s page does not say; that maker figure is not used.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts; the owner reviews were read again in the page text of 3 Dec 2026 by Claude (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 3 Dec 2026 from the research finding "Very light for the size, under 2 lb". The weight is a data field, so it is left out of the line, as on the ALPAKA Momentum card. Approved by Anish on 3 Dec 2026.'
+  wording_note: 'Drafted 3 Dec 2026 from the research finding "Very light for the size, under 2 lb". The weight is a data field, so it is left out of the line, as on the ALPAKA Momentum card. Approved by Anish on 3 Dec 2026; changed from "Very light for its size." to "Light for its size." on 7 Dec 2026 to follow docs/writing.md (avoid "very light").'
   added_in: dfly36-2026-12-03
 - id: dfly36-pro-3
   kind: pro
@@ -600,11 +620,10 @@ claims:
   kind: pro
   text: Big enough to travel with as your only bag.
   voice: reviewers
-  support: five reviewers and owners agree
+  support: four reviewers and owners agree
   scope: design
   basis: review
   sources:
-  - pack-hacker-ultra-36l-dragonfly
   - unpackd-video-ula-ultra-36l-dragonfly
   - technbags-video-ula-ultra-dragonfly-36l-and-30l
   - away-together-video-ula-36l-patchless-ultra-dragonfly
@@ -614,8 +633,6 @@ claims:
   - 36l-patchless-ultra-dragonfly
   status: approved
   source_notes:
-  - source: pack-hacker-ultra-36l-dragonfly
-    about: same build; two weeks of use; affiliate links
   - source: unpackd-video-ula-ultra-36l-dragonfly
     about: same build; does not say how the bag was obtained
   - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
@@ -627,7 +644,7 @@ claims:
     about: same build; owner reviews on ULA's own page, counted once
   evidence:
     status: supported
-    note: 'Videos and Pack Hacker from the fact-checked findings (paraphrased there; no verbatim quotes on file): UnPack''D: seven to eight days of clothes plus shoes and tech, and calls 36 L the best size for one-bag travel; TechNbags: packed to about 10 kg with room left, and calls it the Swiss Army knife of one-bag travel; Away Together: two weeks of travel packed and nowhere near capacity; Pack Hacker is on the same list. Owners, verbatim from the page text of 3 Dec 2026: "For anyone seeking the ultimate one-bag travel solution, this is it"; "great carry-on bag, really built for the long term". UnPack''D adds that it is a big bag to carry around at a destination, and TechNbags that it is not ideal for everyday carry.'
+    note: 'Videos from the fact-checked findings (paraphrased there; no verbatim quotes on file): UnPack''D: seven to eight days of clothes plus shoes and tech, and calls 36 L the best size for one-bag travel; TechNbags: packed to about 10 kg with room left, and calls it the Swiss Army knife of one-bag travel; Away Together: two weeks of travel packed and nowhere near capacity. Pack Hacker was removed on 7 Dec 2026: its review describes versatile travel use but does not make a one-bag claim. Owners, verbatim from the page text of 3 Dec 2026: "For anyone seeking the ultimate one-bag travel solution, this is it"; "great carry-on bag, really built for the long term". UnPack''D adds that it is a big bag to carry around at a destination, and TechNbags that it is not ideal for everyday carry.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts; the owner reviews were read again in the page text of 3 Dec 2026 by Claude (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
   wording_note: 'Drafted 3 Dec 2026 from the research finding "It works as a one-bag travel pack". "A week or more of clothes" is UnPack''D''s and Away Together''s only, so it is left out. Approved by Anish on 3 Dec 2026.'
