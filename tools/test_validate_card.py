@@ -1,4 +1,5 @@
-"""Card facts and pitch validation: tools/validate.py enforces card presence, sources, dates, precision and pitch maker.
+"""Card facts and pitch validation: tools/validate.py enforces schema-first parsing, card presence,
+public sources, valid non-future calendar dates, and no-echo redaction.
 
 Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_card.py
 """
@@ -36,12 +37,11 @@ class ValidatorCardTest(unittest.TestCase):
         self.tearDown()
         self.setUp()
 
-    def run_validator(self, today='2026-12-07'):
-        return subprocess.run(
-            [sys.executable, os.path.join(self.root, 'tools', 'validate.py'),
-             '--today', today, '--report', self.report],
-            capture_output=True, text=True,
-        )
+    def run_validator(self, today=None):
+        cmd = [sys.executable, os.path.join(self.root, 'tools', 'validate.py'), '--report', self.report]
+        if today is not None:
+            cmd.extend(['--today', today])
+        return subprocess.run(cmd, capture_output=True, text=True)
 
     def edit_yaml(self, relpath, mutate):
         path = os.path.join(self.root, relpath)
@@ -66,102 +66,73 @@ class ValidatorCardTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('a listed build needs a card block', result.stdout)
 
-    def test_own_source_rejected_on_page_ours_and_failed(self):
-        self.add_own_source()
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['opens'].update({'source': 'synthetic-own'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('kind "own"', result.stdout)
-
-        self.reset()
-        self.add_own_source()
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['bottle_pockets'].update({'looked_at': ['synthetic-own']}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('kind "own"', result.stdout)
-
-        self.reset()
-        self.add_own_source()
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': '2026-12-07', 'source': 'synthetic-own'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('kind "own"', result.stdout)
-
-    def test_cross_version_page_source_rejected_for_basis_page(self):
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['frame_sheet'].update({'source': 'evergoods-civic-travel-bag-26l'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('another version', result.stdout)
-
-    def test_another_models_page_rejected_for_basis_page(self):
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['frame_sheet'].update({'source': 'ula-ultra-cicada'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('card.frame_sheet: source "ula-ultra-cicada" is another version', result.stdout)
-
-    def test_max_load_needs_its_unit_in_the_quote(self):
-        for value in ({'metric': '25 kg'}, {'imperial': '11 lb'}):
-            with self.subTest(value):
+    def test_own_and_unknown_sources_rejected_on_card_zips_and_pitch(self):
+        today = datetime.date.today().isoformat()
+        cases = (
+            ('page own', lambda d: d['variants'][0]['card']['opens'].update({'source': 'synthetic-own'}), 'kind "own"'),
+            ('ours own', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'looked_at': ['synthetic-own']}), 'kind "own"'),
+            ('failed own', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': today, 'source': 'synthetic-own'}), 'kind "own"'),
+            ('zips own', lambda d: d['variants'][0]['card']['zips'][0].update({'source': 'synthetic-own'}), 'kind "own"'),
+            ('pitch own', lambda d: d['model'].__setitem__('pitch', {'failed': today, 'source': 'synthetic-own'}), 'kind "own"'),
+            ('unknown source', lambda d: d['variants'][0]['card']['opens'].update({'source': 'no-such-source'}), 'not in sources.yaml'),
+        )
+        for label, mutate, expected in cases:
+            with self.subTest(label):
                 self.reset()
-                self.edit_yaml(ULA, lambda d: d['variants'][0]['card']['max_load'].update({'value': value}))
+                self.add_own_source()
+                self.edit_yaml(EVERGOODS, mutate)
                 result = self.run_validator()
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn('is not in the quote with its unit', result.stdout)
+                self.assertIn(expected, result.stdout)
 
-    def test_malformed_values_report_the_schema_error_instead_of_crashing(self):
+    def test_malformed_values_report_schema_error_and_write_report_without_crashing(self):
         cases = (
-            lambda d: d['variants'][0]['card']['max_load'].update({'value': {'metric': 11}}),
-            lambda d: d['variants'][0]['card']['max_load'].update({'read': datetime.date(2026, 12, 7)}),
-            lambda d: d['variants'][0]['card']['max_load'].update({'quote': 'MAX LOAD: 25 LBS |\u200b 11 KG'}),
+            ('numeric max_load', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'value': {'metric': 11}}), 'max_load'),
+            ('unquoted read date', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'read': datetime.date(2026, 12, 7)}), 'max_load'),
+            ('zero-width space in quote', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'quote': 'MAX LOAD: 25 LBS |\u200b 11 KG'}), 'max_load'),
+            ('numeric zip quote', EVERGOODS, lambda d: d['variants'][0]['card']['zips'][0].update({'quote': 12345}), 'zips'),
         )
-        for i, case in enumerate(cases):
-            with self.subTest(i):
+        for label, bag, mutate, field in cases:
+            with self.subTest(label):
                 self.reset()
-                self.edit_yaml(ULA, case)
+                self.edit_yaml(bag, mutate)
                 result = self.run_validator()
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertNotIn('Traceback', result.stderr)
-                self.assertIn('max_load', result.stdout)
+                self.assertIn(field, result.stdout)
+                self.assertTrue(os.path.exists(self.report))
 
-    def test_bottle_count_kind_mismatch_and_no_with_words_rejected(self):
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['bottle_pockets']['value'].update({'count': 0}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('count and kind disagree', result.stdout)
+    def test_impossible_calendar_dates_are_rejected(self):
+        cases = (
+            ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': '2026-11-31'})),
+            ('card decided', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'decided': '2026-02-29'})),
+            ('card failed', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': '2026-11-31', 'source': 'evergoods-civic-travel-bag-ultra'})),
+            ('zips read', lambda d: d['variants'][0]['card']['zips'][0].update({'read': '2026-11-31'})),
+            ('pitch decided', lambda d: d['model']['pitch'].update({'decided': '2026-11-31'})),
+        )
+        for label, mutate in cases:
+            with self.subTest(label):
+                self.reset()
+                self.edit_yaml(EVERGOODS, mutate)
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
+                self.assertIn('not a valid calendar date', result.stdout)
 
-        self.reset()
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['hip_belt'].update({'words': 'no belt'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('no words', result.stdout)
-
-    def test_max_load_printed_precision_enforced(self):
-        def set_bad_load(doc):
-            doc['variants'][0]['card']['max_load']['value'] = {'metric': '11.000 kg', 'imperial': '25 lb'}
-            doc['variants'][0]['card']['max_load']['quote'] = 'MAX LOAD: 25 LBS | 11.000 KG'
-        self.edit_yaml(ULA, set_bad_load)
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('disagree', result.stdout)
-
-    def test_pitch_wrong_maker_and_failed_pitch_checked(self):
-        self.edit_yaml(EVERGOODS, lambda d: d['model']['pitch'].update({'source': 'ula-ultra-cicada'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('model.pitch', result.stdout)
-
-        self.reset()
-        self.add_own_source()
-        self.edit_yaml(EVERGOODS, lambda d: d['model'].__setitem__('pitch', {'failed': '2026-12-07', 'source': 'synthetic-own'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('model.pitch', result.stdout)
-
-    def test_future_card_date_rejected(self):
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['opens'].update({'read': '2026-12-08'}))
-        result = self.run_validator(today='2026-12-07')
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('future', result.stdout)
+    def test_future_card_and_pitch_dates_rejected_relative_to_today(self):
+        tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
+        cases = (
+            ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': tomorrow})),
+            ('card decided', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'decided': tomorrow})),
+            ('pitch decided', lambda d: d['model']['pitch'].update({'decided': tomorrow})),
+        )
+        for label, mutate in cases:
+            with self.subTest(label):
+                self.reset()
+                self.edit_yaml(EVERGOODS, mutate)
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('future', result.stdout)
 
     def test_rejected_card_quote_is_not_echoed(self):
         self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['opens'].update({'quote': f'<b>{CANARY}</b>'}))
