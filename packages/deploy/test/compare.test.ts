@@ -58,7 +58,9 @@ async function compare(options: CompareOptions = {}) {
   });
   fake.io.sleep = async () => {};
   const { value: code, output: printed } = await captureConsole(() => main(["compare", site.root], fake.io));
-  const written = readFileSync(output, "utf8").replace("earlier=1\n", "");
+  const raw = readFileSync(output, "utf8");
+  expect(raw.startsWith("earlier=1\n")).toBe(true);
+  const written = raw.slice("earlier=1\n".length);
   const log = `${fake.lines.join("\n")}\n${printed}`;
   // Whatever happened: nothing ran, and neither the token nor the account reached the log.
   expect(fake.spawned).toEqual([]);
