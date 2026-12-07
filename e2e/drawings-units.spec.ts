@@ -344,10 +344,9 @@ test("the served drawings draw what the build's grid draws, closer than a 0.003 
       expect(after.length, file).toBeLessThanOrEqual(before.length);
       if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);
       const { width, height } = viewBoxSize(before);
-      const plain = compactDrawing(before);
-      const onGrid = gridDrawing(before);
-      const gridded = onGrid !== before && compactDrawing(onGrid).length < plain.length;
-      const source = gridded ? onGrid : before;
+      // The build serves the grid's form only where that downloads smaller; the served viewBox says which one this is.
+      const gridded = viewBoxSize(after).width !== width;
+      const source = gridded ? gridDrawing(before) : before;
       // A grid unit is a third of the committed drawing's, so the same move is three times as many of them.
       const unit = gridded ? 3 : 1;
       const result = await compareRasters(
