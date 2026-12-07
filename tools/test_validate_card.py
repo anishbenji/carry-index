@@ -3,6 +3,7 @@
 Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_card.py
 """
 
+import datetime
 import os
 import shutil
 import subprocess
@@ -91,6 +92,36 @@ class ValidatorCardTest(unittest.TestCase):
         result = self.run_validator()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('another version', result.stdout)
+
+    def test_another_models_page_rejected_for_basis_page(self):
+        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['frame_sheet'].update({'source': 'ula-ultra-cicada'}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('card.frame_sheet: source "ula-ultra-cicada" is another version', result.stdout)
+
+    def test_max_load_needs_its_unit_in_the_quote(self):
+        for value in ({'metric': '25 kg'}, {'imperial': '11 lb'}):
+            with self.subTest(value):
+                self.reset()
+                self.edit_yaml(ULA, lambda d: d['variants'][0]['card']['max_load'].update({'value': value}))
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('is not in the quote with its unit', result.stdout)
+
+    def test_malformed_values_report_the_schema_error_instead_of_crashing(self):
+        cases = (
+            lambda d: d['variants'][0]['card']['max_load'].update({'value': {'metric': 11}}),
+            lambda d: d['variants'][0]['card']['max_load'].update({'read': datetime.date(2026, 12, 7)}),
+            lambda d: d['variants'][0]['card']['max_load'].update({'quote': 'MAX LOAD: 25 LBS |\u200b 11 KG'}),
+        )
+        for i, case in enumerate(cases):
+            with self.subTest(i):
+                self.reset()
+                self.edit_yaml(ULA, case)
+                result = self.run_validator()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
+                self.assertIn('max_load', result.stdout)
 
     def test_bottle_count_kind_mismatch_and_no_with_words_rejected(self):
         self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['bottle_pockets']['value'].update({'count': 0}))

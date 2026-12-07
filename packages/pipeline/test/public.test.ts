@@ -3291,6 +3291,35 @@ own-source:
     }
   });
 
+  it("rejects a page fact that cites another model's page", () => {
+    const run = (source?: string) => {
+      const first = baseModelObj();
+      const second = structuredClone(first) as Record<string, unknown>;
+      const [v1] = first.variants as [Record<string, unknown>];
+      first.variants = [v1];
+      // The second model's only build is listed, and everything on it cites its own page.
+      const v2 = JSON.parse(JSON.stringify(v1).replaceAll("alpha-pack-v1", "alpha-pack-v2"));
+      second.model = { ...(second.model as Record<string, unknown>), id: "beta-pack", label: "Beta Pack" };
+      second.variants = [v2];
+      if (source !== undefined) (cardOf(first).load_lifters as Record<string, unknown>).source = source;
+      return errorOf(() =>
+        publicExportFrom(
+          input({ brands: CARD_BRANDS, sources: CARD_SOURCES }, [JSON.stringify(first), JSON.stringify(second)]),
+        ),
+      );
+    };
+    expect(run()).toBe("");
+    expect(run("alpha-pack-v2")).toContain("card.load_lifters: source is another version's page");
+  });
+
+  it("names the file and field when a pitch's maker has a malformed site", () => {
+    const brands = CARD_BRANDS.replaceAll("https://", "");
+    expect(brands).not.toBe(CARD_BRANDS);
+    expect(
+      errorOf(() => publicExportFrom(input({ brands, sources: CARD_SOURCES }, [JSON.stringify(baseModelObj())]))),
+    ).toMatch(/^data\/brands\.yaml: \(a key of \d+ characters\)\.site: /);
+  });
+
   it("rejects cross-version pages on basis: page, own or unknown sources, and extra or missing keys", () => {
     const cases: [string, (doc: Record<string, unknown>) => void][] = [
       [
@@ -3504,6 +3533,9 @@ own-source:
       ["1 g and 1 lb", { metric: "1 g", imperial: "1 lb" }, "1 g / 1 lb"],
       ["empty load object", {}, "MAX LOAD: 25 LBS"],
       ["printed figure missing from quote", { metric: "11.3 kg", imperial: "25 lb" }, "MAX LOAD: 25 LBS | 11 KG"],
+      ["the pounds figure as kilograms", { metric: "25 kg" }, "MAX LOAD: 25 LBS | 11 KG"],
+      ["the kilograms figure as pounds", { imperial: "11 lb" }, "MAX LOAD: 25 LBS | 11 KG"],
+      ["the end of a longer figure", { metric: "1 kg" }, "MAX LOAD: 11 KG"],
     ];
     for (const [label, value, quote] of badLoads) {
       const err = errorOf(() =>

@@ -632,6 +632,8 @@ function millimetres(cm: number, where: string): number {
 
 class Context {
   readonly cited = new Map<string, ReferenceRef>();
+  /** Every version's own pages, in every model file: a card may quote only its own version's. */
+  readonly versionPages = new Set<string>();
   constructor(
     readonly sources: Sources,
     readonly withheld: (w: Withheld) => void,
@@ -735,53 +737,49 @@ type CardFact<T> = PageFact<T> | OursFact<T> | FailedFact | null;
 const holdsText = (text: string, part: string): boolean => text.toLowerCase().includes(part.toLowerCase());
 const holdsNumber = (text: string, n: number): boolean =>
   (text.match(/\d+(?:\.\d+)?/g) ?? []).some((token) => Number(token) === n);
-const holdsPrintedNumber = (text: string, token: string): boolean => {
-  const tokens: readonly string[] = text.match(/\d+(?:\.\d+)?/g) ?? [];
-  return tokens.includes(token);
-};
+const LOAD_UNITS = { kg: "kgs?|kilograms?|kilos?", g: "g|grams?", lb: "lbs?|pounds?" } as const;
+/** The printed figure with its own unit, so that "25 LBS | 11 KG" never vouches for 25 kg. */
+const holdsLoad = (text: string, { numStr, unit }: { numStr: string; unit: keyof typeof LOAD_UNITS }): boolean =>
+  new RegExp(`(?<![\\d.,])${numStr.replace(".", "\\.")}[\\s-]*(?:${LOAD_UNITS[unit]})\\b`, "i").test(text);
 
 const variantPages = (variant: Variant): string[] =>
   [variant.page, ...(variant.colourways ?? []).map((c) => c.page)].filter((p): p is string => p !== undefined);
 
 function parseLoad(raw: string): {
   numStr: string;
+  unit: keyof typeof LOAD_UNITS;
   amount: number;
   grams: number;
   stepGrams: number;
   stepUnit: number;
 } {
-  const [numStr, unit] = raw.split(" ") as [string, "kg" | "g" | "lb"];
+  const [numStr, unit] = raw.split(" ") as [string, keyof typeof LOAD_UNITS];
   const amount = Number(numStr);
   const places = numStr.includes(".") ? (numStr.split(".")[1]?.length ?? 0) : 0;
   const stepUnit = 10 ** -places;
   const unitGrams = unit === "kg" ? 1000 : unit === "g" ? 1 : GRAMS_PER_POUND;
-  return { numStr, amount, grams: amount * unitGrams, stepGrams: stepUnit * unitGrams, stepUnit };
+  return { numStr, unit, amount, grams: amount * unitGrams, stepGrams: stepUnit * unitGrams, stepUnit };
 }
 
 /**
  * Validates and exports a version's `card` block (Route B). Required on every listed build; optional on comparison
  * builds, though validated in full whenever present.
  */
-function cardOf(ctx: Context, fileData: ModelFile, variant: Variant, where: string): PublicBuild["card"] {
+function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["card"] {
   const { card } = variant;
   if (!card) {
     if (variant.record !== "comparison") throw new InputError(`${where}: a listed build needs a card block`);
     return undefined;
   }
   const own = new Set(variantPages(variant));
-  const otherPages = new Set(
-    fileData.variants
-      .filter((other) => other.id !== variant.id)
-      .flatMap(variantPages)
-      .filter((page) => !own.has(page)),
-  );
   const stopAt = (field: string, problem: string): never => {
     throw new InputError(`${where}: card.${field}: ${problem}`);
   };
   const pageSource = (field: string, sourceId: string, read: string) => {
     const ref = ctx.ref(sourceId, `${where}: card.${field}`);
-    // A sibling variant's product page is about another version; carrying a fact across versions is `basis: ours`.
-    if (otherPages.has(sourceId)) stopAt(field, "source is another version's page (use basis: ours)");
+    // Another version's product page, of this model or any other, is about another bag; carrying a fact across versions is `basis: ours`.
+    if (ctx.versionPages.has(sourceId) && !own.has(sourceId))
+      stopAt(field, "source is another version's page (use basis: ours)");
     return { name: ref.name, url: ref.url, checked: read, ...copyOf(ref.archived) };
   };
   const checkLookedAt = (field: string, ids: readonly string[] | undefined) => {
@@ -877,10 +875,9 @@ function cardOf(ctx: Context, fileData: ModelFile, variant: Variant, where: stri
       const m = metric === undefined ? undefined : parseLoad(metric);
       const imp = imperial === undefined ? undefined : parseLoad(imperial);
       if (q !== null) {
-        if (m !== undefined && !holdsPrintedNumber(q, m.numStr))
-          stopAt("max_load", "metric figure is not in the quote");
-        if (imp !== undefined && !holdsPrintedNumber(q, imp.numStr))
-          stopAt("max_load", "imperial figure is not in the quote");
+        if (m !== undefined && !holdsLoad(q, m)) stopAt("max_load", "metric figure is not in the quote with its unit");
+        if (imp !== undefined && !holdsLoad(q, imp))
+          stopAt("max_load", "imperial figure is not in the quote with its unit");
       }
       if (m !== undefined && imp !== undefined) {
         // Two printed figures must agree at the printed precision of at least one of them (25 lb / 11 kg passes;
@@ -934,6 +931,13 @@ function cardOf(ctx: Context, fileData: ModelFile, variant: Variant, where: stri
   };
 }
 
+function makerSite(id: string, site: string | undefined): string {
+  const where = `${BRANDS_PATH}: ${keyByLength(id)}.site`;
+  const url = httpsUrl.safeParse(published(site, where));
+  if (!url.success) throw new InputError(`${where}: ${issues(url.error, httpsUrl)}`);
+  return url.data;
+}
+
 const hostOf = (url: string): string => new URL(url).hostname.toLowerCase().replace(/^www\./, "");
 const sameMakerHost = (sourceUrl: string, siteUrl: string): boolean => {
   const source = hostOf(sourceUrl);
@@ -956,8 +960,8 @@ function pitchOf(
   }
   const makerIds = data.model.collab === undefined ? [data.model.brand] : [data.model.brand, data.model.collab];
   const makerSites = makerIds
-    .map((id) => entryOf(brands, id)?.site)
-    .filter((site): site is string => site !== undefined);
+    .map((id) => [id, entryOf(brands, id)] as const)
+    .flatMap(([id, brand]) => (brand === undefined ? [] : [makerSite(id, brand.site)]));
   if (!makerSites.some((site) => sameMakerHost(ref.url, site))) {
     throw new InputError(`${where}: source does not belong to the model's maker or collaborator`);
   }
@@ -1043,7 +1047,7 @@ function buildOf(
     dimensionsSource: checked(measured),
     openingSource: checked(opens),
     laptopSource: checked(laptop),
-    card: cardOf(ctx, file.data, variant, where),
+    card: cardOf(ctx, variant, where),
     converted: {
       weight: variant.units?.weight?.metric.from === "converted",
       dimensions: variant.units?.dims?.metric.from === "converted",
@@ -1081,7 +1085,7 @@ function modelOf(
   // Validate comparison builds' cards too if present, so an invalid card never slips past the export unchecked.
   for (const variant of data.variants) {
     if (variant.record === "comparison" && variant.card !== undefined) {
-      const cmpCard = cardOf(ctx, data, variant, `${path}: build ${variant.id}`);
+      const cmpCard = cardOf(ctx, variant, `${path}: build ${variant.id}`);
       assertPublicText(cmpCard, `${path}: build ${variant.id}`);
     }
   }
@@ -1214,6 +1218,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     const data = parseFile(modelFile, path, text);
     uniqueBuildIds(path, data.variants);
     files.set(data.model.id, { path, data });
+    for (const page of data.variants.flatMap(variantPages)) ctx.versionPages.add(page);
   }
 
   const slugs = new Set<string>();
@@ -1271,10 +1276,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const makers = Object.entries(brands)
     .filter(([id]) => credited.has(id))
     .map(([id, brand]) => {
-      const key = keyByLength(id);
-      const url = httpsUrl.safeParse(published(brand.site, `${BRANDS_PATH}: ${key}.site`));
-      if (!url.success) throw new InputError(`${BRANDS_PATH}: ${key}.site: ${issues(url.error, httpsUrl)}`);
-      return { name: brand.name, url: url.data };
+      return { name: brand.name, url: makerSite(id, brand.site) };
     });
   const references = {
     makers: makers.sort((a, b) => byCodeUnit(a.name, b.name) || byCodeUnit(a.url, b.url)),

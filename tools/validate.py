@@ -79,10 +79,22 @@ def _parse_load(raw):
     places = len(num_str.split('.')[1]) if '.' in num_str else 0
     step_unit = 10 ** (-places)
     unit_grams = 1000.0 if unit == 'kg' else (1.0 if unit == 'g' else GRAMS_PER_POUND)
-    return num_str, amount, amount * unit_grams, step_unit * unit_grams, step_unit
+    return num_str, amount, amount * unit_grams, step_unit * unit_grams, step_unit, unit
 
 
-def _validate_card(label, b, v, sources, today, errors):
+LOAD_UNITS = {'kg': 'kgs?|kilograms?|kilos?', 'g': 'g|grams?', 'lb': 'lbs?|pounds?'}
+
+
+def _holds_load(quote, load):
+    """The printed figure with its own unit, so that "25 LBS | 11 KG" never vouches for 25 kg."""
+    return re.search(rf'(?<![\d.,]){re.escape(load[0])}[\s-]*(?:{LOAD_UNITS[load[5]]})\b', quote, re.I)
+
+
+def _version_pages(v):
+    return {p for p in ([v.get('page')] + [cw.get('page') for cw in v.get('colourways', [])]) if p}
+
+
+def _validate_card(label, v, version_pages, sources, today, errors):
     card = v.get('card')
     vid = v['id']
     if card is None:
@@ -91,14 +103,7 @@ def _validate_card(label, b, v, sources, today, errors):
         return
     if not isinstance(card, dict):
         return
-    own_pages = {p for p in ([v.get('page')] + [cw.get('page') for cw in v.get('colourways', [])]) if p}
-    other_pages = {
-        p
-        for other in b['variants']
-        if other['id'] != vid
-        for p in ([other.get('page')] + [cw.get('page') for cw in other.get('colourways', [])])
-        if p and p not in own_pages
-    }
+    other_pages = version_pages - _version_pages(v)
 
     def check_source(field, sid, is_page=False):
         if sid not in sources:
@@ -113,7 +118,7 @@ def _validate_card(label, b, v, sources, today, errors):
         try:
             if datetime.date.fromisoformat(value) > today:
                 errors.append(f'{label}: {vid}: card.{field}.{key} dated in the future ({value})')
-        except ValueError:
+        except (TypeError, ValueError):  # not a date: the schema error says so
             pass
 
     def check_entry(field, entry):
@@ -137,6 +142,8 @@ def _validate_card(label, b, v, sources, today, errors):
             check_source(field, entry.get('source', ''), is_page=True)
             check_date(field, 'read', entry.get('read', ''))
             quote = entry.get('quote', '')
+            if not isinstance(quote, str):
+                return  # the schema error says so
             if isinstance(words, str) and words.lower() not in quote.lower():
                 errors.append(f'{label}: {vid}: card.{field}: words are not in the quote')
             if field == 'opens' and isinstance(val, str) and val.startswith('clamshell'):
@@ -167,14 +174,13 @@ def _validate_card(label, b, v, sources, today, errors):
                 try:
                     m = _parse_load(metric) if metric else None
                     imp = _parse_load(imperial) if imperial else None
-                except ValueError:
+                except (AttributeError, ValueError):  # not a load: the schema error says so
                     return
                 if basis == 'page':
-                    tokens = re.findall(r'\d+(?:\.\d+)?', entry.get('quote', ''))
-                    if m and m[0] not in tokens:
-                        errors.append(f'{label}: {vid}: card.max_load: metric figure is not in the quote')
-                    if imp and imp[0] not in tokens:
-                        errors.append(f'{label}: {vid}: card.max_load: imperial figure is not in the quote')
+                    if m and not _holds_load(quote, m):
+                        errors.append(f'{label}: {vid}: card.max_load: metric figure is not in the quote with its unit')
+                    if imp and not _holds_load(quote, imp):
+                        errors.append(f'{label}: {vid}: card.max_load: imperial figure is not in the quote with its unit')
                 if m and imp:
                     m_ok = abs(imp[2] - m[2]) <= 0.5 * m[3] + 1e-9
                     i_ok = abs(m[2] / GRAMS_PER_POUND - imp[1]) <= 0.5 * imp[4] + 1e-9
@@ -225,7 +231,7 @@ def _validate_pitch(label, m, brands, sources, today, errors):
     try:
         if date_val and datetime.date.fromisoformat(date_val) > today:
             errors.append(f'{label}: model.pitch.{date_key} dated in the future ({date_val})')
-    except ValueError:
+    except (TypeError, ValueError):
         pass
 
 
@@ -265,6 +271,7 @@ def main():
     # ---- integrity
     model_ids, variant_ids, claim_ids = set(), set(), set()
     all_variant_ids = {v['id'] for _, b in bags for v in b['variants']}
+    version_pages = {p for _, b in bags for v in b['variants'] for p in _version_pages(v)}
     model_tokens = {}
     for label, b in bags:
         m = b['model']
@@ -344,7 +351,7 @@ def main():
                     errors.append(f'{label}: {v["id"]}: a sibling check must say where the value is from')
                 if datetime.date.fromisoformat(c['date']) > today:
                     errors.append(f'{label}: {v["id"]}: check dated in the future ({c["date"]})')
-            _validate_card(label, b, v, sources, today, errors)
+            _validate_card(label, v, version_pages, sources, today, errors)
         for f in b.get('features', []):
             if f['id'] in claim_ids:
                 errors.append(f'{label}: duplicate id {f["id"]}')
