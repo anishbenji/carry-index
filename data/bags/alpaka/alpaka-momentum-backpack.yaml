@@ -58,9 +58,7 @@ model:
     - mmtm-pro-3
     - mmtm-con-2
     - mmtm-con-4
-    - mmtm-con-5
     - mmtm-con-6
-    - mmtm-con-8
   - source: nomads-nation-video-alpaka-momentum-backpack
     covers: 'Momentum Backpack 22L in Axodyne; the same reviewer and review as Nomads Nation''s article, counted with it as one voice; uploaded 2026-07-30. Discloses: As the article (early Kickstarter sample; the author founded Fyro, a competing bag brand).'
     used_for:
@@ -156,6 +154,7 @@ variants:
   laptop:
     max_in: 16
     type: MacBook Pro
+  opening: Wide-opening main compartment
   price:
     amount: 159
     currency: USD
@@ -221,6 +220,13 @@ variants:
     - dims_cm
     - laptop
     - fabric.shell
+  - date: '2026-12-07'
+    source: alpaka-momentum-backpack
+    basis: page
+    method: Verified against ALPAKA's product page on 7 Dec 2026
+    fields:
+    - opening
+    note: 'ALPAKA''s product page states "Wide-opening 22L main compartment" and "A wide-opening main compartment".'
   units:
     weight:
       metric:
@@ -291,7 +297,7 @@ features:
 claims:
 - id: mmtm-pro-1
   kind: pro
-  text: Very light for its size.
+  text: Light for its size.
   voice: reviewers
   support: eight reviewers and owners agree
   scope: material
@@ -330,7 +336,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The research ranks this the best-supported point on the bag. The Mountainborn: very light at 700 g for a 22 L bag; Desy Cheng: very light; TechNbags: 700 g for 22 L; three owners: ultra-light; light for how much it carries; light. Pack Hacker, Nomads Nation, GearByWomen and visionswell are on the same list.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026 from the research of 17 Nov (notes.md candidate "Very light for a 22 L bag, at 700 g"); the weight is a data field, so it is left out of the line. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026 from the research of 17 Nov (notes.md candidate "Very light for a 22 L bag, at 700 g"); the weight is a data field, so it is left out of the line. Changed from "Very light for its size." to "Light for its size." on 7 Dec 2026 to follow docs/writing.md (avoid "very light"). Anish has not read this wording.'
   added_in: momentum-2026-11-29
 - id: mmtm-pro-2
   kind: pro
@@ -571,12 +577,11 @@ claims:
   kind: con
   text: Not much built-in organisation.
   voice: reviewers
-  support: five reviewers and owners agree
+  support: four reviewers and owners agree
   scope: design
   basis: review
   sources:
   - pack-hacker-alpaka-momentum-backpack
-  - nomads-nation-alpaka-momentum-backpack-review
   - the-mountainborn-video-alpaka-momentum-backpack
   - desy-cheng-video-alpaka-momentum
   - alpaka-momentum-backpack
@@ -586,8 +591,6 @@ claims:
   source_notes:
   - source: pack-hacker-alpaka-momentum-backpack
     about: same build; pre-production sample, two weeks of use; affiliate links
-  - source: nomads-nation-alpaka-momentum-backpack-review
-    about: same build; early Kickstarter sample; the author founded Fyro, a competing bag brand, and promotes a Fyro backpack on the same page
   - source: the-mountainborn-video-alpaka-momentum-backpack
     about: same build (black); a few weeks around Tokyo; the video says it was bought, while the description says ALPAKA provided it
   - source: desy-cheng-video-alpaka-momentum
@@ -596,7 +599,7 @@ claims:
     about: same build; a verified-buyer owner review on ALPAKA's own page
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: organisation is minimal; Desy Cheng: very minimal, with one main zipped compartment; an owner: not much organisation, but enough. Nomads Nation and The Mountainborn are on the same list. Two owners are content with it.'
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: organisation is minimal; Desy Cheng: very minimal, with one main zipped compartment; an owner: not much organisation, but enough. The Mountainborn is on the same list. Two owners are content with it. Nomads Nation was removed on 7 Dec 2026: its review calls the bag "Brilliantly organized" with "practical internal organization".'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
   wording_note: 'Drafted 29 Nov 2026. The research candidate was "Little built-in organisation; plan on pouches". "Plan on pouches" was left out as advice no source gives in those words; the line states the fact, since two owners are happy with it. Anish has not read this wording.'
@@ -658,12 +661,11 @@ claims:
   kind: con
   text: In bright light you can see the outline of what's inside.
   voice: reviewers
-  support: three reviews agree
+  support: two reviews
   scope: material
   basis: review
   sources:
   - pack-hacker-alpaka-momentum-backpack
-  - nomads-nation-alpaka-momentum-backpack-review
   - the-mountainborn-video-alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
@@ -671,13 +673,11 @@ claims:
   source_notes:
   - source: pack-hacker-alpaka-momentum-backpack
     about: same build; pre-production sample, two weeks of use; affiliate links
-  - source: nomads-nation-alpaka-momentum-backpack-review
-    about: same build; early Kickstarter sample; the author founded Fyro, a competing bag brand, and promotes a Fyro backpack on the same page
   - source: the-mountainborn-video-alpaka-momentum-backpack
     about: same build (black); a few weeks around Tokyo; the video says it was bought, while the description says ALPAKA provided it
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: a semi-translucent laminated ripstop, and contents can show through; Nomads Nation: one layer is see-through; The Mountainborn: the fabric shows silhouettes in bright light, worse in grey. visionswell''s see-through demonstration was on the sling, so it is not counted.'
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: a semi-translucent laminated ripstop, and contents can show through; The Mountainborn: the fabric shows silhouettes in bright light, worse in grey. visionswell''s see-through demonstration was on the sling, so it is not counted. Nomads Nation was removed on 7 Dec 2026: its review notes a single Axodyne layer is partly transparent but says the main body uses multiple layers.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
   wording_note: 'Drafted 29 Nov 2026 from the research candidate "The fabric crinkles, and contents show through in bright light", split in two as the research suggested; the crinkle half is the "Good to know" note mmtm-note-1. Anish has not read this wording.'

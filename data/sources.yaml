@@ -1068,8 +1068,8 @@ nomads-nation-alpaka-momentum-backpack-review:
   published: '2026-08-03'
   relays_maker_info: false
   archived: null
-  last_ok: '2026-11-17'
-  opened_by: Research subagent, page opened through WebFetch on 17 Nov 2026; re-read in full by a separate checking subagent
+  last_ok: '2026-12-07'
+  opened_by: Live page fetched and read on 7 Dec 2026; before that, research subagent through WebFetch on 17 Nov 2026 and re-read in full by a separate checking subagent
 nomads-nation-video-alpaka-momentum-backpack:
   url: https://www.youtube.com/watch?v=euZSm60PY0E
   kind: video
