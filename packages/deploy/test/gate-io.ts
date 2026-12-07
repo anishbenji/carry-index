@@ -6,7 +6,7 @@ import { afterAll, expect, vi } from "vitest";
 import type { Fetch } from "../src/check3.ts";
 import type { CliIo } from "../src/cli.ts";
 import type { Spawn, SpawnRequest, SpawnResult } from "../src/runner.ts";
-import { REPO_ROOT } from "./helpers.ts";
+import { FAKE_WRANGLER_VERSION, REPO_ROOT } from "./helpers.ts";
 
 export interface FakeIo {
   io: CliIo;
@@ -60,6 +60,7 @@ export function fakeIo(options: FakeIoOptions = {}): FakeIo {
       spawn,
       fetch,
       wrangler: FAKE_WRANGLER,
+      wranglerVersion: FAKE_WRANGLER_VERSION,
       tempDir: runTempDir(),
     },
     lines,

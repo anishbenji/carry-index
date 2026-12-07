@@ -1,7 +1,7 @@
 # packages/deploy
 
 The privacy-wall deploy gate (design v2, ADR-0049): Worker definitions and the config emitter, the seal, the
-Wrangler runner, and the three wall checks. `node packages/deploy/src/bin.ts check|deploy|triggers <siteDir>`;
+Wrangler runner, and the three wall checks. `node packages/deploy/src/bin.ts check|compare|deploy|triggers <siteDir>`;
 the commands, their order and their tests are described in `test/README.md` and `docs/spike/toolchain.md`.
 
 ## Dependencies
@@ -23,20 +23,22 @@ S5-5). In this order:
 1. In the Cloudflare dashboard, create a Worker named `carry-journal`. In its Settings, under Domains & Routes, turn
    off workers.dev and Preview URLs: a Worker created in the dashboard starts with workers.dev on.
 2. Run the `deploy-public` workflow. It runs `node packages/deploy/src/bin.ts deploy <siteDir>`: checks 1 and 2, the
-   seal and the dry run, then `wrangler versions upload --tag <manifest tag>` (the first 12 hex characters of the
-   sealed manifest's SHA-256), verify, and promote to 100%. With workers.dev and preview URLs both off, nothing is
+   seal and the dry run, then `wrangler versions upload --tag <deploy tag>` (12 hex characters over the sealed files,
+   the emitted config and Wrangler's version; `deployTag` in `src/seal.ts`), verify, and promote to 100%. With workers.dev and preview URLs both off, nothing is
    public yet. (`deploy` accepts workers.dev off or on; preview URLs on always fails, `live-subdomain`.)
 3. Run `deploy-public` with `apply_triggers` on the same commit. It runs `node packages/deploy/src/bin.ts triggers
    <siteDir>`, which seals the same build again and turns workers.dev on only if the active deployment is one
-   version at 100% (`live-version-not-sole`) that passes check 3 and whose `workers/tag` equals this build's manifest
+   version at 100% (`live-version-not-sole`) that passes check 3 and whose `workers/tag` equals this build's deploy
    tag. A version with no tag (the placeholder) is `live-version-untagged`, another build's is
    `live-version-not-sealed`; there is no fallback. It re-reads the active deployment just before running
    `wrangler triggers deploy --config <sealed>/wrangler.json` (`deployment-changed` if it moved), then confirms
    workers.dev on, preview URLs off and the expected bindings.
-4. Later deploys need only `deploy-public`.
+4. Later deploys need only `deploy-public`. On a push or a daily run it first runs `compare`, which only reads, and
+   deploys nothing when the live version is this build's, alone at 100% and in order (`docs/deploy.md`, "When nothing
+   changed").
 
 Never upload a version by hand (`wrangler versions upload`, `wrangler deploy` or the dashboard): only the gate
-uploads. `triggers` trusts a version's `workers/tag` only because the gate's own uploads are the only ones that carry
+uploads. `triggers` and `compare` trust a version's `workers/tag` only because the gate's own uploads are the only ones that carry
 it; a hand upload could reuse a tag and be made public without having been sealed or scanned (sol security r4, S6-1).
 
 ## The build-graph report
@@ -50,7 +52,7 @@ as assets (`new URL(..., import.meta.url)`, CSS `@import` and `url()`) never bec
 where the check cannot see), records watched files from every hook's context, and walks the public folder with
 `lstat`, refusing links, hard links and private paths (Vite's copy follows links). Private means the private app, Worker and schemas, `.gitignore`'s private data files
 and never-public folders, installed private packages, and anything outside the repository (`src/private-roots.ts`).
-`deploy` and `triggers` refuse a site with bundled code (`assets/`) unless that report is there for
+`compare`, `deploy` and `triggers` refuse a site with bundled code (`assets/`) unless that report is there for
 the same build (`src/graph-check.ts`): `module-graph-missing`, `module-graph-mismatch`, `private-module`, `worker-import`, or
 `graph-checks-disabled` when the build ran with a check turned off (a test-only switch) or the report does not say. `check`
 does not need it.
