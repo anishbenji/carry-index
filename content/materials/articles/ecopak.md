@@ -89,13 +89,13 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 ### What the table says
 
-**Abrasion doesn't rise neatly with denier.** EPX400 and EPLX400 both score 3,000 cycles, while their 600D siblings score 2,000. The ballistic weaves are the outliers: 4,400 cycles for EPLX840 and 10,200 for EPLX1680. EPX400HH, with its part-nylon heather face, tops the page at 15,000 [^3][^4][^10].
+**Abrasion doesn't rise neatly with denier.** EPX400 and EPLX400 both score 3,000 cycles, while their 600-denier siblings score 2,000. The ballistic weaves are the outliers: 4,400 cycles for EPLX840 and 10,200 for EPLX1680. EPX400HH, with its part-nylon heather face, tops the page at 15,000 [^3][^4][^10].
 
 **The backer adds weight and some tear strength.** EPX200 against EPLX200: 216 against 162 g/m², and 33.1 / 34.6 against 21.3 / 24.2 lb [^3][^4]. Abrasion is the same 500 cycles, which fits the Taber test only touching the face.
 
 ## Next to X-Pac {#vs-xpac}
 
-ECOPAK EPX200 weighs 216 g/m² and has a 200-denier face. X-Pac VX21 weighs 210 g/m² and has a 210D face. Like EPX200, it uses a diagonal scrim, film and a woven backer. Challenge Outdoor and Dimension-Polyant (DP) each list 500 Taber cycles for these fabrics. Challenge lists EPX200 tear at 147 / 154 N under ASTM D2261. DP lists VX21 at 108.5 / 76.5 N and gave no tear method on 23 Oct 2026 [^3][^19].
+ECOPAK EPX200 weighs 216 g/m² and has a 200D face. X-Pac VX21 weighs 210 g/m² and has a 210D face. Like EPX200, it uses a diagonal scrim, film and a woven backer. Challenge Outdoor and Dimension-Polyant (DP) each list 500 Taber cycles for these fabrics. Challenge lists EPX200 tear at 147 / 154 N under ASTM D2261. DP lists VX21 at 108.5 / 76.5 N and gave no tear method on 23 Oct 2026 [^3][^19].
 
 On 23 Oct 2026, neither maker gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. VX21 has a nylon face, while EPX200 has a recycled-polyester face. EPLX also uses recycled polyester and leaves its matte film exposed. On 23 Oct 2026, Challenge gave no fibre for the CORDURA re/cor™ face option [^4][^6][^19].
 
