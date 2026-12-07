@@ -96,7 +96,7 @@ variants:
     w: 30.5
     d: 18
   as_written:
-    weight: 2.47 lbs (the page gives no grams; 1120 g is our conversion)
+    weight: 2.47 lbs on the US page; 1.12 kg on Aer's UK store
     dims: 17.5" (44.5 cm), 12" (30.5 cm), 7" (18 cm)
     laptop: Padded, suspended laptop pocket with soft lining (fits up to most 16")
   laptop:
@@ -128,6 +128,13 @@ variants:
     - fabric.lining
     - opening
     note: Aer says "fits up to most 16"", so a bulky 16-inch laptop may not fit. Opening in Aer's words, "Lay-flat main compartment for easy packing".
+  - date: '2026-12-07'
+    source: aer-uk-city-pack-pro-2-ultra-20l
+    basis: page
+    method: Verified against Aer UK product page on 7 Dec 2026
+    fields:
+    - weight_g
+    note: Aer's UK store prints "Weight 1.12kg (2.47 lbs)", used as the maker's own metric figure as on Aer's other bags (Anish's call, 15 Nov 2026).
   - date: '2026-11-17'
     source: aer-city-pack-pro-2-ultra-20l
     basis: page
@@ -138,7 +145,7 @@ variants:
     weight:
       metric:
         g: 1120
-        from: converted
+        from: maker
       imperial:
         lb: 2.47
         from: maker

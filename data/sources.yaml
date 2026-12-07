@@ -173,6 +173,14 @@ aer-city-pack-pro-2-ultra-20l:
   archived: null
   last_ok: '2026-12-07'
   opened_by: Claude through Firecrawl (live scrape) on 7 Dec 2026; first read on 17 Nov 2026 by a research subagent and Claude, with the owner reviews
+aer-uk-city-pack-pro-2-ultra-20l:
+  url: https://aersf.co.uk/products/city-pack-pro-2-ultra-20l
+  kind: maker-page
+  publisher: Aer
+  title: City Pack Pro 2 Ultra 20L
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Verified against Aer UK product page on 7 Dec 2026
 danny-packs-video-aer-city-pack-pro-2-ultra-20l:
   url: https://www.youtube.com/watch?v=jN4QjDLcm8g
   kind: video
