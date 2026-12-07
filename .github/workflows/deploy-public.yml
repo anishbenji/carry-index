@@ -1,29 +1,31 @@
 # Deploys the public site (ADR-0049, privacy-wall design v2 sections 3, 7 and 8). Four jobs:
 #   build       no credentials and no environment: builds the site, runs the gate's check on it, uploads it with the
 #               build's module-graph report beside it (the gate's deploy and triggers require that report).
-#   deploy      main only, in environment public-production: downloads the build; the gate seals, scans, runs the
-#               dry run, uploads a version tagged with the sealed manifest's hash and no traffic, checks that
-#               version, promotes it, confirms it live, and rolls back only to a verified previous version. Then,
-#               with no token, it fetches every page from carryjournal.com, waits until each is this build's file,
-#               and fails if one is over its size budget (live size check).
-#   lighthouse  once the gate step has put the build live (even if the live size check then failed), with no
-#               credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
+#   deploy      main only, in environment public-production: downloads the build and, except on a manual run, compares
+#               it with the live site; if the live site is this build and in order, nothing is deployed (task 118).
+#               Otherwise the gate seals, scans, runs the dry run, uploads a version with no traffic, tagged with a
+#               hash of the site, its serving config and Wrangler's version, checks that version, promotes it, confirms
+#               it live, and rolls back only to a verified previous version. Either way, with no token, the job then
+#               fetches every page from carryjournal.com, waits until each is this build's file, and fails if one is
+#               over its size budget (live size check).
+#   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
+#               size check then failed), with no credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
 #               the same budgets as ci.yml, counted only if those pages are this run's build just before and just
 #               after the runs.
 #   triggers    once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #               deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
 #               Worker is this build's version alone at 100% (S5-5), and uploads nothing.
-# The Cloudflare token reaches only the two gate steps, through each step's env. The structure is tested by
+# The Cloudflare token reaches only the three gate steps, through each step's env. The structure is tested by
 # packages/deploy/test/t10-workflows.test.ts; docs/deploy.md is the owner's guide.
 name: deploy-public
 
 on:
   push:
     branches: [main]
-  # Daily rebuild and redeploy, so /performance stays current (decision #17, 3A).
+  # Daily rebuild, deployed when anything differs from the live site, so /performance stays current (decision #17, 3A).
   schedule:
     - cron: "17 4 * * *"
-  # First deploys, and redeploys by hand; the deploy job still runs only on main.
+  # First deploys, and redeploys by hand, which never compare first; the deploy job still runs only on main.
   workflow_dispatch:
     inputs:
       apply_triggers:
@@ -93,16 +95,20 @@ jobs:
     runs-on: ubuntu-24.04
     # The rollback path at worst: four Wrangler runs (dry run, upload, promote, rollback) at the gate's 10-minute
     # limit each, API reads of up to 60 s with three tries on an error, and after each write up to seven reads (five
-    # while the deployment converges, two more on API errors, Neon N5 and N12): about 4,810 s, or 80 minutes, plus
-    # up to five minutes of setup.
-    timeout-minutes: 90
+    # while the deployment converges, two more on API errors, Neon N5 and N12): about 4,810 s, or 80 minutes. Before
+    # it, the compare step's seven single reads (420 s); after it, the live size check (240 s); plus up to five minutes
+    # of setup: 5,770 s.
+    timeout-minutes: 97
     environment: public-production
     permissions:
       contents: read
     # "true" once the gate step has succeeded: the build is live, and the run is a release (AGENTS.md, "Changelog"),
-    # whatever the live size check after it finds. The lighthouse job reads this, not the job's result.
+    # whatever the live size check after it finds. "same" is "true" when the compare step found the build live already
+    # and the commit was still the tip of main: a stale run must not hold the queue for Lighthouse.
+    # The lighthouse job reads these, not the job's result.
     outputs:
       deployed: ${{ steps.deploy.outcome == 'success' }}
+      same: ${{ steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -133,10 +139,21 @@ jobs:
           name: public-site
           path: live-size-artifact
           digest-mismatch: error
+      # Read-only (ADR-0049 amendment): writes same=true only when the live site is this build and in order. Any doubt
+      # writes nothing and passes, so the gate step below runs. Before the tip-of-main guard, so that check stays right
+      # before the deploy. A manual run skips this and always reaches the gate step.
+      - name: Compare this build with the live site (reads only)
+        id: compare
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        run: node packages/deploy/src/bin.ts compare "${{ runner.temp }}/public-site"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       # A re-run keeps its run's commit (and, for failed jobs, its artifact), so re-running an older run would put an
       # older commit back live. Stop unless this run's commit is still the tip of main (security review r2, C2-2).
       # Environment variables only; the public repository is read without a token.
       - name: Stop unless this commit is still the tip of main
+        id: tip
         run: |
           set -euo pipefail
           if ! [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
@@ -150,11 +167,12 @@ jobs:
           fi
       - name: Deploy through the gate (seal, scan, dry run, upload, verify, promote, live check)
         id: deploy
+        if: ${{ steps.compare.outputs.same != 'true' }}
         run: node packages/deploy/src/bin.ts deploy "${{ runner.temp }}/public-site"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # Only after the gate step succeeds (site audit P-2): read-only GETs of every page of the deployed build (live-size-artifact) from
+      # After the gate step succeeds or is skipped, never after it fails (site audit P-2): read-only GETs of every page of the build (live-size-artifact) from
       # carryjournal.com, asking for Brotli and for gzip. A reply is measured only once its body is that folder's file
       # (the deploy takes a while to reach every edge location), asked again for up to LIVE_FRESH_WINDOW_MS (90 s);
       # then each is held to its size row's budget. Fails on a page over budget, uncompressed, never the built file or
@@ -167,15 +185,16 @@ jobs:
 
   # The live site, once the gate step succeeded (it confirmed the build live; P-4), even when the live size check after
   # it failed on some page: the release is live either way, and that failure still fails the deploy job and the run.
-  # Never on a cancelled run, nor when the gate step failed or never ran (the deploy job failed before it or was
-  # skipped: an apply_triggers run, a branch other than main), where the output is not "true". The same Lighthouse
+  # Also on the daily run that found the build live already, because this notices what the comparison cannot: missing
+  # security headers and outdated files. Never on a push that deployed nothing or a cancelled run, nor when the gate
+  # step failed or the deploy job was skipped (an apply_triggers run, a branch other than main). The same Lighthouse
   # budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed here). Its own job, outside
   # the deploy job's environment, so nothing it installs or runs sits beside the gate's token. A failure names the
   # page and the metric and fails the run; the deploy itself stands. Nine runs (three pages, three runs each) take a
   # few minutes; the step stops after 10 and the job after 15, with the setup.
   lighthouse:
     needs: [deploy]
-    if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
+    if: ${{ !cancelled() && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -212,7 +231,7 @@ jobs:
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment
-  # is one version at 100% whose workers/tag is this build's manifest tag: the build the first run promoted, so run
+  # is one version at 100% whose workers/tag is this build's deploy tag: the build the first run promoted, so run
   # it on the same commit. Runs only when a manual run on main asks for it, instead of deploy, in the same
   # environment.
   triggers:
