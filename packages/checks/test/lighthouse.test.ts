@@ -2793,17 +2793,17 @@ describe("parseLighthouseArgs", () => {
       live: undefined,
       warnReason: "main",
     });
-    expect(parseLighthouseArgs(["--base-url", "https://carryjournal.com", "--built", BUILT])).toEqual({
+    expect(parseLighthouseArgs(["--base-url", "https://example.com", "--built", BUILT])).toEqual({
       ok: true,
-      live: "https://carryjournal.com",
+      live: "https://example.com",
       built: BUILT,
       warnReason: undefined,
     });
     expect(
-      parseLighthouseArgs(["--warn-speed-budgets", "live", "--base-url", "https://carryjournal.com", "--built", BUILT]),
+      parseLighthouseArgs(["--warn-speed-budgets", "live", "--base-url", "https://example.com", "--built", BUILT]),
     ).toEqual({
       ok: true,
-      live: "https://carryjournal.com",
+      live: "https://example.com",
       built: BUILT,
       warnReason: "live",
     });
@@ -2815,7 +2815,7 @@ describe("parseLighthouseArgs", () => {
     [["--warn-speed-budgets", "unknown"]],
     [["--warn-speed-budgets=main"]],
     [["--warn-speed-budgets", "main", "--warn-speed-budgets", "main"]],
-    [["--base-url", "https://carryjournal.com", "--built", BUILT, "--warn-speed-budgets", "live"]],
+    [["--base-url", "https://example.com", "--built", BUILT, "--warn-speed-budgets", "live"]],
   ])("refuses invalid warn flag %j", (args) => {
     const result = parseLighthouseArgs(args);
     expect(result.ok).toBe(false);

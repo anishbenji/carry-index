@@ -310,10 +310,11 @@ jobs:
             echo "site-compare: base could not be compared (${BASE_REASON:-missing, empty or malformed base fingerprint}); the two speed budgets will fail as today"
             exit 0
           fi
-          head_fp=$(node packages/checks/src/cli/site-fingerprint.ts)
-          if ! [[ "$head_fp" =~ ^[0-9a-f]{64}$ ]]; then
+          status=0
+          head_fp=$(node packages/checks/src/cli/site-fingerprint.ts) || status=$?
+          if [ "$status" != 0 ] || ! [[ "$head_fp" =~ ^[0-9a-f]{64}$ ]]; then
             echo "warn_reason=" >> "$GITHUB_OUTPUT"
-            echo "site-compare: pull request fingerprint is malformed; the two speed budgets will fail as today"
+            echo "site-compare: pull request fingerprint failed or malformed (exit $status); the two speed budgets will fail as today"
             exit 0
           fi
           echo "site-compare: base=$BASE_FINGERPRINT pr=$head_fp"

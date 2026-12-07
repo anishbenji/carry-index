@@ -3548,11 +3548,10 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
   });
 
   test.each([
-    ["is empty", { STUB_FP_VALUE: "" }, 0],
-    ["is malformed", { STUB_FP_VALUE: "not-a-sha256" }, 0],
-    // The gate check before it seals the same build, so this stops the job rather than measuring an unsealable site.
-    ["fails", { STUB_FP_FAIL: "1" }, 1],
-  ])("compare never warns when the pull request's own fingerprint %s", (_label, extraEnv, status) => {
+    ["is empty", { STUB_FP_VALUE: "" }],
+    ["is malformed", { STUB_FP_VALUE: "not-a-sha256" }],
+    ["fails", { STUB_FP_FAIL: "1" }],
+  ])("compare falls back to fail mode when the pull request's own fingerprint %s", (_label, extraEnv) => {
     const out = tempDir("cj-t10-lh-badhead-");
     try {
       const path = makeStubBin(out.root);
@@ -3570,13 +3569,9 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
         },
         path,
       );
-      expect(r3.status).toBe(status);
-      if (status === 0) {
-        expect(readOutputs(out3).warn_reason).toBe("");
-        expect(r3.output).toContain("will fail as today");
-      } else {
-        expect(existsSync(out3)).toBe(false);
-      }
+      expect(r3.status).toBe(0);
+      expect(readOutputs(out3).warn_reason).toBe("");
+      expect(r3.output).toContain("will fail as today");
     } finally {
       out.cleanup();
     }
