@@ -6,6 +6,7 @@
 export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-city-pack-pro-2-24l": "cpp2",
   "aer-travel-pack-4-28l": "tp4",
+  "aer-travel-pack-4-35l": "tp4-35",
   "ctactical-ct15-lite": "ct15l",
   "ctactical-ct15-plus": "ct15p",
   "ctactical-ct21-lite": "ct21l",
@@ -114,6 +115,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [69, 879.5, [1212, 1040, 670, 922]],
     front: [60, 858.5, [238, 139, 642, 889]],
     back: [67, 870, [234, 1056, 653, 900]],
+  },
+  "tp4-35": {
+    side: [33, 1223.5, [1353, 1452, 865, 1242]],
+    front: [31, 1222.5, [179, 93, 870, 1235]],
+    back: [43, 1253, [175, 1423, 875, 1265]],
   },
   wlh30: {
     side: [30.5, 883.5, [1218, 1045, 663, 914]],
