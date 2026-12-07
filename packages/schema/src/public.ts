@@ -108,6 +108,67 @@ const inches = z.number().positive().max(100);
 /** Where a build stands among the section's listed builds: 1 is the lightest (or lowest), ties share a position. */
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
 
+/** Plain wording a card may show (maker phrase, zip term, material or device name): no markup, address or control character. */
+const words = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[^<>@\p{C}]+$/u);
+/** A maker's printed maximum-load figure in metric (`11 kg`, `11.3 kg`, `5000 g`), keeping printed precision. */
+const metricLoad = z
+  .string()
+  .max(20)
+  .regex(/^(?:[1-9]\d*(?:\.\d{1,3})?|0\.\d{1,3}) kg$|^[1-9]\d{0,5} g$/);
+/** A maker's printed maximum-load figure in pounds (`25 lb`, `25.5 lb`), keeping printed precision. */
+const imperialLoad = z
+  .string()
+  .max(20)
+  .regex(/^(?:[1-9]\d*(?:\.\d{1,3})?|0\.\d{1,3}) lb$/);
+/**
+ * A card fact's public shape: `source` is present only when a public page about this version states it (`basis: page`),
+ * and `null` when it is the site's own dated call (`basis: ours`). A `null` fact means no public value is on record
+ * (empty or a failed check), never a "no".
+ */
+const plainFact = <T extends z.ZodType>(value: T) =>
+  z.strictObject({ value, source: checkedSource.nullable() }).nullable();
+const wordedFact = <T extends z.ZodType>(value: T) =>
+  z.strictObject({ value, words: words.nullable(), source: checkedSource.nullable() }).nullable();
+/** Structured card facts for a build (11 rows; the "also" line waits for owner approval). */
+const card = z.strictObject({
+  opens: z
+    .strictObject({
+      value: z.enum(["clamshell_flat", "clamshell", "clamshell_partial", "front_panel", "top", "roll_top"]),
+      words,
+      source: checkedSource.nullable(),
+    })
+    .nullable(),
+  laptopAccess: plainFact(z.enum(["own_compartment", "side_zip", "inside_main"])),
+  /** Largest laptop that fits where the maker gives only sleeve dimensions: always names the device beside the size. */
+  laptopFits: plainFact(z.strictObject({ inches: z.number().positive().max(30), device: words })),
+  zips: z.array(z.strictObject({ words, source: checkedSource })).max(4),
+  maxLoad: plainFact(
+    z.strictObject({
+      grams: z.int().positive().max(100_000),
+      pounds: z.number().positive().max(250),
+      metricAsPrinted: metricLoad.nullable(),
+      imperialAsPrinted: imperialLoad.nullable(),
+      converted: z.enum(["grams", "pounds"]).nullable(),
+    }),
+  ),
+  hipBelt: wordedFact(z.enum(["none", "attachment_points", "included"])),
+  loadLifters: plainFact(z.boolean()),
+  frameSheet: wordedFact(z.boolean()),
+  bottlePockets: wordedFact(
+    z.strictObject({
+      count: z.int().min(0).max(6),
+      kind: z.enum(["stretch", "internal", "internal_stretch", "external", "external_access", "none"]),
+      form: z.enum(["zip_expandable", "fold_away"]).optional(),
+    }),
+  ),
+  hiddenPocket: wordedFact(z.boolean()),
+  luggagePassThrough: plainFact(z.boolean()),
+});
+
 const publicBuild = bagSchema.extend({
   /** The build's slug, name and maker within the public bounds (35 r9): checked before any text check scans them. */
   slug,
@@ -137,6 +198,8 @@ const publicBuild = bagSchema.extend({
   openingSource: checkedSource.nullable(),
   /** The page the laptop size was read from and the date it was checked. */
   laptopSource: checkedSource.nullable(),
+  /** Structured card facts for listed builds; omitted on comparison builds that have none. */
+  card: card.optional(),
   /** True where the metric figure was converted from the maker's imperial one. */
   converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
   /** The weight in pounds: the maker's own imperial figure where it prints one, else ours (docs/units.md). */
@@ -201,6 +264,17 @@ const publicModel = z.strictObject({
    * on a model is a maker: it is listed with the makers and the model is listed under it.
    */
   collab: label.optional(),
+  /** The maker's pitch in the site's approved words, linked to the maker's page (no date: `decided` stays in `data/`). */
+  pitch: z
+    .strictObject({
+      text: z
+        .string()
+        .min(1)
+        .max(200)
+        .regex(/^[^<>@\p{C}]+$/u),
+      source: sourceRef,
+    })
+    .optional(),
   buildClass: z.enum(["structured", "ultralight", "packable"]),
   /** The site's own line drawings (`permission: own`) that exist, one per view. */
   drawings: z
