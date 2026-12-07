@@ -74,6 +74,12 @@ export const IDIOM_RULES: readonly { id: string; pattern: RegExp }[] = [
   // Case-sensitive: ULTRA style names are upper case in prose ("ULTRA 200X"); "Ultra200X" is Challenge's own spelling,
   // shown only in its own spec-table column, which is marked `data-quoted`.
   { id: "idiom-ultra-run-together", pattern: /\bUltra\d{3}/ },
+  // Case-sensitive: "70D" is the house form (S-1). Only a "70d" inside a sentence fails, so a layer list or spec cell can
+  // keep the maker's form.
+  {
+    id: "idiom-denier-lower-case",
+    pattern: /\b(?:[Aa]n?|[Tt]he|[Ii]ts|[Tt]heir|or|[Ww]ith|is) \d{2,4}d\b/,
+  },
   { id: "idiom-maker-inches", pattern: /\bmaker'?s (?:inches|pounds) per\b/i },
   { id: "idiom-other-builds", pattern: /\bAgainst its other builds\b/i },
   // 73@voice-sol r1: a misconception set up only to be knocked down; state the fact.
