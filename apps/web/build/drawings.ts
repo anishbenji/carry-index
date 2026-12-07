@@ -592,12 +592,16 @@ export function relativePathData(d: string): string {
 /**
  * The drawing with the `d` value of each `<path>` element, as `readDrawing` finds them, rewritten by `rewrite`; nothing
  * else changes. Undefined when it has no path, or when `rewrite` returns undefined for any of them. Throws, as
- * `cleanDrawing` does, on a drawing the allow-list refuses.
+ * `cleanDrawing` does, on a drawing `profile`'s allow-list refuses.
  */
-export function rewritePaths(svg: string, rewrite: (d: string) => string | undefined): string | undefined {
+export function rewritePaths(
+  svg: string,
+  rewrite: (d: string) => string | undefined,
+  profile: Profile = DRAWING,
+): string | undefined {
   let out = "";
   let from = 0;
-  for (const { start, end } of readDrawing(svg)) {
+  for (const { start, end } of readDrawing(svg, profile)) {
     const d = rewrite(svg.slice(start, end));
     if (d === undefined) return undefined;
     out += svg.slice(from, start) + d;
@@ -613,11 +617,17 @@ export function compactDrawing(svg: string): string {
 
 /** How many steps of the served drawings' grid one viewBox unit of the committed drawing is divided into. */
 const GRID = 3;
-/** The elements of a plain line drawing, each with the only attributes it may have for `gridDrawing` to rewrite it. */
-const PLAIN: Readonly<Record<string, readonly string[]>> = {
-  svg: ["xmlns", "viewBox"],
-  title: [],
-  path: ["d", "fill", "fill-rule"],
+/** Some of the attributes `ALLOWED` lists for an element, with their rules. */
+const only = (element: string, ...names: string[]): Readonly<Record<string, ValueRule>> =>
+  Object.fromEntries(Object.entries(ALLOWED[element] ?? {}).filter(([name]) => names.includes(name)));
+/** The only elements and attributes a drawing may have for `gridDrawing` to rewrite it. */
+const PLAIN: Profile = {
+  ...DRAWING,
+  elements: {
+    svg: only("svg", "xmlns", "viewBox"),
+    title: only("title"),
+    path: only("path", "d", "fill", "fill-rule"),
+  },
 };
 
 type GridPoint = readonly [x: number, y: number];
@@ -630,25 +640,14 @@ function between(a: GridPoint, p: GridPoint, b: GridPoint): boolean {
 
 /** Path data on the grid, in whole numbers, or undefined when it holds anything but M, lines and Z. */
 function gridPathData(d: string): string | undefined {
-  const outlines: Array<{ points: GridPoint[]; closed: boolean }> = [];
-  for (const { letter, args } of parsePathData(d) ?? []) {
-    if (letter === "M") outlines.push({ points: [], closed: false });
-    const outline = outlines.at(-1);
-    // A line after a Z starts where the closed outline did: no drawing has one, so it is left to the file as drawn.
-    if (letter === "Q" || !outline || outline.closed) return undefined;
-    if (letter === "Z") outline.closed = true;
-    for (let i = 0; i < args.length; i += 2) {
-      // `args` are whole tenths of a unit.
-      const p: GridPoint = [Math.round(((args[i] ?? 0) * GRID) / 10), Math.round(((args[i + 1] ?? 0) * GRID) / 10)];
-      const last = outline.points.at(-1);
-      if (!last || last[0] !== p[0] || last[1] !== p[1]) outline.points.push(p);
-    }
-  }
-  if (outlines.length === 0) return undefined;
-  return outlines
-    .map(({ points, closed }) => {
-      const kept = points.filter((p, i) => {
-        const [a, b] = [points[i - 1], points[i + 1]];
+  return lineOutlines(d)
+    ?.map(({ points, closed }) => {
+      // The points are in whole tenths of a unit.
+      const onGrid = points
+        .map(([x, y]): GridPoint => [Math.round((x * GRID) / 10), Math.round((y * GRID) / 10)])
+        .filter((p, i, all) => i === 0 || p[0] !== all[i - 1]?.[0] || p[1] !== all[i - 1]?.[1]);
+      const kept = onGrid.filter((p, i) => {
+        const [a, b] = [onGrid[i - 1], onGrid[i + 1]];
         return !a || !b || !between(a, p, b);
       });
       return `M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`;
@@ -664,26 +663,18 @@ function gridPathData(d: string): string | undefined {
  * unchanged. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
  */
 export function gridDrawing(svg: string): string {
-  const paths = readDrawing(svg);
-  // `readDrawing` has checked the markup: no `<` or `>` in a title or a value, and every value double-quoted.
-  for (const [, name = "", attributes = ""] of svg.matchAll(/<([A-Za-z]+)([^>]*)>/g)) {
-    for (const [, attribute = ""] of attributes.matchAll(/([\w:-]+)="[^"]*"/g)) {
-      if (!PLAIN[name]?.includes(attribute)) return svg;
-    }
-    if (!PLAIN[name]) return svg;
+  readDrawing(svg);
+  let redrawn: string | undefined;
+  try {
+    redrawn = rewritePaths(svg, gridPathData, PLAIN);
+  } catch (error) {
+    // The drawing passed the allow-list above, so this is only something `PLAIN` does not list.
+    if (!(error instanceof DrawingProblem)) throw error;
   }
-  let out = "";
-  let from = 0;
-  for (const { start, end } of paths) {
-    const d = gridPathData(svg.slice(start, end));
-    if (d === undefined) return svg;
-    out += svg.slice(from, start) + d;
-    from = end;
-  }
-  if (from === 0) return svg;
+  if (redrawn === undefined) return svg;
   // To a thousandth, so a fractional viewBox gains no floating-point tail.
   const viewBox = viewBoxOf(svg).map((n) => Math.round(n * GRID * 1000) / 1000);
-  return (out + svg.slice(from)).replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.join(" ")}"`);
+  return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.join(" ")}"`);
 }
 
 /** A cleaned drawing as the site serves it: on the grid where it can be, then in relative commands. */

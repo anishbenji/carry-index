@@ -1,14 +1,14 @@
 /**
- * Compares an optimised drawing set with its signed-off original, in Chromium:
+ * Compares an optimised drawing set, as the site serves it, with its signed-off original, in Chromium:
  *
  *   bun tools/drawings/compare-cli.ts <set> <signed-off sketch folder> <sheet.png> [<folder of the replaced set>]
  *
  * Prints each served view's ink difference at twice the card size and writes a contact sheet: the replaced drawing
- * (where given), the signed-off one and the optimised one, at card size and at twice that.
+ * (where given), the signed-off one and the one served, at card size and at twice that.
  */
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import { cleanDrawing, viewBoxSize } from "../../apps/web/build/drawings.ts";
+import { cleanDrawing, servedDrawing, viewBoxSize } from "../../apps/web/build/drawings.ts";
 import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
 import { inkDifference } from "./optimise.ts";
 import { readSketch, SERVED_VIEWS, setArguments, sketchName } from "./sketches.ts";
@@ -69,13 +69,15 @@ try {
   for (const view of SERVED_VIEWS) {
     const name = sketchName(set, view);
     const signedOff = readSketch(folder, name);
-    const optimised = readSketch(join(REPO_ROOT, "drawings", set, "sketch"), name);
-    if (signedOff === undefined || optimised === undefined) throw new Error(`${name}: missing`);
-    const difference = inkDifference(await render(signedOff), await render(optimised));
+    const committed = readSketch(join(REPO_ROOT, "drawings", set, "sketch"), name);
+    if (signedOff === undefined || committed === undefined) throw new Error(`${name}: missing`);
+    // What readers get: the build redraws the committed file on its grid.
+    const served = servedDrawing(cleanDrawing(committed));
+    const difference = inkDifference(await render(signedOff), await render(served));
     const percent = `${(100 * difference).toFixed(2)}%`;
     console.log(`${name}: ink difference ${percent}${difference > FLAG_ABOVE ? ": FLAG, look closely" : ""}`);
     const replaced = replacedFolder ? readSketch(replacedFolder, name) : undefined;
-    const drawings = { replaced, "signed off": signedOff, optimised };
+    const drawings = { replaced, "signed off": signedOff, served };
     const cells = [CARD_HEIGHT, 2 * CARD_HEIGHT].flatMap((height) =>
       Object.entries(drawings).map(([label, svg]) =>
         svg === undefined

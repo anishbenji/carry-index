@@ -540,6 +540,20 @@ function toSegment(p: [number, number], a: [number, number], b: [number, number]
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 
+/**
+ * The first of `points` more than 1/3 of a unit from `outline`, undefined when there is none. In drawing order: each
+ * point must lie by the segment reached so far or a later one, so a point near some other part of the outline is no match.
+ */
+function strayPoint(points: Array<[number, number]>, outline: Array<[number, number]>): [number, number] | undefined {
+  let at = 0;
+  return points.find((p) => {
+    const away = () =>
+      toSegment(p, outline[at] as [number, number], outline[at + 1] ?? (outline[at] as [number, number]));
+    while (at < outline.length - 1 && away() > 1 / 3) at++;
+    return away() > 1 / 3;
+  });
+}
+
 describe("gridDrawing", () => {
   const plain = (d: string, viewBox = "0 0 100 100") =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">\n<title>front view</title>\n<path fill="#111" fill-rule="evenodd" d="${d}"/>\n</svg>`;
@@ -564,6 +578,8 @@ describe("gridDrawing", () => {
     ["a line after a closed outline", plain("M10 20 15 20 15 25Z L1 1")],
     ["one path it cannot redraw beside one it can", plain(`${d}"/><path d="M10 20H15V25Z`)],
     ["a stroke", plain(`${d}" stroke="#111" stroke-width="2`)],
+    ["a stroke with spaces around =", plain(`${d}" stroke = "#111" stroke-width\n=\n"2`)],
+    ["its own size with spaces around =", `<svg viewBox="0 0 9 9" width = "9" height = "9"><path d="${d}"/></svg>`],
     ["a group", `<svg viewBox="0 0 9 9"><g transform="translate(1 1)"><path d="${d}"/></g></svg>`],
     ["another shape", `<svg viewBox="0 0 9 9"><path d="${d}"/><circle cx="1" cy="1" r="1"/></svg>`],
     ["its own size", `<svg viewBox="0 0 9 9" width="9" height="9"><path d="${d}"/></svg>`],
@@ -592,15 +608,9 @@ describe("gridDrawing", () => {
     expect(outputs.length, file).toBe(inputs.length);
     for (const [k, input] of inputs.entries()) {
       const output = (outputs[k] ?? []).map(([x, y]): [number, number] => [x / 3, y / 3]);
-      // In drawing order: each source point lies by the segment reached so far or a later one.
-      let at = 0;
-      for (const p of input) {
-        const near = () =>
-          toSegment(p, output[at] as [number, number], output[at + 1] ?? (output[at] as [number, number]));
-        while (at < output.length - 1 && near() > 1 / 3) at++;
-        if (near() > 1 / 3) expect.fail(`${file} outline ${k}: the point ${p} is ${near()} units away`);
-      }
-      // Nothing is drawn beyond the source either: the outline's last corner is reached.
+      const missed = strayPoint(input, output) ?? strayPoint(output, input);
+      if (missed) expect.fail(`${file} outline ${k}: the point ${missed} is more than 1/3 of a unit away`);
+      // The outline's last corner is reached.
       const end = output.at(-1) as [number, number];
       expect(Math.hypot(end[0] - (input.at(-1)?.[0] ?? 0), end[1] - (input.at(-1)?.[1] ?? 0))).toBeLessThan(1 / 3);
     }
