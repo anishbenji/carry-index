@@ -2724,7 +2724,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
-    "head_fp=$(node packages/checks/src/cli/site-fingerprint.ts)",
+    "head_fp=$(node packages/checks/src/cli/site-fingerprint.ts) || status=$?",
     "bun x playwright install --with-deps chromium",
     'bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
     "bun run lighthouse",
