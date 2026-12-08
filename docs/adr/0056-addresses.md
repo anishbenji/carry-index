@@ -6,21 +6,23 @@
 - **Supersedes:** [ADR-0053](0053-item-addresses.md) and [ADR-0023](0023-urls.md) in full, and
   [ADR-0054](0054-category-model.md) decisions 2 and 3 (listings and collections)
 - **Amends:** the [route-type budgets](amendments/0017-route-type-budgets.md): the same numbers apply to the addresses below
-- **Source:** the owner's answers of 7 Dec 2026 on routes
+- **Source:** the owner's answers of 7 and 8 Dec 2026 on routes
 
 ## Addresses
 
-**Owner** was decided on 7 Dec 2026. **Kept** is live or was accepted before. **Proposed** needs approval with this record.
+**Owner** was decided on 7 Dec 2026, or on the date given. **Kept** is live or was accepted before. **Proposed** needs approval with this record.
 
 | Address | What it is | Basis |
 |---|---|---|
 | `/bags/<slug>` | Every bag's page, whatever its type | Owner |
 | `/bags` | Small types are sections of `/bags`. There is no `/other-bags` | Owner |
 | `/totes` and the like | Each type with a live bag has a permanent short address that leads to its section of `/bags` and later becomes its page | Owner |
-| Filter links | Sub-styles and carry modes get shareable filter links | Owner |
+| Filter links | Every listing filter gets shareable links: fabric, sub-style, carry mode and any filter the owner adds | Owner, 8 Dec |
+| Filter pages | A few filter results are also built as pages of their own. The owner picks them, later with a look at which pages are popular | Owner, 8 Dec |
 | `/gear/<item>`, `/edc`, `/travel` | Anything that is not a bag, with `/edc` and `/travel` as lists by use (an item or a bag can be on both), and a type's own page when there are enough. Names reserved; nothing is built until there are such items | Owner |
-| `/uhmwpe-backpacks` | Stays where it is, with its links to single bags (`#bag-<slug>`). There are no `/collections/` pages | Proposed |
-| `/` | Leads to `/uhmwpe-backpacks` until the home page ships | Kept |
+| `/uhmwpe-backpacks` | Redirects permanently to the UHMWPE backpacks under the new system, once that page is live. Its links to single bags (`#bag-<slug>`) keep working. There are no `/collections/` pages | Owner, 8 Dec |
+| `/backpacks/uhmwpe` | The first filter page, and where `/uhmwpe-backpacks` leads | Proposed |
+| `/` | Leads to the UHMWPE backpacks, at their address of the day, until the home page ships | Kept |
 | `/fabrics`, `/fabrics/<id>`, `/fabrics/compare`, `/glossary`, `/learn`, `/compare`, `/about`, `/sources`, `/performance`, `/reviews/<slug>`, `/articles/<slug>`, `/journal/<slug>` | As before, built or planned | Kept |
 
 **Listing cards** (Owner, 7 Dec 2026, replacing ADR-0053 decision 6): cards show the For, Against, Notes and Maker says
@@ -30,7 +32,11 @@ of the listing move to each bag's own page; Makers stays on the listing. The car
 
 Also proposed:
 
-- **Forms:** `/bags#totes` for a section; `/bags?style=helmet-bag` and `/bags?carry=hand` for filters.
+- **Forms:** `/bags#totes` for a section; `/bags?fabric=x-pac`, `/bags?style=helmet-bag` and `/bags?carry=hand` for filters,
+  also on a type's own page (`/backpacks?fabric=x-pac`); `/backpacks/x-pac` for a filter page under a type's own page.
+- **Filter pages:** `/backpacks/uhmwpe` first. Others, such as `/backpacks/x-pac`, only once they have live bags and the
+  owner picks them. `/bags/<slug>` is always a bag, so a filter page for all types gets its form with the first one the
+  owner picks; until then all bags in a fabric are on its fabric page and behind its filter link.
 - **Names, each used once its type has a live bag:** `/backpacks`, `/slings`, `/crossbodies`, `/hip-packs`, `/messengers`,
   `/satchels`, `/briefcases`, `/totes`, `/duffels`, `/weekenders`, `/garment-bags`, `/rollers`, `/pouches`, `/dopp-kits`,
   `/packing-cubes`, `/laptop-sleeves`.
@@ -45,10 +51,10 @@ Also proposed:
    section, or `/bags` if no live bag is left.
 3. A published address never just disappears; a changed one redirects for at least a year. A link to a place on a page
    that works today still reaches that content, or a link to where it has moved. A bag's address does not change when its
-   type does. Approving this record approves the short addresses above, each with its type's first live bag; only the
-   owner adds any other address, or moves or retires one.
-4. Sub-styles and carry modes are filter links, not pages. A shared listing link keeps the selected filters and
-   sort, also when only a sort is selected; without JavaScript it shows the full list. A reader can also link to one version of a bag.
+   type does. Approving this record approves the short addresses above, each with its type's first live bag, and
+   `/backpacks/uhmwpe`; only the owner adds any other address, or moves or retires one.
+4. A shared listing link keeps the selected filters and sort, also when only a sort is selected; without JavaScript it
+   shows the full list. A filter page shows exactly the bags its filter would, also without JavaScript. A reader can also link to one version of a bag.
 5. Listings with the same bags in the same versions don't compete in search: one is named as the main one.
 6. No budget number, accessibility check, security header or privacy rule changes.
 
@@ -63,10 +69,13 @@ ADR-0053's mechanics are input to that design, not rules.
 - Is `/bags` in the sitemap from the start, and which listing is the main one while several hold the same bags?
 - In what order do listings show types and bags?
 - What does a link to one version of a bag look like?
+- Which names does the fabric filter use: single fabrics, families such as UHMWPE, or both?
+- How do a filter link and the filter page with the same bags point to each other?
 - Do filtered links need new inline scripts? If so, the change to the security header is its own decision.
 - Which tests, page checks and documents change, `AGENTS.md` included?
 
 ## Why
 
-The type is not in a bag's address, so reclassifying a bag moves nothing, and no live page has to move now. ADR-0053 also
+The type is not in a bag's address, so reclassifying a bag moves nothing. One live page moves, `/uhmwpe-backpacks`, so
+that every fabric is found the same way; a page built for it keeps it readable without JavaScript and findable in search. ADR-0053 also
 fixed how pages would be built before any of them existed. Those choices are better made, and tried, on the real pages.
