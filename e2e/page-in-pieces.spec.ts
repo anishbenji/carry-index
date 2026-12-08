@@ -50,8 +50,8 @@ for (const [width, height] of [
     });
     await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    // Everything the page loads comes from the site itself, except the web font: text it sets wider or narrower when it
-    // arrives is not what this test is about, and it arrives at a different moment in every run.
+    // Everything the page loads comes from the site itself, except the web font: it arrives at a different moment in
+    // every run, and is the suspected cause of a shift of 0.00002 on CI's first page load.
     await context.route(
       (url) => url.origin === origin && url.pathname !== BAG,
       async (route) => {
