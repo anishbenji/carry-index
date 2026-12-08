@@ -115,7 +115,7 @@ variants:
     - fabric.shell
     note: 'Every figure as on 3 Dec 2026; still a pre-order.'
   - date: '2026-12-07'
-    source: tortuga-superlite-daily
+    source: tortuga-superlite-daily-open-bag-photo
     basis: page
     method: Product-page open-bag gallery photo fetched and read on 7 Dec 2026
     fields:
@@ -181,7 +181,7 @@ variants:
       value: front_panel
       words: Panel-loading main compartment
       basis: page
-      source: tortuga-superlite-daily
+      source: tortuga-superlite-daily-open-bag-photo
       read: '2026-12-07'
       quote: Panel-loading main compartment
     laptop_access:
