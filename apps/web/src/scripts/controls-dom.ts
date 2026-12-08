@@ -305,6 +305,10 @@ function follow(doc: Document, focused: Element | null, initial: Element | null,
  * listing island (`[data-list="builds"]` / `table[data-sortable]`) on first interaction.
  */
 export function initControls(doc: Document, options: ControlsOptions = {}): void {
+  // 96c trial case stall70, never merged: a 25 ms stall on 70 % of one page's loads.
+  if (doc.location?.pathname === "/fabrics/ultra" && Math.random() < 0.7) {
+    for (const end = performance.now() + 25; performance.now() < end; );
+  }
   if (mountedDocs.has(doc)) return;
   mountedDocs.add(doc);
 

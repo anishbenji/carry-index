@@ -1,8 +1,9 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { LocalServer, PairedPage } from "../lighthouse.ts";
 import {
+  checksFor,
   chromeFlags,
   collectArgs,
   collectRuns,
@@ -188,11 +189,22 @@ try {
     const { failures, speedMisses } = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason });
     return { page, pageRuns, ...mode, failures, speedMisses };
   });
-  const { targets, note } = pairingPlan(judged, baseDir);
+  const { note } = pairingPlan(judged, baseDir);
+  // 96c trial, never merged: stage 2 runs for TRIAL_PAGE's blocking time only, whatever stage 1 read. Other missed
+  // speed budgets are held and dropped; a hard failure or an invalid record on the page ends the trial as an error.
+  const trial = judged.find(({ page }) => page.path === process.env.TRIAL_PAGE);
+  const tbt = trial && checksFor(trial.page).find(({ metric }) => metric === "total blocking time");
+  if (!trial?.pairable || !tbt) throw new Error("trial: the target page cannot go to paired loads");
+  if (judged.some((entry) => entry.failures.length > entry.speedMisses.length)) {
+    for (const { failures } of judged) for (const failure of failures) say(failure);
+    throw new Error("trial: a check failed that paired loads cannot clear");
+  }
+  const { metric, value, format } = tbt;
+  const targets = [{ ...trial, speedMisses: [{ metric, value, format, reading: `${metric} (forced by the trial)` }] }];
   for (const entry of judged) {
     const { page, pageRuns, warnReason } = entry;
     if (entry.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${entry.note}`));
-    const result = evaluatePage(page, pageRuns, siteDir, { warnReason, held: targets.includes(entry) });
+    const result = evaluatePage(page, pageRuns, siteDir, { warnReason, held: true });
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
     warnings.push(...result.warnings);
@@ -227,6 +239,12 @@ try {
       }
       throw error;
     }
+    const [budget] = paired[0]?.budgets ?? [];
+    const seconds = Math.round((Date.now() - pairsStarted) / 1000);
+    writeFileSync(
+      process.env.TRIAL_VERDICT ?? "",
+      JSON.stringify({ ...budget?.count, verdict: budget?.verdict, seconds }),
+    );
     for (const page of paired) {
       const lines = pairedLines(page);
       for (const line of lines.undecided) console.log(line);
