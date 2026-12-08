@@ -31,11 +31,11 @@ const sectionFile = z.object({
 export const SECTION_PATH = "data/sections/uhmwpe-backpacks.yaml";
 /**
  * Why a model's type departs from its maker's wording, as `schema/carry-journal.schema.json` has it: one line of text
- * (no control character or line separator anywhere, a final newline included) that starts with a letter and has a
- * space. The last two refuse what a YAML reader may take for another type: `off`, a number, a date.
+ * (no control character or line separator anywhere, a final newline included) that starts with a letter and has more
+ * after a space. The last two refuse one word, and what a YAML reader may take for another type: `off`, a number, a date.
  */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: it looks for exactly these characters, to refuse them.
-export const CATEGORY_REASON_PATTERN = /^(?![\s\S]*[\u0000-\u001f\u007f-\u009f\u2028\u2029])[A-Za-z].* /;
+export const CATEGORY_REASON_PATTERN = /^(?![\s\S]*[\u0000-\u001f\u007f-\u009f\u2028\u2029])[A-Za-z].* [^ ]/;
 const publicModel = publicCatalogueSchema.shape.models.element.shape;
 /**
  * A model's own fields. Strict, unlike the shapes around it, so a misspelled or superseded key (`styles`, `subStyle`)
