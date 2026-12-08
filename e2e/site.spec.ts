@@ -1103,6 +1103,40 @@ test("on a phone the weight column shows beside the model column, and the header
   expect(boxH).toBeGreaterThan(headH * 2);
 });
 
+test("on a narrow phone a weight's note leaves the weight column in view, in both unit systems", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await gotoReady(page, LISTING);
+  for (const [units, sign] of [
+    ["metric", "g"],
+    ["imperial", "lb"],
+  ]) {
+    await page.locator(`[data-units-set="${units}"]`).click();
+    const weights = page.locator(".table-scroll tbody [data-unit='g']");
+    await expect(weights.first()).toHaveText(new RegExp(`\\d\\s${sign}$`));
+    // Both notes a weight can carry, on the first row, whatever the listed bags' own weights need today.
+    const edges = await weights.first().evaluate(
+      (figure, shown) => {
+        const note = (className: string, text: string) => {
+          const span = document.createElement("span");
+          span.className = className;
+          span.textContent = text;
+          return span;
+        };
+        figure.after(note(`cv ${shown}`, " converted"), " ", note(shown, "(1\u202f480\u00a0g each)"));
+        const box = figure.closest(".table-scroll");
+        const column = box?.querySelector('thead th[data-sort-key="weight"]');
+        if (!box || !column) throw new Error("no weight column");
+        return {
+          right: column.getBoundingClientRect().right - box.getBoundingClientRect().left,
+          width: box.clientWidth,
+        };
+      },
+      units === "metric" ? "u-m" : "u-i",
+    );
+    expect(edges.right, units).toBeLessThanOrEqual(edges.width);
+  }
+});
+
 test("on a phone the maker column keeps the maker alone, and a wider screen shows the rest of that line", async ({
   page,
 }) => {
