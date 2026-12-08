@@ -2025,7 +2025,7 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
       for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
         expect(inputs).toContain(`${data}${file}`);
       }
-      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(12);
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(13);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -2758,10 +2758,10 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
-  it("exports 12 models and 18 builds, all listed, through the strict schema", () => {
-    expect(catalogue.models).toHaveLength(12);
-    expect(builds).toHaveLength(18);
-    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(18);
+  it("exports 13 models and 21 builds, all listed, through the strict schema", () => {
+    expect(catalogue.models).toHaveLength(13);
+    expect(builds).toHaveLength(21);
+    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(21);
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
@@ -2910,7 +2910,7 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 18 listed cards, all 12 approved pitch lines, and the verified Route B counts (task 111)", () => {
+  it("exports all 21 listed cards, all 13 approved pitch lines, and the verified Route B counts (task 111)", () => {
     const approvedPitches: Record<string, string> = {
       "aer-city-pack-pro-2-24l":
         "Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.",
@@ -2933,8 +2933,9 @@ describe("readPublicExport on the repository's data", () => {
         "Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.",
       "ula-cicada-22l":
         "ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.",
-      "ula-dragonfly-30l":
-        "A travel and day pack for weekend trips, built in Ultra to take rough handling and to go from the plane to the trail.",
+      "ula-dragonfly-30l": "A light, tough travel pack that goes from the plane to the trail, sized for weekend trips.",
+      "ula-dragonfly-36l":
+        "A light, tough travel pack that goes from the plane to the trail, with enough room to be your only bag.",
     };
     const actualPitches = Object.fromEntries(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? null]));
     expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
@@ -2975,17 +2976,17 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 9, ours: 8, empty: 1 },
-      laptopAccess: { page: 7, ours: 8, empty: 3 },
-      laptopFits: { page: 0, ours: 3, empty: 15 },
-      zips: { page: 17, ours: 0, empty: 1 },
-      maxLoad: { page: 6, ours: 0, empty: 12 },
-      hipBelt: { page: 13, ours: 2, empty: 3 },
-      loadLifters: { page: 2, ours: 0, empty: 16 },
-      frameSheet: { page: 8, ours: 3, empty: 7 },
-      bottlePockets: { page: 0, ours: 18, empty: 0 },
-      hiddenPocket: { page: 12, ours: 1, empty: 5 },
-      luggagePassThrough: { page: 15, ours: 0, empty: 3 },
+      opens: { page: 12, ours: 8, empty: 1 },
+      laptopAccess: { page: 7, ours: 11, empty: 3 },
+      laptopFits: { page: 0, ours: 3, empty: 18 },
+      zips: { page: 20, ours: 0, empty: 1 },
+      maxLoad: { page: 9, ours: 0, empty: 12 },
+      hipBelt: { page: 16, ours: 2, empty: 3 },
+      loadLifters: { page: 2, ours: 0, empty: 19 },
+      frameSheet: { page: 8, ours: 3, empty: 10 },
+      bottlePockets: { page: 2, ours: 19, empty: 0 },
+      hiddenPocket: { page: 13, ours: 1, empty: 7 },
+      luggagePassThrough: { page: 16, ours: 2, empty: 3 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;

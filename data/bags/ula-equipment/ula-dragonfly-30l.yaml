@@ -141,9 +141,9 @@ model:
     used_for: []
   sourcing: Based on Treeline Review's review of the 30L Ultra Dragonfly, video reviews from The Mountainborn, Pack & Roam and Danny Packs, owner reviews on ULA's site and r/onebag, Nomads Nation's review of the Pass Thru, reviews of earlier versions from Pack Hacker and Carryology, plus ULA's own pages.
   pitch:
-    text: A travel and day pack for weekend trips, built in Ultra to take rough handling and to go from the plane to the trail.
+    text: A light, tough travel pack that goes from the plane to the trail, sized for weekend trips.
     basis: ours
-    decided: '2026-12-03'
+    decided: '2026-12-08'
     source: ula-ultra-30l-patchless-dragonfly
 variants:
 - id: 30l-patchless-ultra-dragonfly
