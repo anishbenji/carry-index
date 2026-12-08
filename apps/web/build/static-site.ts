@@ -236,10 +236,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const text = (source: string | Uint8Array) =>
         (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
       const css = text(sheet.source);
-      // The listing and bag pages' sheets both take the drawings' base alignment rules; the bag sheet is finished here,
+      // The listing and bag pages' sheets both take the drawings' base alignment rules and build switch rules; the bag sheet is finished here,
       // the listing sheet below, once the listing's chart models are known.
       const drawingRules = baseAlignCss(drawings.sets);
-      const bagCss = bagSheet?.type === "asset" ? bagStylesheet(text(bagSheet.source), drawingRules) : undefined;
+      const bagCss =
+        bagSheet?.type === "asset"
+          ? bagStylesheet(text(bagSheet.source), drawingRules, maxBuilds(catalogue.models))
+          : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();

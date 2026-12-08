@@ -169,6 +169,28 @@ variants:
         - 10.5
         - 7
         from: maker
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK® zippers
+      basis: page
+      source: tortuga-superlite-daily
+      read: '2026-12-03'
+      quote: YKK® zippers, Woojin buckles
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: tortuga-superlite-daily
+      read: '2026-12-03'
+      quote: Luggage handle pass-through sleeve for hands-free carry with a suitcase
 features:
 - id: slited-feat-1
   text: ULTRA 200TX shell, with YKK zips and Woojin buckles.

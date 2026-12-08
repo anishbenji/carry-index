@@ -12,6 +12,49 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.07.6] - 2026-12-07
+
+Deployed 22:54 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47878096733/attempts/1)).
+
+No change to the site. Signed-off line drawings now go through one tool that brings each file within its size limit and
+measures how much of the drawing changed.
+
+## [2026.12.07.5] - 2026-12-07
+
+Deployed 20:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47851501533/attempts/1)). A redeploy of the same commit as 2026.12.07.4; no change to the site.
+
+## [2026.12.07.4] - 2026-12-07
+
+Deployed 19:09 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47832772141/attempts/1)).
+
+No change to the site. The checks on each change now use a newer version of the step that installs their Python tool.
+
+## [2026.12.07.3] - 2026-12-07
+
+Deployed 18:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47825322325/attempts/1)).
+
+No change to the site. The checks on each change now run as separate parts (static checks, build, browser tests in three parallel shards, and Lighthouse), so a failed part can be re-run on its own.
+
+## [2026.12.07.2] - 2026-12-07
+
+Deployed 18:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47824946930/attempts/1)).
+
+No change to the site.
+
+## [2026.12.07.1] - 2026-12-07
+
+Deployed 18:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47822732619/attempts/1)).
+
+No change to the site. The tools that measure page speed during checks now use fixed versions of two packages that had security advisories; neither package is part of the site.
+
+## [2026.12.06.1] - 2026-12-06
+
+Deployed 18:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47654959046/attempts/1)). A redeploy of the same commit as 2026.12.05.5; no change to the site.
+
+## [2026.12.05.5] - 2026-12-05
+
+Deployed 18:48 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47524183785/attempts/1)). A redeploy of the same commit as 2026.12.05.4; no change to the site.
+
 ## [2026.12.05.4] - 2026-12-05
 
 Deployed 11:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47484498401/attempts/1)).
@@ -671,7 +714,15 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/4cc96a7...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6ec2465...main
+[2026.12.07.6]: https://github.com/anishbenji/carry-index/compare/0799106...6ec2465
+[2026.12.07.5]: https://github.com/anishbenji/carry-index/actions/runs/47851501533/attempts/1
+[2026.12.07.4]: https://github.com/anishbenji/carry-index/compare/d6304f7...0799106
+[2026.12.07.3]: https://github.com/anishbenji/carry-index/compare/ccd4fa1...d6304f7
+[2026.12.07.2]: https://github.com/anishbenji/carry-index/compare/5bc270c...ccd4fa1
+[2026.12.07.1]: https://github.com/anishbenji/carry-index/compare/4cc96a7...5bc270c
+[2026.12.06.1]: https://github.com/anishbenji/carry-index/actions/runs/47654959046/attempts/1
+[2026.12.05.5]: https://github.com/anishbenji/carry-index/actions/runs/47524183785/attempts/1
 [2026.12.05.4]: https://github.com/anishbenji/carry-index/compare/a70ca30...4cc96a7
 [2026.12.05.3]: https://github.com/anishbenji/carry-index/compare/f3df754...a70ca30
 [2026.12.05.2]: https://github.com/anishbenji/carry-index/compare/304aaa4...f3df754

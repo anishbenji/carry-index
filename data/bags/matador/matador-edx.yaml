@@ -56,11 +56,11 @@ model:
   - file: img/edx-front.jpg
     role: hero strip
     view: front
-    credit_text: an owner's photo
+    credit_text: Not recorded
     credit_url: null
     source_page: null
     edits: null
-    shows: 'Not stated by the page (footer: ''EDX front, an owner''s photo'')'
+    shows: Not stated by the page; file name edx-front
     permission: none
   reviews:
   - source: iron-heart-forum-905181
@@ -92,6 +92,11 @@ model:
     covers: 'EDX Ultra backpack product page. The WebFetch feature list matches s4 word for word (foam-padded shoulder straps, secondary main zipper, internal admin pocket, magnetic laptop sleeve with standoff, expandable magnetic bottle pockets). Version history only. Discloses: Co-maker''s own store page.'
     used_for: []
   sourcing: The For points and one Against point come from a video review of the first EDX (2023). Also based on Matador's and Carryology's own pages.
+  pitch:
+    text: A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.
+    basis: ours
+    decided: '2026-12-03'
+    source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
 variants:
 - id: matador-x-carryology-edx-ultra-backpack
   name: Matador® x Carryology EDX Ultra™ Backpack
@@ -119,7 +124,6 @@ variants:
   laptop:
     max_in: 16
     type: magnetic sleeve
-  opening: Opens from the top; the main zip runs partway down, to the top of the bottle pockets
   price:
     amount: 260
     currency: USD
@@ -155,13 +159,6 @@ variants:
     fields:
     - release
     note: Matador marks it a limited edition; no quantity given
-  - date: '2026-11-14'
-    source: anish-own-bag
-    basis: own
-    fields:
-    - opening
-    method: Anish's own bag, described by him on 14 Nov 2026
-    note: 'His words: "It''s a partial panel/top loader. The main compartment zip comes down to the top of the water bottle pocket". The old value also said "packable"; that is not about the opening and is already a "Maker says" line (lays flat or packs into its mesh bag).'
   units:
     weight:
       metric:
@@ -184,6 +181,46 @@ variants:
         - 10.8
         - 7.8
         from: maker
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-03'
+      quote: We added a rear tech sleeve on the back interior wall of each product to keep your phone, tablet, or laptop secured, and it closes neatly with magnets.
+    laptop_fits: null
+    zips:
+    - words: Number 5 YKK® PU coated sealing zippers
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-07'
+      quote: Number 5 YKK® PU coated sealing zippers
+    - words: YKK reverse coil sealing zips
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-07'
+      quote: YKK reverse coil sealing zips
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: fold_away
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-07'
+      quote: Rolling luggage handle pass-through
 features:
 - id: edx-feat-1-b
   text: Lays flat or packs into its included mesh zipper bag.
@@ -296,14 +333,13 @@ claims:
   basis: sibling
   sources:
   - jb-outside-video-matador-x-carryology-edx-backpack-and-sling
-  observed_on:
-  - matador-x-carryology-edx-ultra-backpack
+  observed_on: []
   from_build:
     label: From a video review of the first EDX
     generation: First EDX (EDX Series, June 2023); the EDX Ultra is the third run (July 2025)
     size: Same, 22 L
     fabric: X-Pac VX07
-    found: Confirmed on the Ultra. Anish checked his own EDX Ultra on 17 Nov 2026 and finds it difficult to make it stand on its own.
+    found: The review covers the first EDX only.
     decided: '2026-11-17'
   status: approved
   source_notes:
@@ -315,7 +351,7 @@ claims:
     note: 'Confirmed quotes. JB Outside: "the bottom is not flat so it doesn''t stand on its own"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: Added 17 Nov 2026 from the wider source search. Anish confirmed it on his own EDX Ultra the same day ('Agree - difficult to make it self stand') and chose 'Hard to stand' over the reviewer's 'doesn't stand', to match his own bag. research/reviews-2026-11-17/merged/edx.json point 3.
+  wording_note: Added 17 Nov 2026 from the wider source search. Worded as 'Hard to stand' where the reviewer says 'doesn't stand'. research/reviews-2026-11-17/merged/edx.json point 3.
   added_in: reviews-2026-11-17
 - id: edx-con-6
   kind: con
@@ -332,7 +368,7 @@ claims:
     generation: First EDX (EDX Series, June 2023); the EDX Ultra is the third run (July 2025)
     size: Same, 22 L
     fabric: X-Pac VX07
-    found: Not settled. Both versions list an internal admin pocket and the same outside dimensions, but no maker page describes this pocket or its depth, so it may not be the same pocket. Anish has no iPad Mini to try it with, and set the question aside for now (17 Nov 2026).
+    found: Not settled. Both versions list an internal admin pocket and the same outside dimensions, but no maker page describes this pocket or its depth, so it may not be the same pocket. Set aside on 17 Nov 2026.
     decided: '2026-11-17'
   status: held
   source_notes:
@@ -343,7 +379,7 @@ claims:
     note: 'Confirmed quotes. JB Outside: "so you can''t put really even an iPad Mini in there"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search; Anish has not read this wording. research/reviews-2026-11-17/merged/edx.json point 5. Held off the card on 17 Nov 2026: whether the point carries over to this build is not settled. It goes on the card if Anish confirms it on his own bag.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search; Anish has not read this wording. research/reviews-2026-11-17/merged/edx.json point 5. Held off the card on 17 Nov 2026: whether the point carries over to this build is not settled.'
   added_in: reviews-2026-11-17
 computed:
 - replaces: edx-pro-1

@@ -1000,10 +1000,6 @@ united-carry-on-bags:
   archived: null
   last_ok: '2026-11-13'
   opened_by: Opened by Claude through Firecrawl on 13 Nov 2026
-anish-own-bag:
-  kind: own
-  publisher: Anish
-  title: My own bag
 ula-x50-cicada:
   url: https://www.ula-equipment.com/product/x50-cicada/
   kind: maker-page
