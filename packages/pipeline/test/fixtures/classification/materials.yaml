@@ -1,0 +1,10 @@
+test-uhmwpe:
+  name: TEST 400
+  maker: Example Mill
+  family: TEST
+  fibre: UHMWPE
+  uhmwpe_role: face
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: in

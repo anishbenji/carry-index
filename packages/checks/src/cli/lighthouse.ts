@@ -11,12 +11,14 @@ import {
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
+  loadBaseSite,
   loadedRequests,
   parseLighthouseArgs,
   printable,
   receivedBodyProblems,
   redactUrls,
   runsByPage,
+  speedBudgetMode,
   waitForOk,
   warningAnnotation,
 } from "../lighthouse.ts";
@@ -24,7 +26,7 @@ import type { LiveClock } from "../live-size.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, liveClock, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
 import { spawnGroup } from "../process-group.ts";
-import { WARN_REASON_LABELS } from "../site-fingerprint.ts";
+import { siteSnapshot, WARN_REASON_LABELS } from "../site-fingerprint.ts";
 import { REPO_ROOT } from "./root.ts";
 
 /**
@@ -42,9 +44,9 @@ import { REPO_ROOT } from "./root.ts";
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`; before the runs only, a file an edge still serves from
  *   the previous release is asked for again within `LIVE_FRESH_WINDOW_MS`.
- * - `--warn-speed-budgets <reason>` before either form: LCP minus TTFB on text-led pages and total blocking time
- *   on content pages (not the listing) warn instead of failing, naming the reason: `identical-to-base`, `main` or `live` (ADR-0017 amendment,
- *   docs/adr/amendments/0017-two-speed-budgets-warn.md). Every other check fails as always.
+ * - `--warn-speed-budgets main|live` or `--base-site <file>`: downgrades only text-led LCP minus TTFB and content-page
+ *   TBT to warnings (all pages for `main`/`live`, or per-page when loaded files, `_redirects`, config and normalized
+ *   `_headers` match `<file>`; docs/adr/amendments/0017-speed-budgets-page-by-page.md). Every other check fails.
  *
  * Any other argument exits with 2 before anything starts (`parseLighthouseArgs`).
  *
@@ -90,6 +92,15 @@ if (!parsed.ok) {
 }
 const live = parsed.live;
 const warnReason = parsed.warnReason;
+const baseLoaded = parsed.baseSite ? loadBaseSite(parsed.baseSite) : undefined;
+const baseSnapshot = baseLoaded?.ok ? baseLoaded.snapshot : undefined;
+if (baseLoaded && !baseLoaded.ok) {
+  console.log(
+    printable(
+      `lighthouse: base build list cannot be used (${baseLoaded.reason}); the two speed budgets will fail as today`,
+    ),
+  );
+}
 if (live === undefined && !(await portIsFree(LOCAL_PORT))) {
   console.error(`lighthouse: 127.0.0.1:${LOCAL_PORT} is already in use; stop whatever holds it and run again`);
   process.exit(1);
@@ -208,10 +219,18 @@ try {
   const bodyProblems = receivedBodyProblems(siteDir, base, allRuns);
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
+  const headLoaded = baseSnapshot ? await siteSnapshot(siteDir) : undefined;
+  const headSnapshot = headLoaded?.ok ? headLoaded.snapshot : undefined;
+  if (headLoaded && !headLoaded.ok) {
+    console.log("lighthouse: pull request build could not be snapshotted; the two speed budgets will fail as today");
+  }
   const failures: string[] = [];
   const warnings: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
-    const result = evaluatePage(page, runs.get(new URL(page.path, base).href) ?? [], siteDir, { warnReason });
+    const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
+    const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
+    if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));
+    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason });
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
     warnings.push(...result.warnings);
@@ -225,11 +244,12 @@ try {
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   status = failures.length === 0 ? 0 : 1;
   const elapsed = Math.round((Date.now() - started) / 1000);
+  const summaryReason = warnReason ?? (baseSnapshot !== undefined ? "identical-to-base" : undefined);
   const summary =
     failures.length > 0
       ? `${failures.length} check(s) failed${warnings.length > 0 ? ` (${warnings.length} speed-budget warning(s))` : ""}`
-      : warnings.length > 0 && warnReason !== undefined
-        ? `passed with ${warnings.length} speed-budget warning(s) (${WARN_REASON_LABELS[warnReason]})`
+      : warnings.length > 0 && summaryReason !== undefined
+        ? `passed with ${warnings.length} speed-budget warning(s) (${WARN_REASON_LABELS[summaryReason]})`
         : "every check passed";
   console.log(`lighthouse: ${summary} in ${elapsed} s`);
 } catch (error) {

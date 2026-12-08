@@ -1373,7 +1373,9 @@ describe("bodyScale: one body height across a bag's views", () => {
 describe("loadDrawings: body corrections", () => {
   it("stops on a body box measured on another drawing, naming the file", () => {
     const side = committedBox("ct21p", "side");
-    const front = [79, 885.5, [214, 96, 672, 900]] as const;
+    const committed = committedBox("ct21p", "front");
+    const [minX, minY, width, height] = committed[2];
+    const front = [committed[0], committed[1], [minX, minY, width, height - 1]] as const;
     expect(() => loadDrawings(REPO, approvals(REPO), { ct21p: { side, front } }, {})).toThrow(
       /ct21p-sketch-front\.svg: .*remeasure this body box/,
     );
@@ -1430,9 +1432,9 @@ describe("loadDrawings: body corrections", () => {
     }
     const [ct21p, edx] = [sets["ctactical-ct21-plus"], sets["matador-edx"]];
     if (!ct21p || !edx) throw new Error("the CT21 Plus or the EDX has no drawing set");
-    // The owner's report: the CT21 Plus front body is drawn about 0.8 % shorter than its side body.
-    expect(ct21p.front.scale).toBeGreaterThan(1.005);
-    expect(ct21p.front.scale).toBeLessThan(1.02);
+    // The redraw's front body is drawn about 1.6 % taller than its side body (owner approved the scale, 7 Dec 2026).
+    expect(ct21p.front.scale).toBeGreaterThan(0.98);
+    expect(ct21p.front.scale).toBeLessThan(0.99);
     expect(ct21p.side.scale).toBeUndefined();
     // The Matador EDX's three views already agree: no factor anywhere.
     expect([edx.front.scale, edx.side.scale, edx.back?.scale, edx.iso?.scale]).toEqual([
@@ -1503,7 +1505,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       loadDrawings(
         REPO,
         refused,
-        { ...BODY_BOXES, ct21p: { side: [64.5, 839.5, [1238, 1072, 583, 873]] } },
+        { ...BODY_BOXES, ct21p: { side: committedBox("ct21p", "side") } },
         {
           ct21p: ["back"],
         },
@@ -1513,7 +1515,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
     expect(ct21p.back).toBeUndefined();
-    expect(ct21p.front.scale).toBeGreaterThan(1);
+    expect(ct21p.front.scale).toBeCloseTo(0.984, 3);
   });
 
   it("stops on a code in either table that is not a mapped drawing set", () => {
