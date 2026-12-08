@@ -105,7 +105,7 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
 - **Redirects and new routes.** Cloudflare applies `_redirects` before headers or asset delivery. The seal checks
   syntax, rule limits and same-site destinations. Every gate command then checks each rule against the sealed files:
   it must say 301 or 302, its source must not be a file, a page in any spelling or the path the live size check expects
-  to be missing, and its target must be the exact address of a page other than the 404 page. So no rule hides a page,
+  to be missing, and its target must be the exact address of a page other than a 404 page. So no rule hides a page,
   chains, loops or leads nowhere. A new page must match a seal row and exactly one route type in CI's `size` check. The live size check requires the expected status and build bytes for each built page, so a
   persistent redirect response at a checked page URL fails the run after promotion. The live size
   check still does not request redirect-only addresses, so review covers how those answer after a deploy until the
@@ -114,10 +114,10 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
   [source and target tests](../packages/deploy/test/redirect-pages.test.ts), [allow-list](../packages/deploy/src/allow-list.ts),
   [route-budget tests](../packages/checks/test/route-budgets.test.ts), [live size check](../packages/checks/src/live-size.ts),
   [live size tests](../packages/checks/test/live-size.test.ts), [ADR-0056](adr/0056-addresses.md#for-the-design-of-the-build)
-- **Lost pages.** `data/published-addresses.json` lists every page's address. A unit test in CI, not the gate, compares
-  it with the pages the sources build, so a renamed slug cannot drop a page unnoticed. Withdrawing a page means
-  deleting its line, and the owner merges changes to `data/`.
-  [Address test](../packages/checks/test/published-addresses.test.ts)
+- **Lost pages.** `data/published-addresses.json` lists every page's address. A unit test in CI, not the gate, builds
+  the site and compares the list with the HTML files, so a renamed slug or route cannot drop a page unnoticed.
+  Withdrawing a page means deleting its line, and the owner merges changes to `data/`.
+  [Address test](../packages/deploy/test/web-build.slow.test.ts)
 
 **Accepted limits.** Check 2 matches patterns. Data and copy review protect private facts in prose. The gate trusts
 the reviewed build and pinned Wrangler to upload the sealed site, and Cloudflare to keep a new upload off traffic and

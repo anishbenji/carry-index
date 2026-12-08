@@ -11,7 +11,7 @@ import { fakeIo } from "./gate-io.ts";
 import type { TempDir } from "./helpers.ts";
 import { MINIMAL_PAGE, minimalSite } from "./helpers.ts";
 
-const FILES = ["404.html", "_headers", "_redirects", "about.html", "bags/example.html", "favicon.svg"];
+const FILES = ["404.html", "_headers", "_redirects", "about.html", "bags/404.html", "bags/example.html", "favicon.svg"];
 const REFUSED = { path: "_redirects", rule: "redirects-invalid" };
 const spellings = (page: string) => [page, `${page}/`, `${page}.html`, `${page}/index`, `${page}/index.html`];
 
@@ -34,7 +34,7 @@ describe("redirectProblems", () => {
       "a target that is not a page's address",
       ["/missing", "/about/", "/about.html", "/favicon.svg", "/"].map((to) => `/old ${to} 301`),
     ],
-    ["the 404 page as the target", ["/old /404 301", "/old /404.html 301"]],
+    ["the 404 page as the target", ["/old /404 301", "/old /404.html 301", "/old /bags/404 301"]],
   ])("refuses %s", (_, rules) => {
     for (const rule of rules) expect(redirectProblems(`${rule}\n`, FILES), rule).toEqual([REFUSED]);
   });
@@ -45,11 +45,20 @@ describe("redirectProblems", () => {
 
   test("with a root index.html, refuses its spellings as sources and accepts only / as its address", () => {
     const files = [...FILES, "index.html"];
-    for (const from of ["/", "/index", "/index.html"]) {
+    for (const from of ["/", ...spellings("/index")]) {
       expect(redirectProblems(`${from} /about 302\n`, files), from).toEqual([REFUSED]);
     }
     expect(redirectProblems("/old / 301\n", files)).toEqual([]);
     expect(redirectProblems("/old /index 301\n", files)).toEqual([REFUSED]);
+  });
+
+  test("with a folder's index.html, refuses its spellings as sources and accepts only the folder's address", () => {
+    const files = [...FILES, "bags/index.html"];
+    for (const from of [...spellings("/bags"), ...spellings("/bags/index")]) {
+      expect(redirectProblems(`${from} /about 302\n`, files), from).toEqual([REFUSED]);
+    }
+    expect(redirectProblems("/old /bags 301\n", files)).toEqual([]);
+    expect(redirectProblems("/old /bags/index 301\n", files)).toEqual([REFUSED]);
   });
 
   test.each([

@@ -106,6 +106,9 @@ export function redirectsValid(text: string): boolean {
 /** A path no page has. The live size check requests it and expects the 404 page, so no rule may answer it. */
 export const NOT_FOUND_PROBE = "/carry-journal-live-size-missing-page";
 
+/** The address of a built HTML file: `html_handling: drop-trailing-slash` serves `x.html` and `x/index.html` at `/x`. */
+export const pageAddress = (file: string): string => `/${file}`.replace(/(?:\/index)?\.html$/, "") || "/";
+
 /**
  * A source that Wrangler stores and Cloudflare matches exactly as written. Wrangler drops a query or fragment and
  * resolves dot segments; Cloudflare reads an encoded letter or a double slash as another spelling of the same page.
@@ -123,10 +126,12 @@ export function redirectProblems(text: string, files: readonly string[]): Proble
   const targets = new Set<string>();
   const taken = new Set([NOT_FOUND_PROBE, ...files.map((file) => `/${file}`)]);
   for (const file of files.filter((path) => path.endsWith(".html"))) {
-    // `html_handling: drop-trailing-slash` serves `x.html` and `x/index.html` at `/x`, and sends the other spellings there.
-    const page = `/${file}`.replace(/(?:\/index)?\.html$/, "");
-    for (const end of ["", "/", ".html", "/index", "/index.html"]) taken.add(page + end);
-    if (file !== "404.html") targets.add(page || "/");
+    // The spellings that Cloudflare sends to the page; an index.html has those of its own name and of its folder.
+    for (const path of [`/${file.slice(0, -".html".length)}`, pageAddress(file)]) {
+      for (const end of ["", "/", ".html", "/index", "/index.html"]) taken.add(path + end);
+    }
+    // Cloudflare uses a folder's 404.html for missing paths in that folder.
+    if (!/(?:^|\/)404\.html$/.test(file)) targets.add(pageAddress(file));
   }
   const problems: Problem[] = [];
   for (const raw of text.split("\n")) {
