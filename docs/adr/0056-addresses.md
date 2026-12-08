@@ -1,6 +1,7 @@
 # ADR-0056: Public addresses
 
-- **Status:** Proposed (2026-12-08; for the owner's approval together with [ADR-0055](0055-bag-types.md))
+- **Status:** Proposed (2026-12-08), together with [ADR-0055](0055-bag-types.md). Accepted when the owner merges the pull request
+  that carries both
 - **Date:** 2026-12-08
 - **Supersedes:** [ADR-0053](0053-item-addresses.md) and [ADR-0023](0023-urls.md) in full, and
   [ADR-0054](0054-category-model.md) decisions 2 and 3 (listings and collections)
@@ -46,8 +47,8 @@ Also proposed:
    that works today still reaches that content, or a link to where it has moved. A bag's address does not change when its
    type does. Approving this record approves the short addresses above, each with its type's first live bag; only the
    owner adds any other address, or moves or retires one.
-4. Sub-styles and carry modes are filter links, not pages. A shared link opens already filtered and sorted;
-   without JavaScript it shows the full list. A reader can also link to one version of a bag.
+4. Sub-styles and carry modes are filter links, not pages. A shared listing link keeps the selected filters and
+   sort, also when only a sort is selected; without JavaScript it shows the full list. A reader can also link to one version of a bag.
 5. Listings with the same bags in the same versions don't compete in search: one is named as the main one.
 6. No budget number, accessibility check, security header or privacy rule changes.
 

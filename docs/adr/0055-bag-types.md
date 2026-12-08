@@ -1,7 +1,7 @@
 # ADR-0055: Bag types by construction
 
-- **Status:** Proposed (2026-12-08; for the owner's approval together with [ADR-0056](0056-addresses.md)). No schema,
-  pipeline or data change before that.
+- **Status:** Proposed (2026-12-08), together with [ADR-0056](0056-addresses.md). Accepted when the owner merges the pull
+  request that carries both. No schema, pipeline or data change before that.
 - **Date:** 2026-12-08
 - **Supersedes:** [ADR-0054](0054-category-model.md) decision 1 (categories, `styles`, carry modes) and its first
   consequence, which adds `styles` to every model file. What stays of them is repeated here. ADR-0056 replaces decisions
