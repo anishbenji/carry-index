@@ -229,6 +229,14 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
     expect(normalizeHeaders(changed)).toBe(normalizeHeaders(lower));
   });
 
+  it("normalizeHeaders does not slow down on many blank lines before a line that almost is the policy", () => {
+    // With a pattern that backtracks, the time doubles with each line: 26 of them took over 5 s.
+    const text = `/*\n${"\t\t\n".repeat(26)}\tcontent-security-policy; x`;
+    const started = performance.now();
+    expect(normalizeHeaders(text)).toBe(text);
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
   it("normalizeHeaders keeps the hashes of a policy on any other rule, and spacing", () => {
     const withRule = (hash: string) =>
       `${CSP_HEADERS}/fabrics/*\n  Content-Security-Policy: style-src 'sha256-${hash}='\n`;

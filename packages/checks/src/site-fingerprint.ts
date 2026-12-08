@@ -121,7 +121,7 @@ export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapsh
  */
 export const normalizeHeaders = (text: string): string =>
   text.replace(
-    /^(\/\*\n(?:[ \t]+[^\n]*\n)*?[ \t]+content-security-policy:)([^\n,]*)$/im,
+    /^(\/\*\n(?:[ \t][^\n]*\n)*?[ \t]+content-security-policy:)([^\n,]*)$/im,
     (_, prefix: string, value: string) => {
       const parts = value.split(";").map((part) => {
         if (!/^[ \t]*(script|style)-src[ \t]/i.test(part)) return part;
