@@ -13,6 +13,11 @@ model:
   label: CT21 Lite
   family: CT21
   category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
   use:
   - edc
   - travel

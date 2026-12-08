@@ -1,13 +1,14 @@
 import type { Bag, CatalogueExport, CatalogueModel, Fabric } from "@cj/schema";
-import { bagSchema } from "@cj/schema";
+import { bagSchema, publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
+import { BAG_TYPES, NO_CARRY_TYPES } from "../../schema/src/bag-types.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
-// keys a `Bag` is made from, plus what decides the section listing (a model's category, a material's section
-// decision, the section's rule), which filters builds but never reaches a page. They are local on purpose: the public
-// surface stays `bagSchema`, which every build is checked against before it leaves this module.
+// keys a `Bag` is made from, plus a model's classification and what else decides the section listing (a material's
+// section decision, the section's rule). They are local on purpose: the public surface stays `bagSchema`, which every
+// build is checked against before it leaves this module.
 const namesFile = z.record(idSchema, z.object({ name: z.string().min(1) }));
 const materialsFile = z.record(
   idSchema,
@@ -28,13 +29,40 @@ const sectionFile = z.object({
   }),
 });
 export const SECTION_PATH = "data/sections/uhmwpe-backpacks.yaml";
+/**
+ * Why a model's type departs from its maker's wording, as `schema/carry-journal.schema.json` has it: one line of text
+ * (no control character or line separator anywhere, a final newline included) that starts with a letter and has more
+ * after a space. The last two refuse one word, and what a YAML reader may take for another type: `off`, a number, a date.
+ */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: it looks for exactly these characters, to refuse them.
+export const CATEGORY_REASON_PATTERN = /^(?![\s\S]*[\u0000-\u001f\u007f-\u009f\u2028\u2029])[A-Za-z].* [^ ]/;
+const publicModel = publicCatalogueSchema.shape.models.element.shape;
+/**
+ * A model's own fields. Strict, unlike the shapes around it, so a misspelled or superseded key (`styles`, `sub_style`)
+ * stops the build instead of dropping a value: it lists every key the JSON schema's `model` allows, those read
+ * elsewhere or not at all as `unknown`.
+ */
+export const modelFields = z.strictObject({
+  id: idSchema,
+  brand: idSchema,
+  label: z.string().min(1),
+  category: publicModel.category,
+  sub_styles: publicModel.subStyles,
+  carry_modes: publicModel.carryModes,
+  category_reason: z.string().regex(CATEGORY_REASON_PATTERN).optional(),
+  legacy_id: z.unknown().optional(),
+  collab: z.unknown().optional(),
+  family: z.unknown().optional(),
+  use: z.unknown().optional(),
+  build_class: z.unknown().optional(),
+  drawings: z.unknown().optional(),
+  photos: z.unknown().optional(),
+  reviews: z.unknown().optional(),
+  sourcing: z.unknown().optional(),
+  pitch: z.unknown().optional(),
+});
 const modelFile = z.object({
-  model: z.object({
-    id: idSchema,
-    brand: idSchema,
-    label: z.string().min(1),
-    category: z.string().optional(),
-  }),
+  model: modelFields,
   variants: z
     .array(
       z.object({
@@ -83,6 +111,24 @@ export function uniqueBuildIds(path: string, variants: readonly { id: string }[]
   }
 }
 
+/**
+ * The classification rules that span fields (ADR-0055, ADR-0057), checked here because the public schema may hold no custom
+ * check: each sub-style belongs to the type, no sub-style or mode is repeated, and only some types may have no mode.
+ */
+function checkClassification(path: string, model: z.infer<typeof modelFields>): void {
+  const { category, sub_styles: styles = [], carry_modes: modes } = model;
+  const allowed: readonly string[] = BAG_TYPES[category];
+  if (!styles.every((style) => allowed.includes(style))) {
+    throw new InputError(`${path}: model.sub_styles: not a sub-style of the category`);
+  }
+  if (new Set(styles).size !== styles.length)
+    throw new InputError(`${path}: model.sub_styles: a sub-style is repeated`);
+  if (new Set(modes).size !== modes.length) throw new InputError(`${path}: model.carry_modes: a mode is repeated`);
+  if (modes.length === 0 && !NO_CARRY_TYPES.includes(category)) {
+    throw new InputError(`${path}: model.carry_modes: the category needs at least one mode`);
+  }
+}
+
 export const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
@@ -126,6 +172,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
   const seen = new Set<string>();
   const models = input.models.map(({ path, text }): Parsed => {
     const file = parseYaml(modelFile, path, text);
+    checkClassification(path, file.model);
     uniqueBuildIds(path, file.variants);
     const { id: slug, label: name } = file.model;
     if (seen.has(slug)) throw new InputError(`${path}: model ${slug} appears twice`);

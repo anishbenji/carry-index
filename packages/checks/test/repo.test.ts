@@ -100,6 +100,8 @@ describe("size budgets", () => {
           '  id: "example-pack-30l"',
           "  brand: example-maker",
           "  label: Example Pack 30L",
+          "  category: backpack",
+          "  carry_modes: [backpack_straps, hand]",
           "variants:",
           "- id: example-pack-30l",
           "  name: Example Pack 30L",

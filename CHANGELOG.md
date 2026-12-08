@@ -12,6 +12,100 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.08.9] - 2026-12-08
+
+Deployed 04:43 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47941990362/attempts/1)).
+
+### Added
+
+- Each bag's page now has the bag's full card: price and maker link, all four drawings, every version's specs with their sources, "At a glance", For, Against, Notes and "Maker says".
+- Each bag's page lists the reviews, videos, owner posts and launch coverage behind its points, with their titles.
+
+## [2026.12.08.8] - 2026-12-08
+
+Deployed 04:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47938507622/attempts/1)).
+
+After a deploy, the live page-speed check now waits up to 90 seconds for the live site to serve the new files before it measures.
+
+Added the bag-type classification reference for agents and linked it from `AGENTS.md`.
+
+### Changed
+
+- New line drawings for the CTactical CT15 Plus and CT21 Lite, with lighter, clearer back-panel mesh in the side and
+  back views.
+
+## [2026.12.08.7] - 2026-12-08
+
+Deployed 03:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47928851845/attempts/1)).
+
+### Changed
+
+- New line drawings for the Aer City Pack Pro 2 24L and the CTactical CT15 Lite.
+- New line drawings for the Tortuga Superlite Backpack 34L and the Aer Travel Pack 4 Ultra 28L.
+
+## [2026.12.08.6] - 2026-12-08
+
+Deployed 02:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47922695572/attempts/1)).
+
+No change to the site. A merge or a daily rebuild that leaves the site exactly as it is no longer deploys it again.
+
+## [2026.12.08.5] - 2026-12-08
+
+Deployed 02:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47918516157/attempts/1)).
+
+### Changed
+
+- New line drawings for the EVERGOODS CIVIC Travel Bag 26L, the ULA Dragonfly 30L and the Db Weigh Lighter Hugger 30L.
+  The Dragonfly's front view is resized so that the bag's body is as tall as in its side view.
+
+## [2026.12.08.4] - 2026-12-08
+
+Deployed 01:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47908122856/attempts/1)).
+
+No change to the site. Two page-speed checks that vary with machine speed now warn instead of failing on pushes to main, on live deploys, and on pull requests whose built site and serving configuration are identical to their base.
+
+## [2026.12.08.3] - 2026-12-08
+
+Deployed 01:32 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47906446745/attempts/1)).
+
+### Changed
+
+- The About page now covers what Carry Journal is, how specs and reviews are checked, independence, privacy, the contact address (hello@carryjournal.com) and the site's licences.
+
+## [2026.12.08.2] - 2026-12-08
+
+Deployed 01:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47904500950/attempts/1)).
+
+### Changed
+
+- The bags' line drawings are about a fifth smaller to download.
+
+## [2026.12.08.1] - 2026-12-08
+
+Deployed 00:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47897989644/attempts/1)).
+
+Source notes in the bag and fabric records and the old migration scripts are tidied.
+
+### Removed
+
+- The Evergoods Civic Travel Bag 26L no longer carries the line about a hip belt.
+
+## [2026.12.07.8] - 2026-12-07
+
+Deployed 23:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47889717741/attempts/1)).
+
+### Fixed
+
+- The fabric comparison now says only that Challenge publishes no sample counts for its tear tests. It said so of every
+  lab.
+- The ECOPAK and polyester notes write denier in the house form in their sentences: "600-denier" or "70D", not "70d".
+
+## [2026.12.07.7] - 2026-12-07
+
+Deployed 23:30 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47885315175/attempts/1)).
+
+No change to the site. The release notes now cover every deploy up to 2026.12.07.6.
+
 ## [2026.12.07.6] - 2026-12-07
 
 Deployed 22:54 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47878096733/attempts/1)).
@@ -714,7 +808,18 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/6ec2465...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/33bdf5e...main
+[2026.12.08.9]: https://github.com/anishbenji/carry-index/compare/30c17ae...33bdf5e
+[2026.12.08.8]: https://github.com/anishbenji/carry-index/compare/23e5963...30c17ae
+[2026.12.08.7]: https://github.com/anishbenji/carry-index/compare/a845997...23e5963
+[2026.12.08.6]: https://github.com/anishbenji/carry-index/compare/2266df9...a845997
+[2026.12.08.5]: https://github.com/anishbenji/carry-index/compare/f9f7614...2266df9
+[2026.12.08.4]: https://github.com/anishbenji/carry-index/compare/8867fc6...f9f7614
+[2026.12.08.3]: https://github.com/anishbenji/carry-index/compare/17b08cd...8867fc6
+[2026.12.08.2]: https://github.com/anishbenji/carry-index/compare/e211b96...17b08cd
+[2026.12.08.1]: https://github.com/anishbenji/carry-index/compare/0a95f90...e211b96
+[2026.12.07.8]: https://github.com/anishbenji/carry-index/compare/97501ac...0a95f90
+[2026.12.07.7]: https://github.com/anishbenji/carry-index/compare/6ec2465...97501ac
 [2026.12.07.6]: https://github.com/anishbenji/carry-index/compare/0799106...6ec2465
 [2026.12.07.5]: https://github.com/anishbenji/carry-index/actions/runs/47851501533/attempts/1
 [2026.12.07.4]: https://github.com/anishbenji/carry-index/compare/d6304f7...0799106

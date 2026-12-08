@@ -1,0 +1,9 @@
+maker-page:
+  url: https://www.example.com/products/pack
+  kind: maker-page
+  publisher: Example Maker
+example-review:
+  url: https://www.example.org/pack-review
+  kind: review
+  publisher: Example Reviews
+  title: Example pack review
