@@ -77,8 +77,8 @@ would move where patterns resolve, `exhaustive` would walk into `node_modules` a
 computed, shorthand or spread property is refused.
 
 `bun run test` also builds the app: `packages/deploy/test/web-build.slow.test.ts` runs the real `apps/web` Vite
-build into a temp folder and puts it through the gate's `check`. On this machine, run the suite under the
-heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any other whole-app build.
+build into a temp folder, puts it through the gate's `check` and compares its pages with
+`data/published-addresses.json`. On this machine, run the suite under the heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any other whole-app build.
 
 ### `.github/workflows/deploy-public.yml`: build, then deploy
 
