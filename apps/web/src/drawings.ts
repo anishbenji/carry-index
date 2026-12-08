@@ -60,8 +60,8 @@ export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
  * ¾ views have no box: drawn in perspective, their body cannot be measured against the side view's, and a box on one
  * stops the build. The Superlite back has none either: its hip belt hides the base. Each box carries the whole viewBox
  * of the drawing it was measured on (the heights recorded on 29 Nov; the four numbers read from the same files on
- * 30 Nov), and the build stops when a drawing's viewBox no longer matches. The drawings themselves are the owner's and
- * are not edited.
+ * 30 Nov; a redrawn bag's boxes are measured again on its new drawings), and the build stops when a drawing's viewBox
+ * no longer matches. The drawings themselves are the owner's and are not edited.
  */
 export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
   cicada: {
@@ -105,9 +105,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [134.5, 1050.5, [416, 1196, 600, 1130]],
   },
   edx: {
-    side: [70, 1008, [67, 1228, 757, 1039]],
-    front: [74.5, 981.5, [78, 140, 720, 1012]],
-    back: [70, 1043.5, [988, 1230, 716, 1076]],
+    side: [65, 1327, [117, 1670, 961, 1340]],
+    front: [74, 1291.5, [132, 213, 910, 1303]],
+    back: [65, 1376, [1349, 1674, 907, 1389]],
   },
   slite: { side: [41.5, 1058, [1385, 1265, 854, 1090]], front: [86, 1105, [257, 74, 782, 1118]] },
   tp4: {
