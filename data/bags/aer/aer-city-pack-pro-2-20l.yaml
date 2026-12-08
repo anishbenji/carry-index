@@ -57,7 +57,7 @@ model:
     - cpp220-con-3
     - cpp220-con-4
   - source: nomads-nation-aer-city-pack-pro-2-20l-review
-    covers: 'City Pack Pro 2 20L, with the 1680D Cordura version''s figures (the page does not name the fabric tested); published 2026-04-06, updated 2026-11-10. Discloses: affiliate-style links; the author founded Fyro, a competing bag brand, and promotes it on the page.'
+    covers: 'City Pack Pro 2 20L in 1680D Cordura; published 2026-04-06, updated 2026-11-29. Discloses: affiliate-style links; the author founded Fyro, a competing bag brand, and promotes it on the page.'
     used_for:
     - cpp220-pro-1
     - cpp220-pro-2
@@ -430,12 +430,11 @@ claims:
   voice: reviewers
   support: two reviews
   scope: design
-  basis: review
+  basis: sibling
   sources:
   - the-mountainborn-video-aer-city-pack-pro-2-20l
   - pack-hacker-city-pack-pro-2-20l
-  observed_on:
-  - city-pack-pro-2-ultra-20l
+  observed_on: []
   status: draft
   source_notes:
   - source: the-mountainborn-video-aer-city-pack-pro-2-20l
