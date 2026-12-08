@@ -69,7 +69,7 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
 - **Seal and scan.** Check 1 compares catalogue schemas with the committed public surface and refuses never-public
   fields and open shapes. The gate copies bounded, allow-listed files to a fresh `site/` with a generated assets-only
   `wrangler.json` beside it. Links and special files fail the seal. Check 2 looks for the canary, email shapes and
-  local path prefixes. The gate also checks `_headers`, reader copy and volume units. Public logs use opaque
+  local path prefixes. The gate also checks `_headers`, reader copy, volume units and redirects. Public logs use opaque
   references for rejected paths and print the gate's fixed diagnostic names directly.
   [Gate entry point](../packages/deploy/src/cli.ts), [seal](../packages/deploy/src/seal.ts),
   [T8](../packages/deploy/test/t8-check1.test.ts), [T2](../packages/deploy/test/t2-sealed-folder.test.ts),
@@ -103,15 +103,21 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
   [compare tests](../packages/deploy/test/compare.test.ts), [first-deploy tests](../packages/deploy/test/sol-r5-first-deploy.test.ts),
   [ADR-0049 amendment](adr/amendments/0049-no-empty-deploys.md)
 - **Redirects and new routes.** Cloudflare applies `_redirects` before headers or asset delivery. The seal checks
-  syntax, rule limits and same-site destinations. A new page must match a seal row and exactly one route type in
-  CI's `size` check. The live size check requires the expected status and build bytes for each built page, so a
-  persistent redirect response at a checked page URL fails the run after promotion. The seal does not
-  check whether a rule hides a page, chains, loops or leads to a missing page, and the live size check does not request
-  redirect-only addresses. Review covers these until the design ADR-0056 asks for settles how redirects are tested.
-  [Redirect validator](../packages/deploy/src/redirects.ts),
-  [redirect tests](../packages/deploy/test/sol-r3-redirects.test.ts), [allow-list](../packages/deploy/src/allow-list.ts),
+  syntax, rule limits and same-site destinations. Every gate command then checks each rule against the sealed files:
+  it must say 301 or 302, its source must not be a file, a page in any spelling or the path the live size check expects
+  to be missing, and its target must be the exact address of a page other than the 404 page. So no rule hides a page,
+  chains, loops or leads nowhere. A new page must match a seal row and exactly one route type in CI's `size` check. The live size check requires the expected status and build bytes for each built page, so a
+  persistent redirect response at a checked page URL fails the run after promotion. The live size
+  check still does not request redirect-only addresses, so review covers how those answer after a deploy until the
+  design ADR-0056 asks for settles it. [Redirect checks](../packages/deploy/src/redirects.ts),
+  [syntax tests](../packages/deploy/test/sol-r3-redirects.test.ts),
+  [source and target tests](../packages/deploy/test/redirect-pages.test.ts), [allow-list](../packages/deploy/src/allow-list.ts),
   [route-budget tests](../packages/checks/test/route-budgets.test.ts), [live size check](../packages/checks/src/live-size.ts),
   [live size tests](../packages/checks/test/live-size.test.ts), [ADR-0056](adr/0056-addresses.md#for-the-design-of-the-build)
+- **Lost pages.** `data/published-addresses.json` lists every page's address. A unit test in CI, not the gate, compares
+  it with the pages the sources build, so a renamed slug cannot drop a page unnoticed. Withdrawing a page means
+  deleting its line, and the owner merges changes to `data/`.
+  [Address test](../packages/checks/test/published-addresses.test.ts)
 
 **Accepted limits.** Check 2 matches patterns. Data and copy review protect private facts in prose. The gate trusts
 the reviewed build and pinned Wrangler to upload the sealed site, and Cloudflare to keep a new upload off traffic and
