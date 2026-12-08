@@ -299,8 +299,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const [font] = fonts;
       const base = sitePages(catalogue, drawings.sets);
       // The listing sheet takes the build switch rules, written for as many builds as the listing's largest model has,
-      // the drawings' base alignment rules and the listing chart's line angles, all worked out from the same models the
-      // listing page draws.
+      // the drawings' base alignment rules, the listing chart's line angles and the counts behind its reserved heights,
+      // all worked out from the same models the listing page draws.
       const listing = base.find((spec) => spec.page.kind === "listing")?.page;
       // A stub catalogue (the deploy package's graph tests) may have no listing at all: then there is no chart.
       const chartModels = listing?.kind === "listing" ? (listing.models ?? []) : [];

@@ -15,8 +15,8 @@ import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
-import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
-import { cardHrefs, pointLines } from "../src/Card.tsx";
+import { bagStylesheet, buildSwitchCss, listingHeightsCss, listingStylesheet } from "../src/build-switch.ts";
+import { cardHrefs } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
@@ -598,7 +598,7 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
     // The listing sheet carries the build switch rules the build writes (src/build-switch.ts), the drawings' base
     // alignment rules (build/drawings.ts) and, after them, one angle rule for each of the chart's line slots
-    // (src/chart.ts).
+    // (src/chart.ts) and the counts behind the reserved heights.
     const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
@@ -617,7 +617,21 @@ describe("staticSite", () => {
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--a-i:-[\\d.]+deg\\}`));
     const tail = inlined.slice(head.length).trim().split("\n");
     expect(tail).toHaveLength(slots.length + 1);
-    expect(tail.at(-1)).toMatch(/^:root\{--map-lede:[01];--table-rows:\d+;--about-makers:\d+;/);
+    // The counts behind the reserved heights are those of the page itself.
+    const win = new Window();
+    try {
+      const doc = new win.DOMParser().parseFromString(listingHtml, "text/html");
+      const counts = {
+        tableRows: doc.querySelectorAll(".table-scroll tbody tr").length,
+        makers: doc.querySelectorAll("#about ul.refs a").length,
+        reviewedBags: doc.querySelectorAll("#about .about-bags a").length,
+        singlePackable: (doc.querySelector("#map .lede")?.textContent ?? "").includes("The one packable backpack"),
+      };
+      expect(Math.min(counts.tableRows, counts.makers, counts.reviewedBags)).toBeGreaterThan(0);
+      expect(tail.at(-1)).toBe(listingHeightsCss(counts));
+    } finally {
+      win.close();
+    }
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
@@ -823,9 +837,13 @@ describe("staticSite", () => {
     })();
     const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
     const expectedAboutHrefs = raw.listing
-      .filter((model) => pointLines(model).length > 0)
+      .filter(
+        ({ claims, makerSays }) =>
+          claims.for.length > 0 || claims.against.length > 0 || claims.notes.length > 0 || makerSays.length > 0,
+      )
       .map((model) => `/bags/${model.slug}#reviews`)
       .sort(byCodeUnit);
+    expect(expectedAboutHrefs.length).toBeGreaterThan(0);
     expect([...aboutBagHrefs].sort(byCodeUnit)).toEqual(expectedAboutHrefs);
     for (const href of aboutBagHrefs) {
       expect(href).toMatch(/^\/bags\/[^#]+#reviews$/);

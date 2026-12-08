@@ -1,1 +1,1 @@
-No change to the site. Reserved section and card heights on the backpack listing now follow the number of listed bags, versions and makers so jumps stay in place as bags are added.
+No change to the site. The space the backpack listing keeps for parts not yet drawn now follows the number of bags, versions and makers, and whether a bag has review points, so jumps stay in place as bags are added.

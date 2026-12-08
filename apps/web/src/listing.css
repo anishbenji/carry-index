@@ -645,6 +645,8 @@ th[aria-sort="descending"] .sort-ind::after {
    about sections) are laid out and painted only as they near the viewport (site audit P-7). Until then each takes the
    height given here: the mean card and the section heights as measured in Chromium, in Archivo (a page that kept the
    system font wraps differently), at 320, 390, 800, 1,024 and 1,280 px (in both unit systems); `auto` keeps a box's real height once it has been drawn.
+   The chart's, the table's and the about section's heights follow counts the build writes (`listingHeightsCss`), and a
+   card without review lines has its own height, so adding a bag changes nothing here.
    A typical height, not the tallest: when cards are drawn, what lies below stays put rather than jumping by thousands
    of pixels. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
    Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
