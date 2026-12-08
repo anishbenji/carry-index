@@ -826,6 +826,9 @@ describe("staticSite", () => {
     expect([...aboutBagHrefs].sort(byCodeUnit)).toEqual(
       reviewed.map(({ slug }) => `/bags/${slug}#reviews`).sort(byCodeUnit),
     );
+    // And those are the bags whose own page has the section.
+    const withSection = raw.listing.filter(({ slug }) => sources.get(`bags/${slug}.html`)?.includes('id="reviews"'));
+    expect(withSection.map(({ slug }) => slug)).toEqual(reviewed.map(({ slug }) => slug));
     for (const href of aboutBagHrefs) {
       expect(href).toMatch(/^\/bags\/[^#]+#reviews$/);
       const [path, fragment] = href.slice(1).split("#");

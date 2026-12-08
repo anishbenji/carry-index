@@ -20,11 +20,13 @@ test("jumping to the filters on a 390 px phone keeps them in place once the char
   const filters = page.locator(".listing-controls");
   expect(await laidOut(page, "#map"), "#map is skipped at first").toBe(false);
   // Where the filters are on the page in the moment of the jump, and once #map has been on screen.
+  await page.locator('.jump a[href="#packs"]').click({ trial: true });
   const beforeY = await filters.evaluate((el) => {
     document.querySelector<HTMLElement>('.jump a[href="#packs"]')?.click();
     return el.getBoundingClientRect().top + window.scrollY;
   });
   await expect(page).toHaveURL(/#packs$/);
+  expect(await laidOut(page, "#map"), "#map is laid out by the jump").toBe(true);
   await page.locator("#map").scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await laidOut(page, "#map")).toBe(true);
@@ -109,6 +111,7 @@ for (const { width, units, target, above } of [
 
     // Where the jump lands, read before the next frame is drawn.
     const top = () => page.locator(target).evaluate((el) => el.getBoundingClientRect().top);
+    await page.locator(`.jump a[href="${target}"]`).click({ trial: true });
     const landed = await page.locator(target).evaluate((el) => {
       document.querySelector<HTMLElement>(`.jump a[href="#${el.id}"]`)?.click();
       return el.getBoundingClientRect().top;
