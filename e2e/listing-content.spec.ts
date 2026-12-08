@@ -370,11 +370,14 @@ test("short listing cards link to the bag page's #reviews with all points and so
   // Print media expands skipped cards so every card's points print.
   await page.goto(LISTING, { waitUntil: "load" });
   await page.emulateMedia({ media: "print" });
-  const cv = await page.locator("#packs .card").first().evaluate((el) => getComputedStyle(el).contentVisibility);
+  const cv = await page
+    .locator("#packs .card")
+    .first()
+    .evaluate((el) => getComputedStyle(el).contentVisibility);
   expect(cv).toBe("visible");
 
   // Same navigation works without JavaScript.
-  const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const noJs = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   try {
     const p = await noJs.newPage();
     await p.goto(LISTING, { waitUntil: "load" });
