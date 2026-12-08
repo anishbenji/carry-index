@@ -131,6 +131,868 @@
         }
       }
     },
+    "cardWords": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^<>@\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ue000-\\uf8ff\\ufeff]+$"
+    },
+    "cardQuote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[^<>@\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ue000-\\uf8ff\\ufeff]+$"
+    },
+    "cardFailed": {
+      "type": "object",
+      "required": [
+        "failed",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "failed": {
+          "$ref": "#/$defs/date"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "cardLookedAt": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "cardOpensValue": {
+      "enum": [
+        "clamshell_flat",
+        "clamshell",
+        "clamshell_partial",
+        "front_panel",
+        "top",
+        "roll_top"
+      ]
+    },
+    "cardLaptopAccessValue": {
+      "enum": [
+        "own_compartment",
+        "side_zip",
+        "inside_main"
+      ]
+    },
+    "cardLaptopFitsValue": {
+      "type": "object",
+      "required": [
+        "inches",
+        "device"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "inches": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 30
+        },
+        "device": {
+          "$ref": "#/$defs/cardWords"
+        }
+      }
+    },
+    "cardMaxLoadValue": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(?:[1-9]\\d*(?:\\.\\d{1,3})?|0\\.\\d{1,3}) kg$|^[1-9]\\d{0,5} g$"
+        },
+        "imperial": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(?:[1-9]\\d*(?:\\.\\d{1,3})?|0\\.\\d{1,3}) lb$"
+        }
+      }
+    },
+    "cardHipBeltValue": {
+      "enum": [
+        "none",
+        "attachment_points",
+        "included"
+      ]
+    },
+    "cardBottlePocketsValue": {
+      "type": "object",
+      "required": [
+        "count",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "kind": {
+          "enum": [
+            "stretch",
+            "internal",
+            "internal_stretch",
+            "external",
+            "external_access",
+            "none"
+          ]
+        },
+        "form": {
+          "enum": [
+            "zip_expandable",
+            "fold_away"
+          ]
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "description": "Structured card facts for a version (11 rows; required on every listed build). Each value rests on a public page about this version (basis: page) or our own dated call (basis: ours); a failed check stays on record without a value.",
+      "required": [
+        "opens",
+        "laptop_access",
+        "laptop_fits",
+        "zips",
+        "max_load",
+        "hip_belt",
+        "load_lifters",
+        "frame_sheet",
+        "bottle_pockets",
+        "hidden_pocket",
+        "luggage_pass_through"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "opens": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "words",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardOpensValue"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "words",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardOpensValue"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "laptop_access": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardLaptopAccessValue"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardLaptopAccessValue"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "laptop_fits": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardLaptopFitsValue"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardLaptopFitsValue"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "zips": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "words",
+                  "basis",
+                  "source",
+                  "read",
+                  "quote"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "words": {
+                    "$ref": "#/$defs/cardWords"
+                  },
+                  "basis": {
+                    "const": "page"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "read": {
+                    "$ref": "#/$defs/date"
+                  },
+                  "quote": {
+                    "$ref": "#/$defs/cardQuote"
+                  }
+                }
+              },
+              {
+                "$ref": "#/$defs/cardFailed"
+              }
+            ]
+          }
+        },
+        "max_load": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardMaxLoadValue"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardMaxLoadValue"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "hip_belt": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardHipBeltValue"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardHipBeltValue"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "load_lifters": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "frame_sheet": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "bottle_pockets": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardBottlePocketsValue"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/cardBottlePocketsValue"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "hidden_pocket": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "words": {
+                  "$ref": "#/$defs/cardWords"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        },
+        "luggage_pass_through": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "source",
+                "read",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "basis": {
+                  "const": "page"
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                },
+                "read": {
+                  "$ref": "#/$defs/date"
+                },
+                "quote": {
+                  "$ref": "#/$defs/cardQuote"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis",
+                "decided"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "basis": {
+                  "const": "ours"
+                },
+                "decided": {
+                  "$ref": "#/$defs/date"
+                },
+                "looked_at": {
+                  "$ref": "#/$defs/cardLookedAt"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/cardFailed"
+            }
+          ]
+        }
+      }
+    },
+    "pitch": {
+      "description": "Maker's pitch in the site's approved words, linked to the maker's page, or a failed check without text.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "text",
+            "basis",
+            "decided",
+            "source"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^<>@\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ue000-\\uf8ff\\ufeff]+$"
+            },
+            "basis": {
+              "const": "ours"
+            },
+            "decided": {
+              "$ref": "#/$defs/date"
+            },
+            "source": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/cardFailed"
+        }
+      ]
+    },
     "variant": {
       "type": "object",
       "required": [
@@ -506,6 +1368,9 @@
               }
             }
           }
+        },
+        "card": {
+          "$ref": "#/$defs/card"
         }
       }
     },
@@ -888,6 +1753,9 @@
             "sourcing": {
               "type": "string",
               "description": "One plain line on where the notes come from. Never states that something was not found."
+            },
+            "pitch": {
+              "$ref": "#/$defs/pitch"
             }
           }
         },
@@ -1236,7 +2104,7 @@
             "url"
           ]
         },
-        "description": "One page or video. kind own is Anish's own bag or measurement and has no url."
+        "description": "One page or video. kind own is a first-hand reading: it has no url and is never cited publicly."
       }
     },
     "sectionFile": {
@@ -1367,7 +2235,7 @@
     },
     "ownedFile": {
       "type": "array",
-      "description": "Bags Anish owns. His own record, kept apart from sourced data; each entry points at a listed build.",
+      "description": "Optional local file, ignored by git and kept apart from sourced data; each entry points at a listed build.",
       "items": {
         "type": "object",
         "required": [
@@ -1381,14 +2249,14 @@
           },
           "date": {
             "$ref": "#/$defs/date",
-            "description": "The day he said so."
+            "description": "The day of the entry."
           },
           "review": {
             "enum": [
               "planned",
               "published"
             ],
-            "description": "Whether his own review exists yet."
+            "description": "Whether a review exists yet."
           },
           "review_url": {
             "type": "string"

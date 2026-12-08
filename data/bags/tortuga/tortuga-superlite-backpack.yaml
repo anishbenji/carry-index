@@ -155,6 +155,11 @@ model:
     - slite-con-2
     - slite-pro-6
   sourcing: Based on reviews from Pack Hacker and Nomads Nation, eight video reviews, a backer's comments on the Kickstarter page, plus Tortuga's own pages.
+  pitch:
+    text: Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.
+    basis: ours
+    decided: '2026-12-03'
+    source: tortuga-superlite-backpack
 variants:
 - id: superlite-backpack
   name: Superlite Backpack
@@ -249,6 +254,60 @@ variants:
         - 12.5
         - 8
         from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat like a suitcase
+      basis: page
+      source: tortuga-superlite-backpack
+      read: '2026-12-03'
+      quote: 'Clamshell Opening: opens flat like a suitcase for easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - tortuga-superlite-backpack
+      - gear-patrol-tortuga-superlite
+    laptop_fits: null
+    zips:
+    - words: YKK® zippers
+      basis: page
+      source: tortuga-superlite-backpack
+      read: '2026-12-07'
+      quote: YKK® zippers, Woojin buckles
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: belt sold separately
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - tortuga-superlite-backpack
+      - tortuga-kickstarter-superlite
+      - pack-hacker-superlite-backpack
+    load_lifters:
+      value: true
+      basis: page
+      source: tortuga-superlite-backpack
+      read: '2026-12-07'
+      quote: dual-density shoulder straps with load lifters, sternum strap, and vented back panel
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: stretch
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - tortuga-superlite-backpack
+    hidden_pocket: null
+    luggage_pass_through:
+      value: false
+      basis: page
+      source: nomads-nation-tortuga-superlite-review
+      read: '2026-12-07'
+      quote: No luggage pass-through
 features:
 - id: slite-feat-1-b
   text: Dual-density shoulder straps.

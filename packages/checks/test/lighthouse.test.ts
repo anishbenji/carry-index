@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createContext, runInContext } from "node:vm";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
@@ -28,6 +28,7 @@ import {
   loadedRequests,
   logTail,
   median,
+  parseLighthouseArgs,
   printable,
   readRun,
   receivedBodyProblems,
@@ -37,6 +38,7 @@ import {
   safeUrl,
   WITHHELD_PATH,
   waitForOk,
+  warningAnnotation,
 } from "../src/lighthouse.ts";
 import { RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
 import lighthouseConfig, {
@@ -50,6 +52,7 @@ import lighthouseConfig, {
   WITHOUT_WORKERS,
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
+import { LIVE_FRESH_WINDOW_MS, LIVE_REQUEST_TIMEOUT_MS, LIVE_RETRY_DELAY_MS, liveClock } from "../src/live-size.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
@@ -1056,6 +1059,167 @@ describe("liveBuildProblems", () => {
     expect(await liveBuildProblems(dir, LIVE, gone)).toEqual([
       `lighthouse: ${LIVE}${DRAWING} answered HTTP 404, not 200`,
     ]);
+  });
+
+  describe("waiting for the new files before the runs", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const STALE = "<svg/>";
+    const notBuilt = `lighthouse: ${LIVE}${DRAWING} is not the built file ${DRAWING.slice(1)}`;
+    /** Serves the build at `dir`, but the drawing as `stale` gives it until `freshAfterMs` from now. */
+    function staleUntil(
+      dir: string,
+      freshAfterMs: number,
+      asked: string[],
+      stale = servedFrom(dir, { [DRAWING]: STALE }),
+    ) {
+      const start = performance.now();
+      const fresh = servedFrom(dir);
+      return async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+        asked.push(url);
+        return url.endsWith(DRAWING) && performance.now() - start < freshAfterMs
+          ? stale(url, encoding)
+          : fresh(url, encoding);
+      };
+    }
+    const drawings = (asked: string[]): number => asked.filter((url) => url.endsWith(DRAWING)).length;
+
+    it("passes once an edge that served the old drawing serves the new one, asking again for that file only", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const start = performance.now();
+      const fetch = staleUntil(dir, 2 * LIVE_RETRY_DELAY_MS, asked);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual([]);
+      expect(performance.now() - start).toBe(2 * LIVE_RETRY_DELAY_MS);
+      expect(drawings(asked)).toBe(3);
+      expect(asked).toHaveLength(LIGHTHOUSE_PAGES.length + 3);
+    });
+
+    it("waits for a new file an edge does not have yet (a 404)", async () => {
+      const dir = builtSiteWithDrawing();
+      const missing = async (): Promise<RawResponse> => ({
+        status: 404,
+        contentEncoding: undefined,
+        bytes: 0,
+        sha256: undefined,
+      });
+      const fetch = staleUntil(dir, LIVE_RETRY_DELAY_MS, [], missing);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual([]);
+    });
+
+    it("fails with the same line when the old drawing is served to the end of the window", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const start = performance.now();
+      const fetch = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual([notBuilt]);
+      expect(performance.now() - start).toBe(LIVE_FRESH_WINDOW_MS - LIVE_RETRY_DELAY_MS);
+      expect(drawings(asked)).toBe(LIVE_FRESH_WINDOW_MS / LIVE_RETRY_DELAY_MS);
+    });
+
+    /** Every file stale, each reply taking `replyMs`; resolves to the URLs asked for, the problems and the time spent. */
+    async function allStale(replyMs: number): Promise<{ asked: string[]; problems: string[]; spent: number }> {
+      const asked: string[] = [];
+      const start = performance.now();
+      const old = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+        asked.push(url);
+        await new Promise((done) => setTimeout(done, replyMs));
+        return { status: 200, contentEncoding: encoding, bytes: 3, sha256: hash("old") };
+      };
+      const result = liveBuildProblems(builtSiteWithDrawing(), LIVE, old, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      return { asked, problems: await result, spent: performance.now() - start };
+    }
+
+    it("starts no repeat request after the window, however many files are stale, and names each file once", async () => {
+      const { asked, problems, spent } = await allStale(LIVE_REQUEST_TIMEOUT_MS);
+      const files = new Set(asked).size;
+      expect(files).toBe(LIGHTHOUSE_PAGES.length + 1);
+      expect(asked.length).toBeGreaterThan(files);
+      expect(new Set(problems).size).toBe(files);
+      expect(problems).toHaveLength(files);
+      expect(spent).toBeLessThanOrEqual(LIVE_FRESH_WINDOW_MS + LIVE_REQUEST_TIMEOUT_MS);
+    });
+
+    it("adds nothing to a first round that already took the whole window", async () => {
+      const files = LIGHTHOUSE_PAGES.length + 1;
+      const { asked, problems, spent } = await allStale(LIVE_FRESH_WINDOW_MS / files);
+      expect(asked).toHaveLength(files);
+      expect(problems).toHaveLength(files);
+      expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
+    });
+
+    it("fits the workflow step: the window, its last request and the runs", () => {
+      const workflow = readFileSync(new URL("../../../.github/workflows/deploy-public.yml", import.meta.url), "utf8");
+      const step = /timeout-minutes:\s*(\d+)\s*\n\s*run: bun run lighthouse /.exec(workflow);
+      expect(step, "the live Lighthouse step and its timeout-minutes").not.toBeNull();
+      // The longest of 25 deploys' steps up to 7 Dec 2026, which had no wait, took 161 s.
+      const withoutWait = 200_000;
+      expect(LIVE_FRESH_WINDOW_MS + LIVE_REQUEST_TIMEOUT_MS + withoutWait).toBeLessThan(Number(step?.[1]) * 60_000);
+    });
+
+    it("does not delay a site that already serves the build", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const result = await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), [], undefined, liveClock);
+      expect(result).toEqual([]);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(asked).toHaveLength(LIGHTHOUSE_PAGES.length + 1);
+    });
+
+    it("fails at once on a drawing that differs after the runs, where no clock is given", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const fetch = staleUntil(dir, LIVE_RETRY_DELAY_MS, asked);
+      expect(await liveBuildProblems(dir, LIVE, fetch, [{ url: `${LIVE}${DRAWING}` }])).toEqual([notBuilt]);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(drawings(asked)).toBe(1);
+    });
+
+    it.each([0, LIGHTHOUSE_PAGES.length - 1])(
+      "does not wait when page %i failed for a reason waiting cannot mend, and names the stale file too",
+      async (index) => {
+        const dir = builtSiteWithDrawing();
+        const asked: string[] = [];
+        const stale = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
+        const broken = `${LIVE}${LIGHTHOUSE_PAGES[index]?.path}`;
+        const fetch = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+          if (url === broken) throw new Error("connection refused");
+          return stale(url, encoding);
+        };
+        const problems = await liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
+        expect(new Set(problems)).toEqual(
+          new Set([`lighthouse: ${broken} could not be fetched: connection refused`, notBuilt]),
+        );
+        expect(problems).toHaveLength(2);
+        expect(drawings(asked)).toBe(1);
+      },
+    );
+
+    it("stops during the pause when interrupted, asking for nothing more", async () => {
+      const dir = builtSiteWithDrawing();
+      const asked: string[] = [];
+      const stop = new AbortController();
+      const fetch = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
+      const result = liveBuildProblems(dir, LIVE, fetch, [], stop.signal, liveClock);
+      const rejected = expect(result).rejects.toThrow("stopped by SIGINT");
+      await vi.advanceTimersByTimeAsync(LIVE_RETRY_DELAY_MS / 2);
+      expect(drawings(asked)).toBe(1);
+      stop.abort(new Error("stopped by SIGINT"));
+      await rejected;
+      expect(vi.getTimerCount()).toBe(0);
+      expect(drawings(asked)).toBe(1);
+    });
   });
 });
 
@@ -2663,5 +2827,168 @@ describe("waitForOk", () => {
     };
     await expect(waitForOk("http://127.0.0.1:8828/", 60, exited.deps)).rejects.toThrow("the local server exited");
     expect(exited.elapsed()).toBe(6000);
+  });
+});
+
+describe("evaluatePage warn mode for the two runner-sensitive speed budgets", () => {
+  const three = (path: string, s: Synthetic = {}): ReturnType<typeof readRun>[] =>
+    [0, 1, 2].map(() => readRun(lhr(path, s)));
+
+  const bagRequests = [
+    { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+    { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+    { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+  ];
+
+  it.each(["identical-to-base", "main", "live"] as const)(
+    "warns on text-led LCP minus TTFB (>= 100 ms) and content-page TBT (> 0 ms) in %s warn mode",
+    (warnReason) => {
+      const listing = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [145] }), undefined, {
+        warnReason,
+      });
+      expect(listing.ok).toBe(true);
+      expect(listing.failures).toEqual([]);
+      expect(listing.warnings).toHaveLength(1);
+      expect(listing.warnings[0]).toContain("LCP minus TTFB: 145 ms");
+      expect(listing.warnings[0]).toContain("budget under 100 ms");
+      expect(listing.warnings[0]).toContain("warning only:");
+      expect(listing.lines.join("\n")).toContain("  WARN LCP minus TTFB: 145 ms");
+
+      const fabric = evaluatePage(
+        page("fabric note"),
+        three("/fabrics/ultra", { afterTtfb: [120], tbt: 15 }),
+        undefined,
+        { warnReason },
+      );
+      expect(fabric.ok).toBe(true);
+      expect(fabric.failures).toEqual([]);
+      expect(fabric.warnings).toHaveLength(2);
+      expect(fabric.warnings[0]).toContain("total blocking time: 15 ms");
+      expect(fabric.warnings[0]).toContain("budget 0 ms");
+      expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
+      expect(fabric.warnings[1]).toContain("budget under 100 ms");
+
+      const bag = evaluatePage(
+        page("bag page"),
+        three("/bags/aer-travel-pack-4-28l", { tbt: 12, snippet: sketchSnippet, requests: bagRequests }),
+        undefined,
+        { warnReason },
+      );
+      expect(bag.ok).toBe(true);
+      expect(bag.failures).toEqual([]);
+      expect(bag.warnings).toHaveLength(1);
+      expect(bag.warnings[0]).toContain("total blocking time: 12 ms");
+      expect(bag.warnings[0]).toContain("budget 0 ms");
+    },
+  );
+
+  it("still fails every other check in warn mode: scores, CLS, server response, requests before LCP, image-led LCP, listing TBT and wrong run count", () => {
+    const warn = { warnReason: "identical-to-base" as const };
+    // Listing TBT (under 50 ms) is NOT one of the two warn budgets.
+    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, warn).ok).toBe(false);
+    // Image-led LCP minus TTFB (under 300 ms) is NOT one of the two warn budgets.
+    const slowBag = three("/bags/aer-travel-pack-4-28l", {
+      afterTtfb: [100, 100, 100],
+      snippet: sketchSnippet,
+      requests: bagRequests,
+    });
+    expect(evaluatePage(page("bag page"), slowBag, undefined, warn).ok).toBe(false);
+    // Missing LCP image on image-led page still fails.
+    expect(evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l"), undefined, warn).ok).toBe(false);
+    // Scores still fail.
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 }), undefined, warn).ok).toBe(
+      false,
+    );
+    expect(
+      evaluatePage(page("fabric note"), three("/fabrics/ultra", { accessibility: 0.99 }), undefined, warn).ok,
+    ).toBe(false);
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { seo: 0.99 }), undefined, warn).ok).toBe(false);
+    const badBp = lhr("/fabrics/ultra") as { categories: { "best-practices": { score: number } } };
+    badBp.categories["best-practices"].score = 0.99;
+    expect(
+      evaluatePage(page("fabric note"), [readRun(badBp), readRun(badBp), readRun(badBp)], undefined, warn).ok,
+    ).toBe(false);
+    // CLS still fails.
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { cls: 0.001 }), undefined, warn).ok).toBe(false);
+    // Server response still fails.
+    expect(
+      evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 100 }), undefined, warn).ok,
+    ).toBe(false);
+    // Requests before LCP (count and kind) still fail.
+    expect(
+      evaluatePage(page("fabric note"), three("/fabrics/ultra", { renderBlocking: [SCRIPT] }), undefined, warn).ok,
+    ).toBe(false);
+    // Wrong number of runs still fails.
+    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra").slice(0, 2), undefined, warn).ok).toBe(false);
+    // A warning alongside a real failure still fails overall and keeps both lists.
+    const both = evaluatePage(
+      page("fabric note"),
+      three("/fabrics/ultra", { afterTtfb: [130], cls: 0.05 }),
+      undefined,
+      warn,
+    );
+    expect(both.ok).toBe(false);
+    expect(both.warnings).toHaveLength(1);
+    expect(both.failures).toHaveLength(1);
+  });
+
+  it("formats GitHub warning annotations with control characters, markers and % escaped", () => {
+    const line = warningAnnotation("lighthouse: WARN fabric note (/fabrics/ultra) 100% bad\n::error::x");
+    expect(line).toBe(
+      "::warning title=Lighthouse speed budget::lighthouse: WARN fabric note (/fabrics/ultra) 100%25 bad\\u000a:\\u003aerror:\\u003ax",
+    );
+  });
+});
+
+describe("parseLighthouseArgs", () => {
+  const BUILT = "lighthouse-artifact/public-site";
+
+  it("accepts local default, warn-only local, live default and warn live arguments", () => {
+    expect(parseLighthouseArgs([])).toEqual({ ok: true, live: undefined, warnReason: undefined });
+    expect(parseLighthouseArgs(["--warn-speed-budgets", "identical-to-base"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: "identical-to-base",
+    });
+    expect(parseLighthouseArgs(["--warn-speed-budgets", "main"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: "main",
+    });
+    expect(parseLighthouseArgs(["--base-url", "https://example.com", "--built", BUILT])).toEqual({
+      ok: true,
+      live: "https://example.com",
+      built: BUILT,
+      warnReason: undefined,
+    });
+    expect(
+      parseLighthouseArgs(["--warn-speed-budgets", "live", "--base-url", "https://example.com", "--built", BUILT]),
+    ).toEqual({
+      ok: true,
+      live: "https://example.com",
+      built: BUILT,
+      warnReason: "live",
+    });
+  });
+
+  it.each([
+    [["--warn-speed-budgets"]],
+    [["--warn-speed-budgets", ""]],
+    [["--warn-speed-budgets", "unknown"]],
+    [["--warn-speed-budgets=main"]],
+    [["--warn-speed-budgets", "main", "--warn-speed-budgets", "main"]],
+    [["--base-url", "https://example.com", "--built", BUILT, "--warn-speed-budgets", "live"]],
+  ])("refuses invalid warn flag %j", (args) => {
+    const result = parseLighthouseArgs(args);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain("usage: lighthouse.ts");
+  });
+
+  it("makes the CLI exit with 2 before loading Playwright on a bad --warn-speed-budgets flag", () => {
+    const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+    const res = spawnSync("bun", [cli, "--warn-speed-budgets", "bogus"], { encoding: "utf8" });
+    expect(res.status).toBe(2);
+    expect(res.stdout).toBe("");
+    expect(res.stderr).toContain("usage: lighthouse.ts");
   });
 });

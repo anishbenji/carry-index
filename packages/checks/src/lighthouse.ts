@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
 import type { ReceivedBody, ReceivedDocument, ReceivedHeaders, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
 import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
-import type { RawFetch } from "./live-size.ts";
+import type { LiveClock, RawFetch } from "./live-size.ts";
+import { LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
+import type { WarnReason } from "./site-fingerprint.ts";
+import { WARN_REASON_LABELS } from "./site-fingerprint.ts";
 
 /**
  * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each page's
@@ -23,6 +26,9 @@ import type { RawFetch } from "./live-size.ts";
  * - Requests before LCP: 2 or fewer on text-led pages (the page and the font) and 3 or fewer on image-led pages (the
  *   page, the font and the LCP image), and no other kind of request (ADR-0050, amended 1 Dec 2026; ADR-0051, D-4,
  *   30 Nov 2026).
+ *
+ * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and the 0 ms of blocking
+ * time on content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md).
  *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
@@ -368,6 +374,8 @@ interface Check {
   value: (run: RunMetrics) => number;
   pass: (value: number) => boolean;
   format: (value: number) => string;
+  /** True only for the two runner-sensitive speed budgets that warn in warn mode (ADR-0017 amendment). */
+  warnable?: boolean;
 }
 
 const asScore = (value: number): string => String(Math.round(value * 100));
@@ -418,6 +426,7 @@ export function checksFor(page: LighthousePage): Check[] {
       value: (run) => run.tbt,
       pass: (value) => (page.listing ? value < 50 : value === 0),
       format: asMs,
+      warnable: !page.listing,
     },
     {
       metric: "LCP minus TTFB",
@@ -425,6 +434,7 @@ export function checksFor(page: LighthousePage): Check[] {
       value: (run) => run.lcpAfterTtfb,
       pass: (value) => value < lcpLimit,
       format: asMs,
+      warnable: page.lead === "text",
     },
     // Apart from LCP minus TTFB, which leaves this time out, and from the Performance score, which gives it no weight.
     {
@@ -478,36 +488,52 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
   return best;
 }
 
+/** Options for `evaluatePage`: when `warnReason` is set, the two runner-sensitive speed budgets warn instead of failing. */
+export interface EvaluateOptions {
+  warnReason?: WarnReason | undefined;
+}
+
 /**
  * The result for one page: each check judged on its representative run, a line per check with every run's value,
- * and the failures, each naming the page and the metric. `runs` must be in collection order (`runsByPage`): of two
- * runs equally near the median, the earlier is the representative one. The request lines name a URL's path only when
- * it is a file of the built site at `siteDir` (`safeUrl`).
+ * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set).
+ * `runs` must be in collection order (`runsByPage`): of two runs equally near the median, the earlier is the
+ * representative one. The request lines name a URL's path only when it is a file of the built site at `siteDir`
+ * (`safeUrl`).
  */
 export function evaluatePage(
   page: LighthousePage,
   runs: readonly RunMetrics[],
   siteDir?: string,
-): { ok: boolean; lines: string[]; failures: string[] } {
+  options?: EvaluateOptions,
+): { ok: boolean; lines: string[]; failures: string[]; warnings: string[] } {
   if (runs.length !== LIGHTHOUSE_RUNS) {
     const failure = `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`;
-    return { ok: false, lines: [failure], failures: [failure] };
+    return { ok: false, lines: [failure], failures: [failure], warnings: [] };
   }
+  const warnLabel = options?.warnReason !== undefined ? WARN_REASON_LABELS[options.warnReason] : undefined;
   const representative = representativeRun(runs);
   const judged = `representative run ${representative + 1}`;
   const lines = [
     `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, judged on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
   ];
   const failures: string[] = [];
+  const warnings: string[] = [];
   for (const check of checksFor(page)) {
     const values = runs.map(check.value);
     const value = values[representative] as number;
     const runsText = values.map(check.format).join(", ");
     const ok = check.pass(value);
-    lines.push(
-      `  ${ok ? "pass" : "FAIL"} ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`,
-    );
-    if (!ok) {
+    if (ok) {
+      lines.push(`  pass ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`);
+    } else if (check.warnable === true && warnLabel !== undefined) {
+      lines.push(
+        `  WARN ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText}; warning only: ${warnLabel})`,
+      );
+      warnings.push(
+        `lighthouse: WARN ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText}; warning only: ${warnLabel})`,
+      );
+    } else {
+      lines.push(`  FAIL ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`);
       failures.push(
         `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText})`,
       );
@@ -539,7 +565,49 @@ export function evaluatePage(
   const simulated = runs.map((run) => `${asMs(run.simulatedLcp)} - ${asMs(run.simulatedTtfb)}`).join(", ");
   lines.push(`  simulated LCP - TTFB, slow 4G (not a budget; LCP's 1.0 s budget is a field figure): runs ${simulated}`);
   // The URLs come from the result, so from the measured site.
-  return { ok: failures.length === 0, lines: lines.map(printable), failures: failures.map(printable) };
+  return {
+    ok: failures.length === 0,
+    lines: lines.map(printable),
+    failures: failures.map(printable),
+    warnings: warnings.map(printable),
+  };
+}
+
+/** Formats one speed-budget warning as a GitHub Actions warning annotation, with control chars, markers and `%` escaped. */
+export function warningAnnotation(warning: string): string {
+  return `::warning title=Lighthouse speed budget::${printable(warning).replaceAll("%", "%25")}`;
+}
+
+/** Full CLI arguments for `cli/lighthouse.ts`, extending `BaseUrlArgs` with the optional closed-list warn reason. */
+export type LighthouseArgs =
+  | { ok: true; live: undefined; warnReason: WarnReason | undefined }
+  | { ok: true; live: string; built: string; warnReason: WarnReason | undefined }
+  | { ok: false; error: string };
+
+const WARN_USAGE =
+  "usage: lighthouse.ts [--warn-speed-budgets identical-to-base|main|live] [--base-url https://<host> --built <built site folder>]";
+
+/**
+ * Parses `cli/lighthouse.ts` arguments: an optional leading `--warn-speed-budgets <reason>` from the closed allow-list
+ * (`identical-to-base`, `main`, `live`), followed by `baseUrlFromArgs`. Unknown or repeated flags are refused without
+ * echoing the rejected value.
+ */
+export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
+  let warnReason: WarnReason | undefined;
+  let rest = args;
+  if (args[0] === "--warn-speed-budgets") {
+    const value = args[1];
+    if (value === undefined || !Object.hasOwn(WARN_REASON_LABELS, value)) {
+      return { ok: false, error: WARN_USAGE };
+    }
+    warnReason = value as WarnReason;
+    rest = args.slice(2);
+  }
+  const base = baseUrlFromArgs(rest);
+  if (!base.ok) return base;
+  return base.live === undefined
+    ? { ok: true, live: undefined, warnReason }
+    : { ok: true, live: base.live, built: base.built, warnReason };
 }
 
 /**
@@ -681,6 +749,12 @@ export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { 
  * Run before and after the measurement, so a result is never attributed to a build the live site was not serving, as
  * when a re-run of an older workflow run measures a newer release, whose pages may be byte for byte the same while a
  * drawing they show is not. Returns one line per URL that fails; none when every one is this build's.
+ *
+ * A deploy takes a while to reach every edge location, so with a `clock` (before the runs only) the files that
+ * answered other than 200, or with another body, are asked for again, round after round, `LIVE_RETRY_DELAY_MS` apart.
+ * No repeat request starts later than `LIVE_FRESH_WINDOW_MS` after the first request, so waiting never lengthens a
+ * check whose first round was already that slow; a file that still differs then fails. A failure that waiting cannot
+ * mend ends the wait. Without a clock (after the runs) a file that differs fails at once: the runs may have loaded it.
  */
 export async function liveBuildProblems(
   siteDir: string,
@@ -688,6 +762,7 @@ export async function liveBuildProblems(
   fetch: RawFetch,
   loaded: readonly (LoadedRequest | { url: string })[] = [],
   signal?: AbortSignal,
+  clock?: LiveClock,
 ): Promise<string[]> {
   // A Set: three runs of a page load the same files, and one wrong file is one line.
   const found = new Set<string>();
@@ -723,33 +798,62 @@ export async function liveBuildProblems(
     for (const url of referencedUrls(html, `${origin}${page.path}`)) touch({ url });
   }
   for (const request of loaded) touch(request);
-  const problems = [...found];
+  /** A failed URL's line, with `again` when its file may only not have reached this edge yet. */
+  interface Finding {
+    line: string;
+    again?: () => Promise<Finding | undefined>;
+  }
+  const ask = async (url: string, built: { file: string; sha256: string }): Promise<Finding | undefined> => {
+    // An interrupted command must not go on probing the live site, nor read the probes it cut short as failures.
+    signal?.throwIfAborted();
+    const again = () => ask(url, built);
+    try {
+      const reply = await fetch(url, "br");
+      if (reply.status !== 200) return { line: `lighthouse: ${url} answered HTTP ${reply.status}, not 200`, again };
+      if (reply.sha256 !== built.sha256)
+        return { line: `lighthouse: ${url} is not the built file ${built.file}`, again };
+      return undefined;
+    } catch (error) {
+      signal?.throwIfAborted();
+      return { line: `lighthouse: ${url} could not be fetched: ${redactUrls(message(error))}` };
+    }
+  };
+  let findings: Finding[] = [...found].map((line) => ({ line }));
+  const start = clock?.now() ?? 0;
   for (const path of paths) {
     const url = `${origin}${path}`;
     const built = builtDigest(siteDir, path, url);
     if ("problem" in built) {
-      problems.push(built.problem);
+      findings.push({ line: built.problem });
       continue;
     }
     for (const size of sizes.get(path) ?? []) {
       if (size !== built.size) {
-        problems.push(
-          `lighthouse: a run loaded ${url} as ${size} bytes, not the ${built.size} of the built file ${built.file}`,
-        );
+        findings.push({
+          line: `lighthouse: a run loaded ${url} as ${size} bytes, not the ${built.size} of the built file ${built.file}`,
+        });
       }
     }
-    // An interrupted command must not go on probing the live site, nor read the probes it cut short as failures.
-    signal?.throwIfAborted();
-    try {
-      const reply = await fetch(url, "br");
-      if (reply.status !== 200) problems.push(`lighthouse: ${url} answered HTTP ${reply.status}, not 200`);
-      else if (reply.sha256 !== built.sha256) problems.push(`lighthouse: ${url} is not the built file ${built.file}`);
-    } catch (error) {
-      signal?.throwIfAborted();
-      problems.push(`lighthouse: ${url} could not be fetched: ${redactUrls(message(error))}`);
-    }
+    const finding = await ask(url, built);
+    if (finding !== undefined) findings.push(finding);
   }
-  return problems.map(printable);
+  while (
+    clock !== undefined &&
+    findings.length > 0 &&
+    findings.every((finding) => finding.again !== undefined) &&
+    clock.now() - start + LIVE_RETRY_DELAY_MS < LIVE_FRESH_WINDOW_MS
+  ) {
+    await clock.sleep(LIVE_RETRY_DELAY_MS, signal);
+    signal?.throwIfAborted();
+    const left: Finding[] = [];
+    for (const finding of findings) {
+      const inWindow = clock.now() - start < LIVE_FRESH_WINDOW_MS;
+      const now = inWindow && finding.again !== undefined ? await finding.again() : finding;
+      if (now !== undefined) left.push(now);
+    }
+    findings = left;
+  }
+  return findings.map((finding) => printable(finding.line));
 }
 
 /**

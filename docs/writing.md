@@ -28,7 +28,10 @@ Reader copy says what was selected and what is true. It never narrates the resea
   "can sit in the same column" as another's or not, that "the weights above come from" a source, whose spelling a
   page follows ("and so do I"), what "these pages call" a term or that "where a fabric note covers a term in full" it
   links there, how "the comparison page groups every fabric" (or "sets all the" styles side by side), or that "the
-  first three rows are my arithmetic" (tag each row *(my calculation)* instead).
+  first three rows are my arithmetic" (tag each row *(my calculation)* instead);
+- no pointing at the page's own layout: "the tables give" (or "the table shows"), "the sites below" (or lines, pairing,
+  references, names), "are below", "are matched below" (or given, shown), "more on these below", "Below are", "the cited
+  makers", "cited under" (or here, above, below). State the fact, or link the thing itself.
 
 Write the fact about the source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026"),
 or cut the sentence. Reasons and gaps belong in data notes, plans and handoffs. `AGENTS.md` (Reader copy) holds
@@ -60,6 +63,8 @@ the exact rules):
 - Errors: a question answered at once ("? Yes,"), doubled words ("not not"), "-ish", "Ultra200X" for an ULTRA style
   name, "maker's inches per" (or "pounds per"), "Against its other builds", an em dash in prose.
 - Correction frames: "you'll sometimes read that" or "you'll often read that". State the fact instead.
+- A maker's lower-case denier in our own sentence: "a 70d ripstop", "their 600d siblings". Write "70D" or "70-denier"
+  (S-1).
 - Teasers that delay the result: "the loudest number comes from", "Instead there are claims:". Start with the claim.
 
 ### How `copy-check` reads a page
@@ -96,9 +101,10 @@ and reports how many more it left out; the run still fails.
 
 Details that decide edge cases:
 
-- Apostrophes and quotes are folded to plain ones before matching. Every pattern ignores case except "Ultra200X":
+- Apostrophes and quotes are folded to plain ones before matching. Every pattern ignores case except two, "Ultra200X" and the lower-case denier:
   `\bUltra\d{3}` is case-sensitive and matches only that spelling, so both the spaced "ULTRA 200X" and an all-caps
-  maker's product name such as Ctactical's "ULTRA200X" pass.
+  maker's product name such as Ctactical's "ULTRA200X" pass. The denier pattern matches "70d", never "70D", and only
+  straight after a, an, the, its, their, or, with or is, so a layer list or spec cell ("70d ripstop") passes.
 - Doubled words are whole words repeated with one space between ("not not", "The the"). A word glued to a digit,
   underscore or hyphen ("3mm mm", "the 2x x scale") and words with punctuation between ("table, table") do not
   count.

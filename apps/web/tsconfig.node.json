@@ -1,13 +1,14 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "../..",
     "outDir": ".tsbuild/node",
     "lib": ["es2023", "dom", "dom.iterable"],
     "types": ["bun"],
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "build", "test"],
+  "include": ["vite.config.ts", "vitest.config.ts", "build", "test", "../../tools/drawings"],
   "references": [
     {
       "path": "./tsconfig.json"
