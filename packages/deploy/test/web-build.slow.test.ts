@@ -4,14 +4,14 @@
  * pages must also be exactly those in `data/published-addresses.json` (R2), so none disappears unnoticed.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, globSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import { checkHeaders } from "../src/headers.ts";
 import { pageAddress } from "../src/redirects.ts";
 import { fakeIo } from "./gate-io.ts";
-import { REPO_ROOT, tempDir } from "./helpers.ts";
+import { listFiles, REPO_ROOT, tempDir, writeTree } from "./helpers.ts";
 
 const WEB = join(REPO_ROOT, "apps", "web");
 const VITE = join(WEB, "node_modules", ".bin", "vite");
@@ -26,6 +26,11 @@ function addressProblems(listed: readonly string[], files: readonly string[]): s
     ...lost.map((a) => `${a} is published but has no page now. Deleting its line in ${ADDRESSES} withdraws the page.`),
     ...added.map((a) => `${a} is a new page. Add this line to ${ADDRESSES}: ${JSON.stringify(a)}`),
   ];
+}
+
+/** The built pages under `root`: files only, so a folder named like a page doesn't count as one. */
+function builtPages(root: string): string[] {
+  return listFiles(root).filter((file) => file.endsWith(".html"));
 }
 
 describe("[slow] the apps/web build passes the gate", () => {
@@ -51,7 +56,7 @@ describe("[slow] the apps/web build passes the gate", () => {
 
   test("[slow] every published address has a built page, and every built page is listed", () => {
     const published = JSON.parse(readFileSync(join(REPO_ROOT, ADDRESSES), "utf8")) as string[];
-    expect(addressProblems(published, globSync("**/*.html", { cwd: out.root }))).toEqual([]);
+    expect(addressProblems(published, builtPages(out.root))).toEqual([]);
   });
 });
 
@@ -64,4 +69,16 @@ test("a lost page and an unlisted page are each reported, and index.html is list
   expect(addressProblems(listed, ["404.html", "index.html", "bags/example.html", "bags/new.html"])).toEqual([
     `/bags/new is a new page. Add this line to ${ADDRESSES}: "/bags/new"`,
   ]);
+});
+
+test("a folder named like a listed page doesn't stand in for it", () => {
+  const out = tempDir();
+  try {
+    writeTree(out.root, { "index.html": "", "bags/example.html/note.txt": "" });
+    expect(addressProblems(["/", "/bags/example"], builtPages(out.root))).toEqual([
+      `/bags/example is published but has no page now. Deleting its line in ${ADDRESSES} withdraws the page.`,
+    ]);
+  } finally {
+    out.cleanup();
+  }
 });
