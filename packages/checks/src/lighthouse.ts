@@ -632,7 +632,9 @@ export function pageUnchangedFromBase(
   };
   try {
     need(base.config === head.config, "serving config differs from base");
+    need(Boolean(base.redirects?.trim()), "_redirects is missing or empty");
     need(base.redirects === head.redirects, "_redirects differs from base");
+    need(!/[ \t]200[ \t]*(#.*)?$/m.test(base.redirects as string), "_redirects serves a file at another address");
     need(Boolean(base.headers?.trim() && head.headers?.trim()), "_headers is missing or empty");
     need(
       normalizeHeaders(base.headers as string) === normalizeHeaders(head.headers as string),
@@ -657,11 +659,13 @@ export function pageUnchangedFromBase(
       for (const r of run.loaded) {
         const m = match(r.url);
         need(
-          r.status === 200 && r.finished !== false,
+          r.status === 200 && r.finished === true,
           `a run had a ${r.status >= 300 && r.status < 400 ? "redirected" : "failed"} request (HTTP ${r.status})`,
         );
         need(seen.has(bare(r.url)), `a run recorded no response body for ${m.file}`);
       }
+      const rows = new Set(run.loaded.map((r) => bare(r.url)));
+      for (const url of seen) need(rows.has(url), "a run received a response with no request on record");
       for (const u of [...run.documents, ...run.neededBeforeLcp, ...run.startedBeforeLcp].map((x) => x.url)) match(u);
       if (run.lcpImage) match(run.lcpImage);
     }
@@ -695,7 +699,8 @@ export function loadBaseSite(filePath: string): ReturnType<typeof parseSiteSnaps
   try {
     const info = statSync(filePath);
     if (!info.isFile()) return { ok: false, reason: "base build list path is not a regular file" };
-    if (info.size > MAX_BASE_SITE_BYTES)
+    // The workflow ends the file with a newline, which the limit does not count.
+    if (info.size > MAX_BASE_SITE_BYTES + 1)
       return { ok: false, reason: `base build list exceeds size limit (${MAX_BASE_SITE_BYTES} bytes)` };
     return parseSiteSnapshot(readFileSync(filePath, "utf8"));
   } catch (error) {

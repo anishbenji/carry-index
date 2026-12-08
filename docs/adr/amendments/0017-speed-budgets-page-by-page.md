@@ -19,6 +19,7 @@ changed one bag's drawings and failed on `/fabrics/ultra`, a page it did not tou
 | Every file the page loaded over all three runs matches base, and serving config, `_redirects` and `_headers` (minus CSP `'sha256-…'` hashes) match base | warn |
 | Any loaded file, serving config, `_redirects` or normalized `_headers` differs | fail, as today |
 | Any run requested another address, failed, redirected, or could not match a request to one file | fail, as today |
+| The record of a run or of the base is incomplete, or `_redirects` is empty or serves a file at another address (status 200) | fail, as today |
 | The base list is missing, empty, oversized, malformed, lists a file twice, or uses the old whole-site format | fail, as today, and say why in the log |
 
 - **Base side.** Before any pull-request code is installed or run, the `lighthouse` job builds `HEAD^1` in its own
@@ -29,7 +30,7 @@ changed one bag's drawings and failed on `/fabrics/ultra`, a page it did not tou
   to the same single file on both sides with the same SHA-256 (matching the received body and including the page's own
   HTML), and `_redirects`, `wrangler.json` and `_headers` must match.
 - **Shared CSP.** Because one `Content-Security-Policy` carries every page's inline hashes, `_headers` is compared as
-  text with `'sha256-…'` tokens stripped from `script-src` and `style-src` (keeping a marker when at least one hash was
+  text with `'sha256-…'` tokens stripped from `script-src` and `style-src` in the `/*` rule's policy only (keeping a marker when at least one hash was
   present). An unchanged page's HTML is the same bytes, and dropping a hash it needs already fails the build, browser
   tests and Lighthouse's own Best Practices 100 budget.
 - **Rollout.** While `main` still emits 96a's 64-hex whole-site fingerprint, the log names the legacy format and runs

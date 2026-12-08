@@ -38,8 +38,6 @@ export interface SiteSnapshot {
 const CONTROL = new Set(["_headers", "_redirects"]);
 const HEX_SHA256 = /^[0-9a-f]{64}$/;
 const KEYS = "config,files,headers,redirects,v";
-const CSP_SHA256 = /^'sha256-[A-Za-z0-9+/_-]+={0,2}'$/;
-const HASH_DIRS = new Set(["script-src", "style-src"]);
 const isStr = (v: unknown): v is string => typeof v === "string";
 const isOptStr = (v: unknown): v is string | null => v === null || typeof v === "string";
 
@@ -86,8 +84,8 @@ const LEGACY_MSG =
 /** Parses and validates a serialized base build snapshot, failing closed with a plain-English reason. */
 export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapshot } | { ok: false; reason: string } {
   try {
-    check(Buffer.byteLength(raw, "utf8") <= MAX_BASE_SITE_BYTES, `exceeds size limit (${MAX_BASE_SITE_BYTES} bytes)`);
     const text = raw.replace(/\r?\n$/, "");
+    check(Buffer.byteLength(text, "utf8") <= MAX_BASE_SITE_BYTES, `exceeds size limit (${MAX_BASE_SITE_BYTES} bytes)`);
     check(text.trim() !== "", "is empty");
     check(!/[\r\n]/.test(text), "is malformed (multiple lines)");
     if (HEX_SHA256.test(text)) return { ok: false, reason: LEGACY_MSG };
@@ -107,22 +105,26 @@ export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapsh
       check(!files.has(r[0]), "lists a file more than once");
       files.set(r[0], r[1]);
     }
-    return { ok: true, snapshot: { config: o.config, headers: o.headers, redirects: o.redirects, files } };
+    const snapshot = { config: o.config, headers: o.headers, redirects: o.redirects, files };
+    // JSON.parse keeps the last of two equal keys; only the producer's own spelling survives the round trip.
+    check(serializeSiteSnapshot(snapshot) === text, "is not in the form the producer writes");
+    return { ok: true, snapshot };
   } catch (error) {
     const why = error instanceof SyntaxError ? "is not valid JSON" : (error as Error).message;
     return { ok: false, reason: `base build list ${why}` };
   }
 }
 
-/** `_headers` with `'sha256-…'` sources stripped from `script-src`/`style-src` on CSP lines (NUL marker if any present). */
+/**
+ * `_headers` with the `'sha256-…'` sources taken out of `script-src` and `style-src` in the policy that opens the
+ * `/*` rule, the one CSP all pages share (a NUL marks a directive that had any). Every other byte stays.
+ */
 export const normalizeHeaders = (text: string): string =>
-  text.replace(/^([ \t]*content-security-policy[ \t]*:)([^\n,]*)$/gim, (_, prefix: string, value: string) => {
+  text.replace(/^(\/\*\n[ \t]+content-security-policy:)([^\n,]*)$/im, (_, prefix: string, value: string) => {
     const parts = value.split(";").map((part) => {
-      const [, l = "", inner = "", r = ""] = /^([ \t]*)([\s\S]*?)([ \t]*)$/.exec(part) ?? [];
-      const toks = inner ? inner.split(/[ \t]+/) : [];
-      if (!HASH_DIRS.has(toks[0]?.toLowerCase() ?? "")) return part;
-      const kept = toks.filter((t, i) => i === 0 || !CSP_SHA256.test(t));
-      return `${l}${(kept.length < toks.length ? [...kept, "\0"] : kept).join(" ")}${r}`;
+      if (!/^[ \t]*(script|style)-src[ \t]/i.test(part)) return part;
+      const kept = part.replace(/[ \t]'sha256-[A-Za-z0-9+/_-]+={0,2}'(?=[ \t]|$)/g, "");
+      return kept === part ? part : `${kept}\0`;
     });
     return `${prefix}${parts.join(";")}`;
   });

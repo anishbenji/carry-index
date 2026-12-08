@@ -3268,6 +3268,41 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     ).toBe(false);
   });
 
+  it("counts a page as changed when a run's record of its requests is incomplete", () => {
+    const snap = makeSnap();
+    const requests = [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      { url: CSS, resourceType: "Stylesheet", networkRequestTime: 5, finished: true },
+    ];
+    const compare = (run: ReturnType<typeof makeUltraRun>) =>
+      pageUnchangedFromBase(page("fabric note"), [run, run, run], ORIGIN, snap, snap);
+    const run = makeUltraRun(snap.files, { requests });
+    expect(compare(run)).toEqual({ unchanged: true });
+
+    const unfinished = run.loaded.map(({ url, status, size }) => ({ url, status, size }));
+    expect(compare({ ...run, loaded: unfinished }).unchanged).toBe(false);
+    const extraBody = { url: FIGURE, sha256: H("fig-v1") };
+    expect(compare({ ...run, bodies: [...run.bodies, extraBody as (typeof run.bodies)[number]] })).toEqual({
+      unchanged: false,
+      reason: "a run received a response with no request on record",
+    });
+  });
+
+  it("counts every page as changed when _redirects is missing, empty or serves a file at another address, even on both sides", () => {
+    for (const redirects of [
+      null,
+      "",
+      "\n",
+      "/ /uhmwpe-backpacks 302\n/favicon.svg /fabrics/figures/ultra-1.svg 200\n",
+    ]) {
+      const snap = makeSnap({ redirects });
+      const runs = [0, 1, 2].map(() => makeUltraRun(snap.files));
+      expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap).unchanged, String(redirects)).toBe(
+        false,
+      );
+    }
+  });
+
   it("speedBudgetMode warns only for a page compared and found unchanged, or for the reason it was given", () => {
     const base = makeSnap();
     const changed = makeSnap({ redirects: "/ /other 200\n" });
@@ -3291,6 +3326,11 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
       const ok = loadBaseSite(validFile);
       expect(ok.ok).toBe(true);
 
+      const spare = MAX_BASE_SITE_BYTES - Buffer.byteLength(serializeSiteSnapshot(makeSnap({ config: "c" })));
+      const full = join(dir, "full.json");
+      writeFileSync(full, `${serializeSiteSnapshot(makeSnap({ config: "c".repeat(spare + 1) }))}\n`);
+      expect(loadBaseSite(full).ok).toBe(true);
+
       const missing = loadBaseSite(join(dir, "private-missing-name.json"));
       expect(missing.ok).toBe(false);
       if (!missing.ok) expect(missing.reason).not.toContain("private-missing-name");
@@ -3300,7 +3340,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
       expect(loadBaseSite(empty).ok).toBe(false);
 
       const oversized = join(dir, "oversized.json");
-      writeFileSync(oversized, "x".repeat(MAX_BASE_SITE_BYTES + 1));
+      writeFileSync(oversized, `${"x".repeat(MAX_BASE_SITE_BYTES + 1)}\n`);
       const big = loadBaseSite(oversized);
       expect(big.ok).toBe(false);
       if (!big.ok) expect(big.reason).toMatch(/size limit/i);

@@ -211,6 +211,7 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
       }),
       /more than once/i,
     ],
+    ["a field given twice", snap({}).replace('"files":', '"files":[],"files":'), /form the producer writes/i],
     ["bad hash", snap({ files: [["a.html", "A".repeat(64)]] }), /hash/i],
     ["bad path with ..", snap({ files: [["../a.html", "a".repeat(64)]] }), /path/i],
     ["bad path leading slash", snap({ files: [["/a.html", "a".repeat(64)]] }), /path/i],
@@ -219,6 +220,15 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
     const parsed = parseSiteSnapshot(raw);
     expect(parsed.ok).toBe(false);
     if (!parsed.ok) expect(parsed.reason).toMatch(pattern);
+  });
+
+  it("normalizeHeaders keeps the hashes of a policy on any other rule, and spacing", () => {
+    const withRule = (hash: string) =>
+      `${CSP_HEADERS}/fabrics/*\n  Content-Security-Policy: style-src 'sha256-${hash}='\n`;
+    expect(normalizeHeaders(withRule("A"))).not.toBe(normalizeHeaders(withRule("B")));
+    expect(normalizeHeaders(CSP_HEADERS.replace("script-src 'self'", "script-src  'self'"))).not.toBe(
+      normalizeHeaders(CSP_HEADERS),
+    );
   });
 
   it("normalizeHeaders ignores only sha256 hash changes in script-src and style-src", () => {
