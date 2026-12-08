@@ -153,6 +153,39 @@ test("the last card shown is laid out at 320 px, also after a filter moves hidde
   expect(await headingSettles(page, "#table")).toBe("settled");
 });
 
+test("the comparison table is no tab stop on a wide screen when it is taller than the height reserved for it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.goto(LISTING, { waitUntil: "load" });
+  await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
+  // The browser may or may not have sized the skipped table when the controls measure its box, so make every such
+  // reading size it first. Then reserve far too little, so that the controls measure the box again.
+  const overflow = await page.locator(".table-scroll").evaluate(async (el) => {
+    const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight")?.get;
+    const readings: boolean[] = [];
+    Object.defineProperty(el, "scrollHeight", {
+      get: () => {
+        el.querySelector("table")?.getBoundingClientRect();
+        const value: number = height?.call(el);
+        readings.push(el.scrollWidth <= el.clientWidth && value > el.clientHeight);
+        return value;
+      },
+    });
+    el.style.containIntrinsicBlockSize = "200px";
+    for (let frame = 0; frame < 120 && readings.length === 0; frame++) {
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    await new Promise((r) => requestAnimationFrame(r));
+    return readings;
+  });
+  expect(overflow.length, "the controls measured the box again").toBeGreaterThan(0);
+  expect(overflow, "its width fits and it is taller than its reserved height").not.toContain(false);
+  expect(await laidOut(page, ".table-scroll")).toBe(false);
+  await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
+});
+
 test("what follows #about stays within 24 px once #about is laid out at 1,024 px", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto(LISTING, { waitUntil: "load" });
