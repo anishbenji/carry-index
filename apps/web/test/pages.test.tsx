@@ -4,7 +4,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import { externalHref } from "../src/listing-view.ts";
+import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -552,8 +552,8 @@ describe("ListingPage", () => {
     }
   });
 
-  it("leaves out only a maker's page whose every link a card already renders; every link it drops is on a card", () => {
-    const [first, second, ...rest] = CATALOGUE.models as [PublicModel, PublicModel, ...PublicModel[]];
+  it("leaves out only a maker's page whose every link the bag page's card already renders; every link it drops is on the card", () => {
+    const [first] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
     const page = (p: string) => `https://www.example.com/${p}`;
     const copy = (p: string) => `https://web.archive.org/web/2026/${page(p)}`;
     const cite = (url: string, archived?: string) => ({
@@ -563,36 +563,54 @@ describe("ListingPage", () => {
       version: null,
       ...(archived === undefined ? {} : { archived }),
     });
-    const [heavy, ...builds] = first.builds as [PublicBuild, ...PublicBuild[]];
-    const models = [
-      {
-        ...first,
-        claims: {
-          ...first.claims,
-          notes: [
-            { text: "A note.", buildNote: null, sources: [cite(page("claim"), copy("claim")), cite(page("live"))] },
-          ],
-        },
-        // A spec citation counts as much as a claim's.
-        builds: [
+    const [heavy, light, ...restBuilds] = first.builds as [PublicBuild, PublicBuild, ...PublicBuild[]];
+    const model: PublicModel = {
+      ...first,
+      claims: {
+        ...first.claims,
+        notes: [
           {
-            ...heavy,
-            dimensionsSource: { name: "Example Maker", title: null, url: page("size-guide"), checked: "2026-11-17" },
+            text: "A note.",
+            buildNote: null,
+            sources: [
+              cite(page("claim"), copy("claim")),
+              cite(page("live")),
+              cite("https://fabric.example.com/ultra"),
+              // Cited here without its archived copy so bagReferences includes the entry; only dimensionsSource
+              // (with lowercase host and the copy) makes every link of it appear on the card.
+              cite("https://WWW.EXAMPLE.COM/size-guide"),
+              cite(page("hidden-opening")),
+            ],
           },
-          ...builds,
         ],
       },
-      // A figure's source the card does not show (no opening or laptop size to put it beside) is no link on the page.
-      {
-        ...second,
-        builds: second.builds.map((b) => ({
-          ...b,
-          openingSource: { name: "Second Maker", title: null, url: page("hidden-opening"), checked: "2026-11-17" },
-          laptopSource: { name: "Second Maker", title: null, url: page("hidden-laptop"), checked: "2026-11-17" },
-        })),
-      },
-      ...rest,
-    ];
+      // A spec citation counts as much as a claim's; a source beside a null field (opening: null or laptopInches: null)
+      // is not rendered and must not enter cardHrefs.
+      builds: [
+        {
+          ...heavy,
+          opening: null,
+          dimensionsSource: {
+            name: "Example Maker",
+            url: page("size-guide"),
+            archived: copy("size-guide"),
+            checked: "2026-11-17",
+          },
+          openingSource: {
+            name: "Example Maker",
+            url: page("hidden-opening"),
+            archived: copy("hidden-opening"),
+            checked: "2026-11-17",
+          },
+        },
+        {
+          ...light,
+          laptopInches: null,
+          laptopSource: { name: "Example Maker", url: page("hidden-laptop"), checked: "2026-11-17" },
+        },
+        ...restBuilds,
+      ],
+    };
     const ref = (p: string, archived?: string, name = "Example Maker") => ({
       name,
       title: null,
@@ -605,57 +623,59 @@ describe("ListingPage", () => {
       reviews: [
         ...CATALOGUE.references.reviews,
         ref("claim", copy("claim")),
-        { ...ref("size-guide"), url: "https://WWW.EXAMPLE.COM/size-guide" },
+        { ...ref("size-guide", copy("size-guide")), url: "https://WWW.EXAMPLE.COM/size-guide" },
         ref("live", copy("live")),
-        ref("off-listing"),
-        ref("hidden-opening"),
-        { name: "Example Fabrics", title: null, url: "https://fabric.example.com/ultra", kind: "maker-other" as const },
+        ref("hidden-opening", copy("hidden-opening")),
+        {
+          name: "Example Fabrics",
+          title: null,
+          url: "https://fabric.example.com/ultra",
+          archived: copy("ultra"),
+          kind: "maker-other" as const,
+        },
       ],
     };
     const { root, done } = mount(() => (
-      <ListingPage models={models} section={CATALOGUE.section} references={references} drawings={{}} />
+      <BagPage model={model} drawing={undefined} references={references} tied={new Set()} />
     ));
     try {
-      const onCards = new Set([...root.querySelectorAll(".cards a.ext")].map((a) => a.getAttribute("href")));
-      const inLists = new Set([...root.querySelectorAll("#about .refs a")].map((a) => a.getAttribute("href")));
-      // The page-level href set the filter uses is exactly what the cards render.
-      expect(new Set(models.flatMap(cardHrefs))).toEqual(onCards);
-      const dropped = references.reviews.filter((r) => !inLists.has(externalHref(r.url)));
+      const onCard = new Set([...root.querySelectorAll(".spec-sheet .card a.ext")].map((a) => a.getAttribute("href")));
+      const inLists = new Set([...root.querySelectorAll(".bag-refs .refs a")].map((a) => a.getAttribute("href")));
+      // The href set the filter uses is exactly what the bag page's card renders.
+      expect(new Set(cardHrefs(model))).toEqual(onCard);
+      expect(onCard.has(externalHref(page("hidden-laptop")))).toBe(false);
+      expect(onCard.has(externalHref(copy("hidden-opening")))).toBe(false);
+      const cited = bagReferences(model, references);
+      const dropped = cited.reviews.filter((r) => !inLists.has(externalHref(r.url)));
       expect(dropped.map((r) => r.url)).toEqual([page("claim"), "https://WWW.EXAMPLE.COM/size-guide"]);
       for (const r of dropped) {
         expect(r.kind === "maker-page" || r.kind === "maker-other").toBe(true);
         for (const href of [r.url, ...("archived" in r && r.archived ? [r.archived] : [])]) {
-          expect(onCards.has(externalHref(href)), href).toBe(true);
+          expect(onCard.has(externalHref(href)), href).toBe(true);
         }
       }
-      const other = [...root.querySelectorAll("#about .refs-g")].find(
+      const other = [...root.querySelectorAll(".bag-refs .refs-g")].find(
         (g) => text(g.querySelector("h3")) === "Other sources",
       );
       expect([...(other?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
         page("live"),
         copy("live"),
-        page("off-listing"),
         page("hidden-opening"),
+        copy("hidden-opening"),
         "https://fabric.example.com/ultra",
+        copy("ultra"),
       ]);
-      expect([...root.querySelectorAll("#about h3")].map(text)).not.toContain("Makers' own pages");
+      expect([...root.querySelectorAll(".bag-refs h3")].map(text)).not.toContain("Makers' own pages");
     } finally {
       done();
     }
   });
 
-  it("lists the makers, reviews and launch coverage in the references, and gives every list its role (G4)", () => {
+  it("lists the makers in the listing references, points to each bag's page for reviews, and gives every list its role (G4)", () => {
     const { root, done } = listing();
     try {
-      // Cited sources are grouped by kind; maker and retailer pages are not listed as reviews.
-      expect([...root.querySelectorAll("#about h3")].map(text)).toEqual([
-        "Makers",
-        "Reviews",
-        "Video reviews",
-        "Owner posts",
-        "Owner reviews on retailers' pages",
-        "Launch coverage behind “Maker says” lines",
-      ]);
+      // Only Makers stays on the listing; review and launch lists live on each bag's page.
+      expect([...root.querySelectorAll("#about h3")].map(text)).toEqual(["Makers"]);
       // The paragraph thanks the sources once and lets the headings name them; it does not narrate how the cards were
       // put together (voice-sol r1), which sources supplied the "Maker says" lines (73 voice-sol r3), or repeat where
       // to go for more (73 voice-sol r5).
@@ -663,15 +683,17 @@ describe("ListingPage", () => {
       expect(about).toBe(
         "Carry Journal is a hobby site. I’m grateful to the makers, reviewers and owners who shared their work.",
       );
+      expect([...root.querySelectorAll("#about .about-p")].map(text)).toContain(
+        "Reviews, videos and owner posts are linked on each bag’s page.",
+      );
       expect(text(root.querySelector("#about"))).not.toMatch(/See the makers|For more on any of these bags/);
       expect(about).not.toMatch(/\bthe cards draw on\b|\blinked from some\b/i);
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([
         ["Example Maker", "Second Maker"],
-        ["Example Reviews: Example Pack 30L, a long test"],
-        ["Sample Video (YouTube)"],
-        ["Example Forum: Owner thread"],
-        ["Example Shop: Owner reviews"],
-        ["Example News: A launch story"],
+      ]);
+      expect([...root.querySelectorAll("#about .about-bags a")].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
+        // The fixture's second bag has no points, so its page has no `#reviews` to link to.
+        ["/bags/example-pack-30l#reviews", "Example Pack 30L reviews and sources"],
       ]);
       // Each fabric family card links to the note that sources its claims.
       expect([...root.querySelectorAll(".fab-card h3 a")].map((a) => a.getAttribute("href"))).toEqual([
@@ -767,16 +789,38 @@ describe("BagPage", () => {
       expect(onBag?.getAttributeNames()).toEqual(["class"]);
       expect(text(onBag?.querySelector("h3"))).toBe("Ultralight Example Pack 30L");
       expect(onBag?.querySelector("h3 a")).toBeNull();
-      const same = [".buy", ".bsw label", "[data-bsw-status]", ".dim", ".fig-cap", ".ataglance", ".claims li", "h4"];
+      const same = [".buy", ".bsw label", "[data-bsw-status]", ".dim", ".fig-cap", ".ataglance", "h4"];
       for (const selector of same) {
         const all = (card: Element | null | undefined) => [...(card?.querySelectorAll(selector) ?? [])].map(text);
         expect(all(onBag).length, selector).toBeGreaterThan(0);
         expect(all(onBag), selector).toEqual(all(onListing));
       }
-      const links = (card: Element | null | undefined) =>
-        [...(card?.querySelectorAll("a.ext") ?? [])].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label")]);
-      expect(links(onBag).length).toBeGreaterThan(0);
-      expect(links(onBag)).toEqual(links(onListing));
+      // Header and spec external links match; claim sources stay on the bag page only.
+      const specLinks = (card: Element | null | undefined) =>
+        [...(card?.querySelectorAll(".card-head a.ext, .bp a.ext") ?? [])].map((a) => [
+          a.getAttribute("href"),
+          a.getAttribute("aria-label"),
+        ]);
+      expect(specLinks(onBag).length).toBeGreaterThan(0);
+      expect(specLinks(onBag)).toEqual(specLinks(onListing));
+      // For a bag with <= 3 points per side, the claim texts themselves match once inline sources are stripped.
+      const claimTexts = (card: Element | null | undefined) =>
+        [...(card?.querySelectorAll(".claims li") ?? [])].map((li) => li.firstChild?.textContent?.trim());
+      expect(claimTexts(onBag).length).toBeGreaterThan(0);
+      expect(claimTexts(onBag)).toEqual(claimTexts(onListing));
+      const accessibleName = (el: Element) => el.getAttribute("aria-label") ?? text(el);
+      const reviewLinks = (card: Element | null | undefined) =>
+        [...(card?.querySelectorAll(".reviews a.ext") ?? [])].map((a) => [a.getAttribute("href"), accessibleName(a)]);
+      expect(reviewLinks(onBag)).toEqual([
+        ["https://reviews.example.com/a", "Example Reviews on the Example Pack 30L"],
+        ["https://video.example.org/watch?v=1&t=2", "Sample Video (YouTube) on the Example Pack 30L"],
+        ["https://forum.example.net/t/1", "Example Forum on the Example Pack 30L"],
+        ["https://reviews.example.com/a", "Example Reviews on the Example Pack 30L"],
+        ["https://video.example.org/watch?v=1&t=2", "Sample Video (YouTube) on the Example Pack 30L"],
+        ["https://www.example.com/products/heavy", "Example Maker on the Example Pack 30L"],
+      ]);
+      expect(onListing?.querySelectorAll(".reviews a.ext")).toHaveLength(0);
+      expect(onListing?.querySelector(".more a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
       // Every point and maker line is under `#reviews`.
       expect(onBag?.querySelectorAll("#reviews .claims li")).toHaveLength(
         onBag?.querySelectorAll(".claims li").length ?? 0,
@@ -841,8 +885,50 @@ describe("BagPage", () => {
           ],
         ],
       ]);
+      // Lists styled without markers keep their role in Safari only with role="list" (G4).
+      const lists = [...root.querySelectorAll("ol, ul")];
+      expect(lists.length).toBeGreaterThan(1);
+      for (const list of lists) expect(list.getAttribute("role"), list.className).toBe("list");
     } finally {
       done();
+    }
+    // A claim citing a retailer's owner reviews renders under "Owner reviews on retailers' pages".
+    const retailer = {
+      name: "Example Shop",
+      title: "Owner reviews",
+      url: "https://shop.example.com/heavy",
+      version: null,
+    };
+    const withRetailer = mount(() => (
+      <BagPage
+        model={{
+          ...model,
+          claims: {
+            ...model.claims,
+            notes: [...model.claims.notes, { text: "A note.", buildNote: null, sources: [retailer] }],
+          },
+        }}
+        drawing={undefined}
+        {...FROM_CATALOGUE}
+      />
+    ));
+    try {
+      expect([...withRetailer.root.querySelectorAll(".bag-refs h3")].map(text)).toEqual([
+        "Reviews",
+        "Video reviews",
+        "Owner posts",
+        "Owner reviews on retailers' pages",
+      ]);
+      expect(
+        [...withRetailer.root.querySelectorAll(".bag-refs .refs-g")]
+          .find((g) => text(g.querySelector("h3")) === "Owner reviews on retailers' pages")
+          ?.querySelector("a")?.textContent,
+      ).toBe("Example Shop: Owner reviews");
+      const retailerLists = [...withRetailer.root.querySelectorAll("ol, ul")];
+      expect(retailerLists.length).toBeGreaterThan(1);
+      for (const list of retailerLists) expect(list.getAttribute("role"), list.className).toBe("list");
+    } finally {
+      withRetailer.done();
     }
     // A bag whose points cite none of them has no such section.
     const without = mount(() => <BagPage model={other} drawing={undefined} {...FROM_CATALOGUE} />);

@@ -1,7 +1,7 @@
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
+import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, pointLines, Unverified } from "./Card.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
@@ -597,6 +597,7 @@ export function ListingPage(props: {
     );
   }
   const stats = listingStats(models);
+  const reviewed = models.filter((model) => pointLines(model).length > 0);
   const tied = tiedAcrossUnits(models.flatMap((m) => m.builds));
   const keys = models.map(cardKeys);
   const currency = singleCurrency(models);
@@ -778,15 +779,27 @@ export function ListingPage(props: {
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
           converted sizes are rounded to the whole centimetre.
         </p>
+        <p class="about-p">Reviews, videos and owner posts are linked on each bag’s page.</p>
+        <Show when={reviewed.length > 0}>
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+          <ul class="about-bags" role="list">
+            <For each={reviewed}>
+              {(model) => (
+                <li>
+                  <a href={`${bagPath(model.slug)}#reviews`}>
+                    {model.name}
+                    <span class="sr-only"> reviews and sources</span>
+                  </a>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
         <RefList
           id="ref-makers"
           title="Makers"
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
-        <For each={groupReferences(props.references.reviews, new Set(models.flatMap(cardHrefs)))}>
-          {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
-        </For>
-        <RefList id="ref-launch" title={LAUNCH_TITLE} items={props.references.launchCoverage} />
       </section>
 
       <div class="titleblock">
