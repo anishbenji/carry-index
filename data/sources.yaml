@@ -1279,6 +1279,75 @@ aer-uk-travel-pack-4-ultra-28l:
   archived: null
   last_ok: '2026-11-15'
   opened_by: Search subagent, WebFetch
+aer-city-pack-2-ultra:
+  url: https://aersf.com/products/city-pack-2-ultra
+  kind: maker-page
+  publisher: Aer
+  title: City Pack 2 Ultra
+  archived: null
+  last_ok: '2026-12-08'
+  opened_by: Claude through Firecrawl (live scrape) on 7 and 8 Dec 2026; first read on 17 Nov 2026 by a research subagent and Claude, with the owner reviews
+rococo-aer-city-pack-2-ultra:
+  url: https://roco2web.com/products/21168
+  kind: retailer
+  publisher: ROCOCO
+  title: Aer City Pack 2 Ultra 16L
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-08'
+  opened_by: Retailer product page read on 8 Dec 2026
+aer-uk-city-pack-2-ultra:
+  url: https://aersf.co.uk/products/city-pack-2-ultra
+  kind: maker-page
+  publisher: Aer
+  title: City Pack 2 Ultra
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Claude through Firecrawl (live scrape) on 7 Dec 2026
+nitpacker-video-aer-city-pack-2-ultra:
+  url: https://www.youtube.com/watch?v=L1STJiV8zyU
+  kind: video
+  publisher: nitpacker (YouTube)
+  title: 'Aer City Pack 2 over CPP2 for EDC ? | ULTRA vs X-PAC vs Cordura'
+  published: '2025-05-17'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+julia-caban-video-aer-city-pack-2-ultra:
+  url: https://www.youtube.com/watch?v=JyNIaSN329M
+  kind: video
+  publisher: Julia Caban (YouTube)
+  title: 'AER Travel Pack 3 vs City Pack 2 Ultra vs Tech Sling 3 X-Pac - Which One Should You Buy?'
+  published: '2025-08-23'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+rakuten-aer-city-pack-2-ultra-reviews:
+  url: https://review.rakuten.co.jp/item/1/232189_10028374/1.1/
+  kind: retailer
+  publisher: Rakuten Ichiba
+  title: Buyer reviews of the City Pack 2 Ultra
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+nomads-nation-aer-city-pack-2-review:
+  url: https://nomadsnation.com/aer-city-pack-2-review/
+  kind: review
+  publisher: Nomads Nation
+  published: '2025-08-02'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+pack-hacker-city-pack-2:
+  url: https://www.packhacker.com/travel-gear/aer/city-pack-2/
+  kind: review
+  publisher: Pack Hacker
+  published: '2025-03-10'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
 rushfaster-reviews-io-evergoods-ctb26:
   url: https://www.reviews.io/product-reviews/store/rushfaster.com/13012c-CYB
   kind: retailer

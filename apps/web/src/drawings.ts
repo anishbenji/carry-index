@@ -4,6 +4,7 @@
  * A model with no entry shows no drawing.
  */
 export const DRAWINGS: Readonly<Record<string, string>> = {
+  "aer-city-pack-2": "cp2",
   "aer-city-pack-pro-2-20l": "cpp2-20",
   "aer-city-pack-pro-2-24l": "cpp2",
   "aer-travel-pack-4-28l": "tp4",
@@ -72,6 +73,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [68, 1002.5, [980, 1234, 782, 1032]],
     front: [88, 1040, [43, 38, 722, 1070]],
     back: [92, 1004.5, [43, 1196, 850, 1073]],
+  },
+  cp2: {
+    side: [101, 1176.5, [1353, 1357, 819, 1188]],
+    front: [84, 1159.5, [215, 97, 840, 1172]],
+    back: [102, 1177, [209, 1356, 854, 1190]],
   },
   cpp2: {
     side: [26, 908, [1472, 1319, 710, 930]],
