@@ -5,6 +5,8 @@ model:
   label: City Pack Pro 2 20L
   family: City Pack Pro 2
   category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
   use:
   - edc
   build_class: structured
@@ -75,6 +77,11 @@ model:
     - cpp220-con-2
     - cpp220-con-3
   sourcing: Based on a video review of this version from Danny Packs, reviews of the same size in other fabrics from John Scott, The Mountainborn, Nomads Nation and Pack Hacker, owner reviews on Aer's site, plus Aer's own page.
+  pitch:
+    text: The middle size in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat and slides over a suitcase handle for travel.
+    basis: ours
+    decided: '2026-12-08'
+    source: aer-city-pack-pro-2-ultra-20l
 variants:
 - id: city-pack-pro-2-ultra-20l
   name: City Pack Pro 2 Ultra 20L
@@ -109,10 +116,17 @@ variants:
     seller: aer
   colourways:
   - name: Ultra
+  made_in: China
   notes:
-    made_in: Not recorded. Aer's product page does not say where this bag is made; its FAQ says only that soft goods are made in China and Vietnam.
+    made_in: Rushfaster lists China for this Ultra build.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
   checks:
+  - date: '2026-12-08'
+    source: rushfaster-aer-city-pack-pro-2-ultra-20l
+    basis: page
+    method: Retailer product page read on 8 Dec 2026
+    fields:
+    - made_in
   - date: '2026-12-07'
     source: aer-city-pack-pro-2-ultra-20l
     basis: page
@@ -163,8 +177,19 @@ variants:
         - 7
         from: maker
   card:
-    opens: null
-    laptop_access: null
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-city-pack-pro-2-ultra-20l
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-city-pack-pro-2-ultra-20l
     laptop_fits: null
     zips:
     - words: YKK® waterproof zippers
@@ -176,7 +201,14 @@ variants:
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: aer-city-pack-pro-2-ultra-20l
+      read: '2026-12-08'
+      quote: Exterior water bottle pocket
     hidden_pocket:
       value: true
       words: tracker
@@ -256,12 +288,13 @@ claims:
   added_in: cpp220-2026-12-07
 - id: cpp220-pro-2
   kind: pro
-  text: A 16-inch laptop fits in the padded, raised sleeve.
+  text: The padded, raised sleeve fits most 16-inch laptops.
   voice: reviewers
   support: four reviews agree
   scope: design
   basis: review
   sources:
+  - aer-city-pack-pro-2-ultra-20l
   - danny-packs-video-aer-city-pack-pro-2-ultra-20l
   - john-scott-video-aer-city-pack-pro-2-20l
   - the-mountainborn-video-aer-city-pack-pro-2-20l
@@ -270,6 +303,8 @@ claims:
   - city-pack-pro-2-ultra-20l
   status: draft
   source_notes:
+  - source: aer-city-pack-pro-2-ultra-20l
+    about: same build; Aer specifies fit for most 16-inch laptops
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
     about: same build; Aer supplied the bag; affiliate links
   - source: john-scott-video-aer-city-pack-pro-2-20l

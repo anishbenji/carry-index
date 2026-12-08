@@ -127,9 +127,9 @@ model:
     used_for: []
   sourcing: Based on Stranded Variable's review of this version, reviews of other City Pack Pro 2 versions from Pack Hacker and T3, four video reviews of other versions, plus Aer's own pages.
   pitch:
-    text: Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.
+    text: The largest in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat, so it also works as a small travel bag or alongside a suitcase.
     basis: ours
-    decided: '2026-12-03'
+    decided: '2026-12-08'
     source: aer-city-pack-pro-2-ultra-24l
 variants:
 - id: city-pack-pro-2-ultra-24l
