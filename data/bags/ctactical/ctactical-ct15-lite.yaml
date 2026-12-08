@@ -280,7 +280,7 @@ features:
 claims:
 - id: ct15l-pro-5
   kind: pro
-  text: Comfortable harness, with a somewhat airy back panel.
+  text: An owner of the larger Plus model reports a comfortable harness and a somewhat airy back panel.
   voice: owners
   support: one owner review
   scope: design
@@ -301,10 +301,10 @@ claims:
   - source: ctactical-ct15-plus-ultra200x
     version: CT15 Plus - ULTRA200X
     about: CT15 Plus - ULTRA200X; one owner review on the page, undated
-  wording_note: New on 13 Nov 2026. Not on the old page.
+  wording_note: 'New on 13 Nov 2026. Not on the old page. proposed 8 Dec 2026, waits for the owner: reworded from ''Comfortable harness, with a somewhat airy back panel.''.'
 - id: ct15l-pro-6
   kind: pro
-  text: The inside stretch sleeve fits an iPad Pro with its keyboard case and pencil.
+  text: On the waxed canvas version, the inside stretch sleeve fits an iPad Pro with its keyboard case and pencil.
   voice: reviewers
   support: one review
   scope: design
@@ -329,7 +329,7 @@ claims:
     note: 'Confirmed quotes. PK Shiu: "it''s not even pushing this thing out"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok to both''). research/reviews-2026-11-17/merged/ct15l.json point 7.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok to both''). research/reviews-2026-11-17/merged/ct15l.json point 7. proposed 8 Dec 2026, waits for the owner: reworded from ''The inside stretch sleeve fits an iPad Pro with its keyboard case and pencil.''.'
   added_in: reviews-2026-11-17
 - id: ct15l-pro-7
   kind: pro

@@ -463,7 +463,7 @@ features:
 claims:
 - id: ct21l-pro-5
   kind: pro
-  text: A deep air channel and plush padding on the back panel, with comfortable straps.
+  text: A deep air channel and plush padding on the back panel; one reviewer found the straps comfortable.
   voice: reviewers
   support: one review
   scope: design
@@ -488,7 +488,7 @@ claims:
     note: 'Confirmed quotes. The Perfect Bag: "Nice deep air channel, lush padding, comfy straps."; The Perfect Bag: "Nice deep air channel, lush padding, comfy straps."'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Lite heading)''). research/reviews-2026-11-17/merged/ct21l.json points 0, 1. 2 Dec 2026, F-6 copy review: reworded from ''Deep air channel and plush padding on the back panel, with comfy straps.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Lite heading)''). research/reviews-2026-11-17/merged/ct21l.json points 0, 1. 2 Dec 2026, F-6 copy review: reworded from ''Deep air channel and plush padding on the back panel, with comfy straps.''. proposed 8 Dec 2026, waits for the owner: reworded from ''A deep air channel and plush padding on the back panel, with comfortable straps.''.'
   added_in: reviews-2026-11-17
 - id: ct21l-pro-6
   kind: pro
