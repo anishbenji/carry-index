@@ -627,10 +627,10 @@ drawn). Because `#map` and
 `#about` have links and scroll boxes on their edges, they take a 6 px gutter (`margin-inline: -0.375rem; padding-inline:
 0.375rem`) so paint containment never clips their focus rings. It is an extra (ADR-0027): a browser without it draws
 everything at once. A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
-reads: a skipped card taller than its median keeps that height while its contents are measured as if laid out, so its
-last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). Raising the
-reserved card height to the tallest card's instead would push the comparison table below the 12 cards roughly 3,470 px
-too low on a 390 px phone (the median lands within 10 px). In `@media print`, all four revert to `content-visibility:
+reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
+last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
+reserved card height is the mean card's, so the comparison table below the cards stays close to its place as they are
+drawn; the tallest card's would push it thousands of pixels down. In `@media print`, all four revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 
 The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading

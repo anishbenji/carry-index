@@ -213,6 +213,14 @@ function Sources(props: {
   );
 }
 
+/** Every point and maker line of a bag. A bag page has `#reviews` only when there is at least one. */
+export const pointLines = (model: PublicModel) => [
+  ...model.claims.for,
+  ...model.claims.against,
+  ...model.claims.notes,
+  ...model.makerSays,
+];
+
 /** At most this many For and Against points show on a listing card; the rest sit on the bag's page. */
 export const CARD_POINTS_CAP = 3;
 
@@ -803,7 +811,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const multi = builds.length > 1;
   const first = builds[0] as PublicBuild;
   const claims = model.claims;
-  const lines = [...claims.for, ...claims.against, ...claims.notes, ...model.makerSays];
+  const lines = pointLines(model);
   const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
   const forClaims = bag ? claims.for : claims.for.slice(0, CARD_POINTS_CAP);
   const againstClaims = bag ? claims.against : claims.against.slice(0, CARD_POINTS_CAP);

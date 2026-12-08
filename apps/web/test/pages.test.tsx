@@ -692,8 +692,8 @@ describe("ListingPage", () => {
         ["Example Maker", "Second Maker"],
       ]);
       expect([...root.querySelectorAll("#about .about-bags a")].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
+        // The fixture's second bag has no points, so its page has no `#reviews` to link to.
         ["/bags/example-pack-30l#reviews", "Example Pack 30L reviews and sources"],
-        ["/bags/test-bag-20l#reviews", 'Test Bag <20L> & "Co" reviews and sources'],
       ]);
       // Each fabric family card links to the note that sources its claims.
       expect([...root.querySelectorAll(".fab-card h3 a")].map((a) => a.getAttribute("href"))).toEqual([

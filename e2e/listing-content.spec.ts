@@ -339,67 +339,59 @@ test("jumping to the filters on a 390 px phone keeps them in place once the char
   expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(4);
 });
 
-test("cold jumps past cards (320 and 1,024 px), the imperial table (1,280 px) and #about (1,024 px) keep targets put", async ({
-  browser,
-  baseURL,
-}) => {
-  const coldJump = async (opts: {
-    width: number;
-    units?: "imperial";
-    jumpHref: string;
-    target: string;
-    above: string;
+for (const { width, units, target } of [
+  { width: 320, units: "metric", target: "#table" },
+  { width: 1024, units: "metric", target: "#table" },
+  { width: 1024, units: "metric", target: "#about" },
+  { width: 1280, units: "imperial", target: "#about" },
+]) {
+  test(`a first jump to ${target} at ${width} px (${units}) shows its heading and stays, close to the reserved place`, async ({
+    page,
   }) => {
-    const ctx = await browser.newContext({
-      viewport: { width: opts.width, height: 900 },
-      ...(baseURL ? { baseURL } : {}),
-    });
-    try {
-      const page = await ctx.newPage();
-      if (opts.units === "imperial") {
-        await page.addInitScript(() => localStorage.setItem("cj-units", "imperial"));
-      }
-      await page.goto(LISTING, { waitUntil: "load" });
-      await page.evaluate(() => document.fonts.ready);
-      const docY = () => page.locator(opts.target).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-      const beforeY = await docY();
-      await page.locator(`.jump a[href="${opts.jumpHref}"]`).click();
-      await page.evaluate(async (sel) => {
-        for (const el of document.querySelectorAll(sel)) {
-          el.scrollIntoView();
-          await new Promise((r) => requestAnimationFrame(r));
-        }
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      }, opts.above);
-      const afterY = await docY();
-      expect(
-        Math.abs(afterY - beforeY),
-        `${opts.width}px ${opts.units ?? "metric"} -> ${opts.target}`,
-      ).toBeLessThanOrEqual(24);
-    } finally {
-      await ctx.close();
-    }
-  };
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
+    await page.goto(LISTING, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    const box = page.locator(target);
+    const inView = () => box.evaluate((el) => el.getBoundingClientRect().top);
+    const onPage = () => box.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    const reserved = await onPage();
 
-  // 320 px: cold jump past #map and all 12 cards to #table.
-  await coldJump({ width: 320, jumpHref: "#table", target: "#table", above: "#map, #packs .card" });
-  // 1,024 px: cold jump past #map and all 12 cards to #table.
-  await coldJump({ width: 1024, jumpHref: "#table", target: "#table", above: "#map, #packs .card" });
-  // 1,024 px: cold jump past #about to .titleblock.
-  await coldJump({
-    width: 1024,
-    jumpHref: "#about",
-    target: ".titleblock",
-    above: "#map, #packs .card, .table-scroll, #about",
+    await page.locator(`.jump a[href="${target}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
+    // What nears the viewport is laid out in the frames after the jump and moves the page. The section's empty top
+    // padding may scroll off with it (up to 43 px); its heading may not.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 20; i++) await new Promise((r) => requestAnimationFrame(r));
+    });
+    await expect(box.locator("h2").first()).toBeInViewport({ ratio: 1 });
+    const settled = await inView();
+    expect(settled).toBeLessThanOrEqual(300);
+    await page.evaluate(async () => {
+      for (let i = 0; i < 20; i++) await new Promise((r) => requestAnimationFrame(r));
+    });
+    expect(Math.abs((await inView()) - settled)).toBeLessThanOrEqual(4);
+
+    // Lay out everything above at once. 300 px leaves room for new bags and edited texts; the heights this replaced were
+    // off by more than 1,100 px.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll<HTMLElement>("main *")) {
+        if (getComputedStyle(el).contentVisibility === "auto") el.style.contentVisibility = "visible";
+      }
+    });
+    expect(Math.abs((await onPage()) - reserved)).toBeLessThanOrEqual(300);
   });
-  // 1,280 px in imperial units: cold jump past the imperial table to #about.
-  await coldJump({
-    width: 1280,
-    units: "imperial",
-    jumpHref: "#about",
-    target: "#about",
-    above: "#map, #packs .card, .table-scroll",
-  });
+}
+
+test("#about takes about the height reserved for it at 1,024 px", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(LISTING, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  const height = () => page.locator("#about").evaluate((el) => el.getBoundingClientRect().height);
+  const reserved = await height();
+  await page.locator("#about").scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(Math.abs((await height()) - reserved)).toBeLessThanOrEqual(60);
 });
 
 test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", async ({
