@@ -643,8 +643,8 @@ th[aria-sort="descending"] .sort-ind::after {
 
 /* Below the fold the cards and the comparison table (2,439 of the page's 2,785 elements; 2,608 with the chart and
    about sections) are laid out and painted only as they near the viewport (site audit P-7). Until then each takes the
-   height given here: the mean card and the section heights as measured in Chromium at 320, 390, 800, 1,024 and
-   1,280 px (in both unit systems); `auto` keeps a box's real height once it has been drawn.
+   height given here: the mean card and the section heights as measured in Chromium, in Archivo (a page that kept the
+   system font wraps differently), at 320, 390, 800, 1,024 and 1,280 px (in both unit systems); `auto` keeps a box's real height once it has been drawn.
    A typical height, not the tallest: when cards are drawn, what lies below stays put rather than jumping by thousands
    of pixels. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
    Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
@@ -679,7 +679,7 @@ th[aria-sort="descending"] .sort-ind::after {
   contain-intrinsic-block-size: auto 696px;
 }
 #packs .card {
-  contain-intrinsic-block-size: auto 2206px;
+  contain-intrinsic-block-size: auto 2151px;
   overflow: hidden;
 }
 .table-scroll {
@@ -690,7 +690,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 751px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1753px;
+    contain-intrinsic-block-size: auto 1741px;
   }
   #about {
     contain-intrinsic-block-size: auto 595px;
@@ -701,10 +701,13 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 712px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1436px;
+    contain-intrinsic-block-size: auto 1415px;
   }
   .table-scroll {
-    contain-intrinsic-block-size: auto 3697px;
+    contain-intrinsic-block-size: auto 3487px;
+  }
+  :root[data-units="imperial"] .table-scroll {
+    contain-intrinsic-block-size: auto 3718px;
   }
   #about {
     contain-intrinsic-block-size: auto 475px;
@@ -715,7 +718,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 745px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1120px;
+    contain-intrinsic-block-size: auto 1109px;
   }
   #about {
     contain-intrinsic-block-size: auto 362px;
@@ -723,16 +726,16 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media (min-width: 1100px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 979px;
+    contain-intrinsic-block-size: auto 946px;
   }
   :root[data-units="imperial"] #packs .card {
-    contain-intrinsic-block-size: auto 963px;
+    contain-intrinsic-block-size: auto 940px;
   }
   .table-scroll {
-    contain-intrinsic-block-size: auto 2274px;
+    contain-intrinsic-block-size: auto 2148px;
   }
   :root[data-units="imperial"] .table-scroll {
-    contain-intrinsic-block-size: auto 3446px;
+    contain-intrinsic-block-size: auto 2713px;
   }
   #map {
     contain-intrinsic-block-size: auto 830px;
@@ -740,6 +743,11 @@ th[aria-sort="descending"] .sort-ind::after {
   #about {
     contain-intrinsic-block-size: auto 362px;
   }
+}
+/* The last card is always laid out: a jump to #table would otherwise draw it just after landing, and the difference
+   from the mean card would move the table's heading off a phone's screen. */
+#packs .card:last-child {
+  content-visibility: visible;
 }
 @media print {
   #packs .card,

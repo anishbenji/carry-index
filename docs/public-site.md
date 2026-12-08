@@ -630,7 +630,9 @@ everything at once. A card also takes `overflow: hidden`, the clip paint contain
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
 reserved card height is the mean card's, so the comparison table below the cards stays close to its place as they are
-drawn; the tallest card's would push it thousands of pixels down. In `@media print`, all four revert to `content-visibility:
+drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
+the system font text wraps differently, so a measurement must wait for the font. The last card is always laid out, so a
+jump to the table lands on its heading whatever that card's height. In `@media print`, all four revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 
 The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
