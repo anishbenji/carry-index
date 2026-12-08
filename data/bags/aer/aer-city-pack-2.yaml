@@ -113,8 +113,8 @@ variants:
   notes:
     made_in: ROCOCO lists China for this Ultra build.
     admin_panel: >-
-      The City Pack 2's front admin compartment runs the height of the bag, with a zip opening about halfway down.
-      Aer's open front photo shows the full-height flap, and its side photo shows the zip depth.
+      The City Pack 2's front admin compartment runs the height of the bag. Its zip stops short of the base, so the
+      flap folds down above the bottom of the compartment, as Aer's open front and side photos show.
       https://cld.accentuate.io/41627454996576/1740168697333/AER91052_citypack2_ultra_frontpocket.jpg
       and https://cld.accentuate.io/41627454996576/1740168708127/AER91052_citypack2_ultra_sideleft.jpg.
       Aer's City Pack Pro 2 photos show a half-height admin panel above a separate lower front pocket.
@@ -325,7 +325,7 @@ claims:
     version: 1680D Cordura version
     about: 1680D Cordura, not Ultra; the author founded Fyro, a competing bag brand
   from_build:
-    label: Also from reviews of the 1680D Cordura version
+    label: Also from a review of the 1680D Cordura version
   evidence:
     status: supported
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: up to 16 in, well suspended and padded; Nomads Nation: the padded sleeve fits a 16 in MacBook Pro well.'
