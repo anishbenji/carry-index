@@ -289,7 +289,7 @@ Answers to the open questions in the unified build brief (B1 to B12, N1 to N12) 
 ## R4, R5, R6: Category model, record depth, volume forms and schema library
 - Decision: One category per model from a shared enum, with `styles` and `carry_modes` tags; collections replace sections; depth of record (listed, researched, reviewed) is declared and checked; Reviewed's "notes" are reader-facing text inside the published review only, and the never-public list is unchanged (R4 a); volume is fixed, a range or sizes, and the smallest configuration drives sort, per-litre and airline fit (R5 a); Zod 4 everywhere, Standard Schema types at package seams, Zod Mini in the private Worker if its size matters, Effect revisited only when source re-verification work starts (R6). Recorded as ADR-0054.
 - Why: One spec table per listing and one card per bag; a missing field stops the build instead of demoting a record; no private note becomes public; ADR-0002 stands.
-- Status: decided; superseded in part on 2026-12-08: the categories and `styles` by ADR-0055 (`docs/adr/0055-bag-types.md`, accepted), the listings and collections by ADR-0056 (`docs/adr/0056-addresses.md`, accepted)
+- Status: decided; superseded in part on 2026-12-08: the categories and `styles` by ADR-0055 (`docs/adr/0055-bag-types.md`, accepted), whose limit of one sub-style ADR-0057 (`docs/adr/0057-two-sub-styles.md`) raises to two, the listings and collections by ADR-0056 (`docs/adr/0056-addresses.md`, accepted)
 - Date: 2026-12-04
 
 ## R7: Size budgets by route type

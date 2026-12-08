@@ -1,6 +1,8 @@
 # ADR-0055: Bag types by construction
 
-- **Status:** Accepted (owner, 8 Dec 2026, by merging #88), together with [ADR-0056](0056-addresses.md)
+- **Status:** Accepted (owner, 8 Dec 2026, by merging #88), together with [ADR-0056](0056-addresses.md).
+  Decision 2 and part of decision 10 (one sub-style, `model.sub_style`) superseded by
+  [ADR-0057](0057-two-sub-styles.md): one or two, in `model.sub_styles`
 - **Date:** 2026-12-08
 - **Supersedes:** [ADR-0054](0054-category-model.md) decision 1 (categories, `styles`, carry modes) and its first
   consequence, which adds `styles` to every model file. What stays of them is repeated here. ADR-0056 replaces decisions
@@ -45,9 +47,9 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
 9. **A product name that names no bag type needs no `category_reason`** ("Clamshell", "Zipper Pocket"). This clarifies
    decision 4.
 10. **The sub-style definitions** in the reference's section
-    ["Rules from ADR-0055"](../bag-types.md#rules-from-adr-0055): take the first one the evidence supports, and leave
-    the field empty when none is. The field is `model.sub_style`. The section also states rules 6 to 9 for people
-    classifying a bag.
+    ["Rules from ADR-0055 and ADR-0057"](../bag-types.md#rules-from-adr-0055-and-adr-0057): take the first one the
+    evidence supports, and leave the field empty when none is. The field is `model.sub_style`. The section also states
+    rules 6 to 9 for people classifying a bag.
 11. **No `other`.** A bag that fits none of the sixteen types waits for the owner. Categories for things that are not bags
     are chosen when the first one is added.
 12. **Invalid values stop the build:** an unknown type, sub-style or mode, or a sub-style under another type.
