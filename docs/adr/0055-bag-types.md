@@ -24,7 +24,7 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
 
    [`docs/bag-types.md`](../bag-types.md) defines them and settles borderline cases.
 2. **At most one sub-style**, from those the reference lists for that type, and only where one genuinely applies. It
-   replaces `styles`.
+   replaces `styles`. *Superseded by [ADR-0057](0057-two-sub-styles.md): one or two.*
 3. **`carry_modes` holds each way of carrying that the maker documents and that needs nothing beyond what comes with the
    bag.** A secondary mode counts. Improvised rigging the maker does not document never does.
 4. **`category_reason`**, one line of data that never renders, is required when the type differs from the maker's wording.
@@ -48,8 +48,9 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
    decision 4.
 10. **The sub-style definitions** in the reference's section
     ["Rules from ADR-0055 and ADR-0057"](../bag-types.md#rules-from-adr-0055-and-adr-0057): take the first one the
-    evidence supports, and leave the field empty when none is. The field is `model.sub_style`. The section also states
-    rules 6 to 9 for people classifying a bag.
+    evidence supports, and leave the field empty when none is. The field is `model.sub_style`. *Superseded by
+    [ADR-0057](0057-two-sub-styles.md): a second one may follow, and the field is `model.sub_styles`.* The section also
+    states rules 6 to 9 for people classifying a bag.
 11. **No `other`.** A bag that fits none of the sixteen types waits for the owner. Categories for things that are not bags
     are chosen when the first one is added.
 12. **Invalid values stop the build:** an unknown type, sub-style or mode, or a sub-style under another type.
@@ -59,6 +60,8 @@ Kept from ADR-0054 decision 1: the list of types binds published records only, s
 until the publish step; `model.family` is the model line.
 
 ## What changes after approval
+
+*As planned on 8 Dec 2026, before ADR-0057 replaced `sub_style` with `sub_styles` and `subStyle` with `subStyles`.*
 
 This record changes documents only. The classification pull request then changes, together:
 
