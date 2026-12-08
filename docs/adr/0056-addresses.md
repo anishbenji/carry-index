@@ -18,7 +18,7 @@
 | `/bags/<slug>` | Every bag's page, whatever its type | Owner |
 | `/bags` | Small types are sections of `/bags`. There is no `/other-bags` | Owner |
 | `/totes` and the like | Each type with a live bag has a permanent short address that leads to its section of `/bags` and later becomes its page | Owner |
-| Filter links | Every listing filter gets shareable links: fabric, sub-style, carry mode and any filter the owner adds | Owner, 8 Dec |
+| Filter links | Fabric, sub-style, carry mode and any other filter the owner adds get shareable links | Owner, 7 and 8 Dec |
 | Filter pages | A few filter results have their own address and are rendered as static HTML at build time. The owner picks them, later also by traffic | Owner, 8 Dec |
 | `/gear/<item>`, `/edc`, `/travel` | Anything that is not a bag, with `/edc` and `/travel` as lists by use (an item or a bag can be on both), and a type's own page when there are enough. Names reserved; nothing is built until there are such items | Owner |
 | `/uhmwpe-backpacks` | Redirects permanently to the UHMWPE backpacks under the new system, once they are live. There are no `/collections/` pages | Owner, 8 Dec |
@@ -56,9 +56,9 @@ Also proposed:
    record approves the short addresses above, each with its type's first live bag, and `/backpacks/uhmwpe`; only the
    owner adds any other address, or moves or retires one.
 4. A shared listing link keeps the selected filters and sort, also when only a sort is selected; without JavaScript it
-   shows the full list. A filter page lists the same bags and versions as its filter, with or without JavaScript. At
-   launch the UHMWPE page and filter list the versions `/uhmwpe-backpacks` lists. A reader can also link to one
-   version of a bag.
+   shows that page's full list. A filter page lists the same bags and versions as its filter, with or without
+   JavaScript, and adding one never breaks links already shared for that filter. At launch the UHMWPE page and filter
+   list the versions `/uhmwpe-backpacks` lists. A reader can also link to one version of a bag.
 5. Listings with the same bags in the same versions don't compete in search: one is named as the main one. At launch,
    `/backpacks/uhmwpe` is the main one for listings that show the same bags and versions as that page.
 6. No budget number, accessibility check, security header or privacy rule changes.
@@ -74,7 +74,7 @@ ADR-0053's mechanics are input to that design, not rules.
 - Is `/bags` in the sitemap from the start, and when does another listing become the main one?
 - In what order do listings show types and bags?
 - What does a link to one version of a bag look like?
-- Which names does the fabric filter use besides UHMWPE: single fabrics, families, or both?
+- Does the fabric filter use only families, such as UHMWPE and X-Pac, or single fabrics as well?
 - How do a filter link and the filter page with the same bags point to each other?
 - Do filtered links need new inline scripts? If so, the change to the security header is its own decision.
 - Which tests, page checks and documents change, `AGENTS.md` included?
