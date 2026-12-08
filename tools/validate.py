@@ -23,6 +23,31 @@ def load(path):
         return yaml.safe_load(f)
 
 
+class RepeatedKey(yaml.MarkedYAMLError):
+    """A mapping in a bag file that gives one key twice."""
+
+
+class BagLoader(yaml.SafeLoader):
+    """The safe loader, refusing a repeated key as the export's YAML reader does. PyYAML keeps the last value without a
+    word, so the check runs on the composed nodes, before any value can overwrite another."""
+
+    def compose_mapping_node(self, anchor):
+        node = super().compose_mapping_node(anchor)
+        seen = set()
+        for key, _ in node.value:
+            if not isinstance(key, yaml.ScalarNode):
+                continue
+            if (key.tag, key.value) in seen:
+                raise RepeatedKey(problem='repeated key', problem_mark=key.start_mark)
+            seen.add((key.tag, key.value))
+        return node
+
+
+def load_bag(path):
+    with open(path, encoding='utf-8') as f:
+        return yaml.load(f, Loader=BagLoader)
+
+
 def get(v, field):
     cur = v
     for part in field.split('.'):
@@ -169,8 +194,14 @@ def main():
     # with its schema error instead of crashing mid-report.
     bags = []
     for p in sorted(glob.glob(os.path.join(DATA, 'bags', '*', '*.yaml'))):
-        b = load(p)
         rel = os.path.relpath(p, ROOT)
+        try:
+            b = load_bag(p)
+        except RepeatedKey as e:
+            # The place, never the key: the file's own text is not echoed.
+            at = e.problem_mark
+            errors.append(f'{rel}: YAML: repeated key at line {at.line + 1}, column {at.column + 1}')
+            continue
         if check_schema(b, 'bagFile', rel):
             bags.append((rel, b))
 

@@ -1,1 +1,0 @@
-No change to the site. Two page-speed checks that vary with machine speed now warn instead of failing on pushes to main, on live deploys, and on pull requests whose built site and serving configuration are identical to their base.
