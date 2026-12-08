@@ -1,0 +1,1 @@
+No change to the site. In CI, a page that a pull request changes and that misses one of the two runner-sensitive Lighthouse speed budgets is now loaded side by side with the version on `main`, up to 15 times each, and fails only if it is slower in nearly all the pairs that differ.

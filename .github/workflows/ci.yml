@@ -130,7 +130,7 @@ jobs:
   lighthouse:
     name: lighthouse
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -148,8 +148,9 @@ jobs:
           no-cache: true
       # On a pull request, build the merge commit's first parent (the base) in its own folder and record its
       # served files before any code from the pull request is installed or run (ADR-0017 amendment). If HEAD is not a
-      # two-parent merge or the base cannot be installed, built or recorded, record why and leave the list
-      # empty so the two runner-sensitive speed budgets fail as today.
+      # two-parent merge or the base cannot be installed, built or recorded, record why, delete the folder and leave
+      # the list empty so the two runner-sensitive speed budgets fail as today. A recorded base keeps its folder: the
+      # Lighthouse step may serve it, to load a changed page in pairs, and deletes it.
       - name: Extract and install the pull request's base commit (pull requests only)
         id: base-install
         shell: bash
@@ -275,6 +276,7 @@ jobs:
           printf 'base_site=%s\n' "$fp" >> "$GITHUB_OUTPUT"
           echo "reason=" >> "$GITHUB_OUTPUT"
           echo "base-site: $BASE_SHA recorded ($bytes bytes)"
+          trap - EXIT
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
       # Each test job builds and gate-checks the site itself and tests what it just built, as the single job did: no
@@ -287,12 +289,15 @@ jobs:
       # The Chromium Lighthouse ran with when it shared a job with the end-to-end tests.
       - name: Install Playwright Chromium
         run: bun x playwright install --with-deps chromium
+      # Three runs of each page take a few minutes. A changed page that misses only a runner-sensitive speed budget is
+      # then loaded from base and from this build in up to 15 pairs: 90 loads of about 20 s for all three pages.
       - name: Lighthouse on the sealed build served locally (mobile, representative of 3 runs)
-        timeout-minutes: 10
+        timeout-minutes: 36
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           REF: ${{ github.ref }}
+          BASE_DIR: ${{ steps.base-install.outputs.base_dir }}
           BASE_SITE: ${{ steps.base-fingerprint.outputs.base_site }}
           BASE_REASON: ${{ steps.base-fingerprint.outputs.reason }}
         run: |
@@ -302,9 +307,9 @@ jobs:
             bun run lighthouse --warn-speed-budgets main
           elif [ "${EVENT_NAME:-}" = pull_request ] && [ -n "${BASE_SITE:-}" ]; then
             base_file=$(mktemp)
-            trap 'rm -f "$base_file"' EXIT
+            trap 'rm -rf "$base_file" "$BASE_DIR"' EXIT
             printf '%s\n' "$BASE_SITE" > "$base_file"
-            bun run lighthouse --base-site "$base_file"
+            bun run lighthouse --base-site "$base_file" --base-dir "$BASE_DIR"
           else
             if [ "${EVENT_NAME:-}" = pull_request ]; then
               echo "lighthouse: base could not be compared (${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"

@@ -1,12 +1,16 @@
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { createHash, randomInt } from "node:crypto";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { createServer } from "node:net";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
 import type { ReceivedBody, ReceivedDocument, ReceivedHeaders, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
 import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
 import type { LiveClock, RawFetch } from "./live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
+import type { GroupProcess } from "./process-group.ts";
+import { spawnGroup } from "./process-group.ts";
 import type { SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
 import {
   isValidServedPath,
@@ -34,7 +38,9 @@ import {
  *   30 Nov 2026).
  *
  * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and the 0 ms of blocking
- * time on content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md).
+ * time on content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md). On a pull request that changes the page,
+ * a miss of either can go to paired loads against base on the same machine, which decide it (`runPairedStage`,
+ * docs/adr/amendments/0017-speed-budgets-paired.md).
  *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
@@ -502,9 +508,21 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
   return best;
 }
 
-/** Options for `evaluatePage`: when `warnReason` is set, the two runner-sensitive speed budgets warn instead of failing. */
+/**
+ * Options for `evaluatePage`: when `warnReason` is set, the two runner-sensitive speed budgets warn instead of failing;
+ * when `held` is, a miss of either is left for the paired loads to decide (`runPairedStage`), neither failure nor warning.
+ */
 export interface EvaluateOptions {
   warnReason?: WarnReason | undefined;
+  held?: boolean;
+}
+
+/** A missed runner-sensitive speed budget: how to read it from a run, and its reading in words. */
+export interface SpeedMiss {
+  metric: string;
+  value: (run: RunMetrics) => number;
+  format: (value: number) => string;
+  reading: string;
 }
 
 /**
@@ -519,10 +537,10 @@ export function evaluatePage(
   runs: readonly RunMetrics[],
   siteDir?: string,
   options?: EvaluateOptions,
-): { ok: boolean; lines: string[]; failures: string[]; warnings: string[] } {
+): { ok: boolean; lines: string[]; failures: string[]; warnings: string[]; speedMisses: SpeedMiss[] } {
   if (runs.length !== LIGHTHOUSE_RUNS) {
     const failure = `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`;
-    return { ok: false, lines: [failure], failures: [failure], warnings: [] };
+    return { ok: false, lines: [failure], failures: [failure], warnings: [], speedMisses: [] };
   }
   const warnLabel = options?.warnReason !== undefined ? WARN_REASON_LABELS[options.warnReason] : undefined;
   const representative = representativeRun(runs);
@@ -532,6 +550,7 @@ export function evaluatePage(
   ];
   const failures: string[] = [];
   const warnings: string[] = [];
+  const speedMisses: SpeedMiss[] = [];
   for (const check of checksFor(page)) {
     const values = runs.map(check.value);
     const value = values[representative] as number;
@@ -547,10 +566,15 @@ export function evaluatePage(
         `lighthouse: WARN ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText}; warning only: ${warnLabel})`,
       );
     } else {
-      lines.push(`  FAIL ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`);
-      failures.push(
-        `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText})`,
+      const reading = `${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText})`;
+      if (check.warnable === true) {
+        speedMisses.push({ metric: check.metric, value: check.value, format: check.format, reading });
+      }
+      const held = check.warnable === true && options?.held === true;
+      lines.push(
+        `  ${held ? "held" : "FAIL"} ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText}${held ? "; paired loads against base decide" : ""})`,
       );
+      if (!held) failures.push(`lighthouse: FAIL ${page.name} (${page.path}) ${reading}`);
     }
   }
   // An image-led page is allowed its third request only for the LCP image, so every run must show one: the
@@ -580,10 +604,11 @@ export function evaluatePage(
   lines.push(`  simulated LCP - TTFB, slow 4G (not a budget; LCP's 1.0 s budget is a field figure): runs ${simulated}`);
   // The URLs come from the result, so from the measured site.
   return {
-    ok: failures.length === 0,
+    ok: failures.length === 0 && speedMisses.length === 0,
     lines: lines.map(printable),
     failures: failures.map(printable),
     warnings: warnings.map(printable),
+    speedMisses,
   };
 }
 
@@ -592,8 +617,84 @@ export function warningAnnotation(warning: string): string {
   return `::warning title=Lighthouse speed budget::${printable(warning).replaceAll("%", "%25")}`;
 }
 
-/** Whether a measured page's Lighthouse runs loaded only files identical to base (ADR-0017 amendment). */
-export type PageComparison = { unchanged: true } | { unchanged: false; reason: string };
+/**
+ * Whether a measured page's Lighthouse runs loaded only files identical to base (ADR-0017 amendment). `changed` is set
+ * only when every run's record is whole and a real difference was found, so a missed speed budget may go to paired
+ * loads; without it the record is invalid, and nothing can clear a miss.
+ */
+export type PageComparison = { unchanged: true } | { unchanged: false; changed?: true; reason: string };
+
+function need(ok: boolean, reason: string): asserts ok {
+  if (!ok) throw new Error(reason);
+}
+
+const bareUrl = (url: string): string => url.replace(/#.*$/, "");
+
+/** The files of `files` a site path could be served from: one, unless the path is missing or ambiguous there. */
+function servedFrom(files: ReadonlyMap<string, string>, path: string): string[] {
+  need(!/%2f|%5c/i.test(path), "a path carries an encoded separator");
+  let dec = "";
+  try {
+    dec = decodeURIComponent(path);
+  } catch {
+    need(false, "a path is not decodable");
+  }
+  const rel = dec === "/" ? "index.html" : dec.slice(1);
+  need(dec.startsWith("/") && isValidServedPath(rel), "a path is not a clean site path");
+  return (dec === "/" ? ["index.html"] : [rel, `${rel}.html`, `${rel}/index.html`]).filter((f) => files.has(f));
+}
+
+/**
+ * Throws unless every run's record of `page` is whole: each request stayed on `origin`, answered 200 without a
+ * redirect, finished, and has a body on record that is the one file of `site` its path names. Returns that file for
+ * each path. Every run is read to the end, so a difference in one file never hides another request that failed.
+ */
+function requireWholeRecord(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  origin: string,
+  site: SiteSnapshot,
+): Map<string, string> {
+  const served = new Map<string, string>();
+  const match = (rawUrl: string): string => {
+    const at = sitePath(rawUrl, origin);
+    need(at !== undefined, "a run requested a URL outside the site origin");
+    need(!("refused" in at), `a run requested a URL that ${"refused" in at ? at.refused : ""}`);
+    const hits = servedFrom(site.files, at.path);
+    need(hits.length === 1, `a path matches ${hits.length} files`);
+    served.set(at.path, hits[0] as string);
+    return hits[0] as string;
+  };
+  const pageHref = new URL(page.path, origin).href;
+  match(pageHref);
+  for (const run of runs) {
+    need(run.mainDocument === pageHref, "a run's main document was not the measured page");
+    need(
+      run.loaded.some((r) => bareUrl(r.url) === pageHref) && run.documents.some((d) => bareUrl(d.url) === pageHref),
+      "a run did not load the measured page's HTML",
+    );
+    const seen = new Set<string>();
+    for (const b of run.bodies) {
+      need(!("error" in b), "a run had an unreadable response body");
+      const file = match(b.url);
+      need(b.sha256 === site.files.get(file), `a run received bytes for ${file} that are not its build's`);
+      seen.add(bareUrl(b.url));
+    }
+    for (const r of run.loaded) {
+      const file = match(r.url);
+      need(
+        r.status === 200 && r.finished === true,
+        `a run had a ${r.status >= 300 && r.status < 400 ? "redirected" : "failed"} request (HTTP ${r.status})`,
+      );
+      need(seen.has(bareUrl(r.url)), `a run recorded no response body for ${file}`);
+    }
+    const rows = new Set(run.loaded.map((r) => bareUrl(r.url)));
+    for (const url of seen) need(rows.has(url), "a run received a response with no request on record");
+    for (const u of [...run.documents, ...run.neededBeforeLcp, ...run.startedBeforeLcp].map((x) => x.url)) match(u);
+    if (run.lcpImage) match(run.lcpImage);
+  }
+  return served;
+}
 
 /** Decides after the runs whether `page` loaded only files matching `base` across all runs, with matching config, `_redirects` and normalized `_headers`. */
 export function pageUnchangedFromBase(
@@ -603,82 +704,43 @@ export function pageUnchangedFromBase(
   base: SiteSnapshot,
   head: SiteSnapshot,
 ): PageComparison {
-  function need(ok: boolean, reason: string): asserts ok {
-    if (!ok) throw new Error(reason);
-  }
-  const bare = (url: string): string => url.replace(/#.*$/, "");
-  const resolve = (files: ReadonlyMap<string, string>, path: string, side: string) => {
-    need(!/%2f|%5c/i.test(path), `${side} path carries an encoded separator`);
-    let dec = "";
-    try {
-      dec = decodeURIComponent(path);
-    } catch {
-      need(false, `${side} path is not decodable`);
-    }
-    const rel = dec === "/" ? "index.html" : dec.slice(1);
-    need(dec.startsWith("/") && isValidServedPath(rel), `${side} path is not a clean site path`);
-    const hits = (dec === "/" ? ["index.html"] : [rel, `${rel}.html`, `${rel}/index.html`]).filter((f) => files.has(f));
-    need(hits.length === 1, `${side} path matches ${hits.length} files`);
-    return { file: hits[0] as string, sha256: files.get(hits[0] as string) as string };
-  };
-  const match = (rawUrl: string) => {
-    const site = sitePath(rawUrl, origin);
-    need(site !== undefined, "a run requested a URL outside the site origin");
-    need(!("refused" in site), `a run requested a URL that ${"refused" in site ? site.refused : ""}`);
-    const [b, h] = [resolve(base.files, site.path, "base"), resolve(head.files, site.path, "head")];
-    need(b.file === h.file, `resolves to different files (${b.file} vs ${h.file})`);
-    need(b.sha256 === h.sha256, `loaded file ${h.file} differs from base`);
-    return h;
-  };
+  const differences: string[] = [];
   try {
-    need(base.config === head.config, "serving config differs from base");
-    need(Boolean(base.redirects?.trim()), "_redirects is missing or empty");
-    need(base.redirects === head.redirects, "_redirects differs from base");
-    need(
-      !/^(?![ \t]*#).*[ \t]200[ \t]*(#.*)?$/m.test(base.redirects as string),
-      "_redirects serves a file at another address",
-    );
-    need(Boolean(base.headers?.trim() && head.headers?.trim()), "_headers is missing or empty");
-    need(
-      normalizeHeaders(base.headers as string) === normalizeHeaders(head.headers as string),
-      "_headers differs from base",
-    );
-    need(runs.length === LIGHTHOUSE_RUNS, `expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`);
-    const pageHref = new URL(page.path, origin).href;
-    match(pageHref);
-    for (const run of runs) {
-      need(run.mainDocument === pageHref, "a run's main document was not the measured page");
+    for (const { redirects, headers } of [base, head]) {
+      need(Boolean(redirects?.trim()), "_redirects is missing or empty");
       need(
-        run.loaded.some((r) => bare(r.url) === pageHref) && run.documents.some((d) => bare(d.url) === pageHref),
-        "a run did not load the measured page's HTML",
+        !/^(?![ \t]*#).*[ \t]200[ \t]*(#.*)?$/m.test(redirects as string),
+        "_redirects serves a file at another address",
       );
-      const seen = new Set<string>();
-      for (const b of run.bodies) {
-        need(!("error" in b), "a run had an unreadable response body");
-        const m = match(b.url);
-        need(b.sha256 === m.sha256, `a run received bytes for ${m.file} that do not match base`);
-        seen.add(bare(b.url));
-      }
-      for (const r of run.loaded) {
-        const m = match(r.url);
-        need(
-          r.status === 200 && r.finished === true,
-          `a run had a ${r.status >= 300 && r.status < 400 ? "redirected" : "failed"} request (HTTP ${r.status})`,
-        );
-        need(seen.has(bare(r.url)), `a run recorded no response body for ${m.file}`);
-      }
-      const rows = new Set(run.loaded.map((r) => bare(r.url)));
-      for (const url of seen) need(rows.has(url), "a run received a response with no request on record");
-      for (const u of [...run.documents, ...run.neededBeforeLcp, ...run.startedBeforeLcp].map((x) => x.url)) match(u);
-      if (run.lcpImage) match(run.lcpImage);
+      need(Boolean(headers?.trim()), "_headers is missing or empty");
     }
-    return { unchanged: true };
+    need(runs.length === LIGHTHOUSE_RUNS, `expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`);
+    const served = requireWholeRecord(page, runs, origin, head);
+    if (base.config !== head.config) differences.push("serving config differs from base");
+    if (base.redirects !== head.redirects) differences.push("_redirects differs from base");
+    if (normalizeHeaders(base.headers as string) !== normalizeHeaders(head.headers as string)) {
+      differences.push("_headers differs from base");
+    }
+    for (const [path, file] of served) {
+      const hits = servedFrom(base.files, path);
+      need(hits.length <= 1, `a path matches ${hits.length} files in base`);
+      // Asset names carry a hash of their content, so an edited script is a file base does not have.
+      if (hits.length === 0) differences.push(`loaded file ${file} is not in base`);
+      else if (hits[0] !== file) differences.push(`resolves to different files (${hits[0]} vs ${file})`);
+      else if (base.files.get(file) !== head.files.get(file)) differences.push(`loaded file ${file} differs from base`);
+    }
   } catch (error) {
     return { unchanged: false, reason: (error as Error).message };
   }
+  const [reason] = differences;
+  return reason === undefined ? { unchanged: true } : { unchanged: false, changed: true, reason };
 }
 
-/** Why `page`'s two speed budgets warn, or `undefined` when they fail, with a log line when there was a base to compare. */
+/**
+ * Why `page`'s two speed budgets warn, or `undefined` when they fail, with a log line when there was a base to compare.
+ * `pairable` is true when a miss may go to paired loads instead: the page really changed and `canPair` says there is a
+ * base checkout to serve.
+ */
 export function speedBudgetMode(
   page: LighthousePage,
   runs: readonly RunMetrics[],
@@ -686,15 +748,24 @@ export function speedBudgetMode(
   base: SiteSnapshot | undefined,
   head: SiteSnapshot | undefined,
   given: WarnReason | undefined,
-): { warnReason: WarnReason | undefined; note?: string } {
+  canPair = false,
+): { warnReason: WarnReason | undefined; note?: string; pairable?: true } {
   if (!base || !head) return { warnReason: given };
   const compared = pageUnchangedFromBase(page, runs, origin, base, head);
-  return compared.unchanged
-    ? { warnReason: "identical-to-base", note: "unchanged from base; the two speed budgets will warn" }
-    : {
-        warnReason: given,
-        note: `changed from base (${compared.reason}); the two speed budgets will fail as today`,
-      };
+  if (compared.unchanged) {
+    return { warnReason: "identical-to-base", note: "unchanged from base; the two speed budgets will warn" };
+  }
+  if (canPair && compared.changed) {
+    return {
+      warnReason: given,
+      note: `changed from base (${compared.reason}); paired loads against base decide a missed speed budget`,
+      pairable: true,
+    };
+  }
+  return {
+    warnReason: given,
+    note: `changed from base (${compared.reason}); the two speed budgets will fail as today`,
+  };
 }
 
 /** Reads and validates a base build snapshot file, bounding its size first and never echoing the path. */
@@ -712,22 +783,32 @@ export function loadBaseSite(filePath: string): ReturnType<typeof parseSiteSnaps
   }
 }
 
-/** Full CLI arguments for `cli/lighthouse.ts`: local default, `--base-site <file>`, or `--warn-speed-budgets main|live` with optional live flags. */
+/** Full CLI arguments for `cli/lighthouse.ts`: local default, `--base-site <file>` with an optional `--base-dir <folder>`, or `--warn-speed-budgets main|live` with optional live flags. */
 export type LighthouseArgs =
-  | { ok: true; live: undefined; warnReason: "main" | "live" | undefined; baseSite: string | undefined }
-  | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
+  | { ok: true; live: undefined; warnReason: "main" | "live" | undefined; baseSite?: string; baseDir?: string }
+  | {
+      ok: true;
+      live: string;
+      built: string;
+      warnReason: "main" | "live" | undefined;
+      baseSite?: undefined;
+      baseDir?: undefined;
+    }
   | { ok: false; error: string };
 
 const WARN_USAGE =
-  "usage: lighthouse.ts [--base-site <file> | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";
+  "usage: lighthouse.ts [--base-site <file> [--base-dir <folder>] | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";
 
 /** Parses `cli/lighthouse.ts` arguments; unknown, conflicting or repeated flags are refused without echoing the value. */
 export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
   if (args[0] === "--base-site") {
-    const file = args[1];
-    return args.length === 2 && file && !file.startsWith("-")
-      ? { ok: true, live: undefined, warnReason: undefined, baseSite: file }
-      : { ok: false, error: WARN_USAGE };
+    const [, file, dirFlag, dir] = args;
+    const given = (value: string | undefined): value is string => Boolean(value) && !value?.startsWith("-");
+    if (args.length === 2 && given(file)) return { ok: true, live: undefined, warnReason: undefined, baseSite: file };
+    if (args.length === 4 && given(file) && dirFlag === "--base-dir" && given(dir)) {
+      return { ok: true, live: undefined, warnReason: undefined, baseSite: file, baseDir: dir };
+    }
+    return { ok: false, error: WARN_USAGE };
   }
   const hasWarn = args[0] === "--warn-speed-budgets";
   const warnReason = hasWarn ? args[1] : undefined;
@@ -736,8 +817,8 @@ export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
   if (!base.ok) return base;
   const reason = warnReason as "main" | "live" | undefined;
   return base.live === undefined
-    ? { ok: true, live: undefined, warnReason: reason, baseSite: undefined }
-    : { ok: true, live: base.live, built: base.built, warnReason: reason, baseSite: undefined };
+    ? { ok: true, live: undefined, warnReason: reason }
+    : { ok: true, live: base.live, built: base.built, warnReason: reason };
 }
 
 /**
@@ -807,11 +888,21 @@ function sitePath(url: string, origin: string): { path: string } | { refused: st
 }
 
 /**
+ * A built site to check responses against: its folder, or the record made of it earlier. Base is always checked
+ * against its record, which was made before any pull request code ran; its folder could have been changed since.
+ */
+export type BuiltSite = string | SiteSnapshot;
+
+/** Whether `file` (a path inside the site) is one of `site`'s files. */
+const hasFile = (site: BuiltSite, file: string): boolean =>
+  typeof site === "string" ? isFile(join(site, file)) : site.files.has(file);
+
+/**
  * The built file a site path is served from, as the edge resolves it (`html_handling: drop-trailing-slash`): `/` is
  * `index.html`, a path naming a file is that file, and any other path is its `.html` page (`/fabrics/ultra` is
- * `fabrics/ultra.html`). Refuses a path that could leave `siteDir` or cannot be decoded.
+ * `fabrics/ultra.html`). Refuses a path that could leave `site` or cannot be decoded.
  */
-function builtFile(siteDir: string, path: string): { file: string } | { refused: string } {
+function builtFile(site: BuiltSite, path: string): { file: string } | { refused: string } {
   let decoded: string;
   try {
     decoded = decodeURIComponent(path);
@@ -829,9 +920,9 @@ function builtFile(siteDir: string, path: string): { file: string } | { refused:
   if (decoded === "/") return { file: "index.html" };
   if (decoded.endsWith("/")) return { refused: "ends in a slash, which the edge redirects rather than serves" };
   const asIs = segments.join("/");
-  if (isFile(join(siteDir, asIs))) return { file: asIs };
+  if (hasFile(site, asIs)) return { file: asIs };
   // Named for the report when neither exists: a path with an extension was asked for as that file.
-  const named = isFile(join(siteDir, `${asIs}.html`)) || !(segments.at(-1) as string).includes(".");
+  const named = hasFile(site, `${asIs}.html`) || !(segments.at(-1) as string).includes(".");
   return { file: named ? `${asIs}.html` : asIs };
 }
 
@@ -1014,15 +1105,15 @@ export async function liveBuildProblems(
  *
  * Chromium may reach only `origin` (`chromeFlags`); a response from any other http(s) origin in a run's requests,
  * bodies or documents shows those rules did not hold, and fails. Runs in both modes: locally `siteDir` is the folder
- * the sealed build was copied from. Returns one line per URL that fails; none when every one is this build's.
+ * the sealed build was copied from, or, for base's side of the paired loads, `siteDir` is the record of base's build
+ * (`BuiltSite`). Returns one line per URL that fails; none when every one is this build's.
  */
-export function receivedBodyProblems(siteDir: string, origin: string, runs: readonly RunMetrics[]): string[] {
+export function receivedBodyProblems(siteDir: BuiltSite, origin: string, runs: readonly RunMetrics[]): string[] {
   const found = new Set<string>();
-  const bare = (url: string): string => url.replace(/#.*$/, "");
+  const bare = bareUrl;
   const robots = builtDigest(siteDir, "/robots.txt", `${origin}/robots.txt`);
-  const headersFile = join(siteDir, "_headers");
   // No `_headers` is no rules: the asset server then sends no X-Robots-Tag.
-  const headers = existsSync(headersFile) ? readFileSync(headersFile, "utf8") : "";
+  const headers = headersOf(siteDir);
   const names = headerNames(headers).filter((name) => name !== "x-robots-tag" && RECORDED.has(name));
   for (const name of headerNames(headers).filter((name) => !RECORDED.has(name))) {
     found.add(
@@ -1162,23 +1253,31 @@ function headerName(name: string): string {
   return name.replace(/(^|-)([a-z])/g, (_match, dash: string, letter: string) => `${dash}${letter.toUpperCase()}`);
 }
 
-/** The built file a site path is served from, with its size and SHA-256, or the line saying why there is none. */
+/** The text of a built site's `_headers`, empty when it has none. */
+function headersOf(site: BuiltSite): string {
+  if (typeof site !== "string") return site.headers ?? "";
+  const file = join(site, "_headers");
+  return existsSync(file) ? readFileSync(file, "utf8") : "";
+}
+
+/** The built file a site path is served from, with its SHA-256 and (from a folder) size, or the line saying why there is none. */
 function builtDigest(
-  siteDir: string,
+  siteDir: BuiltSite,
   path: string,
   url: string,
-): { file: string; size: number; sha256: string } | { problem: string } {
+): { file: string; size?: number; sha256: string } | { problem: string } {
   const resolved = builtFile(siteDir, path);
   if ("refused" in resolved) {
     return { problem: `lighthouse: ${safeUrl(url, siteDir)} ${resolved.refused}, so it cannot be this build's` };
   }
   // Named only when it is one of the gate's own paths: any other path the measured site chose (`safeUrl`).
-  if (!isFile(join(siteDir, resolved.file))) {
+  if (!hasFile(siteDir, resolved.file)) {
     const file = GATE_PATHS.has(path) ? ` (no ${resolved.file})` : "";
     return {
       problem: `lighthouse: ${safeUrl(url, siteDir)} is not a file of the built site${file}, so it cannot be this build's`,
     };
   }
+  if (typeof siteDir !== "string") return { file: resolved.file, sha256: siteDir.files.get(resolved.file) as string };
   try {
     const bytes = readFileSync(join(siteDir, resolved.file));
     return { file: resolved.file, size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
@@ -1219,18 +1318,18 @@ export const WITHHELD_PATH = "/<path not in the sealed build>";
  * site's to choose: a redirect target or a resource it names may carry a credential or a private identifier there. A
  * URL with no origin (`data:`) is only its scheme, and text that is not a URL is `<invalid url>`.
  */
-export function safeUrl(raw: string, siteDir?: string): string {
+export function safeUrl(raw: string, siteDir?: BuiltSite): string {
   const url = URL.parse(raw);
   if (url === null) return "<invalid url>";
   if (url.origin === "null") return printable(url.protocol);
   return printable(`${url.origin}${inBuild(url.pathname, siteDir) ? url.pathname : WITHHELD_PATH}`);
 }
 
-function inBuild(path: string, siteDir: string | undefined): boolean {
+function inBuild(path: string, siteDir: BuiltSite | undefined): boolean {
   if (GATE_PATHS.has(path)) return true;
   if (siteDir === undefined) return false;
   const resolved = builtFile(siteDir, path);
-  return "file" in resolved && isFile(join(siteDir, resolved.file));
+  return "file" in resolved && hasFile(siteDir, resolved.file);
 }
 
 /**
@@ -1276,7 +1375,7 @@ export function collectFailureLines(log: string, env: Readonly<Record<string, st
 export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts", import.meta.url));
 
 /**
- * `lhci collect`'s arguments: `LIGHTHOUSE_RUNS` runs of each page at `base`, each Lighthouse run with
+ * `lhci collect`'s arguments: `count` runs (`LIGHTHOUSE_RUNS` unless given) of each of `pages` (all of them) at `base`, each Lighthouse run with
  * `LIGHTHOUSE_CONFIG` (only the gate's categories, and the response bodies hashed) and error reporting off, then
  * `flags`. Lighthouse reads its CLI flag before any config and, when the flag is unset, uses a Sentry opt-in saved on
  * the machine. `--no-settings.…` is how Lighthouse CI passes it as `false`: `--settings.enableErrorReporting=false`
@@ -1287,12 +1386,17 @@ export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts",
  * replace the Chromium flags or the config, or switch the runs to PageSpeed Insights, which sends the URL to Google.
  * `lhciEnv` keeps the `LHCI_*` variables, which do the same, from reaching it.
  */
-export function collectArgs(base: string, flags: readonly string[]): string[] {
+export function collectArgs(
+  base: string,
+  flags: readonly string[],
+  pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
+  count = LIGHTHOUSE_RUNS,
+): string[] {
   return [
     "collect",
     "--no-lighthouserc",
-    `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
-    ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
+    `--numberOfRuns=${count}`,
+    ...pages.map((page) => `--url=${base}${page.path}`),
     `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
     "--no-settings.enableErrorReporting",
     ...flags,
@@ -1448,4 +1552,438 @@ export async function waitForOk(url: string, seconds: number, deps: WaitDeps): P
     if (left <= 0) return false;
     await deps.sleep(Math.min(PROBE_PAUSE_MS, left));
   }
+}
+
+/** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
+export function portIsFree(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const probe = createServer();
+    probe.once("error", () => resolve(false));
+    probe.listen(port, "127.0.0.1", () => probe.close(() => resolve(true)));
+  });
+}
+
+/** How long an interrupted Lighthouse CI or server has to end by itself before what is left of it is killed. */
+export const GRACE_MS = 10_000;
+
+/** A checkout's `e2e/serve.ts`, running as its own process group. */
+export interface LocalServer {
+  readonly origin: string;
+  readonly group: GroupProcess;
+  /** Resolves with how the server ended (exit code, signal or start error); never rejects. */
+  readonly ended: Promise<string>;
+  /** Throws once the server has ended. */
+  check(): void;
+}
+
+/**
+ * Starts `checkout`'s own `e2e/serve.ts` on `port`, with the checkout as its working folder: Bun reads its settings
+ * from there, so base's server must not start in the pull request's.
+ */
+export function startServer(checkout: string, port: number): LocalServer {
+  const group = spawnGroup("bun", [join(checkout, "e2e", "serve.ts"), String(port)], {
+    cwd: checkout,
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  let how: string | undefined;
+  const ended = group.exited.then(String, message).then((end) => {
+    how = end;
+    return end;
+  });
+  const check = (): void => {
+    if (how !== undefined) throw new Error(`the local server exited (${how})`);
+  };
+  return { origin: `http://127.0.0.1:${port}`, group, ended, check };
+}
+
+/** How long a local server may take to first answer a page, in all. */
+const ANSWER_SECONDS = 60;
+
+/** Waits up to `seconds` in all for `server` to answer `path` with 200 itself; throws at once when it ends or `signal` aborts. */
+export async function waitForServer(
+  server: LocalServer,
+  path: string,
+  signal: AbortSignal,
+  seconds = ANSWER_SECONDS,
+): Promise<void> {
+  const url = `${server.origin}${path}`;
+  const answered = await waitForOk(url, seconds, {
+    now: Date.now,
+    probe: (target, timeoutMs) => answersOk(target, AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])),
+    sleep: async (ms) => {
+      // An abort ends the pause; `check` then says why.
+      await Promise.race([sleep(ms, undefined, { signal }).catch(() => {}), server.ended]);
+    },
+    check: () => {
+      signal.throwIfAborted();
+      server.check();
+    },
+  });
+  if (!answered) throw new Error(`${url} did not answer within ${seconds} s`);
+}
+
+/**
+ * Stops every server in `servers` and empties the list: each whole group is interrupted, then what is left after
+ * `graceMs` is killed. False when any had to be killed.
+ */
+export async function stopServers(servers: LocalServer[], graceMs = GRACE_MS): Promise<boolean> {
+  const stopping = servers.splice(0);
+  const settled = await Promise.allSettled(
+    stopping.map(async ({ group }) => {
+      group.interrupt();
+      return group.settle(graceMs);
+    }),
+  );
+  return settled.every((result) => result.status === "fulfilled" && result.value);
+}
+
+/** One `lhci collect`. */
+export interface Collect {
+  lhci: string;
+  args: readonly string[];
+  env: Record<string, string>;
+  /** An existing folder of this collect's own: its log and its reports go here. */
+  folder: string;
+  signal: AbortSignal;
+  /** The servers it measures; one that ends fails the collect at once. */
+  servers: readonly LocalServer[];
+  deadlineMs?: number | undefined;
+  graceMs?: number | undefined;
+  /** Prints a diagnostic line. */
+  say: (line: string) => void;
+}
+
+/**
+ * Runs Lighthouse CI once and reads its reports (`runsByPage`). An abort, a server that ends or the deadline
+ * interrupts its whole group, waits for it to end (`GRACE_MS`, then SIGKILL) and throws, as does any exit but 0:
+ * nothing is retried.
+ */
+export async function collectRuns(collect: Collect): Promise<Map<string, RunMetrics[]>> {
+  const { signal, folder, servers, deadlineMs, graceMs = GRACE_MS } = collect;
+  // A signal that came before this found no collector to stop: it must not start one now.
+  signal.throwIfAborted();
+  const logPath = join(folder, "lhci.log");
+  const log = openSync(logPath, "w");
+  let group: GroupProcess;
+  try {
+    group = spawnGroup(collect.lhci, collect.args, {
+      cwd: folder,
+      env: collect.env,
+      stdio: ["ignore", log, log],
+    });
+  } finally {
+    closeSync(log);
+  }
+  let timer: NodeJS.Timeout | undefined;
+  let onAbort = (): void => {};
+  const cut = new Promise<{ why: string }>((resolve) => {
+    onAbort = () => resolve({ why: message(signal.reason) });
+    signal.addEventListener("abort", onAbort, { once: true });
+    if (deadlineMs !== undefined) {
+      timer = setTimeout(() => resolve({ why: `lhci collect took longer than ${deadlineMs / 1000} s` }), deadlineMs);
+    }
+    for (const server of servers) {
+      void server.ended.then((how) => resolve({ why: `the local server exited (${how}) during the runs` }));
+    }
+  });
+  try {
+    const end = await Promise.race([group.exited, cut]);
+    if (typeof end === "object") {
+      group.interrupt();
+      const alone = await group.settle(graceMs);
+      throw new Error(
+        alone ? end.why : `${end.why}; Lighthouse CI's processes were still running ${graceMs / 1000} s later; killed`,
+      );
+    }
+    if (end !== 0) {
+      for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env)) collect.say(line);
+      throw new Error(`lhci collect exited with ${end}`);
+    }
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", onAbort);
+  }
+  // A server that died during the runs leaves reports of error pages; refuse them.
+  for (const server of servers) server.check();
+  const results = join(folder, ".lighthouseci");
+  return runsByPage(
+    readdirSync(results)
+      .filter((file) => /^lhr-.*\.json$/.test(file))
+      .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown })),
+  );
+}
+
+/** The two sides of a pair: the pull request's base commit, and the pull request. */
+export type Side = "base" | "pull request";
+const SIDES: readonly [Side, Side] = ["base", "pull request"];
+
+/** The most pairs of loads one page gets. */
+export const MAX_PAIRS = 15;
+/** The ports the two servers share out by chance; each also takes the port 1000 above for its inspector. */
+export const PAIR_PORTS: readonly [number, number] = [8828, 8829];
+/** How long the stage 1 collect may take when paired loads can follow, as the step's own limit is then far longer. */
+export const STAGE_1_DEADLINE_MS = 9 * 60_000;
+/** How long one load of a pair may take. */
+export const LOAD_DEADLINE_MS = 60_000;
+/** How long the paired stage waits for its ports after the stage 1 server has stopped. */
+const PORTS_WAIT_MS = 10_000;
+
+/** How one budget's pairs went so far: pairs in which the pull request was slower, faster, or exactly as fast. */
+export interface PairCount {
+  slower: number;
+  faster: number;
+  tied: number;
+}
+
+/**
+ * Whether the pairs confirm the pull request is slower: a one-sided sign test with ties ignored, at least 8 untied
+ * pairs, and the pull request faster in at most 0 of 8-11, 1 of 12-14 or 2 of 15 of them. With no real difference and
+ * equally fast servers, chance confirms at most 1 budget in 256.
+ */
+export function confirmsSlower({ slower, faster }: Pick<PairCount, "slower" | "faster">): boolean {
+  const untied = slower + faster;
+  if (untied < 8) return false;
+  return faster <= (untied < 12 ? 0 : untied < 15 ? 1 : 2);
+}
+
+/** The verdict all `MAX_PAIRS` pairs would give, once no outcome of the pairs still to come can change it. */
+export function settledVerdict({ slower, faster, tied }: PairCount): "slower" | "not slower" | undefined {
+  const left = MAX_PAIRS - slower - faster - tied;
+  const ends = new Set<boolean>();
+  for (let s = 0; s <= left; s++) {
+    for (let f = 0; s + f <= left; f++) ends.add(confirmsSlower({ slower: slower + s, faster: faster + f }));
+  }
+  if (ends.size > 1) return undefined;
+  return ends.has(true) ? "slower" : "not slower";
+}
+
+/** A page whose missed speed budgets paired loads decide. */
+export interface PairTarget {
+  page: LighthousePage;
+  speedMisses: readonly SpeedMiss[];
+}
+
+/** What the pairs said about one page; a budget without a verdict was still open when another was confirmed slower. */
+export interface PairedPage {
+  page: LighthousePage;
+  budgets: { miss: SpeedMiss; count: PairCount; verdict: ReturnType<typeof settledVerdict> }[];
+}
+
+/**
+ * Loads `target`'s page in pairs, `coin` picking the side that goes first, until one budget is confirmed slower or
+ * every budget no longer can be: the same verdict as `MAX_PAIRS` pairs, sooner. A load that throws ends it.
+ */
+export async function comparePage(
+  { page, speedMisses }: PairTarget,
+  load: (side: Side, pair: number) => Promise<RunMetrics>,
+  coin: () => number,
+  say: (line: string) => void,
+): Promise<PairedPage> {
+  const counts = speedMisses.map((): PairCount => ({ slower: 0, faster: 0, tied: 0 }));
+  for (let pair = 1; ; pair++) {
+    const started = Date.now();
+    const baseFirst = coin() === 0;
+    const early = await load(baseFirst ? "base" : "pull request", pair);
+    const late = await load(baseFirst ? "pull request" : "base", pair);
+    const [base, head] = baseFirst ? [early, late] : [late, early];
+    const readings = speedMisses.map((miss, i) => {
+      const [was, is] = [miss.value(base), miss.value(head)];
+      const outcome = is > was ? "slower" : is < was ? "faster" : "tied";
+      (counts[i] as PairCount)[outcome]++;
+      return `${miss.metric} ${miss.format(is)}, base ${miss.format(was)} (${outcome})`;
+    });
+    const seconds = Math.round((Date.now() - started) / 1000);
+    say(
+      `lighthouse: ${page.name} pair ${pair}, ${baseFirst ? "base" : "pull request"} first, ${seconds} s: ${readings.join("; ")}`,
+    );
+    const verdicts = counts.map(settledVerdict);
+    if (verdicts.includes("slower") || verdicts.every((verdict) => verdict === "not slower")) {
+      return {
+        page,
+        budgets: speedMisses.map((miss, i) => ({ miss, count: counts[i] as PairCount, verdict: verdicts[i] })),
+      };
+    }
+  }
+}
+
+/** The lines for one page's pairs: a failure for a budget confirmed slower, a warning for one not, else "not decided". */
+export function pairedLines({ page, budgets }: PairedPage): {
+  failures: string[];
+  warnings: string[];
+  undecided: string[];
+} {
+  const lines = { failures: [] as string[], warnings: [] as string[], undecided: [] as string[] };
+  for (const { miss, count, verdict } of budgets) {
+    const about = `${page.name} (${page.path}) ${miss.reading}`;
+    const pairs = `slower than base in ${count.slower} of ${count.slower + count.faster} untied pairs (${count.faster} faster, ${count.tied} tied)`;
+    if (verdict === "slower") lines.failures.push(printable(`lighthouse: FAIL ${about}; confirmed ${pairs}`));
+    else if (verdict === "not slower") {
+      const label = WARN_REASON_LABELS["paired-with-base"];
+      lines.warnings.push(printable(`lighthouse: WARN ${about}; ${pairs}; warning only: ${label}`));
+    } else {
+      lines.undecided.push(
+        printable(`lighthouse: not decided ${about}; ${pairs} when another budget was confirmed slower`),
+      );
+    }
+  }
+  return lines;
+}
+
+/** Why `checkout` cannot serve base, if it cannot; never names the folder. */
+function baseDirProblem(checkout: string): string | undefined {
+  if (!statSync(checkout, { throwIfNoEntry: false })?.isDirectory()) return "its checkout is not a folder";
+  return isFile(join(checkout, "e2e", "serve.ts")) ? undefined : "its checkout has no e2e/serve.ts";
+}
+
+/**
+ * The pages whose missed speed budgets go to paired loads, with a log line when some miss could have but does not.
+ * None do unless every failure of every page is such a miss on a `pairable` page (`speedBudgetMode`): paired loads
+ * cannot clear any other failure, so the job has failed already. Nor when base's checkout cannot be served.
+ */
+export function pairingPlan<
+  T extends { pairable?: true | undefined; failures: readonly string[]; speedMisses: readonly SpeedMiss[] },
+>(pages: readonly T[], baseDir: string | undefined): { targets: readonly T[]; note?: string } {
+  const targets = pages.filter((page) => page.pairable && page.speedMisses.length > 0);
+  if (targets.length === 0 || baseDir === undefined) return { targets: [] };
+  if (pages.some((page) => page.failures.length > (page.pairable ? page.speedMisses.length : 0))) {
+    return { targets: [], note: "no paired loads: another check failed, which they cannot clear" };
+  }
+  const problem = baseDirProblem(baseDir);
+  return problem === undefined
+    ? { targets }
+    : {
+        targets: [],
+        note: `no paired loads: base cannot be served (${problem}); the missed speed budgets fail as today`,
+      };
+}
+
+/** What `runPairedStage` needs; the ports, limits and coin are the gate's own unless a test sets them. */
+export interface PairedStage {
+  targets: readonly PairTarget[];
+  /** Each side's checkout, the site its responses are checked against, and the record of its files. */
+  sides: Readonly<Record<Side, { checkout: string; built: BuiltSite; snapshot: SiteSnapshot }>>;
+  /** The running servers: the stage 1 one on entry, then this stage's two, which the caller stops. */
+  servers: LocalServer[];
+  lhci: string;
+  env: Record<string, string>;
+  work: string;
+  signal: AbortSignal;
+  say: (line: string) => void;
+  ports?: readonly [number, number];
+  portsWaitMs?: number;
+  answerSeconds?: number;
+  deadlineMs?: number;
+  graceMs?: number;
+  coin?: () => number;
+}
+
+/**
+ * Stage 2 (docs/adr/amendments/0017-speed-budgets-paired.md): decides each target's missed speed budgets by loading
+ * the page from base and from the pull request in pairs on this machine. The stage 1 server is stopped first and both
+ * sides get a fresh one, on ports and in an order left to chance, so neither side is the warmer. Every target runs,
+ * whatever the one before it showed. Each load has its own folder and deadline, and must leave one whole record of
+ * its own side's build (`receivedBodyProblems`, `requireWholeRecord`). Anything else throws: no load is retried or
+ * left out, as that would let the noise being measured choose the sample.
+ */
+export async function runPairedStage(stage: PairedStage): Promise<PairedPage[]> {
+  const { targets, sides, servers, signal, work, say, graceMs = GRACE_MS } = stage;
+  const { ports = PAIR_PORTS, portsWaitMs = PORTS_WAIT_MS, deadlineMs = LOAD_DEADLINE_MS } = stage;
+  const coin = stage.coin ?? (() => randomInt(0, 2));
+  const shuffled = <T>([a, b]: readonly [T, T]): [T, T] => (coin() === 0 ? [a, b] : [b, a]);
+
+  if (!(await stopServers(servers, graceMs))) {
+    throw new Error(`the stage 1 server did not stop within ${graceMs / 1000} s`);
+  }
+  const needed = ports.flatMap((port) => [port, port + 1000]);
+  for (const deadline = Date.now() + portsWaitMs; ; await sleep(Math.min(250, portsWaitMs))) {
+    signal.throwIfAborted();
+    const free = await Promise.all(needed.map(portIsFree));
+    if (free.every(Boolean)) break;
+    if (Date.now() >= deadline) {
+      throw new Error(`127.0.0.1:${needed[free.indexOf(false)]} is in use, so the paired loads cannot be served`);
+    }
+  }
+  signal.throwIfAborted();
+  const [basePort, headPort] = shuffled(ports);
+  const serving = {} as Record<Side, LocalServer>;
+  for (const side of shuffled(SIDES)) {
+    serving[side] = startServer(sides[side].checkout, side === "base" ? basePort : headPort);
+    servers.push(serving[side]);
+  }
+  for (const side of shuffled(SIDES)) {
+    for (const { page } of targets) await waitForServer(serving[side], page.path, signal, stage.answerSeconds);
+  }
+
+  const load = async (page: LighthousePage, side: Side, pair: number): Promise<RunMetrics> => {
+    const { origin } = serving[side];
+    const { built, snapshot } = sides[side];
+    // Not recursive, so a folder that already holds a load is refused rather than read twice.
+    const folder = join(work, `pair-${LIGHTHOUSE_PAGES.indexOf(page) + 1}-${pair}-${side === "base" ? "base" : "pr"}`);
+    mkdirSync(folder);
+    const args = collectArgs(origin, chromeFlags(process.platform, process.env, origin), [page], 1);
+    const { lhci, env } = stage;
+    const runs = await collectRuns({ lhci, args, env, folder, signal, servers, deadlineMs, graceMs, say });
+    const all = [...runs.values()].flat();
+    const [run] = runs.get(new URL(page.path, origin).href) ?? [];
+    if (run === undefined || all.length !== 1) {
+      throw new Error(`a paired load of ${page.path} left ${all.length} report(s), not one of that page`);
+    }
+    const problems = receivedBodyProblems(built, origin, [run]);
+    try {
+      requireWholeRecord(page, [run], origin, snapshot);
+    } catch (error) {
+      problems.push(printable(`lighthouse: ${message(error)}`));
+    }
+    for (const problem of problems) say(problem);
+    if (problems.length > 0) throw new Error(`a paired load of ${page.path} is not a whole load of the ${side} build`);
+    return run;
+  };
+  const results: PairedPage[] = [];
+  for (const target of targets) {
+    results.push(await comparePage(target, (side, pair) => load(target.page, side, pair), coin, say));
+  }
+  return results;
+}
+
+/** The command's last line: how many checks failed or warned, and every reason the warnings had. */
+export function summaryText(failures: number, warnings: number, reasons: Iterable<WarnReason>): string {
+  if (failures > 0) {
+    return `${failures} check(s) failed${warnings > 0 ? ` (${warnings} speed-budget warning(s))` : ""}`;
+  }
+  if (warnings === 0) return "every check passed";
+  const labels = [...new Set(reasons)].map((reason) => WARN_REASON_LABELS[reason]);
+  return `passed with ${warnings} speed-budget warning(s) (${labels.join("; ")})`;
+}
+
+/**
+ * Ends the command: stops every server, then removes the reports in `work` after a pass and keeps them otherwise.
+ * Returns the exit code: 130 or 143 when interrupted, else `status`, or 1 when a server had to be killed. Reports that
+ * cannot be removed are only said so; they change nothing that was measured.
+ */
+export async function tearDown(end: {
+  servers: LocalServer[];
+  work: string;
+  status: number;
+  /** Read after the servers have stopped: a signal may come while they do. */
+  interrupted: () => NodeJS.Signals | undefined;
+  say: (line: string) => void;
+  remove?: (folder: string) => void;
+  graceMs?: number;
+}): Promise<number> {
+  const { servers, work, interrupted, say, graceMs = GRACE_MS } = end;
+  const remove = end.remove ?? ((folder: string) => rmSync(folder, { recursive: true, force: true }));
+  let status = end.status;
+  if (!(await stopServers(servers, graceMs))) {
+    say(`lighthouse: a local server was still running ${graceMs / 1000} s after it was told to stop; killed`);
+    status ||= 1;
+  }
+  if (status === 0 && interrupted() === undefined) {
+    try {
+      remove(work);
+    } catch (error) {
+      say(printable(`lighthouse: the reports in ${work} could not be removed (${message(error)})`));
+    }
+  } else say(`lighthouse: reports kept in ${work}`);
+  const signal = interrupted();
+  return signal === "SIGINT" ? 130 : signal === "SIGTERM" ? 143 : status;
 }

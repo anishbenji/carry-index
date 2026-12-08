@@ -1,7 +1,16 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -13,13 +22,16 @@ import { createContext, runInContext } from "node:vm";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
-import type { LighthousePage } from "../src/lighthouse.ts";
+import type { LighthousePage, LocalServer, PairedStage, Side } from "../src/lighthouse.ts";
 import {
   answersOk,
   baseUrlFromArgs,
   chromeFlags,
   collectArgs,
   collectFailureLines,
+  collectRuns,
+  comparePage,
+  confirmsSlower,
   evaluatePage,
   LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
@@ -28,17 +40,28 @@ import {
   loadBaseSite,
   loadedRequests,
   logTail,
+  MAX_PAIRS,
   median,
   pageUnchangedFromBase,
+  pairedLines,
+  pairingPlan,
   parseLighthouseArgs,
+  portIsFree,
   printable,
   readRun,
   receivedBodyProblems,
   redactUrls,
   representativeRun,
+  runPairedStage,
   runsByPage,
+  STAGE_1_DEADLINE_MS,
   safeUrl,
+  settledVerdict,
   speedBudgetMode,
+  startServer,
+  stopServers,
+  summaryText,
+  tearDown,
   WITHHELD_PATH,
   waitForOk,
   warningAnnotation,
@@ -3022,6 +3045,40 @@ describe("parseLighthouseArgs", () => {
       expect(res.ok, bad.join(" ")).toBe(false);
     }
   });
+
+  it("accepts --base-dir <folder> only after --base-site <file>, and exits 2 on any other use without echoing it", () => {
+    expect(parseLighthouseArgs(["--base-site", "/tmp/base.json", "--base-dir", "/tmp/base"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: "/tmp/base.json",
+      baseDir: "/tmp/base",
+    });
+    const site = ["--base-site", "/tmp/a.json"];
+    const dir = ["--base-dir", "/tmp/private-name"];
+    for (const bad of [
+      dir,
+      [...dir, ...site],
+      [...site, "--base-dir"],
+      [...site, "--base-dir", ""],
+      [...site, "--base-dir", "--other"],
+      [...site, "--base-dir=/tmp/private-name"],
+      [...site, ...dir, ...dir],
+      [...site, ...dir, "--warn-speed-budgets", "main"],
+      [...site, ...dir, "--base-url", "https://example.com", "--built", BUILT],
+      ["--warn-speed-budgets", "main", ...dir],
+      ["--base-url", "https://example.com", "--built", BUILT, ...dir],
+    ]) {
+      const res = parseLighthouseArgs(bad);
+      expect(res.ok, bad.join(" ")).toBe(false);
+      if (!res.ok) expect(res.error).not.toContain("private-name");
+    }
+    const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+    const res = spawnSync("bun", [cli, ...dir], { encoding: "utf8" });
+    expect(res.status).toBe(2);
+    expect(res.stdout).toBe("");
+    expect(res.stderr).not.toContain("private-name");
+  });
 });
 
 describe("pageUnchangedFromBase and loadBaseSite", () => {
@@ -3309,6 +3366,95 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap)).toEqual({ unchanged: true });
   });
 
+  it("calls a page changed only on a real difference: an edited or renamed file, or other serving rules", () => {
+    const base = makeSnap();
+    const compare = (b: SiteSnapshot, h: SiteSnapshot) =>
+      pageUnchangedFromBase(
+        page("fabric note"),
+        [0, 1, 2].map(() => makeUltraRun(h.files)),
+        ORIGIN,
+        b,
+        h,
+      );
+    const edited = makeSnap({ files: baseFiles().set("fabrics/ultra.html", H("ultra-v2")) });
+    expect(compare(base, edited)).toMatchObject({ changed: true });
+    // An edited script gets a new name, so base has no file of that name.
+    const others = [...baseFiles()].filter(([file]) => file !== "assets/controls-abc123.js");
+    const old = makeSnap({ files: new Map([...others, ["assets/controls-old000.js", H("js-v0")]]) });
+    expect(compare(old, base)).toEqual({
+      unchanged: false,
+      changed: true,
+      reason: "loaded file assets/controls-abc123.js is not in base",
+    });
+    expect(compare(base, makeSnap({ config: '{"name":"other"}' }))).toMatchObject({ changed: true });
+    expect(compare(base, makeSnap({ redirects: "/ /other 302\n" }))).toMatchObject({ changed: true });
+    const header = makeSnap({ headers: BASE_HEADERS.replace("nosniff", "other") });
+    expect(compare(base, header)).toMatchObject({ changed: true });
+  });
+
+  it("never calls a page changed when a record is invalid, though its HTML differs from base too", () => {
+    const base = makeSnap();
+    const head = makeSnap({ files: baseFiles().set("fabrics/ultra.html", H("ultra-v2")) });
+    const pageReq = { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true };
+    const script = { url: SCRIPT, resourceType: "Script", networkRequestTime: 10, finished: true };
+    const good = () => makeUltraRun(head.files);
+    const compare = (last: ReturnType<typeof good>, b = base, h = head) =>
+      pageUnchangedFromBase(page("fabric note"), [good(), good(), last], ORIGIN, b, h);
+    expect(compare(good())).toMatchObject({ changed: true });
+    const whole = good();
+    const invalid = [
+      ...[
+        { ...script, statusCode: 404 },
+        { ...script, statusCode: 302 },
+        { ...script, finished: false },
+        { ...script, url: `${SCRIPT}?v=1` },
+        { ...script, url: "https://example.com/a.js" },
+        { ...script, url: `${ORIGIN}/assets/missing.js` },
+      ].map((request) => compare(makeUltraRun(head.files, { requests: [pageReq, request] }))),
+      compare({ ...whole, bodies: whole.bodies.slice(0, -1) }),
+      compare({ ...whole, loaded: whole.loaded.slice(0, -1) }),
+      pageUnchangedFromBase(page("fabric note"), [good(), good()], ORIGIN, base, head),
+      ...[null, "", "/a /b 200\n"].flatMap((redirects) => [
+        compare(good(), makeSnap({ redirects }), head),
+        compare(good(), base, makeSnap({ redirects, files: new Map(head.files) })),
+      ]),
+      compare(good(), makeSnap({ headers: null }), head),
+      compare(good(), base, makeSnap({ headers: "", files: new Map(head.files) })),
+      compare(good(), makeSnap({ files: baseFiles().set("fabrics/ultra", H("twice")) }), head),
+    ];
+    for (const [i, result] of invalid.entries()) {
+      expect(result.unchanged, String(i)).toBe(false);
+      expect(result, String(i)).not.toHaveProperty("changed");
+    }
+  });
+
+  it("lets a miss go to paired loads only on a changed page, with both builds recorded and a base checkout", () => {
+    const base = makeSnap();
+    const head = makeSnap({ files: baseFiles().set("fabrics/ultra.html", H("ultra-v2")) });
+    const runs = [0, 1, 2].map(() => makeUltraRun(head.files, { tbt: 12 }));
+    const mode = (b?: SiteSnapshot, h?: SiteSnapshot, canPair = true) =>
+      speedBudgetMode(page("fabric note"), runs, ORIGIN, b, h, undefined, canPair);
+    expect(mode(base, head)).toMatchObject({ pairable: true, warnReason: undefined });
+    expect(mode(base, head, false).pairable).toBeUndefined();
+    expect(mode(head, head)).toMatchObject({ warnReason: "identical-to-base" });
+    expect(mode(head, head).pairable).toBeUndefined();
+  });
+
+  it("keeps the stage 1 failure, with no paired loads, when base or the pull request's build could not be recorded", () => {
+    const snap = makeSnap();
+    const runs = [0, 1, 2].map(() => makeUltraRun(snap.files, { tbt: 12 }));
+    for (const [b, h] of [
+      [undefined, snap],
+      [snap, undefined],
+    ]) {
+      const mode = speedBudgetMode(page("fabric note"), runs, ORIGIN, b, h, undefined, true);
+      expect(mode).toEqual({ warnReason: undefined });
+      const result = evaluatePage(page("fabric note"), runs, undefined, { warnReason: mode.warnReason });
+      expect(result.failures).toHaveLength(1);
+      expect(pairingPlan([{ ...result, pairable: mode.pairable }], tmpdir())).toEqual({ targets: [] });
+    }
+  });
+
   it("speedBudgetMode warns only for a page compared and found unchanged, or for the reason it was given", () => {
     const base = makeSnap();
     const changed = makeSnap({ redirects: "/ /other 200\n" });
@@ -3359,5 +3505,570 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("receivedBodyProblems against a recorded build", () => {
+  const files = new Map([
+    ["fabrics/ultra.html", EMPTY_SHA256],
+    ["robots.txt", ROBOTS_SHA256],
+  ]);
+  const recorded: SiteSnapshot = { config: "{}", headers: HEADERS, redirects: "/ /a 302\n", files };
+  const url = `${ORIGIN}/fabrics/ultra`;
+  const document = { url, resourceType: "Document", networkRequestTime: 0, finished: true };
+
+  it("checks every body, header, robots.txt and origin against the record alone, with no folder to read", () => {
+    const problems = (s: Synthetic = {}, site = recorded): string =>
+      receivedBodyProblems(site, ORIGIN, [readRun(lhr("/fabrics/ultra", { requests: [document], ...s }))]).join("\n");
+    expect(problems()).toBe("");
+    expect(problems({ bodies: [{ url, sha256: "a".repeat(64) }] })).toMatch(/body that is not the built file/);
+    expect(problems({ bodies: [{ url, sha256: EMPTY_SHA256, headers: {} }] })).toMatch(
+      /without the X-Content-Type-Options header/,
+    );
+    expect(problems({ documents: [{ url, headers: { ...SENT, "x-robots-tag": ["noindex"] } }] })).toMatch(
+      /X-Robots-Tag header the built _headers does not send/,
+    );
+    expect(problems({ robotsTxt: { status: 200, sha256: "a".repeat(64) } })).toMatch(/robots\.txt that is not/);
+    expect(problems({}, { ...recorded, headers: HEADERS.replace("nosniff", "other") })).toMatch(
+      /X-Content-Type-Options value other than/,
+    );
+    const script = { url: "https://example.com/a.js", resourceType: "Script", networkRequestTime: 5, finished: true };
+    expect(problems({ requests: [document, script] })).toMatch(/egress rules did not hold/);
+    expect(problems({ requests: [document, { ...script, url: `${ORIGIN}/assets/gone.js` }] })).toMatch(
+      /is not a file of the built site/,
+    );
+  });
+});
+
+describe("the paired rule", () => {
+  it("confirms slower from 8 untied pairs, with at most 0 of 8-11, 1 of 12-14 or 2 of 15 faster", () => {
+    const allowed = [-1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 1, 1, 1, 2];
+    for (let untied = 0; untied <= MAX_PAIRS; untied++) {
+      for (let faster = 0; faster <= untied; faster++) {
+        const confirmed = confirmsSlower({ slower: untied - faster, faster });
+        expect(confirmed, `${faster} of ${untied}`).toBe(faster <= (allowed[untied] as number));
+      }
+    }
+  });
+
+  it("settles at every count from which all ways to finish 15 pairs agree, and at no other", () => {
+    // What each count can still become, carried back one pair at a time from the full 15.
+    const reachable = new Map<string, Set<string>>();
+    const key = (slower: number, faster: number, tied: number): string => `${slower}/${faster}/${tied}`;
+    for (let made = MAX_PAIRS; made >= 0; made--) {
+      for (let slower = 0; slower <= made; slower++) {
+        for (let faster = 0; slower + faster <= made; faster++) {
+          const tied = made - slower - faster;
+          const after = [key(slower + 1, faster, tied), key(slower, faster + 1, tied), key(slower, faster, tied + 1)];
+          const ends =
+            made === MAX_PAIRS
+              ? new Set([confirmsSlower({ slower, faster }) ? "slower" : "not slower"])
+              : new Set(after.flatMap((next) => [...(reachable.get(next) as Set<string>)]));
+          reachable.set(key(slower, faster, tied), ends);
+          const expected = ends.size === 1 ? [...ends][0] : undefined;
+          expect(settledVerdict({ slower, faster, tied }), key(slower, faster, tied)).toBe(expected);
+        }
+      }
+    }
+    expect(reachable.size).toBe(816);
+  });
+
+  /** The fabric note with the given budgets missed. */
+  const target = (...metrics: ("tbt" | "lcpAfterTtfb")[]) => ({
+    page: page("fabric note"),
+    speedMisses: metrics.map((metric) => ({
+      metric,
+      value: (run: ReturnType<typeof readRun>) => run[metric],
+      format: String,
+      reading: `${metric} reading`,
+    })),
+  });
+  const run = (tbt: number, lcp = 40) => readRun(lhr("/fabrics/ultra", { tbt, afterTtfb: [lcp] }));
+  const quiet = (): void => {};
+
+  it("credits each load to its side whichever the coin sends first, and loads each side once a pair", async () => {
+    for (const heads of [0, 1]) {
+      const order: Side[] = [];
+      const load = async (side: Side) => {
+        order.push(side);
+        return run(side === "base" ? 0 : 12);
+      };
+      const result = await comparePage(target("tbt"), load, () => heads, quiet);
+      expect(result.budgets[0]).toMatchObject({ count: { slower: 13, faster: 0, tied: 0 }, verdict: "slower" });
+      expect(order).toHaveLength(26);
+      expect(order.slice(0, 2)).toEqual(heads === 0 ? ["base", "pull request"] : ["pull request", "base"]);
+    }
+  });
+
+  it("stops once one budget is confirmed slower, and reports one still open as not decided", async () => {
+    const load = async (side: Side, pair: number) => (side === "base" ? run(0) : run(12, pair === 1 ? 30 : 50));
+    const result = await comparePage(target("tbt", "lcpAfterTtfb"), load, () => 0, quiet);
+    expect(result.budgets.map((budget) => [budget.verdict, budget.count])).toEqual([
+      ["slower", { slower: 13, faster: 0, tied: 0 }],
+      [undefined, { slower: 12, faster: 1, tied: 0 }],
+    ]);
+    const lines = pairedLines(result);
+    expect(lines.failures).toHaveLength(1);
+    expect(lines.failures[0]).toContain("tbt reading; confirmed slower than base in 13 of 13 untied pairs");
+    expect(lines.warnings).toEqual([]);
+    expect(lines.undecided).toHaveLength(1);
+    expect(lines.undecided[0]).toMatch(/not decided .*lcpAfterTtfb reading/);
+  });
+
+  it("goes on until every budget is settled when none is confirmed, then warns with the pair counts", async () => {
+    const load = async (side: Side, pair: number) => (side === "base" ? run(0) : run(0, pair <= 3 ? 30 : 50));
+    const result = await comparePage(target("tbt", "lcpAfterTtfb"), load, () => 1, quiet);
+    expect(result.budgets.map((budget) => [budget.verdict, budget.count])).toEqual([
+      ["not slower", { slower: 0, faster: 0, tied: 8 }],
+      ["not slower", { slower: 5, faster: 3, tied: 0 }],
+    ]);
+    const lines = pairedLines(result);
+    expect(lines).toMatchObject({ failures: [], undecided: [] });
+    expect(lines.warnings).toHaveLength(2);
+    expect(lines.warnings[1]).toMatch(
+      /WARN .*slower than base in 5 of 8 untied pairs \(3 faster, 0 tied\); warning only: /,
+    );
+  });
+
+  it("names every reason in a pass with warnings of more than one kind", () => {
+    expect(summaryText(0, 0, [])).toBe("every check passed");
+    expect(summaryText(0, 2, ["identical-to-base", "paired-with-base"])).toBe(
+      "passed with 2 speed-budget warning(s) (page and everything it loaded are identical to base; paired loads on this runner did not confirm it is slower than base)",
+    );
+    expect(summaryText(1, 2, ["paired-with-base"])).toBe("1 check(s) failed (2 speed-budget warning(s))");
+  });
+});
+
+describe("which missed speed budgets go to paired loads", () => {
+  let root: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "cj-lh-basedir-"));
+    mkdirSync(join(root, "base", "e2e"), { recursive: true });
+    writeFileSync(join(root, "base", "e2e", "serve.ts"), "");
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  const judge = (name: string, s: Synthetic, pairable = true) => {
+    const made = readRun(lhr(page(name).path, s));
+    return { ...evaluatePage(page(name), [made, made, made]), pairable: pairable ? (true as const) : undefined };
+  };
+
+  it("sends a changed page's missed speed budgets, and holds only their FAIL lines back until the pairs decide", () => {
+    const note = judge("fabric note", { tbt: 12, afterTtfb: [140] });
+    expect(note.failures).toHaveLength(2);
+    expect(pairingPlan([judge("listing", {}), note], join(root, "base"))).toEqual({ targets: [note] });
+
+    const missed = readRun(lhr("/fabrics/ultra", { tbt: 12, afterTtfb: [140] }));
+    const held = evaluatePage(page("fabric note"), [missed, missed, missed], undefined, { held: true });
+    expect(held).toMatchObject({ ok: false, failures: [], warnings: [] });
+    expect(held.speedMisses.map((miss) => miss.metric)).toEqual(["total blocking time", "LCP minus TTFB"]);
+    expect(held.lines.join("\n")).not.toContain("FAIL");
+    expect(held.lines.filter((line) => line.startsWith("  held "))).toHaveLength(2);
+
+    const shifted = readRun(lhr("/fabrics/ultra", { tbt: 12, cls: 0.1 }));
+    const hard = evaluatePage(page("fabric note"), [shifted, shifted, shifted], undefined, { held: true });
+    expect(hard.failures).toHaveLength(1);
+    expect(hard.failures[0]).toContain("cumulative layout shift");
+  });
+
+  it("sends none when any page has a failure they cannot clear", () => {
+    const miss = judge("fabric note", { tbt: 12 });
+    for (const pages of [
+      [judge("fabric note", { tbt: 12, cls: 0.1 })],
+      [miss, judge("listing", { seo: 0.9 })],
+      [miss, judge("listing", { tbt: 60 })],
+      // No image as the largest paint: the bag page's own check over all three runs.
+      [miss, judge("bag page", {})],
+      // A speed budget missed on a page whose record is invalid.
+      [miss, judge("listing", { afterTtfb: [140] }, false)],
+    ]) {
+      const plan = pairingPlan(pages, join(root, "base"));
+      expect(plan.targets).toEqual([]);
+      expect(plan.note).toContain("another check failed");
+    }
+  });
+
+  it("keeps the stage 1 failure when the base checkout is missing, not a folder or has no e2e/serve.ts", () => {
+    const miss = judge("fabric note", { tbt: 12 });
+    for (const bad of [join(root, "missing"), join(root, "base", "e2e", "serve.ts"), root]) {
+      const plan = pairingPlan([miss], bad);
+      expect(plan.targets).toEqual([]);
+      expect(plan.note).toMatch(/base cannot be served \(.+\); the missed speed budgets fail as today/);
+      expect(plan.note).not.toContain(root);
+    }
+    expect(pairingPlan([miss], undefined)).toEqual({ targets: [] });
+  });
+});
+
+/** Real processes stand in for `wrangler dev` and Lighthouse CI, so starting, racing and stopping them is tested. */
+describe.skipIf(process.platform === "win32")("runPairedStage", { timeout: 30_000 }, () => {
+  const NOTE = "/fabrics/ultra";
+  const BAG = "/bags/aer-travel-pack-4-28l";
+  const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
+  let root: string;
+  let servers: LocalServer[];
+  let said: string[];
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "cj-lh-paired-"));
+    servers = [];
+    said = [];
+  });
+  afterEach(async () => {
+    await stopServers(servers, 0);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  /** Two ports free now, each with the one 1000 above it. */
+  async function freePorts(): Promise<[number, number]> {
+    const found: number[] = [];
+    for (let port = 20_000 + (process.pid % 20_000); found.length < 2; port++) {
+      if ((await portIsFree(port)) && (await portIsFree(port + 1000))) found.push(port);
+    }
+    return found as [number, number];
+  }
+
+  /** A checkout whose `e2e/serve.ts` answers every request with its side and folder, and exits 7 once told to `die`. */
+  function checkout(side: string, extra = "", listen = true): string {
+    const dir = join(root, side.replace(" ", "-"));
+    mkdirSync(join(dir, "e2e"), { recursive: true });
+    const lines = [
+      'import { existsSync } from "node:fs";',
+      'import { createServer } from "node:http";',
+      `const about = JSON.stringify({ side: ${JSON.stringify(side)}, served: process.cwd() });`,
+      "const server = createServer((_, response) => response.end(about));",
+      listen ? 'server.listen(Number(process.argv[2]), "127.0.0.1");' : "",
+      'setInterval(() => existsSync("die") && process.exit(7), 20);',
+      extra,
+    ];
+    writeFileSync(join(dir, "e2e", "serve.ts"), lines.join("\n"));
+    return dir;
+  }
+  const answers = (server: LocalServer): Promise<boolean> =>
+    answersOk(`${server.origin}/`, AbortSignal.timeout(500)).catch(() => false);
+
+  const snapshot = (side: string): SiteSnapshot => ({
+    config: "{}",
+    headers: HEADERS,
+    redirects: "/ /uhmwpe-backpacks 302\n",
+    files: new Map([
+      ...[NOTE, BAG].map((path): [string, string] => [`${path.slice(1)}.html`, sha(side + path)]),
+      ["robots.txt", ROBOTS_SHA256],
+    ]),
+  });
+  const row = (path: string) => ({
+    url: `${ORIGIN}${path}`,
+    resourceType: "Document",
+    networkRequestTime: 0,
+    finished: true,
+  });
+  /** The report a load of `path` from `side` leaves, at `ORIGIN`; the stand-in for lhci writes the real origin in. */
+  const report = (side: string, path: string, s: Synthetic = {}): Record<string, unknown> => ({
+    ...(lhr(path, {
+      requests: [row(path)],
+      bodies: [{ url: `${ORIGIN}${path}`, sha256: sha(side + path) }],
+      ...s,
+    }) as Record<string, unknown>),
+    fetchTime: "2026-12-08T00:00:00.000Z",
+  });
+
+  type Reports = Record<string, object[] | "hang" | "exit">;
+  /** Both sides' reports for `path`, at the given blocking times. */
+  const loads = (path: string, base = 0, head = 0): Reports => ({
+    [`base ${path}`]: [report("base", path, { tbt: base })],
+    [`pull request ${path}`]: [report("pull request", path, { tbt: head })],
+  });
+
+  /**
+   * Stands in for lhci: notes the call and which side answered it, then writes `reports["<side> <path>"]`. A hung one
+   * ends by itself after 30 s, so a failing test leaves nothing running.
+   */
+  function lhci(reports: Reports): string {
+    writeFileSync(join(root, "reports.json"), JSON.stringify(reports));
+    const lines = [
+      "#!/usr/bin/env node",
+      'import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";',
+      `const root = ${JSON.stringify(root)};`,
+      'const url = new URL(process.argv.find((arg) => arg.startsWith("--url=")).slice(6));',
+      "const about = await (await fetch(url)).json();",
+      "const call = { ...about, cwd: process.cwd(), pid: process.pid, origin: url.origin, args: process.argv };",
+      'appendFileSync(root + "/calls", JSON.stringify(call) + "\\n");',
+      'const reports = JSON.parse(readFileSync(root + "/reports.json", "utf8"))[about.side + " " + url.pathname];',
+      'if (reports === "exit") process.exit(1);',
+      'if (reports === "hang") await new Promise(() => setTimeout(process.exit, 30_000, 1));',
+      'mkdirSync(".lighthouseci");',
+      "reports.forEach((lhr, i) => {",
+      `  const text = JSON.stringify(lhr).replaceAll(${JSON.stringify(ORIGIN)}, url.origin);`,
+      '  writeFileSync(".lighthouseci/lhr-" + i + ".json", text);',
+      "});",
+    ];
+    writeFileSync(join(root, "lhci.mjs"), lines.join("\n"), { mode: 0o755 });
+    return join(root, "lhci.mjs");
+  }
+  interface Call {
+    side: Side;
+    served: string;
+    cwd: string;
+    pid: number;
+    origin: string;
+    args: string[];
+  }
+  const calls = (side?: Side): Call[] =>
+    !existsSync(join(root, "calls"))
+      ? []
+      : readFileSync(join(root, "calls"), "utf8")
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line) as Call)
+          .filter((call) => side === undefined || call.side === side);
+  const alive = (pid: number): boolean => {
+    try {
+      return process.kill(pid, 0);
+    } catch {
+      return false;
+    }
+  };
+
+  /** A stage in which each page of `names` missed 0 ms of blocking time. */
+  async function stage(reports: Reports, over: Partial<PairedStage> = {}, names = ["fabric note"]) {
+    const side = (name: Side) => ({ checkout: checkout(name), built: snapshot(name), snapshot: snapshot(name) });
+    const work = mkdtempSync(join(root, "work-"));
+    const ports = await freePorts();
+    return {
+      targets: names.map((name) => {
+        const slow = readRun(lhr(page(name).path, { tbt: 12 }));
+        return { page: page(name), speedMisses: evaluatePage(page(name), [slow, slow, slow]).speedMisses };
+      }),
+      sides: { base: side("base"), "pull request": side("pull request") },
+      servers,
+      lhci: lhci(reports),
+      env: { PATH: process.env.PATH ?? "" },
+      work,
+      signal: new AbortController().signal,
+      say: (line: string) => void said.push(line),
+      ports,
+      graceMs: 2000,
+      ...over,
+    };
+  }
+
+  it("serves each side from its own checkout and working folder, and gives each load its own folder and egress rules", async () => {
+    const [result] = await runPairedStage(await stage(loads(NOTE)));
+    expect(result?.budgets[0]).toMatchObject({ verdict: "not slower", count: { slower: 0, faster: 0, tied: 8 } });
+    expect(calls("base")).toHaveLength(8);
+    expect(calls("pull request")).toHaveLength(8);
+    expect(new Set(calls().map((call) => call.cwd)).size).toBe(16);
+    expect(new Set(calls().map((call) => call.origin)).size).toBe(2);
+    for (const { side, served, origin, args } of calls()) {
+      expect(served.endsWith(`/${side.replace(" ", "-")}`)).toBe(true);
+      expect(args).toContain("--numberOfRuns=1");
+      expect(args.filter((arg) => arg.startsWith("--url="))).toEqual([`--url=${origin}${NOTE}`]);
+      expect(args.find((arg) => arg.startsWith("--settings.chromeFlags="))).toContain(`<-loopback>;${origin}"`);
+    }
+  });
+
+  it("runs every page sent to it before it returns, even after the first is confirmed slower", async () => {
+    const both = await stage({ ...loads(NOTE, 0, 12), ...loads(BAG) }, {}, ["fabric note", "bag page"]);
+    const results = await runPairedStage(both);
+    expect(results.map(({ page, budgets }) => [page.path, budgets[0]?.verdict])).toEqual([
+      [NOTE, "slower"],
+      [BAG, "not slower"],
+    ]);
+    expect(said.filter((line) => / pair \d+, (base|pull request) first, \d+ s: /.test(line))).toHaveLength(13 + 8);
+  });
+
+  it("stops the stage 1 server first, and starts nothing when that server had to be killed", async () => {
+    const ready = await stage(loads(NOTE));
+    const stuck = startServer(checkout("stuck", 'process.on("SIGINT", () => {});'), ready.ports[0]);
+    servers.push(stuck);
+    await expect.poll(() => answers(stuck), { timeout: 10_000 }).toBe(true);
+    await expect(runPairedStage({ ...ready, graceMs: 200 })).rejects.toThrow("the stage 1 server did not stop within");
+    expect(await stuck.ended).toBe("SIGKILL");
+    expect(servers).toEqual([]);
+    expect(calls()).toEqual([]);
+
+    const clean = startServer(checkout("clean"), ready.ports[0]);
+    servers.push(clean);
+    await expect.poll(() => answers(clean), { timeout: 10_000 }).toBe(true);
+    expect(await runPairedStage(ready)).toHaveLength(1);
+    expect(servers).not.toContain(clean);
+  });
+
+  it.each([
+    ["first server's", 0, 0],
+    ["second server's", 1, 0],
+    ["first inspector's", 0, 1000],
+    ["second inspector's", 1, 1000],
+  ])("fails when the %s port stays busy, and starts nothing", async (_whose, index, above) => {
+    const ready = await stage(loads(NOTE), { portsWaitMs: 50 });
+    const port = (ready.ports[index] as number) + above;
+    const holder = createServer().listen(port, "127.0.0.1");
+    await once(holder, "listening");
+    try {
+      await expect(runPairedStage(ready)).rejects.toThrow(`127.0.0.1:${port} is in use`);
+      expect(servers).toEqual([]);
+    } finally {
+      holder.close();
+    }
+  });
+
+  it("waits for a port that frees up in time", async () => {
+    const ready = await stage(loads(NOTE), { portsWaitMs: 10_000 });
+    const holder = createServer().listen(ready.ports[0], "127.0.0.1");
+    await once(holder, "listening");
+    setTimeout(() => holder.close(), 300);
+    expect(await runPairedStage(ready)).toHaveLength(1);
+  });
+
+  it("fails when either server exits before it answers, or does not answer in time", async () => {
+    const ready = await stage(loads(NOTE));
+    for (const side of ["base", "pull request"]) {
+      checkout(side, "process.exit(3);");
+      await expect(runPairedStage(ready)).rejects.toThrow("the local server exited (3)");
+      await stopServers(servers);
+      checkout(side, "", false);
+      await expect(runPairedStage({ ...ready, answerSeconds: 1 })).rejects.toThrow("did not answer within 1 s");
+      await stopServers(servers);
+      checkout(side);
+    }
+    expect(calls()).toEqual([]);
+  });
+
+  it.each(["base", "pull request"] as const)(
+    "fails at once when the %s server dies during a load, and stops Lighthouse CI",
+    async (side) => {
+      const hung = await stage({ [`base ${NOTE}`]: "hang", [`pull request ${NOTE}`]: "hang" });
+      const failed = expect(runPairedStage(hung)).rejects.toThrow("the local server exited (7) during the runs");
+      await expect.poll(() => calls().length, { timeout: 10_000 }).toBe(1);
+      writeFileSync(join(hung.sides[side].checkout, "die"), "");
+      await failed;
+      expect(alive(calls()[0]?.pid as number)).toBe(false);
+      expect(calls()).toHaveLength(1);
+    },
+  );
+
+  it("fails on the first load past its deadline, stops Lighthouse CI and never repeats the load", async () => {
+    const hung = await stage({ ...loads(NOTE), [`base ${NOTE}`]: "hang" }, { deadlineMs: 2000 });
+    await expect(runPairedStage(hung)).rejects.toThrow("lhci collect took longer than 2 s");
+    expect(calls("base")).toHaveLength(1);
+    expect(alive(calls("base")[0]?.pid as number)).toBe(false);
+  });
+
+  it("fails on the first load that exits other than 0, and never repeats the load", async () => {
+    const exits = await stage({ ...loads(NOTE), [`pull request ${NOTE}`]: "exit" });
+    await expect(runPairedStage(exits)).rejects.toThrow("lhci collect exited with 1");
+    expect(calls("pull request")).toHaveLength(1);
+  });
+
+  const head = (s: Synthetic = {}): Record<string, unknown> => report("pull request", NOTE, s);
+  const withBlockingTime = (audit: object): object => {
+    const made = head() as { audits: Record<string, unknown> };
+    made.audits["total-blocking-time"] = audit;
+    return made;
+  };
+  it.each([
+    ["no report", () => [], "left 0 report(s)"],
+    ["two reports", () => [head(), head()], "left 2 report(s)"],
+    ["another page's report", () => [report("pull request", "/fabrics/other")], "left 1 report(s), not one of that"],
+    ["a runtime error", () => [{ ...head(), runtimeError: { code: "NO_FCP", message: "x" } }], "NO_FCP"],
+    ["an errored audit", () => [withBlockingTime({ errorMessage: "x" })], "total-blocking-time reported an error"],
+    ["no finite metric", () => [withBlockingTime({ numericValue: null })], "total-blocking-time is not a number"],
+  ])("fails on a load that leaves %s", async (_what, reports, error) => {
+    const bad = await stage({ ...loads(NOTE), [`pull request ${NOTE}`]: reports() });
+    await expect(runPairedStage(bad)).rejects.toThrow(error);
+    expect(calls("pull request")).toHaveLength(1);
+  });
+
+  it("refuses a load folder that already exists, so an earlier report cannot stand in for a later one", async () => {
+    const ready = await stage(loads(NOTE));
+    for (const side of ["base", "pr"]) mkdirSync(join(ready.work, `pair-3-1-${side}`));
+    await expect(runPairedStage(ready)).rejects.toThrow("EEXIST");
+    expect(calls()).toEqual([]);
+  });
+
+  it.each([
+    ["base", "another build's body", { bodies: [{ url: `${ORIGIN}${NOTE}`, sha256: sha("altered") }] }],
+    ["base", "a header missing", { documents: [{ url: `${ORIGIN}${NOTE}`, headers: {} }] }],
+    ["base", "another robots.txt", { robotsTxt: { status: 200, sha256: sha("altered") } }],
+    ["pull request", "another build's body", { bodies: [{ url: `${ORIGIN}${NOTE}`, sha256: sha("altered") }] }],
+    // The right body, so only the request's own record shows these two.
+    ["base", "a 404", { requests: [{ ...row(NOTE), statusCode: 404 }] }],
+    ["pull request", "an unfinished request", { requests: [{ ...row(NOTE), finished: false }] }],
+  ] as const)("fails on a %s load with %s, checked against the recorded build", async (side, _what, change) => {
+    const bad = await stage({ ...loads(NOTE), [`${side} ${NOTE}`]: [report(side, NOTE, change as Synthetic)] });
+    await expect(runPairedStage(bad)).rejects.toThrow(`is not a whole load of the ${side} build`);
+    expect(calls(side)).toHaveLength(1);
+    expect(said.some((line) => line.startsWith("lighthouse: a run"))).toBe(true);
+  });
+
+  it.each([
+    ["SIGINT", 130],
+    ["SIGTERM", 143],
+  ] as const)("stops Lighthouse CI and both servers on %s, keeps the reports and exits %i", async (signal, code) => {
+    const stop = new AbortController();
+    const hung = await stage({ [`base ${NOTE}`]: "hang", [`pull request ${NOTE}`]: "hang" }, { signal: stop.signal });
+    const failed = expect(runPairedStage(hung)).rejects.toThrow(`stopped by ${signal}`);
+    await expect.poll(() => calls().length, { timeout: 10_000 }).toBe(1);
+    const running = [...servers];
+    expect(running).toHaveLength(2);
+    stop.abort(new Error(`stopped by ${signal}`));
+    await failed;
+    expect(alive(calls()[0]?.pid as number)).toBe(false);
+    // Even checks that had all passed must not exit 0.
+    const end = { servers, work: hung.work, status: 0, interrupted: () => signal, say: hung.say, graceMs: 2000 };
+    expect(await tearDown(end)).toBe(code);
+    for (const server of running) expect(await answers(server)).toBe(false);
+    expect(readdirSync(hung.work)).toHaveLength(1);
+    await expect(runPairedStage(hung)).rejects.toThrow(`stopped by ${signal}`);
+    expect(servers).toEqual([]);
+  });
+
+  it("keeps a pass when only the reports cannot be removed, and says so", async () => {
+    const work = mkdtempSync(join(root, "work-"));
+    const end = { servers, work, interrupted: () => undefined, say: (line: string) => void said.push(line) };
+    const remove = (): void => {
+      throw new Error("EBUSY");
+    };
+    expect(await tearDown({ ...end, status: 0, remove })).toBe(0);
+    expect(said.join()).toContain("could not be removed (EBUSY)");
+    expect(await tearDown({ ...end, status: 1 })).toBe(1);
+    expect(existsSync(work)).toBe(true);
+    expect(await tearDown({ ...end, status: 0 })).toBe(0);
+    expect(existsSync(work)).toBe(false);
+  });
+
+  it("fails a pass when a process a server started had to be killed, and leaves none running", async () => {
+    const child = 'process.on("SIGINT", () => {}); console.log("up"); setInterval(() => {}, 1000);';
+    const dir = checkout(
+      "parent",
+      [
+        'import { spawn } from "node:child_process";',
+        'import { writeFileSync } from "node:fs";',
+        `const child = spawn("node", ["-e", ${JSON.stringify(child)}], { stdio: ["ignore", "pipe", "ignore"] });`,
+        'child.stdout.once("data", () => writeFileSync("child", String(child.pid)));',
+      ].join("\n"),
+    );
+    servers.push(startServer(dir, (await freePorts())[0]));
+    await expect.poll(() => existsSync(join(dir, "child")), { timeout: 10_000 }).toBe(true);
+    const work = mkdtempSync(join(root, "work-"));
+    const say = (line: string) => void said.push(line);
+    expect(await tearDown({ servers, work, status: 0, interrupted: () => undefined, say, graceMs: 300 })).toBe(1);
+    const pid = Number(readFileSync(join(dir, "child"), "utf8"));
+    await expect.poll(() => alive(pid), { timeout: 5000 }).toBe(false);
+    expect(existsSync(work)).toBe(true);
+  });
+
+  it("holds stage 1 to the same rules: a dead server, a deadline or an exit other than 0 ends the job", async () => {
+    const ready = await stage({ [`base ${NOTE}`]: "hang" });
+    const server = startServer(ready.sides.base.checkout, ready.ports[0]);
+    servers.push(server);
+    await expect.poll(() => answers(server), { timeout: 10_000 }).toBe(true);
+    const { env, work: folder, signal, say, graceMs } = ready;
+    const args = [`--url=${server.origin}${NOTE}`];
+    const collect = { lhci: ready.lhci, args, env, folder, signal, servers, say, graceMs };
+    await expect(collectRuns({ ...collect, deadlineMs: 1000 })).rejects.toThrow("took longer than 1 s");
+    await expect(collectRuns({ ...collect, args: ["--url=nonsense"] })).rejects.toThrow("lhci collect exited with 1");
+    const failed = expect(collectRuns(collect)).rejects.toThrow("the local server exited (7) during the runs");
+    writeFileSync(join(ready.sides.base.checkout, "die"), "");
+    await failed;
+    expect(STAGE_1_DEADLINE_MS).toBe(9 * 60_000);
   });
 });

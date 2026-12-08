@@ -14,12 +14,13 @@ export { siteFingerprintFromManifest } from "../../deploy/src/seal.ts";
  * data) and its `wrangler.json` config are validated and hashed from that checkout alone.
  */
 
-/** The three cases in which the two runner-sensitive speed budgets warn instead of failing. */
-export type WarnReason = "identical-to-base" | "main" | "live";
+/** The four cases in which the two runner-sensitive speed budgets warn instead of failing. */
+export type WarnReason = "identical-to-base" | "paired-with-base" | "main" | "live";
 
 /** Plain-English reason printed beside each warning and in GitHub annotations. */
 export const WARN_REASON_LABELS: Readonly<Record<WarnReason, string>> = {
   "identical-to-base": "page and everything it loaded are identical to base",
+  "paired-with-base": "paired loads on this runner did not confirm it is slower than base",
   main: "push to main",
   live: "live site after deploy",
 };

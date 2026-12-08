@@ -2345,9 +2345,9 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     "  bun run lighthouse --warn-speed-budgets main",
     `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
     "  base_file=$(mktemp)",
-    `  trap 'rm -f "$base_file"' EXIT`,
+    `  trap 'rm -rf "$base_file" "$BASE_DIR"' EXIT`,
     `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-    '  bun run lighthouse --base-site "$base_file"',
+    '  bun run lighthouse --base-site "$base_file" --base-dir "$BASE_DIR"',
     "else",
     `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
     `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
@@ -2388,12 +2388,15 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(step.env).toStrictEqual({
       EVENT_NAME: expr("github.event_name"),
       REF: expr("github.ref"),
+      BASE_DIR: expr("steps.base-install.outputs.base_dir"),
       BASE_SITE: expr("steps.base-fingerprint.outputs.base_site"),
       BASE_REASON: expr("steps.base-fingerprint.outputs.reason"),
     });
     expect(step.shell).toBe("bash");
-    // Nine runs take a few minutes; a hung Chromium stops here instead of at the job's limit.
-    expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
+    // Stage 1 stops itself after 9 minutes when paired loads can follow. They are at most 2 x 15 loads of each page,
+    // about 20 s each on a slow runner; the job's limit leaves 9 minutes for the steps before.
+    expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(36);
+    expect((lighthouse as Job & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(45);
   });
 
   test("the lighthouse job runs it once on the live origin, after the gate step put the build live, with Chrome's path only", () => {
@@ -2886,7 +2889,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
     "bun x playwright install --with-deps chromium",
     "bun run lighthouse --warn-speed-budgets main",
-    'bun run lighthouse --base-site "$base_file"',
+    'bun run lighthouse --base-site "$base_file" --base-dir "$BASE_DIR"',
     "bun run lighthouse",
   ],
   "ci.yml script-contract": [
@@ -3369,9 +3372,9 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
         "  bun run lighthouse --warn-speed-budgets main",
         `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
         "  base_file=$(mktemp)",
-        `  trap 'rm -f "$base_file"' EXIT`,
+        `  trap 'rm -rf "$base_file" "$BASE_DIR"' EXIT`,
         `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-        '  bun run lighthouse --base-site "$base_file"',
+        '  bun run lighthouse --base-site "$base_file" --base-dir "$BASE_DIR"',
         "else",
         `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
         `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
@@ -3447,7 +3450,8 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
         `  if [ "$3" = "--base-site" ] && [ -n "\${STUB_LH_COPY:-}" ] && [ -f "$4" ]; then`,
         '    cp "$4" "$STUB_LH_COPY"',
         "  fi",
-        "  exit 0",
+        `  if [ "\${5:-}" = "--base-dir" ] && [ ! -d "$6" ]; then exit 3; fi`,
+        `  exit "\${STUB_LH_EXIT:-0}"`,
         "fi",
         "exit 1",
         "",
@@ -3507,7 +3511,10 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
     expect(prInstall).toBeGreaterThan(baseFp);
   });
 
-  test("pull request records base build list, passes it to lighthouse via --base-site and cleans up temp files", () => {
+  test.each([
+    ["passes", "0"],
+    ["fails", "1"],
+  ])("pull request records base, hands its list and folder to lighthouse, then removes both (%s)", (_result, exit) => {
     const repo = mergeRepo(true);
     const out = tempDir("cj-t10-lh-out-");
     try {
@@ -3537,8 +3544,8 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
       expect(r2.status).toBe(0);
       const o2 = readOutputs(out2);
       expect(o2.base_site).toBe(SNAP_A);
-      // Base temp folder is cleaned up after recording.
-      expect(existsSync(o1.base_dir ?? "")).toBe(false);
+      // The base folder stays for the paired loads, until the Lighthouse step ends.
+      expect(existsSync(o1.base_dir ?? "")).toBe(true);
 
       const argsFile = join(out.root, "lh-args");
       const copyFile = join(out.root, "lh-base-copy");
@@ -3548,20 +3555,25 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
         {
           EVENT_NAME: "pull_request",
           REF: "refs/pull/96/merge",
+          BASE_DIR: o1.base_dir ?? "",
           BASE_SITE: o2.base_site ?? "",
           BASE_REASON: o2.reason ?? "",
           STUB_LH_ARGS: argsFile,
           STUB_LH_COPY: copyFile,
+          STUB_LH_EXIT: exit,
         },
         path,
       );
-      expect(r3.status).toBe(0);
+      expect(r3.status).toBe(Number(exit));
       const argsText = readFileSync(argsFile, "utf8").trim();
-      expect(argsText).toMatch(/^run lighthouse --base-site \S+$/);
-      const passedPath = argsText.split(" ").at(-1) ?? "";
+      expect(argsText).toMatch(/^run lighthouse --base-site \S+ --base-dir \S+$/);
+      const [passedPath = "", , passedDir] = argsText.split(" ").slice(3);
+      expect(passedDir).toBe(o1.base_dir);
       expect(readFileSync(copyFile, "utf8").trim()).toBe(SNAP_A);
       // Temp file passed to --base-site is removed on step exit.
       expect(existsSync(passedPath)).toBe(false);
+      // So is the base folder, which the step was given.
+      expect(existsSync(o1.base_dir ?? "")).toBe(false);
     } finally {
       repo.cleanup();
       out.cleanup();

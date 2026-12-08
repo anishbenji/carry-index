@@ -1,32 +1,37 @@
-import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { createServer } from "node:net";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import type { LocalServer, PairedPage } from "../lighthouse.ts";
 import {
-  answersOk,
   chromeFlags,
   collectArgs,
-  collectFailureLines,
+  collectRuns,
   evaluatePage,
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
   loadBaseSite,
   loadedRequests,
+  pairedLines,
+  pairingPlan,
   parseLighthouseArgs,
+  portIsFree,
   printable,
   receivedBodyProblems,
   redactUrls,
-  runsByPage,
+  runPairedStage,
+  STAGE_1_DEADLINE_MS,
   speedBudgetMode,
-  waitForOk,
+  startServer,
+  summaryText,
+  tearDown,
+  waitForServer,
   warningAnnotation,
 } from "../lighthouse.ts";
 import type { LiveClock } from "../live-size.ts";
 import { LIVE_REQUEST_TIMEOUT_MS, liveClock, rawFetch } from "../live-size.ts";
-import type { GroupProcess } from "../process-group.ts";
-import { spawnGroup } from "../process-group.ts";
-import { siteSnapshot, WARN_REASON_LABELS } from "../site-fingerprint.ts";
+import type { WarnReason } from "../site-fingerprint.ts";
+import { siteSnapshot } from "../site-fingerprint.ts";
 import { REPO_ROOT } from "./root.ts";
 
 /**
@@ -47,6 +52,10 @@ import { REPO_ROOT } from "./root.ts";
  * - `--warn-speed-budgets main|live` or `--base-site <file>`: downgrades only text-led LCP minus TTFB and content-page
  *   TBT to warnings (all pages for `main`/`live`, or per-page when loaded files, `_redirects`, config and normalized
  *   `_headers` match `<file>`; docs/adr/amendments/0017-speed-budgets-page-by-page.md). Every other check fails.
+ * - `--base-site <file> --base-dir <folder>`: also, when those two budgets are all that failed and the pages that
+ *   missed them really changed, loads each of those pages in up to 15 pairs from the base checkout in `<folder>` and
+ *   from this one, on ports 8828 and 8829, and fails only a budget the pairs confirm slower (`runPairedStage`;
+ *   docs/adr/amendments/0017-speed-budgets-paired.md).
  *
  * Any other argument exits with 2 before anything starts (`parseLighthouseArgs`).
  *
@@ -68,23 +77,12 @@ import { REPO_ROOT } from "./root.ts";
  * to a temp folder, removed when every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM
  * cancels the request in flight and every later one (the readiness probes and the live checks), interrupts Lighthouse
  * CI's whole process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills what is left of the group
- * after `COLLECT_GRACE_MS`, and stops the local server before the command exits; an interrupted command never passes.
+ * after `GRACE_MS`, and stops every local server's group the same way before the command exits; an interrupted command
+ * never passes.
  */
 const LOCAL_PORT = 8828;
 /** The folder `e2e/serve.ts` seals and serves locally. */
 const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
-/** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
-const COLLECT_GRACE_MS = 10_000;
-
-/** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
-function portIsFree(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const probe = createServer();
-    probe.once("error", () => resolve(false));
-    probe.listen(port, "127.0.0.1", () => probe.close(() => resolve(true)));
-  });
-}
-
 const parsed = parseLighthouseArgs(process.argv.slice(2));
 if (!parsed.ok) {
   console.error(parsed.error);
@@ -108,30 +106,18 @@ if (live === undefined && !(await portIsFree(LOCAL_PORT))) {
 
 const started = Date.now();
 const base = live ?? `http://127.0.0.1:${LOCAL_PORT}`;
-const server =
-  live === undefined
-    ? Bun.spawn(["bun", join(REPO_ROOT, "e2e", "serve.ts"), String(LOCAL_PORT)], {
-        cwd: REPO_ROOT,
-        stdio: ["ignore", "ignore", "inherit"],
-      })
-    : undefined;
-/** The local server's exit code once it has exited, so a dead server fails the wait at once. */
-let serverExit: number | undefined;
-void server?.exited.then((code) => {
-  serverExit = code;
-});
-const serverGone = server?.exited ?? new Promise<number>(() => {});
+const baseDir = parsed.baseDir === undefined ? undefined : resolve(parsed.baseDir);
+/** The local servers running now; `runPairedStage` replaces the first with its own two. */
+const servers: LocalServer[] = [];
 
-let collect: GroupProcess | undefined;
 let interrupted: NodeJS.Signals | undefined;
-/** Aborted on an interrupt: cancels the local readiness probe and the live checks, the one in flight included. */
+/** Aborted on an interrupt: ends every wait, request and Lighthouse CI run, the one in flight included. */
 const stop = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     interrupted = signal;
     stop.abort(new Error(`stopped by ${signal}`));
-    collect?.interrupt();
-    server?.kill();
+    for (const server of servers) server.group.interrupt();
   });
 }
 
@@ -152,66 +138,35 @@ async function requireLiveBuild(
   throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
 }
 
-/** Waits up to `seconds` in all for the local server to answer `url` with 200; throws as soon as it exits. */
-function waitForLocal(url: string, seconds: number): Promise<boolean> {
-  return waitForOk(url, seconds, {
-    now: Date.now,
-    probe: (target, timeoutMs) => answersOk(target, AbortSignal.any([stop.signal, AbortSignal.timeout(timeoutMs)])),
-    sleep: async (ms) => {
-      await Promise.race([Bun.sleep(ms), serverGone]);
-    },
-    check: () => {
-      if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-      if (serverExit !== undefined) throw new Error(`the local server exited with ${serverExit} before it answered`);
-    },
-  });
-}
+const say = (line: string): void => console.error(printable(line));
 
 let status = 1;
 const work = mkdtempSync(join(tmpdir(), "carry-lighthouse-"));
 try {
-  const first = LIGHTHOUSE_PAGES[0];
-  if (live === undefined && (first === undefined || !(await waitForLocal(`${base}${first.path}`, 60)))) {
-    throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
+  if (live === undefined) {
+    const server = startServer(REPO_ROOT, LOCAL_PORT);
+    servers.push(server);
+    await waitForServer(server, LIGHTHOUSE_PAGES[0]?.path ?? "/", stop.signal);
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
   await requireLiveBuild("before the runs", [], liveClock);
   const flags = chromeFlags(process.platform, process.env, base);
-  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
+  stop.signal.throwIfAborted();
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
   const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
-  // A signal that came while Playwright loaded found no collector to stop: it must not start one now.
-  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-  const logPath = join(work, "lhci.log");
-  const log = openSync(logPath, "w");
-  try {
-    // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
-    collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags), {
-      cwd: work,
-      env: lhciEnv(process.env, chrome),
-      stdio: ["ignore", log, log],
-    });
-  } finally {
-    closeSync(log);
-  }
-  const collected = await collect.exited;
-  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-  if (collected !== 0) {
-    for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env)) console.error(line);
-    throw new Error(`lhci collect exited with ${collected}`);
-  }
-  // A server that died during the runs leaves reports of error pages; refuse them.
-  if (server !== undefined && (server.exitCode !== null || server.signalCode !== null)) {
-    throw new Error(`the local server exited (${server.exitCode ?? server.signalCode}) during the runs`);
-  }
-
-  const results = join(work, ".lighthouseci");
-  const runs = runsByPage(
-    readdirSync(results)
-      .filter((file) => /^lhr-.*\.json$/.test(file))
-      .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown })),
-  );
+  const lhci = join(REPO_ROOT, "node_modules", ".bin", "lhci");
+  const env = lhciEnv(process.env, chrome);
+  const runs = await collectRuns({
+    lhci,
+    args: collectArgs(base, flags),
+    env,
+    folder: work,
+    signal: stop.signal,
+    servers,
+    deadlineMs: baseDir === undefined ? undefined : STAGE_1_DEADLINE_MS,
+    say,
+  });
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
@@ -226,14 +181,60 @@ try {
   }
   const failures: string[] = [];
   const warnings: string[] = [];
-  for (const page of LIGHTHOUSE_PAGES) {
+  const reasons = new Set<WarnReason>();
+  const judged = LIGHTHOUSE_PAGES.map((page) => {
     const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
-    const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
-    if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));
-    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason });
+    const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason, baseDir !== undefined);
+    const { failures, speedMisses } = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason });
+    return { page, pageRuns, ...mode, failures, speedMisses };
+  });
+  const { targets, note } = pairingPlan(judged, baseDir);
+  for (const entry of judged) {
+    const { page, pageRuns, warnReason } = entry;
+    if (entry.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${entry.note}`));
+    const result = evaluatePage(page, pageRuns, siteDir, { warnReason, held: targets.includes(entry) });
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
     warnings.push(...result.warnings);
+    if (result.warnings.length > 0 && warnReason !== undefined) reasons.add(warnReason);
+  }
+  if (note) console.log(printable(`lighthouse: ${note}`));
+  if (targets.length > 0) {
+    // `speedBudgetMode` marks no page pairable without all three; a held budget must never go undecided.
+    if (baseDir === undefined || !baseSnapshot || !headSnapshot) throw new Error("no base to load in pairs");
+    console.log(
+      `lighthouse: loading ${targets.map(({ page }) => page.name).join(" and ")} in pairs, from base and from this build`,
+    );
+    const pairsStarted = Date.now();
+    let paired: PairedPage[];
+    try {
+      paired = await runPairedStage({
+        targets,
+        sides: {
+          base: { checkout: baseDir, built: baseSnapshot, snapshot: baseSnapshot },
+          "pull request": { checkout: REPO_ROOT, built: LOCAL_BUILT, snapshot: headSnapshot },
+        },
+        servers,
+        lhci,
+        env,
+        work,
+        signal: stop.signal,
+        say: (line) => console.log(printable(line)),
+      });
+    } catch (error) {
+      for (const { page, speedMisses } of targets) {
+        for (const { reading } of speedMisses) say(`lighthouse: not decided ${page.name} (${page.path}) ${reading}`);
+      }
+      throw error;
+    }
+    for (const page of paired) {
+      const lines = pairedLines(page);
+      for (const line of lines.undecided) console.log(line);
+      failures.push(...lines.failures);
+      warnings.push(...lines.warnings);
+      if (lines.warnings.length > 0) reasons.add("paired-with-base");
+    }
+    console.log(`lighthouse: paired loads took ${Math.round((Date.now() - pairsStarted) / 1000)} s`);
   }
   for (const warning of warnings) {
     console.warn(printable(warning));
@@ -241,31 +242,11 @@ try {
   }
   for (const failure of failures) console.error(printable(failure));
   // A check cut short by an interrupt is no pass, however the checks before it went.
-  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
+  stop.signal.throwIfAborted();
   status = failures.length === 0 ? 0 : 1;
   const elapsed = Math.round((Date.now() - started) / 1000);
-  const summaryReason = warnReason ?? (baseSnapshot !== undefined ? "identical-to-base" : undefined);
-  const summary =
-    failures.length > 0
-      ? `${failures.length} check(s) failed${warnings.length > 0 ? ` (${warnings.length} speed-budget warning(s))` : ""}`
-      : warnings.length > 0 && summaryReason !== undefined
-        ? `passed with ${warnings.length} speed-budget warning(s) (${WARN_REASON_LABELS[summaryReason]})`
-        : "every check passed";
-  console.log(`lighthouse: ${summary} in ${elapsed} s`);
+  console.log(`lighthouse: ${summaryText(failures.length, warnings.length, reasons)} in ${elapsed} s`);
 } catch (error) {
   console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
-} finally {
-  // Lighthouse CI exits at once on SIGINT; its Lighthouse processes take a moment to close their Chromium first.
-  if (collect !== undefined && interrupted !== undefined && !(await collect.settle(COLLECT_GRACE_MS))) {
-    console.error(
-      `lighthouse: Lighthouse CI's processes were still running ${COLLECT_GRACE_MS / 1000} s after ${interrupted}; killed`,
-    );
-  }
-  if (server !== undefined) {
-    server.kill();
-    await server.exited;
-  }
-  if (status === 0 && interrupted === undefined) rmSync(work, { recursive: true, force: true });
-  else console.error(`lighthouse: reports kept in ${work}`);
 }
-process.exit(interrupted === "SIGINT" ? 130 : interrupted === "SIGTERM" ? 143 : status);
+process.exit(await tearDown({ servers, work, status, interrupted: () => interrupted, say }));

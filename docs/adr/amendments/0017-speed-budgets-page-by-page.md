@@ -5,6 +5,7 @@
   [ADR-0017](../0017-budgets.md). Which budgets can warn, every budget number, the page list, the run count and the
   `main` and live rows stay the same.
 - **Source:** work item #96b
+- **Amended by:** [the paired-loads amendment](0017-speed-budgets-paired.md) (proposed, #96c), which compares a changed page that misses one of the two budgets with base on the same runner before failing it.
 
 ## Context
 
