@@ -678,8 +678,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 - `bun run size`: every built page against its route type in `packages/deploy/route-budgets.json` (ADR-0017
   amendment of 4 Dec 2026), each page judged on its own in gzip and in Brotli, at the larger of size-limit's levels and
   Cloudflare's edge levels (gzip 8 and 9, Brotli 4 and 11; `packages/checks/src/route-budgets.ts`). The route types:
-  home, item (`/gear/<slug>`, and `/bags/<slug>` until the redirects ship; under ADR-0056, if it is approved, bags stay
-  at `/bags/<slug>`), learn notes, glossary and hubs, and
+  home, item (`/bags/<slug>` for bags and `/gear/<slug>` for anything that is not a bag, ADR-0056), learn notes,
+  glossary and hubs, and
   `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; category listings and
   collections (today `/uhmwpe-backpacks`), 40 KB of HTML with everything before the first lazily laid-out section
   (`<section id="map"`) in 14 KB, and 15 KB of JavaScript before a widget opens. A listing or collection fails at 90% of

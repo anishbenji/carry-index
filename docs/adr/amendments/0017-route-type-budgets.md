@@ -1,7 +1,7 @@
 # Amendment to ADR-0017: size budgets by route type, judged per page
 
-- **Status:** Accepted (owner, 2026-12-04, restructure question 7, option a); [ADR-0056](../0056-addresses.md) (Proposed)
-  would amend its addresses, not its numbers, and put filter pages in the row of listings
+- **Status:** Accepted (owner, 2026-12-04, restructure question 7, option a); amended by
+  [ADR-0056](../0056-addresses.md) on 2026-12-08: its addresses, not its numbers, with filter pages in the row of listings
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2), how its size rows are applied; the three combined rows (every front
   and side drawing, every back and three-quarter drawing, all fabric figures) are retired and replaced by per-file caps.
   No other number changes.
@@ -24,12 +24,12 @@ adds route types: items at `/gear/<slug>`, category listings and collections.
    | Route type | HTML (gzip and Brotli) | JavaScript |
    |---|---|---|
    | Home `/` | 14 KB | 8 KB |
-   | Category listing, collection | 40 KB, the fold in the first 14 KB | 15 KB before a widget opens |
-   | Item `/gear/<slug>` | 14 KB | 8 KB, widget code included; airline-fit data loads on open, outside the cap |
+   | Listing: `/bags`, a type's own page (`/backpacks`), a filter page (`/backpacks/uhmwpe`), and `/uhmwpe-backpacks` until it redirects | 40 KB, the fold in the first 14 KB | 15 KB before a widget opens |
+   | Item: `/bags/<slug>` for a bag, `/gear/<item>` for anything else | 14 KB | 8 KB, widget code included; airline-fit data loads on open, outside the cap |
    | Learn note, glossary, hubs | 14 KB | 8 KB |
    | `/sources`, `/about`, 404 | 14 KB | 8 KB |
 
-   The "before a widget opens" cutoff applies to listings and collections only. On every other page, code a widget
+   The "before a widget opens" cutoff applies to listings only, filter pages included. On every other page, code a widget
    loads on first use counts toward the 8 KB cap, as ADR-0015 requires; data a widget fetches (the airline-fit data)
    stays outside the JavaScript cap and gets its own per-file cap (decision 2).
 
@@ -46,7 +46,7 @@ adds route types: items at `/gear/<slug>`, category listings and collections.
    CSS under 10 KB) and the font file (ADR-0050, at most 63 kB). A built page that matches no route type still fails the build.
 4. **A forecast line** prints, for each listing, the marginal bytes per item (card, table row and chart point, gzip
    and Brotli), how many items still fit and the drawing bytes loaded on first view. At first the 90% threshold
-   applies to listings and collections only: one fails the build at 90% of its HTML budget. Every other page fails at
+   applies to listings only, filter pages included: one fails the build at 90% of its HTML budget. Every other page fails at
    100% of its budget, as today, so the two fabric pages at 96 to 97% do not block the gate PR.
 5. **Lighthouse pages are named in the budget file**; swapping one is a reviewed change.
 
