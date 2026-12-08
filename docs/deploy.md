@@ -5,6 +5,9 @@ privacy-wall design v2 (ADR-0049); the gate itself is `packages/deploy` (see `pa
 `packages/deploy/test/t10-workflows.test.ts` (T10) checks the structure described here on every test run, so a
 workflow change that breaks it fails `bun run test`.
 
+For review, see the [CI and workflow threat model](deploy-threat-models.md#ci-and-workflows), the
+[deploy gate threat model](deploy-threat-models.md#deploy-gate) and the [pre-push threat model](#pre-push-hook-on-the-mac).
+
 ## The two workflows
 
 ### `.github/workflows/ci.yml`: checks, no credentials
