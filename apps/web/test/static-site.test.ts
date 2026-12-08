@@ -817,7 +817,15 @@ describe("staticSite", () => {
         win.close();
       }
     })();
-    expect(aboutBagHrefs).toHaveLength(raw.models.length);
+    const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+    const reviewed = raw.listing.filter(
+      ({ claims, makerSays }) =>
+        claims.for.length > 0 || claims.against.length > 0 || claims.notes.length > 0 || makerSays.length > 0,
+    );
+    expect(reviewed.length).toBeGreaterThan(0);
+    expect([...aboutBagHrefs].sort(byCodeUnit)).toEqual(
+      reviewed.map(({ slug }) => `/bags/${slug}#reviews`).sort(byCodeUnit),
+    );
     for (const href of aboutBagHrefs) {
       expect(href).toMatch(/^\/bags\/[^#]+#reviews$/);
       const [path, fragment] = href.slice(1).split("#");

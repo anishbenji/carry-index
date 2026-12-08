@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 /**
- * The listing's reserved heights (`contain-intrinsic-block-size` in `listing.css`) on the built site: where a jump
+ * The listing's parts that are laid out late (`content-visibility` in `listing.css`) on the built site: where a jump
  * lands, and what is laid out when.
  *
  * The reserved heights are for text set as on phones and Macs, where letters sit at fractions of a pixel. Headless
@@ -18,16 +18,18 @@ test("jumping to the filters on a 390 px phone keeps them in place once the char
   await page.goto(LISTING, { waitUntil: "load" });
   await inArchivo(page);
   const filters = page.locator(".listing-controls");
-  // Document Y while #map above is still skipped by content-visibility: auto.
   expect(await laidOut(page, "#map"), "#map is skipped at first").toBe(false);
-  const beforeY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  // Jump to #packs, then make sure #map has been laid out (as happens right after the jump).
-  await page.locator('.jump a[href="#packs"]').click();
+  // Where the filters are on the page in the moment of the jump, and once #map has been on screen.
+  const beforeY = await filters.evaluate((el) => {
+    document.querySelector<HTMLElement>('.jump a[href="#packs"]')?.click();
+    return el.getBoundingClientRect().top + window.scrollY;
+  });
+  await expect(page).toHaveURL(/#packs$/);
   await page.locator("#map").scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await laidOut(page, "#map")).toBe(true);
   const afterY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(4);
+  expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(1);
 });
 
 /**
@@ -98,31 +100,23 @@ for (const { width, units, target, above } of [
   { width: 1024, units: "metric", target: "#about", above: ".table-scroll" },
   { width: 1280, units: "imperial", target: "#about", above: ".table-scroll" },
 ]) {
-  test(`a first jump to ${target} at ${width} px (${units}) shows its heading and stays, close to the reserved place`, async ({
-    page,
-  }) => {
+  test(`a first jump to ${target} at ${width} px (${units}) lands on its heading and stays there`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
     await page.goto(LISTING, { waitUntil: "load" });
     await inArchivo(page);
-    const box = page.locator(target);
-    const onPage = () => box.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     expect(await laidOut(page, above), `${above} is skipped at first`).toBe(false);
-    const reserved = await onPage();
 
-    await page.locator(`.jump a[href="${target}"]`).click();
+    // Where the jump lands, read before the next frame is drawn.
+    const top = () => page.locator(target).evaluate((el) => el.getBoundingClientRect().top);
+    const landed = await page.locator(target).evaluate((el) => {
+      document.querySelector<HTMLElement>(`.jump a[href="#${el.id}"]`)?.click();
+      return el.getBoundingClientRect().top;
+    });
     await expect(page).toHaveURL(new RegExp(`${target}$`));
     expect(await headingSettles(page, target), "the heading is on screen and still").toBe("settled");
-
-    // Lay out everything above at once. 300 px leaves room for new bags and edited texts; the heights this replaced were
-    // off by more than 1,100 px.
-    await page.evaluate(() => {
-      for (const el of document.querySelectorAll<HTMLElement>("main *")) {
-        if (getComputedStyle(el).contentVisibility === "auto") el.style.contentVisibility = "visible";
-      }
-    });
-    expect(await laidOut(page, above)).toBe(true);
-    expect(Math.abs((await onPage()) - reserved)).toBeLessThanOrEqual(300);
+    expect(await laidOut(page, above), `${above} is laid out by the jump`).toBe(true);
+    expect(Math.abs((await top()) - landed)).toBeLessThanOrEqual(1);
   });
 }
 

@@ -750,6 +750,11 @@ th[aria-sort="descending"] .sort-ind::after {
 #packs .card:nth-last-child(1 of .card:not([hidden])) {
   content-visibility: visible;
 }
+/* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
+   however far the heights above are off. They only shape the scroll bar until then. */
+:root:has(:target) :is(#packs .card, .table-scroll, #map, #about) {
+  content-visibility: visible;
+}
 @media print {
   #packs .card,
   .table-scroll,
