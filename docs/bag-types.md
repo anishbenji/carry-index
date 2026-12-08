@@ -2,7 +2,7 @@
 
 Authoritative guide for classifying bags in Carry Journal and Kit Watch. Classify every bag by **physical construction, carry geometry, and normal real-world use**—never by the maker's product name or marketing label.
 
-**Schema status:** this reference changes no schema. [ADR-0054](adr/0054-category-model.md) decided five categories and eight styles, which are not in the code yet. For `data/bags/`, `schema/carry-journal.schema.json` accepts only `backpack`, `sling`, `pouch`, `duffel`, `tote` and `other` as `model.category`, and has no field for a sub-style, `carry_modes` or `category_reason`. The owner has decided to adopt the types and sub-styles below through a new ADR, [ADR-0055](adr/0055-bag-types.md) (proposed). What that ADR adds for approval is in [Proposed with ADR-0055](#proposed-with-adr-0055). Until that ADR is accepted and the schema change is on `main`, put only values and fields the current schema accepts into `data/bags/`, and record a catalogue bag's type in the pull request or audit notes. Keep Kit Watch audit results out of this repository and its pull requests: it is public.
+**Schema status:** accepted with [ADR-0055](adr/0055-bag-types.md). Each file in `data/bags/` records the type as `model.category`, the sub-style as `model.sub_style` (left out when none is supported), the modes as `model.carry_modes` and, where step 5 asks for one, `model.category_reason`. The values below are also in `packages/schema/src/bag-types.ts` and `schema/carry-journal.schema.json`; a test compares all three, and an unknown value, a sub-style under another type or a missing type or mode stops the build. Whether a `category_reason` is needed is checked in source review, not by code. Keep Kit Watch audit results out of this repository and its pull requests: it is public.
 
 ---
 
@@ -19,8 +19,8 @@ Run these steps in order for every bag being added or audited:
 3. **Apply the Boundary & Tie-Breaker Rules** whenever a bag straddles two types (hybrids, convertibles, or misleading product names).
 4. **Assign Sub-Style and Carry Modes:**
    - Add a **sub-style** where a specific structural variant applies (for example `helmet-bag` under `tote`, `sacoche` under `crossbody`, `haul-pack` under `backpack`). Omit if none applies; never invent one to fill a field.
-   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`; ADR-0055 proposes `waist`) **only** for modes the maker documents and for which everything needed comes with the bag. A secondary or less comfortable mode counts; put its limits in a data note. Improvised rigging the maker does not document never counts. For a bag in the approved rulings, use the modes listed there.
-5. **Write `category_reason`** (one concise data-only line; never rendered on the public site) whenever the assigned Primary Type departs from the maker's own product name or stated category.
+   - Record **`carry_modes`** (`hand`, `shoulder`, `backpack_straps`, `wheels`, `waist`) **only** for modes the maker documents and for which everything needed comes with the bag. A secondary or less comfortable mode counts; put its limits in a data note. Improvised rigging the maker does not document never counts. For a bag in the approved rulings, use the modes listed there.
+5. **Write `category_reason`** (one concise data-only line that starts with a letter A to Z and has more than one word; never rendered on the public site) whenever the assigned Primary Type departs from the maker's own product name or stated category.
 
 **Done when:** Primary Type is grounded in verified physical specs (not product name), every applicable boundary rule has been checked, any applicable sub-style and all `carry_modes` that meet step 4 are recorded, and `category_reason` is present for every name departure.
 
@@ -222,9 +222,9 @@ The bags named as `backpack` and `sling` examples above are approved for those t
 
 ---
 
-## Proposed with ADR-0055
+## Rules from ADR-0055
 
-Not approved yet. Until the owner accepts [ADR-0055](adr/0055-bag-types.md), treat this section as a proposal. The approved rulings above win over it.
+Accepted with [ADR-0055](adr/0055-bag-types.md). The approved rulings above win over this section.
 
 **Carry modes and reasons**
 

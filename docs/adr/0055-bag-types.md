@@ -1,7 +1,6 @@
 # ADR-0055: Bag types by construction
 
-- **Status:** Proposed (2026-12-08), together with [ADR-0056](0056-addresses.md). Accepted when the owner merges the pull
-  request that carries both. No schema, pipeline or data change before that.
+- **Status:** Accepted (owner, 8 Dec 2026, by merging #88), together with [ADR-0056](0056-addresses.md)
 - **Date:** 2026-12-08
 - **Supersedes:** [ADR-0054](0054-category-model.md) decision 1 (categories, `styles`, carry modes) and its first
   consequence, which adds `styles` to every model file. What stays of them is repeated here. ADR-0056 replaces decisions
@@ -34,7 +33,7 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
      of its backpack carry: thin, unpadded webbing, best for short carries. A comment on fit goes on the site only with a
      source.
 
-## Proposed, for approval with this record
+## Accepted with this record
 
 6. **Add `waist` to `carry_modes`**, beside `hand`, `shoulder`, `backpack_straps` and `wheels`. Without it a hip pack
    cannot record its main way of being carried. A backpack's hip belt is part of `backpack_straps`.
@@ -46,7 +45,7 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
 9. **A product name that names no bag type needs no `category_reason`** ("Clamshell", "Zipper Pocket"). This clarifies
    decision 4.
 10. **The sub-style definitions** in the reference's section
-    ["Proposed with ADR-0055"](../bag-types.md#proposed-with-adr-0055): take the first one the evidence supports, and leave
+    ["Rules from ADR-0055"](../bag-types.md#rules-from-adr-0055): take the first one the evidence supports, and leave
     the field empty when none is. The field is `model.sub_style`. The section also states rules 6 to 9 for people
     classifying a bag.
 11. **No `other`.** A bag that fits none of the sixteen types waits for the owner. Categories for things that are not bags
@@ -72,7 +71,7 @@ This record changes documents only. The classification pull request then changes
   reject the same bad records. Whether a `category_reason` is needed is checked in source review, not by code.
 - `data/bags/`: `carry_modes` in every model file, `sub_style` and `category_reason` where they apply. All twelve live
   models are already `backpack`.
-- `docs/bag-types.md` (its schema status, and the heading "Proposed with ADR-0055") and `README-data.md`.
+- `docs/bag-types.md` (its schema status, and the heading of its rules from this record) and `README-data.md`.
 
 ## Why
 

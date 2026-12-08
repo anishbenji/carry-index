@@ -1,6 +1,6 @@
 # ADR-0053: Item, listing and collection addresses
 
-- **Status:** Accepted (owner, 4 Dec 2026; restructure questions 1, 2 and 3); [ADR-0056](0056-addresses.md) (Proposed) would supersede it in full
+- **Status:** Superseded in full by [ADR-0056](0056-addresses.md) on 2026-12-08 (was: Accepted, owner, 4 Dec 2026; restructure questions 1, 2 and 3)
 - **Date:** 2026-12-04
 - **Supersedes in part:** [ADR-0023](0023-urls.md) (A3): its listing at `/uhmwpe-backpacks` and its bag pages at
   `/bags/<model>`. The rest of A3 stands (decision 10).
