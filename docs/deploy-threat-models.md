@@ -117,7 +117,7 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
   [live size tests](../packages/checks/test/live-size.test.ts), [ADR-0056](adr/0056-addresses.md#for-the-design-of-the-build)
 - **Lost pages.** `data/published-addresses.json` lists every page's address. A unit test in CI, not the gate, builds
   the site and compares the list with the HTML files, so a renamed slug or route cannot drop a page unnoticed.
-  Withdrawing a page means deleting its line, and the owner merges changes to `data/`.
+  Withdrawing a page means deleting its line, and that needs the owner's written yes.
   [Address test](../packages/deploy/test/web-build.slow.test.ts)
 
 **Accepted limits.** Check 2 matches patterns. Data and copy review protect private facts in prose. The gate trusts
