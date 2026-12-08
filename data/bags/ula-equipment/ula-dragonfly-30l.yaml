@@ -673,7 +673,7 @@ claims:
     this wording on 17 Nov 2026 (''ok''), so that the line says only what all three sources back; only Treeline Review tested for about eight months. Four sources also call the straps thin and say comfort fades above roughly 25 lb.'
 - id: dfly-pro-2
   kind: pro
-  text: A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.
+  text: On the standard and Patchless versions, a 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.
   voice: reviewers
   support: one review
   scope: design
@@ -698,7 +698,7 @@ claims:
   - source: pack-hacker-ultra-36l-dragonfly
     about: 36L Ultra Dragonfly (larger size); 48 oz Nalgene and a tripod fit; no hall-of-fame wording
   replaces: dfly-pro-2
-  wording_note: 'Split. ''Hall of fame'' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA''s page support 64 oz. 2 Dec 2026, F-6 copy review: reworded from ''The tall mesh side pockets fit a 64 oz water bottle with ease.''. 2 Dec 2026, voice-sol r2: reworded from ''The tall mesh side pockets fit a 64 oz (1.9 L) water bottle with ease.''.'
+  wording_note: 'Split. ''Hall of fame'' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA''s page support 64 oz. 2 Dec 2026, F-6 copy review: reworded from ''The tall mesh side pockets fit a 64 oz water bottle with ease.''. 2 Dec 2026, voice-sol r2: reworded from ''The tall mesh side pockets fit a 64 oz (1.9 L) water bottle with ease.''. proposed 8 Dec 2026, waits for the owner: reworded from ''A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.''.'
 - id: dfly-pro-3
   kind: pro
   text: Enough pockets to keep gear in order.
