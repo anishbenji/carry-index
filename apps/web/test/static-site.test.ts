@@ -976,7 +976,7 @@ describe("staticSite", () => {
         against: [
           [
             "The stiff back panel’s bottom edges can dig into the lower back.",
-            "An ULTRA owner says the bag leans forward and might tip over depending on how it’s packed.",
+            "Can lean forward and tip over if not packed correctly.",
             "The back panel could breathe better; some owners report a sweaty back. – 420D nylon version",
           ],
           "… 1 more point against the CIVIC Travel Bag 26L",
