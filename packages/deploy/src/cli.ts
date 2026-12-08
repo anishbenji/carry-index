@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,10 +20,11 @@ import { copyCheckProblems } from "./copy-voice.ts";
 import { checkModuleGraph } from "./graph-check.ts";
 import { checkHeaders } from "./headers.ts";
 import type { CheckResult, Problem, Rule } from "./problems.ts";
+import { redirectProblems } from "./redirects.ts";
 import type { RunOptions, Spawn, SpawnResult } from "./runner.ts";
 import { runWrangler } from "./runner.ts";
 import type { SealedBundle } from "./seal.ts";
-import { bundleFingerprint, deployTag, seal } from "./seal.ts";
+import { bundleFingerprint, bundleIntact, deployTag, seal } from "./seal.ts";
 import {
   neverPublicFields,
   openShapes,
@@ -161,7 +162,7 @@ const RETRY_WAIT_MS = 2_000;
 
 /**
  * The public deploy gate. `check`: check 1 on the catalogue schemas, then seal, validate and scan the site folder
- * (check 2, with `copy-check` on its pages: process voice, AI idiom and claim tags, and `volume-units`); nothing is spawned or fetched. `deploy`: the same, then the build-graph check (`graph-check.ts`), check
+ * (check 2, with `copy-check` on its pages: process voice, AI idiom and claim tags, `volume-units`, and each redirect against the pages); nothing is spawned or fetched. `deploy`: the same, then the build-graph check (`graph-check.ts`), check
  * 3 before upload (the dry run), the
  * deploy, and the live check with rollback. `compare`: the checks of `deploy` up to the build graph, then whether the
  * live site already is this build (`compareWithLive`). Returns the exit code; never throws.
@@ -206,11 +207,16 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
   }
   const { bundle } = sealed;
   try {
+    const redirects = join(bundle.siteDir, "_redirects");
     const scanned = [
       ...(await scanBundle(bundle.siteDir)),
       ...checkHeaders(bundle.siteDir, { requireFile: true }),
       ...copyCheckProblems(bundle.siteDir),
       ...volumeUnitProblems(bundle.siteDir),
+      ...redirectProblems(
+        existsSync(redirects) ? readFileSync(redirects, "utf8") : "",
+        bundle.manifest.map((file) => file.path),
+      ),
     ];
     if (scanned.length > 0) {
       logFileProblems(io, scanned);
@@ -229,7 +235,8 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     }
 
     const api = { accountId, apiToken, fetch: io.fetch };
-    const tag = deployTag(bundleFingerprint(bundle), io.wranglerVersion);
+    const fingerprint = bundleFingerprint(bundle);
+    const tag = deployTag(fingerprint, io.wranglerVersion);
     if (args.command === "compare") return await compareWithLive(io, tag, api);
 
     const options: RunOptions = { wrangler: io.wrangler, tag, spawn: io.spawn, env: io.env };
@@ -242,6 +249,13 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     if (!before.ok) {
       logProblems(io, before.problems);
       io.log("gate: check 3 failed before upload; nothing was uploaded");
+      return 1;
+    }
+
+    // Before any later Wrangler call, the sealed files and configuration must be intact after the dry run.
+    if (!bundleIntact(bundle, fingerprint)) {
+      logProblems(io, [{ path: PUBLIC_SITE.name, rule: "file-changed" }]);
+      io.log("gate: the sealed files or config are not intact after the dry run; nothing was uploaded or changed");
       return 1;
     }
 

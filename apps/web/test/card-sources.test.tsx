@@ -1,7 +1,7 @@
 import type { PublicModel, SourceRef } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { Card } from "../src/Card.tsx";
+import { BagCard, CARD_POINTS_CAP, Card } from "../src/Card.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
 /** A card's source lists name each publisher once, however many of its pages are cited (site audit U-13). */
@@ -30,9 +30,9 @@ const MODEL: PublicModel = {
   makerSays: [{ text: "Another synthetic line.", sources: [ONE, ONE, TWO] }],
 };
 
-function withCard(run: (lists: HTMLElement[]) => void) {
+function withBagCard(run: (lists: HTMLElement[]) => void) {
   const root = document.createElement("div");
-  const dispose = render(() => <Card model={MODEL} drawing={undefined} pxPerMm={0.4} />, root);
+  const dispose = render(() => <BagCard model={MODEL} drawing={undefined} />, root);
   try {
     run([...root.querySelectorAll<HTMLElement>(".claims .sup")]);
   } finally {
@@ -42,9 +42,9 @@ function withCard(run: (lists: HTMLElement[]) => void) {
 
 const links = (list: Element | undefined) => [...(list?.querySelectorAll("a") ?? [])];
 
-describe("a card's source list", () => {
+describe("a bag-page card's source list", () => {
   it("groups a publisher's pages under its name, with numbered links, and keeps every page", () => {
-    withCard(([first]) => {
+    withBagCard(([first]) => {
       expect(first?.textContent).toBe("Example Maker (2 pages) 1 2, Example Reviews, Example Shop (2 pages) 4 5");
       expect(links(first).map((a) => a.getAttribute("href"))).toEqual(
         [ONE, TWO, REVIEW, SHOP_A, SHOP_B].map((s) => s.url),
@@ -55,7 +55,7 @@ describe("a card's source list", () => {
   it("lists a group's numbers in ascending order, whatever order the pages are cited in", () => {
     const model: PublicModel = { ...MODEL, claims: { ...MODEL.claims, against: [claim([THREE, ONE])] } };
     const root = document.createElement("div");
-    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
     const list = root.querySelectorAll(".claims .sup")[1];
     expect(links(list).map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["1", ONE.url],
@@ -65,7 +65,7 @@ describe("a card's source list", () => {
   });
 
   it("never shows two identical link texts in one list", () => {
-    withCard((lists) => {
+    withBagCard((lists) => {
       expect(lists).toHaveLength(4);
       for (const list of lists) {
         const shown = links(list).map((a) => a.textContent);
@@ -75,7 +75,7 @@ describe("a card's source list", () => {
   });
 
   it("gives each cited page one accessible name on the card, containing the link's visible text", () => {
-    withCard((lists) => {
+    withBagCard((lists) => {
       const byName = new Map<string, Set<string>>();
       for (const a of lists.flatMap(links)) {
         const name = a.getAttribute("aria-label") ?? "";
@@ -87,6 +87,117 @@ describe("a card's source list", () => {
       expect([...byName.values()].every((urls) => urls.size === 1)).toBe(true);
       expect(byName.size).toBe(6);
     });
+  });
+});
+
+describe("a listing card's short points", () => {
+  const said = (text: string) => ({ ...claim([ONE, TWO]), text });
+
+  it("omits source links, caps For and Against at three in order, and links to #reviews with standalone link names", () => {
+    const model: PublicModel = {
+      ...MODEL,
+      claims: {
+        for: [said("For 1."), said("For 2."), said("For 3."), said("For 4."), said("For 5.")],
+        against: [said("Against 1."), said("Against 2."), said("Against 3."), said("Against 4.")],
+        notes: [said("Note 1.")],
+      },
+      makerSays: [{ text: "Maker line.", sources: [ONE] }],
+    };
+    const root = document.createElement("div");
+    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    try {
+      expect(root.querySelectorAll(".claims .sup")).toHaveLength(0);
+      expect(root.querySelectorAll(".claims a")).toHaveLength(0);
+      expect([...root.querySelectorAll(".pc.for li")].map((li) => li.textContent)).toEqual([
+        "For 1.",
+        "For 2.",
+        "For 3.",
+      ]);
+      expect([...root.querySelectorAll(".pc.against li")].map((li) => li.textContent)).toEqual([
+        "Against 1.",
+        "Against 2.",
+        "Against 3.",
+      ]);
+      expect([...root.querySelectorAll(".pc.good li")].map((li) => li.textContent)).toEqual(["Note 1."]);
+      expect([...root.querySelectorAll(".maker-says li")].map((li) => li.textContent)).toEqual(["Maker line."]);
+      expect(CARD_POINTS_CAP).toBe(3);
+
+      const restLinks = [...root.querySelectorAll(".rest a")];
+      expect(restLinks.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
+        [`/bags/${model.slug}#reviews`, `… 2 more points for the ${model.name}`],
+        [`/bags/${model.slug}#reviews`, `… 1 more point against the ${model.name}`],
+      ]);
+
+      const more = root.querySelector(".more");
+      expect(more?.textContent).toBe(`Sources for these points for the ${model.name} are on the bag’s page.`);
+      expect(more?.querySelector("a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
+    } finally {
+      dispose();
+    }
+  });
+
+  it("ends a point whose sources all covered another version with that version, as the bag page words it, with no source name or link", () => {
+    const first = { [ONE.url]: "first EDX", [REVIEW.url]: "first EDX", [SHOP_A.url]: "waxed canvas version" };
+    const model: PublicModel = {
+      ...MODEL,
+      claims: {
+        for: [claim([ONE], first), claim([ONE, REVIEW], first), claim([ONE, SHOP_A], first)],
+        // No version, and a source on the listed version beside one on another: the point is not about another version.
+        against: [claim([THREE]), claim([ONE, THREE], first)],
+        // One page cited twice, once with its version: the bag page shows the version, so the card does too.
+        notes: [
+          {
+            ...claim([ONE, ONE]),
+            sources: [
+              { ...ONE, version: null },
+              { ...ONE, version: "first EDX" },
+            ],
+          },
+        ],
+      },
+      makerSays: [],
+    };
+    const root = document.createElement("div");
+    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    try {
+      const points = (side: string) => [...root.querySelectorAll(`.pc.${side} li`)].map((li) => li.textContent);
+      expect(points("for")).toEqual([
+        "A synthetic line. – first EDX",
+        "A synthetic line. – first EDX",
+        "A synthetic line. – first EDX, waxed canvas version",
+      ]);
+      expect(points("against")).toEqual(["A synthetic line.", "A synthetic line."]);
+      expect(points("good")).toEqual(["A synthetic line. – first EDX"]);
+      expect(root.querySelectorAll(".claims a, .claims .sup")).toHaveLength(0);
+    } finally {
+      dispose();
+    }
+  });
+
+  it("shows no ellipsis link when a side has three or fewer points, and omits .reviews when a bag has no points", () => {
+    const exact: PublicModel = {
+      ...MODEL,
+      claims: { for: [said("One."), said("Two."), said("Three.")], against: [said("Con 1.")], notes: [] },
+      makerSays: [],
+    };
+    const root = document.createElement("div");
+    let dispose = render(() => <Card model={exact} drawing={undefined} pxPerMm={0.4} />, root);
+    try {
+      expect(root.querySelectorAll(".rest")).toHaveLength(0);
+      expect(root.querySelector(".more")).not.toBeNull();
+    } finally {
+      dispose();
+    }
+
+    const empty: PublicModel = { ...MODEL, claims: { for: [], against: [], notes: [] }, makerSays: [] };
+    root.innerHTML = "";
+    dispose = render(() => <Card model={empty} drawing={undefined} pxPerMm={0.4} />, root);
+    try {
+      expect(root.querySelector(".reviews")).toBeNull();
+      expect(root.querySelector(".more")).toBeNull();
+    } finally {
+      dispose();
+    }
   });
 });
 

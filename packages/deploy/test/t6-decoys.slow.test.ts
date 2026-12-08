@@ -11,7 +11,7 @@ import { checkDryRun } from "../src/check3.ts";
 import type { SpawnResult } from "../src/runner.ts";
 import { runWrangler, spawnProcess } from "../src/runner.ts";
 import type { SealedBundle } from "../src/seal.ts";
-import { seal } from "../src/seal.ts";
+import { bundleFingerprint, bundleIntact, seal } from "../src/seal.ts";
 import { PUBLIC_SITE } from "../src/workers.ts";
 import type { TempDir } from "./helpers.ts";
 import { minimalSite, REPO_ROOT, tempDir } from "./helpers.ts";
@@ -116,7 +116,7 @@ describe("T6 [slow] decoys are ignored by the real Wrangler", () => {
   );
 
   test(
-    "T6 [slow] the sealed folder handed to the real Wrangler is the one seal made (no decoy reached it)",
+    "T6 [slow] the sealed folder handed to the real Wrangler is the one seal made (no decoy reached it), and the gate finds it intact after the dry run",
     SLOW,
     async () => {
       const parent = track(tempDir("cj-t6-parent-"));
@@ -125,13 +125,18 @@ describe("T6 [slow] decoys are ignored by the real Wrangler", () => {
       const sealed = await seal(site.root, PUBLIC_SITE, { parent: parent.root });
       if (!sealed.ok) throw new Error(`seal failed: ${JSON.stringify(sealed.problems)}`);
       const bundle: SealedBundle = sealed.bundle;
+      const fingerprint = bundleFingerprint(bundle);
       try {
         const result = await runWrangler(bundle, "dry-run", {
           wrangler: WRANGLER,
           spawn: spawnProcess,
-          env: ambient(),
+          // A deploy runs with credentials, so what Wrangler leaves behind is checked with stand-ins for them.
+          env: { ...ambient(), CLOUDFLARE_ACCOUNT_ID: "0".repeat(32), CLOUDFLARE_API_TOKEN: "stand-in" },
         });
+        expect(result.exitCode).toBe(0);
         expect(result.stdout).toMatch(/Read 2 files from the assets directory/);
+        // What this Wrangler leaves on this system must be accepted: a refusal here would stop every deploy.
+        expect(bundleIntact(bundle, fingerprint)).toBe(true);
       } finally {
         rmSync(bundle.dir, { recursive: true, force: true });
       }

@@ -2025,7 +2025,7 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
       for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
         expect(inputs).toContain(`${data}${file}`);
       }
-      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(13);
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(16);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -2758,10 +2758,10 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
-  it("exports 13 models and 19 builds, all listed, through the strict schema", () => {
-    expect(catalogue.models).toHaveLength(13);
-    expect(builds).toHaveLength(19);
-    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(19);
+  it("exports 16 models and 24 builds, all listed, through the strict schema", () => {
+    expect(catalogue.models).toHaveLength(16);
+    expect(builds).toHaveLength(24);
+    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(24);
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
@@ -2910,13 +2910,15 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 19 listed cards, all 13 approved pitch lines, and the verified Route B counts (task 111)", () => {
+  it("exports all 24 listed cards, all 16 approved pitch lines, and the verified Route B counts (task 111)", () => {
     const approvedPitches: Record<string, string> = {
       "aer-city-pack-pro-2-20l":
         "The middle size in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat and slides over a suitcase handle for travel.",
       "aer-city-pack-pro-2-24l":
         "The largest in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat, so it also works as a small travel bag or alongside a suitcase.",
-      "aer-travel-pack-4-28l": "Aer's carry-on backpack for trips that run from city streets to airport gates.",
+      "aer-travel-pack-4-28l":
+        "Aer's full-featured travel backpack in the smaller size, which can double as a large everyday or work bag.",
+      "aer-travel-pack-4-35l": "Aer's full-featured travel backpack in the larger size, with room for longer trips.",
       "ctactical-ct15-lite":
         "The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.",
       "ctactical-ct15-plus":
@@ -2933,10 +2935,12 @@ describe("readPublicExport on the repository's data", () => {
         "A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.",
       "tortuga-superlite-backpack":
         "Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.",
+      "tortuga-superlite-daily": "A lightweight backpack for work and travel that fits under the seat on most flights.",
       "ula-cicada-22l":
         "ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.",
-      "ula-dragonfly-30l":
-        "A travel and day pack for weekend trips, built in Ultra to take rough handling and to go from the plane to the trail.",
+      "ula-dragonfly-30l": "A light, tough travel pack that goes from the plane to the trail, sized for weekend trips.",
+      "ula-dragonfly-36l":
+        "A light, tough travel pack that goes from the plane to the trail, with enough room to be your only bag.",
     };
     const actualPitches = Object.fromEntries(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? null]));
     expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
@@ -2977,17 +2981,17 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 9, ours: 9, empty: 1 },
-      laptopAccess: { page: 7, ours: 9, empty: 3 },
-      laptopFits: { page: 0, ours: 3, empty: 16 },
-      zips: { page: 18, ours: 0, empty: 1 },
-      maxLoad: { page: 6, ours: 0, empty: 13 },
-      hipBelt: { page: 13, ours: 2, empty: 4 },
-      loadLifters: { page: 2, ours: 0, empty: 17 },
-      frameSheet: { page: 8, ours: 3, empty: 8 },
-      bottlePockets: { page: 1, ours: 18, empty: 0 },
-      hiddenPocket: { page: 13, ours: 1, empty: 5 },
-      luggagePassThrough: { page: 16, ours: 0, empty: 3 },
+      opens: { page: 13, ours: 10, empty: 1 },
+      laptopAccess: { page: 7, ours: 14, empty: 3 },
+      laptopFits: { page: 0, ours: 3, empty: 21 },
+      zips: { page: 23, ours: 0, empty: 1 },
+      maxLoad: { page: 9, ours: 0, empty: 15 },
+      hipBelt: { page: 17, ours: 2, empty: 5 },
+      loadLifters: { page: 3, ours: 0, empty: 21 },
+      frameSheet: { page: 9, ours: 3, empty: 12 },
+      bottlePockets: { page: 4, ours: 20, empty: 0 },
+      hiddenPocket: { page: 15, ours: 1, empty: 8 },
+      luggagePassThrough: { page: 19, ours: 2, empty: 3 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;
