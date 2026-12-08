@@ -80,7 +80,6 @@ model:
   - source: evergoods-civic-travel-bag-26l
     covers: 'Pooled CIVIC Travel Bag page (20L/26L/35L, 516 reviews); visible reviews dated 2026-09-07 to 2026-11-15 include 20L, 35L, waxed canvas and X-Pac owners; many truncated. Discloses: Maker''s own review widget (Loox); a few reviews marked Verified; maker sells the bag.'
     used_for:
-    - ctb26-pro-1
     - ctb26-pro-1-b
     - ctb26-pro-3
     - ctb26-con-2
@@ -118,7 +117,6 @@ model:
   - source: danny-packs-video-evergoods-ctb26-revisited
     covers: 'CTB26 Carryology Phoenix 2 collaboration: X-Pac shell, AquaGuard zippers, orange lining, slightly different internal slip pocket; reviewer says ''for the most part it''s the same bag'' as the mainline release and that it has ''evergoods new breathable back panel''. Uploaded 2023-05-05; reviewer 5''11". Discloses: Description has affiliate-style purchase links (alnk.to, Huckberry via prf.hn, shrsl.com) and Amazon links; no sample or sponsorship statement.'
     used_for:
-    - ctb26-pro-1
     - ctb26-pro-2
     - ctb26-con-7
   - source: ryan-bowman-video-evergoods-ctb26-full-review
@@ -372,32 +370,27 @@ features:
 claims:
 - id: ctb26-pro-1
   kind: pro
-  text: Plenty of well-organised pockets, none eating into each other or the main compartment.
+  text: Plenty of well-organised pockets.
   voice: owners
-  support: five reviewers and owners agree
+  support: three reviewers and owners agree
   scope: design
   basis: sibling
   sources:
-  - evergoods-civic-travel-bag-26l
   - pack-hacker-civic-travel-bag-26l-ctb26
   - rushfaster-reviews-io-evergoods-ctb26
   - mukama-evergoods-civic-travel-bag-26-l-ultra
-  - danny-packs-video-evergoods-ctb26-revisited
   observed_on:
   - civic-travel-bag-26l-ultra
   from_build:
-    label: Also from reviews of the 420D nylon, X-Pac and earlier versions
-    generation: Same generation
-    size: Same, 26L (the owner names the CTB26)
-    fabric: 420D nylon
+    label: Also from a 420D nylon review and an owner of an earlier version
+    generation: Same design; the Rushfaster owner's review predates the ULTRA build
+    size: Same, 26L
+    fabric: ULTRA (Mukama owner), 420D nylon (Pack Hacker), not stated (Rushfaster owner)
     assigned: 'yes'
-    found: Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical.
+    found: Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical, and one of the three sources is an owner of the ULTRA build.
     decided: '2026-11-13'
   status: approved
   source_notes:
-  - source: evergoods-civic-travel-bag-26l
-    version: 420D nylon version
-    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   - source: pack-hacker-civic-travel-bag-26l-ctb26
     version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, sample status not stated
@@ -406,36 +399,9 @@ claims:
     about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: mukama-evergoods-civic-travel-bag-26-l-ultra
     about: same build; one verified customer review on a retailer's page
-  - source: danny-packs-video-evergoods-ctb26-revisited
-    version: X-Pac version
-    about: X-Pac build (Carryology Phoenix 2 collaboration), same design; affiliate links, no sample statement
   replaces: ctb26-pro-1
   wording_note: 'One 420D owner, not a repeated line. Yoke, stash and security detail unsupported; second owner''s point split to -b. 17 Nov 2026: support widened with Pack Hacker, Rushfaster, Mukama, Danny Packs (research/reviews-2026-11-17/merged/ctb26.json points 0, 1); was ''one owner review''. Pack Hacker (420D nylon), a Rushfaster owner (earlier build) and a Mukama owner (ULTRA) all confirm lots of pockets and good organisation. Danny Packs (X-Pac build) says the front pocket adds space ''without eating into the main compartment''. Build label changed from ''From reviews of the 420D nylon build'' to ''Also from reviews of the 420D nylon, X-Pac and earlier builds'' to fit the wider sources. Reworded the same day from ''Plenty of pockets, with some left spare.'' to ''Plenty of well-organised pockets, none eating into each other or the main compartment.''. Anish asked on 17 Nov 2026 for his two pocket lines to be one. No single source states the whole line: Pack Hacker, a Rushfaster owner
-    and a Mukama owner back plenty of pockets and good organisation, the Evergoods owner review backs pockets not robbing each other, and Danny Packs backs not eating into the main compartment. This line now also covers ''Filling one pocket does not eat into the space of the others.'' (ctb26-pro-1-b), merged into it the same day at Anish''s call.'
-- id: ctb26-pro-1-b
-  kind: pro
-  text: Filling one pocket does not eat into the space of the others.
-  voice: owners
-  support: one owner review
-  scope: design
-  basis: sibling
-  sources:
-  - evergoods-civic-travel-bag-26l
-  observed_on: []
-  from_build:
-    label: From reviews of the 420D nylon version
-    generation: Same generation
-    size: Same, 26L (the owner names the CTB26)
-    fabric: 420D nylon
-    assigned: 'yes'
-    found: Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical.
-    decided: '2026-11-13'
-  status: held
-  source_notes:
-  - source: evergoods-civic-travel-bag-26l
-    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
-  replaces: ctb26-pro-1
-  wording_note: 'Split from pro-1: a different 420D owner says full pockets do not rob the others. 17 Nov 2026: merged into ctb26-pro-1 at Anish''s call and taken off the card as a separate line.'
+    and a Mukama owner back plenty of pockets and good organisation, the Evergoods owner review backs pockets not robbing each other, and Danny Packs backs not eating into the main compartment. This line now also covers ''Filling one pocket does not eat into the space of the others.'' (ctb26-pro-1-b), merged into it the same day at Anish''s call. 7 Dec 2026: reworded from ''Plenty of well-organised pockets, none eating into each other or the main compartment.''. Dropped danny-packs-video-evergoods-ctb26-revisited (backed only not eating into the main compartment) and evergoods-civic-travel-bag-26l (backed spare pockets and pockets not robbing each other, not organisation); support updated to ''three reviewers and owners agree'' and from_build.label updated to ''Also from a 420D nylon review and an owner of an earlier version''.'
 - id: ctb26-pro-2
   kind: pro
   text: Useful external bottle pockets.
@@ -471,111 +437,9 @@ claims:
   from_build:
     label: Also from reviews of the nylon and X-Pac versions
     decided: '2026-11-17'
-- id: ctb26-pro-3
-  kind: pro
-  text: The handles do not make the bag sag.
-  voice: owners
-  support: one owner review
-  scope: design
-  basis: sibling
-  sources:
-  - evergoods-civic-travel-bag-26l
-  observed_on: []
-  from_build:
-    label: From reviews of the 420D nylon version
-    generation: Same generation
-    size: Same, 26L (the owner names the CTB26)
-    fabric: 420D nylon
-    assigned: 'yes'
-    found: Nothing on the ULTRA page covers it.
-    decided: '2026-11-13'
-  status: approved
-  source_notes:
-  - source: evergoods-civic-travel-bag-26l
-    version: 420D nylon version
-    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
-  replaces: ctb26-pro-3
-  wording_note: One 420D owner. Cross-shopping half names other brands (Tom Bihn, GoRuck, GR2) and is dropped.
-- id: ctb26-con-2
-  kind: con
-  text: The back panel could breathe better; some owners report a sweaty back.
-  voice: owners
-  support: owner reviews agree
-  scope: design
-  basis: sibling
-  sources:
-  - evergoods-civic-travel-bag-26l
-  observed_on: []
-  from_build:
-    label: From reviews of the 420D nylon version
-    generation: Same generation
-    size: Same, 26L (the owners name the CTB26)
-    fabric: 420D nylon
-    assigned: 'yes'
-    found: No owner review on the ULTRA page mentions breathability; the page captions a photo "Breathable Back Panel".
-    decided: '2026-11-13'
-  status: approved
-  source_notes:
-  - source: evergoods-civic-travel-bag-26l
-    version: 420D nylon version
-    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
-  replaces: ctb26-con-2
-  wording_note: 'Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. ''Hot days'' not in sources. Pack Hacker disagrees. 2 Dec 2026, F-6 copy review: reworded from ''The back panel could breathe better, and the back can get sweaty.''. 2 Dec 2026, settle-r1: ''expect a sweaty back'' became ''some owners report a sweaty back'', since three owners report it, not all.'
-- id: ctb26-con-5
-  kind: con
-  text: Can lean forward and tip over if not packed correctly.
-  voice: owners
-  support: one review and one owner review
-  scope: design
-  basis: owner-reports
-  sources:
-  - evergoods-civic-travel-bag-ultra
-  - nomads-nation-evergoods-ctb26-review
-  observed_on:
-  - civic-travel-bag-26l-ultra
-  status: approved
-  source_notes:
-  - source: evergoods-civic-travel-bag-ultra
-    about: same build; maker specs plus 7 owner reviews dated 2026-09 to 2026-11
-  - source: nomads-nation-evergoods-ctb26-review
-    version: 420D nylon version
-    about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
-  other_builds:
-  - source: evergoods-civic-travel-bag-26l
-    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
-  - source: nomads-nation-evergoods-ctb26-review
-    about: 420D nylon build, not ULTRA (updated 2026-11-09); affiliate site whose author promotes his own bag brand
-  replaces: ctb26-con-5
-  wording_note: 'Rests on the ULTRA owner who reports leaning; another ULTRA owner says it stands. ''When empty'' came from a 420D owner. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 7); was ''one owner review''. Nomads Nation (420D) says self-standing is ''hit-or-miss and depends on how you load it''. Another ULTRA owner and Danny Packs say it stands on its own, especially packed out. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds.'
-  from_build:
-    label: Also from a review of the 420D nylon version
-    decided: '2026-11-17'
-- id: ctb26-con-6
-  kind: con
-  text: The stiff back panel's bottom edges can dig into the lower back.
-  voice: owners
-  support: one review and one owner review
-  scope: design
-  basis: owner-reports
-  sources:
-  - evergoods-civic-travel-bag-ultra
-  - nomads-nation-evergoods-ctb26-review
-  observed_on:
-  - civic-travel-bag-26l-ultra
-  status: approved
-  source_notes:
-  - source: evergoods-civic-travel-bag-ultra
-    about: same build; an owner review on the ULTRA page, read 13 Nov 2026
-  - source: nomads-nation-evergoods-ctb26-review
-    version: 420D nylon version
-    about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
-  wording_note: 'New on 13 Nov 2026, added at Anish''s call. Not on the old page. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 6); was ''one owner review''. Nomads Nation (420D) says a small share of users feel the curved back panel press into the lower back. A Mukama ULTRA owner found the back pad more comfortable than expected. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds.'
-  from_build:
-    label: Also from a review of the 420D nylon version
-    decided: '2026-11-17'
 - id: ctb26-pro-6
   kind: pro
-  text: Holds more than the 26 L figure suggests.
+  text: Feels roomier than the 26 L figure suggests.
   voice: owners
   support: three reviewers and owners agree
   scope: design
@@ -608,8 +472,134 @@ claims:
     note: 'Confirmed quotes. Rushfaster: "it can carry more than 26L"; Mukama: "the 26L feels larger than expected"; Nomads Nation: "Feels closer to 28–29L"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/ctb26.json point 12.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/ctb26.json point 12. 7 Dec 2026: reworded from ''Holds more than the 26 L figure suggests.''.'
   added_in: reviews-2026-11-17
+- id: ctb26-pro-3
+  kind: pro
+  text: The handles do not make the bag sag.
+  voice: owners
+  support: one owner review
+  scope: design
+  basis: sibling
+  sources:
+  - evergoods-civic-travel-bag-26l
+  observed_on: []
+  from_build:
+    label: From reviews of the 420D nylon version
+    generation: Same generation
+    size: Same, 26L (the owner names the CTB26)
+    fabric: 420D nylon
+    assigned: 'yes'
+    found: Nothing on the ULTRA page covers it.
+    decided: '2026-11-13'
+  status: approved
+  source_notes:
+  - source: evergoods-civic-travel-bag-26l
+    version: 420D nylon version
+    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
+  replaces: ctb26-pro-3
+  wording_note: One 420D owner. Cross-shopping half names other brands (Tom Bihn, GoRuck, GR2) and is dropped.
+- id: ctb26-pro-1-b
+  kind: pro
+  text: Filling one pocket does not eat into the space of the others.
+  voice: owners
+  support: one owner review
+  scope: design
+  basis: sibling
+  sources:
+  - evergoods-civic-travel-bag-26l
+  observed_on: []
+  from_build:
+    label: From reviews of the 420D nylon version
+    generation: Same generation
+    size: Same, 26L (the owner names the CTB26)
+    fabric: 420D nylon
+    assigned: 'yes'
+    found: Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical.
+    decided: '2026-11-13'
+  status: held
+  source_notes:
+  - source: evergoods-civic-travel-bag-26l
+    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
+  replaces: ctb26-pro-1
+  wording_note: 'Split from pro-1: a different 420D owner says full pockets do not rob the others. 17 Nov 2026: merged into ctb26-pro-1 at Anish''s call and taken off the card as a separate line.'
+- id: ctb26-con-6
+  kind: con
+  text: The stiff back panel's bottom edges can dig into the lower back.
+  voice: owners
+  support: one review and one owner review
+  scope: design
+  basis: owner-reports
+  sources:
+  - evergoods-civic-travel-bag-ultra
+  - nomads-nation-evergoods-ctb26-review
+  observed_on:
+  - civic-travel-bag-26l-ultra
+  status: approved
+  source_notes:
+  - source: evergoods-civic-travel-bag-ultra
+    about: same build; an owner review on the ULTRA page, read 13 Nov 2026
+  - source: nomads-nation-evergoods-ctb26-review
+    version: 420D nylon version
+    about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
+  wording_note: 'New on 13 Nov 2026, added at Anish''s call. Not on the old page. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 6); was ''one owner review''. Nomads Nation (420D) says a small share of users feel the curved back panel press into the lower back. A Mukama ULTRA owner found the back pad more comfortable than expected. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds.'
+  from_build:
+    label: Also from a review of the 420D nylon version
+    decided: '2026-11-17'
+- id: ctb26-con-5
+  kind: con
+  text: Can lean forward and tip over if not packed correctly.
+  voice: owners
+  support: one review and one owner review
+  scope: design
+  basis: owner-reports
+  sources:
+  - evergoods-civic-travel-bag-ultra
+  - nomads-nation-evergoods-ctb26-review
+  observed_on:
+  - civic-travel-bag-26l-ultra
+  status: approved
+  source_notes:
+  - source: evergoods-civic-travel-bag-ultra
+    about: same build; maker specs plus 7 owner reviews dated 2026-09 to 2026-11
+  - source: nomads-nation-evergoods-ctb26-review
+    version: 420D nylon version
+    about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
+  other_builds:
+  - source: evergoods-civic-travel-bag-26l
+    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
+  - source: nomads-nation-evergoods-ctb26-review
+    about: 420D nylon build, not ULTRA (updated 2026-11-09); affiliate site whose author promotes his own bag brand
+  replaces: ctb26-con-5
+  wording_note: 'Rests on the ULTRA owner who reports leaning; another ULTRA owner says it stands. ''When empty'' came from a 420D owner. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 7); was ''one owner review''. Nomads Nation (420D) says self-standing is ''hit-or-miss and depends on how you load it''. Another ULTRA owner and Danny Packs say it stands on its own, especially packed out. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds.'
+  from_build:
+    label: Also from a review of the 420D nylon version
+    decided: '2026-11-17'
+- id: ctb26-con-2
+  kind: con
+  text: The back panel could breathe better; some owners report a sweaty back.
+  voice: owners
+  support: owner reviews agree
+  scope: design
+  basis: sibling
+  sources:
+  - evergoods-civic-travel-bag-26l
+  observed_on: []
+  from_build:
+    label: From reviews of the 420D nylon version
+    generation: Same generation
+    size: Same, 26L (the owners name the CTB26)
+    fabric: 420D nylon
+    assigned: 'yes'
+    found: No owner review on the ULTRA page mentions breathability; the page captions a photo "Breathable Back Panel".
+    decided: '2026-11-13'
+  status: approved
+  source_notes:
+  - source: evergoods-civic-travel-bag-26l
+    version: 420D nylon version
+    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
+  replaces: ctb26-con-2
+  wording_note: 'Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. ''Hot days'' not in sources. Pack Hacker disagrees. 2 Dec 2026, F-6 copy review: reworded from ''The back panel could breathe better, and the back can get sweaty.''. 2 Dec 2026, settle-r1: ''expect a sweaty back'' became ''some owners report a sweaty back'', since three owners report it, not all.'
 - id: ctb26-con-7
   kind: con
   text: Can feel big for everyday carry on a smaller frame.

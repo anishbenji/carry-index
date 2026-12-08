@@ -4,6 +4,7 @@
  * single off-site rule would send every visitor elsewhere. The file stays allow-listed, and every rule must keep the
  * visitor on the site.
  */
+import type { Problem } from "./problems.ts";
 
 /** Cloudflare's documented limits: 2,000 static and 100 dynamic redirects, 1,000 characters a rule. */
 export const MAX_STATIC_REDIRECTS = 2000;
@@ -100,4 +101,52 @@ export function redirectsValid(text: string): boolean {
     if (statics > MAX_STATIC_REDIRECTS || dynamics > MAX_DYNAMIC_REDIRECTS) return false;
   }
   return true;
+}
+
+/** A path no page has. The live size check requests it and expects the 404 page, so no rule may answer it. */
+export const NOT_FOUND_PROBE = "/carry-journal-live-size-missing-page";
+
+/** The address of a built HTML file: `html_handling: drop-trailing-slash` serves `x.html` and `x/index.html` at `/x`. */
+export const pageAddress = (file: string): string => `/${file}`.replace(/(?:\/index)?\.html$/, "") || "/";
+
+/**
+ * A source that Wrangler stores and Cloudflare matches exactly as written. Wrangler drops a query or fragment and
+ * resolves dot segments; Cloudflare reads an encoded letter or a double slash as another spelling of the same page.
+ */
+function isNormalSource(from: string): boolean {
+  return !/%|\/\//.test(from) && new URL(from, "https://x.invalid").pathname === from;
+}
+
+/**
+ * One problem for each rule of a `_redirects` file that hides something the site serves or does not lead straight to
+ * one of its pages. `files` are the sealed files' paths. A source is never a page and a target always is, so there can
+ * be no chain or loop. `text` has passed `redirectsValid`, and its lines are tokenised the same way.
+ */
+export function redirectProblems(text: string, files: readonly string[]): Problem[] {
+  const targets = new Set<string>();
+  const taken = new Set([NOT_FOUND_PROBE, ...files.map((file) => `/${file}`)]);
+  for (const file of files.filter((path) => path.endsWith(".html"))) {
+    // The spellings that Cloudflare sends to the page; an index.html has those of its own name and of its folder.
+    for (const path of [`/${file.slice(0, -".html".length)}`, pageAddress(file)]) {
+      for (const end of ["", "/", ".html", "/index", "/index.html"]) taken.add(path + end);
+    }
+    // Cloudflare uses a folder's 404.html for missing paths in that folder.
+    if (!/(?:^|\/)404\.html$/.test(file)) targets.add(pageAddress(file));
+  }
+  const problems: Problem[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (line === "" || line.startsWith("#")) continue;
+    const [from = "", to = "", status] = line.replace(/[ \t]+#.*$/, "").split(/[ \t]+/);
+    const allowed =
+      (status === "301" || status === "302") &&
+      !DYNAMIC.test(from) &&
+      !DYNAMIC.test(to) &&
+      isNormalSource(from) &&
+      !taken.has(from) &&
+      targets.has(to.replace(/[?#].*$/, ""));
+    if (!allowed) problems.push({ path: "_redirects", rule: "redirects-invalid" });
+    taken.add(from);
+  }
+  return problems;
 }

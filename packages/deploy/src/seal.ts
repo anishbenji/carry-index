@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { allowListRow } from "./allow-list.ts";
@@ -182,6 +182,45 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
   } catch (error) {
     rmSync(dir, { recursive: true, force: true });
     throw error;
+  }
+}
+
+/**
+ * Whether `dir` holds only what the gate and the pinned Wrangler's dry run put there, by name and kind: the config,
+ * `site/`, the gate's `home-…` folders and a `.wrangler/` with no file in it (a dry run leaves an empty `tmp/`).
+ */
+function onlyExpectedEntries(dir: string): boolean {
+  return readdirSync(dir, { withFileTypes: true }).every((entry) => {
+    if (entry.name === "wrangler.json") return entry.isFile();
+    if (!entry.isDirectory()) return false;
+    if (entry.name === ".wrangler") return walkTree(join(dir, entry.name), {}, { maxEntries: 1 }).length === 0;
+    return entry.name === "site" || /^home-[0-9A-Za-z]{6}$/.test(entry.name);
+  });
+}
+
+/**
+ * Whether the sealed folder holds nothing unexpected, and its config and complete `site/` tree still have the
+ * `fingerprint` taken at the seal. Read like the seal's source: no link is followed, every read is bounded (the site by
+ * its sealed size, the config on its own), and anything that cannot be read counts as changed.
+ */
+export function bundleIntact(bundle: SealedBundle, fingerprint: string): boolean {
+  const read = (entry: WalkEntry | undefined, maxBytes: number): Uint8Array => {
+    const result = entry?.kind === "file" ? readWalkedEntry(entry, maxBytes) : undefined;
+    if (!result?.ok) throw new Error("bundleIntact: not a readable file");
+    return result.bytes;
+  };
+  try {
+    if (!onlyExpectedEntries(bundle.dir)) return false;
+    let left = bundle.manifest.reduce((n, file) => n + file.size, 0);
+    const manifest = walkTree(bundle.siteDir, {}, { maxEntries: MAX_SITE_FILES }).map((entry) => {
+      const bytes = read(entry, left);
+      left -= bytes.length;
+      return { path: entry.path, size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+    });
+    const config = read(walkTree(bundle.configPath, {}, { maxEntries: 1 })[0], MAX_FILE_BYTES);
+    return siteFingerprintFromManifest(Buffer.from(config).toString("utf8"), manifest) === fingerprint;
+  } catch {
+    return false;
   }
 }
 
