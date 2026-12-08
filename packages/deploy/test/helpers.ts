@@ -112,17 +112,24 @@ export function isInside(path: string, dir: string): boolean {
   return rel === "" || !(rel.startsWith("..") || rel.startsWith(sep));
 }
 
+/** The Wrangler version every fake gate run reports. */
+export const FAKE_WRANGLER_VERSION = "4.168.0";
+
 /**
- * The `workers/tag` the gate gives a version uploaded from `siteDir` (S5-5): the manifest tag of the site as the seal
- * copies it. Tests set it on the fake's live version so `triggers` sees the version this build sealed.
+ * The `workers/tag` the gate gives a version uploaded from `siteDir` (S5-5, task 118): the deploy tag of the site as
+ * the seal copies it, its serving config and the fake's Wrangler version. Tests set it on the fake's live version so
+ * `triggers` and `compare` see the version this build sealed.
  */
-export async function sealedTag(siteDir: string): Promise<string> {
-  const { seal, manifestTag } = await import("../src/seal.ts");
+export async function sealedTag(siteDir: string, wranglerVersion = FAKE_WRANGLER_VERSION): Promise<string> {
+  const { bundleFingerprint, deployTag, seal } = await import("../src/seal.ts");
   const { PUBLIC_SITE } = await import("../src/workers.ts");
   const result = await seal(siteDir, PUBLIC_SITE);
   if (!result.ok) throw new Error(`sealedTag: the site does not seal: ${JSON.stringify(result.problems)}`);
-  rmSync(result.bundle.dir, { recursive: true, force: true });
-  return manifestTag(result.bundle.manifest);
+  try {
+    return deployTag(bundleFingerprint(result.bundle), wranglerVersion);
+  } finally {
+    rmSync(result.bundle.dir, { recursive: true, force: true });
+  }
 }
 
 /**

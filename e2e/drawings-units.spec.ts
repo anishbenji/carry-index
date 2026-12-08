@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { cleanDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
+import { cleanDrawing, compactDrawing, gridDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseCanonicalValue, parseUnit } from "../apps/web/src/scripts/units.ts";
@@ -169,11 +169,9 @@ test("in imperial every capacity on the listing and a bag page reads in litres",
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
 
-/** The drawing moved right and down by `offset` px (a control: a shift too small to see, or one big enough to). */
-const nudged = (svg: string, offset: number): string =>
-  svg
-    .replace(/(<svg\b[^>]*>)/, `$1<g transform="translate(${offset} ${offset})">`)
-    .replace(/<\/svg>\s*$/, "</g></svg>");
+/** The drawing moved by `(x, y)` viewBox units (a control: a shift too small to see, or one big enough to). */
+const nudged = (svg: string, x: number, y = x): string =>
+  svg.replace(/(<svg\b[^>]*>)/, `$1<g transform="translate(${x} ${y})">`).replace(/<\/svg>\s*$/, "</g></svg>");
 
 /**
  * The raster cap: no canvas over 2,000 x 2,000 px (4 Mpx, 16 MB of pixels), whatever a drawing's viewBox says. The
@@ -265,19 +263,75 @@ test("the pixel comparison caps each canvas at 4 Mpx before drawing, even for a 
 });
 
 /**
- * Chromium adds each relative step to its current point in single precision, so the served drawings' points land
- * within 0.003 px of the committed ones (the unit test proves them exact in decimal), and Skia's anti-aliasing,
- * which samples each pixel on a 4 x 4 grid, can flip one or two of the 16 samples of an edge pixel (16 to 32 levels
- * of 255). So the comparison is against a control: the committed drawing moved by 0.003 px. The served drawing
- * must differ from the committed one in no more pixels than that control does, and by no more than two samples in
- * any pixel; a 0.5 px move must fail both, so the comparison can see a real change.
+ * Compares `after` against `before` beside both diagonal moves of a sixth of a unit (down-right and up-right),
+ * taking the larger changed-pixel count and larger worst pixel of the two so a long 45° edge is never measured
+ * only along its own direction.
  */
-test("the served drawings draw what the committed drawings draw, closer than a 0.003 px move of them", async ({
+async function roundingDifference(page: Page, before: string, after: string, width: number, height: number) {
+  const result = await compareRasters(
+    page,
+    [before, after, nudged(before, 1 / 6, 1 / 6), nudged(before, 1 / 6, -1 / 6)],
+    width,
+    height,
+  );
+  const [downRight, upRight] = [result.tiny ?? { pixels: 0, worst: 0 }, result.visible ?? { pixels: 0, worst: 0 }];
+  return {
+    served: result.served ?? { pixels: 0, worst: 0 },
+    downRight,
+    upRight,
+    limit: {
+      pixels: Math.max(downRight.pixels, upRight.pixels),
+      worst: Math.max(downRight.worst, upRight.worst),
+    },
+  };
+}
+
+test("the grid's rounding bound allows a long 45° line and still fails an added block or moved corner", async ({
+  page,
+}) => {
+  await page.setContent("<!doctype html><title>rounding bound</title>");
+  // A 45° seam whose edges run parallel to a down-right move; `.2` rounds up and `.8` rounds down, shifting the seam
+  // perpendicular to itself, while the integer square beside it stays fixed on the grid so both moves change more pixels.
+  const drawing = (d: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#111" d="${d}"/></svg>`;
+  const square = "M70 10 80 10 80 20 70 20Z";
+  const before = drawing(`M10.2 10.8 90.2 90.8 88.2 92.8 8.2 12.8Z${square}`);
+  const gridded = compactDrawing(gridDrawing(before));
+  const ok = await roundingDifference(page, before, gridded, 100, 100);
+  // Down-right alone runs along the seam and would wrongly reject valid grid rounding.
+  expect(ok.served.pixels).toBeGreaterThan(ok.downRight.pixels);
+  expect(ok.served.pixels).toBeLessThan(ok.limit.pixels);
+  expect(ok.served.worst).toBeLessThanOrEqual(ok.limit.worst);
+
+  const withBlock = gridded.replace('"/>', 'M5 75 15 75 15 85 5 85Z"/>');
+  const added = await roundingDifference(page, before, withBlock, 100, 100);
+  expect(added.served.worst).toBeGreaterThan(added.limit.worst);
+
+  const shifted = drawing(`M10.2 10.8 90.2 90.8 84 94 8.2 12.8Z${square}`);
+  const moved = await roundingDifference(page, before, compactDrawing(gridDrawing(shifted)), 100, 100);
+  expect(moved.served.worst).toBeGreaterThan(moved.limit.worst);
+});
+
+/**
+ * Chromium adds each relative step to its current point in single precision, so the served drawings' points land
+ * within 0.003 units of the committed ones (the unit test proves them exact in decimal), and anti-aliasing turns that
+ * into small changes in edge pixels. So the comparison is against a control: the committed drawing moved by 0.003
+ * units. The served drawing must differ from the committed one in no more pixels than that control does, and in any
+ * pixel by no more than 32 levels of 255, or than the control's worst pixel where that is higher; a move of 0.5 units
+ * must fail both, so the comparison can see a real change.
+ *
+ * A drawing the build redraws on its grid (`gridDrawing`) is held to that bound against the grid's own drawing, and
+ * against the committed one to fewer changed pixels, and no larger a change in any pixel, than the larger of both
+ * diagonal moves of a sixth of a unit each way (the most the grid's rounding moves any point). Comparing both
+ * diagonals keeps a long 45° edge from being judged only by a move along it, while an added block or moved corner
+ * still exceeds the pixel bound.
+ */
+test("the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding", async ({
   page,
   request,
 }) => {
   test.setTimeout(120_000);
-  const TWO_SAMPLES = 32;
+  const WORST_LEVELS = 32;
   await page.setContent("<!doctype html><title>compare</title>");
   for (const code of Object.values(DRAWINGS)) {
     for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
@@ -290,18 +344,31 @@ test("the served drawings draw what the committed drawings draw, closer than a 0
       expect(after.length, file).toBeLessThanOrEqual(before.length);
       if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);
       const { width, height } = viewBoxSize(before);
+      // The build serves the grid's form only where that downloads smaller; the served viewBox says which one this is.
+      const gridded = viewBoxSize(after).width !== width;
+      const source = gridded ? gridDrawing(before) : before;
+      // A grid unit is a third of the committed drawing's, so the same move is three times as many of them.
+      const unit = gridded ? 3 : 1;
       const result = await compareRasters(
         page,
-        [before, after, nudged(before, 0.003), nudged(before, 0.5)],
+        [source, after, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit)],
         width,
         height,
       );
+      if (gridded) {
+        const rounding = await roundingDifference(page, before, after, width, height);
+        const moved = `${file} on the grid: ${JSON.stringify(rounding)}`;
+        test.info().annotations.push({ type: "grid pixels", description: moved });
+        expect(rounding.served.pixels, moved).toBeLessThan(rounding.limit.pixels);
+        expect(rounding.served.worst, moved).toBeLessThanOrEqual(rounding.limit.worst);
+      }
       const summary = `${file}: ${JSON.stringify(result)}`;
       test.info().annotations.push({ type: "pixels", description: summary });
       expect(result.inked, summary).toBeGreaterThan(1000);
       expect(result.served?.pixels, summary).toBeLessThanOrEqual(result.tiny?.pixels ?? 0);
-      expect(result.served?.worst, summary).toBeLessThanOrEqual(TWO_SAMPLES);
-      expect(result.visible?.worst, summary).toBeGreaterThan(TWO_SAMPLES);
+      const worst = Math.max(WORST_LEVELS, result.tiny?.worst ?? 0);
+      expect(result.served?.worst, summary).toBeLessThanOrEqual(worst);
+      expect(result.visible?.worst, summary).toBeGreaterThan(worst);
       expect(result.visible?.pixels, summary).toBeGreaterThan(result.tiny?.pixels ?? 0);
     }
   }

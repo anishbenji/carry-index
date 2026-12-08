@@ -2,19 +2,23 @@
 import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
 import {
   baseAlignCss,
   cleanDrawing,
   cleanFigure,
   compactDrawing,
+  gridDrawing,
   isAllowListedName,
   loadDrawings,
   MAX_DRAWING_BYTES,
   readSvgFile,
   relativePathData,
+  servedDrawing,
   viewBoxOf,
   viewBoxSize,
 } from "../build/drawings.ts";
+import { edgeBytes } from "../build/site.ts";
 import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
@@ -120,7 +124,7 @@ function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
 
 const pathData = (svg: string): string[] => [...svg.matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map((m) => m[1] ?? "");
 
-/** Every committed sketch file (the build ships the mapped front and side views; the allow-list must take all 61). */
+/** Every committed sketch file (the build ships the mapped front and side views; the allow-list must take all 58). */
 function committedSketches(): string[] {
   const out: string[] = [];
   for (const set of readdirSync(`${REPO}drawings`, { withFileTypes: true })) {
@@ -171,9 +175,9 @@ describe("cleanDrawing", () => {
     );
   });
 
-  it("takes all 66 committed sketches, changing nothing but the stripped metadata and its namespace", () => {
+  it("takes all 62 committed sketches, changing nothing but the stripped metadata and its namespace", () => {
     const files = committedSketches();
-    expect(files).toHaveLength(66);
+    expect(files).toHaveLength(62);
     for (const file of files) {
       const raw = readFileSync(`${REPO}${file}`, "utf8");
       const stripped = raw.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
@@ -518,6 +522,165 @@ describe("compactDrawing", () => {
   });
 });
 
+/** The outlines of absolute or relative path data made only of M, lines and Z, as points; a closed one ends where it began. */
+function outlines(d: string): Array<Array<[number, number]>> {
+  const out: Array<Array<[number, number]>> = [];
+  for (const { cmd, pts } of absolutePoints(d)) {
+    if (cmd === "M") out.push([]);
+    const outline = out.at(-1);
+    if (cmd === "Z") outline?.push([...(outline[0] as [number, number])]);
+    else outline?.push([pts[0] ?? Number.NaN, pts[1] ?? Number.NaN]);
+  }
+  return out;
+}
+
+/** The distance from `p` to the segment `a`-`b`. */
+function toSegment(p: [number, number], a: [number, number], b: [number, number]): number {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const length = dx * dx + dy * dy;
+  const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+
+/**
+ * The first of `points` more than 1/3 of a unit from `outline`, undefined when there is none. In drawing order: each
+ * point must lie by the segment reached so far or a later one, so a point near some other part of the outline is no match.
+ */
+function strayPoint(points: Array<[number, number]>, outline: Array<[number, number]>): [number, number] | undefined {
+  let at = 0;
+  return points.find((p) => {
+    const away = () =>
+      toSegment(p, outline[at] as [number, number], outline[at + 1] ?? (outline[at] as [number, number]));
+    while (at < outline.length - 1 && away() > 1 / 3) at++;
+    return away() > 1 / 3;
+  });
+}
+
+describe("gridDrawing", () => {
+  const plain = (d: string, viewBox = "0 0 100 100") =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">\n<title>front view</title>\n<path fill="#111" fill-rule="evenodd" d="${d}"/>\n</svg>`;
+
+  it("triples the viewBox and the coordinates and rounds the coordinates to whole numbers", () => {
+    expect(gridDrawing(plain("M10.0,20.0 15.5,20.1 L15.5,25.2Z M30 20 31 21.9", "-5 6 70 80"))).toBe(
+      plain("M30 60 47 60 47 76ZM90 60 93 66", "-15 18 210 240"),
+    );
+  });
+
+  it("drops a point that repeats the one before it and one between its neighbours, and keeps a hairpin's tip", () => {
+    expect(gridDrawing(plain("M10 10 10.1 10.1 20 10 30 10 30 30Z"))).toBe(plain("M30 30 90 30 90 90Z", "0 0 300 300"));
+    expect(gridDrawing(plain("M10 10 50 10 20 10"))).toBe(plain("M30 30 150 30 60 30", "0 0 300 300"));
+  });
+
+  const d = "M10.0,20.0 15.5,20.0 15.5,25.0Z";
+  it.each([
+    ["a curve", plain("M10 20 Q15 20 15 25Z")],
+    ["a viewBox in fractions, which rounding could stretch", plain(d, "0 0 80.1249 100")],
+    ["a horizontal line", plain("M10 20H15V25Z")],
+    ["a relative path", plain("m10 20 5 0 0 5z")],
+    ["numbers finer than a tenth", plain("M10.25 20 15 20 15 25Z")],
+    ["a line after a closed outline", plain("M10 20 15 20 15 25Z L1 1")],
+    ["one path it cannot redraw beside one it can", plain(`${d}"/><path d="M10 20H15V25Z`)],
+    ["a stroke", plain(`${d}" stroke="#111" stroke-width="2`)],
+    ["a stroke with spaces around =", plain(`${d}" stroke = "#111" stroke-width\n=\n"2`)],
+    ["its own size with spaces around =", `<svg viewBox="0 0 9 9" width = "9" height = "9"><path d="${d}"/></svg>`],
+    ["a group", `<svg viewBox="0 0 9 9"><g transform="translate(1 1)"><path d="${d}"/></g></svg>`],
+    ["another shape", `<svg viewBox="0 0 9 9"><path d="${d}"/><circle cx="1" cy="1" r="1"/></svg>`],
+    ["its own size", `<svg viewBox="0 0 9 9" width="9" height="9"><path d="${d}"/></svg>`],
+    ["no path", '<svg viewBox="0 0 9 9"><title>empty</title></svg>'],
+    ["a thin filled bar that collapses on the grid", plain("M2 5 18 5 18 5.1 2 5.1Z", "0 0 20 20")],
+    ["a tiny filled triangle that collapses to one point", plain("M5 5 5.1 5 5 5.1Z", "0 0 20 20")],
+    ["a thin L-shape whose rounded corners keep no area", plain("M0 0 10 0 10 10 9.9 10 9.9 0.1 0 0.1Z", "0 0 20 20")],
+    ["a thin bowtie that collapses onto a line", plain("M5 0 5.1 10 5.1 0 5 10Z", "0 0 20 20")],
+    ["two thin triangles of opposite winding", plain("M0 0 30 0.1 30 0 0 0 0.1 30 0 30Z", "0 0 40 40")],
+    ["one vanishing outline beside a large one", plain("M0 0 50 0 50 50 0 50ZM2 5 18 5 18 5.1 2 5.1Z")],
+    ["a vanishing outline in a second path", plain(`${d}"/><path fill="#111" d="M2 5 18 5 18 5.1 2 5.1Z`)],
+    ["an open filled outline that collapses on the grid", plain("M2 5 18 5 18 5.1 2 5.1", "0 0 20 20")],
+  ])("leaves a drawing with %s unchanged", (_, svg) => {
+    expect(gridDrawing(svg)).toBe(svg);
+  });
+
+  it("serves the form that is smaller to download", () => {
+    // Decimals becoming whole numbers: the grid's form compresses better.
+    const varied = plain(
+      `M${Array.from({ length: 400 }, (_, i) => `${((i * 7919) % 3000) / 10} ${((i * 104729) % 3000) / 10}`).join(" ")}Z`,
+      "0 0 300 300",
+    );
+    const variedGrid = compactDrawing(gridDrawing(varied));
+    expect(edgeBytes(variedGrid)).toBeLessThan(edgeBytes(compactDrawing(varied)));
+    expect(servedDrawing(varied)).toBe(variedGrid);
+
+    // One small shape repeated, as mesh is drawn: rounding makes the copies differ, so the shorter text compresses worse.
+    const mesh = plain(
+      Array.from({ length: 900 }, (_, i) => {
+        const [x, y] = [(i % 30) * 10 + ((i * 7919) % 61) / 10, Math.floor(i / 30) * 10 + ((i * 104729) % 59) / 10];
+        const points = [
+          [0, 0],
+          [2.2, 0.4],
+          [3.1, 2.2],
+          [2.3, 4.1],
+          [0.4, 3.2],
+        ] as const;
+        return `M${points.map(([dx, dy]) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`).join(" ")}Z`;
+      }).join(""),
+      "0 0 310 310",
+    );
+    const meshGrid = compactDrawing(gridDrawing(mesh));
+    expect(meshGrid.length).toBeLessThan(compactDrawing(mesh).length);
+    expect(edgeBytes(meshGrid)).toBeGreaterThan(edgeBytes(compactDrawing(mesh)));
+    expect(servedDrawing(mesh)).toBe(compactDrawing(mesh));
+  });
+
+  it("shows the replaced drawing as served in the comparison sheet", () => {
+    const drawing = plain("M10.1 20.1 15.5 20.2 15.5 25.2 10.1 25.1Z");
+    const withMetadata = drawing.replace("<title>", "<metadata>m</metadata><title>");
+    const rows = sheetDrawings(drawing, drawing, withMetadata);
+    expect(rows.replaced).toBe(servedDrawing(drawing));
+    expect(rows.replaced).toBe(rows.served);
+    expect(rows["signed off"]).toBe(drawing);
+    expect(sheetDrawings(drawing, drawing).replaced).toBeUndefined();
+    expect(() => sheetDrawings(drawing, drawing, '<svg viewBox="0 0 9 9"><script/></svg>')).toThrow(
+      /not a plain drawing/,
+    );
+  });
+
+  it("refuses a drawing the allow-list refuses", () => {
+    expect(() => gridDrawing(`<svg viewBox="0 0 9 9"><script/><path d="${d}"/></svg>`)).toThrow();
+  });
+
+  // One test per committed drawing, so each runs within the per-test timeout on a busy machine.
+  const committed = Object.values(DRAWINGS).flatMap((code) =>
+    [...VIEWS, ...EXTRA_VIEWS].map((view) => ({ code, view, file: drawingFile(code, view) })),
+  );
+  it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
+    const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+    const after = servedDrawing(before);
+    const ungridded = compactDrawing(before);
+    if (after === ungridded) {
+      expect(after).toBe(ungridded);
+      return;
+    }
+    expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
+    const [inputs, outputs] = [pathData(before).flatMap(outlines), pathData(after).flatMap(outlines)];
+    expect(outputs.length, file).toBe(inputs.length);
+    for (const [k, input] of inputs.entries()) {
+      const output = (outputs[k] ?? []).map(([x, y]): [number, number] => [x / 3, y / 3]);
+      const missed = strayPoint(input, output) ?? strayPoint(output, input);
+      if (missed) expect.fail(`${file} outline ${k}: the point ${missed} is more than 1/3 of a unit away`);
+      // The outline's last corner is reached.
+      const end = output.at(-1) as [number, number];
+      expect(Math.hypot(end[0] - (input.at(-1)?.[0] ?? 0), end[1] - (input.at(-1)?.[1] ?? 0))).toBeLessThan(1 / 3);
+    }
+  });
+
+  it("redraws most of the committed drawings, so the test above checks the grid", () => {
+    const redrawn = committed.filter(({ file }) => {
+      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+      return servedDrawing(before) !== compactDrawing(before);
+    });
+    expect(redrawn.length).toBeGreaterThan(committed.length / 2);
+  });
+});
+
 describe("viewBoxSize", () => {
   it("reads the width and height of the root viewBox", () => {
     expect(viewBoxSize('<svg xmlns="http://www.w3.org/2000/svg" viewBox="78 140 720 1012.5">')).toEqual({
@@ -567,7 +730,7 @@ describe("loadDrawings", () => {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
         expect(text).not.toMatch(/<metadata|c2pa/);
-        expect(text, name).toBe(compactDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
+        expect(text, name).toBe(servedDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
       }
     },
   );

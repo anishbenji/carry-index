@@ -178,10 +178,11 @@ test("on a fabric note the theme-only snippet follows the system theme, keeps th
   }
 });
 
-test("every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https", async ({
+test("every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https (plus the contact mailto on /about)", async ({
   page,
 }) => {
   const internal = new Map<string, Set<string>>();
+  let sawContactMailto = false;
   for (const path of CONTENT) {
     await page.goto(path);
     const origin = new URL(page.url()).origin;
@@ -193,11 +194,15 @@ test("every same-site link on the content pages resolves, to an element when it 
         const anchors = internal.get(url.pathname) ?? new Set<string>();
         if (url.hash) anchors.add(decodeURIComponent(url.hash.slice(1)));
         internal.set(url.pathname, anchors);
+      } else if (path === "/about" && href === "mailto:hello@carryjournal.com") {
+        // The public contact alias (ADR-0033) is the one mailto: link on the content pages.
+        sawContactMailto = true;
       } else {
         expect(href, `${path}: ${href}`).toMatch(/^https:\/\/[^/\\]/);
       }
     }
   }
+  expect(sawContactMailto).toBe(true);
   for (const [path, anchors] of internal) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
@@ -246,10 +251,10 @@ for (const path of CONTENT) {
   });
 }
 
-test("the keyboard reaches every link and control on a note and the sources page in order, with a visible focus ring", async ({
+test("the keyboard reaches every link and control on a note, the about page and the sources page in order, with a visible focus ring", async ({
   page,
 }) => {
-  for (const path of ["/fabrics/graflyte", "/sources"]) {
+  for (const path of ["/fabrics/graflyte", "/about", "/sources"]) {
     await gotoReady(page, path);
     const expected = await page.locator("a[href], [tabindex='0'], button, select").evaluateAll((els) =>
       els

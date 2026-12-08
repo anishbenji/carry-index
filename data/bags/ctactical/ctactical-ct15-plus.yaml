@@ -104,6 +104,11 @@ model:
     covers: 'CT15 Plus - ROBIC Nylon 420D Ripstop, other fabric; 12 reviews (4.58/5), 5 shown, dated 06/12-07/04/2026. Discloses: Maker''s own store; each review shows ''Review collected via store invitation'''
     used_for: []
   sourcing: Based on George DEFINED's video review of this version, an owner review on Ctactical's site, video reviews of other CT15 Plus versions from visionswell, Bagdad and PK Shiu, plus Ctactical's own pages.
+  pitch:
+    text: The CT15 with a separate Plus section of fixed slots for small accessories. Redesigned for 2026 with a new back panel.
+    basis: ours
+    decided: '2026-12-03'
+    source: ctactical-ct15-plus-ultra200x
 variants:
 - id: ct15-plus-ultra200x
   name: CT15 Plus - ULTRA200X
@@ -206,6 +211,64 @@ variants:
         - 11.4
         - 8
         from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct15-plus-ultra200x
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-plus-ultra200x
+      read: '2026-12-03'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-plus-ultra200x
+      read: '2026-12-07'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-plus-ultra200x
+      read: '2026-12-07'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-plus-ultra200x
+      read: '2026-12-07'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ctactical-ct15-plus-ultra200x
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-ultra200x
+      read: '2026-12-07'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-ultra200x
+      read: '2026-12-07'
+      quote: Breathable mesh padding back panel, luggage pass through.
 features:
 - id: ct15p-feat-1
   text: A separate PLUS section adds space for organising small accessories.

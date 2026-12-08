@@ -116,6 +116,11 @@ model:
     covers: 'Original-generation Douchebags The Hugger 30L (GBP 126, 15-inch laptop pocket); last updated 25 Jul 2018. Discloses: Nothing stated about purchase, gifting or affiliates (page carries display ads).'
     used_for: []
   sourcing: Based on Db's own pages, plus reviews of the standard Hugger 30L from Dream Big, Travel Far, Worn & Wound, Stoked For Travel, Pack Hacker, Toms Lode and Joris van der Kamp, and owner reviews at Verkkokauppa.com.
+  pitch:
+    text: The Hugger shape in ALUULA Graflyte, for commutes and weekend trips. Db gives 520 g and calls it 54% lighter than the Hugger.
+    basis: ours
+    decided: '2026-12-03'
+    source: db-weigh-lighter-hugger-30l-weigh-darker
 variants:
 - id: weigh-lighter-hugger-backpack-30l-weigh-darker
   name: Weigh Lighter Hugger Backpack 30L Weigh Darker
@@ -210,6 +215,32 @@ variants:
         - 12.2
         - 8.86
         from: maker
+  card:
+    opens:
+      value: clamshell
+      words: full clamshell opening
+      basis: page
+      source: db-weigh-lighter-hugger-30l-weigh-darker
+      read: '2026-12-07'
+      quote: The full clamshell opening reveals the entire main compartment.
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - db-weigh-lighter-hugger-30l-weigh-darker
+      - dream-big-travel-far-db-hugger-backpack-review
+    hidden_pocket: null
+    luggage_pass_through: null
 - id: hugger-backpack-30l-oatmilk
   name: Hugger Backpack 30L Oatmilk
   record: comparison

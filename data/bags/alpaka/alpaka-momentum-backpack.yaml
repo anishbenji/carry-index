@@ -248,6 +248,33 @@ variants:
         - 11.8
         - 6.7
         from: maker
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard and standard zippers
+      basis: page
+      source: alpaka-momentum-backpack
+      read: '2026-11-17'
+      quote: YKK AquaGuard and standard zippers with nylon pulls
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-momentum-backpack
+      read: '2026-11-17'
+      quote: Hidden side zipper pocket
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-momentum-backpack
+      read: '2026-11-17'
+      quote: Padded back panel with luggage pass-through
 features:
 - id: mmtm-feat-1
   text: Axodyne shell, UHMWPE fibres with a nylon reinforcing mesh, for tear strength in every direction at a fraction of nylon's weight.

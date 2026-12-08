@@ -192,7 +192,8 @@ describe("the chart tells the build classes apart by shape as well as colour (P2
 });
 
 describe("without :has(), every build and view shows (P3)", () => {
-  const css = readFileSync(resolve(APP, "src/listing.css"), "utf8");
+  // The listing's sheet imports the bag pages', so both carry these rules.
+  const css = readFileSync(resolve(APP, "src/bag.css"), "utf8");
   /** The text of each `@supports <condition> { … }` block, by its condition. */
   const supportsBlocks = (source: string) => {
     const out: { condition: string; body: string }[] = [];
@@ -278,6 +279,8 @@ describe("the build switch handles as many builds as the schema allows (P3)", ()
     expect(one).not.toMatch(/input\[value="\d+"\]/);
     expect(one).not.toMatch(/(^|\n)\s*\{/);
     // The hand-written sheet no longer carries its own copy of the switch rules.
-    expect(readFileSync(resolve(APP, "src/listing.css"), "utf8")).not.toMatch(/input\[value="2"\]/);
+    for (const sheet of ["src/bag.css", "src/listing.css"]) {
+      expect(readFileSync(resolve(APP, sheet), "utf8")).not.toMatch(/input\[value="2"\]/);
+    }
   });
 });

@@ -19,7 +19,7 @@ in branch protection:
 | `static checks` | The frozen install, then `typecheck` and `lint` |
 | `build` | The frozen install, then `build`, `wall`, `size`, `copy-check` (counts only) and the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`). It uploads nothing |
 | `browser tests (<i>/<n>)` | One Playwright shard per runner (`1/3`, `2/3`, `3/3`): the frozen install, its own `build` and the gate's `check` on it, Playwright Chromium, then `bun run test:e2e --shard=<i>/<n>` on the site it just built. `test:e2e` takes no other argument, and at most 16 shards (`1 <= i <= n <= 16`). Together the shards run the whole suite once |
-| `lighthouse` | The frozen install, its own `build` and the gate's `check` on it, Playwright Chromium, then `lighthouse` on the sealed build served locally (see "Lighthouse" below) |
+| `lighthouse` | Checks out with `fetch-depth: 2`. On a pull request, extracts the merge commit's first parent (`HEAD^1`) into its own folder, installs and builds it, and records its sealed site and serving-config SHA-256 (`node packages/checks/src/cli/site-fingerprint.ts`) before any pull-request code is installed or run. Then runs the frozen install, its own `build`, the gate's `check`, compares the pull request's fingerprint with base's, installs Playwright Chromium, and runs `lighthouse` on the sealed build served locally (passing `--warn-speed-budgets identical-to-base` when the fingerprints match, `--warn-speed-budgets main` on pushes to `main`, and failing as today otherwise; see "Lighthouse" below) |
 | `unit tests (<workspace>)` | One leg per workspace with a `test` script (`apps/web`, `packages/checks`, `packages/deploy`, `packages/pipeline`, `packages/schema`), each on its own runner and all at once: the frozen install, the pinned gitleaks (below; the `packages/checks` leg only, whose pre-push tests run it), then `bun run --cwd "$WORKSPACE" test --testTimeout=15000`. See "Unit tests in CI" below |
 | `data validator` | `tools/validate.py` and the `tools/test_validate_*.py` tests through `uv run --no-project --with pyyaml==6.0.4 --with jsonschema==4.26.0` (the versions uv resolved on 26 Nov 2026; their own dependencies are not pinned). The private `data/my-notes.yaml` is never in the repository, so the validator skips the `my_note` links, as it does on any machine without that file. The log shows only `data validator: N error(s), exit status S`: the validator's messages can quote a rejected value, which may be private, so they and its report stay in the runner's temp folder, which nothing uploads. To read them, run the same `uv run … python tools/validate.py` locally. **Needs PR #4 on `main` first:** the skip and the `tools/test_validate_*.py` tests arrive with it. Before that, the job fails on every clean checkout (two `my_note` errors, and discovery that finds no tests exits 5). That is intended: Python is pinned to 3.12 or later so "no tests" fails, and no step masks a failure (T10) |
 | `secret scan` | gitleaks 8.30.1 over the whole history, downloaded from its GitHub release and checked against the release's SHA-256. Inline `gitleaks:allow` comments are ignored (`--ignore-gitleaks-allow`), and the job fails if the checkout holds a `.gitleaksignore` or `.gitleaks.toml`, so a change cannot quiet the scan. It reads every ref, merge commits against their first parent (so a key added while resolving a merge is seen), file type changes (a symlink replaced by a file) and files Git attributes mark as binary (`--log-opts="--full-history --all --diff-filter=uxdb --text --diff-merges=first-parent"`). gitleaks' own output names each finding's file, commit, author and email, so it and its report stay in the runner's temp folder, which nothing uploads; the log shows only `secret scan: gitleaks found N finding(s), exit status S`, and you read the findings by running the same command locally. gitleaks 8.30.1 logs a Git read error and carries on, so the job refuses an incomplete read: every reachable object must list without error first (`git rev-list --all --objects`), `git log` must produce every patch with the scan's own options (`-p`) without an error, and afterwards the commits gitleaks reports scanned must equal the commits `git log` lists for the same options, or the job fails with `gitleaks scanned … commits, but the history has …`. Its rules come from `.github/gitleaks.toml`. On a pull request the job uses the base commit's copy of that file, not the pull request's, so a pull request cannot loosen the scan that checks it: a pull request that changes or deletes the policy fails with `policy changed: owner review` (merge such a change only after reading it; the next pull request is then scanned with it). Only the first pull request, whose base has no policy yet, uses its own, and the log says which policy ran. A pull request still runs its own `ci.yml`, so it could edit the job itself; every `.github/**` change is owner-reviewed and never auto-merged for that reason. The policy is gitleaks' own default config, copied unchanged except that the global allowlist no longer skips files by name: text formats (SVG, lockfiles, glTF and the like), document and binary extensions (`.pdf`, `.docx`, `.bin`, `.exe`, `.gem` and the like) and the `vendor/` and `bower_components/` folders are all scanned. Only images and fonts stay skipped (the scan reads Git history, where installed packages never appear, so skipping `node_modules` or Python library folders protected nothing); the header of that file says how to refresh it. GitHub's own secret scanning skips that one file (`.github/secret_scanning.yml`), because its allowlist holds gitleaks' 16 public sample Google keys; gitleaks still scans it. Because images and fonts are skipped by extension, the job also fails if a tracked file with an image or font extension is text (it has no NUL byte; each blob is read as Git stores it, so `.gitattributes` cannot mark it binary), printing only how many and their blob ids, never a name. On a pull request it also reads every image- or font-named blob the pull request's own commits add, so a text file under such a name that a later commit removed still fails: gitleaks skips those names, and the email check looks only for addresses. The same job then fails if any tracked file holds an email address outside the noreply and example domains, in its content or in its name; the one other address allowed is the site's public contact alias, hello@carryjournal.com (ADR-0033), and only written exactly so, in lower case, standing alone: another address at that domain, a subdomain, or a longer address containing it still fails, whether the local part goes on before it with any character the email standard allows there (o'hello, bounce=hello, x!hello, a backtick, so the alias is never written in a Markdown code span, or any non-ASCII character, as in an internationalised mailbox such as éhello) or the domain goes on after it (.com1, .com-x, .com.a.b, or any non-ASCII character straight after it or after a dot, as in .com.рф), or an at sign comes straight after it (a second domain), or the next unescaped quote after it on its line is followed by an at sign (a quoted local part that holds the alias, with more text or not), so the alias is allowed only as the complete mailbox. So copy must not glue non-ASCII punctuation to the address: a curly quote, an em dash or a no-break space straight after it fails, while ASCII punctuation (`.`, `,`, `)`) or a space is fine. The step reads bytes (`LC_ALL=C`), matches a local part with every such character (and any byte of 0x80 or above) before the character next to the @, and matches the alias with a continuing domain (a byte of 0x80 or above, an at sign, or text up to a quote followed by an at sign) as a second `-e` pattern of the same `grep -o`, which prints the longer match, more than the alias. (Joined into one `a|b` expression, macOS grep, which the T10 tests run, prints a later match for `hello@…@…`.) It prints only how many files and their blob ids, never a path or an address, because a file's name can hold the address itself; find a file from its id with `git ls-files -s | grep <blob id>`, or any blob with `git log --all --find-object=<blob id>`. On a pull request it also reads every blob the pull request's own commits add (from the base commit to the head; for a merge commit, the files that differ from every parent, so a conflict resolution is read too), so an address committed and then removed in a later commit still fails, and so does an image- or font-named text file that a later commit removed; that can only be fixed by rewriting those commits before merging. History before the base is not read. It ignores case, reads every file as text whatever `.gitattributes` says, allows package versions (`name@1.2.3`) and image density suffixes (`logo@2x.png`), and reads images and fonts too, binary or not, because their metadata (a PNG `tEXt` chunk, XMP) can hold a creator's address; only `bun.lock`'s content is skipped, and every file's name is checked. **Needs PR #4 on `main` first:** until then it reports two files, `data/brands.yaml` and `tools/migrate/migrate.py` (blob ids `84d97096…` and `baa151df…` today), whose brand addresses PR #4 removes. The binary is used rather than `gitleaks/gitleaks-action`: the action's README (github.com/gitleaks/gitleaks-action) has it read the repository token on pull requests and asks organisation accounts for a licence key, and since v2 the action is not under an open-source licence. The binary needs no token and no key |
@@ -80,7 +80,8 @@ heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any o
 ### `.github/workflows/deploy-public.yml`: build, then deploy
 
 Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays current, decision #17), and by hand
-(**Actions → deploy-public → Run workflow**, on `main`). Four jobs:
+(**Actions → deploy-public → Run workflow**, on `main`). A push or a daily run whose build already is the live site
+deploys nothing (see "When nothing changed" below). Four jobs:
 
 1. **`build`** has no environment and no credentials. It installs with `--ignore-scripts` and runs
    `bun run build`. The build's Vite config writes a build-graph report beside the output folder
@@ -93,15 +94,16 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
 2. **`deploy`** needs `build` and runs only when the ref is `main`, in the environment `public-production`. It
    checks out the same commit, installs with `--ignore-scripts`, downloads `public-site` into the run temp folder
    (the folder and its report side by side; the download fails if the artifact's digest does not match what was
-   uploaded), stops unless the run's commit is still the tip of `main` (`git ls-remote`, so a re-run of an older
-   run cannot deploy an older commit), then runs one step. It never builds: no build tool runs in a job that holds
-   the token.
+   uploaded), compares the build with the live site (`id: compare`, not on a manual run), stops unless the run's
+   commit is still the tip of `main` (`git ls-remote`, so a re-run of an older run cannot deploy an older commit),
+   then, unless the comparison said "same", runs the gate step (`id: deploy`). It never builds: no build tool runs in
+   a job that holds the token.
 
    ```sh
    node packages/deploy/src/bin.ts deploy "$RUNNER_TEMP/public-site"
    ```
 
-   with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in that step's `env:` only. The gate seals and scans
+   with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in that step's and the compare step's `env:` only. The gate seals and scans
    the folder again, then checks the build-graph report beside it (`public-site.module-graph.json`): it must be
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
@@ -111,9 +113,10 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    1. reads the active deployment (the version to return to), and stops unless preview URLs are off
       (`live-subdomain`: they would serve even a version the gate then refuses). workers.dev may be off, as on the
       first deploy, or on;
-   2. `wrangler versions upload --tag <manifest tag>`: a new version with no traffic. The tag is the first 12
-      hexadecimal characters of the SHA-256 of the sealed manifest (every sealed file's hash, size and path), so
-      the version records exactly which sealed build it is; `triggers` relies on it;
+   2. `wrangler versions upload --tag <deploy tag>`: a new version with no traffic. The tag is the first 12
+      hexadecimal characters of a SHA-256 over the site's fingerprint (every sealed file's path, size and hash, and
+      the emitted `wrangler.json`; the same one CI's `lighthouse` job compares) and Wrangler's installed version, so
+      the version records exactly which sealed build it is; `triggers` and `compare` rely on it;
    3. checks that exact version's bindings, and the script's settings, through the API: no tail consumers
       (`tail_consumers` or `streaming_tail_consumers`), logpush off and no observability export (no
       `observability.logs` or `observability.traces` destinations);
@@ -135,7 +138,7 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    same way (at most 7 reads), and fails with `live-after-rollback` if it is not the active one by then, after
    printing each problem it found with the reply's HTTP status where there was one.
 
-   **Live size check.** Only when the gate step succeeds, the step after it runs
+   **Live size check.** When the gate step succeeds, or was skipped because the build is live already, the step after it runs
    `node packages/checks/src/cli/live-size.ts live-size-artifact/public-site` (no token, no environment variables;
    site audit P-2). That folder is a second copy of the run's artifact, downloaded with the same digest check before the
    gate step. The check fetches every HTML page in it from `https://carryjournal.com`, twice: once asking for
@@ -175,17 +178,22 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    rollback also wait for convergence, as above), and an API error never triggers a change.
 3. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
    succeeded, so the build is live and the run is a release, even when the live size check after it failed: the deploy
-   job's `deployed` output is `true` only on that step's success, and the job's condition is
-   `!cancelled() && needs.deploy.outputs.deployed == 'true'`. A live size failure still fails the deploy job and the
-   run. It does not run when the gate step failed or never ran, when the deploy job was skipped (an `apply_triggers`
-   run, a branch other than `main`), or when the run was cancelled. It has no environment and no
+   job's `deployed` output is `true` only on that step's success. It also runs on a daily run whose compare step said
+   "same" (the job's `same` output), because it notices missing security headers and outdated files on the live site,
+   which the comparison cannot see. The job's condition is `!cancelled() && (needs.deploy.outputs.deployed == 'true' ||
+   (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))`. A live size failure still fails the
+   deploy job and the run. It does not run after a push that deployed nothing, when the gate step failed, when the
+   deploy job was skipped (an `apply_triggers` run, a branch other than `main`), or when the run was cancelled. It has no environment and no
    credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
    commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
    `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
    (with a digest check), and runs
-   `bun run lighthouse --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
+   `bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
-   as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4). Just before and just after
+   as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4), with the two runner-sensitive
+   speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time of 0 ms) warning instead of
+   failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), while every other
+   budget and build-identity check still fails. Just before and just after
    the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
    drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
    deferred controls script among them), must answer 200 with its built file from that artifact, or the step fails
@@ -196,8 +204,7 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
-   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15. It is skipped
-   when `deploy` fails or is skipped (an apply_triggers run, a branch other than `main`).
+   stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15.
 4. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
    on that run it replaces `deploy` (which is skipped). It is needed once, **after** the first deploy, on the same
    commit: `wrangler versions deploy` applies none of the config's triggers, so the first deploy leaves workers.dev
@@ -208,7 +215,7 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    - the active deployment must be readable, and the script settings and every version it serves must show
      exactly the expected bindings, no tail consumer, logpush off and no observability export;
    - it must be one version at 100% (`live-version-not-sole`);
-   - that version's `workers/tag` must equal the manifest tag of the build this run sealed: a version with no tag,
+   - that version's `workers/tag` must equal the deploy tag of the build this run sealed: a version with no tag,
      such as the dashboard placeholder, is `live-version-untagged`, and another build's is
      `live-version-not-sealed`. There is no fallback, so workers.dev only ever goes on for a build the gate
      sealed, checked and promoted;
@@ -220,6 +227,38 @@ Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays c
    workers.dev and preview-URL settings. The config has
    no routes, so routes and custom domains attached in the dashboard are left as they are (Wrangler 4.168 publishes
    routes and domains only when the config lists some).
+
+#### When nothing changed
+
+On a push and on the daily run, the compare step runs `node packages/deploy/src/bin.ts compare
+"$RUNNER_TEMP/public-site"`: check 1, the seal, the scan and the build-graph check (a failure fails the job, as it would
+in the gate step), then up to seven single reads from Cloudflare. It runs no Wrangler and changes nothing. It writes
+`same=true`, the only thing that skips the gate step, when all of this holds:
+
+- the active deployment is one version at 100%, and its `workers/tag` is this build's deploy tag;
+- that version and the script settings show no binding, tail consumer, logpush or observability export, and preview
+  URLs are off;
+- the active deployment, read again last, has not changed.
+
+Anything else, a failed, slow or malformed read included, prints its rule and passes without `same=true`, and the gate
+step runs as it always did.
+
+- **What counts as a change:** the site's files with `_headers` and `_redirects`, the settings in the emitted
+  `wrangler.json`, and Wrangler's version.
+- **What does not:** a change only to the gate's scripts or the workflow. The new scripts still check every build, and
+  the next deploy uses them in full. To use them sooner, run the workflow by hand.
+- **A manual run never compares.** With **apply_triggers** off, one that reaches the gate step at the tip of `main`
+  tries to deploy, whatever is live. With it on, the `triggers` job runs instead and uploads nothing.
+- **Rolled back or replaced by hand:** the next push or daily run that gets that far finds the difference and deploys
+  `main` again. Whether workers.dev is on is not compared.
+- **Releases:** a run that skips the gate step is not a release, so merging a changelog pull request creates none. A
+  gate step that succeeds is one, even when nothing changed, as on a manual run.
+
+Two things stay open. If a deploy goes live but its gate step then fails (the confirmation ran out, or Wrangler exited
+non-zero), later pushes and daily runs of the same build say "same", so that release gets no changelog entry, and until a
+daily run no live Lighthouse check either: run the workflow by hand with **apply_triggers** off, which deploys the current
+`main` again. And if something at Cloudflare removes the security headers, the daily Lighthouse run is what notices,
+which can take a day or more.
 
 One deploy runs at a time and a running deploy is never cancelled (`concurrency: deploy-public-<ref>`,
 `cancel-in-progress: false`). Both jobs that write to the Worker, `deploy` and `triggers`, run only on `main`, so
@@ -357,8 +396,8 @@ reading 3, below). The other runs' values are printed beside it.
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
 | Server response | under 100 ms (Lighthouse's `server-response-time`, as observed) | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017 |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
-| Total blocking time | 0 ms on content pages, under 50 ms on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing" |
-| LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below) |
+| Total blocking time | 0 ms on content pages, under 50 ms on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing"; content-page 0 ms warns on unchanged pull requests, pushes to `main` and live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md)) |
+| LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below); text-led 100 ms warns on unchanged pull requests, pushes to `main` and live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md)) |
 | Requests before LCP | 2 or fewer on text-led pages (the page, the font), 3 or fewer on image-led pages (the page, the font, the LCP image), and no other kind; on an image-led page every run's largest paint must be an image requested before it | ADR-0050 (amended 1 Dec 2026); ADR-0051 (D-4, 30 Nov 2026); counted as the requests the largest paint needs (gate reading 1, below) |
 
 The documents set LCP itself only as a field figure (ADR-0017: "field LCP (p75) under 1.0 s"), and the spike found
@@ -391,15 +430,20 @@ the one requested (`mainDocumentUrl` or `finalDisplayedUrl` differs, as after a 
 a load delay without its load time, or neither for an image), or a missing field.
 
 With no argument the check serves the build sealed by the deploy gate on 127.0.0.1:8828 (`e2e/serve.ts`, so run
-`bun run build` first) with Playwright's Chromium, as CI's `lighthouse` job does after its own build
-(that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
+`bun run build` first) with Playwright's Chromium, and fails on every budget. Optional leading
+`--warn-speed-budgets identical-to-base|main|live` downgrades only the two runner-sensitive budgets (LCP minus TTFB
+under 100 ms on text-led pages, and total blocking time of 0 ms on content pages) to warnings, printing the reading,
+budget and reason and emitting a GitHub Actions warning annotation in CI ([two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)). Every other check still fails: scores, CLS, server response, requests before LCP, image-led LCP minus TTFB, image-led LCP image presence, the listing's blocking time, and any build, serve, verification or measurement error. In CI's `lighthouse` job, a pull request builds its base (`HEAD^1`) in its own folder and records its sealed site and `PUBLIC_SITE` fingerprint (`node packages/checks/src/cli/site-fingerprint.ts`) before any pull-request code is installed or run; the two budgets warn only when both 64-character SHA-256 fingerprints match (or on pushes to `main`), and fail as today whenever the site or serving config differs or the base cannot be built or compared (that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
 exits; it waits at most 60 seconds in all for the server's first answer, however long each try stalls. With
 `--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured page and
 each file its built HTML names in a `src` is that built folder's file just before and just after the runs, and every
 same-origin request the runs made, before or after the largest paint, is just after (each fetched at exactly the URL
 Chromium asked for: a same-origin request with a query string fails the check, and so does one that got other than
 200, or other than its built file's size, in the run). Those fetches, each stopped after 4 seconds, are its only wait for
-the live site (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
+the live site: before the runs, files that do not answer 200 with the built file yet (an edge can serve the previous
+release's copy for a few seconds after a deploy) are asked for again every 5 seconds, with no repeat request starting
+more than 90 seconds after the first (`LIVE_FRESH_WINDOW_MS`), and one that still differs fails the check; after the
+runs a file that differs fails at once (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
 with 2 before anything starts, printing the rule a refused `--base-url` breaks but never the value, which may hold
 credentials or a token. In both modes every Lighthouse run uses `packages/checks/src/lighthouse-config.ts`: only the
 Performance, Accessibility, Best Practices and SEO categories run (Lighthouse 13's Agentic Browsing category, which
@@ -504,11 +548,11 @@ first use with no branch rule.
    environment; nothing runs from the Mac. With step 1.1 done, nothing is public until the second run.
    1. **Deploy first:** merge to `main` (which starts `deploy-public`), or Actions → deploy-public → Run workflow
       → branch `main`, **apply_triggers** left off. This run does `build` then `deploy`: it uploads the site as a
-      version tagged with its manifest tag, checks it and promotes it to 100%, replacing the placeholder. With
+      version tagged with its deploy tag, checks it and promotes it to 100%, replacing the placeholder. With
       workers.dev and Preview URLs off, the site is not reachable yet.
    2. **Then triggers, on the same commit:** Actions → deploy-public → Run workflow → branch `main`, tick
       **apply_triggers**, Run, before anything else is merged to `main`. This run does `build` then `triggers` and
-      skips `deploy`. It rebuilds the same commit, which must seal to the same manifest tag, and turns workers.dev
+      skips `deploy`. It rebuilds the same commit, which must seal to the same deploy tag, and turns workers.dev
       on (and keeps Preview URLs off) only if the live Worker is that build's version alone at 100%. Check
       afterwards: dashboard → Workers & Pages → `carry-journal` → Settings → Domains & Routes shows workers.dev
       **enabled** and Preview URLs **disabled**.
@@ -551,11 +595,14 @@ Only `_headers`, `_redirects` and the site folder itself (`.`) are printed by na
 **Re-running.** Where a row below says re-run: re-run only the newest `deploy-public` run; otherwise run the
 workflow again from `main` (**Actions → deploy-public → Run workflow**, on `main`). A re-run keeps its run's
 commit, so re-running an older run would put an older commit back live. The `deploy` and `triggers` jobs
-therefore stop before the gate unless the run's commit is still the tip of `main` (the row just below).
+therefore stop before the gate writes anything unless the run's commit is still the tip of `main` (the row just below).
+If the failed run's version did go live, a re-run of a push or daily run finds the build live and skips the gate step,
+so it makes no release: run the workflow by hand with **apply_triggers** off instead ("When nothing changed", above).
 
 | Summary line | What happened | What to do |
 |---|---|---|
-| `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (the step before the gate) | This run, or a re-run of it, is for a commit that is no longer the tip of `main`. `main is now at nothing` means the repository showed no `main`; if `git ls-remote` itself failed, its own error line shows instead. Nothing ran through the gate and nothing changed | Nothing to undo. If a newer run exists, it deploys `main`; otherwise run the workflow again from `main` |
+| `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (the step before the gate) | This run, or a re-run of it, is for a commit that is no longer the tip of `main`. `main is now at nothing` means the repository showed no `main`; if `git ls-remote` itself failed, its own error line shows instead. At most the read-only compare step ran; nothing changed | Nothing to undo. If a newer run exists, it deploys `main`; otherwise run the workflow again from `main` |
+| Any rule line, then `the live site is not confirmed to be this build; the deploy step decides what happens` (compare step) | Not a failure. The live site is another build (`live-version-not-sealed`), was replaced by hand (`live-version-untagged`, `live-version-not-sole`, `deployment-changed`), has a setting out of order, or could not be read (`live-api-error`) | Nothing here: read the gate step, which runs next |
 | `check 1 failed`, `seal failed` or `bundle scan failed` | The build broke a wall rule. Nothing was uploaded | Fix the cause the problem lines name, in a pull request |
 | `copy-check` lines (as `#<n> <ref8>`), with `bundle scan failed` | Not a wall rule: a built page breaks one of `copy-check`'s three rule groups (`docs/writing.md`, "How `copy-check` reads a page"): it narrates the research or the selection (a phrase in `COPY_VOICE_PATTERNS` in `packages/deploy/src/copy-voice.ts`, such as "I couldn't find" or "my call"), uses an AI idiom (`IDIOM_RULES` in `packages/deploy/src/copy-idiom.ts`, a doubled word or an em dash in prose, in text not marked as sourced), or carries a claim tag that is not one of the hub's six; or a page could not be read whole (it ends inside a tag, a comment or declaration, a script, style or template, or a citation link, or a quotation or other sourced element never closes; the reader reads forward once and stops there), so it went unchecked. For process voice only the text of a link marked `data-cite` (a quoted citation title) is exempt; ordinary link text and attributes are read. The AI idiom group and the claim-tag check also skip quotations, `data-quoted` elements, "Maker says" lines and reference and source lists, and the AI idiom group skips words inside a pair of double quotation marks within a sentence. The gate logs only the reference. Nothing was uploaded | Run `bun run build && bun run copy-check` on that commit on your own machine: it prints each failing page as `FAIL #<n> <ref8>: copy-check/<rule id>` (`copy-check/unread` for a page it could not read), never the page's name or words, and names a `diagnostics.txt` in a fresh owner-only folder under the system temp folder that holds each reference's file, phrase and sentence, with control characters escaped. Read it there; never paste or upload it. With `CI` set it prints counts only, as Actions logs are public, and a scan that fails outright prints one fixed line and exits 1. Reword the copy to state what the source says, without the idiom, or with one of the six tags, or fix the markup, in a pull request |
 | `volume-units` lines (as `#<n> <ref8>`), with `bundle scan failed` | Not a wall rule: a built page names cubic inches (units rule 5, ADR-0052: volume reads in litres in both unit systems), found by `findCubicInches` in `packages/deploy/src/volume-units.ts`, or a page could not be read (a link, a special file or over the size caps), so it went unchecked. The gate logs only the reference. Nothing was uploaded | Run `bun run build && bun run size` on that commit on your own machine: it prints each failing page by an opaque reference and writes its name, line, phrase and the text around it to an owner-only file under the temp folder, named on the last line (with `CI` set, counts only). Write the volume in litres, in a pull request |
@@ -594,7 +641,7 @@ therefore stop before the gate unless the run's commit is still the tip of `main
 | `could not read the active deployment; workers.dev was not changed` (triggers job) | The deployments API failed before the triggers deploy (`live-api-error`, with its status) | As `live-api-error` above. Nothing changed |
 | `live-version-not-sole: "carry-journal"`, then `the active deployment is not one version at 100%; workers.dev was not changed. Run deploy-public first, then apply_triggers` (triggers job) | The active deployment splits traffic between versions (a gradual deployment made in the dashboard), so there is no single sealed build to turn workers.dev on for. Nothing changed | Run `deploy-public` (it promotes this build to 100%), then **apply_triggers** on the same commit |
 | `live-version-untagged: "carry-journal"`, then `version … has no workers/tag, so it was not uploaded by deploy-public (a dashboard placeholder?); workers.dev was not changed` (triggers job) | The live version carries no tag, so the gate did not upload it: usually the dashboard placeholder, because **apply_triggers** ran before the first deploy, or a version uploaded by hand. Never upload a version by hand: only `deploy-public` uploads, so that every live version passed the gate. Nothing changed | Run `deploy-public` first, then **apply_triggers** on the same commit (setup step 4) |
-| `live-version-not-sealed: "carry-journal"`, then `version … is not the site this build sealed (its tag is not …); workers.dev was not changed` (triggers job) | The live version's tag is not this build's manifest tag, which is printed; the live tag itself never is, since anyone with access can set it to anything, and a tag that is not 12 lower-case hexadecimal characters is treated the same way (sol security r4, S6-3). The version was uploaded for a different build: **apply_triggers** ran on another commit than the last deploy, `main` moved in between, or the build is not reproducible (the same commit sealed to a different manifest tag). Nothing changed | Run `deploy-public` for the current `main`, then **apply_triggers** right after, before anything else merges. If it fails again on the same commit, the build is not reproducible: report it |
+| `live-version-not-sealed: "carry-journal"`, then `version … is not the site this build sealed (its tag is not …); workers.dev was not changed` (triggers job) | The live version's tag is not this build's deploy tag, which is printed; the live tag itself never is, since anyone with access can set it to anything, and a tag that is not 12 lower-case hexadecimal characters is treated the same way (sol security r4, S6-3). The version was uploaded for a different build: **apply_triggers** ran on another commit than the last deploy, `main` moved in between, or the build is not reproducible (the same commit sealed to a different deploy tag). Nothing changed | Run `deploy-public` for the current `main`, then **apply_triggers** right after, before anything else merges. If it fails again on the same commit, the build is not reproducible: report it |
 | `could not read version …'s tag; workers.dev was not changed` (triggers job) | The versions API failed reading the live version's tag (`live-api-error`, with its status) | As `live-api-error` above. Nothing changed |
 | `deployment-changed: "carry-journal"`, then `the active deployment changed while it was checked; workers.dev was not changed` (triggers job) | Something deployed `carry-journal` between the gate's checks and its write | Nothing changed. Check what is live, then run `deploy-public` and **apply_triggers** again in order |
 | `could not confirm the live Worker; workers.dev was not changed` or `the live Worker does not match its definition; workers.dev was not changed` (triggers job) | Before turning workers.dev on, the gate could not read the live Worker, or it found a binding, tail consumer or logpush the definition does not allow, in the script settings or in a version the active deployment serves (also `live-observability-export`) | Nothing changed. Re-run once Cloudflare answers, or remove the binding, tail consumer or observability destination, or turn Logpush off, in the dashboard first |
@@ -605,10 +652,10 @@ therefore stop before the gate unless the run's commit is still the tip of `main
 
 The gate changes the live Worker only by promoting a version it has just checked, or by rolling back to a
 previous version it has checked; an API error never leads to a change. Every API read stops after 60 seconds
-(30 for the reply, 30 for its body) and every Wrangler run after 10 minutes. The deploy job's 90-minute limit
-covers its worst case, the rollback path: four Wrangler runs (dry run, upload, promote, rollback), the single
+(30 for the reply, 30 for its body) and every Wrangler run after 10 minutes. The deploy job's 97-minute limit
+covers its worst case, the compare step's seven reads (420 seconds), then the rollback path: four Wrangler runs (dry run, upload, promote, rollback), the single
 reads, the confirmations with their retries, and up to 7 reads after each of the two writes (626 seconds each at
-worst), about 4,810 seconds (80 minutes), plus five minutes for setup. The triggers job's 45-minute limit covers its worst case with one active
+worst), about 4,810 seconds (80 minutes), then the live size check's 4 minutes, plus five minutes for setup. The triggers job's 45-minute limit covers its worst case with one active
 version: about 1,584 seconds of reads and `wrangler triggers deploy`, two more single reads for S5-5 (the live
 version's tag and the compare-and-swap read, 120 seconds) and the 10-minute dry run, about 2,304 seconds
 (38 minutes), plus five minutes for setup. T10 computes both sums from the gate's limits and fails if a job's

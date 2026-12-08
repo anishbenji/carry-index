@@ -13,7 +13,7 @@ import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
-import { bagStylesheet, listingStylesheet } from "../src/build-switch.ts";
+import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
@@ -743,10 +743,16 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
     const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
-    // Both sheets carry the drawings' base alignment rules; only the listing's takes the build switch rules and, after
-    // them, the chart's line slot angles (src/chart.ts), which the bag pages never draw.
-    const bagInlined = bagStylesheet(bagSheet.source, drawingRules);
-    expect(bagInlined).toBe(`${bagSheet.source}\n${drawingRules}`);
+    // Both sheets carry the build switch rules, up to the highest version a switch on their pages has, and the drawings'
+    // base alignment rules; only the listing's takes the chart's line slot angles (src/chart.ts), which the bag pages
+    // never draw.
+    const bagPages = [...sources].filter(([file]) => file.startsWith("bags/")).map(([, html]) => html);
+    const bagBuilds = Math.max(...bagPages.map(switchBuilds));
+    expect(bagBuilds).toBeGreaterThanOrEqual(2);
+    const bagInlined = bagStylesheet(bagSheet.source, drawingRules, bagBuilds);
+    expect(bagInlined).toBe(`${bagSheet.source}\n${buildSwitchCss(bagBuilds)}${drawingRules}`);
+    expect(bagInlined).toContain(`.card:has(.bsw input[value="${bagBuilds}"]:checked) .bp[data-bp="${bagBuilds}"]`);
+    expect(bagInlined).not.toContain(`[value="${bagBuilds + 1}"]`);
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
@@ -764,6 +770,40 @@ describe("staticSite", () => {
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagInlined);
     expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
+  }, 30_000);
+
+  it("lists every review, video, post and launch story of the listing's references on a bag page, archived copies included", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet });
+    /** A page's reference links, by group title: each link's address and text. */
+    const groups = (html: string) =>
+      html
+        .split(/<div class="?refs-g"?>/)
+        .slice(1)
+        .map((group) => ({
+          title: /<h3>(.*?)<\/h3>/.exec(group)?.[1] ?? "",
+          links: [...group.slice(0, group.indexOf("</ul>")).matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(
+            ([, href, label]) => `${href} ${label?.replace(/<span class="?sr-only"?>.*?<\/span>/, "")}`,
+          ),
+        }));
+    const listed = groups(sources.get("uhmwpe-backpacks.html") ?? "").filter((g) => g.title !== "Makers");
+    expect(listed.length).toBeGreaterThanOrEqual(4);
+    const onBags = new Map<string, Set<string>>();
+    for (const [file, html] of sources) {
+      if (!file.startsWith("bags/")) continue;
+      for (const { title, links } of groups(html)) {
+        const seen = onBags.get(title) ?? new Set();
+        for (const link of links) seen.add(link);
+        onBags.set(title, seen);
+      }
+    }
+    for (const { title, links } of listed) {
+      expect(links.length, title).toBeGreaterThan(0);
+      expect(
+        links.filter((link) => !onBags.get(title)?.has(link)),
+        title,
+      ).toEqual([]);
+    }
   }, 30_000);
 
   it("replaces only known sheet files in <outDir>.sheets and leaves pre-existing unrelated files untouched", async () => {

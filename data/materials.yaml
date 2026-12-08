@@ -36,7 +36,7 @@ ultra-200x:
       gaps:
       - No published UHMWPE share from Challenge; Extremtextil gives two different figures (43% and 67%).
       - 'Fabric weight conflicts: 4.6 oz/yd² on Challenge''s UltraWeave page against 3.9 oz/yd² at ULA and Extremtextil.'
-      - No review or owner handling on file comparing the feel of a 200X bag with a nylon one.
+      - No review on file comparing the feel of a 200X bag with a nylon one.
       - No nylon-versus-200X weight comparison on file for the Ctactical bags.
       status: awaiting approval
       drafted: '2026-11-13'
@@ -151,7 +151,7 @@ ultra-200tx:
         - https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
         - https://www.tortugabackpacks.com/products/superlite-backpack
       test3_experience:
-        finding: Pack Hacker (review) calls the Superlite much lighter than other Tortuga travel packs, with no figures, and the fabric crisp and structured in hand. No nylon-versus-Ultra comparison is on file for the EDX, and the owner's own handling of his EDX is not recorded.
+        finding: Pack Hacker (review) calls the Superlite much lighter than other Tortuga travel packs, with no figures, and the fabric crisp and structured in hand. No nylon-versus-Ultra comparison is on file for the EDX.
         sources:
         - https://www.packhacker.com/travel-gear/tortuga/superlite-backpack/
       suggested_decision: in
@@ -160,7 +160,6 @@ ultra-200tx:
       - Challenge's only description is the 2023 guide, which may be out of date; no current maker page.
       - Test 2 wording from Challenge itself for the TX range is not on file.
       - No weights for Tortuga's other packs or earlier nylon EDX builds to put figures on test 3.
-      - Owner's handling of his EDX not written down.
       status: awaiting approval
       drafted: '2026-11-13'
   note: The 2023 guide writes "ULTRA200TX".
@@ -209,7 +208,7 @@ ultra-400tx:
       gaps:
       - Construction rests on the 2023 guide and ULA; no current Challenge page.
       - Challenge's own positioning for the TX range not on file.
-      - No review or owner handling on file comparing look and feel with the X-Pac Cicada.
+      - No review on file comparing look and feel with the X-Pac Cicada.
       status: awaiting approval
       drafted: '2026-11-13'
   note: The 2023 guide writes "ULTRA400TX". ULA describes the backing as white taffeta.
@@ -516,7 +515,6 @@ axodyne:
       open_points:
       - 'UHMWPE share: not published anywhere found.'
       - No ALPAKA material found comparing Axodyne with Axoflux, though Anish recalls the launch doing so.
-      - Anish owns Momentum Collection bags; his handling notes are not recorded yet.
       status: 'decision made: in; the wording of the reason shown on the page is still to write'
       drafted: '2026-11-13'
   checks:

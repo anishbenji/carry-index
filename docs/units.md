@@ -75,6 +75,10 @@ All 23 builds on file (18 listed, 5 kept for comparison) have a `units` block wi
 | Db | pounds and inches for the standard Hugger 30L (a comparison build), whose page gives metric only |
 | ULA | centimetres for every build: ULA gives sizes in inches only |
 
+A card's max load (`maxLoad`) has its own rules, and the 3% tolerance below doesn't apply to it. The figures stay as the
+maker prints them. Only a missing unit is converted (pounds to two decimals). Two printed figures must agree at the
+printed precision of at least one of them: 25 lb and 11 kg pass, 25 lb and 12 kg stop the build.
+
 The publish export (`packages/pipeline/src/public.ts`) carries each build's `imperialWeight` (pounds, the maker's
 ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsInches`, and each other build's
 `imperialWeight`. Where the data holds no imperial figure, the export works one out from the metric one (pounds to
