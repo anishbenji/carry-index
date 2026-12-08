@@ -744,10 +744,15 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 362px;
   }
 }
-/* The last card shown is always laid out: a jump to #table would otherwise draw it just after landing, and the
-   difference from the mean card would move the table's heading off a phone's screen. Filtering moves the hidden cards
-   to the end. */
+/* The last card shown is always laid out: scrolling straight to the table, as by dragging the scroll bar, would otherwise
+   draw it just after landing, and the difference from the mean card could move the table's heading. Filtering moves the
+   hidden cards to the end. */
 #packs .card:nth-last-child(1 of .card:not([hidden])) {
+  content-visibility: visible;
+}
+/* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
+   however far the heights above are off. They only shape the scroll bar until then. */
+:root:has(:target) :is(#packs .card, .table-scroll, #map, #about) {
   content-visibility: visible;
 }
 @media print {
