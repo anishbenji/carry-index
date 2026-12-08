@@ -998,6 +998,31 @@ tortuga-kickstarter-superlite:
   archived: null
   last_ok: '2026-11-13'
   opened_by: Opened by Claude through Firecrawl on 13 Nov 2026
+tortuga-superlite-daily:
+  url: https://www.tortugabackpacks.com/products/superlite-daily
+  kind: maker-page
+  publisher: Tortuga
+  title: Superlite Daily
+  archived: null
+  last_ok: '2026-12-08'
+  opened_by: Claude through Firecrawl (live scrape) on 3, 7 and 8 Dec 2026; first read by a research subagent through WebFetch, curl and Chrome on 17 Nov 2026 and fact-checked the same day by a separate subagent
+tortuga-superlite-daily-open-bag-photo:
+  url: https://www.tortugabackpacks.com/cdn/shop/files/superlite-daily-2026-11-18-05-001_SUPERLITEPERSONALITEM_GREY_0244_Detail_OPENBAG.webp
+  kind: maker-other
+  publisher: the label on Tortuga's sample
+  title: 'Superlite Daily gallery photo: the open bag, a studio sample, with its sewn label'
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Claude on 7 Dec 2026 (the 2048 px file); before that, two subagents on 28 Nov 2026 and Claude on 29 Nov 2026
+tortuga-warranty:
+  url: https://www.tortugabackpacks.com/pages/warranty
+  kind: maker-other
+  publisher: Tortuga
+  title: Worldwide Warranty
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, page opened through WebFetch on 17 Nov 2026
 treeline-review-ula-ultra-node-20l-pack-review:
   url: https://www.treelinereview.com/gearreviews/ula-ultra-node-20l-pack-review
   kind: review
