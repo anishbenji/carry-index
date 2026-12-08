@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@cj/schema": "workspace:*",
-    "@cloudflare/vite-plugin": "1.70.1",
+    "@cloudflare/vite-plugin": "1.70.2",
     "@solidjs/prerender": "0.3.0",
     "@solidjs/testing-library": "0.8.10",
     "@solidjs/vite-plugin": "3.0.1",
