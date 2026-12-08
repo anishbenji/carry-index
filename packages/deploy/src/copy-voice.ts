@@ -106,6 +106,13 @@ export const COPY_VOICE_RULES: readonly { id: string; pattern: RegExp }[] = [
   // 73@voice-sol r14: a search across a site's pages, and a detour into how a source was reached.
   { id: "no-page-listed", pattern: /\bno [^.!?\n]{0,40}\bpages? (?:lists?|listed|mentions?|mentioned)\b/i },
   { id: "watch-for-the-hyphen", pattern: /\bwatch for the hyphen\b/i },
+  // Task 101 (71, 72 and 73@voice-sol): the page describing its own tables, lists and citations. "The comparison tables
+  // list" and "are listed below" stay allowed: approved copy uses both.
+  {
+    id: "page-points-at-itself",
+    pattern:
+      /\bthe (?:comparison )?tables? (?:gives?|shows?)\b|\b(?:lines|pairing|references|sites|names) below\b(?! \d)|\b(?:is|are) (?:matched |given |shown )?below(?=[.;,]|$)|\bmore on (?:this|these|that|it) below\b|(?<=^|[.!?] )below (?:is|are)\b|\bthe cited\b|\bcited (?:here|under|above|below)\b/i,
+  },
 ];
 
 /** The rules' patterns, in rule order. */

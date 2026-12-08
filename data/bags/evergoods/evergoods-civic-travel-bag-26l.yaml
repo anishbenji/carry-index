@@ -120,6 +120,11 @@ model:
     used_for:
     - ctb26-pro-2
   sourcing: Based on owner reviews on Evergoods' site for both the ULTRA and the 420D nylon versions, owner reviews at Mukama and Rushfaster, reviews of the 420D nylon version from Nomads Nation and Pack Hacker, video reviews from Danny Packs and Ryan Bowman, and Evergoods' own pages.
+  pitch:
+    text: Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.
+    basis: ours
+    decided: '2026-12-03'
+    source: evergoods-civic-travel-bag-ultra
 variants:
 - id: civic-travel-bag-26l-ultra
   name: CIVIC Travel Bag 26L - ULTRA
@@ -217,6 +222,63 @@ variants:
         - 11.5
         - 8
         from: maker
+  card:
+    opens:
+      value: clamshell
+      words: Full clamshell opening
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: Full clamshell opening allows for easy packing when loading CTB.
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
+    laptop_fits: null
+    zips:
+    - words: '#10 and #8 YKK RCPU coated zippers'
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: 'Exterior Zippers: #10 and #8 YKK RCPU coated zippers'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-26l
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: HDPE
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch woven
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
+    hidden_pocket:
+      value: true
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: Luggage pass-through sleeve
 - id: civic-travel-bag-26l
   name: CIVIC Travel Bag
   record: comparison
@@ -300,17 +362,6 @@ features:
   - civic-travel-bag-26l-ultra
   replaces: ctb26-pro-4
   was_kind: pro
-  status: approved
-- id: ctb26-feat-c3
-  text: Evergoods offers no hip belt for this size.
-  scope: design
-  sources:
-  - evergoods-civic-travel-bag-ultra
-  - evergoods-civic-travel-bag-26l
-  applies_to:
-  - civic-travel-bag-26l-ultra
-  replaces: ctb26-con-3
-  was_kind: con
   status: approved
 claims:
 - id: ctb26-pro-1
@@ -430,7 +481,7 @@ claims:
     size: Same, 26L (the owner names the CTB26)
     fabric: 420D nylon
     assigned: 'yes'
-    found: Nothing on the ULTRA page covers it. Anish kept it because it matches his own use of the 26L ULTRA.
+    found: Nothing on the ULTRA page covers it.
     decided: '2026-11-13'
   status: approved
   source_notes:
@@ -439,7 +490,6 @@ claims:
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-pro-3
   wording_note: One 420D owner. Cross-shopping half names other brands (Tom Bihn, GoRuck, GR2) and is dropped.
-  my_note: note-ctb26-handles
 - id: ctb26-con-2
   kind: con
   text: The back panel could breathe better; some owners report a sweaty back.
@@ -513,7 +563,6 @@ claims:
   - source: nomads-nation-evergoods-ctb26-review
     version: 420D nylon version
     about: 420D nylon build, not ULTRA; affiliate links, and the author runs his own bag brand
-  my_note: note-ctb26-back-panel
   wording_note: 'New on 13 Nov 2026, added at Anish''s call. Not on the old page. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 6); was ''one owner review''. Nomads Nation (420D) says a small share of users feel the curved back panel press into the lower back. A Mukama ULTRA owner found the back pad more comfortable than expected. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds.'
   from_build:
     label: Also from a review of the 420D nylon version
@@ -765,6 +814,7 @@ legacy:
       about: same build; maker specs plus 7 owner reviews dated 2026-09 to 2026-11
     outcome:
     - 'ctb26-con-3: moved to features (maker statement).'
+    - 'ctb26-feat-c3: taken off the card, decided on 3 Dec 2026.'
   - id: ctb26-con-4
     kind: con
     text: Harness rated good, not class-leading; owners rank Able Carry comfier

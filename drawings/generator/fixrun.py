@@ -70,9 +70,9 @@ B['slite']=dict(name='Tortuga Superlite Backpack',dims='53 x 32 x 20 cm (H x W x
 5. Top of the bag horizontal in the side and three-quarter views. The Superlite is a cuboid with rounded edges; the lean in the side photo is from a packed-out base.
 6. No stray crease marks anywhere.''')
 # EDX
-EO='/mnt/user-data/outputs/edx-own/'
+EO='/mnt/user-data/outputs/edx-ref/'
 B['edx']=dict(name='Matador x Carryology EDX Ultra Backpack',dims='45 x 27 x 20 cm (H x W x D)',handle=False,sheet=lambda: sheet4('edx'),
- photos=[('photo-three-quarter',R+'MATEDXB3001BK_Matador_EDX3_Backpack_Black_WebCarousel1.webp'),('photo-front',S+'/edx_4475040a_r90.jpg'),('photo-side-front-left',EO+'edx-own-07-side-front-left.jpg'),('photo-side-front-right',EO+'edx-own-13-side-front-right-clean.jpg'),('photo-back-harness',EO+'edx-own-05-back-harness.jpg'),('photo-back-panel',EO+'edx-own-06-back-panel.jpg'),('photo-back-tabs-closeup',EO+'edx-own-04-back-panel-closeup.jpg')],
+ photos=[('photo-three-quarter',R+'MATEDXB3001BK_Matador_EDX3_Backpack_Black_WebCarousel1.webp'),('photo-front',S+'/edx_4475040a_r90.jpg'),('photo-side-front-left',EO+'edx-ref-07-side-front-left.jpg'),('photo-side-front-right',EO+'edx-ref-13-side-front-right-clean.jpg'),('photo-back-harness',EO+'edx-ref-05-back-harness.jpg'),('photo-back-panel',EO+'edx-ref-06-back-panel.jpg'),('photo-back-tabs-closeup',EO+'edx-ref-04-back-panel-closeup.jpg')],
  rows=[('1-2. Side view: missing the full-height side pocket; the upper side has a cord loop and the rubberised main zip, not a double-pull zip and diagonal seam; top too domed.',pair('edx','side')),
        ('3. Back view: keep the logo tabs; use the X-shaped hook sternum buckle; mesh panel narrow at mid-back widening toward the base, central webbing strip.',pair('edx','back')),
        ('4. Three-quarter view: wrong angle.',pair('edx','iso'))],

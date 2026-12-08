@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { allowListRow } from "./allow-list.ts";
@@ -26,14 +26,38 @@ export interface ManifestEntry {
 }
 
 /**
- * The tag every uploaded version carries (`wrangler versions upload --tag`, sol security r3 S5-5): the first 12 hex
- * characters of the SHA-256 of the manifest, one `<sha256> <size> <path>` line per file in path order. Two seals of
- * the same site give the same tag, and any change to any file's bytes or name gives another, so `triggers` can tell
- * whether the live version is the site it has just sealed.
+ * Deterministic SHA-256 digest of the emitted serving config and every sealed file's path, size and content hash.
+ * Entries are sorted by code unit so caller order cannot change the digest. CI's identical-site check and the deploy
+ * tag both use it, so they cannot disagree on what "the same site" is.
  */
-export function manifestTag(manifest: readonly ManifestEntry[]): string {
-  const lines = manifest.map((e) => `${e.sha256} ${e.size} ${e.path}\n`).join("");
-  return createHash("sha256").update(lines).digest("hex").slice(0, 12);
+export function siteFingerprintFromManifest(config: string, manifest: readonly ManifestEntry[]): string {
+  const sorted = [...manifest].sort((a, b) => byCodeUnit(a.path, b.path));
+  const payload = JSON.stringify({
+    config,
+    files: sorted.map((entry) => [entry.path, entry.size, entry.sha256]),
+  });
+  return createHash("sha256").update(payload).digest("hex");
+}
+
+/** The fingerprint of a sealed bundle: its `wrangler.json` and its manifest. */
+export function bundleFingerprint(bundle: SealedBundle): string {
+  return siteFingerprintFromManifest(readFileSync(bundle.configPath, "utf8"), bundle.manifest);
+}
+
+/** The shape of a tag the gate writes. */
+export const DEPLOY_TAG = /^[0-9a-f]{12}$/;
+
+/**
+ * The tag every uploaded version carries (`wrangler versions upload --tag`, sol security r3 S5-5): the first 12 hex
+ * characters of the SHA-256 of the site's fingerprint and the version of Wrangler that uploads it. `triggers` and
+ * `compare` read it back to tell whether the live version is the build they have just sealed. The gate's own scripts
+ * and the workflow are left out on purpose: a change to them alone is not a release (ADR-0049 amendment).
+ */
+export function deployTag(fingerprint: string, wranglerVersion: string): string {
+  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(wranglerVersion)) {
+    throw new Error("deployTag: the Wrangler version is not an exact version");
+  }
+  return createHash("sha256").update(`${fingerprint} wrangler@${wranglerVersion}`).digest("hex").slice(0, 12);
 }
 
 /** A folder outside the checkout holding exactly `wrangler.json` (from the emitter) and `site/` (the copy). */

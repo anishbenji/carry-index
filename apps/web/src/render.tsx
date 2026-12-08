@@ -15,7 +15,13 @@ export type StaticPage =
       references: PublicCatalogue["references"];
       drawings: Readonly<Record<string, DrawingSet>>;
     }
-  | { kind: "bag"; model: PublicModel; drawing: DrawingSet | undefined }
+  | {
+      kind: "bag";
+      model: PublicModel;
+      drawing: DrawingSet | undefined;
+      references: PublicCatalogue["references"];
+      tied: ReadonlySet<number>;
+    }
   | { kind: "notFound" }
   | { kind: "content"; content: ContentPage };
 
@@ -58,7 +64,7 @@ export function renderBody(page: StaticPage): string {
             drawings={page.drawings}
           />
         ) : page.kind === "bag" ? (
-          <BagPage model={page.model} drawing={page.drawing} />
+          <BagPage model={page.model} drawing={page.drawing} references={page.references} tied={page.tied} />
         ) : page.kind === "content" ? (
           <ContentPageView page={page.content} />
         ) : (
