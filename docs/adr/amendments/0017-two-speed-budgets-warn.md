@@ -5,6 +5,8 @@
   total blocking time of 0 ms on content pages. It changes when those two budgets fail versus warn. No budget number
   changes.
 - **Source:** work item #96a, owner decisions of 7 Dec 2026
+- **Amended by:** [the per-page loaded-files amendment](0017-speed-budgets-page-by-page.md) (proposed, #96b), which
+  replaces the pull-request rows below with a per-page comparison of the files each page actually loaded.
 
 ## Context
 
