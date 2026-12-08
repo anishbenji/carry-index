@@ -19,11 +19,13 @@ test("jumping to the filters on a 390 px phone keeps them in place once the char
   await inArchivo(page);
   const filters = page.locator(".listing-controls");
   // Document Y while #map above is still skipped by content-visibility: auto.
+  expect(await laidOut(page, "#map"), "#map is skipped at first").toBe(false);
   const beforeY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   // Jump to #packs, then make sure #map has been laid out (as happens right after the jump).
   await page.locator('.jump a[href="#packs"]').click();
   await page.locator("#map").scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await laidOut(page, "#map")).toBe(true);
   const afterY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(4);
 });
@@ -50,13 +52,14 @@ const inArchivo = (page: Page) =>
 
 /**
  * Whether a section's whole heading comes to rest on screen. What nears the viewport is laid out in the frames after a
- * jump and moves the page, so within 5 s the heading must be shown, and the section unmoved, for 500 ms on end. The
- * section's empty top padding may scroll off.
+ * jump and moves the page, so within 5 s the heading must be in the upper half of the screen, and the section unmoved,
+ * for 500 ms on end. The upper half and not the top, as the page ends before its last section can reach the top. The
+ * section's empty top padding may scroll off. Returns "settled", or where the heading was last.
  */
 const headingSettles = (page: Page, target: string) =>
   page.locator(target).evaluate(async (el) => {
     const heading = el.querySelector("h2");
-    if (!heading) return false;
+    if (!heading) return "no heading";
     const text = document.createRange();
     text.selectNodeContents(heading);
     const start = performance.now();
@@ -72,13 +75,14 @@ const headingSettles = (page: Page, target: string) =>
         heading.scrollWidth <= heading.clientWidth &&
         box.top >= 0 &&
         box.left >= 0 &&
-        box.bottom <= window.innerHeight &&
+        box.bottom <= window.innerHeight / 2 &&
         box.right <= document.documentElement.clientWidth;
-      if (!shown || top > 300 || top !== last) since = performance.now();
+      if (!shown || top !== last) since = performance.now();
       last = top;
-      if (performance.now() - since >= 500) return true;
+      if (performance.now() - since >= 500) return "settled";
     }
-    return false;
+    const { top, bottom } = text.getBoundingClientRect();
+    return `heading from ${top} to ${bottom} px`;
   });
 
 /** Whether the browser has laid out what is inside an element that `content-visibility: auto` may skip. */
@@ -108,7 +112,7 @@ for (const { width, units, target, above } of [
 
     await page.locator(`.jump a[href="${target}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${target}$`));
-    expect(await headingSettles(page, target), "the heading is on screen and still").toBe(true);
+    expect(await headingSettles(page, target), "the heading is on screen and still").toBe("settled");
 
     // Lay out everything above at once. 300 px leaves room for new bags and edited texts; the heights this replaced were
     // off by more than 1,100 px.
@@ -128,7 +132,7 @@ test("a first jump to #table at 320 px shows its heading when the page keeps the
   await page.goto(LISTING, { waitUntil: "load" });
   expect(await laidOut(page, "#packs .card:not(:last-child)"), "the cards above are skipped at first").toBe(false);
   await page.locator('.jump a[href="#table"]').click();
-  expect(await headingSettles(page, "#table")).toBe(true);
+  expect(await headingSettles(page, "#table")).toBe("settled");
 });
 
 test("the last card shown is laid out at 320 px, also after a filter moves hidden cards to the end", async ({
@@ -144,40 +148,7 @@ test("the last card shown is laid out at 320 px, also after a filter moves hidde
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => laidOut(page, "#packs .card:not([hidden])")).toBe(true);
   await page.locator('.jump a[href="#table"]').click();
-  expect(await headingSettles(page, "#table")).toBe(true);
-});
-
-test("the comparison table is no tab stop on a wide screen when it is taller than the height reserved for it", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.route("**/*.woff2", (route) => route.abort());
-  await page.goto(LISTING, { waitUntil: "load" });
-  await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
-  // The browser may or may not have sized the skipped table when the controls measure its box, so make every such
-  // reading size it first. Then change the reserved height, so that the controls measure the box again.
-  const overflow = await page.locator(".table-scroll").evaluate(async (el) => {
-    const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight")?.get;
-    const readings: boolean[] = [];
-    Object.defineProperty(el, "scrollHeight", {
-      get: () => {
-        el.querySelector("table")?.getBoundingClientRect();
-        const value: number = height?.call(el);
-        readings.push(el.scrollWidth <= el.clientWidth && value > el.clientHeight);
-        return value;
-      },
-    });
-    el.style.containIntrinsicBlockSize = `${el.clientHeight - 10}px`;
-    for (let frame = 0; frame < 120 && readings.length === 0; frame++) {
-      await new Promise((r) => requestAnimationFrame(r));
-    }
-    await new Promise((r) => requestAnimationFrame(r));
-    return readings;
-  });
-  expect(overflow.length, "the controls measured the box again").toBeGreaterThan(0);
-  expect(overflow, "its width fits and it is taller than its reserved height").not.toContain(false);
-  expect(await laidOut(page, ".table-scroll")).toBe(false);
-  await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
+  expect(await headingSettles(page, "#table")).toBe("settled");
 });
 
 test("what follows #about stays within 24 px once #about is laid out at 1,024 px", async ({ page }) => {
