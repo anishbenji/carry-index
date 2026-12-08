@@ -229,11 +229,11 @@ Not approved yet. Until the owner accepts [ADR-0055](adr/0055-bag-types.md), tre
 **Carry modes and reasons**
 
 - `waist` is a carry mode: the bag is worn around the waist or hips on its own strap. A backpack's hip belt is part of `backpack_straps`.
-- A handle counts as `hand` only if the maker mentions it as something to carry or grab the bag by (handle, grab handle, haul loop). A loop that only shows in photos, or is only for hanging the bag, does not count. Keep the link to the maker's words.
+- `hand` counts when the maker's own page states or clearly shows a handle made for grabbing or carrying the bag (handle, grab handle, haul loop). A loop only for hanging the bag does not count. Keep the link to the words or the picture.
 - `carry_modes` may be empty for `pouch`, `dopp-kit`, `packing-cube` and `laptop-sleeve` only.
 - A product name that names no bag type ("Clamshell", "Zipper Pocket") is not a departure, so it needs no `category_reason`.
 
-**Sub-styles that are only named above.** Go down the list for the type and take the first that fits. If the maker's page does not show whether one fits, stop there and leave the sub-style out. If none fits, leave it out too.
+**Sub-styles that are only named above.** Go down the list for the type and take the first one that the evidence from step 1 supports. Missing evidence for one never blocks a later one. If none is supported, leave the sub-style out.
 
 | Type | Sub-style | Fits when |
 |---|---|---|

@@ -22,12 +22,12 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
    - organisers and sleeves: `pouch`, `dopp-kit`, `packing-cube`, `laptop-sleeve`.
 
    [`docs/bag-types.md`](../bag-types.md) defines them and settles borderline cases.
-2. **At most one sub-style**, `model.sub_style`, from those the reference lists for that type, and only where one
-   genuinely applies. It replaces `styles`.
+2. **At most one sub-style**, from those the reference lists for that type, and only where one genuinely applies. It
+   replaces `styles`.
 3. **`carry_modes` holds each way of carrying that the maker documents and that needs nothing beyond what comes with the
    bag.** A secondary mode counts. Improvised rigging the maker does not document never does.
 4. **`category_reason`**, one line of data that never renders, is required when the type differs from the maker's wording.
-5. **The approved rulings in the reference apply.** The ones a product name would mislead on:
+5. **The approved rulings in the reference apply.** Three of them were settled after the first list:
    - ALPAKA Flight Satchel: `crossbody` / `commuter-crossbody`, `[shoulder]`.
    - Db Split Duffel 70L (Roamer, Roamer Pro and Weigh Lighter): `backpack` / `haul-pack`, `[backpack_straps, hand]`.
    - Matador Freefly 30L: `duffel` / `packable-duffel`, `[hand, shoulder, backpack_straps]`. A data note gives the limit
@@ -38,19 +38,23 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
 
 6. **Add `waist` to `carry_modes`**, beside `hand`, `shoulder`, `backpack_straps` and `wheels`. Without it a hip pack
    cannot record its main way of being carried. A backpack's hip belt is part of `backpack_straps`.
-7. **A handle counts as `hand` only if the maker mentions it** as something to carry or grab the bag by. A loop that only
-   shows in photos, or is only for hanging the bag, does not count. This is decision 3 applied to handles.
+7. **`hand` counts when the maker's own page states or clearly shows a handle made for grabbing or carrying the bag.** A
+   loop only for hanging the bag does not count. The owner already counted a carry that Matador shows (the Freefly). The
+   approved rulings win over this rule: the Flight Satchel stays `[shoulder]`.
 8. **`carry_modes` may be empty for `pouch`, `dopp-kit`, `packing-cube` and `laptop-sleeve` only.** Some organisers have no
    documented carry of their own. Every other type needs at least one mode.
-9. **The sub-style definitions** in the reference's section
-   ["Proposed with ADR-0055"](../bag-types.md#proposed-with-adr-0055), which also states rules 6 to 8 for people
-   classifying a bag.
-10. **No `other`.** A bag that fits none of the sixteen types waits for the owner. Categories for things that are not bags
+9. **A product name that names no bag type needs no `category_reason`** ("Clamshell", "Zipper Pocket"). This clarifies
+   decision 4.
+10. **The sub-style definitions** in the reference's section
+    ["Proposed with ADR-0055"](../bag-types.md#proposed-with-adr-0055): take the first one the evidence supports, and leave
+    the field empty when none is. The field is `model.sub_style`. The section also states rules 6 to 9 for people
+    classifying a bag.
+11. **No `other`.** A bag that fits none of the sixteen types waits for the owner. Categories for things that are not bags
     are chosen when the first one is added.
-11. **Invalid values stop the build:** an unknown type, sub-style or mode, or a sub-style under another type.
+12. **Invalid values stop the build:** an unknown type, sub-style or mode, or a sub-style under another type.
 
 Kept from ADR-0054 decision 1: the list of types binds published records only, so a Kit Watch entry may hold any category
-until the publish step; `group` (Bags or EDC) is derived from the category, not stored; `model.family` is the model line.
+until the publish step; `model.family` is the model line. Its `group` is left out until there are items that aren't bags.
 
 ## What changes after approval
 
@@ -73,4 +77,4 @@ This record changes documents only. The classification pull request then changes
 
 A type that follows construction puts comparable bags side by side and does not move when a maker renames a product.
 One sub-style per type keeps `helmet-bag` or `sacoche` findable without tags growing into a second set of categories. A
-carry mode tied to the maker's words can be checked by anyone with the link; one read from photos depends on who looks.
+carry mode tied to the maker's own page, in words or pictures, can be checked by anyone with the link.
