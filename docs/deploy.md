@@ -468,8 +468,8 @@ on this machine.
 `.github/dependabot.yml` asks Dependabot for version updates every Monday, for the workflows' actions
 (`github-actions`) and for the Bun workspace (`bun`, read from the repository root: the root `package.json` and
 `bun.lock`, which list every workspace under `apps/`, `packages/` and `workers/`). Each ecosystem's updates come as one
-grouped pull request, with at most two open per ecosystem, and only for a release at least 7 days old (`cooldown`).
-TypeScript and Biome stay out of the Bun group, so each upgrade is its own pull request (ADR-0047). T10
+grouped pull request, except that TypeScript and Biome each get their own (ADR-0047), with at most two open per
+ecosystem, and only for a release at least 7 days old (`cooldown`). T10
 (`packages/deploy/test/t10-workflows.test.ts`) holds the file's shape: version 2, the two ecosystems, the root
 directory, the pull-request limit, the groups and the packages left to move by hand.
 
@@ -515,8 +515,12 @@ request holds nothing else, and needs:
    the Worker's routes and custom domains.
 4. **A revert, ready before merging.** If the deploy goes wrong, merge the revert before the next `deploy-public` run
    (a push to `main`, or the daily run at 04:17 UTC). A rollback by hand lasts only until that run, which deploys `main`
-   again ("When nothing changed", above). If the site can wait, merging the revert is the whole recovery: it deploys the
-   earlier Wrangler's build.
+   again ("When nothing changed", above), so if the revert is late, the owner disables the `deploy-public` workflow until
+   it is ready, then enables it again and merges. If the site can wait, the revert alone brings back the earlier
+   Wrangler's build. Neither a revert nor a rollback undoes a changed script setting, route or domain: put those right
+   by hand ("When a deploy fails", below).
+5. **A last look.** Afterwards, the expected version serves 100% of the traffic, the routes and domains are as noted,
+   and preview URLs are off.
 
 Merge it when no other merge or manual run is due until the live site has been checked.
 
