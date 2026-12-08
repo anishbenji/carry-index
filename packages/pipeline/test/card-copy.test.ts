@@ -26,12 +26,9 @@ describe("the committed card lines (voice-sol r3)", () => {
     );
   });
 
-  it("say what the Travel Pack 4's false bottom does for the laptop (73 voice-sol r6)", () => {
+  it("say what the Travel Pack 4's false bottom does for the laptop (73 voice-sol r6, 92)", () => {
     const tp4 = lines("aer-travel-pack-4-28l");
-    expect(
-      tp4.includes("A false bottom keeps the laptop above the base to protect it if the bag is dropped."),
-      "the false-bottom line",
-    ).toBe(true);
+    expect(tp4.includes("A false bottom keeps the laptop above the base."), "the false-bottom line").toBe(true);
     expect(tp4.filter((t) => /\bdrop protection\b/i.test(t)).length, "the bare drop-protection phrase").toBe(0);
   });
 

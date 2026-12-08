@@ -9,9 +9,9 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one full card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against and Notes, "Maker says", a build switch for multi-build models); the full comparison table of every listed build; and the about text with the makers, reviews and launch coverage |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against — each capped at three points with a "… N more" link to the bag's page when more exist — Notes and "Maker says" without source links, a line linking to the bag's page for their sources, and a build switch for multi-build models); the full comparison table of every listed build; and the about text with Makers and a note that reviews, videos and owner posts are linked on each bag's page |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a table of its builds (weight, volume, fabric style), and "Reviews and sources". The spec sheet is the listing's card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build's specs with their sources, "At a glance", For, Against, Notes and "Maker says" (under `#reviews`). It differs from the listing's card in four ways: its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing's scale; a build that lists no fabric style names its fabric class; and where builds differ in grams per litre, the range across them follows each build's own figure. A one-build page has no table (F-6, 2 Dec 2026): the card's heading gives the build's full name, and its Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag's own points cite (`bagReferences`), in the listing's groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a table of its builds (weight, volume, fabric style), and "Reviews and sources". The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build's specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing's card in five ways: its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing's scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build's own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card's heading gives the build's full name, and its Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag's own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
@@ -63,9 +63,10 @@ theme button). Every page but the 404 page also has an absolute canonical link a
 ## Data
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
-(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
-(`ListingPage` takes the section, the listed `PublicModel`s and the references); a bag page (`BagPage`) takes its
-`PublicModel` with every build, the references, and which listed weights tie across unit systems (`tiedAcrossUnits` of
+(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing (`ListingPage`)
+renders the section, the listed `PublicModel`s as short cards (at most three For and three Against points each, without
+inline sources) and the makers list; each bag page (`BagPage`) renders its `PublicModel` in full with every build, all
+points and sources, the cited references, and which listed weights tie across unit systems (`tiedAcrossUnits` of
 the listed builds, the ones ranked), so its "At a glance" reads as the listing's does.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
@@ -192,18 +193,24 @@ fabric family notes) is in `src/pages.tsx`.
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
   retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
-  every link its entry would show, the page and its archived copy, is already linked from a card on the listing, and
+  every link its entry would show, the page and its archived copy, is already linked from the bag page's card, and
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
-  "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per
-  model and `src/measures.tsx` the measurement spans. A For, Against or good-to-know line ends with its sources'
-  links, comma-separated; a source that covered another version of the bag is followed by an en dash and that version,
-  outside its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does
-  not know shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked
-  again where the link is written), `rel="noopener"`, marked external by CSS (shared-sheet rule on external `https://` links), with a name that makes
-  sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack 4 Ultra 28L").
-  A line under For, Against, Notes or Maker says names each publisher once: one page is a link on the name,
-  several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a card cites more than one page of
-  a publisher, each of those pages has one number on that card, and its link names end ", source 2".
+  "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per model
+  and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
+  (the first three in record order, with a "… N more" link to `/bags/<slug>#reviews` when a side has more), all Notes
+  and Maker says points, and no source names or links under them, followed by one line linking to
+  `/bags/<slug>#reviews` for their sources. A point whose every source covered another version ends with that version
+  ("Comfortable to wear around. – first EDX"); one that also has a source on the listed version, or a source whose
+  version the data does not know, has no such note on the card. On each bag's own page, every For, Against, Notes and Maker says line ends with its sources' links,
+  comma-separated; a source that covered another version of the bag is followed by an en dash and that version, outside
+  its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does not know
+  shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked again
+  where the link is written), `rel="noopener"`, marked external by CSS (shared-sheet rule on external `https://` links),
+  with a name that makes sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack
+  4 Ultra 28L"). On a bag page, a line under For, Against, Notes or Maker says names each publisher once: one page is a
+  link on the name, several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a bag page's card
+  cites more than one page of a publisher, each of those pages has one number on that card, and its link names end
+  ", source 2".
 - A card's spec grid has two columns from 320 px (four in the card at 1100 px and up). Wide cells take a row of their
   own (two columns of four), and a cell with no partner grows to fill its row, so no cell is ever empty.
 - Each figure is credited to its own source: the weight, the H × W × D, the opening and the laptop size each "per
@@ -614,16 +621,21 @@ sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
-On the listing, the cards and the comparison table's scroll box (2,575 of the page's 3,060 elements) take
-`content-visibility: auto`, so the browser lays them out and paints them only as they near the viewport (site audit
-P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <median height>` as measured at 390,
-768, 1024 and 1280 px (`auto` keeps a box's real height once drawn). The about section does not: its links sit on its
-edge, and the paint containment that comes with the property would clip their focus rings. It is an extra (ADR-0027):
-a browser without it draws everything at once. A card also takes `overflow: hidden`, the clip paint containment
-already applies, in a form axe reads: a skipped card taller than its median keeps that height while its contents are
-measured as if laid out, so its last links landed on the next card's switches and Lighthouse's axe failed both as
-overlapping targets (#52). Raising the height to the tallest card's instead would move the content below each card
-further when it is drawn (a phone's jump to the comparison table lands about 950 px off).
+On the listing, the cards, the comparison table's scroll box, the `#map` chart and the `#about` section (2,608 of the
+page's 2,785 elements) take `content-visibility: auto`, so the browser lays them out and paints them only as they near
+the viewport (site audit P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <height>` as
+measured in Chromium at 320, 390, 800, 1,024 and 1,280 px in both unit systems (`auto` keeps a box's real height once
+drawn). Because `#map` and
+`#about` have links and scroll boxes on their edges, they take a 6 px gutter (`margin-inline: -0.375rem; padding-inline:
+0.375rem`) so paint containment never clips their focus rings. It is an extra (ADR-0027): a browser without it draws
+everything at once. A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
+reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
+last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
+reserved card height is the mean card's, so the comparison table below the cards stays close to its place as they are
+drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
+the system font text wraps differently, so a measurement must wait for the font. The last card is always laid out, so a
+jump to the table lands on its heading whatever that card's height. In `@media print`, all four revert to `content-visibility:
+visible` and `overflow: visible` so every card prints in full.
 
 The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
 and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes

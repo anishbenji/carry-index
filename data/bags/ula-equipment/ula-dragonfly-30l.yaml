@@ -648,108 +648,6 @@ variants:
       quote: Pass-Through Sleeve
 features: []
 claims:
-- id: dfly-pro-1
-  kind: pro
-  text: Treeline calls it the lightest true travel pack it has tested.
-  voice: reviewers
-  support: one review
-  scope: material
-  basis: review
-  sources:
-  - treeline-review-ula-ultra-30l-dragonfly-pack-review
-  observed_on:
-  - 30l-ultra-dragonfly
-  status: approved
-  source_notes:
-  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
-    about: same build (ULA Ultra 30L Dragonfly, 27.4 oz); the same review notes the ULA Ultra Node is lighter
-  other_builds:
-  - source: carryology-ula-ultra-dragonfly-review
-    about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric), listed at 30 oz and $249.99
-  - source: treeline-review-ula-ultra-node-20l-pack-review
-    about: ULA Ultra Node 20L (a different bag)
-  replaces: dfly-pro-1
-  wording_note: Split. Uses Treeline's qualified wording; the review says the Ultra Node is lighter but lacks features.
-- id: dfly-pro-2
-  kind: pro
-  text: A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.
-  voice: reviewers
-  support: one review
-  scope: design
-  basis: review
-  sources:
-  - treeline-review-ula-ultra-30l-dragonfly-pack-review
-  - ula-ultra-30l-patchless-dragonfly
-  observed_on:
-  - 30l-ultra-dragonfly
-  - 30l-patchless-ultra-dragonfly
-  status: approved
-  source_notes:
-  - source: ula-ultra-30l-patchless-dragonfly
-    about: same build (30L Ultra Dragonfly, ULTRA 400TX / 800TX)
-  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
-    about: same build (ULA Ultra 30L Dragonfly); says the side pockets take a 64 oz bottle; no tripod or hall-of-fame wording
-  other_builds:
-  - source: pack-hacker-dragonfly
-    about: 30L Dragonfly in X50 X-Pac, earlier generation (not Ultra); 32 oz bottle fits, travel tripod fits, a regular tripod needs the compression straps
-  - source: carryology-ula-ultra-dragonfly-review
-    about: 30L Ultra Dragonfly in Ultra 800; full-size Nalgene with room to spare, pockets also suggested for a tripod
-  - source: pack-hacker-ultra-36l-dragonfly
-    about: 36L Ultra Dragonfly (larger size); 48 oz Nalgene and a tripod fit; no hall-of-fame wording
-  replaces: dfly-pro-2
-  wording_note: 'Split. ''Hall of fame'' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA''s page support 64 oz. 2 Dec 2026, F-6 copy review: reworded from ''The tall mesh side pockets fit a 64 oz water bottle with ease.''. 2 Dec 2026, voice-sol r2: reworded from ''The tall mesh side pockets fit a 64 oz (1.9 L) water bottle with ease.''.'
-- id: dfly-pro-2-b
-  kind: pro
-  text: A travel tripod fits a side pocket, but a full-size tripod needs the compression straps.
-  voice: reviewers
-  support: two reviews
-  scope: design
-  basis: sibling
-  sources:
-  - pack-hacker-dragonfly
-  - the-mountainborn-video-ula-dragonfly-ultra-30
-  observed_on:
-  - 30l-ultra-dragonfly
-  from_build:
-    label: Also from a review of the 2022 X-Pac version
-    generation: Earlier build, reviewed in 2022
-    size: Same, 30L
-    fabric: X-Pac X50
-    assigned: 'yes'
-    found: ULA's current page says the side pockets fit 64 oz bottles and does not mention tripods.
-    decided: '2026-11-13'
-  status: approved
-  source_notes:
-  - source: pack-hacker-dragonfly
-    version: 2022 X-Pac X50 version
-    about: 30L Dragonfly in X50 X-Pac, earlier generation (not Ultra); 32 oz bottle fits, travel tripod fits, a regular tripod needs the compression straps
-  - source: the-mountainborn-video-ula-dragonfly-ultra-30
-    about: same build (30L Ultra Dragonfly, ULTRA 400TX); a couple of months of use; bought with his own money
-  replaces: dfly-pro-2
-  wording_note: 'Split from pro-2. ''Full tripods'' was unsupported. Pack Hacker tested the X-Pac build; pocket design, so kept as sibling. 17 Nov 2026: support widened with The Mountainborn (research/reviews-2026-11-17/merged/dfly.json point 4); was ''one review''. The Mountainborn (30L Ultra Dragonfly) carried a tripod in the side pocket under the strap every day for two weeks. Build label changed from ''From a review of the 2022 X-Pac build'' to ''Also from a review of the 2022 X-Pac build'' to fit the wider sources.'
-- id: dfly-pro-3
-  kind: pro
-  text: Enough pockets to keep gear in order.
-  voice: reviewers
-  support: two reviews
-  scope: design
-  basis: review
-  sources:
-  - treeline-review-ula-ultra-30l-dragonfly-pack-review
-  - danny-packs-video-ula-dragonfly-ultra-30l-review
-  observed_on:
-  - 30l-ultra-dragonfly
-  status: approved
-  source_notes:
-  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
-    about: same build (ULA Ultra 30L Dragonfly)
-  - source: danny-packs-video-ula-dragonfly-ultra-30l-review
-    about: same build (30L Ultra Dragonfly); he bought it himself; affiliate links
-  other_builds:
-  - source: carryology-ula-ultra-dragonfly-review
-    about: 30L Ultra Dragonfly in Ultra 800; describes the pocket set but not in 'just enough' terms; a more qualified view
-  replaces: dfly-pro-3
-  wording_note: 'One reviewer (Treeline), not ''reviewers''. Carryology is more qualified: items sink and it suggests pouches. 17 Nov 2026: support widened with Danny Packs (research/reviews-2026-11-17/merged/dfly.json point 9); was ''one review''. Danny Packs (30L Ultra Dragonfly) says ''it provides the right amount of organization''. Reworded the same day from ''Just enough pockets, in the right places, and easy to reach even when the pack is stuffed.'' to ''Just the right amount of organisation.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what both sources back; easy reach when the pack is stuffed was Treeline Review''s point alone. 2 Dec 2026, F-6 copy review: reworded from ''Just the right amount of organisation.''. 2 Dec 2026, voice-sol r2: reworded from ''Well-judged organisation.''.'
 - id: dfly-pro-4
   kind: pro
   text: Comfortable to wear.
@@ -779,6 +677,108 @@ claims:
   replaces: dfly-pro-4
   wording_note: 'Reworded at Anish''s request. Treeline''s tester also says his back gets sweaty with this pack and calls that nothing new. Checked on 13 Nov 2026 whether that is a common complaint: Carryology (Ultra 800 build) praises the air-mesh back panel, Pack Hacker''s 2022 review (X-Pac build) calls it good for hot days, Pack Hacker''s 36L review says the pack can get hot, Nomads Nation says nothing, and none of the 21 owner reviews on ULA''s Ultra Dragonfly page mentions heat or sweat. Not shown to be worse than other packs, so it is left off the card. 17 Nov 2026: support widened with Danny Packs, ULA Equipment (research/reviews-2026-11-17/merged/dfly.json point 5); was ''one review''. Danny Packs calls it ''surprisingly comfortable to wear'' and an owner on ULA''s page calls it ''the most comfortable pack I''ve ever worn''. Reworded the same day from ''The S-shaped shoulder straps stayed comfortable through about eight months of testing.'' to ''Comfortable to wear.''. Anish accepted
     this wording on 17 Nov 2026 (''ok''), so that the line says only what all three sources back; only Treeline Review tested for about eight months. Four sources also call the straps thin and say comfort fades above roughly 25 lb.'
+- id: dfly-pro-2
+  kind: pro
+  text: A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+  - treeline-review-ula-ultra-30l-dragonfly-pack-review
+  - ula-ultra-30l-patchless-dragonfly
+  observed_on:
+  - 30l-ultra-dragonfly
+  - 30l-patchless-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: ula-ultra-30l-patchless-dragonfly
+    about: same build (30L Ultra Dragonfly, ULTRA 400TX / 800TX)
+  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    about: same build (ULA Ultra 30L Dragonfly); says the side pockets take a 64 oz bottle; no tripod or hall-of-fame wording
+  other_builds:
+  - source: pack-hacker-dragonfly
+    about: 30L Dragonfly in X50 X-Pac, earlier generation (not Ultra); 32 oz bottle fits, travel tripod fits, a regular tripod needs the compression straps
+  - source: carryology-ula-ultra-dragonfly-review
+    about: 30L Ultra Dragonfly in Ultra 800; full-size Nalgene with room to spare, pockets also suggested for a tripod
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: 36L Ultra Dragonfly (larger size); 48 oz Nalgene and a tripod fit; no hall-of-fame wording
+  replaces: dfly-pro-2
+  wording_note: 'Split. ''Hall of fame'' dropped (one reviewer, 2022 X-Pac build). Treeline and ULA''s page support 64 oz. 2 Dec 2026, F-6 copy review: reworded from ''The tall mesh side pockets fit a 64 oz water bottle with ease.''. 2 Dec 2026, voice-sol r2: reworded from ''The tall mesh side pockets fit a 64 oz (1.9 L) water bottle with ease.''.'
+- id: dfly-pro-3
+  kind: pro
+  text: Enough pockets to keep gear in order.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+  - treeline-review-ula-ultra-30l-dragonfly-pack-review
+  - danny-packs-video-ula-dragonfly-ultra-30l-review
+  observed_on:
+  - 30l-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    about: same build (ULA Ultra 30L Dragonfly)
+  - source: danny-packs-video-ula-dragonfly-ultra-30l-review
+    about: same build (30L Ultra Dragonfly); he bought it himself; affiliate links
+  other_builds:
+  - source: carryology-ula-ultra-dragonfly-review
+    about: 30L Ultra Dragonfly in Ultra 800; describes the pocket set but not in 'just enough' terms; a more qualified view
+  replaces: dfly-pro-3
+  wording_note: 'One reviewer (Treeline), not ''reviewers''. Carryology is more qualified: items sink and it suggests pouches. 17 Nov 2026: support widened with Danny Packs (research/reviews-2026-11-17/merged/dfly.json point 9); was ''one review''. Danny Packs (30L Ultra Dragonfly) says ''it provides the right amount of organization''. Reworded the same day from ''Just enough pockets, in the right places, and easy to reach even when the pack is stuffed.'' to ''Just the right amount of organisation.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what both sources back; easy reach when the pack is stuffed was Treeline Review''s point alone. 2 Dec 2026, F-6 copy review: reworded from ''Just the right amount of organisation.''. 2 Dec 2026, voice-sol r2: reworded from ''Well-judged organisation.''.'
+- id: dfly-pro-1
+  kind: pro
+  text: Treeline calls it the lightest true travel pack it has tested.
+  voice: reviewers
+  support: one review
+  scope: material
+  basis: review
+  sources:
+  - treeline-review-ula-ultra-30l-dragonfly-pack-review
+  observed_on:
+  - 30l-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    about: same build (ULA Ultra 30L Dragonfly, 27.4 oz); the same review notes the ULA Ultra Node is lighter
+  other_builds:
+  - source: carryology-ula-ultra-dragonfly-review
+    about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric), listed at 30 oz and $249.99
+  - source: treeline-review-ula-ultra-node-20l-pack-review
+    about: ULA Ultra Node 20L (a different bag)
+  replaces: dfly-pro-1
+  wording_note: Split. Uses Treeline's qualified wording; the review says the Ultra Node is lighter but lacks features.
+- id: dfly-pro-2-b
+  kind: pro
+  text: A travel tripod fits a side pocket, but a full-size tripod needs the compression straps.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: sibling
+  sources:
+  - pack-hacker-dragonfly
+  - the-mountainborn-video-ula-dragonfly-ultra-30
+  observed_on:
+  - 30l-ultra-dragonfly
+  from_build:
+    label: Also from a review of the 2022 X-Pac version
+    generation: Earlier build, reviewed in 2022
+    size: Same, 30L
+    fabric: X-Pac X50
+    assigned: 'yes'
+    found: ULA's current page says the side pockets fit 64 oz bottles and does not mention tripods.
+    decided: '2026-11-13'
+  status: approved
+  source_notes:
+  - source: pack-hacker-dragonfly
+    version: 2022 X-Pac X50 version
+    about: 30L Dragonfly in X50 X-Pac, earlier generation (not Ultra); 32 oz bottle fits, travel tripod fits, a regular tripod needs the compression straps
+  - source: the-mountainborn-video-ula-dragonfly-ultra-30
+    about: same build (30L Ultra Dragonfly, ULTRA 400TX); a couple of months of use; bought with his own money
+  replaces: dfly-pro-2
+  wording_note: 'Split from pro-2. ''Full tripods'' was unsupported. Pack Hacker tested the X-Pac build; pocket design, so kept as sibling. 17 Nov 2026: support widened with The Mountainborn (research/reviews-2026-11-17/merged/dfly.json point 4); was ''one review''. The Mountainborn (30L Ultra Dragonfly) carried a tripod in the side pocket under the strap every day for two weeks. Build label changed from ''From a review of the 2022 X-Pac build'' to ''Also from a review of the 2022 X-Pac build'' to fit the wider sources.'
 - id: dfly-con-1
   kind: con
   text: The zipped front mesh pocket has a narrow opening and is hard to use on a full pack. In Jun 2025, an owner called it nearly unusable in that condition.
@@ -810,75 +810,6 @@ claims:
     about: 30L Dragonfly, fabric not stated by the reviewer; the review block on this Ultra page is headed '30L X-Pac Dragonfly', so it may be shared across listings
   replaces: dfly-con-1
   wording_note: 'Rewritten at Anish''s request to sit with the pro on easy access. Treeline''s "easy to reach when stuffed" names the top pocket and the outside laptop pocket and says nothing about the front pocket, so the two do not contradict. The "nearly unusable when full" review (June 2025) sits in a review block headed "30L X-Pac Dragonfly" that also holds a review naming ULTRA 800TX, so the heading does not show which build it was. 17 Nov 2026: support widened with The Mountainborn, Pack & Roam (research/reviews-2026-11-17/merged/dfly.json point 0); was ''owner reviews agree''. The Mountainborn could not get shells into the front pocket ''because of this narrow opening'', and Pack & Roam says it gets hard to access when the pack is full. Both tested the ULTRA 400TX build. Taken off the line the same day: Reddit r/onebag, a source read through a mirror site, which the 17 Nov 2026 check does not accept. 2 Dec 2026, F-6 copy review: reworded from ''The zippered front mesh pocket is the exception to the easy access: owners find its opening tight, and close to unusable when the pack is full.''. 3 Dec 2026, voice-sol r3: reworded from ''The zipped front mesh pocket has a tight opening; owners find it close to unusable when the pack is full.'', so the strongest judgement stays with the one owner who made it. 3 Dec 2026, 73 voice-sol r6: reworded from ''The zipped front mesh pocket has a narrow opening and is hard to use when the pack is full. In a June 2025 review, one owner described it as nearly unusable when full.''. 3 Dec 2026, 73 voice-sol r8: reworded from ''The zipped front mesh pocket has a narrow opening. It''s hard to use on a full pack, and a June 2025 owner review called it nearly unusable when full.'', splitting the general difficulty from the one owner''s judgement. 3 Dec 2026, 73 voice-sol r10: reworded the last sentence from ''A Jun 2025 owner review called it nearly unusable in that state.'', so it names what was called unusable. 3 Dec 2026, 73 voice-sol r11: reworded from ''The zipped front mesh pocket has a narrow opening. The pocket is hard to use when the pack is full. In Jun 2025, an owner called the front pocket nearly unusable when the pack was full.'', so the pocket and the full pack are each named once.'
-- id: dfly-con-2
-  kind: con
-  text: The zip pull cords can come unknotted.
-  voice: owners
-  support: owner reviews agree
-  scope: design
-  basis: owner-reports
-  sources:
-  - ula-ultra-30l-patchless-dragonfly
-  - reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
-  observed_on:
-  - 30l-patchless-ultra-dragonfly
-  status: approved
-  source_notes:
-  - source: ula-ultra-30l-patchless-dragonfly
-    about: same build (reviewer names the 30L Dragonfly ULTRA 800TX)
-  - source: reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
-    about: 30L Dragonfly, fabric not shown; one poster's zipper-pull knots came undone several times, others had no trouble; fixes suggested are flame-sealing and heat-shrink, not split rings
-  replaces: dfly-con-2
-  wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence. 2 Dec 2026, F-6 copy review: reworded from ''The zipper pull cords can come unknotted.''.'
-- id: dfly-con-3
-  kind: con
-  text: Not suited to heavy packers or those who want maximum organisation.
-  voice: reviewers
-  support: one review
-  scope: design
-  basis: review
-  sources:
-  - treeline-review-ula-ultra-30l-dragonfly-pack-review
-  observed_on:
-  - 30l-ultra-dragonfly
-  status: approved
-  source_notes:
-  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
-    about: same build (ULA Ultra 30L Dragonfly); does not discuss the frame; lists heavy packers and those wanting maximum organisation as people who should skip it
-  other_builds:
-  - source: carryology-ula-ultra-dragonfly-review
-    about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric); also steers very light packers elsewhere
-  - source: pack-hacker-ultra-36l-dragonfly
-    about: 36L Ultra Dragonfly (larger size); lists no internal organisation as a con; does not mention the frame
-  - source: nomads-nation-ula-dragonfly
-    about: 30L Dragonfly, fabric not named (mentions X-Pac and Cordura batches); says little structure and minimal organisation; page promotes the author's own bag brand
-  replaces: dfly-con-3
-  wording_note: Merged with the organisation line at Anish's call, in the wording shown to him.
-- id: dfly-con-3-c
-  kind: con
-  text: No frame sheet or stays.
-  voice: reviewers
-  support: one review
-  scope: design
-  basis: sibling
-  sources:
-  - carryology-ula-ultra-dragonfly-review
-  observed_on: []
-  from_build:
-    label: From a review of the earlier ULTRA 800 version
-    generation: Earlier build, reviewed in January 2023
-    size: Same, 30L
-    fabric: ULTRA 800, the fabric before 800TX
-    assigned: 'yes'
-    found: ULA's current page lists a padded back panel and names no frame sheet, frame or stays.
-    decided: '2026-11-13'
-  status: approved
-  source_notes:
-  - source: carryology-ula-ultra-dragonfly-review
-    version: earlier ULTRA 800 version
-    about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric); also steers very light packers elsewhere
-  replaces: dfly-con-3
-  wording_note: 'Split out after review: only Carryology, on an earlier build, says this.'
 - id: dfly-con-4
   kind: con
   text: Zips can feel stiff or sticky.
@@ -916,6 +847,75 @@ claims:
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok''). research/reviews-2026-11-17/merged/dfly.json point 13. 2 Dec 2026, F-6 copy review: reworded from ''Zippers can feel stiff or sticky.''.'
   added_in: reviews-2026-11-17
+- id: dfly-con-3
+  kind: con
+  text: Not suited to heavy packers or those who want maximum organisation.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+  - treeline-review-ula-ultra-30l-dragonfly-pack-review
+  observed_on:
+  - 30l-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    about: same build (ULA Ultra 30L Dragonfly); does not discuss the frame; lists heavy packers and those wanting maximum organisation as people who should skip it
+  other_builds:
+  - source: carryology-ula-ultra-dragonfly-review
+    about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric); also steers very light packers elsewhere
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: 36L Ultra Dragonfly (larger size); lists no internal organisation as a con; does not mention the frame
+  - source: nomads-nation-ula-dragonfly
+    about: 30L Dragonfly, fabric not named (mentions X-Pac and Cordura batches); says little structure and minimal organisation; page promotes the author's own bag brand
+  replaces: dfly-con-3
+  wording_note: Merged with the organisation line at Anish's call, in the wording shown to him.
+- id: dfly-con-2
+  kind: con
+  text: The zip pull cords can come unknotted.
+  voice: owners
+  support: owner reviews agree
+  scope: design
+  basis: owner-reports
+  sources:
+  - ula-ultra-30l-patchless-dragonfly
+  - reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
+  observed_on:
+  - 30l-patchless-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: ula-ultra-30l-patchless-dragonfly
+    about: same build (reviewer names the 30L Dragonfly ULTRA 800TX)
+  - source: reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
+    about: 30L Dragonfly, fabric not shown; one poster's zipper-pull knots came undone several times, others had no trouble; fixes suggested are flame-sealing and heat-shrink, not split rings
+  replaces: dfly-con-2
+  wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence. 2 Dec 2026, F-6 copy review: reworded from ''The zipper pull cords can come unknotted.''.'
+- id: dfly-con-3-c
+  kind: con
+  text: No frame sheet or stays.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: sibling
+  sources:
+  - carryology-ula-ultra-dragonfly-review
+  observed_on: []
+  from_build:
+    label: From a review of the earlier ULTRA 800 version
+    generation: Earlier build, reviewed in January 2023
+    size: Same, 30L
+    fabric: ULTRA 800, the fabric before 800TX
+    assigned: 'yes'
+    found: ULA's current page lists a padded back panel and names no frame sheet, frame or stays.
+    decided: '2026-11-13'
+  status: approved
+  source_notes:
+  - source: carryology-ula-ultra-dragonfly-review
+    version: earlier ULTRA 800 version
+    about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric); also steers very light packers elsewhere
+  replaces: dfly-con-3
+  wording_note: 'Split out after review: only Carryology, on an earlier build, says this.'
 computed: []
 legacy:
   verdict: Half the CTB26’s weight for four more litres, if you pack light. Ultra builds run 777 g to 880 g.

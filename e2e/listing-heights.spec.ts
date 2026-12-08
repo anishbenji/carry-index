@@ -1,0 +1,170 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+/**
+ * The listing's reserved heights (`contain-intrinsic-block-size` in `listing.css`) on the built site: where a jump
+ * lands, and what is laid out when.
+ *
+ * The reserved heights are for text set as on phones and Macs, where letters sit at fractions of a pixel. Headless
+ * Chromium on Linux rounds each letter's width to a whole pixel while it hints fonts, so lines wrap elsewhere and a card
+ * is up to 120 px taller. Without hinting, a Linux runner wraps lines as the others do.
+ */
+test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
+
+const LISTING = "/uhmwpe-backpacks";
+
+test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(LISTING, { waitUntil: "load" });
+  await inArchivo(page);
+  const filters = page.locator(".listing-controls");
+  // Document Y while #map above is still skipped by content-visibility: auto.
+  expect(await laidOut(page, "#map"), "#map is skipped at first").toBe(false);
+  const beforeY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  // Jump to #packs, then make sure #map has been laid out (as happens right after the jump).
+  await page.locator('.jump a[href="#packs"]').click();
+  await page.locator("#map").scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await laidOut(page, "#map")).toBe(true);
+  const afterY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(4);
+});
+
+/**
+ * Sets the page in Archivo. It is `font-display: optional` (ADR-0050): when it misses the first paint, as on some cold
+ * first visits, the page keeps the system font and every text box has another height than the one reserved for it.
+ */
+const inArchivo = (page: Page) =>
+  page.evaluate(async () => {
+    const rule = [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .find((found) => found instanceof CSSFontFaceRule);
+    if (!(rule instanceof CSSFontFaceRule)) throw new Error("no @font-face rule on the page");
+    const of = (name: string) => rule.style.getPropertyValue(name);
+    const face = new FontFace("Archivo", of("src"), {
+      weight: of("font-weight"),
+      stretch: of("font-stretch"),
+      display: "block",
+    });
+    document.fonts.add(await face.load());
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+
+/**
+ * Whether a section's whole heading comes to rest on screen. What nears the viewport is laid out in the frames after a
+ * jump and moves the page, so within 5 s the heading must be in the upper half of the screen, and the section unmoved,
+ * for 500 ms on end. The upper half and not the top, as the page ends before its last section can reach the top. The
+ * section's empty top padding may scroll off. Returns "settled", or where the heading was last.
+ */
+const headingSettles = (page: Page, target: string) =>
+  page.locator(target).evaluate(async (el) => {
+    const heading = el.querySelector("h2");
+    if (!heading) return "no heading";
+    const text = document.createRange();
+    text.selectNodeContents(heading);
+    const start = performance.now();
+    let last = Number.NaN;
+    let since = start;
+    while (performance.now() - start < 5000) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const { top } = el.getBoundingClientRect();
+      // The text's own box, which a line too long for the heading makes wider than the heading's.
+      const box = text.getBoundingClientRect();
+      const shown =
+        box.height > 0 &&
+        heading.scrollWidth <= heading.clientWidth &&
+        box.top >= 0 &&
+        box.left >= 0 &&
+        box.bottom <= window.innerHeight / 2 &&
+        box.right <= document.documentElement.clientWidth;
+      if (!shown || top !== last) since = performance.now();
+      last = top;
+      if (performance.now() - since >= 500) return "settled";
+    }
+    const { top, bottom } = text.getBoundingClientRect();
+    return `heading from ${top} to ${bottom} px`;
+  });
+
+/** Whether the browser has laid out what is inside an element that `content-visibility: auto` may skip. */
+const laidOut = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .last()
+    .evaluate((el) => el.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }));
+
+for (const { width, units, target, above } of [
+  { width: 320, units: "metric", target: "#table", above: "#packs .card:not(:last-child)" },
+  { width: 1024, units: "metric", target: "#table", above: "#packs .card:not(:last-child)" },
+  { width: 1024, units: "metric", target: "#about", above: ".table-scroll" },
+  { width: 1280, units: "imperial", target: "#about", above: ".table-scroll" },
+]) {
+  test(`a first jump to ${target} at ${width} px (${units}) shows its heading and stays, close to the reserved place`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
+    await page.goto(LISTING, { waitUntil: "load" });
+    await inArchivo(page);
+    const box = page.locator(target);
+    const onPage = () => box.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    expect(await laidOut(page, above), `${above} is skipped at first`).toBe(false);
+    const reserved = await onPage();
+
+    await page.locator(`.jump a[href="${target}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
+    expect(await headingSettles(page, target), "the heading is on screen and still").toBe("settled");
+
+    // Lay out everything above at once. 300 px leaves room for new bags and edited texts; the heights this replaced were
+    // off by more than 1,100 px.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll<HTMLElement>("main *")) {
+        if (getComputedStyle(el).contentVisibility === "auto") el.style.contentVisibility = "visible";
+      }
+    });
+    expect(await laidOut(page, above)).toBe(true);
+    expect(Math.abs((await onPage()) - reserved)).toBeLessThanOrEqual(300);
+  });
+}
+
+test("a first jump to #table at 320 px shows its heading when the page keeps the system font", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.goto(LISTING, { waitUntil: "load" });
+  expect(await laidOut(page, "#packs .card:not(:last-child)"), "the cards above are skipped at first").toBe(false);
+  await page.locator('.jump a[href="#table"]').click();
+  expect(await headingSettles(page, "#table")).toBe("settled");
+});
+
+test("the last card shown is laid out at 320 px, also after a filter moves hidden cards to the end", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(LISTING, { waitUntil: "load" });
+  await inArchivo(page);
+  expect(await laidOut(page, "#packs .card")).toBe(true);
+  await page.locator("[data-filter-class]").first().click();
+  await expect(page.locator("#packs .card[hidden]").first()).toBeAttached();
+  await expect(page.locator("#packs .card").last()).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => laidOut(page, "#packs .card:not([hidden])")).toBe(true);
+  await page.locator('.jump a[href="#table"]').click();
+  expect(await headingSettles(page, "#table")).toBe("settled");
+});
+
+test("what follows #about stays within 24 px once #about is laid out at 1,024 px", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(LISTING, { waitUntil: "load" });
+  await inArchivo(page);
+  const below = () =>
+    page.evaluate(() => {
+      const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
+      return top(".titleblock") - top("#about");
+    });
+  expect(await laidOut(page, "#about"), "#about is skipped at first").toBe(false);
+  const reserved = await below();
+  await page.locator("#about").evaluate((el) => {
+    el.style.contentVisibility = "visible";
+  });
+  expect(await laidOut(page, "#about")).toBe(true);
+  expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
+});

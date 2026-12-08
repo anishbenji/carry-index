@@ -409,6 +409,23 @@ th[aria-sort="descending"] .sort-ind::after {
 .card-link:hover {
   text-decoration: underline;
 }
+/* Listing-only links under short cards: each link at least 24 px high (WCAG 2.5.8). */
+.rest {
+  margin-top: 0.375rem;
+  padding-left: 1.125rem;
+  font-size: 0.8125rem;
+}
+.rest a,
+.more a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--signal-text);
+}
+.more {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
 /* The comparison table: a framed, banded sheet whose model column stays put. */
 .table-scroll {
   position: relative;
@@ -481,6 +498,26 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .about-p + .about-p {
   margin-top: 0.625rem;
+}
+.about-bags {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.375rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+}
+/* Each link at least 24 px high (WCAG 2.2 target size). */
+.about-bags a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 2px;
+}
+.about-bags a:hover {
+  text-decoration-color: currentColor;
 }
 .titleblock {
   border: 1.5px solid var(--edge);
@@ -604,11 +641,12 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 
-/* Below the fold the cards and the comparison table (2,575 of the page's 3,060 elements) are laid out and painted only
-   as they near the viewport (site audit P-7). Until then each takes the height given here: the median card and the
-   table as measured in Chromium at 390, 768, 1024 and 1280 px; `auto` keeps a box's real height once it has been drawn.
-   A median, not the tallest: when a card is drawn, what lies below moves by the difference, so a typical height moves
-   it least. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
+/* Below the fold the cards and the comparison table (2,439 of the page's 2,785 elements; 2,608 with the chart and
+   about sections) are laid out and painted only as they near the viewport (site audit P-7). Until then each takes the
+   height given here: the mean card and the section heights as measured in Chromium, in Archivo (a page that kept the
+   system font wraps differently), at 320, 390, 800, 1,024 and 1,280 px (in both unit systems); `auto` keeps a box's real height once it has been drawn.
+   A typical height, not the tallest: when cards are drawn, what lies below stays put rather than jumping by thousands
+   of pixels. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
    Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
    card's links and switches sit inside its padding, and the table's scroll box clips its contents already. A card
    also takes `overflow: hidden`, the same clip in a form axe reads: a skipped card taller than its placeholder still
@@ -635,56 +673,96 @@ th[aria-sort="descending"] .sort-ind::after {
   background: linear-gradient(var(--line), var(--line)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
 }
 #map {
-  contain-intrinsic-block-size: auto 775px;
+  contain-intrinsic-block-size: auto 823px;
 }
 #about {
-  contain-intrinsic-block-size: auto 4070px;
-}
-@media print {
-  #map,
-  #about {
-    content-visibility: visible;
-    overflow: visible;
-    margin-inline: 0;
-    padding-inline: 0;
-    border-top-color: var(--line);
-  }
+  contain-intrinsic-block-size: auto 696px;
 }
 #packs .card {
-  contain-intrinsic-block-size: auto 2030px;
+  contain-intrinsic-block-size: auto 2154px;
   overflow: hidden;
 }
 .table-scroll {
-  contain-intrinsic-block-size: auto 1840px;
+  contain-intrinsic-block-size: auto 673px;
 }
-@media (min-width: 700px) {
+@media (min-width: 360px) {
+  #map {
+    contain-intrinsic-block-size: auto 751px;
+  }
   #packs .card {
-    contain-intrinsic-block-size: auto 1620px;
+    contain-intrinsic-block-size: auto 1743px;
   }
   #about {
-    contain-intrinsic-block-size: auto 3000px;
+    contain-intrinsic-block-size: auto 595px;
+  }
+}
+@media (min-width: 700px) {
+  #map {
+    contain-intrinsic-block-size: auto 712px;
+  }
+  #packs .card {
+    contain-intrinsic-block-size: auto 1418px;
+  }
+  .table-scroll {
+    contain-intrinsic-block-size: auto 3487px;
+  }
+  :root[data-units="imperial"] .table-scroll {
+    contain-intrinsic-block-size: auto 3718px;
+  }
+  #about {
+    contain-intrinsic-block-size: auto 475px;
   }
 }
 @media (min-width: 900px) {
+  #map {
+    contain-intrinsic-block-size: auto 745px;
+  }
   #packs .card {
-    contain-intrinsic-block-size: auto 1340px;
+    contain-intrinsic-block-size: auto 1116px;
   }
   #about {
-    contain-intrinsic-block-size: auto 2130px;
+    contain-intrinsic-block-size: auto 362px;
   }
 }
 @media (min-width: 1100px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 1120px;
+    contain-intrinsic-block-size: auto 949px;
+  }
+  :root[data-units="imperial"] #packs .card {
+    contain-intrinsic-block-size: auto 943px;
   }
   .table-scroll {
-    contain-intrinsic-block-size: auto 1780px;
+    contain-intrinsic-block-size: auto 2148px;
+  }
+  :root[data-units="imperial"] .table-scroll {
+    contain-intrinsic-block-size: auto 2713px;
   }
   #map {
-    contain-intrinsic-block-size: auto 855px;
+    contain-intrinsic-block-size: auto 830px;
   }
   #about {
-    contain-intrinsic-block-size: auto 2020px;
+    contain-intrinsic-block-size: auto 362px;
+  }
+}
+/* The last card shown is always laid out: a jump to #table would otherwise draw it just after landing, and the
+   difference from the mean card would move the table's heading off a phone's screen. Filtering moves the hidden cards
+   to the end. */
+#packs .card:nth-last-child(1 of .card:not([hidden])) {
+  content-visibility: visible;
+}
+@media print {
+  #packs .card,
+  .table-scroll,
+  #map,
+  #about {
+    content-visibility: visible;
+    overflow: visible;
+  }
+  #map,
+  #about {
+    margin-inline: 0;
+    padding-inline: 0;
+    border-top-color: var(--line);
   }
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).

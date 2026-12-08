@@ -125,9 +125,9 @@ function archivedCopyOf(sources: readonly (SourceRef | ClaimSourceRef)[], url: s
 }
 
 /**
- * Every outbound link `Card` renders for `model`, as `ExtLink` writes it: each line's sources and their archived
- * copies, and each build's maker link and figure sources with theirs. It follows `Card`'s own conditions (a figure's
- * source shows only beside its figure); a test holds it to the rendered card.
+ * Every outbound link `BagCard` renders for `model`, as `ExtLink` writes it: each line's sources and their archived
+ * copies, and each build's maker link and figure sources with theirs. It follows `BagCard`'s own conditions (a figure's
+ * source shows only beside its figure); a test holds it to the rendered bag card.
  */
 export function cardHrefs(model: PublicModel): string[] {
   const lines = [...model.claims.for, ...model.claims.against, ...model.claims.notes, ...model.makerSays];
@@ -140,6 +140,25 @@ export function cardHrefs(model: PublicModel): string[] {
     }
   }
   return hrefs.filter((h): h is string => Boolean(h)).map(externalHref);
+}
+
+/** A line's cited pages by address. A page cited twice keeps the citation that names the version it covered. */
+function citedPages<T extends SourceRef | ClaimSourceRef>(sources: readonly T[]): Map<string, T> {
+  const map = new Map<string, T>();
+  for (const source of sources) {
+    const prev = map.get(source.url);
+    if (!prev || ("version" in source && source.version !== null)) map.set(source.url, source);
+  }
+  return map;
+}
+
+/**
+ * The version note a listing card's point ends with, in the bag page's words (" – first EDX"). A card names no source,
+ * so the note speaks for the whole point: only a point whose every page covered another version has one.
+ */
+function pointVersion(claim: PublicClaim): string {
+  const versions = [...citedPages(claim.sources).values()].map((source) => source.version);
+  return versions.includes(null) ? "" : sourceVersion({ version: [...new Set(versions)].join(", ") });
 }
 
 /**
@@ -157,17 +176,9 @@ function Sources(props: {
     const link = sourceLinkName({ name: publisher }, props.subject);
     return page === undefined ? link : `${link}, source ${page}`;
   };
-  const byUrl = () => {
-    const map = new Map<string, SourceRef | ClaimSourceRef>();
-    for (const source of props.sources) {
-      const prev = map.get(source.url);
-      if (!prev || ("version" in source && source.version !== null)) map.set(source.url, source);
-    }
-    return map;
-  };
   const copy = (url: string) => archivedCopyOf(props.sources, url);
   const version = (url: string) => {
-    const source = byUrl().get(url);
+    const source = citedPages(props.sources).get(url);
     return source && "version" in source ? sourceVersion(source) : "";
   };
   // A group's links read in the order of their numbers, whatever order this line cites the pages in.
@@ -213,7 +224,23 @@ function Sources(props: {
   );
 }
 
-function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages: ReadonlyMap<string, number> }) {
+/** Every point and maker line of a bag. A bag page has `#reviews` only when there is at least one. */
+export const pointLines = (model: PublicModel) => [
+  ...model.claims.for,
+  ...model.claims.against,
+  ...model.claims.notes,
+  ...model.makerSays,
+];
+
+/** At most this many For and Against points show on a listing card; the rest sit on the bag's page. */
+export const CARD_POINTS_CAP = 3;
+
+function Claims(props: {
+  claims: readonly PublicClaim[];
+  subject: string;
+  pages: ReadonlyMap<string, number>;
+  sources: boolean;
+}) {
   return (
     // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4).
     <ul class="claims" role="list">
@@ -221,9 +248,11 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
         {(claim) => (
           <li>
             {curlyQuotes(claim.text)}
-            <span class="sup">
-              <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
-            </span>
+            <Show when={props.sources} fallback={pointVersion(claim)}>
+              <span class="sup">
+                <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
+              </span>
+            </Show>
           </li>
         )}
       </For>
@@ -793,8 +822,13 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const multi = builds.length > 1;
   const first = builds[0] as PublicBuild;
   const claims = model.claims;
-  const lines = [...claims.for, ...claims.against, ...claims.notes, ...model.makerSays];
-  const pages = sourcePageNumbers(lines.flatMap((line) => line.sources));
+  const lines = pointLines(model);
+  const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
+  const forClaims = bag ? claims.for : claims.for.slice(0, CARD_POINTS_CAP);
+  const againstClaims = bag ? claims.against : claims.against.slice(0, CARD_POINTS_CAP);
+  const moreFor = bag ? 0 : Math.max(0, claims.for.length - CARD_POINTS_CAP);
+  const moreAgainst = bag ? 0 : Math.max(0, claims.against.length - CARD_POINTS_CAP);
+  const reviewsHref = `${bagPath(model.slug)}#reviews`;
   const perLitre = modelSummary(model).gramsPerLitre;
   const name = multi ? model.name : first.name;
   return (
@@ -873,13 +907,35 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   <Show when={claims.for.length > 0}>
                     <div class="pc for">
                       <h4>For</h4>
-                      <Claims claims={claims.for} subject={model.name} pages={pages} />
+                      <Claims claims={forClaims} subject={model.name} pages={pages} sources={bag} />
+                      <Show when={moreFor > 0}>
+                        <p class="rest">
+                          <a href={reviewsHref}>
+                            … {moreFor} more
+                            <span class="sr-only">
+                              {" "}
+                              {moreFor === 1 ? "point" : "points"} for the {model.name}
+                            </span>
+                          </a>
+                        </p>
+                      </Show>
                     </div>
                   </Show>
                   <Show when={claims.against.length > 0}>
                     <div class="pc against">
                       <h4>Against</h4>
-                      <Claims claims={claims.against} subject={model.name} pages={pages} />
+                      <Claims claims={againstClaims} subject={model.name} pages={pages} sources={bag} />
+                      <Show when={moreAgainst > 0}>
+                        <p class="rest">
+                          <a href={reviewsHref}>
+                            … {moreAgainst} more
+                            <span class="sr-only">
+                              {" "}
+                              {moreAgainst === 1 ? "point" : "points"} against the {model.name}
+                            </span>
+                          </a>
+                        </p>
+                      </Show>
                     </div>
                   </Show>
                 </div>
@@ -887,7 +943,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               <Show when={claims.notes.length > 0}>
                 <div class="pc good">
                   <h4>Notes</h4>
-                  <Claims claims={claims.notes} subject={model.name} pages={pages} />
+                  <Claims claims={claims.notes} subject={model.name} pages={pages} sources={bag} />
                 </div>
               </Show>
               <Show when={model.makerSays.length > 0}>
@@ -899,14 +955,24 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       {(said) => (
                         <li>
                           {curlyQuotes(said.text)}
-                          <span class="sup">
-                            <Sources sources={said.sources} subject={model.name} pages={pages} />
-                          </span>
+                          <Show when={bag}>
+                            <span class="sup">
+                              <Sources sources={said.sources} subject={model.name} pages={pages} />
+                            </span>
+                          </Show>
                         </li>
                       )}
                     </For>
                   </ul>
                 </div>
+              </Show>
+              <Show when={!bag}>
+                <p class="more">
+                  <a href={reviewsHref}>
+                    Sources for these points<span class="sr-only"> for the {model.name}</span>
+                  </a>{" "}
+                  are on the bag’s page.
+                </p>
               </Show>
             </div>
           </Show>
