@@ -105,8 +105,9 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
 - **Redirects and new routes.** Cloudflare applies `_redirects` before headers or asset delivery. The seal checks
   syntax, rule limits and same-site destinations. A new page must match a seal row and exactly one route type in
   CI's `size` check. The live size check requires the expected status and build bytes for each built page, so a
-  persistent redirect response at a checked page URL fails the run after promotion. ADR-0056 leaves the design
-  for redirect integrity and testing open.
+  persistent redirect response at a checked page URL fails the run after promotion. The seal does not
+  check whether a rule hides a page, chains, loops or leads to a missing page, and the live size check does not request
+  redirect-only addresses. Review covers these until the design ADR-0056 asks for settles how redirects are tested.
   [Redirect validator](../packages/deploy/src/redirects.ts),
   [redirect tests](../packages/deploy/test/sol-r3-redirects.test.ts), [allow-list](../packages/deploy/src/allow-list.ts),
   [route-budget tests](../packages/checks/test/route-budgets.test.ts), [live size check](../packages/checks/src/live-size.ts),
