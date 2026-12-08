@@ -2340,9 +2340,20 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     "bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
   const LOCAL_STEP = [
     "set -euo pipefail",
-    `if [ -n "\${WARN_SPEED_BUDGETS:-}" ]; then`,
-    '  bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
+    `if [ "\${EVENT_NAME:-}" = push ] && [ "\${REF:-}" = refs/heads/main ]; then`,
+    '  echo "lighthouse: push to main; the two speed budgets will warn"',
+    "  bun run lighthouse --warn-speed-budgets main",
+    `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
+    "  base_file=$(mktemp)",
+    `  trap 'rm -f "$base_file"' EXIT`,
+    `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
+    '  bun run lighthouse --base-site "$base_file"',
     "else",
+    `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
+    `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
+    "  else",
+    `    echo "lighthouse: event \${EVENT_NAME:-unset} on \${REF:-unset}; the two speed budgets will fail as today"`,
+    "  fi",
     `  ${LOCAL}`,
     "fi",
   ].join("\n");
@@ -2355,8 +2366,8 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.env).toBeUndefined();
     const steps = lighthouse.steps ?? [];
-    // Set up, fingerprint base on pull requests before installing PR code, install, build and gate-check the PR site,
-    // compare fingerprints, install Playwright Chromium, measure.
+    // Set up, record base build list on pull requests before installing PR code, install, build and gate-check the PR
+    // site, install Playwright Chromium, measure and compare loaded files per page.
     expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
@@ -2366,7 +2377,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "bun install --frozen-lockfile --ignore-scripts",
       "bun run build",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
-      "compare",
       "bun x playwright install --with-deps chromium",
       LOCAL_STEP,
     ]);
@@ -2375,7 +2385,12 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const step = found[0] as Step;
     expect(step.if).toBeUndefined();
     expect(step.uses).toBeUndefined();
-    expect(step.env).toStrictEqual({ WARN_SPEED_BUDGETS: expr("steps.compare.outputs.warn_reason") });
+    expect(step.env).toStrictEqual({
+      EVENT_NAME: expr("github.event_name"),
+      REF: expr("github.ref"),
+      BASE_SITE: expr("steps.base-fingerprint.outputs.base_site"),
+      BASE_REASON: expr("steps.base-fingerprint.outputs.reason"),
+    });
     expect(step.shell).toBe("bash");
     // Nine runs take a few minutes; a hung Chromium stops here instead of at the job's limit.
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
@@ -2850,9 +2865,9 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
-    "head_fp=$(node packages/checks/src/cli/site-fingerprint.ts) || status=$?",
     "bun x playwright install --with-deps chromium",
-    'bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
+    "bun run lighthouse --warn-speed-budgets main",
+    'bun run lighthouse --base-site "$base_file"',
     "bun run lighthouse",
   ],
   "ci.yml script-contract": [
@@ -3315,7 +3330,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
   });
 
-  test("the lighthouse job fingerprints base before installing PR code, builds and gate-checks the PR site, compares, then tests what it built", () => {
+  test("the lighthouse job records the base build before installing PR code, builds and gate-checks the PR site, then tests what it built", () => {
     const body = job("ci.yml", "lighthouse");
     expect(body.needs).toBeUndefined();
     const steps = body.steps ?? [];
@@ -3327,13 +3342,23 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "base-fingerprint",
       "bun install --frozen-lockfile --ignore-scripts",
       ...BUILD_AND_CHECK,
-      "compare",
       CHROMIUM,
       [
         "set -euo pipefail",
-        `if [ -n "\${WARN_SPEED_BUDGETS:-}" ]; then`,
-        '  bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"',
+        `if [ "\${EVENT_NAME:-}" = push ] && [ "\${REF:-}" = refs/heads/main ]; then`,
+        '  echo "lighthouse: push to main; the two speed budgets will warn"',
+        "  bun run lighthouse --warn-speed-budgets main",
+        `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
+        "  base_file=$(mktemp)",
+        `  trap 'rm -f "$base_file"' EXIT`,
+        `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
+        '  bun run lighthouse --base-site "$base_file"',
         "else",
+        `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
+        `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
+        "  else",
+        `    echo "lighthouse: event \${EVENT_NAME:-unset} on \${REF:-unset}; the two speed budgets will fail as today"`,
+        "  fi",
         "  bun run lighthouse",
         "fi",
       ].join("\n"),
@@ -3359,13 +3384,14 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   });
 });
 
-describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017 amendment)", () => {
+describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0017 amendment)", () => {
   const lhSteps = (): Step[] => job("ci.yml", "lighthouse").steps ?? [];
   const byId = (id: string): Step => {
     const found = lhSteps().filter((step) => step.id === id);
     expect(found, `step id ${id}`).toHaveLength(1);
     return found[0] as Step;
   };
+  const lhStep = (): Step => lhSteps()[lhSteps().length - 1] as Step;
 
   /** Parses `key=value` lines written to a mock GITHUB_OUTPUT file. */
   function readOutputs(path: string): Record<string, string | undefined> {
@@ -3399,6 +3425,9 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
         "fi",
         'if [ "$1" = "run" ] && [ "$2" = "lighthouse" ]; then',
         `  printf "%s\\n" "$*" > "\${STUB_LH_ARGS}"`,
+        `  if [ "$3" = "--base-site" ] && [ -n "\${STUB_LH_COPY:-}" ] && [ -f "$4" ]; then`,
+        '    cp "$4" "$STUB_LH_COPY"',
+        "  fi",
         "  exit 0",
         "fi",
         "exit 1",
@@ -3439,24 +3468,27 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
     return repo;
   }
 
-  const FP_A = "a".repeat(64);
-  const FP_B = "b".repeat(64);
+  const SNAP_A = JSON.stringify({
+    v: 2,
+    config: '{"name":"carry-journal"}',
+    headers: "/*\n  X-Content-Type-Options: nosniff\n",
+    redirects: "/ /uhmwpe-backpacks 302\n",
+    files: [["fabrics/ultra.html", "a".repeat(64)]],
+  });
 
-  test("checks out with fetch-depth 2 and records the base fingerprint before installing PR code", () => {
+  test("checks out with fetch-depth 2 and records the base build list before installing PR code", () => {
     const steps = lhSteps();
     const checkout = steps[0];
     expect(checkout?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
     const baseInstall = steps.findIndex((s) => s.id === "base-install");
     const baseFp = steps.findIndex((s) => s.id === "base-fingerprint");
     const prInstall = steps.findIndex((s) => s.run?.trim() === "bun install --frozen-lockfile --ignore-scripts");
-    const compare = steps.findIndex((s) => s.id === "compare");
     expect(baseInstall).toBeGreaterThan(0);
     expect(baseFp).toBe(baseInstall + 1);
     expect(prInstall).toBeGreaterThan(baseFp);
-    expect(compare).toBeGreaterThan(prInstall);
   });
 
-  test("pull request with identical site and serving config sets warn_reason=identical-to-base and passes it to lighthouse", () => {
+  test("pull request records base build list, passes it to lighthouse via --base-site and cleans up temp files", () => {
     const repo = mergeRepo(true);
     const out = tempDir("cj-t10-lh-out-");
     try {
@@ -3479,73 +3511,40 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
           BASE_SHA: o1.base_sha ?? "",
           BASE_REASON: o1.reason ?? "",
           GITHUB_OUTPUT: out2,
-          STUB_FP_VALUE: FP_A,
+          STUB_FP_VALUE: SNAP_A,
         },
         path,
       );
       expect(r2.status).toBe(0);
       const o2 = readOutputs(out2);
-      expect(o2.fingerprint).toBe(FP_A);
-      // Base temp folder is cleaned up after fingerprinting.
+      expect(o2.base_site).toBe(SNAP_A);
+      // Base temp folder is cleaned up after recording.
       expect(existsSync(o1.base_dir ?? "")).toBe(false);
 
-      const out3 = join(out.root, "out3");
+      const argsFile = join(out.root, "lh-args");
+      const copyFile = join(out.root, "lh-base-copy");
       const r3 = runStep(
-        byId("compare"),
+        lhStep(),
         repo.root,
         {
           EVENT_NAME: "pull_request",
           REF: "refs/pull/96/merge",
-          BASE_FINGERPRINT: o2.fingerprint ?? "",
+          BASE_SITE: o2.base_site ?? "",
           BASE_REASON: o2.reason ?? "",
-          GITHUB_OUTPUT: out3,
-          STUB_FP_VALUE: FP_A,
+          STUB_LH_ARGS: argsFile,
+          STUB_LH_COPY: copyFile,
         },
         path,
       );
       expect(r3.status).toBe(0);
-      const o3 = readOutputs(out3);
-      expect(o3.warn_reason).toBe("identical-to-base");
-
-      const argsFile = join(out.root, "lh-args");
-      const lhStep = lhSteps()[lhSteps().length - 1] as Step;
-      const r4 = runStep(lhStep, repo.root, { WARN_SPEED_BUDGETS: o3.warn_reason ?? "", STUB_LH_ARGS: argsFile }, path);
-      expect(r4.status).toBe(0);
-      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse --warn-speed-budgets identical-to-base");
+      const argsText = readFileSync(argsFile, "utf8").trim();
+      expect(argsText).toMatch(/^run lighthouse --base-site \S+$/);
+      const passedPath = argsText.split(" ").at(-1) ?? "";
+      expect(readFileSync(copyFile, "utf8").trim()).toBe(SNAP_A);
+      // Temp file passed to --base-site is removed on step exit.
+      expect(existsSync(passedPath)).toBe(false);
     } finally {
       repo.cleanup();
-      out.cleanup();
-    }
-  });
-
-  test("pull request with a differing site or config leaves warn_reason empty and runs lighthouse in fail mode", () => {
-    const out = tempDir("cj-t10-lh-diff-");
-    try {
-      const path = makeStubBin(out.root);
-      const out3 = join(out.root, "out3");
-      const r3 = runStep(
-        byId("compare"),
-        out.root,
-        {
-          EVENT_NAME: "pull_request",
-          REF: "refs/pull/96/merge",
-          BASE_FINGERPRINT: FP_A,
-          BASE_REASON: "",
-          GITHUB_OUTPUT: out3,
-          STUB_FP_VALUE: FP_B,
-        },
-        path,
-      );
-      expect(r3.status).toBe(0);
-      expect(readOutputs(out3).warn_reason).toBe("");
-      expect(r3.output).toContain("differs from base");
-
-      const argsFile = join(out.root, "lh-args");
-      const lhStep = lhSteps()[lhSteps().length - 1] as Step;
-      const r4 = runStep(lhStep, out.root, { WARN_SPEED_BUDGETS: "", STUB_LH_ARGS: argsFile }, path);
-      expect(r4.status).toBe(0);
-      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse");
-    } finally {
       out.cleanup();
     }
   });
@@ -3581,24 +3580,23 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
       );
       expect(r2.status).toBe(0);
       const o2 = readOutputs(out2);
-      expect(o2.fingerprint).toBe("");
+      expect(o2.base_site).toBe("");
 
-      const out3 = join(out.root, "out3");
+      const argsFile = join(out.root, "lh-args");
       const r3 = runStep(
-        byId("compare"),
+        lhStep(),
         repo.root,
         {
           EVENT_NAME: "pull_request",
           REF: "refs/pull/96/merge",
-          BASE_FINGERPRINT: o2.fingerprint ?? "",
+          BASE_SITE: o2.base_site ?? "",
           BASE_REASON: o2.reason ?? "",
-          GITHUB_OUTPUT: out3,
-          STUB_FP_VALUE: FP_A,
+          STUB_LH_ARGS: argsFile,
         },
         path,
       );
       expect(r3.status).toBe(0);
-      expect(readOutputs(out3).warn_reason).toBe("");
+      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse");
       expect(r3.output).toContain("two-parent merge");
     } finally {
       repo.cleanup();
@@ -3607,11 +3605,25 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
   });
 
   test.each([
-    ["base has no site-fingerprint script", false, {}],
-    ["base build fails", true, { STUB_BUILD_FAIL: "1" }],
-    ["base fingerprint fails", true, { STUB_FP_FAIL: "1" }],
-    ["base fingerprint is malformed", true, { STUB_FP_VALUE: "not-a-sha256" }],
-  ])("pull request falls back to fail mode and says why when %s", (_label, withScript, extraEnv) => {
+    ["base has no site-fingerprint script", false, {}, /site-fingerprint/],
+    ["base build fails", true, { STUB_BUILD_FAIL: "1" }, /build failed/],
+    ["base build list fails", true, { STUB_FP_FAIL: "1" }, /failed or empty/],
+    ["base build list is empty", true, { STUB_FP_VALUE: "" }, /failed or empty/],
+    [
+      "base emits old 64-hex whole-site fingerprint",
+      true,
+      { STUB_FP_VALUE: "a".repeat(64) },
+      /old whole-site fingerprint/,
+    ],
+    ["base build list is malformed", true, { STUB_FP_VALUE: "not-json" }, /malformed or oversized/],
+    ["base build list is multiline", true, { STUB_FP_VALUE: `${SNAP_A}\nextra=1` }, /malformed or oversized/],
+    [
+      "base build list is oversized",
+      true,
+      { STUB_FP_VALUE: `{"v":2,"x":"${"a".repeat(100_005)}"}` },
+      /malformed or oversized/,
+    ],
+  ])("pull request falls back to fail mode and says why when %s", (_label, withScript, extraEnv, reasonPattern) => {
     const repo = mergeRepo(withScript);
     const out = tempDir("cj-t10-lh-basefail-");
     try {
@@ -3636,70 +3648,12 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
         path,
       );
       expect(r2.status).toBe(0);
-      expect(readOutputs(out2).fingerprint).toBe("");
-      expect(readOutputs(out2).reason).toBeTruthy();
+      expect(readOutputs(out2).base_site).toBe("");
+      expect(readOutputs(out2).reason).toMatch(reasonPattern);
       expect(r2.output).toContain("will fail as today");
       expect(existsSync(o1.base_dir ?? "")).toBe(false);
     } finally {
       repo.cleanup();
-      out.cleanup();
-    }
-  });
-
-  test.each([
-    ["missing", undefined],
-    ["empty", ""],
-    ["short", "a".repeat(12)],
-    ["uppercase", "A".repeat(64)],
-    ["malformed", "not-hex"],
-  ])("compare falls back to fail mode when BASE_FINGERPRINT is %s", (_label, fp) => {
-    const out = tempDir("cj-t10-lh-badfp-");
-    try {
-      const path = makeStubBin(out.root);
-      const out3 = join(out.root, "out3");
-      const env: Record<string, string> = {
-        EVENT_NAME: "pull_request",
-        REF: "refs/pull/96/merge",
-        BASE_REASON: "",
-        GITHUB_OUTPUT: out3,
-        STUB_FP_VALUE: FP_A,
-      };
-      if (fp !== undefined) env.BASE_FINGERPRINT = fp;
-      const r3 = runStep(byId("compare"), out.root, env, path);
-      expect(r3.status).toBe(0);
-      expect(readOutputs(out3).warn_reason).toBe("");
-      expect(r3.output).toContain("will fail as today");
-    } finally {
-      out.cleanup();
-    }
-  });
-
-  test.each([
-    ["is empty", { STUB_FP_VALUE: "" }],
-    ["is malformed", { STUB_FP_VALUE: "not-a-sha256" }],
-    ["fails", { STUB_FP_FAIL: "1" }],
-  ])("compare falls back to fail mode when the pull request's own fingerprint %s", (_label, extraEnv) => {
-    const out = tempDir("cj-t10-lh-badhead-");
-    try {
-      const path = makeStubBin(out.root);
-      const out3 = join(out.root, "out3");
-      const r3 = runStep(
-        byId("compare"),
-        out.root,
-        {
-          EVENT_NAME: "pull_request",
-          REF: "refs/pull/96/merge",
-          BASE_FINGERPRINT: FP_A,
-          BASE_REASON: "",
-          GITHUB_OUTPUT: out3,
-          ...extraEnv,
-        },
-        path,
-      );
-      expect(r3.status).toBe(0);
-      expect(readOutputs(out3).warn_reason).toBe("");
-      expect(r3.output).toContain("will fail as today");
-    } finally {
       out.cleanup();
     }
   });
@@ -3737,7 +3691,7 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
         path,
       );
       expect(r2.status).toBe(0);
-      expect(readOutputs(out2).fingerprint).toBe("");
+      expect(readOutputs(out2).base_site).toBe("");
       expect(readOutputs(out2).reason).toBe("base install failed");
     } finally {
       repo.cleanup();
@@ -3745,7 +3699,7 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
     }
   });
 
-  test("push to main skips base build and sets warn_reason=main; push to another ref fails closed", () => {
+  test("push to main skips base build and passes --warn-speed-budgets main; push to another ref fails closed", () => {
     const out = tempDir("cj-t10-lh-push-");
     try {
       const path = makeStubBin(out.root);
@@ -3754,37 +3708,37 @@ describe("T10 ci.yml's lighthouse job enforces the identical-site rule (ADR-0017
       expect(r1.status).toBe(0);
       expect(readOutputs(out1).ok).toBe("false");
 
-      const outMain = join(out.root, "out-main");
+      const argsMain = join(out.root, "args-main");
       const rMain = runStep(
-        byId("compare"),
+        lhStep(),
         out.root,
         {
           EVENT_NAME: "push",
           REF: "refs/heads/main",
-          BASE_FINGERPRINT: "",
+          BASE_SITE: "",
           BASE_REASON: "",
-          GITHUB_OUTPUT: outMain,
+          STUB_LH_ARGS: argsMain,
         },
         path,
       );
       expect(rMain.status).toBe(0);
-      expect(readOutputs(outMain).warn_reason).toBe("main");
+      expect(readFileSync(argsMain, "utf8").trim()).toBe("run lighthouse --warn-speed-budgets main");
 
-      const outOther = join(out.root, "out-other");
+      const argsOther = join(out.root, "args-other");
       const rOther = runStep(
-        byId("compare"),
+        lhStep(),
         out.root,
         {
           EVENT_NAME: "push",
           REF: "refs/heads/feature",
-          BASE_FINGERPRINT: "",
+          BASE_SITE: "",
           BASE_REASON: "",
-          GITHUB_OUTPUT: outOther,
+          STUB_LH_ARGS: argsOther,
         },
         path,
       );
       expect(rOther.status).toBe(0);
-      expect(readOutputs(outOther).warn_reason).toBe("");
+      expect(readFileSync(argsOther, "utf8").trim()).toBe("run lighthouse");
     } finally {
       out.cleanup();
     }
