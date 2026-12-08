@@ -3,7 +3,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { buildSwitchCss } from "../src/build-switch.ts";
 import { fabricNotePath } from "../src/listing-view.ts";
-import { FAMILIES, ListingPage } from "../src/pages.tsx";
+import { BagPage, FAMILIES, ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
 /** The listing content slice: the export's fields on the listing, from the synthetic catalogue. */
@@ -331,7 +331,7 @@ describe("a multi-build card", () => {
     });
   });
 
-  it("follows with For, Against and note lines with their sources, and Maker says", () => {
+  it("follows with For, Against, Notes and Maker says without source links on the listing, and with sources on the bag page", () => {
     withListing((root) => {
       const c = card(root, "example-pack-30l");
       expect(texts(c?.querySelectorAll(".pc h4, .maker-says h4") ?? [])).toEqual([
@@ -340,6 +340,22 @@ describe("a multi-build card", () => {
         "Notes",
         "Maker says",
       ]);
+      expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual(["Carries well when full.", "Opens wide."]);
+      expect(texts(c?.querySelectorAll(".pc.against li") ?? [])).toEqual(["The side pocket is shallow."]);
+      expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual(["Sold in two colours."]);
+      expect(texts(c?.querySelectorAll(".maker-says li") ?? [])).toEqual(["A frame sheet that comes out."]);
+      expect(c?.querySelectorAll(".reviews .sup")).toHaveLength(0);
+      expect(c?.querySelector(".more a")?.getAttribute("href")).toBe("/bags/example-pack-30l#reviews");
+    });
+    const [first] = CATALOGUE.models;
+    if (!first) throw new Error("fixture has no model");
+    const root = document.createElement("div");
+    const dispose = render(
+      () => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} tied={new Set()} />,
+      root,
+    );
+    try {
+      const c = root.querySelector(".spec-sheet > .card");
       expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([
         "Carries well when full.Example Reviews, Sample Video (YouTube) – Heavy version",
         "Opens wide.Example Forum",
@@ -356,14 +372,29 @@ describe("a multi-build card", () => {
         "Sample Video (YouTube) on the Example Pack 30L",
         "Example Forum on the Example Pack 30L",
       ]);
-    });
+    } finally {
+      dispose();
+    }
   });
 
-  it("states the sources, never the research: no sourcing sentence, no count and no build note (site audit 0.16)", () => {
+  it("states the sources on the bag page, never the research: no sourcing sentence, no count and no build note (site audit 0.16)", () => {
     const [first] = CATALOGUE.models;
+    if (!first) throw new Error("fixture has no model");
     expect(first).not.toHaveProperty("sourcing");
     withListing((root) => {
       const c = card(root, "example-pack-30l");
+      expect(c?.querySelector(".sourcing")).toBeNull();
+      expect(c?.textContent).not.toMatch(/Based on two synthetic reviews/);
+      expect(c?.textContent).not.toContain("Also from a review of the Heavy build");
+      expect(c?.textContent).not.toMatch(/\b(?:one|two|three|four) (?:reviews?|reviewers)\b/);
+    });
+    const root = document.createElement("div");
+    const dispose = render(
+      () => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} tied={new Set()} />,
+      root,
+    );
+    try {
+      const c = root.querySelector(".spec-sheet > .card");
       expect(c?.querySelector(".sourcing")).toBeNull();
       expect(c?.textContent).not.toMatch(/Based on two synthetic reviews/);
       expect(c?.textContent).not.toContain("Also from a review of the Heavy build");
@@ -374,19 +405,35 @@ describe("a multi-build card", () => {
         "Sample Video (YouTube)",
       ]);
       expect(c?.textContent).not.toMatch(/\b(?:one|two|three|four) (?:reviews?|reviewers)\b/);
-    });
+    } finally {
+      dispose();
+    }
   });
 
   it("names another version after the source that covered it only, never a blanket '(other versions)' (voice review)", () => {
     withListing((root) => {
       const c = card(root, "example-pack-30l");
       expect(c?.textContent).not.toContain("other versions");
+      expect(c?.textContent).not.toContain("– Heavy version");
+    });
+    const [first] = CATALOGUE.models;
+    if (!first) throw new Error("fixture has no model");
+    const root = document.createElement("div");
+    const dispose = render(
+      () => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} tied={new Set()} />,
+      root,
+    );
+    try {
+      const c = root.querySelector(".spec-sheet > .card");
+      expect(c?.textContent).not.toContain("other versions");
       const line = c?.querySelector(".pc.for li .sup");
       // The version follows its own source's link, outside it; the other source has none.
       expect(texts(line?.querySelectorAll("a") ?? [])).toEqual(["Example Reviews", "Sample Video (YouTube)"]);
       expect(line?.lastChild?.textContent).toBe(" – Heavy version");
       expect(line?.textContent?.indexOf("Example Reviews –")).toBe(-1);
-    });
+    } finally {
+      dispose();
+    }
   });
 
   it("draws the front and side views with their dimension lines, and the back and ¾ views behind a checkbox switch", () => {

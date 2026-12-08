@@ -121,7 +121,7 @@ They never wait on that work and never ride along with it.
 - Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, for
   that bag only, and the tests' exact counts and lists of the real data (bags, builds, makers, sketches), extended by
   what the bag adds and never loosened. The sketch count may also fall, by exactly the unserved files the optimiser
-  reports as removed.
+  reports as removed. A new bag's line in `data/published-addresses.json` is content too.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders

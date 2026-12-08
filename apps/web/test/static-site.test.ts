@@ -1,9 +1,11 @@
 // @vitest-environment node
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { PublicCatalogue } from "@cj/schema";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
@@ -14,10 +16,11 @@ import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
+import { cardHrefs } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
-import { formatDate } from "../src/listing-view.ts";
+import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 
@@ -364,50 +367,54 @@ describe("staticSite", () => {
       const stamp = href.slice(waybackPrefix.length, href.length - waybackSuffix.length);
       return /^\d{14}$/.test(stamp);
     };
-    const parsedListing = parseHtml(listing);
-    try {
-      const citations = [...parsedListing.doc.querySelectorAll("a")].filter((a) => a.getAttribute("href") === page);
-      expect(citations.length).toBeGreaterThan(0);
-      for (const link of citations) {
-        // Walk past DOM comment nodes (Solid hydration markers) to verify the exact ` (<a ...>archived copy</a>)` sequence.
-        let cursor = link.nextSibling;
-        let openText = "";
-        while (cursor && (cursor.nodeType === 8 || cursor.nodeType === 3)) {
-          if (cursor.nodeType === 3) openText += cursor.textContent ?? "";
-          cursor = cursor.nextSibling;
+    const expectEdxArchivedCopies = (html: string, pageLabel: string) => {
+      const parsed = parseHtml(html);
+      try {
+        const citations = [...parsed.doc.querySelectorAll("a")].filter((a) => a.getAttribute("href") === page);
+        expect(citations.length, `${pageLabel} should cite Matador's EDX page`).toBeGreaterThan(0);
+        for (const link of citations) {
+          // Walk past DOM comment nodes (Solid hydration markers) to verify the exact ` (<a ...>archived copy</a>)` sequence.
+          let cursor = link.nextSibling;
+          let openText = "";
+          while (cursor && (cursor.nodeType === 8 || cursor.nodeType === 3)) {
+            if (cursor.nodeType === 3) openText += cursor.textContent ?? "";
+            cursor = cursor.nextSibling;
+          }
+          const copyLink = cursor?.nodeType === 1 && cursor.nodeName === "A" ? (cursor as unknown as Element) : null;
+          let closeText = "";
+          let afterCopy = copyLink?.nextSibling ?? null;
+          while (afterCopy && (afterCopy.nodeType === 8 || afterCopy.nodeType === 3)) {
+            if (afterCopy.nodeType === 3) closeText += afterCopy.textContent ?? "";
+            afterCopy = afterCopy.nextSibling;
+          }
+          expect(
+            openText === " (" &&
+              copyLink !== null &&
+              copyLink.textContent === "archived copy" &&
+              isWaybackCopy(copyLink.getAttribute("href")) &&
+              closeText.startsWith(")"),
+            `${pageLabel}: each link to Matador's EDX page should be followed by its Wayback Machine copy`,
+          ).toBe(true);
+          // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
+          // follows them up to the end of the citation's element, never the rest of the page.
+          const container = link.closest("span, dd, li");
+          const citation = [
+            container?.textContent ?? "",
+            link.getAttribute("aria-label") ?? "",
+            copyLink?.getAttribute("aria-label") ?? "",
+            copyLink?.getAttribute("title") ?? "",
+          ].join(" ");
+          expect(
+            /redirects|in India|unavailable/i.test(citation),
+            `${pageLabel}: an archived copy of Matador's EDX page should give no reason for itself`,
+          ).toBe(false);
         }
-        const copyLink = cursor?.nodeType === 1 && cursor.nodeName === "A" ? (cursor as unknown as Element) : null;
-        let closeText = "";
-        let afterCopy = copyLink?.nextSibling ?? null;
-        while (afterCopy && (afterCopy.nodeType === 8 || afterCopy.nodeType === 3)) {
-          if (afterCopy.nodeType === 3) closeText += afterCopy.textContent ?? "";
-          afterCopy = afterCopy.nextSibling;
-        }
-        expect(
-          openText === " (" &&
-            copyLink !== null &&
-            copyLink.textContent === "archived copy" &&
-            isWaybackCopy(copyLink.getAttribute("href")) &&
-            closeText.startsWith(")"),
-          "each link to Matador's EDX page should be followed by its Wayback Machine copy",
-        ).toBe(true);
-        // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
-        // follows them up to the end of the citation's element, never the rest of the listing.
-        const container = link.closest("span, dd, li");
-        const citation = [
-          container?.textContent ?? "",
-          link.getAttribute("aria-label") ?? "",
-          copyLink?.getAttribute("aria-label") ?? "",
-          copyLink?.getAttribute("title") ?? "",
-        ].join(" ");
-        expect(
-          /redirects|in India|unavailable/i.test(citation),
-          "an archived copy of Matador's EDX page should give no reason for itself",
-        ).toBe(false);
+      } finally {
+        parsed.close();
       }
-    } finally {
-      parsedListing.close();
-    }
+    };
+    expectEdxArchivedCopies(listing, "uhmwpe-backpacks.html");
+    expectEdxArchivedCopies(sources.get("bags/matador-edx.html") ?? "", "bags/matador-edx.html");
     // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
     // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
     const cataloguePages = emitted.filter((f) =>
@@ -772,38 +779,269 @@ describe("staticSite", () => {
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);
 
-  it("lists every review, video, post and launch story of the listing's references on a bag page, archived copies included", async () => {
-    const { sources, generate } = await started();
+  it("moves review and launch lists off the listing and lists every one on a bag page, archived copies included", async () => {
+    const { sources, generate, out } = await started();
     generate({ [sheet.fileName]: sheet });
-    /** A page's reference links, by group title: each link's address and text. */
-    const groups = (html: string) =>
-      html
-        .split(/<div class="?refs-g"?>/)
-        .slice(1)
-        .map((group) => ({
-          title: /<h3>(.*?)<\/h3>/.exec(group)?.[1] ?? "",
-          links: [...group.slice(0, group.indexOf("</ul>")).matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(
-            ([, href, label]) => `${href} ${label?.replace(/<span class="?sr-only"?>.*?<\/span>/, "")}`,
-          ),
+    const catFile = join(out, "check.catalogue.json");
+    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+    const raw = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+    const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
+    /** A page's reference links, by group title: each link's address and visible text (without `.sr-only`). */
+    const groups = (html: string) => {
+      const win = new Window();
+      try {
+        const doc = new win.DOMParser().parseFromString(html, "text/html");
+        return [...doc.querySelectorAll(".refs-g")].map((group) => ({
+          title: group.querySelector("h3")?.textContent?.trim() ?? "",
+          links: [...group.querySelectorAll("ul.refs a")].map((a) => {
+            const visible = [...a.childNodes]
+              .filter((n) => !(n.nodeType === 1 && (n as unknown as Element).classList.contains("sr-only")))
+              .map((n) => n.textContent ?? "")
+              .join("");
+            return `${a.getAttribute("href") ?? ""} ${visible}`;
+          }),
         }));
-    const listed = groups(sources.get("uhmwpe-backpacks.html") ?? "").filter((g) => g.title !== "Makers");
-    expect(listed.length).toBeGreaterThanOrEqual(4);
+      } finally {
+        win.close();
+      }
+    };
+    const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listingGroups = groups(listingHtml);
+    expect(listingGroups.map((g) => g.title)).toEqual(["Makers"]);
+    expect(listingHtml).toMatch(/Reviews, videos and owner posts are linked on each bag(?:’|&#8217;)s page\./);
+    const aboutBagHrefs = (() => {
+      const win = new Window();
+      try {
+        const doc = new win.DOMParser().parseFromString(listingHtml, "text/html");
+        return [...doc.querySelectorAll("#about .about-bags a")].map((a) => a.getAttribute("href") ?? "");
+      } finally {
+        win.close();
+      }
+    })();
+    expect(aboutBagHrefs).toHaveLength(raw.models.length);
+    for (const href of aboutBagHrefs) {
+      expect(href).toMatch(/^\/bags\/[^#]+#reviews$/);
+      const [path, fragment] = href.slice(1).split("#");
+      const targetHtml = sources.get(`${path}.html`);
+      expect(targetHtml, href).toBeDefined();
+      expect(targetHtml, href).toContain(`id="${fragment}"`);
+    }
     const onBags = new Map<string, Set<string>>();
+    const byBag = new Map<string, Map<string, string[]>>();
     for (const [file, html] of sources) {
       if (!file.startsWith("bags/")) continue;
+      const bagGroups = new Map<string, string[]>();
       for (const { title, links } of groups(html)) {
+        bagGroups.set(title, links);
         const seen = onBags.get(title) ?? new Set();
         for (const link of links) seen.add(link);
         onBags.set(title, seen);
       }
+      byBag.set(file, bagGroups);
     }
-    for (const { title, links } of listed) {
-      expect(links.length, title).toBeGreaterThan(0);
+    const entriesOf = (
+      items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[],
+    ) =>
+      items.flatMap((item) => [
+        `${externalHref(item.url)} ${referenceName(item)}`,
+        ...(item.archived === undefined ? [] : [`${externalHref(item.archived)} archived copy`]),
+      ]);
+    // Per bag: exact group titles, addresses, visible titles and archived copies match the catalogue export
+    // (including maker pages that belong under "Other sources" when not every link is on the bag page's card).
+    for (const model of raw.models) {
+      const cited = bagReferences(model, raw.references);
+      const expected = [
+        ...groupReferences(cited.reviews, new Set(cardHrefs(model))),
+        ...(cited.launchCoverage.length > 0 ? [{ title: LAUNCH_TITLE, items: cited.launchCoverage }] : []),
+      ];
+      const rendered = byBag.get(`bags/${model.slug}.html`) ?? new Map<string, string[]>();
+      expect([...rendered.keys()], model.slug).toEqual(expected.map((g) => g.title));
+      for (const group of expected) {
+        expect(rendered.get(group.title), `${model.slug} / ${group.title}`).toEqual(entriesOf(group.items));
+      }
+    }
+    // Catalogue-wide: every grouped review, maker page not fully on cards ("Other sources"), and launch story appears
+    // under the exact same group title with the exact address and visible title on at least one bag page.
+    const allCardHrefs = new Set(raw.models.flatMap(cardHrefs));
+    const expectedAll = [
+      ...groupReferences(raw.references.reviews, allCardHrefs),
+      ...(raw.references.launchCoverage.length > 0
+        ? [{ title: LAUNCH_TITLE, items: raw.references.launchCoverage }]
+        : []),
+    ];
+    expect(expectedAll.length).toBeGreaterThanOrEqual(4);
+    for (const group of expectedAll) {
+      const expectedLinks = entriesOf(group.items);
+      expect(expectedLinks.length, group.title).toBeGreaterThan(0);
       expect(
-        links.filter((link) => !onBags.get(title)?.has(link)),
-        title,
+        expectedLinks.filter((link) => !onBags.get(group.title)?.has(link)),
+        group.title,
       ).toEqual([]);
     }
+  }, 30_000);
+
+  it("holds the exact three listing-card points for every side with more than three, in order (task 92)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet });
+    const html = sources.get("uhmwpe-backpacks.html") ?? "";
+    const decode = (s: string) => {
+      const win = new Window();
+      try {
+        return new win.DOMParser().parseFromString(s, "text/html").body.textContent ?? "";
+      } finally {
+        win.close();
+      }
+    };
+    const cardHtml = (slug: string): string => {
+      const start = html.indexOf(`id="bag-${slug}"`);
+      expect(start, slug).toBeGreaterThan(-1);
+      const next = html.indexOf('<li class="card"', start + 1);
+      return next === -1 ? html.slice(start) : html.slice(start, next);
+    };
+    const side = (slug: string, kind: "for" | "against") => {
+      const chunk = cardHtml(slug);
+      const start = chunk.indexOf(`<div class="pc ${kind}">`);
+      expect(start, `${slug} ${kind}`).toBeGreaterThan(-1);
+      const end = chunk.indexOf("</div>", start);
+      const block = chunk.slice(start, end);
+      const items = [...block.matchAll(/<li>(.*?)<\/li>/gs)].map((m) => decode(m[1] ?? ""));
+      const rest = /<p class="rest"><a[^>]*>(.*?)<\/a><\/p>/s.exec(block)?.[1];
+      return { items, rest: rest ? decode(rest) : null };
+    };
+    const expected: Record<string, { for?: [string[], string]; against?: [string[], string] }> = {
+      "aer-city-pack-pro-2-24l": {
+        for: [
+          [
+            "Comfortable to carry.",
+            "Stands up on its own, loaded or empty.",
+            "The laptop compartment stayed dry in a sudden downpour.",
+          ],
+          "… 2 more points for the City Pack Pro 2 24L",
+        ],
+        against: [
+          [
+            "The main zip doesn’t run as smoothly as the laptop and top-pocket zips.",
+            "Front pockets get snug once the main compartment is packed.",
+            "The ULTRA fabric’s light crinkle and papery feel won’t suit everyone.",
+          ],
+          "… 1 more point against the City Pack Pro 2 24L",
+        ],
+      },
+      "aer-travel-pack-4-28l": {
+        for: [
+          [
+            "Plenty of pocket space for travel.",
+            "Very comfortable to carry.",
+            "A false bottom keeps the laptop above the base.",
+          ],
+          "… 2 more points for the Travel Pack 4 28L",
+        ],
+        against: [
+          [
+            "Feels smaller than the listed 28 L once loaded.",
+            "Lower front pocket gets tight and hard to reach when the bag is full.",
+            "It’s bulky and can feel awkward to carry on a smaller frame.",
+          ],
+          "… 2 more points against the Travel Pack 4 28L",
+        ],
+      },
+      "ctactical-ct15-plus": {
+        for: [
+          [
+            "Comfortable harness, with an air channel down the back panel.",
+            "The right bottle pocket fits a 46 U.S. fl oz (1.4 L) YETI bottle. The left pocket is smaller to make room for the side handle.",
+            "The top quick-access pocket is wide and deep.",
+          ],
+          "… 2 more points for the CT15 Plus",
+        ],
+      },
+      "ctactical-ct21-plus": {
+        for: [
+          [
+            "A side zip gives direct access to the laptop pocket. – waxed canvas version",
+            "Roomy enough for several days of one-bag travel. – waxed canvas version",
+            "The hidden back pocket suits a passport or slim wallet. – waxed canvas version",
+          ],
+          "… 2 more points for the CT21 Plus",
+        ],
+      },
+      "evergoods-civic-travel-bag-26l": {
+        for: [
+          [
+            "Plenty of well-organised pockets.",
+            "Useful external bottle pockets.",
+            "Feels roomier than the 26 L figure suggests.",
+          ],
+          "… 1 more point for the CIVIC Travel Bag 26L",
+        ],
+        against: [
+          [
+            "The stiff back panel’s bottom edges can dig into the lower back.",
+            "Can lean forward and tip over if not packed correctly.",
+            "The back panel could breathe better; some owners report a sweaty back. – 420D nylon version",
+          ],
+          "… 1 more point against the CIVIC Travel Bag 26L",
+        ],
+      },
+      "tortuga-superlite-backpack": {
+        for: [
+          [
+            "Comfortable harness, with load lifters and a channelled back panel.",
+            "The laptop sleeve has a false bottom.",
+            "The uncoated YKK zips run smoothly.",
+          ],
+          "… 3 more points for the Superlite Backpack 34L",
+        ],
+        against: [
+          [
+            "Single bottle pocket and no luggage pass-through.",
+            "Does not stand fully upright on its own.",
+            "Not much organisation beyond the two main compartments.",
+          ],
+          "… 1 more point against the Superlite Backpack 34L",
+        ],
+      },
+      "ula-cicada-22l": {
+        for: [
+          [
+            "Very light to carry.",
+            "Comfortable to wear with light everyday loads.",
+            "The EWP’s water bottle pockets sit flush with the sides when empty.",
+          ],
+          "… 1 more point for the Cicada 22L",
+        ],
+      },
+      "ula-dragonfly-30l": {
+        for: [
+          [
+            "Comfortable to wear.",
+            "A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.",
+            "Enough pockets to keep gear in order.",
+          ],
+          "… 2 more points for the Dragonfly 30L",
+        ],
+        against: [
+          [
+            "The zipped front mesh pocket has a narrow opening and is hard to use on a full pack. In Jun 2025, an owner called it nearly unusable in that condition.",
+            "Zips can feel stiff or sticky.",
+            "Not suited to heavy packers or those who want maximum organisation.",
+          ],
+          "… 2 more points against the Dragonfly 30L",
+        ],
+      },
+    };
+    for (const [slug, sides] of Object.entries(expected)) {
+      if (sides.for) expect(side(slug, "for"), `${slug} for`).toEqual({ items: sides.for[0], rest: sides.for[1] });
+      if (sides.against) {
+        expect(side(slug, "against"), `${slug} against`).toEqual({ items: sides.against[0], rest: sides.against[1] });
+      }
+    }
+    expect(side("matador-edx", "for").items).toContain("Comfortable to wear around. – first EDX");
+    expect(side("ctactical-ct15-lite", "for").items).toContain(
+      "Comfortable harness, with a somewhat airy back panel. – CT15 Plus - ULTRA200X",
+    );
+    // No listing card renders inline .sup source links under its points.
+    expect(html).not.toContain('<span class="sup">');
   }, 30_000);
 
   it("replaces only known sheet files in <outDir>.sheets and leaves pre-existing unrelated files untouched", async () => {
