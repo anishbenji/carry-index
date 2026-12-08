@@ -380,6 +380,7 @@ const headingSettles = (page: Page, target: string) =>
       const box = text.getBoundingClientRect();
       const shown =
         box.height > 0 &&
+        heading.scrollWidth <= heading.clientWidth &&
         box.top >= 0 &&
         box.left >= 0 &&
         box.bottom <= window.innerHeight &&
@@ -464,12 +465,28 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
   await page.route("**/*.woff2", (route) => route.abort());
   await page.goto(LISTING, { waitUntil: "load" });
   await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
-  // The case this guards: the table's layout is skipped, its width fits, and it is taller than its reserved height.
-  const overflow = await page.locator(".table-scroll").evaluate((el) => {
-    el.querySelector("table")?.getBoundingClientRect();
-    return { right: el.scrollWidth > el.clientWidth, down: el.scrollHeight > el.clientHeight };
+  // The browser may or may not have sized the skipped table when the controls measure its box, so make every such
+  // reading size it first. Then change the reserved height, so that the controls measure the box again.
+  const overflow = await page.locator(".table-scroll").evaluate(async (el) => {
+    const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight")?.get;
+    const readings: boolean[] = [];
+    Object.defineProperty(el, "scrollHeight", {
+      get: () => {
+        el.querySelector("table")?.getBoundingClientRect();
+        const value: number = height?.call(el);
+        readings.push(el.scrollWidth <= el.clientWidth && value > el.clientHeight);
+        return value;
+      },
+    });
+    el.style.containIntrinsicBlockSize = `${el.clientHeight - 10}px`;
+    for (let frame = 0; frame < 120 && readings.length === 0; frame++) {
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    await new Promise((r) => requestAnimationFrame(r));
+    return readings;
   });
-  expect(overflow).toEqual({ right: false, down: true });
+  expect(overflow.length, "the controls measured the box again").toBeGreaterThan(0);
+  expect(overflow, "its width fits and it is taller than its reserved height").not.toContain(false);
   expect(await laidOut(page, ".table-scroll")).toBe(false);
   await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
 });
