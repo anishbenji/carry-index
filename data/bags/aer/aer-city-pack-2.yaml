@@ -121,7 +121,7 @@ variants:
       https://cld.accentuate.io/42596332240992/1774549730034/AER28063_8_citypackpro2ultra20l_frontpocket.jpg
       and https://cld.accentuate.io/42653036806240/1774630337852/AER28064_8_citypackpro2ultra24l_frontpocket.jpg.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
-    opening: Aer names no main-compartment opening style. Reviewers describe a zip that runs about three-quarters of the way down the main compartment (cp2-note-1).
+    opening: Aer names no main-compartment opening style. Reviewers describe a zip that runs about two-thirds to three-quarters of the way down the main compartment (cp2-note-1).
   checks:
   - date: '2026-12-08'
     source: rococo-aer-city-pack-2-ultra
@@ -254,7 +254,7 @@ features:
 claims:
 - id: cp2-pro-1
   kind: pro
-  text: Light for its size.
+  text: Feels light.
   voice: reviewers
   support: three reviewers and owners agree
   scope: material
@@ -335,7 +335,7 @@ claims:
   added_in: cp2-2026-12-07
 - id: cp2-con-1
   kind: con
-  text: The front pocket gets tight when the bag is full.
+  text: The front stash pocket gets tight when the bag is full.
   voice: reviewers
   support: one review
   scope: design
