@@ -671,6 +671,25 @@ export function pageUnchangedFromBase(
   }
 }
 
+/** Why `page`'s two speed budgets warn, or `undefined` when they fail, with a log line when there was a base to compare. */
+export function speedBudgetMode(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  origin: string,
+  base: SiteSnapshot | undefined,
+  head: SiteSnapshot | undefined,
+  given: WarnReason | undefined,
+): { warnReason: WarnReason | undefined; note?: string } {
+  if (!base || !head) return { warnReason: given };
+  const compared = pageUnchangedFromBase(page, runs, origin, base, head);
+  return compared.unchanged
+    ? { warnReason: "identical-to-base", note: "unchanged from base; the two speed budgets will warn" }
+    : {
+        warnReason: given,
+        note: `changed from base (${compared.reason}); the two speed budgets will fail as today`,
+      };
+}
+
 /** Reads and validates a base build snapshot file, bounding its size first and never echoing the path. */
 export function loadBaseSite(filePath: string): ReturnType<typeof parseSiteSnapshot> {
   try {

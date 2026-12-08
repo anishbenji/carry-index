@@ -13,12 +13,12 @@ import {
   liveBuildProblems,
   loadBaseSite,
   loadedRequests,
-  pageUnchangedFromBase,
   parseLighthouseArgs,
   printable,
   receivedBodyProblems,
   redactUrls,
   runsByPage,
+  speedBudgetMode,
   waitForOk,
   warningAnnotation,
 } from "../lighthouse.ts";
@@ -228,19 +228,9 @@ try {
   const warnings: string[] = [];
   for (const page of LIGHTHOUSE_PAGES) {
     const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
-    const cmp =
-      baseSnapshot && headSnapshot
-        ? pageUnchangedFromBase(page, pageRuns, base, baseSnapshot, headSnapshot)
-        : undefined;
-    if (cmp) {
-      const note = cmp.unchanged
-        ? "unchanged from base; the two speed budgets will warn"
-        : `changed from base (${cmp.reason}); the two speed budgets will fail as today`;
-      console.log(printable(`lighthouse: ${page.name} (${page.path}): ${note}`));
-    }
-    const result = evaluatePage(page, pageRuns, siteDir, {
-      warnReason: cmp?.unchanged ? "identical-to-base" : warnReason,
-    });
+    const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
+    if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));
+    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason });
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
     warnings.push(...result.warnings);

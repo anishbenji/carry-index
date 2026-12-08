@@ -147,8 +147,8 @@ jobs:
           bun-version: 1.4.2
           no-cache: true
       # On a pull request, build the merge commit's first parent (the base) in its own folder and record its
-      # fingerprint before any code from the pull request is installed or run (ADR-0017 amendment). If HEAD is not a
-      # two-parent merge or the base cannot be installed, built or fingerprinted, record why and leave the fingerprint
+      # served files before any code from the pull request is installed or run (ADR-0017 amendment). If HEAD is not a
+      # two-parent merge or the base cannot be installed, built or recorded, record why and leave the list
       # empty so the two runner-sensitive speed budgets fail as today.
       - name: Extract and install the pull request's base commit (pull requests only)
         id: base-install

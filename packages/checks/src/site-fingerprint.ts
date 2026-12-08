@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { Problem } from "../../deploy/src/problems.ts";
-import { bundleFingerprint, MAX_SITE_FILES, seal } from "../../deploy/src/seal.ts";
+import { MAX_SITE_FILES, seal } from "../../deploy/src/seal.ts";
 import { byCodeUnit } from "../../deploy/src/walk.ts";
 import type { AssetsOnlyWorker } from "../../deploy/src/workers.ts";
 import { PUBLIC_SITE } from "../../deploy/src/workers.ts";
@@ -23,10 +23,6 @@ export const WARN_REASON_LABELS: Readonly<Record<WarnReason, string>> = {
   main: "push to main",
   live: "live site after deploy",
 };
-
-export type SiteFingerprintResult =
-  | { ok: true; fingerprint: string; fileCount: number }
-  | { ok: false; problems: readonly Problem[] };
 
 /** Max UTF-8 bytes for a serialized base build snapshot (below Linux's 128 KiB `MAX_ARG_STRLEN`). */
 export const MAX_BASE_SITE_BYTES = 100_000;
@@ -130,20 +126,3 @@ export const normalizeHeaders = (text: string): string =>
     });
     return `${prefix}${parts.join(";")}`;
   });
-
-/**
- * Seals `siteDir` with `worker` (`PUBLIC_SITE` by default), hashes the emitted `wrangler.json` and sealed manifest,
- * and removes the temporary sealed bundle before returning.
- */
-export async function siteFingerprint(
-  siteDir: string,
-  worker: AssetsOnlyWorker = PUBLIC_SITE,
-): Promise<SiteFingerprintResult> {
-  const sealed = await seal(siteDir, worker);
-  if (!sealed.ok) return { ok: false, problems: sealed.problems };
-  try {
-    return { ok: true, fingerprint: bundleFingerprint(sealed.bundle), fileCount: sealed.bundle.manifest.length };
-  } finally {
-    rmSync(sealed.bundle.dir, { recursive: true, force: true });
-  }
-}

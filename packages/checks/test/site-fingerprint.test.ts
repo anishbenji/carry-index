@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { bundleFingerprint, seal } from "../../deploy/src/seal.ts";
 import type { AssetsOnlyWorker } from "../../deploy/src/workers.ts";
 import { emitConfig, PUBLIC_SITE } from "../../deploy/src/workers.ts";
 import {
@@ -11,7 +12,6 @@ import {
   normalizeHeaders,
   parseSiteSnapshot,
   serializeSiteSnapshot,
-  siteFingerprint,
   siteFingerprintFromManifest,
   siteSnapshot,
 } from "../src/site-fingerprint.ts";
@@ -71,7 +71,19 @@ describe("siteFingerprintFromManifest", () => {
   });
 });
 
-describe("siteFingerprint", () => {
+/** The deploy tag's digest of a site, from the same `seal` and `bundleFingerprint` the gate uses. */
+async function siteFingerprint(siteDir: string, worker: AssetsOnlyWorker = PUBLIC_SITE) {
+  const sealed = await seal(siteDir, worker);
+  if (!sealed.ok) return { ok: false as const, problems: sealed.problems };
+  folders.push(sealed.bundle.dir);
+  return {
+    ok: true as const,
+    fingerprint: bundleFingerprint(sealed.bundle),
+    fileCount: sealed.bundle.manifest.length,
+  };
+}
+
+describe("the sealed site's fingerprint", () => {
   it("produces the same 64-char hex digest across repeated seals of identical sites", async () => {
     const first = await siteFingerprint(makeSite());
     const second = await siteFingerprint(makeSite());

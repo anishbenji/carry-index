@@ -38,6 +38,7 @@ import {
   representativeRun,
   runsByPage,
   safeUrl,
+  speedBudgetMode,
   WITHHELD_PATH,
   waitForOk,
   warningAnnotation,
@@ -3267,7 +3268,22 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     ).toBe(false);
   });
 
-  it("loadBaseSite loads a valid snapshot file and fails closed on missing, empty, oversized, old-format, malformed or duplicate files", () => {
+  it("speedBudgetMode warns only for a page compared and found unchanged, or for the reason it was given", () => {
+    const base = makeSnap();
+    const changed = makeSnap({ redirects: "/ /other 200\n" });
+    const runs = [0, 1, 2].map(() => makeUltraRun(base.files));
+    const mode = (b?: typeof base, h?: typeof base, given?: "main" | "live") =>
+      speedBudgetMode(page("fabric note"), runs, ORIGIN, b, h, given);
+
+    expect(mode(base, makeSnap()).warnReason).toBe("identical-to-base");
+    expect(mode(base, changed).warnReason).toBeUndefined();
+    expect(mode(base, changed).note).toMatch(/changed from base \(.+\); the two speed budgets will fail/);
+    expect(mode(undefined, base)).toEqual({ warnReason: undefined });
+    expect(mode(base, undefined)).toEqual({ warnReason: undefined });
+    expect(mode(undefined, undefined, "main")).toEqual({ warnReason: "main" });
+  });
+
+  it("loadBaseSite loads a valid snapshot file and fails closed on missing, empty, oversized and old-format files", () => {
     const dir = mkdtempSync(join(tmpdir(), "cj-lh-basesite-"));
     try {
       const validFile = join(dir, "valid.json");
