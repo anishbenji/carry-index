@@ -7,8 +7,14 @@ import type { ReceivedBody, ReceivedDocument, ReceivedHeaders, ReceivedRobotsTxt
 import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
 import type { LiveClock, RawFetch } from "./live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
-import type { WarnReason } from "./site-fingerprint.ts";
-import { WARN_REASON_LABELS } from "./site-fingerprint.ts";
+import type { SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
+import {
+  isValidServedPath,
+  MAX_BASE_SITE_BYTES,
+  normalizeHeaders,
+  parseSiteSnapshot,
+  WARN_REASON_LABELS,
+} from "./site-fingerprint.ts";
 
 /**
  * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each page's
@@ -68,6 +74,8 @@ export interface LoadedRequest {
   status: number;
   /** The decoded body's length in bytes (`resourceSize`). */
   size: number;
+  /** Whether Chromium finished loading the response, when the audit recorded it. */
+  finished?: boolean;
 }
 
 /** What one Lighthouse run measured, read from its LHR. */
@@ -250,6 +258,9 @@ export function readRun(lhr: unknown): RunMetrics {
   );
   const requests = items(audits, "network-requests").map((item, i) => {
     const request = object(item, `network-requests item ${i}`);
+    if (request.finished !== undefined && typeof request.finished !== "boolean") {
+      throw new Error(`lighthouse result: network-requests item ${i} finished is not a boolean`);
+    }
     return {
       url: string(request.url, `network-requests item ${i} url`),
       resourceType: string(request.resourceType, `network-requests item ${i} resourceType`),
@@ -257,6 +268,7 @@ export function readRun(lhr: unknown): RunMetrics {
         networkStartTs + number(request.networkRequestTime, `network-requests item ${i} networkRequestTime`) * 1000,
       status: number(request.statusCode, `network-requests item ${i} statusCode`),
       size: number(request.resourceSize, `network-requests item ${i} resourceSize`),
+      finished: request.finished,
     };
   });
   // The page itself must be among the requests: a table without it was not this page's load.
@@ -323,7 +335,9 @@ export function readRun(lhr: unknown): RunMetrics {
     neededBeforeLcp: needed.map(strip),
     startedBeforeLcp: started.map(strip),
     lcpImage,
-    loaded: requests.map(({ url, status, size }) => ({ url, status, size })),
+    loaded: requests.map(({ url, status, size, finished }) =>
+      finished === undefined ? { url, status, size } : { url, status, size, finished },
+    ),
     bodies,
     documents,
     robotsTxt,
@@ -578,36 +592,152 @@ export function warningAnnotation(warning: string): string {
   return `::warning title=Lighthouse speed budget::${printable(warning).replaceAll("%", "%25")}`;
 }
 
-/** Full CLI arguments for `cli/lighthouse.ts`, extending `BaseUrlArgs` with the optional closed-list warn reason. */
+/** Whether a measured page's Lighthouse runs loaded only files identical to base (ADR-0017 amendment). */
+export type PageComparison = { unchanged: true } | { unchanged: false; reason: string };
+
+/** Decides after the runs whether `page` loaded only files matching `base` across all runs, with matching config, `_redirects` and normalized `_headers`. */
+export function pageUnchangedFromBase(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  origin: string,
+  base: SiteSnapshot,
+  head: SiteSnapshot,
+): PageComparison {
+  function need(ok: boolean, reason: string): asserts ok {
+    if (!ok) throw new Error(reason);
+  }
+  const bare = (url: string): string => url.replace(/#.*$/, "");
+  const resolve = (files: ReadonlyMap<string, string>, path: string, side: string) => {
+    need(!/%2f|%5c/i.test(path), `${side} path carries an encoded separator`);
+    let dec = "";
+    try {
+      dec = decodeURIComponent(path);
+    } catch {
+      need(false, `${side} path is not decodable`);
+    }
+    const rel = dec === "/" ? "index.html" : dec.slice(1);
+    need(dec.startsWith("/") && isValidServedPath(rel), `${side} path is not a clean site path`);
+    const hits = (dec === "/" ? ["index.html"] : [rel, `${rel}.html`, `${rel}/index.html`]).filter((f) => files.has(f));
+    need(hits.length === 1, `${side} path matches ${hits.length} files`);
+    return { file: hits[0] as string, sha256: files.get(hits[0] as string) as string };
+  };
+  const match = (rawUrl: string) => {
+    const site = sitePath(rawUrl, origin);
+    need(site !== undefined, "a run requested a URL outside the site origin");
+    need(!("refused" in site), `a run requested a URL that ${"refused" in site ? site.refused : ""}`);
+    const [b, h] = [resolve(base.files, site.path, "base"), resolve(head.files, site.path, "head")];
+    need(b.file === h.file, `resolves to different files (${b.file} vs ${h.file})`);
+    need(b.sha256 === h.sha256, `loaded file ${h.file} differs from base`);
+    return h;
+  };
+  try {
+    need(base.config === head.config, "serving config differs from base");
+    need(Boolean(base.redirects?.trim()), "_redirects is missing or empty");
+    need(base.redirects === head.redirects, "_redirects differs from base");
+    need(
+      !/^(?![ \t]*#).*[ \t]200[ \t]*(#.*)?$/m.test(base.redirects as string),
+      "_redirects serves a file at another address",
+    );
+    need(Boolean(base.headers?.trim() && head.headers?.trim()), "_headers is missing or empty");
+    need(
+      normalizeHeaders(base.headers as string) === normalizeHeaders(head.headers as string),
+      "_headers differs from base",
+    );
+    need(runs.length === LIGHTHOUSE_RUNS, `expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`);
+    const pageHref = new URL(page.path, origin).href;
+    match(pageHref);
+    for (const run of runs) {
+      need(run.mainDocument === pageHref, "a run's main document was not the measured page");
+      need(
+        run.loaded.some((r) => bare(r.url) === pageHref) && run.documents.some((d) => bare(d.url) === pageHref),
+        "a run did not load the measured page's HTML",
+      );
+      const seen = new Set<string>();
+      for (const b of run.bodies) {
+        need(!("error" in b), "a run had an unreadable response body");
+        const m = match(b.url);
+        need(b.sha256 === m.sha256, `a run received bytes for ${m.file} that do not match base`);
+        seen.add(bare(b.url));
+      }
+      for (const r of run.loaded) {
+        const m = match(r.url);
+        need(
+          r.status === 200 && r.finished === true,
+          `a run had a ${r.status >= 300 && r.status < 400 ? "redirected" : "failed"} request (HTTP ${r.status})`,
+        );
+        need(seen.has(bare(r.url)), `a run recorded no response body for ${m.file}`);
+      }
+      const rows = new Set(run.loaded.map((r) => bare(r.url)));
+      for (const url of seen) need(rows.has(url), "a run received a response with no request on record");
+      for (const u of [...run.documents, ...run.neededBeforeLcp, ...run.startedBeforeLcp].map((x) => x.url)) match(u);
+      if (run.lcpImage) match(run.lcpImage);
+    }
+    return { unchanged: true };
+  } catch (error) {
+    return { unchanged: false, reason: (error as Error).message };
+  }
+}
+
+/** Why `page`'s two speed budgets warn, or `undefined` when they fail, with a log line when there was a base to compare. */
+export function speedBudgetMode(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  origin: string,
+  base: SiteSnapshot | undefined,
+  head: SiteSnapshot | undefined,
+  given: WarnReason | undefined,
+): { warnReason: WarnReason | undefined; note?: string } {
+  if (!base || !head) return { warnReason: given };
+  const compared = pageUnchangedFromBase(page, runs, origin, base, head);
+  return compared.unchanged
+    ? { warnReason: "identical-to-base", note: "unchanged from base; the two speed budgets will warn" }
+    : {
+        warnReason: given,
+        note: `changed from base (${compared.reason}); the two speed budgets will fail as today`,
+      };
+}
+
+/** Reads and validates a base build snapshot file, bounding its size first and never echoing the path. */
+export function loadBaseSite(filePath: string): ReturnType<typeof parseSiteSnapshot> {
+  try {
+    const info = statSync(filePath);
+    if (!info.isFile()) return { ok: false, reason: "base build list path is not a regular file" };
+    // The workflow ends the file with a newline, which the limit does not count.
+    if (info.size > MAX_BASE_SITE_BYTES + 1)
+      return { ok: false, reason: `base build list exceeds size limit (${MAX_BASE_SITE_BYTES} bytes)` };
+    return parseSiteSnapshot(readFileSync(filePath, "utf8"));
+  } catch (error) {
+    const code = error instanceof Error ? ((error as NodeJS.ErrnoException).code ?? error.name) : "error";
+    return { ok: false, reason: `base build list could not be read (${code})` };
+  }
+}
+
+/** Full CLI arguments for `cli/lighthouse.ts`: local default, `--base-site <file>`, or `--warn-speed-budgets main|live` with optional live flags. */
 export type LighthouseArgs =
-  | { ok: true; live: undefined; warnReason: WarnReason | undefined }
-  | { ok: true; live: string; built: string; warnReason: WarnReason | undefined }
+  | { ok: true; live: undefined; warnReason: "main" | "live" | undefined; baseSite: string | undefined }
+  | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
   | { ok: false; error: string };
 
 const WARN_USAGE =
-  "usage: lighthouse.ts [--warn-speed-budgets identical-to-base|main|live] [--base-url https://<host> --built <built site folder>]";
+  "usage: lighthouse.ts [--base-site <file> | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";
 
-/**
- * Parses `cli/lighthouse.ts` arguments: an optional leading `--warn-speed-budgets <reason>` from the closed allow-list
- * (`identical-to-base`, `main`, `live`), followed by `baseUrlFromArgs`. Unknown or repeated flags are refused without
- * echoing the rejected value.
- */
+/** Parses `cli/lighthouse.ts` arguments; unknown, conflicting or repeated flags are refused without echoing the value. */
 export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
-  let warnReason: WarnReason | undefined;
-  let rest = args;
-  if (args[0] === "--warn-speed-budgets") {
-    const value = args[1];
-    if (value === undefined || !Object.hasOwn(WARN_REASON_LABELS, value)) {
-      return { ok: false, error: WARN_USAGE };
-    }
-    warnReason = value as WarnReason;
-    rest = args.slice(2);
+  if (args[0] === "--base-site") {
+    const file = args[1];
+    return args.length === 2 && file && !file.startsWith("-")
+      ? { ok: true, live: undefined, warnReason: undefined, baseSite: file }
+      : { ok: false, error: WARN_USAGE };
   }
-  const base = baseUrlFromArgs(rest);
+  const hasWarn = args[0] === "--warn-speed-budgets";
+  const warnReason = hasWarn ? args[1] : undefined;
+  if (hasWarn && warnReason !== "main" && warnReason !== "live") return { ok: false, error: WARN_USAGE };
+  const base = baseUrlFromArgs(hasWarn ? args.slice(2) : args);
   if (!base.ok) return base;
+  const reason = warnReason as "main" | "live" | undefined;
   return base.live === undefined
-    ? { ok: true, live: undefined, warnReason }
-    : { ok: true, live: base.live, built: base.built, warnReason };
+    ? { ok: true, live: undefined, warnReason: reason, baseSite: undefined }
+    : { ok: true, live: base.live, built: base.built, warnReason: reason, baseSite: undefined };
 }
 
 /**
