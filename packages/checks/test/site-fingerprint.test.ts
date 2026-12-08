@@ -6,7 +6,15 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { AssetsOnlyWorker } from "../../deploy/src/workers.ts";
 import { emitConfig, PUBLIC_SITE } from "../../deploy/src/workers.ts";
-import { siteFingerprint, siteFingerprintFromManifest } from "../src/site-fingerprint.ts";
+import {
+  MAX_BASE_SITE_BYTES,
+  normalizeHeaders,
+  parseSiteSnapshot,
+  serializeSiteSnapshot,
+  siteFingerprint,
+  siteFingerprintFromManifest,
+  siteSnapshot,
+} from "../src/site-fingerprint.ts";
 
 const folders: string[] = [];
 
@@ -114,6 +122,152 @@ describe("siteFingerprint", () => {
     const hardResult = await siteFingerprint(hard);
     expect(hardResult.ok).toBe(false);
     if (!hardResult.ok) expect(hardResult.problems.map((p) => p.rule)).toContain("hard-link");
+  });
+});
+
+describe("siteSnapshot, serialization, parsing and header normalization", () => {
+  const CSP_HEADERS = [
+    "/*",
+    "  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='; style-src 'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'",
+    "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
+    "  X-Content-Type-Options: nosniff",
+    "/drawings/*",
+    "  Cache-Control: public, max-age=86400",
+    "",
+  ].join("\n");
+
+  it("records every served file with its SHA-256 (excluding _headers and _redirects), plus _headers, _redirects and config", async () => {
+    const dir = makeSite({ _headers: CSP_HEADERS });
+    const result = await siteSnapshot(dir);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.snapshot.config).toBe(emitConfig(PUBLIC_SITE));
+    expect(result.snapshot.headers).toBe(CSP_HEADERS);
+    expect(result.snapshot.redirects).toBe("/ /uhmwpe-backpacks 302\n");
+    expect([...result.snapshot.files.keys()]).toEqual(["fabrics/ultra.html", "index.html", "robots.txt"]);
+    for (const hash of result.snapshot.files.values()) expect(hash).toMatch(/^[0-9a-f]{64}$/);
+
+    const serialized = serializeSiteSnapshot(result.snapshot);
+    expect(serialized).not.toContain("\n");
+    expect(serialized).not.toContain("\r");
+    const parsed = parseSiteSnapshot(serialized);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.snapshot.config).toBe(result.snapshot.config);
+    expect(parsed.snapshot.headers).toBe(result.snapshot.headers);
+    expect(parsed.snapshot.redirects).toBe(result.snapshot.redirects);
+    expect([...parsed.snapshot.files.entries()]).toEqual([...result.snapshot.files.entries()]);
+  });
+
+  it("refuses unallowed files, symlinks and hard links through seal", async () => {
+    const bad = makeSite({ "notes.txt": "not allowed" });
+    const unallowed = await siteSnapshot(bad);
+    expect(unallowed.ok).toBe(false);
+    if (!unallowed.ok) expect(unallowed.problems.map((p) => p.rule)).toContain("no-matching-row");
+
+    const sym = makeSite();
+    symlinkSync(join(sym, "index.html"), join(sym, "about.html"));
+    expect((await siteSnapshot(sym)).ok).toBe(false);
+  });
+
+  it.each([
+    ["empty string", "", /empty/i],
+    ["whitespace only", "   \n", /empty/i],
+    ["old 64-hex whole-site fingerprint", `${"a".repeat(64)}\n`, /old whole-site fingerprint/i],
+    ["multiline input", '{"v":2}\n{"v":2}', /malformed/i],
+    ["oversized input", "x".repeat(MAX_BASE_SITE_BYTES + 1), /size limit/i],
+    ["not valid JSON", "{not json}", /JSON/i],
+    [
+      "wrong version",
+      JSON.stringify({ v: 1, config: "{}", headers: "", redirects: "", files: [["a.html", "a".repeat(64)]] }),
+      /version/i,
+    ],
+    [
+      "missing field",
+      JSON.stringify({ v: 2, config: "{}", headers: "", files: [["a.html", "a".repeat(64)]] }),
+      /fields/i,
+    ],
+    [
+      "extra field",
+      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["a.html", "a".repeat(64)]], extra: 1 }),
+      /fields/i,
+    ],
+    [
+      "empty config",
+      JSON.stringify({ v: 2, config: "", headers: "", redirects: "", files: [["a.html", "a".repeat(64)]] }),
+      /config/i,
+    ],
+    ["empty files list", JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [] }), /files/i],
+    [
+      "file listed twice",
+      JSON.stringify({
+        v: 2,
+        config: "{}",
+        headers: "",
+        redirects: "",
+        files: [
+          ["a.html", "a".repeat(64)],
+          ["a.html", "b".repeat(64)],
+        ],
+      }),
+      /more than once/i,
+    ],
+    [
+      "bad hash",
+      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["a.html", "A".repeat(64)]] }),
+      /hash/i,
+    ],
+    [
+      "bad path with ..",
+      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["../a.html", "a".repeat(64)]] }),
+      /path/i,
+    ],
+    [
+      "bad path leading slash",
+      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["/a.html", "a".repeat(64)]] }),
+      /path/i,
+    ],
+    [
+      "control file _headers in files",
+      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["_headers", "a".repeat(64)]] }),
+      /path/i,
+    ],
+  ])("parseSiteSnapshot rejects %s", (_label, raw, pattern) => {
+    const parsed = parseSiteSnapshot(raw);
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) expect(parsed.reason).toMatch(pattern);
+  });
+
+  it("normalizeHeaders ignores only sha256 hash changes in script-src and style-src", () => {
+    const otherHashes = CSP_HEADERS.replace(
+      "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='",
+      "'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=' 'sha256-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD='",
+    ).replace(
+      "'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='",
+      "'sha256-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE='",
+    );
+    expect(normalizeHeaders(otherHashes)).toBe(normalizeHeaders(CSP_HEADERS));
+
+    const mustDiffer: [string, string][] = [
+      ["all style hashes dropped", CSP_HEADERS.replace(" 'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='", "")],
+      [
+        "style hash replaced with 'none'",
+        CSP_HEADERS.replace("'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='", "'none'"),
+      ],
+      ["'self' dropped from script-src", CSP_HEADERS.replace("script-src 'self' ", "script-src ")],
+      ["'unsafe-inline' added", CSP_HEADERS.replace("style-src ", "style-src 'unsafe-inline' ")],
+      ["sha256 added to img-src", CSP_HEADERS.replace("img-src 'self'", "img-src 'self' 'sha256-AAAA='")],
+      ["comma CSP list added", CSP_HEADERS.replace("trusted-types 'none'", "trusted-types 'none', default-src *")],
+      ["! Cache-Control removal added", `${CSP_HEADERS}/fabrics/figures/ultra-1.svg\n  ! Cache-Control\n`],
+      ["encoded-path header rule added", `${CSP_HEADERS}/fabrics/figures/ultra%2D1.svg\n  Cache-Control: no-store\n`],
+      ["Refresh header added", `${CSP_HEADERS}/fabrics/ultra\n  Refresh: 0; url=/about\n`],
+      ["workers.dev rule added", `${CSP_HEADERS}https://:subdomain.workers.dev/*\n  X-Robots-Tag: noindex\n`],
+      ["NBSP in CSP directive", CSP_HEADERS.replace("style-src 'sha256-", "style-src\u00a0'sha256-")],
+    ];
+    const baseline = normalizeHeaders(CSP_HEADERS);
+    for (const [label, text] of mustDiffer) {
+      expect(normalizeHeaders(text), label).not.toBe(baseline);
+    }
   });
 });
 

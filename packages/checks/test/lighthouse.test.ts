@@ -25,9 +25,11 @@ import {
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
+  loadBaseSite,
   loadedRequests,
   logTail,
   median,
+  pageUnchangedFromBase,
   parseLighthouseArgs,
   printable,
   readRun,
@@ -53,6 +55,8 @@ import lighthouseConfig, {
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, LIVE_REQUEST_TIMEOUT_MS, LIVE_RETRY_DELAY_MS, liveClock } from "../src/live-size.ts";
+import type { SiteSnapshot } from "../src/site-fingerprint.ts";
+import { MAX_BASE_SITE_BYTES, serializeSiteSnapshot } from "../src/site-fingerprint.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
@@ -94,6 +98,7 @@ interface Synthetic {
     networkRequestTime: number;
     statusCode?: number;
     resourceSize?: number;
+    finished?: boolean;
   }[];
   renderBlocking?: string[];
   /** The LCP element's snippet; a paragraph unless set. */
@@ -2990,5 +2995,330 @@ describe("parseLighthouseArgs", () => {
     expect(res.status).toBe(2);
     expect(res.stdout).toBe("");
     expect(res.stderr).toContain("usage: lighthouse.ts");
+  });
+});
+
+describe("pageUnchangedFromBase and loadBaseSite", () => {
+  const CSS = `${ORIGIN}/assets/page-abc123.css`;
+  const FIGURE = `${ORIGIN}/fabrics/figures/ultra-1.svg`;
+  const H = (s: string): string => createHash("sha256").update(s).digest("hex");
+  const BASE_HEADERS = [
+    "/*",
+    "  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='; style-src 'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'",
+    "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
+    "  X-Content-Type-Options: nosniff",
+    "",
+  ].join("\n");
+
+  const baseFiles = (): Map<string, string> =>
+    new Map([
+      ["fabrics/ultra.html", H("ultra-v1")],
+      ["assets/page-abc123.css", H("css-v1")],
+      ["assets/controls-abc123.js", H("js-v1")],
+      ["assets/archivo-latin-abc123.woff2", H("font-v1")],
+      ["fabrics/figures/ultra-1.svg", H("fig-v1")],
+      ["favicon.svg", H("fav-v1")],
+      ["bags/other-bag.html", H("bag-v1")],
+      ["drawings/ct21/sketch/front.svg", H("ct21-v1")],
+    ]);
+
+  const makeSnap = (
+    overrides: Partial<{
+      config: string;
+      headers: string | null;
+      redirects: string | null;
+      files: Map<string, string>;
+    }> = {},
+  ): SiteSnapshot => ({
+    config: overrides.config ?? '{"name":"carry-journal"}',
+    headers: "headers" in overrides ? (overrides.headers ?? null) : BASE_HEADERS,
+    redirects: "redirects" in overrides ? (overrides.redirects ?? null) : "/ /uhmwpe-backpacks 302\n",
+    files: overrides.files ?? baseFiles(),
+  });
+
+  const makeUltraRun = (files: ReadonlyMap<string, string>, extra: Synthetic = {}) => {
+    const requests = extra.requests ?? [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      { url: CSS, resourceType: "Stylesheet", networkRequestTime: 5, finished: true },
+      { url: FONT, resourceType: "Font", networkRequestTime: 10, finished: true },
+      { url: SCRIPT, resourceType: "Script", networkRequestTime: 15, finished: true },
+      { url: FIGURE, resourceType: "Image", networkRequestTime: 20, finished: true },
+      { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 30, finished: true },
+    ];
+    const hashFor = (url: string): string => {
+      const p = new URL(url).pathname.slice(1);
+      return files.get(p) ?? files.get(`${p}.html`) ?? EMPTY_SHA256;
+    };
+    const bodies = extra.bodies ?? requests.map((r) => ({ url: r.url, sha256: hashFor(r.url) }));
+    return readRun(lhr("/fabrics/ultra", { ...extra, requests, bodies }));
+  };
+
+  it("marks an unchanged page as unchanged (and warns in evaluatePage), even when an unloaded file or another page's CSP hash changed", () => {
+    const base = makeSnap();
+    const headFiles = baseFiles();
+    headFiles.set("bags/other-bag.html", H("bag-v2"));
+    headFiles.set("drawings/ct21/sketch/front.svg", H("ct21-v2"));
+    const headHeaders = BASE_HEADERS.replace(
+      "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='",
+      "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=' 'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='",
+    );
+    const head = makeSnap({ files: headFiles, headers: headHeaders });
+    const runs = [0, 1, 2].map(() => makeUltraRun(head.files, { afterTtfb: [140], tbt: 15 }));
+
+    expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, head)).toEqual({ unchanged: true });
+    const evaluated = evaluatePage(page("fabric note"), runs, undefined, { warnReason: "identical-to-base" });
+    expect(evaluated.ok).toBe(true);
+    expect(evaluated.warnings).toHaveLength(2);
+    expect(evaluated.warnings[0]).toContain("fabric note (/fabrics/ultra)");
+    expect(evaluated.warnings[0]).toContain("15 ms");
+    expect(evaluated.warnings[0]).toContain("budget 0 ms");
+  });
+
+  it.each([
+    ["page HTML", "fabrics/ultra.html"],
+    ["loaded stylesheet", "assets/page-abc123.css"],
+    ["loaded script", "assets/controls-abc123.js"],
+    ["loaded font", "assets/archivo-latin-abc123.woff2"],
+    ["loaded picture", "fabrics/figures/ultra-1.svg"],
+  ])("marks the page as changed when %s differs from base", (_label, file) => {
+    const base = makeSnap();
+    const headFiles = baseFiles();
+    headFiles.set(file, H(`${file}-v2`));
+    const head = makeSnap({ files: headFiles });
+    const runs = [0, 1, 2].map(() => makeUltraRun(head.files));
+
+    const result = pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, head);
+    expect(result.unchanged).toBe(false);
+    if (!result.unchanged) expect(result.reason).toContain(file);
+  });
+
+  it("marks the page as changed when a changed file is loaded on only one of the three runs", () => {
+    const base = makeSnap();
+    const headFiles = baseFiles();
+    headFiles.set("drawings/ct21/sketch/front.svg", H("ct21-v2"));
+    const head = makeSnap({ files: headFiles });
+    const run1 = makeUltraRun(head.files);
+    const run2 = makeUltraRun(head.files, {
+      requests: [
+        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+        {
+          url: `${ORIGIN}/drawings/ct21/sketch/front.svg`,
+          resourceType: "Image",
+          networkRequestTime: 10,
+          finished: true,
+        },
+      ],
+    });
+    const run3 = makeUltraRun(head.files);
+
+    const result = pageUnchangedFromBase(page("fabric note"), [run1, run2, run3], ORIGIN, base, head);
+    expect(result.unchanged).toBe(false);
+  });
+
+  it("marks the page as changed on cross-origin, data:, failed, unfinished, redirected, query-string, unmatchable or ambiguous requests", () => {
+    const base = makeSnap();
+    const head = makeSnap();
+    const okRun = () => makeUltraRun(head.files);
+
+    // Cross-origin request (even blocked with status -1)
+    const cross = makeUltraRun(head.files, {
+      requests: [
+        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+        { url: FOREIGN_FONT, resourceType: "Font", networkRequestTime: 10, statusCode: -1, finished: false },
+      ],
+      bodies: [{ url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string }],
+    });
+    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), cross, okRun()], ORIGIN, base, head).unchanged).toBe(
+      false,
+    );
+
+    // data: URL request
+    const dataReq = makeUltraRun(head.files, {
+      requests: [
+        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+        {
+          url: "data:image/svg+xml,<svg/>",
+          resourceType: "Image",
+          networkRequestTime: 10,
+          statusCode: 200,
+          finished: true,
+        },
+      ],
+      bodies: [{ url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string }],
+    });
+    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), dataReq, okRun()], ORIGIN, base, head).unchanged).toBe(
+      false,
+    );
+
+    // Failed same-origin request (HTTP 404, HTTP -1, or finished: false)
+    for (const bad of [
+      { statusCode: 404, finished: true },
+      { statusCode: -1, finished: false },
+      { statusCode: 200, finished: false },
+    ]) {
+      const failed = makeUltraRun(head.files, {
+        requests: [
+          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+          { url: SCRIPT, resourceType: "Script", networkRequestTime: 10, ...bad },
+        ],
+      });
+      expect(pageUnchangedFromBase(page("fabric note"), [okRun(), failed, okRun()], ORIGIN, base, head).unchanged).toBe(
+        false,
+      );
+    }
+
+    // Redirected request (HTTP 302 or 308)
+    for (const statusCode of [301, 302, 308]) {
+      const redirected = makeUltraRun(head.files, {
+        requests: [
+          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+          { url: SCRIPT, resourceType: "Script", networkRequestTime: 10, statusCode, finished: true },
+        ],
+      });
+      expect(
+        pageUnchangedFromBase(page("fabric note"), [okRun(), redirected, okRun()], ORIGIN, base, head).unchanged,
+      ).toBe(false);
+    }
+
+    // Query string
+    const query = makeUltraRun(head.files, {
+      requests: [
+        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+        { url: `${SCRIPT}?v=1`, resourceType: "Script", networkRequestTime: 10, finished: true },
+      ],
+    });
+    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), query, okRun()], ORIGIN, base, head).unchanged).toBe(
+      false,
+    );
+
+    // Encoded path separator (%2f)
+    const encodedSep = makeUltraRun(head.files, {
+      requests: [
+        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+        {
+          url: `${ORIGIN}/assets%2fcontrols-abc123.js`,
+          resourceType: "Script",
+          networkRequestTime: 10,
+          finished: true,
+        },
+      ],
+    });
+    expect(
+      pageUnchangedFromBase(page("fabric note"), [okRun(), encodedSep, okRun()], ORIGIN, base, head).unchanged,
+    ).toBe(false);
+
+    // Matches no file in base
+    const missingInBase = makeSnap({
+      files: new Map([...baseFiles()].filter(([k]) => k !== "assets/controls-abc123.js")),
+    });
+    expect(
+      pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, missingInBase, head).unchanged,
+    ).toBe(false);
+
+    // Ambiguous match (matches both fabrics/ultra and fabrics/ultra.html)
+    const ambigFiles = baseFiles();
+    ambigFiles.set("fabrics/ultra", H("other"));
+    const ambig = makeSnap({ files: ambigFiles });
+    expect(
+      pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, ambig, ambig).unchanged,
+    ).toBe(false);
+
+    // Body error or body hash mismatch or missing body
+    const bodyErr = makeUltraRun(head.files, {
+      bodies: [
+        { url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string },
+        { url: SCRIPT, error: "its load failed" },
+      ],
+    });
+    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), bodyErr, okRun()], ORIGIN, base, head).unchanged).toBe(
+      false,
+    );
+
+    const bodyMismatch = makeUltraRun(head.files, {
+      bodies: [
+        { url: `${ORIGIN}/fabrics/ultra`, sha256: H("tampered") },
+        { url: CSS, sha256: head.files.get("assets/page-abc123.css") as string },
+        { url: FONT, sha256: head.files.get("assets/archivo-latin-abc123.woff2") as string },
+        { url: SCRIPT, sha256: head.files.get("assets/controls-abc123.js") as string },
+        { url: FIGURE, sha256: head.files.get("fabrics/figures/ultra-1.svg") as string },
+        { url: `${ORIGIN}/favicon.svg`, sha256: head.files.get("favicon.svg") as string },
+      ],
+    });
+    expect(
+      pageUnchangedFromBase(page("fabric note"), [okRun(), bodyMismatch, okRun()], ORIGIN, base, head).unchanged,
+    ).toBe(false);
+
+    // Wrong run count
+    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), okRun()], ORIGIN, base, head).unchanged).toBe(false);
+  });
+
+  it("marks the page as changed when _redirects, serving config or non-hash _headers differ", () => {
+    const base = makeSnap();
+    const runs = [0, 1, 2].map(() => makeUltraRun(base.files));
+
+    expect(
+      pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ config: '{"name":"other"}' }))
+        .unchanged,
+    ).toBe(false);
+    expect(
+      pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ redirects: "/ /other 200\n" }))
+        .unchanged,
+    ).toBe(false);
+    expect(
+      pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ redirects: null })).unchanged,
+    ).toBe(false);
+    expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ headers: null })).unchanged).toBe(
+      false,
+    );
+    expect(
+      pageUnchangedFromBase(
+        page("fabric note"),
+        runs,
+        ORIGIN,
+        base,
+        makeSnap({ headers: `${BASE_HEADERS}/fabrics/figures/ultra-1.svg\n  ! Cache-Control\n` }),
+      ).unchanged,
+    ).toBe(false);
+    expect(
+      pageUnchangedFromBase(
+        page("fabric note"),
+        runs,
+        ORIGIN,
+        base,
+        makeSnap({ headers: BASE_HEADERS.replace("nosniff", "other") }),
+      ).unchanged,
+    ).toBe(false);
+  });
+
+  it("loadBaseSite loads a valid snapshot file and fails closed on missing, empty, oversized, old-format, malformed or duplicate files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cj-lh-basesite-"));
+    try {
+      const validFile = join(dir, "valid.json");
+      writeFileSync(validFile, `${serializeSiteSnapshot(makeSnap())}\n`);
+      const ok = loadBaseSite(validFile);
+      expect(ok.ok).toBe(true);
+
+      const missing = loadBaseSite(join(dir, "private-missing-name.json"));
+      expect(missing.ok).toBe(false);
+      if (!missing.ok) expect(missing.reason).not.toContain("private-missing-name");
+
+      const empty = join(dir, "empty.json");
+      writeFileSync(empty, "");
+      expect(loadBaseSite(empty).ok).toBe(false);
+
+      const oversized = join(dir, "oversized.json");
+      writeFileSync(oversized, "x".repeat(MAX_BASE_SITE_BYTES + 1));
+      const big = loadBaseSite(oversized);
+      expect(big.ok).toBe(false);
+      if (!big.ok) expect(big.reason).toMatch(/size limit/i);
+
+      const legacy = join(dir, "legacy.txt");
+      writeFileSync(legacy, `${"a".repeat(64)}\n`);
+      const old = loadBaseSite(legacy);
+      expect(old.ok).toBe(false);
+      if (!old.ok) expect(old.reason).toMatch(/old whole-site fingerprint/i);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

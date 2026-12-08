@@ -7,8 +7,8 @@ import type { ReceivedBody, ReceivedDocument, ReceivedHeaders, ReceivedRobotsTxt
 import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
 import type { LiveClock, RawFetch } from "./live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
-import type { WarnReason } from "./site-fingerprint.ts";
-import { WARN_REASON_LABELS } from "./site-fingerprint.ts";
+import type { ParseSiteSnapshotResult, SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
+import { MAX_BASE_SITE_BYTES, normalizeHeaders, parseSiteSnapshot, WARN_REASON_LABELS } from "./site-fingerprint.ts";
 
 /**
  * The Lighthouse gate (`bun run lighthouse`): which pages it measures, the budgets it asserts on each page's
@@ -68,6 +68,8 @@ export interface LoadedRequest {
   status: number;
   /** The decoded body's length in bytes (`resourceSize`). */
   size: number;
+  /** Whether Chromium finished loading the response, when the audit recorded it. */
+  finished?: boolean;
 }
 
 /** What one Lighthouse run measured, read from its LHR. */
@@ -250,6 +252,9 @@ export function readRun(lhr: unknown): RunMetrics {
   );
   const requests = items(audits, "network-requests").map((item, i) => {
     const request = object(item, `network-requests item ${i}`);
+    if (request.finished !== undefined && typeof request.finished !== "boolean") {
+      throw new Error(`lighthouse result: network-requests item ${i} finished is not a boolean`);
+    }
     return {
       url: string(request.url, `network-requests item ${i} url`),
       resourceType: string(request.resourceType, `network-requests item ${i} resourceType`),
@@ -257,6 +262,7 @@ export function readRun(lhr: unknown): RunMetrics {
         networkStartTs + number(request.networkRequestTime, `network-requests item ${i} networkRequestTime`) * 1000,
       status: number(request.statusCode, `network-requests item ${i} statusCode`),
       size: number(request.resourceSize, `network-requests item ${i} resourceSize`),
+      ...(request.finished !== undefined ? { finished: request.finished } : {}),
     };
   });
   // The page itself must be among the requests: a table without it was not this page's load.
@@ -323,7 +329,12 @@ export function readRun(lhr: unknown): RunMetrics {
     neededBeforeLcp: needed.map(strip),
     startedBeforeLcp: started.map(strip),
     lcpImage,
-    loaded: requests.map(({ url, status, size }) => ({ url, status, size })),
+    loaded: requests.map(({ url, status, size, finished }) => ({
+      url,
+      status,
+      size,
+      ...(finished !== undefined ? { finished } : {}),
+    })),
     bodies,
     documents,
     robotsTxt,
@@ -576,6 +587,167 @@ export function evaluatePage(
 /** Formats one speed-budget warning as a GitHub Actions warning annotation, with control chars, markers and `%` escaped. */
 export function warningAnnotation(warning: string): string {
   return `::warning title=Lighthouse speed budget::${printable(warning).replaceAll("%", "%25")}`;
+}
+
+/** Whether a measured page's Lighthouse runs loaded only files identical to base (ADR-0017 amendment). */
+export type PageComparison = { unchanged: true } | { unchanged: false; reason: string };
+
+/**
+ * Resolves a same-origin URL pathname (still percent-encoded) to the single served file in `snapshot.files`
+ * under `html_handling: drop-trailing-slash`. Refuses encoded separators, trailing slashes, non-clean segments,
+ * missing files and ambiguous matches (> 1 candidate file).
+ */
+function resolveSnapshotFile(
+  snapshot: SiteSnapshot,
+  path: string,
+): { file: string; sha256: string } | { reason: string } {
+  if (/%2f|%5c/i.test(path)) return { reason: "carries an encoded path separator" };
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return { reason: "is not a decodable path" };
+  }
+  if (!decoded.startsWith("/")) return { reason: "is not an absolute site path" };
+  let candidates: string[];
+  if (decoded === "/") {
+    candidates = ["index.html"];
+  } else {
+    if (decoded.endsWith("/")) return { reason: "ends in a slash, which the edge redirects" };
+    const segments = decoded.slice(1).split("/");
+    if (segments.some((s) => s === "" || s === "." || s === ".." || s.includes("\\") || s.includes("\0"))) {
+      return { reason: "is not a clean path inside the site" };
+    }
+    const asIs = segments.join("/");
+    candidates = [asIs, `${asIs}.html`, `${asIs}/index.html`];
+  }
+  const matches = candidates.filter((file) => snapshot.files.has(file));
+  if (matches.length === 0) return { reason: "matches no file in the build" };
+  if (matches.length > 1) return { reason: "matches more than one file in the build" };
+  const file = matches[0] as string;
+  return { file, sha256: snapshot.files.get(file) as string };
+}
+
+/** Returns why `base` and `head` differ in serving config, `_redirects` or normalized `_headers`, or undefined. */
+export function siteConfigDiffReason(base: SiteSnapshot, head: SiteSnapshot): string | undefined {
+  if (base.config !== head.config) return "serving config differs from base";
+  if (base.redirects !== head.redirects) return "_redirects differs from base";
+  if (base.headers === null || head.headers === null || base.headers.trim() === "" || head.headers.trim() === "") {
+    return "_headers is missing or empty";
+  }
+  if (normalizeHeaders(base.headers) !== normalizeHeaders(head.headers)) return "_headers differs from base";
+  return undefined;
+}
+
+/**
+ * Decides after the runs whether `page` counts as unchanged from `base`: every request over all `LIGHTHOUSE_RUNS`
+ * runs must stay on `origin`, succeed with HTTP 200 (no redirect, no failure, no query string), resolve to the same
+ * single file on both sides with matching SHA-256 (matching the received body and including the page's HTML), and
+ * serving config, `_redirects` and normalized `_headers` must match. Fails closed with a reason otherwise.
+ */
+export function pageUnchangedFromBase(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  origin: string,
+  base: SiteSnapshot,
+  head: SiteSnapshot,
+): PageComparison {
+  const configDiff = siteConfigDiffReason(base, head);
+  if (configDiff !== undefined) return { unchanged: false, reason: configDiff };
+  if (runs.length !== LIGHTHOUSE_RUNS) {
+    return { unchanged: false, reason: `expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}` };
+  }
+  const pageBase = resolveSnapshotFile(base, page.path);
+  if ("reason" in pageBase) return { unchanged: false, reason: `page HTML in base ${pageBase.reason}` };
+  const pageHead = resolveSnapshotFile(head, page.path);
+  if ("reason" in pageHead) return { unchanged: false, reason: `page HTML in head ${pageHead.reason}` };
+  if (pageBase.file !== pageHead.file || pageBase.sha256 !== pageHead.sha256) {
+    return { unchanged: false, reason: `page HTML (${pageHead.file}) differs from base` };
+  }
+  const pageHref = new URL(page.path, origin).href;
+  const bare = (url: string): string => url.replace(/#.*$/, "");
+  const checkUrl = (rawUrl: string): { file: string; sha256: string } | { reason: string } => {
+    const site = sitePath(rawUrl, origin);
+    if (site === undefined) return { reason: "a run requested a URL outside the site origin" };
+    if ("refused" in site) return { reason: `a run requested a URL that ${site.refused}` };
+    const b = resolveSnapshotFile(base, site.path);
+    if ("reason" in b) return { reason: `a loaded URL in base ${b.reason}` };
+    const h = resolveSnapshotFile(head, site.path);
+    if ("reason" in h) return { reason: `a loaded URL in head ${h.reason}` };
+    if (b.file !== h.file) return { reason: `a loaded URL resolves to different files (${b.file} vs ${h.file})` };
+    if (b.sha256 !== h.sha256) return { reason: `loaded file ${h.file} differs from base` };
+    return { file: h.file, sha256: h.sha256 };
+  };
+  for (const run of runs) {
+    if (run.mainDocument !== pageHref) {
+      return { unchanged: false, reason: "a run's main document was not the measured page" };
+    }
+    if (run.loaded.length === 0) return { unchanged: false, reason: "a run recorded no network requests" };
+    const bodiesByUrl = new Map<string, ReceivedBody[]>();
+    for (const body of run.bodies) {
+      const key = bare(body.url);
+      bodiesByUrl.set(key, [...(bodiesByUrl.get(key) ?? []), body]);
+    }
+    let sawPageRequest = false;
+    for (const request of run.loaded) {
+      const matched = checkUrl(request.url);
+      if ("reason" in matched) return { unchanged: false, reason: matched.reason };
+      if (request.status >= 300 && request.status < 400) {
+        return { unchanged: false, reason: `a run had a redirected request (HTTP ${request.status})` };
+      }
+      if (request.status !== 200) {
+        return { unchanged: false, reason: `a run had a failed request (HTTP ${request.status})` };
+      }
+      if (request.finished === false) return { unchanged: false, reason: "a run had a request that did not finish" };
+      if ((bodiesByUrl.get(bare(request.url))?.length ?? 0) === 0) {
+        return { unchanged: false, reason: `a run recorded no response body for ${matched.file}` };
+      }
+      if (bare(request.url) === pageHref && matched.file === pageHead.file) sawPageRequest = true;
+    }
+    if (!sawPageRequest) return { unchanged: false, reason: "a run did not load the measured page's HTML" };
+    for (const body of run.bodies) {
+      if ("error" in body) return { unchanged: false, reason: "a run had an unreadable response body" };
+      const matched = checkUrl(body.url);
+      if ("reason" in matched) return { unchanged: false, reason: matched.reason };
+      if (body.sha256 !== matched.sha256) {
+        return { unchanged: false, reason: `a run received bytes for ${matched.file} that do not match base` };
+      }
+    }
+    for (const doc of run.documents) {
+      const matched = checkUrl(doc.url);
+      if ("reason" in matched) return { unchanged: false, reason: matched.reason };
+    }
+    if (!run.documents.some((doc) => bare(doc.url) === pageHref)) {
+      return { unchanged: false, reason: "a run recorded no document response for the measured page" };
+    }
+    for (const req of [...run.neededBeforeLcp, ...run.startedBeforeLcp]) {
+      const matched = checkUrl(req.url);
+      if ("reason" in matched) return { unchanged: false, reason: matched.reason };
+    }
+    if (run.lcpImage !== undefined) {
+      const matched = checkUrl(run.lcpImage);
+      if ("reason" in matched) return { unchanged: false, reason: matched.reason };
+    }
+  }
+  return { unchanged: true };
+}
+
+/**
+ * Reads and validates a base build snapshot file, checking its size before reading and never echoing the file path
+ * in error reasons (which land in public CI logs).
+ */
+export function loadBaseSite(filePath: string): ParseSiteSnapshotResult {
+  try {
+    const info = statSync(filePath);
+    if (!info.isFile()) return { ok: false, reason: "base build list path is not a regular file" };
+    if (info.size > MAX_BASE_SITE_BYTES) {
+      return { ok: false, reason: `base build list exceeds size limit (${MAX_BASE_SITE_BYTES} bytes)` };
+    }
+    return parseSiteSnapshot(readFileSync(filePath, "utf8"));
+  } catch (error) {
+    const code = error instanceof Error ? ((error as NodeJS.ErrnoException).code ?? error.name) : "error";
+    return { ok: false, reason: `base build list could not be read (${code})` };
+  }
 }
 
 /** Full CLI arguments for `cli/lighthouse.ts`, extending `BaseUrlArgs` with the optional closed-list warn reason. */
