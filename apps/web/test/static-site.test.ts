@@ -1,9 +1,11 @@
 // @vitest-environment node
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { PublicCatalogue } from "@cj/schema";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
@@ -771,9 +773,12 @@ describe("staticSite", () => {
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);
 
-  it("lists every review, video, post and launch story of the listing's references on a bag page, archived copies included", async () => {
-    const { sources, generate } = await started();
+  it("moves review and launch lists off the listing and lists every one on a bag page, archived copies included", async () => {
+    const { sources, generate, out } = await started();
     generate({ [sheet.fileName]: sheet });
+    const catFile = join(out, "check.catalogue.json");
+    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+    const raw = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
     /** A page's reference links, by group title: each link's address and text. */
     const groups = (html: string) =>
       html
@@ -785,24 +790,193 @@ describe("staticSite", () => {
             ([, href, label]) => `${href} ${label?.replace(/<span class="?sr-only"?>.*?<\/span>/, "")}`,
           ),
         }));
-    const listed = groups(sources.get("uhmwpe-backpacks.html") ?? "").filter((g) => g.title !== "Makers");
-    expect(listed.length).toBeGreaterThanOrEqual(4);
-    const onBags = new Map<string, Set<string>>();
+    const listingGroups = groups(sources.get("uhmwpe-backpacks.html") ?? "");
+    expect(listingGroups.map((g) => g.title)).toEqual(["Makers"]);
+    expect(sources.get("uhmwpe-backpacks.html")).toMatch(
+      /Reviews, videos and owner posts are linked on each bag(?:’|&#8217;)s page\./,
+    );
+    const onBags = new Set<string>();
     for (const [file, html] of sources) {
       if (!file.startsWith("bags/")) continue;
-      for (const { title, links } of groups(html)) {
-        const seen = onBags.get(title) ?? new Set();
-        for (const link of links) seen.add(link);
-        onBags.set(title, seen);
+      for (const { links } of groups(html)) {
+        for (const link of links) onBags.add(link);
       }
     }
-    for (const { title, links } of listed) {
-      expect(links.length, title).toBeGreaterThan(0);
+    expect(onBags.size).toBeGreaterThanOrEqual(60);
+    // Every non-maker review and every launch-coverage entry in the real catalogue is linked on a bag page.
+    for (const entry of [...raw.references.reviews, ...raw.references.launchCoverage]) {
+      if (entry.kind === "maker-page" || entry.kind === "maker-other") continue;
       expect(
-        links.filter((link) => !onBags.get(title)?.has(link)),
-        title,
-      ).toEqual([]);
+        [...onBags].some((link) => link.startsWith(`${entry.url} `)),
+        entry.url,
+      ).toBe(true);
+      if (entry.archived) {
+        expect(
+          [...onBags].some((link) => link.startsWith(`${entry.archived} `)),
+          entry.archived,
+        ).toBe(true);
+      }
     }
+  }, 30_000);
+
+  it("holds the exact three listing-card points for every side with more than three, in order (task 92)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet });
+    const html = sources.get("uhmwpe-backpacks.html") ?? "";
+    const decode = (s: string) =>
+      s
+        .replace(/<[^>]+>/g, "")
+        .replaceAll("&amp;", "&")
+        .replaceAll("&#39;", "'")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&#8230;", "…")
+        .replaceAll("&#8217;", "’");
+    const cardHtml = (slug: string): string => {
+      const start = html.indexOf(`id="bag-${slug}"`);
+      expect(start, slug).toBeGreaterThan(-1);
+      const next = html.indexOf('<li class="card"', start + 1);
+      return next === -1 ? html.slice(start) : html.slice(start, next);
+    };
+    const side = (slug: string, kind: "for" | "against") => {
+      const chunk = cardHtml(slug);
+      const start = chunk.indexOf(`<div class="pc ${kind}">`);
+      expect(start, `${slug} ${kind}`).toBeGreaterThan(-1);
+      const end = chunk.indexOf("</div>", start);
+      const block = chunk.slice(start, end);
+      const items = [...block.matchAll(/<li>(.*?)<\/li>/gs)].map((m) => decode(m[1] ?? ""));
+      const rest = /<p class="rest"><a[^>]*>(.*?)<\/a><\/p>/s.exec(block)?.[1];
+      return { items, rest: rest ? decode(rest) : null };
+    };
+    const expected: Record<string, { for?: [string[], string]; against?: [string[], string] }> = {
+      "aer-city-pack-pro-2-24l": {
+        for: [
+          [
+            "Comfortable to carry.",
+            "Stands up on its own, loaded or empty.",
+            "The laptop compartment stayed dry in a sudden downpour.",
+          ],
+          "… 2 more for points on the City Pack Pro 2 24L page",
+        ],
+        against: [
+          [
+            "In a 9 Aug 2026 review, Stranded Variable found the main zip awkward to use. The top, admin and laptop zips ran smoothly.",
+            "Front pockets get snug once the main compartment is packed.",
+            "In a review on 9 Aug 2026, Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising.",
+          ],
+          "… 1 more against points on the City Pack Pro 2 24L page",
+        ],
+      },
+      "aer-travel-pack-4-28l": {
+        for: [
+          [
+            "Plenty of pocket space for travel.",
+            "Very comfortable to carry.",
+            "A false bottom keeps the laptop above the base.",
+          ],
+          "… 2 more for points on the Travel Pack 4 28L page",
+        ],
+        against: [
+          [
+            "Feels smaller than the listed 28 L once loaded.",
+            "Lower front pocket gets tight and hard to reach when the bag is full.",
+            "It’s bulky and can feel awkward to carry on a smaller frame.",
+          ],
+          "… 2 more against points on the Travel Pack 4 28L page",
+        ],
+      },
+      "ctactical-ct15-plus": {
+        for: [
+          [
+            "Comfortable harness, with an air channel down the back panel.",
+            "The right bottle pocket fits a 46 U.S. fl oz (1.4 L) YETI bottle. The left pocket is smaller to make room for the side handle.",
+            "The top quick-access pocket is wide and deep.",
+          ],
+          "… 2 more for points on the CT15 Plus page",
+        ],
+      },
+      "ctactical-ct21-plus": {
+        for: [
+          [
+            "A side zip gives direct access to the laptop pocket.",
+            "Roomy enough for several days of one-bag travel.",
+            "The hidden back pocket suits a passport or slim wallet.",
+          ],
+          "… 2 more for points on the CT21 Plus page",
+        ],
+      },
+      "evergoods-civic-travel-bag-26l": {
+        for: [
+          [
+            "Plenty of well-organised pockets.",
+            "Useful external bottle pockets.",
+            "Feels roomier than the 26 L figure suggests.",
+          ],
+          "… 1 more for points on the CIVIC Travel Bag 26L page",
+        ],
+        against: [
+          [
+            "The stiff back panel’s bottom edges can dig into the lower back.",
+            "An ULTRA owner says the bag leans forward and might tip over depending on how it’s packed.",
+            "The back panel could breathe better; some owners report a sweaty back.",
+          ],
+          "… 1 more against points on the CIVIC Travel Bag 26L page",
+        ],
+      },
+      "tortuga-superlite-backpack": {
+        for: [
+          [
+            "Comfortable harness, with load lifters and a channelled back panel.",
+            "The laptop sleeve has a false bottom.",
+            "The uncoated YKK zips run smoothly.",
+          ],
+          "… 3 more for points on the Superlite Backpack 34L page",
+        ],
+        against: [
+          [
+            "Single bottle pocket and no luggage pass-through.",
+            "Does not stand fully upright on its own.",
+            "Not much organisation beyond the two main compartments.",
+          ],
+          "… 1 more against points on the Superlite Backpack 34L page",
+        ],
+      },
+      "ula-cicada-22l": {
+        for: [
+          [
+            "Very light to carry.",
+            "Comfortable to wear with light everyday loads.",
+            "The EWP’s water bottle pockets sit flush with the sides when empty.",
+          ],
+          "… 1 more for points on the Cicada 22L page",
+        ],
+      },
+      "ula-dragonfly-30l": {
+        for: [
+          [
+            "Comfortable to wear.",
+            "A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.",
+            "Enough pockets to keep gear in order.",
+          ],
+          "… 2 more for points on the Dragonfly 30L page",
+        ],
+        against: [
+          [
+            "The zipped front mesh pocket has a narrow opening and is hard to use on a full pack. In Jun 2025, an owner called it nearly unusable in that condition.",
+            "Zips can feel stiff or sticky.",
+            "Not suited to heavy packers or those who want maximum organisation.",
+          ],
+          "… 2 more against points on the Dragonfly 30L page",
+        ],
+      },
+    };
+    for (const [slug, sides] of Object.entries(expected)) {
+      if (sides.for) expect(side(slug, "for"), `${slug} for`).toEqual({ items: sides.for[0], rest: sides.for[1] });
+      if (sides.against) {
+        expect(side(slug, "against"), `${slug} against`).toEqual({ items: sides.against[0], rest: sides.against[1] });
+      }
+    }
+    // No listing card renders inline .sup source links under its points.
+    expect(html).not.toContain('<span class="sup">');
   }, 30_000);
 
   it("replaces only known sheet files in <outDir>.sheets and leaves pre-existing unrelated files untouched", async () => {

@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
-import { Card } from "../src/Card.tsx";
+import { BagCard } from "../src/Card.tsx";
 import { ContentPageView } from "../src/notes.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
@@ -170,11 +170,25 @@ describe("an archived copy of a source (F-8)", () => {
     withListing((root) => {
       const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
       const hrefs = copies.map((a) => a.getAttribute("href"));
-      // The weight and price sources and the made-in source on the card, the made-in source in the table, the
-      // review cited by two lines on the card, and the review in the references.
-      expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE), copyOf(REVIEW_PAGE)]));
+      // On the listing, the weight and price sources and the made-in source on the card, and the made-in source in the table.
+      expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE)]));
       expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
       expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(2);
+      // Sources with no copy get no second link.
+      const second = root.querySelector("#bag-test-bag-20l");
+      expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");
+    });
+    const { root, done } = mount(() => (
+      <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
+    ));
+    try {
+      const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
+      const hrefs = copies.map((a) => a.getAttribute("href"));
+      // On the bag page: the weight, price and made-in sources on the card, the review cited by two lines on the card,
+      // and the review in the bag's references.
+      expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE), copyOf(REVIEW_PAGE)]));
+      expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
+      expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(1);
       expect(hrefs.filter((h) => h === copyOf(REVIEW_PAGE))).toHaveLength(3);
       for (const copy of copies) {
         const own = copy.previousElementSibling;
@@ -194,11 +208,38 @@ describe("an archived copy of a source (F-8)", () => {
       }
       expect(copies.filter((copy) => copy.closest("ul.refs") !== null)).toHaveLength(1);
       expectLabelsResolveOnce(root);
-      // Sources with no copy get no second link.
-      const second = root.querySelector("#bag-test-bag-20l");
-      expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");
-    });
+    } finally {
+      done();
+    }
   });
+
+  /** A bag page whose single claim cites `reviews`, so `BagPage`'s reference list renders every one of them. */
+  const bagCiting = (reviews: PublicCatalogue["references"]["reviews"]) => {
+    const model: PublicModel = {
+      ...SECOND,
+      claims: {
+        for: [
+          {
+            text: "A synthetic line.",
+            buildNote: null,
+            sources: reviews.map((r) => ({
+              name: r.name,
+              title: r.title,
+              url: r.url,
+              version: null,
+              ...(r.archived === undefined ? {} : { archived: r.archived }),
+            })),
+          },
+        ],
+        against: [],
+        notes: [],
+      },
+      makerSays: [],
+    };
+    return mount(() => (
+      <BagPage model={model} drawing={undefined} references={{ ...REFERENCES, reviews }} tied={new Set()} />
+    ));
+  };
 
   it("names the copies of two pages from one publisher differently", () => {
     const pages = ["https://reviews.example.com/one", "https://reviews.example.com/two"];
@@ -209,11 +250,9 @@ describe("an archived copy of a source (F-8)", () => {
       kind: "review" as const,
       archived: copyOf(url),
     }));
-    const { root, done } = mount(() => (
-      <ListingPage models={LISTING} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
-    ));
+    const { root, done } = bagCiting(reviews);
     try {
-      const copies = pages.map((url) => root.querySelector(`a[href="${copyOf(url)}"]`));
+      const copies = pages.map((url) => root.querySelector(`ul.refs a[href="${copyOf(url)}"]`));
       expect(copies.map((copy) => copy && nameOf(copy))).toEqual([
         "archived copy Example Reviews: Review 1",
         "archived copy Example Reviews: Review 2",
@@ -239,9 +278,7 @@ describe("an archived copy of a source (F-8)", () => {
         archived: copyOf(url),
       })),
     ];
-    const { root, done } = mount(() => (
-      <ListingPage models={LISTING} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
-    ));
+    const { root, done } = bagCiting(reviews);
     try {
       const copies = [...pages, SINGLE].map((url) => root.querySelector(`ul.refs a[href="${copyOf(url)}"]`));
       expect(copies.map((copy) => copy && nameOf(copy))).toEqual([
@@ -273,12 +310,7 @@ describe("an archived copy of a source (F-8)", () => {
       url: `https://reviews.example.com/page-${i + 1}`,
       kind: "review" as const,
     }));
-  /** The listing citing `reviews` as its only reviews; given one model, its reference lists are most of what it renders. */
-  const listingCiting = (reviews: PublicCatalogue["references"]["reviews"], models = LISTING) =>
-    mount(() => (
-      <ListingPage models={models} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
-    ));
-  const listingWithReviews = (names: readonly string[]) => listingCiting(untitled(names));
+  const bagWithReviews = (names: readonly string[]) => bagCiting(untitled(names));
   const numbersIn = (root: HTMLElement, count: number) => {
     const links = new Map([...root.querySelectorAll("ul.refs a")].map((a) => [a.getAttribute("href"), a]));
     return Array.from({ length: count }, (_, i) => {
@@ -288,7 +320,7 @@ describe("an archived copy of a source (F-8)", () => {
   };
 
   it("numbers each repeated name by its own count, in list order, and leaves a name listed once unnumbered", () => {
-    const { root, done } = listingWithReviews(["Alpha", "Beta", "Alpha", "Gamma", "Alpha", "Beta"]);
+    const { root, done } = bagWithReviews(["Alpha", "Beta", "Alpha", "Gamma", "Alpha", "Beta"]);
     try {
       expect(numbersIn(root, 6)).toEqual([", source 1", ", source 1", ", source 2", null, ", source 3", ", source 2"]);
     } finally {
@@ -299,7 +331,7 @@ describe("an archived copy of a source (F-8)", () => {
   it("numbers 2,000 references in one list, each name's pages counted on their own", () => {
     // Within the schema's bound on a reference group; every third name is listed once and stays unnumbered.
     const names = Array.from({ length: 2000 }, (_, i) => (i % 3 === 2 ? `Single ${i}` : `Publisher ${i % 3}`));
-    const { root, done } = listingWithReviews(names);
+    const { root, done } = bagWithReviews(names);
     try {
       const seen = new Map<string, number>();
       const expected = names.map((name) => {
@@ -321,7 +353,7 @@ describe("an archived copy of a source (F-8)", () => {
     const cpu = (count: number) => {
       const names = Array.from({ length: count }, (_, i) => `Publisher ${i}`);
       const start = process.threadCpuUsage();
-      const { root, done } = listingCiting(untitled(names), LISTING.slice(0, 1));
+      const { root, done } = bagCiting(untitled(names));
       const used = process.threadCpuUsage(start);
       const rendered = root.querySelectorAll("ul.refs li").length;
       done();
@@ -340,15 +372,33 @@ describe("an archived copy of a source (F-8)", () => {
     // An exact count of work: a list that worked out its numbers per row would read every name once per row.
     const readsPerReference = (count: number) => {
       let reads = 0;
-      const reviews = untitled(Array.from({ length: count }, () => "Publisher")).map((review) =>
-        Object.defineProperty(review, "name", {
+      const reviews = untitled(Array.from({ length: count }, () => "Publisher"));
+      const model: PublicModel = {
+        ...SECOND,
+        claims: {
+          for: [
+            {
+              text: "A synthetic line.",
+              buildNote: null,
+              sources: reviews.map((r) => ({ name: r.name, title: r.title, url: r.url, version: null })),
+            },
+          ],
+          against: [],
+          notes: [],
+        },
+        makerSays: [],
+      };
+      const tracked = reviews.map((review) =>
+        Object.defineProperty({ ...review }, "name", {
           get: () => {
             reads++;
             return "Publisher";
           },
         }),
       );
-      listingCiting(reviews, LISTING.slice(0, 1)).done();
+      mount(() => (
+        <BagPage model={model} drawing={undefined} references={{ ...REFERENCES, reviews: tracked }} tied={new Set()} />
+      )).done();
       return reads / count;
     };
     const few = readsPerReference(10);
@@ -357,7 +407,7 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("follows each numbered page of a publisher cited for several with that page's own copy, named by its number", () => {
-    // A card line citing three pages of one publisher is grouped (U-13): "Example Reviews (3 pages) 1 2 3". Two of
+    // A bag-page card line citing three pages of one publisher is grouped (U-13): "Example Reviews (3 pages) 1 2 3". Two of
     // the pages have a copy, cited once without it and once with it; the third has none.
     const pages = [
       "https://reviews.example.com/one",
@@ -387,7 +437,7 @@ describe("an archived copy of a source (F-8)", () => {
         notes: [],
       },
     };
-    const { root, done } = mount(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />);
+    const { root, done } = mount(() => <BagCard model={model} drawing={undefined} />);
     try {
       const list = root.querySelector(".claims .sup");
       expect(text(list)).toBe("Example Reviews (3 pages) 1 (archived copy) 2 (archived copy) 3");
@@ -408,7 +458,10 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("marks only a reference list's quoted citation links, never a copy, which is the site's own words", () => {
-    withListing((root) => {
+    const { root, done } = mount(() => (
+      <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
+    ));
+    try {
       const inRefs = [...root.querySelectorAll("ul.refs a")];
       const copies = inRefs.filter((a) => text(a) === "archived copy");
       expect(copies.length).toBeGreaterThan(0);
@@ -416,7 +469,9 @@ describe("an archived copy of a source (F-8)", () => {
       const titles = inRefs.filter((a) => !copies.includes(a));
       expect(titles.length).toBeGreaterThan(0);
       for (const a of titles) expect(a.hasAttribute("data-cite"), text(a)).toBe(true);
-    });
+    } finally {
+      done();
+    }
   });
 
   it("keeps a quoted title that reads like research narration out of the copy-voice check, copy and all", () => {
@@ -430,9 +485,7 @@ describe("an archived copy of a source (F-8)", () => {
         archived: copyOf(`https://reviews.example.com/narrated-${i + 1}`),
       }),
     );
-    const { root, done } = mount(() => (
-      <ListingPage models={LISTING} section={CATALOGUE.section} references={{ ...REFERENCES, reviews }} drawings={{}} />
-    ));
+    const { root, done } = bagCiting(reviews);
     try {
       const html = `<!doctype html><html lang="en"><title>Example</title><body>${root.innerHTML}</body></html>`;
       expect([...root.querySelectorAll("ul.refs")].map(text).join(" ")).toContain("I couldn't find a lighter bag");
