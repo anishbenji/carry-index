@@ -1,0 +1,839 @@
+[
+  {
+    "id": "missing-category",
+    "row": "Missing category",
+    "yaml": ["sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model: fails the \"required\" rule (missing category)"]
+  },
+  {
+    "id": "missing-sub-style",
+    "row": "Missing sub_styles",
+    "yaml": ["category: backpack", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "missing-modes",
+    "row": "Missing carry_modes, including on a pouch",
+    "yaml": ["category: backpack", "sub_styles: [daypack]"],
+    "pipeline": "model.carry_modes: invalid_type",
+    "python": ["schema: model: fails the \"required\" rule (missing carry_modes)"]
+  },
+  {
+    "id": "missing-modes-pouch",
+    "row": "Missing carry_modes, including on a pouch",
+    "yaml": ["category: pouch", "sub_styles: [tech-pouch]"],
+    "pipeline": "model.carry_modes: invalid_type",
+    "python": ["schema: model: fails the \"required\" rule (missing carry_modes)"]
+  },
+  {
+    "id": "empty-category",
+    "row": "Empty or blank category",
+    "yaml": ["category: \"\"", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model/category: fails the \"enum\" rule"]
+  },
+  {
+    "id": "empty-sub-style",
+    "row": "Empty or blank sub_styles",
+    "yaml": ["category: backpack", "sub_styles: [\"\"]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles.0: invalid_value",
+    "python": [
+      "schema: model/sub_styles/0: fails the \"enum\" rule",
+      "schema: model/sub_styles/0: fails the \"enum\" rule"
+    ]
+  },
+  {
+    "id": "empty-mode",
+    "row": "Empty or blank carry-mode entry",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [hand, \"\"]"],
+    "pipeline": "model.carry_modes.1: invalid_value",
+    "python": ["schema: model/carry_modes/1: fails the \"enum\" rule"]
+  },
+  {
+    "id": "blank-category",
+    "row": "Empty or blank category",
+    "yaml": ["category: \" \"", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model/category: fails the \"enum\" rule"]
+  },
+  {
+    "id": "blank-sub-style",
+    "row": "Empty or blank sub_styles",
+    "yaml": ["category: backpack", "sub_styles: [\" \"]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles.0: invalid_value",
+    "python": [
+      "schema: model/sub_styles/0: fails the \"enum\" rule",
+      "schema: model/sub_styles/0: fails the \"enum\" rule"
+    ]
+  },
+  {
+    "id": "blank-mode",
+    "row": "Empty or blank carry-mode entry",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [hand, \" \"]"],
+    "pipeline": "model.carry_modes.1: invalid_value",
+    "python": ["schema: model/carry_modes/1: fails the \"enum\" rule"]
+  },
+  {
+    "id": "unknown-category-other",
+    "row": "Unknown category, including other and superseded spellings",
+    "yaml": ["category: other", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model/category: fails the \"enum\" rule"]
+  },
+  {
+    "id": "unknown-category-backpacks",
+    "row": "Unknown category, including other and superseded spellings",
+    "yaml": ["category: backpacks", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model/category: fails the \"enum\" rule"]
+  },
+  {
+    "id": "unknown-category-rucksack",
+    "row": "Unknown category, including other and superseded spellings",
+    "yaml": ["category: rucksack", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model/category: fails the \"enum\" rule"]
+  },
+  {
+    "id": "unknown-sub-style",
+    "row": "Unknown sub_styles",
+    "yaml": ["category: backpack", "sub_styles: [commuter]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles.0: invalid_value",
+    "python": [
+      "schema: model/sub_styles/0: fails the \"enum\" rule",
+      "schema: model/sub_styles/0: fails the \"enum\" rule"
+    ]
+  },
+  {
+    "id": "unknown-second-sub-style",
+    "row": "Unknown sub_styles",
+    "yaml": ["category: backpack", "sub_styles: [daypack, commuter]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles.1: invalid_value",
+    "python": [
+      "schema: model/sub_styles/1: fails the \"enum\" rule",
+      "schema: model/sub_styles/1: fails the \"enum\" rule"
+    ]
+  },
+  {
+    "id": "unknown-mode",
+    "row": "Unknown carry mode",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [hand, chest]"],
+    "pipeline": "model.carry_modes.1: invalid_value",
+    "python": ["schema: model/carry_modes/1: fails the \"enum\" rule"]
+  },
+  {
+    "id": "null-category",
+    "row": "null in place of any field",
+    "yaml": ["category: null", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model/category: fails the \"enum\" rule"]
+  },
+  {
+    "id": "null-sub-style",
+    "row": "null in place of any field",
+    "yaml": ["category: backpack", "sub_styles: null", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: invalid_type",
+    "python": ["schema: model/sub_styles: fails the \"type\" rule (expects array)"]
+  },
+  {
+    "id": "null-sub-style-entry",
+    "row": "null in place of any field",
+    "yaml": ["category: backpack", "sub_styles: [null]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles.0: invalid_value",
+    "python": [
+      "schema: model/sub_styles/0: fails the \"enum\" rule",
+      "schema: model/sub_styles/0: fails the \"enum\" rule"
+    ]
+  },
+  {
+    "id": "null-modes",
+    "row": "null in place of any field",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: null"],
+    "pipeline": "model.carry_modes: invalid_type",
+    "python": ["schema: model/carry_modes: fails the \"type\" rule (expects array)"]
+  },
+  {
+    "id": "null-mode-entry",
+    "row": "null in place of any field",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [null]"],
+    "pipeline": "model.carry_modes.0: invalid_value",
+    "python": ["schema: model/carry_modes/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "null-reason",
+    "row": "null in place of any field",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: null"
+    ],
+    "pipeline": "model.category_reason: invalid_type",
+    "python": ["schema: model/category_reason: fails the \"type\" rule (expects string)"]
+  },
+  {
+    "id": "two-categories",
+    "row": "Two categories in an array",
+    "yaml": ["category: [backpack, sling]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.category: invalid_value",
+    "python": ["schema: model/category: fails the \"enum\" rule"]
+  },
+  {
+    "id": "one-sub-style",
+    "row": "One or two sub-styles of the type",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "two-sub-styles",
+    "row": "One or two sub-styles of the type",
+    "yaml": ["category: backpack", "sub_styles: [daypack, rucksack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "no-sub-styles",
+    "row": "sub_styles that is empty, too long or not a list",
+    "yaml": ["category: backpack", "sub_styles: []", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: too_small",
+    "python": ["schema: model/sub_styles: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "three-sub-styles",
+    "row": "sub_styles that is empty, too long or not a list",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [travel-pack, daypack, rucksack]",
+      "carry_modes: [backpack_straps, hand]"
+    ],
+    "pipeline": "model.sub_styles: too_big",
+    "python": ["schema: model/sub_styles: fails the \"maxItems\" rule"]
+  },
+  {
+    "id": "scalar-sub-styles",
+    "row": "sub_styles that is empty, too long or not a list",
+    "yaml": ["category: backpack", "sub_styles: daypack", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: invalid_type; model.sub_styles: too_big",
+    "python": ["schema: model/sub_styles: fails the \"type\" rule (expects array)"]
+  },
+  {
+    "id": "repeated-sub-style",
+    "row": "Repeated sub-style",
+    "yaml": ["category: backpack", "sub_styles: [daypack, daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: a sub-style is repeated",
+    "python": ["schema: model/sub_styles: fails the \"uniqueItems\" rule"]
+  },
+  {
+    "id": "scalar-modes",
+    "row": "carry_modes as a scalar",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: hand"],
+    "pipeline": "model.carry_modes: invalid_type",
+    "python": ["schema: model/carry_modes: fails the \"type\" rule (expects array)"]
+  },
+  {
+    "id": "repeated-mode",
+    "row": "Repeated mode",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [hand, hand]"],
+    "pipeline": "model.carry_modes: a mode is repeated",
+    "python": ["schema: model/carry_modes: fails the \"uniqueItems\" rule"]
+  },
+  {
+    "id": "repeated-key-category-same",
+    "row": "Repeated YAML classification key, even with identical values",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category: backpack"
+    ],
+    "pipeline": "YAML DUPLICATE_KEY",
+    "python": ["YAML: repeated key"]
+  },
+  {
+    "id": "repeated-key-category-other",
+    "row": "Repeated YAML classification key, even with identical values",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]", "category: sling"],
+    "pipeline": "YAML DUPLICATE_KEY",
+    "python": ["YAML: repeated key"]
+  },
+  {
+    "id": "repeated-key-sub-style-same",
+    "row": "Repeated YAML classification key, even with identical values",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "sub_styles: [daypack]"
+    ],
+    "pipeline": "YAML DUPLICATE_KEY",
+    "python": ["YAML: repeated key"]
+  },
+  {
+    "id": "repeated-key-carry-modes-same",
+    "row": "Repeated YAML classification key, even with identical values",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "carry_modes: [backpack_straps, hand]"
+    ],
+    "pipeline": "YAML DUPLICATE_KEY",
+    "python": ["YAML: repeated key"]
+  },
+  {
+    "id": "repeated-key-category-reason-same",
+    "row": "Repeated YAML classification key, even with identical values",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: Sold as a satchel but built with two fixed shoulder straps.",
+      "category_reason: Sold as a satchel but built with two fixed shoulder straps."
+    ],
+    "pipeline": "YAML DUPLICATE_KEY",
+    "python": ["YAML: repeated key"]
+  },
+  {
+    "id": "style-of-another-type",
+    "row": "Known style under another type",
+    "yaml": ["category: backpack", "sub_styles: [tech-sling]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "second-style-of-another-type",
+    "row": "Known style under another type",
+    "yaml": ["category: backpack", "sub_styles: [daypack, tech-sling]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/1: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-sling",
+    "row": "Known style under another type",
+    "yaml": ["category: sling", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-crossbody",
+    "row": "Known style under another type",
+    "yaml": ["category: crossbody", "sub_styles: [edc-sling]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-hip-pack",
+    "row": "Known style under another type",
+    "yaml": ["category: hip-pack", "sub_styles: [sacoche]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-messenger",
+    "row": "Known style under another type",
+    "yaml": ["category: messenger", "sub_styles: [waist-pack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-briefcase",
+    "row": "Known style under another type",
+    "yaml": ["category: briefcase", "sub_styles: [tech-messenger]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-tote",
+    "row": "Known style under another type",
+    "yaml": ["category: tote", "sub_styles: [soft-briefcase]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-duffel",
+    "row": "Known style under another type",
+    "yaml": ["category: duffel", "sub_styles: [gear-tote]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-garment-bag",
+    "row": "Known style under another type",
+    "yaml": ["category: garment-bag", "sub_styles: [gym-duffel]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-roller",
+    "row": "Known style under another type",
+    "yaml": ["category: roller", "sub_styles: [garment-duffel]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-of-another-type-pouch",
+    "row": "Known style under another type",
+    "yaml": ["category: pouch", "sub_styles: [two-wheel-roller]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model/sub_styles/0: fails the \"enum\" rule"]
+  },
+  {
+    "id": "style-on-satchel",
+    "row": "Any sub-style on a type with no sub-styles",
+    "yaml": ["category: satchel", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model: fails the \"not\" rule"]
+  },
+  {
+    "id": "style-on-weekender",
+    "row": "Any sub-style on a type with no sub-styles",
+    "yaml": ["category: weekender", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model: fails the \"not\" rule"]
+  },
+  {
+    "id": "style-on-dopp-kit",
+    "row": "Any sub-style on a type with no sub-styles",
+    "yaml": ["category: dopp-kit", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model: fails the \"not\" rule"]
+  },
+  {
+    "id": "style-on-packing-cube",
+    "row": "Any sub-style on a type with no sub-styles",
+    "yaml": ["category: packing-cube", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model: fails the \"not\" rule"]
+  },
+  {
+    "id": "style-on-laptop-sleeve",
+    "row": "Any sub-style on a type with no sub-styles",
+    "yaml": ["category: laptop-sleeve", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model.sub_styles: not a sub-style of the category",
+    "python": ["schema: model: fails the \"not\" rule"]
+  },
+  {
+    "id": "no-modes-pouch",
+    "row": "carry_modes: [] on each of the four permitted types",
+    "yaml": ["category: pouch", "carry_modes: []"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "no-modes-dopp-kit",
+    "row": "carry_modes: [] on each of the four permitted types",
+    "yaml": ["category: dopp-kit", "carry_modes: []"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "no-modes-packing-cube",
+    "row": "carry_modes: [] on each of the four permitted types",
+    "yaml": ["category: packing-cube", "carry_modes: []"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "no-modes-laptop-sleeve",
+    "row": "carry_modes: [] on each of the four permitted types",
+    "yaml": ["category: laptop-sleeve", "carry_modes: []"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "no-modes-backpack",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: backpack", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-sling",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: sling", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-crossbody",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: crossbody", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-hip-pack",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: hip-pack", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-messenger",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: messenger", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-satchel",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: satchel", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-briefcase",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: briefcase", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-tote",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: tote", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-duffel",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: duffel", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-weekender",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: weekender", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-garment-bag",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: garment-bag", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "no-modes-roller",
+    "row": "carry_modes: [] on each of the other 12 types",
+    "yaml": ["category: roller", "carry_modes: []"],
+    "pipeline": "model.carry_modes: the category needs at least one mode",
+    "python": ["schema: model/carry_modes: fails the \"minItems\" rule"]
+  },
+  {
+    "id": "empty-reason",
+    "row": "Empty, whitespace-only or multiline category_reason",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"\""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "blank-reason",
+    "row": "Empty, whitespace-only or multiline category_reason",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"   \""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "multiline-reason",
+    "row": "Empty, whitespace-only or multiline category_reason",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"Sold as a satchel\\nbut built as a backpack.\""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-for-mismatch",
+    "row": "Well-formed reason for a maker/type mismatch",
+    "maker": "Example Work Satchel",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: Sold as a satchel but built with two fixed shoulder straps."
+    ],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "mismatch-without-reason",
+    "row": "Missing reason for a maker/type mismatch",
+    "maker": "Example Flight Satchel",
+    "yaml": ["category: crossbody", "sub_styles: [commuter-crossbody]", "carry_modes: [shoulder]"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "no-reason-needed",
+    "row": "No reason where none is needed",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "unnecessary-reason",
+    "row": "Well-formed but unnecessary reason",
+    "maker": "Example Everyday Backpack",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: The maker sells it as a backpack too."
+    ],
+    "pipeline": null,
+    "python": []
+  },
+  {
+    "id": "reason-literal-block",
+    "row": "category_reason ending in a newline, or holding \\r, U+2028 or U+2029",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: |",
+      "  Sold as a satchel but built with two fixed shoulder straps."
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-folded-block",
+    "row": "category_reason ending in a newline, or holding \\r, U+2028 or U+2029",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: >",
+      "  Sold as a satchel but built with two fixed shoulder straps."
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-cr",
+    "row": "category_reason ending in a newline, or holding \\r, U+2028 or U+2029",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"Sold as a satchel\\rbut built as a backpack.\""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-u2028",
+    "row": "category_reason ending in a newline, or holding \\r, U+2028 or U+2029",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"Sold as a satchel\\u2028but built as a backpack.\""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-u2029",
+    "row": "category_reason ending in a newline, or holding \\r, U+2028 or U+2029",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"Sold as a satchel\\u2029but built as a backpack.\""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-number",
+    "row": "category_reason that is not text",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: 5"
+    ],
+    "pipeline": "model.category_reason: invalid_type",
+    "python": ["schema: model/category_reason: fails the \"type\" rule (expects string); got 5"]
+  },
+  {
+    "id": "reason-raw-off",
+    "row": "Raw YAML, unquoted off, null, date or date with time as category_reason",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: off"
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"type\" rule (expects string); got False"]
+  },
+  {
+    "id": "reason-raw-null",
+    "row": "Raw YAML, unquoted off, null, date or date with time as category_reason",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: null"
+    ],
+    "pipeline": "model.category_reason: invalid_type",
+    "python": ["schema: model/category_reason: fails the \"type\" rule (expects string)"]
+  },
+  {
+    "id": "reason-raw-date",
+    "row": "Raw YAML, unquoted off, null, date or date with time as category_reason",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: 2026-12-08"
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"type\" rule (expects string)"]
+  },
+  {
+    "id": "reason-raw-datetime",
+    "row": "Raw YAML, unquoted off, null, date or date with time as category_reason",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: 2026-12-08 10:00:00"
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"type\" rule (expects string)"]
+  },
+  {
+    "id": "reason-quoted-off",
+    "row": "One word as category_reason, quoted \"off\" included",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"off\""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-one-word",
+    "row": "One word as category_reason, quoted \"off\" included",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: Satchel"
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-padded-word",
+    "row": "One word as category_reason, quoted \"off\" included",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"Satchel \""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "reason-padded-off",
+    "row": "One word as category_reason, quoted \"off\" included",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reason: \"off \""
+    ],
+    "pipeline": "model.category_reason: invalid_format",
+    "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
+  },
+  {
+    "id": "old-key-styles",
+    "row": "Old or misspelled key",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "styles: [daypack]"
+    ],
+    "pipeline": "model: unrecognized_keys",
+    "python": ["schema: model: fails the \"additionalProperties\" rule"]
+  },
+  {
+    "id": "old-key-group",
+    "row": "Old or misspelled key",
+    "yaml": ["category: backpack", "sub_styles: [daypack]", "carry_modes: [backpack_straps, hand]", "group: bags"],
+    "pipeline": "model: unrecognized_keys",
+    "python": ["schema: model: fails the \"additionalProperties\" rule"]
+  },
+  {
+    "id": "old-key-sub-style",
+    "row": "Old or misspelled key",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "sub_style: daypack"
+    ],
+    "pipeline": "model: unrecognized_keys",
+    "python": ["schema: model: fails the \"additionalProperties\" rule"]
+  },
+  {
+    "id": "old-key-sub-style-alone",
+    "row": "Old or misspelled key",
+    "yaml": ["category: backpack", "sub_style: daypack", "carry_modes: [backpack_straps, hand]"],
+    "pipeline": "model: unrecognized_keys",
+    "python": ["schema: model: fails the \"additionalProperties\" rule"]
+  },
+  {
+    "id": "old-key-substyle",
+    "row": "Old or misspelled key",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "subStyle: daypack"
+    ],
+    "pipeline": "model: unrecognized_keys",
+    "python": ["schema: model: fails the \"additionalProperties\" rule"]
+  },
+  {
+    "id": "old-key-category-reasons",
+    "row": "Old or misspelled key",
+    "yaml": [
+      "category: backpack",
+      "sub_styles: [daypack]",
+      "carry_modes: [backpack_straps, hand]",
+      "category_reasons: Sold as a satchel but built with two fixed shoulder straps."
+    ],
+    "pipeline": "model: unrecognized_keys",
+    "python": ["schema: model: fails the \"additionalProperties\" rule"]
+  }
+]

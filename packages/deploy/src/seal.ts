@@ -27,8 +27,8 @@ export interface ManifestEntry {
 
 /**
  * Deterministic SHA-256 digest of the emitted serving config and every sealed file's path, size and content hash.
- * Entries are sorted by code unit so caller order cannot change the digest. CI's identical-site check and the deploy
- * tag both use it, so they cannot disagree on what "the same site" is.
+ * Entries are sorted by code unit so caller order cannot change the digest. The deploy
+ * tag uses it to tell whether the live site already is this build.
  */
 export function siteFingerprintFromManifest(config: string, manifest: readonly ManifestEntry[]): string {
   const sorted = [...manifest].sort((a, b) => byCodeUnit(a.path, b.path));

@@ -25,9 +25,11 @@ import {
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
+  loadBaseSite,
   loadedRequests,
   logTail,
   median,
+  pageUnchangedFromBase,
   parseLighthouseArgs,
   printable,
   readRun,
@@ -36,6 +38,7 @@ import {
   representativeRun,
   runsByPage,
   safeUrl,
+  speedBudgetMode,
   WITHHELD_PATH,
   waitForOk,
   warningAnnotation,
@@ -53,6 +56,8 @@ import lighthouseConfig, {
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, LIVE_REQUEST_TIMEOUT_MS, LIVE_RETRY_DELAY_MS, liveClock } from "../src/live-size.ts";
+import type { SiteSnapshot } from "../src/site-fingerprint.ts";
+import { MAX_BASE_SITE_BYTES, serializeSiteSnapshot } from "../src/site-fingerprint.ts";
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
@@ -94,6 +99,7 @@ interface Synthetic {
     networkRequestTime: number;
     statusCode?: number;
     resourceSize?: number;
+    finished?: boolean;
   }[];
   renderBlocking?: string[];
   /** The LCP element's snippet; a paragraph unless set. */
@@ -2944,22 +2950,24 @@ describe("parseLighthouseArgs", () => {
   const BUILT = "lighthouse-artifact/public-site";
 
   it("accepts local default, warn-only local, live default and warn live arguments", () => {
-    expect(parseLighthouseArgs([])).toEqual({ ok: true, live: undefined, warnReason: undefined });
-    expect(parseLighthouseArgs(["--warn-speed-budgets", "identical-to-base"])).toEqual({
+    expect(parseLighthouseArgs([])).toEqual({
       ok: true,
       live: undefined,
-      warnReason: "identical-to-base",
+      warnReason: undefined,
+      baseSite: undefined,
     });
     expect(parseLighthouseArgs(["--warn-speed-budgets", "main"])).toEqual({
       ok: true,
       live: undefined,
       warnReason: "main",
+      baseSite: undefined,
     });
     expect(parseLighthouseArgs(["--base-url", "https://example.com", "--built", BUILT])).toEqual({
       ok: true,
       live: "https://example.com",
       built: BUILT,
       warnReason: undefined,
+      baseSite: undefined,
     });
     expect(
       parseLighthouseArgs(["--warn-speed-budgets", "live", "--base-url", "https://example.com", "--built", BUILT]),
@@ -2968,12 +2976,14 @@ describe("parseLighthouseArgs", () => {
       live: "https://example.com",
       built: BUILT,
       warnReason: "live",
+      baseSite: undefined,
     });
   });
 
   it.each([
     [["--warn-speed-budgets"]],
     [["--warn-speed-budgets", ""]],
+    [["--warn-speed-budgets", "identical-to-base"]],
     [["--warn-speed-budgets", "unknown"]],
     [["--warn-speed-budgets=main"]],
     [["--warn-speed-budgets", "main", "--warn-speed-budgets", "main"]],
@@ -2990,5 +3000,364 @@ describe("parseLighthouseArgs", () => {
     expect(res.status).toBe(2);
     expect(res.stdout).toBe("");
     expect(res.stderr).toContain("usage: lighthouse.ts");
+  });
+
+  it("accepts --base-site <file> and refuses missing, empty, flag-like, repeated or conflicting --base-site arguments", () => {
+    expect(parseLighthouseArgs(["--base-site", "/tmp/base.json"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: "/tmp/base.json",
+    });
+    for (const bad of [
+      ["--base-site"],
+      ["--base-site", ""],
+      ["--base-site", "--other"],
+      ["--base-site", "/tmp/a.json", "--base-site", "/tmp/b.json"],
+      ["--base-site", "/tmp/a.json", "--warn-speed-budgets", "main"],
+      ["--warn-speed-budgets", "main", "--base-site", "/tmp/a.json"],
+      ["--base-site", "/tmp/a.json", "--base-url", "https://example.com", "--built", BUILT],
+    ]) {
+      const res = parseLighthouseArgs(bad);
+      expect(res.ok, bad.join(" ")).toBe(false);
+    }
+  });
+});
+
+describe("pageUnchangedFromBase and loadBaseSite", () => {
+  const CSS = `${ORIGIN}/assets/page-abc123.css`;
+  const FIGURE = `${ORIGIN}/fabrics/figures/ultra-1.svg`;
+  const H = (s: string): string => createHash("sha256").update(s).digest("hex");
+  const BASE_HEADERS = [
+    "/*",
+    "  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='; style-src 'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'",
+    "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
+    "  X-Content-Type-Options: nosniff",
+    "",
+  ].join("\n");
+
+  const baseFiles = (): Map<string, string> =>
+    new Map([
+      ["fabrics/ultra.html", H("ultra-v1")],
+      ["assets/page-abc123.css", H("css-v1")],
+      ["assets/controls-abc123.js", H("js-v1")],
+      ["assets/archivo-latin-abc123.woff2", H("font-v1")],
+      ["fabrics/figures/ultra-1.svg", H("fig-v1")],
+      ["favicon.svg", H("fav-v1")],
+      ["bags/other-bag.html", H("bag-v1")],
+      ["drawings/ct21/sketch/front.svg", H("ct21-v1")],
+    ]);
+
+  const makeSnap = (
+    overrides: Partial<{
+      config: string;
+      headers: string | null;
+      redirects: string | null;
+      files: Map<string, string>;
+    }> = {},
+  ): SiteSnapshot => ({
+    config: overrides.config ?? '{"name":"carry-journal"}',
+    headers: "headers" in overrides ? (overrides.headers ?? null) : BASE_HEADERS,
+    redirects: "redirects" in overrides ? (overrides.redirects ?? null) : "/ /uhmwpe-backpacks 302\n",
+    files: overrides.files ?? baseFiles(),
+  });
+
+  const makeUltraRun = (files: ReadonlyMap<string, string>, extra: Synthetic = {}) => {
+    const requests = extra.requests ?? [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      { url: CSS, resourceType: "Stylesheet", networkRequestTime: 5, finished: true },
+      { url: FONT, resourceType: "Font", networkRequestTime: 10, finished: true },
+      { url: SCRIPT, resourceType: "Script", networkRequestTime: 15, finished: true },
+      { url: FIGURE, resourceType: "Image", networkRequestTime: 20, finished: true },
+      { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 30, finished: true },
+    ];
+    const hashFor = (url: string): string => {
+      const p = new URL(url).pathname.slice(1);
+      return files.get(p) ?? files.get(`${p}.html`) ?? EMPTY_SHA256;
+    };
+    const bodies = extra.bodies ?? requests.map((r) => ({ url: r.url, sha256: hashFor(r.url) }));
+    return readRun(lhr("/fabrics/ultra", { ...extra, requests, bodies }));
+  };
+
+  it("marks an unchanged page as unchanged (and warns in evaluatePage), even when an unloaded file or another page's CSP hash changed", () => {
+    const base = makeSnap();
+    const headFiles = baseFiles();
+    headFiles.set("bags/other-bag.html", H("bag-v2"));
+    headFiles.set("drawings/ct21/sketch/front.svg", H("ct21-v2"));
+    const headHeaders = BASE_HEADERS.replace(
+      "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='",
+      "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=' 'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='",
+    );
+    const head = makeSnap({ files: headFiles, headers: headHeaders });
+    const runs = [0, 1, 2].map(() => makeUltraRun(head.files, { afterTtfb: [140], tbt: 15 }));
+
+    expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, head)).toEqual({ unchanged: true });
+    const evaluated = evaluatePage(page("fabric note"), runs, undefined, { warnReason: "identical-to-base" });
+    expect(evaluated.ok).toBe(true);
+    expect(evaluated.warnings).toHaveLength(2);
+    expect(evaluated.warnings[0]).toContain("fabric note (/fabrics/ultra)");
+    expect(evaluated.warnings[0]).toContain("15 ms");
+    expect(evaluated.warnings[0]).toContain("budget 0 ms");
+  });
+
+  it.each([
+    ["page HTML", "fabrics/ultra.html"],
+    ["loaded stylesheet", "assets/page-abc123.css"],
+    ["loaded script", "assets/controls-abc123.js"],
+    ["loaded font", "assets/archivo-latin-abc123.woff2"],
+    ["loaded picture", "fabrics/figures/ultra-1.svg"],
+  ])("marks the page as changed when %s differs from base", (_label, file) => {
+    const base = makeSnap();
+    const headFiles = baseFiles();
+    headFiles.set(file, H(`${file}-v2`));
+    const head = makeSnap({ files: headFiles });
+    const runs = [0, 1, 2].map(() => makeUltraRun(head.files));
+
+    const result = pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, head);
+    expect(result.unchanged).toBe(false);
+    if (!result.unchanged) expect(result.reason).toContain(file);
+  });
+
+  it("marks the page as changed when a changed file is loaded on only one of the three runs", () => {
+    const base = makeSnap();
+    const headFiles = baseFiles();
+    headFiles.set("drawings/ct21/sketch/front.svg", H("ct21-v2"));
+    const head = makeSnap({ files: headFiles });
+    const run1 = makeUltraRun(head.files);
+    const run2 = makeUltraRun(head.files, {
+      requests: [
+        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+        {
+          url: `${ORIGIN}/drawings/ct21/sketch/front.svg`,
+          resourceType: "Image",
+          networkRequestTime: 10,
+          finished: true,
+        },
+      ],
+    });
+    const run3 = makeUltraRun(head.files);
+
+    const result = pageUnchangedFromBase(page("fabric note"), [run1, run2, run3], ORIGIN, base, head);
+    expect(result.unchanged).toBe(false);
+  });
+
+  it("marks the page as changed on cross-origin, data:, failed, unfinished, redirected, query-string, unmatchable or ambiguous requests", () => {
+    const base = makeSnap();
+    const head = makeSnap();
+    const okRun = () => makeUltraRun(head.files);
+    const pageReq = { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true };
+    const pageBody = [{ url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string }];
+    const withOne = (extra: Synthetic) =>
+      pageUnchangedFromBase(
+        page("fabric note"),
+        [okRun(), makeUltraRun(head.files, extra), okRun()],
+        ORIGIN,
+        base,
+        head,
+      ).unchanged;
+
+    expect(
+      withOne({
+        requests: [
+          pageReq,
+          { url: FOREIGN_FONT, resourceType: "Font", networkRequestTime: 10, statusCode: -1, finished: false },
+        ],
+        bodies: pageBody,
+      }),
+    ).toBe(false);
+    expect(
+      withOne({
+        requests: [
+          pageReq,
+          {
+            url: "data:image/svg+xml,<svg/>",
+            resourceType: "Image",
+            networkRequestTime: 10,
+            statusCode: 200,
+            finished: true,
+          },
+        ],
+        bodies: pageBody,
+      }),
+    ).toBe(false);
+    for (const extra of [
+      { statusCode: 404, finished: true },
+      { statusCode: -1, finished: false },
+      { statusCode: 200, finished: false },
+      { statusCode: 301, finished: true },
+      { statusCode: 302, finished: true },
+      { statusCode: 308, finished: true },
+    ]) {
+      expect(
+        withOne({ requests: [pageReq, { url: SCRIPT, resourceType: "Script", networkRequestTime: 10, ...extra }] }),
+      ).toBe(false);
+    }
+    expect(
+      withOne({
+        requests: [pageReq, { url: `${SCRIPT}?v=1`, resourceType: "Script", networkRequestTime: 10, finished: true }],
+      }),
+    ).toBe(false);
+    expect(
+      withOne({
+        requests: [
+          pageReq,
+          {
+            url: `${ORIGIN}/assets%2fcontrols-abc123.js`,
+            resourceType: "Script",
+            networkRequestTime: 10,
+            finished: true,
+          },
+        ],
+      }),
+    ).toBe(false);
+
+    const missingInBase = makeSnap({
+      files: new Map([...baseFiles()].filter(([k]) => k !== "assets/controls-abc123.js")),
+    });
+    expect(
+      pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, missingInBase, head).unchanged,
+    ).toBe(false);
+    const ambigFiles = baseFiles();
+    ambigFiles.set("fabrics/ultra", H("other"));
+    const ambig = makeSnap({ files: ambigFiles });
+    expect(
+      pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, ambig, ambig).unchanged,
+    ).toBe(false);
+    expect(withOne({ bodies: [...pageBody, { url: SCRIPT, error: "its load failed" }] })).toBe(false);
+    expect(withOne({ requests: [pageReq], bodies: [{ url: `${ORIGIN}/fabrics/ultra`, sha256: H("tampered") }] })).toBe(
+      false,
+    );
+    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), okRun()], ORIGIN, base, head).unchanged).toBe(false);
+  });
+
+  it("marks the page as changed when _redirects, serving config or non-hash _headers differ", () => {
+    const base = makeSnap();
+    const runs = [0, 1, 2].map(() => makeUltraRun(base.files));
+
+    expect(
+      pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ config: '{"name":"other"}' }))
+        .unchanged,
+    ).toBe(false);
+    expect(
+      pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ redirects: "/ /other 200\n" }))
+        .unchanged,
+    ).toBe(false);
+    expect(
+      pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ redirects: null })).unchanged,
+    ).toBe(false);
+    expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, makeSnap({ headers: null })).unchanged).toBe(
+      false,
+    );
+    expect(
+      pageUnchangedFromBase(
+        page("fabric note"),
+        runs,
+        ORIGIN,
+        base,
+        makeSnap({ headers: `${BASE_HEADERS}/fabrics/figures/ultra-1.svg\n  ! Cache-Control\n` }),
+      ).unchanged,
+    ).toBe(false);
+    expect(
+      pageUnchangedFromBase(
+        page("fabric note"),
+        runs,
+        ORIGIN,
+        base,
+        makeSnap({ headers: BASE_HEADERS.replace("nosniff", "other") }),
+      ).unchanged,
+    ).toBe(false);
+  });
+
+  it("counts a page as changed when a run's record of its requests is incomplete", () => {
+    const snap = makeSnap();
+    const requests = [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      { url: CSS, resourceType: "Stylesheet", networkRequestTime: 5, finished: true },
+    ];
+    const compare = (run: ReturnType<typeof makeUltraRun>) =>
+      pageUnchangedFromBase(page("fabric note"), [run, run, run], ORIGIN, snap, snap);
+    const run = makeUltraRun(snap.files, { requests });
+    expect(compare(run)).toEqual({ unchanged: true });
+
+    const unfinished = run.loaded.map(({ url, status, size }) => ({ url, status, size }));
+    expect(compare({ ...run, loaded: unfinished }).unchanged).toBe(false);
+    const extraBody = { url: FIGURE, sha256: H("fig-v1") };
+    expect(compare({ ...run, bodies: [...run.bodies, extraBody as (typeof run.bodies)[number]] })).toEqual({
+      unchanged: false,
+      reason: "a run received a response with no request on record",
+    });
+  });
+
+  it("counts every page as changed when _redirects is missing, empty or serves a file at another address, even on both sides", () => {
+    for (const redirects of [
+      null,
+      "",
+      "\n",
+      "/ /uhmwpe-backpacks 302\n/favicon.svg /fabrics/figures/ultra-1.svg 200\n",
+    ]) {
+      const snap = makeSnap({ redirects });
+      const runs = [0, 1, 2].map(() => makeUltraRun(snap.files));
+      expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap).unchanged, String(redirects)).toBe(
+        false,
+      );
+    }
+  });
+
+  it("reads no rewrite into a comment in _redirects", () => {
+    const snap = makeSnap({ redirects: "# the target should return HTTP 200\n/ /uhmwpe-backpacks 302\n" });
+    const runs = [0, 1, 2].map(() => makeUltraRun(snap.files));
+    expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap)).toEqual({ unchanged: true });
+  });
+
+  it("speedBudgetMode warns only for a page compared and found unchanged, or for the reason it was given", () => {
+    const base = makeSnap();
+    const changed = makeSnap({ redirects: "/ /other 200\n" });
+    const runs = [0, 1, 2].map(() => makeUltraRun(base.files));
+    const mode = (b?: typeof base, h?: typeof base, given?: "main" | "live") =>
+      speedBudgetMode(page("fabric note"), runs, ORIGIN, b, h, given);
+
+    expect(mode(base, makeSnap()).warnReason).toBe("identical-to-base");
+    expect(mode(base, changed).warnReason).toBeUndefined();
+    expect(mode(base, changed).note).toMatch(/changed from base \(.+\); the two speed budgets will fail/);
+    expect(mode(undefined, base)).toEqual({ warnReason: undefined });
+    expect(mode(base, undefined)).toEqual({ warnReason: undefined });
+    expect(mode(undefined, undefined, "main")).toEqual({ warnReason: "main" });
+  });
+
+  it("loadBaseSite loads a valid snapshot file and fails closed on missing, empty, oversized and old-format files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cj-lh-basesite-"));
+    try {
+      const validFile = join(dir, "valid.json");
+      writeFileSync(validFile, `${serializeSiteSnapshot(makeSnap())}\n`);
+      const ok = loadBaseSite(validFile);
+      expect(ok.ok).toBe(true);
+
+      const spare = MAX_BASE_SITE_BYTES - Buffer.byteLength(serializeSiteSnapshot(makeSnap({ config: "c" })));
+      const full = join(dir, "full.json");
+      writeFileSync(full, `${serializeSiteSnapshot(makeSnap({ config: "c".repeat(spare + 1) }))}\n`);
+      expect(loadBaseSite(full).ok).toBe(true);
+
+      const missing = loadBaseSite(join(dir, "private-missing-name.json"));
+      expect(missing.ok).toBe(false);
+      if (!missing.ok) expect(missing.reason).not.toContain("private-missing-name");
+
+      const empty = join(dir, "empty.json");
+      writeFileSync(empty, "");
+      expect(loadBaseSite(empty).ok).toBe(false);
+
+      const oversized = join(dir, "oversized.json");
+      writeFileSync(oversized, `${"x".repeat(MAX_BASE_SITE_BYTES + 1)}\n`);
+      const big = loadBaseSite(oversized);
+      expect(big.ok).toBe(false);
+      if (!big.ok) expect(big.reason).toMatch(/size limit/i);
+
+      const legacy = join(dir, "legacy.txt");
+      writeFileSync(legacy, `${"a".repeat(64)}\n`);
+      const old = loadBaseSite(legacy);
+      expect(old.ok).toBe(false);
+      if (!old.ok) expect(old.reason).toMatch(/old whole-site fingerprint/i);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

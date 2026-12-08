@@ -30,13 +30,14 @@ python3 tools/validate.py --today 2026-11-13
 python3 tools/airline_fit.py > reports/airline-fit.md
 ```
 
-`validate.py` exits with 1 on any error. Errors block publishing: a broken reference, a listed build with no link out or no `card` block, a launch-critical field (name, price, volume, weight, dimensions) with no check, a card value or pitch with an invalid schema, unknown or `own` source, or invalid or future date, a pro or con with no source, a maker statement filed as a pro or con, a line from another build that does not name the build, text that names another bag, or text that says a review was not found. Warnings cover stale checks (price after 30 days, other fields after 180). `my_note` links are checked only where
+`validate.py` exits with 1 on any error. Errors block publishing: an unknown or missing type or carry mode, a sub-style under another type, a third or repeated sub-style, a key `model` does not have, a key given twice in a bag file, a broken reference, a listed build with no link out or no `card` block, a launch-critical field (name, price, volume, weight, dimensions) with no check, a card value or pitch with an invalid schema, unknown or `own` source, or invalid or future date, a pro or con with no source, a maker statement filed as a pro or con, a line from another build that does not name the build, text that names another bag, or text that says a review was not found. Warnings cover stale checks (price after 30 days, other fields after 180). `my_note` links are checked only where
 `data/my-notes.yaml` exists (the owner's checkout); elsewhere the validator prints that it skipped them.
 
 `tools/migrate/run_all.sh` rebuilds `data/` from the old page. Do not run it once the YAML has been edited by hand: it overwrites edits.
 
 ## What the records hold
 
+- **Type and carry.** `model.category` is the bag's type by construction, one of sixteen, whatever its maker calls it. `model.sub_styles` lists one or two of that type's sub-styles, the main one first, and is left out when none is supported. `model.carry_modes` lists each way of carrying it that the maker documents and that needs nothing beyond what comes with the bag: `hand`, `shoulder`, `backpack_straps`, `wheels`, `waist`. It is required, and may be `[]` only for a pouch, dopp kit, packing cube or laptop sleeve. `model.category_reason` is one line of text, written when the type departs from the maker's wording, and is never exported. The definitions and the order to apply them are in `docs/bag-types.md` (ADR-0055, ADR-0057).
 - **Builds.** `variants` holds the builds a maker sells. `record: comparison` marks another build of the same bag, kept only so builds can be compared from data; it is not listed in a section.
 - **No stock.** Availability is not recorded. Each listed build has a `link` (`url`, `kind`, `affiliate_url`). The EDX links to Carryology's page.
 - **Three voices.** Maker statements are `features` ("Maker says"). `claims` are pros and cons from reviewers and owners, each with `voice`, `support` and sources. Anish's own notes will be separate records.
