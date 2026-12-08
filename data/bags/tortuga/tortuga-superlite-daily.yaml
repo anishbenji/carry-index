@@ -5,6 +5,8 @@ model:
   label: Superlite Daily 20L
   family: Superlite
   category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
   use:
   - edc
   - travel
@@ -37,6 +39,11 @@ model:
   photos: []
   reviews: []
   sourcing: Based on Tortuga's own pages.
+  pitch:
+    text: A lightweight backpack for work and travel that fits under the seat on most flights.
+    basis: ours
+    decided: '2026-12-08'
+    source: tortuga-superlite-daily
 variants:
 - id: superlite-daily
   name: Superlite Daily
@@ -170,8 +177,19 @@ variants:
         - 7
         from: maker
   card:
-    opens: null
-    laptop_access: null
+    opens:
+      value: front_panel
+      words: Panel-loading main compartment
+      basis: page
+      source: tortuga-superlite-daily
+      read: '2026-12-07'
+      quote: Panel-loading main compartment
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - tortuga-superlite-daily
     laptop_fits: null
     zips:
     - words: YKK® zippers
@@ -183,7 +201,14 @@ variants:
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: tortuga-superlite-daily
+      read: '2026-12-08'
+      quote: Two stretch mesh water bottle pockets
     hidden_pocket: null
     luggage_pass_through:
       value: true

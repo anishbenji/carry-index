@@ -2910,8 +2910,8 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 19 listed cards, all 12 approved pitch lines, and the verified Route B counts (task 111)", () => {
-    const approvedPitches: Record<string, string | null> = {
+  it("exports all 19 listed cards, all 13 approved pitch lines, and the verified Route B counts (task 111)", () => {
+    const approvedPitches: Record<string, string> = {
       "aer-city-pack-pro-2-24l":
         "Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.",
       "aer-travel-pack-4-28l": "Aer's carry-on backpack for trips that run from city streets to airport gates.",
@@ -2931,7 +2931,7 @@ describe("readPublicExport on the repository's data", () => {
         "A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.",
       "tortuga-superlite-backpack":
         "Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.",
-      "tortuga-superlite-daily": null,
+      "tortuga-superlite-daily": "A lightweight backpack for work and travel that fits under the seat on most flights.",
       "ula-cicada-22l":
         "ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.",
       "ula-dragonfly-30l":
@@ -2941,12 +2941,7 @@ describe("readPublicExport on the repository's data", () => {
     expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
       true,
     );
-    expect(
-      catalogue.models
-        .filter((m) => approvedPitches[m.slug] !== null)
-        .every((m) => m.pitch?.source.url.startsWith("https://")),
-    ).toBe(true);
-    expect(catalogue.models.find((m) => m.slug === "tortuga-superlite-daily")?.pitch).toBeUndefined();
+    expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
     expect(builds.every((b) => b.card !== undefined)).toBe(true);
 
     const rows = [
@@ -2981,15 +2976,15 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 9, ours: 8, empty: 2 },
-      laptopAccess: { page: 7, ours: 8, empty: 4 },
+      opens: { page: 10, ours: 8, empty: 1 },
+      laptopAccess: { page: 7, ours: 9, empty: 3 },
       laptopFits: { page: 0, ours: 3, empty: 16 },
       zips: { page: 18, ours: 0, empty: 1 },
       maxLoad: { page: 6, ours: 0, empty: 13 },
       hipBelt: { page: 13, ours: 2, empty: 4 },
       loadLifters: { page: 2, ours: 0, empty: 17 },
       frameSheet: { page: 8, ours: 3, empty: 8 },
-      bottlePockets: { page: 0, ours: 18, empty: 1 },
+      bottlePockets: { page: 1, ours: 18, empty: 0 },
       hiddenPocket: { page: 12, ours: 1, empty: 6 },
       luggagePassThrough: { page: 16, ours: 0, empty: 3 },
     });
