@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { publicExportFrom } from "../src/public.ts";
 
 /*
- * A bag's classification (ADR-0055): `category`, `sub_style`, `carry_modes` and `category_reason`. Every input in
+ * A bag's classification (ADR-0055, ADR-0057): `category`, `sub_styles`, `carry_modes` and `category_reason`. Every input in
  * `fixtures/classification/cases.json` runs here through the export and in `tools/test_validate_classification.py`
  * through `tools/validate.py`, from the same synthetic record, so the two checkers are held to the same answers.
  */
@@ -62,18 +62,18 @@ describe("a bag's classification, through the export", () => {
 
   it("checks a model the section does not list", () => {
     const listed = bag("listed", ["category: backpack", "carry_modes: [hand]"]);
-    const sling = bag("unlisted", ["category: sling", "sub_style: daypack", "carry_modes: [shoulder]"]);
+    const sling = bag("unlisted", ["category: sling", "sub_styles: [daypack]", "carry_modes: [shoulder]"]);
     expect(messageOf(() => exported(listed, sling))).toBe(
-      `${sling.path}: model.sub_style: not a sub-style of the category`,
+      `${sling.path}: model.sub_styles: not a sub-style of the category`,
     );
   });
 
-  it("exports the type, sub-style and modes on both model lists, and never the reason", () => {
+  it("exports the type, sub-styles in order and modes on both model lists, and never the reason", () => {
     const reason = "CJ-CANARY reason that stays in the data.";
     const catalogue = exported(
       bag("styled", [
         "category: backpack",
-        "sub_style: haul-pack",
+        "sub_styles: [travel-pack, daypack]",
         "carry_modes: [backpack_straps, hand]",
         `category_reason: ${reason}`,
       ]),
@@ -84,11 +84,11 @@ describe("a bag's classification, through the export", () => {
       expect(list).toHaveLength(2);
       expect(styled).toMatchObject({
         category: "backpack",
-        subStyle: "haul-pack",
+        subStyles: ["travel-pack", "daypack"],
         carryModes: ["backpack_straps", "hand"],
       });
       expect(unstyled).toMatchObject({ category: "backpack", carryModes: ["hand"] });
-      expect(unstyled).not.toHaveProperty("subStyle");
+      expect(unstyled).not.toHaveProperty("subStyles");
       expect(JSON.stringify(list)).not.toMatch(/CJ-CANARY|reason/i);
     }
   });

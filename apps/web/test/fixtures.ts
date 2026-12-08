@@ -133,7 +133,7 @@ const MODELS: PublicModel[] = [
     name: "Example Pack 30L",
     brand: "Example Maker",
     category: "backpack",
-    subStyle: "daypack",
+    subStyles: ["daypack"],
     carryModes: ["backpack_straps", "hand"],
     buildClass: "ultralight",
     drawings: [],

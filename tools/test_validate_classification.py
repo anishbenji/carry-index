@@ -1,4 +1,4 @@
-"""A bag's classification (ADR-0055): tools/validate.py gives each input in
+"""A bag's classification (ADR-0055, ADR-0057): tools/validate.py gives each input in
 packages/pipeline/test/fixtures/classification/cases.json the answer written there. packages/pipeline runs the same
 inputs, from the same synthetic record, through the export.
 

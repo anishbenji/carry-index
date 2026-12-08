@@ -125,7 +125,7 @@ const model = {
   collab: "Partner Maker",
   pitch: { text: "A light travel pack.", source },
   category: "backpack",
-  subStyle: "daypack",
+  subStyles: ["daypack"],
   carryModes: ["backpack_straps", "hand"],
   buildClass: "ultralight",
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],

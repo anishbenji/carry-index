@@ -13,14 +13,14 @@ describe("the classification vocabulary is the same everywhere it is written", (
     if: { required: string[]; properties: { category: { const?: string; enum?: string[] } } };
     then: {
       not?: { required: string[] };
-      properties?: { sub_style?: { enum: string[] }; carry_modes?: { minItems: number } };
+      properties?: { sub_styles?: { items: { enum: string[] } }; carry_modes?: { minItems: number } };
     };
   }
   interface JsonModel {
     additionalProperties: boolean;
     properties: {
       category: { enum: string[] };
-      sub_style: { enum: string[] };
+      sub_styles: { items: { enum: string[] } };
       carry_modes: { items: { enum: string[] } };
       category_reason: { pattern: string };
     };
@@ -35,9 +35,9 @@ describe("the classification vocabulary is the same everywhere it is written", (
   const ticked = (text: string) => [...text.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
 
   it("keeps schema/carry-journal.schema.json equal to packages/schema", () => {
-    const { category, sub_style, carry_modes, category_reason } = model.properties;
+    const { category, sub_styles, carry_modes, category_reason } = model.properties;
     expect(category.enum).toEqual(types);
-    expect(sub_style.enum).toEqual(Object.values(BAG_TYPES).flat());
+    expect(sub_styles.items.enum).toEqual(Object.values(BAG_TYPES).flat());
     expect(carry_modes.items.enum).toEqual([...CARRY_MODES]);
     expect(category_reason.pattern).toBe(CATEGORY_REASON_PATTERN.source);
     for (const condition of model.allOf) expect(condition.if.required).toEqual(["category"]);
@@ -45,8 +45,8 @@ describe("the classification vocabulary is the same everywhere it is written", (
     const styles: Record<string, string[]> = {};
     for (const { if: when, then } of model.allOf) {
       const { const: one = "", enum: none = [] } = when.properties.category;
-      if (then.properties?.sub_style) styles[one] = then.properties.sub_style.enum;
-      if (then.not?.required.includes("sub_style")) for (const type of none) styles[type] = [];
+      if (then.properties?.sub_styles) styles[one] = then.properties.sub_styles.items.enum;
+      if (then.not?.required.includes("sub_styles")) for (const type of none) styles[type] = [];
     }
     expect(styles).toEqual(BAG_TYPES);
     const needModes = model.allOf.flatMap(({ if: when, then }) =>
