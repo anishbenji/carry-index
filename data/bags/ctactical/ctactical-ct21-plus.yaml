@@ -430,39 +430,6 @@ features:
   was_kind: pro
   status: approved
 claims:
-- id: ct21p-pro-4
-  kind: pro
-  text: Well made.
-  voice: reviewers
-  support: one review and one owner review
-  scope: design
-  basis: review
-  sources:
-  - visionswell-video-ctactical-ct21-plus-review
-  - ctactical-ct21-plus-ultra200x
-  observed_on:
-  - ct21-plus-ultra200x
-  from_build:
-    label: Also from a review of the waxed canvas version
-    generation: Same generation (2026 CT21 Plus)
-    size: Same model and size
-    fabric: ULTRA200X (owner on Ctactical's page), waxed canvas (visionswell)
-    found: An owner of the ULTRA200X build says the same on Ctactical's page.
-    decided: '2026-11-17'
-  status: approved
-  source_notes:
-  - source: visionswell-video-ctactical-ct21-plus-review
-    version: waxed canvas version
-    about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
-  - source: ctactical-ct21-plus-ultra200x
-    about: same build (CT21 Plus - ULTRA200X); one owner review on Ctactical's own page, collected by store invitation
-  evidence:
-    status: supported
-    note: 'Confirmed quotes. visionswell: "excellently crafted, super high-value, well-made, well-designed, awesome bag"; Ctactical: "Excellent quality very well made"'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 1.'
-  added_in: reviews-2026-11-17
 - id: ct21p-pro-5
   kind: pro
   text: A side zip gives direct access to the laptop pocket.
@@ -529,39 +496,6 @@ claims:
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 9.'
   added_in: reviews-2026-11-17
-- id: ct21p-pro-7
-  kind: pro
-  text: The hook-and-loop Plus panel takes your own pouches or patches.
-  voice: reviewers
-  support: two reviews
-  scope: design
-  basis: sibling
-  sources:
-  - visionswell-video-ctactical-ct21-plus-review
-  - pk-shiu-video-ctactical-ct21-plus-quick-look
-  observed_on: []
-  from_build:
-    label: From reviews of the waxed canvas version
-    generation: Same generation (2026 CT21 Plus)
-    size: Same model and size
-    fabric: Waxed canvas
-    found: Ctactical's ULTRA200X page lists hook-and-loop strips in the Plus section.
-    decided: '2026-11-17'
-  status: approved
-  source_notes:
-  - source: visionswell-video-ctactical-ct21-plus-review
-    version: waxed canvas version
-    about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
-  - source: pk-shiu-video-ctactical-ct21-plus-quick-look
-    version: waxed canvas version
-    about: 2026 CT21 Plus in waxed canvas, not an Ultra build; a five-minute walkthrough; no sample statement
-  evidence:
-    status: supported
-    note: 'Confirmed quotes. visionswell: "hook and loop panel if you want to customize it to your tastes"; PK Shiu: "this is your secret wall to display all your um really cool patches"'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 5.'
-  added_in: reviews-2026-11-17
 - id: ct21p-pro-8
   kind: pro
   text: The hidden back pocket suits a passport or slim wallet.
@@ -594,6 +528,72 @@ claims:
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 10.'
+  added_in: reviews-2026-11-17
+- id: ct21p-pro-4
+  kind: pro
+  text: Well made.
+  voice: reviewers
+  support: one review and one owner review
+  scope: design
+  basis: review
+  sources:
+  - visionswell-video-ctactical-ct21-plus-review
+  - ctactical-ct21-plus-ultra200x
+  observed_on:
+  - ct21-plus-ultra200x
+  from_build:
+    label: Also from a review of the waxed canvas version
+    generation: Same generation (2026 CT21 Plus)
+    size: Same model and size
+    fabric: ULTRA200X (owner on Ctactical's page), waxed canvas (visionswell)
+    found: An owner of the ULTRA200X build says the same on Ctactical's page.
+    decided: '2026-11-17'
+  status: approved
+  source_notes:
+  - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
+    about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
+  - source: ctactical-ct21-plus-ultra200x
+    about: same build (CT21 Plus - ULTRA200X); one owner review on Ctactical's own page, collected by store invitation
+  evidence:
+    status: supported
+    note: 'Confirmed quotes. visionswell: "excellently crafted, super high-value, well-made, well-designed, awesome bag"; Ctactical: "Excellent quality very well made"'
+    checked: '2026-11-17'
+    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 1.'
+  added_in: reviews-2026-11-17
+- id: ct21p-pro-7
+  kind: pro
+  text: The hook-and-loop Plus panel takes your own pouches or patches.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: sibling
+  sources:
+  - visionswell-video-ctactical-ct21-plus-review
+  - pk-shiu-video-ctactical-ct21-plus-quick-look
+  observed_on: []
+  from_build:
+    label: From reviews of the waxed canvas version
+    generation: Same generation (2026 CT21 Plus)
+    size: Same model and size
+    fabric: Waxed canvas
+    found: Ctactical's ULTRA200X page lists hook-and-loop strips in the Plus section.
+    decided: '2026-11-17'
+  status: approved
+  source_notes:
+  - source: visionswell-video-ctactical-ct21-plus-review
+    version: waxed canvas version
+    about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
+  - source: pk-shiu-video-ctactical-ct21-plus-quick-look
+    version: waxed canvas version
+    about: 2026 CT21 Plus in waxed canvas, not an Ultra build; a five-minute walkthrough; no sample statement
+  evidence:
+    status: supported
+    note: 'Confirmed quotes. visionswell: "hook and loop panel if you want to customize it to your tastes"; PK Shiu: "this is your secret wall to display all your um really cool patches"'
+    checked: '2026-11-17'
+    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 5.'
   added_in: reviews-2026-11-17
 - id: ct21p-con-3
   kind: con
