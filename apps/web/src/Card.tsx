@@ -125,9 +125,9 @@ function archivedCopyOf(sources: readonly (SourceRef | ClaimSourceRef)[], url: s
 }
 
 /**
- * Every outbound link `Card` renders for `model`, as `ExtLink` writes it: each line's sources and their archived
- * copies, and each build's maker link and figure sources with theirs. It follows `Card`'s own conditions (a figure's
- * source shows only beside its figure); a test holds it to the rendered card.
+ * Every outbound link `BagCard` renders for `model`, as `ExtLink` writes it: each line's sources and their archived
+ * copies, and each build's maker link and figure sources with theirs. It follows `BagCard`'s own conditions (a figure's
+ * source shows only beside its figure); a test holds it to the rendered bag card.
  */
 export function cardHrefs(model: PublicModel): string[] {
   const lines = [...model.claims.for, ...model.claims.against, ...model.claims.notes, ...model.makerSays];

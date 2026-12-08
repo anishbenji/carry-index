@@ -339,6 +339,69 @@ test("jumping to the filters on a 390 px phone keeps them in place once the char
   expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(4);
 });
 
+test("cold jumps past cards (320 and 1,024 px), the imperial table (1,280 px) and #about (1,024 px) keep targets put", async ({
+  browser,
+  baseURL,
+}) => {
+  const coldJump = async (opts: {
+    width: number;
+    units?: "imperial";
+    jumpHref: string;
+    target: string;
+    above: string;
+  }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: opts.width, height: 900 },
+      ...(baseURL ? { baseURL } : {}),
+    });
+    try {
+      const page = await ctx.newPage();
+      if (opts.units === "imperial") {
+        await page.addInitScript(() => localStorage.setItem("cj-units", "imperial"));
+      }
+      await page.goto(LISTING, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      const docY = () => page.locator(opts.target).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      const beforeY = await docY();
+      await page.locator(`.jump a[href="${opts.jumpHref}"]`).click();
+      await page.evaluate(async (sel) => {
+        for (const el of document.querySelectorAll(sel)) {
+          el.scrollIntoView();
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }, opts.above);
+      const afterY = await docY();
+      expect(
+        Math.abs(afterY - beforeY),
+        `${opts.width}px ${opts.units ?? "metric"} -> ${opts.target}`,
+      ).toBeLessThanOrEqual(24);
+    } finally {
+      await ctx.close();
+    }
+  };
+
+  // 320 px: cold jump past #map and all 12 cards to #table.
+  await coldJump({ width: 320, jumpHref: "#table", target: "#table", above: "#map, #packs .card" });
+  // 1,024 px: cold jump past #map and all 12 cards to #table.
+  await coldJump({ width: 1024, jumpHref: "#table", target: "#table", above: "#map, #packs .card" });
+  // 1,024 px: cold jump past #about to .titleblock.
+  await coldJump({
+    width: 1024,
+    jumpHref: "#about",
+    target: ".titleblock",
+    above: "#map, #packs .card, .table-scroll, #about",
+  });
+  // 1,280 px in imperial units: cold jump past the imperial table to #about.
+  await coldJump({
+    width: 1280,
+    units: "imperial",
+    jumpHref: "#about",
+    target: "#about",
+    above: "#map, #packs .card, .table-scroll",
+  });
+});
+
 test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", async ({
   page,
   browser,

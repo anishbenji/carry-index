@@ -804,11 +804,27 @@ describe("staticSite", () => {
         win.close();
       }
     };
-    const listingGroups = groups(sources.get("uhmwpe-backpacks.html") ?? "");
+    const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listingGroups = groups(listingHtml);
     expect(listingGroups.map((g) => g.title)).toEqual(["Makers"]);
-    expect(sources.get("uhmwpe-backpacks.html")).toMatch(
-      /Reviews, videos and owner posts are linked on each bag(?:’|&#8217;)s page\./,
-    );
+    expect(listingHtml).toMatch(/Reviews, videos and owner posts are linked on each bag(?:’|&#8217;)s page\./);
+    const aboutBagHrefs = (() => {
+      const win = new Window();
+      try {
+        const doc = new win.DOMParser().parseFromString(listingHtml, "text/html");
+        return [...doc.querySelectorAll("#about .about-bags a")].map((a) => a.getAttribute("href") ?? "");
+      } finally {
+        win.close();
+      }
+    })();
+    expect(aboutBagHrefs).toHaveLength(raw.models.length);
+    for (const href of aboutBagHrefs) {
+      expect(href).toMatch(/^\/bags\/[^#]+#reviews$/);
+      const [path, fragment] = href.slice(1).split("#");
+      const targetHtml = sources.get(`${path}.html`);
+      expect(targetHtml, href).toBeDefined();
+      expect(targetHtml, href).toContain(`id="${fragment}"`);
+    }
     const onBags = new Map<string, Set<string>>();
     const byBag = new Map<string, Map<string, string[]>>();
     for (const [file, html] of sources) {
@@ -897,15 +913,15 @@ describe("staticSite", () => {
           [
             "Comfortable to carry.",
             "Stands up on its own, loaded or empty.",
-            "The laptop compartment stayed dry in a sudden downpour.",
+            "One reviewer’s laptop compartment stayed dry in a sudden downpour.",
           ],
           "… 2 more points for the City Pack Pro 2 24L",
         ],
         against: [
           [
-            "In a 9 Aug 2026 review, Stranded Variable found the main zip awkward to use. The top, admin and laptop zips ran smoothly.",
+            "One reviewer found the main zip awkward to use; the top, admin and laptop zips ran smoothly.",
             "Front pockets get snug once the main compartment is packed.",
-            "In a review on 9 Aug 2026, Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising.",
+            "One reviewer called the lightly crinkled, paper-like ULTRA 400X finish polarising.",
           ],
           "… 1 more point against the City Pack Pro 2 24L",
         ],
@@ -961,7 +977,7 @@ describe("staticSite", () => {
           [
             "The stiff back panel’s bottom edges can dig into the lower back.",
             "An ULTRA owner says the bag leans forward and might tip over depending on how it’s packed.",
-            "The back panel could breathe better; some owners report a sweaty back.",
+            "The back panel could breathe better; some owners of the nylon version report a sweaty back.",
           ],
           "… 1 more point against the CIVIC Travel Bag 26L",
         ],
@@ -998,7 +1014,7 @@ describe("staticSite", () => {
         for: [
           [
             "Comfortable to wear.",
-            "A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.",
+            "On the standard and Patchless versions, a 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.",
             "Enough pockets to keep gear in order.",
           ],
           "… 2 more points for the Dragonfly 30L",

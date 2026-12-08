@@ -499,6 +499,26 @@ th[aria-sort="descending"] .sort-ind::after {
 .about-p + .about-p {
   margin-top: 0.625rem;
 }
+.about-bags {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.375rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+}
+/* Each link at least 24 px high (WCAG 2.2 target size). */
+.about-bags a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 2px;
+}
+.about-bags a:hover {
+  text-decoration-color: currentColor;
+}
 .titleblock {
   border: 1.5px solid var(--edge);
   display: grid;
@@ -623,10 +643,10 @@ th[aria-sort="descending"] .sort-ind::after {
 
 /* Below the fold the cards and the comparison table (2,439 of the page's 2,785 elements; 2,608 with the chart and
    about sections) are laid out and painted only as they near the viewport (site audit P-7). Until then each takes the
-   height given here: the median card and the table as measured in Chromium at 320, 390, 800 and 1,280 px; `auto` keeps
-   a box's real height once it has been drawn.
-   A median, not the tallest: when a card is drawn, what lies below moves by the difference, so a typical height moves
-   it least. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
+   height given here: the mean card and the section heights as measured in Chromium at 320, 390, 800, 1,024 and
+   1,280 px (in both unit systems); `auto` keeps a box's real height once it has been drawn.
+   A typical height, not the tallest: when cards are drawn, what lies below stays put rather than jumping by thousands
+   of pixels. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
    Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
    card's links and switches sit inside its padding, and the table's scroll box clips its contents already. A card
    also takes `overflow: hidden`, the same clip in a form axe reads: a skipped card taller than its placeholder still
@@ -653,49 +673,72 @@ th[aria-sort="descending"] .sort-ind::after {
   background: linear-gradient(var(--line), var(--line)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
 }
 #map {
-  contain-intrinsic-block-size: auto 751px;
+  contain-intrinsic-block-size: auto 823px;
 }
 #about {
-  contain-intrinsic-block-size: auto 471px;
+  contain-intrinsic-block-size: auto 696px;
 }
 #packs .card {
-  contain-intrinsic-block-size: auto 1740px;
+  contain-intrinsic-block-size: auto 2206px;
   overflow: hidden;
 }
 .table-scroll {
   contain-intrinsic-block-size: auto 673px;
+}
+@media (min-width: 360px) {
+  #map {
+    contain-intrinsic-block-size: auto 751px;
+  }
+  #packs .card {
+    contain-intrinsic-block-size: auto 1753px;
+  }
+  #about {
+    contain-intrinsic-block-size: auto 595px;
+  }
 }
 @media (min-width: 700px) {
   #map {
     contain-intrinsic-block-size: auto 712px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1410px;
+    contain-intrinsic-block-size: auto 1436px;
   }
   .table-scroll {
     contain-intrinsic-block-size: auto 3697px;
   }
   #about {
-    contain-intrinsic-block-size: auto 410px;
+    contain-intrinsic-block-size: auto 475px;
   }
 }
 @media (min-width: 900px) {
+  #map {
+    contain-intrinsic-block-size: auto 745px;
+  }
   #packs .card {
-    contain-intrinsic-block-size: auto 1216px;
+    contain-intrinsic-block-size: auto 1120px;
+  }
+  #about {
+    contain-intrinsic-block-size: auto 362px;
   }
 }
 @media (min-width: 1100px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 952px;
+    contain-intrinsic-block-size: auto 979px;
+  }
+  :root[data-units="imperial"] #packs .card {
+    contain-intrinsic-block-size: auto 963px;
   }
   .table-scroll {
     contain-intrinsic-block-size: auto 2274px;
+  }
+  :root[data-units="imperial"] .table-scroll {
+    contain-intrinsic-block-size: auto 3446px;
   }
   #map {
     contain-intrinsic-block-size: auto 830px;
   }
   #about {
-    contain-intrinsic-block-size: auto 298px;
+    contain-intrinsic-block-size: auto 362px;
   }
 }
 @media print {

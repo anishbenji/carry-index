@@ -779,6 +779,21 @@ export function ListingPage(props: {
           converted sizes are rounded to the whole centimetre.
         </p>
         <p class="about-p">Reviews, videos and owner posts are linked on each bag’s page.</p>
+        <Show when={models.length > 0}>
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+          <ul class="about-bags" role="list">
+            <For each={models}>
+              {(model) => (
+                <li>
+                  <a href={`${bagPath(model.slug)}#reviews`}>
+                    {model.name}
+                    <span class="sr-only"> reviews and sources</span>
+                  </a>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
         <RefList
           id="ref-makers"
           title="Makers"

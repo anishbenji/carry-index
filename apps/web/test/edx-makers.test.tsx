@@ -227,24 +227,24 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
-  /** A bag page whose single claim cites `reviews`, so `BagPage`'s reference list renders every one of them. */
+  /** A bag page whose claims cite `reviews` (one per claim, so `Sources` is not given one 1,500-item list). */
   const bagCiting = (reviews: PublicCatalogue["references"]["reviews"]) => {
     const model: PublicModel = {
       ...SECOND,
       claims: {
-        for: [
-          {
-            text: "A synthetic line.",
-            buildNote: null,
-            sources: reviews.map((r) => ({
+        for: reviews.map((r, i) => ({
+          text: `Synthetic line ${i + 1}.`,
+          buildNote: null,
+          sources: [
+            {
               name: r.name,
               title: r.title,
               url: r.url,
               version: null,
               ...(r.archived === undefined ? {} : { archived: r.archived }),
-            })),
-          },
-        ],
+            },
+          ],
+        })),
         against: [],
         notes: [],
       },

@@ -63,9 +63,10 @@ theme button). Every page but the 404 page also has an absolute canonical link a
 ## Data
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
-(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing renders it in full
-(`ListingPage` takes the section, the listed `PublicModel`s and the references); a bag page (`BagPage`) takes its
-`PublicModel` with every build, the references, and which listed weights tie across unit systems (`tiedAcrossUnits` of
+(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing (`ListingPage`)
+renders the section, the listed `PublicModel`s as short cards (at most three For and three Against points each, without
+inline sources) and the makers list; each bag page (`BagPage`) renders its `PublicModel` in full with every build, all
+points and sources, the cited references, and which listed weights tie across unit systems (`tiedAcrossUnits` of
 the listed builds, the ones ranked), so its "At a glance" reads as the listing's does.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
@@ -621,7 +622,8 @@ about, sources and 404 pages' sheet), beside the site and never served, where `b
 On the listing, the cards, the comparison table's scroll box, the `#map` chart and the `#about` section (2,608 of the
 page's 2,785 elements) take `content-visibility: auto`, so the browser lays them out and paints them only as they near
 the viewport (site audit P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <height>` as
-measured in Chromium at 320, 390, 800 and 1,280 px (`auto` keeps a box's real height once drawn). Because `#map` and
+measured in Chromium at 320, 390, 800, 1,024 and 1,280 px in both unit systems (`auto` keeps a box's real height once
+drawn). Because `#map` and
 `#about` have links and scroll boxes on their edges, they take a 6 px gutter (`margin-inline: -0.375rem; padding-inline:
 0.375rem`) so paint containment never clips their focus rings. It is an extra (ADR-0027): a browser without it draws
 everything at once. A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe

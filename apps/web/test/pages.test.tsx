@@ -691,6 +691,10 @@ describe("ListingPage", () => {
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([
         ["Example Maker", "Second Maker"],
       ]);
+      expect([...root.querySelectorAll("#about .about-bags a")].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
+        ["/bags/example-pack-30l#reviews", "Example Pack 30L reviews and sources"],
+        ["/bags/test-bag-20l#reviews", 'Test Bag <20L> & "Co" reviews and sources'],
+      ]);
       // Each fabric family card links to the note that sources its claims.
       expect([...root.querySelectorAll(".fab-card h3 a")].map((a) => a.getAttribute("href"))).toEqual([
         "/fabrics/ultra#numbers",
@@ -804,7 +808,17 @@ describe("BagPage", () => {
         [...(card?.querySelectorAll(".claims li") ?? [])].map((li) => li.firstChild?.textContent?.trim());
       expect(claimTexts(onBag).length).toBeGreaterThan(0);
       expect(claimTexts(onBag)).toEqual(claimTexts(onListing));
-      expect(onBag?.querySelectorAll(".reviews a.ext").length).toBeGreaterThan(0);
+      const accessibleName = (el: Element) => el.getAttribute("aria-label") ?? text(el);
+      const reviewLinks = (card: Element | null | undefined) =>
+        [...(card?.querySelectorAll(".reviews a.ext") ?? [])].map((a) => [a.getAttribute("href"), accessibleName(a)]);
+      expect(reviewLinks(onBag)).toEqual([
+        ["https://reviews.example.com/a", "Example Reviews on the Example Pack 30L"],
+        ["https://video.example.org/watch?v=1&t=2", "Sample Video (YouTube) on the Example Pack 30L"],
+        ["https://forum.example.net/t/1", "Example Forum on the Example Pack 30L"],
+        ["https://reviews.example.com/a", "Example Reviews on the Example Pack 30L"],
+        ["https://video.example.org/watch?v=1&t=2", "Sample Video (YouTube) on the Example Pack 30L"],
+        ["https://www.example.com/products/heavy", "Example Maker on the Example Pack 30L"],
+      ]);
       expect(onListing?.querySelectorAll(".reviews a.ext")).toHaveLength(0);
       expect(onListing?.querySelector(".more a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
       // Every point and maker line is under `#reviews`.
@@ -910,6 +924,9 @@ describe("BagPage", () => {
           .find((g) => text(g.querySelector("h3")) === "Owner reviews on retailers' pages")
           ?.querySelector("a")?.textContent,
       ).toBe("Example Shop: Owner reviews");
+      const retailerLists = [...withRetailer.root.querySelectorAll("ol, ul")];
+      expect(retailerLists.length).toBeGreaterThan(1);
+      for (const list of retailerLists) expect(list.getAttribute("role"), list.className).toBe("list");
     } finally {
       withRetailer.done();
     }
