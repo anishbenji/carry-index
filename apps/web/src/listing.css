@@ -679,7 +679,7 @@ th[aria-sort="descending"] .sort-ind::after {
   contain-intrinsic-block-size: auto 696px;
 }
 #packs .card {
-  contain-intrinsic-block-size: auto 2151px;
+  contain-intrinsic-block-size: auto 2154px;
   overflow: hidden;
 }
 .table-scroll {
@@ -690,7 +690,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 751px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1741px;
+    contain-intrinsic-block-size: auto 1743px;
   }
   #about {
     contain-intrinsic-block-size: auto 595px;
@@ -701,7 +701,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 712px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1415px;
+    contain-intrinsic-block-size: auto 1418px;
   }
   .table-scroll {
     contain-intrinsic-block-size: auto 3487px;
@@ -718,7 +718,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 745px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1109px;
+    contain-intrinsic-block-size: auto 1116px;
   }
   #about {
     contain-intrinsic-block-size: auto 362px;
@@ -726,10 +726,10 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media (min-width: 1100px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 946px;
+    contain-intrinsic-block-size: auto 949px;
   }
   :root[data-units="imperial"] #packs .card {
-    contain-intrinsic-block-size: auto 940px;
+    contain-intrinsic-block-size: auto 943px;
   }
   .table-scroll {
     contain-intrinsic-block-size: auto 2148px;
