@@ -353,24 +353,27 @@ for (const { width, units, target } of [
     await page.goto(LISTING, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     const box = page.locator(target);
-    const inView = () => box.evaluate((el) => el.getBoundingClientRect().top);
     const onPage = () => box.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     const reserved = await onPage();
 
     await page.locator(`.jump a[href="${target}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${target}$`));
-    // What nears the viewport is laid out in the frames after the jump and moves the page. The section's empty top
-    // padding may scroll off with it (up to 43 px); its heading may not.
-    await page.evaluate(async () => {
-      for (let i = 0; i < 20; i++) await new Promise((r) => requestAnimationFrame(r));
+    // What nears the viewport is laid out in the frames after the jump and moves the page: wait until the section has
+    // been still for 20 frames. Its empty top padding may have scrolled off (up to 43 px); its heading may not.
+    const settled = await box.evaluate(async (el) => {
+      let last = Number.NaN;
+      for (let frame = 0, still = 0; frame < 300; frame++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const { top } = el.getBoundingClientRect();
+        still = top === last ? still + 1 : 0;
+        last = top;
+        if (still === 20) return top;
+      }
+      return null;
     });
-    await expect(box.locator("h2").first()).toBeInViewport({ ratio: 1 });
-    const settled = await inView();
+    expect(settled, "the page is still within 300 frames").not.toBeNull();
     expect(settled).toBeLessThanOrEqual(300);
-    await page.evaluate(async () => {
-      for (let i = 0; i < 20; i++) await new Promise((r) => requestAnimationFrame(r));
-    });
-    expect(Math.abs((await inView()) - settled)).toBeLessThanOrEqual(4);
+    await expect(box.locator("h2").first()).toBeInViewport({ ratio: 1 });
 
     // Lay out everything above at once. 300 px leaves room for new bags and edited texts; the heights this replaced were
     // off by more than 1,100 px.
@@ -383,15 +386,20 @@ for (const { width, units, target } of [
   });
 }
 
-test("#about takes about the height reserved for it at 1,024 px", async ({ page }) => {
+test("what follows #about stays within 24 px once #about is laid out at 1,024 px", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto(LISTING, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  const height = () => page.locator("#about").evaluate((el) => el.getBoundingClientRect().height);
-  const reserved = await height();
-  await page.locator("#about").scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  expect(Math.abs((await height()) - reserved)).toBeLessThanOrEqual(60);
+  const below = () =>
+    page.evaluate(() => {
+      const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
+      return top(".titleblock") - top("#about");
+    });
+  const reserved = await below();
+  await page.locator("#about").evaluate((el) => {
+    el.style.contentVisibility = "visible";
+  });
+  expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
 });
 
 test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", async ({
