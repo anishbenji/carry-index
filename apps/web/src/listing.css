@@ -601,12 +601,13 @@ th[aria-sort="descending"] .sort-ind::after {
   .table-scroll th[data-sort-key="opening"] {
     width: 14rem;
   }
-  /* A weight's note ("converted", "(520 g each)") goes under its figure: beside it, one note pushes the Weight column
-     off a narrow phone. */
+  /* A weight's note ("converted", "(520 g each)") goes under its figure and in plain letters: beside it, or in
+     spaced capitals, one note pushes the Weight column off a narrow phone. */
   .table-scroll td .u-m,
   .table-scroll td .u-i {
     display: block;
     letter-spacing: 0;
+    text-transform: none;
     white-space: normal;
   }
   .table-scroll thead th {
