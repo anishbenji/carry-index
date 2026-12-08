@@ -28,7 +28,7 @@ for (const [width, height] of [
   [1350, 940],
 ] as const) {
   test(`at ${width} px nothing on a bag page moves when its HTML arrives in two pieces`, async ({
-    browser,
+    context,
     baseURL,
   }) => {
     if (!baseURL) throw new Error("no base URL");
@@ -55,7 +55,8 @@ for (const [width, height] of [
     try {
       for (const [name, after, last] of CUTS) {
         cut = after;
-        const page = await browser.newPage({ viewport: { width, height } });
+        const page = await context.newPage();
+        await page.setViewportSize({ width, height });
         await page.addInitScript(() => {
           const shifts: number[] = [];
           Object.assign(window, { shifts });
