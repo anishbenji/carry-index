@@ -2602,6 +2602,15 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
     "cooldown",
     "groups",
   ]);
+  // Moved by hand, each for the reason in docs/deploy.md, "Dependency updates".
+  const BY_HAND = ["wrangler", "vite", "@types/bun"];
+  const EVERY_LEVEL = ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"];
+  const BUN_IGNORE = BY_HAND.map((name) => ({ "dependency-name": name, "update-types": EVERY_LEVEL }));
+  const GROUPS: Record<string, unknown> = {
+    "github-actions": { actions: { patterns: ["*"] } },
+    // ADR-0047: each TypeScript and each Biome upgrade is its own pull request.
+    bun: { packages: { patterns: ["*"], "exclude-patterns": ["typescript", "@biomejs/biome"] } },
+  };
   const config = (): { version?: unknown; updates?: Record<string, unknown>[] } =>
     parse(readFileSync(DEPENDABOT, "utf8")) as { version?: unknown; updates?: Record<string, unknown>[] };
 
@@ -2615,7 +2624,9 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
   test("each update reads the repository root, weekly, with a small pull-request limit and only known keys", () => {
     for (const update of config().updates ?? []) {
       const where = String(update["package-ecosystem"]);
-      for (const key of Object.keys(update)) expect(UPDATE_KEYS.has(key), `${where} ${key}`).toBe(true);
+      for (const key of Object.keys(update)) {
+        expect(UPDATE_KEYS.has(key) || (where === "bun" && key === "ignore"), `${where} ${key}`).toBe(true);
+      }
       // `directories` may not sit beside `directory`, and the Bun workspace is read from its root lockfile.
       expect(update.directory, where).toBe("/");
       expect(update.schedule, where).toStrictEqual({ interval: "weekly", day: "monday" });
@@ -2623,8 +2634,16 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
       expect(Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 5, where).toBe(true);
       // default-days only: GitHub's semver-*-days do not apply to github-actions.
       expect(update.cooldown, where).toStrictEqual({ "default-days": 7 });
-      expect(update.groups, where).toEqual({ [where === "bun" ? "packages" : "actions"]: { patterns: ["*"] } });
+      expect(update.groups, where).toStrictEqual(GROUPS[where]);
     }
+  });
+
+  test("the Bun update leaves exactly the packages moved by hand alone, and the actions update leaves none", () => {
+    const ignored = (config().updates ?? []).map((update) => [update["package-ecosystem"], update.ignore]);
+    expect(ignored).toStrictEqual([
+      ["github-actions", undefined],
+      ["bun", BUN_IGNORE],
+    ]);
   });
 });
 
