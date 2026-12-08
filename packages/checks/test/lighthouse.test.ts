@@ -2996,6 +2996,27 @@ describe("parseLighthouseArgs", () => {
     expect(res.stdout).toBe("");
     expect(res.stderr).toContain("usage: lighthouse.ts");
   });
+
+  it("accepts --base-site <file> and refuses missing, empty, flag-like, repeated or conflicting --base-site arguments", () => {
+    expect(parseLighthouseArgs(["--base-site", "/tmp/base.json"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: "/tmp/base.json",
+    });
+    for (const bad of [
+      ["--base-site"],
+      ["--base-site", ""],
+      ["--base-site", "--other"],
+      ["--base-site", "/tmp/a.json", "--base-site", "/tmp/b.json"],
+      ["--base-site", "/tmp/a.json", "--warn-speed-budgets", "main"],
+      ["--warn-speed-budgets", "main", "--base-site", "/tmp/a.json"],
+      ["--base-site", "/tmp/a.json", "--base-url", "https://example.com", "--built", BUILT],
+    ]) {
+      const res = parseLighthouseArgs(bad);
+      expect(res.ok, bad.join(" ")).toBe(false);
+    }
+  });
 });
 
 describe("pageUnchangedFromBase and loadBaseSite", () => {

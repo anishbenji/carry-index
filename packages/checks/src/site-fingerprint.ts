@@ -19,7 +19,7 @@ export type WarnReason = "identical-to-base" | "main" | "live";
 
 /** Plain-English reason printed beside each warning and in GitHub annotations. */
 export const WARN_REASON_LABELS: Readonly<Record<WarnReason, string>> = {
-  "identical-to-base": "built site and serving config are identical to base",
+  "identical-to-base": "page and everything it loaded are identical to base",
   main: "push to main",
   live: "live site after deploy",
 };

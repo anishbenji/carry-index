@@ -215,7 +215,7 @@ jobs:
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "reason=" >> "$GITHUB_OUTPUT"
           echo "base-site: installed $base_sha"
-      - name: Build and fingerprint the pull request's base commit (pull requests only)
+      - name: Build and record the pull request's base site (pull requests only)
         id: base-fingerprint
         shell: bash
         env:
@@ -227,19 +227,19 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${EVENT_NAME:-}" != pull_request ]; then
-            echo "fingerprint=" >> "$GITHUB_OUTPUT"
+            echo "base_site=" >> "$GITHUB_OUTPUT"
             echo "reason=not a pull request" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "${BASE_OK:-}" != true ] || [ -z "${BASE_DIR:-}" ] || [ ! -d "${BASE_DIR:-}" ]; then
-            echo "fingerprint=" >> "$GITHUB_OUTPUT"
+            echo "base_site=" >> "$GITHUB_OUTPUT"
             echo "reason=${BASE_REASON:-base checkout unavailable}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           trap 'rm -rf "$BASE_DIR"' EXIT
           cd "$BASE_DIR"
           if [ ! -f packages/checks/src/cli/site-fingerprint.ts ]; then
-            echo "fingerprint=" >> "$GITHUB_OUTPUT"
+            echo "base_site=" >> "$GITHUB_OUTPUT"
             echo "reason=base commit has no site-fingerprint script" >> "$GITHUB_OUTPUT"
             echo "base-site: $BASE_SHA has no packages/checks/src/cli/site-fingerprint.ts; the two speed budgets will fail as today"
             exit 0
@@ -253,7 +253,7 @@ jobs:
             status=$?
           fi
           if [ "$status" != 0 ]; then
-            echo "fingerprint=" >> "$GITHUB_OUTPUT"
+            echo "base_site=" >> "$GITHUB_OUTPUT"
             echo "reason=base build failed" >> "$GITHUB_OUTPUT"
             echo "base-site: build failed on $BASE_SHA (exit $status); the two speed budgets will fail as today"
             exit 0
@@ -267,15 +267,31 @@ jobs:
           else
             status=$?
           fi
-          if [ "$status" != 0 ] || ! [[ "$fp" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "fingerprint=" >> "$GITHUB_OUTPUT"
-            echo "reason=base fingerprint failed or malformed" >> "$GITHUB_OUTPUT"
-            echo "base-site: fingerprint failed or malformed on $BASE_SHA (exit $status); the two speed budgets will fail as today"
+          LC_ALL=C
+          bytes=${#fp}
+          if [ "$status" != 0 ] || [ -z "$fp" ]; then
+            echo "base_site=" >> "$GITHUB_OUTPUT"
+            echo "reason=base build list failed or empty" >> "$GITHUB_OUTPUT"
+            echo "base-site: build list failed or empty on $BASE_SHA (exit $status); the two speed budgets will fail as today"
             exit 0
           fi
-          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+          legacy='^[0-9a-f]{64}$'
+          if [[ "$fp" =~ $legacy ]]; then
+            echo "base_site=" >> "$GITHUB_OUTPUT"
+            echo "reason=base commit uses the old whole-site fingerprint format" >> "$GITHUB_OUTPUT"
+            echo "base-site: $BASE_SHA uses the old whole-site fingerprint format; per-page warnings start once base has the new producer; the two speed budgets will fail as today"
+            exit 0
+          fi
+          v2='^\{"v":2,.*\}$'
+          if [[ "$fp" == *$'\n'* || "$fp" == *$'\r'* ]] || [ "$bytes" -gt 100000 ] || ! [[ "$fp" =~ $v2 ]]; then
+            echo "base_site=" >> "$GITHUB_OUTPUT"
+            echo "reason=base build list malformed or oversized" >> "$GITHUB_OUTPUT"
+            echo "base-site: build list malformed or oversized on $BASE_SHA ($bytes bytes); the two speed budgets will fail as today"
+            exit 0
+          fi
+          printf 'base_site=%s\n' "$fp" >> "$GITHUB_OUTPUT"
           echo "reason=" >> "$GITHUB_OUTPUT"
-          echo "base-site: $BASE_SHA fingerprint $fp"
+          echo "base-site: $BASE_SHA recorded ($bytes bytes)"
       - name: Install (frozen lockfile, no package scripts)
         run: bun install --frozen-lockfile --ignore-scripts
       # Each test job builds and gate-checks the site itself and tests what it just built, as the single job did: no
@@ -285,46 +301,6 @@ jobs:
         run: bun run build
       - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
         run: node packages/deploy/src/bin.ts check apps/web/dist/client
-      - name: Compare built site and serving config with base
-        id: compare
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          REF: ${{ github.ref }}
-          BASE_FINGERPRINT: ${{ steps.base-fingerprint.outputs.fingerprint }}
-          BASE_REASON: ${{ steps.base-fingerprint.outputs.reason }}
-        run: |
-          set -euo pipefail
-          if [ "${EVENT_NAME:-}" = push ] && [ "${REF:-}" = refs/heads/main ]; then
-            echo "warn_reason=main" >> "$GITHUB_OUTPUT"
-            echo "site-compare: push to main; the two speed budgets will warn"
-            exit 0
-          fi
-          if [ "${EVENT_NAME:-}" != pull_request ]; then
-            echo "warn_reason=" >> "$GITHUB_OUTPUT"
-            echo "site-compare: event ${EVENT_NAME:-unset} on ${REF:-unset}; the two speed budgets will fail as today"
-            exit 0
-          fi
-          if ! [[ "${BASE_FINGERPRINT:-}" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "warn_reason=" >> "$GITHUB_OUTPUT"
-            echo "site-compare: base could not be compared (${BASE_REASON:-missing, empty or malformed base fingerprint}); the two speed budgets will fail as today"
-            exit 0
-          fi
-          status=0
-          head_fp=$(node packages/checks/src/cli/site-fingerprint.ts) || status=$?
-          if [ "$status" != 0 ] || ! [[ "$head_fp" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "warn_reason=" >> "$GITHUB_OUTPUT"
-            echo "site-compare: pull request fingerprint failed or malformed (exit $status); the two speed budgets will fail as today"
-            exit 0
-          fi
-          echo "site-compare: base=$BASE_FINGERPRINT pr=$head_fp"
-          if [ "$BASE_FINGERPRINT" = "$head_fp" ]; then
-            echo "warn_reason=identical-to-base" >> "$GITHUB_OUTPUT"
-            echo "site-compare: built site and serving config are identical to base; the two speed budgets will warn"
-          else
-            echo "warn_reason=" >> "$GITHUB_OUTPUT"
-            echo "site-compare: built site or serving config differs from base; the two speed budgets will fail as today"
-          fi
       # The Chromium Lighthouse ran with when it shared a job with the end-to-end tests.
       - name: Install Playwright Chromium
         run: bun x playwright install --with-deps chromium
@@ -332,12 +308,26 @@ jobs:
         timeout-minutes: 10
         shell: bash
         env:
-          WARN_SPEED_BUDGETS: ${{ steps.compare.outputs.warn_reason }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_SITE: ${{ steps.base-fingerprint.outputs.base_site }}
+          BASE_REASON: ${{ steps.base-fingerprint.outputs.reason }}
         run: |
           set -euo pipefail
-          if [ -n "${WARN_SPEED_BUDGETS:-}" ]; then
-            bun run lighthouse --warn-speed-budgets "$WARN_SPEED_BUDGETS"
+          if [ "${EVENT_NAME:-}" = push ] && [ "${REF:-}" = refs/heads/main ]; then
+            echo "lighthouse: push to main; the two speed budgets will warn"
+            bun run lighthouse --warn-speed-budgets main
+          elif [ "${EVENT_NAME:-}" = pull_request ] && [ -n "${BASE_SITE:-}" ]; then
+            base_file=$(mktemp)
+            trap 'rm -f "$base_file"' EXIT
+            printf '%s\n' "$BASE_SITE" > "$base_file"
+            bun run lighthouse --base-site "$base_file"
           else
+            if [ "${EVENT_NAME:-}" = pull_request ]; then
+              echo "lighthouse: base could not be compared (${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"
+            else
+              echo "lighthouse: event ${EVENT_NAME:-unset} on ${REF:-unset}; the two speed budgets will fail as today"
+            fi
             bun run lighthouse
           fi
 

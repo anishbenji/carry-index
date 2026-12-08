@@ -750,36 +750,45 @@ export function loadBaseSite(filePath: string): ParseSiteSnapshotResult {
   }
 }
 
-/** Full CLI arguments for `cli/lighthouse.ts`, extending `BaseUrlArgs` with the optional closed-list warn reason. */
+/** Full CLI arguments for `cli/lighthouse.ts`: local default, `--base-site <file>`, or `--warn-speed-budgets main|live` with optional live flags. */
 export type LighthouseArgs =
-  | { ok: true; live: undefined; warnReason: WarnReason | undefined }
-  | { ok: true; live: string; built: string; warnReason: WarnReason | undefined }
+  | { ok: true; live: undefined; warnReason: "main" | "live" | undefined; baseSite: string | undefined }
+  | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
   | { ok: false; error: string };
 
+const CLI_WARN_REASONS = new Set<string>(["main", "live"]);
+
 const WARN_USAGE =
-  "usage: lighthouse.ts [--warn-speed-budgets identical-to-base|main|live] [--base-url https://<host> --built <built site folder>]";
+  "usage: lighthouse.ts [--base-site <file> | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";
 
 /**
- * Parses `cli/lighthouse.ts` arguments: an optional leading `--warn-speed-budgets <reason>` from the closed allow-list
- * (`identical-to-base`, `main`, `live`), followed by `baseUrlFromArgs`. Unknown or repeated flags are refused without
- * echoing the rejected value.
+ * Parses `cli/lighthouse.ts` arguments: either `--base-site <file>` (local pull-request comparison against a base
+ * build snapshot), or an optional leading `--warn-speed-budgets main|live` followed by `baseUrlFromArgs`. Unknown,
+ * conflicting or repeated flags are refused without echoing the rejected value.
  */
 export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
-  let warnReason: WarnReason | undefined;
+  if (args[0] === "--base-site") {
+    const file = args[1];
+    if (args.length !== 2 || file === undefined || file === "" || file.startsWith("-")) {
+      return { ok: false, error: WARN_USAGE };
+    }
+    return { ok: true, live: undefined, warnReason: undefined, baseSite: file };
+  }
+  let warnReason: "main" | "live" | undefined;
   let rest = args;
   if (args[0] === "--warn-speed-budgets") {
     const value = args[1];
-    if (value === undefined || !Object.hasOwn(WARN_REASON_LABELS, value)) {
+    if (value === undefined || !CLI_WARN_REASONS.has(value)) {
       return { ok: false, error: WARN_USAGE };
     }
-    warnReason = value as WarnReason;
+    warnReason = value as "main" | "live";
     rest = args.slice(2);
   }
   const base = baseUrlFromArgs(rest);
   if (!base.ok) return base;
   return base.live === undefined
-    ? { ok: true, live: undefined, warnReason }
-    : { ok: true, live: base.live, built: base.built, warnReason };
+    ? { ok: true, live: undefined, warnReason, baseSite: undefined }
+    : { ok: true, live: base.live, built: base.built, warnReason, baseSite: undefined };
 }
 
 /**
