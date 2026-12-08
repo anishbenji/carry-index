@@ -892,7 +892,11 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       <Show when={moreFor > 0}>
                         <p class="rest">
                           <a href={reviewsHref}>
-                            … {moreFor} more<span class="sr-only"> for points on the {model.name} page</span>
+                            … {moreFor} more
+                            <span class="sr-only">
+                              {" "}
+                              {moreFor === 1 ? "point" : "points"} for the {model.name}
+                            </span>
                           </a>
                         </p>
                       </Show>
@@ -905,7 +909,11 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       <Show when={moreAgainst > 0}>
                         <p class="rest">
                           <a href={reviewsHref}>
-                            … {moreAgainst} more<span class="sr-only"> against points on the {model.name} page</span>
+                            … {moreAgainst} more
+                            <span class="sr-only">
+                              {" "}
+                              {moreAgainst === 1 ? "point" : "points"} against the {model.name}
+                            </span>
                           </a>
                         </p>
                       </Show>
@@ -942,7 +950,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               <Show when={!bag}>
                 <p class="more">
                   <a href={reviewsHref}>
-                    Sources for these points<span class="sr-only"> on the {model.name} page</span>
+                    Sources for these points<span class="sr-only"> for the {model.name}</span>
                   </a>{" "}
                   are on the bag’s page.
                 </p>

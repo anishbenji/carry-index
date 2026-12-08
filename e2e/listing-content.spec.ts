@@ -367,14 +367,17 @@ test("short listing cards link to the bag page's #reviews with all points and so
   await expect(page.locator("#reviews .pc.against li")).toHaveCount(4);
   expect(await page.locator("#reviews .sup a").count()).toBeGreaterThan(0);
 
-  // Print media expands skipped cards so every card's points print.
+  // Print media expands skipped cards and clears overflow: hidden so every card's points print.
   await page.goto(LISTING, { waitUntil: "load" });
   await page.emulateMedia({ media: "print" });
-  const cv = await page
+  const printStyle = await page
     .locator("#packs .card")
     .first()
-    .evaluate((el) => getComputedStyle(el).contentVisibility);
-  expect(cv).toBe("visible");
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { cv: s.contentVisibility, overflow: s.overflow };
+    });
+  expect(printStyle).toEqual({ cv: "visible", overflow: "visible" });
 
   // Same navigation works without JavaScript.
   const noJs = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });

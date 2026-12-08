@@ -4,7 +4,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import { externalHref } from "../src/listing-view.ts";
+import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -563,7 +563,7 @@ describe("ListingPage", () => {
       version: null,
       ...(archived === undefined ? {} : { archived }),
     });
-    const [heavy, ...builds] = first.builds as [PublicBuild, ...PublicBuild[]];
+    const [heavy, light, ...restBuilds] = first.builds as [PublicBuild, PublicBuild, ...PublicBuild[]];
     const model: PublicModel = {
       ...first,
       claims: {
@@ -576,21 +576,39 @@ describe("ListingPage", () => {
               cite(page("claim"), copy("claim")),
               cite(page("live")),
               cite("https://fabric.example.com/ultra"),
-              cite(page("size-guide")),
+              // Cited here without its archived copy so bagReferences includes the entry; only dimensionsSource
+              // (with lowercase host and the copy) makes every link of it appear on the card.
+              cite("https://WWW.EXAMPLE.COM/size-guide"),
               cite(page("hidden-opening")),
             ],
           },
         ],
       },
-      // A spec citation counts as much as a claim's; a source beside a null field (opening: null) is not rendered.
+      // A spec citation counts as much as a claim's; a source beside a null field (opening: null or laptopInches: null)
+      // is not rendered and must not enter cardHrefs.
       builds: [
         {
           ...heavy,
           opening: null,
-          dimensionsSource: { name: "Example Maker", url: page("size-guide"), checked: "2026-11-17" },
-          openingSource: { name: "Example Maker", url: page("hidden-opening"), checked: "2026-11-17" },
+          dimensionsSource: {
+            name: "Example Maker",
+            url: page("size-guide"),
+            archived: copy("size-guide"),
+            checked: "2026-11-17",
+          },
+          openingSource: {
+            name: "Example Maker",
+            url: page("hidden-opening"),
+            archived: copy("hidden-opening"),
+            checked: "2026-11-17",
+          },
         },
-        ...builds,
+        {
+          ...light,
+          laptopInches: null,
+          laptopSource: { name: "Example Maker", url: page("hidden-laptop"), checked: "2026-11-17" },
+        },
+        ...restBuilds,
       ],
     };
     const ref = (p: string, archived?: string, name = "Example Maker") => ({
@@ -605,10 +623,16 @@ describe("ListingPage", () => {
       reviews: [
         ...CATALOGUE.references.reviews,
         ref("claim", copy("claim")),
-        { ...ref("size-guide"), url: "https://WWW.EXAMPLE.COM/size-guide" },
+        { ...ref("size-guide", copy("size-guide")), url: "https://WWW.EXAMPLE.COM/size-guide" },
         ref("live", copy("live")),
         ref("hidden-opening", copy("hidden-opening")),
-        { name: "Example Fabrics", title: null, url: "https://fabric.example.com/ultra", kind: "maker-other" as const },
+        {
+          name: "Example Fabrics",
+          title: null,
+          url: "https://fabric.example.com/ultra",
+          archived: copy("ultra"),
+          kind: "maker-other" as const,
+        },
       ],
     };
     const { root, done } = mount(() => (
@@ -619,19 +643,11 @@ describe("ListingPage", () => {
       const inLists = new Set([...root.querySelectorAll(".bag-refs .refs a")].map((a) => a.getAttribute("href")));
       // The href set the filter uses is exactly what the bag page's card renders.
       expect(new Set(cardHrefs(model))).toEqual(onCard);
-      const citedUrls = new Set(
-        [...model.claims.for, ...model.claims.against, ...model.claims.notes, ...model.makerSays].flatMap((l) =>
-          l.sources.map((s) => externalHref(s.url)),
-        ),
-      );
-      const dropped = references.reviews.filter(
-        (r) => citedUrls.has(externalHref(r.url)) && !inLists.has(externalHref(r.url)),
-      );
-      expect(dropped.map((r) => r.url)).toEqual([
-        page("claim"),
-        "https://WWW.EXAMPLE.COM/size-guide",
-        "https://fabric.example.com/ultra",
-      ]);
+      expect(onCard.has(externalHref(page("hidden-laptop")))).toBe(false);
+      expect(onCard.has(externalHref(copy("hidden-opening")))).toBe(false);
+      const cited = bagReferences(model, references);
+      const dropped = cited.reviews.filter((r) => !inLists.has(externalHref(r.url)));
+      expect(dropped.map((r) => r.url)).toEqual([page("claim"), "https://WWW.EXAMPLE.COM/size-guide"]);
       for (const r of dropped) {
         expect(r.kind === "maker-page" || r.kind === "maker-other").toBe(true);
         for (const href of [r.url, ...("archived" in r && r.archived ? [r.archived] : [])]) {
@@ -646,6 +662,8 @@ describe("ListingPage", () => {
         copy("live"),
         page("hidden-opening"),
         copy("hidden-opening"),
+        "https://fabric.example.com/ultra",
+        copy("ultra"),
       ]);
       expect([...root.querySelectorAll(".bag-refs h3")].map(text)).not.toContain("Makers' own pages");
     } finally {
@@ -781,6 +799,11 @@ describe("BagPage", () => {
         ]);
       expect(specLinks(onBag).length).toBeGreaterThan(0);
       expect(specLinks(onBag)).toEqual(specLinks(onListing));
+      // For a bag with <= 3 points per side, the claim texts themselves match once inline sources are stripped.
+      const claimTexts = (card: Element | null | undefined) =>
+        [...(card?.querySelectorAll(".claims li") ?? [])].map((li) => li.firstChild?.textContent?.trim());
+      expect(claimTexts(onBag).length).toBeGreaterThan(0);
+      expect(claimTexts(onBag)).toEqual(claimTexts(onListing));
       expect(onBag?.querySelectorAll(".reviews a.ext").length).toBeGreaterThan(0);
       expect(onListing?.querySelectorAll(".reviews a.ext")).toHaveLength(0);
       expect(onListing?.querySelector(".more a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
@@ -848,8 +871,47 @@ describe("BagPage", () => {
           ],
         ],
       ]);
+      // Lists styled without markers keep their role in Safari only with role="list" (G4).
+      const lists = [...root.querySelectorAll("ol, ul")];
+      expect(lists.length).toBeGreaterThan(1);
+      for (const list of lists) expect(list.getAttribute("role"), list.className).toBe("list");
     } finally {
       done();
+    }
+    // A claim citing a retailer's owner reviews renders under "Owner reviews on retailers' pages".
+    const retailer = {
+      name: "Example Shop",
+      title: "Owner reviews",
+      url: "https://shop.example.com/heavy",
+      version: null,
+    };
+    const withRetailer = mount(() => (
+      <BagPage
+        model={{
+          ...model,
+          claims: {
+            ...model.claims,
+            notes: [...model.claims.notes, { text: "A note.", buildNote: null, sources: [retailer] }],
+          },
+        }}
+        drawing={undefined}
+        {...FROM_CATALOGUE}
+      />
+    ));
+    try {
+      expect([...withRetailer.root.querySelectorAll(".bag-refs h3")].map(text)).toEqual([
+        "Reviews",
+        "Video reviews",
+        "Owner posts",
+        "Owner reviews on retailers' pages",
+      ]);
+      expect(
+        [...withRetailer.root.querySelectorAll(".bag-refs .refs-g")]
+          .find((g) => text(g.querySelector("h3")) === "Owner reviews on retailers' pages")
+          ?.querySelector("a")?.textContent,
+      ).toBe("Example Shop: Owner reviews");
+    } finally {
+      withRetailer.done();
     }
     // A bag whose points cite none of them has no such section.
     const without = mount(() => <BagPage model={other} drawing={undefined} {...FROM_CATALOGUE} />);

@@ -621,9 +621,10 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 
-/* Below the fold the cards and the comparison table (2,575 of the page's 3,060 elements) are laid out and painted only
-   as they near the viewport (site audit P-7). Until then each takes the height given here: the median card and the
-   table as measured in Chromium at 390, 768, 1024 and 1280 px; `auto` keeps a box's real height once it has been drawn.
+/* Below the fold the cards and the comparison table (2,439 of the page's 2,785 elements; 2,608 with the chart and
+   about sections) are laid out and painted only as they near the viewport (site audit P-7). Until then each takes the
+   height given here: the median card and the table as measured in Chromium at 320, 390, 800 and 1,280 px; `auto` keeps
+   a box's real height once it has been drawn.
    A median, not the tallest: when a card is drawn, what lies below moves by the difference, so a typical height moves
    it least. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
    Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
@@ -656,21 +657,6 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 #about {
   contain-intrinsic-block-size: auto 471px;
-}
-@media print {
-  #packs .card,
-  .table-scroll,
-  #map,
-  #about {
-    content-visibility: visible;
-    overflow: visible;
-  }
-  #map,
-  #about {
-    margin-inline: 0;
-    padding-inline: 0;
-    border-top-color: var(--line);
-  }
 }
 #packs .card {
   contain-intrinsic-block-size: auto 1740px;
@@ -710,6 +696,21 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   #about {
     contain-intrinsic-block-size: auto 298px;
+  }
+}
+@media print {
+  #packs .card,
+  .table-scroll,
+  #map,
+  #about {
+    content-visibility: visible;
+    overflow: visible;
+  }
+  #map,
+  #about {
+    margin-inline: 0;
+    padding-inline: 0;
+    border-top-color: var(--line);
   }
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).

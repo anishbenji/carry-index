@@ -192,7 +192,7 @@ fabric family notes) is in `src/pages.tsx`.
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
   retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
-  every link its entry would show, the page and its archived copy, is already linked from a card on the listing, and
+  every link its entry would show, the page and its archived copy, is already linked from the bag page's card, and
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
@@ -618,16 +618,18 @@ sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
-On the listing, the cards and the comparison table's scroll box (2,575 of the page's 3,060 elements) take
-`content-visibility: auto`, so the browser lays them out and paints them only as they near the viewport (site audit
-P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <median height>` as measured at 390,
-768, 1024 and 1280 px (`auto` keeps a box's real height once drawn). The about section does not: its links sit on its
-edge, and the paint containment that comes with the property would clip their focus rings. It is an extra (ADR-0027):
-a browser without it draws everything at once. A card also takes `overflow: hidden`, the clip paint containment
-already applies, in a form axe reads: a skipped card taller than its median keeps that height while its contents are
-measured as if laid out, so its last links landed on the next card's switches and Lighthouse's axe failed both as
-overlapping targets (#52). Raising the height to the tallest card's instead would move the content below each card
-further when it is drawn (a phone's jump to the comparison table lands about 950 px off).
+On the listing, the cards, the comparison table's scroll box, the `#map` chart and the `#about` section (2,608 of the
+page's 2,785 elements) take `content-visibility: auto`, so the browser lays them out and paints them only as they near
+the viewport (site audit P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <height>` as
+measured in Chromium at 320, 390, 800 and 1,280 px (`auto` keeps a box's real height once drawn). Because `#map` and
+`#about` have links and scroll boxes on their edges, they take a 6 px gutter (`margin-inline: -0.375rem; padding-inline:
+0.375rem`) so paint containment never clips their focus rings. It is an extra (ADR-0027): a browser without it draws
+everything at once. A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
+reads: a skipped card taller than its median keeps that height while its contents are measured as if laid out, so its
+last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). Raising the
+reserved card height to the tallest card's instead would push the comparison table below the 12 cards roughly 3,470 px
+too low on a 390 px phone (the median lands within 10 px). In `@media print`, all four revert to `content-visibility:
+visible` and `overflow: visible` so every card prints in full.
 
 The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
 and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes

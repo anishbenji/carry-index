@@ -16,10 +16,11 @@ import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
+import { cardHrefs } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
-import { formatDate } from "../src/listing-view.ts";
+import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 
@@ -365,50 +366,54 @@ describe("staticSite", () => {
       const stamp = href.slice(waybackPrefix.length, href.length - waybackSuffix.length);
       return /^\d{14}$/.test(stamp);
     };
-    const parsedListing = parseHtml(listing);
-    try {
-      const citations = [...parsedListing.doc.querySelectorAll("a")].filter((a) => a.getAttribute("href") === page);
-      expect(citations.length).toBeGreaterThan(0);
-      for (const link of citations) {
-        // Walk past DOM comment nodes (Solid hydration markers) to verify the exact ` (<a ...>archived copy</a>)` sequence.
-        let cursor = link.nextSibling;
-        let openText = "";
-        while (cursor && (cursor.nodeType === 8 || cursor.nodeType === 3)) {
-          if (cursor.nodeType === 3) openText += cursor.textContent ?? "";
-          cursor = cursor.nextSibling;
+    const expectEdxArchivedCopies = (html: string, pageLabel: string) => {
+      const parsed = parseHtml(html);
+      try {
+        const citations = [...parsed.doc.querySelectorAll("a")].filter((a) => a.getAttribute("href") === page);
+        expect(citations.length, `${pageLabel} should cite Matador's EDX page`).toBeGreaterThan(0);
+        for (const link of citations) {
+          // Walk past DOM comment nodes (Solid hydration markers) to verify the exact ` (<a ...>archived copy</a>)` sequence.
+          let cursor = link.nextSibling;
+          let openText = "";
+          while (cursor && (cursor.nodeType === 8 || cursor.nodeType === 3)) {
+            if (cursor.nodeType === 3) openText += cursor.textContent ?? "";
+            cursor = cursor.nextSibling;
+          }
+          const copyLink = cursor?.nodeType === 1 && cursor.nodeName === "A" ? (cursor as unknown as Element) : null;
+          let closeText = "";
+          let afterCopy = copyLink?.nextSibling ?? null;
+          while (afterCopy && (afterCopy.nodeType === 8 || afterCopy.nodeType === 3)) {
+            if (afterCopy.nodeType === 3) closeText += afterCopy.textContent ?? "";
+            afterCopy = afterCopy.nextSibling;
+          }
+          expect(
+            openText === " (" &&
+              copyLink !== null &&
+              copyLink.textContent === "archived copy" &&
+              isWaybackCopy(copyLink.getAttribute("href")) &&
+              closeText.startsWith(")"),
+            `${pageLabel}: each link to Matador's EDX page should be followed by its Wayback Machine copy`,
+          ).toBe(true);
+          // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
+          // follows them up to the end of the citation's element, never the rest of the page.
+          const container = link.closest("span, dd, li");
+          const citation = [
+            container?.textContent ?? "",
+            link.getAttribute("aria-label") ?? "",
+            copyLink?.getAttribute("aria-label") ?? "",
+            copyLink?.getAttribute("title") ?? "",
+          ].join(" ");
+          expect(
+            /redirects|in India|unavailable/i.test(citation),
+            `${pageLabel}: an archived copy of Matador's EDX page should give no reason for itself`,
+          ).toBe(false);
         }
-        const copyLink = cursor?.nodeType === 1 && cursor.nodeName === "A" ? (cursor as unknown as Element) : null;
-        let closeText = "";
-        let afterCopy = copyLink?.nextSibling ?? null;
-        while (afterCopy && (afterCopy.nodeType === 8 || afterCopy.nodeType === 3)) {
-          if (afterCopy.nodeType === 3) closeText += afterCopy.textContent ?? "";
-          afterCopy = afterCopy.nextSibling;
-        }
-        expect(
-          openText === " (" &&
-            copyLink !== null &&
-            copyLink.textContent === "archived copy" &&
-            isWaybackCopy(copyLink.getAttribute("href")) &&
-            closeText.startsWith(")"),
-          "each link to Matador's EDX page should be followed by its Wayback Machine copy",
-        ).toBe(true);
-        // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
-        // follows them up to the end of the citation's element, never the rest of the listing.
-        const container = link.closest("span, dd, li");
-        const citation = [
-          container?.textContent ?? "",
-          link.getAttribute("aria-label") ?? "",
-          copyLink?.getAttribute("aria-label") ?? "",
-          copyLink?.getAttribute("title") ?? "",
-        ].join(" ");
-        expect(
-          /redirects|in India|unavailable/i.test(citation),
-          "an archived copy of Matador's EDX page should give no reason for itself",
-        ).toBe(false);
+      } finally {
+        parsed.close();
       }
-    } finally {
-      parsedListing.close();
-    }
+    };
+    expectEdxArchivedCopies(listing, "uhmwpe-backpacks.html");
+    expectEdxArchivedCopies(sources.get("bags/matador-edx.html") ?? "", "bags/matador-edx.html");
     // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
     // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
     const cataloguePages = emitted.filter((f) =>
@@ -779,43 +784,82 @@ describe("staticSite", () => {
     const catFile = join(out, "check.catalogue.json");
     execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
     const raw = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
-    /** A page's reference links, by group title: each link's address and text. */
-    const groups = (html: string) =>
-      html
-        .split(/<div class="?refs-g"?>/)
-        .slice(1)
-        .map((group) => ({
-          title: /<h3>(.*?)<\/h3>/.exec(group)?.[1] ?? "",
-          links: [...group.slice(0, group.indexOf("</ul>")).matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(
-            ([, href, label]) => `${href} ${label?.replace(/<span class="?sr-only"?>.*?<\/span>/, "")}`,
-          ),
+    const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
+    /** A page's reference links, by group title: each link's address and visible text (without `.sr-only`). */
+    const groups = (html: string) => {
+      const win = new Window();
+      try {
+        const doc = new win.DOMParser().parseFromString(html, "text/html");
+        return [...doc.querySelectorAll(".refs-g")].map((group) => ({
+          title: group.querySelector("h3")?.textContent?.trim() ?? "",
+          links: [...group.querySelectorAll("ul.refs a")].map((a) => {
+            const visible = [...a.childNodes]
+              .filter((n) => !(n.nodeType === 1 && (n as unknown as Element).classList.contains("sr-only")))
+              .map((n) => n.textContent ?? "")
+              .join("");
+            return `${a.getAttribute("href") ?? ""} ${visible}`;
+          }),
         }));
+      } finally {
+        win.close();
+      }
+    };
     const listingGroups = groups(sources.get("uhmwpe-backpacks.html") ?? "");
     expect(listingGroups.map((g) => g.title)).toEqual(["Makers"]);
     expect(sources.get("uhmwpe-backpacks.html")).toMatch(
       /Reviews, videos and owner posts are linked on each bag(?:’|&#8217;)s page\./,
     );
-    const onBags = new Set<string>();
+    const onBags = new Map<string, Set<string>>();
+    const byBag = new Map<string, Map<string, string[]>>();
     for (const [file, html] of sources) {
       if (!file.startsWith("bags/")) continue;
-      for (const { links } of groups(html)) {
-        for (const link of links) onBags.add(link);
+      const bagGroups = new Map<string, string[]>();
+      for (const { title, links } of groups(html)) {
+        bagGroups.set(title, links);
+        const seen = onBags.get(title) ?? new Set();
+        for (const link of links) seen.add(link);
+        onBags.set(title, seen);
+      }
+      byBag.set(file, bagGroups);
+    }
+    const entriesOf = (
+      items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[],
+    ) =>
+      items.flatMap((item) => [
+        `${externalHref(item.url)} ${referenceName(item)}`,
+        ...(item.archived === undefined ? [] : [`${externalHref(item.archived)} archived copy`]),
+      ]);
+    // Per bag: exact group titles, addresses, visible titles and archived copies match the catalogue export
+    // (including maker pages that belong under "Other sources" when not every link is on the bag page's card).
+    for (const model of raw.models) {
+      const cited = bagReferences(model, raw.references);
+      const expected = [
+        ...groupReferences(cited.reviews, new Set(cardHrefs(model))),
+        ...(cited.launchCoverage.length > 0 ? [{ title: LAUNCH_TITLE, items: cited.launchCoverage }] : []),
+      ];
+      const rendered = byBag.get(`bags/${model.slug}.html`) ?? new Map<string, string[]>();
+      expect([...rendered.keys()], model.slug).toEqual(expected.map((g) => g.title));
+      for (const group of expected) {
+        expect(rendered.get(group.title), `${model.slug} / ${group.title}`).toEqual(entriesOf(group.items));
       }
     }
-    expect(onBags.size).toBeGreaterThanOrEqual(60);
-    // Every non-maker review and every launch-coverage entry in the real catalogue is linked on a bag page.
-    for (const entry of [...raw.references.reviews, ...raw.references.launchCoverage]) {
-      if (entry.kind === "maker-page" || entry.kind === "maker-other") continue;
+    // Catalogue-wide: every grouped review, maker page not fully on cards ("Other sources"), and launch story appears
+    // under the exact same group title with the exact address and visible title on at least one bag page.
+    const allCardHrefs = new Set(raw.models.flatMap(cardHrefs));
+    const expectedAll = [
+      ...groupReferences(raw.references.reviews, allCardHrefs),
+      ...(raw.references.launchCoverage.length > 0
+        ? [{ title: LAUNCH_TITLE, items: raw.references.launchCoverage }]
+        : []),
+    ];
+    expect(expectedAll.length).toBeGreaterThanOrEqual(4);
+    for (const group of expectedAll) {
+      const expectedLinks = entriesOf(group.items);
+      expect(expectedLinks.length, group.title).toBeGreaterThan(0);
       expect(
-        [...onBags].some((link) => link.startsWith(`${entry.url} `)),
-        entry.url,
-      ).toBe(true);
-      if (entry.archived) {
-        expect(
-          [...onBags].some((link) => link.startsWith(`${entry.archived} `)),
-          entry.archived,
-        ).toBe(true);
-      }
+        expectedLinks.filter((link) => !onBags.get(group.title)?.has(link)),
+        group.title,
+      ).toEqual([]);
     }
   }, 30_000);
 
@@ -855,7 +899,7 @@ describe("staticSite", () => {
             "Stands up on its own, loaded or empty.",
             "The laptop compartment stayed dry in a sudden downpour.",
           ],
-          "… 2 more for points on the City Pack Pro 2 24L page",
+          "… 2 more points for the City Pack Pro 2 24L",
         ],
         against: [
           [
@@ -863,7 +907,7 @@ describe("staticSite", () => {
             "Front pockets get snug once the main compartment is packed.",
             "In a review on 9 Aug 2026, Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising.",
           ],
-          "… 1 more against points on the City Pack Pro 2 24L page",
+          "… 1 more point against the City Pack Pro 2 24L",
         ],
       },
       "aer-travel-pack-4-28l": {
@@ -873,7 +917,7 @@ describe("staticSite", () => {
             "Very comfortable to carry.",
             "A false bottom keeps the laptop above the base.",
           ],
-          "… 2 more for points on the Travel Pack 4 28L page",
+          "… 2 more points for the Travel Pack 4 28L",
         ],
         against: [
           [
@@ -881,7 +925,7 @@ describe("staticSite", () => {
             "Lower front pocket gets tight and hard to reach when the bag is full.",
             "It’s bulky and can feel awkward to carry on a smaller frame.",
           ],
-          "… 2 more against points on the Travel Pack 4 28L page",
+          "… 2 more points against the Travel Pack 4 28L",
         ],
       },
       "ctactical-ct15-plus": {
@@ -891,7 +935,7 @@ describe("staticSite", () => {
             "The right bottle pocket fits a 46 U.S. fl oz (1.4 L) YETI bottle. The left pocket is smaller to make room for the side handle.",
             "The top quick-access pocket is wide and deep.",
           ],
-          "… 2 more for points on the CT15 Plus page",
+          "… 2 more points for the CT15 Plus",
         ],
       },
       "ctactical-ct21-plus": {
@@ -901,7 +945,7 @@ describe("staticSite", () => {
             "Roomy enough for several days of one-bag travel.",
             "The hidden back pocket suits a passport or slim wallet.",
           ],
-          "… 2 more for points on the CT21 Plus page",
+          "… 2 more points for the CT21 Plus",
         ],
       },
       "evergoods-civic-travel-bag-26l": {
@@ -911,7 +955,7 @@ describe("staticSite", () => {
             "Useful external bottle pockets.",
             "Feels roomier than the 26 L figure suggests.",
           ],
-          "… 1 more for points on the CIVIC Travel Bag 26L page",
+          "… 1 more point for the CIVIC Travel Bag 26L",
         ],
         against: [
           [
@@ -919,7 +963,7 @@ describe("staticSite", () => {
             "An ULTRA owner says the bag leans forward and might tip over depending on how it’s packed.",
             "The back panel could breathe better; some owners report a sweaty back.",
           ],
-          "… 1 more against points on the CIVIC Travel Bag 26L page",
+          "… 1 more point against the CIVIC Travel Bag 26L",
         ],
       },
       "tortuga-superlite-backpack": {
@@ -929,7 +973,7 @@ describe("staticSite", () => {
             "The laptop sleeve has a false bottom.",
             "The uncoated YKK zips run smoothly.",
           ],
-          "… 3 more for points on the Superlite Backpack 34L page",
+          "… 3 more points for the Superlite Backpack 34L",
         ],
         against: [
           [
@@ -937,7 +981,7 @@ describe("staticSite", () => {
             "Does not stand fully upright on its own.",
             "Not much organisation beyond the two main compartments.",
           ],
-          "… 1 more against points on the Superlite Backpack 34L page",
+          "… 1 more point against the Superlite Backpack 34L",
         ],
       },
       "ula-cicada-22l": {
@@ -947,7 +991,7 @@ describe("staticSite", () => {
             "Comfortable to wear with light everyday loads.",
             "The EWP’s water bottle pockets sit flush with the sides when empty.",
           ],
-          "… 1 more for points on the Cicada 22L page",
+          "… 1 more point for the Cicada 22L",
         ],
       },
       "ula-dragonfly-30l": {
@@ -957,7 +1001,7 @@ describe("staticSite", () => {
             "A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.",
             "Enough pockets to keep gear in order.",
           ],
-          "… 2 more for points on the Dragonfly 30L page",
+          "… 2 more points for the Dragonfly 30L",
         ],
         against: [
           [
@@ -965,7 +1009,7 @@ describe("staticSite", () => {
             "Zips can feel stiff or sticky.",
             "Not suited to heavy packers or those who want maximum organisation.",
           ],
-          "… 2 more against points on the Dragonfly 30L page",
+          "… 2 more points against the Dragonfly 30L",
         ],
       },
     };

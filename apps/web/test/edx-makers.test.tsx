@@ -166,14 +166,40 @@ describe("no count of makers (F-8)", () => {
 });
 
 describe("an archived copy of a source (F-8)", () => {
+  function expectArchivedCopies(root: HTMLElement, expectedInRefs: number) {
+    const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
+    expect(copies.length).toBeGreaterThan(0);
+    for (const copy of copies) {
+      const own = copy.previousElementSibling;
+      expect(own?.tagName).toBe("A");
+      expect(own?.getAttribute("href")).toBe(copy.getAttribute("href")?.slice(SNAPSHOT.length));
+      expect(copy.getAttribute("rel")).toBe("noopener");
+      if (copy.closest("ul.refs") === null) {
+        expect(copy.getAttribute("aria-label")).toBe(
+          `archived copy of ${own?.getAttribute("aria-label") ?? text(own)}`,
+        );
+      } else {
+        // In a reference list the copy is named by its own text and the source link's, never by an aria-label
+        // that would repeat the quoted title as the site's words.
+        expect(copy.hasAttribute("aria-label")).toBe(false);
+        expect(nameOf(copy)).toBe(`archived copy ${text(own)}`);
+      }
+    }
+    expect(copies.filter((copy) => copy.closest("ul.refs") !== null)).toHaveLength(expectedInRefs);
+    expectLabelsResolveOnce(root);
+    return copies;
+  }
+
   it("follows the source's own link with a link whose text is exactly 'archived copy', wherever the source is listed", () => {
     withListing((root) => {
-      const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
+      const copies = expectArchivedCopies(root, 0);
       const hrefs = copies.map((a) => a.getAttribute("href"));
       // On the listing, the weight and price sources and the made-in source on the card, and the made-in source in the table.
       expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE)]));
       expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
       expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(2);
+      // The comparison table's archived copy exists only on the listing; confirm it was checked too.
+      expect(copies.filter((copy) => copy.closest(".table-scroll") !== null)).toHaveLength(1);
       // Sources with no copy get no second link.
       const second = root.querySelector("#bag-test-bag-20l");
       expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");
@@ -182,7 +208,7 @@ describe("an archived copy of a source (F-8)", () => {
       <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
     ));
     try {
-      const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
+      const copies = expectArchivedCopies(root, 1);
       const hrefs = copies.map((a) => a.getAttribute("href"));
       // On the bag page: the weight, price and made-in sources on the card, the review cited by two lines on the card,
       // and the review in the bag's references.
@@ -190,26 +216,14 @@ describe("an archived copy of a source (F-8)", () => {
       expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
       expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(1);
       expect(hrefs.filter((h) => h === copyOf(REVIEW_PAGE))).toHaveLength(3);
-      for (const copy of copies) {
-        const own = copy.previousElementSibling;
-        expect(own?.tagName).toBe("A");
-        expect(own?.getAttribute("href")).toBe(copy.getAttribute("href")?.slice(SNAPSHOT.length));
-        expect(copy.getAttribute("rel")).toBe("noopener");
-        if (copy.closest("ul.refs") === null) {
-          expect(copy.getAttribute("aria-label")).toBe(
-            `archived copy of ${own?.getAttribute("aria-label") ?? text(own)}`,
-          );
-        } else {
-          // In a reference list the copy is named by its own text and the source link's, never by an aria-label
-          // that would repeat the quoted title as the site's words.
-          expect(copy.hasAttribute("aria-label")).toBe(false);
-          expect(nameOf(copy)).toBe(`archived copy ${text(own)}`);
-        }
-      }
-      expect(copies.filter((copy) => copy.closest("ul.refs") !== null)).toHaveLength(1);
-      expectLabelsResolveOnce(root);
     } finally {
       done();
+    }
+    const noCopy = mount(() => <BagPage model={SECOND} drawing={undefined} references={REFERENCES} tied={new Set()} />);
+    try {
+      expect([...noCopy.root.querySelectorAll("a")].map(text)).not.toContain("archived copy");
+    } finally {
+      noCopy.done();
     }
   });
 
@@ -458,6 +472,11 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("marks only a reference list's quoted citation links, never a copy, which is the site's own words", () => {
+    withListing((root) => {
+      const inRefs = [...root.querySelectorAll("ul.refs a")];
+      expect(inRefs.length).toBeGreaterThan(0);
+      for (const a of inRefs) expect(a.hasAttribute("data-cite"), text(a)).toBe(true);
+    });
     const { root, done } = mount(() => (
       <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
     ));
@@ -498,10 +517,21 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("never says why the copy is there", () => {
-    withListing((root) => {
-      for (const copy of [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy")) {
+    const expectNoReason = (root: HTMLElement) => {
+      const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
+      expect(copies.length).toBeGreaterThan(0);
+      for (const copy of copies) {
         expect(text(copy.parentElement)).not.toMatch(/redirect|unavailable|region|India|not available/i);
       }
-    });
+    };
+    withListing(expectNoReason);
+    const { root, done } = mount(() => (
+      <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
+    ));
+    try {
+      expectNoReason(root);
+    } finally {
+      done();
+    }
   });
 });

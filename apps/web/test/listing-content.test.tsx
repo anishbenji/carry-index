@@ -411,6 +411,11 @@ describe("a multi-build card", () => {
   });
 
   it("names another version after the source that covered it only, never a blanket '(other versions)' (voice review)", () => {
+    withListing((root) => {
+      const c = card(root, "example-pack-30l");
+      expect(c?.textContent).not.toContain("other versions");
+      expect(c?.textContent).not.toContain("– Heavy version");
+    });
     const [first] = CATALOGUE.models;
     if (!first) throw new Error("fixture has no model");
     const root = document.createElement("div");

@@ -124,12 +124,12 @@ describe("a listing card's short points", () => {
 
       const restLinks = [...root.querySelectorAll(".rest a")];
       expect(restLinks.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
-        [`/bags/${model.slug}#reviews`, `… 2 more for points on the ${model.name} page`],
-        [`/bags/${model.slug}#reviews`, `… 1 more against points on the ${model.name} page`],
+        [`/bags/${model.slug}#reviews`, `… 2 more points for the ${model.name}`],
+        [`/bags/${model.slug}#reviews`, `… 1 more point against the ${model.name}`],
       ]);
 
       const more = root.querySelector(".more");
-      expect(more?.textContent).toBe(`Sources for these points on the ${model.name} page are on the bag’s page.`);
+      expect(more?.textContent).toBe(`Sources for these points for the ${model.name} are on the bag’s page.`);
       expect(more?.querySelector("a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
     } finally {
       dispose();
