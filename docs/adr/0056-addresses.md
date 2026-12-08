@@ -22,12 +22,19 @@
 | `/` | Leads to `/uhmwpe-backpacks` until the home page ships | Kept |
 | `/fabrics`, `/fabrics/<id>`, `/fabrics/compare`, `/glossary`, `/learn`, `/compare`, `/about`, `/sources`, `/performance`, `/reviews/<slug>`, `/articles/<slug>`, `/journal/<slug>` | As before, built or planned | Kept |
 
+**Listing cards** (Owner, 7 Dec 2026, replacing ADR-0053 decision 6): a card shows at most three For and three Against
+points, without source links, and leads to the bag's page for the rest. The bag's page has the full card with its sources.
+Cards load nothing more on scroll.
+
 Also proposed:
 
 - **Forms:** `/bags#totes` for a section; `/bags?style=helmet-bag` and `/bags?carry=hand` for filters.
 - **Names, each used once its type has a live bag:** `/backpacks`, `/slings`, `/crossbodies`, `/hip-packs`, `/messengers`,
   `/satchels`, `/briefcases`, `/totes`, `/duffels`, `/weekenders`, `/garment-bags`, `/rollers`, `/pouches`, `/dopp-kits`,
   `/packing-cubes`, `/laptop-sleeves`.
+- **Types with their own page:** `/backpacks` first. At about four live bags of another type, such as slings or pouches,
+  the owner is asked.
+- **Fabric pages** list the live bags in that fabric.
 
 ## What readers can rely on (proposed)
 
@@ -50,8 +57,7 @@ ADR-0053's mechanics are input to that design, not rules.
 - How are redirects written, and how are they tested before and after a deploy?
 - What does a filtered link show when it also names a section, or goes through a short address?
 - Is `/bags` in the sitemap from the start, and which listing is the main one while several hold the same bags?
-- In what order do listings show types and bags, and which type gets its own page first?
-- Do cards load their detail from separate files, and if so, from where and within which limits?
+- In what order do listings show types and bags?
 - How is one version of a bag linked to?
 - Do filtered links need new inline scripts? If so, the change to the security header is its own decision.
 - Which tests, page checks and documents change, `AGENTS.md` included?
