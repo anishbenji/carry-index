@@ -1,11 +1,12 @@
 /**
- * The listing cards' build switch rules, written at build time for as many builds as the listing's largest model has
- * (`maxBuilds`), up to every build a model may have: the schema allows a model up to `MAX_BUILDS` builds
+ * The cards' build switch rules, written at build time for as many builds as the largest model on the listing, or on
+ * any bag page, has (`maxBuilds`), up to every build a model may have: the schema allows a model up to `MAX_BUILDS` builds
  * (`publicCatalogueSchema`, `builds: …max(20)`; a test reads the schema to keep the two equal). Rules for panes no card
- * has would only be parsed and matched (each a `:has()`) before the listing's first paint (#52). A card marks each build's price, maker link, dimension labels or rules and pane with `data-bp` (1 first);
+ * has would only be parsed and matched (each a `:has()`) before the page's first paint (#52). A card marks each build's price, maker link, dimension labels or rules and pane with `data-bp` (1 first);
  * the first build shows by default, and the checked radio (`.bsw input[value="<n>"]`) shows build n instead, through
  * `:has()`.
- * The build appends these rules to the listing stylesheet (`listingStylesheet`), so they are inlined and hashed with it.
+ * The build appends these rules to the listing's and the bag pages' stylesheets (`listingStylesheet`, `bagStylesheet`),
+ * so they are inlined and hashed with them.
  */
 
 export const MAX_BUILDS = 20;
@@ -56,7 +57,10 @@ export function listingStylesheet(css: string, drawingRules = "", chartCss = "",
   return `${css}\n${buildSwitchCss(builds)}${drawingRules}${chartCss === "" ? "" : `${chartCss}\n`}`;
 }
 
-/** The bag pages' stylesheet as inlined: the processed `src/bag.css` and the drawings' base alignment rules. */
-export function bagStylesheet(css: string, drawingRules = ""): string {
-  return drawingRules === "" ? css : `${css}\n${drawingRules}`;
+/**
+ * The bag pages' stylesheet as inlined: the processed `src/bag.css`, the build switch rules for up to `builds` builds
+ * (the `maxBuilds` of every model with a page) and the drawings' base alignment rules, when given.
+ */
+export function bagStylesheet(css: string, drawingRules = "", builds = MAX_BUILDS): string {
+  return `${css}\n${buildSwitchCss(builds)}${drawingRules}`;
 }

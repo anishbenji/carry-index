@@ -7,7 +7,7 @@ import { Card } from "../src/Card.tsx";
 import { ContentPageView } from "../src/notes.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
-import { CATALOGUE } from "./fixtures.ts";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 /*
  * F-8: a collaborator named on a model is a maker of it, and a source can carry an archived copy of its page. All
@@ -136,13 +136,13 @@ describe("a model made with a second maker (F-8)", () => {
   });
 
   it("reads 'Second Maker × Partner Maker' as the maker line on its bag page", () => {
-    const { root, done } = mount(() => <BagPage model={SECOND} drawing={undefined} />);
+    const { root, done } = mount(() => <BagPage model={SECOND} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
       expect(text(root.querySelector(".bag-hero .maker"))).toBe("Second Maker × Partner Maker");
     } finally {
       done();
     }
-    const plain = mount(() => <BagPage model={FIRST} drawing={undefined} />);
+    const plain = mount(() => <BagPage model={FIRST} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
       expect(text(plain.root.querySelector(".bag-hero .maker"))).toBe("Example Maker");
     } finally {
@@ -152,11 +152,11 @@ describe("a model made with a second maker (F-8)", () => {
 });
 
 describe("no count of makers (F-8)", () => {
-  it("describes the catalogue on the about page without a count", () => {
+  it("describes the site on the about page without a count", () => {
     const { root, done } = mount(() => <ContentPageView page={{ kind: "about" }} />);
     try {
-      expect(text(root.querySelector(".lede"))).toBe(
-        "Carry Journal is a catalogue of backpacks, with each version's weight, capacity and main fabric.",
+      expect(text(root.querySelector("p"))).toBe(
+        "Hi, I’m Anish. Carry Journal is where I write about the bags and kit I use every day and when I travel, and the fabrics they’re made from.",
       );
       expect(text(root)).not.toMatch(/\d+\s+(?:bags|makers|brands)\b/);
     } finally {

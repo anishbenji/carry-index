@@ -112,6 +112,15 @@ describe("COPY_VOICE_RULES", () => {
     );
   });
 
+  it("leaves a level below or above a figure, and a chart's pointer to its table, alone (task 101)", () => {
+    const html = page(
+      "<p>Coated CORDURA's 1,000 mm is far below what sitting in a puddle applies. Its weight is below 100 g/m². " +
+        "The numbers fall below Durlyte's range. The comparison table below lists every version. " +
+        "The X-Pac lines below 200 g/m² have no scrim. The size table gives the back length. Extremtextil cites the same standard.</p>",
+    );
+    expect(findProcessVoice(html)).toEqual([]);
+  });
+
   it("gives each rule a distinct fixed id that a report can print", () => {
     const ids = COPY_VOICE_RULES.map((rule) => rule.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -272,6 +281,31 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["No maker's product pages mention a test method.", "No maker's product pages mention"],
     ["No Challenge pages listed it.", "No Challenge pages listed"],
     ["Watch for the hyphen: the other domain is for sale.", "Watch for the hyphen"],
+    // Task 101: the page describing its own tables, lists and citations.
+    ["The tables give the methods where they're stated.", "The tables give"],
+    ["The comparison tables give its weight.", "The comparison tables give"],
+    ["The table shows both.", "The table shows"],
+    ["On 23 Oct 2026, the range included X3, X4 and the lines below.", "lines below"],
+    ["The pairing below is my reading of the weights.", "pairing below"],
+    ["The references below include launch coverage.", "references below"],
+    ["For more on these bags, go to the sites below.", "sites below"],
+    ["Names below matches the numbers to the families.", "Names below"],
+    ["The main page's sources are below.", "are below"],
+    ["The formula is below; the rest is simple.", "is below"],
+    ["Catalogue numbers and family names are matched below.", "are matched below"],
+    ["The weight is given below.", "is given below"],
+    ["Both faces are shown below, with the backer.", "are shown below"],
+    ["More on these below.", "More on these below"],
+    ["More on this below.", "More on this below"],
+    ["There's more on that below.", "more on that below"],
+    ["There's more on it below.", "more on it below"],
+    ["Below are those parts.", "Below are"],
+    ["A bag fabric has 4 parts. Below is each one.", "Below is"],
+    ["The cited fibre makers call it UV-resistant.", "The cited"],
+    ["The article cited here gives no method.", "cited here"],
+    ["The piece cited under 1680D polyester credits its UV resistance.", "cited under"],
+    ["The test cited above used a slit.", "cited above"],
+    ["The test cited below used a slit.", "cited below"],
   ])("%j fails on %j", (sentence, phrase) => {
     expect(phrases(page(`<p>${sentence}</p>`))).toEqual([phrase]);
   });

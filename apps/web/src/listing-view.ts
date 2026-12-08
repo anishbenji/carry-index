@@ -1,6 +1,7 @@
 import type { ClaimSourceRef, PublicBuild, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
 import { NNBSP } from "./format.ts";
+import { formatPounds } from "./scripts/units.ts";
 
 /** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];
@@ -199,6 +200,22 @@ export function groupReferences(
   );
 }
 
+/**
+ * The references a bag's page lists: the entries of `references` that the model's own lines (For, Against, Notes and
+ * Maker says) cite, in export order. A page only its specs link is not one of them.
+ */
+export function bagReferences(
+  model: PublicModel,
+  references: Pick<PublicCatalogue["references"], "reviews" | "launchCoverage">,
+): { reviews: ReferenceRef[]; launchCoverage: ReferenceRef[] } {
+  const lines = [...model.claims.for, ...model.claims.against, ...model.claims.notes, ...model.makerSays];
+  const cited = new Set(lines.flatMap((line) => line.sources.map((source) => source.url)));
+  return {
+    reviews: references.reviews.filter((r) => cited.has(r.url)),
+    launchCoverage: references.launchCoverage.filter((r) => cited.has(r.url)),
+  };
+}
+
 /** The made-in source link's name: its visible text (the publisher) first, then what it states. */
 export function madeInLinkName(source: Pick<SourceRef, "name">, build: string): string {
   return `${source.name}: where the ${build} is made`;
@@ -306,4 +323,18 @@ export function cardKeys(model: PublicModel): CardKeys {
     gramsPerLitre: build.gramsPerLitre,
     buildClass: model.buildClass,
   };
+}
+
+/**
+ * The listed weights (grams) shared by builds whose makers' own imperial figures differ: their joint rank, a verdict
+ * from the grams (units rule 3), carries the deciding metric figure in imperial, "(520 g each)".
+ */
+export function tiedAcrossUnits(builds: readonly PublicBuild[]): ReadonlySet<number> {
+  const pounds = new Map<number, Set<string>>();
+  for (const b of builds) {
+    const seen = pounds.get(b.weightGrams) ?? new Set<string>();
+    seen.add(formatPounds(b.imperialWeight));
+    pounds.set(b.weightGrams, seen);
+  }
+  return new Set([...pounds].filter(([, seen]) => seen.size > 1).map(([grams]) => grams));
 }

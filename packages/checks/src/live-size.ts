@@ -191,12 +191,26 @@ export const LIVE_RETRY_DELAY_MS = 5000;
 /** The time and the pause between rounds; a seam so tests never wait. */
 export interface LiveClock {
   now(): number;
-  sleep(ms: number): Promise<void>;
+  /** Resolves after `ms`, or as soon as `signal` aborts: the caller checks the signal. */
+  sleep(ms: number, signal?: AbortSignal): Promise<void>;
 }
 
-const realClock: LiveClock = {
+export const liveClock: LiveClock = {
   now: () => performance.now(),
-  sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+  sleep: (ms, signal) =>
+    new Promise((resolve) => {
+      if (signal?.aborted) {
+        resolve();
+        return;
+      }
+      const done = (): void => {
+        clearTimeout(id);
+        signal?.removeEventListener("abort", done);
+        resolve();
+      };
+      const id = setTimeout(done, ms);
+      signal?.addEventListener("abort", done, { once: true });
+    }),
 };
 
 /** A target's verdict: final, or `stale` (why the reply is not the deployed build) when it is worth asking again. */
@@ -251,7 +265,7 @@ export async function evaluateLiveSizes(
   origin: string,
   fetch: RawFetch,
   onLine: (line: string) => void = () => {},
-  clock: LiveClock = realClock,
+  clock: LiveClock = liveClock,
 ): Promise<LiveResult> {
   const { targets, problems } = liveTargets(pkg, siteDir);
   if (problems.length > 0) {
@@ -308,7 +322,7 @@ export async function evaluateLiveRouteSizes(
   origin: string,
   fetch: RawFetch,
   onLine: (line: string) => void = () => {},
-  clock: LiveClock = realClock,
+  clock: LiveClock = liveClock,
 ): Promise<LiveResult> {
   const rows = loaded.ok ? routeBudgetRows(loaded.budgets, siteDir) : { pkg: {}, problems: loaded.problems };
   if (rows.problems.length > 0) {

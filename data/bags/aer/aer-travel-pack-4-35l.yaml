@@ -147,6 +147,50 @@ variants:
         - 13.5
         - 9
         from: maker
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK® zippers
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-07'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-07'
+      quote: Attachment points for optional hip belt (sold separately)
+    load_lifters:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-07'
+      quote: Ergonomic shoulder straps with load lifters
+    frame_sheet:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-07'
+      quote: Internal framesheet for structure and support
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-07'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-07'
+      quote: Luggage handle pass-through
 features:
 - id: tp435-feat-1
   text: Load lifters, an internal framesheet and attachment points for a hip belt, sold separately.

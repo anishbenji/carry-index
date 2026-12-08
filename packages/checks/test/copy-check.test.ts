@@ -135,9 +135,11 @@ describe("IDIOM_RULES", () => {
     expect(ids).not.toContain("unread");
   });
 
-  it("matches case-insensitively except the ULTRA spelling rule", () => {
+  it("matches case-insensitively except the ULTRA spelling and denier rules", () => {
     for (const { id, pattern } of IDIOM_RULES) {
-      expect(pattern.flags.includes("i"), id).toBe(id !== "idiom-ultra-run-together");
+      expect(pattern.flags.includes("i"), id).toBe(
+        id !== "idiom-ultra-run-together" && id !== "idiom-denier-lower-case",
+      );
     }
   });
 
@@ -305,6 +307,15 @@ const TELLS: [string, string, string][] = [
   ["You’ll often read that polyester tears more easily.", "idiom-correction-frame", "You'll often read that"],
   ["The loudest number comes from a nylon maker.", "idiom-teaser", "The loudest number comes from"],
   ["Instead there are claims: one from Durston.", "idiom-teaser", "Instead there are claims:"],
+  ["EPX uses a 70d ripstop.", "idiom-denier-lower-case", "a 70d"],
+  ["It has an 840d face.", "idiom-denier-lower-case", "an 840d"],
+  ["Choose the 200d face.", "idiom-denier-lower-case", "the 200d"],
+  ["Its 1680d face is heavier.", "idiom-denier-lower-case", "Its 1680d"],
+  ["Compare its 400d face.", "idiom-denier-lower-case", "its 400d"],
+  ["They beat their 600d siblings.", "idiom-denier-lower-case", "their 600d"],
+  ["It comes in 400d or 600d for bottoms.", "idiom-denier-lower-case", "or 600d"],
+  ["A nylon grid with 200d yarn.", "idiom-denier-lower-case", "with 200d"],
+  ["The woven face is 200d pure UHMWPE.", "idiom-denier-lower-case", "is 200d"],
   ["It is not not waterproof.", DOUBLED_WORD_RULE, "not not"],
   ["The the pack is light.", DOUBLED_WORD_RULE, "The the"],
   ["The pack is light — about 900 g.", EM_DASH_RULE, "—"],
@@ -366,6 +377,15 @@ describe("idiom-ultra-run-together is case-sensitive", () => {
     ["Ultralight", false],
   ])("%j in prose fails: %s", (text, fails) => {
     expect(rules(page(`<p>The pack uses ${text}.</p>`)).includes("idiom-ultra-run-together")).toBe(fails);
+  });
+});
+
+describe("idiom-denier-lower-case: the site's own sentences (S-1)", () => {
+  it("leaves the house forms, bare spec entries and a maker's quoted words alone", () => {
+    expectClean(page("<p>EPX uses a 70D ripstop. The X styles have a 210-denier face. It is 200 days old.</p>"));
+    expectClean(page("<table><tr><td>70d ripstop</td><td>200X + 70d ripstop backer</td></tr></table>"));
+    expectClean(page("<li><strong>Backer</strong> 70d recycled-polyester ripstop.</li>"));
+    expectClean(page("<p>Challenge describes it as “a 70d ripstop”.</p>"));
   });
 });
 
