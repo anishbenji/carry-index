@@ -368,13 +368,16 @@ const headingSettles = (page: Page, target: string) =>
   page.locator(target).evaluate(async (el) => {
     const heading = el.querySelector("h2");
     if (!heading) return false;
+    const text = document.createRange();
+    text.selectNodeContents(heading);
     const start = performance.now();
     let last = Number.NaN;
     let since = start;
     while (performance.now() - start < 5000) {
       await new Promise((r) => requestAnimationFrame(r));
       const { top } = el.getBoundingClientRect();
-      const box = heading.getBoundingClientRect();
+      // The text's own box, which a line too long for the heading makes wider than the heading's.
+      const box = text.getBoundingClientRect();
       const shown =
         box.height > 0 &&
         box.top >= 0 &&
@@ -461,14 +464,14 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
   await page.route("**/*.woff2", (route) => route.abort());
   await page.goto(LISTING, { waitUntil: "load" });
   await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
-  // The case this guards: in the system font the table is taller than its reserved height.
-  expect(await laidOut(page, ".table-scroll")).toBe(false);
-  const taller = await page.locator(".table-scroll").evaluate((el) => {
-    const reserved = el.getBoundingClientRect().height;
-    el.style.contentVisibility = "visible";
-    return el.getBoundingClientRect().height - reserved;
+  // The case this guards: the table's layout is skipped, its width fits, and it is taller than its reserved height.
+  const overflow = await page.locator(".table-scroll").evaluate((el) => {
+    el.querySelector("table")?.getBoundingClientRect();
+    return { right: el.scrollWidth > el.clientWidth, down: el.scrollHeight > el.clientHeight };
   });
-  expect(taller).toBeGreaterThan(0);
+  expect(overflow).toEqual({ right: false, down: true });
+  expect(await laidOut(page, ".table-scroll")).toBe(false);
+  await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
 });
 
 test("what follows #about stays within 24 px once #about is laid out at 1,024 px", async ({ page }) => {
