@@ -34,16 +34,14 @@ for (const [width, height] of [
     if (!baseURL) throw new Error("no base URL");
     let cut = /^/;
     let rest = (): void => undefined;
-    // Passes the site on, but holds the bag page after the cut until the test has seen the first piece painted.
-    const server = createServer(async ({ url = "/" }, res: ServerResponse) => {
-      const from = await fetch(new URL(url, baseURL));
-      const body = Buffer.from(await from.arrayBuffer());
+    // Serves only the bag page, and holds it after the cut until the test has seen the first piece painted.
+    const server = createServer(async (_req, res: ServerResponse) => {
+      const from = await fetch(new URL(BAG, baseURL));
+      const html = await from.text();
       for (const name of ["content-type", "content-security-policy"]) {
         const value = from.headers.get(name);
         if (value) res.setHeader(name, value);
       }
-      if (url !== BAG) return void res.end(body);
-      const html = body.toString();
       const found = cut.exec(html);
       if (!found) return void res.destroy(new Error(`no ${cut} on the page`));
       const at = found.index + found[0].length;
@@ -52,16 +50,32 @@ for (const [width, height] of [
     });
     await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    // Everything the page loads comes from the site itself, except the web font: text it sets wider or narrower when it
+    // arrives is not what this test is about, and it arrives at a different moment in every run.
+    await context.route(
+      (url) => url.origin === origin && url.pathname !== BAG,
+      async (route) => {
+        if (route.request().resourceType() === "font") return route.abort();
+        const { pathname, search } = new URL(route.request().url());
+        await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+      },
+    );
     try {
       for (const [name, after, last] of CUTS) {
         cut = after;
         const page = await context.newPage();
         await page.setViewportSize({ width, height });
         await page.addInitScript(() => {
-          const shifts: number[] = [];
+          const shifts: string[] = [];
           Object.assign(window, { shifts });
           new PerformanceObserver((list) => {
-            for (const entry of list.getEntries()) shifts.push((entry as PerformanceEntry & { value: number }).value);
+            for (const entry of list.getEntries()) {
+              const { value, sources } = entry as PerformanceEntry & {
+                value: number;
+                sources: { node: Node | null }[];
+              };
+              shifts.push(`${value}: ${sources.map(({ node }) => node?.textContent?.trim().slice(0, 40)).join(" | ")}`);
+            }
           }).observe({ type: "layout-shift", buffered: true });
         });
         await page.goto(origin + BAG, { waitUntil: "commit" });
@@ -72,13 +86,15 @@ for (const [width, height] of [
         rest();
         await page.waitForLoadState("load");
         await painted(page);
-        const shifts = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts);
+        const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
         expect.soft(shifts, `cut after ${name}`).toEqual([]);
         await expect(page.locator(".card-head .buy")).toBeVisible();
         await expect(page.locator(".dviews.v-fs")).toBeVisible();
         await page.close();
       }
     } finally {
+      // The last page may still be loading a script.
+      await context.unrouteAll({ behavior: "ignoreErrors" });
       server.closeAllConnections();
       server.close();
     }
