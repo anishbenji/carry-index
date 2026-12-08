@@ -161,7 +161,7 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
   await page.goto(LISTING, { waitUntil: "load" });
   await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
   // The browser may or may not have sized the skipped table when the controls measure its box, so make every such
-  // reading size it first. Then change the reserved height, so that the controls measure the box again.
+  // reading size it first. Then reserve far too little, so that the controls measure the box again.
   const overflow = await page.locator(".table-scroll").evaluate(async (el) => {
     const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight")?.get;
     const readings: boolean[] = [];
@@ -173,7 +173,7 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
         return value;
       },
     });
-    el.style.containIntrinsicBlockSize = `${el.clientHeight - 10}px`;
+    el.style.containIntrinsicBlockSize = "200px";
     for (let frame = 0; frame < 120 && readings.length === 0; frame++) {
       await new Promise((r) => requestAnimationFrame(r));
     }

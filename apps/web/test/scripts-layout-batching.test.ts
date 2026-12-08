@@ -205,13 +205,16 @@ describe("the scroll boxes", () => {
     const boxes = [tall("600px", false), tall("600px", true), tall("none", true), tall("none", false), tall("", false)];
     const tabStops = () => boxes.map((box) => box.getAttribute("tabindex"));
     const expected = ["0", "0", "0", null, null];
-    syncScrollBoxes(document);
-    expect(tabStops()).toEqual(expected);
-    // The same from a page as built, where every box is a tab stop.
-    for (const box of boxes) box.setAttribute("tabindex", "0");
-    syncScrollBoxes(document);
-    expect(tabStops()).toEqual(expected);
-    for (const box of boxes) box.remove();
+    try {
+      syncScrollBoxes(document);
+      expect(tabStops()).toEqual(expected);
+      // The same from a page as built, where every box is a tab stop.
+      for (const box of boxes) box.setAttribute("tabindex", "0");
+      syncScrollBoxes(document);
+      expect(tabStops()).toEqual(expected);
+    } finally {
+      for (const box of boxes) box.remove();
+    }
   });
 });
 
