@@ -2025,7 +2025,7 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
       for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
         expect(inputs).toContain(`${data}${file}`);
       }
-      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(14);
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(15);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -2758,10 +2758,10 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
-  it("exports 14 models and 22 builds, all listed, through the strict schema", () => {
-    expect(catalogue.models).toHaveLength(14);
-    expect(builds).toHaveLength(22);
-    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(22);
+  it("exports 15 models and 23 builds, all listed, through the strict schema", () => {
+    expect(catalogue.models).toHaveLength(15);
+    expect(builds).toHaveLength(23);
+    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(23);
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
@@ -2910,11 +2910,13 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 22 listed cards, all 14 approved pitch lines, and the verified Route B counts (task 111)", () => {
+  it("exports all 23 listed cards, all 15 approved pitch lines, and the verified Route B counts (task 111)", () => {
     const approvedPitches: Record<string, string> = {
       "aer-city-pack-pro-2-24l":
         "Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.",
-      "aer-travel-pack-4-28l": "Aer's carry-on backpack for trips that run from city streets to airport gates.",
+      "aer-travel-pack-4-28l":
+        "Aer's full-featured travel backpack in the smaller size, which can double as a large everyday or work bag.",
+      "aer-travel-pack-4-35l": "Aer's full-featured travel backpack in the larger size, with room for longer trips.",
       "ctactical-ct15-lite":
         "The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.",
       "ctactical-ct15-plus":
@@ -2977,17 +2979,17 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 13, ours: 8, empty: 1 },
-      laptopAccess: { page: 7, ours: 12, empty: 3 },
-      laptopFits: { page: 0, ours: 3, empty: 19 },
-      zips: { page: 21, ours: 0, empty: 1 },
-      maxLoad: { page: 9, ours: 0, empty: 13 },
-      hipBelt: { page: 16, ours: 2, empty: 4 },
-      loadLifters: { page: 2, ours: 0, empty: 20 },
-      frameSheet: { page: 8, ours: 3, empty: 11 },
-      bottlePockets: { page: 3, ours: 19, empty: 0 },
-      hiddenPocket: { page: 13, ours: 1, empty: 8 },
-      luggagePassThrough: { page: 17, ours: 2, empty: 3 },
+      opens: { page: 13, ours: 9, empty: 1 },
+      laptopAccess: { page: 7, ours: 13, empty: 3 },
+      laptopFits: { page: 0, ours: 3, empty: 20 },
+      zips: { page: 22, ours: 0, empty: 1 },
+      maxLoad: { page: 9, ours: 0, empty: 14 },
+      hipBelt: { page: 17, ours: 2, empty: 4 },
+      loadLifters: { page: 3, ours: 0, empty: 20 },
+      frameSheet: { page: 9, ours: 3, empty: 11 },
+      bottlePockets: { page: 3, ours: 20, empty: 0 },
+      hiddenPocket: { page: 14, ours: 1, empty: 8 },
+      luggagePassThrough: { page: 18, ours: 2, empty: 3 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;

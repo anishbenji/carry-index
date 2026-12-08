@@ -140,9 +140,9 @@ model:
     - tp4-pro-5
   sourcing: Based on reviews of this version from visionswell and The Modern Xplorer, video reviews from Everyday Carry and Tech, George DEFINED and Desy Cheng, reviews of other Travel Pack 4 versions from Better Trail, Stranded Variable, Pack Hacker and Nomads Nation, plus Aer's own pages.
   pitch:
-    text: Aer's carry-on backpack for trips that run from city streets to airport gates.
+    text: Aer's full-featured travel backpack in the smaller size, which can double as a large everyday or work bag.
     basis: ours
-    decided: '2026-12-03'
+    decided: '2026-12-08'
     source: aer-travel-pack-4-ultra-28l
 variants:
 - id: travel-pack-4-ultra-28l
