@@ -1,6 +1,6 @@
 /** The gate verifies that the sealed files and configuration stay intact after the dry run. */
 import { execSync } from "node:child_process";
-import { expect, onTestFinished, test } from "vitest";
+import { describe, expect, onTestFinished, test } from "vitest";
 import { main } from "../src/cli.ts";
 import { ENV, fakeCloudflare, UPLOADED } from "./fake-cloudflare.ts";
 import { fakeIo } from "./gate-io.ts";
@@ -23,26 +23,42 @@ async function gate(command: "deploy" | "triggers", script: string) {
   return { code, commands: cf.commands, lines: fake.lines };
 }
 
-test("the gate goes on when nothing changed", async () => {
+// The site's read allowance is its sealed size, so an unchanged site always fills it; the config is read on its own.
+test("the gate goes on when nothing changed and the site fills its whole read allowance", async () => {
   const promoted = ["dry-run", "upload", `promote ${UPLOADED}@100%`];
-  expect(await gate("deploy", "true")).toMatchObject({ code: 0, commands: promoted });
-  expect(await gate("triggers", "true")).toMatchObject({ code: 0, commands: ["dry-run", "triggers"] });
+  expect(await gate("deploy", "mkdir -p .wrangler/tmp")).toMatchObject({ code: 0, commands: promoted });
+  expect(await gate("triggers", "mkdir -p .wrangler/tmp")).toMatchObject({
+    code: 0,
+    commands: ["dry-run", "triggers"],
+  });
 });
 
-test.each([
-  ["a site file has other bytes of the same size", "tr a-y b-z < site/404.html > t && cat t > site/404.html"],
-  ["a site file is missing", "rm site/404.html"],
-  ["a site file was added", "cp site/404.html site/added.html"],
-  ["a site file became a link", "mv site/404.html moved && ln -s ../moved site/404.html"],
-  ["a site file became a folder", "rm site/404.html && mkdir site/404.html"],
-  ["the config changed", "echo >> wrangler.json"],
-  ["the config is missing", "rm wrangler.json"],
-  ["the config became a folder", "mv wrangler.json c && mkdir wrangler.json && mv c wrangler.json"],
-  ["the sealed folder cannot be read", "chmod 000 site"],
-])("the gate stops with no further Wrangler call when %s", async (_name, script) => {
-  for (const command of ["deploy", "triggers"] as const) {
-    const { code, commands, lines } = await gate(command, script);
+// Scratch files go in the gate's `home-…` folder, so each row makes only the change it names.
+describe.each(["deploy", "triggers"] as const)("%s stops with no further Wrangler call when", (command) => {
+  test.each([
+    [
+      "a site file has other bytes of the same size",
+      "cd home-*; tr a-y b-z <../site/404.html >t; cp t ../site/404.html",
+    ],
+    ["a site file is missing", "rm site/404.html"],
+    ["a site file was added", "cp site/404.html site/added.html"],
+    ["a site file became a link", "mv site/404.html home-*; cd site; ln -s ../home-*/404.html ."],
+    ["a site file became a folder", "rm site/404.html; mkdir site/404.html"],
+    ["the config changed", "echo >> wrangler.json"],
+    ["the config is missing", "rm wrangler.json"],
+    ["the config became a link", "mv wrangler.json home-*; ln -s home-*/wrangler.json ."],
+    [
+      "the config became a folder",
+      "mv wrangler.json home-*; mkdir wrangler.json; mv home-*/wrangler.json wrangler.json",
+    ],
+    ["the sealed folder cannot be read", "chmod 000 site"],
+    [".env was added beside the site", "touch .env"],
+    ["a folder was added beside the site", "mkdir node_modules"],
+    ["a link has a home folder's name", "ln -s site home-abcdef"],
+    ["a file was added in .wrangler", "mkdir -p .wrangler/deploy; touch .wrangler/deploy/config.json"],
+  ])("%s", async (_name, script) => {
+    const { code, commands, lines } = await gate(command, `set -e; ${script}`);
     expect({ code, commands }).toEqual({ code: 1, commands: ["dry-run"] });
     expect(lines).toContain('file-changed: "carry-journal"');
-  }
+  });
 });
