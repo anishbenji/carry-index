@@ -175,9 +175,9 @@ describe("cleanDrawing", () => {
     );
   });
 
-  it("takes all 72 committed sketches, changing nothing but the stripped metadata and its namespace", () => {
+  it("takes all 77 committed sketches, changing nothing but the stripped metadata and its namespace", () => {
     const files = committedSketches();
-    expect(files).toHaveLength(72);
+    expect(files).toHaveLength(77);
     for (const file of files) {
       const raw = readFileSync(`${REPO}${file}`, "utf8");
       const stripped = raw.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
