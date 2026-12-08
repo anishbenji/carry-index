@@ -181,8 +181,6 @@ variants:
   colourways:
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
-  - name: ULTRA 400TX White Lightning
-    shell: ultra-400tx
   media:
   - file: img/maker/a25ca0e0-ULAUltraDragonfly34L.jpg
     kind: photo
@@ -231,6 +229,7 @@ variants:
     method: The shop's own list of what can be bought, read from the product page by Claude
     fields:
     - fabric.shell
+    - colourways
     note: The shop sells ULTRA 400TX Black Magic only. ULTRA 800TX was removed from this version.
   units:
     weight:
@@ -349,8 +348,6 @@ variants:
   colourways:
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
-  - name: ULTRA 400TX White Lightning
-    shell: ultra-400tx
   checks:
   - date: '2026-11-13'
     source: ula-ultra-dragonfly
@@ -392,6 +389,7 @@ variants:
     method: The shop's own list of what can be bought, read from the product page by Claude
     fields:
     - fabric.shell
+    - colourways
     note: The shop sells ULTRA 400TX Black Magic only. ULTRA 400X, 800 and 800TX were removed from this version.
   units:
     weight:
