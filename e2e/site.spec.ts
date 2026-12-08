@@ -1123,12 +1123,13 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
         figure.after(note(`cv ${unit}`, " converted"), " ", note(unit, "(1\u202f480\u00a0g each)"));
       }
     });
-  await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
   for (const [units, other] of [
     ["metric", "imperial"],
     ["imperial", "metric"],
   ]) {
     await page.locator(`[data-units-set="${units}"]`).click();
+    // The click scrolled back to the page header, and the browser skips the layout of a table off screen.
+    await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
     await expect(table.locator(`[data-test-note="${other}"]:visible`)).toHaveCount(0);
     const notes = table.locator(`[data-test-note="${units}"]:visible`);
     await expect(notes).toHaveText(["converted", /^\(1\s480\sg each\)$/]);
