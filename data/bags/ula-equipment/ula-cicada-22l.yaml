@@ -710,73 +710,6 @@ features:
   status: approved
   checked: From ULA's launch Q&A of 6 Aug 2025, which predates the EWP build. Found again by search on 13 Nov 2026.
 claims:
-- id: cicada-pro-2
-  kind: pro
-  text: As of 17 Nov 2026, an owner review on ULA Equipment's site said the Cicada stood up on its own better than any other bag the owner had used.
-  voice: owners
-  support: one owner review
-  scope: design
-  basis: owner-reports
-  sources:
-  - ula-ultra-cicada-ewp
-  observed_on:
-  - ultra-cicada-ewp
-  status: approved
-  source_notes:
-  - source: ula-ultra-cicada-ewp
-    about: same build (ULTRA 400TX Cicada, EWP version)
-  other_builds:
-  - source: ula-equipment-p-536810
-    about: pre-launch Cicada, standard version (before the EWP existed); maker statement that it stands on its own
-  replaces: cicada-pro-2
-  wording_note: 'Anish asked for "general consensus is that it self stands very well". The sources on file are one owner review and ULA''s own launch Q&A; Pack Hacker and The Brooks Review do not mention it. So the line says one owner, and ULA''s statement is a "Maker says" line. He agreed to both. 2 Dec 2026, F-6 copy review: reworded from ''Self-stands very well: one owner says better than any bag they have used.''. 2 Dec 2026, settle-r1: reworded from ''Stands up well on its own; one owner says better than any other bag they have used.'' so it does not repeat the Maker says line. 2 Dec 2026, voice-sol r1: reworded from ''One owner says it stands better than any other bag they have used.''. 2 Dec 2026, voice-sol r2: reworded from ''One owner says the Cicada stands upright better than any other bag they have used.''.'
-- id: cicada-pro-4
-  kind: pro
-  text: The EWP's water bottle pockets sit flush with the sides and disappear when empty.
-  voice: owners
-  support: one owner review
-  scope: design
-  basis: owner-reports
-  sources:
-  - ula-ultra-cicada-ewp
-  observed_on:
-  - ultra-cicada-ewp
-  status: approved
-  source_notes:
-  - source: ula-ultra-cicada-ewp
-    about: same build (ULTRA 400TX Cicada, EWP version); the description does not say the pockets lie flat or vanish
-  - source: ula-ultra-cicada-ewp
-    about: same build (ULTRA 400TX Cicada, EWP version)
-  other_builds:
-  - source: pack-hacker-cicada
-    about: standard Cicada with internal bottle pockets; lists the lack of external bottle pockets as a con (indirect support only, no EWP comparison)
-  replaces: cicada-pro-4
-  wording_note: 'Anish''s wording, with "the sides" for "the body". The owner review says the pockets are nearly invisible when empty. "Flush" was checked by Claude on 13 Nov 2026 against ULA''s front and left-side photos of the ULTRA Cicada EWP, opened in the browser: the mesh pockets lie flat against the side panels and do not break the bag''s outline.'
-- id: cicada-note-1
-  kind: note
-  text: A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.
-  voice: owners
-  support: two owner reviews
-  scope: design
-  basis: owner-reports
-  sources:
-  - ula-ultra-cicada-ewp
-  observed_on:
-  - ultra-cicada-ewp
-  status: approved
-  source_notes:
-  - source: ula-ultra-cicada-ewp
-    about: same build (ULTRA 400TX Cicada, EWP version)
-  - source: ula-ultra-cicada-ewp
-    about: same build (ULTRA 400TX Cicada, EWP version)
-  other_builds:
-  - source: ula-equipment-p-538083
-    about: launch-time standard Cicada; maker says the sleeve is designed for a 16-inch MacBook Pro (product pages give only 15.5 x 10 in sleeve, 10 in opening)
-  - source: pack-hacker-cicada
-    about: standard Cicada; tested only a 15-inch laptop, which fit
-  replaces: cicada-con-1
-  wording_note: 'Anish: neither a pro nor a con, since few bags take laptops much bigger than a 16-inch MacBook Pro. Filed as a "Good to know" note beside the laptop sleeve spec (15.5 x 10 in, 10 in opening, by ULA''s page). 2 Dec 2026, F-6 copy review: reworded from ''A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.''. 2 Dec 2026, settle-r1: ''did not'' restored, since an owner reports one Dell that did not fit.'
-  about: laptop
 - id: cicada-pro-7
   kind: pro
   text: Very light to carry.
@@ -836,6 +769,95 @@ claims:
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/cicada.json point 2.'
   added_in: reviews-2026-11-17
+- id: cicada-pro-4
+  kind: pro
+  text: The EWP's water bottle pockets sit flush with the sides when empty.
+  voice: owners
+  support: one owner review
+  scope: design
+  basis: owner-reports
+  sources:
+  - ula-ultra-cicada-ewp
+  observed_on:
+  - ultra-cicada-ewp
+  status: approved
+  source_notes:
+  - source: ula-ultra-cicada-ewp
+    about: same build (ULTRA 400TX Cicada, EWP version); the description does not say the pockets lie flat or vanish
+  - source: ula-ultra-cicada-ewp
+    about: same build (ULTRA 400TX Cicada, EWP version)
+  other_builds:
+  - source: pack-hacker-cicada
+    about: standard Cicada with internal bottle pockets; lists the lack of external bottle pockets as a con (indirect support only, no EWP comparison)
+  replaces: cicada-pro-4
+  wording_note: 'Anish''s wording, with "the sides" for "the body". The owner review says the pockets are nearly invisible when empty. "Flush" was checked by Claude on 13 Nov 2026 against ULA''s front and left-side photos of the ULTRA Cicada EWP, opened in the browser: the mesh pockets lie flat against the side panels and do not break the bag''s outline. 7 Dec 2026: reworded from ''The EWP''s water bottle pockets sit flush with the sides and disappear when empty.''.'
+- id: cicada-pro-2
+  kind: pro
+  text: As of 17 Nov 2026, an owner review on ULA Equipment's site said the Cicada stood up on its own better than any other bag the owner had used.
+  voice: owners
+  support: one owner review
+  scope: design
+  basis: owner-reports
+  sources:
+  - ula-ultra-cicada-ewp
+  observed_on:
+  - ultra-cicada-ewp
+  status: approved
+  source_notes:
+  - source: ula-ultra-cicada-ewp
+    about: same build (ULTRA 400TX Cicada, EWP version)
+  other_builds:
+  - source: ula-equipment-p-536810
+    about: pre-launch Cicada, standard version (before the EWP existed); maker statement that it stands on its own
+  replaces: cicada-pro-2
+  wording_note: 'Anish asked for "general consensus is that it self stands very well". The sources on file are one owner review and ULA''s own launch Q&A; Pack Hacker and The Brooks Review do not mention it. So the line says one owner, and ULA''s statement is a "Maker says" line. He agreed to both. 2 Dec 2026, F-6 copy review: reworded from ''Self-stands very well: one owner says better than any bag they have used.''. 2 Dec 2026, settle-r1: reworded from ''Stands up well on its own; one owner says better than any other bag they have used.'' so it does not repeat the Maker says line. 2 Dec 2026, voice-sol r1: reworded from ''One owner says it stands better than any other bag they have used.''. 2 Dec 2026, voice-sol r2: reworded from ''One owner says the Cicada stands upright better than any other bag they have used.''.'
+- id: cicada-note-1
+  kind: note
+  text: A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.
+  voice: owners
+  support: two owner reviews
+  scope: design
+  basis: owner-reports
+  sources:
+  - ula-ultra-cicada-ewp
+  observed_on:
+  - ultra-cicada-ewp
+  status: approved
+  source_notes:
+  - source: ula-ultra-cicada-ewp
+    about: same build (ULTRA 400TX Cicada, EWP version)
+  - source: ula-ultra-cicada-ewp
+    about: same build (ULTRA 400TX Cicada, EWP version)
+  other_builds:
+  - source: ula-equipment-p-538083
+    about: launch-time standard Cicada; maker says the sleeve is designed for a 16-inch MacBook Pro (product pages give only 15.5 x 10 in sleeve, 10 in opening)
+  - source: pack-hacker-cicada
+    about: standard Cicada; tested only a 15-inch laptop, which fit
+  replaces: cicada-con-1
+  wording_note: 'Anish: neither a pro nor a con, since few bags take laptops much bigger than a 16-inch MacBook Pro. Filed as a "Good to know" note beside the laptop sleeve spec (15.5 x 10 in, 10 in opening, by ULA''s page). 2 Dec 2026, F-6 copy review: reworded from ''A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.''. 2 Dec 2026, settle-r1: ''did not'' restored, since an owner reports one Dell that did not fit.'
+  about: laptop
+- id: cicada-con-5
+  kind: con
+  text: Front pockets are better suited to slim items.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-cicada
+  observed_on:
+  - ultra-cicada
+  status: approved
+  source_notes:
+  - source: pack-hacker-cicada
+    about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
+  evidence:
+    status: supported
+    note: 'Confirmed quotes. Pack Hacker: "better suited for skinnier items due to their shape"'
+    checked: '2026-11-17'
+    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok''). research/reviews-2026-11-17/merged/cicada.json point 9.'
+  added_in: reviews-2026-11-17
 - id: cicada-pro-9
   kind: pro
   text: A zip at the top reaches the laptop from outside.
@@ -861,28 +883,6 @@ claims:
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish took it off the card the same day (his comment on the reading list: ''yes, but not worth highlighting as a feature''). research/reviews-2026-11-17/merged/cicada.json point 4.'
-  added_in: reviews-2026-11-17
-- id: cicada-con-5
-  kind: con
-  text: Front pockets are better suited to slim items.
-  voice: reviewers
-  support: one review
-  scope: design
-  basis: review
-  sources:
-  - pack-hacker-cicada
-  observed_on:
-  - ultra-cicada
-  status: approved
-  source_notes:
-  - source: pack-hacker-cicada
-    about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
-  evidence:
-    status: supported
-    note: 'Confirmed quotes. Pack Hacker: "better suited for skinnier items due to their shape"'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok''). research/reviews-2026-11-17/merged/cicada.json point 9.'
   added_in: reviews-2026-11-17
 - id: cicada-con-6
   kind: con

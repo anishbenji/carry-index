@@ -4,6 +4,7 @@ import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { join, sep } from "node:path";
 import { brotliDecompressSync, gunzipSync } from "node:zlib";
+import { NOT_FOUND_PROBE } from "../../deploy/src/redirects.ts";
 import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
 import { parseLimit } from "./edge.ts";
 import { listFiles } from "./files.ts";
@@ -58,9 +59,10 @@ const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).dig
 /** The path a built page is served at (`html_handling: drop-trailing-slash`). */
 const sitePath = (file: string): string => encodeURI(`/${file.replace(/\.html$/, "").replace(/(^|\/)index$/, "")}`);
 
-/** The built not-found page, and a path no page has: the not-found handler answers it with that page and a 404. */
+/** The built not-found page. The not-found handler answers `NOT_FOUND_PROBE` with it and a 404. */
 const NOT_FOUND_FILE = "404.html";
-export const NOT_FOUND_PROBE = "/carry-journal-live-size-missing-page";
+
+export { NOT_FOUND_PROBE };
 
 /**
  * The pages to check: every HTML file in the built site at `siteDir`, each at both encodings, with the limit the root

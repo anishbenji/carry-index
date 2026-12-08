@@ -117,18 +117,21 @@ They never wait on that work and never ride along with it.
 - Separate branches and pull requests: an import is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval; and the change note.
-- Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, for
-  that bag only, and the tests' exact counts and lists of the real data (bags, builds, makers, sketches), extended by
-  what the bag adds and never loosened. The sketch count may also fall, by exactly the unserved files the optimiser
-  reports as removed.
+  `BODY_BOXES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval, with its sibling sizes'
+  files where the new bag changes them; and the change note.
+- Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml` and
+  its line in `data/published-addresses.json`, for that bag only, and the tests' exact counts and lists of the real
+  data (bags, builds, makers, sketches), extended by what the bag adds and never loosened. The sketch count may also
+  fall, by exactly the unserved files the optimiser reports as removed.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
   of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. For a bag
   entry, a reviewer from another model family also checks each figure against its source link, and reader copy against
   `docs/writing.md`. There is no design or code review beyond these.
-- A few sets per pull request, merged once the checks pass and the owner OKs it.
+- A few sets per pull request. The director may merge it once the checks and two independent reviews from different
+  model families pass, within the limits in `docs/brief/unified-brief.md` (standing rules); anything beyond them waits
+  for the owner.
 
 ## Changelog
 

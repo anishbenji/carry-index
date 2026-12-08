@@ -1,0 +1,996 @@
+model:
+  id: ula-dragonfly-36l
+  legacy_id: dfly36
+  brand: ula-equipment
+  label: Dragonfly 36L
+  family: Dragonfly
+  category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
+  use:
+  - edc
+  - travel
+  build_class: ultralight
+  drawings:
+  - file: drawings/dfly36/sketch/dfly36-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: 36l-patchless-ultra-dragonfly
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dfly36/sketch/dfly36-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: 36l-patchless-ultra-dragonfly
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dfly36/sketch/dfly36-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: 36l-patchless-ultra-dragonfly
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dfly36/sketch/dfly36-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: 36l-patchless-ultra-dragonfly
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-ultra-36l-dragonfly
+    covers: '36L ULTRA Dragonfly (same build): the text gives 36 L, 31 oz and 20.5 x 12 x 7.5 in and names no other size, though the page''s image file names say "ultra-30l"; two weeks of use, two testers; published 2024-06-14, updated 2025-09-11. Pack Hacker''s video of the same review (no captions) and its lightweight-backpack roundup are the same voice. Discloses: Reader-supported with affiliate links; does not say whether the pack was bought or supplied.'
+    used_for:
+    - dfly36-pro-1
+    - dfly36-pro-2
+    - dfly36-pro-3
+    - dfly36-note-3
+    - dfly36-con-2
+    - dfly36-con-4
+    - dfly36-note-2
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    covers: '36L ULTRA Dragonfly (same build): the video says 36 L and the Ultra version and shows the patch field; uploaded 2024-08-02. Discloses: Does not say how the bag was obtained; plain ULA link in the description, no sponsorship stated.'
+    used_for:
+    - dfly36-pro-1
+    - dfly36-pro-2
+    - dfly36-pro-3
+    - dfly36-pro-4
+    - dfly36-note-3
+    - dfly36-con-3
+    - dfly36-note-1
+  - source: everydaygearz-video-ula-ultra-36l-dragonfly
+    covers: '36L ULTRA Dragonfly (same build), modified by the reviewer (patch swapped, bungee and straps removed, larger zip pulls); two weekend trips and occasional everyday carry; uploaded 2024-09-12. Discloses: Nothing stated; does not say how the bag was obtained.'
+    used_for:
+    - dfly36-pro-1
+    - dfly36-pro-3
+  - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
+    covers: '36L ULTRA Dragonfly in ULTRA 400TX black (same build), shown beside the reviewer''s smaller Dragonfly, with the optional hip belt, a shoulder pocket and a Fidlock sternum strap fitted; packed to about 10 kg; uploaded 2025-08-15. Same voice as TechNbags'' 2026 video. Discloses: Not sponsored by ULA; the reviewer bought both packs; affiliate link in the description.'
+    used_for:
+    - dfly36-pro-2
+    - dfly36-pro-4
+    - dfly36-note-1
+  - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    covers: '36L ULTRA Dragonfly (same build) set against another maker''s 35 L travel pack, which the reviewer also owns; uploaded 2026-06-19. Same voice as TechNbags'' 2025 video, counted with it. Discloses: Not sponsored; affiliate links in the description, including a tracked ULA link.'
+    used_for:
+    - dfly36-pro-1
+    - dfly36-pro-2
+    - dfly36-pro-3
+    - dfly36-note-3
+    - dfly36-con-2
+    - dfly36-note-2
+  - source: away-together-video-ula-36l-patchless-ultra-dragonfly
+    covers: '36L Patchless Ultra Dragonfly (the patchless version, as the video says); packed for two weeks of travel; did not use the hip belt; uploaded 2025-12-10. Design points carry across; anything about the patch does not. Discloses: Says the reviewer paid for it and that ULA does not know about the video; a paid sponsor segment for an unrelated app; asks viewers to use affiliate links; the description says they occasionally receive products for review.'
+    used_for:
+    - dfly36-pro-1
+    - dfly36-pro-2
+    - dfly36-pro-3
+    - dfly36-pro-4
+  - source: ula-36l-ultra-dragonfly
+    covers: 'Four owner reviews on ULA''s own 36L ULTRA Dragonfly page, 4.75 of 5: three at five stars (one of them writes "Dragonfly 35L" on the 36 L page; one is a verified owner after about a year at roughly 20 lb) and one at four (a verified owner, ULTRA 400TX white). Read in a browser on 17 Nov 2026 and again in the page text of 3 Dec 2026, unchanged. Discloses: Hosted and moderated by the maker; two of the four marked verified owner. Counted once, with the review on the Pass Thru page, as one store.'
+    used_for:
+    - dfly36-pro-2
+    - dfly36-pro-4
+    - dfly36-note-2
+  - source: ula-36l-dragonfly-pass-thru
+    covers: 'One owner review on ULA''s 36L Dragonfly Pass Thru page: five stars, a verified owner, 2026-09-08; a first ULA bag, used for travel a few times a year. First read in the page text of 3 Dec 2026. Discloses: Hosted and moderated by the maker. Counted once with the owner reviews on the 36L ULTRA Dragonfly page, as one store.'
+    used_for:
+    - dfly36-pro-3
+  - source: iron-heart-forum-903570
+    covers: 'An owner on the Iron Heart forum, whose earlier post 903505 in the same thread names the bag as the Ultra 36L Pass-Through, so this is the 36L Dragonfly Pass Thru (Pass Thru version). Gym, travel and occasional everyday use. Which post says what is not mapped on file, so no line rests on them. Discloses: A self-described buyer; no affiliate or gift indicated.'
+    used_for: []
+  sourcing: Based on Pack Hacker's review, video reviews from UnPack'D, EveryDayGearz, TechNbags and Away Together, owner reviews on ULA's site, plus ULA's own pages.
+  pitch:
+    text: A light, tough travel pack that goes from the plane to the trail, with enough room to be your only bag.
+    basis: ours
+    decided: '2026-12-08'
+    source: ula-36l-ultra-dragonfly
+variants:
+- id: 36l-ultra-dragonfly
+  name: 36L ULTRA Dragonfly
+  page: ula-36l-ultra-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/ultra-36-dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-400tx
+    shell_as_written: Challenge ULTRA™, ULTRA TX, UltraStretch™
+    other: UltraStretch™ mesh front and side pockets; Velcro/removable 2″ x 3″ ULA logo patch
+  volume_l: 36
+  weight_g: 879
+  dims_cm:
+    h: 50.8
+    w: 30.5
+    d: 19.1
+  as_written:
+    weight: 31 OZ | 879 GM
+    dims: 'MAIN BODY: 20″ x 12″ x 7.5″ (also "Carry-On Compliant (20.5″ x 12″ x 7.5″)")'
+    volume: 2,197 CU IN | 36 L
+    laptop: 17″ Laptop Sleeve
+  laptop:
+    max_in: 17
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 319.99
+    currency: USD
+    seller: ula-equipment
+  made_in: USA
+  warranty: Lifetime warranty for the original owner against defects in materials and workmanship; ULA repairs or replaces at its discretion
+  colourways:
+  - name: ULTRA 400TX Black Magic
+    shell: ultra-400tx
+  notes:
+    dims_cm: ULA gives 20 in for the main-body height and 20.5 in for the carry-on height. The recorded height is the main-body figure.
+    colourways: 'By the owner''s ruling of 3 Dec 2026 only options on sale are recorded. On 3 Dec 2026 the page''s markup offered only ULTRA 400TX Black Magic for sale; the other options in the selector were switched off and are left out until they are sold again.'
+    release: 'Not recorded. The page prints no release date, no NEW badge and no limited, drop or pre-order wording; its description says the pack "has landed". Left out rather than read as regular from that silence (17 Nov 2026 and 3 Dec 2026).'
+  checks:
+  - date: '2026-11-17'
+    source: ula-36l-ultra-dragonfly
+    basis: page
+    method: Research subagent read the page through WebFetch on 17 Nov 2026; Claude re-read it in a browser, including its markup, the same day; a separate checking subagent read the markup again (research/first-batch/ula-36l-ultra-dragonfly/specs.json). Not yet spot-checked by Anish.
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - opening
+    - made_in
+    note: The product title (h1 and og:title) is "36L ULTRA Dragonfly"; the title tag says "ULA ULTRA 36L Dragonfly" and the description says "Ultra 36L Dragonfly". Price printed without a currency code; USD from "FREE U.S. DELIVERY OVER $50".
+  - date: '2026-12-03'
+    source: ula-36l-ultra-dragonfly
+    basis: page
+    method: Page text fetched on 3 Dec 2026 (research/feature-fields-2026-12-03/text/ula-36l-ultra-dragonfly.txt), read in full by Claude on 3 Dec 2026 and compared figure by figure with the 17 Nov 2026 reading. Not yet spot-checked by Anish.
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - colourways
+    - opening
+    - made_in
+    note: 'Unchanged since 17 Nov 2026: $319.99; 31 OZ | 879 GM; 2,197 CU IN | 36 L; MAIN BODY 20″ x 12″ x 7.5″, with "Carry-On Compliant (20.5″ x 12″ x 7.5″)" in the feature list and the summary; 17″ Laptop Sleeve; MATERIAL: Challenge ULTRA™, ULTRA TX, UltraStretch™; "Front-loading"; MADE IN THE U.S.A. Height: ULA prints 20 in (main body) and 20.5 in (carry-on); the record uses 20 in, shown as 51 cm, by Anish''s ruling of 30 Nov 2026. The colour selector lists four options (400X Black, ULTRA 400TX Black Magic, ULTRA 400TX White Lightning, ULTRA 800 Black Magic), as on 17 Nov, when the page''s markup offered only ULTRA 400TX Black Magic for sale and held the other three switched off; page text cannot show which are switched on, and the 879 g is the figure for ULTRA 400TX Black Magic. The materials line spells the colour "White Lightening". Two reviewers (Pack Hacker, UnPack''D) call the main compartment a clamshell; ULA says front-loading.'
+  - date: '2026-12-07'
+    source: ula-36l-ultra-dragonfly
+    basis: page
+    method: Page fetched and read by Claude on 7 Dec 2026
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - colourways
+    - opening
+    - made_in
+    note: 'Every figure as on 3 Dec 2026. The page''s markup offers one option for sale, ULTRA 400TX Black Magic.'
+  - date: '2026-12-07'
+    source: ula-warranty
+    basis: page
+    method: Live page fetched and read on 7 Dec 2026
+    fields:
+    - warranty
+    note: 'Product page prints "LIFETIME WARRANTY*" and links to ULA''s Warranty + Repairs page: "All Ultralight Adventure Equipment products are warranted, to the original owner, against defects in materials and workmanship. If a ULA product fails due to manufacturing defects, ULA Equipment will replace or repair the product free of charge at our discretion." Customer pays shipping to ULA; unauthorized modifications void coverage.'
+  units:
+    weight:
+      metric:
+        g: 879
+        from: maker
+      imperial:
+        lb: 1.94
+        shown: 31 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 50.8
+        - 30.5
+        - 19.1
+        from: converted
+      imperial:
+        in:
+        - 20
+        - 12
+        - 7.5
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-ultra-dragonfly
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.
+    hidden_pocket: null
+    luggage_pass_through:
+      value: false
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-ultra-dragonfly
+      - ula-36l-dragonfly-pass-thru
+- id: 36l-patchless-ultra-dragonfly
+  name: 36L Patchless Ultra Dragonfly
+  page: ula-36l-patchless-ultra-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-400tx
+    shell_as_written: Challenge ULTRA™, ULTRA TX, UltraStretch™
+    other: UltraStretch™ mesh front and side pockets; no ULA logo patch
+  volume_l: 36
+  weight_g: 879
+  dims_cm:
+    h: 50.8
+    w: 30.5
+    d: 19.1
+  as_written:
+    weight: 31 OZ | 879 GM
+    dims: 'MAIN BODY: 20″ x 12″ x 7.5″ (also "Carry-On Compliant (20.5″ x 12″ x 7.5″)")'
+    volume: 2,197 CU IN | 36 L
+    laptop: 17″ Laptop Sleeve
+  laptop:
+    max_in: 17
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 319.99
+    currency: USD
+    seller: ula-equipment
+  made_in: USA
+  warranty: Lifetime warranty for the original owner against defects in materials and workmanship; ULA repairs or replaces at its discretion
+  colourways:
+  - name: ULTRA 400TX Black Magic
+    shell: ultra-400tx
+  notes:
+    dims_cm: ULA gives 20 in for the main-body height and 20.5 in for the carry-on height. The recorded height is the main-body figure.
+    colourways: 'By the owner''s ruling of 3 Dec 2026 only options on sale are recorded. On 3 Dec 2026 the page''s markup offered only ULTRA 400TX Black Magic for sale; the other options in the selector were switched off and are left out until they are sold again.'
+    release: Not recorded, as for the 36L ULTRA Dragonfly; the page prints no release, limited or pre-order wording.
+  checks:
+  - date: '2026-12-03'
+    source: ula-36l-patchless-ultra-dragonfly
+    basis: page
+    method: Page text fetched on 3 Dec 2026 (research/feature-fields-2026-12-03/text/ula-36l-patchless-ultra-dragonfly.txt), read in full by Claude on 3 Dec 2026. Not yet spot-checked by Anish.
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - colourways
+    - opening
+    - made_in
+    note: 'Product title "36L Patchless Ultra Dragonfly" (also in "36L Patchless Ultra Dragonfly quantity"); the title tag says "ULA ULTRA 36L Patchless Dragonfly". $319.99; 31 OZ | 879 GM; 2,197 CU IN | 36 L; MAIN BODY 20″ x 12″ x 7.5″ and "Carry-On Compliant (20.5″ x 12″ x 7.5″)"; 17″ Laptop Sleeve; MATERIAL: Challenge ULTRA™, ULTRA TX, UltraStretch™, and a fabric block for ULTRA 400TX only; colour options ULTRA 400TX Black Magic and ULTRA 400TX White Lightning; "Front-loading"; MADE IN THE U.S.A.; "has no ULA logo patch". Height 20 in, shown as 51 cm, by Anish''s ruling of 30 Nov 2026. The review block on this page is headed "2 reviews for 30L X-Pac Dragonfly" and names 30 L bags, so none of it is used here. On 17 Nov 2026 the research recorded only that this page had the same specs and price as the 36L ULTRA Dragonfly.'
+  - date: '2026-12-07'
+    source: ula-36l-patchless-ultra-dragonfly
+    basis: page
+    method: Page fetched and read by Claude on 7 Dec 2026
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - colourways
+    - opening
+    - made_in
+    note: 'Every figure as on 3 Dec 2026. The page''s markup offers one option for sale, ULTRA 400TX Black Magic.'
+  - date: '2026-12-07'
+    source: ula-warranty
+    basis: page
+    method: Live page fetched and read on 7 Dec 2026
+    fields:
+    - warranty
+    note: 'Product page prints "LIFETIME WARRANTY*" and links to ULA''s Warranty + Repairs page: "All Ultralight Adventure Equipment products are warranted, to the original owner, against defects in materials and workmanship. If a ULA product fails due to manufacturing defects, ULA Equipment will replace or repair the product free of charge at our discretion." Customer pays shipping to ULA; unauthorized modifications void coverage.'
+  units:
+    weight:
+      metric:
+        g: 879
+        from: maker
+      imperial:
+        lb: 1.94
+        shown: 31 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 50.8
+        - 30.5
+        - 19.1
+        from: converted
+      imperial:
+        in:
+        - 20
+        - 12
+        - 7.5
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-patchless-ultra-dragonfly
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.
+    hidden_pocket: null
+    luggage_pass_through:
+      value: false
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-patchless-ultra-dragonfly
+      - ula-36l-dragonfly-pass-thru
+- id: 36l-dragonfly-pass-thru
+  name: 36L Dragonfly Pass Thru
+  page: ula-36l-dragonfly-pass-thru
+  link:
+    url: https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-400tx
+    shell_as_written: Challenge ULTRA™ TX, UltraStretch™
+    other: UltraStretch™ mesh front and side pockets; luggage pass-through sleeve; hidden 8″ x 9″ passport pocket
+  volume_l: 36
+  weight_g: 956
+  dims_cm:
+    h: 50.8
+    w: 30.5
+    d: 19.1
+  as_written:
+    weight: 33.7 OZ | 956 GM
+    dims: 'MAIN BODY: 20″ x 12″ x 7.5″ (also "Carry-On Compliant (20″ x 12″ x 7.5″)")'
+    volume: 2,197 CU IN | 36 L
+    laptop: 17″ Laptop Sleeve
+  laptop:
+    max_in: 17
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 349.99
+    currency: USD
+    seller: ula-equipment
+  made_in: USA
+  warranty: Lifetime warranty for the original owner against defects in materials and workmanship; ULA repairs or replaces at its discretion
+  colourways:
+  - name: Black Magic
+    shell: ultra-400tx
+  notes:
+    dims_cm: ULA gives 20 in for the main-body height and 20 in for the carry-on height. The recorded height is the main-body figure.
+    release: 'Not recorded. The page says "NEW Pass-through Ultra 36L Dragonfly" but prints no date and no limited or pre-order wording.'
+  checks:
+  - date: '2026-12-03'
+    source: ula-36l-dragonfly-pass-thru
+    basis: page
+    method: Page text fetched on 3 Dec 2026 (research/feature-fields-2026-12-03/text/ula-36l-dragonfly-pass-thru.txt), read in full by Claude on 3 Dec 2026. Not yet spot-checked by Anish.
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - colourways
+    - opening
+    - made_in
+    note: 'Product title "36L Dragonfly Pass Thru" (also the title tag and "1 review for 36L Dragonfly Pass Thru"); the description also writes "36L Dragonfly Passthru" and "Pass-through Ultra Dragonfly". $349.99; 33.7 OZ | 956 GM; 2,197 CU IN | 36 L; MAIN BODY 20″ x 12″ x 7.5″, and on this page the feature list also gives "Carry-On Compliant (20″ x 12″ x 7.5″)", so ULA prints one height here; 17″ Laptop Sleeve; "one of the lightest front-loading panel bags in its category"; MADE IN THE U.S.A.; COLOR(S): Black Magic, with no colour selector. Fabric: MATERIAL: Challenge ULTRA™ TX, UltraStretch™, and the page''s fabric block describes ULTRA 400TX (400d Ultra PE, 244 gsm), so ultra-400tx is recorded as for the 30L Dragonfly Pass Thru; the 400TX grade is implied by that block, not named in the materials line. The description says this bag is "identical to the standard 36L Dragonfly" plus the pass-through sleeve and hidden pocket. On 17 Nov 2026 only ULA''s category page was read for this bag ($349.99; 33.7 oz | 956 g); the figures agree.'
+  - date: '2026-12-07'
+    source: ula-36l-dragonfly-pass-thru
+    basis: page
+    method: Page fetched and read by Claude on 7 Dec 2026
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - colourways
+    - opening
+    - made_in
+    note: 'Every figure as on 3 Dec 2026.'
+  - date: '2026-12-07'
+    source: ula-warranty
+    basis: page
+    method: Live page fetched and read on 7 Dec 2026
+    fields:
+    - warranty
+    note: 'Product page prints "LIFETIME WARRANTY*" and "Backed by a lifetime warranty" and links to ULA''s Warranty + Repairs page: "All Ultralight Adventure Equipment products are warranted, to the original owner, against defects in materials and workmanship. If a ULA product fails due to manufacturing defects, ULA Equipment will replace or repair the product free of charge at our discretion." Customer pays shipping to ULA; unauthorized modifications void coverage.'
+  units:
+    weight:
+      metric:
+        g: 956
+        from: maker
+      imperial:
+        lb: 2.11
+        shown: 33.7 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 50.8
+        - 30.5
+        - 19.1
+        from: converted
+      imperial:
+        in:
+        - 20
+        - 12
+        - 7.5
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: front-loading panel bags
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: As one of the lightest front-loading panel bags in its category
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-dragonfly-pass-thru
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-dragonfly-pass-thru
+    hidden_pocket:
+      value: true
+      words: passport
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: hidden storage for valuables like passports
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: Pass-Through Sleeve
+features:
+- id: dfly36-feat-1
+  text: Two stretch mesh side pockets that take 64 oz bottles.
+  scope: design
+  sources:
+  - ula-36l-ultra-dragonfly
+  - ula-36l-patchless-ultra-dragonfly
+  - ula-36l-dragonfly-pass-thru
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
+  status: approved
+  checked: 'Description on both pages, read 3 Dec 2026: "Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease." The Pass Thru page lists "UltraStretch™ Front + Side Pockets" but gives no bottle size; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+- id: dfly36-feat-2
+  text: The laptop sleeve takes a 17-inch laptop and doubles as a sleeve for a hydration bladder.
+  scope: design
+  sources:
+  - ula-36l-ultra-dragonfly
+  - ula-36l-patchless-ultra-dragonfly
+  - ula-36l-dragonfly-pass-thru
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
+  status: approved
+  checked: 'Description on both pages, read 3 Dec 2026: "fits a 17-inch laptop in a laptop sleeve that doubles as a hydration bladder". The Pass Thru page gives "17″ Laptop Sleeve" without the bladder; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+- id: dfly36-feat-3
+  text: A quick-access top pocket with a key lanyard, and a split mesh pocket inside the front panel.
+  scope: design
+  sources:
+  - ula-36l-ultra-dragonfly
+  - ula-36l-patchless-ultra-dragonfly
+  - ula-36l-dragonfly-pass-thru
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
+  status: approved
+  checked: 'Feature lists of all three pages, read 3 Dec 2026: "Quick Access Top Pocket w/ Lanyard" and "Internal Split Open-Mesh Organizer Pocket"; the description of the two non-Pass Thru pages says "2 internal open-stretch mesh compartments (split)". Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+- id: dfly36-feat-4
+  text: Two compression straps inside, and a bungee on the front for extra gear.
+  scope: design
+  sources:
+  - ula-36l-ultra-dragonfly
+  - ula-36l-patchless-ultra-dragonfly
+  - ula-36l-dragonfly-pass-thru
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
+  status: approved
+  checked: 'Description on both pages, read 3 Dec 2026: "Two internal compression straps cinch your load" and "Put it under the front bungee on the outside." The Pass Thru page lists "2 Internal Compression Straps" but no bungee; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+- id: dfly36-feat-5
+  text: Loops behind the shoulder-strap anchors take ULA's 1-inch hip belt, sold separately, and the sternum strap comes off.
+  scope: design
+  sources:
+  - ula-36l-ultra-dragonfly
+  - ula-36l-patchless-ultra-dragonfly
+  - ula-36l-dragonfly-pass-thru
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
+  status: approved
+  checked: 'Feature lists of all three pages, read 3 Dec 2026: "1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)" and "Removable + Adjustable Sternum Strap"; each page offers the Removable 1" Hipbelt as an add-on. Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+- id: dfly36-feat-6
+  text: A removable 2 x 3 in ULA logo patch on hook-and-loop.
+  scope: design
+  sources:
+  - ula-36l-ultra-dragonfly
+  applies_to:
+  - 36l-ultra-dragonfly
+  status: draft
+  checked: 'Feature list, read 3 Dec 2026: "Velcro/Removable 2″ x 3″ Logo Patch"; the description says "2" x 3" Velcro/removable ULA logo patch". One verified owner on the same page calls the patch unremovable; EveryDayGearz swapped it for another. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026; kept as a draft because the card shows a statement once for every version and this one fits a single version.'
+- id: dfly36-feat-7
+  text: A luggage pass-through sleeve, and a hidden 8 x 9 in pocket for valuables such as a passport.
+  scope: design
+  sources:
+  - ula-36l-dragonfly-pass-thru
+  applies_to:
+  - 36l-dragonfly-pass-thru
+  status: draft
+  checked: 'Pass Thru page, read 3 Dec 2026: "adds a luggage passthru sleeve and hidden 8” x 9” passport pocket" and "the hidden 8" x 9" pass-through pocket provides hidden storage for valuables like passports"; feature list "Pass-Through Sleeve", "Pass-Through Pocket"; dimensions "PASSPORT POCKET: 8″ x 9″". The page does not say where on the bag the pocket sits. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026; kept as a draft because the card shows a statement once for every version and this one fits a single version.'
+claims:
+- id: dfly36-pro-1
+  kind: pro
+  text: The stretchy side pockets are deep and hold a full-size water bottle.
+  voice: reviewers
+  support: five reviews agree
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-ultra-36l-dragonfly
+  - unpackd-video-ula-ultra-36l-dragonfly
+  - everydaygearz-video-ula-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-36l-dragonfly-against-aer
+  - away-together-video-ula-36l-patchless-ultra-dragonfly
+  observed_on:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: same build; two weeks of use; affiliate links
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    about: same build; does not say how the bag was obtained
+  - source: everydaygearz-video-ula-ultra-36l-dragonfly
+    about: same build, modified by the reviewer; two weekend trips and some everyday carry
+  - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    about: same build; bought by the reviewer; affiliate links
+  - source: away-together-video-ula-36l-patchless-ultra-dragonfly
+    version: Patchless version
+    about: 36L Patchless Ultra Dragonfly, the same bag without the logo patch; bought by the reviewer; affiliate links
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: roomy side pockets that take a 48 oz Nalgene or a tripod, with drain holes; UnPack''D: the favourite feature, a 32 oz bottle disappears into them even with the bag packed; EveryDayGearz: very large bottle pockets that take a wine bottle or a Nalgene; TechNbags (2026): deeper than the other bag''s in the test, but secure only with something in them, since empty they look floppy and a bottle can slide down; Away Together: two bottle pockets that take 64 oz. The research ranks this the best-supported point on the bag (eight voices, counting the forum owner and an owner on ULA''s page, who are left off this line as worded).'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts and re-opened the pages (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
+  wording_note: 'Drafted 3 Dec 2026 from the research finding "Very large, deep bottle pockets that hold a bottle securely even when the bag is packed". "Even when packed" is UnPack''D''s alone and TechNbags finds them loose when empty, so the line keeps what all five say. The 64 oz figure is ULA''s and is in "Maker says". An owner ("love the deep stretchy side pockets") does not mention a bottle, so is not counted. Approved by Anish on 3 Dec 2026.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-pro-2
+  kind: pro
+  text: Light for its size.
+  voice: reviewers
+  support: five reviewers and owners agree
+  scope: material
+  basis: review
+  sources:
+  - pack-hacker-ultra-36l-dragonfly
+  - unpackd-video-ula-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-dragonfly-36l-and-30l
+  - technbags-video-ula-ultra-36l-dragonfly-against-aer
+  - away-together-video-ula-36l-patchless-ultra-dragonfly
+  - ula-36l-ultra-dragonfly
+  observed_on:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: same build; two weeks of use; affiliate links
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    about: same build; does not say how the bag was obtained
+  - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
+    about: same build (ULTRA 400TX black); bought by the reviewer; affiliate link
+  - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    about: same build; the same reviewer's later video, counted with the first as one voice
+  - source: away-together-video-ula-36l-patchless-ultra-dragonfly
+    version: Patchless version
+    about: 36L Patchless Ultra Dragonfly; bought by the reviewer; affiliate links
+  - source: ula-36l-ultra-dragonfly
+    about: same build; owner reviews on ULA's own page, counted once
+  evidence:
+    status: supported
+    note: 'Videos and Pack Hacker from the fact-checked findings (paraphrased there; no verbatim quotes on file): Pack Hacker: much lighter than a comparable travel pack it names, and the light weight keeps fatigue down; UnPack''D: measured about 1.8 lb; TechNbags: about 900 g on the reviewer''s scale with the belt and pocket off, about 100 g more than the smaller Dragonfly for 6 L more, and about half the weight of the other bag in the 2026 video; Away Together: about a pound and a half lighter than another travel pack the video names. Owners, verbatim from the page text of 3 Dec 2026: "Pros: lightweight"; "a light and efficient bag is essential and the Dragonfly could not be better". UnPack''D quotes ULA as listing 2.1 lb, which ULA''s page does not say; that maker figure is not used.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts; the owner reviews were read again in the page text of 3 Dec 2026 by Claude (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
+  wording_note: 'Drafted 3 Dec 2026 from the research finding "Very light for the size, under 2 lb". The weight is a data field, so it is left out of the line, as on the ALPAKA Momentum card. Approved by Anish on 3 Dec 2026; changed from "Very light for its size." to "Light for its size." on 7 Dec 2026 to follow docs/writing.md (avoid "very light"). Anish approved the shorter line on 8 Dec 2026.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-pro-3
+  kind: pro
+  text: Comfortable to carry.
+  voice: reviewers
+  support: six reviewers and owners agree
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-ultra-36l-dragonfly
+  - unpackd-video-ula-ultra-36l-dragonfly
+  - everydaygearz-video-ula-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-36l-dragonfly-against-aer
+  - away-together-video-ula-36l-patchless-ultra-dragonfly
+  - ula-36l-dragonfly-pass-thru
+  observed_on:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
+  status: approved
+  source_notes:
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: same build; two weeks of use; affiliate links
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    about: same build; does not say how the bag was obtained
+  - source: everydaygearz-video-ula-ultra-36l-dragonfly
+    about: same build; a taller, heavier reviewer
+  - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    about: same build; bought by the reviewer; affiliate links
+  - source: away-together-video-ula-36l-patchless-ultra-dragonfly
+    version: Patchless version
+    about: 36L Patchless Ultra Dragonfly; bought by the reviewer; affiliate links
+  - source: ula-36l-dragonfly-pass-thru
+    version: Pass Thru version
+    about: 36L Dragonfly Pass Thru; a verified owner review on ULA's own page, counted with the owner reviews on the 36L ULTRA Dragonfly page as one store
+  evidence:
+    status: supported
+    note: 'Videos and Pack Hacker from the fact-checked findings (paraphrased there; no verbatim quotes on file): Pack Hacker: dense, malleable S-curve straps, and the light weight keeps fatigue down; UnPack''D: very comfortable despite minimal padding, stayed comfortable past the rated 25 lb, but the straps want a couple of weeks of break-in; EveryDayGearz: comfortable at the loads carried, and sits better on a larger frame than the smaller Dragonfly; TechNbags (2026): the thin S-straps are very comfortable; Away Together: not heavily padded, but they spread the weight so well that the bag is nearly forgotten. Owner, verbatim from the page text of 3 Dec 2026: "genuinely comfortable to carry even with my laptop in it". Pack Hacker''s caveat that the harness can overwhelm a smaller frame is held for a second source.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts; the Pass Thru page's owner review was first read by Claude in the Pass Thru page text of 3 Dec 2026 (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
+  wording_note: 'Drafted 3 Dec 2026 from the research finding "The S-straps are comfortable at light to moderate loads despite thin padding". Thin padding is said by UnPack''D, TechNbags and Away Together only, so it is left out to keep the line to what all six say. Approved by Anish on 3 Dec 2026.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-pro-4
+  kind: pro
+  text: Big enough to travel with as your only bag.
+  voice: reviewers
+  support: four reviewers and owners agree
+  scope: design
+  basis: review
+  sources:
+  - unpackd-video-ula-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-dragonfly-36l-and-30l
+  - away-together-video-ula-36l-patchless-ultra-dragonfly
+  - ula-36l-ultra-dragonfly
+  observed_on:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    about: same build; does not say how the bag was obtained
+  - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
+    about: same build (ULTRA 400TX black); bought by the reviewer; affiliate link
+  - source: away-together-video-ula-36l-patchless-ultra-dragonfly
+    version: Patchless version
+    about: 36L Patchless Ultra Dragonfly; packed for two weeks of travel; bought by the reviewer; affiliate links
+  - source: ula-36l-ultra-dragonfly
+    about: same build; owner reviews on ULA's own page, counted once
+  evidence:
+    status: supported
+    note: 'Videos from the fact-checked findings (paraphrased there; no verbatim quotes on file): UnPack''D: seven to eight days of clothes plus shoes and tech, and calls 36 L the best size for one-bag travel; TechNbags: packed to about 10 kg with room left, and calls it the Swiss Army knife of one-bag travel; Away Together: two weeks of travel packed and nowhere near capacity. Pack Hacker was removed on 7 Dec 2026: its review describes versatile travel use but does not make a one-bag claim. Owners, verbatim from the page text of 3 Dec 2026: "For anyone seeking the ultimate one-bag travel solution, this is it"; "great carry-on bag, really built for the long term". UnPack''D adds that it is a big bag to carry around at a destination, and TechNbags that it is not ideal for everyday carry.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts; the owner reviews were read again in the page text of 3 Dec 2026 by Claude (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
+  wording_note: 'Drafted 3 Dec 2026 from the research finding "It works as a one-bag travel pack". "A week or more of clothes" is UnPack''D''s and Away Together''s only, so it is left out. Approved by Anish on 3 Dec 2026.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-note-3
+  kind: note
+  text: Not much built-in organisation.
+  voice: reviewers
+  support: three reviews agree
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-ultra-36l-dragonfly
+  - unpackd-video-ula-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-36l-dragonfly-against-aer
+  observed_on:
+  - 36l-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: same build; two weeks of use; affiliate links
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    about: same build; does not say how the bag was obtained
+  - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    about: same build; bought by the reviewer; affiliate links
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: a clamshell with a bucket interior and only two zipped mesh pockets, flexible but a drawback for anyone wanting segmentation; UnPack''D: a big bucket interior with two compression straps and two split mesh pockets and nothing else, which the reviewer likes because it leaves room for pouches; TechNbags: bare-bones, a main compartment, a small front mesh pocket, a drop top pocket and a thin laptop pocket. All three present it as a trade-off. An owner praises that ULA knew what to leave out.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts and re-opened the pages (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
+  wording_note: 'Drafted 3 Dec 2026, worded as on the ALPAKA Momentum card, from the research finding "Bare-bones organisation: an open bucket with two mesh pockets and little else". It states the fact without advice, since UnPack''D and an owner like it that way. A "Good to know" note, not a con, by Anish''s ruling of 3 Dec 2026. Approved by Anish on 3 Dec 2026.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-con-2
+  kind: con
+  text: Not much padding around the laptop sleeve.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-36l-dragonfly-against-aer
+  observed_on:
+  - 36l-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: same build; two weeks of use; affiliate links
+  - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    about: same build; bought by the reviewer; affiliate links
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: the top-access sleeve fits a 17 in laptop with room for a case, but the padding is light, and it lists that as a con; TechNbags (2026): the laptop pocket is not well padded. UnPack''D notes the sleeve hangs about an inch off the base, and would still avoid setting the bag down hard; that is about protection, not padding, so it is not counted. A verified owner says their laptop survived a year of the bag being thrown onto floors and concrete.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts and re-opened the pages (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
+  wording_note: 'Drafted 3 Dec 2026 in the ALPAKA Momentum card''s wording for the same point. The research counted three voices; on a strict reading of the findings only two say padding, so the support is two reviews. Approved by Anish on 3 Dec 2026.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-con-3
+  kind: con
+  text: The front stretch pocket gets tight once the bag is packed.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+  - unpackd-video-ula-ultra-36l-dragonfly
+  observed_on:
+  - 36l-ultra-dragonfly
+  status: held
+  source_notes:
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    about: same build; does not say how the bag was obtained
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). UnPack''D: the front stretch pocket is tight once the bag is loaded, so it suits flat things. The research also lists TechNbags (2025) for this point, but the findings as written say only that the front pocket is easier to use than on the smaller Dragonfly, so it is not counted. An owner finds the middle pocket easier to unzip than on the 30 L.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices and sources s2, s4).
+  wording_note: 'Drafted 3 Dec 2026 from the research finding "The front stretch pocket is tight once the bag is loaded" (two voices there: UnPack''D and TechNbags). On a strict reading of TechNbags'' findings only UnPack''D says it, so the support is one review; TechNbags'' transcript could make it two. Anish read this wording on 3 Dec 2026; held for a second source.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-con-4
+  kind: con
+  text: The harness can feel too big on a smaller frame.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-ultra-36l-dragonfly
+  observed_on:
+  - 36l-ultra-dragonfly
+  status: held
+  source_notes:
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: same build; two weeks of use; affiliate links
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker lists as a con that the harness can feel overwhelming on smaller frames. On the other side, EveryDayGearz says it suits taller or larger people, and an owner that the larger size fits their torso better.'
+    checked: '2026-11-17'
+    method: Research subagent found the source on 17 Nov 2026; a separate checking subagent re-opened the page (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, sources s1).
+  wording_note: Drafted 3 Dec 2026 from Pack Hacker's con. One review only. Anish read this wording on 3 Dec 2026; held for a second source.
+  added_in: dfly36-2026-12-03
+- id: dfly36-note-1
+  kind: note
+  text: Water resistant rather than waterproof. The fabric keeps rain out, but the seams are not sealed.
+  voice: reviewers
+  support: two reviews
+  scope: material
+  basis: review
+  sources:
+  - unpackd-video-ula-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-dragonfly-36l-and-30l
+  observed_on:
+  - 36l-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: unpackd-video-ula-ultra-36l-dragonfly
+    about: same build; does not say how the bag was obtained
+  - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
+    about: same build (ULTRA 400TX black); bought by the reviewer; affiliate link
+  about: fabric.shell
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). UnPack''D: the fabric is waterproof, but the bag is not seam-sealed, so calls it extremely water resistant rather than waterproof; TechNbags: water resistant because of the fabric, but the stitching between panels is not, so it lets water in if submerged, and the front mesh pocket can let things get wet in heavy rain. Pack Hacker saw no leaks in two weeks. ULA calls the fabric "waterproof to 200 psi" and the zips water-resistant.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, two_or_more_voices).
+  wording_note: 'Drafted 3 Dec 2026 as a "Good to know" note beside the fabric, from the research finding "Water resistant but not waterproof: the seams are not sealed". Neither source treats it as a fault. Approved by Anish on 3 Dec 2026.'
+  added_in: dfly36-2026-12-03
+- id: dfly36-note-2
+  kind: note
+  text: 'The fabric''s feel divides opinion: technical to some, less premium to others.'
+  voice: reviewers
+  support: three reviewers and owners
+  scope: material
+  basis: review
+  sources:
+  - pack-hacker-ultra-36l-dragonfly
+  - technbags-video-ula-ultra-36l-dragonfly-against-aer
+  - ula-36l-ultra-dragonfly
+  observed_on:
+  - 36l-ultra-dragonfly
+  status: approved
+  source_notes:
+  - source: pack-hacker-ultra-36l-dragonfly
+    about: same build; two weeks of use; affiliate links
+  - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    about: same build; bought by the reviewer; affiliate links
+  - source: ula-36l-ultra-dragonfly
+    about: same build; a verified owner review on ULA's own page (ULTRA 400TX white)
+  about: fabric.shell
+  evidence:
+    status: supported
+    note: 'Pack Hacker and TechNbags from the fact-checked findings (paraphrased there; no verbatim quotes on file): Pack Hacker dislikes handling it, calling it unpleasant to touch and cheaper-feeling than X-Pac while performing comparably; TechNbags finds it more outdoorsy and less premium than the other bag in the video. Owner, verbatim from the page text of 3 Dec 2026: "ultra 400tx white feels very nice and more technical". The research also records EveryDayGearz and the forum owner liking the fabric, without findings on file that say so for the feel.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-read the video transcripts and re-opened the pages; the owner review read again in the page text of 3 Dec 2026 by Claude (research/first-batch/ula-36l-ultra-dragonfly/reviews.json, specific_to_ultra).
+  wording_note: 'Drafted 3 Dec 2026 as a "Good to know" note beside the fabric, from the research''s note that opinion on the fabric''s feel is split. The sources disagree, so the support says three reviewers and owners rather than "agree". Approved by Anish on 3 Dec 2026.'
+  added_in: dfly36-2026-12-03
+computed: []

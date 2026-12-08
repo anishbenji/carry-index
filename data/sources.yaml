@@ -1016,6 +1016,83 @@ ula-x-pac-dragonfly:
   archived: null
   last_ok: '2026-11-13'
   opened_by: Claude, WebFetch
+ula-36l-ultra-dragonfly:
+  url: https://www.ula-equipment.com/product/ultra-36-dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  title: 36L ULTRA Dragonfly
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Page fetched and read by Claude on 7 Dec 2026; before that, research subagent through WebFetch and Claude in a browser (with its markup) on 17 Nov 2026, re-read by a separate checking subagent; page text fetched again on 3 Dec 2026 (research/feature-fields-2026-12-03/text) and read by Claude. The owner reviews were read in the browser on 17 Nov 2026 and in the page text of 3 Dec 2026
+ula-36l-patchless-ultra-dragonfly:
+  url: https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  title: 36L Patchless Ultra Dragonfly
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Page fetched and read by Claude on 7 Dec 2026; before that, research subagent through WebFetch on 17 Nov 2026; page text fetched again on 3 Dec 2026 (research/feature-fields-2026-12-03/text) and read by Claude
+ula-36l-dragonfly-pass-thru:
+  url: https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/
+  kind: maker-page
+  publisher: ULA Equipment
+  title: 36L Dragonfly Pass Thru
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Page fetched and read by Claude on 7 Dec 2026; before that, page text fetched on 3 Dec 2026 (research/feature-fields-2026-12-03/text) and read by Claude; on 17 Nov 2026 the research listed this address and read the bag's price and weight on ULA's category page only
+ula-warranty:
+  url: https://www.ula-equipment.com/warranty/
+  kind: maker-other
+  publisher: ULA Equipment
+  title: ULA Warranty + Repairs
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Live page fetched and read on 7 Dec 2026
+unpackd-video-ula-ultra-36l-dragonfly:
+  url: https://www.youtube.com/watch?v=lwnW6fe6w3o
+  kind: video
+  publisher: UnPack'D (YouTube)
+  title: 'ULA Dragonfly 36L. My Favorite Travel Bag Got Bigger And Better!'
+  published: '2024-08-02'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through yt-dlp on 17 Nov 2026; re-read by a separate checking subagent
+everydaygearz-video-ula-ultra-36l-dragonfly:
+  url: https://www.youtube.com/watch?v=46lEgd_4ysQ
+  kind: video
+  publisher: EveryDayGearz (YouTube)
+  title: 'ULA Dragonfly Ultra 36L vs 30L vs GoRuck'
+  published: '2024-09-12'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through yt-dlp on 17 Nov 2026; re-read by a separate checking subagent
+technbags-video-ula-ultra-dragonfly-36l-and-30l:
+  url: https://www.youtube.com/watch?v=x-uRj2l6wUw
+  kind: video
+  publisher: TechNbags (YouTube)
+  title: 'ULA Dragonfly ULTRA 30L vs 36L – Which Size Should You Get? 🤔'
+  published: '2025-08-15'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through yt-dlp on 17 Nov 2026; re-read by a separate checking subagent
+technbags-video-ula-ultra-36l-dragonfly-against-aer:
+  url: https://www.youtube.com/watch?v=jkw0xD8RTy0
+  kind: video
+  publisher: TechNbags (YouTube)
+  title: 'Ultimate 35–36L Backpack? ⚔️ ULA Dragonfly ULTRA vs AER Travel Pack 4 ULTRA'
+  published: '2026-06-19'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through yt-dlp on 17 Nov 2026; re-read by a separate checking subagent. The same video is source s3 in the research for Aer's Travel Pack 4 Ultra 35L
+away-together-video-ula-36l-patchless-ultra-dragonfly:
+  url: https://www.youtube.com/watch?v=n2-x8K-l3mY
+  kind: video
+  publisher: Away Together (YouTube)
+  title: 'This Lightweight Travel Backpack is ABSURDLY Good'
+  published: '2025-12-10'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent, transcript through yt-dlp on 17 Nov 2026 (a mirror failed to load, so the YouTube original was read); re-read by a separate checking subagent
 db-hugger-backpack-30l-oatmilk:
   url: https://dbjourney.com/en-ca/products/hugger-backpack-30l-oatmilk
   kind: maker-page
