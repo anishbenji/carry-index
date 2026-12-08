@@ -326,7 +326,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: edx-con-5
   kind: con
-  text: A reviewer of the first EDX found it hard to stand on its own because the bottom isn't flat.
+  text: A reviewer of the first EDX says it doesn't stand on its own because the bottom isn't flat.
   voice: reviewers
   support: one review
   scope: design
