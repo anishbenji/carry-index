@@ -760,3 +760,104 @@ describe("a build's names keep the public bounds (35 r9, P2)", () => {
     expect(parse(withBuild({ name: "a".repeat(200), brand: "b".repeat(200) })).success).toBe(true);
   });
 });
+
+describe("card facts and pitch (task 111)", () => {
+  const checked = {
+    name: "Example Maker",
+    url: "https://maker.example.com/products/pack-30l-light",
+    checked: "2026-12-07",
+  };
+  const pitchSource = {
+    name: "Example Maker",
+    title: null,
+    url: "https://maker.example.com/products/pack-30l-light",
+  };
+  const fullCard = {
+    opens: { value: "front_panel", words: "Front-loading", source: checked },
+    laptopAccess: { value: "own_compartment", source: checked },
+    laptopFits: { value: { inches: 16, device: "MacBook Pro" }, source: null },
+    zips: [{ words: "YKK AquaGuard", source: checked }],
+    maxLoad: {
+      value: { grams: 11000, pounds: 25, metricAsPrinted: "11 kg", imperialAsPrinted: "25 lb", converted: null },
+      source: checked,
+    },
+    hipBelt: { value: "attachment_points", words: "sold separately", source: checked },
+    loadLifters: { value: true, source: checked },
+    frameSheet: { value: true, words: "HDPE", source: checked },
+    bottlePockets: {
+      value: { count: 2, kind: "external", form: "zip_expandable" },
+      words: null,
+      source: null,
+    },
+    hiddenPocket: { value: true, words: "passport", source: checked },
+    luggagePassThrough: { value: true, source: checked },
+  };
+  const emptyCard = {
+    opens: null,
+    laptopAccess: null,
+    laptopFits: null,
+    zips: [],
+    maxLoad: null,
+    hipBelt: null,
+    loadLifters: null,
+    frameSheet: null,
+    bottlePockets: null,
+    hiddenPocket: null,
+    luggagePassThrough: null,
+  };
+
+  it("accepts a full card with page and ours facts, an all-null card, and a model pitch", () => {
+    expect(parse(withBuild({ card: fullCard })).success).toBe(true);
+    expect(parse(withBuild({ card: emptyCard })).success).toBe(true);
+    expect(parse(withModel({ pitch: { text: "A light travel pack.", source: pitchSource } })).success).toBe(true);
+  });
+
+  it.each([
+    ["a missing card row", { ...fullCard, hiddenPocket: undefined }],
+    ["an unknown card row (including also)", { ...fullCard, also: [] }],
+    ["opens without maker words", { ...fullCard, opens: { value: "clamshell", source: checked } }],
+    ["opens with unknown enum", { ...fullCard, opens: { value: "panel", words: "Panel", source: checked } }],
+    ["laptopFits without device", { ...fullCard, laptopFits: { value: { inches: 16 }, source: null } }],
+    ["laptopFits with bare number", { ...fullCard, laptopFits: { value: 16, source: null } }],
+    ["zips with null source", { ...fullCard, zips: [{ words: "YKK", source: null }] }],
+    ["zips over max 4", { ...fullCard, zips: Array(5).fill({ words: "YKK", source: checked }) }],
+    ["hipBelt optional", { ...fullCard, hipBelt: { value: "optional", words: null, source: checked } }],
+    [
+      "bottlePockets unknown kind",
+      { ...fullCard, bottlePockets: { value: { count: 2, kind: "mesh" }, words: null, source: null } },
+    ],
+    [
+      "bottlePockets count over 6",
+      { ...fullCard, bottlePockets: { value: { count: 7, kind: "stretch" }, words: null, source: null } },
+    ],
+    [
+      "maxLoad malformed metric string",
+      {
+        ...fullCard,
+        maxLoad: {
+          value: { grams: 11000, pounds: 25, metricAsPrinted: "11 kilos", imperialAsPrinted: "25 lb", converted: null },
+          source: checked,
+        },
+      },
+    ],
+    [
+      "a source carrying a version label",
+      { ...fullCard, loadLifters: { value: true, source: { ...checked, version: "v1" } } },
+    ],
+    ["markup in words", { ...fullCard, frameSheet: { value: true, words: "<b>HDPE</b>", source: checked } }],
+    ["an @ sign in words", { ...fullCard, frameSheet: { value: true, words: "a@example.com", source: checked } }],
+    ["extra key on a fact", { ...fullCard, loadLifters: { value: true, source: checked, quote: "raw" } }],
+  ])("rejects %s", (_name, card) => {
+    expect(parse(withBuild({ card })).success).toBe(false);
+  });
+
+  it.each([
+    ["empty pitch text", { text: "", source: pitchSource }],
+    ["pitch text over 200 chars", { text: "a".repeat(201), source: pitchSource }],
+    ["markup in pitch text", { text: "<em>Light</em> pack.", source: pitchSource }],
+    ["an @ sign in pitch text", { text: "Ask test@example.com.", source: pitchSource }],
+    ["extra key on pitch", { text: "A light pack.", source: pitchSource, decided: "2026-12-03" }],
+  ])("rejects %s", (_name, pitch) => {
+    expect(parse(withModel({ pitch })).success).toBe(false);
+  });
+});

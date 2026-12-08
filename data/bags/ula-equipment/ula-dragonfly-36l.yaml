@@ -214,6 +214,47 @@ variants:
         - 12
         - 7.5
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 - id: 36l-patchless-ultra-dragonfly
   name: 36L Patchless Ultra Dragonfly
   page: ula-36l-patchless-ultra-dragonfly
@@ -315,6 +356,47 @@ variants:
         - 12
         - 7.5
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 - id: 36l-dragonfly-pass-thru
   name: 36L Dragonfly Pass Thru
   page: ula-36l-dragonfly-pass-thru
@@ -415,6 +497,58 @@ variants:
         - 12
         - 7.5
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: front-loading panel bags
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: As one of the lightest front-loading panel bags in its category
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: passport
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: hidden storage for valuables like passports
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-08'
+      quote: Pass-Through Sleeve
 features:
 - id: dfly36-feat-1
   text: Two stretch mesh side pockets that take 64 oz bottles.

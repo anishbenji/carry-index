@@ -59,6 +59,76 @@ def schema_error(e):
     return text
 
 
+def _parse_iso_date(value):
+    try:
+        return datetime.date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _source_kind(sources, sid):
+    """The source's kind; None for an entry that is not a mapping, which the schema check has already reported."""
+    entry = sources[sid]
+    return entry.get('kind') if isinstance(entry, dict) else None
+
+
+def _check_date(label, where, value, today, errors):
+    parsed = _parse_iso_date(value)
+    if parsed is None:
+        errors.append(f'{label}: {where}: not a valid calendar date ({value})')
+    elif parsed > today:
+        errors.append(f'{label}: {where} dated in the future ({value})')
+
+
+def _validate_card(label, v, sources, today, errors):
+    card = v.get('card')
+    vid = v['id']
+    if card is None:
+        if v.get('record') != 'comparison':
+            errors.append(f'{label}: {vid}: a listed build needs a card block')
+        return
+
+    def check_source(field, sid):
+        if sid not in sources:
+            errors.append(f'{label}: {vid}: card.{field}: source "{sid}" is not in sources.yaml')
+        elif _source_kind(sources, sid) == 'own':
+            errors.append(f'{label}: {vid}: card.{field}: source "{sid}" has kind "own" (never cited in card)')
+
+    def check_entry(field, entry):
+        if entry is None:
+            return
+        if 'failed' in entry:
+            check_source(field, entry['source'])
+            _check_date(label, f'{vid}: card.{field}.failed', entry['failed'], today, errors)
+        elif entry['basis'] == 'page':
+            check_source(field, entry['source'])
+            _check_date(label, f'{vid}: card.{field}.read', entry['read'], today, errors)
+        else:
+            _check_date(label, f'{vid}: card.{field}.decided', entry['decided'], today, errors)
+            for sid in entry.get('looked_at', []):
+                check_source(field, sid)
+
+    for field, entry in card.items():
+        if field == 'zips':
+            for item in entry:
+                check_entry('zips', item)
+        else:
+            check_entry(field, entry)
+
+
+def _validate_pitch(label, m, sources, today, errors):
+    pitch = m.get('pitch')
+    if pitch is None:
+        return
+    sid = pitch['source']
+    if sid not in sources:
+        errors.append(f'{label}: model.pitch: source "{sid}" is not in sources.yaml')
+    elif _source_kind(sources, sid) == 'own':
+        errors.append(f'{label}: model.pitch: source "{sid}" has kind "own" (never cited in pitch)')
+    date_key = 'failed' if 'failed' in pitch else 'decided'
+    _check_date(label, f'model.pitch.{date_key}', pitch[date_key], today, errors)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--today', default=datetime.date.today().isoformat())
@@ -71,8 +141,11 @@ def main():
 
     def check_schema(obj, defname, label):
         v = Draft202012Validator({'$ref': f'#/$defs/{defname}', '$defs': schema['$defs']})
+        ok = True
         for e in sorted(v.iter_errors(obj), key=lambda e: list(e.absolute_path)):
             errors.append(f'{label}: schema: {schema_error(e)}')
+            ok = False
+        return ok
 
     brands = load(os.path.join(DATA, 'brands.yaml'))
     materials = load(os.path.join(DATA, 'materials.yaml'))
@@ -80,17 +153,26 @@ def main():
     check_schema(brands, 'brandsFile', 'brands.yaml')
     check_schema(materials, 'materialsFile', 'materials.yaml')
     check_schema(sources, 'sourcesFile', 'sources.yaml')
+    if not isinstance(brands, dict):
+        brands = {}
+    if not isinstance(materials, dict):
+        materials = {}
+    if not isinstance(sources, dict):
+        sources = {}
     sections = []
     for p in sorted(glob.glob(os.path.join(DATA, 'sections', '*.yaml'))):
         s = load(p)
-        check_schema(s, 'sectionFile', os.path.relpath(p, ROOT))
-        sections.append(s)
+        if check_schema(s, 'sectionFile', os.path.relpath(p, ROOT)):
+            sections.append(s)
 
+    # Semantic checks run only on bag files that passed schema validation, so a malformed record stops cleanly
+    # with its schema error instead of crashing mid-report.
     bags = []
     for p in sorted(glob.glob(os.path.join(DATA, 'bags', '*', '*.yaml'))):
         b = load(p)
-        check_schema(b, 'bagFile', os.path.relpath(p, ROOT))
-        bags.append((os.path.relpath(p, ROOT), b))
+        rel = os.path.relpath(p, ROOT)
+        if check_schema(b, 'bagFile', rel):
+            bags.append((rel, b))
 
     # ---- integrity
     model_ids, variant_ids, claim_ids = set(), set(), set()
@@ -107,6 +189,7 @@ def main():
         # A collaborator is a second maker: naming the model's own brand would credit one maker twice.
         if 'collab' in m and m['collab'] == m.get('brand'):
             errors.append(f'{label}: model.collab "{m["collab"]}" names the model\'s own brand')
+        _validate_pitch(label, m, sources, today, errors)
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from
@@ -171,8 +254,8 @@ def main():
                     errors.append(f'{label}: {v["id"]}: check source "{c["source"]}" is not in sources.yaml')
                 if c['basis'] == 'sibling' and 'from' not in c:
                     errors.append(f'{label}: {v["id"]}: a sibling check must say where the value is from')
-                if datetime.date.fromisoformat(c['date']) > today:
-                    errors.append(f'{label}: {v["id"]}: check dated in the future ({c["date"]})')
+                _check_date(label, f'{v["id"]}: check', c['date'], today, errors)
+            _validate_card(label, v, sources, today, errors)
         for f in b.get('features', []):
             if f['id'] in claim_ids:
                 errors.append(f'{label}: duplicate id {f["id"]}')
@@ -211,7 +294,8 @@ def main():
     # Without it (worktrees, CI) the my_note links cannot be checked; say so instead of failing.
     notes_present = os.path.exists(notes_path)
     notes = load(notes_path) if notes_present else []
-    check_schema(notes, 'notesFile', 'my-notes.yaml')
+    if not check_schema(notes, 'notesFile', 'my-notes.yaml'):
+        notes = []
     note_ids = {n['id'] for n in notes}
     for n in notes:
         if n['variant'] not in all_variant_ids:
@@ -225,7 +309,8 @@ def main():
 
     owned_path = os.path.join(DATA, 'my-bags.yaml')
     owned = load(owned_path) if os.path.exists(owned_path) else []
-    check_schema(owned, 'ownedFile', 'my-bags.yaml')
+    if not check_schema(owned, 'ownedFile', 'my-bags.yaml'):
+        owned = []
     listed = {v['id'] for _, b in bags for v in b['variants'] if v.get('record') != 'comparison'}
     for o in owned:
         if o['variant'] not in listed:
@@ -247,7 +332,8 @@ def main():
                     errors.append(f'{label}: {v["id"]}: launch-critical field {f} has no check')
             stale = []
             for f, c in prov.items():
-                if c and (today - datetime.date.fromisoformat(c['date'])).days > FRESH_DAYS.get(f, FRESH_DEFAULT):
+                parsed = _parse_iso_date(c['date']) if c else None
+                if parsed and (today - parsed).days > FRESH_DAYS.get(f, FRESH_DEFAULT):
                     stale.append(f)
             if stale:
                 warnings.append(f'{label}: {v["id"]}: stale checks: {", ".join(stale)}')
@@ -268,6 +354,10 @@ def main():
         for f in b.get('features', []):
             if any(t in f['text'] for t in others):
                 errors.append(f'{label}: {f["id"]}: text names another bag')
+        pitch = b['model'].get('pitch')
+        if isinstance(pitch, dict) and isinstance(pitch.get('text'), str):
+            if any(t in pitch['text'] for t in others):
+                errors.append(f'{label}: model.pitch: text names another bag')
     n_claims = sum(by_voice.values())
     ev, ev_rows = {}, []
     for label, b in bags:

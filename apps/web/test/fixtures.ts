@@ -1,4 +1,5 @@
 import type { PublicBuild, PublicCatalogue, PublicModel } from "@cj/schema";
+import { tiedAcrossUnits } from "../src/listing-view.ts";
 
 const SOURCE_A = {
   name: "Example Reviews",
@@ -207,4 +208,10 @@ export const CATALOGUE: PublicCatalogue = {
       },
     ],
   },
+};
+
+/** What a bag page takes from the whole catalogue, as `sitePages` gives it. */
+export const FROM_CATALOGUE = {
+  references: CATALOGUE.references,
+  tied: tiedAcrossUnits(CATALOGUE.listing.flatMap((m) => m.builds)),
 };

@@ -38,8 +38,6 @@ def dump(p, obj, header=''):
 
 # ------------------------------------------------------------------ sources
 NEW_SOURCES = {
-    # Anish's own bags: a check with basis 'own' points here. No URL, because there is no page.
-    'anish-own-bag': dict(kind='own', publisher='Anish', title='My own bag'),
     'ula-x50-cicada': dict(url='https://www.ula-equipment.com/product/x50-cicada/', kind='maker-page', publisher='ULA Equipment',
                            title='X50 Cicada', archived=None, last_ok=TODAY, opened_by='Claude, WebFetch'),
     'ula-x-pac-dragonfly': dict(url='https://www.ula-equipment.com/product/xpac-dragonfly/', kind='maker-page', publisher='ULA Equipment',
@@ -88,7 +86,7 @@ AXODYNE = dict(
     in_uhmwpe_section=dict(
         decision='in', decided=TODAY,
         reasons='Anish\'s call, 13 Nov 2026, after reading what ALPAKA\'s campaign and videos say. His reasons, given earlier that day: ALPAKA launched it as a step up '
-                'from its Axoflux fabric and promoted the UHMWPE content, strength, tear resistance and waterproofing; and the Momentum Collection bags, which he owns, '
+                'from its Axoflux fabric and promoted the UHMWPE content, strength, tear resistance and waterproofing; and the Momentum Collection bags '
                 'are lighter and have the technical look and feel that sets UHMWPE bags apart from nylon ones. The share of UHMWPE is not published. No Axodyne bag is in the data yet.',
         draft=dict(
             alpaka_campaign_and_videos=[
@@ -107,8 +105,7 @@ AXODYNE = dict(
                     'gridstop case the disqualifier describes (UHMWPE threads in an ordinary nylon weave), but ALPAKA itself calls the fibre layer a mesh. '
                     'Anish ruled it in on 13 Nov 2026.',
             open_points=['UHMWPE share: not published anywhere found.',
-                         'No ALPAKA material found comparing Axodyne with Axoflux, though Anish recalls the launch doing so.',
-                         'Anish owns Momentum Collection bags; his handling notes are not recorded yet.'],
+                         'No ALPAKA material found comparing Axodyne with Axoflux, though Anish recalls the launch doing so.'],
             status='decision made: in; the wording of the reason shown on the page is still to write', drafted=TODAY)),
     checks=[dict(date=TODAY, source='alpaka-kickstarter-momentum-collection', basis='page', method=FC, fields=['uhmwpe_content']),
             dict(date=TODAY, source='alpaka-video-what-is-axodyne', basis='page', method=FC + '; transcript, not the video itself',
@@ -245,8 +242,8 @@ SOURCING = {  # ruling 1: one plain line. The publishers named are checked again
     'ctactical-ct21-plus': ('Based on Ctactical\'s own pages.', []),
     'db-weigh-lighter-hugger-30l': ('Based on Db\'s own pages, plus a review of the standard Hugger 30L from Dream Big, Travel Far.',
                                     ['Dream Big, Travel Far']),
-    'evergoods-civic-travel-bag-26l': ('Based on owner reviews on Evergoods\' site for both the ULTRA and the 420D nylon builds, my own use, and Evergoods\' own pages.', ['Evergoods']),
-    'matador-edx': ('Based on Matador\'s and Carryology\'s own pages, plus my own bag for how it opens.', []),
+    'evergoods-civic-travel-bag-26l': ('Based on owner reviews on Evergoods\' site for both the ULTRA and the 420D nylon builds, plus Evergoods\' own pages.', ['Evergoods']),
+    'matador-edx': ('Based on Matador\'s and Carryology\'s own pages.', []),
     'tortuga-superlite-backpack': ('Based on reviews from Pack Hacker and Nomads Nation, plus Tortuga\'s own pages.', ['Pack Hacker', 'Nomads Nation']),
     'ula-cicada-22l': ('Based on owner reviews on ULA\'s site, plus ULA\'s own pages.', ['ULA Equipment']),
     'ula-dragonfly-30l': ('Based on Treeline Review\'s review of the 30L Ultra Dragonfly, owner reviews on ULA\'s site and r/onebag, reviews of earlier builds '
@@ -292,7 +289,7 @@ KEEP = {  # other-build lines he kept, with what a check of the listed build's p
     'wlh30-con-2-b': 'Db\'s page for the Weigh Lighter build lists neither a sternum strap nor a bottle pocket.',
     'ctb26-pro-1': 'Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical.',
     'ctb26-pro-1-b': 'Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical.',
-    'ctb26-pro-3': 'Nothing on the ULTRA page covers it. Anish kept it because it matches his own use of the 26L ULTRA.',
+    'ctb26-pro-3': 'Nothing on the ULTRA page covers it.',
     'ctb26-con-2': 'No owner review on the ULTRA page mentions breathability; the page captions a photo "Breathable Back Panel".',
     'dfly-pro-2-b': 'ULA\'s current page says the side pockets fit 64 oz bottles and does not mention tripods.',
     'dfly-con-1-b': 'Owners of the Ultra and Pass Thru builds say the same pocket\'s zipper opening is too tight.',
@@ -318,19 +315,9 @@ ADDED_AFTER_CALLS = {
         dict(id='ctb26-con-6', kind='con', text='The stiff back panel\'s bottom edges can dig into the lower back.', voice='owners', support='one owner review',
              scope='design', basis='owner-reports', sources=['evergoods-civic-travel-bag-ultra'], observed_on=['civic-travel-bag-26l-ultra'], status='draft',
              source_notes=[dict(source='evergoods-civic-travel-bag-ultra', about='same build; an owner review on the ULTRA page, read 13 Nov 2026')],
-             my_note='note-ctb26-back-panel', wording_note='New on 13 Nov 2026, added at Anish\'s call. Not on the old page.'),
+             wording_note='New on 13 Nov 2026, added at Anish\'s call. Not on the old page.'),
     ],
 }
-MY_NOTES = [
-    dict(id='note-ctb26-handles', date=D13, variant='civic-travel-bag-26l-ultra', about='ctb26-pro-3', experience='own use',
-         said='Keep it, I have experienced it myself', draft_text='Matches my own use of the bag.', status='draft'),
-    dict(id='note-ctb26-back-panel', date=D13, variant='civic-travel-bag-26l-ultra', about='ctb26-con-6', experience='not experienced',
-         said='I have not experienced it myself - this complaint has been there for all versions of this bag, and it has affected some people and not others',
-         draft_text='I haven\'t had this myself. The complaint has come up for every version of this bag, and it bothers some people and not others.', status='draft'),
-]
-NOTE_FOR = {n['about']: n['id'] for n in MY_NOTES}
-MY_BAGS = [dict(variant=v, date=D13, review='planned') for v in
-           ('civic-travel-bag-26l-ultra', 'matador-x-carryology-edx-ultra-backpack', 'weigh-lighter-hugger-backpack-30l-weigh-darker')]
 
 
 def apply_calls(mid, claims, features, old):
@@ -360,8 +347,6 @@ def apply_calls(mid, claims, features, old):
             n['from_build'].pop('suggestion', None)
             n['from_build'].pop('why', None)
             n['status'] = 'approved'
-        if cid in NOTE_FOR:
-            n['my_note'] = NOTE_FOR[cid]
         out.append(n)
     out += copy.deepcopy(ADDED_AFTER_CALLS.get(mid, []))
     return out
@@ -598,12 +583,8 @@ def main():
                 v['as_written']['weight'] = '1.15 lbs in the specifications on the US page; 0.52 kg on the UK and Canadian pages; 520g in the description'
                 v['as_written']['dims'] = '20.47 x 12.2 x 8.86 in (H x W x D) on the US page; 52 x 31 x 22.5 cm (H x W x D) on the UK and Canadian pages'
             if v['id'] == 'matador-x-carryology-edx-ultra-backpack':
-                # Anish owns this bag. His words, 14 Nov 2026: "It's a partial panel/top loader. The main compartment zip
-                # comes down to the top of the water bottle pocket". No Matador or Carryology page names the opening.
-                v['opening'] = 'Opens from the top; the main zip runs partway down, to the top of the bottle pockets'
-                v['checks'].append(dict(date='2026-11-14', source='anish-own-bag', basis='own', fields=['opening'],
-                                        method="Anish's own bag, described by him on 14 Nov 2026",
-                                        note='His words: "It\'s a partial panel/top loader. The main compartment zip comes down to the top of the water bottle pocket". The old value also said "packable"; that is not about the opening and is already a "Maker says" line (lays flat or packs into its mesh bag).'))
+                # No Matador or Carryology page names the opening, so it stays empty.
+                v.pop('opening', None)
             v['units'] = units_block(v)
             if v['id'] in OPENING_CHECKS:
                 assert not any('opening' in c['fields'] for c in v['checks']), v['id']
@@ -742,15 +723,11 @@ def main():
     for e in sec['exclusions']:
         if e['name'] == 'Able Carry Max EDC':
             e['reason'] = 'I found no sign that Able Carry has released a Challenge ULTRA build'
-    sec['changelog'] = [dict(rev='AH', date='2026-11-14', note='Airline limits show the airline\'s own inches and pounds where it prints them; figures I converted are marked ≈. How the EDX opens, from my own bag.'),
+    sec['changelog'] = [dict(rev='AH', date='2026-11-14', note='Airline limits show the airline\'s own inches and pounds where it prints them; figures I converted are marked ≈.'),
                         dict(rev='AG', date=TODAY, note='Units: a switch in the header shows weights, sizes and airline limits in metric or imperial. Weight per litre is L/lb in imperial.'),
                         dict(rev='AF', date=TODAY, note='Now Carry Journal. Cards rebuilt from sourced data that Anish read line by line. Each build links to its own page.'),
                         dict(rev='AE', date='2026-11-10', note='Data corrections: Aer availability, EDX name, price and source, CT21 Plus weight.')]
     dump(sp, sec, 'One listing page.')
-    dump(os.path.join(DATA, 'my-bags.yaml'), MY_BAGS,
-         'Bags Anish owns, as he said on 13 Nov 2026. He plans his own review of each. The page marks these cards.')
-    dump(os.path.join(DATA, 'my-notes.yaml'), MY_NOTES,
-         'Anish\'s own notes. Kept apart from sourced lines. "said" is his wording; "draft_text" is a draft for the card that is his to rewrite.')
     print(stats)
 
 

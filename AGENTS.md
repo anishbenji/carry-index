@@ -13,6 +13,7 @@ This is the only instruction file for every agent (Claude Code, Codex, Antigravi
   Where it differs from `docs/brief/architecture.md`, it wins.
 - `docs/brief/architecture.md`: the public site plan (rendering, pipeline, quality gates).
 - `docs/units.md`: the metric and imperial rules for the public site (volume stays in litres in both; ADR-0052).
+- `docs/bag-types.md`: bag-type definitions, boundary tie-breakers, and worked rulings — read when classifying a bag, auditing a bag's primary type, adding new bag entries, or updating the category/style schema.
 - `docs/brief/decisions.md` and `docs/adr/` (one record per entry, by the same id, e.g. N2 is ADR-0017): decisions already made. Do not reopen them; a change needs a new
   ADR the owner accepts.
 
@@ -99,6 +100,35 @@ voice; quoted review and video titles stay as published. The deploy gate's `chec
 build, enforces the phrase list; only link text the renderer marks `data-cite` (a quoted citation title) is exempt.
 
 **Writing standard.** Reader copy is held to `docs/writing.md`. The `copy-check` CI step and the deploy gate's `check` enforce all three of its rule groups: process voice, AI idiom and the claim-tag allow-list. The cross-model review catches the rest.
+
+## Drawing imports and bag entries
+
+Signed-off line drawings and bag records wait in a local queue, `handoffs/_site-import/` in the main checkout (never
+committed). Its `README.md` is the runbook; where it disagrees with this file, the docs or an ADR, they win.
+
+- When you plan work, run the runbook's Pickup command to list the entries that are ready.
+- An import follows the runbook's steps. `bun tools/drawings/optimise-cli.ts <set> <signed-off sketch folder>` writes
+  the set's files within the size limits, or nothing; `bun tools/drawings/compare-cli.ts` measures the ink that changed
+  and draws the contact sheet. A drawing that cannot meet its limit is blocked; the limit never moves.
+
+**The light content lane.** Drawing imports and bag entries run in their own lane, in parallel with site development.
+They never wait on that work and never ride along with it.
+
+- Separate branches and pull requests: an import is never mixed into a feature, refactor or restructure, or the other
+  way round.
+- Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
+  `BODY_BOXES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval; and the change note.
+- Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, for
+  that bag only, and the tests' exact counts and lists of the real data (bags, builds, makers, sketches), extended by
+  what the bag adds and never loosened. The sketch count may also fall, by exactly the unserved files the optimiser
+  reports as removed.
+- A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
+  that part out.
+- The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
+  of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. For a bag
+  entry, a reviewer from another model family also checks each figure against its source link, and reader copy against
+  `docs/writing.md`. There is no design or code review beyond these.
+- A few sets per pull request, merged once the checks pass and the owner OKs it.
 
 ## Changelog
 

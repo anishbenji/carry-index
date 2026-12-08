@@ -12,6 +12,7 @@
       "workers/**",
       "playwright.config.ts",
       "e2e/**",
+      "tools/drawings/**",
       "*.json",
       "!**/dist",
       "!**/.tsbuild",
