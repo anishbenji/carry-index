@@ -5,6 +5,9 @@ privacy-wall design v2 (ADR-0049); the gate itself is `packages/deploy` (see `pa
 `packages/deploy/test/t10-workflows.test.ts` (T10) checks the structure described here on every test run, so a
 workflow change that breaks it fails `bun run test`.
 
+For review, see the [CI and workflow threat model](deploy-threat-models.md#ci-and-workflows), the
+[deploy gate threat model](deploy-threat-models.md#deploy-gate) and the [pre-push threat model](#pre-push-hook-on-the-mac).
+
 ## The two workflows
 
 ### `.github/workflows/ci.yml`: checks, no credentials
@@ -74,8 +77,8 @@ would move where patterns resolve, `exhaustive` would walk into `node_modules` a
 computed, shorthand or spread property is refused.
 
 `bun run test` also builds the app: `packages/deploy/test/web-build.slow.test.ts` runs the real `apps/web` Vite
-build into a temp folder and puts it through the gate's `check`. On this machine, run the suite under the
-heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any other whole-app build.
+build into a temp folder, puts it through the gate's `check` and compares its pages with
+`data/published-addresses.json`. On this machine, run the suite under the heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any other whole-app build.
 
 ### `.github/workflows/deploy-public.yml`: build, then deploy
 
@@ -108,7 +111,8 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
    and name no private module.
-   It then runs the dry run (`wrangler deploy --dry-run` must print exactly "No bindings found."), then
+   It then runs the dry run (`wrangler deploy --dry-run` must print exactly "No bindings found.").
+   After the dry run it verifies that the sealed files and configuration are intact (`file-changed` otherwise). It then
    **uploads, verifies, then promotes**, so an unchecked version never serves traffic:
    1. reads the active deployment (the version to return to), and stops unless preview URLs are off
       (`live-subdomain`: they would serve even a version the gate then refuses). workers.dev may be off, as on the
@@ -468,10 +472,16 @@ on this machine.
 `.github/dependabot.yml` asks Dependabot for version updates every Monday, for the workflows' actions
 (`github-actions`) and for the Bun workspace (`bun`, read from the repository root: the root `package.json` and
 `bun.lock`, which list every workspace under `apps/`, `packages/` and `workers/`). Each ecosystem's updates come as one
-grouped pull request, with at most two open per ecosystem, and only for a release at least 7 days old (`cooldown`).
-Security updates are separate, are not held back, and follow the repository's Dependabot security setting. T10
+grouped pull request, except that TypeScript and Biome each get their own (ADR-0047), with at most two open per
+ecosystem, and only for a release at least 7 days old (`cooldown`). T10
 (`packages/deploy/test/t10-workflows.test.ts`) holds the file's shape: version 2, the two ecosystems, the root
-directory and the pull-request limit.
+directory, the pull-request limit, the groups and the packages left to move by hand.
+
+Security updates for actions are separate, are not held back, and follow the repository's Dependabot security setting.
+For Bun, Dependabot offers version updates only, no security updates
+([supported ecosystems](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories),
+read 8 Dec 2026). CI's `dependency audit` job (`bun audit`) is what reports an advisory in a locked package; fix it by
+hand, in its own pull request.
 
 Dependabot does not update these pins; change them by hand, in their own pull request, with the tests that hold them:
 
@@ -481,6 +491,9 @@ Dependabot does not update these pins; change them by hand, in their own pull re
 | uv (`version: 0.13.6`) | `ci.yml`, `data` job, `astral-sh/setup-uv` | |
 | `pyyaml==6.0.4`, `jsonschema==4.26.0` | `ci.yml`, `data` job, both `uv run --with` lines | T10, "every uv --with names an exact version", and the validator step's exact command line |
 | `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |
+| `wrangler` (`4.168.0`) | root and `apps/web` `package.json`, the same version in both. It is the tool that deploys the site, so it moves on its own, with the steps in "Moving Wrangler" below. Move it for an advisory or a feature the site needs | T6, the version it expects; T10, the `ignore` rules |
+| `vite` (`8.3.8`) | `apps/web` and `apps/kit` `package.json`, the same version in both. It builds the site, and 8.4.0 changes the bundler and adds a package. Move it for an advisory or a feature the site needs, and compare the built site before and after | T10, the `ignore` rules |
+| `@types/bun` (`1.4.2`) | root `package.json`. The types describe the Bun that CI runs, so they match `bun-version`. Move them with a new Bun, in the same pull request | T10, the `ignore` rules |
 | `overrides.ws` | root `package.json` | `bun.lock` (`bun install --frozen-lockfile`) |
 | `overrides.chrome-launcher` (`1.2.3`) | root `package.json`. `@lhci/cli` 0.16.1 asks for `^0.13.4`, whose `rimraf` 3 locks a `glob` 7 with advisory GHSA-c6wh-w8c3-cv3g; Lighthouse CI's main branch made the same move with no code change (GoogleChrome/lighthouse-ci#1214). Remove it once a `@lhci/cli` release asks for 1.x | T10, "the chrome-launcher override lasts only while @lhci/cli still asks for 0.13" |
 | Node | `.node-version` (every `actions/setup-node` step reads it) | T10, "Node comes from .node-version wherever it is set up" |
@@ -491,6 +504,29 @@ without it and keeps every version an exact pin, and `.github/**` never auto-mer
 that each version in `package.json` is still exact (no `^` or `~`), that an action stays pinned by its full commit
 SHA with the version in the comment, that a package new to the repository is one the owner has approved, and that CI
 is green. Close a pull request that fails any of these.
+
+### Moving Wrangler
+
+Wrangler's version is part of the deploy tag, so merging a new one deploys the site even when no page changed. Its pull
+request holds nothing else, and needs:
+
+1. **T6's version.** Change the version T6 (`packages/deploy/test/t6-decoys.slow.test.ts`) expects, run it against the
+   new release and read its output again.
+2. **The sealed folder before and after.** List and hash `wrangler.json` and every file under `site/` before Wrangler
+   runs and again after its dry run, before the folder is removed. The two lists must be the same. Put both in the pull
+   request.
+3. **The live version, noted before merging.** Write down the ID of the version that is live and known to be good, and
+   the Worker's routes and custom domains.
+4. **A revert, ready before merging.** If the deploy goes wrong, merge the revert before the next `deploy-public` run
+   (a push to `main`, or the daily run at 04:17 UTC). A rollback by hand lasts only until that run, which deploys `main`
+   again ("When nothing changed", above), so if the revert is late, the owner disables the `deploy-public` workflow until
+   it is ready, then enables it again and merges. If the site can wait, the revert alone brings back the earlier
+   Wrangler's build. Neither a revert nor a rollback undoes a changed script setting, route or domain: put those right
+   by hand ("When a deploy fails", below).
+5. **A last look.** Afterwards, the expected version serves 100% of the traffic, the routes and domains are as noted,
+   and preview URLs are off.
+
+Merge it when no other merge or manual run is due until the live site has been checked.
 
 ## Setup only the owner can do
 
@@ -608,6 +644,7 @@ so it makes no release: run the workflow by hand with **apply_triggers** off ins
 | `volume-units` lines (as `#<n> <ref8>`), with `bundle scan failed` | Not a wall rule: a built page names cubic inches (units rule 5, ADR-0052: volume reads in litres in both unit systems), found by `findCubicInches` in `packages/deploy/src/volume-units.ts`, or a page could not be read (a link, a special file or over the size caps), so it went unchecked. The gate logs only the reference. Nothing was uploaded | Run `bun run build && bun run size` on that commit on your own machine: it prints each failing page by an opaque reference and writes its name, line, phrase and the text around it to an owner-only file under the temp folder, named on the last line (with `CI` set, counts only). Write the volume in litres, in a pull request |
 | `schema-rewrite` lines, with `check 1 failed` | A public catalogue schema can change a value after parsing, so the published JSON Schema would not describe the output: `.overwrite()` (such as `.trim()`), `.transform()`, `z.preprocess()`, a pipe into a transform, a codec, `z.custom()`, a `refine`, `superRefine` or `.check()` callback (any check kind that is not validation only), a function-valued `.catch()`, or **any `.default()` or `.prefault()`**, constant or function: Zod returns a default without validating it, and a function default can return one value when inspected and another later. Nothing was uploaded | Remove the rewrite, default or prefault from the schema in `packages/schema`, in a pull request; supply missing values where the data is written instead |
 | `hard-link`, `file-changed`, `fit-data-invalid` or `redirects-invalid` lines (as `#<n> <ref8>`, or `"_redirects"` by name), with `seal failed` | `hard-link`: a file in the build has more than one link, so it may be a private file under another name. `file-changed`: a file's size changed between the seal's walk and its read. `fit-data-invalid`: a `data/fit/*.json` file does not match the closed `fitSchema` in `@cj/schema`. `redirects-invalid`: a `_redirects` rule leaves the site or breaks the rule limits. Nothing was uploaded | Reproduce locally with `check` to see the paths (above), then fix the build or the data in a pull request. `file-changed` alone on CI with no change: re-run |
+| `redirects-invalid: "_redirects"`, with `bundle scan failed` | One line for each `_redirects` rule that does not fit the sealed pages (`redirectProblems` in `packages/deploy/src/redirects.ts`): no status, or one other than 301 or 302; a splat or placeholder; a source that has a query, fragment, `%` or `//`, repeats an earlier one, or is a served file, any spelling of a page (`/x`, `/x/`, `/x.html`, `/x/index`, `/x/index.html`; a 404 page too) or the live size check's missing path; a target that is not the exact address of a page, or is a 404 page. Nothing was uploaded | Compare the build's `_redirects` with its pages, then fix the rule in a pull request |
 | `module-graph-missing: "."`, `module-graph-mismatch` or `private-module` lines, then `the build-graph check failed` | `deploy` or `triggers` found no valid build-graph report beside the site (`missing`), a bundled file the report does not vouch for with the same SHA-256 (`mismatch`), or a private module in the report (`private-module`). Nothing was uploaded | `missing` or `mismatch` on CI means the artifact no longer carries `public-site.module-graph.json` from the same build: check the build job's rename and upload steps. `private-module`: the public build reached Kit Watch, the private Worker or private data; remove the import, in a pull request |
 | `worker-import` lines (as `#<n> <ref8>`), or `graph-checks-disabled: "."`, then `the build-graph check failed` | `worker-import`: the report lists a `?worker` or `?sharedworker` import. Vite builds a worker in a separate run the build-graph check cannot see, so the public build may not have one. `graph-checks-disabled`: the report says the build ran with one of its checks turned off (a switch that only tests use), or it does not record them. Nothing was uploaded | `worker-import`: remove the worker import from the public app, in a pull request. `graph-checks-disabled` on CI means the report did not come from the normal `bun run build`: check the build job, and never deploy a report made by a test |
 | The **Build** step fails with `cj-module-graph: worker-import: the public build imports …` or `cj-module-graph: the public build reached … private file(s): …` | The build itself refused: a worker import, or a private file reached as a module, as a watched file (CSS `@import` or `url()`, or `new URL(…, import.meta.url)`) or as an emitted asset. No report was written and nothing was uploaded. These lines name repository paths | Remove the import or the reference, in a pull request |

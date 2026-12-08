@@ -188,6 +188,34 @@ describe("the scroll boxes", () => {
     syncScrollBoxes(doc);
     expect(log.filter((entry) => entry.startsWith("write"))).toEqual([]);
   });
+
+  it("take a tab stop for content taller than the box, unless the box only has its reserved height", () => {
+    const tall = (maxHeight: string, laidOut: boolean) => {
+      const box = document.createElement("section");
+      box.className = "table-scroll";
+      box.style.maxHeight = maxHeight;
+      const sizes = { scrollWidth: 300, clientWidth: 300, scrollHeight: 900, clientHeight: 600 };
+      for (const [prop, value] of Object.entries(sizes)) Object.defineProperty(box, prop, { value });
+      const table = document.createElement("table");
+      table.checkVisibility = (options) => laidOut || !options?.contentVisibilityAuto;
+      box.append(table);
+      document.body.append(box);
+      return box;
+    };
+    const boxes = [tall("600px", false), tall("600px", true), tall("none", true), tall("none", false), tall("", false)];
+    const tabStops = () => boxes.map((box) => box.getAttribute("tabindex"));
+    const expected = ["0", "0", "0", null, null];
+    try {
+      syncScrollBoxes(document);
+      expect(tabStops()).toEqual(expected);
+      // The same from a page as built, where every box is a tab stop.
+      for (const box of boxes) box.setAttribute("tabindex", "0");
+      syncScrollBoxes(document);
+      expect(tabStops()).toEqual(expected);
+    } finally {
+      for (const box of boxes) box.remove();
+    }
+  });
 });
 
 describe("initControls on a fabric note", () => {

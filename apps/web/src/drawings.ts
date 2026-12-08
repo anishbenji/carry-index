@@ -7,6 +7,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-city-pack-2": "cp2",
   "aer-city-pack-pro-2-24l": "cpp2",
   "aer-travel-pack-4-28l": "tp4",
+  "aer-travel-pack-4-35l": "tp4-35",
   "ctactical-ct15-lite": "ct15l",
   "ctactical-ct15-plus": "ct15p",
   "ctactical-ct21-lite": "ct21l",
@@ -15,8 +16,10 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "evergoods-civic-travel-bag-26l": "ctb26",
   "matador-edx": "edx",
   "tortuga-superlite-backpack": "slite",
+  "tortuga-superlite-daily": "slited",
   "ula-cicada-22l": "cicada",
   "ula-dragonfly-30l": "dfly",
+  "ula-dragonfly-36l": "dfly36",
 };
 
 /** The views every drawing set has: front and side, drawn on the cards and bag pages. */
@@ -110,16 +113,31 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [84.5, 1101.5, [317, 52, 690, 1114]],
     back: [134.5, 1050.5, [416, 1196, 600, 1130]],
   },
+  dfly36: {
+    side: [65, 1769, [2477, 2190, 995, 1798]],
+    front: [179.5, 1931, [512, 34, 1193, 1962]],
+    back: [53.5, 1762, [518, 2197, 1184, 1792]],
+  },
   edx: {
     side: [65, 1327, [117, 1670, 961, 1340]],
     front: [74, 1291.5, [132, 213, 910, 1303]],
     back: [65, 1376, [1349, 1674, 907, 1389]],
   },
   slite: { side: [41.5, 1058, [1385, 1265, 854, 1090]], front: [86, 1105, [257, 74, 782, 1118]] },
+  slited: {
+    side: [69.5, 1096, [1334, 1213, 900, 1108]],
+    front: [82, 1108, [290, -9, 761, 1121]],
+    back: [64, 1093, [311, 1188, 744, 1137]],
+  },
   tp4: {
     side: [57, 1014, [1442, 1242, 739, 1034]],
     front: [44, 983, [302, 186, 706, 996]],
     back: [56.5, 996, [296, 1261, 719, 1009]],
+  },
+  "tp4-35": {
+    side: [33, 1223.5, [1353, 1452, 865, 1242]],
+    front: [31, 1222.5, [179, 93, 870, 1235]],
+    back: [43, 1253, [175, 1423, 875, 1265]],
   },
   wlh30: {
     side: [12, 1012, [1451, 1248, 730, 1024]],
@@ -143,7 +161,9 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   ct21p: ["front", "back"],
   ctb26: ["front", "back"],
   dfly: ["front", "back"],
+  dfly36: ["front"], // 6.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
+  slited: ["back"], // 2.4 %, with the bag on 7 Dec 2026.
   tp4: ["front"],
 };
 
