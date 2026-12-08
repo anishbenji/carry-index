@@ -17,13 +17,12 @@ describe("the classification vocabulary is the same everywhere it is written", (
     };
   }
   interface JsonModel {
-    required: string[];
     additionalProperties: boolean;
     properties: {
       category: { enum: string[] };
       sub_style: { enum: string[] };
-      carry_modes: { items: { enum: string[] }; uniqueItems: boolean };
-      category_reason: { type: string; pattern: string };
+      carry_modes: { items: { enum: string[] } };
+      category_reason: { pattern: string };
     };
     allOf: Condition[];
   }

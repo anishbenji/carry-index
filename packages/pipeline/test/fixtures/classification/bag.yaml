@@ -1,13 +1,13 @@
 model:
   id: example-bag
   brand: example-maker
-  label: Label of example-bag
+  label: Example example-bag
   classification: here
   use: [edc]
   build_class: structured
 variants:
   - id: example-bag-build
-    name: Build of example-bag
+    name: Example example-bag
     page: maker-page
     link:
       url: https://www.example.com/products/pack

@@ -12,6 +12,8 @@ import { publicExportFrom } from "../src/public.ts";
 interface Case {
   id: string;
   row: string;
+  /** The name its maker sells the bag under, where the case depends on it; otherwise one that names no type. */
+  maker?: string;
   /** The raw YAML lines under `model`. */
   yaml: string[];
   /** What the export's message says after the file name; null when the record passes. */
@@ -24,9 +26,11 @@ const fixture = (name: string) => readFileSync(join(FIXTURES, name), "utf8");
 const CASES = JSON.parse(fixture("cases.json")) as Case[];
 const BAG = fixture("bag.yaml");
 
-const bag = (id: string, yaml: readonly string[]) => ({
+const bag = (id: string, yaml: readonly string[], maker = `Example ${id}`) => ({
   path: `data/bags/example/${id}.yaml`,
-  text: BAG.replaceAll("example-bag", id).replace("  classification: here", yaml.map((line) => `  ${line}`).join("\n")),
+  text: BAG.replaceAll("Example example-bag", maker)
+    .replaceAll("example-bag", id)
+    .replace("  classification: here", yaml.map((line) => `  ${line}`).join("\n")),
 });
 const exported = (...models: { path: string; text: string }[]) =>
   publicExportFrom({
@@ -47,8 +51,8 @@ const messageOf = (run: () => unknown): string | null => {
 };
 
 describe("a bag's classification, through the export", () => {
-  it.each(CASES)("$row: $id", ({ id, yaml, pipeline }) => {
-    const file = bag(id, yaml);
+  it.each(CASES)("$row: $id", ({ id, yaml, maker, pipeline }) => {
+    const file = bag(id, yaml, maker);
     const message = messageOf(() => exported(file));
     // A YAML error also gives its line and column.
     expect(message?.replace(/ at line \d+, column \d+$/, "") ?? null).toBe(
