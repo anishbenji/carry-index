@@ -1,11 +1,11 @@
 /*
- * How a bag is classified (ADR-0055; `docs/bag-types.md` defines each value). The one place the values are written in
+ * How a bag is classified (ADR-0055, ADR-0057; `docs/bag-types.md` defines each value). The one place the values are written in
  * code: the export's enums and the pipeline's checks come from here, and a test holds the hand-kept
  * `schema/carry-journal.schema.json` and the guide to them. Imported by path, not exported from `index.ts`: the deploy
  * gate refuses a public export it cannot read as a schema.
  */
 
-/** The bag types (`model.category`), each with its sub-styles (`model.sub_style`). */
+/** The bag types (`model.category`), each with its sub-styles (`model.sub_styles`). */
 export const BAG_TYPES = {
   backpack: ["daypack", "travel-pack", "packable-daypack", "rucksack", "haul-pack"],
   sling: ["edc-sling", "tech-sling", "camera-sling"],

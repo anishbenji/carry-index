@@ -14,7 +14,8 @@ model:
   label: EDX
   family: EDX
   category: backpack
-  sub_style: packable-daypack
+  sub_styles:
+  - packable-daypack
   carry_modes:
   - backpack_straps
   - hand

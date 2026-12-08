@@ -13,7 +13,8 @@ model:
   label: City Pack Pro 2 24L
   family: City Pack Pro 2
   category: backpack
-  sub_style: daypack
+  sub_styles:
+  - daypack
   carry_modes:
   - backpack_straps
   - hand

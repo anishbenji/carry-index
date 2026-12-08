@@ -38,7 +38,7 @@ export const SECTION_PATH = "data/sections/uhmwpe-backpacks.yaml";
 export const CATEGORY_REASON_PATTERN = /^(?![\s\S]*[\u0000-\u001f\u007f-\u009f\u2028\u2029])[A-Za-z].* [^ ]/;
 const publicModel = publicCatalogueSchema.shape.models.element.shape;
 /**
- * A model's own fields. Strict, unlike the shapes around it, so a misspelled or superseded key (`styles`, `subStyle`)
+ * A model's own fields. Strict, unlike the shapes around it, so a misspelled or superseded key (`styles`, `sub_style`)
  * stops the build instead of dropping a value: it lists every key the JSON schema's `model` allows, those read
  * elsewhere or not at all as `unknown`.
  */
@@ -47,7 +47,7 @@ export const modelFields = z.strictObject({
   brand: idSchema,
   label: z.string().min(1),
   category: publicModel.category,
-  sub_style: publicModel.subStyle,
+  sub_styles: publicModel.subStyles,
   carry_modes: publicModel.carryModes,
   category_reason: z.string().regex(CATEGORY_REASON_PATTERN).optional(),
   legacy_id: z.unknown().optional(),
@@ -112,15 +112,17 @@ export function uniqueBuildIds(path: string, variants: readonly { id: string }[]
 }
 
 /**
- * The classification rules that span fields (ADR-0055), checked here because the public schema may hold no custom
- * check: the sub-style belongs to the type, no mode is repeated, and only some types may have no mode.
+ * The classification rules that span fields (ADR-0055, ADR-0057), checked here because the public schema may hold no custom
+ * check: each sub-style belongs to the type, no sub-style or mode is repeated, and only some types may have no mode.
  */
 function checkClassification(path: string, model: z.infer<typeof modelFields>): void {
-  const { category, sub_style: style, carry_modes: modes } = model;
-  const styles: readonly string[] = BAG_TYPES[category];
-  if (style !== undefined && !styles.includes(style)) {
-    throw new InputError(`${path}: model.sub_style: not a sub-style of the category`);
+  const { category, sub_styles: styles = [], carry_modes: modes } = model;
+  const allowed: readonly string[] = BAG_TYPES[category];
+  if (!styles.every((style) => allowed.includes(style))) {
+    throw new InputError(`${path}: model.sub_styles: not a sub-style of the category`);
   }
+  if (new Set(styles).size !== styles.length)
+    throw new InputError(`${path}: model.sub_styles: a sub-style is repeated`);
   if (new Set(modes).size !== modes.length) throw new InputError(`${path}: model.carry_modes: a mode is repeated`);
   if (modes.length === 0 && !NO_CARRY_TYPES.includes(category)) {
     throw new InputError(`${path}: model.carry_modes: the category needs at least one mode`);

@@ -216,7 +216,7 @@
     "id": "scalar-sub-styles",
     "row": "sub_styles that is empty, too long or not a list",
     "yaml": ["category: backpack", "sub_styles: daypack", "carry_modes: [backpack_straps, hand]"],
-    "pipeline": "model.sub_styles: invalid_type",
+    "pipeline": "model.sub_styles: invalid_type; model.sub_styles: too_big",
     "python": ["schema: model/sub_styles: fails the \"type\" rule (expects array)"]
   },
   {

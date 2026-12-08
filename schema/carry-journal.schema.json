@@ -1702,46 +1702,52 @@
                 "laptop-sleeve"
               ]
             },
-            "sub_style": {
-              "description": "One of its type's sub-styles (the conditions below); left out when none is supported.",
-              "enum": [
-                "daypack",
-                "travel-pack",
-                "packable-daypack",
-                "rucksack",
-                "haul-pack",
-                "edc-sling",
-                "tech-sling",
-                "camera-sling",
-                "sacoche",
-                "commuter-crossbody",
-                "mini-crossbody",
-                "waist-pack",
-                "lumbar-pack",
-                "courier-messenger",
-                "tech-messenger",
-                "soft-briefcase",
-                "3-way-briefpack",
-                "attache",
-                "helmet-bag",
-                "work-tote",
-                "totepack",
-                "gear-tote",
-                "convertible-duffel",
-                "packable-duffel",
-                "gym-duffel",
-                "expedition-duffel",
-                "folding-garment-sleeve",
-                "garment-duffel",
-                "carry-on-spinner",
-                "two-wheel-roller",
-                "checked-suitcase",
-                "rolling-duffel",
-                "tech-pouch",
-                "edc-organizer",
-                "field-pouch",
-                "travel-pouch"
-              ]
+            "sub_styles": {
+              "type": "array",
+              "description": "One or two of its type's sub-styles (the conditions below), the main one first; left out when none is supported.",
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "daypack",
+                  "travel-pack",
+                  "packable-daypack",
+                  "rucksack",
+                  "haul-pack",
+                  "edc-sling",
+                  "tech-sling",
+                  "camera-sling",
+                  "sacoche",
+                  "commuter-crossbody",
+                  "mini-crossbody",
+                  "waist-pack",
+                  "lumbar-pack",
+                  "courier-messenger",
+                  "tech-messenger",
+                  "soft-briefcase",
+                  "3-way-briefpack",
+                  "attache",
+                  "helmet-bag",
+                  "work-tote",
+                  "totepack",
+                  "gear-tote",
+                  "convertible-duffel",
+                  "packable-duffel",
+                  "gym-duffel",
+                  "expedition-duffel",
+                  "folding-garment-sleeve",
+                  "garment-duffel",
+                  "carry-on-spinner",
+                  "two-wheel-roller",
+                  "checked-suitcase",
+                  "rolling-duffel",
+                  "tech-pouch",
+                  "edc-organizer",
+                  "field-pouch",
+                  "travel-pouch"
+                ]
+              }
             },
             "carry_modes": {
               "type": "array",
@@ -1844,14 +1850,16 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "daypack",
-                      "travel-pack",
-                      "packable-daypack",
-                      "rucksack",
-                      "haul-pack"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "daypack",
+                        "travel-pack",
+                        "packable-daypack",
+                        "rucksack",
+                        "haul-pack"
+                      ]
+                    }
                   }
                 }
               }
@@ -1869,12 +1877,14 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "edc-sling",
-                      "tech-sling",
-                      "camera-sling"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "edc-sling",
+                        "tech-sling",
+                        "camera-sling"
+                      ]
+                    }
                   }
                 }
               }
@@ -1892,12 +1902,14 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "sacoche",
-                      "commuter-crossbody",
-                      "mini-crossbody"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "sacoche",
+                        "commuter-crossbody",
+                        "mini-crossbody"
+                      ]
+                    }
                   }
                 }
               }
@@ -1915,11 +1927,13 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "waist-pack",
-                      "lumbar-pack"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "waist-pack",
+                        "lumbar-pack"
+                      ]
+                    }
                   }
                 }
               }
@@ -1937,11 +1951,13 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "courier-messenger",
-                      "tech-messenger"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "courier-messenger",
+                        "tech-messenger"
+                      ]
+                    }
                   }
                 }
               }
@@ -1959,12 +1975,14 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "soft-briefcase",
-                      "3-way-briefpack",
-                      "attache"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "soft-briefcase",
+                        "3-way-briefpack",
+                        "attache"
+                      ]
+                    }
                   }
                 }
               }
@@ -1982,13 +2000,15 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "helmet-bag",
-                      "work-tote",
-                      "totepack",
-                      "gear-tote"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "helmet-bag",
+                        "work-tote",
+                        "totepack",
+                        "gear-tote"
+                      ]
+                    }
                   }
                 }
               }
@@ -2006,13 +2026,15 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "convertible-duffel",
-                      "packable-duffel",
-                      "gym-duffel",
-                      "expedition-duffel"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "convertible-duffel",
+                        "packable-duffel",
+                        "gym-duffel",
+                        "expedition-duffel"
+                      ]
+                    }
                   }
                 }
               }
@@ -2030,11 +2052,13 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "folding-garment-sleeve",
-                      "garment-duffel"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "folding-garment-sleeve",
+                        "garment-duffel"
+                      ]
+                    }
                   }
                 }
               }
@@ -2052,13 +2076,15 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "carry-on-spinner",
-                      "two-wheel-roller",
-                      "checked-suitcase",
-                      "rolling-duffel"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "carry-on-spinner",
+                        "two-wheel-roller",
+                        "checked-suitcase",
+                        "rolling-duffel"
+                      ]
+                    }
                   }
                 }
               }
@@ -2076,13 +2102,15 @@
               },
               "then": {
                 "properties": {
-                  "sub_style": {
-                    "enum": [
-                      "tech-pouch",
-                      "edc-organizer",
-                      "field-pouch",
-                      "travel-pouch"
-                    ]
+                  "sub_styles": {
+                    "items": {
+                      "enum": [
+                        "tech-pouch",
+                        "edc-organizer",
+                        "field-pouch",
+                        "travel-pouch"
+                      ]
+                    }
                   }
                 }
               }
@@ -2107,7 +2135,7 @@
               "then": {
                 "not": {
                   "required": [
-                    "sub_style"
+                    "sub_styles"
                   ]
                 }
               }

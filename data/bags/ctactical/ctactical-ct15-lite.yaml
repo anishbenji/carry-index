@@ -13,7 +13,8 @@ model:
   label: CT15 Lite
   family: CT15
   category: backpack
-  sub_style: daypack
+  sub_styles:
+  - daypack
   carry_modes:
   - backpack_straps
   - hand

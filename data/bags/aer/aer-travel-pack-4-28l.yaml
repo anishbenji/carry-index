@@ -13,7 +13,9 @@ model:
   label: Travel Pack 4 28L
   family: Travel Pack 4
   category: backpack
-  sub_style: travel-pack
+  sub_styles:
+  - travel-pack
+  - daypack
   carry_modes:
   - backpack_straps
   - hand

@@ -279,8 +279,15 @@ const publicModel = z.strictObject({
     .optional(),
   /** The bag's type by construction, whatever its maker calls it (ADR-0055). */
   category: z.enum(Object.keys(BAG_TYPES) as BagType[]),
-  /** One of its type's sub-styles, left out when none is supported; the pipeline checks the pair. */
-  subStyle: z.enum(Object.values(BAG_TYPES).flat() as SubStyle[]).optional(),
+  /**
+   * One or two of its type's sub-styles, the main one first (ADR-0057), left out when none is supported; the pipeline
+   * checks that they belong to the type and differ.
+   */
+  subStyles: z
+    .array(z.enum(Object.values(BAG_TYPES).flat() as SubStyle[]))
+    .min(1)
+    .max(2)
+    .optional(),
   /** Each way of carrying it the maker documents, needing nothing beyond what comes with the bag. */
   carryModes: z.array(z.enum(CARRY_MODES)).max(CARRY_MODES.length),
   buildClass: z.enum(["structured", "ultralight", "packable"]),
