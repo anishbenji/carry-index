@@ -5,6 +5,8 @@ model:
   label: Travel Pack 4 35L
   family: Travel Pack 4
   category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
   use:
   - travel
   build_class: structured
@@ -60,6 +62,11 @@ model:
     - tp435-con-1
     - tp435-con-2
   sourcing: Based on Pack Hacker's review of this version, a video review from Created By Today-Hey, owner reviews on Aer's site, plus Aer's own pages.
+  pitch:
+    text: Aer's full-featured travel backpack in the larger size, with room for longer trips.
+    basis: ours
+    decided: '2026-12-08'
+    source: aer-travel-pack-4-ultra-35l
 variants:
 - id: travel-pack-4-ultra-35l
   name: Travel Pack 4 Ultra 35L
@@ -94,10 +101,17 @@ variants:
     seller: aer
   colourways:
   - name: Ultra
+  made_in: China
   notes:
-    made_in: Not recorded. Aer's product page does not say where this bag is made; its FAQ says only that soft goods are made in China and Vietnam.
+    made_in: Rushfaster lists China for this Ultra build.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
   checks:
+  - date: '2026-12-08'
+    source: rushfaster-aer-travel-pack-4-ultra-35l
+    basis: page
+    method: Retailer product page read on 8 Dec 2026
+    fields:
+    - made_in
   - date: '2026-12-07'
     source: aer-travel-pack-4-ultra-35l
     basis: page
@@ -148,8 +162,19 @@ variants:
         - 9
         from: maker
   card:
-    opens: null
-    laptop_access: null
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-travel-pack-4-ultra-35l
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-travel-pack-4-ultra-35l
     laptop_fits: null
     zips:
     - words: YKK® zippers
@@ -177,7 +202,14 @@ variants:
       source: aer-travel-pack-4-ultra-35l
       read: '2026-12-07'
       quote: Internal framesheet for structure and support
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-travel-pack-4-ultra-35l
     hidden_pocket:
       value: true
       words: tracker
