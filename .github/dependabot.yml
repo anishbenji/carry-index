@@ -20,7 +20,8 @@ updates:
         patterns: ["*"]
 
   # The Bun workspace from its root: the root package.json and bun.lock, which list every workspace (apps/*,
-  # packages/*, workers/*), so one grouped pull request updates them together.
+  # packages/*, workers/*), so one grouped pull request updates them together. wrangler, vite and @types/bun are moved
+  # by hand (docs/deploy.md says why and when); TypeScript and Biome each get their own pull request (ADR-0047).
   - package-ecosystem: bun
     directory: /
     schedule:
@@ -29,6 +30,14 @@ updates:
     open-pull-requests-limit: 2
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "wrangler"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "@types/bun"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     groups:
       packages:
         patterns: ["*"]
+        exclude-patterns: ["typescript", "@biomejs/biome"]
