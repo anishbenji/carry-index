@@ -3144,136 +3144,88 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     const base = makeSnap();
     const head = makeSnap();
     const okRun = () => makeUltraRun(head.files);
+    const pageReq = { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true };
+    const pageBody = [{ url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string }];
+    const withOne = (extra: Synthetic) =>
+      pageUnchangedFromBase(
+        page("fabric note"),
+        [okRun(), makeUltraRun(head.files, extra), okRun()],
+        ORIGIN,
+        base,
+        head,
+      ).unchanged;
 
-    // Cross-origin request (even blocked with status -1)
-    const cross = makeUltraRun(head.files, {
-      requests: [
-        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
-        { url: FOREIGN_FONT, resourceType: "Font", networkRequestTime: 10, statusCode: -1, finished: false },
-      ],
-      bodies: [{ url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string }],
-    });
-    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), cross, okRun()], ORIGIN, base, head).unchanged).toBe(
-      false,
-    );
-
-    // data: URL request
-    const dataReq = makeUltraRun(head.files, {
-      requests: [
-        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
-        {
-          url: "data:image/svg+xml,<svg/>",
-          resourceType: "Image",
-          networkRequestTime: 10,
-          statusCode: 200,
-          finished: true,
-        },
-      ],
-      bodies: [{ url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string }],
-    });
-    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), dataReq, okRun()], ORIGIN, base, head).unchanged).toBe(
-      false,
-    );
-
-    // Failed same-origin request (HTTP 404, HTTP -1, or finished: false)
-    for (const bad of [
+    expect(
+      withOne({
+        requests: [
+          pageReq,
+          { url: FOREIGN_FONT, resourceType: "Font", networkRequestTime: 10, statusCode: -1, finished: false },
+        ],
+        bodies: pageBody,
+      }),
+    ).toBe(false);
+    expect(
+      withOne({
+        requests: [
+          pageReq,
+          {
+            url: "data:image/svg+xml,<svg/>",
+            resourceType: "Image",
+            networkRequestTime: 10,
+            statusCode: 200,
+            finished: true,
+          },
+        ],
+        bodies: pageBody,
+      }),
+    ).toBe(false);
+    for (const extra of [
       { statusCode: 404, finished: true },
       { statusCode: -1, finished: false },
       { statusCode: 200, finished: false },
+      { statusCode: 301, finished: true },
+      { statusCode: 302, finished: true },
+      { statusCode: 308, finished: true },
     ]) {
-      const failed = makeUltraRun(head.files, {
-        requests: [
-          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
-          { url: SCRIPT, resourceType: "Script", networkRequestTime: 10, ...bad },
-        ],
-      });
-      expect(pageUnchangedFromBase(page("fabric note"), [okRun(), failed, okRun()], ORIGIN, base, head).unchanged).toBe(
-        false,
-      );
-    }
-
-    // Redirected request (HTTP 302 or 308)
-    for (const statusCode of [301, 302, 308]) {
-      const redirected = makeUltraRun(head.files, {
-        requests: [
-          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
-          { url: SCRIPT, resourceType: "Script", networkRequestTime: 10, statusCode, finished: true },
-        ],
-      });
       expect(
-        pageUnchangedFromBase(page("fabric note"), [okRun(), redirected, okRun()], ORIGIN, base, head).unchanged,
+        withOne({ requests: [pageReq, { url: SCRIPT, resourceType: "Script", networkRequestTime: 10, ...extra }] }),
       ).toBe(false);
     }
-
-    // Query string
-    const query = makeUltraRun(head.files, {
-      requests: [
-        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
-        { url: `${SCRIPT}?v=1`, resourceType: "Script", networkRequestTime: 10, finished: true },
-      ],
-    });
-    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), query, okRun()], ORIGIN, base, head).unchanged).toBe(
-      false,
-    );
-
-    // Encoded path separator (%2f)
-    const encodedSep = makeUltraRun(head.files, {
-      requests: [
-        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
-        {
-          url: `${ORIGIN}/assets%2fcontrols-abc123.js`,
-          resourceType: "Script",
-          networkRequestTime: 10,
-          finished: true,
-        },
-      ],
-    });
     expect(
-      pageUnchangedFromBase(page("fabric note"), [okRun(), encodedSep, okRun()], ORIGIN, base, head).unchanged,
+      withOne({
+        requests: [pageReq, { url: `${SCRIPT}?v=1`, resourceType: "Script", networkRequestTime: 10, finished: true }],
+      }),
+    ).toBe(false);
+    expect(
+      withOne({
+        requests: [
+          pageReq,
+          {
+            url: `${ORIGIN}/assets%2fcontrols-abc123.js`,
+            resourceType: "Script",
+            networkRequestTime: 10,
+            finished: true,
+          },
+        ],
+      }),
     ).toBe(false);
 
-    // Matches no file in base
     const missingInBase = makeSnap({
       files: new Map([...baseFiles()].filter(([k]) => k !== "assets/controls-abc123.js")),
     });
     expect(
       pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, missingInBase, head).unchanged,
     ).toBe(false);
-
-    // Ambiguous match (matches both fabrics/ultra and fabrics/ultra.html)
     const ambigFiles = baseFiles();
     ambigFiles.set("fabrics/ultra", H("other"));
     const ambig = makeSnap({ files: ambigFiles });
     expect(
       pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, ambig, ambig).unchanged,
     ).toBe(false);
-
-    // Body error or body hash mismatch or missing body
-    const bodyErr = makeUltraRun(head.files, {
-      bodies: [
-        { url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string },
-        { url: SCRIPT, error: "its load failed" },
-      ],
-    });
-    expect(pageUnchangedFromBase(page("fabric note"), [okRun(), bodyErr, okRun()], ORIGIN, base, head).unchanged).toBe(
+    expect(withOne({ bodies: [...pageBody, { url: SCRIPT, error: "its load failed" }] })).toBe(false);
+    expect(withOne({ requests: [pageReq], bodies: [{ url: `${ORIGIN}/fabrics/ultra`, sha256: H("tampered") }] })).toBe(
       false,
     );
-
-    const bodyMismatch = makeUltraRun(head.files, {
-      bodies: [
-        { url: `${ORIGIN}/fabrics/ultra`, sha256: H("tampered") },
-        { url: CSS, sha256: head.files.get("assets/page-abc123.css") as string },
-        { url: FONT, sha256: head.files.get("assets/archivo-latin-abc123.woff2") as string },
-        { url: SCRIPT, sha256: head.files.get("assets/controls-abc123.js") as string },
-        { url: FIGURE, sha256: head.files.get("fabrics/figures/ultra-1.svg") as string },
-        { url: `${ORIGIN}/favicon.svg`, sha256: head.files.get("favicon.svg") as string },
-      ],
-    });
-    expect(
-      pageUnchangedFromBase(page("fabric note"), [okRun(), bodyMismatch, okRun()], ORIGIN, base, head).unchanged,
-    ).toBe(false);
-
-    // Wrong run count
     expect(pageUnchangedFromBase(page("fabric note"), [okRun(), okRun()], ORIGIN, base, head).unchanged).toBe(false);
   });
 

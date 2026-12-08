@@ -170,6 +170,9 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
     expect((await siteSnapshot(sym)).ok).toBe(false);
   });
 
+  const snap = (patch: Record<string, unknown> = {}) =>
+    JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["a.html", "a".repeat(64)]], ...patch });
+
   it.each([
     ["empty string", "", /empty/i],
     ["whitespace only", "   \n", /empty/i],
@@ -177,34 +180,18 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
     ["multiline input", '{"v":2}\n{"v":2}', /malformed/i],
     ["oversized input", "x".repeat(MAX_BASE_SITE_BYTES + 1), /size limit/i],
     ["not valid JSON", "{not json}", /JSON/i],
-    [
-      "wrong version",
-      JSON.stringify({ v: 1, config: "{}", headers: "", redirects: "", files: [["a.html", "a".repeat(64)]] }),
-      /version/i,
-    ],
+    ["wrong version", snap({ v: 1 }), /version/i],
     [
       "missing field",
       JSON.stringify({ v: 2, config: "{}", headers: "", files: [["a.html", "a".repeat(64)]] }),
       /fields/i,
     ],
-    [
-      "extra field",
-      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["a.html", "a".repeat(64)]], extra: 1 }),
-      /fields/i,
-    ],
-    [
-      "empty config",
-      JSON.stringify({ v: 2, config: "", headers: "", redirects: "", files: [["a.html", "a".repeat(64)]] }),
-      /config/i,
-    ],
-    ["empty files list", JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [] }), /files/i],
+    ["extra field", snap({ extra: 1 }), /fields/i],
+    ["empty config", snap({ config: "" }), /config/i],
+    ["empty files list", snap({ files: [] }), /files/i],
     [
       "file listed twice",
-      JSON.stringify({
-        v: 2,
-        config: "{}",
-        headers: "",
-        redirects: "",
+      snap({
         files: [
           ["a.html", "a".repeat(64)],
           ["a.html", "b".repeat(64)],
@@ -212,26 +199,10 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
       }),
       /more than once/i,
     ],
-    [
-      "bad hash",
-      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["a.html", "A".repeat(64)]] }),
-      /hash/i,
-    ],
-    [
-      "bad path with ..",
-      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["../a.html", "a".repeat(64)]] }),
-      /path/i,
-    ],
-    [
-      "bad path leading slash",
-      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["/a.html", "a".repeat(64)]] }),
-      /path/i,
-    ],
-    [
-      "control file _headers in files",
-      JSON.stringify({ v: 2, config: "{}", headers: "", redirects: "", files: [["_headers", "a".repeat(64)]] }),
-      /path/i,
-    ],
+    ["bad hash", snap({ files: [["a.html", "A".repeat(64)]] }), /hash/i],
+    ["bad path with ..", snap({ files: [["../a.html", "a".repeat(64)]] }), /path/i],
+    ["bad path leading slash", snap({ files: [["/a.html", "a".repeat(64)]] }), /path/i],
+    ["control file _headers in files", snap({ files: [["_headers", "a".repeat(64)]] }), /path/i],
   ])("parseSiteSnapshot rejects %s", (_label, raw, pattern) => {
     const parsed = parseSiteSnapshot(raw);
     expect(parsed.ok).toBe(false);

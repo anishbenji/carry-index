@@ -28,175 +28,128 @@ export type SiteFingerprintResult =
   | { ok: true; fingerprint: string; fileCount: number }
   | { ok: false; problems: readonly Problem[] };
 
-/**
- * Maximum UTF-8 byte length of a serialized base build snapshot passed via `$GITHUB_OUTPUT` / `env:`. Kept safely
- * below Linux's 128 KiB single-environment-variable limit (`MAX_ARG_STRLEN`) and GitHub's 1 MiB step-output limit.
- */
+/** Max UTF-8 bytes for a serialized base build snapshot (below Linux's 128 KiB `MAX_ARG_STRLEN`). */
 export const MAX_BASE_SITE_BYTES = 100_000;
 
-/** Snapshot of a sealed build: its serving config, `_headers`, `_redirects`, and every served file's SHA-256. */
+/** Snapshot of a sealed build: serving config, `_headers`, `_redirects`, and every served file's SHA-256. */
 export interface SiteSnapshot {
   config: string;
   headers: string | null;
   redirects: string | null;
-  /** Served files only (`_headers` and `_redirects` are control files, never served as assets). */
   files: ReadonlyMap<string, string>;
 }
 
-export type SiteSnapshotResult = { ok: true; snapshot: SiteSnapshot } | { ok: false; problems: readonly Problem[] };
-export type ParseSiteSnapshotResult = { ok: true; snapshot: SiteSnapshot } | { ok: false; reason: string };
-
-const CONTROL_FILES = new Set(["_headers", "_redirects"]);
+const CONTROL = new Set(["_headers", "_redirects"]);
 const HEX_SHA256 = /^[0-9a-f]{64}$/;
-const SNAPSHOT_KEYS = ["config", "files", "headers", "redirects", "v"];
+const KEYS = "config,files,headers,redirects,v";
+const CSP_SHA256 = /^'sha256-[A-Za-z0-9+/_-]+={0,2}'$/;
+const HASH_DIRS = new Set(["script-src", "style-src"]);
+const isStr = (v: unknown): v is string => typeof v === "string";
+const isOptStr = (v: unknown): v is string | null => v === null || typeof v === "string";
 
-function isValidServedPath(path: string): boolean {
-  if (path === "" || path.startsWith("/") || path.endsWith("/") || CONTROL_FILES.has(path)) return false;
-  return !path.split("/").some((s) => s === "" || s === "." || s === ".." || s.includes("\\") || s.includes("\0"));
+export const isValidServedPath = (p: string): boolean =>
+  p !== "" &&
+  !p.startsWith("/") &&
+  !p.endsWith("/") &&
+  !CONTROL.has(p) &&
+  !p.split("/").some((s) => s === "" || s === "." || s === ".." || s.includes("\\") || s.includes("\0"));
+
+function check(ok: boolean, why: string): asserts ok {
+  if (!ok) throw new Error(why);
 }
 
-/**
- * Seals `siteDir` with `worker` (`PUBLIC_SITE` by default) and records the emitted `wrangler.json`, `_headers`,
- * `_redirects` and each served file's SHA-256, removing the temporary sealed folder before returning.
- */
+/** Seals `siteDir` with `worker` and records `wrangler.json`, `_headers`, `_redirects` and each served file's SHA-256. */
 export async function siteSnapshot(
   siteDir: string,
   worker: AssetsOnlyWorker = PUBLIC_SITE,
-): Promise<SiteSnapshotResult> {
+): Promise<{ ok: true; snapshot: SiteSnapshot } | { ok: false; problems: readonly Problem[] }> {
   const sealed = await seal(siteDir, worker);
   if (!sealed.ok) return { ok: false, problems: sealed.problems };
   try {
-    const config = readFileSync(sealed.bundle.configPath, "utf8");
-    const headersPath = join(sealed.bundle.siteDir, "_headers");
-    const redirectsPath = join(sealed.bundle.siteDir, "_redirects");
-    const headers = existsSync(headersPath) ? readFileSync(headersPath, "utf8") : null;
-    const redirects = existsSync(redirectsPath) ? readFileSync(redirectsPath, "utf8") : null;
-    const entries = sealed.bundle.manifest
-      .filter((entry) => !CONTROL_FILES.has(entry.path))
-      .sort((a, b) => byCodeUnit(a.path, b.path))
-      .map((entry): [string, string] => [entry.path, entry.sha256]);
-    return { ok: true, snapshot: { config, headers, redirects, files: new Map(entries) } };
+    const { configPath, siteDir: out, manifest } = sealed.bundle;
+    const opt = (f: string): string | null => (existsSync(join(out, f)) ? readFileSync(join(out, f), "utf8") : null);
+    const files = new Map(
+      manifest.filter((e) => !CONTROL.has(e.path)).map((e): [string, string] => [e.path, e.sha256]),
+    );
+    return {
+      ok: true,
+      snapshot: {
+        config: readFileSync(configPath, "utf8"),
+        headers: opt("_headers"),
+        redirects: opt("_redirects"),
+        files,
+      },
+    };
   } finally {
     rmSync(sealed.bundle.dir, { recursive: true, force: true });
   }
 }
 
 /** Serializes `snapshot` as one single-line v2 JSON string (files as sorted `[path, sha256]` pairs). */
-export function serializeSiteSnapshot(snapshot: SiteSnapshot): string {
-  const files = [...snapshot.files.entries()].sort((a, b) => byCodeUnit(a[0], b[0]));
-  return JSON.stringify({
+export const serializeSiteSnapshot = ({ config, headers, redirects, files }: SiteSnapshot): string =>
+  JSON.stringify({
     v: 2,
-    config: snapshot.config,
-    headers: snapshot.headers,
-    redirects: snapshot.redirects,
-    files,
+    config,
+    headers,
+    redirects,
+    files: [...files.entries()].sort((a, b) => byCodeUnit(a[0], b[0])),
   });
-}
 
-/**
- * Parses and validates a serialized base build snapshot. Rejects empty, oversized, multiline, legacy 64-hex,
- * malformed, version-mismatched or duplicate-entry inputs with a plain-English reason so the caller fails closed.
- */
-export function parseSiteSnapshot(raw: string): ParseSiteSnapshotResult {
-  if (Buffer.byteLength(raw, "utf8") > MAX_BASE_SITE_BYTES) {
-    return { ok: false, reason: `base build list exceeds size limit (${MAX_BASE_SITE_BYTES} bytes)` };
-  }
-  const trimmed = raw.replace(/\r?\n$/, "");
-  if (trimmed.trim() === "") return { ok: false, reason: "base build list is empty" };
-  if (trimmed.includes("\n") || trimmed.includes("\r")) {
-    return { ok: false, reason: "base build list is malformed (multiple lines)" };
-  }
-  if (HEX_SHA256.test(trimmed)) {
+/** Parses and validates a serialized base build snapshot, failing closed with a plain-English reason. */
+export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapshot } | { ok: false; reason: string } {
+  try {
+    check(Buffer.byteLength(raw, "utf8") <= MAX_BASE_SITE_BYTES, `exceeds size limit (${MAX_BASE_SITE_BYTES} bytes)`);
+    const text = raw.replace(/\r?\n$/, "");
+    check(text.trim() !== "", "is empty");
+    check(!/[\r\n]/.test(text), "is malformed (multiple lines)");
+    if (HEX_SHA256.test(text)) {
+      return {
+        ok: false,
+        reason:
+          "base commit uses the old whole-site fingerprint format; per-page warnings start once base has the new producer",
+      };
+    }
+    const parsed: unknown = JSON.parse(text);
+    check(typeof parsed === "object" && parsed !== null && !Array.isArray(parsed), "is not a JSON object");
+    const o = parsed as Record<string, unknown>;
+    check(Object.keys(o).sort(byCodeUnit).join(",") === KEYS, "has missing or unexpected fields");
+    check(o.v === 2, "has an unsupported format version");
+    check(isStr(o.config) && o.config !== "", "has an empty serving config");
+    check(isOptStr(o.headers) && isOptStr(o.redirects), "has malformed _headers or _redirects");
+    check(Array.isArray(o.files) && o.files.length > 0 && o.files.length <= MAX_SITE_FILES, "has invalid files");
+    const files = new Map<string, string>();
+    for (const r of o.files) {
+      check(Array.isArray(r) && r.length === 2 && isStr(r[0]) && isStr(r[1]), "has a malformed file entry");
+      check(isValidServedPath(r[0]), "has an invalid file path");
+      check(HEX_SHA256.test(r[1]), "has an invalid file hash");
+      check(!files.has(r[0]), "lists a file more than once");
+      files.set(r[0], r[1]);
+    }
+    return { ok: true, snapshot: { config: o.config, headers: o.headers, redirects: o.redirects, files } };
+  } catch (error) {
     return {
       ok: false,
-      reason:
-        "base commit uses the old whole-site fingerprint format; per-page warnings start once base has the new producer",
+      reason: `base build list ${error instanceof SyntaxError ? "is not valid JSON" : (error as Error).message}`,
     };
   }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(trimmed);
-  } catch {
-    return { ok: false, reason: "base build list is not valid JSON" };
-  }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return { ok: false, reason: "base build list is not a JSON object" };
-  }
-  const obj = parsed as Record<string, unknown>;
-  const keys = Object.keys(obj).sort(byCodeUnit);
-  if (keys.length !== SNAPSHOT_KEYS.length || keys.some((k, i) => k !== SNAPSHOT_KEYS[i])) {
-    return { ok: false, reason: "base build list has missing or unexpected fields" };
-  }
-  if (obj.v !== 2) return { ok: false, reason: "unsupported base build list format version" };
-  if (typeof obj.config !== "string" || obj.config === "") {
-    return { ok: false, reason: "base build list has missing or empty serving config" };
-  }
-  if (obj.headers !== null && typeof obj.headers !== "string") {
-    return { ok: false, reason: "base build list has malformed _headers field" };
-  }
-  if (obj.redirects !== null && typeof obj.redirects !== "string") {
-    return { ok: false, reason: "base build list has malformed _redirects field" };
-  }
-  if (!Array.isArray(obj.files) || obj.files.length === 0 || obj.files.length > MAX_SITE_FILES) {
-    return { ok: false, reason: "base build list has missing, empty or oversized files list" };
-  }
-  const files = new Map<string, string>();
-  for (const item of obj.files) {
-    if (!Array.isArray(item) || item.length !== 2 || typeof item[0] !== "string" || typeof item[1] !== "string") {
-      return { ok: false, reason: "base build list has a malformed file entry" };
-    }
-    const [path, sha256] = item;
-    if (!isValidServedPath(path)) return { ok: false, reason: "base build list has an invalid file path" };
-    if (!HEX_SHA256.test(sha256)) return { ok: false, reason: "base build list has an invalid file hash" };
-    if (files.has(path)) return { ok: false, reason: "base build list lists a file more than once" };
-    files.set(path, sha256);
-  }
-  return { ok: true, snapshot: { config: obj.config, headers: obj.headers, redirects: obj.redirects, files } };
 }
 
-const CSP_LINE = /^([ \t]*content-security-policy[ \t]*:)(.*)$/i;
-const CSP_SHA256 = /^'sha256-[A-Za-z0-9+/_-]+={0,2}'$/;
-const HASH_DIRECTIVES = new Set(["script-src", "style-src"]);
-
-/**
- * `_headers` text with `'sha256-…'` sources stripped from `script-src` and `style-src` directives on
- * `Content-Security-Policy` lines (replaced by a single NUL marker when at least one hash was present, so dropping
- * all hashes still differs). Every other line, directive, removal (`! Name`), path rule and non-ASCII space stays
- * verbatim; a CSP value containing a comma (a policy list) is left untouched.
- */
-export function normalizeHeaders(text: string): string {
-  return text
-    .split("\n")
-    .map((line) => {
-      const match = CSP_LINE.exec(line);
-      if (!match) return line;
-      const prefix = match[1] as string;
-      const value = match[2] as string;
-      if (value.includes(",")) return line;
-      const normalized = value
+/** `_headers` with `'sha256-…'` sources stripped from `script-src`/`style-src` on CSP lines (NUL marker if any present). */
+export const normalizeHeaders = (text: string): string =>
+  text.replace(
+    /^([ \t]*content-security-policy[ \t]*:)([^\n,]*)$/gim,
+    (_, prefix: string, value: string) =>
+      `${prefix}${value
         .split(";")
         .map((part) => {
-          const lead = /^[ \t]*/.exec(part)?.[0] ?? "";
-          const trail = /[ \t]*$/.exec(part)?.[0] ?? "";
-          const body = part.slice(lead.length, part.length - trail.length);
-          // Split on ASCII space/tab only so a Unicode space stays visible as a difference.
-          const tokens = body === "" ? [] : body.split(/[ \t]+/);
-          const name = tokens[0]?.toLowerCase() ?? "";
-          if (!HASH_DIRECTIVES.has(name)) return part;
-          const kept = [tokens[0] as string];
-          let hadHash = false;
-          for (const token of tokens.slice(1)) {
-            if (CSP_SHA256.test(token)) hadHash = true;
-            else kept.push(token);
-          }
-          if (hadHash) kept.push("\0");
-          return `${lead}${kept.join(" ")}${trail}`;
+          const [, l = "", inner = "", r = ""] = /^([ \t]*)([\s\S]*?)([ \t]*)$/.exec(part) ?? [];
+          const toks = inner ? inner.split(/[ \t]+/) : [];
+          if (!HASH_DIRS.has(toks[0]?.toLowerCase() ?? "")) return part;
+          const kept = toks.filter((t, i) => i === 0 || !CSP_SHA256.test(t));
+          return `${l}${(kept.length < toks.length ? [...kept, "\0"] : kept).join(" ")}${r}`;
         })
-        .join(";");
-      return `${prefix}${normalized}`;
-    })
-    .join("\n");
-}
+        .join(";")}`,
+  );
 
 /**
  * Seals `siteDir` with `worker` (`PUBLIC_SITE` by default), hashes the emitted `wrangler.json` and sealed manifest,
