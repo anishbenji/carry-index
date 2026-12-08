@@ -213,7 +213,15 @@ function Sources(props: {
   );
 }
 
-function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages: ReadonlyMap<string, number> }) {
+/** At most this many For and Against points show on a listing card; the rest sit on the bag's page. */
+export const CARD_POINTS_CAP = 3;
+
+function Claims(props: {
+  claims: readonly PublicClaim[];
+  subject: string;
+  pages: ReadonlyMap<string, number>;
+  sources: boolean;
+}) {
   return (
     // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4).
     <ul class="claims" role="list">
@@ -221,9 +229,11 @@ function Claims(props: { claims: readonly PublicClaim[]; subject: string; pages:
         {(claim) => (
           <li>
             {curlyQuotes(claim.text)}
-            <span class="sup">
-              <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
-            </span>
+            <Show when={props.sources}>
+              <span class="sup">
+                <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
+              </span>
+            </Show>
           </li>
         )}
       </For>
@@ -794,7 +804,12 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const first = builds[0] as PublicBuild;
   const claims = model.claims;
   const lines = [...claims.for, ...claims.against, ...claims.notes, ...model.makerSays];
-  const pages = sourcePageNumbers(lines.flatMap((line) => line.sources));
+  const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
+  const forClaims = bag ? claims.for : claims.for.slice(0, CARD_POINTS_CAP);
+  const againstClaims = bag ? claims.against : claims.against.slice(0, CARD_POINTS_CAP);
+  const moreFor = bag ? 0 : Math.max(0, claims.for.length - CARD_POINTS_CAP);
+  const moreAgainst = bag ? 0 : Math.max(0, claims.against.length - CARD_POINTS_CAP);
+  const reviewsHref = `${bagPath(model.slug)}#reviews`;
   const perLitre = modelSummary(model).gramsPerLitre;
   const name = multi ? model.name : first.name;
   return (
@@ -873,13 +888,27 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   <Show when={claims.for.length > 0}>
                     <div class="pc for">
                       <h4>For</h4>
-                      <Claims claims={claims.for} subject={model.name} pages={pages} />
+                      <Claims claims={forClaims} subject={model.name} pages={pages} sources={bag} />
+                      <Show when={moreFor > 0}>
+                        <p class="rest">
+                          <a href={reviewsHref}>
+                            … {moreFor} more<span class="sr-only"> for points on the {model.name} page</span>
+                          </a>
+                        </p>
+                      </Show>
                     </div>
                   </Show>
                   <Show when={claims.against.length > 0}>
                     <div class="pc against">
                       <h4>Against</h4>
-                      <Claims claims={claims.against} subject={model.name} pages={pages} />
+                      <Claims claims={againstClaims} subject={model.name} pages={pages} sources={bag} />
+                      <Show when={moreAgainst > 0}>
+                        <p class="rest">
+                          <a href={reviewsHref}>
+                            … {moreAgainst} more<span class="sr-only"> against points on the {model.name} page</span>
+                          </a>
+                        </p>
+                      </Show>
                     </div>
                   </Show>
                 </div>
@@ -887,7 +916,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               <Show when={claims.notes.length > 0}>
                 <div class="pc good">
                   <h4>Notes</h4>
-                  <Claims claims={claims.notes} subject={model.name} pages={pages} />
+                  <Claims claims={claims.notes} subject={model.name} pages={pages} sources={bag} />
                 </div>
               </Show>
               <Show when={model.makerSays.length > 0}>
@@ -899,14 +928,24 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       {(said) => (
                         <li>
                           {curlyQuotes(said.text)}
-                          <span class="sup">
-                            <Sources sources={said.sources} subject={model.name} pages={pages} />
-                          </span>
+                          <Show when={bag}>
+                            <span class="sup">
+                              <Sources sources={said.sources} subject={model.name} pages={pages} />
+                            </span>
+                          </Show>
                         </li>
                       )}
                     </For>
                   </ul>
                 </div>
+              </Show>
+              <Show when={!bag}>
+                <p class="more">
+                  <a href={reviewsHref}>
+                    Sources for these points<span class="sr-only"> on the {model.name} page</span>
+                  </a>{" "}
+                  are on the bag’s page.
+                </p>
               </Show>
             </div>
           </Show>

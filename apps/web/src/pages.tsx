@@ -778,15 +778,12 @@ export function ListingPage(props: {
           Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
           converted sizes are rounded to the whole centimetre.
         </p>
+        <p class="about-p">Reviews, videos and owner posts are linked on each bag’s page.</p>
         <RefList
           id="ref-makers"
           title="Makers"
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
-        <For each={groupReferences(props.references.reviews, new Set(models.flatMap(cardHrefs)))}>
-          {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
-        </For>
-        <RefList id="ref-launch" title={LAUNCH_TITLE} items={props.references.launchCoverage} />
       </section>
 
       <div class="titleblock">

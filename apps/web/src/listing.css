@@ -409,6 +409,23 @@ th[aria-sort="descending"] .sort-ind::after {
 .card-link:hover {
   text-decoration: underline;
 }
+/* Listing-only links under short cards: each link at least 24 px high (WCAG 2.5.8). */
+.rest {
+  margin-top: 0.375rem;
+  padding-left: 1.125rem;
+  font-size: 0.8125rem;
+}
+.rest a,
+.more a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--signal-text);
+}
+.more {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
 /* The comparison table: a framed, banded sheet whose model column stays put. */
 .table-scroll {
   position: relative;
@@ -641,10 +658,15 @@ th[aria-sort="descending"] .sort-ind::after {
   contain-intrinsic-block-size: auto 4070px;
 }
 @media print {
+  #packs .card,
+  .table-scroll,
   #map,
   #about {
     content-visibility: visible;
     overflow: visible;
+  }
+  #map,
+  #about {
     margin-inline: 0;
     padding-inline: 0;
     border-top-color: var(--line);
