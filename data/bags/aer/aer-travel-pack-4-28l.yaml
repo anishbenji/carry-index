@@ -460,7 +460,7 @@ claims:
     note: 'Confirmed quotes. visionswell: "a proper false bottom for drop protection"; George DEFINED: "For me, 2026, this is the way to do it"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 21. 2 Dec 2026, F-6 copy review: reworded from ''The laptop compartment is well done, with a false bottom for drop protection.''. 3 Dec 2026, 73 voice-sol r6: reworded from ''Good laptop compartment, with a false bottom for drop protection.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/tp4.json point 21. 2 Dec 2026, F-6 copy review: reworded from ''The laptop compartment is well done, with a false bottom for drop protection.''. 3 Dec 2026, 73 voice-sol r6: reworded from ''Good laptop compartment, with a false bottom for drop protection.''. 7 Dec 2026: reworded from ''A false bottom keeps the laptop above the base to protect it if the bag is dropped.''.'
   added_in: reviews-2026-11-17
 - id: tp4-pro-3-b
   kind: pro

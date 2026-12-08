@@ -785,7 +785,7 @@ claims:
   - source: pack-hacker-cicada
     about: standard Cicada with internal bottle pockets; lists the lack of external bottle pockets as a con (indirect support only, no EWP comparison)
   replaces: cicada-pro-4
-  wording_note: 'Anish''s wording, with "the sides" for "the body". The owner review says the pockets are nearly invisible when empty. "Flush" was checked by Claude on 13 Nov 2026 against ULA''s front and left-side photos of the ULTRA Cicada EWP, opened in the browser: the mesh pockets lie flat against the side panels and do not break the bag''s outline.'
+  wording_note: 'Anish''s wording, with "the sides" for "the body". The owner review says the pockets are nearly invisible when empty. "Flush" was checked by Claude on 13 Nov 2026 against ULA''s front and left-side photos of the ULTRA Cicada EWP, opened in the browser: the mesh pockets lie flat against the side panels and do not break the bag''s outline. 7 Dec 2026: reworded from ''The EWP''s water bottle pockets sit flush with the sides and disappear when empty.''.'
 - id: cicada-pro-2
   kind: pro
   text: As of 17 Nov 2026, an owner review on ULA Equipment's site said the Cicada stood up on its own better than any other bag the owner had used.
