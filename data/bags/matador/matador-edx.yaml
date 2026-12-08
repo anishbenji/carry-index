@@ -268,7 +268,7 @@ features:
 claims:
 - id: edx-pro-5
   kind: pro
-  text: A reviewer of the first EDX found it comfortable to wear around.
+  text: Comfortable to wear around.
   voice: reviewers
   support: one review
   scope: design
@@ -293,7 +293,7 @@ claims:
     note: 'Confirmed quotes. JB Outside: "it is comfortable wore it around is very sufficient"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes (on the EDX heading)''). research/reviews-2026-11-17/merged/edx.json point 1. proposed 8 Dec 2026, waits for the owner: reworded from ''Comfortable to wear around.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes (on the EDX heading)''). research/reviews-2026-11-17/merged/edx.json point 1.'
   added_in: reviews-2026-11-17
 - id: edx-pro-6
   kind: pro
@@ -326,7 +326,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: edx-con-5
   kind: con
-  text: A reviewer of the first EDX says it doesn't stand on its own because the bottom isn't flat.
+  text: Hard to stand on its own because the bottom isn't flat.
   voice: reviewers
   support: one review
   scope: design
@@ -351,7 +351,7 @@ claims:
     note: 'Confirmed quotes. JB Outside: "the bottom is not flat so it doesn''t stand on its own"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Reworded 8 Dec 2026 to the reviewer''s own ''doesn''t stand'', naming the first EDX. research/reviews-2026-11-17/merged/edx.json point 3. proposed 8 Dec 2026, waits for the owner: reworded from ''Hard to stand on its own because the bottom isn''t flat.''.'
+  wording_note: Added 17 Nov 2026 from the wider source search. Worded as 'Hard to stand' where the reviewer says 'doesn't stand'. research/reviews-2026-11-17/merged/edx.json point 3.
   added_in: reviews-2026-11-17
 - id: edx-con-6
   kind: con
