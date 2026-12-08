@@ -185,6 +185,49 @@ aer-travel-pack-4-28l:
   archived: null
   last_ok: '2026-11-13'
   opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
+aer-travel-pack-4-ultra-35l:
+  url: https://aersf.com/products/travel-pack-4-ultra-35l
+  kind: maker-page
+  publisher: Aer
+  title: Travel Pack 4 Ultra 35L
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Claude through Firecrawl (live scrape) on 7 Dec 2026; first read on 17 Nov 2026 by a research subagent and Claude, with the owner reviews
+rushfaster-aer-travel-pack-4-ultra-35l:
+  url: https://rushfaster.com.au/products/aer-travel-pack-4-ultra-35l
+  kind: retailer
+  publisher: Rushfaster
+  title: Aer Travel Pack 4 Ultra 35L
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-08'
+  opened_by: Retailer product page read on 8 Dec 2026
+aer-uk-travel-pack-4-ultra-35l:
+  url: https://aersf.co.uk/products/travel-pack-4-ultra-35l
+  kind: maker-page
+  publisher: Aer
+  title: Travel Pack 4 Ultra 35L
+  archived: null
+  last_ok: '2026-12-07'
+  opened_by: Claude through Firecrawl (live scrape) on 7 Dec 2026
+pack-hacker-travel-pack-4-35l:
+  url: https://www.packhacker.com/travel-gear/aer/travel-pack-4-35l/
+  kind: review
+  publisher: Pack Hacker
+  published: '2026-03-09'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
+created-by-today-hey-video-aer-travel-pack-4-ultra-35l:
+  url: https://www.youtube.com/watch?v=2GQ4VCAreAg
+  kind: video
+  publisher: Created By Today-Hey (YouTube)
+  title: 'Aer Travel Pack 4 Ultra: The Perfect Travel Backpack?'
+  published: '2026-04-02'
+  archived: null
+  last_ok: '2026-11-17'
+  opened_by: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent
 rushfaster-aer-travel-pack-4-xpac-28l:
   url: https://rushfaster.com.au/products/aer-travel-pack-4-xpac-28l
   kind: retailer
