@@ -5,6 +5,8 @@ model:
   label: City Pack 2
   family: City Pack 2
   category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
   use:
   - edc
   build_class: structured
@@ -69,6 +71,11 @@ model:
     used_for:
     - cp2-pro-1
   sourcing: Based on video reviews of this version from nitpacker and Julia Caban, buyer reviews on Rakuten and Aer's site, reviews of the Cordura version from Nomads Nation and Pack Hacker, plus Aer's own pages.
+  pitch:
+    text: The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.
+    basis: ours
+    decided: '2026-12-08'
+    source: aer-city-pack-2-ultra
 variants:
 - id: city-pack-2-ultra
   name: City Pack 2 Ultra
@@ -102,11 +109,26 @@ variants:
     seller: aer
   colourways:
   - name: Ultra
+  made_in: China
   notes:
-    made_in: Not recorded. Aer's product page does not say where this bag is made; its FAQ says only that soft goods are made in China and Vietnam.
+    made_in: ROCOCO lists China for this Ultra build.
+    admin_panel: >-
+      The City Pack 2's front admin compartment runs the height of the bag, with a zip opening about halfway down.
+      Aer's open front photo shows the full-height flap, and its side photo shows the zip depth.
+      https://cld.accentuate.io/41627454996576/1740168697333/AER91052_citypack2_ultra_frontpocket.jpg
+      and https://cld.accentuate.io/41627454996576/1740168708127/AER91052_citypack2_ultra_sideleft.jpg.
+      Aer's City Pack Pro 2 photos show a half-height admin panel above a separate lower front pocket.
+      https://cld.accentuate.io/42596332240992/1774549730034/AER28063_8_citypackpro2ultra20l_frontpocket.jpg
+      and https://cld.accentuate.io/42653036806240/1774630337852/AER28064_8_citypackpro2ultra24l_frontpocket.jpg.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
-    opening: Not recorded. Aer names no opening for this bag; reviewers describe a zip that runs about three-quarters of the way (cp2-note-1).
+    opening: Aer names no main-compartment opening style. Reviewers describe a zip that runs about three-quarters of the way down the main compartment (cp2-note-1).
   checks:
+  - date: '2026-12-08'
+    source: rococo-aer-city-pack-2-ultra
+    basis: page
+    method: Retailer product page read on 8 Dec 2026
+    fields:
+    - made_in
   - date: '2026-12-07'
     source: aer-city-pack-2-ultra
     basis: page
@@ -156,8 +178,19 @@ variants:
         - 5.5
         from: maker
   card:
-    opens: null
-    laptop_access: null
+    opens:
+      value: clamshell_partial
+      words: Partial clamshell zip
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-city-pack-2-ultra
+    laptop_access:
+      value: inside_main
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-city-pack-2-ultra
     laptop_fits: null
     zips:
     - words: YKK® waterproof zippers
@@ -169,7 +202,14 @@ variants:
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: aer-city-pack-2-ultra
+      read: '2026-12-08'
+      quote: Exterior water bottle pocket
     hidden_pocket:
       value: true
       words: tracker
