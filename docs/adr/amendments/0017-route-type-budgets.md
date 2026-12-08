@@ -1,6 +1,7 @@
 # Amendment to ADR-0017: size budgets by route type, judged per page
 
-- **Status:** Accepted (owner, 2026-12-04, restructure question 7, option a)
+- **Status:** Accepted (owner, 2026-12-04, restructure question 7, option a); [ADR-0056](../0056-addresses.md) (Proposed)
+  would amend its addresses, not its numbers, and put filter pages in the row of listings
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2), how its size rows are applied; the three combined rows (every front
   and side drawing, every back and three-quarter drawing, all fabric figures) are retired and replaced by per-file caps.
   No other number changes.
