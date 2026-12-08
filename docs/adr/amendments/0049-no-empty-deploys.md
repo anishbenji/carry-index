@@ -21,8 +21,10 @@ merging a changelog pull request made another release to write up.
   environment, on `main` only. `compare` sends only GET requests, runs no Wrangler and prints no reply and no tag. The
   `triggers` job keeps its own gate step.
 - **What counts as a change:** the site's files with their headers and redirects, the serving config, and Wrangler's
-  version. The tag an uploaded version carries is made from these, through the fingerprint CI uses to tell whether a
-  pull request changes the site ([ADR-0017 amendment](0017-two-speed-budgets-warn.md)).
+  version. The tag an uploaded version carries is made from these via the sealed whole-site fingerprint
+  (`siteFingerprintFromManifest`, introduced with the [ADR-0017 two-speed-budgets amendment](0017-two-speed-budgets-warn.md);
+  pull-request speed warnings now compare each page's loaded files per the
+  [per-page amendment](0017-speed-budgets-page-by-page.md)).
 - **What does not:** a change only to the gate's scripts or the workflow. It takes full effect with the next deploy.
 - **A manual run never compares.** With `apply_triggers` off, it tries to deploy whatever is live.
 - **Live Lighthouse** runs after every deploy step that succeeds, and on a daily run that deployed nothing.

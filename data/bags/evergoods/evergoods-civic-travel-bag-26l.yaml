@@ -120,6 +120,11 @@ model:
     used_for:
     - ctb26-pro-2
   sourcing: Based on owner reviews on Evergoods' site for both the ULTRA and the 420D nylon versions, owner reviews at Mukama and Rushfaster, reviews of the 420D nylon version from Nomads Nation and Pack Hacker, video reviews from Danny Packs and Ryan Bowman, and Evergoods' own pages.
+  pitch:
+    text: Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.
+    basis: ours
+    decided: '2026-12-03'
+    source: evergoods-civic-travel-bag-ultra
 variants:
 - id: civic-travel-bag-26l-ultra
   name: CIVIC Travel Bag 26L - ULTRA
@@ -217,6 +222,63 @@ variants:
         - 11.5
         - 8
         from: maker
+  card:
+    opens:
+      value: clamshell
+      words: Full clamshell opening
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: Full clamshell opening allows for easy packing when loading CTB.
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
+    laptop_fits: null
+    zips:
+    - words: '#10 and #8 YKK RCPU coated zippers'
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: 'Exterior Zippers: #10 and #8 YKK RCPU coated zippers'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-26l
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: HDPE
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch woven
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
+    hidden_pocket:
+      value: true
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-07'
+      quote: Luggage pass-through sleeve
 - id: civic-travel-bag-26l
   name: CIVIC Travel Bag
   record: comparison

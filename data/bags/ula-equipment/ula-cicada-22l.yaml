@@ -98,6 +98,11 @@ model:
     covers: 'Bespoke Series 2026 Cicada, ''26 or 28 L'', 19 in tall, Dyneema 5.9 oz, S-strap chosen, external and internal bottle pockets, grey interior; unboxed on camera, loaded with office carry, first wear. Short run. Not a card build; design points only. 17:44, 5 Nov 2026. Discloses: Bought it himself (''that''s one of the reason I got it''; ''Now the bag is mine''). Description: bags personally owned, may be sold after testing; links his own bag-list site. No sponsorship or affiliate statement.'
     used_for: []
   sourcing: Based on owner reviews on ULA's site, Pack Hacker's review of the ULTRA Cicada, The Brooks Review's review of the X-Pac version, plus ULA's own pages.
+  pitch:
+    text: ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.
+    basis: ours
+    decided: '2026-12-03'
+    source: ula-ultra-cicada
 variants:
 - id: ultra-cicada
   name: ULTRA Cicada
@@ -202,6 +207,74 @@ variants:
         - 11
         - 5
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: front-loading backpack
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-07'
+      quote: The ULTRA Cicada is a sleek, front-loading backpack designed for seamless organization.
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-cicada
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-equipment-p-538083
+      - ula-ultra-cicada-ewp
+    zips:
+    - words: Rugged YKK Aquaguard Zippers
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-07'
+      quote: Rugged YKK Aquaguard Zippers
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-07'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-07'
+      quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal_stretch
+      words: stretch mesh
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-ultra-cicada
+    hidden_pocket:
+      value: true
+      words: passport
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-07'
+      quote: a hidden passport pocket in the false backpanel
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-07'
+      quote: Luggage Pass-through Sleeve
 - id: ultra-cicada-ewp
   name: ULTRA Cicada EWP
   page: ula-ultra-cicada-ewp
@@ -298,6 +371,74 @@ variants:
         - 11
         - 5
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: front-loading backpack
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-07'
+      quote: The ULTRA Cicada is a sleek, front-loading backpack designed for seamless organization.
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-cicada-ewp
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-equipment-p-538083
+      - ula-ultra-cicada-ewp
+    zips:
+    - words: Rugged YKK Aquaguard Zippers
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-07'
+      quote: Rugged YKK Aquaguard Zippers
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-07'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-07'
+      quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-ultra-cicada-ewp
+    hidden_pocket:
+      value: true
+      words: passport
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-07'
+      quote: a hidden passport pocket in the false backpanel
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-07'
+      quote: Luggage Pass-through Sleeve
 - id: ultra-muse-cicada-ewp
   name: ULTRA Muse Cicada EWP
   page: ula-ultra-muse-cicada
@@ -394,6 +535,74 @@ variants:
         - 11
         - 5
         from: maker
+  card:
+    opens:
+      value: front_panel
+      words: front-loading backpack
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-07'
+      quote: The ULTRA Muse Cicada EWP is a sleek, front-loading backpack designed for seamless organization.
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-07'
+      looked_at:
+      - ula-ultra-muse-cicada
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-equipment-p-538083
+      - ula-ultra-cicada-ewp
+    zips:
+    - words: YKK Reverse Coil zippers
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-07'
+      quote: matching Coyote brown YKK Reverse Coil zippers
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-07'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-07'
+      quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - ula-ultra-muse-cicada
+    hidden_pocket:
+      value: true
+      words: passport
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-07'
+      quote: a hidden passport pocket in the false backpanel
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-07'
+      quote: Luggage Pass-through Sleeve
 - id: x50-cicada
   name: X50 Cicada
   record: comparison
