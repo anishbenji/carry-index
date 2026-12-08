@@ -744,9 +744,10 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 362px;
   }
 }
-/* The last card is always laid out: a jump to #table would otherwise draw it just after landing, and the difference
-   from the mean card would move the table's heading off a phone's screen. */
-#packs .card:last-child {
+/* The last card shown is always laid out: a jump to #table would otherwise draw it just after landing, and the
+   difference from the mean card would move the table's heading off a phone's screen. Filtering moves the hidden cards
+   to the end. */
+#packs .card:nth-last-child(1 of .card:not([hidden])) {
   content-visibility: visible;
 }
 @media print {

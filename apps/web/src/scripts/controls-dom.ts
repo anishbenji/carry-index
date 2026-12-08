@@ -128,7 +128,13 @@ const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
  */
 function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
-  const scrolls = boxes.map((box) => box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight);
+  // Only a box with a height cap scrolls down. The listing's table has one on a phone; on a wider screen it can be
+  // taller than the height reserved for it until it is laid out (listing.css), which is no scroll.
+  const scrolls = boxes.map(
+    (box) =>
+      box.scrollWidth > box.clientWidth ||
+      (box.scrollHeight > box.clientHeight && Number.parseFloat(getComputedStyle(box).maxHeight) > 0),
+  );
   return () => {
     boxes.forEach((box, i) => {
       if (scrolls[i]) {

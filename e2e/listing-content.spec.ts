@@ -359,6 +359,35 @@ const inArchivo = (page: Page) =>
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
 
+/**
+ * Whether a section's whole heading comes to rest on screen. What nears the viewport is laid out in the frames after a
+ * jump and moves the page, so within 5 s the heading must be shown, and the section unmoved, for 500 ms on end. The
+ * section's empty top padding may scroll off.
+ */
+const headingSettles = (page: Page, target: string) =>
+  page.locator(target).evaluate(async (el) => {
+    const heading = el.querySelector("h2");
+    if (!heading) return false;
+    const start = performance.now();
+    let last = Number.NaN;
+    let since = start;
+    while (performance.now() - start < 5000) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const { top } = el.getBoundingClientRect();
+      const box = heading.getBoundingClientRect();
+      const shown =
+        box.height > 0 &&
+        box.top >= 0 &&
+        box.left >= 0 &&
+        box.bottom <= window.innerHeight &&
+        box.right <= document.documentElement.clientWidth;
+      if (!shown || top > 300 || top !== last) since = performance.now();
+      last = top;
+      if (performance.now() - since >= 500) return true;
+    }
+    return false;
+  });
+
 /** Whether the browser has laid out what is inside an element that `content-visibility: auto` may skip. */
 const laidOut = (page: Page, selector: string) =>
   page
@@ -386,24 +415,7 @@ for (const { width, units, target, above } of [
 
     await page.locator(`.jump a[href="${target}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${target}$`));
-    // What nears the viewport is laid out in the frames after the jump and moves the page. Within 300 frames the whole
-    // heading is on screen and the section still for 20 in a row; its empty top padding may have scrolled off.
-    const settled = await box.evaluate(async (el) => {
-      const heading = el.querySelector("h2");
-      if (!heading) return false;
-      let last = Number.NaN;
-      for (let frame = 0, still = 0; frame < 300; frame++) {
-        await new Promise((r) => requestAnimationFrame(r));
-        const { top } = el.getBoundingClientRect();
-        const h2 = heading.getBoundingClientRect();
-        const shown = h2.height > 0 && h2.top >= 0 && h2.bottom <= window.innerHeight && top <= 300;
-        still = shown && top === last ? still + 1 : 0;
-        last = top;
-        if (still === 20) return true;
-      }
-      return false;
-    });
-    expect(settled, "the heading is on screen and still").toBe(true);
+    expect(await headingSettles(page, target), "the heading is on screen and still").toBe(true);
 
     // Lay out everything above at once. 300 px leaves room for new bags and edited texts; the heights this replaced were
     // off by more than 1,100 px.
@@ -416,6 +428,48 @@ for (const { width, units, target, above } of [
     expect(Math.abs((await onPage()) - reserved)).toBeLessThanOrEqual(300);
   });
 }
+
+test("a first jump to #table at 320 px shows its heading when the page keeps the system font", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.goto(LISTING, { waitUntil: "load" });
+  expect(await laidOut(page, "#packs .card:not(:last-child)"), "the cards above are skipped at first").toBe(false);
+  await page.locator('.jump a[href="#table"]').click();
+  expect(await headingSettles(page, "#table")).toBe(true);
+});
+
+test("the last card shown is laid out at 320 px, also after a filter moves hidden cards to the end", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(LISTING, { waitUntil: "load" });
+  await inArchivo(page);
+  expect(await laidOut(page, "#packs .card")).toBe(true);
+  await page.locator("[data-filter-class]").first().click();
+  await expect(page.locator("#packs .card[hidden]").first()).toBeAttached();
+  await expect(page.locator("#packs .card").last()).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => laidOut(page, "#packs .card:not([hidden])")).toBe(true);
+  await page.locator('.jump a[href="#table"]').click();
+  expect(await headingSettles(page, "#table")).toBe(true);
+});
+
+test("the comparison table is no tab stop on a wide screen when it is taller than the height reserved for it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.goto(LISTING, { waitUntil: "load" });
+  await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
+  // The case this guards: in the system font the table is taller than its reserved height.
+  expect(await laidOut(page, ".table-scroll")).toBe(false);
+  const taller = await page.locator(".table-scroll").evaluate((el) => {
+    const reserved = el.getBoundingClientRect().height;
+    el.style.contentVisibility = "visible";
+    return el.getBoundingClientRect().height - reserved;
+  });
+  expect(taller).toBeGreaterThan(0);
+});
 
 test("what follows #about stays within 24 px once #about is laid out at 1,024 px", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });

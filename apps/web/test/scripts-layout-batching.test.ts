@@ -188,6 +188,28 @@ describe("the scroll boxes", () => {
     syncScrollBoxes(doc);
     expect(log.filter((entry) => entry.startsWith("write"))).toEqual([]);
   });
+
+  it("take a tab stop for content taller than the box only where the box has a height cap", () => {
+    const tall = (maxHeight: string) => {
+      const box = document.createElement("section");
+      box.className = "table-scroll";
+      box.style.maxHeight = maxHeight;
+      for (const [prop, value] of Object.entries({
+        scrollWidth: 300,
+        clientWidth: 300,
+        scrollHeight: 900,
+        clientHeight: 600,
+      }))
+        Object.defineProperty(box, prop, { value });
+      document.body.append(box);
+      return box;
+    };
+    const boxes = [tall("600px"), tall("none"), tall("")];
+    for (const box of boxes) box.setAttribute("tabindex", "0");
+    syncScrollBoxes(document);
+    expect(boxes.map((box) => box.getAttribute("tabindex"))).toEqual(["0", null, null]);
+    for (const box of boxes) box.remove();
+  });
 });
 
 describe("initControls on a fabric note", () => {
