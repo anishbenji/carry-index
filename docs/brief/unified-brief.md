@@ -290,13 +290,18 @@ Run this the way the tscache director runs: one director thread holds the plan a
 - **One milestone per brief.** Each lands green on its own. Public-site threads and private-app threads don't share a pull request.
 - **Private data never enters the repo.** Agents work with synthetic fixtures only. They don't paste real records into code, tests, commit messages, pull requests, screenshots or ADRs. Anything that looks like real private data in a diff is a blocking review finding. Your email address counts as private: the Access policy is set in the Cloudflare dashboard or from a secret, and is never committed.
 - **Never auto-merge:** `packages/schema`, D1 migrations, the publish export and its tests, either Worker's `wrangler.jsonc`, `_headers`, the CI workflow, Access configuration, anything under `data/` and `drawings/` except in a content pull request as described next, and the route budget table `packages/deploy/route-budgets.json` (ADR-0017 amendment of 4 Dec 2026).
-- **Content pull requests the director may merge** (owner's yes, 8 Dec 2026). Only in a pull request of the content lane (`AGENTS.md`), only these files besides the ones the director may already merge, and only under the checks and two reviews every director's merge needs:
-  - `drawings/<set>/sketch/*.svg`;
-  - `data/bags/**`;
-  - the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its line in `data/published-addresses.json`;
-  - in `packages/pipeline/test/public.test.ts`, the exact counts and lists of the real data, changed by what the bag adds and never loosened.
+- **Content pull requests the director may merge** (owner's yes, 8 Dec 2026). Only a pull request of the content lane (`AGENTS.md`), with every CI check and the full local suite passing and two independent reviews from different model families, neither by its author. It may change only:
+  - `drawings/<set>/sketch/*.svg` and `data/bags/**`;
+  - the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its line in `data/published-addresses.json`. A change to an existing row waits for the owner;
+  - in `packages/pipeline/test/public.test.ts`, the expected counts, maker names and approved pitch lines, by exactly what the bag adds. Never the lists of what the export withholds, and no other part of that file;
+  - the lane's rows in `apps/web/src/drawings.ts`, its exact counts and lists in `apps/web/test`, and its note in `docs/changes`.
 
-  Still the owner's, unless the pull request links their written yes to it: a new bag's address, a new category, type or sub-style, a pitch line, a For, Against, note or maker line that becomes visible or changes its wording, a `SCALED_VIEWS` change, and taking a bag, a version or a published address away.
+  Still the owner's, unless the pull request links their written yes to it:
+  - a new bag's address, and taking away a bag, a version or a published address;
+  - whether a fabric counts for the UHMWPE section;
+  - a new category, type or sub-style, or a live bag moved to another;
+  - a pitch line, and any For, Against, note or maker line that becomes visible or changes its wording;
+  - a `SCALED_VIEWS` change.
 - **Ask first:** a new paid service, a new dependency, any change to the never-public list, any change to a public URL, and anything that touches the old Kit Watch page.
 - **Notify after merge:** a budget change, a schema change, a new MCP tool.
 - **Sources for Solid 2:** the v2 docs and the skills shipped inside the `solid-js` package. Solid 1 patterns and SolidStart are not used.
