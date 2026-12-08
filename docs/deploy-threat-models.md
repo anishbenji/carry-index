@@ -3,6 +3,10 @@
 The [deployment runbook](deploy.md) covers setup and recovery. The [pre-push model](deploy.md#pre-push-hook-on-the-mac)
 covers what leaves the developer's machine before CI can see it.
 
+T2 through T10 refer to the [numbered contract tests](../packages/deploy/test/README.md). The *seal* is the checked
+site copy and generated config that Wrangler uses. The *canary* is a synthetic marker for private data that must
+stay out of public builds.
+
 ## CI and workflows
 
 **What is protected.** Private data and credentials, the integrity of the checks used to merge, and the handoff to
@@ -27,18 +31,28 @@ are untrusted at this boundary.
   with package lifecycle scripts disabled. CI pins the validator's direct Python dependencies and verifies gitleaks'
   release checksum. Dependabot proposes updates for review. [T10](../packages/deploy/test/t10-workflows.test.ts),
   [Dependabot config](../.github/dependabot.yml), [toolchain decision](adr/0047-toolchain.md)
-- The secret job checks Git history with the PR base's gitleaks policy when it exists and flags policy edits for
-  owner review. Separate steps check email and text disguised as images or fonts, including blobs added by PR
-  commits. The `build` job also runs the wall and deploy gate's local `check`. [CI workflow](../.github/workflows/ci.yml),
+- The secret scan job checks Git history. When a PR's base has a gitleaks policy, the job uses it and fails for
+  owner review if the PR changes or deletes it. Separate steps check email and text disguised as images or fonts,
+  including blobs added by PR commits. The `build` job also runs the wall and deploy gate's local `check`.
+  [CI workflow](../.github/workflows/ci.yml),
   [T10](../packages/deploy/test/t10-workflows.test.ts)
+- `deploy-public` runs one at a time per ref and queues pending runs in order. A newer run of that workflow leaves
+  the running deploy in place. GitHub shares concurrency groups across workflows, so another workflow can interrupt
+  the deploy before its final check. The runbook requires owner approval before a fork's workflow runs.
+  [Deploy workflow](../.github/workflows/deploy-public.yml), [T10](../packages/deploy/test/t10-workflows.test.ts),
+  [owner setup](deploy.md#setup-only-the-owner-can-do)
 
-**Accepted limits.** The PR runs its own workflow and test code. The model relies on GitHub's runner and permission
-isolation, owner review of `.github/**`, branch protection, fork-run approval and the environment branch restriction.
-CI acts after a push. Dependency pins identify the code being reviewed, and `dependency audit` reports advisories
-without being a required check. Release 1 checks PRs without deploying them to an edge preview. [Owner setup](deploy.md#setup-only-the-owner-can-do),
-  [dependency updates](deploy.md#dependency-updates), [ADR-0047 amendment](adr/amendments/0047-package-versions.md),
-  [ADR-0049](adr/0049-privacy-wall-seal.md),
-[ADR-0045 amendment](adr/amendments/0045-no-edge-previews.md)
+**Accepted limits.** A PR runs its own workflows and tests, so it can change the checks that judge it. Owner review
+covers `.github/**` and `packages/deploy/**`, including the gate and T10. The model also relies on GitHub's runner
+and token isolation, branch protection, fork-run approval and the `public-production` restriction to `main`.
+CI sees commits after a push. On `main`, `deploy-public` starts independently of CI, rebuilds the site and runs its
+own gate checks. Pins fix which code runs. Review still judges that code, and the validator's indirect Python
+dependencies resolve at run time. The required checks are `script contract`, `data validator` and `secret scan`.
+`dependency audit` reports advisories separately. Edge-only behavior is first checked after merge under the
+Release 1 preview decision.
+[Owner setup](deploy.md#setup-only-the-owner-can-do), [deploy workflow](../.github/workflows/deploy-public.yml),
+[dependency updates](deploy.md#dependency-updates), [ADR-0047 amendment](adr/amendments/0047-package-versions.md),
+[ADR-0049](adr/0049-privacy-wall-seal.md), [ADR-0045 amendment](adr/amendments/0045-no-edge-previews.md)
 
 **Reviewer questions.** Can the PR change the check that judges it? Does any job gain a credential, permission,
 trigger or role in the deploy queue? Who produces and consumes each artifact, report or output, and can a failure
@@ -55,43 +69,58 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
 - **Seal and scan.** Check 1 compares catalogue schemas with the committed public surface and refuses never-public
   fields and open shapes. The gate copies bounded, allow-listed files to a fresh `site/` with a generated assets-only
   `wrangler.json` beside it. Links and special files fail the seal. Check 2 looks for the canary, email shapes and
-  local path prefixes. The gate also checks headers and reader-copy rules. Rejected file names use opaque references
-  in public logs.
+  local path prefixes. The gate also checks `_headers`, reader copy and volume units. Public logs use opaque
+  references for rejected paths and print the gate's fixed diagnostic names directly.
   [Gate entry point](../packages/deploy/src/cli.ts), [seal](../packages/deploy/src/seal.ts),
   [T8](../packages/deploy/test/t8-check1.test.ts), [T2](../packages/deploy/test/t2-sealed-folder.test.ts),
   [T3](../packages/deploy/test/t3-allow-list.test.ts), [T9](../packages/deploy/test/t9-canary.test.ts),
-  [T4](../packages/deploy/test/t4-no-contents.test.ts)
-- **Build handoff and Wrangler.** For `compare`, `deploy` and `triggers`, the report for built outputs must match
-  the sealed hashes and show that graph checks ran and found no private or Worker imports. The gate invokes the
-  pinned Wrangler with fixed commands and the emitted config, in the sealed directory with an allow-listed
-  environment and a fresh home. Check 3 requires a clean dry run before upload. [Graph check](../packages/deploy/src/graph-check.ts),
+  [T4](../packages/deploy/test/t4-no-contents.test.ts), [copy tests](../packages/deploy/test/copy-voice-gate.test.ts),
+  [volume tests](../packages/deploy/test/volume-units-gate.test.ts)
+- **Build handoff and Wrangler.** For `compare`, `deploy` and `triggers`, the module-graph report must list every
+  page, `assets/` file, drawing and fabric figure with the sealed file's hash. The gate requires the report's graph
+  checks to be enabled and checks its module list for private paths and Worker imports. It invokes the pinned
+  Wrangler with fixed commands and the emitted config, in the sealed directory with an allow-listed environment and
+  a fresh home. Check 3 requires a clean dry run before upload. [Graph check](../packages/deploy/src/graph-check.ts),
   [graph test](../packages/deploy/test/sol-r2-graph.test.ts), [runner](../packages/deploy/src/runner.ts),
   [T5](../packages/deploy/test/t5-runner.test.ts), [T7 dry-run tests](../packages/deploy/test/t7-check3.test.ts)
 - **Before and after promotion.** With preview URLs off, the gate uploads a version with no traffic. It checks that
   version's bindings and the script's tail consumers, Logpush and observability exports. After a fresh deployment-ID
-  read it promotes to 100% and confirms the active version, bindings and export settings. Before promotion, failure
-  leaves traffic on the current deployment. After promotion, a definite version mismatch can roll back only to a checked previous version while
-  the promoted deployment is still current. A read failure, convergence timeout or script-setting-only mismatch
-  calls for operator inspection. [Gate entry point](../packages/deploy/src/cli.ts), [API checks](../packages/deploy/src/check3.ts),
-  [T7 promotion tests](../packages/deploy/test/t7-promote.test.ts), [observability tests](../packages/deploy/test/sol-r5-observability.test.ts),
+  read it promotes to 100% and confirms the active version, bindings and export settings. A failed pre-promotion
+  check stops the gate before it changes traffic. The gate rolls back only for an unexpected live binding, to a
+  checked previous version while the promoted deployment is still current. It confirms the rollback the same way.
+  If another deployment takes over, API errors alone prevent confirmation, the convergence window expires or the
+  mismatch is confined to script settings, the gate stops for operator inspection.
+  [Gate entry point](../packages/deploy/src/cli.ts), [API checks](../packages/deploy/src/check3.ts),
+  [T7 promotion tests](../packages/deploy/test/t7-promote.test.ts), [convergence tests](../packages/deploy/test/neon-propagation.test.ts),
+  [observability tests](../packages/deploy/test/sol-r5-observability.test.ts),
   [recovery runbook](deploy.md#when-a-deploy-fails)
-- **Redirects and new routes.** `_redirects` affects routing before headers or asset delivery. The seal requires
-  bounded rules with same-site destinations. A new page must fit a seal row and the route budgets. Review the built
-  page, its headers and the old and new URLs together. ADR-0053 specifies the route migration's additional checks
-  for collisions, chains, internal links and live URL variants. [Redirect validator](../packages/deploy/src/redirects.ts),
+- **Skipping a deploy and opening workers.dev.** `compare` can skip a deploy and `triggers` can open workers.dev
+  only after verifying one active version at 100%, its tag and bindings, and the script's live bindings and export
+  settings. Both re-read the deployment ID. The tag comes from sealed files, serving config and Wrangler's version.
+  `compare` also requires preview URLs off. A failed Cloudflare read leaves the deploy step eligible. A rejected
+  schema, seal, scan or graph fails `compare` before live reads. After writing, `triggers` checks live settings and
+  confirms workers.dev on and preview URLs off. [Gate entry point](../packages/deploy/src/cli.ts),
+  [compare tests](../packages/deploy/test/compare.test.ts), [first-deploy tests](../packages/deploy/test/sol-r5-first-deploy.test.ts),
+  [ADR-0049 amendment](adr/amendments/0049-no-empty-deploys.md)
+- **Redirects and new routes.** Cloudflare applies `_redirects` before headers or asset delivery. The seal checks
+  syntax, rule limits and same-site destinations. A new page must match a seal row and exactly one route type in
+  CI's `size` check. The live size check requires the expected status and build bytes for each built page, so a
+  persistent redirect response at a checked page URL fails the run after promotion. ADR-0056 leaves the design
+  for redirect integrity and testing open.
+  [Redirect validator](../packages/deploy/src/redirects.ts),
   [redirect tests](../packages/deploy/test/sol-r3-redirects.test.ts), [allow-list](../packages/deploy/src/allow-list.ts),
-  [route-budget tests](../packages/checks/test/route-budgets.test.ts), [ADR-0053](adr/0053-item-addresses.md)
+  [route-budget tests](../packages/checks/test/route-budgets.test.ts), [live size check](../packages/checks/src/live-size.ts),
+  [live size tests](../packages/checks/test/live-size.test.ts), [ADR-0056](adr/0056-addresses.md#for-the-design-of-the-build)
 
-**Accepted limits.** The gate trusts the reviewed build and pinned Wrangler to upload the sealed site, and Cloudflare
-to keep a new upload off traffic and serve the version it reports. `compare` can skip a deploy and `triggers` can open
-workers.dev only for a clean sole active version with the expected tag. `triggers` checks the live settings again
-after it writes. The tag comes from the sealed files, serving config and Wrangler's version. This relies on only the
-gate uploading versions. Live size and Lighthouse checks can fail the run after promotion. One Cloudflare account
-relies on the process controls in ADR-0049, and a dashboard write between the last
-read and gate write is an accepted single-operator risk. Kit Watch and the beacon have their own serving boundaries.
-[ADR-0049](adr/0049-privacy-wall-seal.md#accepted-risk),
-[ADR-0049 amendment](adr/amendments/0049-no-empty-deploys.md), [ADR-0046](adr/0046-public-site-delivery.md),
-[compare tests](../packages/deploy/test/compare.test.ts), [first-deploy tests](../packages/deploy/test/sol-r5-first-deploy.test.ts),
+**Accepted limits.** Check 2 matches patterns. Data and copy review protect private facts in prose. The gate trusts
+the reviewed build and pinned Wrangler to upload the sealed site, and Cloudflare to keep a new upload off traffic and
+serve the version it reports. Tag checks rely on the gate being the only uploader. Live Lighthouse compares the
+headers received during its three page measurements with the built `_headers` rules. Live size and Lighthouse are
+read-only checks that can fail the run after promotion. In one Cloudflare account, ADR-0049
+relies on who can run code with the token and the gate's pre-upload and live checks. A dashboard write between the
+last read and the gate write is an accepted single-operator risk. Kit Watch and the beacon are outside this model.
+[ADR-0049](adr/0049-privacy-wall-seal.md#accepted-risk), [ADR-0046](adr/0046-public-site-delivery.md),
+[Lighthouse implementation](../packages/checks/src/lighthouse.ts), [Lighthouse tests](../packages/checks/test/lighthouse.test.ts),
 [concurrent deployments](../packages/deploy/README.md#concurrent-deployments), [deploy workflow](../.github/workflows/deploy-public.yml)
 
 **Reviewer questions.** Which new bytes, paths or settings cross the seal? Does the graph report cover them? Which
