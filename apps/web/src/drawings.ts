@@ -90,9 +90,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [68, 963.5, [336, 1297, 698, 1018]],
   },
   ct21p: {
-    side: [64.5, 839.5, [1238, 1072, 583, 873]],
-    front: [79, 885.5, [214, 96, 672, 916]],
-    back: [84, 874, [207, 1032, 678, 944]],
+    side: [82, 995.5, [1473, 1246, 638, 1010]],
+    front: [71, 1017, [273, 134, 742, 1029]],
+    back: [76.5, 1003, [265, 1231, 749, 1062]],
   },
   ctb26: {
     side: [23, 969.5, [1462, 176, 681, 1026]],
@@ -124,7 +124,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`), as the owner approved on 29 Nov 2026: 13 views,
- * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (0.8 %, the owner's own report) and
+ * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (1.6 % since its redraw, approved 7 Dec 2026) and
  * the CT15 Lite front (1.9 %; the CT15 Plus front's drawing). Every other boxed view agrees within 2 % and keeps its size.
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
