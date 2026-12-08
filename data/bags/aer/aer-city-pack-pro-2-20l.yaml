@@ -288,13 +288,12 @@ claims:
   added_in: cpp220-2026-12-07
 - id: cpp220-pro-2
   kind: pro
-  text: The padded, raised sleeve fits most 16-inch laptops.
+  text: The laptop sleeve is padded and raised off the base.
   voice: reviewers
   support: four reviews agree
   scope: design
   basis: review
   sources:
-  - aer-city-pack-pro-2-ultra-20l
   - danny-packs-video-aer-city-pack-pro-2-ultra-20l
   - john-scott-video-aer-city-pack-pro-2-20l
   - the-mountainborn-video-aer-city-pack-pro-2-20l
@@ -303,8 +302,6 @@ claims:
   - city-pack-pro-2-ultra-20l
   status: draft
   source_notes:
-  - source: aer-city-pack-pro-2-ultra-20l
-    about: same build; Aer specifies fit for most 16-inch laptops
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
     about: same build; Aer supplied the bag; affiliate links
   - source: john-scott-video-aer-city-pack-pro-2-20l
@@ -387,7 +384,7 @@ claims:
   - source: aer-city-pack-pro-2-ultra-20l
     about: same build; owner reviews on Aer's own page, counted once
   from_build:
-    label: Also from reviews of the 20L X-Pac and 1680D Cordura versions
+    label: Also from a review of the 20L 1680D Cordura version
   evidence:
     status: supported
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: the front zip pocket gets tighter once the bag is full; Nomads Nation: the front pocket loses space when the main compartment is full; five owners say the same.'
@@ -448,7 +445,7 @@ claims:
     version: 1680D Cordura version
     about: 20L, read as 1680D Cordura from its weight; affiliate links
   from_build:
-    label: Also from reviews of the 20L X-Pac and 1680D Cordura versions
+    label: From reviews of the 20L X-Pac and 1680D Cordura versions
   evidence:
     status: supported
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn: not for one-bag travel; Pack Hacker: limited capacity for extended travel.'
