@@ -80,7 +80,7 @@ variants:
   warranty: Worldwide Warranty, covering the original owner for the bag's practical lifetime against defects in materials and construction
   notes:
     units: 'Tortuga prints both systems, and they do not agree closely: 1.5 lbs against 0.7 kg (680 g against 700 g, 2.9% apart) and 18 x 10.5 x 7 inches against 45 x 27 x 17 cm (the inches are 45.7 x 26.7 x 17.8 cm). The metric figures read as the inches and pounds rounded down or to a tenth of a kilo, so the pounds and inches are kept as the maker''s and the metric is worked out from them, marked converted. Storing both as the maker''s fails tools/validate.py (grams more than 2% from the pounds; two sides more than 0.7 cm from the inches). Settled by the owner on 3 Dec 2026: 1.5 lbs is the correct weight and the metric is converted from it.'
-    dims_cm: 'Tortuga prints the three sides with no labels. Stored in the printed order as height, width, depth, as on the Superlite Backpack record.'
+    dims_cm: 'The specs text has no labels; the gallery''s dimensions graphic shows 18 in as height, 10.5 in as width and 7 in as depth. Stored in that order, as on the Superlite Backpack record.'
     opening: 'Read from Tortuga''s gallery photo of the open bag on the product page ("Panel-loading main compartment"); the page text mentions only top-loading access for the laptop and quick-access pocket.'
     colourways: 'Left out. The product page lists no colour options (3 Dec 2026). A Tortuga reply in the Kickstarter comments (about 10 Nov 2026) says black and white in Spring 2027; not on the product page.'
     made_in: 'Read from the sewn label in Tortuga''s gallery photo of the open bag, a studio sample of a bag that has not shipped: "MADE IN VIETNAM". Tortuga does not state the country in its text. Shown by Anish''s ruling of 3 Dec 2026, credited to the label on Tortuga''s sample.'
@@ -115,7 +115,7 @@ variants:
     - fabric.shell
     note: 'Every figure as on 3 Dec 2026; still a pre-order.'
   - date: '2026-12-07'
-    source: tortuga-superlite-daily-open-bag-photo
+    source: tortuga-superlite-daily
     basis: page
     method: Product-page open-bag gallery photo fetched and read on 7 Dec 2026
     fields:
@@ -181,7 +181,7 @@ variants:
       value: front_panel
       words: Panel-loading main compartment
       basis: page
-      source: tortuga-superlite-daily-open-bag-photo
+      source: tortuga-superlite-daily
       read: '2026-12-07'
       quote: Panel-loading main compartment
     laptop_access:
