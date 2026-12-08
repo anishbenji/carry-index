@@ -1,0 +1,11 @@
+id: uhmwpe-backpacks
+title: Synthetic section
+category: backpack
+rule:
+  category: backpack
+  shell_material: in_uhmwpe_section.decision == in
+scope_note: Synthetic packs.
+exclusions: []
+revision:
+  letter: A
+  date: "2026-12-01"
