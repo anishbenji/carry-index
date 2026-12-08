@@ -226,23 +226,20 @@ jobs:
           BASE_REASON: ${{ steps.base-install.outputs.reason }}
         run: |
           set -euo pipefail
-          if [ "${EVENT_NAME:-}" != pull_request ]; then
+          skip() {
             echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=not a pull request" >> "$GITHUB_OUTPUT"
+            echo "reason=$1" >> "$GITHUB_OUTPUT"
+            if [ -n "${2:-}" ]; then echo "base-site: $2; the two speed budgets will fail as today"; fi
             exit 0
-          fi
+          }
+          if [ "${EVENT_NAME:-}" != pull_request ]; then skip "not a pull request"; fi
           if [ "${BASE_OK:-}" != true ] || [ -z "${BASE_DIR:-}" ] || [ ! -d "${BASE_DIR:-}" ]; then
-            echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=${BASE_REASON:-base checkout unavailable}" >> "$GITHUB_OUTPUT"
-            exit 0
+            skip "${BASE_REASON:-base checkout unavailable}"
           fi
           trap 'rm -rf "$BASE_DIR"' EXIT
           cd "$BASE_DIR"
           if [ ! -f packages/checks/src/cli/site-fingerprint.ts ]; then
-            echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=base commit has no site-fingerprint script" >> "$GITHUB_OUTPUT"
-            echo "base-site: $BASE_SHA has no packages/checks/src/cli/site-fingerprint.ts; the two speed budgets will fail as today"
-            exit 0
+            skip "base commit has no site-fingerprint script" "$BASE_SHA has no packages/checks/src/cli/site-fingerprint.ts"
           fi
           status=0
           if
@@ -252,12 +249,7 @@ jobs:
           else
             status=$?
           fi
-          if [ "$status" != 0 ]; then
-            echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=base build failed" >> "$GITHUB_OUTPUT"
-            echo "base-site: build failed on $BASE_SHA (exit $status); the two speed budgets will fail as today"
-            exit 0
-          fi
+          if [ "$status" != 0 ]; then skip "base build failed" "build failed on $BASE_SHA (exit $status)"; fi
           status=0
           fp=""
           if
@@ -270,24 +262,15 @@ jobs:
           LC_ALL=C
           bytes=${#fp}
           if [ "$status" != 0 ] || [ -z "$fp" ]; then
-            echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=base build list failed or empty" >> "$GITHUB_OUTPUT"
-            echo "base-site: build list failed or empty on $BASE_SHA (exit $status); the two speed budgets will fail as today"
-            exit 0
+            skip "base build list failed or empty" "build list failed or empty on $BASE_SHA (exit $status)"
           fi
           legacy='^[0-9a-f]{64}$'
           if [[ "$fp" =~ $legacy ]]; then
-            echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=base commit uses the old whole-site fingerprint format" >> "$GITHUB_OUTPUT"
-            echo "base-site: $BASE_SHA uses the old whole-site fingerprint format; per-page warnings start once base has the new producer; the two speed budgets will fail as today"
-            exit 0
+            skip "base commit uses the old whole-site fingerprint format" "$BASE_SHA uses the old whole-site fingerprint format; per-page warnings start once base has the new producer"
           fi
           v2='^\{"v":2,.*\}$'
           if [[ "$fp" == *$'\n'* || "$fp" == *$'\r'* ]] || [ "$bytes" -gt 100000 ] || ! [[ "$fp" =~ $v2 ]]; then
-            echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=base build list malformed or oversized" >> "$GITHUB_OUTPUT"
-            echo "base-site: build list malformed or oversized on $BASE_SHA ($bytes bytes); the two speed budgets will fail as today"
-            exit 0
+            skip "base build list malformed or oversized" "build list malformed or oversized on $BASE_SHA ($bytes bytes)"
           fi
           printf 'base_site=%s\n' "$fp" >> "$GITHUB_OUTPUT"
           echo "reason=" >> "$GITHUB_OUTPUT"

@@ -67,33 +67,25 @@ export async function siteSnapshot(
   if (!sealed.ok) return { ok: false, problems: sealed.problems };
   try {
     const { configPath, siteDir: out, manifest } = sealed.bundle;
-    const opt = (f: string): string | null => (existsSync(join(out, f)) ? readFileSync(join(out, f), "utf8") : null);
+    const opt = (f: string) => (existsSync(join(out, f)) ? readFileSync(join(out, f), "utf8") : null);
     const files = new Map(
       manifest.filter((e) => !CONTROL.has(e.path)).map((e): [string, string] => [e.path, e.sha256]),
     );
-    return {
-      ok: true,
-      snapshot: {
-        config: readFileSync(configPath, "utf8"),
-        headers: opt("_headers"),
-        redirects: opt("_redirects"),
-        files,
-      },
-    };
+    const config = readFileSync(configPath, "utf8");
+    return { ok: true, snapshot: { config, headers: opt("_headers"), redirects: opt("_redirects"), files } };
   } finally {
     rmSync(sealed.bundle.dir, { recursive: true, force: true });
   }
 }
 
 /** Serializes `snapshot` as one single-line v2 JSON string (files as sorted `[path, sha256]` pairs). */
-export const serializeSiteSnapshot = ({ config, headers, redirects, files }: SiteSnapshot): string =>
-  JSON.stringify({
-    v: 2,
-    config,
-    headers,
-    redirects,
-    files: [...files.entries()].sort((a, b) => byCodeUnit(a[0], b[0])),
-  });
+export function serializeSiteSnapshot({ config, headers, redirects, files }: SiteSnapshot): string {
+  const sorted = [...files.entries()].sort((a, b) => byCodeUnit(a[0], b[0]));
+  return JSON.stringify({ v: 2, config, headers, redirects, files: sorted });
+}
+
+const LEGACY_MSG =
+  "base commit uses the old whole-site fingerprint format; per-page warnings start once base has the new producer";
 
 /** Parses and validates a serialized base build snapshot, failing closed with a plain-English reason. */
 export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapshot } | { ok: false; reason: string } {
@@ -102,13 +94,7 @@ export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapsh
     const text = raw.replace(/\r?\n$/, "");
     check(text.trim() !== "", "is empty");
     check(!/[\r\n]/.test(text), "is malformed (multiple lines)");
-    if (HEX_SHA256.test(text)) {
-      return {
-        ok: false,
-        reason:
-          "base commit uses the old whole-site fingerprint format; per-page warnings start once base has the new producer",
-      };
-    }
+    if (HEX_SHA256.test(text)) return { ok: false, reason: LEGACY_MSG };
     const parsed: unknown = JSON.parse(text);
     check(typeof parsed === "object" && parsed !== null && !Array.isArray(parsed), "is not a JSON object");
     const o = parsed as Record<string, unknown>;
@@ -127,29 +113,23 @@ export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapsh
     }
     return { ok: true, snapshot: { config: o.config, headers: o.headers, redirects: o.redirects, files } };
   } catch (error) {
-    return {
-      ok: false,
-      reason: `base build list ${error instanceof SyntaxError ? "is not valid JSON" : (error as Error).message}`,
-    };
+    const why = error instanceof SyntaxError ? "is not valid JSON" : (error as Error).message;
+    return { ok: false, reason: `base build list ${why}` };
   }
 }
 
 /** `_headers` with `'sha256-…'` sources stripped from `script-src`/`style-src` on CSP lines (NUL marker if any present). */
 export const normalizeHeaders = (text: string): string =>
-  text.replace(
-    /^([ \t]*content-security-policy[ \t]*:)([^\n,]*)$/gim,
-    (_, prefix: string, value: string) =>
-      `${prefix}${value
-        .split(";")
-        .map((part) => {
-          const [, l = "", inner = "", r = ""] = /^([ \t]*)([\s\S]*?)([ \t]*)$/.exec(part) ?? [];
-          const toks = inner ? inner.split(/[ \t]+/) : [];
-          if (!HASH_DIRS.has(toks[0]?.toLowerCase() ?? "")) return part;
-          const kept = toks.filter((t, i) => i === 0 || !CSP_SHA256.test(t));
-          return `${l}${(kept.length < toks.length ? [...kept, "\0"] : kept).join(" ")}${r}`;
-        })
-        .join(";")}`,
-  );
+  text.replace(/^([ \t]*content-security-policy[ \t]*:)([^\n,]*)$/gim, (_, prefix: string, value: string) => {
+    const parts = value.split(";").map((part) => {
+      const [, l = "", inner = "", r = ""] = /^([ \t]*)([\s\S]*?)([ \t]*)$/.exec(part) ?? [];
+      const toks = inner ? inner.split(/[ \t]+/) : [];
+      if (!HASH_DIRS.has(toks[0]?.toLowerCase() ?? "")) return part;
+      const kept = toks.filter((t, i) => i === 0 || !CSP_SHA256.test(t));
+      return `${l}${(kept.length < toks.length ? [...kept, "\0"] : kept).join(" ")}${r}`;
+    });
+    return `${prefix}${parts.join(";")}`;
+  });
 
 /**
  * Seals `siteDir` with `worker` (`PUBLIC_SITE` by default), hashes the emitted `wrangler.json` and sealed manifest,
