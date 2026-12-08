@@ -289,18 +289,19 @@ Run this the way the tscache director runs: one director thread holds the plan a
 - **Decisions before code.** You answer the open questions in a questionnaire thread in the Claude project, and it writes them to a decisions log. The director turns each answer into an ADR and asks you only about what the log leaves open. The director cannot open these private Claude documents by link, so the same thread exports this brief, the architecture doc and the decisions log into `docs/brief/` as Markdown first.
 - **One milestone per brief.** Each lands green on its own. Public-site threads and private-app threads don't share a pull request.
 - **Private data never enters the repo.** Agents work with synthetic fixtures only. They don't paste real records into code, tests, commit messages, pull requests, screenshots or ADRs. Anything that looks like real private data in a diff is a blocking review finding. Your email address counts as private: the Access policy is set in the Cloudflare dashboard or from a secret, and is never committed.
-- **Never auto-merge:** `packages/schema`, D1 migrations, the publish export and its tests, either Worker's `wrangler.jsonc`, `_headers`, the CI workflow, Access configuration, anything under `data/` and `drawings/` except in a content pull request as described next, and the route budget table `packages/deploy/route-budgets.json` (ADR-0017 amendment of 4 Dec 2026).
-- **Content pull requests the director may merge** (owner's yes, 8 Dec 2026). Only a pull request of the content lane (`AGENTS.md`), with every CI check and the full local suite passing and two independent reviews from different model families, neither by its author. It may change only:
+- **Never auto-merge:** `packages/schema`, D1 migrations, the publish export and its tests, either Worker's `wrangler.jsonc`, `_headers`, the CI workflow, Access configuration, anything under `data/` or `drawings/`, the route budget table `packages/deploy/route-budgets.json` (ADR-0017 amendment of 4 Dec 2026), and standing instructions to agents and writers. The one exception is a content pull request, as described below.
+- **What the director may merge** (owner's yes, 7 Dec 2026): pages and styles, fabric notes, page tests, the code that builds pages, release notes and other files in `docs`. Not the paths above, and not `routes.ts`, `content-routes.ts`, `csp.ts`, `docs/adr`, `docs/brief`, `docs/writing.md`, `docs/units.md`, `docs/deploy.md` or `docs/changes/README.md`. Every merge by the director needs every CI check and the local check passing on that commit, two independent reviews from different model families, neither by its author, tests that check no less, and the owner's written yes to any choice that is theirs.
+- **Content pull requests the director may merge** (owner's yes, 8 Dec 2026). Only a pull request of the content lane (`AGENTS.md`), under the same conditions and with the full local suite. It may change only:
   - `drawings/<set>/sketch/*.svg` and `data/bags/**`;
   - the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its line in `data/published-addresses.json`. A change to an existing row waits for the owner;
-  - in `packages/pipeline/test/public.test.ts`, the expected counts, maker names and approved pitch lines, by exactly what the bag adds. Never the lists of what the export withholds, and no other part of that file;
+  - in `packages/pipeline/test/public.test.ts`, the expected counts (also where a test's name states them), maker names and approved pitch lines, by exactly what the bag adds. Never the lists of what the export withholds, and no other part of that file;
   - the lane's rows in `apps/web/src/drawings.ts`, its exact counts and lists in `apps/web/test`, and its note in `docs/changes`.
 
   Still the owner's, unless the pull request links their written yes to it:
   - a new bag's address, and taking away a bag, a version or a published address;
   - whether a fabric counts for the UHMWPE section;
-  - a new category, type or sub-style, or a live bag moved to another;
-  - a pitch line, and any For, Against, note or maker line that becomes visible or changes its wording;
+  - a category, type or sub-style not in `docs/bag-types.md`, or a live bag moved to another;
+  - anything that changes which pitch, For, Against, note or maker lines a reader sees, their wording, side or order;
   - a `SCALED_VIEWS` change.
 - **Ask first:** a new paid service, a new dependency, any change to the never-public list, any change to a public URL, and anything that touches the old Kit Watch page.
 - **Notify after merge:** a budget change, a schema change, a new MCP tool.
