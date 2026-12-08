@@ -51,16 +51,16 @@ Also proposed:
    section, or `/bags` if no live bag is left.
 3. A published address never just disappears; a changed one redirects for at least a year. A link to a place on a page
    that works today still reaches that content, or a visible link to where it has moved, with or without JavaScript.
-   Before `/uhmwpe-backpacks` redirects, this holds for all its links: `#bag-<slug>`, `#map`, `#packs`, `#table` and
-   `#about`. A bag's address does not change when its type does. Approving this record approves the short addresses
-   above, each with its type's first live bag, and `/backpacks/uhmwpe`; only the owner adds any other address, or
-   moves or retires one.
+   `/uhmwpe-backpacks` redirects only once it and `/uhmwpe-backpacks/` reach the replacement and every existing
+   fragment, `#bag-<slug>` included, does the same. A bag's address does not change when its type does. Approving this
+   record approves the short addresses above, each with its type's first live bag, and `/backpacks/uhmwpe`; only the
+   owner adds any other address, or moves or retires one.
 4. A shared listing link keeps the selected filters and sort, also when only a sort is selected; without JavaScript it
    shows the full list. A filter page lists the same bags and versions as its filter, with or without JavaScript. At
    launch the UHMWPE page and filter list the versions `/uhmwpe-backpacks` lists. A reader can also link to one
    version of a bag.
-5. Listings with the same bags in the same versions don't compete in search: one is named as the main one. At launch
-   that is `/backpacks/uhmwpe`.
+5. Listings with the same bags in the same versions don't compete in search: one is named as the main one. At launch,
+   `/backpacks/uhmwpe` is the main one for listings that show the same bags and versions as that page.
 6. No budget number, accessibility check, security header or privacy rule changes.
 
 ## For the design of the build
