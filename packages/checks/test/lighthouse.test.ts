@@ -3303,6 +3303,12 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     }
   });
 
+  it("reads no rewrite into a comment in _redirects", () => {
+    const snap = makeSnap({ redirects: "# the target should return HTTP 200\n/ /uhmwpe-backpacks 302\n" });
+    const runs = [0, 1, 2].map(() => makeUltraRun(snap.files));
+    expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap)).toEqual({ unchanged: true });
+  });
+
   it("speedBudgetMode warns only for a page compared and found unchanged, or for the reason it was given", () => {
     const base = makeSnap();
     const changed = makeSnap({ redirects: "/ /other 200\n" });

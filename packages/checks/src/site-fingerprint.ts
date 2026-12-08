@@ -116,15 +116,18 @@ export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapsh
 }
 
 /**
- * `_headers` with the `'sha256-…'` sources taken out of `script-src` and `style-src` in the policy that opens the
+ * `_headers` with the `'sha256-…'` sources taken out of `script-src` and `style-src` in the policy of the
  * `/*` rule, the one CSP all pages share (a NUL marks a directive that had any). Every other byte stays.
  */
 export const normalizeHeaders = (text: string): string =>
-  text.replace(/^(\/\*\n[ \t]+content-security-policy:)([^\n,]*)$/im, (_, prefix: string, value: string) => {
-    const parts = value.split(";").map((part) => {
-      if (!/^[ \t]*(script|style)-src[ \t]/i.test(part)) return part;
-      const kept = part.replace(/[ \t]'sha256-[A-Za-z0-9+/_-]+={0,2}'(?=[ \t]|$)/g, "");
-      return kept === part ? part : `${kept}\0`;
-    });
-    return `${prefix}${parts.join(";")}`;
-  });
+  text.replace(
+    /^(\/\*\n(?:[ \t]+[^\n]*\n)*?[ \t]+content-security-policy:)([^\n,]*)$/im,
+    (_, prefix: string, value: string) => {
+      const parts = value.split(";").map((part) => {
+        if (!/^[ \t]*(script|style)-src[ \t]/i.test(part)) return part;
+        const kept = part.replace(/[ \t]'sha256-[A-Za-z0-9+/_-]+={0,2}'(?=[ \t]|$)/g, "");
+        return kept === part ? part : `${kept}\0`;
+      });
+      return `${prefix}${parts.join(";")}`;
+    },
+  );

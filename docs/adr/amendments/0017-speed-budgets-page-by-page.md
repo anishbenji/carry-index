@@ -26,7 +26,7 @@ changed one bag's drawings and failed on `/fabrics/ultra`, a page it did not tou
   temp folder and records every served file's SHA-256 along with the text of `_headers`, `_redirects` and the emitted
   `wrangler.json` (`PUBLIC_SITE`) as a single-line v2 JSON output, capped at 100,000 bytes.
 - **After the runs.** `bun run lighthouse --base-site <file>` checks each measured page over all three runs: every
-  request must stay on the site origin, return HTTP 200 and finish without redirecting, carry no query string, resolve
+  request must stay on the site origin, be recorded by Lighthouse as HTTP 200 and finish without redirecting, carry no query string, resolve
   to the same single file on both sides with the same SHA-256 (matching the received body and including the page's own
   HTML), and `_redirects`, `wrangler.json` and `_headers` must match.
 - **Shared CSP.** Because one `Content-Security-Policy` carries every page's inline hashes, `_headers` is compared as

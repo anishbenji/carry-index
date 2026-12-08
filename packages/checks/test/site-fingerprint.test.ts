@@ -222,6 +222,13 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
     if (!parsed.ok) expect(parsed.reason).toMatch(pattern);
   });
 
+  it("normalizeHeaders finds the shared policy below other headers of the /* rule", () => {
+    const lower = CSP_HEADERS.replace("/*\n", "/*\n  X-Content-Type-Options: nosniff\n");
+    const changed = lower.replace("sha256-BBBB", "sha256-CCCC");
+    expect(changed).not.toBe(lower);
+    expect(normalizeHeaders(changed)).toBe(normalizeHeaders(lower));
+  });
+
   it("normalizeHeaders keeps the hashes of a policy on any other rule, and spacing", () => {
     const withRule = (hash: string) =>
       `${CSP_HEADERS}/fabrics/*\n  Content-Security-Policy: style-src 'sha256-${hash}='\n`;

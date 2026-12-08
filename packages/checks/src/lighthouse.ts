@@ -634,7 +634,10 @@ export function pageUnchangedFromBase(
     need(base.config === head.config, "serving config differs from base");
     need(Boolean(base.redirects?.trim()), "_redirects is missing or empty");
     need(base.redirects === head.redirects, "_redirects differs from base");
-    need(!/[ \t]200[ \t]*(#.*)?$/m.test(base.redirects as string), "_redirects serves a file at another address");
+    need(
+      !/^(?![ \t]*#).*[ \t]200[ \t]*(#.*)?$/m.test(base.redirects as string),
+      "_redirects serves a file at another address",
+    );
     need(Boolean(base.headers?.trim() && head.headers?.trim()), "_headers is missing or empty");
     need(
       normalizeHeaders(base.headers as string) === normalizeHeaders(head.headers as string),
