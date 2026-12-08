@@ -7,7 +7,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig } from "vite";
-import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
+import { bagStylesheet, listingHeightsCss, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import type { renderBody } from "../src/render.tsx";
@@ -305,9 +305,21 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // A stub catalogue (the deploy package's graph tests) may have no listing at all: then there is no chart.
       const chartModels = listing?.kind === "listing" ? (listing.models ?? []) : [];
       const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
+      const heightsCss =
+        chartModels.length === 0 || listing?.kind !== "listing"
+          ? ""
+          : listingHeightsCss({
+              tableRows: chartModels.reduce((n, m) => n + m.builds.length, 0),
+              makers: listing.references.makers.length,
+              reviewedBags: chartModels.filter(
+                (m) => m.claims.for.length + m.claims.against.length + m.claims.notes.length + m.makerSays.length > 0,
+              ).length,
+              singlePackable:
+                chartModels.filter((m) => m.buildClass === "packable").reduce((n, m) => n + m.builds.length, 0) === 1,
+            });
       const listingCss =
         listingSheet?.type === "asset"
-          ? listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels))
+          ? listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels), heightsCss)
           : undefined;
       if (notes)
         checkLinks(

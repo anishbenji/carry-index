@@ -16,7 +16,7 @@ import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
-import { cardHrefs } from "../src/Card.tsx";
+import { cardHrefs, pointLines } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
@@ -615,7 +615,9 @@ describe("staticSite", () => {
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--a-i:-[\\d.]+deg\\}`));
-    expect(inlined.slice(head.length).trim().split("\n")).toHaveLength(slots.length);
+    const tail = inlined.slice(head.length).trim().split("\n");
+    expect(tail).toHaveLength(slots.length + 1);
+    expect(tail.at(-1)).toMatch(/^:root\{--map-lede:[01];--table-rows:\d+;--about-makers:\d+;/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
@@ -764,9 +766,11 @@ describe("staticSite", () => {
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const head = listingStylesheet(listingSheet.source, drawingRules, "", switchBuilds(listingHtml));
     expect(listingInlined.startsWith(head)).toBe(true);
-    const slotRules = listingInlined.slice(head.length).trim().split("\n");
+    const tailRules = listingInlined.slice(head.length).trim().split("\n");
+    const slotRules = tailRules.slice(0, -1);
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--a-i:-[\d.]+deg\}$/);
+    expect(tailRules.at(-1)).toMatch(/^:root\{--map-lede:[01];--table-rows:\d+;--about-makers:\d+;/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${bagInlined}</style>`);
     expect(sources.get(bag)).not.toContain("--a-m:");
@@ -817,7 +821,12 @@ describe("staticSite", () => {
         win.close();
       }
     })();
-    expect(aboutBagHrefs).toHaveLength(raw.models.length);
+    const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+    const expectedAboutHrefs = raw.listing
+      .filter((model) => pointLines(model).length > 0)
+      .map((model) => `/bags/${model.slug}#reviews`)
+      .sort(byCodeUnit);
+    expect([...aboutBagHrefs].sort(byCodeUnit)).toEqual(expectedAboutHrefs);
     for (const href of aboutBagHrefs) {
       expect(href).toMatch(/^\/bags\/[^#]+#reviews$/);
       const [path, fragment] = href.slice(1).split("#");

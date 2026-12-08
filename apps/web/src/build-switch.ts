@@ -47,14 +47,49 @@ export function buildSwitchCss(max: number = MAX_BUILDS): string {
   return `${[hide, ...shows, noHas].join("\n")}\n`;
 }
 
+export interface ListingHeightCounts {
+  /** Number of rows in the comparison table (every listed build). */
+  tableRows: number;
+  /** Number of makers in `#about`'s Makers list. */
+  makers: number;
+  /** Number of bags linked in `#about`'s reviewed-bags list. */
+  reviewedBags: number;
+  /** Whether the `#map` lede uses the longer single-packable sentence (1 extra wrapped line). */
+  singlePackable: boolean;
+}
+
+/**
+ * Custom properties for `listing.css`'s `contain-intrinsic-block-size` rules, emitted at build time so adding bags or
+ * makers keeps the reserved heights in step without inline styles (CSP forbids `'unsafe-inline'`).
+ */
+export function listingHeightsCss(counts: Readonly<ListingHeightCounts>): string {
+  const vars = [
+    `--map-lede:${counts.singlePackable ? 1 : 0}`,
+    `--table-rows:${counts.tableRows}`,
+    `--about-makers:${counts.makers}`,
+    `--about-makers-2:${Math.ceil(counts.makers / 2)}`,
+    `--about-bags-xs:${Math.ceil(counts.reviewedBags / 2)}`,
+    `--about-bags-sm:${Math.ceil(counts.reviewedBags / 3)}`,
+    `--about-bags-md:${Math.ceil(counts.reviewedBags / 6)}`,
+    `--about-bags-lg:${Math.ceil(counts.reviewedBags / 7)}`,
+  ];
+  return `:root{${vars.join(";")}}`;
+}
+
 /**
  * The listing's stylesheet as inlined: the processed `src/listing.css`, the build switch rules for up to `builds`
  * builds (the listing's `maxBuilds`; every build a model may have when not given), the drawings' base alignment rules
  * (`baseAlignCss` in `build/drawings.ts`), when given, and, when the listing has a chart, its line slots' angles
- * (`chartSlotCss` in `src/chart.ts`).
+ * (`chartSlotCss` in `src/chart.ts`) and reserved-height counts (`listingHeightsCss`).
  */
-export function listingStylesheet(css: string, drawingRules = "", chartCss = "", builds = MAX_BUILDS): string {
-  return `${css}\n${buildSwitchCss(builds)}${drawingRules}${chartCss === "" ? "" : `${chartCss}\n`}`;
+export function listingStylesheet(
+  css: string,
+  drawingRules = "",
+  chartCss = "",
+  builds = MAX_BUILDS,
+  heightsCss = "",
+): string {
+  return `${css}\n${buildSwitchCss(builds)}${drawingRules}${chartCss === "" ? "" : `${chartCss}\n`}${heightsCss === "" ? "" : `${heightsCss}\n`}`;
 }
 
 /**

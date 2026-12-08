@@ -4,7 +4,7 @@ import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
+import { buildSwitchCss, listingHeightsCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
 import { ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -282,5 +282,10 @@ describe("the build switch handles as many builds as the schema allows (P3)", ()
     for (const sheet of ["src/bag.css", "src/listing.css"]) {
       expect(readFileSync(resolve(APP, sheet), "utf8")).not.toMatch(/input\[value="2"\]/);
     }
+    const heights = listingHeightsCss({ tableRows: 26, makers: 9, reviewedBags: 14, singlePackable: false });
+    expect(heights).toBe(
+      ":root{--map-lede:0;--table-rows:26;--about-makers:9;--about-makers-2:5;--about-bags-xs:7;--about-bags-sm:5;--about-bags-md:3;--about-bags-lg:2}",
+    );
+    expect(listingStylesheet(".a{}", "", "", 3, heights)).toBe(`.a{}\n${three}${heights}\n`);
   });
 });

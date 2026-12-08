@@ -799,7 +799,12 @@ interface CardProps {
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
 export function Card(props: CardProps & { pxPerMm: number }) {
   return (
-    <li class="card" id={`bag-${props.model.slug}`} {...cardAttributes(props.model)}>
+    <li
+      class="card"
+      id={`bag-${props.model.slug}`}
+      data-reviews={pointLines(props.model).length === 0 ? "none" : undefined}
+      {...cardAttributes(props.model)}
+    >
       <CardContents {...props} />
     </li>
   );

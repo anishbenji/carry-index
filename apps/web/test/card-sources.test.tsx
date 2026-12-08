@@ -106,6 +106,7 @@ describe("a listing card's short points", () => {
     const root = document.createElement("div");
     const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
     try {
+      expect(root.querySelector(".card")?.getAttribute("data-reviews")).toBeNull();
       expect(root.querySelectorAll(".claims .sup")).toHaveLength(0);
       expect(root.querySelectorAll(".claims a")).toHaveLength(0);
       expect([...root.querySelectorAll(".pc.for li")].map((li) => li.textContent)).toEqual([
@@ -193,6 +194,7 @@ describe("a listing card's short points", () => {
     root.innerHTML = "";
     dispose = render(() => <Card model={empty} drawing={undefined} pxPerMm={0.4} />, root);
     try {
+      expect(root.querySelector(".card")?.getAttribute("data-reviews")).toBe("none");
       expect(root.querySelector(".reviews")).toBeNull();
       expect(root.querySelector(".more")).toBeNull();
     } finally {
