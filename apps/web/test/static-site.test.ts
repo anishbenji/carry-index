@@ -883,14 +883,14 @@ describe("staticSite", () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
     const html = sources.get("uhmwpe-backpacks.html") ?? "";
-    const decode = (s: string) =>
-      s
-        .replace(/<[^>]+>/g, "")
-        .replaceAll("&amp;", "&")
-        .replaceAll("&#39;", "'")
-        .replaceAll("&quot;", '"')
-        .replaceAll("&#8230;", "…")
-        .replaceAll("&#8217;", "’");
+    const decode = (s: string) => {
+      const win = new Window();
+      try {
+        return new win.DOMParser().parseFromString(s, "text/html").body.textContent ?? "";
+      } finally {
+        win.close();
+      }
+    };
     const cardHtml = (slug: string): string => {
       const start = html.indexOf(`id="bag-${slug}"`);
       expect(start, slug).toBeGreaterThan(-1);
