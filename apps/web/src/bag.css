@@ -296,6 +296,13 @@ main > section,
 .vsw {
   order: 2;
 }
+/* Where the price and the drawings sit depends on all of their parts, so a page that arrives in pieces would paint
+   the first part and then move it. Each is left out until what always follows it has arrived (a box that is only
+   invisible still counts as moving, and `:last-child` matches nothing before the parent is complete). */
+.card-head:not(:has(+ *)) .buy,
+.draw .v-fs:not(:has(+ *)) {
+  display: none;
+}
 /* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
    rules are written by the build (src/build-switch.ts) and appended to the bag pages' and the listing's sheets.
    Both show their first choice by default, so nothing above a switch the parser has not reached yet shows and then
