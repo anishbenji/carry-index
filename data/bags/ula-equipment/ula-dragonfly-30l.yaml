@@ -156,7 +156,6 @@ variants:
   fabric:
     shell:
     - ultra-400tx
-    - ultra-800tx
     shell_as_written: Challenge ULTRA™, ULTRA TX, UltraStretch™
     other: UltraStretch mesh front and side pockets
   volume_l: 30
@@ -184,8 +183,6 @@ variants:
     shell: ultra-400tx
   - name: ULTRA 400TX White Lightning
     shell: ultra-400tx
-  - name: ULTRA 800TX White Lightning
-    shell: ultra-800tx
   media:
   - file: img/maker/a25ca0e0-ULAUltraDragonfly34L.jpg
     kind: photo
@@ -228,6 +225,13 @@ variants:
     fields:
     - release
     note: 'Read as a regular catalogue item: no limited, drop or pre-order wording on the page.'
+  - date: '2026-12-08'
+    source: ula-ultra-30l-patchless-dragonfly
+    basis: page
+    method: The shop's own list of what can be bought, read from the product page by Claude
+    fields:
+    - fabric.shell
+    note: The shop sells ULTRA 400TX Black Magic only. ULTRA 800TX was removed from this version.
   units:
     weight:
       metric:
@@ -319,10 +323,7 @@ variants:
     affiliate_url: null
   fabric:
     shell:
-    - ultra-400x
     - ultra-400tx
-    - ultra-800tx
-    - ultra-800
     shell_as_written: Challenge ULTRA and ULTRA TX, UltraStretch mesh
     other: Velcro/removable 2" x 3" logo patch
   volume_l: 30
@@ -346,20 +347,10 @@ variants:
     seller: ula-equipment
   release: regular
   colourways:
-  - name: 400X Black
-    shell: ultra-400x
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
   - name: ULTRA 400TX White Lightning
     shell: ultra-400tx
-  - name: ULTRA 800TX Black Magic
-    shell: ultra-800tx
-  - name: ULTRA 800TX White Lightning
-    shell: ultra-800tx
-  - name: ULTRA 800 Black Magic
-    shell: ultra-800
-  - name: ULTRA 800 White Lightning
-    shell: ultra-800
   checks:
   - date: '2026-11-13'
     source: ula-ultra-dragonfly
@@ -395,6 +386,13 @@ variants:
     fields:
     - release
     note: 'Read as a regular catalogue item: no limited, drop or pre-order wording on the page.'
+  - date: '2026-12-08'
+    source: ula-ultra-dragonfly
+    basis: page
+    method: The shop's own list of what can be bought, read from the product page by Claude
+    fields:
+    - fabric.shell
+    note: The shop sells ULTRA 400TX Black Magic only. ULTRA 400X, 800 and 800TX were removed from this version.
   units:
     weight:
       metric:
