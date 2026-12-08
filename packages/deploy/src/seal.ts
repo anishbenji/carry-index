@@ -185,6 +185,31 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
   }
 }
 
+/**
+ * Whether the sealed config and the complete `site/` tree still have the `fingerprint` taken at the seal. Read like the
+ * seal's source: no link is followed, every read is bounded, and anything that cannot be read counts as changed.
+ */
+export function bundleIntact(bundle: SealedBundle, fingerprint: string): boolean {
+  let left = MAX_SITE_BYTES;
+  const read = (entry: WalkEntry | undefined): Uint8Array => {
+    const result = entry?.kind === "file" ? readWalkedEntry(entry, left) : undefined;
+    if (!result?.ok) throw new Error("bundleIntact: not a readable file");
+    left -= result.bytes.length;
+    return result.bytes;
+  };
+  try {
+    const manifest = walkTree(bundle.siteDir, {}, { maxEntries: MAX_SITE_FILES }).map((entry) => {
+      const bytes = read(entry);
+      return { path: entry.path, size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+    });
+    // A file walked as the root has the path "."; any other path means a folder took the config's place.
+    const config = read(walkTree(bundle.configPath, {}, { maxEntries: 1 }).find((entry) => entry.path === "."));
+    return siteFingerprintFromManifest(Buffer.from(config).toString("utf8"), manifest) === fingerprint;
+  } catch {
+    return false;
+  }
+}
+
 /** The problem for a file `readWalkedEntry` refused. */
 function refusal(path: string, reason: ReadRefusal): Problem {
   switch (reason) {

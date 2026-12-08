@@ -24,7 +24,7 @@ import { redirectProblems } from "./redirects.ts";
 import type { RunOptions, Spawn, SpawnResult } from "./runner.ts";
 import { runWrangler } from "./runner.ts";
 import type { SealedBundle } from "./seal.ts";
-import { bundleFingerprint, deployTag, seal } from "./seal.ts";
+import { bundleFingerprint, bundleIntact, deployTag, seal } from "./seal.ts";
 import {
   neverPublicFields,
   openShapes,
@@ -235,7 +235,8 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     }
 
     const api = { accountId, apiToken, fetch: io.fetch };
-    const tag = deployTag(bundleFingerprint(bundle), io.wranglerVersion);
+    const fingerprint = bundleFingerprint(bundle);
+    const tag = deployTag(fingerprint, io.wranglerVersion);
     if (args.command === "compare") return await compareWithLive(io, tag, api);
 
     const options: RunOptions = { wrangler: io.wrangler, tag, spawn: io.spawn, env: io.env };
@@ -248,6 +249,13 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     if (!before.ok) {
       logProblems(io, before.problems);
       io.log("gate: check 3 failed before upload; nothing was uploaded");
+      return 1;
+    }
+
+    // Before any later Wrangler call, the sealed files and configuration must be intact after the dry run.
+    if (!bundleIntact(bundle, fingerprint)) {
+      logProblems(io, [{ path: PUBLIC_SITE.name, rule: "file-changed" }]);
+      io.log("gate: the sealed files or config are not intact after the dry run; nothing was uploaded or changed");
       return 1;
     }
 

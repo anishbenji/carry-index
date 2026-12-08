@@ -111,7 +111,8 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
    and name no private module.
-   It then runs the dry run (`wrangler deploy --dry-run` must print exactly "No bindings found."), then
+   It then runs the dry run (`wrangler deploy --dry-run` must print exactly "No bindings found.").
+   After the dry run it verifies that the sealed files and configuration are intact (`file-changed` otherwise). It then
    **uploads, verifies, then promotes**, so an unchecked version never serves traffic:
    1. reads the active deployment (the version to return to), and stops unless preview URLs are off
       (`live-subdomain`: they would serve even a version the gate then refuses). workers.dev may be off, as on the

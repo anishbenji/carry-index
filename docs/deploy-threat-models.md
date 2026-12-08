@@ -80,7 +80,8 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
   page, `assets/` file, drawing and fabric figure with the sealed file's hash. The gate requires the report's graph
   checks to be enabled and checks its module list for private paths and Worker imports. It invokes the pinned
   Wrangler with fixed commands and the emitted config, in the sealed directory with an allow-listed environment and
-  a fresh home. Check 3 requires a clean dry run before upload. [Graph check](../packages/deploy/src/graph-check.ts),
+  a fresh home. Check 3 requires a clean dry run before upload. The gate then verifies that the sealed files and
+  configuration stay intact after the dry run ([tests](../packages/deploy/test/sealed-intact.test.ts)). [Graph check](../packages/deploy/src/graph-check.ts),
   [graph test](../packages/deploy/test/sol-r2-graph.test.ts), [runner](../packages/deploy/src/runner.ts),
   [T5](../packages/deploy/test/t5-runner.test.ts), [T7 dry-run tests](../packages/deploy/test/t7-check3.test.ts)
 - **Before and after promotion.** With preview URLs off, the gate uploads a version with no traffic. It checks that
