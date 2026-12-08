@@ -142,6 +142,25 @@ export function cardHrefs(model: PublicModel): string[] {
   return hrefs.filter((h): h is string => Boolean(h)).map(externalHref);
 }
 
+/** A line's cited pages by address. A page cited twice keeps the citation that names the version it covered. */
+function citedPages<T extends SourceRef | ClaimSourceRef>(sources: readonly T[]): Map<string, T> {
+  const map = new Map<string, T>();
+  for (const source of sources) {
+    const prev = map.get(source.url);
+    if (!prev || ("version" in source && source.version !== null)) map.set(source.url, source);
+  }
+  return map;
+}
+
+/**
+ * The version note a listing card's point ends with, in the bag page's words (" – first EDX"). A card names no source,
+ * so the note speaks for the whole point: only a point whose every page covered another version has one.
+ */
+function pointVersion(claim: PublicClaim): string {
+  const versions = [...citedPages(claim.sources).values()].map((source) => source.version);
+  return versions.includes(null) ? "" : sourceVersion({ version: [...new Set(versions)].join(", ") });
+}
+
 /**
  * A line's sources, each publisher named once: a publisher cited for one page is the link, one cited for several is
  * followed by a numbered link to each. A claim's source that covered another version is followed by that version,
@@ -157,17 +176,9 @@ function Sources(props: {
     const link = sourceLinkName({ name: publisher }, props.subject);
     return page === undefined ? link : `${link}, source ${page}`;
   };
-  const byUrl = () => {
-    const map = new Map<string, SourceRef | ClaimSourceRef>();
-    for (const source of props.sources) {
-      const prev = map.get(source.url);
-      if (!prev || ("version" in source && source.version !== null)) map.set(source.url, source);
-    }
-    return map;
-  };
   const copy = (url: string) => archivedCopyOf(props.sources, url);
   const version = (url: string) => {
-    const source = byUrl().get(url);
+    const source = citedPages(props.sources).get(url);
     return source && "version" in source ? sourceVersion(source) : "";
   };
   // A group's links read in the order of their numbers, whatever order this line cites the pages in.
@@ -237,7 +248,7 @@ function Claims(props: {
         {(claim) => (
           <li>
             {curlyQuotes(claim.text)}
-            <Show when={props.sources}>
+            <Show when={props.sources} fallback={pointVersion(claim)}>
               <span class="sup">
                 <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
               </span>

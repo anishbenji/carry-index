@@ -913,15 +913,15 @@ describe("staticSite", () => {
           [
             "Comfortable to carry.",
             "Stands up on its own, loaded or empty.",
-            "One reviewer’s laptop compartment stayed dry in a sudden downpour.",
+            "The laptop compartment stayed dry in a sudden downpour.",
           ],
           "… 2 more points for the City Pack Pro 2 24L",
         ],
         against: [
           [
-            "One reviewer found the main zip awkward to use; the top, admin and laptop zips ran smoothly.",
+            "The main zip doesn’t run as smoothly as the laptop and top-pocket zips.",
             "Front pockets get snug once the main compartment is packed.",
-            "One reviewer called the lightly crinkled, paper-like ULTRA 400X finish polarising.",
+            "The ULTRA fabric’s light crinkle and papery feel won’t suit everyone.",
           ],
           "… 1 more point against the City Pack Pro 2 24L",
         ],
@@ -957,9 +957,9 @@ describe("staticSite", () => {
       "ctactical-ct21-plus": {
         for: [
           [
-            "A side zip gives direct access to the laptop pocket.",
-            "Roomy enough for several days of one-bag travel.",
-            "The hidden back pocket suits a passport or slim wallet.",
+            "A side zip gives direct access to the laptop pocket. – waxed canvas version",
+            "Roomy enough for several days of one-bag travel. – waxed canvas version",
+            "The hidden back pocket suits a passport or slim wallet. – waxed canvas version",
           ],
           "… 2 more points for the CT21 Plus",
         ],
@@ -977,7 +977,7 @@ describe("staticSite", () => {
           [
             "The stiff back panel’s bottom edges can dig into the lower back.",
             "An ULTRA owner says the bag leans forward and might tip over depending on how it’s packed.",
-            "Some owners of the nylon version want more airflow or report a sweaty back.",
+            "The back panel could breathe better; some owners report a sweaty back. – 420D nylon version",
           ],
           "… 1 more point against the CIVIC Travel Bag 26L",
         ],
@@ -1014,7 +1014,7 @@ describe("staticSite", () => {
         for: [
           [
             "Comfortable to wear.",
-            "On the standard and Patchless versions, a 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.",
+            "A 64 U.S. fl oz (1.9 L) water bottle slips easily into either tall mesh side pocket.",
             "Enough pockets to keep gear in order.",
           ],
           "… 2 more points for the Dragonfly 30L",
@@ -1035,6 +1035,10 @@ describe("staticSite", () => {
         expect(side(slug, "against"), `${slug} against`).toEqual({ items: sides.against[0], rest: sides.against[1] });
       }
     }
+    expect(side("matador-edx", "for").items).toContain("Comfortable to wear around. – first EDX");
+    expect(side("ctactical-ct15-lite", "for").items).toContain(
+      "Comfortable harness, with a somewhat airy back panel. – CT15 Plus - ULTRA200X",
+    );
     // No listing card renders inline .sup source links under its points.
     expect(html).not.toContain('<span class="sup">');
   }, 30_000);

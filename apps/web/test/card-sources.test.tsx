@@ -136,6 +136,44 @@ describe("a listing card's short points", () => {
     }
   });
 
+  it("ends a point whose sources all covered another version with that version, as the bag page words it, with no source name or link", () => {
+    const first = { [ONE.url]: "first EDX", [REVIEW.url]: "first EDX", [SHOP_A.url]: "waxed canvas version" };
+    const model: PublicModel = {
+      ...MODEL,
+      claims: {
+        for: [claim([ONE], first), claim([ONE, REVIEW], first), claim([ONE, SHOP_A], first)],
+        // No version, and a source on the listed version beside one on another: the point is not about another version.
+        against: [claim([THREE]), claim([ONE, THREE], first)],
+        // One page cited twice, once with its version: the bag page shows the version, so the card does too.
+        notes: [
+          {
+            ...claim([ONE, ONE]),
+            sources: [
+              { ...ONE, version: null },
+              { ...ONE, version: "first EDX" },
+            ],
+          },
+        ],
+      },
+      makerSays: [],
+    };
+    const root = document.createElement("div");
+    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    try {
+      const points = (side: string) => [...root.querySelectorAll(`.pc.${side} li`)].map((li) => li.textContent);
+      expect(points("for")).toEqual([
+        "A synthetic line. – first EDX",
+        "A synthetic line. – first EDX",
+        "A synthetic line. – first EDX, waxed canvas version",
+      ]);
+      expect(points("against")).toEqual(["A synthetic line.", "A synthetic line."]);
+      expect(points("good")).toEqual(["A synthetic line. – first EDX"]);
+      expect(root.querySelectorAll(".claims a, .claims .sup")).toHaveLength(0);
+    } finally {
+      dispose();
+    }
+  });
+
   it("shows no ellipsis link when a side has three or fewer points, and omits .reviews when a bag has no points", () => {
     const exact: PublicModel = {
       ...MODEL,

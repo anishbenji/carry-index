@@ -198,8 +198,10 @@ fabric family notes) is in `src/pages.tsx`.
   "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
   (the first three in record order, with a "… N more" link to `/bags/<slug>#reviews` when a side has more), all Notes
-  and Maker says points, and no source links under them, followed by one line linking to `/bags/<slug>#reviews` for
-  their sources. On each bag's own page, every For, Against, Notes and Maker says line ends with its sources' links,
+  and Maker says points, and no source names or links under them, followed by one line linking to
+  `/bags/<slug>#reviews` for their sources. A point whose every source covered another version ends with that version
+  ("Comfortable to wear around. – first EDX"); one that also has a source on the listed version, or a source whose
+  version the data does not know, has no such note on the card. On each bag's own page, every For, Against, Notes and Maker says line ends with its sources' links,
   comma-separated; a source that covered another version of the bag is followed by an en dash and that version, outside
   its link ("JB Outside (YouTube) – first EDX"), and only that source; a source whose version the data does not know
   shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked again
