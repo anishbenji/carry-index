@@ -2910,8 +2910,8 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 21 listed cards, all 12 approved pitch lines, and the verified Route B counts (task 111)", () => {
-    const approvedPitches: Record<string, string | null> = {
+  it("exports all 21 listed cards, all 13 approved pitch lines, and the verified Route B counts (task 111)", () => {
+    const approvedPitches: Record<string, string> = {
       "aer-city-pack-pro-2-24l":
         "Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.",
       "aer-travel-pack-4-28l": "Aer's carry-on backpack for trips that run from city streets to airport gates.",
@@ -2933,20 +2933,15 @@ describe("readPublicExport on the repository's data", () => {
         "Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.",
       "ula-cicada-22l":
         "ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.",
-      "ula-dragonfly-30l":
-        "A travel and day pack for weekend trips, built in Ultra to take rough handling and to go from the plane to the trail.",
-      "ula-dragonfly-36l": null,
+      "ula-dragonfly-30l": "A light, tough travel pack that goes from the plane to the trail, sized for weekend trips.",
+      "ula-dragonfly-36l":
+        "A light, tough travel pack that goes from the plane to the trail, with enough room to be your only bag.",
     };
     const actualPitches = Object.fromEntries(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? null]));
     expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
       true,
     );
-    expect(
-      catalogue.models
-        .filter((m) => approvedPitches[m.slug] !== null)
-        .every((m) => m.pitch?.source.url.startsWith("https://")),
-    ).toBe(true);
-    expect(catalogue.models.find((m) => m.slug === "ula-dragonfly-36l")?.pitch).toBeUndefined();
+    expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
     expect(builds.every((b) => b.card !== undefined)).toBe(true);
 
     const rows = [
@@ -2982,16 +2977,16 @@ describe("readPublicExport on the repository's data", () => {
     }
     expect(counts).toEqual({
       opens: { page: 12, ours: 8, empty: 1 },
-      laptopAccess: { page: 7, ours: 8, empty: 6 },
+      laptopAccess: { page: 7, ours: 11, empty: 3 },
       laptopFits: { page: 0, ours: 3, empty: 18 },
       zips: { page: 20, ours: 0, empty: 1 },
       maxLoad: { page: 9, ours: 0, empty: 12 },
       hipBelt: { page: 16, ours: 2, empty: 3 },
       loadLifters: { page: 2, ours: 0, empty: 19 },
       frameSheet: { page: 8, ours: 3, empty: 10 },
-      bottlePockets: { page: 0, ours: 18, empty: 3 },
+      bottlePockets: { page: 2, ours: 19, empty: 0 },
       hiddenPocket: { page: 13, ours: 1, empty: 7 },
-      luggagePassThrough: { page: 16, ours: 0, empty: 5 },
+      luggagePassThrough: { page: 16, ours: 2, empty: 3 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;

@@ -5,6 +5,8 @@ model:
   label: Dragonfly 36L
   family: Dragonfly
   category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
   use:
   - edc
   - travel
@@ -97,6 +99,11 @@ model:
     covers: 'An owner on the Iron Heart forum, whose earlier post 903505 in the same thread names the bag as the Ultra 36L Pass-Through, so this is the 36L Dragonfly Pass Thru (Pass Thru version). Gym, travel and occasional everyday use. Which post says what is not mapped on file, so no line rests on them. Discloses: A self-described buyer; no affiliate or gift indicated.'
     used_for: []
   sourcing: Based on Pack Hacker's review, video reviews from UnPack'D, EveryDayGearz, TechNbags and Away Together, owner reviews on ULA's site, plus ULA's own pages.
+  pitch:
+    text: A light, tough travel pack that goes from the plane to the trail, with enough room to be your only bag.
+    basis: ours
+    decided: '2026-12-08'
+    source: ula-36l-ultra-dragonfly
 variants:
 - id: 36l-ultra-dragonfly
   name: 36L ULTRA Dragonfly
@@ -135,6 +142,7 @@ variants:
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
   notes:
+    dims_cm: ULA gives 20 in for the main-body height and 20.5 in for the carry-on height. The recorded height is the main-body figure.
     colourways: 'By the owner''s ruling of 3 Dec 2026 only options on sale are recorded. On 3 Dec 2026 the page''s markup offered only ULTRA 400TX Black Magic for sale; the other options in the selector were switched off and are left out until they are sold again.'
     release: 'Not recorded. The page prints no release date, no NEW badge and no limited, drop or pre-order wording; its description says the pack "has landed". Left out rather than read as regular from that silence (17 Nov 2026 and 3 Dec 2026).'
   checks:
@@ -222,7 +230,12 @@ variants:
       source: ula-36l-ultra-dragonfly
       read: '2026-12-08'
       quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-ultra-dragonfly
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -252,9 +265,22 @@ variants:
       quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.
     hidden_pocket: null
-    luggage_pass_through: null
+    luggage_pass_through:
+      value: false
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-ultra-dragonfly
+      - ula-36l-dragonfly-pass-thru
 - id: 36l-patchless-ultra-dragonfly
   name: 36L Patchless Ultra Dragonfly
   page: ula-36l-patchless-ultra-dragonfly
@@ -292,6 +318,7 @@ variants:
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
   notes:
+    dims_cm: ULA gives 20 in for the main-body height and 20.5 in for the carry-on height. The recorded height is the main-body figure.
     colourways: 'By the owner''s ruling of 3 Dec 2026 only options on sale are recorded. On 3 Dec 2026 the page''s markup offered only ULTRA 400TX Black Magic for sale; the other options in the selector were switched off and are left out until they are sold again.'
     release: Not recorded, as for the 36L ULTRA Dragonfly; the page prints no release, limited or pre-order wording.
   checks:
@@ -364,7 +391,12 @@ variants:
       source: ula-36l-patchless-ultra-dragonfly
       read: '2026-12-08'
       quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-patchless-ultra-dragonfly
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -394,9 +426,22 @@ variants:
       quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-08'
+      quote: Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.
     hidden_pocket: null
-    luggage_pass_through: null
+    luggage_pass_through:
+      value: false
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-patchless-ultra-dragonfly
+      - ula-36l-dragonfly-pass-thru
 - id: 36l-dragonfly-pass-thru
   name: 36L Dragonfly Pass Thru
   page: ula-36l-dragonfly-pass-thru
@@ -434,6 +479,7 @@ variants:
   - name: Black Magic
     shell: ultra-400tx
   notes:
+    dims_cm: ULA gives 20 in for the main-body height and 20 in for the carry-on height. The recorded height is the main-body figure.
     release: 'Not recorded. The page says "NEW Pass-through Ultra 36L Dragonfly" but prints no date and no limited or pre-order wording.'
   checks:
   - date: '2026-12-03'
@@ -505,7 +551,12 @@ variants:
       source: ula-36l-dragonfly-pass-thru
       read: '2026-12-08'
       quote: As one of the lightest front-loading panel bags in its category
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-dragonfly-pass-thru
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -535,7 +586,14 @@ variants:
       quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - ula-36l-dragonfly-pass-thru
     hidden_pocket:
       value: true
       words: passport
