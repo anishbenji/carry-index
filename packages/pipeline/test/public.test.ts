@@ -2911,12 +2911,13 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 19 listed cards, all 12 approved pitch lines, and the verified Route B counts (task 111)", () => {
-    const approvedPitches: Record<string, string | null> = {
+  it("exports all 19 listed cards, all 13 approved pitch lines, and the verified Route B counts (task 111)", () => {
+    const approvedPitches: Record<string, string> = {
       "aer-city-pack-pro-2-24l":
         "Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.",
       "aer-travel-pack-4-28l": "Aer's carry-on backpack for trips that run from city streets to airport gates.",
-      "alpaka-momentum-backpack": null,
+      "alpaka-momentum-backpack":
+        "A lightweight, packable daypack for a laptop and a day's gear, from the commute to the airport.",
       "ctactical-ct15-lite":
         "The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.",
       "ctactical-ct15-plus":
@@ -2942,12 +2943,7 @@ describe("readPublicExport on the repository's data", () => {
     expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
       true,
     );
-    expect(
-      catalogue.models
-        .filter((m) => approvedPitches[m.slug] !== null)
-        .every((m) => m.pitch?.source.url.startsWith("https://")),
-    ).toBe(true);
-    expect(catalogue.models.find((m) => m.slug === "alpaka-momentum-backpack")?.pitch).toBeUndefined();
+    expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
     expect(builds.every((b) => b.card !== undefined)).toBe(true);
 
     const rows = [
@@ -2982,15 +2978,15 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 9, ours: 8, empty: 2 },
-      laptopAccess: { page: 7, ours: 8, empty: 4 },
+      opens: { page: 9, ours: 9, empty: 1 },
+      laptopAccess: { page: 8, ours: 8, empty: 3 },
       laptopFits: { page: 0, ours: 3, empty: 16 },
       zips: { page: 18, ours: 0, empty: 1 },
       maxLoad: { page: 6, ours: 0, empty: 13 },
       hipBelt: { page: 13, ours: 2, empty: 4 },
       loadLifters: { page: 2, ours: 0, empty: 17 },
       frameSheet: { page: 8, ours: 3, empty: 8 },
-      bottlePockets: { page: 0, ours: 18, empty: 1 },
+      bottlePockets: { page: 1, ours: 18, empty: 0 },
       hiddenPocket: { page: 13, ours: 1, empty: 5 },
       luggagePassThrough: { page: 16, ours: 0, empty: 3 },
     });

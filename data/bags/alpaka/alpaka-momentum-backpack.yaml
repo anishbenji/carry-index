@@ -5,6 +5,8 @@ model:
   label: Momentum Backpack 22L
   family: Momentum
   category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
   use:
   - edc
   - travel
@@ -129,6 +131,11 @@ model:
     - mmtm-con-3
     - mmtm-con-7
   sourcing: Based on reviews from Pack Hacker and Nomads Nation, five video reviews, owner reviews on ALPAKA's site, comments from two Kickstarter backers, plus ALPAKA's own pages.
+  pitch:
+    text: A lightweight, packable daypack for a laptop and a day's gear, from the commute to the airport.
+    basis: ours
+    decided: '2026-12-08'
+    source: alpaka-momentum-backpack
 variants:
 - id: momentum-backpack
   name: Momentum Backpack
@@ -249,8 +256,19 @@ variants:
         - 6.7
         from: maker
   card:
-    opens: null
-    laptop_access: null
+    opens:
+      value: clamshell_partial
+      words: Wide rear opening
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - alpaka-momentum-backpack
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: alpaka-momentum-backpack
+      read: '2026-12-08'
+      quote: A dedicated sleeve fits up to a 16" laptop inside the main compartment
     laptop_fits: null
     zips:
     - words: YKK AquaGuard and standard zippers
@@ -262,7 +280,14 @@ variants:
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: internal
+      basis: page
+      source: alpaka-momentum-backpack
+      read: '2026-12-08'
+      quote: Internal bottle sleeve (fits bottles up to 10cm diameter)
     hidden_pocket:
       value: true
       basis: page
