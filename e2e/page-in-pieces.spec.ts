@@ -95,6 +95,7 @@ for (const [width, height] of [
         const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
         expect.soft(shifts, `cut after ${name}`).toEqual([]);
         if (before !== undefined) expect.soft(await headingTop(page), `the heading, cut after ${name}`).toBe(before);
+        await expect(page.locator(".card-head h3")).toBeVisible();
         await expect(page.locator(".card-head .buy")).toBeVisible();
         await expect(page.locator(".dviews.v-fs")).toBeVisible();
         await page.close();
@@ -112,7 +113,7 @@ test("every card shows its name, price and drawings once the listing has loaded"
   await page.goto("/uhmwpe-backpacks", { waitUntil: "load" });
   const without = await page.locator("#packs .card").evaluateAll((cards) =>
     cards.flatMap((card) =>
-      [".card-head h3", ".buy", ".v-fs"]
+      [".card-head > :first-child", ".buy", ".v-fs"]
         .filter((part) => {
           const parts = [...card.querySelectorAll(part)];
           return parts.length > 0 && parts.every((el) => getComputedStyle(el).display === "none");
