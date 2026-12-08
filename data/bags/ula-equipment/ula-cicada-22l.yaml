@@ -808,7 +808,7 @@ claims:
   wording_note: 'Anish asked for "general consensus is that it self stands very well". The sources on file are one owner review and ULA''s own launch Q&A; Pack Hacker and The Brooks Review do not mention it. So the line says one owner, and ULA''s statement is a "Maker says" line. He agreed to both. 2 Dec 2026, F-6 copy review: reworded from ''Self-stands very well: one owner says better than any bag they have used.''. 2 Dec 2026, settle-r1: reworded from ''Stands up well on its own; one owner says better than any other bag they have used.'' so it does not repeat the Maker says line. 2 Dec 2026, voice-sol r1: reworded from ''One owner says it stands better than any other bag they have used.''. 2 Dec 2026, voice-sol r2: reworded from ''One owner says the Cicada stands upright better than any other bag they have used.''.'
 - id: cicada-note-1
   kind: note
-  text: On the EWP, one owner's 16-inch MacBook Pro fits easily; another owner's bulkier 16-inch Dell did not.
+  text: A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.
   voice: owners
   support: two owner reviews
   scope: design
@@ -829,7 +829,7 @@ claims:
   - source: pack-hacker-cicada
     about: standard Cicada; tested only a 15-inch laptop, which fit
   replaces: cicada-con-1
-  wording_note: 'Anish: neither a pro nor a con, since few bags take laptops much bigger than a 16-inch MacBook Pro. Filed as a "Good to know" note beside the laptop sleeve spec (15.5 x 10 in, 10 in opening, by ULA''s page). 2 Dec 2026, F-6 copy review: reworded from ''A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.''. 2 Dec 2026, settle-r1: ''did not'' restored, since an owner reports one Dell that did not fit. proposed 8 Dec 2026, waits for the owner: reworded from ''A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.''.'
+  wording_note: 'Anish: neither a pro nor a con, since few bags take laptops much bigger than a 16-inch MacBook Pro. Filed as a "Good to know" note beside the laptop sleeve spec (15.5 x 10 in, 10 in opening, by ULA''s page). 2 Dec 2026, F-6 copy review: reworded from ''A 16-inch MacBook Pro fits easily; a bulkier 16-inch Dell did not.''. 2 Dec 2026, settle-r1: ''did not'' restored, since an owner reports one Dell that did not fit.'
   about: laptop
 - id: cicada-con-5
   kind: con

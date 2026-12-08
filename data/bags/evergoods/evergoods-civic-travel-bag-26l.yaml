@@ -563,7 +563,7 @@ claims:
   wording_note: 'Rests on the ULTRA owner who reports leaning; another ULTRA owner says it stands. ''When empty'' came from a 420D owner. 17 Nov 2026: support widened with Nomads Nation (research/reviews-2026-11-17/merged/ctb26.json point 7); was ''one owner review''. Nomads Nation (420D) says self-standing is ''hit-or-miss and depends on how you load it''. Another ULTRA owner and Danny Packs say it stands on its own, especially packed out. Build label ''Also from a review of the 420D nylon build'' added because the new sources cover other builds. 7 Dec 2026: reworded from ''Can lean forward and tip over if not packed correctly.''. 8 Dec 2026: dropped nomads-nation-evergoods-ctb26-review (420D nylon) and from_build to match the ULTRA-only wording; support returned to ''one owner review''.'
 - id: ctb26-con-2
   kind: con
-  text: Some owners of the nylon version want more airflow or report a sweaty back.
+  text: The back panel could breathe better; some owners report a sweaty back.
   voice: owners
   support: owner reviews agree
   scope: design
@@ -585,7 +585,7 @@ claims:
     version: 420D nylon version
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-con-2
-  wording_note: 'Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. ''Hot days'' not in sources. Pack Hacker disagrees. 2 Dec 2026, F-6 copy review: reworded from ''The back panel could breathe better, and the back can get sweaty.''. 2 Dec 2026, settle-r1: ''expect a sweaty back'' became ''some owners report a sweaty back'', since three owners report it, not all. proposed 8 Dec 2026, waits for the owner: reworded from ''The back panel could breathe better; some owners report a sweaty back.''.'
+  wording_note: 'Three 420D owners want more airflow or report sweat; Nomads Nation rates it moderate. ''Hot days'' not in sources. Pack Hacker disagrees. 2 Dec 2026, F-6 copy review: reworded from ''The back panel could breathe better, and the back can get sweaty.''. 2 Dec 2026, settle-r1: ''expect a sweaty back'' became ''some owners report a sweaty back'', since three owners report it, not all.'
 - id: ctb26-con-7
   kind: con
   text: Can feel big for everyday carry on a smaller frame.

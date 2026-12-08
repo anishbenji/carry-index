@@ -592,7 +592,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: ct21p-con-3
   kind: con
-  text: On the waxed canvas version, the soft top sunglasses pocket isn't very protective.
+  text: The soft top sunglasses pocket isn't very protective.
   voice: reviewers
   support: one review
   scope: design
@@ -617,7 +617,7 @@ claims:
     note: 'Confirmed quotes. visionswell: "It''s not super protective or padded"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 15. proposed 8 Dec 2026, waits for the owner: reworded from ''The soft top sunglasses pocket isn''t very protective.''.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 15.'
   added_in: reviews-2026-11-17
 computed:
 - replaces: ct21p-pro-3

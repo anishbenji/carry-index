@@ -1,0 +1,1 @@
+No change to the site. In CI, the two runner-sensitive Lighthouse speed budgets now warn only for a measured page whose loaded files, headers (apart from shared CSP hashes), redirects and serving config match base, and still fail for any page a pull request changes.
