@@ -52,9 +52,10 @@ and a fixed harness as a "duffel". The owner replaced the categories with types 
 11. **No `other`.** A bag that fits none of the sixteen types waits for the owner. Categories for things that are not bags
     are chosen when the first one is added.
 12. **Invalid values stop the build:** an unknown type, sub-style or mode, or a sub-style under another type.
+13. **ADR-0054's `group` is left out** until there are items that aren't bags.
 
 Kept from ADR-0054 decision 1: the list of types binds published records only, so a Kit Watch entry may hold any category
-until the publish step; `model.family` is the model line. Its `group` is left out until there are items that aren't bags.
+until the publish step; `model.family` is the model line.
 
 ## What changes after approval
 

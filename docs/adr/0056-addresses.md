@@ -22,9 +22,10 @@
 | `/` | Leads to `/uhmwpe-backpacks` until the home page ships | Kept |
 | `/fabrics`, `/fabrics/<id>`, `/fabrics/compare`, `/glossary`, `/learn`, `/compare`, `/about`, `/sources`, `/performance`, `/reviews/<slug>`, `/articles/<slug>`, `/journal/<slug>` | As before, built or planned | Kept |
 
-**Listing cards** (Owner, 7 Dec 2026, replacing ADR-0053 decision 6): a card shows at most three For and three Against
-points, without source links, and leads to the bag's page for the rest. The bag's page has the full card with its sources.
-Cards load nothing more on scroll.
+**Listing cards** (Owner, 7 Dec 2026, replacing ADR-0053 decision 6): cards show the For, Against, Notes and Maker says
+points without source links, at most three For and three Against, then a link with an ellipsis to the bag's page, and a
+line saying the sources are there. The bag's page shows the full card with the source links. The review lists at the foot
+of the listing move to each bag's own page; Makers stays on the listing. The card's detail is not fetched.
 
 Also proposed:
 
@@ -41,11 +42,13 @@ Also proposed:
 1. `/bags` finds every live bag, also one whose type has its own page.
 2. A type gets its short address with its first live bag. After that the address always answers: the type's page, its
    section, or `/bags` if no live bag is left.
-3. A published address never just disappears; a changed one redirects for at least a year. A bag's address does not change
-   when its type does. Only the owner adds, moves or retires an address.
-4. Sub-styles and carry modes are filter links, not pages. A shared link opens already filtered; without JavaScript it
-   shows the full list.
-5. Listings with the same bags don't compete in search: one is named as the main one.
+3. A published address never just disappears; a changed one redirects for at least a year. A link to a place on a page
+   that works today still reaches that content, or a link to where it has moved. A bag's address does not change when its
+   type does. Approving this record approves the short addresses above, each with its type's first live bag; only the
+   owner adds any other address, or moves or retires one.
+4. Sub-styles and carry modes are filter links, not pages. A shared link opens already filtered and sorted;
+   without JavaScript it shows the full list. A reader can also link to one version of a bag.
+5. Listings with the same bags in the same versions don't compete in search: one is named as the main one.
 6. No budget number, accessibility check, security header or privacy rule changes.
 
 ## For the design of the build
@@ -58,7 +61,7 @@ ADR-0053's mechanics are input to that design, not rules.
 - What does a filtered link show when it also names a section, or goes through a short address?
 - Is `/bags` in the sitemap from the start, and which listing is the main one while several hold the same bags?
 - In what order do listings show types and bags?
-- How is one version of a bag linked to?
+- What does a link to one version of a bag look like?
 - Do filtered links need new inline scripts? If so, the change to the security header is its own decision.
 - Which tests, page checks and documents change, `AGENTS.md` included?
 
