@@ -324,3 +324,65 @@ test("a theme change repaints the units switch at once, from the button or the s
   await page.locator('.seg [data-units-set="metric"]').first().click();
   await expect.poll(fades).toBeGreaterThan(before);
 });
+
+test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(LISTING, { waitUntil: "load" });
+  const filters = page.locator(".listing-controls");
+  // Document Y while #map above is still skipped by content-visibility: auto.
+  const beforeY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  // Jump to #packs, then make sure #map has been laid out (as happens right after the jump).
+  await page.locator('.jump a[href="#packs"]').click();
+  await page.locator("#map").scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const afterY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(4);
+});
+
+test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await page.goto(LISTING, { waitUntil: "load" });
+  const superlite = page.locator("#bag-tortuga-superlite-backpack");
+  await superlite.scrollIntoViewIfNeeded();
+  await expect(superlite.locator(".pc.for li")).toHaveCount(3);
+  await expect(superlite.locator(".pc.against li")).toHaveCount(3);
+  await expect(superlite.locator(".reviews .sup")).toHaveCount(0);
+
+  const restFor = superlite.locator(".pc.for .rest a");
+  await expect(restFor).toContainText("… 3 more");
+  const restBox = await restFor.boundingBox();
+  expect(restBox?.height ?? 0).toBeGreaterThanOrEqual(24);
+
+  const more = superlite.locator(".more a");
+  await expect(more).toContainText("Sources for these points");
+  const moreBox = await more.boundingBox();
+  expect(moreBox?.height ?? 0).toBeGreaterThanOrEqual(24);
+
+  await restFor.click();
+  await expect(page).toHaveURL(/\/bags\/tortuga-superlite-backpack#reviews$/);
+  await expect(page.locator("#reviews .pc.for li")).toHaveCount(6);
+  await expect(page.locator("#reviews .pc.against li")).toHaveCount(4);
+  expect(await page.locator("#reviews .sup a").count()).toBeGreaterThan(0);
+
+  // Print media expands skipped cards so every card's points print.
+  await page.goto(LISTING, { waitUntil: "load" });
+  await page.emulateMedia({ media: "print" });
+  const cv = await page.locator("#packs .card").first().evaluate((el) => getComputedStyle(el).contentVisibility);
+  expect(cv).toBe("visible");
+
+  // Same navigation works without JavaScript.
+  const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    const p = await noJs.newPage();
+    await p.goto(LISTING, { waitUntil: "load" });
+    await p.locator("#bag-tortuga-superlite-backpack .more a").click();
+    await expect(p).toHaveURL(/\/bags\/tortuga-superlite-backpack#reviews$/);
+    await expect(p.locator("#reviews .pc.for li")).toHaveCount(6);
+    expect(await p.locator("#reviews .sup a").count()).toBeGreaterThan(0);
+  } finally {
+    await noJs.close();
+  }
+});

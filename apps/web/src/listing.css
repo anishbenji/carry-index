@@ -652,10 +652,10 @@ th[aria-sort="descending"] .sort-ind::after {
   background: linear-gradient(var(--line), var(--line)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
 }
 #map {
-  contain-intrinsic-block-size: auto 775px;
+  contain-intrinsic-block-size: auto 751px;
 }
 #about {
-  contain-intrinsic-block-size: auto 4070px;
+  contain-intrinsic-block-size: auto 471px;
 }
 @media print {
   #packs .card,
@@ -673,40 +673,43 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 #packs .card {
-  contain-intrinsic-block-size: auto 2030px;
+  contain-intrinsic-block-size: auto 1740px;
   overflow: hidden;
 }
 .table-scroll {
-  contain-intrinsic-block-size: auto 1840px;
+  contain-intrinsic-block-size: auto 673px;
 }
 @media (min-width: 700px) {
+  #map {
+    contain-intrinsic-block-size: auto 712px;
+  }
   #packs .card {
-    contain-intrinsic-block-size: auto 1620px;
+    contain-intrinsic-block-size: auto 1410px;
+  }
+  .table-scroll {
+    contain-intrinsic-block-size: auto 3697px;
   }
   #about {
-    contain-intrinsic-block-size: auto 3000px;
+    contain-intrinsic-block-size: auto 410px;
   }
 }
 @media (min-width: 900px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 1340px;
-  }
-  #about {
-    contain-intrinsic-block-size: auto 2130px;
+    contain-intrinsic-block-size: auto 1216px;
   }
 }
 @media (min-width: 1100px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 1120px;
+    contain-intrinsic-block-size: auto 952px;
   }
   .table-scroll {
-    contain-intrinsic-block-size: auto 1780px;
+    contain-intrinsic-block-size: auto 2274px;
   }
   #map {
-    contain-intrinsic-block-size: auto 855px;
+    contain-intrinsic-block-size: auto 830px;
   }
   #about {
-    contain-intrinsic-block-size: auto 2020px;
+    contain-intrinsic-block-size: auto 298px;
   }
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).
