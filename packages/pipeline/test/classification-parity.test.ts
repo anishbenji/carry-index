@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BAG_TYPES, CARRY_MODES, NO_CARRY_TYPES } from "../../schema/src/bag-types.ts";
 import { CATEGORY_REASON_PATTERN, modelFields } from "../src/catalogue.ts";
 
-const repoFile = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
+const REPO = fileURLToPath(new URL("../../../", import.meta.url));
+const repoFile = (path: string) => readFileSync(join(REPO, path), "utf8");
 
 describe("the classification vocabulary is the same everywhere it is written", () => {
   interface Condition {
     if: { required: string[]; properties: { category: { const?: string; enum?: string[] } } };
-    // biome-ignore lint/suspicious/noThenProperty: a JSON Schema keyword
     then: {
       not?: { required: string[] };
       properties?: { sub_style?: { enum: string[] }; carry_modes?: { minItems: number } };
@@ -41,13 +43,12 @@ describe("the classification vocabulary is the same everywhere it is written", (
     expect(category_reason.pattern).toBe(CATEGORY_REASON_PATTERN.source);
     for (const condition of model.allOf) expect(condition.if.required).toEqual(["category"]);
 
-    const styles = Object.fromEntries(
-      model.allOf.flatMap(({ if: when, then }) => {
-        const { const: one, enum: many } = when.properties.category;
-        if (then.not) return (many ?? []).map((type) => [type, then.not?.required.includes("sub_style") ? [] : null]);
-        return then.properties?.sub_style ? [[one, then.properties.sub_style.enum]] : [];
-      }),
-    );
+    const styles: Record<string, string[]> = {};
+    for (const { if: when, then } of model.allOf) {
+      const { const: one = "", enum: none = [] } = when.properties.category;
+      if (then.properties?.sub_style) styles[one] = then.properties.sub_style.enum;
+      if (then.not?.required.includes("sub_style")) for (const type of none) styles[type] = [];
+    }
     expect(styles).toEqual(BAG_TYPES);
     const needModes = model.allOf.flatMap(({ if: when, then }) =>
       then.properties?.carry_modes?.minItems === 1 ? (when.properties.category.enum ?? []) : [],
@@ -57,7 +58,7 @@ describe("the classification vocabulary is the same everywhere it is written", (
 
   it("keeps the model's keys in the JSON schema and the export's reader equal", () => {
     expect(model.additionalProperties).toBe(false);
-    expect(Object.keys(modelFields.shape).sort()).toEqual(Object.keys(model.properties).sort());
+    expect(new Set(Object.keys(modelFields.shape))).toEqual(new Set(Object.keys(model.properties)));
   });
 
   it("keeps docs/bag-types.md equal to packages/schema", () => {

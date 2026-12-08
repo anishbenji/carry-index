@@ -13,6 +13,10 @@ model:
   label: CT15 Plus
   family: CT15
   category: backpack
+  sub_style: daypack
+  carry_modes:
+  - backpack_straps
+  - hand
   use:
   - edc
   - travel

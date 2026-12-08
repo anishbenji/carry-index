@@ -66,6 +66,9 @@ const model: PublicModel = {
   slug: "example-pack-30l",
   name: "Example Pack 30L",
   brand: "Example Maker",
+  category: "backpack",
+  subStyle: "daypack",
+  carryModes: ["backpack_straps", "hand"],
   buildClass: "ultralight",
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
   claims: { for: [claim], against: [], notes: [] },
@@ -199,6 +202,13 @@ describe("publicCatalogueSchema", () => {
   describe("models", () => {
     it.each([
       ["a build class outside the list", { buildClass: "rolling" }],
+      ["no type", { category: undefined }],
+      ["a type outside the list", { category: "other" }],
+      ["a sub-style outside the list", { subStyle: "commuter" }],
+      ["no carry modes", { carryModes: undefined }],
+      ["a carry mode outside the list", { carryModes: ["chest"] }],
+      ["more carry modes than there are", { carryModes: Array.from({ length: 6 }, () => "hand") }],
+      ["the reason for a type, which stays in the data", { categoryReason: "Sold as a satchel." }],
       ["a drawing view outside the list", { drawings: [{ ...model.drawings[0], view: "top" }] }],
       ["a drawing outside the drawings folder", { drawings: [{ view: "front", file: "img/maker/photo.jpg" }] }],
       ["a drawing path that climbs out", { drawings: [{ view: "front", file: "drawings/../data/my-bags.svg" }] }],

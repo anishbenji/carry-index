@@ -132,6 +132,9 @@ const MODELS: PublicModel[] = [
     slug: "example-pack-30l",
     name: "Example Pack 30L",
     brand: "Example Maker",
+    category: "backpack",
+    subStyle: "daypack",
+    carryModes: ["backpack_straps", "hand"],
     buildClass: "ultralight",
     drawings: [],
     claims: {
@@ -161,6 +164,8 @@ const MODELS: PublicModel[] = [
     slug: "test-bag-20l",
     name: 'Test Bag <20L> & "Co"',
     brand: "Second Maker",
+    category: "backpack",
+    carryModes: ["backpack_straps", "hand"],
     buildClass: "structured",
     drawings: [],
     claims: { for: [], against: [], notes: [] },

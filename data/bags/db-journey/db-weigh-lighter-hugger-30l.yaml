@@ -13,6 +13,10 @@ model:
   label: Weigh Lighter Hugger 30L
   family: Hugger
   category: backpack
+  sub_style: daypack
+  carry_modes:
+  - backpack_straps
+  - hand
   use:
   - edc
   - travel

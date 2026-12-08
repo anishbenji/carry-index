@@ -491,7 +491,7 @@
       "category: backpack",
       "sub_style: daypack",
       "carry_modes: [backpack_straps, hand]",
-      "category_reason: \"Sold as a satchel but built as a backpack.\""
+      "category_reason: \"Sold as a satchel\\u2028but built as a backpack.\""
     ],
     "pipeline": "model.category_reason: invalid_format",
     "python": ["schema: model/category_reason: fails the \"pattern\" rule"]
@@ -503,7 +503,7 @@
       "category: backpack",
       "sub_style: daypack",
       "carry_modes: [backpack_straps, hand]",
-      "category_reason: \"Sold as a satchel but built as a backpack.\""
+      "category_reason: \"Sold as a satchel\\u2029but built as a backpack.\""
     ],
     "pipeline": "model.category_reason: invalid_format",
     "python": ["schema: model/category_reason: fails the \"pattern\" rule"]

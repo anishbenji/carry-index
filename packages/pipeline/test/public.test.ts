@@ -166,6 +166,7 @@ model:
   brand: example-maker
   label: Example Pack 30L
   category: backpack
+  carry_modes: [backpack_straps, hand]
   build_class: ultralight
   drawings:
   - file: drawings/example/sketch/example-sketch-front.svg
@@ -362,6 +363,7 @@ model:
   brand: second-maker
   label: Another Bag 20L
   category: backpack
+  carry_modes: [backpack_straps, hand]
   build_class: structured
   drawings: []
   sourcing: Based on the maker's own pages.
@@ -420,6 +422,8 @@ describe("publicExportFrom: a model and its builds", () => {
       slug: "example-pack-30l",
       name: "Example Pack 30L",
       brand: "Example Maker",
+      category: "backpack",
+      carryModes: ["backpack_straps", "hand"],
       buildClass: "ultralight",
       drawings: [
         { view: "front", file: "drawings/example/sketch/example-sketch-front.svg" },
@@ -2305,7 +2309,7 @@ describe("the export's list caps are checked before any build is ranked (35 r14,
   // stop the export first.
   const modelWith = (id: string, count: number) =>
     [
-      `model:\n  id: ${id}\n  brand: second-maker\n  label: Bag ${id}\n  category: backpack\n  build_class: structured\nvariants:\n`,
+      `model:\n  id: ${id}\n  brand: second-maker\n  label: Bag ${id}\n  category: backpack\n  carry_modes: [hand]\n  build_class: structured\nvariants:\n`,
       ...Array.from(
         { length: count },
         (_, i) =>
@@ -3051,6 +3055,7 @@ own-source:
         brand: "alpha-maker",
         label: "Alpha Pack",
         category: "backpack",
+        carry_modes: ["backpack_straps", "hand"],
         build_class: "ultralight",
         drawings: [],
         pitch: {

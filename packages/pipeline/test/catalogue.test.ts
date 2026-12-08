@@ -39,6 +39,8 @@ model:
   id: example-pack-30l
   brand: example-maker
   label: Example Pack 30L
+  category: backpack
+  carry_modes: [backpack_straps, hand]
   photos:
   - file: img/example.jpg
 variants:
@@ -71,6 +73,8 @@ model:
   id: another-bag-20l
   brand: second-maker
   label: Another Bag 20L
+  category: backpack
+  carry_modes: [backpack_straps, hand]
 variants:
 - id: another-bag-20l
   name: Another Bag 20L
@@ -297,12 +301,11 @@ rule:
   category: backpack
   shell_material: in_uhmwpe_section.decision == in
 `;
-  const inSection = (text: string) => text.replace("  label:", "  category: backpack\n  label:");
   const input = {
     brands: BRANDS,
     materials: SECTION_MATERIALS,
     section: SECTION,
-    models: files(inSection(MODEL), inSection(SECOND)),
+    models: files(MODEL, SECOND),
   };
 
   it("lists only builds whose shell materials are all in the section, and keeps every build for the bag pages", () => {
@@ -320,7 +323,7 @@ rule:
   it("lists nothing from a model outside the section's category", () => {
     const { listing } = exportFrom({
       ...input,
-      models: files(MODEL.replace("  label:", "  category: sling\n  label:")),
+      models: files(MODEL.replace("  category: backpack\n", "  category: sling\n")),
     });
     expect(listing).toEqual([]);
   });

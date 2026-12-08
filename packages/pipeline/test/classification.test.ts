@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { publicExportFrom } from "../src/public.ts";
 
@@ -17,13 +19,14 @@ interface Case {
   /** Every error line of `tools/validate.py` for the record; none when it passes. */
   python: string[];
 }
-const fixture = (name: string) => readFileSync(new URL(`fixtures/classification/${name}`, import.meta.url), "utf8");
+const FIXTURES = fileURLToPath(new URL("./fixtures/classification/", import.meta.url));
+const fixture = (name: string) => readFileSync(join(FIXTURES, name), "utf8");
 const CASES = JSON.parse(fixture("cases.json")) as Case[];
 const BAG = fixture("bag.yaml");
 
 const bag = (id: string, yaml: readonly string[]) => ({
   path: `data/bags/example/${id}.yaml`,
-  text: BAG.replaceAll("@id@", id).replace("@classification@", yaml.map((line) => `  ${line}`).join("\n")),
+  text: BAG.replaceAll("example-bag", id).replace("  classification: here", yaml.map((line) => `  ${line}`).join("\n")),
 });
 const exported = (...models: { path: string; text: string }[]) =>
   publicExportFrom({

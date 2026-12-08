@@ -1656,6 +1656,7 @@
             "brand",
             "label",
             "category",
+            "carry_modes",
             "use",
             "build_class"
           ],
@@ -1681,14 +1682,85 @@
               "type": "string"
             },
             "category": {
+              "description": "The bag's type by construction, whatever its maker calls it (ADR-0055, docs/bag-types.md).",
               "enum": [
                 "backpack",
                 "sling",
-                "pouch",
-                "duffel",
+                "crossbody",
+                "hip-pack",
+                "messenger",
+                "satchel",
+                "briefcase",
                 "tote",
-                "other"
+                "duffel",
+                "weekender",
+                "garment-bag",
+                "roller",
+                "pouch",
+                "dopp-kit",
+                "packing-cube",
+                "laptop-sleeve"
               ]
+            },
+            "sub_style": {
+              "description": "One of its type's sub-styles (the conditions below); left out when none is supported.",
+              "enum": [
+                "daypack",
+                "travel-pack",
+                "packable-daypack",
+                "rucksack",
+                "haul-pack",
+                "edc-sling",
+                "tech-sling",
+                "camera-sling",
+                "sacoche",
+                "commuter-crossbody",
+                "mini-crossbody",
+                "waist-pack",
+                "lumbar-pack",
+                "courier-messenger",
+                "tech-messenger",
+                "soft-briefcase",
+                "3-way-briefpack",
+                "attache",
+                "helmet-bag",
+                "work-tote",
+                "totepack",
+                "gear-tote",
+                "convertible-duffel",
+                "packable-duffel",
+                "gym-duffel",
+                "expedition-duffel",
+                "folding-garment-sleeve",
+                "garment-duffel",
+                "carry-on-spinner",
+                "two-wheel-roller",
+                "checked-suitcase",
+                "rolling-duffel",
+                "tech-pouch",
+                "edc-organizer",
+                "field-pouch",
+                "travel-pouch"
+              ]
+            },
+            "carry_modes": {
+              "type": "array",
+              "description": "Each way of carrying it the maker documents, needing nothing beyond what comes with the bag.",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "hand",
+                  "shoulder",
+                  "backpack_straps",
+                  "wheels",
+                  "waist"
+                ]
+              }
+            },
+            "category_reason": {
+              "type": "string",
+              "description": "One line on why the type departs from the maker's wording. Never published.",
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029])[A-Za-z].* "
             },
             "use": {
               "type": "array",
@@ -1757,7 +1829,322 @@
             "pitch": {
               "$ref": "#/$defs/pitch"
             }
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "backpack"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "daypack",
+                      "travel-pack",
+                      "packable-daypack",
+                      "rucksack",
+                      "haul-pack"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "sling"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "edc-sling",
+                      "tech-sling",
+                      "camera-sling"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "crossbody"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "sacoche",
+                      "commuter-crossbody",
+                      "mini-crossbody"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "hip-pack"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "waist-pack",
+                      "lumbar-pack"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "messenger"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "courier-messenger",
+                      "tech-messenger"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "briefcase"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "soft-briefcase",
+                      "3-way-briefpack",
+                      "attache"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "tote"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "helmet-bag",
+                      "work-tote",
+                      "totepack",
+                      "gear-tote"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "duffel"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "convertible-duffel",
+                      "packable-duffel",
+                      "gym-duffel",
+                      "expedition-duffel"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "garment-bag"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "folding-garment-sleeve",
+                      "garment-duffel"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "roller"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "carry-on-spinner",
+                      "two-wheel-roller",
+                      "checked-suitcase",
+                      "rolling-duffel"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "pouch"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "sub_style": {
+                    "enum": [
+                      "tech-pouch",
+                      "edc-organizer",
+                      "field-pouch",
+                      "travel-pouch"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "enum": [
+                      "satchel",
+                      "weekender",
+                      "dopp-kit",
+                      "packing-cube",
+                      "laptop-sleeve"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "sub_style"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "enum": [
+                      "backpack",
+                      "sling",
+                      "crossbody",
+                      "hip-pack",
+                      "messenger",
+                      "satchel",
+                      "briefcase",
+                      "tote",
+                      "duffel",
+                      "weekender",
+                      "garment-bag",
+                      "roller"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "carry_modes": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          ]
         },
         "variants": {
           "type": "array",

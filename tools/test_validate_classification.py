@@ -43,7 +43,7 @@ class ValidatorClassificationTest(unittest.TestCase):
         for case in CASES:
             lines = '\n'.join(f'  {line}' for line in case['yaml'])
             files[os.path.join(bags, f'{case["id"]}.yaml')] = (
-                bag.replace('@id@', case['id']).replace('@classification@', lines))
+                bag.replace('example-bag', case['id']).replace('  classification: here', lines))
         for path, text in files.items():
             with open(os.path.join(cls.root, path), 'w', encoding='utf-8') as f:
                 f.write(text)

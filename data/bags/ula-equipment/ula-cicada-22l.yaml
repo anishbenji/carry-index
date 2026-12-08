@@ -13,6 +13,10 @@ model:
   label: Cicada 22L
   family: Cicada
   category: backpack
+  sub_style: daypack
+  carry_modes:
+  - backpack_straps
+  - hand
   use:
   - edc
   - travel

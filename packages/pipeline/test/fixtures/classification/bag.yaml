@@ -1,75 +1,76 @@
 model:
-  id: @id@
+  id: example-bag
   brand: example-maker
-  label: Label of @id@
-@classification@
+  label: Label of example-bag
+  classification: here
   use: [edc]
   build_class: structured
 variants:
-- id: @id@-build
-  name: Build of @id@
-  page: maker-page
-  link:
-    url: https://www.example.com/products/pack
-    kind: product-page
-  fabric:
-    shell: [test-uhmwpe]
-    shell_as_written: TEST 400
-  volume_l: 20
-  weight_g: 1000
-  dims_cm:
-    h: 50
-    w: 30
-    d: 20
-  price:
-    amount: 200
-    currency: USD
-    seller: example-maker
-  checks:
-  - date: '2026-12-01'
-    source: maker-page
-    basis: page
-    fields: [name, price, volume_l, weight_g, dims_cm, fabric.shell]
-  units:
-    weight:
-      metric:
-        g: 1000
-        from: maker
-      imperial:
-        lb: 2.2
-        from: converted
-    dims:
-      metric:
-        cm: [50, 30, 20]
-        from: maker
-      imperial:
-        in: [19.7, 11.8, 7.9]
-        from: converted
-  card:
-    opens: null
-    laptop_access: null
-    laptop_fits: null
-    zips: []
-    max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
+  - id: example-bag-build
+    name: Build of example-bag
+    page: maker-page
+    link:
+      url: https://www.example.com/products/pack
+      kind: product-page
+    fabric:
+      shell: [test-uhmwpe]
+      shell_as_written: TEST 400
+    volume_l: 20
+    weight_g: 1000
+    dims_cm:
+      h: 50
+      w: 30
+      d: 20
+    price:
+      amount: 200
+      currency: USD
+      seller: example-maker
+    checks:
+      - date: "2026-12-01"
+        source: maker-page
+        basis: page
+        fields: [name, price, volume_l, weight_g, dims_cm, fabric.shell]
+    units:
+      weight:
+        metric:
+          g: 1000
+          from: maker
+        imperial:
+          lb: 2.2
+          from: converted
+      dims:
+        metric:
+          cm: [50, 30, 20]
+          from: maker
+        imperial:
+          in: [19.7, 11.8, 7.9]
+          from: converted
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
 features:
-- id: @id@-feature
-  text: Stands up on its own.
-  sources: [maker-page]
-  applies_to: [@id@-build]
-  status: approved
+  - id: example-bag-feature
+    text: Stands up on its own.
+    sources: [maker-page]
+    applies_to: [example-bag-build]
+    status: approved
 claims:
-- id: @id@-pro
-  kind: pro
-  text: Light for its size.
-  voice: reviewer
-  basis: page
-  support: one review
-  sources: [example-review]
-  observed_on: [@id@-build]
-  status: approved
+  - id: example-bag-pro
+    kind: pro
+    text: Light for its size.
+    scope: design
+    voice: reviewers
+    basis: review
+    support: one review
+    sources: [example-review]
+    observed_on: [example-bag-build]
+    status: approved
