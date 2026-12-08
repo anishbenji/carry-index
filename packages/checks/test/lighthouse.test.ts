@@ -2949,22 +2949,24 @@ describe("parseLighthouseArgs", () => {
   const BUILT = "lighthouse-artifact/public-site";
 
   it("accepts local default, warn-only local, live default and warn live arguments", () => {
-    expect(parseLighthouseArgs([])).toEqual({ ok: true, live: undefined, warnReason: undefined });
-    expect(parseLighthouseArgs(["--warn-speed-budgets", "identical-to-base"])).toEqual({
+    expect(parseLighthouseArgs([])).toEqual({
       ok: true,
       live: undefined,
-      warnReason: "identical-to-base",
+      warnReason: undefined,
+      baseSite: undefined,
     });
     expect(parseLighthouseArgs(["--warn-speed-budgets", "main"])).toEqual({
       ok: true,
       live: undefined,
       warnReason: "main",
+      baseSite: undefined,
     });
     expect(parseLighthouseArgs(["--base-url", "https://example.com", "--built", BUILT])).toEqual({
       ok: true,
       live: "https://example.com",
       built: BUILT,
       warnReason: undefined,
+      baseSite: undefined,
     });
     expect(
       parseLighthouseArgs(["--warn-speed-budgets", "live", "--base-url", "https://example.com", "--built", BUILT]),
@@ -2973,12 +2975,14 @@ describe("parseLighthouseArgs", () => {
       live: "https://example.com",
       built: BUILT,
       warnReason: "live",
+      baseSite: undefined,
     });
   });
 
   it.each([
     [["--warn-speed-budgets"]],
     [["--warn-speed-budgets", ""]],
+    [["--warn-speed-budgets", "identical-to-base"]],
     [["--warn-speed-budgets", "unknown"]],
     [["--warn-speed-budgets=main"]],
     [["--warn-speed-budgets", "main", "--warn-speed-budgets", "main"]],

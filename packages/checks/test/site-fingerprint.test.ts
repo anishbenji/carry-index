@@ -274,12 +274,16 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
 describe("site-fingerprint CLI", () => {
   const cli = fileURLToPath(new URL("../src/cli/site-fingerprint.ts", import.meta.url));
 
-  it("prints a 64-char hex digest under node for a valid built site", () => {
+  it("prints a single-line v2 JSON base build snapshot under node for a valid built site", () => {
     const dir = makeSite();
     const res = spawnSync("node", [cli, dir], { encoding: "utf8" });
     expect(res.status).toBe(0);
     expect(res.stderr).toBe("");
-    expect(res.stdout).toMatch(/^[0-9a-f]{64}\n$/);
+    expect(res.stdout.endsWith("\n")).toBe(true);
+    const parsed = parseSiteSnapshot(res.stdout);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect([...parsed.snapshot.files.keys()]).toEqual(["fabrics/ultra.html", "index.html", "robots.txt"]);
   });
 
   it("exits 2 on bad arguments and 1 on an invalid site without leaking file names", () => {
