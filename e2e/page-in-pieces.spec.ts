@@ -23,6 +23,12 @@ const painted = (page: Page) =>
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
   });
 
+/** Where the spec card's heading is drawn, in pixels from the top; undefined while it is not. */
+const headingTop = (page: Page) =>
+  page
+    .locator(".card-head h3")
+    .evaluate((h) => (h.getClientRects().length > 0 ? h.getBoundingClientRect().top : undefined));
+
 for (const [width, height] of [
   [412, 823],
   [1350, 940],
@@ -50,12 +56,10 @@ for (const [width, height] of [
     });
     await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    // Everything the page loads comes from the site itself, except the web font: it arrives at a different moment in
-    // every run, and is the suspected cause of a shift of 0.00002 on CI's first page load.
+    // Everything the page loads comes from the site itself.
     await context.route(
       (url) => url.origin === origin && url.pathname !== BAG,
       async (route) => {
-        if (route.request().resourceType() === "font") return route.abort();
         const { pathname, search } = new URL(route.request().url());
         await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
       },
@@ -83,11 +87,14 @@ for (const [width, height] of [
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         await painted(page);
         expect(await page.locator(".card-body .specs").count(), `${name}: the rest is held back`).toBe(0);
+        // Chrome counts no move under 3 px, so the heading, which shares its row with the price, is measured as well.
+        const before = await headingTop(page);
         rest();
         await page.waitForLoadState("load");
         await painted(page);
         const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
         expect.soft(shifts, `cut after ${name}`).toEqual([]);
+        if (before !== undefined) expect.soft(await headingTop(page), `the heading, cut after ${name}`).toBe(before);
         await expect(page.locator(".card-head .buy")).toBeVisible();
         await expect(page.locator(".dviews.v-fs")).toBeVisible();
         await page.close();
@@ -101,11 +108,11 @@ for (const [width, height] of [
   });
 }
 
-test("every card shows its price and drawings once the listing has loaded", async ({ page }) => {
+test("every card shows its name, price and drawings once the listing has loaded", async ({ page }) => {
   await page.goto("/uhmwpe-backpacks", { waitUntil: "load" });
   const without = await page.locator("#packs .card").evaluateAll((cards) =>
     cards.flatMap((card) =>
-      [".buy", ".v-fs"]
+      [".card-head h3", ".buy", ".v-fs"]
         .filter((part) => {
           const parts = [...card.querySelectorAll(part)];
           return parts.length > 0 && parts.every((el) => getComputedStyle(el).display === "none");

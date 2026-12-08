@@ -296,10 +296,10 @@ main > section,
 .vsw {
   order: 2;
 }
-/* Where the price and the drawings sit depends on all of their parts, so a page that arrives in pieces would paint
-   the first part and then move it. Each is left out until what always follows it has arrived (a box that is only
-   invisible still counts as moving, and `:last-child` matches nothing before the parent is complete). */
-.card-head:not(:has(+ *)) .buy,
+/* Where the card's heading, price and drawings sit depends on all of their parts, so a page that arrives in pieces
+   would paint the first part and then move it. Each is left out until what always follows it has arrived (a box that is
+   only invisible still counts as moving, and `:last-child` matches nothing before the parent is complete). */
+.card-head:not(:has(+ *)) > *,
 .draw .v-fs:not(:has(+ *)) {
   display: none;
 }
