@@ -2,7 +2,7 @@
 packages/pipeline/test/fixtures/classification/cases.json the answer written there. packages/pipeline runs the same
 inputs, from the same synthetic record, through the export.
 
-Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_classification.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_classification.py
 """
 import json
 import os

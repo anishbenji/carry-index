@@ -751,12 +751,18 @@ describe("T10 the secret scan cannot be silenced from inside a change (security 
 });
 
 describe("T10 the validator's PyPI packages are pinned (security review r1)", () => {
-  test("every uv --with names an exact version", () => {
-    const withs = allSteps().flatMap(({ file: name, job: jobName, step }) =>
-      [...(step.run ?? "").matchAll(/--with[=\s]+(\S+)/g)].map((m) => ({ where: `${name} ${jobName}`, spec: m[1] })),
+  test("validation and unittest discovery use the same requirements lock", () => {
+    const runs = (job("ci.yml", "data").steps ?? []).flatMap((step) => (step.run ?? "").split("\n"));
+    const prefix = "uv run --no-project --with-requirements tools/validate-requirements.txt python ";
+    expect(runs.find((line) => line.includes("python tools/validate.py"))?.trim()).toContain(
+      `${prefix}tools/validate.py`,
     );
-    expect(withs.length).toBeGreaterThan(0);
-    for (const { where, spec } of withs) expect(spec, where).toMatch(/^[A-Za-z0-9_.-]+==\d+(?:\.\d+)*$/);
+    expect(runs.find((line) => line.includes("python -m unittest discover"))?.trim()).toContain(
+      `${prefix}-m unittest discover`,
+    );
+    for (const { file: name, job: jobName, step } of allSteps()) {
+      expect(step.run ?? "", `${name} ${jobName}`).not.toMatch(/--with(?:[=\s]|$)/);
+    }
   });
 });
 
@@ -2266,7 +2272,7 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
     const step = validateStep();
     expect(step.shell).toBe("bash");
     expect(step.run).toContain(
-      'uv run --no-project --with pyyaml==6.0.4 --with jsonschema==4.26.0 python tools/validate.py --report "$RUNNER_TEMP/validation-report.md"',
+      'uv run --no-project --with-requirements tools/validate-requirements.txt python tools/validate.py --report "$RUNNER_TEMP/validation-report.md"',
     );
   });
 

@@ -1,7 +1,7 @@
 """An archived copy pasted with its fragment: tools/validate.py accepts a `#...` fragment at the end of a source's
 `archived` snapshot address, as the export drops it (the exported address itself never carries one).
 
-Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_archived.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_archived.py
 """
 
 import os
