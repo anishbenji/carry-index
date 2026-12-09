@@ -272,6 +272,7 @@ jobs:
           if [[ "$fp" == *$'\n'* || "$fp" == *$'\r'* ]] || [ "$bytes" -gt 100000 ] || ! [[ "$fp" =~ $v2 ]]; then
             skip "base build list malformed or oversized" "build list malformed or oversized on $BASE_SHA ($bytes bytes)"
           fi
+          cp -a apps/web/dist/client "$RUNNER_TEMP/diag-131-base"
           printf 'base_site=%s\n' "$fp" >> "$GITHUB_OUTPUT"
           echo "reason=" >> "$GITHUB_OUTPUT"
           echo "base-site: $BASE_SHA recorded ($bytes bytes)"
@@ -287,6 +288,22 @@ jobs:
       # The Chromium Lighthouse ran with when it shared a job with the end-to-end tests.
       - name: Install Playwright Chromium
         run: bun x playwright install --with-deps chromium
+      - name: DIAG 131 prepare timing collection
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat /proc/loadavg
+          lscpu | awk -F: '/^Model name:|^CPU\(s\):/{print}'
+          mkdir -p "$RUNNER_TEMP/diag-131-tmp"
+          echo "TMPDIR=$RUNNER_TEMP/diag-131-tmp" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          from pathlib import Path
+          cli = Path("packages/checks/src/cli/lighthouse.ts")
+          source = cli.read_text()
+          original = "if (status === 0 && interrupted === undefined) rmSync(work, { recursive: true, force: true });"
+          assert source.count(original) == 1
+          cli.write_text(source.replace(original, "if (status === 0 && interrupted === undefined) console.log('DIAG 131: reports retained');"))
+          PY
       - name: Lighthouse on the sealed build served locally (mobile, representative of 3 runs)
         timeout-minutes: 10
         shell: bash
@@ -313,6 +330,99 @@ jobs:
             fi
             bun run lighthouse
           fi
+
+      - name: DIAG 131 same-runner crossover and paint timings
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$RUNNER_TEMP/diag-131-base"
+          test -d "$TMPDIR"
+          cat > "$RUNNER_TEMP/diag-131-summarize.py" <<'PY'
+          import hashlib
+          import json
+          import re
+          import sys
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          def number(value):
+              return round(value, 2) if isinstance(value, (int, float)) else None
+
+          def items(audits, key):
+              return audits.get(key, {}).get("details", {}).get("items", [])
+
+          pages = {
+              "/uhmwpe-backpacks": "listing",
+              "/bags/aer-travel-pack-4-28l": "bag",
+              "/fabrics/ultra": "fabric",
+          }
+          seen = {}
+          for path in sorted(Path(sys.argv[2]).glob(".lighthouseci/lhr-*.json")):
+              lhr = json.loads(path.read_bytes())
+              page = pages.get(urlsplit(lhr["requestedUrl"]).path)
+              if page is None or "runtimeError" in lhr:
+                  continue
+              seen[page] = seen.get(page, 0) + 1
+              audits = lhr["audits"]
+              insight = items(audits, "lcp-breakdown-insight")
+              node = next((item for item in insight if item.get("type") == "node"), {})
+              tag = re.match(r"<([a-z0-9-]+)", node.get("snippet", ""))
+              phases = next((item["items"] for item in insight if item.get("type") == "table"), [])
+              metrics = items(audits, "metrics")[0]
+              resources = []
+              for request in items(audits, "network-requests"):
+                  kind = request.get("resourceType")
+                  name = urlsplit(request.get("url", "")).path.rsplit("/", 1)[-1]
+                  script = next((prefix for prefix in ("controls", "listing") if name.startswith(prefix + "-")), None)
+                  if kind not in ("Document", "Stylesheet", "Font") and script is None:
+                      continue
+                  resources.append([script or kind, number(request.get("networkRequestTime")),
+                                    number(request.get("networkEndTime")), number(request.get("resourceSize"))])
+              print("DIAG 131 " + json.dumps({
+                  "sample": sys.argv[1], "page": page, "run": seen[page],
+                  "benchmark": number(lhr.get("environment", {}).get("benchmarkIndex")),
+                  "lcpTag": tag[1] if tag else None,
+                  "lcpSelectorHash": hashlib.sha256(node.get("selector", "").encode()).hexdigest()[:12],
+                  "phaseMs": [number(phase["duration"]) for phase in phases],
+                  "fcp": number(metrics.get("observedFirstContentfulPaint")),
+                  "lcp": number(metrics.get("observedLargestContentfulPaint")),
+                  "mainThreadMs": number(audits.get("mainthread-work-breakdown", {}).get("numericValue")),
+                  "resources": resources,
+              }, separators=(",", ":")))
+          assert seen == dict.fromkeys(pages.values(), 3), seen
+          PY
+          summarize() {
+            local sample=$1
+            local reports=("$TMPDIR"/carry-lighthouse-*)
+            if [ "${#reports[@]}" = 1 ] && [ -d "${reports[0]}" ]; then
+              python3 "$RUNNER_TEMP/diag-131-summarize.py" "$sample" "${reports[0]}" ||
+                echo "DIAG 131: incomplete reports for $sample"
+              mv "${reports[0]}" "$RUNNER_TEMP/diag-131-$sample-reports"
+            fi
+            cat /proc/loadavg
+          }
+          directory=apps/web/dist/client
+          for variant in "$directory" "$RUNNER_TEMP/diag-131-base"; do
+            printf 'DIAG 131 build %s: ' "${variant##*/}"
+            find "$variant" -type f -printf '%s\n' | awk '{bytes+=$1} END {print NR, "files,", bytes, "bytes"}'
+          done
+          summarize candidate-first
+          mv "$directory" "$RUNNER_TEMP/diag-131-candidate"
+          trap 'if [ -d "$RUNNER_TEMP/diag-131-candidate" ]; then mv "$RUNNER_TEMP/diag-131-candidate" "$directory"; fi' EXIT
+          read -r -a order <<< "base candidate base"
+          for index in "${!order[@]}"; do
+            variant=${order[$index]}
+            sample=$variant-$((index + 2))
+            cp -a "$RUNNER_TEMP/diag-131-$variant" "$directory"
+            printf 'DIAG 131 start %s\n' "$sample"
+            cat /proc/loadavg
+            status=0
+            bun packages/checks/src/cli/lighthouse.ts || status=$?
+            printf 'DIAG 131 %s gate exit %s\n' "$sample" "$status"
+            summarize "$sample"
+            mv "$directory" "$RUNNER_TEMP/diag-131-$sample-build"
+          done
 
   # One leg per workspace that has a test script, each on a runner of its own, all at once. Run together on one
   # 4-vCPU runner, the five workspaces' Vitest processes each started a pool of three workers (15 workers and five
