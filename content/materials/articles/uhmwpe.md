@@ -97,7 +97,7 @@ Those numbers are close to Challenge's ULTRA 100X (69.4 / 89.6 lb, 3,600 cycles)
 
 ### ALPAKA Axodyne™
 
-A laminate that ALPAKA describes as UHMWPE fibres and a reinforcing nylon mesh with a heat-bonded waterproof layer [^36][^37]. No UHMWPE share, weight or test figure is published. It's used in ALPAKA's Momentum backpack [^37].
+ALPAKA's Momentum campaign describes Axodyne as a laminate of UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film *(maker claim)* [^42]. ALPAKA's materials page describes a heat-bonded waterproof layer *(maker claim)* [^36]. No UHMWPE share, weight or test figure is published. It's used in ALPAKA's Momentum backpack [^37].
 
 ## For home makers {#myog}
 

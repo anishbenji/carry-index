@@ -113,7 +113,7 @@ describe("the fabric section", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
       expect(text(lede)).toContain(
-        "See the UHMWPE fibre figures. ALUULA Graflyte is the newer family. See fabric construction and compare ",
+        "See the UHMWPE fibre figures. See ALUULA Graflyte and fabric construction, and compare ",
       );
       // Db Journey's dated claim is in the Graflyte card, once; the lede links the Graflyte note instead of repeating
       // it (73 voice-sol r15). The fibre makers' steel claims stay on the UHMWPE note, which the lede links instead of
@@ -127,12 +127,12 @@ describe("the fabric section", () => {
       // close the paragraph with destinations that say what each page holds (73@voice-sol r9).
       expect([...(lede?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)])).toEqual([
         ["/fabrics/uhmwpe#fibre", "UHMWPE fibre figures"],
-        ["/fabrics/graflyte", "ALUULA Graflyte is the newer family"],
+        ["/fabrics/graflyte", "ALUULA Graflyte"],
         ["/fabrics", "fabric construction"],
         ["/fabrics/compare", "compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon"],
       ]);
       expect(text(lede)).toMatch(
-        /See fabric construction and compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon\.$/,
+        /See ALUULA Graflyte and fabric construction, and compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon\.$/,
       );
       expect(
         [...root.querySelectorAll(".fab-card")].map((c) => [
@@ -140,23 +140,22 @@ describe("the fabric section", () => {
           text(c.querySelector(".used")),
         ]),
       ).toEqual([
-        ["ULTRA 200X", "Used by: Example Maker Example Pack 30L"],
-        ["ULTRA 200TX / 400TX", undefined],
-        ["ULTRA 400X", "Used by: Example Maker Example Pack 30L"],
-        ["ULTRA 800 / ULTRA 800TX", undefined],
+        ["ULTRA 200X / ULTRA 200TX", "Used by: Example Maker Example Pack 30L (ULTRA 200X)"],
+        ["ULTRA 400X / ULTRA 400TX", "Used by: Example Maker Example Pack 30L (ULTRA 400X)"],
         ["ALUULA Graflyte", undefined],
+        ["ALPAKA Axodyne", undefined],
       ]);
     });
   });
 
-  it("puts the cross-ply in ULTRA X and TX only, and says first-generation ULTRA 800 has none (Sol gate r2, voice-sol)", () => {
+  it("puts the cross-ply in ULTRA X and TX only and attributes the fabric card claims", () => {
     withListing((root) => {
       const lede = text(root.querySelector("#fabric .lede"));
       // The steel claims are dated and attributed on the UHMWPE note; the lede points there (73 voice-sol r7).
       expect(lede).toContain(
         "The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a " +
           "waterproof PET film. X and TX " +
-          "styles add a cross-ply. See the UHMWPE fibre figures. ALUULA Graflyte is the newer family.",
+          "styles add a cross-ply. See the UHMWPE fibre figures.",
       );
       expect(lede).not.toMatch(/made the same claim|qualified the figure/);
       // The drawings share one height scale; width and depth come from the dimension labels (gate r3 P2).
@@ -174,30 +173,30 @@ describe("the fabric section", () => {
             .find((c) => text(c.querySelector("h3")) === name)
             ?.querySelector("p:not(.used)"),
         );
-      expect(card("ULTRA 800 / ULTRA 800TX")).toBe(
-        "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800X uses 0.75 mil " +
-          "film and a cross-ply. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m², with a 70-denier " +
-          "polyester ripstop backer over ULTRA 800X.",
-      );
-      expect(card("ULTRA 400X")).toBe(
-        "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter, with 4 times the " +
-          "abrasion resistance of other 400D UHMWPE fabrics (maker claim). It named no comparison fabric or test.",
+      expect(card("ULTRA 400X / ULTRA 400TX")).toBe(
+        "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. " +
+          "On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches (maker claim). " +
+          "It listed the same tear and abrasion figures for both.",
       );
       const tags = [...root.querySelectorAll(".fab-card em")].map((em) => [
         text(em.closest(".fab-card")?.querySelector("h3")),
         text(em),
       ]);
       expect(tags).toEqual([
-        ["ULTRA 200TX / 400TX", "(maker claim)"],
-        ["ULTRA 400X", "(maker claim)"],
+        ["ULTRA 200X / ULTRA 200TX", "(maker claim)"],
+        ["ULTRA 400X / ULTRA 400TX", "(maker claim)"],
         ["ALUULA Graflyte", "(maker claim)"],
+        ["ALPAKA Axodyne", "(maker claim)"],
       ]);
       // The match is between Challenge's published figures, so the card names the maker and the date (72 voice-sol r3);
       // the date covers the durability claim too (73 voice-sol r4).
-      expect(card("ULTRA 200TX / 400TX")).toBe(
-        "ULTRA TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer " +
-          "improves durability and helps hold stitches (maker claim). It listed the same tear and abrasion figures for " +
-          "each TX style and its X counterpart. The backer adds weight.",
+      expect(card("ULTRA 200X / ULTRA 200TX")).toBe(
+        "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. " +
+          "On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches (maker claim). " +
+          "It listed the same tear and abrasion figures for both.",
+      );
+      expect(card("ALPAKA Axodyne")).toBe(
+        "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film (maker claim).",
       );
       expect(card("ALUULA Graflyte")).toBe(
         "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, " +
@@ -208,20 +207,20 @@ describe("the fabric section", () => {
     });
   });
 
-  it("gives every ULTRA or Graflyte grade a card names a family card, ULTRA 800 and 800TX included (D-12)", () => {
+  it("gives every linked fabric grade a bag card names a family card (D-12)", () => {
     const [first, ...rest] = CATALOGUE.models;
     if (!first) throw new Error("fixture has a model");
-    // A Dragonfly-like model: one build in four grades, one in two.
+    // One version uses both X and TX grades at each denier, the other uses two TX grades.
     const grades = [
       [
         { style: "ULTRA 400X", family: "ULTRA X" },
         { style: "ULTRA 400TX", family: "ULTRA TX" },
-        { style: "ULTRA 800TX", family: "ULTRA TX" },
-        { style: "ULTRA 800", family: "ULTRA" },
+        { style: "ULTRA 200TX", family: "ULTRA TX" },
+        { style: "ULTRA 200X", family: "ULTRA X" },
       ],
       [
         { style: "ULTRA 400TX", family: "ULTRA TX" },
-        { style: "ULTRA 800TX", family: "ULTRA TX" },
+        { style: "ULTRA 200TX", family: "ULTRA TX" },
       ],
     ];
     const mixed = { ...first, builds: first.builds.map((b, i) => ({ ...b, shellFabrics: grades[i % 2] ?? [] })) };
@@ -239,20 +238,17 @@ describe("the fabric section", () => {
           .filter((cell) => text(cell.querySelector("dt")) === "Fabric")
           .flatMap((cell) => (text(cell.querySelector("dd")) ?? "").split(" · ")),
       );
-      expect([...shown].filter((g) => g.startsWith("ULTRA 8")).sort((a, b) => a.localeCompare(b))).toEqual([
-        "ULTRA 800",
-        "ULTRA 800TX",
-      ]);
+      expect(new Set([...shown].filter((grade) => fabricNotePath(grade)))).toEqual(
+        new Set(["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"]),
+      );
       const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
       for (const grade of shown) {
         if (fabricNotePath(grade)) expect(covered.has(grade), grade).toBe(true);
       }
-      const eight = [...root.querySelectorAll(".fab-card")].find(
-        (c) => text(c.querySelector("h3")) === "ULTRA 800 / ULTRA 800TX",
-      );
-      expect(text(eight?.querySelector(".used"))).toBe(
-        "Used by: Example Maker Example Pack 30L (ULTRA 800, ULTRA 800TX)",
-      );
+      expect(texts(root.querySelectorAll(".fab-card .used"))).toEqual([
+        "Used by: Example Maker Example Pack 30L (ULTRA 200X, ULTRA 200TX)",
+        "Used by: Example Maker Example Pack 30L (ULTRA 400X, ULTRA 400TX)",
+      ]);
     } finally {
       done();
     }

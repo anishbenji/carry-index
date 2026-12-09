@@ -472,39 +472,24 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
 }
 
 /**
- * The fabric cards for the two UHMWPE families, Challenge ULTRA and ALUULA Graflyte (v29's copy: it describes the
- * fabrics, not any bag's owner). Each card links to the section of the fabric note that sources its claims. `styles` are the listed fabric styles (`data/materials.yaml`) the
- * card covers, for its "Used by" line. A card whose `text` ends with a maker's claim carries `afterClaim`: the
- * "(maker claim)" tag goes between them, after the claim and before what follows (docs/writing.md, Claim tags).
+ * Each listed grade with a fabric note belongs to a card (D-12). The card links to the note that sources its
+ * claims, and `styles` names the catalogue grades it covers for the "Used by" line. The claim tag separates
+ * `text` from `afterClaim` (docs/writing.md, Claim tags).
  */
 export const FAMILIES = [
   {
-    name: "ULTRA 200X",
-    href: `${fabricPath("ultra")}#numbers`,
-    text: "200-denier face. Challenge calls it its most popular style.",
-    styles: ["ULTRA 200X"],
-  },
-  {
-    name: "ULTRA 200TX / 400TX",
+    name: "ULTRA 200X / ULTRA 200TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "ULTRA TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim:
-      ". It listed the same tear and abrasion figures for each TX style and its X counterpart. The backer adds weight.",
-    styles: ["ULTRA 200TX", "ULTRA 400TX"],
+    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    afterClaim: ". It listed the same tear and abrasion figures for both.",
+    styles: ["ULTRA 200X", "ULTRA 200TX"],
   },
   {
-    name: "ULTRA 400X",
-    href: `${fabricPath("ultra")}#claims`,
-    text: "400-denier face. On 23 Oct 2026, Challenge described ULTRA 400X as about 20% lighter, with 4 times the abrasion resistance of other 400D UHMWPE fabrics",
-    afterClaim: ". It named no comparison fabric or test.",
-    styles: ["ULTRA 400X"],
-  },
-  {
-    // Every grade a card names belongs to a block (D-12): the Dragonfly's cards also list these two.
-    name: "ULTRA 800 / ULTRA 800TX",
-    href: `${fabricPath("ultra")}#generations`,
-    text: "First-generation ULTRA 800 has a woven face over 0.5 mil film with no cross-ply. ULTRA 800X uses 0.75 mil film and a cross-ply. On 23 Oct 2026, Challenge listed ULTRA 800TX at 415 g/m², with a 70-denier polyester ripstop backer over ULTRA 800X.",
-    styles: ["ULTRA 800", "ULTRA 800TX"],
+    name: "ULTRA 400X / ULTRA 400TX",
+    href: fabricPath("ultra"),
+    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    afterClaim: ". It listed the same tear and abrasion figures for both.",
+    styles: ["ULTRA 400X", "ULTRA 400TX"],
   },
   {
     name: "ALUULA Graflyte",
@@ -512,6 +497,13 @@ export const FAMILIES = [
     text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
     afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
+  },
+  {
+    name: "ALPAKA Axodyne",
+    href: `${fabricPath("uhmwpe")}#house`,
+    text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film",
+    afterClaim: ".",
+    styles: ["Axodyne"],
   },
 ] as const;
 
@@ -641,15 +633,13 @@ export function ListingPage(props: {
       <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
         <p class="kicker">The material</p>
         <h2 class="display" id="fabricH">
-          Two UHMWPE fabric families
+          Three UHMWPE fabric families
         </h2>
         <p class="lede">
           The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
           PET film. X and TX styles add a cross-ply. See the{" "}
-          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>.{" "}
-          {/* Db Journey's dated claim is in the Graflyte card below, once (73 voice-sol r15). */}
-          <a href={fabricPath("graflyte")}>ALUULA Graflyte is the newer family</a>. See{" "}
-          <a href={FABRICS_PATH}>fabric construction</a> and{" "}
+          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. See{" "}
+          <a href={fabricPath("graflyte")}>ALUULA Graflyte</a> and <a href={FABRICS_PATH}>fabric construction</a>, and{" "}
           <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
         </p>
         <div class="fabric-grid">
@@ -664,16 +654,8 @@ export function ListingPage(props: {
                     </a>
                   </h3>
                   <p>
-                    {f.text}
-                    <Show when={"afterClaim" in f ? f.afterClaim : undefined}>
-                      {(after) => (
-                        <>
-                          {" "}
-                          <em>(maker claim)</em>
-                          {after()}
-                        </>
-                      )}
-                    </Show>
+                    {f.text} <em>(maker claim)</em>
+                    {f.afterClaim}
                   </p>
                   <Show when={used !== ""}>
                     <p class="used">Used by: {used}</p>

@@ -14,7 +14,8 @@ test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 const LISTING = "/uhmwpe-backpacks";
 
 test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
+  // The chart must start below Chromium's look-ahead area to exercise the skipped-section jump.
+  await page.setViewportSize({ width: 390, height: 780 });
   await page.goto(LISTING, { waitUntil: "load" });
   await inArchivo(page);
   const filters = page.locator(".listing-controls");

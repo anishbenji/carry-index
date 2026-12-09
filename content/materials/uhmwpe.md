@@ -24,7 +24,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Creep in bag fabric (no measurement found).
 - Fibre UV data for fabric rather than rope.
 
-## Sources (41, numbered as on the page)
+## Sources (42, numbered as on the page)
 
 1. [MiniFIBERS — Dyneema SK crimped staple data sheet](https://www.minifibers.com/files/TD/PI-TDS_Dyneema-SK-Crimped-Staple.pdf) — undated
 2. [Avient — Techtextil 2026 release](https://www.avient.com/es/node/25920) — 15 Apr 2026
@@ -67,3 +67,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 39. [Extremtextil — Infos on Dyneema composites](https://www.extremtextil.de/en/know-how/infos-on-dyneema-composites) — updated 23 Jul 2026
 40. [Backpacking Light forum — RBTR is selling UHMWPE fabric](https://backpackinglight.com/forums/topic/rsbtr-is-selling-uhmwpe-fabric) — owner reports
 41. [Ripstop by the Roll — Venom 200 HPU](https://ripstopbytheroll.com/products/venom-200-hpu)
+42. [ALPAKA — Momentum Collection Kickstarter campaign](https://www.kickstarter.com/projects/alpaka/momentum-collection-light-on-weight-heavy-on-durability)
