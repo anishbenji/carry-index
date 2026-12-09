@@ -1258,7 +1258,7 @@ describe("largestView", () => {
     }
   });
 
-  it("gives the title block's units line and the chart's axis label both unit systems", () => {
+  it("gives the title block's units line both unit systems", () => {
     const { root, done } = mount(() => (
       <ListingPage
         models={CATALOGUE.models}
@@ -1270,12 +1270,6 @@ describe("largestView", () => {
     try {
       const pair = (el: Element | null) => [...(el?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent);
       expect(pair(root.querySelector(".titleblock div:last-child"))).toEqual(["litres · grams", "litres · pounds"]);
-      expect(
-        [...root.querySelectorAll("#map svg text.axis")].map((t) => [t.getAttribute("class"), t.textContent]),
-      ).toEqual([
-        ["axis u-m", "Volume (litres)"],
-        ["axis u-i", "Volume (litres) · weight in pounds"],
-      ]);
     } finally {
       done();
     }

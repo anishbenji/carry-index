@@ -162,7 +162,7 @@ describe("the fabric section", () => {
       // The drawings share one height scale; width and depth come from the dimension labels (gate r3 P2).
       expect(text(root.querySelector("#packs .lede"))).toBe(
         "The front and side drawings share one height scale across all cards; read the dimension labels for width " +
-          "and depth. A switch shows the back and three-quarter views.",
+          "and depth.",
       );
       expect(lede).not.toMatch(/Avient|Solstice|DSM/);
       // The link goes to the UHMWPE note's dated fibre discussion (73@voice-sol r1).

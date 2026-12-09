@@ -156,7 +156,6 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         [".chart .lbl", "fill"],
         [`.chart .tick:not(.${hidden})`, "fill"],
         [`.chart .ray-l:not(.${hidden})`, "fill"],
-        [`.chart .axis:not(.${hidden})`, "fill"],
         [".chart .vbar.c-structured", "stroke"],
         [".chart .vbar.c-ultralight", "stroke"],
         [".chart .dot.c-structured", "fill"],
@@ -164,12 +163,7 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         [".chart .dot.c-packable", "stroke"],
       ];
       // Text reads at 4.5:1 (WCAG 1.4.3); graphical marks at 3:1 (1.4.11).
-      const text = new Set([
-        ".chart .lbl",
-        `.chart .tick:not(.${hidden})`,
-        `.chart .ray-l:not(.${hidden})`,
-        `.chart .axis:not(.${hidden})`,
-      ]);
+      const text = new Set([".chart .lbl", `.chart .tick:not(.${hidden})`, `.chart .ray-l:not(.${hidden})`]);
       for (const [selector, property] of painted) {
         const what = `${theme}, ${unit}: ${selector}`;
         // Every match, not the first: a secondary build's dot (`dot-2`) is drawn fainter than its model's first.

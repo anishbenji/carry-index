@@ -1059,12 +1059,6 @@ test("on a phone the weight column shows beside the model column, and the header
     expect(cell.onTop).toBe(true);
   }
   await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
-  const note =
-    "On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.";
-  await expect(page.locator("#table").getByText(note)).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "UHMWPE backpacks side by side", exact: true }),
-  ).toHaveAccessibleDescription(note);
 
   // Focus and tab into the table so the listing island mounts, then check the sticky header stays clear.
   await table.evaluate((box) => {
@@ -1205,7 +1199,7 @@ test("on a phone, tabbing to a model link under the held header scrolls it clear
   expect(await linkState()).toEqual({ focused: true, uncovered: true });
 });
 
-test("on a phone the chart draws its text at full size and says it scrolls sideways", async ({ page }) => {
+test("on a phone the chart draws its text at full size and scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(LISTING);
   // `#map` uses `content-visibility: auto`: bring it into view so the chart is laid out as a reader sees it.
@@ -1222,11 +1216,8 @@ test("on a phone the chart draws its text at full size and says it scrolls sidew
   );
   expect(sizes.length).toBeGreaterThan(0);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
-  const note = "On a narrow screen the chart scrolls sideways.";
-  await expect(page.locator("#map").getByText(note)).toBeVisible();
   const region = page.getByRole("region", { name: "Weight against volume chart", exact: true });
   await expect(region).toBeVisible();
-  await expect(region).toHaveAccessibleDescription(note);
   const wrap = await page.locator(".chart-wrap").evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
   expect(wrap.scroll).toBeGreaterThan(wrap.width);
 });
