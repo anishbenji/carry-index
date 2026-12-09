@@ -75,12 +75,13 @@ const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
-function makerCountRule(html: string): string {
+function referenceCountRule(html: string): string {
   const win = new Window();
   try {
     const doc = new win.DOMParser().parseFromString(html, "text/html");
-    const count = doc.querySelectorAll("#about .refs > li").length;
-    return `#about{--maker-count:${count}}\n`;
+    const makers = doc.querySelectorAll("#about .refs > li").length;
+    const reviews = doc.querySelectorAll("#about .about-bags > li").length;
+    return `#about{--maker-count:${makers};--review-count:${reviews}}\n`;
   } finally {
     win.close();
   }
@@ -633,9 +634,9 @@ describe("staticSite", () => {
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--a-i:-[\\d.]+deg\\}`));
-    const makers = makerCountRule(listingHtml);
-    expect(inlined.endsWith(makers)).toBe(true);
-    expect(inlined.slice(head.length, -makers.length).trim().split("\n")).toHaveLength(slots.length);
+    const references = referenceCountRule(listingHtml);
+    expect(inlined.endsWith(references)).toBe(true);
+    expect(inlined.slice(head.length, -references.length).trim().split("\n")).toHaveLength(slots.length);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
@@ -784,9 +785,9 @@ describe("staticSite", () => {
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const head = listingStylesheet(listingSheet.source, drawingRules, "", switchBuilds(listingHtml));
     expect(listingInlined.startsWith(head)).toBe(true);
-    const makers = makerCountRule(listingHtml);
-    expect(listingInlined.endsWith(makers)).toBe(true);
-    const slotRules = listingInlined.slice(head.length, -makers.length).trim().split("\n");
+    const references = referenceCountRule(listingHtml);
+    expect(listingInlined.endsWith(references)).toBe(true);
+    const slotRules = listingInlined.slice(head.length, -references.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--a-i:-[\d.]+deg\}$/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";

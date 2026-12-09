@@ -205,70 +205,81 @@ test("what follows #about stays within 24 px once #about is laid out at 1,024 px
   expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
 });
 
-for (const width of [320, 390, 800, 1024]) {
-  test(`#about reserves space as makers are added at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(LISTING, { waitUntil: "load" });
-    await inArchivo(page);
+for (const [entries, selector, countProperty] of [
+  ["makers", ".refs", "--maker-count"],
+  ["review links", ".about-bags", "--review-count"],
+] as const) {
+  for (const width of [320, 390, 800, 1024]) {
+    test(`#about reserves space as ${entries} are added at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(LISTING, { waitUntil: "load" });
+      await inArchivo(page);
 
-    const about = page.locator("#about");
-    const realCount = await about.locator(".refs > li").count();
-    expect(realCount, `Makers list at ${width} px`).toBeGreaterThan(0);
-    const measurements = await about.evaluate((original, maxCount) => {
-      const following = document.querySelector(".titleblock");
-      if (!following) throw new Error("No title block after #about");
+      const about = page.locator("#about");
+      const realCount = await about.locator(`${selector} > li`).count();
+      expect(realCount, `${entries} list at ${width} px`).toBeGreaterThan(0);
+      const measurements = await about.evaluate(
+        (original, { maxCount, selector, countProperty }) => {
+          const following = document.querySelector(".titleblock");
+          if (!following) throw new Error("No title block after #about");
 
-      const measure = (section: HTMLElement) => {
-        const { top, height } = section.getBoundingClientRect();
-        return {
-          height,
-          below: following.getBoundingClientRect().top - top,
-          laidOut: section.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
-        };
-      };
+          const measure = (section: HTMLElement) => {
+            const { top, height } = section.getBoundingClientRect();
+            return {
+              height,
+              below: following.getBoundingClientRect().top - top,
+              laidOut: section.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
+            };
+          };
 
-      let section = original;
-      return Array.from({ length: maxCount }, (_, index) => {
-        const count = index + 1;
-        // The intrinsic size can remember a previous layout. A fresh section has no remembered height.
-        const fresh = original.cloneNode(true) as HTMLElement;
-        const list = fresh.querySelector(".refs");
-        if (!list) throw new Error("No Makers list");
-        fresh.style.setProperty("--maker-count", String(count));
-        const items = Array.from({ length: count }, (_, index) => {
-          const item = document.createElement("li");
-          const link = document.createElement("a");
-          link.href = "https://example.com/";
-          link.textContent = `Example Maker ${index + 1}`;
-          item.append(link);
-          return item;
-        });
-        list.replaceChildren(...items);
-        section.replaceWith(fresh);
-        section = fresh;
+          const reviewItems = original.querySelectorAll(".about-bags > li");
 
-        const reserved = measure(section);
-        section.style.contentVisibility = "visible";
-        const shown = measure(section);
-        return { count, reserved, shown };
-      });
-    }, realCount + 8);
+          let section = original;
+          return Array.from({ length: maxCount }, (_, index) => {
+            const count = index + 1;
+            // The intrinsic size can remember a previous layout. A fresh section has no remembered height.
+            const fresh = original.cloneNode(true) as HTMLElement;
+            const list = fresh.querySelector(selector);
+            if (!list) throw new Error(`No list matching ${selector}`);
+            fresh.style.setProperty(countProperty, String(count));
+            const items = Array.from({ length: count }, (_, index) => {
+              if (selector === ".about-bags") return reviewItems.item(index % reviewItems.length).cloneNode(true);
+              const item = document.createElement("li");
+              const link = document.createElement("a");
+              link.href = "https://example.com/";
+              link.textContent = `Example Maker ${index + 1}`;
+              item.append(link);
+              return item;
+            });
+            list.replaceChildren(...items);
+            section.replaceWith(fresh);
+            section = fresh;
 
-    for (const [index, { count, reserved, shown }] of measurements.entries()) {
-      const caseName = `${count} makers at ${width} px`;
-      expect(reserved.laidOut, `#about starts skipped with ${caseName}`).toBe(false);
-      expect(shown.laidOut, `#about lays out with ${caseName}`).toBe(true);
-      expect(Math.abs(shown.below - reserved.below), `shift with ${caseName}`).toBeLessThanOrEqual(24);
+            const reserved = measure(section);
+            section.style.contentVisibility = "visible";
+            const shown = measure(section);
+            return { count, reserved, shown };
+          });
+        },
+        { maxCount: realCount + 8, selector, countProperty },
+      );
 
-      const previous = measurements[index - 1];
-      if (previous) {
-        const reservedGrowth = reserved.height - previous.reserved.height;
-        const shownGrowth = shown.height - previous.shown.height;
-        expect(
-          Math.abs(shownGrowth - reservedGrowth),
-          `reserved height growth from ${previous.count} to ${caseName}`,
-        ).toBeLessThanOrEqual(1);
+      for (const [index, { count, reserved, shown }] of measurements.entries()) {
+        const caseName = `${count} ${entries} at ${width} px`;
+        expect(reserved.laidOut, `#about starts skipped with ${caseName}`).toBe(false);
+        expect(shown.laidOut, `#about lays out with ${caseName}`).toBe(true);
+        expect(Math.abs(shown.below - reserved.below), `shift with ${caseName}`).toBeLessThanOrEqual(24);
+
+        const previous = measurements[index - 1];
+        if (previous) {
+          const reservedGrowth = reserved.height - previous.reserved.height;
+          const shownGrowth = shown.height - previous.shown.height;
+          expect(
+            Math.abs(shownGrowth - reservedGrowth),
+            `reserved height growth from ${previous.count} to ${caseName}`,
+          ).toBeLessThanOrEqual(1);
+        }
       }
-    }
-  });
+    });
+  }
 }

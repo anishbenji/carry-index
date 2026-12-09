@@ -1,7 +1,7 @@
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, pointLines, Unverified } from "./Card.tsx";
+import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
 import { PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
@@ -28,6 +28,7 @@ import {
   formatPriceRange,
   groupReferences,
   makerLine,
+  pointLines,
   referenceName,
   singleCurrency,
   usedBy,

@@ -20,6 +20,14 @@ export const CLASS_NAMES: Readonly<Record<BuildClass, string>> = {
   packable: "Packable",
 };
 
+/** Every point and maker line of a bag. A bag page has `#reviews` only when there is at least one. */
+export const pointLines = (model: PublicModel) => [
+  ...model.claims.for,
+  ...model.claims.against,
+  ...model.claims.notes,
+  ...model.makerSays,
+];
+
 /** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
 export function formatPrice(price: { amount: number; currency: string }): string {
   const whole = Number.isInteger(price.amount);

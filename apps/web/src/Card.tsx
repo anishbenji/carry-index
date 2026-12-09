@@ -16,6 +16,7 @@ import {
   hostOf,
   madeInLinkName,
   makerLine,
+  pointLines,
   priceSourceLinkName,
   productLinkName,
   sourceCreditName,
@@ -215,14 +216,6 @@ function Sources(props: {
     </For>
   );
 }
-
-/** Every point and maker line of a bag. A bag page has `#reviews` only when there is at least one. */
-export const pointLines = (model: PublicModel) => [
-  ...model.claims.for,
-  ...model.claims.against,
-  ...model.claims.notes,
-  ...model.makerSays,
-];
 
 /** At most this many For and Against points show on a listing card; the rest sit on the bag's page. */
 export const CARD_POINTS_CAP = 3;
