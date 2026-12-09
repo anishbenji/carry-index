@@ -609,14 +609,14 @@ describe("evaluatePage", () => {
   it("fails naming the page, the metric and the representative run, with the three runs, when that run is over budget", () => {
     // Run 1 is nearest the median paint and interactive times, so it is the run judged.
     const runs = [
-      { tbt: 5, fcp: 950, tti: 1250 },
+      { tbt: 50, fcp: 950, tti: 1250 },
       { tbt: 0, fcp: 900, tti: 1200 },
       { tbt: 0, fcp: 1000, tti: 1300 },
     ].map((s) => readRun(lhr("/fabrics/ultra", s)));
     const result = evaluatePage(page("fabric note"), runs);
     expect(result.ok).toBe(false);
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 5 ms on representative run 1, budget 0 ms (runs 5 ms, 0 ms, 0 ms)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 0 ms, 0 ms)",
     ]);
     expect(result.lines[0]).toBe(
       "lighthouse: fabric note (/fabrics/ultra), text-led, judged on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
@@ -627,7 +627,7 @@ describe("evaluatePage", () => {
     const runs = [
       { tbt: 0, fcp: 900, tti: 1200 },
       { tbt: 0, fcp: 950, tti: 1250 },
-      { tbt: 20, fcp: 1000, tti: 1300 },
+      { tbt: 50, fcp: 1000, tti: 1300 },
     ].map((s) => readRun(lhr("/fabrics/ultra", s)));
     expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
   });
@@ -866,9 +866,9 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("still judges every other budget on the representative run", () => {
-    const slow = runs("/fabrics/ultra", [50, 50, 50]).map((run, i) => ({ ...run, tbt: i === 0 ? 5 : 0 }));
+    const slow = runs("/fabrics/ultra", [50, 50, 50]).map((run, i) => ({ ...run, tbt: i === 0 ? 50 : 0 }));
     expect(evaluatePage(page("fabric note"), slow, undefined, { live: true }).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 5 ms on representative run 1, budget 0 ms (runs 5 ms, 0 ms, 0 ms)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 0 ms, 0 ms)",
     ]);
   });
 
@@ -3057,7 +3057,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   ];
 
   it.each(["identical-to-base", "main", "live"] as const)(
-    "warns on text-led LCP minus TTFB (>= 100 ms) and content-page TBT (> 0 ms) in %s warn mode",
+    "warns on text-led LCP minus TTFB (>= 100 ms) and content-page TBT (>= 50 ms) in %s warn mode",
     (warnReason) => {
       const listing = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [145] }), undefined, {
         warnReason,
@@ -3072,31 +3072,86 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
 
       const fabric = evaluatePage(
         page("fabric note"),
-        three("/fabrics/ultra", { afterTtfb: [120], tbt: 15 }),
+        three("/fabrics/ultra", { afterTtfb: [120], tbt: 55 }),
         undefined,
         { warnReason },
       );
       expect(fabric.ok).toBe(true);
       expect(fabric.failures).toEqual([]);
       expect(fabric.warnings).toHaveLength(2);
-      expect(fabric.warnings[0]).toContain("total blocking time: 15 ms");
-      expect(fabric.warnings[0]).toContain("budget 0 ms");
+      expect(fabric.warnings[0]).toContain("total blocking time: 55 ms");
+      expect(fabric.warnings[0]).toContain("budget under 50 ms");
       expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
       expect(fabric.warnings[1]).toContain("budget under 100 ms");
 
       const bag = evaluatePage(
         page("bag page"),
-        three("/bags/aer-travel-pack-4-28l", { tbt: 12, snippet: sketchSnippet, requests: bagRequests }),
+        three("/bags/aer-travel-pack-4-28l", { tbt: 62, snippet: sketchSnippet, requests: bagRequests }),
         undefined,
         { warnReason },
       );
       expect(bag.ok).toBe(true);
       expect(bag.failures).toEqual([]);
       expect(bag.warnings).toHaveLength(1);
-      expect(bag.warnings[0]).toContain("total blocking time: 12 ms");
-      expect(bag.warnings[0]).toContain("budget 0 ms");
+      expect(bag.warnings[0]).toContain("total blocking time: 62 ms");
+      expect(bag.warnings[0]).toContain("budget under 50 ms");
     },
   );
+
+  const contentRuns = (name: "fabric note" | "bag page", tbt: number): ReturnType<typeof readRun>[] =>
+    name === "fabric note"
+      ? three("/fabrics/ultra", { tbt })
+      : three("/bags/aer-travel-pack-4-28l", { tbt, snippet: sketchSnippet, requests: bagRequests });
+
+  it.each(["fabric note", "bag page"] as const)(
+    "passes the %s at 49 ms of blocking time and fails it at 50 ms in strict mode",
+    (name) => {
+      expect(evaluatePage(page(name), contentRuns(name, 49)).ok).toBe(true);
+      const over = evaluatePage(page(name), contentRuns(name, 50));
+      expect(over.ok).toBe(false);
+      expect(over.warnings).toEqual([]);
+      expect(over.failures).toHaveLength(1);
+      expect(over.failures[0]).toContain(
+        "total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 50 ms, 50 ms)",
+      );
+    },
+  );
+
+  it.each([
+    ["fabric note", "identical-to-base"],
+    ["fabric note", "main"],
+    ["fabric note", "live"],
+    ["bag page", "identical-to-base"],
+    ["bag page", "main"],
+    ["bag page", "live"],
+  ] as const)("warns instead of failing on the %s at 50 ms of blocking time in %s warn mode", (name, warnReason) => {
+    const result = evaluatePage(page(name), contentRuns(name, 50), undefined, { warnReason });
+    expect(result.ok).toBe(true);
+    expect(result.failures).toEqual([]);
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0]).toContain("total blocking time: 50 ms");
+    expect(result.warnings[0]).toContain("budget under 50 ms");
+  });
+
+  it.each(["identical-to-base", "main", "live"] as const)(
+    "still fails the listing at 50 ms of blocking time in %s warn mode",
+    (warnReason) => {
+      const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, { warnReason });
+      expect(result.ok).toBe(false);
+      expect(result.warnings).toEqual([]);
+      expect(result.failures).toEqual([
+        "lighthouse: FAIL listing (/uhmwpe-backpacks) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 50 ms, 50 ms)",
+      ]);
+    },
+  );
+
+  it("passes a content page reading 49.6 ms of blocking time, printed rounded as 50 ms", () => {
+    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { tbt: 49.6 }));
+    expect(result.ok).toBe(true);
+    expect(result.lines.join("\n")).toContain(
+      "pass total blocking time: 50 ms (budget under 50 ms; runs 50 ms, 50 ms, 50 ms)",
+    );
+  });
 
   it("still fails every other check in warn mode: scores, CLS, server response, requests before LCP, image-led LCP, listing TBT and wrong run count", () => {
     const warn = { warnReason: "identical-to-base" as const };
@@ -3299,15 +3354,15 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
       "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=' 'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='",
     );
     const head = makeSnap({ files: headFiles, headers: headHeaders });
-    const runs = [0, 1, 2].map(() => makeUltraRun(head.files, { afterTtfb: [140], tbt: 15 }));
+    const runs = [0, 1, 2].map(() => makeUltraRun(head.files, { afterTtfb: [140], tbt: 65 }));
 
     expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, head)).toEqual({ unchanged: true });
     const evaluated = evaluatePage(page("fabric note"), runs, undefined, { warnReason: "identical-to-base" });
     expect(evaluated.ok).toBe(true);
     expect(evaluated.warnings).toHaveLength(2);
     expect(evaluated.warnings[0]).toContain("fabric note (/fabrics/ultra)");
-    expect(evaluated.warnings[0]).toContain("15 ms");
-    expect(evaluated.warnings[0]).toContain("budget 0 ms");
+    expect(evaluated.warnings[0]).toContain("65 ms");
+    expect(evaluated.warnings[0]).toContain("budget under 50 ms");
   });
 
   it.each([

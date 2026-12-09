@@ -6,7 +6,9 @@
   changes.
 - **Source:** work item #96a, owner decisions of 7 Dec 2026
 - **Amended by:** [the per-page loaded-files amendment](0017-speed-budgets-page-by-page.md) (proposed, #96b), which
-  replaces the pull-request rows below with a per-page comparison of the files each page actually loaded.
+  replaces the pull-request rows below with a per-page comparison of the files each page actually loaded; and
+  [the content blocking-time amendment](0017-content-blocking-time.md) (proposed, #134), which changes the
+  content-page blocking-time budget from 0 ms to under 50 ms and leaves when it warns as it is.
 
 ## Context
 

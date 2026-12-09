@@ -136,7 +136,7 @@ These replace the first table of the architecture doc if you accept them. Like t
 | LCP when moving between pages, Chromium | not set | under 200 ms, through prerender on hover or touch |
 | INP, field, 75th percentile | under 100 ms | under 50 ms |
 | CLS | under 0.02 | 0 in the lab on every template, under 0.01 in the field |
-| Total blocking time, lab, 4x CPU slowdown | inside the Lighthouse gate | 0 ms on content pages, under 50 ms on the listing |
+| Total blocking time, lab, 4x CPU slowdown | inside the Lighthouse gate | under 50 ms on content pages and on the listing |
 | JavaScript, content pages | under 35 KB | under 8 KB compressed, the metrics beacon included, none of it before first paint |
 | JavaScript, listing page | under 35 KB | under 15 KB compressed before any widget opens |
 | CSS, whole site | not set | under 10 KB compressed |
