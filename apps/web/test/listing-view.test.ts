@@ -160,9 +160,7 @@ describe("chart and fabric figures", () => {
 
   it("names the models using a fabric, by maker", () => {
     expect(usedBy(CATALOGUE.models, ["ULTRA 200X"])).toBe("Example Maker Example Pack 30L");
-    expect(usedBy(CATALOGUE.models, ["ULTRA 200X", "ULTRA 400X"])).toBe(
-      "Example Maker Example Pack 30L (ULTRA 200X, ULTRA 400X)",
-    );
+    expect(usedBy(CATALOGUE.models, ["ULTRA 200X", "ULTRA 400X"])).toBe("Example Maker Example Pack 30L");
     expect(usedBy(CATALOGUE.models, ["Example Laminate"])).toBe('Second Maker Test Bag <20L> & "Co"');
     expect(usedBy(CATALOGUE.models, ["Nothing"])).toBe("");
   });
