@@ -638,8 +638,10 @@ export function ListingPage(props: {
         <p class="lede">
           The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
           PET film. X and TX styles add a cross-ply. See the{" "}
-          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. See{" "}
-          <a href={fabricPath("graflyte")}>ALUULA Graflyte</a> and <a href={FABRICS_PATH}>fabric construction</a>, and{" "}
+          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>,{" "}
+          <a href={fabricPath("graflyte")}>ALUULA Graflyte</a>,{" "}
+          <a href={`${fabricPath("uhmwpe")}#house`}>ALPAKA Axodyne</a> and{" "}
+          <a href={FABRICS_PATH}>fabric construction</a>, and{" "}
           <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
         </p>
         <div class="fabric-grid">
