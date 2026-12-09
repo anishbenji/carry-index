@@ -205,43 +205,70 @@ test("what follows #about stays within 24 px once #about is laid out at 1,024 px
   expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
 });
 
-for (const { count, width } of [
-  { count: 9, width: 320 },
-  { count: 9, width: 390 },
-  { count: 9, width: 800 },
-  { count: 9, width: 1024 },
-  { count: 17, width: 1024 },
-]) {
-  test(`what follows #about stays within 24 px with ${count} makers at ${width} px`, async ({ page }) => {
+for (const width of [320, 390, 800, 1024]) {
+  test(`#about reserves space as makers are added at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(LISTING, { waitUntil: "load" });
     await inArchivo(page);
-    await page.locator("#about").evaluate((section, count) => {
-      const list = section.querySelector(".refs");
-      if (!list) throw new Error("No Makers list");
-      section.style.setProperty("--maker-count", String(count));
-      const items = Array.from({ length: count }, (_, index) => {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = "https://example.com/";
-        link.textContent = `Example Maker ${index + 1}`;
-        item.append(link);
-        return item;
-      });
-      list.replaceChildren(...items);
-    }, count);
 
-    const below = () =>
-      page.evaluate(() => {
-        const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
-        return top(".titleblock") - top("#about");
+    const about = page.locator("#about");
+    const realCount = await about.locator(".refs > li").count();
+    expect(realCount, `Makers list at ${width} px`).toBeGreaterThan(0);
+    const measurements = await about.evaluate((original, maxCount) => {
+      const following = document.querySelector(".titleblock");
+      if (!following) throw new Error("No title block after #about");
+
+      const measure = (section: HTMLElement) => {
+        const { top, height } = section.getBoundingClientRect();
+        return {
+          height,
+          below: following.getBoundingClientRect().top - top,
+          laidOut: section.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
+        };
+      };
+
+      let section = original;
+      return Array.from({ length: maxCount }, (_, index) => {
+        const count = index + 1;
+        // The intrinsic size can remember a previous layout. A fresh section has no remembered height.
+        const fresh = original.cloneNode(true) as HTMLElement;
+        const list = fresh.querySelector(".refs");
+        if (!list) throw new Error("No Makers list");
+        fresh.style.setProperty("--maker-count", String(count));
+        const items = Array.from({ length: count }, (_, index) => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = "https://example.com/";
+          link.textContent = `Example Maker ${index + 1}`;
+          item.append(link);
+          return item;
+        });
+        list.replaceChildren(...items);
+        section.replaceWith(fresh);
+        section = fresh;
+
+        const reserved = measure(section);
+        section.style.contentVisibility = "visible";
+        const laidOut = measure(section);
+        return { count, reserved, laidOut };
       });
-    expect(await laidOut(page, "#about"), "#about is skipped at first").toBe(false);
-    const reserved = await below();
-    await page.locator("#about").evaluate((el) => {
-      el.style.contentVisibility = "visible";
-    });
-    expect(await laidOut(page, "#about")).toBe(true);
-    expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
+    }, realCount + 8);
+
+    for (const [index, { count, reserved, laidOut }] of measurements.entries()) {
+      const caseName = `${count} makers at ${width} px`;
+      expect(reserved.laidOut, `#about starts skipped with ${caseName}`).toBe(false);
+      expect(laidOut.laidOut, `#about lays out with ${caseName}`).toBe(true);
+      expect(Math.abs(laidOut.below - reserved.below), `shift with ${caseName}`).toBeLessThanOrEqual(24);
+
+      const previous = measurements[index - 1];
+      if (previous) {
+        const reservedGrowth = reserved.height - previous.reserved.height;
+        const laidOutGrowth = laidOut.height - previous.laidOut.height;
+        expect(
+          Math.abs(laidOutGrowth - reservedGrowth),
+          `reserved height growth from ${previous.count} to ${caseName}`,
+        ).toBeLessThanOrEqual(1);
+      }
+    }
   });
 }
