@@ -281,6 +281,7 @@ variants:
       quote: Luggage handle pass-through
 - id: city-pack-pro-2-24l
   name: City Pack Pro 2 24L
+  short_name: nylon
   record: comparison
   page: aer-city-pack-pro-2-24l
   link:

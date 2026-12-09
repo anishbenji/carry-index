@@ -28,8 +28,8 @@ const LISTING_HTML = `<!DOCTYPE html><html><body>
     <p data-listing-status></p>
   </section>
   <ul data-list="builds">
-    <li data-build="a" data-weight-g="500" data-capacity-l="20" data-class="frameless">A</li>
-    <li data-build="b" data-weight-g="700" data-capacity-l="30" data-class="framed">B</li>
+    <li data-model="a" data-weight-g="500" data-capacity-l="20" data-class="frameless">A</li>
+    <li data-model="b" data-weight-g="700" data-capacity-l="30" data-class="framed">B</li>
   </ul>
   <section class="table-scroll" tabindex="0">
     <table data-sortable><thead><tr><th data-sort-key="weight">Weight</th></tr></thead>
@@ -62,12 +62,12 @@ describe("a build-class chip clicked as the first interaction, before the island
     pending.resolve({ initListing });
     await flush();
     expect(chip.getAttribute("aria-pressed")).toBe("true");
-    expect(doc.querySelector<HTMLElement>('[data-build="a"]')?.hidden).toBe(true);
-    expect(doc.querySelector<HTMLElement>('[data-build="b"]')?.hidden).toBe(false);
+    expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(true);
+    expect(doc.querySelector<HTMLElement>('[data-model="b"]')?.hidden).toBe(false);
     // The replay toggles once: a second click after mount clears it again.
     chip.click();
     expect(chip.getAttribute("aria-pressed")).toBe("false");
-    expect(doc.querySelector<HTMLElement>('[data-build="a"]')?.hidden).toBe(false);
+    expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(false);
   });
 });
 
@@ -81,7 +81,7 @@ describe("every click while the island loads counts, not only the last (r19, P3)
       el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     };
     const chip = (name: string) => doc.querySelector(`[data-filter-class="${name}"]`) as HTMLElement;
-    const shown = () => [...doc.querySelectorAll<HTMLElement>("[data-build]")].filter((li) => !li.hidden).length;
+    const shown = () => [...doc.querySelectorAll<HTMLElement>("[data-model]")].filter((li) => !li.hidden).length;
     const mount = async () => {
       pending.resolve({ initListing });
       await flush();
@@ -125,8 +125,8 @@ describe("every click while the island loads counts, not only the last (r19, P3)
     click(th);
     await mount();
     expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
-    expect(doc.querySelector<HTMLElement>('[data-build="a"]')?.hidden).toBe(true);
-    expect(doc.querySelector<HTMLElement>('[data-build="b"]')?.hidden).toBe(false);
+    expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(true);
+    expect(doc.querySelector<HTMLElement>('[data-model="b"]')?.hidden).toBe(false);
     expect(th.getAttribute("aria-sort")).toBe("ascending");
     expect(weights(doc)).toEqual(["500", "700"]);
   });
@@ -138,7 +138,7 @@ describe("every click while the island loads counts, not only the last (r19, P3)
     click(chip("framed"));
     await mount();
     expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
-    expect(doc.querySelector<HTMLElement>('[data-build="a"]')?.hidden).toBe(true);
+    expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(true);
     expect(th.getAttribute("aria-sort")).toBe("ascending");
   });
 });

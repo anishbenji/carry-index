@@ -1000,7 +1000,7 @@ describe("staticSite", () => {
             "The laptop sleeve has a false bottom.",
             "The uncoated YKK zips run smoothly.",
           ],
-          "… 3 more points for the Superlite Backpack 34L",
+          "… 3 more points for the Superlite Backpack",
         ],
         against: [
           [
@@ -1008,7 +1008,7 @@ describe("staticSite", () => {
             "Does not stand fully upright on its own.",
             "Not much organisation beyond the two main compartments.",
           ],
-          "… 1 more point against the Superlite Backpack 34L",
+          "… 1 more point against the Superlite Backpack",
         ],
       },
       "ula-cicada-22l": {

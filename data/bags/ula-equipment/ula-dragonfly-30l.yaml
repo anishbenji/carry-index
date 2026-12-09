@@ -148,6 +148,7 @@ model:
 variants:
 - id: 30l-patchless-ultra-dragonfly
   name: 30L Patchless Ultra Dragonfly
+  short_name: Patchless
   page: ula-ultra-30l-patchless-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/
@@ -315,6 +316,7 @@ variants:
     luggage_pass_through: null
 - id: 30l-ultra-dragonfly
   name: 30L Ultra Dragonfly
+  short_name: Standard
   page: ula-ultra-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-dragonfly/
@@ -474,6 +476,7 @@ variants:
     luggage_pass_through: null
 - id: 30l-dragonfly-pass-thru
   name: 30L Dragonfly Pass Thru
+  short_name: Pass Thru
   page: ula-30l-dragonfly-pass-thru
   link:
     url: https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/

@@ -1,0 +1,144 @@
+import type { PublicModel } from "@cj/schema";
+import { expect, it } from "vitest";
+import { modelSummary, rankBags } from "../src/view.ts";
+import { CATALOGUE } from "./fixtures.ts";
+
+const model = CATALOGUE.models[0] as PublicModel;
+
+it("orders by metric weight then Standard then name, and keeps independent pound endpoints", () => {
+  const [heavy, light] = model.builds as [PublicModel["builds"][number], PublicModel["builds"][number]];
+  const builds = [
+    { ...light, shortName: "Patchless", imperialWeight: { ...light.imperialWeight, pounds: 1.8 } },
+    { ...heavy, shortName: "Pass Thru", weightGrams: 813, imperialWeight: { ...heavy.imperialWeight, pounds: 1.79 } },
+    { ...light, slug: "standard", shortName: "Standard" },
+  ];
+  const summary = modelSummary({ ...model, builds });
+  expect(summary.versions.map((build) => build.shortName)).toEqual(["Standard", "Patchless", "Pass Thru"]);
+  expect(summary.weight[0].versions.map((build) => build.slug)).toEqual(["standard", light.slug]);
+  expect(summary.pounds[0].versions.map((build) => build.slug)).toEqual(["standard", heavy.slug]);
+});
+
+it("ranks only minimum-weight versions, counts tied bags once, and checks the other bags' maximum weights", () => {
+  const ranks = rankBags([
+    { slug: "a", low: 500, high: 1200 },
+    { slug: "b", low: 500, high: 700 },
+    { slug: "c", low: 950, high: 950 },
+  ]);
+  expect(ranks.get("a")).toMatchObject({ position: 1, of: 3, line: "Joint lightest bag listed" });
+  expect(ranks.get("b")).toEqual(ranks.get("a"));
+  expect(ranks.get("c")).toMatchObject({ position: 3, of: 3, line: "3rd lightest bag listed" });
+  expect(rankBags([{ slug: "a", low: 500, high: 1200 }]).get("a")?.line).toBe("The only bag listed");
+});
+
+it.each([
+  [900, "Joint heaviest bag listed"],
+  [1000, "Joint 2nd lightest bag listed"],
+])("gives both tied bags the same rank line when one tops out at %i g", (high, line) => {
+  const ranks = rankBags([
+    { slug: "a", low: 500, high: 500 },
+    { slug: "b", low: 900, high: 900 },
+    { slug: "c", low: 900, high },
+  ]);
+  expect(ranks.get("b")?.line).toBe(line);
+  expect(ranks.get("c")?.line).toBe(line);
+});
+
+it.each([
+  [21, "21st"],
+  [12, "12th"],
+  [3, "3rd"],
+])("writes place %i as %s without a bag count", (place, word) => {
+  const bags = Array.from({ length: 30 }, (_, i) => ({ slug: `b${i}`, low: 100 + i, high: 100 + i }));
+  expect(rankBags(bags).get(`b${place - 1}`)?.line).toBe(`${word} lightest bag listed`);
+});
+
+const generatedBags = (n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const low = 400 + ((i * 7919) % Math.max(1, Math.floor(n / 3)));
+    return { slug: `b${i}`, low, high: low + (i % 11) };
+  });
+const naiveRank = (bags: ReturnType<typeof generatedBags>, bag: ReturnType<typeof generatedBags>[number]) => {
+  const tied = bags.filter((other) => other.low === bag.low);
+  return {
+    position: 1 + bags.filter((other) => other.low < bag.low).length,
+    tie: tied.length > 1,
+    heaviest: tied.every((member) => !bags.some((other) => other !== member && other.high > member.low)),
+  };
+};
+
+it("matches the reference rank for ties, the lowest and highest and has no bag count in the line", () => {
+  for (const n of [1, 2, 3, 7, 18, 50, 333]) {
+    const bags = generatedBags(n);
+    const ranks = rankBags(bags);
+    for (const bag of bags) {
+      const rank = ranks.get(bag.slug);
+      const expected = naiveRank(bags, bag);
+      expect(rank).toMatchObject({ position: expected.position, of: n });
+      const line = rank?.line ?? "";
+      if (n === 1) expect(line).toBe("The only bag listed");
+      else {
+        expect(line.startsWith("Joint ")).toBe(expected.tie);
+        expect(line.replace(/^Joint /, "")).toMatch(
+          expected.position === 1
+            ? /^lightest bag listed$/i
+            : expected.heaviest
+              ? /^heaviest bag listed$/i
+              : /^\d+(st|nd|rd|th) lightest bag listed$/,
+        );
+        expect(line.replace(/\b\d+(st|nd|rd|th)\b/, "")).not.toMatch(/\d/);
+      }
+    }
+  }
+  expect(
+    rankBags([
+      { slug: "a", low: 500, high: 550 },
+      { slug: "b", low: 600, high: 650 },
+    ]).get("b")?.line,
+  ).toBe("Heaviest bag listed");
+});
+
+it("rejects non-finite weights instead of ranking them", () => {
+  for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
+    expect(() => rankBags([{ slug: "missing-low", low: bad, high: 500 }])).toThrow(/finite/);
+    expect(() => rankBags([{ slug: "missing-high", low: 500, high: bad }])).toThrow(/finite/);
+  }
+});
+
+function cpu(run: () => unknown) {
+  const started = process.threadCpuUsage();
+  run();
+  const used = process.threadCpuUsage(started);
+  return used.user + used.system;
+}
+
+it("ranks 20,000 bags in well under 35 times what 2,000 take", () => {
+  const small = generatedBags(2_000);
+  const large = generatedBags(20_000);
+  const time = (bags: ReturnType<typeof generatedBags>, times: number) =>
+    cpu(() => {
+      for (let i = 0; i < times; i++) expect(rankBags(bags).size).toBe(bags.length);
+    });
+  time(small, 10);
+  time(large, 1);
+  let tenSmall = Number.POSITIVE_INFINITY;
+  let oneLarge = Number.POSITIVE_INFINITY;
+  for (let round = 0; round < 5; round++) {
+    tenSmall = Math.min(tenSmall, time(small, 10));
+    oneLarge = Math.min(oneLarge, time(large, 1));
+  }
+  expect(oneLarge / tenSmall).toBeLessThan(3.5);
+});
+
+it("ranks 2,000 bags with heavy ties faster than the one-pass reference", () => {
+  const bags = generatedBags(2_000);
+  const rank = () => expect(rankBags(bags).size).toBe(2_000);
+  const naive = () => bags.map((bag) => naiveRank(bags, bag));
+  rank();
+  let sorted = Number.POSITIVE_INFINITY;
+  let reference = Number.POSITIVE_INFINITY;
+  for (let round = 0; round < 2; round++) {
+    sorted = Math.min(sorted, cpu(rank));
+    reference = Math.min(reference, cpu(naive));
+  }
+  expect(sorted).toBeLessThan(reference);
+});

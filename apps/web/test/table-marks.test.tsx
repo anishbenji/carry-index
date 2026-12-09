@@ -77,14 +77,14 @@ describe("the comparison table's best and weakest marks", () => {
     });
   });
 
-  it("shows a glyph in every marked cell, keeps the words for screen readers, and marks no other cell", () => {
+  it("shows a glyph beside every marked figure, keeps the words for screen readers, and marks no other cell", () => {
     withListing((root) => {
       for (const [kind, glyph] of [
         ["best", "●"],
         ["worst", "○"],
       ] as const) {
-        const cells = [...root.querySelectorAll(`#table td.${kind}`)];
-        expect(cells).toHaveLength(3);
+        const cells = [...root.querySelectorAll(`#table td .figure.${kind}`)];
+        expect(cells).toHaveLength(kind === "best" ? 5 : 4);
         for (const cell of cells) {
           const mark = cell.firstElementChild;
           expect(mark?.className).toBe("mk");
@@ -94,7 +94,7 @@ describe("the comparison table's best and weakest marks", () => {
           expect(cell.querySelector(".vh")?.textContent).toBe(kind === "best" ? " (best)" : " (weakest)");
         }
       }
-      expect(root.querySelectorAll("#table td:not(.best, .worst) .mk")).toHaveLength(0);
+      expect(root.querySelectorAll("#table td .figure:not(.best, .worst) .mk")).toHaveLength(0);
     });
   });
 

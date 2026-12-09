@@ -249,6 +249,7 @@ variants:
     luggage_pass_through: null
 - id: hugger-backpack-30l-oatmilk
   name: Hugger Backpack 30L Oatmilk
+  short_name: recycled polyester
   record: comparison
   page: db-hugger-backpack-30l-oatmilk
   link:

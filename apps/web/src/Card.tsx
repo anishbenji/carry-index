@@ -2,13 +2,11 @@ import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef }
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { Drawing, DrawingSet } from "./drawings.ts";
-import { formatFabric, formatGrams } from "./format.ts";
+import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
-  defaultBuild,
   externalHref,
-  fabricGrades,
   fabricNotePath,
   formatCm,
   formatDate,
@@ -36,8 +34,8 @@ import {
   formatPounds,
   formatWeightDifference,
 } from "./scripts/units.ts";
-import type { Range } from "./view.ts";
-import { modelSummary } from "./view.ts";
+import type { BagRank, Range } from "./view.ts";
+import { modelSummary, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -110,12 +108,6 @@ export function ArchivedCopy(
   );
 }
 
-/** The builds in the order the switch lists them: the card's default (lightest) build first, then the rest. */
-export function cardBuilds(model: PublicModel): PublicBuild[] {
-  const first = defaultBuild(model);
-  return [first, ...model.builds.filter((build) => build !== first)];
-}
-
 /** Each pane of a multi-build card is marked with its build's place in the switch, 1 first; a one-build card none. */
 const pane = (multi: boolean, index: number): string | undefined => (multi ? String(index + 1) : undefined);
 
@@ -132,7 +124,7 @@ function archivedCopyOf(sources: readonly (SourceRef | ClaimSourceRef)[], url: s
 export function cardHrefs(model: PublicModel): string[] {
   const lines = [...model.claims.for, ...model.claims.against, ...model.claims.notes, ...model.makerSays];
   const hrefs = lines.flatMap((l) => l.sources.flatMap((s) => [s.url, archivedCopyOf(l.sources, s.url)]));
-  for (const b of cardBuilds(model)) {
+  for (const b of modelSummary(model).versions) {
     hrefs.push(b.productUrl ?? undefined);
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, b.opening && b.openingSource];
     for (const src of [...shown, b.laptopInches && b.laptopSource, b.madeIn?.source, b.priceSource]) {
@@ -530,7 +522,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
  * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
  * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
  */
-function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | undefined }) {
+function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
   const styles = fabricGrades(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
@@ -546,7 +538,7 @@ function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | unde
         <dt>Weight</dt>
         <dd>
           <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
-          <Per source={b.weightSource} what="weight" build={b.name} />
+          <Per source={b.weightSource} what="weight" build={props.subject} />
           {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. The note follows the
               source line, so the two never read as "the maker's pounds per <source>" (copy-check, idiom-maker-inches). */}
           <Show when={b.converted.weight}>
@@ -590,7 +582,7 @@ function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | unde
                 <Length mm={d().width} converted={b.converted.dimensions} imperial={inchesOf(b, "width")} /> ×
               </span>{" "}
               <Length mm={d().depth} converted={b.converted.dimensions} imperial={inchesOf(b, "depth")} />
-              <Per source={b.dimensionsSource} what="size" build={b.name} />
+              <Per source={b.dimensionsSource} what="size" build={props.subject} />
               <Show when={b.converted.dimensions}>
                 {" "}
                 <span class="sub u-m">converted from the maker’s inches</span>
@@ -628,7 +620,7 @@ function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | unde
             <dt>Opening</dt>
             <dd>
               {opening()}
-              <Per source={b.openingSource} what="opening" build={b.name} />
+              <Per source={b.openingSource} what="opening" build={props.subject} />
             </dd>
           </div>
         )}
@@ -639,7 +631,7 @@ function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | unde
             <dt>Laptop</dt>
             <dd>
               {formatLaptop(inches())}
-              <Per source={b.laptopSource} what="laptop size" build={b.name} />
+              <Per source={b.laptopSource} what="laptop size" build={props.subject} />
             </dd>
           </div>
         )}
@@ -652,10 +644,10 @@ function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | unde
               {made().country}{" "}
               <span class="sub">
                 per{" "}
-                <ExtLink href={made().source.url} name={madeInLinkName(made().source, b.name)}>
+                <ExtLink href={made().source.url} name={madeInLinkName(made().source, props.subject)}>
                   {made().source.name}
                 </ExtLink>
-                <ArchivedCopy href={made().source.archived} name={madeInLinkName(made().source, b.name)} />
+                <ArchivedCopy href={made().source.archived} name={madeInLinkName(made().source, props.subject)} />
               </span>
             </dd>
           </div>
@@ -666,10 +658,10 @@ function Specs(props: { build: PublicBuild; bag: boolean; perLitre: Range | unde
           <div class="wide">
             <dt>Source</dt>
             <dd>
-              <ExtLink href={src().url} name={priceSourceLinkName(src().url, b.name)}>
+              <ExtLink href={src().url} name={priceSourceLinkName(src().url, props.subject)}>
                 {hostOf(src().url)}
               </ExtLink>
-              <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, b.name)} />{" "}
+              <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, props.subject)} />{" "}
               <span class="sub-i">· price checked {formatDate(src().checked)}</span>
             </dd>
           </div>
@@ -688,7 +680,7 @@ function imperialApart(a: PublicBuild["imperialWeight"], b: PublicBuild["imperia
   return a.asPrinted !== null && b.asPrinted !== null && formatCardWeight(a) !== formatCardWeight(b);
 }
 
-function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
+function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
   const b = props.build;
   return (
     <div class="ataglance">
@@ -706,11 +698,11 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
           )}
         </Show>
       </p>
-      <Show when={b.rank}>
+      <Show when={props.rank}>
         {(rank) => (
           <p class="gl-rank">
-            {rank().weight.line}
-            <Show when={props.tied.has(b.weightGrams)}>
+            {rank().line}
+            <Show when={rank().decidingGrams !== undefined}>
               {" "}
               <span class="u-i">({formatGrams(b.weightGrams)} each)</span>
             </Show>
@@ -730,6 +722,9 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
             const aboutI = differenceInGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams)
               ? aboutM
               : differenceFromGrams(b.imperialWeight, other.imperialWeight, other.differenceGrams);
+            const name = other.comparisonOnly
+              ? `the ${other.shortName ?? other.name} version`
+              : (other.shortName ?? other.name);
             const noteM = other.converted ? ", converted from the maker’s pounds" : "";
             const noteI = other.imperialWeight.converted ? ", converted from the maker’s grams" : "";
             return (
@@ -737,7 +732,7 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
                 {other.differenceGrams === 0 ? (
                   <>
                     {/* The verdict comes from the grams (rule 3), so it reads the same in both unit systems. */}
-                    {aboutM ? "About the same weight as" : "Same weight as"} {other.name} (
+                    {aboutM ? "About the same weight as" : "Same weight as"} {name} (
                     {/* The maker's ounces beside our pounds, as on the card. */}
                     <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
                     <ByUnits metric={noteM} imperial={noteI} />
@@ -755,7 +750,7 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
                       g={Math.abs(other.differenceGrams)}
                       imperial={formatWeightDifference(b.imperialWeight, other.imperialWeight, other.differenceGrams)}
                     />{" "}
-                    {other.differenceGrams < 0 ? "lighter" : "heavier"} than {other.name} (
+                    {other.differenceGrams < 0 ? "lighter" : "heavier"} than {name} (
                     {/* The maker's ounces beside our pounds, as on the card, so the difference adds up on screen. */}
                     <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} /> against{" "}
                     <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
@@ -771,20 +766,21 @@ function Glance(props: { build: PublicBuild; tied: ReadonlySet<number> }) {
   );
 }
 
-/** The card's data attributes: the listing island's markup contract, from its default build. */
+/** The card's data attributes carry the same sort values as the comparison table. */
 function cardAttributes(model: PublicModel) {
   const keys = cardKeys(model);
-  const first = defaultBuild(model);
   return {
     "data-model": model.slug,
-    "data-build": keys.build,
-    "data-weight-g": String(keys.weightGrams),
-    "data-capacity-l": String(keys.capacityLitres),
+    "data-weight-g": keys.weight[0],
+    "data-weight-max": keys.weight[0] === keys.weight[1] ? undefined : keys.weight[1],
+    "data-capacity-l": keys.capacity[0],
+    "data-capacity-max": keys.capacity[0] === keys.capacity[1] ? undefined : keys.capacity[1],
     "data-maker": keys.maker,
     "data-collab": keys.collab,
-    "data-fabric": formatFabric(first.fabric),
-    "data-price": keys.price === null ? undefined : String(keys.price),
-    "data-gpl": keys.gramsPerLitre.toFixed(1),
+    "data-fabric": keys.fabric,
+    "data-fabric-sort": keys.fabricSort,
+    "data-price": keys.price?.[0],
+    "data-gpl": keys.gramsPerLitre[0],
     "data-class": keys.buildClass,
   };
 }
@@ -792,8 +788,7 @@ function cardAttributes(model: PublicModel) {
 interface CardProps {
   model: PublicModel;
   drawing: DrawingSet | undefined;
-  /** `tiedAcrossUnits` of the listed builds. */
-  tied?: ReadonlySet<number>;
+  rank?: BagRank | undefined;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
@@ -818,9 +813,9 @@ export function BagCard(props: CardProps) {
 function CardContents(props: CardProps & { pxPerMm?: number }) {
   const bag = props.pxPerMm === undefined;
   const model = props.model;
-  const builds = cardBuilds(model);
-  const multi = builds.length > 1;
-  const first = builds[0] as PublicBuild;
+  const summary = modelSummary(model);
+  const builds = summary.versions;
+  const multi = summary.count > 1;
   const claims = model.claims;
   const lines = pointLines(model);
   const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
@@ -829,8 +824,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const moreFor = bag ? 0 : Math.max(0, claims.for.length - CARD_POINTS_CAP);
   const moreAgainst = bag ? 0 : Math.max(0, claims.against.length - CARD_POINTS_CAP);
   const reviewsHref = `${bagPath(model.slug)}#reviews`;
-  const perLitre = modelSummary(model).gramsPerLitre;
-  const name = multi ? model.name : first.name;
+  const perLitre = valuesOf(summary.gramsPerLitre);
+  const name = model.name;
+  const subjectOf = (build: PublicBuild) => (multi ? `${name} (${versionName(build)})` : name);
   return (
     <>
       <div class="card-head">
@@ -862,7 +858,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 </Show>{" "}
                 <Show when={build.productUrl}>
                   {(url) => (
-                    <ExtLink href={url()} name={productLinkName(url(), build.name)}>
+                    <ExtLink href={url()} name={productLinkName(url(), subjectOf(build))}>
                       View on {hostOf(url())}
                     </ExtLink>
                   )}
@@ -875,12 +871,13 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       <Show when={multi}>
         <fieldset class="bsw">
           <legend>
-            {builds.length} versions<span class="sr-only"> of the {model.name}</span>
+            {summary.count} versions<span class="sr-only"> of the {model.name}</span>
           </legend>
           <For each={builds}>
             {(build, i) => (
               <label class="pill">
-                <input type="radio" name={`b-${model.slug}`} value={String(i() + 1)} checked={i() === 0} /> {build.name}
+                <input type="radio" name={`b-${model.slug}`} value={String(i() + 1)} checked={i() === 0} />{" "}
+                {versionName(build)}
               </label>
             )}
           </For>
@@ -894,8 +891,13 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           <For each={builds}>
             {(build, i) => (
               <div class="bp" data-bp={pane(multi, i())}>
-                <Specs build={build} bag={bag} perLitre={bag && perLitre[0] !== perLitre[1] ? perLitre : undefined} />
-                <Glance build={build} tied={props.tied ?? new Set()} />
+                <Specs
+                  build={build}
+                  subject={subjectOf(build)}
+                  bag={bag}
+                  perLitre={bag && perLitre[0] !== perLitre[1] ? perLitre : undefined}
+                />
+                <Glance build={build} rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined} />
               </div>
             )}
           </For>

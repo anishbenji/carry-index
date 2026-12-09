@@ -12,11 +12,11 @@ import {
 } from "../src/scripts/sort-filter.ts";
 
 const CARDS: readonly BuildCardData[] = [
-  { build: "delta-28-xpac", weightGrams: 1100, capacityLitres: 28, maker: "Delta Gear", fabric: "X-Pac" },
-  { build: "alpha-22-ultra", weightGrams: 520, capacityLitres: 22, maker: "Alpha Packs", fabric: "UHMWPE" },
-  { build: "beta-30-ultra", weightGrams: 812, capacityLitres: 30, maker: "Beta Works", fabric: "UHMWPE" },
-  { build: "alpha-35-nylon", weightGrams: 1234, capacityLitres: 35, maker: "Alpha Packs", fabric: "Nylon" },
-  { build: "gamma-20-eco", weightGrams: 640, capacityLitres: 20, maker: "Gamma Co", fabric: "EcoPak" },
+  { model: "delta-28-xpac", weightGrams: 1100, capacityLitres: 28, maker: "Delta Gear", fabric: "X-Pac" },
+  { model: "alpha-22-ultra", weightGrams: 520, capacityLitres: 22, maker: "Alpha Packs", fabric: "UHMWPE" },
+  { model: "beta-30-ultra", weightGrams: 812, capacityLitres: 30, maker: "Beta Works", fabric: "UHMWPE" },
+  { model: "alpha-35-nylon", weightGrams: 1234, capacityLitres: 35, maker: "Alpha Packs", fabric: "Nylon" },
+  { model: "gamma-20-eco", weightGrams: 640, capacityLitres: 20, maker: "Gamma Co", fabric: "EcoPak" },
 ];
 
 describe("parseSortKey", () => {
@@ -36,9 +36,9 @@ describe("parseSortKey", () => {
 });
 
 describe("compareBuildCards", () => {
-  it("sorts by weight, capacity, maker and fabric with deterministic tie-breakers", () => {
+  it("sorts by weight, capacity, maker and fabric with the starting order on ties", () => {
     const order = (key: Parameters<typeof compareBuildCards>[2]) =>
-      [...CARDS].sort((a, b) => compareBuildCards(a, b, key)).map((c) => c.build);
+      [...CARDS].sort((a, b) => compareBuildCards(a, b, key)).map((c) => c.model);
 
     expect(order("weight-asc")).toEqual([
       "alpha-22-ultra",
@@ -84,9 +84,25 @@ describe("compareBuildCards", () => {
     ]);
   });
 
+  it("uses the highest volume and weight for descending ranges", () => {
+    const narrow = { ...CARDS[0], model: "narrow", weightGrams: 950, capacityLitres: 25 } as BuildCardData;
+    const ranged = {
+      ...narrow,
+      model: "ranged",
+      weightGrams: 800,
+      weightMax: 1100,
+      capacityLitres: 20,
+      capacityMax: 30,
+    };
+    for (const key of ["capacity-asc", "capacity-desc", "weight-asc", "weight-desc"] as const) {
+      expect(compareBuildCards(ranged, narrow, key)).toBeLessThan(0);
+      expect(compareBuildCards(narrow, ranged, key)).toBeGreaterThan(0);
+    }
+  });
+
   it("places missing numeric values after known values regardless of direction", () => {
     const missing: BuildCardData = {
-      build: "missing-spec",
+      model: "missing-spec",
       weightGrams: null,
       capacityLitres: null,
       maker: "Alpha Packs",
@@ -112,22 +128,22 @@ describe("filtering and distinctOptions", () => {
   it("filters by maker, fabric, or both combined", () => {
     expect(CARDS.filter((c) => matchesBuildFilter(c, { maker: "", fabric: "" }))).toHaveLength(5);
     expect(
-      CARDS.filter((c) => matchesBuildFilter(c, { maker: "Alpha Packs", fabric: "" })).map((c) => c.build),
+      CARDS.filter((c) => matchesBuildFilter(c, { maker: "Alpha Packs", fabric: "" })).map((c) => c.model),
     ).toEqual(["alpha-22-ultra", "alpha-35-nylon"]);
-    expect(CARDS.filter((c) => matchesBuildFilter(c, { maker: "", fabric: "UHMWPE" })).map((c) => c.build)).toEqual([
+    expect(CARDS.filter((c) => matchesBuildFilter(c, { maker: "", fabric: "UHMWPE" })).map((c) => c.model)).toEqual([
       "alpha-22-ultra",
       "beta-30-ultra",
     ]);
     expect(
-      CARDS.filter((c) => matchesBuildFilter(c, { maker: "Alpha Packs", fabric: "UHMWPE" })).map((c) => c.build),
+      CARDS.filter((c) => matchesBuildFilter(c, { maker: "Alpha Packs", fabric: "UHMWPE" })).map((c) => c.model),
     ).toEqual(["alpha-22-ultra"]);
     expect(CARDS.filter((c) => matchesBuildFilter(c, { maker: "Delta Gear", fabric: "UHMWPE" }))).toEqual([]);
   });
 
   it("returns sorted visible items and hidden items together", () => {
     const result = filterAndSortBuilds(CARDS, { maker: "", fabric: "UHMWPE" }, "weight-desc");
-    expect(result.visible.map((c) => c.build)).toEqual(["beta-30-ultra", "alpha-22-ultra"]);
-    expect(result.hidden.map((c) => c.build)).toEqual(["delta-28-xpac", "alpha-35-nylon", "gamma-20-eco"]);
+    expect(result.visible.map((c) => c.model)).toEqual(["beta-30-ultra", "alpha-22-ultra"]);
+    expect(result.hidden.map((c) => c.model)).toEqual(["delta-28-xpac", "alpha-35-nylon", "gamma-20-eco"]);
   });
 
   it("formats clear screen-reader status messages", () => {
@@ -167,7 +183,7 @@ describe("table sorting", () => {
 describe("price, grams per litre and build class (listing content slice)", () => {
   const PRICED: readonly BuildCardData[] = [
     {
-      build: "a",
+      model: "a",
       weightGrams: 900,
       capacityLitres: 30,
       maker: "M",
@@ -177,7 +193,7 @@ describe("price, grams per litre and build class (listing content slice)", () =>
       buildClass: "structured",
     },
     {
-      build: "b",
+      model: "b",
       weightGrams: 500,
       capacityLitres: 22,
       maker: "M",
@@ -187,7 +203,7 @@ describe("price, grams per litre and build class (listing content slice)", () =>
       buildClass: "ultralight",
     },
     {
-      build: "c",
+      model: "c",
       weightGrams: 700,
       capacityLitres: 20,
       maker: "N",
@@ -197,7 +213,7 @@ describe("price, grams per litre and build class (listing content slice)", () =>
       buildClass: "packable",
     },
     {
-      build: "d",
+      model: "d",
       weightGrams: 600,
       capacityLitres: 30,
       maker: "N",
@@ -208,10 +224,12 @@ describe("price, grams per litre and build class (listing content slice)", () =>
     },
   ];
   const order = (key: Parameters<typeof compareBuildCards>[2]) =>
-    [...PRICED].sort((a, b) => compareBuildCards(a, b, key)).map((c) => c.build);
+    [...PRICED].sort((a, b) => compareBuildCards(a, b, key)).map((c) => c.model);
 
-  it("sorts by price, lowest first, ties lightest first and an unlisted price last", () => {
+  it("sorts by price, lowest first, keeping starting order on ties and an unlisted price last", () => {
     expect(order("price-asc")).toEqual(["b", "d", "a", "c"]);
+    const reversed = [...PRICED].reverse().sort((a, b) => compareBuildCards(a, b, "price-asc"));
+    expect(reversed.map((card) => card.model)).toEqual(["d", "b", "a", "c"]);
   });
 
   it("sorts by grams per litre, lowest first", () => {
@@ -220,7 +238,7 @@ describe("price, grams per litre and build class (listing content slice)", () =>
 
   it("filters by any of the chosen build classes, and shows every class when none is chosen", () => {
     const shown = (classes: string[]) =>
-      PRICED.filter((c) => matchesBuildFilter(c, { maker: "", fabric: "", classes })).map((c) => c.build);
+      PRICED.filter((c) => matchesBuildFilter(c, { maker: "", fabric: "", classes })).map((c) => c.model);
     expect(shown([])).toEqual(["a", "b", "c", "d"]);
     expect(shown(["ultralight"])).toEqual(["b", "d"]);
     expect(shown(["structured", "packable"])).toEqual(["a", "c"]);

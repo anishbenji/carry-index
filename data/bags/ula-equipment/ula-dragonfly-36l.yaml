@@ -107,6 +107,7 @@ model:
 variants:
 - id: 36l-ultra-dragonfly
   name: 36L ULTRA Dragonfly
+  short_name: Standard
   page: ula-36l-ultra-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-36-dragonfly/
@@ -283,6 +284,7 @@ variants:
       - ula-36l-dragonfly-pass-thru
 - id: 36l-patchless-ultra-dragonfly
   name: 36L Patchless Ultra Dragonfly
+  short_name: Patchless
   page: ula-36l-patchless-ultra-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/
@@ -444,6 +446,7 @@ variants:
       - ula-36l-dragonfly-pass-thru
 - id: 36l-dragonfly-pass-thru
   name: 36L Dragonfly Pass Thru
+  short_name: Pass Thru
   page: ula-36l-dragonfly-pass-thru
   link:
     url: https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/

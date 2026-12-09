@@ -2,7 +2,7 @@ model:
   id: tortuga-superlite-daily
   legacy_id: slited
   brand: tortuga
-  label: Superlite Daily 20L
+  label: Superlite Daily
   family: Superlite
   category: backpack
   sub_styles: [daypack]

@@ -108,7 +108,7 @@ describe("a model made with a second maker (F-8)", () => {
         (th) => text(th.querySelector(".sort-txt") ?? th) === "Maker",
       );
       expect(makerCol).toBeGreaterThan(0);
-      const row = root.querySelector('tr[data-build="test-bag-20l"]');
+      const row = root.querySelector('tr[data-model="test-bag-20l"]');
       expect(text(row?.children[makerCol])).toMatch(/^Second Maker × Partner Maker\b/);
     });
   });
@@ -119,13 +119,13 @@ describe("a model made with a second maker (F-8)", () => {
       expect(card?.dataset.maker).toBe("Second Maker");
       expect(card?.dataset.collab).toBe("Partner Maker");
       expect(root.querySelector<HTMLElement>("#bag-example-pack-30l")?.hasAttribute("data-collab")).toBe(false);
-      const row = root.querySelector<HTMLElement>('tr[data-build="test-bag-20l"]');
+      const row = root.querySelector<HTMLElement>('tr[data-model="test-bag-20l"]');
       expect(row?.dataset.maker).toBe("Second Maker");
       expect(row?.dataset.collab).toBe("Partner Maker");
       const options = [...root.querySelectorAll("[data-filter-maker] option")].map(text);
       expect(options).toEqual(["All makers", "Example Maker", "Partner Maker", "Second Maker"]);
     });
-    const card = { build: "b", weightGrams: 1, capacityLitres: 1, maker: "Second Maker", fabric: "X-Pac" };
+    const card = { model: "b", weightGrams: 1, capacityLitres: 1, maker: "Second Maker", fabric: "X-Pac" };
     const made = { ...card, collab: "Partner Maker" };
     for (const maker of ["Second Maker", "Partner Maker"]) {
       expect(matchesBuildFilter(made, { maker, fabric: "" }), maker).toBe(true);
@@ -204,9 +204,7 @@ describe("an archived copy of a source (F-8)", () => {
       const second = root.querySelector("#bag-test-bag-20l");
       expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");
     });
-    const { root, done } = mount(() => (
-      <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
-    ));
+    const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
     try {
       const copies = expectArchivedCopies(root, 1);
       const hrefs = copies.map((a) => a.getAttribute("href"));
@@ -219,7 +217,7 @@ describe("an archived copy of a source (F-8)", () => {
     } finally {
       done();
     }
-    const noCopy = mount(() => <BagPage model={SECOND} drawing={undefined} references={REFERENCES} tied={new Set()} />);
+    const noCopy = mount(() => <BagPage model={SECOND} drawing={undefined} references={REFERENCES} />);
     try {
       expect([...noCopy.root.querySelectorAll("a")].map(text)).not.toContain("archived copy");
     } finally {
@@ -250,9 +248,7 @@ describe("an archived copy of a source (F-8)", () => {
       },
       makerSays: [],
     };
-    return mount(() => (
-      <BagPage model={model} drawing={undefined} references={{ ...REFERENCES, reviews }} tied={new Set()} />
-    ));
+    return mount(() => <BagPage model={model} drawing={undefined} references={{ ...REFERENCES, reviews }} />);
   };
 
   it("names the copies of two pages from one publisher differently", () => {
@@ -411,7 +407,7 @@ describe("an archived copy of a source (F-8)", () => {
         }),
       );
       mount(() => (
-        <BagPage model={model} drawing={undefined} references={{ ...REFERENCES, reviews: tracked }} tied={new Set()} />
+        <BagPage model={model} drawing={undefined} references={{ ...REFERENCES, reviews: tracked }} />
       )).done();
       return reads / count;
     };
@@ -477,9 +473,7 @@ describe("an archived copy of a source (F-8)", () => {
       expect(inRefs.length).toBeGreaterThan(0);
       for (const a of inRefs) expect(a.hasAttribute("data-cite"), text(a)).toBe(true);
     });
-    const { root, done } = mount(() => (
-      <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
-    ));
+    const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
     try {
       const inRefs = [...root.querySelectorAll("ul.refs a")];
       const copies = inRefs.filter((a) => text(a) === "archived copy");
@@ -525,9 +519,7 @@ describe("an archived copy of a source (F-8)", () => {
       }
     };
     withListing(expectNoReason);
-    const { root, done } = mount(() => (
-      <BagPage model={FIRST} drawing={undefined} references={REFERENCES} tied={new Set()} />
-    ));
+    const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
     try {
       expectNoReason(root);
     } finally {

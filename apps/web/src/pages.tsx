@@ -2,6 +2,7 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, pointLines, Unverified } from "./Card.tsx";
+import { PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
@@ -14,14 +15,13 @@ import {
 } from "./content-routes.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
-import { formatFabric, formatGrams } from "./format.ts";
+import { fabricGrade, formatFabric } from "./format.ts";
 import {
   BUILD_CLASSES,
   bagReferences,
   CLASS_NAMES,
   cardKeys,
   classRanges,
-  fabricGrade,
   formatDate,
   formatLaptop,
   formatPrice,
@@ -30,18 +30,15 @@ import {
   makerLine,
   referenceName,
   singleCurrency,
-  tiedAcrossUnits,
   usedBy,
 } from "./listing-view.ts";
-import { Litres, PerLitre, PerLitreRange, poundsOf, Spread, Weight } from "./measures.tsx";
+import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { bagPath, LISTING_PATH } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
-import { distinctOptions } from "./scripts/sort-filter.ts";
+import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
-import type { Mark } from "./view.ts";
-import { lightest, listingStats, modelSummary, modelsByLightest, rangeMark, tableRows } from "./view.ts";
-
-export { byWeight } from "./view.ts";
+import type { BagRank } from "./view.ts";
+import { listingRanks, listingStats, modelSummary, modelsByLightest, poundsOf, valuesOf, versionName } from "./view.ts";
 
 /**
  * The public pages of the static-first build (ADR-0015, spike PR 8), laid out as the approved v29 mock: a drawing
@@ -137,19 +134,21 @@ function Chart(props: { models: readonly PublicModel[] }) {
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const dots = props.models.flatMap((model) => {
-    const first = lightest(model) as Build;
+    const {
+      versions: [first, ...other],
+    } = modelSummary(model);
     // Each dot names its model, so a check can tell two models at one point from one model drawn twice.
-    return modelDots(point(first), model.builds.filter((build) => build !== first).map(point), g).map((dot) => ({
+    return modelDots(point(first), other.map(point), g).map((dot) => ({
       ...dot,
       model: model.slug,
       c: model.buildClass,
     }));
   });
   const bars = props.models.flatMap((model) =>
-    rangeBars([model.builds.map(point)], g).map((bar) => ({ ...bar, c: model.buildClass })),
+    rangeBars([modelSummary(model).versions.map(point)], g).map((bar) => ({ ...bar, c: model.buildClass })),
   );
   const placed = props.models.map((model) => {
-    const first = lightest(model) as Build;
+    const first = modelSummary(model).versions[0];
     const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
     const dot = { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 };
     return { dot, label: { text: model.name, x: dot.x + at.dx, y: dot.y + at.dy, anchor: at.anchor } };
@@ -174,7 +173,8 @@ function Chart(props: { models: readonly PublicModel[] }) {
       <desc id="chartD">
         One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below shows
         (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Versions
-        of one model share a mark where their volume and weight match; the comparison table below lists every version.
+        of one model share a mark where their volume and weight match. The comparison table has one row per bag. Each
+        bag’s page lists its versions.
       </desc>
       <For each={g.yTicks}>
         {(t) => (
@@ -268,22 +268,6 @@ function Chart(props: { models: readonly PublicModel[] }) {
   );
 }
 
-const markClass = (mark: Mark): string => (mark ? `num ${mark}` : "num");
-/** Before the figure, so a column's right-set digits stay in line; a shape, so the mark does not rest on colour. */
-const MarkGlyph = (props: { mark: Mark }) => (
-  <Show when={props.mark}>
-    <span class="mk" aria-hidden="true">
-      {props.mark === "best" ? "●" : "○"}
-    </span>
-  </Show>
-);
-/** The glyph's words, for screen readers. */
-const MarkNote = (props: { mark: Mark }) => (
-  <Show when={props.mark}>
-    <span class="vh">{props.mark === "best" ? " (best)" : " (weakest)"}</span>
-  </Show>
-);
-
 /**
  * Units rule 2 in a table: a weight we worked out is marked converted, in the unit system that shows it only (the cards
  * name the maker's unit). Beside the figure, so sorting, which reads the cell's `data-sort-value`, is unaffected.
@@ -344,11 +328,34 @@ function SortHead(props: {
 /** The comparison table's caption: the region around the table is named by it. */
 const TABLE_CAPTION_ID = "table-cap";
 
-function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolean }) {
-  const rows = tableRows(props.models);
-  const prices = rows.map((row) => row.build.listPrice?.amount ?? null);
-  // A mark is a verdict from the grams (units rule 3): where tied builds' own pounds differ, it carries the grams.
-  const tied = tiedAcrossUnits(rows.map((row) => row.build));
+function sortRange<T extends number | string>(range: readonly [T, T] | null) {
+  return {
+    "data-sort-value": range?.[0] ?? "",
+    "data-sort-max": range && range[0] !== range[1] ? range[1] : undefined,
+  };
+}
+
+function laptopRange(figures: readonly { value: number | null }[]): [number, number] | null {
+  const sizes = figures.flatMap(({ value }) => value ?? []);
+  return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
+}
+
+function ComparisonTable(props: {
+  models: readonly PublicModel[];
+  priced: boolean;
+  stats: ReturnType<typeof listingStats>;
+}) {
+  const stats = props.stats;
+  const priceRange = props.priced ? stats.price : undefined;
+  const poundsAtWeight = new Map<number, Set<number>>();
+  for (const model of props.models) {
+    for (const { value, versions } of modelSummary(model).weight) {
+      const pounds = poundsAtWeight.get(value) ?? new Set<number>();
+      for (const version of versions) pounds.add(version.imperialWeight.pounds);
+      poundsAtWeight.set(value, pounds);
+    }
+  }
+  const tied = new Set([...poundsAtWeight].filter(([, pounds]) => pounds.size > 1).map(([weight]) => weight));
   return (
     <table data-sortable="">
       <caption id={TABLE_CAPTION_ID} class="sr-only">
@@ -383,58 +390,48 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
         </tr>
       </thead>
       <tbody>
-        <For each={rows}>
-          {(row, i) => {
-            const b = row.build;
-            const price = props.priced ? rangeMark(prices[i()] ?? null, prices) : "";
+        <For each={props.models}>
+          {(model) => {
+            const s = modelSummary(model);
+            const b = s.versions[0];
+            const keys = cardKeys(model);
+            const openings = s.openings
+              .flatMap(({ value }) => value ?? [])
+              .sort((a, b) => compareSortValues(a, b, "asc"));
+            const firstOpening = openings[0];
             return (
               <tr
-                data-build={b.slug}
-                data-maker={row.model.brand}
-                data-collab={row.model.collab}
-                data-fabric={formatFabric(b.fabric)}
-                data-class={row.model.buildClass}
+                data-model={model.slug}
+                data-maker={keys.maker}
+                data-collab={keys.collab}
+                data-class={keys.buildClass}
               >
-                {/* The row header is the name alone: a screen reader repeats it before every cell in the row. */}
-                <th scope="row" class="sticky" data-sort-value={b.name}>
-                  <a href={bagPath(row.model.slug)}>{b.name}</a>
-                </th>
-                <td data-sort-value={fabricGrade(b) || formatFabric(b.fabric)}>
-                  {fabricGrade(b) || formatFabric(b.fabric)}
-                </td>
-                <td class="num" data-sort-value={String(b.capacityLitres)}>
-                  <Litres l={b.capacityLitres} />
-                </td>
-                <td class={markClass(row.marks.weight)} data-sort-value={String(b.weightGrams)}>
-                  <MarkGlyph mark={row.marks.weight} />
-                  <Weight g={b.weightGrams} imperial={formatPounds(b.imperialWeight)} />
-                  <ConvertedWeight build={b} />
-                  <Show when={row.marks.weight && tied.has(b.weightGrams)}>
-                    {" "}
-                    <span class="u-i">({formatGrams(b.weightGrams)} each)</span>
+                <th scope="row" class="sticky" data-sort-value={model.name}>
+                  <a href={bagPath(model.slug)}>{model.name}</a>
+                  <Show when={s.count > 1}>
+                    <span class="version-count"> {s.count} versions</span>
                   </Show>
-                  <Unverified when={b.weightSource === null} />
-                  <MarkNote mark={row.marks.weight} />
+                </th>
+                <td data-sort-value={keys.fabricSort}>{keys.fabricSort}</td>
+                <td class="num" {...sortRange(keys.capacity)}>
+                  <VolumeSpread range={keys.capacity} />
                 </td>
-                <td class={markClass(row.marks.gramsPerLitre)} data-sort-value={row.gramsPerLitre.toFixed(1)}>
-                  <MarkGlyph mark={row.marks.gramsPerLitre} />
-                  <PerLitre v={row.gramsPerLitre} />
-                  <MarkNote mark={row.marks.gramsPerLitre} />
+                <td class="num" {...sortRange(keys.weight)}>
+                  <WeightFigures summary={s} global={stats.weight} tied={tied} />
                 </td>
-                <td class={markClass(price)} data-sort-value={b.listPrice ? String(b.listPrice.amount) : ""}>
-                  <MarkGlyph mark={price} />
-                  {b.listPrice ? formatPrice(b.listPrice) : "–"}
-                  <Unverified when={b.listPrice !== null && b.priceSource === null} />
-                  <MarkNote mark={price} />
+                <td class="num" {...sortRange(keys.gramsPerLitre)}>
+                  <RateFigures range={s.gramsPerLitre} global={stats.gramsPerLitre} />
                 </td>
-                <td data-sort-value={row.model.brand}>
-                  {makerLine(row.model)}
-                  {/* Left out on a phone so the Maker column stays narrow; wider screens show origin and version count. */}
+                <td class="num" {...sortRange(keys.price)}>
+                  <PriceFigures summary={s} global={priceRange} />
+                </td>
+                <td data-sort-value={keys.maker}>
+                  {makerLine(model)}
                   <span class="sub-more">
                     <Show when={b.madeIn}>
                       {(made) => {
                         const name = () =>
-                          `${made().source.name}: where the ${b.name} is made, checked ${formatDate(made().checked)}`;
+                          `${made().source.name}: where the ${model.name} is made, checked ${formatDate(made().checked)}`;
                         return (
                           <>
                             {" "}
@@ -448,19 +445,30 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                         );
                       }}
                     </Show>
-                    {row.model.builds.length > 1
-                      ? ` · version ${row.model.builds.indexOf(b) + 1} of ${row.model.builds.length} in this comparison`
-                      : ""}
                   </span>
                 </td>
-                <td data-sort-value={CLASS_NAMES[row.model.buildClass]}>{CLASS_NAMES[row.model.buildClass]}</td>
-                <td class="num" data-sort-value={b.laptopInches === null ? "" : String(b.laptopInches)}>
-                  {b.laptopInches === null ? "–" : formatLaptop(b.laptopInches)}
-                  <Unverified when={b.laptopInches !== null && b.laptopSource === null} />
+                <td data-sort-value={CLASS_NAMES[model.buildClass]}>{CLASS_NAMES[model.buildClass]}</td>
+                <td class="num" {...sortRange(laptopRange(s.laptops))}>
+                  <For each={s.laptops}>
+                    {({ value, versions }, i) => (
+                      <>
+                        {i() === 0 ? "" : " / "}
+                        {value === null ? "–" : formatLaptop(value)}
+                        <Unverified when={value !== null && versions.some((v) => v.laptopSource === null)} />
+                      </>
+                    )}
+                  </For>
                 </td>
-                <td data-sort-value={b.opening ?? ""}>
-                  {b.opening ?? "–"}
-                  <Unverified when={b.opening !== null && b.openingSource === null} />
+                <td {...sortRange(firstOpening === undefined ? null : [firstOpening, openings.at(-1) ?? firstOpening])}>
+                  <For each={s.openings}>
+                    {({ value, versions }, i) => (
+                      <>
+                        {i() === 0 ? "" : " / "}
+                        {value ?? "–"}
+                        <Unverified when={value !== null && versions.some((v) => v.openingSource === null)} />
+                      </>
+                    )}
+                  </For>
                 </td>
               </tr>
             );
@@ -512,7 +520,7 @@ const TALLEST_SKETCH_PX = 200;
 
 /** The listed packable builds, with their models. */
 const packables = (models: readonly PublicModel[]) =>
-  models.filter((m) => m.buildClass === "packable").flatMap((m) => m.builds.map(() => m));
+  models.filter((m) => m.buildClass === "packable").flatMap((m) => modelSummary(m).versions.map(() => m));
 
 /** How many packable builds are listed. */
 const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
@@ -584,12 +592,12 @@ export function ListingPage(props: {
   }
   const stats = listingStats(models);
   const reviewed = models.filter((model) => pointLines(model).length > 0);
-  const tied = tiedAcrossUnits(models.flatMap((m) => m.builds));
+  const ranks = listingRanks(props.models);
   const keys = models.map(cardKeys);
   const currency = singleCurrency(models);
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
-  const tallest = Math.max(...models.flatMap((m) => m.builds.map((b) => b.dimensionsMm?.height ?? 0)));
+  const tallest = Math.max(...models.flatMap((m) => modelSummary(m).versions.map((b) => b.dimensionsMm?.height ?? 0)));
   const pxPerMm = tallest > 0 ? TALLEST_SKETCH_PX / tallest : 0;
   return (
     <>
@@ -599,10 +607,10 @@ export function ListingPage(props: {
         <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="hero-facts">
           <span class="chip">
-            <Spread range={stats.capacity} unit="l" />
+            <VolumeSpread range={stats.capacity} />
           </span>
           <span class="chip">
-            <Spread range={stats.weight} unit="g" pounds={poundsOf(models.flatMap((m) => m.builds))} />
+            <WeightSpread grams={stats.weight} pounds={stats.pounds} />
           </span>
           <For each={section.priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
         </p>
@@ -700,12 +708,7 @@ export function ListingPage(props: {
           depth.
         </p>
         <ListingControls
-          {...distinctOptions(
-            models.map((m, i) => ({
-              ...(keys[i] as (typeof keys)[number]),
-              fabric: formatFabric(lightest(m)?.fabric ?? "uhmwpe"),
-            })),
-          )}
+          {...distinctOptions(keys)}
           price={currency !== null}
           gramsPerLitre
           classes={classes.map((c) => ({ value: c, label: CLASS_NAMES[c] }))}
@@ -714,13 +717,15 @@ export function ListingPage(props: {
         {/* biome-ignore lint/a11y/noRedundantRoles: the role is not redundant in Safari, see above. */}
         <ol class="cards" role="list" data-list="builds">
           <For each={models}>
-            {(model) => <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} tied={tied} />}
+            {(model) => (
+              <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} rank={ranks.get(model.slug)} />
+            )}
           </For>
         </ol>
       </section>
 
       <section id="table" aria-labelledby="tableH">
-        <p class="kicker">Every version</p>
+        <p class="kicker">Every bag</p>
         <h2 class="display" id="tableH">
           Full comparison table
         </h2>
@@ -729,11 +734,14 @@ export function ListingPage(props: {
           <span class="u-i">L/lb</span>
           {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest.
         </p>
+        <p class="lede range-note">
+          Weights and prices cover UHMWPE versions only. The lightest version is not always the cheapest.
+        </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
             controls script takes it out of the tab order while it does not scroll. The status line sits after the box
             (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
         <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>
-          <ComparisonTable models={models} priced={currency !== null} />
+          <ComparisonTable models={models} priced={currency !== null} stats={stats} />
         </section>
         <p class="sr-only" role="status" data-table-status />
       </section>
@@ -847,18 +855,18 @@ function RefList(props: {
 /**
  * A bag page: the summary line, the spec sheet (the full card), for a model with more than one build the Builds table,
  * and the reviews and sources the card's lines cite. A one-build page has no table: its one build's figures are already
- * in the spec sheet. `references` is the catalogue's; `tied` is `tiedAcrossUnits` of the listed builds, the ones ranked.
+ * in the spec sheet. The rank comes from the listing selection.
  */
 export function BagPage(props: {
   model: PublicModel;
   drawing: DrawingSet | undefined;
   references: PublicCatalogue["references"];
-  tied: ReadonlySet<number>;
+  rank?: BagRank | undefined;
 }) {
-  const n = props.model.builds.length;
-  // With one version listed, the card may still compare it with others of the same bag: "1 version" would contradict it.
-  const counted = n > 1 || props.model.builds.every((b) => b.otherBuilds.length === 0);
   const s = modelSummary(props.model);
+  const n = s.count;
+  // With one version listed, the card may still compare it with others of the same bag: "1 version" would contradict it.
+  const counted = n > 1 || s.versions.every((b) => b.otherBuilds.length === 0);
   const cited = bagReferences(props.model, props.references);
   const groups = groupReferences(cited.reviews, new Set(cardHrefs(props.model)));
   return (
@@ -866,17 +874,20 @@ export function BagPage(props: {
       <header class="hero bag-hero">
         <p class="maker kicker">{makerLine(props.model)}</p>
         <h1 class="display">{props.model.name}</h1>
+        <Show when={n === 1 && s.versions[0].name !== props.model.name}>
+          <p class="sold-as">Sold as {s.versions[0].name}</p>
+        </Show>
         <p class="lede">
           <Show when={counted}>{n === 1 ? "1 version" : `${n} versions`} · </Show>
-          <Spread range={s.weight} unit="g" pounds={poundsOf(props.model.builds)} /> ·{" "}
-          <Spread range={s.capacity} unit="l" />
+          <WeightSpread grams={valuesOf(s.weight)} pounds={poundsOf(s.pounds)} /> ·{" "}
+          <VolumeSpread range={valuesOf(s.capacity)} />
         </p>
       </header>
       <section class="spec-sheet" aria-labelledby="specH">
         <h2 class="display" id="specH">
           Spec sheet
         </h2>
-        <BagCard model={props.model} drawing={props.drawing} tied={props.tied} />
+        <BagCard model={props.model} drawing={props.drawing} rank={props.rank} />
       </section>
       <Show when={n > 1}>
         <div class="builds-sec">
@@ -895,21 +906,45 @@ export function BagPage(props: {
                   <th scope="col">Weight</th>
                   <th scope="col">Volume</th>
                   <th scope="col">Fabric</th>
+                  <th scope="col">
+                    <span class="u-m">g/L</span>
+                    <span class="u-i">L/lb</span>
+                  </th>
+                  <th scope="col">Price</th>
                 </tr>
               </thead>
               <tbody>
-                <For each={props.model.builds}>
+                <For each={s.versions}>
                   {(build) => (
                     <tr>
-                      <th scope="row">{build.name}</th>
+                      <th scope="row">
+                        {versionName(build)}
+                        <Show
+                          when={
+                            build.name !== props.model.name &&
+                            build.name !== versionName(build) &&
+                            s.versions.find((version) => version.name === build.name) === build
+                          }
+                        >
+                          <span class="version-alias"> Sold as {build.name}</span>
+                        </Show>
+                      </th>
                       <td class="num">
                         <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
                         <ConvertedWeight build={build} />
+                        <Unverified when={build.weightSource === null} />
                       </td>
                       <td class="num">
                         <Litres l={build.capacityLitres} />
                       </td>
                       <td>{buildFabric(build)}</td>
+                      <td class="num">
+                        <PerLitre v={build.gramsPerLitre} />
+                      </td>
+                      <td class="num">
+                        {build.listPrice ? formatPrice(build.listPrice) : "–"}
+                        <Unverified when={build.listPrice !== null && build.priceSource === null} />
+                      </td>
                     </tr>
                   )}
                 </For>

@@ -1,8 +1,7 @@
 import { Show } from "solid-js";
 import { formatCapacity, formatGrams } from "./format.ts";
 import { formatCm } from "./listing-view.ts";
-import type { ImperialWeight } from "./scripts/units.ts";
-import { formatImperial, formatPounds } from "./scripts/units.ts";
+import { formatImperial } from "./scripts/units.ts";
 import type { Range } from "./view.ts";
 import { formatGramsPerLitre } from "./view.ts";
 
@@ -59,67 +58,23 @@ function Both(props: { metric: string; imperial: string }) {
   );
 }
 
-/** An imperial weight's text ("12.0 oz", "1.15 lb") in pounds, to compare two ends of a range. */
-function inPounds(text: string): number {
-  return Number.parseFloat(text) / (text.endsWith("oz") ? 16 : 1);
-}
-
-/** A build's weight in grams and in imperial as its tables show it (`formatPounds`), for `Spread`. */
-export interface BuildPounds {
-  grams: number;
-  text: string;
-}
-
-/**
- * The ends of a weight range in imperial: the lowest and the highest of the builds' own figures as the tables show them
- * (rule 1), so every build's figure on the page falls inside the range, whichever way the makers' figures run against
- * the grams (Matador's 18 oz is 1.13 lb and Db's 1.15 lb, both 520 g: the range starts at 1.13 lb). Without the builds'
- * figures, the ends are converted from the grams. Ends of the same weight ("1.8 lb" and our "1.80 lb") are one figure.
- */
-function imperialEnds(range: Range, pounds: readonly BuildPounds[] | undefined): [string, string] {
-  const own = (pounds ?? []).filter((b) => b.grams >= range[0] && b.grams <= range[1]).map((b) => b.text);
-  const ends = own.length > 0 ? own : [formatImperial("g", range[0]), formatImperial("g", range[1])];
-  const low = ends.reduce((a, b) => (inPounds(b) < inPounds(a) ? b : a));
-  const high = ends.reduce((a, b) => (inPounds(b) > inPounds(a) ? b : a));
-  return [low, inPounds(low) === inPounds(high) ? low : high];
-}
-
-/**
- * The lowest to the highest weight or capacity; one measurement, convertible by the scripts, when the ends match in
- * both unit systems. A weight range has a copy in each unit system, its imperial ends from `pounds` (every build's own
- * figure, `poundsOf`) where it gives them, else converted (`imperialEnds`); a capacity reads in litres in both (rule
- * 5), so it has one copy. The metric range and every order still come from the grams (rule 3).
- */
-export function Spread(props: { range: Range; unit: "g" | "l"; pounds?: readonly BuildPounds[] }) {
-  const imperial = () => imperialEnds(props.range, props.pounds);
-  const single = () => props.range[0] === props.range[1] && (props.unit === "l" || imperial()[0] === imperial()[1]);
-  return (
-    <Show
-      when={!single()}
-      fallback={
-        props.unit === "g" ? <Weight g={props.range[0]} imperial={imperial()[0]} /> : <Litres l={props.range[0]} />
-      }
-    >
-      <Show
-        when={props.unit === "g"}
-        fallback={
-          <span class="litres rng">{formatRange(formatCapacity(props.range[0]), formatCapacity(props.range[1]))}</span>
-        }
-      >
-        <Both
-          metric={formatRange(formatGrams(props.range[0]), formatGrams(props.range[1]))}
-          imperial={formatRange(...imperial())}
-        />
-      </Show>
-    </Show>
+/** The imperial range uses the independent ends of the makers' published pounds. */
+export function WeightSpread(props: { grams: Range; pounds: readonly [string, string] }) {
+  const [low, high] = props.grams;
+  const [poundsLow, poundsHigh] = props.pounds;
+  return low === high && poundsLow === poundsHigh ? (
+    <Weight g={low} imperial={poundsLow} />
+  ) : (
+    <Both metric={formatRange(formatGrams(low), formatGrams(high))} imperial={formatRange(poundsLow, poundsHigh)} />
   );
 }
 
-/** Every build's weight in grams and its imperial figure as the tables show it, for `Spread`. */
-export function poundsOf(
-  builds: readonly { weightGrams: number; imperialWeight: ImperialWeight }[],
-): readonly BuildPounds[] {
-  return builds.map((b) => ({ grams: b.weightGrams, text: formatPounds(b.imperialWeight) }));
+export function VolumeSpread(props: { range: Range }) {
+  return props.range[0] === props.range[1] ? (
+    <Litres l={props.range[0]} />
+  ) : (
+    <span class="litres rng">{formatRange(formatCapacity(props.range[0]), formatCapacity(props.range[1]))}</span>
+  );
 }
 
 /** Text that reads differently in each unit system: one copy when the two agree, else both and CSS shows one. */

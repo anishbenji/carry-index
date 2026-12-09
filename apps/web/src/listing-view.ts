@@ -1,7 +1,7 @@
-import type { ClaimSourceRef, PublicBuild, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
+import type { ClaimSourceRef, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
-import { NNBSP } from "./format.ts";
-import { formatPounds } from "./scripts/units.ts";
+import { formatFabric, NNBSP } from "./format.ts";
+import { modelSummary, valuesOf } from "./view.ts";
 
 /** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];
@@ -97,16 +97,6 @@ export function externalHref(url: string): string {
   const parsed = new URL(url);
   if (parsed.protocol !== "https:" || parsed.hostname === "") throw new Error(`not an https link: ${url}`);
   return parsed.href;
-}
-
-/** A build's exact fabrics and grades, from its listed shell fabrics in order, each style once ("ULTRA 400X"). */
-export function fabricGrades(build: Pick<PublicBuild, "shellFabrics">): string[] {
-  return [...new Set(build.shellFabrics.map((fabric) => fabric.style))];
-}
-
-/** The grades as one string ("ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a shell in two); empty when none is listed. */
-export function fabricGrade(build: Pick<PublicBuild, "shellFabrics">): string {
-  return fabricGrades(build).join(" · ");
 }
 
 /**
@@ -232,11 +222,9 @@ export type Range = readonly [number, number];
 export function classRanges(models: readonly PublicModel[]): Partial<Record<BuildClass, Range>> {
   const out: Partial<Record<BuildClass, Range>> = {};
   for (const model of models) {
-    for (const build of model.builds) {
-      const range = out[model.buildClass];
-      const v = build.gramsPerLitre;
-      out[model.buildClass] = range ? [Math.min(range[0], v), Math.max(range[1], v)] : [v, v];
-    }
+    const current = out[model.buildClass];
+    const [low, high] = valuesOf(modelSummary(model).gramsPerLitre);
+    out[model.buildClass] = current ? [Math.min(current[0], low), Math.max(current[1], high)] : [low, high];
   }
   return out;
 }
@@ -277,64 +265,25 @@ export function joinAnd(items: readonly string[]): string {
 }
 
 /** The build a model's card shows first: its lightest, then by name and slug. */
-export function defaultBuild(model: PublicModel): PublicBuild {
-  const [first] = [...model.builds].sort(
-    (a, b) =>
-      a.weightGrams - b.weightGrams || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.slug < b.slug ? -1 : 1),
-  );
-  if (!first) throw new Error(`${model.slug} has no build`);
-  return first;
-}
-
-/**
- * The single currency every listed price is in, or null when prices are in more than one (a price sort would then
- * compare unlike amounts) or none is listed.
- */
+/** The single currency of the prices compared on the listing, when there is one. */
 export function singleCurrency(models: readonly PublicModel[]): string | null {
-  const currencies = new Set(
-    models.flatMap((model) => model.builds.flatMap((build) => (build.listPrice ? [build.listPrice.currency] : []))),
-  );
-  return currencies.size === 1 ? ([...currencies][0] as string) : null;
+  const currencies = new Set(models.flatMap((model) => modelSummary(model).prices.map((price) => price.currency)));
+  return currencies.size === 1 ? (currencies.values().next().value ?? null) : null;
 }
 
-/** What a listing card carries for the island's sort and filter: its default build's figures and its class. */
-export interface CardKeys {
-  build: string;
-  weightGrams: number;
-  capacityLitres: number;
-  /** The model's own brand: the sort key for "maker A to Z". */
-  maker: string;
-  /** The maker the model was made with, when it has one: the maker filter matches it too. */
-  collab?: string;
-  price: number | null;
-  gramsPerLitre: number;
-  buildClass: BuildClass;
-}
-
-export function cardKeys(model: PublicModel): CardKeys {
-  const build = defaultBuild(model);
+/** Both sort surfaces read the same range ends and text keys. */
+export function cardKeys(model: PublicModel) {
+  const summary = modelSummary(model);
+  const price = summary.prices.length === 1 ? summary.prices[0]?.range : undefined;
   return {
-    build: build.slug,
-    weightGrams: build.weightGrams,
-    capacityLitres: build.capacityLitres,
+    weight: valuesOf(summary.weight),
+    capacity: valuesOf(summary.capacity),
     maker: model.brand,
-    ...(model.collab === undefined ? {} : { collab: model.collab }),
-    price: build.listPrice?.amount ?? null,
-    gramsPerLitre: build.gramsPerLitre,
+    collab: model.collab,
+    fabric: formatFabric(summary.versions[0].fabric),
+    fabricSort: summary.fabrics.map(({ value }) => value).join(" / "),
+    price: price ? valuesOf(price) : null,
+    gramsPerLitre: valuesOf(summary.gramsPerLitre),
     buildClass: model.buildClass,
   };
-}
-
-/**
- * The listed weights (grams) shared by builds whose makers' own imperial figures differ: their joint rank, a verdict
- * from the grams (units rule 3), carries the deciding metric figure in imperial, "(520 g each)".
- */
-export function tiedAcrossUnits(builds: readonly PublicBuild[]): ReadonlySet<number> {
-  const pounds = new Map<number, Set<string>>();
-  for (const b of builds) {
-    const seen = pounds.get(b.weightGrams) ?? new Set<string>();
-    seen.add(formatPounds(b.imperialWeight));
-    pounds.set(b.weightGrams, seen);
-  }
-  return new Set([...pounds].filter(([, seen]) => seen.size > 1).map(([grams]) => grams));
 }
