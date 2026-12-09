@@ -345,8 +345,12 @@ read.
   header further in), so a clean result counts only when gitleaks reports it scanned exactly the bytes written;
   otherwise the push is refused.
 - CI's email rule, over the content and name of every blob the new commits add, merges included, so an address one
-  commit adds and a later one removes still fails. It runs as a program, `packages/checks/src/email-scan.sh`, whose rule
-  lines a T10 test holds equal to those of CI's step "No email addresses in tracked files".
+  commit adds and a later one removes still fails. The hook and CI's "No email addresses in tracked files" step
+  both run `packages/checks/src/email-scan.sh`. Pull request CI runs the base commit's copy, and a pull request
+  that changes the program fails that step for owner review. A pull request
+  that updates the legacy program to add the CI mode uses its own copy for that first run and logs the bootstrap.
+  The rule reads plain addresses and addresses with an encoded `@`.
+  The email program requires `perl` and fails closed when it is unavailable.
 - The same rule over the message of every new commit and pushed annotated tag, and its headers other than ids (a merged
   tag's text in a `mergetag` header); the author, committer and tagger lines are read without their email and date
   (checked below), so an address in a name is refused. The one address it lets through there is Anthropic's noreply
