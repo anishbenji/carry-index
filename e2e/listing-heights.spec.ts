@@ -220,6 +220,15 @@ for (const [entries, selector, countProperty, font] of [
       if (font === "system font") await page.route("**/*.woff2", (route) => route.abort());
       await page.goto(LISTING, { waitUntil: "load" });
       if (font === "Archivo") await inArchivo(page);
+      else
+        expect(
+          await page.evaluate(() =>
+            [...document.fonts].some(
+              (face) => face.family.replace(/["']/g, "") === "Archivo" && face.status === "loaded",
+            ),
+          ),
+          "Archivo blocked",
+        ).toBe(false);
 
       const about = page.locator("#about");
       const realCount = await about.locator(`${selector} > li`).count();

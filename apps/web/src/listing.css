@@ -529,11 +529,10 @@ th[aria-sort="descending"] .sort-ind::after {
   display: block;
   width: fit-content;
   padding: 0.25rem 0;
-  /* Keep each row at the reserved height even if a label exceeds its track. */
+  /* A label too long for its track wraps rather than being cut: enlarged or spaced text (WCAG 1.4.12) keeps every word,
+     at the cost of a taller row. The e2e check keeps every label on one line at default settings. */
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font: inherit;
   color: var(--ink);
   text-decoration: underline;
