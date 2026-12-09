@@ -3,8 +3,20 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
-import type { ReceivedBody, ReceivedDocument, ReceivedHeaders, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
-import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
+import type {
+  NavigationDiagnostics,
+  ReceivedBody,
+  ReceivedDocument,
+  ReceivedHeaders,
+  ReceivedRobotsTxt,
+} from "./lighthouse-audit.ts";
+import {
+  GATE_CATEGORIES,
+  RECORDED_HEADERS,
+  RESPONSE_BODIES_AUDIT,
+  readNavigationDiagnostics,
+  utcTimestamp,
+} from "./lighthouse-audit.ts";
 import type { LiveClock, RawFetch } from "./live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
 import type { SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
@@ -117,6 +129,7 @@ export interface RunMetrics {
   documents: ReceivedDocument[];
   /** The robots.txt Lighthouse fetched and the SEO category scored. */
   robotsTxt: ReceivedRobotsTxt;
+  navigationDiagnostics?: NavigationDiagnostics;
 }
 
 type Json = Record<string, unknown>;
@@ -319,6 +332,7 @@ export function readRun(lhr: unknown): RunMetrics {
     status: robots.status === null ? null : number(robots.status, `${RESPONSE_BODIES_AUDIT} robotsTxt status`),
     sha256: robots.sha256 === null ? null : string(robots.sha256, `${RESPONSE_BODIES_AUDIT} robotsTxt sha256`),
   };
+  const navigationDiagnostics = readNavigationDiagnostics(received.navigationDiagnostics);
   const strip = ({ url, resourceType }: Request): Request => ({ url, resourceType });
   return {
     performance: score(categories, "performance"),
@@ -343,6 +357,7 @@ export function readRun(lhr: unknown): RunMetrics {
     bodies,
     documents,
     robotsTxt,
+    ...(navigationDiagnostics === undefined ? {} : { navigationDiagnostics }),
   };
 }
 
@@ -380,6 +395,16 @@ function sortedKeys(value: unknown): unknown {
   );
 }
 
+/** Preserve report identity when an optional diagnostic field is added, removed or edited. */
+function withoutNavigationDiagnostics(root: Json): Json {
+  const audits = root.audits as Json | undefined;
+  const responseAudit = audits?.[RESPONSE_BODIES_AUDIT] as Json | undefined;
+  const responseDetails = responseAudit?.details as Json | undefined;
+  if (responseDetails?.navigationDiagnostics === undefined) return root;
+  const { navigationDiagnostics: _, ...details } = responseDetails;
+  return { ...root, audits: { ...audits, [RESPONSE_BODIES_AUDIT]: { ...responseAudit, details } } };
+}
+
 export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
   const timed = reports.map(({ name, lhr }) => {
     const root = object(lhr, name);
@@ -388,7 +413,7 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     const href = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl)?.href : undefined;
     if (href === undefined) throw new Error(`lighthouse result: ${name} has no requested URL`);
     const identity = createHash("sha256")
-      .update(JSON.stringify(sortedKeys(lhr)))
+      .update(JSON.stringify(sortedKeys(withoutNavigationDiagnostics(root))))
       .digest("hex");
     return { lhr, href, fetchTime, name, identity };
   });
@@ -402,6 +427,32 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
   const runs = new Map<string, RunMetrics[]>();
   for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
   return runs;
+}
+
+/** One line per ordered report, including an explicit marker for each unavailable field. */
+export function navigationDiagnosticLines(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  confirmedAt: string | undefined,
+): string[] {
+  const gateConfirmedAt = utcTimestamp(confirmedAt);
+  const show = (value: string | number | boolean | null | undefined): string => String(value ?? "unavailable");
+  return runs.map(({ serverResponse, navigationDiagnostics: nav }, i) =>
+    [
+      `lighthouse: navigation diagnostics ${page.name} (${page.path}) run ${i + 1}`,
+      `serverResponseMs=${serverResponse}`,
+      `requestStartedAt=${show(nav?.requestStartedAt)}`,
+      `gateConfirmedAt=${show(gateConfirmedAt)}`,
+      `protocol=${show(nav?.protocol)}`,
+      `connectionReused=${show(nav?.connectionReused)}`,
+      `connectMs=${show(nav?.connectMs)}`,
+      `tlsMs=${show(nav?.tlsMs)}`,
+      `requestWaitMs=${show(nav?.requestWaitMs)}`,
+      `cacheStatus=${show(nav?.cacheStatus)}`,
+      `edgeLocation=${show(nav?.edgeLocation)}`,
+      `contentEncoding=${show(nav?.contentEncoding)}`,
+    ].join(" "),
+  );
 }
 
 /** One assertion on one page: its label, the budget in words, how to read the value from a run and judge it. */

@@ -2560,7 +2560,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
   });
 
-  test("the lighthouse job runs it once on the live origin, after the gate step put the build live, with Chrome's path only", () => {
+  test("the lighthouse job runs it once on the live origin with Chrome's path and the deploy confirmation timestamp in env", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
     // Its condition is held by the scenarios below.
     expect([lighthouse.needs].flat()).toEqual(["deploy"]);
@@ -2583,7 +2583,10 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const step = steps[steps.length - 1] as Step & { "timeout-minutes"?: number };
     expect(step.if).toBeUndefined();
     expect(step.shell).toBeUndefined();
-    expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
+    expect(step.env).toStrictEqual({
+      CHROME_PATH: "/usr/bin/google-chrome",
+      LIGHTHOUSE_GATE_CONFIRMED_AT: expr("needs.deploy.outputs.gate_confirmed_at"),
+    });
     expect(step["timeout-minutes"]).toBe(10);
   });
 
@@ -2595,6 +2598,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(deploy.outputs).toStrictEqual({
       deployed: expr("steps.deploy.outcome == 'success'"),
       same: expr("steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true'"),
+      gate_confirmed_at: expr("steps.deploy.outputs.gate_confirmed_at"),
     });
     expect(steps[gateStepIndex() - 1]?.id).toBe("tip");
   });
