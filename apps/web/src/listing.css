@@ -694,8 +694,7 @@ th[aria-sort="descending"] .sort-ind::after {
    heights, without the section's padding and rule. */
 #packs .card,
 .table-scroll,
-#map,
-#about {
+#map {
   content-visibility: auto;
 }
 #map,
@@ -710,7 +709,57 @@ th[aria-sort="descending"] .sort-ind::after {
   contain-intrinsic-block-size: auto 823px;
 }
 #about {
-  contain-intrinsic-block-size: auto 696px;
+  --about-copy-height: 435px;
+  --maker-columns: 1;
+}
+@supports (contain-intrinsic-block-size: auto calc(round(up, 1, 1) * 1lh)) {
+  #about {
+    /* Reserve the copy and review links, then add the Makers heading and one line box plus padding per row. */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto
+      calc(
+        var(--about-copy-height) +
+        min(1, var(--maker-count, 0)) *
+        3.5rem +
+        round(up, var(--maker-count, 0) / var(--maker-columns), 1) *
+        (1lh + 0.5rem)
+      );
+  }
+}
+#about ul.refs {
+  columns: var(--maker-columns) auto;
+}
+/* Two 24rem columns fit after the column gap, the sheet's padding and its border. */
+@media (min-width: calc(56.5rem + 2px)) {
+  #about {
+    --maker-columns: 2;
+  }
+}
+/* The copy and review links wrap independently of the Makers columns. */
+@media (min-width: 355px) {
+  #about {
+    --about-copy-height: 389px;
+  }
+}
+@media (min-width: 395px) {
+  #about {
+    --about-copy-height: 334px;
+  }
+}
+@media (min-width: 495px) {
+  #about {
+    --about-copy-height: 284px;
+  }
+}
+@media (min-width: 610px) {
+  #about {
+    --about-copy-height: 234px;
+  }
+}
+@media (min-width: 985px) {
+  #about {
+    --about-copy-height: 193px;
+  }
 }
 #packs .card {
   contain-intrinsic-block-size: auto 2154px;
@@ -726,9 +775,6 @@ th[aria-sort="descending"] .sort-ind::after {
   #packs .card {
     contain-intrinsic-block-size: auto 1743px;
   }
-  #about {
-    contain-intrinsic-block-size: auto 595px;
-  }
 }
 @media (min-width: 700px) {
   #map {
@@ -743,9 +789,6 @@ th[aria-sort="descending"] .sort-ind::after {
   :root[data-units="imperial"] .table-scroll {
     contain-intrinsic-block-size: auto 3718px;
   }
-  #about {
-    contain-intrinsic-block-size: auto 475px;
-  }
 }
 @media (min-width: 900px) {
   #map {
@@ -753,9 +796,6 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1116px;
-  }
-  #about {
-    contain-intrinsic-block-size: auto 362px;
   }
 }
 @media (min-width: 1100px) {
@@ -773,9 +813,6 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   #map {
     contain-intrinsic-block-size: auto 830px;
-  }
-  #about {
-    contain-intrinsic-block-size: auto 362px;
   }
 }
 /* The last card shown is always laid out: scrolling straight to the table, as by dragging the scroll bar, would otherwise
