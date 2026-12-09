@@ -114,6 +114,7 @@ jobs:
       deployed: ${{ steps.deploy.outcome == 'success' }}
       same: ${{ steps.tip.outputs.stale != 'true' && steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true' }}
       stale: ${{ steps.tip.outputs.stale }}
+      gate_confirmed_at: ${{ steps.deploy.outputs.gate_confirmed_at }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -262,6 +263,7 @@ jobs:
         run: bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site
         env:
           CHROME_PATH: /usr/bin/google-chrome
+          LIGHTHOUSE_GATE_CONFIRMED_AT: ${{ needs.deploy.outputs.gate_confirmed_at }}
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment

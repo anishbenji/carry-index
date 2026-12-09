@@ -14,6 +14,7 @@ import {
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
+  navigationDiagnosticLines,
   parseLighthouseArgs,
   printable,
   receivedBodyProblems,
@@ -216,6 +217,20 @@ try {
       .filter((file) => /^lhr-.*\.json$/.test(file))
       .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown })),
   );
+  if (live !== undefined || process.env.LIGHTHOUSE_DIAGNOSTICS_SMOKE === "1") {
+    const confirmedAt = process.env.LIGHTHOUSE_GATE_CONFIRMED_AT;
+    // Diagnostics are logging only: a fault in them must never change the gate's verdict.
+    try {
+      for (const page of LIGHTHOUSE_PAGES) {
+        const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
+        for (const line of navigationDiagnosticLines(page, pageRuns, confirmedAt)) console.log(printable(line));
+      }
+    } catch (error) {
+      console.log(
+        printable(`diagnostics: could not be printed (${error instanceof Error ? error.message : String(error)})`),
+      );
+    }
+  }
   // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));

@@ -419,6 +419,15 @@ the daily run) judges server response alone on all three runs instead: the comma
 ([live server-response amendment](adr/amendments/0017-live-server-response.md)). Every call, local and pull request
 included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
+The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
+the unrounded `server-response-time` reading, the request start and deploy confirmation times in UTC, negotiated
+protocol, connection reuse, connect and TLS durations, and the wait from send completion to response headers.
+TLS can overlap connect. The wait covers network transit and time spent serving the request. The same line shows
+the document's cache status, Cloudflare location suffix and content encoding from a diagnostics-only allowlist.
+Missing, repeated or malformed header values and unavailable phases are marked `unavailable`, including connection
+setup on a reused connection. A scheduled check of an already-live build has no new deploy confirmation time.
+These fields have no effect on build verification or the budget verdict, and collection adds no page requests.
+
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
@@ -491,6 +500,10 @@ every check passes; when one fails, its path is printed. Lighthouse CI runs in a
 SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which
 runs in a group of its own), and kills whatever of the group still runs 10 seconds later. Run it under the heavy-job lock
 on this machine.
+
+To smoke-test diagnostic collection with Chrome against the locally sealed build, run `bun run build`, then run
+`LIGHTHOUSE_DIAGNOSTICS_SMOKE=1 CHROME_PATH=/path/to/chrome bun run --cwd packages/checks test test/lighthouse.test.ts -t "logs one diagnostic line"`
+under the heavy-job lock. The smoke test uses the Lighthouse CLI and checks three ordered navigation lines per page.
 
 ## Dependency updates
 

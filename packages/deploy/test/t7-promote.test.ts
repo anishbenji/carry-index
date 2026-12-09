@@ -4,6 +4,8 @@
  * rolls back only to a verified previous version by id. Wrangler and the API are the shared fake in
  * `fake-cloudflare.ts`.
  */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { checkLive } from "../src/check3.ts";
 import { main } from "../src/cli.ts";
@@ -19,11 +21,11 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-async function deploy(options: FakeCloudflareOptions) {
+async function deploy(options: FakeCloudflareOptions, output?: string) {
   const site = builtSite();
   temps.push(site);
   const cf = fakeCloudflare(options);
-  const fake = fakeIo({ env: ENV, spawn: cf.spawn, fetch: cf.fetch });
+  const fake = fakeIo({ env: { ...ENV, GITHUB_OUTPUT: output }, spawn: cf.spawn, fetch: cf.fetch });
   const slept: number[] = [];
   fake.io.sleep = async (ms) => {
     slept.push(ms);
@@ -36,6 +38,27 @@ async function deploy(options: FakeCloudflareOptions) {
 const VERSION_URL = `${SCRIPT}/versions/${UPLOADED}`;
 
 describe("T7 upload, verify, then promote", () => {
+  test("outputs the UTC confirmation time on a successful deploy without depending on the output file", async () => {
+    const temp = builtSite();
+    temps.push(temp);
+    const output = join(temp.root, "output");
+    const before = Date.now();
+    const { code, fake } = await deploy({ previous: { bindings: [] } }, output);
+    expect(code).toBe(0);
+    const text = readFileSync(output, "utf8");
+    expect(text).toMatch(/^gate_confirmed_at=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\n$/u);
+    const timestamp = text.slice("gate_confirmed_at=".length).trimEnd();
+    expect(Date.parse(timestamp)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(timestamp)).toBeLessThanOrEqual(Date.now());
+    expect(fake.lines).toContain(`gate: version ${UPLOADED} is live and shows the expected bindings (${timestamp})`);
+
+    const failed = join(temp.root, "failed-output");
+    expect((await deploy({ uploadBindings: [D1] }, failed)).code).not.toBe(0);
+    expect(existsSync(failed)).toBe(false);
+    const unwritable = await deploy({ previous: { bindings: [] } }, temp.root);
+    expect(unwritable.code).toBe(0);
+    expect(unwritable.has("gate: deploy confirmation timestamp could not be passed to Lighthouse")).toBe(true);
+  });
   test("T7 a clean deploy uploads, checks the uploaded version, promotes it and confirms it live (positive control)", async () => {
     const { code, cf, fake } = await deploy({ previous: { bindings: [] } });
     expect(code).toBe(0);

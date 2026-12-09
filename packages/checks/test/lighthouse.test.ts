@@ -31,6 +31,7 @@ import {
   loadedRequests,
   logTail,
   median,
+  navigationDiagnosticLines,
   pageUnchangedFromBase,
   parseLighthouseArgs,
   printable,
@@ -219,6 +220,32 @@ function lhr(path: string, s: Synthetic = {}): unknown {
           ],
         },
       },
+    },
+  };
+}
+
+const REQUEST_STARTED_AT = "2026-12-03T10:00:02.125Z";
+const GATE_CONFIRMED_AT = "2026-12-03T09:59:53.000Z";
+const DIAGNOSTICS = {
+  requestStartedAt: REQUEST_STARTED_AT,
+  connectMs: 10,
+  tlsMs: 5,
+  requestWaitMs: 92.125,
+  connectionReused: false,
+  protocol: "h2",
+  cacheStatus: "HIT",
+  edgeLocation: "MAA",
+  contentEncoding: "br",
+};
+
+function withNavigationDiagnostics(report: unknown, diagnostics: unknown): unknown {
+  const result = report as { audits: Record<string, { details: object }> };
+  const audit = result.audits[RESPONSE_BODIES_AUDIT] as { details: object };
+  return {
+    ...result,
+    audits: {
+      ...result.audits,
+      [RESPONSE_BODIES_AUDIT]: { ...audit, details: { ...audit.details, navigationDiagnostics: diagnostics } },
     },
   };
 }
@@ -583,6 +610,46 @@ describe("runsByPage", () => {
     ]).get(`${ORIGIN}/fabrics/ultra`);
     expect(runs?.map((run) => run.serverResponse)).toEqual([50, 50, 50]);
     expect(evaluatePage(page("fabric note"), runs ?? [], undefined, { live: true }).ok).toBe(true);
+  });
+
+  it("prints one line per navigation in collection order with the exact audit reading and confirmation time", () => {
+    const reports = [
+      {
+        name: third.name,
+        lhr: withNavigationDiagnostics(third.lhr, {
+          ...DIAGNOSTICS,
+          protocol: "fixture-marker\n::error::",
+          edgeLocation: "0123456789abcdef-MAA",
+          connectionReused: true,
+        }),
+      },
+      {
+        name: first.name,
+        lhr: withNavigationDiagnostics(
+          { ...first.lhr, ...(lhr("/fabrics/ultra", { serverResponse: 99.875 }) as object) },
+          DIAGNOSTICS,
+        ),
+      },
+      second,
+    ];
+    const runs = runsByPage(JSON.parse(JSON.stringify(reports))).get(`${ORIGIN}/fabrics/ultra`) ?? [];
+    expect(runs[0]?.navigationDiagnostics).toEqual(DIAGNOSTICS);
+    const lines = navigationDiagnosticLines(page("fabric note"), runs, GATE_CONFIRMED_AT);
+    expect(lines).toEqual([
+      `lighthouse: navigation diagnostics fabric note (/fabrics/ultra) run 1 serverResponseMs=99.875 requestStartedAt=${REQUEST_STARTED_AT} gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=h2 connectionReused=false connectMs=10 tlsMs=5 requestWaitMs=92.125 cacheStatus=HIT edgeLocation=MAA contentEncoding=br`,
+      `lighthouse: navigation diagnostics fabric note (/fabrics/ultra) run 2 serverResponseMs=101 requestStartedAt=unavailable gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=unavailable connectionReused=unavailable connectMs=unavailable tlsMs=unavailable requestWaitMs=unavailable cacheStatus=unavailable edgeLocation=unavailable contentEncoding=unavailable`,
+      `lighthouse: navigation diagnostics fabric note (/fabrics/ultra) run 3 serverResponseMs=50 requestStartedAt=${REQUEST_STARTED_AT} gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=unavailable connectionReused=true connectMs=unavailable tlsMs=unavailable requestWaitMs=92.125 cacheStatus=HIT edgeLocation=unavailable contentEncoding=br`,
+    ]);
+    for (const invalid of [undefined, "2026-02-31T10:00:00.000Z", `${GATE_CONFIRMED_AT}\n::error::fixture-marker`]) {
+      expect(navigationDiagnosticLines(page("fabric note"), runs, invalid)[0]).toContain(
+        "gateConfirmedAt=unavailable ",
+      );
+    }
+  });
+
+  it("still refuses a copied report with different diagnostic fields", () => {
+    const copy = { name: "lhr-z.json", lhr: withNavigationDiagnostics(second.lhr, DIAGNOSTICS) };
+    expect(() => runsByPage([first, second, copy])).toThrow("lhr-z.json is a copy of lhr-2000.json");
   });
 });
 
@@ -1626,7 +1693,12 @@ describe("receivedBodyProblems", () => {
    * and size, and the body Chromium received as the built file unless `bodies` replaces it (a string: that body;
    * undefined: none kept), with the headers the built `_headers` sends.
    */
-  function bagRun(dir: string, bodies: Record<string, string | { error: string } | undefined> = {}) {
+  function bagRun(
+    dir: string,
+    bodies: Record<string, string | { error: string } | undefined> = {},
+    diagnostics?: unknown,
+    serverResponse?: number,
+  ) {
     const rows = [
       { path: bag, resourceType: "Document", networkRequestTime: 0 },
       { path: DRAWING, resourceType: "Image", networkRequestTime: 20 },
@@ -1639,20 +1711,20 @@ describe("receivedBodyProblems", () => {
       const headers = served(dir, url);
       return [typeof body === "string" ? { url, headers, sha256: hash(body) } : { url, headers, error: body.error }];
     });
-    return readRun(
-      lhr(bag, {
-        snippet: `<img src="${DRAWING}">`,
-        requests: [
-          ...rows.map(({ path, ...row }) => ({
-            url: `${ORIGIN}${path}`,
-            ...row,
-            resourceSize: Buffer.byteLength(fileBody(dir, path)),
-          })),
-          { url: FOREIGN_FONT, resourceType: "Font", networkRequestTime: 12, statusCode: -1, resourceSize: 0 },
-        ],
-        bodies: received,
-      }),
-    );
+    const report = lhr(bag, {
+      ...(serverResponse === undefined ? {} : { serverResponse }),
+      snippet: `<img src="${DRAWING}">`,
+      requests: [
+        ...rows.map(({ path, ...row }) => ({
+          url: `${ORIGIN}${path}`,
+          ...row,
+          resourceSize: Buffer.byteLength(fileBody(dir, path)),
+        })),
+        { url: FOREIGN_FONT, resourceType: "Font", networkRequestTime: 12, statusCode: -1, resourceSize: 0 },
+      ],
+      bodies: received,
+    });
+    return readRun(diagnostics === undefined ? report : withNavigationDiagnostics(report, diagnostics));
   }
   /** The origin answering every probe with the built file, as it does before and after the runs. */
   const probes =
@@ -1666,6 +1738,28 @@ describe("receivedBodyProblems", () => {
     const dir = built();
     expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir), bagRun(dir), bagRun(dir)])).toEqual([]);
   });
+
+  it.each([false, true])(
+    "keeps build verification and live budget verdicts with diagnostics (mismatching build: %s)",
+    async (mismatch) => {
+      const dir = built();
+      const verify = async (diagnostics?: unknown) => {
+        const bodies = mismatch ? { [DRAWING]: driftedBody } : {};
+        const runs = [20, 99.999, mismatch ? 500 : 499.999].map((reading) => bagRun(dir, bodies, diagnostics, reading));
+        return {
+          liveBuild: await liveBuildProblems(dir, ORIGIN, probes(dir), loadedRequests(runs)),
+          body: receivedBodyProblems(dir, ORIGIN, runs),
+          verdict: evaluatePage(page("bag page"), runs, dir, { live: true }),
+        };
+      };
+      const baseline = await verify();
+      expect(baseline.liveBuild).toEqual([]);
+      expect(baseline.body).toHaveLength(mismatch ? 1 : 0);
+      expect(baseline.verdict.ok).toBe(!mismatch);
+      expect(await verify(DIAGNOSTICS)).toEqual(baseline);
+      expect(await verify({ cacheStatus: "fixture-marker" })).toEqual(baseline);
+    },
+  );
 
   it("fails a drawing a run received one digit off, at the built size, though the probes before and after match", async () => {
     const dir = built();
@@ -2168,7 +2262,7 @@ describe("the response bodies gatherer", () => {
     emit: (event: string, params: unknown, sessionId?: string) => void;
     /** Each command sent after the instrumentation started, by method. */
     sent: string[];
-    /** Each command with its parameters, in the order sent, the instrumentation's own two first. */
+    /** Each command with its parameters, in the order sent, including instrumentation setup. */
     params: { method: string; params: unknown }[];
     listening: () => number;
     artifact: () => Promise<{ bodies: unknown[]; documents: unknown[] }>;
@@ -2185,6 +2279,7 @@ describe("the response bodies gatherer", () => {
           sendCommand: async (method: string, commandParams: unknown) => {
             sent.push(method);
             params.push({ method, params: commandParams });
+            if (method === "Page.getFrameTree") return { frameTree: { frame: { id: "top-frame" } } };
             return { body: "", base64Encoded: false };
           },
         },
@@ -2215,6 +2310,171 @@ describe("the response bodies gatherer", () => {
     response: { url: `${ORIGIN}/${requestId}`, headers },
   });
 
+  async function navigationAudit(gathered: unknown, request: { frame: string; requestId: string; url: string }) {
+    const audit = (await resolvedConfig()).audits.find((a) => a.implementation.meta.id === RESPONSE_BODIES_AUDIT)
+      ?.implementation as unknown as {
+      meta: { requiredArtifacts: string[]; __internalOptionalArtifacts?: string[] };
+      audit(artifacts: unknown, context: unknown): Promise<{ details: { navigationDiagnostics?: unknown } }>;
+    };
+    const artifacts = {
+      CarryResponseBodies: gathered,
+      RobotsTxt: { status: 404, content: null },
+      Trace: {},
+      SourceMaps: [],
+      HostDPR: 1,
+      URL: { mainDocumentUrl: `${ORIGIN}/page` },
+    };
+    const declared = [...audit.meta.requiredArtifacts, ...(audit.meta.__internalOptionalArtifacts ?? [])];
+    return audit.audit(Object.fromEntries(Object.entries(artifacts).filter(([name]) => declared.includes(name))), {
+      settings: {},
+      computedCache: new Map([
+        [
+          "NavigationInsights",
+          {
+            get: () =>
+              Promise.resolve({
+                model: { DocumentLatency: { data: { documentRequest: { args: { data: request } } } } },
+              }),
+          },
+        ],
+      ]),
+    });
+  }
+
+  const topDocument = { frame: "top-frame", requestId: "nav", url: `${ORIGIN}/page` };
+  const diagnosticHeaders = { "cF-cAcHe-StAtUs": " hit ", "CF-Ray": "0123456789abcdef-maa", "CONTENT-ENCODING": "BR" };
+  const timing = {
+    connectStart: 2,
+    connectEnd: 12,
+    sslStart: 5,
+    sslEnd: 10,
+    sendEnd: 14,
+    receiveHeadersStart: 106.125,
+  };
+  type TestGathering = Awaited<ReturnType<typeof gathering>>;
+  function document(
+    emit: TestGathering["emit"],
+    options: {
+      requestId?: string;
+      frameId?: string;
+      url?: string;
+      session?: string;
+      type?: string;
+      headers?: Record<string, string>;
+      timing?: Record<string, number> | null;
+      reused?: boolean;
+      protocol?: string;
+      responseUrl?: string;
+    } = {},
+  ) {
+    const { requestId = "nav", frameId = "top-frame", url = topDocument.url, type = "Document" } = options;
+    emit(
+      "Network.requestWillBeSent",
+      { requestId, frameId, type, request: { url }, wallTime: Date.parse(REQUEST_STARTED_AT) / 1000 },
+      options.session,
+    );
+    emit(
+      "Network.responseReceived",
+      {
+        requestId,
+        frameId,
+        type,
+        response: {
+          url: options.responseUrl ?? url,
+          headers: options.headers ?? diagnosticHeaders,
+          timing: options.timing === null ? undefined : (options.timing ?? timing),
+          connectionReused: options.reused ?? false,
+          protocol: options.protocol ?? "h2",
+        },
+      },
+      options.session,
+    );
+  }
+
+  it("selects only the audit's top-frame document in the page session, even at the same URL", async () => {
+    const { emit, artifact } = await gathering();
+    document(emit, { requestId: "other-nav", headers: { "CF-Ray": "0123456789abcdef-LHR" } });
+    document(emit, { url: `${ORIGIN}/redirect`, headers: { "CF-Cache-Status": "MISS" } });
+    document(emit);
+    document(emit, { frameId: "iframe", headers: { "CF-Ray": "0123456789abcdef-JFK" } });
+    document(emit, { session: WORKER, headers: { "CF-Ray": "0123456789abcdef-SIN" } });
+    document(emit, { type: "Image", headers: { "CF-Ray": "0123456789abcdef-ORD" } });
+    const gathered = await artifact();
+    const report = await navigationAudit(gathered, topDocument);
+    expect(report.details.navigationDiagnostics).toEqual(DIAGNOSTICS);
+    for (const data of [gathered, report]) {
+      expect(JSON.stringify(data)).not.toMatch(/0123456789abcdef|"(?:JFK|SIN|ORD)"|cF-cAcHe-StAtUs/i);
+    }
+    expect(JSON.stringify(report)).not.toContain("LHR");
+    for (const wrong of [
+      { ...topDocument, requestId: "missing" },
+      { ...topDocument, frame: "iframe" },
+      { ...topDocument, url: `${ORIGIN}/redirect` },
+    ]) {
+      expect((await navigationAudit(gathered, wrong)).details.navigationDiagnostics).toBeUndefined();
+    }
+  });
+
+  it("does not pair a response with a request start from another URL", async () => {
+    const { emit, artifact } = await gathering();
+    document(emit, { url: `${ORIGIN}/other`, responseUrl: topDocument.url });
+    expect((await navigationAudit(await artifact(), topDocument)).details.navigationDiagnostics).toBeUndefined();
+  });
+
+  it("keeps body hashes and verification headers identical with and without diagnostic headers", async () => {
+    const evidence = async (headers: Record<string, string>) => {
+      const { emit, artifact } = await gathering();
+      document(emit, { headers: { "X-Content-Type-Options": "nosniff", ...headers } });
+      emit("Network.loadingFinished", { requestId: topDocument.requestId });
+      const { bodies, documents } = await artifact();
+      return { bodies, documents };
+    };
+    expect(await evidence(diagnosticHeaders)).toEqual(await evidence({}));
+  });
+
+  it.each([
+    [{}, { cacheStatus: null, edgeLocation: null, contentEncoding: null }],
+    [
+      {
+        "CF-Cache-Status": "HIT\nMISS",
+        "CF-Ray": "0123456789abcdef-maa",
+        "cf-ray": "0123456789abcdef-maa",
+        "Content-Encoding": "br,gzip",
+      },
+      { cacheStatus: null, edgeLocation: null, contentEncoding: null },
+    ],
+    [
+      {
+        "CF-Cache-Status": "fixture-marker",
+        "CF-Ray": "fixture-marker-MAA",
+        "Content-Encoding": "fixture-marker",
+        "Set-Cookie": "fixture-marker",
+      },
+      { cacheStatus: null, edgeLocation: null, contentEncoding: null },
+    ],
+  ])("discards missing, repeated or malformed diagnostic headers %#", async (headers, expected) => {
+    const { emit, artifact } = await gathering();
+    document(emit, { headers });
+    const gathered = await artifact();
+    expect(JSON.stringify(gathered)).not.toMatch(/fixture-marker|0123456789abcdef|HIT\nMISS|br,gzip/);
+    expect((await navigationAudit(gathered, topDocument)).details.navigationDiagnostics).toMatchObject(expected);
+  });
+
+  it.each([
+    [{ timing: null }, { connectMs: null, tlsMs: null, requestWaitMs: null, connectionReused: false }],
+    [{ reused: true }, { connectMs: null, tlsMs: null, requestWaitMs: 92.125, connectionReused: true }],
+    [
+      { timing: { connectStart: -1, sslStart: 6, sslEnd: 3, sendEnd: 9, receiveHeadersEnd: 49 } },
+      { connectMs: null, tlsMs: null, requestWaitMs: 40, connectionReused: false },
+    ],
+  ])("reports missing, reused or legacy timing phases %#", async (options, expected) => {
+    const { emit, artifact } = await gathering();
+    document(emit, options);
+    expect((await navigationAudit(await artifact(), topDocument)).details.navigationDiagnostics).toMatchObject(
+      expected,
+    );
+  });
+
   it("records only the headers the gate compares, of every response: never a cookie or a credential", async () => {
     const { emit, artifact } = await gathering();
     const headers = {
@@ -2239,7 +2499,7 @@ describe("the response bodies gatherer", () => {
     });
     const audit = (await resolvedConfig()).audits.find((a) => a.implementation.meta.id === RESPONSE_BODIES_AUDIT)
       ?.implementation as unknown as { audit(artifacts: unknown): unknown };
-    const result = audit.audit({ CarryResponseBodies: gathered, RobotsTxt: { status: 404, content: null } });
+    const result = await audit.audit({ CarryResponseBodies: gathered, RobotsTxt: { status: 404, content: null } });
     for (const text of [JSON.stringify(gathered), JSON.stringify(result)]) {
       expect(text).toContain("same-origin");
       expect(text).not.toMatch(/fixture-marker|cookie|authorization|constructor|__proto__/i);
@@ -2259,6 +2519,7 @@ describe("the response bodies gatherer", () => {
     expect(params).toEqual([
       { method: "Page.enable", params: {} },
       { method: "Page.addScriptToEvaluateOnNewDocument", params: { source: WITHOUT_WORKERS } },
+      { method: "Page.getFrameTree", params: {} },
     ]);
     // A window's globals as Chromium defines them: interfaces and the getter configurable, so deletable.
     class Navigator {
@@ -2303,19 +2564,21 @@ describe("the response bodies gatherer", () => {
 
   it("closes a service or shared worker as it attaches, before Lighthouse resumes it, and fails the run", async () => {
     for (const type of ["service_worker", "shared_worker"]) {
-      const { emit, params, artifact } = await gathering();
+      const { emit, params, sent, artifact } = await gathering();
       emit("Target.attachedToTarget", {
         sessionId: "w",
         targetInfo: { targetId: "w-1", type },
         waitingForDebugger: true,
       });
-      expect(params.slice(2)).toEqual([{ method: "Target.closeTarget", params: { targetId: "w-1" } }]);
+      expect(params.slice(params.length - sent.length)).toEqual([
+        { method: "Target.closeTarget", params: { targetId: "w-1" } },
+      ]);
       await expect(artifact()).rejects.toThrow(
         `the measured load was not bounded: a ${type.replace("_", " ")} started, and Lighthouse counts none of its downloads`,
       );
     }
     // The workers and frames Lighthouse instruments are counted, not closed.
-    const { emit, params, artifact } = await gathering();
+    const { emit, params, sent, artifact } = await gathering();
     for (const type of ["worker", "iframe"]) {
       emit("Target.attachedToTarget", {
         sessionId: type,
@@ -2323,7 +2586,7 @@ describe("the response bodies gatherer", () => {
         waitingForDebugger: true,
       });
     }
-    expect(params.slice(2)).toEqual([]);
+    expect(params.slice(params.length - sent.length)).toEqual([]);
     await expect(artifact()).resolves.toEqual({ bodies: [], documents: [] });
   });
 
@@ -2348,7 +2611,7 @@ describe("the response bodies gatherer", () => {
     expect(sent).toEqual([]);
     emit("Network.dataReceived", { requestId: "big", dataLength: 1, encodedDataLength: 1 });
     // No worker or frame loaded anything, yet the document's scripts could still start more loads: it is ended too.
-    expect(params.slice(2)).toEqual([
+    expect(params.slice(params.length - sent.length)).toEqual([
       { method: "Page.stopLoading", params: {} },
       { method: "Page.navigate", params: { url: "about:blank" } },
     ]);
@@ -3210,6 +3473,35 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     );
   });
 });
+
+it.runIf(process.env.LIGHTHOUSE_DIAGNOSTICS_SMOKE === "1")(
+  "logs one diagnostic line per local Chrome navigation in collection order",
+  () => {
+    const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+    const result = spawnSync("bun", [cli], {
+      encoding: "utf8",
+      env: { ...process.env, LIGHTHOUSE_GATE_CONFIRMED_AT: GATE_CONFIRMED_AT },
+      timeout: 300_000,
+    });
+    expect(result.error).toBeUndefined();
+    const lines = result.stdout.split("\n").filter((line) => line.startsWith("lighthouse: navigation diagnostics "));
+    expect(lines, `${result.stdout}\n${result.stderr}`).toHaveLength(LIGHTHOUSE_PAGES.length * 3);
+    for (const [i, page] of LIGHTHOUSE_PAGES.entries()) {
+      const pageLines = lines.slice(i * 3, i * 3 + 3);
+      const requestTimes = pageLines.map((line, index) => {
+        expect(line).toContain(`${page.name} (${page.path}) run ${index + 1} serverResponseMs=`);
+        expect(line).toContain(`gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=http/1.1`);
+        expect(line).toMatch(/connectionReused=(true|false) .*requestWaitMs=[\d.]+ /u);
+        const time = line.match(/requestStartedAt=(\S+)/u)?.[1] ?? "";
+        expect(time).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u);
+        return Date.parse(time);
+      });
+      expect(requestTimes[0]).toBeLessThan(requestTimes[1] ?? 0);
+      expect(requestTimes[1]).toBeLessThan(requestTimes[2] ?? 0);
+    }
+  },
+  310_000,
+);
 
 describe("parseLighthouseArgs", () => {
   const BUILT = "lighthouse-artifact/public-site";

@@ -15,8 +15,10 @@ export const RESPONSE_BODIES_AUDIT = "carry-response-bodies";
 
 /**
  * The only response headers the gate records, lower case: the ones the built `_headers` sets, which the gate compares
- * with the build. Any other header (a `Set-Cookie`, an `Authorization`, whatever the measured site adds) never enters
- * the result: Lighthouse CI keeps the reports of a failed run. The deploy gate's security headers
+ * with the build. Lighthouse CI keeps the reports of a failed run, so it retains raw values only for these headers.
+ * Any other header (a `Set-Cookie`, an `Authorization`, whatever the measured site adds) never enters the result,
+ * except the bounded, normalized values of `DIAGNOSTIC_HEADERS`.
+ * The deploy gate's security headers
  * (`REQUIRED_HEADERS` in `packages/deploy/src/headers.ts`), `X-Robots-Tag` and `Cache-Control`; a name the built
  * `_headers` sets that is not here fails the gate as one it cannot check.
  */
@@ -31,6 +33,67 @@ export const RECORDED_HEADERS = [
   "x-robots-tag",
   "cache-control",
 ] as const;
+
+/** The measured main document's diagnostic headers. Only normalized values go into the report. */
+export const DIAGNOSTIC_HEADERS = ["cf-cache-status", "cf-ray", "content-encoding"] as const;
+
+export interface NavigationDiagnostics {
+  requestStartedAt: string | null;
+  connectMs: number | null;
+  tlsMs: number | null;
+  requestWaitMs: number | null;
+  connectionReused: boolean | null;
+  protocol: string | null;
+  cacheStatus: string | null;
+  edgeLocation: string | null;
+  contentEncoding: string | null;
+}
+
+/** Accept the canonical UTC format emitted by the deploy CLI and by the gatherer. */
+export function utcTimestamp(value: unknown): string | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString() === value ? value : null;
+}
+
+function knownValue(value: unknown, known: readonly string[]): string | null {
+  return typeof value === "string" && known.includes(value) ? value : null;
+}
+
+function milliseconds(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+/** Diagnostic fields are optional even in a valid report. Invalid values cannot affect verification or enter logs. */
+export function readNavigationDiagnostics(value: unknown): NavigationDiagnostics | undefined {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const fields = value as Record<string, unknown>;
+  const connectionReused = typeof fields.connectionReused === "boolean" ? fields.connectionReused : null;
+  return {
+    requestStartedAt: utcTimestamp(fields.requestStartedAt),
+    connectMs: connectionReused === false ? milliseconds(fields.connectMs) : null,
+    tlsMs: connectionReused === false ? milliseconds(fields.tlsMs) : null,
+    requestWaitMs: milliseconds(fields.requestWaitMs),
+    connectionReused,
+    protocol: knownValue(fields.protocol, ["http/0.9", "http/1.0", "http/1.1", "h2", "h2c", "h3"]),
+    cacheStatus: knownValue(fields.cacheStatus, [
+      "HIT",
+      "MISS",
+      "NONE",
+      "UNKNOWN",
+      "NONE/UNKNOWN",
+      "EXPIRED",
+      "STALE",
+      "BYPASS",
+      "REVALIDATED",
+      "UPDATING",
+      "DYNAMIC",
+    ]),
+    edgeLocation:
+      typeof fields.edgeLocation === "string" && /^[A-Z]{3}$/.test(fields.edgeLocation) ? fields.edgeLocation : null,
+    contentEncoding: knownValue(fields.contentEncoding, ["br", "gzip", "deflate", "zstd", "compress", "identity"]),
+  };
+}
 
 /**
  * Response headers as the gate records them: only `RECORDED_HEADERS`, by lower-case name, each with its values as
