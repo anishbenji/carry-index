@@ -1,32 +1,19 @@
-import type { Bag, CatalogueModel } from "@cj/schema";
+import type { PublicBuild, PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
-import {
-  formatGramsPerLitre,
-  gramsPerLitre,
-  listingStats,
-  modelSummary,
-  modelsByLightest,
-  tableRows,
-} from "../src/view.ts";
+import { formatGramsPerLitre, listingStats, modelSummary, modelsByLightest, rangeMark, valuesOf } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
-const build = (over: Partial<Bag>): Bag => ({
-  slug: "test-bag",
-  name: "Test Bag",
-  brand: "Example Maker",
+const example = CATALOGUE.models[0] as PublicModel;
+const build = (over: Partial<PublicBuild>): PublicBuild => ({
+  ...(example.builds[0] as PublicBuild),
   weightGrams: 900,
   capacityLitres: 20,
-  fabric: "uhmwpe",
+  gramsPerLitre: 45,
   ...over,
 });
-const model = (slug: string, brand: string, builds: Bag[]): CatalogueModel => ({ slug, name: slug, brand, builds });
+const model = (slug: string, builds: PublicBuild[]): PublicModel => ({ ...example, slug, name: slug, builds });
 
 describe("gramsPerLitre", () => {
-  it("divides weight by capacity and rounds to one decimal, as the page shows it", () => {
-    expect(gramsPerLitre(build({ weightGrams: 812, capacityLitres: 22 }))).toBe(36.9);
-    expect(gramsPerLitre(build({ weightGrams: 1000, capacityLitres: 20.5 }))).toBe(48.8);
-  });
-
   it("formats with one decimal and the unit", () => {
     expect(formatGramsPerLitre(36.9)).toBe("36.9\u202fg/L");
     expect(formatGramsPerLitre(40)).toBe("40.0\u202fg/L");
@@ -34,75 +21,63 @@ describe("gramsPerLitre", () => {
 });
 
 describe("listingStats", () => {
-  it("gives the weight and capacity ranges of the listed builds, and no counts", () => {
+  it("gives the weight, capacity, rate and price ranges of the listed bags, and no counts", () => {
     expect(listingStats(CATALOGUE.listing)).toEqual({
       weight: [950, 1234],
+      pounds: ["2.09\u202flb", "2.7\u202flb"],
       capacity: [20.5, 30],
+      gramsPerLitre: [41.1, 46.3],
+      price: [150.5, 249],
     });
   });
 });
 
 describe("modelSummary", () => {
   it("gives the ranges of a model's builds and its fabrics once each", () => {
-    const m = CATALOGUE.models[0];
-    if (!m) throw new Error("fixture has no model");
-    expect(modelSummary(m)).toEqual({
-      weight: [812, 1234],
-      capacity: [30, 30],
-      gramsPerLitre: [27.1, 41.1],
-      fabrics: ["uhmwpe"],
-    });
+    const summary = modelSummary(example);
+    expect(valuesOf(summary.weight)).toEqual([812, 1234]);
+    expect(valuesOf(summary.capacity)).toEqual([30, 30]);
+    expect(valuesOf(summary.gramsPerLitre)).toEqual([27.1, 41.1]);
+    expect(summary.fabrics.map((f) => f.value)).toEqual(["ULTRA 200X", "ULTRA 400X"]);
   });
 });
 
 describe("modelsByLightest", () => {
-  it("orders models by their lightest build, then by name and slug, and leaves models with no builds out", () => {
+  it("orders bags by their lightest version, then by name and slug", () => {
     const models = [
-      model("heavy", "M", [build({ slug: "h", weightGrams: 1200 })]),
-      model("empty", "M", []),
-      model("light", "M", [build({ slug: "l1", weightGrams: 1500 }), build({ slug: "l2", weightGrams: 600 })]),
-      model("tie-b", "M", [build({ slug: "t2", weightGrams: 900 })]),
-      model("tie-a", "M", [build({ slug: "t1", weightGrams: 900 })]),
+      model("empty", []),
+      model("heavy", [build({ slug: "h", weightGrams: 1200 })]),
+      model("light", [build({ slug: "l1", weightGrams: 1500 }), build({ slug: "l2", weightGrams: 600 })]),
+      { ...model("tie-b", [build({ slug: "t2", weightGrams: 900 })]), name: "Tie" },
+      { ...model("tie-a", [build({ slug: "t1", weightGrams: 900 })]), name: "Tie" },
     ];
     expect(modelsByLightest(models).map((m) => m.slug)).toEqual(["light", "tie-a", "tie-b", "heavy"]);
   });
 });
 
-describe("tableRows", () => {
-  it("gives one row per listed build, lightest first, with its model", () => {
-    const rows = tableRows(CATALOGUE.models);
-    expect(rows.map((r) => [r.model.slug, r.build.slug, r.gramsPerLitre])).toEqual([
-      ["example-pack-30l", "example-pack-30l-light", 27.1],
-      ["test-bag-20l", "test-bag-20l", 46.3],
-      ["example-pack-30l", "example-pack-30l-heavy", 41.1],
-    ]);
-  });
-
-  it("marks the best and weakest weight and grams per litre across every row", () => {
-    const rows = tableRows(CATALOGUE.models);
-    expect(rows.map((r) => [r.marks.weight, r.marks.gramsPerLitre])).toEqual([
-      ["best", "best"],
-      ["", "worst"],
-      ["worst", ""],
-    ]);
-  });
-
-  it("marks every row that ties for best or weakest, compared at the shown decimal", () => {
+describe("comparison table marks", () => {
+  it("marks every bag tied for best or weakest at the shown decimal and nothing when all agree", () => {
     const models = [
-      model("a", "M", [build({ slug: "a", weightGrams: 500, capacityLitres: 20 })]),
-      model("b", "M", [build({ slug: "b", weightGrams: 500, capacityLitres: 20.01 })]),
-      model("c", "M", [build({ slug: "c", weightGrams: 700, capacityLitres: 20 })]),
+      model("a", [build({ slug: "a", weightGrams: 500, capacityLitres: 20, gramsPerLitre: 25 })]),
+      model("b", [build({ slug: "b", weightGrams: 500, capacityLitres: 20.01, gramsPerLitre: 25 })]),
+      model("c", [build({ slug: "c", weightGrams: 700, capacityLitres: 20, gramsPerLitre: 35 })]),
     ];
-    expect(tableRows(models).map((r) => [r.marks.weight, r.marks.gramsPerLitre])).toEqual([
+    const marks = (listed: PublicModel[]) => {
+      const global = listingStats(listed);
+      return listed.map((m) => {
+        const summary = modelSummary(m);
+        return [
+          rangeMark(summary.weight[0].value, global.weight),
+          rangeMark(summary.gramsPerLitre[0].value, global.gramsPerLitre),
+        ];
+      });
+    };
+    expect(marks(models)).toEqual([
       ["best", "best"],
       ["best", "best"],
       ["worst", "worst"],
     ]);
-  });
-
-  it("marks nothing when every row has the same value", () => {
-    const models = [model("a", "M", [build({ slug: "a" })]), model("b", "M", [build({ slug: "b" })])];
-    expect(tableRows(models).map((r) => [r.marks.weight, r.marks.gramsPerLitre])).toEqual([
+    expect(marks(models.slice(0, 2))).toEqual([
       ["", ""],
       ["", ""],
     ]);

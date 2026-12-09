@@ -252,20 +252,20 @@ ultra-800tx:
         sources:
         - https://www.challenge-outdoor.com/tx-ultra
       test3_experience:
-        finding: Only bag is ULA's Dragonfly, which mixes 400TX and 800TX, so the fabric cannot be isolated. ULA lists the Ultra 30L Dragonfly at 27.4 oz against 28 oz for the X-Pac Dragonfly, a gap of about 22 g. Treeline (review) calls it the lightest travel pack it has tested.
+        finding: The listed ULA Dragonfly 30L versions use ULTRA 400TX. Earlier Dragonfly weight figures do not establish a comparison for ULTRA 800TX.
         sources:
         - https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/
         - https://www.ula-equipment.com/product/xpac-dragonfly/
         - https://www.treelinereview.com/gearreviews/ula-ultra-30l-dragonfly-pack-review
       suggested_decision: undecided
-      why_here: Challenge's guide puts 800d UHMWPE in the woven face, though the only bag in it barely differs in weight from its X-Pac version.
+      why_here: Challenge's guide puts 800d UHMWPE in the woven face.
       gaps:
       - No current Challenge page; test 2 has no evidence on file.
-      - ULA quotes 8.5 oz/yd² for its 800 option, the plain ULTRA 800 weight, not 10.85 oz/yd²; which 800 fabric ULA uses is unclear.
-      - No bag uses 800TX alone, so test 3 cannot be tested on this fabric.
+      - An earlier ULA listing quoted 8.5 oz/yd² for its 800 option, the plain ULTRA 800 weight, so it does not establish an 800TX version.
+      - No listed bag uses 800TX, so test 3 cannot be tested on this fabric.
       status: 'decision made: in; the wording of the reason is still a draft'
       drafted: '2026-11-13'
-  note: ULA's Dragonfly page quotes 8.5 oz/yd² for its 800 option, which is the weight Challenge lists for plain ULTRA 800, not ULTRA800TX.
+  note: The Dragonfly 30L is listed in ULTRA 400TX. ULA previously quoted 8.5 oz/yd² for its 800 option, the weight Challenge lists for first-generation ULTRA 800.
   checks:
   - date: '2026-11-13'
     source: challenge-outdoor-2023-ecopak-guide-v3-pdf
@@ -310,7 +310,7 @@ ultra-800:
       gaps:
       - Weight figures on file are from different years (Carryology 2023 against ULA's undated current page); no same-time comparison.
       - No look-and-feel comparison with a nylon or X-Pac bag on file.
-      - Which Dragonfly listing uses plain ULTRA 800 today is unclear.
+      - Carryology reviewed an earlier ULTRA 800 Dragonfly. The listed Dragonfly 30L versions use ULTRA 400TX.
       status: 'decision made: in; the wording of the reason is still a draft'
       drafted: '2026-11-13'
   checks:

@@ -122,13 +122,24 @@ export function sayBuild(input: HTMLInputElement): void {
 const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
 
 /**
+ * Whether a box's height is only the one reserved for it until it is laid out (`content-visibility: auto`,
+ * listing.css), so content taller than it is no scroll. A box with a height cap keeps that height and does scroll.
+ */
+function onlyReserved(box: HTMLElement): boolean {
+  const skipped = box.firstElementChild?.checkVisibility?.({ contentVisibilityAuto: true }) === false;
+  return skipped && !(Number.parseFloat(getComputedStyle(box).maxHeight) > 0);
+}
+
+/**
  * Measures every scroll box (the tables' and the chart's) and returns the writes that take each out of the tab order
  * while its content fits and put it back once it scrolls. All reads come before any write, so one layout serves every
  * box, and a box already in the right state is not written.
  */
 function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
-  const scrolls = boxes.map((box) => box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight);
+  const scrolls = boxes.map(
+    (box) => box.scrollWidth > box.clientWidth || (box.scrollHeight > box.clientHeight && !onlyReserved(box)),
+  );
   return () => {
     boxes.forEach((box, i) => {
       if (scrolls[i]) {
@@ -343,7 +354,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   // On a default load this writes nothing; then every layout read (the fabric notes' row, the scroll boxes) comes
   // before every write, so the script forces at most one layout, not one per read after a write (#52: a long task
-  // here, at 4x CPU, is blocking time on a content page whose budget is 0 ms).
+  // here, at 4x CPU, is blocking time on a content page whose budget is under 50 ms).
   syncFromStorage();
   const startNav = sheetNavStart(doc);
   const placeBoxes = scrollBoxWrites(doc);

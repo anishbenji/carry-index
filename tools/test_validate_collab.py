@@ -1,6 +1,6 @@
 """A collaborator is a second maker: tools/validate.py rejects a model whose collab names its own brand.
 
-Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_collab.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_collab.py
 """
 
 import os

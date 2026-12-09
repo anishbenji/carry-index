@@ -47,9 +47,9 @@ The repository is public. Private records never enter it.
   bare `.example`, `.test` or `.invalid` host: CI's per-commit email scan fails a PR if any of its commits ever
   added another.
 - `.gitignore` is an allow-list: everything is ignored unless listed. The local folders `design/`,
-  `research/`, `reports/`, `handoffs/`, `_backup-*/`, `drawings/raw source images/` and
-  `drawings/gemini-inputs/` are reference only and are never committed (no `git add -f`). A new top-level
-  path needs an allow-list entry in its own reviewed PR.
+  `research/`, `reports/`, `handoffs/`, `_backup-*/`, `drawings/raw source images/`,
+  `drawings/gemini-inputs/` and `drawings/svg-inputs/` are reference only and are never committed (no
+  `git add -f`). A new top-level path needs an allow-list entry in its own reviewed PR.
 - A pre-push hook runs, on the commits being pushed, CI's secret scan, email rule and misnamed-media rule, the
   wall's Wrangler-config rule, the secret scan and email rule over commit and tag messages and names, pushed branch
   and tag names and added file names, a check of commit and tag emails and a refusal of the local-only paths above, with the checks and policy taken from origin/main, or from the
@@ -117,18 +117,21 @@ They never wait on that work and never ride along with it.
 - Separate branches and pull requests: an import is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval; and the change note.
-- Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, for
-  that bag only, and the tests' exact counts and lists of the real data (bags, builds, makers, sketches), extended by
-  what the bag adds and never loosened. The sketch count may also fall, by exactly the unserved files the optimiser
-  reports as removed. A new bag's line in `data/published-addresses.json` is content too.
+  `BODY_BOXES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval, with its sibling sizes'
+  files where the new bag changes them; and the change note.
+- Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml` and
+  its line in `data/published-addresses.json`, for that bag only, and the tests' exact counts and lists of the real
+  data (bags, builds, makers, sketches), extended by what the bag adds and never loosened. The sketch count may also
+  fall, by exactly the unserved files the optimiser reports as removed.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
   of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. For a bag
   entry, a reviewer from another model family also checks each figure against its source link, and reader copy against
   `docs/writing.md`. There is no design or code review beyond these.
-- A few sets per pull request, merged once the checks pass and the owner OKs it.
+- A few sets per pull request. The director may merge it once the checks and two independent reviews from different
+  model families pass, within the limits in `docs/brief/unified-brief.md` (standing rules); anything beyond them waits
+  for the owner.
 
 ## Changelog
 

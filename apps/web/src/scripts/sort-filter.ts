@@ -1,8 +1,7 @@
 /**
  * Pure sort and filter logic for the listing cards (`data-list="builds"`) and comparison tables (`<table data-sortable>`).
  *
- * Every comparator defines a deterministic total order with stable tie-breaking, places missing numeric values at the
- * end regardless of sort direction, and depends on no browser APIs.
+ * Stable sorts start from the page order and place missing values last in either direction.
  */
 
 export type BuildSortKey =
@@ -18,14 +17,17 @@ export type BuildSortKey =
 export type SortDirection = "asc" | "desc";
 
 export interface BuildCardData {
-  build: string;
+  model: string;
   weightGrams: number | null;
+  weightMax?: number | null;
   capacityLitres: number | null;
+  capacityMax?: number | null;
   /** The model's own brand (`data-maker`): what "maker A to Z" sorts by. */
   maker: string;
   /** The maker the model was made with (`data-collab`), when it has one: the maker filter matches it as well. */
-  collab?: string;
+  collab?: string | undefined;
   fabric: string;
+  fabricSort?: string;
   /** The list price, in the one currency the listing's prices share (`data-price`); null or absent when not listed. */
   price?: number | null;
   /** Grams per litre (`data-gpl`); null or absent when unknown. */
@@ -69,48 +71,40 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 const byText = (a: string, b: string): number => byCodeUnit(a.toLowerCase(), b.toLowerCase()) || byCodeUnit(a, b);
 
-function compareNullableNumber(a: number | null, b: number | null, dir: SortDirection): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return dir === "asc" ? a - b : b - a;
-}
-
 /** Parses a listing sort key, defaulting malformed or unknown values to `"weight-asc"`. */
 export function parseSortKey(raw: string | null | undefined): BuildSortKey {
   return raw && VALID_SORT_KEYS.has(raw) ? (raw as BuildSortKey) : "weight-asc";
 }
 
-/** Total-order comparator for listing build cards, falling back to lightest first and then build slug. */
-export function compareBuildCards(a: BuildCardData, b: BuildCardData, key: BuildSortKey): number {
-  let primary = 0;
+function cardSortValue(card: BuildCardData, key: BuildSortKey): number | string | null {
   switch (key) {
     case "weight-asc":
-      primary = compareNullableNumber(a.weightGrams, b.weightGrams, "asc");
-      break;
+      return card.weightGrams;
     case "weight-desc":
-      primary = compareNullableNumber(a.weightGrams, b.weightGrams, "desc");
-      break;
+      return card.weightMax ?? card.weightGrams;
     case "capacity-asc":
-      primary = compareNullableNumber(a.capacityLitres, b.capacityLitres, "asc");
-      break;
+      return card.capacityLitres;
     case "capacity-desc":
-      primary = compareNullableNumber(a.capacityLitres, b.capacityLitres, "desc");
-      break;
+      return card.capacityMax ?? card.capacityLitres;
     case "price-asc":
-      primary = compareNullableNumber(a.price ?? null, b.price ?? null, "asc");
-      break;
+      return card.price ?? null;
     case "gpl-asc":
-      primary = compareNullableNumber(a.gramsPerLitre ?? null, b.gramsPerLitre ?? null, "asc");
-      break;
+      return card.gramsPerLitre ?? null;
     case "maker-asc":
-      primary = byText(a.maker, b.maker);
-      break;
+      return card.maker;
     case "fabric-asc":
-      primary = byText(a.fabric, b.fabric);
-      break;
+      return card.fabricSort ?? card.fabric;
   }
-  return primary || compareNullableNumber(a.weightGrams, b.weightGrams, "asc") || byCodeUnit(a.build, b.build);
+}
+
+export function compareBuildCards(a: BuildCardData, b: BuildCardData, key: BuildSortKey): number {
+  const av = cardSortValue(a, key);
+  const bv = cardSortValue(b, key);
+  return compareSortValues(
+    av === null ? null : String(av),
+    bv === null ? null : String(bv),
+    key.endsWith("-desc") ? "desc" : "asc",
+  );
 }
 
 /**
@@ -127,7 +121,10 @@ export function matchesBuildFilter(card: BuildCardData, filter: BuildFilter): bo
 }
 
 /** Sorted distinct non-empty makers (brands and the makers models were made with) and fabrics from the listing cards. */
-export function distinctOptions(cards: readonly BuildCardData[]): { makers: string[]; fabrics: string[] } {
+export function distinctOptions(cards: readonly Pick<BuildCardData, "maker" | "fabric" | "collab">[]): {
+  makers: string[];
+  fabrics: string[];
+} {
   const makers = new Set<string>();
   const fabrics = new Set<string>();
   for (const card of cards) {

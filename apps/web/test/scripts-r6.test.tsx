@@ -25,7 +25,7 @@ function memoryStorage(initial: Record<string, string> = {}): StorageLike & { da
 const LISTING_HTML = `<!DOCTYPE html><html><body>
   <section data-controls="listing" hidden><select data-sort-select><option value="weight-asc">Lightest</option></select></section>
   <table data-sortable><thead><tr><th data-sort-key="weight">Weight</th></tr></thead>
-  <tbody><tr data-build="a"><td data-sort-value="500">500 g</td></tr></tbody></table>
+  <tbody><tr data-model="a"><td data-sort-value="500">500 g</td></tr></tbody></table>
 </body></html>`;
 
 const makeDoc = (html: string) => new DOMParser().parseFromString(html, "text/html");
@@ -140,9 +140,10 @@ describe("sorting by weight per volume in imperial", () => {
     );
     initListing(doc);
     const rates = () =>
-      [...doc.querySelectorAll('#table tbody td[data-sort-value] [data-unit="gpl"]')].map((s) =>
-        Number(s.getAttribute("data-v")),
-      );
+      [...doc.querySelectorAll("#table tbody td:nth-child(5)")].map((cell) => [
+        Number(cell.getAttribute("data-sort-value")),
+        Number(cell.getAttribute("data-sort-max") ?? cell.getAttribute("data-sort-value")),
+      ]);
     const head = doc.querySelector<HTMLElement>('#table th[data-sort-key="gpl"]');
     const status = doc.querySelector("[data-table-status]");
 
@@ -150,7 +151,10 @@ describe("sorting by weight per volume in imperial", () => {
     head?.querySelector("button")?.click();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
     // Litres per pound ascending is grams per litre descending.
-    expect(rates()).toEqual([46.3, 41.1, 27.1]);
+    expect(rates()).toEqual([
+      [46.3, 46.3],
+      [27.1, 41.1],
+    ]);
     expect(status?.textContent).toBe("Litres per pound, lowest first.");
 
     head?.querySelector("button")?.click();
@@ -164,7 +168,10 @@ describe("sorting by weight per volume in imperial", () => {
     // per pound, so the arrow and the announcement turn round.
     applyUnits(doc, "metric");
     await flush();
-    expect(rates()).toEqual([46.3, 41.1, 27.1]);
+    expect(rates()).toEqual([
+      [46.3, 46.3],
+      [27.1, 41.1],
+    ]);
     expect(head?.getAttribute("aria-sort")).toBe("descending");
     expect(status?.textContent).toBe("Grams per litre, highest first.");
 
@@ -174,7 +181,10 @@ describe("sorting by weight per volume in imperial", () => {
     expect(head?.getAttribute("aria-sort")).toBe("descending");
     applyUnits(doc, "imperial");
     await flush();
-    expect(rates()).toEqual([46.3, 41.1, 27.1]);
+    expect(rates()).toEqual([
+      [46.3, 46.3],
+      [27.1, 41.1],
+    ]);
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
     expect(status?.textContent).toBe("Litres per pound, lowest first.");
   });

@@ -1,9 +1,9 @@
-import type { PublicModel } from "@cj/schema";
+import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { sitePages } from "../build/site.ts";
-import { formatRange, poundsOf, Spread } from "../src/measures.tsx";
+import { formatRange, WeightSpread } from "../src/measures.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import {
@@ -14,6 +14,7 @@ import {
   formatPounds,
   formatWeightDifference,
 } from "../src/scripts/units.ts";
+import { listingStats, modelSummary, poundsOf } from "../src/view.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 /*
@@ -65,9 +66,9 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
       // The light build's maker prints 28.6 oz: "27.4 oz (1.71 lb)" on the card, as the rounding table has it.
       expect(imperial(pane(root, 812), '.specs [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
       expect(imperial(pane(root, 812), '.gl-line [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
-      expect(imperial(root, '#table tr[data-build="example-pack-30l-light"] [data-unit="g"]')).toEqual([
-        "1.79\u202flb",
-      ]);
+      const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"] .u-i');
+      expect(text(weight)).toBe("●1.79 (best)–○2.7 lb (weakest)");
+      expect(text(weight)).not.toContain("oz");
       // The heavy build's maker prints 2.7 lb, though 1234 g alone would read 2.72 lb.
       expect(imperial(pane(root, 1234), '.specs [data-unit="g"]')).toEqual(["2.7\u202flb"]);
     } finally {
@@ -119,7 +120,7 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
   it("shows the maker's pounds on a bag page's builds table", () => {
     const { root, done } = bagPage(0);
     try {
-      expect(imperial(root, '.table-wrap [data-unit="g"]')).toEqual(["2.7\u202flb", "1.79\u202flb"]);
+      expect(imperial(root, '.table-wrap [data-unit="g"]')).toEqual(["1.79\u202flb", "2.7\u202flb"]);
     } finally {
       done();
     }
@@ -157,14 +158,13 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       const { root, done } = listing();
       try {
         // The 950 g build's maker gives pounds only.
-        const cell = weightCell(root.querySelector('#table tr[data-build="test-bag-20l"]'));
+        const cell = weightCell(root.querySelector('#table tr[data-model="test-bag-20l"]'));
         expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
         expect(cell?.querySelector(".cv.u-i")).toBeNull();
         // Sorting reads the grams, never the mark.
         expect(cell?.getAttribute("data-sort-value")).toBe("950");
         // The makers print both weights for the other builds: no mark.
-        expect(root.querySelector('#table tr[data-build="example-pack-30l-heavy"] .cv')).toBeNull();
-        expect(root.querySelector('#table tr[data-build="example-pack-30l-light"] .cv')).toBeNull();
+        expect(root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"] .cv')).toBeNull();
       } finally {
         done();
       }
@@ -191,12 +191,12 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
         />
       ));
       try {
-        const cell = weightCell(root.querySelector('#table tr[data-build="example-pack-30l-heavy"]'));
-        expect(imperial(cell as Element, '[data-unit="g"]')).toEqual(["2.72 lb"]);
-        expect(text(cell?.querySelector(".cv.u-i"))).toBe("converted");
-        expect(cell?.querySelector(".cv.u-m")).toBeNull();
-        expect(cell?.getAttribute("data-sort-value")).toBe("1234");
-        expect(root.querySelector('#table tr[data-build="example-pack-30l-light"] .cv')).toBeNull();
+        const cell = root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"]');
+        expect(text(cell?.querySelector(".u-i .worst"))).toBe("○2.72 lb converted (weakest)");
+        expect(text(cell?.querySelector(".u-i .worst .cv"))).toBe("converted");
+        expect(cell?.querySelector(".u-m .cv")).toBeNull();
+        expect(cell?.getAttribute("data-sort-max")).toBe("1234");
+        expect(cell?.querySelector(".u-i .best .cv")).toBeNull();
       } finally {
         done();
       }
@@ -204,7 +204,7 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
         <BagPage model={oursInPounds[0] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />
       ));
       try {
-        const [heavy, light] = [...bag.root.querySelectorAll(".table-wrap tbody tr")].map(weightCell);
+        const [light, heavy] = [...bag.root.querySelectorAll(".table-wrap tbody tr")].map(weightCell);
         expect(text(heavy?.querySelector(".cv.u-i"))).toBe("converted");
         expect(heavy?.querySelector(".cv.u-m")).toBeNull();
         expect(light?.querySelector(".cv")).toBeNull();
@@ -356,13 +356,11 @@ describe("the rounding table", () => {
         "31\u202foz (1.94\u202flb)",
       ]);
       applyUnits(document, "imperial");
-      expect(text(heavy)).toBe(
-        "3.6 oz lighter than Example Pack 30L Heavy (27.4 oz (1.71 lb) against 31 oz (1.94 lb))",
-      );
+      expect(text(heavy)).toBe("3.6 oz lighter than Heavy (27.4 oz (1.71 lb) against 31 oz (1.94 lb))");
       // The tables keep pounds alone (rounding table).
-      expect(imperial(root, '#table tr[data-build="example-pack-30l-light"] [data-unit="g"]')).toEqual([
-        "1.71\u202flb",
-      ]);
+      const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"] .u-i');
+      expect(text(weight)).toBe("●1.71 (best)–○2.7 lb (weakest)");
+      expect(text(weight)).not.toContain("oz");
     } finally {
       done();
     }
@@ -378,10 +376,6 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       ...(second.builds[0] as PublicModel["builds"][number]),
       weightGrams: 812,
       imperialWeight: { pounds: 1.8, asPrinted: null, converted: false },
-      rank: {
-        weight: { position: 1, of: 3, line: "Joint lightest version listed" },
-        gramsPerLitre: { position: 3, of: 3, line: "Highest of the 3" },
-      },
     };
     const models = [first, { ...second, builds: [tiedSingle] }];
     const { root, done } = mount(() => (
@@ -393,9 +387,10 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       expect(rank?.querySelector(".u-m")).toBeNull();
       // The table marks both builds best: in imperial each mark carries the grams too, beside 1.79 lb and 1.8 lb.
       const cells = [...root.querySelectorAll('table td[data-sort-value="812"]')];
-      expect(cells.map((td) => td.classList.contains("best"))).toEqual([true, true]);
-      expect(cells.map((td) => imperial(td, '[data-unit="g"]')[0])).toEqual(["1.79\u202flb", "1.8\u202flb"]);
-      expect(cells.map((td) => text(td.querySelector(".u-i")))).toEqual(["(812 g each)", "(812 g each)"]);
+      expect(cells.map((td) => td.querySelector(".best") !== null)).toEqual([true, true]);
+      expect(text(cells[0]?.querySelector(".u-i .best"))).toContain("1.79");
+      expect(imperial(cells[1] as Element, '[data-unit="g"]')[0]).toBe("1.8\u202flb");
+      expect(cells.map((td) => text(td.querySelector(".u-i .cv")))).toEqual(["(812 g each)", "(812 g each)"]);
     } finally {
       done();
     }
@@ -407,19 +402,21 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     if (page?.kind !== "bag") throw new Error("no bag page");
     const bag = mount(() => <BagPage {...page} />);
     try {
-      expect(text(bag.root.querySelector(".gl-rank"))).toBe("Joint lightest version listed (812 g each)");
+      expect(text(bag.root.querySelector(".gl-rank"))).toBe("Joint lightest bag listed (812 g each)");
       expect(text(bag.root.querySelector(".gl-rank .u-i"))).toBe("(812 g each)");
     } finally {
       bag.done();
     }
     // A build that is not listed is not ranked, so it ties with none.
     const unlisted = sitePages({ ...CATALOGUE, models, listing: models.slice(1) }).map((p) => p.page);
-    expect(unlisted.flatMap((p) => (p.kind === "bag" ? [p.tied.size] : []))).toEqual([0, 0]);
+    expect(unlisted.flatMap((p) => (p.kind === "bag" ? [p.rank?.decidingGrams ?? 0] : []))).toEqual([0, 0]);
     // No tie, or a tie whose pounds agree, adds nothing.
     const plain = listing();
     try {
       expect(plain.root.querySelector(".gl-rank .u-i")).toBeNull();
-      expect(plain.root.querySelector("table td .u-i")).toBeNull();
+      for (const span of plain.root.querySelectorAll("table td .u-i")) {
+        expect(text(span)).not.toContain("each");
+      }
     } finally {
       plain.done();
     }
@@ -464,11 +461,11 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
     });
     try {
-      const old = line(root, "Old");
+      const old = line(root, "nylon");
       expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["28.6 oz (1.79 lb)"]);
       // The same figure as this build's own card: no deciding grams needed.
       expect(old?.querySelector(".u-i")).toBeNull();
-      expect(text(old)).toBe("Same weight as Example Pack 30L Old (812 g)");
+      expect(text(old)).toBe("Same weight as the nylon version (812 g)");
     } finally {
       done();
     }
@@ -478,7 +475,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       imperialWeight: { pounds: 1.79, asPrinted: "28.7 oz", converted: false },
     });
     try {
-      const old = line(apart.root, "Old");
+      const old = line(apart.root, "nylon");
       expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["28.7 oz (1.79 lb)"]);
       expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
     } finally {
@@ -497,7 +494,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       const heavy = line(root, "Heavy");
       expect(text(heavy?.querySelector(".u-i"))).toBe("About");
       expect(imperial(heavy as Element, '[data-unit="g"]')[0]).toBe("0.1\u202foz");
-      expect(text(heavy)).toContain("lighter than Example Pack 30L Heavy");
+      expect(text(heavy)).toContain("lighter than Heavy");
     } finally {
       done();
     }
@@ -508,7 +505,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       imperialWeight: { pounds: 1.8, asPrinted: null, converted: false },
     });
     try {
-      const old = line(root, "Old");
+      const old = line(root, "nylon");
       expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["1.8\u202flb"]);
       expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
     } finally {
@@ -517,7 +514,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     // When the pounds agree, nothing is added.
     const plain = listing();
     try {
-      expect(line(plain.root, "Old")?.querySelector(".u-i")).toBeNull();
+      expect(line(plain.root, "nylon")?.querySelector(".u-i")).toBeNull();
     } finally {
       plain.done();
     }
@@ -560,7 +557,7 @@ describe("the difference between two builds", () => {
       // 28.6 oz against 2.7 lb: the makers' own figures give the imperial difference, so only metric says About.
       expect(text(heavy?.querySelector(".u-m"))).toBe("About");
       expect(heavy?.querySelector(".u-i")).toBeNull();
-      expect(text(line(root, "Old"))).toMatch(/^About the same weight as Example Pack 30L Old/);
+      expect(text(line(root, "nylon"))).toMatch(/^About the same weight as the nylon version/);
     } finally {
       done();
     }
@@ -568,7 +565,7 @@ describe("the difference between two builds", () => {
     const plain = withBuild({}, "example-pack-30l-old", { converted: false });
     try {
       expect(line(plain.root, "Heavy")?.querySelector(".u-m")).toBeNull();
-      expect(text(line(plain.root, "Old"))).toMatch(/^Same weight as Example Pack 30L Old/);
+      expect(text(line(plain.root, "nylon"))).toMatch(/^Same weight as the nylon version/);
     } finally {
       plain.done();
     }
@@ -602,7 +599,7 @@ describe("the difference between two builds", () => {
       const heavy = line(exact.root, "Heavy");
       expect(imperial(heavy as Element, '[data-unit="g"]')[0]).toBe("1\u202fg");
       expect(heavy?.querySelector(".u-i, .u-m")).toBeNull();
-      expect(text(heavy)).toMatch(/^1 g lighter than Example Pack 30L Heavy/);
+      expect(text(heavy)).toMatch(/^1 g lighter than Heavy/);
     } finally {
       exact.done();
     }
@@ -613,7 +610,7 @@ describe("the difference between two builds", () => {
       expect(heavy?.firstChild?.nodeType).toBe(Node.TEXT_NODE);
       expect(heavy?.firstChild?.textContent).toBe("About ");
       expect(heavy?.querySelector(".u-i")).toBeNull();
-      expect(text(heavy)).toMatch(/^About 1 g lighter than Example Pack 30L Heavy/);
+      expect(text(heavy)).toMatch(/^About 1 g lighter than Heavy/);
     } finally {
       converted.done();
     }
@@ -625,8 +622,20 @@ describe("the difference between two builds", () => {
 describe("a weight range in imperial", () => {
   /** A range over builds of these grams and imperial figures (a build with none is converted, as the export does). */
   const spread = (range: readonly [number, number], pounds: ReadonlyArray<readonly [number, string]>) => {
-    const builds = pounds.map(([grams, text]) => ({ grams, text }));
-    const { root, done } = mount(() => <Spread range={range} unit="g" pounds={builds} />);
+    const model = CATALOGUE.models[0] as PublicModel;
+    const example = model.builds[0] as PublicBuild;
+    const builds = pounds.map(([grams, text], i) => ({
+      ...example,
+      slug: `test-${i}`,
+      weightGrams: grams,
+      imperialWeight: {
+        pounds: Number.parseFloat(text) / (text.endsWith("oz") ? 16 : 1),
+        converted: /\.\d0/.test(text),
+        asPrinted: null,
+      },
+    }));
+    const ends = poundsOf(modelSummary({ ...model, builds }).pounds);
+    const { root, done } = mount(() => <WeightSpread grams={range} pounds={ends} />);
     try {
       return [text(root.querySelector(".u-m")), text(root.querySelector(".u-i"))];
     } finally {
@@ -677,7 +686,8 @@ describe("a weight range in imperial", () => {
           [340, "12.0 oz"],
         ],
       ),
-    ).toEqual(["340–545 g", "12.0 oz – 1.2 lb"]);
+    ).toEqual(["340–545 g", "0.75–1.2 lb"]);
+    expect(formatRange("12.0\u202foz", "1.2\u202flb")).toBe("12.0\u202foz – 1.2\u202flb");
     expect(
       spread(
         [800, 1234],
@@ -691,20 +701,17 @@ describe("a weight range in imperial", () => {
 
   it("starts at the lower of two figures for the same grams, as the listing hero does for Matador and Db", () => {
     // Matador prints 18 oz (1.13 lb) and Db 1.15 lb, both 520 g; Aer prints 3.28 lb for the heaviest, 1 480 g.
-    const weight = (pounds: number, asPrinted: string | null = null) => ({ pounds, asPrinted, converted: false });
-    const builds = poundsOf([
-      { weightGrams: 520, imperialWeight: weight(1.15) },
-      { weightGrams: 520, imperialWeight: weight(1.13, "18 oz") },
-      { weightGrams: 777, imperialWeight: weight(1.71, "27.4 oz") },
-      { weightGrams: 1480, imperialWeight: weight(3.28) },
-    ]);
-    const { root, done } = mount(() => <Spread range={[520, 1480]} unit="g" pounds={builds} />);
-    try {
-      expect(text(root.querySelector(".u-m"))).toBe("520–1 480 g");
-      expect(text(root.querySelector(".u-i"))).toBe("1.13–3.28 lb");
-    } finally {
-      done();
-    }
+    expect(
+      spread(
+        [520, 1480],
+        [
+          [520, "1.15 lb"],
+          [520, "1.13 lb"],
+          [777, "1.71 lb"],
+          [1480, "3.28 lb"],
+        ],
+      ),
+    ).toEqual(["520–1 480 g", "1.13–3.28 lb"]);
     // One weight in grams whose builds print different pounds is a range in imperial, one weight in metric.
     expect(
       spread(
@@ -717,18 +724,26 @@ describe("a weight range in imperial", () => {
     ).toEqual(["520 g", "1.13–1.15 lb"]);
   });
 
-  it("leaves out a build outside the range, and converts both ends when no build gives a figure", () => {
-    expect(
-      spread(
-        [800, 1234],
-        [
-          [800, "1.76\u202flb"],
-          [1234, "2.7\u202flb"],
-          [1597, "3.52\u202flb"],
-        ],
-      ),
-    ).toEqual(["800–1 234 g", "1.76–2.7 lb"]);
-    expect(spread([800, 1234], [])).toEqual(["800–1 234 g", "1.76–2.72 lb"]);
+  it("writes equal maker and converted pound figures once across bags", () => {
+    const [first, second] = CATALOGUE.models as [PublicModel, PublicModel];
+    const models = [first, second].map((model, i) => ({
+      ...model,
+      builds: [
+        {
+          ...(model.builds[0] as PublicBuild),
+          weightGrams: i === 0 ? 815 : 816,
+          imperialWeight: { pounds: 1.8, asPrinted: null, converted: i === 1 },
+        },
+      ],
+    }));
+    const stats = listingStats(models);
+    const { root, done } = mount(() => <WeightSpread grams={stats.weight} pounds={stats.pounds} />);
+    try {
+      expect(text(root.querySelector(".u-m"))).toBe("815–816 g");
+      expect(text(root.querySelector(".u-i"))).toBe("1.8 lb");
+    } finally {
+      done();
+    }
   });
 });
 

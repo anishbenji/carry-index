@@ -80,6 +80,7 @@ describe("sitePages", () => {
       model: CATALOGUE.models[1],
       drawing: drawings["test-bag-20l"],
       ...FROM_CATALOGUE,
+      rank: { line: "Lightest bag listed", of: 2, position: 1, weightGrams: 950 },
     });
   });
 

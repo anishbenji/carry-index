@@ -63,7 +63,7 @@
 }
 
 .control-reset[hidden],
-[data-build][hidden],
+[data-model][hidden],
 tbody tr[hidden] {
   display: none;
 }
@@ -436,6 +436,9 @@ th[aria-sort="descending"] .sort-ind::after {
 .table-scroll table {
   min-width: 960px;
 }
+.table-scroll :is(th, td) {
+  padding-inline: 0.625rem;
+}
 .table-scroll tr:last-child > * {
   border-bottom: 0;
 }
@@ -446,6 +449,11 @@ th[aria-sort="descending"] .sort-ind::after {
 /* Figures are set right, so their headings are too. */
 .table-scroll th.num {
   text-align: right;
+}
+/* A price range breaks after its dash ("$289.99 –" over "$319.99"): on one line, the ranges leave the table too
+   little room at desktop width once a wider fallback font is in use. */
+.table-scroll td.price-cell {
+  white-space: normal;
 }
 .sticky {
   position: sticky;
@@ -458,6 +466,14 @@ th[aria-sort="descending"] .sort-ind::after {
 .sticky a {
   color: var(--signal-text);
   text-decoration: none;
+}
+.version-count,
+.priced {
+  display: block;
+}
+.version-count {
+  color: var(--ink-soft);
+  font-weight: 400;
 }
 .best {
   color: var(--good);
@@ -601,6 +617,14 @@ th[aria-sort="descending"] .sort-ind::after {
   .table-scroll th[data-sort-key="opening"] {
     width: 14rem;
   }
+  /* A weight's note ("converted", "(520 g each)") goes under its figure and in plain letters: beside it, or in
+     spaced capitals, one note pushes the Weight column off a narrow phone. */
+  .table-scroll td .cv {
+    display: block;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+  }
   .table-scroll thead th {
     position: sticky;
     top: 0;
@@ -622,7 +646,8 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media screen and (max-width: 399.98px) {
   .table-scroll table {
-    min-width: 39rem;
+    min-width: 46rem;
+    table-layout: fixed;
     font-size: 0.78125rem;
   }
   .table-scroll :is(th, td) {
@@ -634,6 +659,15 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   .table-scroll th[data-sort-key="fabric"] {
     width: 3.5rem;
+  }
+  .table-scroll th[data-sort-key="capacity"] {
+    width: 3rem;
+  }
+  .table-scroll th[data-sort-key="weight"] {
+    width: 5rem;
+  }
+  .table-scroll th[data-sort-key="opening"] {
+    width: 10rem;
   }
   .table-scroll thead th {
     font-size: 0.625rem;
@@ -744,10 +778,15 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 362px;
   }
 }
-/* The last card shown is always laid out: a jump to #table would otherwise draw it just after landing, and the
-   difference from the mean card would move the table's heading off a phone's screen. Filtering moves the hidden cards
-   to the end. */
+/* The last card shown is always laid out: scrolling straight to the table, as by dragging the scroll bar, would otherwise
+   draw it just after landing, and the difference from the mean card could move the table's heading. Filtering moves the
+   hidden cards to the end. */
 #packs .card:nth-last-child(1 of .card:not([hidden])) {
+  content-visibility: visible;
+}
+/* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
+   however far the heights above are off. They only shape the scroll bar until then. */
+:root:has(:target) :is(#packs .card, .table-scroll, #map, #about) {
   content-visibility: visible;
 }
 @media print {
@@ -800,7 +839,7 @@ th[aria-sort="descending"] .sort-ind::after {
     forced-color-adjust: none;
   }
 }
-/* The chart keeps both unit systems drawn and fades between them (v29's ticks, axis label and line labels), over
+/* The chart keeps both unit systems drawn and fades between them (v29's ticks and line labels), over
    `bag.css`'s rule that shows one: it is imported first, so these rules, of the same specificity, win. */
 :root .chart .u-m,
 :root .chart .u-i {

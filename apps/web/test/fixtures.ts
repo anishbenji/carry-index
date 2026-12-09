@@ -1,5 +1,5 @@
 import type { PublicBuild, PublicCatalogue, PublicModel } from "@cj/schema";
-import { tiedAcrossUnits } from "../src/listing-view.ts";
+import { listingRanks } from "../src/view.ts";
 
 const SOURCE_A = {
   name: "Example Reviews",
@@ -9,11 +9,10 @@ const SOURCE_A = {
 const SOURCE_B = { name: "Sample Video (YouTube)", title: null, url: "https://video.example.org/watch?v=1&t=2" };
 const SOURCE_C = { name: "Example Forum", title: "Owner thread", url: "https://forum.example.net/t/1" };
 
-const rank = (position: number, of: number, line: string) => ({ position, of, line });
-
 const HEAVY: PublicBuild = {
   slug: "example-pack-30l-heavy",
   name: "Example Pack 30L Heavy",
+  shortName: "Heavy",
   brand: "Example Maker",
   weightGrams: 1234,
   capacityLitres: 30,
@@ -39,14 +38,12 @@ const HEAVY: PublicBuild = {
   imperialWeight: { pounds: 2.7, asPrinted: null, converted: false },
   dimensionsInches: { height: 19.7, width: 11.8, depth: 7.9, converted: true },
   gramsPerLitre: 41.1,
-  rank: {
-    weight: rank(2, 2, "Heaviest version listed"),
-    gramsPerLitre: rank(1, 2, "Lowest weight per litre of the versions listed"),
-  },
+  rank: null,
   otherBuilds: [
     {
       slug: "example-pack-30l-light",
       name: "Example Pack 30L Light",
+      shortName: "Light",
       weightGrams: 812,
       differenceGrams: 422,
       converted: false,
@@ -60,6 +57,7 @@ const LIGHT: PublicBuild = {
   ...HEAVY,
   slug: "example-pack-30l-light",
   name: "Example Pack 30L Light",
+  shortName: "Light",
   weightGrams: 812,
   productUrl: "https://www.example.com/products/light",
   listPrice: { amount: 199, currency: "USD" },
@@ -73,11 +71,11 @@ const LIGHT: PublicBuild = {
   imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
   dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
   gramsPerLitre: 27.1,
-  rank: null,
   otherBuilds: [
     {
       slug: "example-pack-30l-heavy",
       name: "Example Pack 30L Heavy",
+      shortName: "Heavy",
       weightGrams: 1234,
       differenceGrams: -422,
       converted: false,
@@ -87,6 +85,7 @@ const LIGHT: PublicBuild = {
     {
       slug: "example-pack-30l-old",
       name: "Example Pack 30L Old",
+      shortName: "nylon",
       weightGrams: 812,
       differenceGrams: 0,
       converted: true,
@@ -120,10 +119,7 @@ const SINGLE: PublicBuild = {
   imperialWeight: { pounds: 2.09, asPrinted: null, converted: false },
   dimensionsInches: { height: 16.5, width: 11, depth: 5.9, converted: false },
   gramsPerLitre: 46.3,
-  rank: {
-    weight: rank(1, 2, "Lightest version listed"),
-    gramsPerLitre: rank(2, 2, "Highest weight per litre of the versions listed"),
-  },
+  rank: null,
   otherBuilds: [],
 };
 
@@ -218,5 +214,5 @@ export const CATALOGUE: PublicCatalogue = {
 /** What a bag page takes from the whole catalogue, as `sitePages` gives it. */
 export const FROM_CATALOGUE = {
   references: CATALOGUE.references,
-  tied: tiedAcrossUnits(CATALOGUE.listing.flatMap((m) => m.builds)),
+  rank: listingRanks(CATALOGUE.listing).get("example-pack-30l"),
 };

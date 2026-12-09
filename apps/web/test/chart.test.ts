@@ -13,6 +13,7 @@ import {
   modelDots,
   rangeBars,
 } from "../src/chart.ts";
+import { CATALOGUE } from "./fixtures.ts";
 
 /** Every drawn line of one unit, slot order. */
 const linesOf = (g: ReturnType<typeof chartGeometry>, unit: "metric" | "imperial"): RayLine[] =>
@@ -311,24 +312,13 @@ describe("chartGeometry, slot angles (F-4)", () => {
 
 describe("chartPoints", () => {
   it("takes every build of every model, litres across and grams up", () => {
-    expect(
-      chartPoints([
-        { builds: [{ capacityLitres: 30, weightGrams: 812 }] },
-        {
-          builds: [
-            { capacityLitres: 20.5, weightGrams: 950 },
-            { capacityLitres: 20.5, weightGrams: 990 },
-          ],
-        },
-      ]),
-    ).toEqual([
+    expect(chartPoints(CATALOGUE.models)).toEqual([
       { x: 30, y: 812 },
+      { x: 30, y: 1234 },
       { x: 20.5, y: 950 },
-      { x: 20.5, y: 990 },
     ]);
   });
 });
-
 describe("chartGeometry, density rays", () => {
   const g = chartGeometry(points);
   const { width, left, right } = CHART_SIZE;

@@ -94,6 +94,10 @@ main > section,
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+.cv.deciding-grams {
+  letter-spacing: 0;
+  text-transform: none;
+}
 .card {
   border: 1px solid var(--edge);
   background: var(--sheet);
@@ -296,6 +300,13 @@ main > section,
 .vsw {
   order: 2;
 }
+/* Where the card's heading, price and drawings sit depends on all of their parts, so a page that arrives in pieces
+   would paint the first part and then move it. Each is left out until what always follows it has arrived (a box that is
+   only invisible still counts as moving, and `:last-child` matches nothing before the parent is complete). */
+.card-head:not(:has(+ *)) > *,
+.draw .v-fs:not(:has(+ *)) {
+  display: none;
+}
 /* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
    rules are written by the build (src/build-switch.ts) and appended to the bag pages' and the listing's sheets.
    Both show their first choice by default, so nothing above a switch the parser has not reached yet shows and then
@@ -408,13 +419,16 @@ div.card .v-bi .vw img {
 }
 .sub,
 .sub-i,
-.sup {
+.sup,
+.sold-as,
+.version-alias {
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--ink-soft);
 }
 .sub,
-.sup {
+.sup,
+.version-alias {
   display: block;
 }
 /* A numbered source link: a target of at least 24 px (WCAG 2.5.8). */
@@ -541,6 +555,9 @@ ul.refs {
   font-size: 1.375rem;
   margin-bottom: 1rem;
 }
+.sold-as {
+  margin-top: 0.375rem;
+}
 .builds-sec .table-wrap {
   margin-top: 0;
   border: 1px solid var(--edge);
@@ -558,7 +575,9 @@ ul.refs {
   font-weight: 700;
 }
 .builds-sec thead th:nth-child(2),
-.builds-sec thead th:nth-child(3) {
+.builds-sec thead th:nth-child(3),
+.builds-sec thead th:nth-child(5),
+.builds-sec thead th:nth-child(6) {
   text-align: right;
 }
 .back a {

@@ -4,7 +4,7 @@ The notes file is never committed, so clean checkouts (worktrees, CI) lack it. T
 skip the my_note link check and say so, both on stdout and in the saved report; when the file exists,
 a my_note id it does not define is still an error.
 
-Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_notes.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_notes.py
 """
 
 import os

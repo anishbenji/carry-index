@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the Carry Journal data files and report what is unverified.
 
-    python3 tools/validate.py [--today YYYY-MM-DD] [--report reports/validation-report.md]
+    uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/validate.py [--today YYYY-MM-DD] [--report reports/validation-report.md]
 
 Exit code 1 if any error is found. Errors block publishing; warnings do not.
 """
@@ -162,6 +162,12 @@ def main():
     today = datetime.date.fromisoformat(args.today)
 
     schema = json.load(open(os.path.join(ROOT, 'schema', 'carry-journal.schema.json'), encoding='utf-8'))
+    # Apply the public export's version-field rules on top of the legacy JSON Schema.
+    variant_fields = schema['$defs']['variant']['properties']
+    variant_fields['short_name'] = {
+        'type': 'string', 'maxLength': 200, 'pattern': r'\A\S(?:.*\S)?\Z'
+    }
+    variant_fields['made_in'] = {'type': ['string', 'null'], 'minLength': 1}
     errors, warnings = [], []
 
     def check_schema(obj, defname, label):
@@ -221,6 +227,21 @@ def main():
         if 'collab' in m and m['collab'] == m.get('brand'):
             errors.append(f'{label}: model.collab "{m["collab"]}" names the model\'s own brand')
         _validate_pitch(label, m, sources, today, errors)
+        listed = [v for v in b['variants'] if v.get('record') != 'comparison']
+        short_names = set()
+        for v in b['variants']:
+            raw_name = v.get('short_name')
+            short_name = raw_name.lower() if isinstance(raw_name, str) else ''
+            needs_name = v.get('weight_g') is not None if v.get('record') == 'comparison' else len(listed) > 1
+            if needs_name and not short_name:
+                errors.append(f'{label}: {v["id"]}: short_name is required')
+            if short_name:
+                if short_name in short_names:
+                    errors.append(f'{label}: {v["id"]}: short_name is repeated')
+                short_names.add(short_name)
+        countries = {v.get('made_in') for v in listed}
+        if len(countries) > 1:
+            errors.append(f'{label}: made_in differs between listed versions')
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from

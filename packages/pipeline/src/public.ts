@@ -136,6 +136,7 @@ const pitchShape = z
 const variantShape = z.object({
   id: idSchema,
   name: z.string(),
+  short_name: buildSchema.shape.shortName,
   page: idSchema.optional(),
   colourways: z.array(z.object({ page: idSchema.optional() })).optional(),
   record: z.literal("comparison").optional(),
@@ -410,79 +411,6 @@ export function gramsPerLitre(weightGrams: number, capacityLitres: number): numb
   return Math.round((weightGrams / capacityLitres) * 10) / 10;
 }
 
-type Rank = NonNullable<PublicBuild["rank"]>["weight"];
-
-function ordinal(n: number): string {
-  const teen = n % 100 >= 11 && n % 100 <= 13;
-  const suffix = teen ? "th" : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th");
-  return `${n}${suffix}`;
-}
-
-/** Where one figure stands among all of them: its place (1 is the lowest), whether another shares it, whether it is the highest. */
-interface Standing {
-  position: number;
-  tie: boolean;
-  highest: boolean;
-}
-
-/** Each distinct figure's standing among `values`, from one sort: O(n log n) (35 r14, P3). */
-function standings(values: readonly number[]): Map<number, Standing> {
-  const sorted = [...values].sort((a, b) => a - b);
-  const out = new Map<number, Standing>();
-  for (let start = 0; start < sorted.length; ) {
-    const value = sorted[start] as number;
-    let end = start + 1;
-    while (end < sorted.length && sorted[end] === value) end++;
-    out.set(value, { position: start + 1, tie: end - start > 1, highest: end === sorted.length });
-    start = end;
-  }
-  return out;
-}
-
-function rankOf(of: number, standing: Standing, words: { low: string; high: string; ending: string }): Rank {
-  const { position, tie, highest } = standing;
-  if (of === 1) return { position, of, line: "The only version listed" };
-  const phrase = position === 1 ? words.low : highest ? words.high : `${ordinal(position)} ${words.low}`;
-  const said = tie ? `joint ${phrase}` : phrase;
-  return { position, of, line: `${said.charAt(0).toUpperCase()}${said.slice(1)} ${words.ending}` };
-}
-
-/**
- * Each build's place among `builds` by weight (lightest first) and by grams per litre (lowest first), with a line
- * such as "Heaviest version listed" or "Lowest weight per litre of the versions listed" (the weight-per-litre phrase
- * takes "of the versions" to read as English). The line gives no count of versions (owner, 4 Dec 2026); `position` and
- * `of` keep the numbers. Builds with the same figure share a place and are "joint". One sort per figure, so the work grows as
- * n log n.
- */
-export function rankBuilds(
-  builds: readonly { slug: string; weightGrams: number; gramsPerLitre: number }[],
-): Map<string, { weight: Rank; gramsPerLitre: Rank }> {
-  const of = builds.length;
-  // Validated builds always have finite figures; anything else would sort out of order, so it stops the export.
-  if (!builds.every((b) => Number.isFinite(b.weightGrams) && Number.isFinite(b.gramsPerLitre))) {
-    throw new InputError("catalogue export: a build's weight or grams per litre is not a finite number");
-  }
-  const weights = standings(builds.map((b) => b.weightGrams));
-  const perLitre = standings(builds.map((b) => b.gramsPerLitre));
-  return new Map(
-    builds.map((b) => [
-      b.slug,
-      {
-        weight: rankOf(of, weights.get(b.weightGrams) as Standing, {
-          low: "lightest",
-          high: "heaviest",
-          ending: "version listed",
-        }),
-        gramsPerLitre: rankOf(of, perLitre.get(b.gramsPerLitre) as Standing, {
-          low: "lowest weight per litre",
-          high: "highest weight per litre",
-          ending: "of the versions listed",
-        }),
-      },
-    ]),
-  );
-}
-
 /**
  * The export's list caps, from `publicCatalogueSchema` itself so the two cannot drift: at most so many models in the
  * bag pages and in the listing, and so many builds in each. Checked on what `exportFrom` found, before any build is
@@ -497,8 +425,8 @@ const exportCaps = z.object({
   models: cappedModels(publicCatalogueSchema.shape.models),
   listing: cappedModels(publicCatalogueSchema.shape.listing),
 });
-/** The most builds a rank counts (`rank.of`): the listing may hold no more. */
-const rankCount = buildSchema.shape.rank.unwrap().shape.weight.shape.of;
+/** Bound the listing before reading and exporting its versions. */
+const MAX_LISTED_BUILDS = 1000;
 
 const GRAMS_PER_POUND = 453.59237;
 const MM_PER_INCH = 25.4;
@@ -948,7 +876,6 @@ function buildOf(
   file: { path: string; data: ModelFile },
   bag: Bag,
   materials: z.infer<typeof materialsFile>,
-  rank: PublicBuild["rank"],
 ): PublicBuild {
   const variant = file.data.variants.find((v) => v.id === bag.slug);
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
@@ -998,6 +925,7 @@ function buildOf(
     : null;
   const build: PublicBuild = {
     ...bag,
+    ...(variant.short_name === undefined ? {} : { shortName: variant.short_name }),
     productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
     listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
     dimensionsMm,
@@ -1029,12 +957,13 @@ function buildOf(
     imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
     dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
     gramsPerLitre: gramsPerLitre(bag.weightGrams, bag.capacityLitres),
-    rank,
+    rank: null,
     otherBuilds: file.data.variants
       .filter((other) => other.id !== variant.id && typeof other.weight_g === "number")
       .map((other) => ({
         slug: other.id,
         name: other.name,
+        ...(other.short_name === undefined ? {} : { shortName: other.short_name }),
         weightGrams: other.weight_g as number,
         differenceGrams: bag.weightGrams - (other.weight_g as number),
         converted: other.units?.weight?.metric.from === "converted",
@@ -1056,6 +985,23 @@ function modelOf(
   drawingFiles: ReadonlySet<string>,
 ): PublicModel {
   const { path, data } = file;
+  const listedVariants = data.variants.filter((variant) => variant.record !== "comparison");
+  const names = new Set<string>();
+  for (const variant of data.variants) {
+    if (variant.short_name === undefined) {
+      const needsName =
+        variant.record === "comparison" ? typeof variant.weight_g === "number" : listedVariants.length > 1;
+      if (needsName) {
+        throw new InputError(`${path}: build ${variant.id}: short_name is required`);
+      }
+      continue;
+    }
+    const key = variant.short_name.toLowerCase();
+    if (names.has(key)) throw new InputError(`${path}: build ${variant.id}: short_name is repeated`);
+    names.add(key);
+  }
+  const countries = new Set(listedVariants.map((variant) => variant.made_in ?? null));
+  if (countries.size > 1) throw new InputError(`${path}: made_in differs between listed versions`);
   // Validate comparison builds' cards too if present, so an invalid card never slips past the export unchecked.
   for (const variant of data.variants) {
     if (variant.record === "comparison" && variant.card !== undefined) {
@@ -1175,8 +1121,8 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const caps = exportCaps.safeParse(base);
   if (!caps.success) throw new InputError(`catalogue export: ${issues(caps.error, exportCaps)}`);
   const listed = base.listing.flatMap((m) => m.builds);
-  if (listed.length > 0 && !rankCount.safeParse(listed.length).success) {
-    throw new InputError("catalogue export: listing: more builds listed than a rank can count");
+  if (listed.length > MAX_LISTED_BUILDS) {
+    throw new InputError("catalogue export: listing: more than 1000 builds listed");
   }
   const brands = parseFile(brandsFile, BRANDS_PATH, input.brands);
   const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials);
@@ -1203,14 +1149,10 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     if (slugs.has(bag.slug)) throw new InputError(`catalogue export: build ${bag.slug} appears in two models`);
     slugs.add(bag.slug);
   }
-  const ranks = rankBuilds(
-    listed.map((b) => ({ ...b, gramsPerLitre: gramsPerLitre(b.weightGrams, b.capacityLitres) })),
-  );
-
   const models = base.models.map((m) => {
     const file = files.get(m.slug);
     if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
-    const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, ranks.get(bag.slug) ?? null));
+    const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials));
     return modelOf(ctx, brands, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
   });
   const bySlug = new Map(models.map((m) => [m.slug, m]));
@@ -1285,12 +1227,12 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 /** A drawing set's folder name; anything else under `drawings/` is local reference material (35 r12, P3). */
 const DRAWING_SET = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The local reference folders under `drawings/` whose names look like a set's (AGENTS.md: never committed). */
-const REFERENCE_FOLDERS: ReadonlySet<string> = new Set(["gemini-inputs"]);
+const REFERENCE_FOLDERS: ReadonlySet<string> = new Set(["gemini-inputs", "svg-inputs"]);
 
 /**
  * The drawing files on disk under `root/drawings/<set>/sketch/`, listed through the guarded reader (35 r9). A link
  * directly in `drawings/` stops the export; folders whose names are not a set's (hidden ones, and the local
- * `raw source images/` and `gemini-inputs/`) are never opened.
+ * `raw source images/`, `gemini-inputs/` and `svg-inputs/`) are never opened.
  */
 function drawingFiles(root: string): Set<string> {
   const found = new Set<string>();

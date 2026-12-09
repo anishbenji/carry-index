@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -25,6 +25,8 @@ import {
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
+  liveServerResponseProblems,
+  liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
   logTail,
@@ -546,6 +548,42 @@ describe("runsByPage", () => {
     const noUrl = { ...(first.lhr as object), requestedUrl: 1 };
     expect(() => runsByPage([{ name: "lhr-y.json", lhr: noUrl }])).toThrow("lhr-y.json has no requested URL");
   });
+
+  it("refuses a report that is a copy of another, so a copy cannot stand in for a missing load", () => {
+    const slow = report("lhr-1.json", "2026-12-03T10:00:00.000Z", 950, 1250, 138);
+    const fast = report("lhr-2.json", "2026-12-03T10:00:10.000Z", 900, 1200, 50);
+    const copy = { name: "lhr-3.json", lhr: JSON.parse(JSON.stringify(fast.lhr)) as unknown };
+    // The same report with its keys in another order, at every depth, is still the same load.
+    const reorder = (v: unknown): unknown =>
+      Array.isArray(v)
+        ? v.map(reorder)
+        : v !== null && typeof v === "object"
+          ? Object.fromEntries(
+              Object.entries(v)
+                .reverse()
+                .map(([k, x]) => [k, reorder(x)]),
+            )
+          : v;
+    const reordered = { name: "lhr-3.json", lhr: reorder(fast.lhr) };
+    expect(JSON.stringify(reordered.lhr)).not.toBe(JSON.stringify(fast.lhr));
+    for (const reports of [
+      [slow, fast, copy],
+      [copy, slow, fast],
+      [slow, fast, reordered],
+    ]) {
+      expect(() => runsByPage(reports)).toThrow("lighthouse result: lhr-3.json is a copy of lhr-2.json");
+    }
+  });
+
+  it("accepts three distinct loads with equal readings", () => {
+    const runs = runsByPage([
+      report("lhr-1.json", "2026-12-03T10:00:00.000Z", 900, 1200, 50),
+      report("lhr-2.json", "2026-12-03T10:00:10.000Z", 900, 1200, 50),
+      report("lhr-3.json", "2026-12-03T10:00:20.000Z", 900, 1200, 50),
+    ]).get(`${ORIGIN}/fabrics/ultra`);
+    expect(runs?.map((run) => run.serverResponse)).toEqual([50, 50, 50]);
+    expect(evaluatePage(page("fabric note"), runs ?? [], undefined, { live: true }).ok).toBe(true);
+  });
 });
 
 describe("median", () => {
@@ -571,14 +609,14 @@ describe("evaluatePage", () => {
   it("fails naming the page, the metric and the representative run, with the three runs, when that run is over budget", () => {
     // Run 1 is nearest the median paint and interactive times, so it is the run judged.
     const runs = [
-      { tbt: 5, fcp: 950, tti: 1250 },
+      { tbt: 50, fcp: 950, tti: 1250 },
       { tbt: 0, fcp: 900, tti: 1200 },
       { tbt: 0, fcp: 1000, tti: 1300 },
     ].map((s) => readRun(lhr("/fabrics/ultra", s)));
     const result = evaluatePage(page("fabric note"), runs);
     expect(result.ok).toBe(false);
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 5 ms on representative run 1, budget 0 ms (runs 5 ms, 0 ms, 0 ms)",
+      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 0 ms, 0 ms)",
     ]);
     expect(result.lines[0]).toBe(
       "lighthouse: fabric note (/fabrics/ultra), text-led, judged on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
@@ -589,7 +627,7 @@ describe("evaluatePage", () => {
     const runs = [
       { tbt: 0, fcp: 900, tti: 1200 },
       { tbt: 0, fcp: 950, tti: 1250 },
-      { tbt: 20, fcp: 1000, tti: 1300 },
+      { tbt: 50, fcp: 1000, tti: 1300 },
     ].map((s) => readRun(lhr("/fabrics/ultra", s)));
     expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
   });
@@ -751,6 +789,178 @@ describe("evaluatePage", () => {
   it("fails when a page has other than three runs", () => {
     const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks").slice(0, 2));
     expect(result.failures).toEqual(["lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 2"]);
+  });
+});
+
+// docs/adr/amendments/0017-live-server-response.md: the live check only.
+describe("liveServerResponseProblems", () => {
+  it.each<[string, number[], string[]]>([
+    ["three loads under 100 ms", [50, 50, 50], []],
+    ["three loads just under 100 ms", [99, 99, 99], []],
+    ["one load from 100 to 499 ms", [53, 60, 138], []],
+    ["one load just under 500 ms", [53, 60, 499], []],
+    ["two loads from 100 to 499 ms", [112, 53, 135], ["1 of 3 runs under 100 ms, at least 2 needed"]],
+    ["two loads at exactly 100 ms", [100, 100, 50], ["1 of 3 runs under 100 ms, at least 2 needed"]],
+    ["three loads from 100 to 499 ms", [101, 217, 138], ["0 of 3 runs under 100 ms, at least 2 needed"]],
+    ["one load at exactly 500 ms", [53, 60, 500], ["a run at 500 ms or more"]],
+    ["one load of 2,036 ms", [53, 60, 2036], ["a run at 500 ms or more"]],
+    ["both rules broken", [600, 700, 80], ["1 of 3 runs under 100 ms, at least 2 needed", "a run at 500 ms or more"]],
+    ["no loads found", [], ["expected 3 runs, got 0"]],
+    ["two loads found", [50, 50], ["expected 3 runs, got 2"]],
+    ["four loads found", [50, 50, 50, 50], ["expected 3 runs, got 4"]],
+    ["a reading that is not a number", [50, 50, Number.NaN], ["a reading is not a time in ms"]],
+    ["an infinite reading", [50, 50, Number.POSITIVE_INFINITY], ["a reading is not a time in ms"]],
+    ["a negative reading", [50, 50, -1], ["a reading is not a time in ms"]],
+  ])("%s: %j", (_, values, expected) => {
+    expect(liveServerResponseProblems(values)).toEqual(expected);
+  });
+
+  it("fails a missing reading in a three-run array", () => {
+    const holed = new Array<number>(3);
+    holed[0] = 50;
+    holed[1] = 50;
+    expect(liveServerResponseProblems(holed)).toEqual(["a reading is not a time in ms"]);
+  });
+});
+
+describe("evaluatePage in the live check", () => {
+  /** Three runs whose first is the representative one (nearest the median paint and interactive times). */
+  const runs = (path: string, serverResponses: number[], s: Synthetic = {}): ReturnType<typeof readRun>[] =>
+    [
+      { fcp: 950, tti: 1250 },
+      { fcp: 900, tti: 1200 },
+      { fcp: 1000, tti: 1300 },
+    ].map((times, i) => readRun(lhr(path, { ...s, ...times, serverResponse: serverResponses[i] as number })));
+  const BUDGET = "at least 2 of 3 runs under 100 ms and all 3 under 500 ms";
+
+  it("passes one slow answer on the representative run, printing all three", () => {
+    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
+    expect(result.failures).toEqual([]);
+    expect(result.lines).toContain(`  pass server response: runs 138 ms, 50 ms, 60 ms (budget ${BUDGET})`);
+  });
+
+  it("says in the page heading that server response alone is judged on all three runs", () => {
+    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
+    expect(result.lines[0]).toBe(
+      "lighthouse: listing (/uhmwpe-backpacks), text-led, server response judged on all 3 runs, every other budget on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
+    );
+  });
+
+  it("fails two slow answers though the representative run is fast, naming the rule that failed", () => {
+    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, { live: true });
+    expect(result.failures).toEqual([
+      `lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 1 of 3 runs under 100 ms, at least 2 needed, budget ${BUDGET} (runs 53 ms, 112 ms, 135 ms)`,
+    ]);
+  });
+
+  it("fails an answer of 500 ms or more on a run other than the representative one", () => {
+    const result = evaluatePage(
+      page("bag page"),
+      runs("/bags/aer-travel-pack-4-28l", [40, 2036, 60], { snippet: sketchSnippet }),
+      undefined,
+      { live: true },
+    );
+    expect(result.failures.filter((line) => line.includes("server response"))).toEqual([
+      `lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) server response: a run at 500 ms or more, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
+    ]);
+  });
+
+  it("still judges every other budget on the representative run", () => {
+    const slow = runs("/fabrics/ultra", [50, 50, 50]).map((run, i) => ({ ...run, tbt: i === 0 ? 50 : 0 }));
+    expect(evaluatePage(page("fabric note"), slow, undefined, { live: true }).failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 0 ms, 0 ms)",
+    ]);
+  });
+
+  it("fails a page missing from the run", () => {
+    expect(evaluatePage(page("listing"), [], undefined, { live: true }).failures).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 0",
+    ]);
+  });
+
+  it("refuses a reading that is missing or not a number before any rule judges it", () => {
+    const text = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    text.audits["server-response-time"] = { numericValue: "50" };
+    expect(() => readRun(text)).toThrow(/server-response-time is not a number/);
+    const absent = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    absent.audits["server-response-time"] = {};
+    expect(() => readRun(absent)).toThrow(/server-response-time is not a number/);
+  });
+
+  it("leaves the pull-request and local check on the representative run, under 100 ms", () => {
+    // Representative run 1 answers in 53 ms: the live rule fails these runs, the local check passes them.
+    expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135])).ok).toBe(true);
+    expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, {}).ok).toBe(true);
+    // Representative run 1 answers in 138 ms: the live rule passes these runs, the local check fails them.
+    expect(
+      evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: false }).failures,
+    ).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 138 ms on representative run 1, budget under 100 ms (runs 138 ms, 50 ms, 60 ms)",
+    ]);
+  });
+});
+
+// Which rule each way of calling `bun run lighthouse` gets: the live rule needs both the live flags.
+describe("liveServerResponseRuleApplies", () => {
+  const BUILT = "lighthouse-artifact/public-site";
+
+  it.each<[string, string[], boolean]>([
+    ["no argument (local; ci.yml otherwise)", [], false],
+    ["ci.yml on a push to main", ["--warn-speed-budgets", "main"], false],
+    ["ci.yml on a pull request with a base", ["--base-site", "/tmp/base.json"], false],
+    ["--warn-speed-budgets live without --base-url", ["--warn-speed-budgets", "live"], false],
+    [
+      "--base-url without --warn-speed-budgets live",
+      ["--base-url", "https://preview.example.com", "--built", BUILT],
+      false,
+    ],
+    [
+      "--warn-speed-budgets main with --base-url",
+      ["--warn-speed-budgets", "main", "--base-url", "https://carryjournal.com", "--built", BUILT],
+      false,
+    ],
+    ["refused arguments", ["--base-url", "http://carryjournal.com", "--built", BUILT], false],
+    [
+      "--warn-speed-budgets live against another site",
+      ["--warn-speed-budgets", "live", "--base-url", "https://preview.example.com", "--built", BUILT],
+      false,
+    ],
+    [
+      "deploy-public's live check",
+      ["--warn-speed-budgets", "live", "--base-url", "https://carryjournal.com", "--built", BUILT],
+      true,
+    ],
+  ])("%s: %j", (_, args, expected) => {
+    expect(liveServerResponseRuleApplies(parseLighthouseArgs(args))).toBe(expected);
+  });
+
+  it("selects the live rule for deploy-public's call alone among the workflows' calls", () => {
+    const dir = new URL("../../../.github/workflows/", import.meta.url);
+    const calls = readdirSync(dir)
+      .filter((file) => /\.ya?ml$/.test(file))
+      .sort()
+      .flatMap((file) =>
+        [...readFileSync(new URL(file, dir), "utf8").matchAll(/\bbun run lighthouse\b(.*)$/gm)].map((match) => {
+          const args = (match[1] ?? "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((arg) => arg.replace(/^"(.*)"$/, "$1"));
+          const parsed = parseLighthouseArgs(args);
+          return [file, args.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
+        }),
+      );
+    expect(calls).toEqual([
+      ["ci.yml", "--warn-speed-budgets main", true, false],
+      ["ci.yml", "--base-site $base_file", true, false],
+      ["ci.yml", "", true, false],
+      [
+        "deploy-public.yml",
+        "--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+        true,
+        true,
+      ],
+    ]);
   });
 });
 
@@ -2847,7 +3057,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   ];
 
   it.each(["identical-to-base", "main", "live"] as const)(
-    "warns on text-led LCP minus TTFB (>= 100 ms) and content-page TBT (> 0 ms) in %s warn mode",
+    "warns on text-led LCP minus TTFB (>= 100 ms) and content-page TBT (>= 50 ms) in %s warn mode",
     (warnReason) => {
       const listing = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [145] }), undefined, {
         warnReason,
@@ -2862,31 +3072,86 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
 
       const fabric = evaluatePage(
         page("fabric note"),
-        three("/fabrics/ultra", { afterTtfb: [120], tbt: 15 }),
+        three("/fabrics/ultra", { afterTtfb: [120], tbt: 55 }),
         undefined,
         { warnReason },
       );
       expect(fabric.ok).toBe(true);
       expect(fabric.failures).toEqual([]);
       expect(fabric.warnings).toHaveLength(2);
-      expect(fabric.warnings[0]).toContain("total blocking time: 15 ms");
-      expect(fabric.warnings[0]).toContain("budget 0 ms");
+      expect(fabric.warnings[0]).toContain("total blocking time: 55 ms");
+      expect(fabric.warnings[0]).toContain("budget under 50 ms");
       expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
       expect(fabric.warnings[1]).toContain("budget under 100 ms");
 
       const bag = evaluatePage(
         page("bag page"),
-        three("/bags/aer-travel-pack-4-28l", { tbt: 12, snippet: sketchSnippet, requests: bagRequests }),
+        three("/bags/aer-travel-pack-4-28l", { tbt: 62, snippet: sketchSnippet, requests: bagRequests }),
         undefined,
         { warnReason },
       );
       expect(bag.ok).toBe(true);
       expect(bag.failures).toEqual([]);
       expect(bag.warnings).toHaveLength(1);
-      expect(bag.warnings[0]).toContain("total blocking time: 12 ms");
-      expect(bag.warnings[0]).toContain("budget 0 ms");
+      expect(bag.warnings[0]).toContain("total blocking time: 62 ms");
+      expect(bag.warnings[0]).toContain("budget under 50 ms");
     },
   );
+
+  const contentRuns = (name: "fabric note" | "bag page", tbt: number): ReturnType<typeof readRun>[] =>
+    name === "fabric note"
+      ? three("/fabrics/ultra", { tbt })
+      : three("/bags/aer-travel-pack-4-28l", { tbt, snippet: sketchSnippet, requests: bagRequests });
+
+  it.each(["fabric note", "bag page"] as const)(
+    "passes the %s at 49 ms of blocking time and fails it at 50 ms in strict mode",
+    (name) => {
+      expect(evaluatePage(page(name), contentRuns(name, 49)).ok).toBe(true);
+      const over = evaluatePage(page(name), contentRuns(name, 50));
+      expect(over.ok).toBe(false);
+      expect(over.warnings).toEqual([]);
+      expect(over.failures).toHaveLength(1);
+      expect(over.failures[0]).toContain(
+        "total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 50 ms, 50 ms)",
+      );
+    },
+  );
+
+  it.each([
+    ["fabric note", "identical-to-base"],
+    ["fabric note", "main"],
+    ["fabric note", "live"],
+    ["bag page", "identical-to-base"],
+    ["bag page", "main"],
+    ["bag page", "live"],
+  ] as const)("warns instead of failing on the %s at 50 ms of blocking time in %s warn mode", (name, warnReason) => {
+    const result = evaluatePage(page(name), contentRuns(name, 50), undefined, { warnReason });
+    expect(result.ok).toBe(true);
+    expect(result.failures).toEqual([]);
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0]).toContain("total blocking time: 50 ms");
+    expect(result.warnings[0]).toContain("budget under 50 ms");
+  });
+
+  it.each(["identical-to-base", "main", "live"] as const)(
+    "still fails the listing at 50 ms of blocking time in %s warn mode",
+    (warnReason) => {
+      const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, { warnReason });
+      expect(result.ok).toBe(false);
+      expect(result.warnings).toEqual([]);
+      expect(result.failures).toEqual([
+        "lighthouse: FAIL listing (/uhmwpe-backpacks) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 50 ms, 50 ms)",
+      ]);
+    },
+  );
+
+  it("passes a content page reading 49.6 ms of blocking time, printed rounded as 50 ms", () => {
+    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { tbt: 49.6 }));
+    expect(result.ok).toBe(true);
+    expect(result.lines.join("\n")).toContain(
+      "pass total blocking time: 50 ms (budget under 50 ms; runs 50 ms, 50 ms, 50 ms)",
+    );
+  });
 
   it("still fails every other check in warn mode: scores, CLS, server response, requests before LCP, image-led LCP, listing TBT and wrong run count", () => {
     const warn = { warnReason: "identical-to-base" as const };
@@ -3089,15 +3354,15 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
       "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=' 'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='",
     );
     const head = makeSnap({ files: headFiles, headers: headHeaders });
-    const runs = [0, 1, 2].map(() => makeUltraRun(head.files, { afterTtfb: [140], tbt: 15 }));
+    const runs = [0, 1, 2].map(() => makeUltraRun(head.files, { afterTtfb: [140], tbt: 65 }));
 
     expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, head)).toEqual({ unchanged: true });
     const evaluated = evaluatePage(page("fabric note"), runs, undefined, { warnReason: "identical-to-base" });
     expect(evaluated.ok).toBe(true);
     expect(evaluated.warnings).toHaveLength(2);
     expect(evaluated.warnings[0]).toContain("fabric note (/fabrics/ultra)");
-    expect(evaluated.warnings[0]).toContain("15 ms");
-    expect(evaluated.warnings[0]).toContain("budget 0 ms");
+    expect(evaluated.warnings[0]).toContain("65 ms");
+    expect(evaluated.warnings[0]).toContain("budget under 50 ms");
   });
 
   it.each([

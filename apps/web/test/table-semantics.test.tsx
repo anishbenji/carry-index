@@ -81,7 +81,7 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     ]);
   });
 
-  it("keeps each row header to the model's name and moves maker, origin and source to a Maker column", () => {
+  it("keeps the model name and version count in the row header and moves maker, origin and source to a Maker column", () => {
     const { root } = listing();
     const heads = [...root.querySelectorAll("#table thead th")].map(headText);
     expect(heads).toContain("Maker");
@@ -89,18 +89,16 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     const makerCol = heads.indexOf("Maker");
     const rows = [...root.querySelectorAll("#table tbody tr")];
     expect(rows.map((tr) => text(tr.querySelector('th[scope="row"]')))).toEqual([
-      "Example Pack 30L Light",
-      "Test Bag 20L",
-      "Example Pack 30L Heavy",
+      "Example Pack 30L 2 versions",
+      'Test Bag <20L> & "Co"',
     ]);
     for (const tr of rows) expect(tr.querySelectorAll('th[scope="row"] a')).toHaveLength(1);
     expect(rows.map((tr) => text(tr.children[makerCol]))).toEqual([
-      "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 2 of 2 in this comparison",
+      "Example Maker · made in Testland (Example Shop, 17 Nov 2026)",
       "Second Maker",
-      "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 1 of 2 in this comparison",
     ]);
     expect(rows[0]?.children[makerCol]?.querySelector("a")?.getAttribute("aria-label")).toBe(
-      "Example Shop: where the Example Pack 30L Light is made, checked 17 Nov 2026",
+      "Example Shop: where the Example Pack 30L is made, checked 17 Nov 2026",
     );
     expect(text(rows[0]?.children[makerCol]?.querySelector('span[aria-hidden="true"]'))).toBe(", 17 Nov 2026");
   });
@@ -114,7 +112,6 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     expect([...root.querySelectorAll("#table tbody tr")].map((tr) => text(tr.children[classCol]))).toEqual([
       "Ultralight",
       "Structured",
-      "Ultralight",
     ]);
   });
 
@@ -174,9 +171,12 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
     }
     expect(heads.map((head) => text(head.querySelector("h3")))).toEqual([
       "Example Maker · Ultralight Example Pack 30L",
-      "Second Maker · Structured Test Bag 20L",
+      'Second Maker · Structured Test Bag <20L> & "Co"',
     ]);
-    expect(heads.map((head) => text(head.querySelector("h3 a")))).toEqual(["Example Pack 30L", "Test Bag 20L"]);
+    expect(heads.map((head) => text(head.querySelector("h3 a")))).toEqual([
+      "Example Pack 30L",
+      'Test Bag <20L> & "Co"',
+    ]);
   });
 
   it("names each views switch with its model", () => {
@@ -216,13 +216,11 @@ describe("the build switch's status line (A-8)", () => {
     radio.checked = true;
     radio.dispatchEvent(new Event("change", { bubbles: true }));
     expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe(
-      "Example Pack 30L Heavy weighs 1 234 g. List price $249.",
+      "Heavy weighs 1 234 g. List price $249.",
     );
     root.querySelector('#bag-example-pack-30l .buy[data-bp="2"] .price')?.remove();
     radio.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe(
-      "Example Pack 30L Heavy weighs 1 234 g.",
-    );
+    expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe("Heavy weighs 1 234 g.");
     applyUnits(doc, "imperial");
     expect(root.querySelector("#bag-example-pack-30l [data-bsw-status]")?.textContent).toBe("");
   });
@@ -250,7 +248,7 @@ describe("the build switch's status line (A-8)", () => {
     radio.checked = true;
     radio.dispatchEvent(new Event("change", { bubbles: true }));
     expect(text(root.querySelector("#bag-example-pack-30l [data-bsw-status]"))).toBe(
-      "Example Pack 30L Heavy weighs 1 234 g unverified. List price $249 unverified.",
+      "Heavy weighs 1 234 g unverified. List price $249 unverified.",
     );
   });
 });

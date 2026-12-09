@@ -47,7 +47,7 @@ describe("the listing island on the v29 listing", () => {
       "test-bag-20l",
     ]);
     // Example Maker has two builds in the table; both rows hide, the heavier one through its own data-maker.
-    expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-build"))).toEqual([
+    expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-model"))).toEqual([
       "test-bag-20l",
     ]);
     expect(status?.textContent).toBe("Showing 1 of 2 packs, lightest first.");
@@ -71,7 +71,7 @@ describe("the listing island on the v29 listing", () => {
     link?.focus();
     const sort = root.querySelector<HTMLSelectElement>("[data-sort-select]");
     if (!sort) throw new Error("no sort select");
-    sort.value = "weight-desc";
+    sort.value = "price-asc";
     sort.dispatchEvent(new Event("change", { bubbles: true }));
     expect(root.querySelector("[data-list] > li")?.getAttribute("data-model")).toBe("test-bag-20l");
     expect(doc.activeElement).toBe(link);
@@ -91,7 +91,7 @@ describe("the listing island on the v29 listing", () => {
 });
 
 describe("the listing island's maker filter on a model made with a second maker (F-8)", () => {
-  it("finds the model, both its cards' builds and every table row, under either of its makers", () => {
+  it("finds the bag's card and row, under either of its makers", () => {
     const [first, second] = CATALOGUE.models as [PublicModel, PublicModel];
     // A copy of the multi-build model with a collaborator; the shared fixture stays as it is.
     const collab: PublicModel = { ...first, collab: "Partner Maker" };
@@ -110,14 +110,12 @@ describe("the listing island's maker filter on a model made with a second maker 
         visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model")),
         pick,
       ).toEqual(["example-pack-30l"]);
-      // The default build's row follows its card; the other build's row is matched on its own data-maker and
-      // data-collab. Both stay; the other model's row hides.
       const card = root.querySelector<HTMLElement>('[data-list] > li[data-model="example-pack-30l"]');
-      expect(card?.dataset.build).toBe("example-pack-30l-light");
+      expect(card?.dataset.model).toBe("example-pack-30l");
       expect(card?.dataset.collab).toBe("Partner Maker");
-      const rows = visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-build"));
-      expect(rows, pick).toHaveLength(2);
-      expect(new Set(rows), pick).toEqual(new Set(["example-pack-30l-light", "example-pack-30l-heavy"]));
+      const rows = visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-model"));
+      expect(rows, pick).toEqual(["example-pack-30l"]);
+      expect(card?.querySelectorAll(".bsw input")).toHaveLength(2);
       expect(reset?.hidden, pick).toBe(false);
       expect(root.querySelector("[data-listing-status]")?.textContent, pick).toBe(
         "Showing 1 of 2 packs, lightest first.",
@@ -151,7 +149,7 @@ describe("the listing island's price sort and build-class chips (listing content
     expect(visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual([
       "test-bag-20l",
     ]);
-    expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-build"))).toEqual([
+    expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-model"))).toEqual([
       "test-bag-20l",
     ]);
     const reset = root.querySelector<HTMLButtonElement>("[data-filter-reset]");
@@ -159,7 +157,7 @@ describe("the listing island's price sort and build-class chips (listing content
     reset?.click();
     expect(chip?.getAttribute("aria-pressed")).toBe("false");
     expect(visible(root.querySelectorAll("[data-list] > li"))).toHaveLength(2);
-    expect(visible(root.querySelectorAll("#table tbody tr"))).toHaveLength(3);
+    expect(visible(root.querySelectorAll("#table tbody tr"))).toHaveLength(2);
   });
 });
 

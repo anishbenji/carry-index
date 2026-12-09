@@ -80,7 +80,8 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
   page, `assets/` file, drawing and fabric figure with the sealed file's hash. The gate requires the report's graph
   checks to be enabled and checks its module list for private paths and Worker imports. It invokes the pinned
   Wrangler with fixed commands and the emitted config, in the sealed directory with an allow-listed environment and
-  a fresh home. Check 3 requires a clean dry run before upload. [Graph check](../packages/deploy/src/graph-check.ts),
+  a fresh home. Check 3 requires a clean dry run before upload. The gate then verifies that the sealed files and
+  configuration stay intact after the dry run ([tests](../packages/deploy/test/sealed-intact.test.ts)). [Graph check](../packages/deploy/src/graph-check.ts),
   [graph test](../packages/deploy/test/sol-r2-graph.test.ts), [runner](../packages/deploy/src/runner.ts),
   [T5](../packages/deploy/test/t5-runner.test.ts), [T7 dry-run tests](../packages/deploy/test/t7-check3.test.ts)
 - **Before and after promotion.** With preview URLs off, the gate uploads a version with no traffic. It checks that
@@ -116,7 +117,7 @@ private inputs, incorrect build output or serving config, and Cloudflare drift o
   [live size tests](../packages/checks/test/live-size.test.ts), [ADR-0056](adr/0056-addresses.md#for-the-design-of-the-build)
 - **Lost pages.** `data/published-addresses.json` lists every page's address. A unit test in CI, not the gate, builds
   the site and compares the list with the HTML files, so a renamed slug or route cannot drop a page unnoticed.
-  Withdrawing a page means deleting its line, and the owner merges changes to `data/`.
+  Withdrawing a page means deleting its line, and that needs the owner's written yes.
   [Address test](../packages/deploy/test/web-build.slow.test.ts)
 
 **Accepted limits.** Check 2 matches patterns. Data and copy review protect private facts in prose. The gate trusts

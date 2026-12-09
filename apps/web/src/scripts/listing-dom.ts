@@ -72,7 +72,7 @@ function enhanceTable(
   resorts: (() => void)[],
 ): Map<HTMLTableCellElement, () => void> {
   const triggers = new Map<HTMLTableCellElement, () => void>();
-  const { tbody } = tableBodyRows(table);
+  const { tbody, rows } = tableBodyRows(table);
   if (!tbody) return triggers;
 
   const headers = [...table.querySelectorAll<HTMLTableCellElement>("thead th")];
@@ -122,15 +122,19 @@ function enhanceTable(
       }
       const imperial = doc.documentElement.dataset.units === "imperial";
       const inverse = th.dataset.sortImperial === "inverse" && imperial;
-      const { rows } = tableBodyRows(table);
+      const metricDirection = inverse ? (direction === "asc" ? "desc" : "asc") : direction;
       const sorted = sortTableRows(
         rows,
         (row) => {
           const cell = rowCellAt(row, index);
           if (!cell) return null;
-          return cell.getAttribute("data-sort-value") ?? cell.textContent;
+          return (
+            (metricDirection === "desc" ? cell.dataset.sortMax : undefined) ??
+            cell.dataset.sortValue ??
+            cell.textContent
+          );
         },
-        inverse ? (direction === "asc" ? "desc" : "asc") : direction,
+        metricDirection,
       );
       const fragment = doc.createDocumentFragment();
       for (const row of sorted) fragment.append(row);
@@ -198,14 +202,17 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
   }
 
   if (list) {
-    const cards: CardEntry[] = [...list.querySelectorAll<HTMLElement>("[data-build]")].map((el) => ({
+    const cards: CardEntry[] = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => ({
       el,
-      build: el.dataset.build ?? "",
+      model: el.dataset.model ?? "",
       weightGrams: parseOptionalNumber(el.dataset.weightG),
+      weightMax: parseOptionalNumber(el.dataset.weightMax),
       capacityLitres: parseOptionalNumber(el.dataset.capacityL),
+      capacityMax: parseOptionalNumber(el.dataset.capacityMax),
       maker: (el.dataset.maker ?? "").trim(),
       ...(el.dataset.collab === undefined ? {} : { collab: el.dataset.collab.trim() }),
       fabric: (el.dataset.fabric ?? "").trim(),
+      ...(el.dataset.fabricSort === undefined ? {} : { fabricSort: el.dataset.fabricSort }),
       price: parseOptionalNumber(el.dataset.price),
       gramsPerLitre: parseOptionalNumber(el.dataset.gpl),
       buildClass: (el.dataset.class ?? "").trim(),
@@ -225,9 +232,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     populateSelect(makerSelect, makers);
     populateSelect(fabricSelect, fabrics);
 
-    const cardBySlug = new Map(cards.map((c) => [c.build, c]));
-    // v29's cards are one per model (`data-model`, with `data-build` its lightest build): count them as packs.
-    const noun = cards.some((c) => c.el.dataset.model !== undefined) ? "packs" : "backpacks";
+    const cardBySlug = new Map(cards.map((c) => [c.model, c]));
 
     // Whether anything was chosen before the island mounted (a select changed, a chip pressed): only then does the
     // first pass say the result. Otherwise it would announce the page as it already is, unprompted.
@@ -256,11 +261,11 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
         }
       }
 
-      // Keep comparison table rows in sync when rows carry build, maker or fabric metadata.
+      // Cards and rows share the bag key, independent of the currently open version.
       for (const table of tables) {
         const { rows } = tableBodyRows(table);
         for (const row of rows) {
-          const slug = row.dataset.build;
+          const slug = row.dataset.model;
           if (slug && cardBySlug.has(slug)) {
             const card = cardBySlug.get(slug);
             if (card) row.hidden = !matchesBuildFilter(card, filter);
@@ -279,7 +284,8 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       }
 
       if (resetBtn) resetBtn.hidden = filter.maker === "" && filter.fabric === "" && filter.classes.length === 0;
-      if (statusEl && announce) statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, noun);
+      if (statusEl && announce)
+        statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, "packs");
     };
 
     const onChange = (): void => apply();

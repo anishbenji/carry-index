@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { chartGeometry } from "../src/chart.ts";
 import { formatCapacity, formatGrams, formatWeight } from "../src/format.ts";
 import { formatCm, formatLaptop } from "../src/listing-view.ts";
-import { Length, Litres, PerLitre, PerLitreRange, Spread, Weight } from "../src/measures.tsx";
+import { Length, Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "../src/measures.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
@@ -133,32 +133,29 @@ function ranges(view: () => JSX.Element): [string | undefined, string | undefine
 
 describe("ranges", () => {
   it("write a shared unit once, with a closed en dash, in both unit systems", () => {
-    expect(ranges(() => <Spread range={[520, 1480]} unit="g" />)).toEqual([`520–1${N}480${N}g`, `1.15–3.26${N}lb`]);
-    expect(
-      ranges(() => (
-        <Spread
-          range={[520, 1480]}
-          unit="g"
-          pounds={[
-            { grams: 520, text: `1.1${N}lb` },
-            { grams: 1480, text: `3.26${N}lb` },
-          ]}
-        />
-      )),
-    ).toEqual([`520–1${N}480${N}g`, `1.1–3.26${N}lb`]);
+    expect(ranges(() => <WeightSpread grams={[520, 1480]} pounds={[`1.15${N}lb`, `3.26${N}lb`]} />)).toEqual([
+      `520–1${N}480${N}g`,
+      `1.15–3.26${N}lb`,
+    ]);
+    expect(ranges(() => <WeightSpread grams={[520, 1480]} pounds={[`1.1${N}lb`, `3.26${N}lb`]} />)).toEqual([
+      `520–1${N}480${N}g`,
+      `1.1–3.26${N}lb`,
+    ]);
     expect(ranges(() => <PerLitreRange range={[20, 40]} />)).toEqual([`20.0–40.0${N}g/L`, `11.3–22.7${N}L/lb`]);
   });
 
   it("write a volume range once, in litres, the same in both unit systems (units rule 5)", () => {
     const root = document.createElement("div");
-    const dispose = render(() => <Spread range={[22, 30]} unit="l" />, root);
+    const dispose = render(() => <VolumeSpread range={[22, 30]} />, root);
     expect(root.querySelector(".litres")?.textContent).toBe(`22–30${N}L`);
     expect(root.querySelector(".u-m, .u-i, [data-unit]")).toBeNull();
     dispose();
   });
 
   it("keep both units, spaced, when the ends differ in unit", () => {
-    expect(ranges(() => <Spread range={[340, 520]} unit="g" />)[1]).toBe(`12.0${N}oz – 1.15${N}lb`);
+    expect(ranges(() => <WeightSpread grams={[340, 520]} pounds={[`12.0${N}oz`, `1.15${N}lb`]} />)[1]).toBe(
+      `12.0${N}oz – 1.15${N}lb`,
+    );
   });
 
   it("give a grams-per-litre range its litres-per-pound copy in the markup, so no script converts it", () => {
@@ -182,7 +179,7 @@ describe("ranges", () => {
 
   it("show one measurement, convertible by the scripts, when both ends match", () => {
     const root = document.createElement("div");
-    const dispose = render(() => <Spread range={[812, 812]} unit="g" />, root);
+    const dispose = render(() => <WeightSpread grams={[812, 812]} pounds={[`1.79${N}lb`, `1.79${N}lb`]} />, root);
     expect(root.querySelector('[data-unit="g"]')?.textContent).toBe(`812${N}g`);
     expect(root.querySelector(".u-m")).toBeNull();
     dispose();

@@ -12,7 +12,7 @@ The plan: prerender every page with Solid 2 at build time and serve it as static
 
 | Measure | Budget | Checked by |
 | --- | --- | --- |
-| Time to first byte | under 0.8 s in the field (web.dev's guide figure; it includes DNS, connection and TLS). Server response under 100 ms in Lighthouse | Real-user beacon |
+| Time to first byte | under 0.8 s in the field (web.dev's guide figure; it includes DNS, connection and TLS). Server response under 100 ms in Lighthouse (in the live check, after a deploy and on the daily run, at least 2 of the 3 runs under 100 ms and all 3 under 500 ms, per [the live server-response amendment to ADR-0017](../adr/amendments/0017-live-server-response.md)) | Real-user beacon |
 | Largest Contentful Paint | under 1.0 s | Lighthouse CI and real-user beacon |
 | Interaction to Next Paint | under 100 ms | Real-user beacon |
 | Cumulative Layout Shift | under 0.02 | Lighthouse CI and real-user beacon |
@@ -132,7 +132,7 @@ These run in GitHub Actions as required checks, so a pull request can't merge un
 | Accessibility | axe in Playwright, plus keyboard runs | Any serious or critical issue |
 | Hydration | Playwright with the console watched | Any hydration mismatch warning |
 | Bundle size | size-limit | JavaScript or HTML over budget; a sudden jump in the client entry chunk also means validator code leaked in |
-| Performance | Lighthouse CI, mobile profile, 3 runs | On the median run (Lighthouse CI's representative run, as [the Lighthouse readings amendment to ADR-0017](../adr/amendments/0017-lighthouse-readings.md) reads it; accepted 3 Dec 2026): Accessibility, Best Practices or SEO under 100; Performance under 95 (100 stays the target, but the score varies between runs); or LCP, CLS or total blocking time over budget (except text-led LCP minus TTFB under 100 ms and content-page 0 ms total blocking time warn instead of failing on pushes to `main`, on live deploys, and on pull requests for measured pages unchanged from base, per [the two-speed-budgets amendment](../adr/amendments/0017-two-speed-budgets-warn.md) and [its per-page amendment](../adr/amendments/0017-speed-budgets-page-by-page.md)) |
+| Performance | Lighthouse CI, mobile profile, 3 runs | On the median run (Lighthouse CI's representative run, as [the Lighthouse readings amendment to ADR-0017](../adr/amendments/0017-lighthouse-readings.md) reads it; accepted 3 Dec 2026): Accessibility, Best Practices or SEO under 100; Performance under 95 (100 stays the target, but the score varies between runs); or LCP, CLS or total blocking time over budget (except text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms warn instead of failing on pushes to `main`, on live deploys, and on pull requests for measured pages unchanged from base, per [the two-speed-budgets amendment](../adr/amendments/0017-two-speed-budgets-warn.md) and [its per-page amendment](../adr/amendments/0017-speed-budgets-page-by-page.md)) |
 | Visual | Playwright screenshots, light and dark | Unreviewed change to a page |
 | Links | A link checker over the built site | A broken internal link. Dead source links are reported by the weekly source check instead, so one maker's site being down can't block a release |
 | Routes | A script that compares dist/client with the route list from the data | A bag or fabric has no HTML file (the crawler skips pages nothing links to) |

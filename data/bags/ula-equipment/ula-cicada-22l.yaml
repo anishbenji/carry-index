@@ -111,6 +111,7 @@ model:
 variants:
 - id: ultra-cicada
   name: ULTRA Cicada
+  short_name: Standard
   page: ula-ultra-cicada
   link:
     url: https://www.ula-equipment.com/product/ultra-cicada/
@@ -282,6 +283,7 @@ variants:
       quote: Luggage Pass-through Sleeve
 - id: ultra-cicada-ewp
   name: ULTRA Cicada EWP
+  short_name: EWP
   page: ula-ultra-cicada-ewp
   link:
     url: https://www.ula-equipment.com/product/ultra-cicada-ewp/
@@ -446,6 +448,7 @@ variants:
       quote: Luggage Pass-through Sleeve
 - id: ultra-muse-cicada-ewp
   name: ULTRA Muse Cicada EWP
+  short_name: Muse EWP
   page: ula-ultra-muse-cicada
   link:
     url: https://www.ula-equipment.com/product/ultra-muse-cicada/
@@ -610,6 +613,7 @@ variants:
       quote: Luggage Pass-through Sleeve
 - id: x50-cicada
   name: X50 Cicada
+  short_name: X-Pac
   record: comparison
   page: ula-x50-cicada
   link:

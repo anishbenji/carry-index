@@ -1,0 +1,451 @@
+model:
+  id: aer-city-pack-pro-2-20l
+  legacy_id: cpp2-20
+  brand: aer
+  label: City Pack Pro 2 20L
+  family: City Pack Pro 2
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/cpp2-20/sketch/cpp2-20-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cpp2-20/sketch/cpp2-20-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cpp2-20/sketch/cpp2-20-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cpp2-20/sketch/cpp2-20-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    covers: 'City Pack Pro 2 Ultra 20L (same build); uploaded 2026-03-30. Discloses: Aer supplied the bag; affiliate links.'
+    used_for:
+    - cpp220-pro-1
+    - cpp220-pro-2
+    - cpp220-con-1
+    - cpp220-con-2
+  - source: john-scott-video-aer-city-pack-pro-2-20l
+    covers: 'City Pack Pro 2 20L in X-Pac (other fabric); uploaded 2026-03-29. Discloses: Aer sent the bag and it was kept; no payment; affiliate-style links.'
+    used_for:
+    - cpp220-pro-1
+    - cpp220-pro-2
+    - cpp220-con-1
+  - source: the-mountainborn-video-aer-city-pack-pro-2-20l
+    covers: 'City Pack Pro 2 20L in X-Pac (other fabric), used as a main everyday bag for a couple of months or more; uploaded 2026-04-03. Discloses: Aer supplied the bag and had no input; no affiliate links.'
+    used_for:
+    - cpp220-pro-2
+    - cpp220-con-3
+    - cpp220-con-4
+  - source: nomads-nation-aer-city-pack-pro-2-20l-review
+    covers: 'City Pack Pro 2 20L in 1680D Cordura; published 2026-04-06, updated 2026-11-29. Discloses: affiliate-style links; the author founded Fyro, a competing bag brand, and promotes it on the page.'
+    used_for:
+    - cpp220-pro-1
+    - cpp220-pro-2
+    - cpp220-con-1
+    - cpp220-con-2
+    - cpp220-con-3
+  - source: pack-hacker-city-pack-pro-2-20l
+    covers: 'City Pack Pro 2 20L, read as the 1680D Cordura version from its weight; published 2026-04-06, updated 2026-04-29. Discloses: reader-supported with affiliate links.'
+    used_for:
+    - cpp220-con-1
+    - cpp220-con-4
+  - source: aer-city-pack-pro-2-ultra-20l
+    covers: 'Owner reviews on Aer''s own page (Junip widget), counted from those labelled as left on this bag. Discloses: hosted and moderated by the maker; dates are relative only. Counted once, as one store.'
+    used_for:
+    - cpp220-pro-1
+    - cpp220-con-1
+    - cpp220-con-3
+  sourcing: Based on a video review of this version from Danny Packs, reviews of the same size in other fabrics from John Scott, The Mountainborn, Nomads Nation and Pack Hacker, owner reviews on Aer's site, plus Aer's own page.
+  pitch:
+    text: The middle size in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat and slides over a suitcase handle for travel.
+    basis: ours
+    decided: '2026-12-08'
+    source: aer-city-pack-pro-2-ultra-20l
+variants:
+- id: city-pack-pro-2-ultra-20l
+  name: City Pack Pro 2 Ultra 20L
+  page: aer-city-pack-pro-2-ultra-20l
+  link:
+    url: https://aersf.com/products/city-pack-pro-2-ultra-20l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-400x
+    shell_as_written: Ultra400X exterior by Challenge Sailcloth
+    lining: Lightweight ripstop nylon interior (bluesign® approved)
+    other: YKK® waterproof zippers, Duraflex® hardware
+  volume_l: 20
+  weight_g: 1120
+  dims_cm:
+    h: 44.5
+    w: 30.5
+    d: 18
+  as_written:
+    weight: 2.47 lbs on the US page; 1.12 kg on Aer's UK store
+    dims: 17.5" (44.5 cm), 12" (30.5 cm), 7" (18 cm)
+    laptop: Padded, suspended laptop pocket with soft lining (fits up to most 16")
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  opening: Lay-flat main compartment
+  price:
+    amount: 249
+    currency: USD
+    seller: aer
+  colourways:
+  - name: Ultra
+  made_in: China
+  notes:
+    made_in: Rushfaster lists China for this Ultra build.
+    release: Not recorded. Aer's page prints no release, limited or pre-order wording.
+  checks:
+  - date: '2026-12-08'
+    source: rushfaster-aer-city-pack-pro-2-ultra-20l
+    basis: page
+    method: Retailer product page read on 8 Dec 2026
+    fields:
+    - made_in
+  - date: '2026-12-07'
+    source: aer-city-pack-pro-2-ultra-20l
+    basis: page
+    method: Page read by Claude through Firecrawl (live scrape of the US store) on 7 Dec 2026; every figure as in the research of 17 Nov 2026. Not yet spot-checked by Anish.
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - fabric.lining
+    - opening
+    note: Aer says "fits up to most 16"", so a bulky 16-inch laptop may not fit. Opening in Aer's words, "Lay-flat main compartment for easy packing".
+  - date: '2026-12-07'
+    source: aer-uk-city-pack-pro-2-ultra-20l
+    basis: page
+    method: Verified against Aer UK product page on 7 Dec 2026
+    fields:
+    - weight_g
+    note: Aer's UK store prints "Weight 1.12kg (2.47 lbs)", used as the maker's own metric figure as on Aer's other bags (Anish's call, 15 Nov 2026).
+  - date: '2026-11-17'
+    source: aer-city-pack-pro-2-ultra-20l
+    basis: page
+    method: Research subagent through WebFetch and Claude through Firecrawl on 17 Nov 2026; fact-checked the same day by a separate subagent
+    fields:
+    - colourways
+  units:
+    weight:
+      metric:
+        g: 1120
+        from: maker
+      imperial:
+        lb: 2.47
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 44.5
+        - 30.5
+        - 18
+        from: maker
+      imperial:
+        in:
+        - 17.5
+        - 12
+        - 7
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-city-pack-pro-2-ultra-20l
+    laptop_access:
+      value: own_compartment
+      basis: ours
+      decided: '2026-12-08'
+      looked_at:
+      - aer-city-pack-pro-2-ultra-20l
+    laptop_fits: null
+    zips:
+    - words: YKK® waterproof zippers
+      basis: page
+      source: aer-city-pack-pro-2-ultra-20l
+      read: '2026-11-17'
+      quote: YKK® waterproof zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: aer-city-pack-pro-2-ultra-20l
+      read: '2026-12-08'
+      quote: Exterior water bottle pocket
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-city-pack-pro-2-ultra-20l
+      read: '2026-12-07'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-city-pack-pro-2-ultra-20l
+      read: '2026-12-07'
+      quote: Luggage handle pass-through
+features:
+- id: cpp220-feat-1
+  text: A padded, suspended laptop pocket with a soft lining.
+  scope: design
+  sources:
+  - aer-city-pack-pro-2-ultra-20l
+  applies_to:
+  - city-pack-pro-2-ultra-20l
+  status: draft
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Padded, suspended laptop pocket with soft lining". Drafted 7 Dec 2026; Anish has not read this wording.'
+- id: cpp220-feat-2
+  text: A quick-access side pocket for keys or small items, and a hidden pocket for a tracker.
+  scope: design
+  sources:
+  - aer-city-pack-pro-2-ultra-20l
+  applies_to:
+  - city-pack-pro-2-ultra-20l
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.''.'
+- id: cpp220-feat-3
+  text: Top and side grab handles and a luggage pass-through.
+  scope: design
+  sources:
+  - aer-city-pack-pro-2-ultra-20l
+  applies_to:
+  - city-pack-pro-2-ultra-20l
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+claims:
+- id: cpp220-pro-1
+  kind: pro
+  text: Comfortable to carry.
+  voice: reviewers
+  support: four reviewers and owners agree
+  scope: design
+  basis: review
+  sources:
+  - danny-packs-video-aer-city-pack-pro-2-ultra-20l
+  - john-scott-video-aer-city-pack-pro-2-20l
+  - nomads-nation-aer-city-pack-pro-2-20l-review
+  - aer-city-pack-pro-2-ultra-20l
+  observed_on:
+  - city-pack-pro-2-ultra-20l
+  status: approved
+  source_notes:
+  - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    about: same build; Aer supplied the bag; affiliate links
+  - source: john-scott-video-aer-city-pack-pro-2-20l
+    version: X-Pac version
+    about: 20L in X-Pac; Aer sent the bag
+  - source: nomads-nation-aer-city-pack-pro-2-20l-review
+    version: 1680D Cordura version
+    about: 20L with the 1680D Cordura figures; the author founded Fyro, a competing bag brand
+  - source: aer-city-pack-pro-2-ultra-20l
+    about: same build; owner reviews on Aer's own page, counted once
+  from_build:
+    label: Also from reviews of the 20L X-Pac and 1680D Cordura versions
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: cushioned straps wide enough not to dig in, and a padded, ventilated back panel; John Scott: among the most comfortable harnesses the reviewer has used; Nomads Nation: thickly padded and ventilated, comfortable for its size; many owners agree.'
+    checked: '2026-11-17'
+    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+  added_in: cpp220-2026-12-07
+- id: cpp220-pro-2
+  kind: pro
+  text: A false bottom keeps the laptop off the base.
+  voice: reviewers
+  support: four reviews agree
+  scope: design
+  basis: review
+  sources:
+  - danny-packs-video-aer-city-pack-pro-2-ultra-20l
+  - john-scott-video-aer-city-pack-pro-2-20l
+  - the-mountainborn-video-aer-city-pack-pro-2-20l
+  - nomads-nation-aer-city-pack-pro-2-20l-review
+  observed_on:
+  - city-pack-pro-2-ultra-20l
+  status: approved
+  source_notes:
+  - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    about: same build; Aer supplied the bag; affiliate links
+  - source: john-scott-video-aer-city-pack-pro-2-20l
+    version: X-Pac version
+    about: 20L in X-Pac; Aer sent the bag
+  - source: the-mountainborn-video-aer-city-pack-pro-2-20l
+    version: X-Pac version
+    about: 20L in X-Pac; Aer supplied the bag; no affiliate links
+  - source: nomads-nation-aer-city-pack-pro-2-20l-review
+    version: 1680D Cordura version
+    about: 20L with the 1680D Cordura figures; the author founded Fyro, a competing bag brand
+  from_build:
+    label: Also from reviews of the 20L X-Pac and 1680D Cordura versions
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: padded and suspended, 15 to 16 in fits; John Scott: a padded sleeve with a false bottom fits a 16 in MacBook Pro; The Mountainborn: padded and suspended, up to 16 in; Nomads Nation: up to 16 in on a suspended base. One owner finds no padding at the sleeve''s sides and bottom.'
+    checked: '2026-11-17'
+    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The laptop sleeve is padded and raised off the base.''.'
+  added_in: cpp220-2026-12-07
+- id: cpp220-con-1
+  kind: con
+  text: Its only bottle pocket is tight for large bottles.
+  voice: reviewers
+  support: five reviewers and owners agree
+  scope: design
+  basis: review
+  sources:
+  - danny-packs-video-aer-city-pack-pro-2-ultra-20l
+  - john-scott-video-aer-city-pack-pro-2-20l
+  - nomads-nation-aer-city-pack-pro-2-20l-review
+  - pack-hacker-city-pack-pro-2-20l
+  - aer-city-pack-pro-2-ultra-20l
+  observed_on:
+  - city-pack-pro-2-ultra-20l
+  status: approved
+  source_notes:
+  - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    about: same build; Aer supplied the bag; affiliate links
+  - source: john-scott-video-aer-city-pack-pro-2-20l
+    version: X-Pac version
+    about: 20L in X-Pac; Aer sent the bag
+  - source: nomads-nation-aer-city-pack-pro-2-20l-review
+    version: 1680D Cordura version
+    about: 20L with the 1680D Cordura figures; the author founded Fyro, a competing bag brand
+  - source: pack-hacker-city-pack-pro-2-20l
+    version: 1680D Cordura version
+    about: 20L, read as 1680D Cordura from its weight; affiliate links
+  - source: aer-city-pack-pro-2-ultra-20l
+    about: same build; owner reviews on Aer's own page, counted once
+  from_build:
+    label: Also from reviews of the 20L X-Pac and 1680D Cordura versions
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: a 26 oz bottle is tight; John Scott: a 32 oz bottle does not fit; Nomads Nation: tight; Pack Hacker: best with 18 to 24 oz; one owner on Aer''s page agrees (live check of 9 Dec 2026; the 17 Nov findings said two).'
+    checked: '2026-11-17'
+    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One bottle pocket, and it''s snug.''.'
+  added_in: cpp220-2026-12-07
+- id: cpp220-con-2
+  kind: con
+  text: The front pocket gets snug once the main compartment is packed.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+  - danny-packs-video-aer-city-pack-pro-2-ultra-20l
+  - nomads-nation-aer-city-pack-pro-2-20l-review
+  observed_on:
+  - city-pack-pro-2-ultra-20l
+  status: approved
+  source_notes:
+  - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    about: same build; Aer supplied the bag; affiliate links
+  - source: nomads-nation-aer-city-pack-pro-2-20l-review
+    version: 1680D Cordura version
+    about: 20L with the 1680D Cordura figures; the author founded Fyro, a competing bag brand
+  from_build:
+    label: Also from a review of the 20L 1680D Cordura version
+  evidence:
+    status: supported
+    note: 'Read live on 9 Dec 2026. Danny Packs, 05:51: "when you fill the rest of the bag up, this can get a little tighter"; Nomads Nation: "Once the main compartment is packed, the front pocket tightens up quickly". Owners on Aer''s page call pockets tight or flat, but none links it to a full bag, so Aer''s page is not a source (the 17 Nov findings said five owners did).'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The pockets get tight once the main compartment is full.''.'
+  added_in: cpp220-2026-12-07
+- id: cpp220-con-3
+  kind: con
+  text: Some of the zips are stiff.
+  voice: reviewers
+  support: three reviewers and owners agree
+  scope: design
+  basis: review
+  sources:
+  - the-mountainborn-video-aer-city-pack-pro-2-20l
+  - nomads-nation-aer-city-pack-pro-2-20l-review
+  - aer-city-pack-pro-2-ultra-20l
+  observed_on:
+  - city-pack-pro-2-ultra-20l
+  status: approved
+  source_notes:
+  - source: the-mountainborn-video-aer-city-pack-pro-2-20l
+    version: X-Pac version
+    about: 20L in X-Pac; Aer supplied the bag; no affiliate links
+  - source: nomads-nation-aer-city-pack-pro-2-20l-review
+    version: 1680D Cordura version
+    about: 20L with the 1680D Cordura figures; the author founded Fyro, a competing bag brand
+  - source: aer-city-pack-pro-2-ultra-20l
+    about: same build; owner reviews on Aer's own page, counted once
+  from_build:
+    label: Also from reviews of the 20L X-Pac and 1680D Cordura versions
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn: the water-resistant zips add friction; Nomads Nation: the coated front zip is stiff; two owners report stiffness.'
+    checked: '2026-11-17'
+    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+  added_in: cpp220-2026-12-07
+- id: cpp220-con-4
+  kind: con
+  text: Too small for long trips as your only bag.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: sibling
+  sources:
+  - the-mountainborn-video-aer-city-pack-pro-2-20l
+  - pack-hacker-city-pack-pro-2-20l
+  observed_on: []
+  status: draft
+  source_notes:
+  - source: the-mountainborn-video-aer-city-pack-pro-2-20l
+    version: X-Pac version
+    about: 20L in X-Pac; Aer supplied the bag; no affiliate links
+  - source: pack-hacker-city-pack-pro-2-20l
+    version: 1680D Cordura version
+    about: 20L, read as 1680D Cordura from its weight; affiliate links
+  from_build:
+    label: From reviews of the 20L X-Pac and 1680D Cordura versions
+  evidence:
+    status: supported
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn: not for one-bag travel; Pack Hacker: limited capacity for extended travel.'
+    checked: '2026-11-17'
+    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
+  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  added_in: cpp220-2026-12-07
+computed: []

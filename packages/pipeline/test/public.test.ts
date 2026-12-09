@@ -13,7 +13,6 @@ import {
   gramsPerLitre,
   hasEmail,
   publicExportFrom,
-  rankBuilds,
   readPublicExport,
   withheldSentences,
   withoutOwnership,
@@ -191,6 +190,7 @@ model:
 variants:
 - id: example-pack-30l-light
   name: Example Pack 30L Light
+  short_name: Light
   link:
     url: https://maker.example/products/pack-30l-light
     kind: product-page
@@ -255,6 +255,8 @@ variants:
 ${EMPTY_CARD_YAML}
 - id: example-pack-30l-heavy
   name: Example Pack 30L Heavy
+  short_name: Heavy
+  made_in: Testland
   link:
     url: https://maker.example/products/pack-30l-heavy
     kind: product-page
@@ -268,6 +270,10 @@ ${EMPTY_CARD_YAML}
     source: maker-pack-30l-heavy
     basis: page
     fields: [weight_g]
+  - date: '2026-11-17'
+    source: maker-about
+    basis: page
+    fields: [made_in]
   units:
     weight:
       metric:
@@ -279,6 +285,7 @@ ${EMPTY_CARD_YAML}
 ${EMPTY_CARD_YAML}
 - id: example-pack-30l-nylon
   name: Example Pack 30L Nylon
+  short_name: nylon
   record: comparison
   fabric:
     shell: [test-nylon]
@@ -415,6 +422,44 @@ const errorOf = (run: () => unknown): string => {
   return "";
 };
 
+describe("version names and origin", () => {
+  it.each([
+    ["  short_name: Light\n", ""],
+    ["  short_name: Light\n", '  short_name: "   "\n'],
+    ["  short_name: Light\n", "  short_name: heavy\n"],
+    ["  short_name: nylon\n", ""],
+  ])("rejects missing, empty and repeated names", (from, to) => {
+    expect(errorOf(() => exported(one(MODEL.replace(from, to))))).toMatch(/short_name/);
+  });
+
+  it("accepts an unnamed comparison version when it has no weight to compare", () => {
+    const unweighed = MODEL.replace("  short_name: nylon\n", "").replace("  weight_g: 1500\n", "");
+    const { models } = exported(one(unweighed));
+    expect(models[0]?.builds.flatMap((build) => build.otherBuilds.map((other) => other.slug))).toEqual([
+      "example-pack-30l-heavy",
+      "example-pack-30l-light",
+    ]);
+  });
+
+  it("rejects listed versions with different countries", () => {
+    const different = MODEL.replace(
+      "  short_name: Heavy\n  made_in: Testland\n",
+      "  short_name: Heavy\n  made_in: Otherland\n",
+    );
+    expect(errorOf(() => exported(one(different)))).toMatch(/made_in/);
+  });
+
+  it.each(["", "  made_in: null\n"])("rejects one unknown country among listed versions (%j)", (unknown) => {
+    const mixed = MODEL.replace("  short_name: Heavy\n  made_in: Testland\n", `  short_name: Heavy\n${unknown}`);
+    expect(errorOf(() => exported(one(mixed)))).toMatch(/made_in differs between listed versions/);
+  });
+
+  it("accepts missing and null countries together when all listed versions have unknown origin", () => {
+    const unknown = MODEL.replace("  made_in: Testland\n", "").replace("  made_in: Testland\n", "  made_in: null\n");
+    expect(exported(one(unknown)).models[0]?.builds.map((build) => build.madeIn)).toEqual([null, null]);
+  });
+});
+
 describe("publicExportFrom: a model and its builds", () => {
   it("exports a valid model in the expected shape", () => {
     const [model] = exported().models;
@@ -492,6 +537,7 @@ describe("publicExportFrom: a model and its builds", () => {
         {
           slug: "example-pack-30l-light",
           name: "Example Pack 30L Light",
+          shortName: "Light",
           brand: "Example Maker",
           weightGrams: 812,
           capacityLitres: 30,
@@ -538,14 +584,12 @@ describe("publicExportFrom: a model and its builds", () => {
           imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
           dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
           gramsPerLitre: 27.1,
-          rank: {
-            weight: { position: 1, of: 3, line: "Lightest version listed" },
-            gramsPerLitre: { position: 1, of: 3, line: "Lowest weight per litre of the versions listed" },
-          },
+          rank: null,
           otherBuilds: [
             {
               slug: "example-pack-30l-heavy",
               name: "Example Pack 30L Heavy",
+              shortName: "Heavy",
               weightGrams: 1234,
               differenceGrams: -422,
               converted: true,
@@ -555,6 +599,7 @@ describe("publicExportFrom: a model and its builds", () => {
             {
               slug: "example-pack-30l-nylon",
               name: "Example Pack 30L Nylon",
+              shortName: "nylon",
               weightGrams: 1500,
               differenceGrams: -688,
               converted: false,
@@ -566,6 +611,7 @@ describe("publicExportFrom: a model and its builds", () => {
         {
           slug: "example-pack-30l-heavy",
           name: "Example Pack 30L Heavy",
+          shortName: "Heavy",
           brand: "Example Maker",
           weightGrams: 1234,
           capacityLitres: 30,
@@ -580,7 +626,11 @@ describe("publicExportFrom: a model and its builds", () => {
           ],
           opening: null,
           laptopInches: null,
-          madeIn: null,
+          madeIn: {
+            country: "Testland",
+            source: { name: "Example Maker", title: "About us", url: "https://maker.example/about" },
+            checked: "2026-11-17",
+          },
           weightSource: {
             name: "Example Maker",
             url: "https://maker.example/products/pack-30l-heavy",
@@ -595,14 +645,12 @@ describe("publicExportFrom: a model and its builds", () => {
           imperialWeight: { pounds: 2.72, asPrinted: null, converted: false },
           dimensionsInches: null,
           gramsPerLitre: 41.1,
-          rank: {
-            weight: { position: 2, of: 3, line: "Joint heaviest version listed" },
-            gramsPerLitre: { position: 2, of: 3, line: "2nd lowest weight per litre of the versions listed" },
-          },
+          rank: null,
           otherBuilds: [
             {
               slug: "example-pack-30l-light",
               name: "Example Pack 30L Light",
+              shortName: "Light",
               weightGrams: 812,
               differenceGrams: 422,
               converted: false,
@@ -612,6 +660,7 @@ describe("publicExportFrom: a model and its builds", () => {
             {
               slug: "example-pack-30l-nylon",
               name: "Example Pack 30L Nylon",
+              shortName: "nylon",
               weightGrams: 1500,
               differenceGrams: -266,
               converted: false,
@@ -1241,182 +1290,10 @@ describe("publicExportFrom: the section and the reference lists", () => {
 describe("derived values", () => {
   it("works out grams per litre to one decimal", () => {
     expect(gramsPerLitre(812, 30)).toBe(27.1);
+    expect(gramsPerLitre(812, 22)).toBe(36.9);
+    expect(gramsPerLitre(1000, 20.5)).toBe(48.8);
     expect(gramsPerLitre(1000, 34)).toBe(29.4);
     expect(gramsPerLitre(520, 22)).toBe(23.6);
-  });
-
-  it("ranks builds by weight and by grams per litre, ties sharing a place", () => {
-    const ranks = rankBuilds([
-      { slug: "a", weightGrams: 500, gramsPerLitre: 25 },
-      { slug: "b", weightGrams: 800, gramsPerLitre: 30 },
-      { slug: "c", weightGrams: 800, gramsPerLitre: 20 },
-      { slug: "d", weightGrams: 900, gramsPerLitre: 40 },
-      { slug: "e", weightGrams: 1200, gramsPerLitre: 40 },
-    ]);
-    expect([...ranks].map(([slug, r]) => [slug, r.weight.line, r.gramsPerLitre.line])).toEqual([
-      ["a", "Lightest version listed", "2nd lowest weight per litre of the versions listed"],
-      ["b", "Joint 2nd lightest version listed", "3rd lowest weight per litre of the versions listed"],
-      ["c", "Joint 2nd lightest version listed", "Lowest weight per litre of the versions listed"],
-      ["d", "4th lightest version listed", "Joint highest weight per litre of the versions listed"],
-      ["e", "Heaviest version listed", "Joint highest weight per litre of the versions listed"],
-    ]);
-    expect(ranks.get("b")?.weight).toMatchObject({ position: 2, of: 5 });
-  });
-
-  it("gives no count in any rank line, so the line holds no number of versions (owner, 4 Dec 2026)", () => {
-    for (const n of [2, 3, 18, 333]) {
-      const builds = Array.from({ length: n }, (_, i) => ({
-        slug: `b${i}`,
-        weightGrams: 400 + i,
-        gramsPerLitre: 10 + i,
-      }));
-      for (const [, rank] of rankBuilds(builds)) {
-        expect(rank.weight.line).toMatch(/^\w[\w ]* version listed$/);
-        // "weight per litre version listed" does not read as English, so this line keeps "of the versions listed".
-        expect(rank.gramsPerLitre.line).toMatch(/^\w[\w ]* weight per litre of the versions listed$/);
-        for (const line of [rank.weight.line, rank.gramsPerLitre.line]) {
-          expect(line.replace(/\b\d+(st|nd|rd|th)\b/, "")).not.toMatch(/\d/);
-        }
-      }
-    }
-  });
-
-  it("names the only version listed as such", () => {
-    const ranks = rankBuilds([{ slug: "a", weightGrams: 500, gramsPerLitre: 25 }]);
-    expect(ranks.get("a")?.weight.line).toBe("The only version listed");
-  });
-
-  it.each([
-    [21, "21st"],
-    [12, "12th"],
-    [3, "3rd"],
-  ])("writes place %i as %s", (place, word) => {
-    const builds = Array.from({ length: 30 }, (_, i) => ({
-      slug: `b${i}`,
-      weightGrams: 100 + i,
-      gramsPerLitre: 1 + i,
-    }));
-    expect(rankBuilds(builds).get(`b${place - 1}`)?.weight.line).toBe(`${word} lightest version listed`);
-  });
-
-  // The ranking as first written, one pass over every build per build: the reference the faster one must match.
-  const ordinalOf = (n: number) => {
-    const teen = n % 100 >= 11 && n % 100 <= 13;
-    return `${n}${teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
-  };
-  const naiveRank = (values: number[], value: number) => ({
-    position: 1 + values.filter((v) => v < value).length,
-    tie: values.filter((v) => v === value).length > 1,
-    highest: !values.some((v) => v > value),
-  });
-
-  it("ranks as the one-pass-per-build reference does, ties, the lightest and the heaviest included (35 r14, P3)", () => {
-    for (const n of [1, 2, 3, 7, 50, 333]) {
-      const builds = Array.from({ length: n }, (_, i) => ({
-        slug: `b${i}`,
-        weightGrams: 400 + ((i * 7919) % Math.max(1, Math.floor(n / 3))),
-        gramsPerLitre: 10 + ((i * 104729) % 11) / 10,
-      }));
-      const ranks = rankBuilds(builds);
-      const weights = builds.map((b) => b.weightGrams);
-      for (const b of builds) {
-        const rank = ranks.get(b.slug)?.weight;
-        const expected = naiveRank(weights, b.weightGrams);
-        expect(rank).toMatchObject({ position: expected.position, of: n });
-        if (n === 1) expect(rank?.line).toBe("The only version listed");
-        else {
-          const phrase =
-            expected.position === 1
-              ? "lightest"
-              : expected.highest
-                ? "heaviest"
-                : `${ordinalOf(expected.position)} lightest`;
-          const said = expected.tie ? `joint ${phrase}` : phrase;
-          expect(rank?.line).toBe(`${said.charAt(0).toUpperCase()}${said.slice(1)} version listed`);
-        }
-      }
-    }
-  });
-
-  // Measured against rankBuilds itself on ten times fewer builds: one ranking of 20,000 builds against ten rankings of
-  // 2,000, so the two samples take about as long. Each is timed in the CPU time of this test's own thread, so the time
-  // other processes take on a loaded machine is not counted (wall-clock time put the ratio anywhere from 0.2x to 6.9x
-  // with twice as many busy processes as cores; this thread's CPU time, 0.6x to 2.3x). The two alternate over several
-  // rounds after a warm-up, and the fastest of each counts. One sort per figure (O(n log n)) makes the 20,000-build
-  // ranking about 1.2x the ten small ones, and any O(n^2) ranker, however tight its loop, about 10x; 3.5x (35x per
-  // ranking) sits between them with room for noise. The test takes about a tenth of a second.
-  it("ranks 20,000 builds in well under 35 times what 2,000 take (35 r15 Claude, P2)", () => {
-    const many = (n: number) =>
-      Array.from({ length: n }, (_, i) => ({
-        slug: `b${i}`,
-        weightGrams: 100 + ((i * 7919) % n),
-        gramsPerLitre: 1 + (i % 97),
-      }));
-    const small = many(2_000);
-    const large = many(20_000);
-    const time = (builds: ReturnType<typeof many>, times: number) => {
-      const started = process.threadCpuUsage();
-      for (let i = 0; i < times; i++) expect(rankBuilds(builds).size).toBe(builds.length);
-      const used = process.threadCpuUsage(started);
-      return used.user + used.system;
-    };
-    time(small, 10);
-    time(large, 1);
-    let tenSmall = Number.POSITIVE_INFINITY;
-    let oneLarge = Number.POSITIVE_INFINITY;
-    for (let round = 0; round < 5; round++) {
-      tenSmall = Math.min(tenSmall, time(small, 10));
-      oneLarge = Math.min(oneLarge, time(large, 1));
-    }
-    expect(oneLarge / tenSmall).toBeLessThan(3.5);
-  });
-
-  it("stops on a figure that is not a finite number rather than rank it wrongly (35 r14, P3)", () => {
-    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
-      const builds = [
-        { slug: "a", weightGrams: 2, gramsPerLitre: 1 },
-        { slug: "b", weightGrams: bad, gramsPerLitre: 1 },
-        { slug: "c", weightGrams: 1, gramsPerLitre: bad },
-      ];
-      expect(() => rankBuilds(builds)).toThrow(
-        "catalogue export: a build's weight or grams per litre is not a finite number",
-      );
-    }
-  });
-
-  it("ranks 2,000 builds with heavy ties faster than the one-pass reference", () => {
-    const builds = Array.from({ length: 2000 }, (_, i) => ({
-      slug: `b${i}`,
-      weightGrams: 100 + (i % 500),
-      gramsPerLitre: 5,
-    }));
-    const weights = builds.map((b) => b.weightGrams);
-    const perLitre = builds.map((b) => b.gramsPerLitre);
-    // Each run is timed in the CPU time of this test's own thread, so the time other processes take on a loaded
-    // machine is not counted, and the two sides alternate. The reference is quadratic (about a third of a second of CPU
-    // a run), so it runs twice, not four times as when wall-clock time needed a warm-up and a best of three: under load
-    // four runs outlasted the 5 s test timeout. A cold first run of the reference is only slower, and the second is warm.
-    const cpu = (run: () => unknown) => {
-      const started = process.threadCpuUsage();
-      run();
-      const used = process.threadCpuUsage(started);
-      return used.user + used.system;
-    };
-    let ranks = new Map();
-    const rank = () => {
-      ranks = rankBuilds(builds);
-    };
-    const naive = () => builds.map((b) => [naiveRank(weights, b.weightGrams), naiveRank(perLitre, b.gramsPerLitre)]);
-    // One warm-up of the ranker first, so its fastest run is not a cold start.
-    rank();
-    let sorted = Number.POSITIVE_INFINITY;
-    let reference = Number.POSITIVE_INFINITY;
-    for (let round = 0; round < 2; round++) {
-      sorted = Math.min(sorted, cpu(rank));
-      reference = Math.min(reference, cpu(naive));
-    }
-    expect(sorted).toBeLessThan(reference);
-    expect(ranks.size).toBe(2000);
   });
 
   it.each([
@@ -1980,6 +1857,7 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
       for (const folder of [
         "drawings/raw source images",
         "drawings/gemini-inputs",
+        "drawings/svg-inputs",
         "drawings/Old_Set",
         "drawings/.cache",
       ]) {
@@ -2025,7 +1903,7 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
       for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
         expect(inputs).toContain(`${data}${file}`);
       }
-      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(13);
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(18);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -2304,7 +2182,7 @@ describe("the final catalogue check reports like every other (35 r9, P1)", () =>
   }, 60_000);
 });
 
-describe("the export's list caps are checked before any build is ranked (35 r14, P3)", () => {
+describe("the export's list caps are checked before any build is exported (35 r14, P3)", () => {
   // Builds of one synthetic model, the first priced in part cents: a later check that would fail if the caps did not
   // stop the export first.
   const modelWith = (id: string, count: number) =>
@@ -2324,7 +2202,7 @@ describe("the export's list caps are checked before any build is ranked (35 r14,
     expect(message).toBe("catalogue export: models.0.builds: too_big; listing.0.builds: too_big");
   });
 
-  it("stops a listing with more builds than a rank can count, before ranking them", () => {
+  it("stops a listing with more than 1000 builds before exporting them", () => {
     const models = Array.from({ length: 51 }, (_, i) => modelWith(`bag-${i}`, 20));
     const error = (() => {
       try {
@@ -2335,7 +2213,7 @@ describe("the export's list caps are checked before any build is ranked (35 r14,
       throw new Error("expected a failure");
     })();
     expect(error.name).toBe("InputError");
-    expect(error.message).toBe("catalogue export: listing: more builds listed than a rank can count");
+    expect(error.message).toBe("catalogue export: listing: more than 1000 builds listed");
   }, 60_000);
 });
 
@@ -2758,10 +2636,10 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
-  it("exports 13 models and 19 builds, all listed, through the strict schema", () => {
-    expect(catalogue.models).toHaveLength(13);
-    expect(builds).toHaveLength(19);
-    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(19);
+  it("exports 18 models and 26 builds, all listed, through the strict schema", () => {
+    expect(catalogue.models).toHaveLength(18);
+    expect(builds).toHaveLength(26);
+    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(26);
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
@@ -2911,11 +2789,17 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 19 listed cards, all 13 approved pitch lines, and the verified Route B counts (task 111)", () => {
+  it("exports all 26 listed cards, all 18 approved pitch lines, and the verified Route B counts (task 111)", () => {
     const approvedPitches: Record<string, string> = {
+      "aer-city-pack-2":
+        "The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.",
+      "aer-city-pack-pro-2-20l":
+        "The middle size in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat and slides over a suitcase handle for travel.",
       "aer-city-pack-pro-2-24l":
-        "Aer's all-around city backpack, with room for a day's gear and a harness meant for all-day wear.",
-      "aer-travel-pack-4-28l": "Aer's carry-on backpack for trips that run from city streets to airport gates.",
+        "The largest in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat, so it also works as a small travel bag or alongside a suitcase.",
+      "aer-travel-pack-4-28l":
+        "Aer's full-featured travel backpack in the smaller size, which can double as a large everyday or work bag.",
+      "aer-travel-pack-4-35l": "Aer's full-featured travel backpack in the larger size, with room for longer trips.",
       "alpaka-momentum-backpack":
         "A lightweight, packable daypack for a laptop and a day's gear, from the commute to the airport.",
       "ctactical-ct15-lite":
@@ -2934,10 +2818,12 @@ describe("readPublicExport on the repository's data", () => {
         "A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.",
       "tortuga-superlite-backpack":
         "Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.",
+      "tortuga-superlite-daily": "A lightweight backpack for work and travel that fits under the seat on most flights.",
       "ula-cicada-22l":
         "ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.",
-      "ula-dragonfly-30l":
-        "A travel and day pack for weekend trips, built in Ultra to take rough handling and to go from the plane to the trail.",
+      "ula-dragonfly-30l": "A light, tough travel pack that goes from the plane to the trail, sized for weekend trips.",
+      "ula-dragonfly-36l":
+        "A light, tough travel pack that goes from the plane to the trail, with enough room to be your only bag.",
     };
     const actualPitches = Object.fromEntries(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? null]));
     expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
@@ -2978,17 +2864,17 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 9, ours: 9, empty: 1 },
-      laptopAccess: { page: 8, ours: 8, empty: 3 },
-      laptopFits: { page: 0, ours: 3, empty: 16 },
-      zips: { page: 18, ours: 0, empty: 1 },
-      maxLoad: { page: 6, ours: 0, empty: 13 },
-      hipBelt: { page: 13, ours: 2, empty: 4 },
-      loadLifters: { page: 2, ours: 0, empty: 17 },
-      frameSheet: { page: 8, ours: 3, empty: 8 },
-      bottlePockets: { page: 1, ours: 18, empty: 0 },
-      hiddenPocket: { page: 13, ours: 1, empty: 5 },
-      luggagePassThrough: { page: 16, ours: 0, empty: 3 },
+      opens: { page: 13, ours: 12, empty: 1 },
+      laptopAccess: { page: 8, ours: 15, empty: 3 },
+      laptopFits: { page: 0, ours: 3, empty: 23 },
+      zips: { page: 25, ours: 0, empty: 1 },
+      maxLoad: { page: 9, ours: 0, empty: 17 },
+      hipBelt: { page: 17, ours: 2, empty: 7 },
+      loadLifters: { page: 3, ours: 0, empty: 23 },
+      frameSheet: { page: 9, ours: 3, empty: 14 },
+      bottlePockets: { page: 6, ours: 20, empty: 0 },
+      hiddenPocket: { page: 17, ours: 1, empty: 8 },
+      luggagePassThrough: { page: 21, ours: 2, empty: 3 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;
@@ -3166,6 +3052,7 @@ own-source:
         {
           id: "alpha-pack-v2",
           name: "Alpha Pack V2",
+          short_name: "nylon",
           record: "comparison",
           page: "alpha-pack-v2",
           fabric: { shell: ["test-nylon"] },

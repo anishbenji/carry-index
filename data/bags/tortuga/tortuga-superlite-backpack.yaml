@@ -10,7 +10,7 @@ model:
   id: tortuga-superlite-backpack
   legacy_id: slite
   brand: tortuga
-  label: Superlite Backpack 34L
+  label: Superlite Backpack
   family: Superlite
   category: backpack
   sub_styles:

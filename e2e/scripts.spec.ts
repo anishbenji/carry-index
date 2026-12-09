@@ -73,7 +73,7 @@ function buildListingFixture(css: string, controlsAsset: string): string {
       <p class="listing-status" role="status" aria-live="polite" data-listing-status></p>
     </section>
     <ol class="cards" data-list="builds" role="list">
-      <li class="card" data-build="feather-18" data-weight-g="340" data-capacity-l="18" data-maker="Alpha Packs" data-fabric="UHMWPE">
+      <li class="card" data-model="feather-18" data-weight-g="340" data-capacity-l="18" data-maker="Alpha Packs" data-fabric="UHMWPE">
         <h2><a href="/fixture-bag">Alpha Feather 18</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-v="340" data-i="12.0 oz">340 g</span></dd></div>
@@ -81,7 +81,7 @@ function buildListingFixture(css: string, controlsAsset: string): string {
           <div><dt>Height</dt><dd><span data-unit="mm" data-v="440" data-i="17.3 in">440 mm</span></dd></div>
         </dl>
       </li>
-      <li class="card" data-build="day-24" data-weight-g="520" data-capacity-l="24" data-maker="Beta Gear" data-fabric="X-Pac">
+      <li class="card" data-model="day-24" data-weight-g="520" data-capacity-l="24" data-maker="Beta Gear" data-fabric="X-Pac">
         <h2><a href="/fixture-bag">Beta Day 24</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-v="520" data-i="1.15 lb">520 g</span></dd></div>
@@ -89,7 +89,7 @@ function buildListingFixture(css: string, controlsAsset: string): string {
           <div><dt>Height</dt><dd><span data-unit="mm" data-v="480" data-i="18.9 in">480 mm</span></dd></div>
         </dl>
       </li>
-      <li class="card" data-build="trail-30" data-weight-g="812" data-capacity-l="30" data-maker="Alpha Packs" data-fabric="UHMWPE">
+      <li class="card" data-model="trail-30" data-weight-g="812" data-capacity-l="30" data-maker="Alpha Packs" data-fabric="UHMWPE">
         <h2><a href="/fixture-bag">Alpha Trail 30</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-v="812" data-i="1.79 lb">812 g</span></dd></div>
@@ -97,7 +97,7 @@ function buildListingFixture(css: string, controlsAsset: string): string {
           <div><dt>Height</dt><dd><span data-unit="mm" data-v="510" data-i="20.1 in">510 mm</span></dd></div>
         </dl>
       </li>
-      <li class="card" data-build="haul-35" data-weight-g="1234" data-capacity-l="35" data-maker="Gamma Works" data-fabric="EcoPak">
+      <li class="card" data-model="haul-35" data-weight-g="1234" data-capacity-l="35" data-maker="Gamma Works" data-fabric="EcoPak">
         <h2><a href="/fixture-bag">Gamma Haul 35</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-v="1234" data-i="2.72 lb">1.23 kg</span></dd></div>
@@ -118,10 +118,10 @@ function buildListingFixture(css: string, controlsAsset: string): string {
           </tr>
         </thead>
         <tbody>
-          <tr data-build="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-unit="g" data-v="1234" data-i="2.72 lb">1.23 kg</span></td><td data-sort-value="35"><span class="litres">35 L</span></td><td data-sort-value="EcoPak">EcoPak</td></tr>
-          <tr data-build="feather-18"><th scope="row" data-sort-value="Alpha Feather 18">Alpha Feather 18</th><td data-sort-value="340"><span data-unit="g" data-v="340" data-i="12.0 oz">340 g</span></td><td data-sort-value="18"><span class="litres">18 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
-          <tr data-build="trail-30"><th scope="row" data-sort-value="Alpha Trail 30">Alpha Trail 30</th><td data-sort-value="812"><span data-unit="g" data-v="812" data-i="1.79 lb">812 g</span></td><td data-sort-value="30"><span class="litres">30 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
-          <tr data-build="day-24"><th scope="row" data-sort-value="Beta Day 24">Beta Day 24</th><td data-sort-value="520"><span data-unit="g" data-v="520" data-i="1.15 lb">520 g</span></td><td data-sort-value="24"><span class="litres">24 L</span></td><td data-sort-value="X-Pac">X-Pac</td></tr>
+          <tr data-model="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-unit="g" data-v="1234" data-i="2.72 lb">1.23 kg</span></td><td data-sort-value="35"><span class="litres">35 L</span></td><td data-sort-value="EcoPak">EcoPak</td></tr>
+          <tr data-model="feather-18"><th scope="row" data-sort-value="Alpha Feather 18">Alpha Feather 18</th><td data-sort-value="340"><span data-unit="g" data-v="340" data-i="12.0 oz">340 g</span></td><td data-sort-value="18"><span class="litres">18 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
+          <tr data-model="trail-30"><th scope="row" data-sort-value="Alpha Trail 30">Alpha Trail 30</th><td data-sort-value="812"><span data-unit="g" data-v="812" data-i="1.79 lb">812 g</span></td><td data-sort-value="30"><span class="litres">30 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
+          <tr data-model="day-24"><th scope="row" data-sort-value="Beta Day 24">Beta Day 24</th><td data-sort-value="520"><span data-unit="g" data-v="520" data-i="1.15 lb">520 g</span></td><td data-sort-value="24"><span class="litres">24 L</span></td><td data-sort-value="X-Pac">X-Pac</td></tr>
         </tbody>
       </table>
     </section>
@@ -249,7 +249,7 @@ test("controls stay hidden with scripts off and reveal with zero CSP or console 
     await off.goto(`${fixture.origin}/fixture-listing`);
     await expect(off.locator('[data-controls="prefs"]')).toBeHidden();
     await expect(off.locator('[data-controls="listing"]')).toBeHidden();
-    await expect(off.locator('[data-list="builds"] [data-build="feather-18"] [data-unit="g"]')).toHaveText("340 g");
+    await expect(off.locator('[data-list="builds"] [data-model="feather-18"] [data-unit="g"]')).toHaveText("340 g");
   } finally {
     await noJsContext.close();
   }
@@ -410,25 +410,25 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
 
   // Sort cards heaviest first and verify DOM order matches visual order.
   await page.locator("[data-sort-select]").selectOption("weight-desc");
-  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 backpacks, heaviest first.");
+  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 packs, heaviest first.");
   const cardOrder = await page
-    .locator('[data-list="builds"] [data-build]')
-    .evaluateAll((els) => els.map((el) => el.getAttribute("data-build")));
+    .locator('[data-list="builds"] [data-model]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-model")));
   expect(cardOrder).toEqual(["haul-35", "trail-30", "day-24", "feather-18"]);
 
   // Filter by maker and fabric.
   await page.locator("[data-filter-maker]").selectOption("Alpha Packs");
-  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 2 of 4 backpacks, heaviest first.");
-  await expect(page.locator('[data-list="builds"] [data-build]:visible')).toHaveCount(2);
+  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 2 of 4 packs, heaviest first.");
+  await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(2);
   await expect(page.locator("table[data-sortable] tbody tr:visible")).toHaveCount(2);
   await expect(page.locator("[data-filter-reset]")).toBeVisible();
 
   await page.locator("[data-filter-fabric]").selectOption("EcoPak");
-  await expect(page.locator("[data-listing-status]")).toHaveText("No backpacks match the selected filters.");
-  await expect(page.locator('[data-list="builds"] [data-build]:visible')).toHaveCount(0);
+  await expect(page.locator("[data-listing-status]")).toHaveText("No packs match the selected filters.");
+  await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(0);
 
   await page.locator("[data-filter-reset]").click();
-  await expect(page.locator('[data-list="builds"] [data-build]:visible')).toHaveCount(4);
+  await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(4);
 
   // Sort comparison table numerically by Weight ascending, then descending.
   const weightHeader = page.locator('th[data-sort-key="weight"]');
@@ -436,14 +436,14 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   await expect(weightHeader).toHaveAttribute("aria-sort", "ascending");
   const rowsAsc = await page
     .locator("table[data-sortable] tbody tr")
-    .evaluateAll((rows) => rows.map((r) => r.getAttribute("data-build")));
+    .evaluateAll((rows) => rows.map((r) => r.getAttribute("data-model")));
   expect(rowsAsc).toEqual(["feather-18", "day-24", "trail-30", "haul-35"]);
 
   await weightHeader.locator("button").click();
   await expect(weightHeader).toHaveAttribute("aria-sort", "descending");
   const rowsDesc = await page
     .locator("table[data-sortable] tbody tr")
-    .evaluateAll((rows) => rows.map((r) => r.getAttribute("data-build")));
+    .evaluateAll((rows) => rows.map((r) => r.getAttribute("data-model")));
   expect(rowsDesc).toEqual(["haul-35", "trail-30", "day-24", "feather-18"]);
   expect(problems).toEqual([]);
 });

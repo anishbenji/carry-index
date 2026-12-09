@@ -9,9 +9,9 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with the updated date, a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against — each capped at three points with a "… N more" link to the bag's page when more exist — Notes and "Maker says" without source links, a line linking to the bag's page for their sources, and a build switch for multi-build models); the full comparison table of every listed build; and the about text with Makers and a note that reviews, videos and owner posts are linked on each bag's page |
+| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against — each capped at three points with a "… N more" link to the bag's page when more exist — Notes and "Maker says" without source links, a line linking to the bag's page for their sources, and a build switch for multi-build models); the full comparison table with one row per bag; and the about text with Makers and a note that reviews, videos and owner posts are linked on each bag's page |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a table of its builds (weight, volume, fabric style), and "Reviews and sources". The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build's specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing's card in five ways: its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing's scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build's own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card's heading gives the build's full name, and its Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag's own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, and "Reviews and sources". A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in five ways: its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
@@ -66,8 +66,8 @@ Pages show only the public surface (`packages/deploy/public-surface.json`). The 
 (`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing (`ListingPage`)
 renders the section, the listed `PublicModel`s as short cards (at most three For and three Against points each, without
 inline sources) and the makers list; each bag page (`BagPage`) renders its `PublicModel` in full with every build, all
-points and sources, the cited references, and which listed weights tie across unit systems (`tiedAcrossUnits` of
-the listed builds, the ones ranked), so its "At a glance" reads as the listing's does.
+points and sources, the cited references, and the bag’s rank from `listingRanks`. The rank comes from each listed bag’s
+lightest version, with the deciding grams in imperial when tied bags’ pound figures differ.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -117,12 +117,12 @@ the listed builds, the ones ranked), so its "At a glance" reads as the listing's
    pages of one publisher), each of those source links ends ", source 2" in text only assistive technology reads, so
    they and their copies differ. The copy is never marked `data-cite`: "archived copy" is the site's own words, which
    the copy-voice check reads. The maker line reads "Matador × Carryology" on
-   such a model's card, in its comparison rows' Maker column and on its bag page, and the fabric strip's "Used by" line lists the model under it;
+   such a model's card, in its comparison row’s Maker column and on its bag page, and the fabric strip's "Used by" line lists the model under it;
    sorting by maker uses the model's own brand, and the maker filter finds it under either maker. No page built from
-   the catalogue counts its makers or brands. Derived in the pipeline: grams per litre, each listed build's
-   rank by weight and by grams
-   per litre ("Heaviest version listed"; the line gives no count), and the weight difference to the model's other builds,
-   comparison builds included, each flagged when its weight was converted. Kept in `data/` as a record and not exported,
+   the catalogue counts its makers or brands. The pipeline derives grams per litre and the weight difference to the model’s
+   other builds, with each comparison weight’s unit provenance. The export carries optional `shortName` from `short_name`
+   in the records. The build requires it for each version of a multi-version bag and each comparison-only version with
+   a weight, and rejects blank or repeated labels and conflicting countries of manufacture. Kept in `data/` as a record and not exported,
    as no page reads them (site audit 0.16): the section's selection rule, approach note and exclusions, and each
    model's sourcing line. Never read: `migration`, `legacy`,
    wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
@@ -176,26 +176,28 @@ private records). Its layout, colours, type scale and section order are carried 
 notes and scripts are not. Everything a page shows comes from the export; fixed copy (headings, short intros, the
 fabric family notes) is in `src/pages.tsx`.
 
-- `src/view.ts` works out the figures: ranges for the hero (no counts), each model's ranges (weight, volume, grams per
-  litre to one decimal), the card order (by each model's lightest build), and the comparison table's rows (every
-  listed build, lightest first) with the lowest and highest weight and grams per litre marked `best` and `worst`. The table shows each mark as a
-  glyph before the figure (● best, ○ weakest) as well as by colour, with the words hidden for screen readers.
-  Its hidden caption names the scroll region around it; each row header is the model link alone, with maker, origin,
-  source and place among the model's builds in a Maker column, then a Class column (the chart's build class).
-  Weights show as whole grams (`formatGrams`, "1 150 g"), as v29 does.
+- `src/view.ts` prepares one summary per bag from the versions shown on that page. It orders versions by weight,
+  then Standard first on a tie and the remaining names alphabetically. Cards, the chart, the comparison table and
+  bag pages use the same ordered versions and summary ranges. A bag’s lightest version determines its rank, shown at
+  that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
+  the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
+  for a bag with several versions. The Maker column carries the opening version’s origin and source, and the Class
+  column names its chart group. The bag page gives each version’s own weight, volume, fabric, rate and price.
+  Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
   thousands; a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
   41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"); ends that read the same are one figure ("1.76
-  lb", never "1.76–1.76 lb"), and where the makers' own pounds run the other way from the grams, both ends are
-  converted from the grams. The rank lines in "At a glance" are text from the export and are shown as published.
+  lb", never "1.76–1.76 lb"), and the imperial weight range takes its ends from the makers’ own pounds. When the first
+  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb converted unverified – 1.8 lb"). A
+  marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
   outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
   retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
   every link its entry would show, the page and its archived copy, is already linked from the bag page's card, and
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
-  "Used by" lines, and each card's sort and filter keys (its lightest build). `src/Card.tsx` renders one card per model
+  "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
   (the first three in record order, with a "… N more" link to `/bags/<slug>#reviews` when a side has more), all Notes
   and Maker says points, and no source names or links under them, followed by one line linking to
@@ -207,7 +209,7 @@ fabric family notes) is in `src/pages.tsx`.
   shows plain. The build note itself is not shown. Outbound links go through `ExtLink`: `https:` only (checked again
   where the link is written), `rel="noopener"`, marked external by CSS (shared-sheet rule on external `https://` links),
   with a name that makes sense out of context ("Pack Hacker on the Travel Pack 4 28L", "View on aersf.com: Travel Pack
-  4 Ultra 28L"). On a bag page, a line under For, Against, Notes or Maker says names each publisher once: one page is a
+  4 28L"). On a bag page, a line under For, Against, Notes or Maker says names each publisher once: one page is a
   link on the name, several are "ULA Equipment (3 pages)" followed by a numbered link to each. Where a bag page's card
   cites more than one page of a publisher, each of those pages has one number on that card, and its link names end
   ", source 2".
@@ -246,7 +248,7 @@ fabric family notes) is in `src/pages.tsx`.
   Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
   rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
   switch, which changes only `opacity`, does not animate the lines), fades its outgoing label over the first half and the incoming one over the second,
-  and crossfades the weight ticks and axis label over 0.45 s, as v29 does, with no script (once its fade ends, the
+  and crossfades the weight ticks over 0.45 s, as v29 does, with no script (once its fade ends, the
   unit not showing is `visibility: hidden` as well as transparent; `visibility` transitions with the same timing as
   `opacity`, so a fading element stays visible until its fade ends); under
   `prefers-reduced-motion: reduce` the switch is instant, and a page loaded in imperial draws in place (a transition
@@ -266,21 +268,18 @@ fabric family notes) is in `src/pages.tsx`.
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
-  below its stated size; it scrolls sideways inside its box, and a line above it says so (the box is labelled
-  "Weight against volume chart" and described by that line). On paper it fits the page. On a phone (under 700 px) the
-  comparison table keeps its sticky model column (name alone) narrow enough for Weight to show alongside it and hides
+  below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
+  comparison table keeps its sticky model column narrow enough for Weight to show alongside it and hides
   the Maker column's `.sub-more`
   detail (which returns at 700 px and wider); it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
-  The box is named by its caption ("UHMWPE backpacks side by side") and described by the line above it, which says how
-  to scroll it on a narrow screen.
+  The box is named by its caption ("UHMWPE backpacks side by side").
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, and `gpl` for grams per litre) and
   `data-v` (and `mm` for dimensions), with the imperial text, worked out at build time, in `data-i`; a volume is a
   plain `.litres` span with no `data-unit`, since volume reads in litres in both unit systems
-  ([`docs/units.md`](units.md), rule 5); cards carry `data-build`, `data-weight-g`, `data-capacity-l`, `data-maker`
-  (and `data-collab`, the second maker, when the model has one), `data-fabric`, `data-price`, `data-gpl`, `data-class`
-  (and `data-model`) inside `data-list="builds"`; table rows carry `data-maker` (and `data-collab`) and `data-class`
-  too; the comparison table has `data-sortable`, `data-sort-key` and `data-sort-value`. The stylesheet follows the
+  ([`docs/units.md`](units.md), rule 5); cards and comparison rows share the bag’s `data-model` key. Sorts use the low end for ascending and the high end
+  for descending, with ties in the starting order. Table cells carry `data-sort-value` and, where it differs,
+  `data-sort-max`; an imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet follows the
   system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
@@ -293,9 +292,8 @@ fabric family notes) is in `src/pages.tsx`.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
-  Links and controls are 44 px high to the touch. The five fabric family cards on the listing link to their fabric notes;
-  every ULTRA or Graflyte grade a card names belongs to one of them (ULTRA 800 / ULTRA 800TX has its own, D-12, linking to
-  the ULTRA note's `#generations` section, which sources the card's dated 800TX build).
+  Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+  Every grade a listing bag card links to a fabric note belongs to one of those four cards (D-12).
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,
@@ -321,11 +319,11 @@ repository root (a link stops the build), and read no further than 1 MB and one 
 build unread. The opened file must have exactly one link, so a hard link to a private file elsewhere on the volume
 stops the build, and must still be the file checked (same device and inode, at the same real path), so a file swapped
 between the check and the open does too. Its messages name only the repository path and the reason. Under
-`drawings/`, only folders with a set's kebab-case name are listed; hidden folders, `raw source images/` and
-`gemini-inputs/` are local reference material and are never opened, though a link directly in `drawings/` still
-stops the export. The catalogue
-exporter also writes the list of data files it read, which the site build hands to the build graph, so its
-private-path check sees them as it sees the drawings and notes. It drops the `<metadata>`
+`drawings/`, the catalogue exporter lists the contents of kebab-case drawing set folders. It skips hidden
+folders and the local reference folders `raw source images/`, `gemini-inputs/` and `svg-inputs/`. A link
+directly in `drawings/` still stops the export. The exporter also writes the list of data files it read, which
+the site build hands to the build graph, so its private-path check sees them as it sees the drawings and notes.
+It drops the `<metadata>`
 element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
 allow-list that fails closed (`ALLOWED`): the 12 elements and, per element, the attributes the 61 committed sketches
 use (with the owner's corrected CT21 Plus side view: a `<clipPath>` or `<mask>` holding shapes only, `mask`,
@@ -510,7 +508,7 @@ contract shared with the v29 page templates:
   which showed as a layout shift). Grams per litre become litres per pound, as in v29. Text that is not a measurement
   span is in the markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units` (the
   chart keeps both drawn and fades between them): unit labels, conversion notes, the title block's units line, the
-  chart's axis label, weight ticks and rate-line labels (each unit's own round lines, as the chart section above
+  chart's weight ticks and rate-line labels (each unit's own round lines, as the chart section above
   describes). A weight or grams-per-litre range is likewise text in the markup twice, not a measurement span, low to
   high in each system (litres per pound is its inverse, so the imperial copy lists the ends the other way round); a
   volume range is in the markup once, in litres (rule 5). The build writes the controls module's hashed path into the
@@ -729,10 +727,12 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
   Lighthouse CI, mobile profile, three runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra`,
-  every budget judged on each page's representative run (Lighthouse CI's pick): Accessibility, Best Practices and SEO
-  100, Performance 95 or more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
+  every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
+  both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
+  `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or
+  more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
-  sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file>` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (0 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
+  sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file>` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
   measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build (warning on those two budgets only on pushes to `main` or for a measured page whose loaded files, `_redirects`, serving config and normalized `_headers` match base, and failing as today otherwise), and `deploy-public.yml` on
   `carryjournal.com` once each production deploy step has succeeded, with `--warn-speed-budgets live` (docs/deploy.md, "Lighthouse", which also lists the three readings
   the owner accepted on 3 Dec 2026).

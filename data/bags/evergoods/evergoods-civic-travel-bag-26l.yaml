@@ -285,6 +285,7 @@ variants:
       quote: Luggage pass-through sleeve
 - id: civic-travel-bag-26l
   name: CIVIC Travel Bag
+  short_name: nylon
   record: comparison
   page: evergoods-civic-travel-bag-26l
   link:

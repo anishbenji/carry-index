@@ -6,6 +6,7 @@ import type { ContentPage } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
 import { bagPath, LISTING_PATH } from "./routes.ts";
+import type { BagRank } from "./view.ts";
 
 export type StaticPage =
   | {
@@ -20,7 +21,7 @@ export type StaticPage =
       model: PublicModel;
       drawing: DrawingSet | undefined;
       references: PublicCatalogue["references"];
-      tied: ReadonlySet<number>;
+      rank?: BagRank | undefined;
     }
   | { kind: "notFound" }
   | { kind: "content"; content: ContentPage };
@@ -64,7 +65,7 @@ export function renderBody(page: StaticPage): string {
             drawings={page.drawings}
           />
         ) : page.kind === "bag" ? (
-          <BagPage model={page.model} drawing={page.drawing} references={page.references} tied={page.tied} />
+          <BagPage model={page.model} drawing={page.drawing} references={page.references} rank={page.rank} />
         ) : page.kind === "content" ? (
           <ContentPageView page={page.content} />
         ) : (

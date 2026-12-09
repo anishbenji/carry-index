@@ -1,4 +1,6 @@
+import type { PublicModel } from "@cj/schema";
 import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
+import { modelSummary } from "./view.ts";
 
 /**
  * The "Weight against volume" chart's geometry, worked out at build time so the page draws it as plain SVG with no
@@ -218,10 +220,10 @@ export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">): string {
 }
 
 /** The chart's points: every build of every listed model, litres across and grams up. */
-export function chartPoints(
-  models: readonly { builds: readonly { capacityLitres: number; weightGrams: number }[] }[],
-): Point[] {
-  return models.flatMap((model) => model.builds.map((build) => ({ x: build.capacityLitres, y: build.weightGrams })));
+export function chartPoints(models: readonly PublicModel[]): Point[] {
+  return models.flatMap((model) =>
+    modelSummary(model).versions.map((build) => ({ x: build.capacityLitres, y: build.weightGrams })),
+  );
 }
 
 /** v29's variant bar: 11 units wide with fully rounded ends, centred on the dots it joins. */
