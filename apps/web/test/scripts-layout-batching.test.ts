@@ -10,8 +10,8 @@ import {
 import type { StorageLike } from "../src/scripts/prefs.ts";
 
 // #52: on a fabric note, `initControls` runs between first paint and interactive, so at Lighthouse's 4x CPU every
-// layout it forces is blocking time against a 0 ms budget. These check that a default load writes nothing it need
-// not, and that every layout read comes before every write.
+// layout it forces is blocking time against a budget of under 50 ms. These check that a default load writes nothing
+// it need not, and that every layout read comes before every write.
 
 const emptyStorage = (): StorageLike => ({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
 

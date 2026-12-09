@@ -21,22 +21,22 @@ import {
  * representative run of three (the median run, as Lighthouse CI picks it), and how a Lighthouse result (LHR) is read.
  * The runner is `cli/lighthouse.ts`.
  *
- * Budgets, as ADR-0017 (amended by ADR-0050 and read by ADR-0051) and the architecture doc's quality-gate row state
- * them:
+ * Budgets, as ADR-0017 (amended by ADR-0050 and docs/adr/amendments/0017-content-blocking-time.md, and read by
+ * ADR-0051) and the architecture doc's quality-gate row state them:
  * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
  * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017). The live
  *   check alone judges it on all three runs: at least two under 100 ms and all three under 500 ms
  *   (`liveServerResponseProblems`, docs/adr/amendments/0017-live-server-response.md).
  * - CLS 0 in the lab on every template.
- * - Total blocking time at 4x CPU: 0 ms on content pages, under 50 ms on the listing.
+ * - Total blocking time at 4x CPU: under 50 ms on content pages and on the listing.
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
  *   only as a field figure (p75 under 1.0 s), so the lab asserts this difference instead (see `readRun`).
  * - Requests before LCP: 2 or fewer on text-led pages (the page and the font) and 3 or fewer on image-led pages (the
  *   page, the font and the LCP image), and no other kind of request (ADR-0050, amended 1 Dec 2026; ADR-0051, D-4,
  *   30 Nov 2026).
  *
- * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and the 0 ms of blocking
- * time on content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md).
+ * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and blocking time on
+ * content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md); the listing's blocking time always fails.
  *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
@@ -478,9 +478,9 @@ export function checksFor(page: LighthousePage, live = false): Check[] {
     },
     {
       metric: "total blocking time",
-      budget: page.listing ? "under 50 ms" : "0 ms",
+      budget: "under 50 ms",
       value: (run) => run.tbt,
-      pass: (value) => (page.listing ? value < 50 : value === 0),
+      pass: (value) => value < 50,
       format: asMs,
       warnable: !page.listing,
     },
