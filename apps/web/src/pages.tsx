@@ -28,7 +28,7 @@ import {
   formatPriceRange,
   groupReferences,
   makerLine,
-  pointLines,
+  modelsWithReviews,
   referenceName,
   singleCurrency,
   usedBy,
@@ -586,7 +586,7 @@ export function ListingPage(props: {
     );
   }
   const stats = listingStats(models);
-  const reviewed = models.filter((model) => pointLines(model).length > 0);
+  const reviewed = modelsWithReviews(models);
   const ranks = listingRanks(props.models);
   const keys = models.map(cardKeys);
   const currency = singleCurrency(models);

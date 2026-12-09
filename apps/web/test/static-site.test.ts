@@ -81,6 +81,7 @@ function referenceCountRule(html: string): string {
     const doc = new win.DOMParser().parseFromString(html, "text/html");
     const makers = doc.querySelectorAll("#about .refs > li").length;
     const reviews = doc.querySelectorAll("#about .about-bags > li").length;
+    expect(reviews).toBeGreaterThan(0);
     return `#about{--maker-count:${makers};--review-count:${reviews}}\n`;
   } finally {
     win.close();

@@ -10,7 +10,7 @@ import { createRunnableDevEnvironment, resolveConfig } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
-import { pointLines } from "../src/listing-view.ts";
+import { modelsWithReviews } from "../src/listing-view.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, loadDrawings } from "./drawings.ts";
@@ -309,7 +309,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
         const chartModels = catalogue.listing;
-        const reviewCount = chartModels.filter((model) => pointLines(model).length > 0).length;
+        const reviewCount = modelsWithReviews(chartModels).length;
         const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
         listingCss =
           listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels)) +

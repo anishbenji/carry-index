@@ -205,15 +205,21 @@ test("what follows #about stays within 24 px once #about is laid out at 1,024 px
   expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
 });
 
-for (const [entries, selector, countProperty] of [
-  ["makers", ".refs", "--maker-count"],
-  ["review links", ".about-bags", "--review-count"],
+for (const [entries, selector, countProperty, font] of [
+  ["makers", ".refs", "--maker-count", "Archivo"],
+  ["review links", ".about-bags", "--review-count", "Archivo"],
+  ["review links", ".about-bags", "--review-count", "system font"],
 ] as const) {
-  for (const width of [320, 390, 800, 1024]) {
-    test(`#about reserves space as ${entries} are added at ${width} px`, async ({ page }) => {
+  const widths =
+    selector === ".about-bags"
+      ? [320, 355, 390, 395, 495, 520, 565, 610, 700, 750, 800, 906, 984, 985, 1024]
+      : [320, 390, 800, 1024];
+  for (const width of widths) {
+    test(`#about reserves space as ${entries} are added at ${width} px in ${font}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
+      if (font === "system font") await page.route("**/*.woff2", (route) => route.abort());
       await page.goto(LISTING, { waitUntil: "load" });
-      await inArchivo(page);
+      if (font === "Archivo") await inArchivo(page);
 
       const about = page.locator("#about");
       const realCount = await about.locator(`${selector} > li`).count();
@@ -258,17 +264,32 @@ for (const [entries, selector, countProperty] of [
             const reserved = measure(section);
             section.style.contentVisibility = "visible";
             const shown = measure(section);
-            return { count, reserved, shown };
+            const illFittingLinks =
+              selector === ".about-bags"
+                ? [...list.querySelectorAll("a")].flatMap((link) => {
+                    const text = document.createRange();
+                    text.selectNodeContents(link.firstChild ?? link);
+                    const cell = link.parentElement?.getBoundingClientRect();
+                    return text.getClientRects().length === 1 &&
+                      cell &&
+                      text.getBoundingClientRect().right <= cell.right + 1
+                      ? []
+                      : [link.textContent];
+                  })
+                : [];
+            return { count, reserved, shown, illFittingLinks };
           });
         },
         { maxCount: realCount + 8, selector, countProperty },
       );
 
-      for (const [index, { count, reserved, shown }] of measurements.entries()) {
+      for (const [index, { count, reserved, shown, illFittingLinks }] of measurements.entries()) {
         const caseName = `${count} ${entries} at ${width} px`;
         expect(reserved.laidOut, `#about starts skipped with ${caseName}`).toBe(false);
         expect(shown.laidOut, `#about lays out with ${caseName}`).toBe(true);
         expect(Math.abs(shown.below - reserved.below), `shift with ${caseName}`).toBeLessThanOrEqual(24);
+
+        expect(illFittingLinks, `review link labels fit on one line with ${caseName}`).toEqual([]);
 
         const previous = measurements[index - 1];
         if (previous) {

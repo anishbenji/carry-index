@@ -522,11 +522,19 @@ th[aria-sort="descending"] .sort-ind::after {
   display: grid;
   grid-template-columns: repeat(var(--review-columns), minmax(0, 1fr));
   gap: var(--review-row-gap) 0.875rem;
+  font: inherit;
 }
 /* Each link at least 24 px high (WCAG 2.2 target size). */
 .about-bags a {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   padding: 0.25rem 0;
+  /* Keep each row at the reserved height even if a label exceeds its track. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--line);
@@ -716,7 +724,8 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @supports (contain-intrinsic-block-size: auto calc(round(up, 1, 1) * 1lh)) {
   #about {
-    /* Grid columns let the review count determine the row count before layout. */
+    /* Grid columns let the review count determine the row count before layout.
+       The links inherit this section's font and line-height, so a row takes 1lh plus its padding. */
     content-visibility: auto;
     contain-intrinsic-block-size: auto
       calc(
@@ -744,7 +753,12 @@ th[aria-sort="descending"] .sort-ind::after {
 /* The copy and review grid size independently of the Makers columns. */
 @media (min-width: 355px) {
   #about {
-    --about-copy-height: 190px;
+    --about-copy-height: 210px;
+  }
+}
+/* Allow room for the widest label when the page keeps the system font. */
+@media (min-width: 390px) {
+  #about {
     --review-columns: 2;
   }
 }
@@ -756,6 +770,10 @@ th[aria-sort="descending"] .sort-ind::after {
 @media (min-width: 495px) {
   #about {
     --about-copy-height: 150px;
+  }
+}
+@media (min-width: 565px) {
+  #about {
     --review-columns: 3;
   }
 }
@@ -764,7 +782,7 @@ th[aria-sort="descending"] .sort-ind::after {
     --about-copy-height: 129px;
   }
 }
-@media (min-width: 750px) {
+@media (min-width: 800px) {
   #about {
     --review-columns: 4;
   }

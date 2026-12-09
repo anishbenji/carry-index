@@ -28,6 +28,9 @@ export const pointLines = (model: PublicModel) => [
   ...model.makerSays,
 ];
 
+export const modelsWithReviews = (models: readonly PublicModel[]) =>
+  models.filter((model) => model.builds.length > 0 && pointLines(model).length > 0);
+
 /** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
 export function formatPrice(price: { amount: number; currency: string }): string {
   const whole = Number.isInteger(price.amount);
