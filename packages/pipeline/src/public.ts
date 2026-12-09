@@ -1227,12 +1227,12 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 /** A drawing set's folder name; anything else under `drawings/` is local reference material (35 r12, P3). */
 const DRAWING_SET = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The local reference folders under `drawings/` whose names look like a set's (AGENTS.md: never committed). */
-const REFERENCE_FOLDERS: ReadonlySet<string> = new Set(["gemini-inputs"]);
+const REFERENCE_FOLDERS: ReadonlySet<string> = new Set(["gemini-inputs", "svg-inputs"]);
 
 /**
  * The drawing files on disk under `root/drawings/<set>/sketch/`, listed through the guarded reader (35 r9). A link
  * directly in `drawings/` stops the export; folders whose names are not a set's (hidden ones, and the local
- * `raw source images/` and `gemini-inputs/`) are never opened.
+ * `raw source images/`, `gemini-inputs/` and `svg-inputs/`) are never opened.
  */
 function drawingFiles(root: string): Set<string> {
   const found = new Set<string>();

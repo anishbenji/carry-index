@@ -1857,6 +1857,7 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
       for (const folder of [
         "drawings/raw source images",
         "drawings/gemini-inputs",
+        "drawings/svg-inputs",
         "drawings/Old_Set",
         "drawings/.cache",
       ]) {

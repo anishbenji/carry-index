@@ -319,11 +319,11 @@ repository root (a link stops the build), and read no further than 1 MB and one 
 build unread. The opened file must have exactly one link, so a hard link to a private file elsewhere on the volume
 stops the build, and must still be the file checked (same device and inode, at the same real path), so a file swapped
 between the check and the open does too. Its messages name only the repository path and the reason. Under
-`drawings/`, only folders with a set's kebab-case name are listed; hidden folders, `raw source images/` and
-`gemini-inputs/` are local reference material and are never opened, though a link directly in `drawings/` still
-stops the export. The catalogue
-exporter also writes the list of data files it read, which the site build hands to the build graph, so its
-private-path check sees them as it sees the drawings and notes. It drops the `<metadata>`
+`drawings/`, the catalogue exporter lists the contents of kebab-case drawing set folders. It skips hidden
+folders and the local reference folders `raw source images/`, `gemini-inputs/` and `svg-inputs/`. A link
+directly in `drawings/` still stops the export. The exporter also writes the list of data files it read, which
+the site build hands to the build graph, so its private-path check sees them as it sees the drawings and notes.
+It drops the `<metadata>`
 element (a C2PA manifest in most) and its namespace, then reads the rest once with a small tokenizer against a strict
 allow-list that fails closed (`ALLOWED`): the 12 elements and, per element, the attributes the 61 committed sketches
 use (with the owner's corrected CT21 Plus side view: a `<clipPath>` or `<mask>` holding shapes only, `mask`,

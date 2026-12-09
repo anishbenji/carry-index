@@ -55,6 +55,7 @@ const LOCAL_ONLY_FOLDERS = [
   /^_backup-[^/]*\//i,
   /^drawings\/raw source images\//i,
   /^drawings\/gemini-inputs\//i,
+  /^drawings\/svg-inputs\//i,
   /^\.claude\//i,
 ];
 const LOCAL_ONLY_FILES = [

@@ -366,9 +366,9 @@ read.
   reads more than that before it calls a file binary, so this refuses everything CI refuses; real images and fonts,
   which have a NUL in their header, pass.
 - A refusal of any local-only path in the pushed tree or added by a new commit: `handoffs/`, `research/`, `design/`,
-  `reports/`, `_backup-*/`, `drawings/raw source images/`, `drawings/gemini-inputs/`, `.claude/`, a top-level
-  `_backup-archive-*.tar.xz`, `data/my-bags.yaml`, `data/my-notes.yaml` and `data/airlines/willmybagfit-seed.psv` (any
-  case).
+  `reports/`, `_backup-*/`, `drawings/raw source images/`, `drawings/gemini-inputs/`, `drawings/svg-inputs/`,
+  `.claude/`, a top-level `_backup-archive-*.tar.xz`, `data/my-bags.yaml`, `data/my-notes.yaml` and
+  `data/airlines/willmybagfit-seed.psv` (any case).
 - The wall's Wrangler-config rule (`isWranglerConfig` in `packages/checks/src/wall.ts`, which `bun run wall` also
   uses), on the pushed tree and on every path a new commit adds. The rest of `bun run wall` (configs on disk, the
   build's Zod check) reads the checkout and stays in CI.
