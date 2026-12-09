@@ -302,14 +302,14 @@ variants:
       quote: Padded back panel with luggage pass-through
 features:
 - id: mmtm-feat-1
-  text: Axodyne shell, UHMWPE fibres with a nylon reinforcing mesh, for tear strength in every direction at a fraction of nylon's weight.
+  text: UHMWPE fibres with a nylon reinforcing mesh, for tear strength in every direction at a fraction of nylon's weight.
   scope: material
   sources:
   - alpaka-momentum-backpack
   applies_to:
   - momentum-backpack
   status: approved
-  checked: 'From the ENGINEERED IN AXODYNE block of ALPAKA''s product page, read 17 Nov 2026 (research/first-batch/alpaka-momentum-backpack/specs.json, maker_claims). Drafted 29 Nov 2026; Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
+  checked: 'From the ENGINEERED IN AXODYNE block of ALPAKA''s product page, read 17 Nov 2026 (research/first-batch/alpaka-momentum-backpack/specs.json, maker_claims). Drafted 29 Nov 2026; Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good''). Changed from "Axodyne shell, UHMWPE fibres …" on 10 Dec 2026, since the Fabric row names Axodyne; Anish approved the edit the same day (say it once).'
 - id: mmtm-feat-2
   text: Weather-resistant, with YKK AquaGuard and standard zips.
   scope: design
