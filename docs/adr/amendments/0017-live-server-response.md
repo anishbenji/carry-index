@@ -27,15 +27,17 @@ and 135 ms on one page passed, because its picked run was the 53 ms one.
 
 1. **In the live check only**, after a deploy and on the daily run: a page's server response is judged on all three
    runs. It passes when at least two runs answer in under 100 ms and all three in under 500 ms. It fails otherwise,
-   when the page has fewer or more than three runs, and when one run's report is a copy of another. The check applies
-   this rule only when it is called with both `--warn-speed-budgets live` and `--base-url`, as `deploy-public`'s
-   `lighthouse` job calls it; `--base-url` alone, or any other call, keeps the rule below. A test lists every call in
-   the workflows and fails when one is added that it does not name.
+   when the page has fewer or more than three runs. The check applies this rule only when it is called with both
+   `--warn-speed-budgets live` and `--base-url https://carryjournal.com`, as `deploy-public`'s `lighthouse` job calls
+   it; `--base-url` alone, another site, or any other call keeps the rule below. A test lists every call in the
+   workflows and fails when one is added that it does not name.
 2. **Everywhere else, as today.** The check on pull requests and on `main`'s sealed local build judges server
    response on the representative run, under 100 ms.
 3. **Every other budget** of the live check is still judged on the representative run, together, as reading 3 says.
 4. **What the log shows.** All three values are still printed, and a failure line names the rule that failed: two
    of three under 100 ms, or all three under 500 ms.
+5. **Every call**, local and pull request included, refuses a run whose report is a copy of another, also when its
+   keys are written in another order: a copy would stand in for a load that never happened.
 
 ## Consequences
 
