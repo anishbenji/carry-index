@@ -34,6 +34,21 @@ const PNG = Buffer.from(
 
 describe("the shared email program reads encoded separators in Git metadata", () => {
   const alias = at("hello", "carryjournal.com");
+  const additionalSeparators = [
+    "%2540",
+    "%252540",
+    "&#064;",
+    "&#x040;",
+    "&#64",
+    "&commat;",
+    "\\x40",
+    "\\u0040",
+    "\\u{00040}",
+    "%26%2364%3B",
+    "&amp;#64;",
+    "\\u&lcub;40&rcub;",
+    "\\u&lbrace;40&rbrace;",
+  ];
 
   function scan(mode: string, input: string, cwd = REPO_ROOT) {
     return spawnSync("bash", [EMAIL_PROGRAM, mode], { cwd, input, encoding: "utf8" });
@@ -51,19 +66,18 @@ describe("the shared email program reads encoded separators in Git metadata", ()
     expect(mixed.status).toBe(1);
   });
 
-  test.each([
-    "%2540",
-    "%252540",
-    "&#064;",
-    "&#x040;",
-    "&#64",
-    "&commat;",
-    "\\x40",
-    "\\u0040",
-    "\\u{00040}",
-    "%26%2364%3B",
-    "&amp;#64;",
-  ])("recognizes %s as a separator while preserving the local part", (separator) => {
+  test.each(["@", "%40", "&#64;", "&#x40;", "&#X40;", "&#x40", ...additionalSeparators])(
+    "reads whole identities with repeated or mixed %s separators",
+    (separator) => {
+      const repeated = ["someone", "mail.example.net", "mail.example.org"].join(separator);
+      const mixed = at(["someone", "mail.example.net"].join(separator), "mail.example.org");
+      const { status, stdout } = scan("identities", [repeated, mixed].join("\n"));
+      expect(stdout).toBe("identity 1\nidentity 2\n");
+      expect(status).toBe(1);
+    },
+  );
+
+  test.each(additionalSeparators)("recognizes %s as a separator while preserving the local part", (separator) => {
     const allowed = ["someone", "example.org"].join(separator);
     const forbidden = ["x%40hello", "carryjournal.com"].join(separator);
     const quoted = [`"x ${alias.replace("@", separator)}"`, "example.org"].join(separator);

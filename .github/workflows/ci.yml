@@ -534,10 +534,10 @@ jobs:
       # A pull request must not choose the policy that scans it (Sol security, C3-1): on pull_request the policy is
       # the base commit's copy, written over the checkout's, and a pull request that changes or deletes it fails
       # for owner review. Only the bootstrap pull request, whose base has no policy yet, uses its own. A push uses
-      # its own commit's. Residual, accepted: a pull_request run uses the pull request's own ci.yml, so a pull
-      # request can still edit this step; every .github/** change is owner-reviewed and never auto-merged. The
-      # trigger that runs the base's workflow is not used: it runs with the base's credentials beside untrusted input.
-      # The email check below also takes its program from the base commit, with a bootstrap for its new CI mode.
+      # its own commit's. The email check below also runs the base commit's copy and rejects program changes for
+      # owner review, except when the base has the exact legacy email program and the PR must bootstrap CI mode.
+      # A pull_request run uses the pull request's own ci.yml, so .github/** changes still require owner review
+      # and never auto-merge. The trigger that runs the base's workflow puts its credentials beside untrusted input.
       - name: Choose the scan policy (the base commit's, on a pull request)
         shell: bash
         env:
@@ -700,26 +700,19 @@ jobs:
               echo "secret scan: the pull request's base commit is missing from the checkout" >&2
               exit 1
             fi
-            base_program=$(mktemp "$RUNNER_TEMP/email-scan.XXXXXX")
-            trap 'rm -f "$base_program"' EXIT
-            git show "$BASE_SHA:$program" > "$base_program"
-            status=0
-            grep -E '^  ci\)( |$)' "$base_program" > /dev/null || status=$?
-            case "$status" in
-              0)
-                echo "secret scan: email program from the base commit $BASE_SHA"
-                program=$base_program
-                ;;
-              1)
-                status=0
-                git diff --quiet "$BASE_SHA" HEAD -- "$program" || status=$?
-                if [ "$status" -ne 1 ]; then
-                  echo "secret scan: the base email program has no CI mode and the bootstrap requires a program change" >&2
-                  exit 1
-                fi
-                echo "secret scan: the base email program has no CI mode; using this pull request's (bootstrap)"
-                ;;
-              *) exit "$status" ;;
-            esac
+            base_blob=$(git rev-parse --verify "$BASE_SHA:$program")
+            if [ "$base_blob" = eeee6759baec288c3d3e5de69a49b962f1e3d8bf ]; then
+              echo "secret scan: the base has the legacy email program; using this pull request's (bootstrap)"
+            else
+              if ! git diff --quiet "$BASE_SHA" HEAD -- "$program"; then
+                echo "secret scan: email program changed: owner review" >&2
+                exit 1
+              fi
+              base_program=$(mktemp "$RUNNER_TEMP/email-scan.XXXXXX")
+              trap 'rm -f "$base_program"' EXIT
+              git show "$BASE_SHA:$program" > "$base_program"
+              echo "secret scan: email program from the base commit $BASE_SHA"
+              program=$base_program
+            fi
           fi
           bash --noprofile --norc "$program" ci

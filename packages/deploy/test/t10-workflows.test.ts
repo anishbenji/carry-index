@@ -1923,6 +1923,20 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
       repo.cleanup();
     }
   });
+
+  test("fails for owner review when comparing the email programs exits 2", () => {
+    const { repo, baseSha } = pullRequest([{ "notes.txt": "clean\n" }]);
+    try {
+      const path = failingGitPath(repo.root, "diff");
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha, path);
+      expect(status, output).toBe(1);
+      expect(output).toContain("fatal: synthetic read error");
+      expect(output).toContain("secret scan: email program changed: owner review");
+      expect(output).not.toContain("email program from the base commit");
+    } finally {
+      repo.cleanup();
+    }
+  });
 });
 
 describe("T10 a text file named as an image or font in a pull request's commits fails (independent-neon r1, C4-1)", () => {
@@ -2665,24 +2679,51 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
 
 describe("T10 CI chooses the email program from the base commit on a pull request", () => {
   const withCi = 'case "$1" in\n  ci) echo base-scanner; exit 1 ;;\nesac\n';
+  const reformatted = withCi.replace("  ci)", "    ci)");
   const legacy = "echo legacy-scanner; exit 2\n";
   const submitted = "echo checkout-scanner\n";
 
-  function run(base: string, change: boolean, event: "pull_request" | "push" = "pull_request") {
+  /** The unit-test job has a shallow checkout, so stand in for the legacy program's blob lookup only. */
+  function legacyGitPath(root: string, baseSha: string): string {
+    const realGit = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+    const bin = join(root, ".stub-bin");
+    mkdirSync(bin);
+    writeFileSync(
+      join(bin, "git"),
+      [
+        "#!/bin/sh",
+        `if [ "$1" = rev-parse ] && [ "$2" = --verify ] && [ "$3" = "${baseSha}:${EMAIL_PROGRAM_PATH}" ]; then`,
+        "  echo eeee6759baec288c3d3e5de69a49b962f1e3d8bf",
+        "  exit 0",
+        "fi",
+        `exec "${realGit}" "$@"`,
+        "",
+      ].join("\n"),
+      { mode: 0o755 },
+    );
+    return `${bin}:${process.env.PATH ?? ""}`;
+  }
+
+  function run(base: string | null, change: boolean, event: "pull_request" | "push" = "pull_request") {
     const repo = scratchRepo("cj-t10-email-policy-");
     try {
-      const baseSha = repo.commit({ [EMAIL_PROGRAM_PATH]: base }, "base");
+      const baseSha = repo.commit(base === null ? { "readme.txt": "base\n" } : { [EMAIL_PROGRAM_PATH]: base }, "base");
       repo.commit(change ? { [EMAIL_PROGRAM_PATH]: submitted } : { "readme.txt": "clean\n" }, "pull request");
-      return runStep(emailStep(), repo.root, { EVENT_NAME: event, BASE_SHA: baseSha, RUNNER_TEMP: repo.root });
+      const path = base === legacy ? legacyGitPath(repo.root, baseSha) : undefined;
+      return runStep(emailStep(), repo.root, { EVENT_NAME: event, BASE_SHA: baseSha, RUNNER_TEMP: repo.root }, path);
     } finally {
       repo.cleanup();
     }
   }
 
-  test("a pull request runs the base program even when the checkout changes it", () => {
-    const { status, output } = run(withCi, true);
+  test.each([
+    ["with the original CI arm indentation", withCi],
+    ["with a reformatted CI arm", reformatted],
+  ])("a pull request that changes a base program %s fails for owner review", (_shape, base) => {
+    const { status, output } = run(base, true);
     expect(status, output).toBe(1);
-    expect(output).toContain("base-scanner");
+    expect(output).toContain("secret scan: email program changed: owner review");
+    expect(output).not.toContain("base-scanner");
     expect(output).not.toContain("checkout-scanner");
   });
 
@@ -2694,10 +2735,37 @@ describe("T10 CI chooses the email program from the base commit on a pull reques
     expect(output).not.toContain("legacy-scanner");
   });
 
-  test("a pull request that leaves the legacy program alone cannot bootstrap", () => {
+  test("a pull request that leaves the legacy program alone fails because it lacks CI mode", () => {
     const { status, output } = run(legacy, false);
-    expect(status, output).toBe(1);
-    expect(output).not.toContain("legacy-scanner");
+    expect(status, output).toBe(2);
+    expect(output).toContain("legacy-scanner");
+    expect(output).not.toContain("checkout-scanner");
+  });
+
+  test("a pull request that leaves a reformatted program alone runs the base copy", () => {
+    const repo = scratchRepo("cj-t10-email-policy-");
+    try {
+      const baseSha = repo.commit({ [EMAIL_PROGRAM_PATH]: reformatted }, "base");
+      repo.commit({ "readme.txt": "clean\n" }, "pull request");
+      writeFileSync(join(repo.root, EMAIL_PROGRAM_PATH), submitted);
+      const { status, output } = runStep(emailStep(), repo.root, {
+        EVENT_NAME: "pull_request",
+        BASE_SHA: baseSha,
+        RUNNER_TEMP: repo.root,
+      });
+      expect(status, output).toBe(1);
+      expect(output).toContain(`email program from the base commit ${baseSha}`);
+      expect(output).toContain("base-scanner");
+      expect(output).not.toContain("checkout-scanner");
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  test("a pull request whose base has no email program fails", () => {
+    const { status, output } = run(null, true);
+    expect(status).toBeGreaterThan(0);
+    expect(output).not.toContain("checkout-scanner");
   });
 
   test("a push runs the checked-out program", () => {

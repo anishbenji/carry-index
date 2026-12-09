@@ -77,7 +77,7 @@ with_encoded_addresses() {
       my $hex = sub { character(hex($_[0])) };
       my $dec = sub { character(0 + $_[0]) };
       my %named = (amp => "&", AMP => "&", num => "#", percnt => "%", semi => ";", bsol => "\\",
-                   sol => "/", commat => "@");
+                   sol => "/", commat => "@", lcub => "{", lbrace => "{", rcub => "}", rbrace => "}");
       while ($line =~ m{[%&\\][A-Za-z0-9%&\\;#{}\/]*}g) {
         my ($text, $offset) = ($&, $-[0]);
         next unless $text =~ m{(?:%[0-9a-fA-F]{2}|\\[ux/]|&(?:\#|[A-Za-z][A-Za-z0-9]*;))};
@@ -90,7 +90,7 @@ with_encoded_addresses() {
           decode(\$text, \@starts, \@ends, qr/\\x([0-9a-fA-F]{2})/, $hex);
           decode(\$text, \@starts, \@ends, qr{\\(/)}, sub { "/" });
           decode(\$text, \@starts, \@ends, qr/%([0-9a-fA-F]{2})/, $hex);
-          decode(\$text, \@starts, \@ends, qr/&((?:amp|AMP|num|percnt|semi|bsol|sol|commat));/,
+          decode(\$text, \@starts, \@ends, qr/&(amp|AMP|num|percnt|semi|bsol|sol|commat|lcub|lbrace|rcub|rbrace);/,
                  sub { $named{$_[0]} });
           decode(\$text, \@starts, \@ends, qr/&#[xX]0*([0-9a-fA-F]{1,6});?/, $hex);
           decode(\$text, \@starts, \@ends, qr/&#0*([0-9]{1,7});?/, $dec);
@@ -106,27 +106,26 @@ with_encoded_addresses() {
     while (defined(my $line = <STDIN>)) {
       chomp $line;
       my @separators = separator_spans($line);
+      if ($mode eq "identity") {
+        # The whole identity counts, so an encoded separator cannot hide a second at sign from the allow-list.
+        if (@separators + ($line =~ tr/@/@/) > 1) {
+          print "invalid\n";
+          next;
+        }
+        if (@separators) {
+          my ($start, $end) = @{$separators[0]};
+          substr($line, $start, $end - $start, "@");
+        }
+        print "$line\n";
+        next;
+      }
+
       my ($structure, $copied) = ("", 0);
       for my $span (@separators) {
         $structure .= substr($line, $copied, $span->[0] - $copied) . "@";
         $copied = $span->[1];
       }
       $structure .= substr($line, $copied);
-
-      if ($mode eq "identity") {
-        # Keep the full identity intact apart from the rightmost separator. An inner encoded alias in a
-        # complete quoted mailbox has the same meaning as the literal form, even when the outer @ is literal.
-        if (@separators && $structure =~ /$quoted/i) {
-          print "invalid\n";
-        } else {
-          if (@separators) {
-            my ($start, $end) = @{$separators[-1]};
-            substr($line, $start, $end - $start, "@") if $start > rindex($line, "@");
-          }
-          print "$line\n";
-        }
-        next;
-      }
 
       print "$line\n";
       next unless @separators;

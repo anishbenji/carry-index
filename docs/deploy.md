@@ -349,6 +349,7 @@ read.
   both run `packages/checks/src/email-scan.sh`. Pull request CI runs the base commit's copy. A pull request
   that updates the legacy program to add the CI mode uses its own copy for that first run and logs the bootstrap.
   The rule reads plain addresses and addresses with an encoded `@`.
+  The email program requires `perl` and fails closed when it is unavailable.
 - The same rule over the message of every new commit and pushed annotated tag, and its headers other than ids (a merged
   tag's text in a `mergetag` header); the author, committer and tagger lines are read without their email and date
   (checked below), so an address in a name is refused. The one address it lets through there is Anthropic's noreply
