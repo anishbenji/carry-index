@@ -369,6 +369,17 @@ function receivedHeaders(value: unknown, where: string): ReceivedHeaders {
  * decide it. A report without a requested URL or a `fetchTime` is refused, and so is a report that is a copy of
  * another (the same JSON): a copy would stand in for a load that never happened, so every run counted is its own load.
  */
+/** The value with every object's keys in one order, so a report written out again in another key order hashes the same. */
+function sortedKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((k) => [k, sortedKeys((value as Record<string, unknown>)[k])]),
+  );
+}
+
 export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
   const timed = reports.map(({ name, lhr }) => {
     const root = object(lhr, name);
@@ -376,7 +387,7 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     if (Number.isNaN(fetchTime)) throw new Error(`lighthouse result: ${name} has no fetchTime`);
     const href = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl)?.href : undefined;
     if (href === undefined) throw new Error(`lighthouse result: ${name} has no requested URL`);
-    const identity = createHash("sha256").update(JSON.stringify(lhr)).digest("hex");
+    const identity = createHash("sha256").update(JSON.stringify(sortedKeys(lhr))).digest("hex");
     return { lhr, href, fetchTime, name, identity };
   });
   timed.sort((a, b) => a.fetchTime - b.fetchTime || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -766,13 +777,20 @@ export type LighthouseArgs =
   | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
   | { ok: false; error: string };
 
+/** The live site the approved rule is about; deploy-public.yml's live check points at it. */
+const LIVE_ORIGIN = "https://carryjournal.com";
+
 /**
  * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response.md): only
- * `--warn-speed-budgets live` together with `--base-url`, as `deploy-public.yml`'s live check passes them. Any other
- * call, `--base-url` alone included, keeps server response on the representative run.
+ * `--warn-speed-budgets live` together with `--base-url` on the live site, as `deploy-public.yml`'s live check passes
+ * them. Any other call, `--base-url` alone or another site included, keeps server response on the representative run.
+ * The arguments are the boundary, not the runner: anyone who can run the check can also change it, and the workflow
+ * files are the owner's.
  */
 export function liveServerResponseRuleApplies(args: LighthouseArgs): boolean {
-  return args.ok && args.live !== undefined && args.warnReason === "live";
+  return (
+    args.ok && args.live !== undefined && args.warnReason === "live" && URL.parse(args.live)?.origin === LIVE_ORIGIN
+  );
 }
 
 const WARN_USAGE =

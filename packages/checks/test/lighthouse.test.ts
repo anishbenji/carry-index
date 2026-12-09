@@ -553,9 +553,19 @@ describe("runsByPage", () => {
     const slow = report("lhr-1.json", "2026-12-03T10:00:00.000Z", 950, 1250, 138);
     const fast = report("lhr-2.json", "2026-12-03T10:00:10.000Z", 900, 1200, 50);
     const copy = { name: "lhr-3.json", lhr: JSON.parse(JSON.stringify(fast.lhr)) as unknown };
+    // The same report with its keys in another order, at every depth, is still the same load.
+    const reorder = (v: unknown): unknown =>
+      Array.isArray(v)
+        ? v.map(reorder)
+        : v !== null && typeof v === "object"
+          ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, reorder(x)]))
+          : v;
+    const reordered = { name: "lhr-3.json", lhr: reorder(fast.lhr) };
+    expect(JSON.stringify(reordered.lhr)).not.toBe(JSON.stringify(fast.lhr));
     for (const reports of [
       [slow, fast, copy],
       [copy, slow, fast],
+      [slow, fast, reordered],
     ]) {
       expect(() => runsByPage(reports)).toThrow("lighthouse result: lhr-3.json is a copy of lhr-2.json");
     }
@@ -906,6 +916,11 @@ describe("liveServerResponseRuleApplies", () => {
       false,
     ],
     ["refused arguments", ["--base-url", "http://carryjournal.com", "--built", BUILT], false],
+    [
+      "--warn-speed-budgets live against another site",
+      ["--warn-speed-budgets", "live", "--base-url", "https://preview.example.com", "--built", BUILT],
+      false,
+    ],
     [
       "deploy-public's live check",
       ["--warn-speed-budgets", "live", "--base-url", "https://carryjournal.com", "--built", BUILT],
