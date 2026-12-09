@@ -389,10 +389,10 @@ test("the table and cards start together and give the same order for each shared
   const rows = page.locator("#table tbody tr[data-model]");
   const cardOrder = () => cards.evaluateAll((items) => items.map((item) => item.getAttribute("data-model")));
   const tableOrder = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("data-model")));
-  await expect(cards).toHaveCount(17);
-  await expect(rows).toHaveCount(17);
+  await expect(cards).toHaveCount(18);
+  await expect(rows).toHaveCount(18);
   const starting = await cardOrder();
-  expect(new Set(starting).size).toBe(17);
+  expect(new Set(starting).size).toBe(18);
   expect(await tableOrder()).toEqual(starting);
   expect(starting).toEqual(expect.arrayContaining(["ctactical-ct21-plus", "ctactical-ct21-lite"]));
 
@@ -442,7 +442,7 @@ test("version names, counts and ranges agree across the listing and bag page at 
   await expect(row.locator("th .version-count")).toBeVisible();
   await expect(card.locator(".bsw label")).toHaveText(labels);
   await expect(card.getByRole("radio", { name: "Standard" })).toBeChecked();
-  await expect(card.locator(".bp:visible .gl-rank")).toHaveText("4th lightest bag listed");
+  await expect(card.locator(".bp:visible .gl-rank")).toHaveText("5th lightest bag listed");
   await expect(page.locator(".chart .lbl", { hasText: name })).toHaveText(name);
   await expect(row.locator("td").nth(1)).toHaveText("30 L");
   await expect(row.locator("td").nth(4)).toHaveText("$289.99 – $319.99");

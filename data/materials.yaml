@@ -486,7 +486,7 @@ polyester-recycled:
   note: As Db lists the main material of the standard Hugger Backpack 30L.
 axodyne:
   name: Axodyne
-  maker: ALPAKA (its own name for the fabric; mill not stated)
+  maker: ALPAKA
   family: Axodyne
   fibre: UHMWPE
   construction: 'ALPAKA''s Kickstarter campaign: UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film layer. Its "What is Axodyne?" video: two layers, UHMWPE fibres on top as a reinforcing mesh, not a woven fabric, with a TPU coat on the back.'
@@ -498,7 +498,7 @@ axodyne:
   in_uhmwpe_section:
     decision: in
     decided: '2026-11-13'
-    reasons: 'Anish''s call, 13 Nov 2026, after reading what ALPAKA''s campaign and videos say. His reasons, given earlier that day: ALPAKA launched it as a step up from its Axoflux fabric and promoted the UHMWPE content, strength, tear resistance and waterproofing; and the Momentum Collection bags are lighter and have the technical look and feel that sets UHMWPE bags apart from nylon ones. The share of UHMWPE is not published. No Axodyne bag is in the data yet.'
+    reasons: 'Anish''s call, 13 Nov 2026, after reading what ALPAKA''s campaign and videos say. His reasons, given earlier that day: ALPAKA launched it as a step up from its Axoflux fabric and promoted the UHMWPE content, strength, tear resistance and waterproofing; and the Momentum Collection bags are lighter and have the technical look and feel that sets UHMWPE bags apart from nylon ones. The share of UHMWPE is not published.'
     draft:
       alpaka_campaign_and_videos:
       - source: alpaka-kickstarter-momentum-collection
@@ -530,3 +530,4 @@ axodyne:
     method: Opened by Claude through Firecrawl on 13 Nov 2026; transcript, not the video itself
     fields:
     - uhmwpe_content
+  note: ALPAKA's own name for the fabric; the mill is not stated.

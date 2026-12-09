@@ -1903,7 +1903,7 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
       for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
         expect(inputs).toContain(`${data}${file}`);
       }
-      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(17);
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(18);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -2636,10 +2636,10 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
-  it("exports 17 models and 25 builds, all listed, through the strict schema", () => {
-    expect(catalogue.models).toHaveLength(17);
-    expect(builds).toHaveLength(25);
-    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(25);
+  it("exports 18 models and 26 builds, all listed, through the strict schema", () => {
+    expect(catalogue.models).toHaveLength(18);
+    expect(builds).toHaveLength(26);
+    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(26);
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
@@ -2694,8 +2694,9 @@ describe("readPublicExport on the repository's data", () => {
     expect(withheld.filter((w) => w.reason === "no-source")).toEqual([]);
   });
 
-  it("lists the eight makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {
+  it("lists the nine makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {
     expect(catalogue.references.makers.map((m) => m.name)).toEqual([
+      "ALPAKA",
       "Aer",
       "Carryology",
       "Ctactical",
@@ -2788,7 +2789,7 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 25 listed cards, all 17 approved pitch lines, and the verified Route B counts (task 111)", () => {
+  it("exports all 26 listed cards, all 18 approved pitch lines, and the verified Route B counts (task 111)", () => {
     const approvedPitches: Record<string, string> = {
       "aer-city-pack-2":
         "The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.",
@@ -2799,6 +2800,8 @@ describe("readPublicExport on the repository's data", () => {
       "aer-travel-pack-4-28l":
         "Aer's full-featured travel backpack in the smaller size, which can double as a large everyday or work bag.",
       "aer-travel-pack-4-35l": "Aer's full-featured travel backpack in the larger size, with room for longer trips.",
+      "alpaka-momentum-backpack":
+        "A lightweight, packable daypack for a laptop and a day's gear, from the commute to the airport.",
       "ctactical-ct15-lite":
         "The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.",
       "ctactical-ct15-plus":
@@ -2861,17 +2864,17 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 13, ours: 11, empty: 1 },
-      laptopAccess: { page: 7, ours: 15, empty: 3 },
-      laptopFits: { page: 0, ours: 3, empty: 22 },
-      zips: { page: 24, ours: 0, empty: 1 },
-      maxLoad: { page: 9, ours: 0, empty: 16 },
-      hipBelt: { page: 17, ours: 2, empty: 6 },
-      loadLifters: { page: 3, ours: 0, empty: 22 },
-      frameSheet: { page: 9, ours: 3, empty: 13 },
-      bottlePockets: { page: 5, ours: 20, empty: 0 },
-      hiddenPocket: { page: 16, ours: 1, empty: 8 },
-      luggagePassThrough: { page: 20, ours: 2, empty: 3 },
+      opens: { page: 13, ours: 12, empty: 1 },
+      laptopAccess: { page: 8, ours: 15, empty: 3 },
+      laptopFits: { page: 0, ours: 3, empty: 23 },
+      zips: { page: 25, ours: 0, empty: 1 },
+      maxLoad: { page: 9, ours: 0, empty: 17 },
+      hipBelt: { page: 17, ours: 2, empty: 7 },
+      loadLifters: { page: 3, ours: 0, empty: 23 },
+      frameSheet: { page: 9, ours: 3, empty: 14 },
+      bottlePockets: { page: 6, ours: 20, empty: 0 },
+      hiddenPocket: { page: 17, ours: 1, empty: 8 },
+      luggagePassThrough: { page: 21, ours: 2, empty: 3 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;

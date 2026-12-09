@@ -9,6 +9,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-city-pack-pro-2-24l": "cpp2",
   "aer-travel-pack-4-28l": "tp4",
   "aer-travel-pack-4-35l": "tp4-35",
+  "alpaka-momentum-backpack": "mmtm",
   "ctactical-ct15-lite": "ct15l",
   "ctactical-ct15-plus": "ct15p",
   "ctactical-ct21-lite": "ct21l",
@@ -129,6 +130,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [74, 1291.5, [132, 213, 910, 1303]],
     back: [65, 1376, [1349, 1674, 907, 1389]],
   },
+  mmtm: {
+    side: [155, 2272, [2121, 2418, 1254, 2300]],
+    front: [157, 2258, [222, 91, 1444, 2285]],
+    back: [200, 2272, [166, 2418, 1554, 2300]],
+  },
   slite: { side: [41.5, 1058, [1385, 1265, 854, 1090]], front: [86, 1105, [257, 74, 782, 1118]] },
   slited: {
     side: [69.5, 1096, [1334, 1213, 900, 1108]],
@@ -168,6 +174,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   ctb26: ["front", "back"],
   dfly: ["front", "back"],
   dfly36: ["front"], // 6.2 %, with the bag on 7 Dec 2026.
+  mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
   slited: ["back"], // 2.4 %, with the bag on 7 Dec 2026.
   tp4: ["front"],
