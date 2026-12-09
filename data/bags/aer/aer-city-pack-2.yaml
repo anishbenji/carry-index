@@ -40,6 +40,7 @@ model:
   - source: nitpacker-video-aer-city-pack-2-ultra
     covers: 'City Pack 2 Ultra (same build); uploaded 2025-05-17. Discloses: a purchase link that supports the channel; does not say whether the bag was bought or supplied.'
     used_for:
+    - cp2-pro-4
     - cp2-pro-2
     - cp2-pro-3
     - cp2-con-1
@@ -55,7 +56,6 @@ model:
     used_for:
     - cp2-pro-1
     - cp2-pro-2
-    - cp2-con-2
     - cp2-note-2
   - source: nomads-nation-aer-city-pack-2-review
     covers: 'City Pack 2 in 1680D Cordura (other fabric); published 2025-08-02, updated 2026-11-09. Discloses: affiliate links; the author founded Fyro, a competing bag brand, and promotes it on the page.'
@@ -70,6 +70,7 @@ model:
     covers: 'Owner reviews on Aer''s own page (Junip widget), counted from those labelled as left on this bag. Discloses: hosted and moderated by the maker; dates are relative only. Counted once, as one store.'
     used_for:
     - cp2-pro-1
+    - cp2-pro-4
   sourcing: Based on video reviews of this version from nitpacker and Julia Caban, buyer reviews on Rakuten and Aer's site, reviews of the Cordura version from Nomads Nation and Pack Hacker, plus Aer's own pages.
   pitch:
     text: The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.
@@ -240,8 +241,8 @@ features:
   - aer-city-pack-2-ultra
   applies_to:
   - city-pack-2-ultra
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-access top pocket", "Exterior water bottle pocket", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-access top pocket", "Exterior water bottle pocket", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
 - id: cp2-feat-3
   text: Top and side grab handles and a luggage pass-through.
   scope: design
@@ -249,8 +250,8 @@ features:
   - aer-city-pack-2-ultra
   applies_to:
   - city-pack-2-ultra
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
 claims:
 - id: cp2-pro-1
   kind: pro
@@ -280,6 +281,31 @@ claims:
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
   wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
   added_in: cp2-2026-12-07
+- id: cp2-pro-4
+  kind: pro
+  text: Comfortable to carry.
+  voice: reviewers
+  support: two reviewers and owners agree
+  scope: design
+  basis: review
+  sources:
+  - nitpacker-video-aer-city-pack-2-ultra
+  - aer-city-pack-2-ultra
+  observed_on:
+  - city-pack-2-ultra
+  status: approved
+  source_notes:
+  - source: nitpacker-video-aer-city-pack-2-ultra
+    about: same build; does not say how the bag was obtained
+  - source: aer-city-pack-2-ultra
+    about: same build; owner reviews on Aer's own page, counted once
+  evidence:
+    status: supported
+    note: 'Read live on 9 Dec 2026. nitpacker: "incredibly comfortable"; about 15 Ultra owners on Aer''s page agree (counted by keyword search, so not exact). Pack Hacker, on the 1680D Cordura version, finds the straps wider and thicker than the bag needs.'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Added 9 Dec 2026 from the live check (briefs/content/aer-draft-lines-check.report.md, open points 2 and 3). Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+  added_in: aer-lines-2026-12-09
 - id: cp2-pro-2
   kind: pro
   text: Plenty of pockets for small things.
@@ -292,7 +318,7 @@ claims:
   - rakuten-aer-city-pack-2-ultra-reviews
   observed_on:
   - city-pack-2-ultra
-  status: draft
+  status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
@@ -303,11 +329,11 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: the admin panel has two stretch pockets, two slit pockets, a zip pocket and sleeves; Rakuten buyers: many pockets, and the front ones reach small items without opening the main compartment.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
   added_in: cp2-2026-12-07
 - id: cp2-pro-3
   kind: pro
-  text: The laptop sleeve is well padded and takes a 16-inch laptop.
+  text: A false bottom keeps the laptop off the base.
   voice: reviewers
   support: two reviews
   scope: design
@@ -317,7 +343,7 @@ claims:
   - nomads-nation-aer-city-pack-2-review
   observed_on:
   - city-pack-2-ultra
-  status: draft
+  status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
@@ -328,10 +354,10 @@ claims:
     label: Also from a review of the 1680D Cordura version
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: up to 16 in, well suspended and padded; Nomads Nation: the padded sleeve fits a 16 in MacBook Pro well.'
-    checked: '2026-11-17'
-    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+    note: 'Read live on 9 Dec 2026. nitpacker (Ultra), 17:27: "so well padded", "so far suspended up"; Nomads Nation (1680D Cordura): "a false bottom for shock absorption".'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); the video quote is from YouTube''s automatic captions.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The laptop sleeve is well padded and takes a 16-inch laptop.''.'
   added_in: cp2-2026-12-07
 - id: cp2-con-1
   kind: con
@@ -344,7 +370,7 @@ claims:
   - nitpacker-video-aer-city-pack-2-ultra
   observed_on:
   - city-pack-2-ultra
-  status: draft
+  status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
@@ -353,32 +379,29 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: the front stash pocket is deep and slim and gets tight when the bag is full, called a nitpick.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
   added_in: cp2-2026-12-07
 - id: cp2-con-2
   kind: con
-  text: Some of the zips are stiff.
+  text: The front admin and top-pocket zips are stiffer than the main zip.
   voice: reviewers
-  support: two reviewers and owners agree
+  support: one review
   scope: design
   basis: review
   sources:
   - nitpacker-video-aer-city-pack-2-ultra
-  - rakuten-aer-city-pack-2-ultra-reviews
   observed_on:
   - city-pack-2-ultra
-  status: draft
+  status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
-  - source: rakuten-aer-city-pack-2-ultra-reviews
-    about: same build; buyer reviews on a Japanese retailer's page, counted once
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: the main zip is very smooth, and the front and top zips are stiffer; a Rakuten buyer: the waterproof zip is somewhat hard to open.'
-    checked: '2026-11-17'
-    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+    note: 'Read live on 9 Dec 2026. nitpacker, 04:33: the main zip is very smooth, and the "only two" stiffer zips are the front admin and top ones. The Rakuten buyer does not say which zip, so Rakuten is not a source. Four Ultra owners on Aer''s page call the zips smooth.'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''Some of the zips are stiff.''.'
   added_in: cp2-2026-12-07
 - id: cp2-note-1
   kind: note
@@ -393,7 +416,7 @@ claims:
   - nomads-nation-aer-city-pack-2-review
   observed_on:
   - city-pack-2-ultra
-  status: draft
+  status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
@@ -411,11 +434,11 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: not a clamshell; Pack Hacker: the zip covers about two-thirds of the bag; Nomads Nation: a three-quarter zip. Julia Caban says the wide opening can open fully.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
   added_in: cp2-2026-12-07
 - id: cp2-note-2
   kind: note
-  text: The fabric feels stiff.
+  text: The ULTRA fabric feels stiff.
   voice: reviewers
   support: two reviewers and owners agree
   scope: material
@@ -425,7 +448,7 @@ claims:
   - rakuten-aer-city-pack-2-ultra-reviews
   observed_on:
   - city-pack-2-ultra
-  status: draft
+  status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
@@ -437,6 +460,6 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: stiffer and crunchier than Cordura; Rakuten buyers: stiff, and it does not stretch.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The fabric feels stiff.''.'
   added_in: cp2-2026-12-07
 computed: []
