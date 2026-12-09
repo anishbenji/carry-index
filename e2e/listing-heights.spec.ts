@@ -204,3 +204,44 @@ test("what follows #about stays within 24 px once #about is laid out at 1,024 px
   expect(await laidOut(page, "#about")).toBe(true);
   expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
 });
+
+for (const { count, width } of [
+  { count: 9, width: 320 },
+  { count: 9, width: 390 },
+  { count: 9, width: 800 },
+  { count: 9, width: 1024 },
+  { count: 17, width: 1024 },
+]) {
+  test(`what follows #about stays within 24 px with ${count} makers at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(LISTING, { waitUntil: "load" });
+    await inArchivo(page);
+    await page.locator("#about").evaluate((section, count) => {
+      const list = section.querySelector(".refs");
+      if (!list) throw new Error("No Makers list");
+      section.style.setProperty("--maker-count", String(count));
+      const items = Array.from({ length: count }, (_, index) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = "https://example.com/";
+        link.textContent = `Example Maker ${index + 1}`;
+        item.append(link);
+        return item;
+      });
+      list.replaceChildren(...items);
+    }, count);
+
+    const below = () =>
+      page.evaluate(() => {
+        const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
+        return top(".titleblock") - top("#about");
+      });
+    expect(await laidOut(page, "#about"), "#about is skipped at first").toBe(false);
+    const reserved = await below();
+    await page.locator("#about").evaluate((el) => {
+      el.style.contentVisibility = "visible";
+    });
+    expect(await laidOut(page, "#about")).toBe(true);
+    expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
+  });
+}
