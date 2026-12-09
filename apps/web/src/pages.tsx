@@ -480,14 +480,14 @@ export const FAMILIES = [
   {
     name: "ULTRA 200X / ULTRA 200TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
     afterClaim: ". It listed the same tear and abrasion figures for both.",
     styles: ["ULTRA 200X", "ULTRA 200TX"],
   },
   {
     name: "ULTRA 400X / ULTRA 400TX",
     href: fabricPath("ultra"),
-    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
     afterClaim: ". It listed the same tear and abrasion figures for both.",
     styles: ["ULTRA 400X", "ULTRA 400TX"],
   },

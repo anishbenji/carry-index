@@ -174,7 +174,7 @@ describe("the fabric section", () => {
             ?.querySelector("p:not(.used)"),
         );
       expect(card("ULTRA 400X / ULTRA 400TX")).toBe(
-        "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. " +
+        "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. " +
           "On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches (maker claim). " +
           "It listed the same tear and abrasion figures for both.",
       );
@@ -191,7 +191,7 @@ describe("the fabric section", () => {
       // The match is between Challenge's published figures, so the card names the maker and the date (72 voice-sol r3);
       // the date covers the durability claim too (73 voice-sol r4).
       expect(card("ULTRA 200X / ULTRA 200TX")).toBe(
-        "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. " +
+        "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. " +
           "On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches (maker claim). " +
           "It listed the same tear and abrasion figures for both.",
       );
