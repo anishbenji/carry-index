@@ -20,18 +20,7 @@ This is the only instruction file for every agent (Claude Code, Codex, Antigravi
 ## You are in the right folder
 
 The main checkout is `~/code/the-carry-index`; worktrees for branches live under `~/code/carry-index-wt/`.
-Both are correct checkouts. To check: `git remote get-url origin` names `anishbenji/carry-index`, and the path
-is not under `~/Downloads`.
-
-**A stale snapshot sits at `~/Downloads/the-carry-index`**, frozen 10 Nov 2026 (v20 / Rev AE).
-It has the same shape as this repo — same README style, same `design/`, `drawings/`, `tools/` —
-and on 18 Nov 2026 a session with no folder attached found it, took it for the repo, and wrote a
-"v21" page, a build script and a README entry into it, reusing a Rev letter already spent in the
-real lineage. Do not read it for current state and do not write to it.
-
-The snapshot does hold one thing this repo does not: the ALPAKA Momentum drawing work
-(`drawings/raw source images/_momentum-staging/`, `drawings/gemini-inputs/mmtm/`), which still
-needs moving across. Do not delete the snapshot until it has been.
+Both are correct checkouts. To check: `git remote get-url origin` names `anishbenji/carry-index`.
 
 ## The privacy wall
 

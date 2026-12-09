@@ -625,7 +625,7 @@ features:
   status: approved
   checked: 'Description on both pages, read 3 Dec 2026: "Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease." The Pass Thru page lists "UltraStretch™ Front + Side Pockets" but gives no bottle size; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
 - id: dfly36-feat-2
-  text: The laptop sleeve takes a 17-inch laptop and doubles as a sleeve for a hydration bladder.
+  text: The laptop sleeve doubles as a sleeve for a hydration bladder.
   scope: design
   sources:
   - ula-36l-ultra-dragonfly
@@ -636,7 +636,7 @@ features:
   - 36l-patchless-ultra-dragonfly
   - 36l-dragonfly-pass-thru
   status: approved
-  checked: 'Description on both pages, read 3 Dec 2026: "fits a 17-inch laptop in a laptop sleeve that doubles as a hydration bladder". The Pass Thru page gives "17″ Laptop Sleeve" without the bladder; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+  checked: 'Description on both pages, read 3 Dec 2026: "fits a 17-inch laptop in a laptop sleeve that doubles as a hydration bladder". The Pass Thru page gives "17″ Laptop Sleeve" without the bladder; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R29).'
 - id: dfly36-feat-3
   text: A quick-access top pocket with a key lanyard, and a split mesh pocket inside the front panel.
   scope: design

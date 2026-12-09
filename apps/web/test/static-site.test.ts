@@ -1025,7 +1025,7 @@ describe("staticSite", () => {
             "The laptop sleeve has a false bottom.",
             "The uncoated YKK zips run smoothly.",
           ],
-          "… 3 more points for the Superlite Backpack",
+          "… 2 more points for the Superlite Backpack",
         ],
         against: [
           [
