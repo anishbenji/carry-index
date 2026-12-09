@@ -536,7 +536,7 @@ describe("staticSite", () => {
   }, 60_000);
 
   it("shows every Updated date as <time>, and gives the sitemap those data dates, whatever the day", async () => {
-    const { sources, generate } = await started();
+    const { sources, generate, out } = await started();
     const build = (day: Date) => {
       vi.useFakeTimers({ toFake: ["Date"], now: day });
       try {
@@ -576,9 +576,16 @@ describe("staticSite", () => {
       expect(match, entry).not.toBeNull();
       if (match?.[2] !== undefined) dated.set(match[1] ?? "", match[2]);
     }
-    // The listing and the eleven fabric notes pages; bag, about and sources pages have no date of their own.
-    expect(shown.size).toBe(12);
-    expect(dated).toEqual(shown);
+    // The eleven fabric notes pages show their date. The listing shows none (owner, 9 Dec 2026) but keeps its data
+    // date in the sitemap. Bag, about and sources pages have no date of their own.
+    expect(shown.size).toBe(11);
+    const listingUrl = "https://carryjournal.com/uhmwpe-backpacks";
+    expect(shown.has(listingUrl)).toBe(false);
+    const catFile = join(out, "dates.catalogue.json");
+    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+    const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+    expect(dated.get(listingUrl)).toBe(catalogue.section.updated);
+    expect(new Map([...dated].filter(([url]) => url !== listingUrl))).toEqual(shown);
     expect(entries.length).toBeGreaterThan(dated.size);
   }, 30_000);
 

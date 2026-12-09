@@ -543,7 +543,7 @@ jobs:
       # the base commit's copy, written over the checkout's, and a pull request that changes or deletes it fails
       # for owner review. Only the bootstrap pull request, whose base has no policy yet, uses its own. A push uses
       # its own commit's. The email check below also runs the base commit's copy and rejects program changes for
-      # owner review, except when the base has the exact legacy email program and the PR must bootstrap CI mode.
+      # owner review.
       # A pull_request run uses the pull request's own ci.yml, so .github/** changes still require owner review
       # and never auto-merge. The trigger that runs the base's workflow is not used: it puts the base's credentials
       # beside untrusted input.
@@ -709,19 +709,14 @@ jobs:
               echo "secret scan: the pull request's base commit is missing from the checkout" >&2
               exit 1
             fi
-            base_blob=$(git rev-parse --verify "$BASE_SHA:$program")
-            if [ "$base_blob" = eeee6759baec288c3d3e5de69a49b962f1e3d8bf ]; then
-              echo "secret scan: the base has the legacy email program; using this pull request's (bootstrap)"
-            else
-              if ! git diff --quiet "$BASE_SHA" HEAD -- "$program"; then
-                echo "secret scan: email program changed: owner review" >&2
-                exit 1
-              fi
-              base_program=$(mktemp "$RUNNER_TEMP/email-scan.XXXXXX")
-              trap 'rm -f "$base_program"' EXIT
-              git show "$BASE_SHA:$program" > "$base_program"
-              echo "secret scan: email program from the base commit $BASE_SHA"
-              program=$base_program
+            if ! git diff --quiet "$BASE_SHA" HEAD -- "$program"; then
+              echo "secret scan: email program changed: owner review" >&2
+              exit 1
             fi
+            base_program=$(mktemp "$RUNNER_TEMP/email-scan.XXXXXX")
+            trap 'rm -f "$base_program"' EXIT
+            git show "$BASE_SHA:$program" > "$base_program"
+            echo "secret scan: email program from the base commit $BASE_SHA"
+            program=$base_program
           fi
           bash --noprofile --norc "$program" ci
