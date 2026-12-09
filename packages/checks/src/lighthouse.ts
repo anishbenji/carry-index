@@ -366,7 +366,8 @@ function receivedHeaders(value: unknown, where: string): ReceivedHeaders {
  * The runs of each requested URL (its `href`), read (`readRun`) from the LHRs Lighthouse CI wrote, each `{ name, lhr }`
  * a report's file name and parsed JSON, in collection order: by `fetchTime`, then by file name. The representative run
  * of two equally near the median is the earlier (`representativeRun`), so the order the files are listed in must not
- * decide it. A report without a requested URL or a `fetchTime` is refused.
+ * decide it. A report without a requested URL or a `fetchTime` is refused, and so is a report that is a copy of
+ * another (the same JSON): a copy would stand in for a load that never happened, so every run counted is its own load.
  */
 export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
   const timed = reports.map(({ name, lhr }) => {
@@ -375,9 +376,16 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     if (Number.isNaN(fetchTime)) throw new Error(`lighthouse result: ${name} has no fetchTime`);
     const href = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl)?.href : undefined;
     if (href === undefined) throw new Error(`lighthouse result: ${name} has no requested URL`);
-    return { lhr, href, fetchTime, name };
+    const identity = createHash("sha256").update(JSON.stringify(lhr)).digest("hex");
+    return { lhr, href, fetchTime, name, identity };
   });
   timed.sort((a, b) => a.fetchTime - b.fetchTime || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const seen = new Map<string, string>();
+  for (const { identity, name } of timed) {
+    const original = seen.get(identity);
+    if (original !== undefined) throw new Error(`lighthouse result: ${name} is a copy of ${original}`);
+    seen.set(identity, name);
+  }
   const runs = new Map<string, RunMetrics[]>();
   for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
   return runs;
@@ -403,7 +411,8 @@ interface Check {
  */
 export function liveServerResponseProblems(values: readonly number[]): string[] {
   if (values.length !== LIGHTHOUSE_RUNS) return [`expected ${LIGHTHOUSE_RUNS} runs, got ${values.length}`];
-  if (!values.every((value) => Number.isFinite(value) && value >= 0)) return ["a reading is not a time in ms"];
+  // Array.from turns a hole into undefined, which `every` would otherwise skip.
+  if (!Array.from(values).every((value) => Number.isFinite(value) && value >= 0)) return ["a reading is not a time in ms"];
   const fast = values.filter((value) => value < 100).length;
   const problems: string[] = [];
   if (fast < 2) problems.push(`${fast} of ${LIGHTHOUSE_RUNS} runs under 100 ms, at least 2 needed`);
@@ -525,7 +534,10 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
 /** Options for `evaluatePage`: when `warnReason` is set, the two runner-sensitive speed budgets warn instead of failing. */
 export interface EvaluateOptions {
   warnReason?: WarnReason | undefined;
-  /** The live check after a deploy: server response is judged on all three runs (`liveServerResponseProblems`). */
+  /**
+   * Server response judged on all three runs (`liveServerResponseProblems`) instead of the representative one; the CLI
+   * sets it only from `liveServerResponseRuleApplies`.
+   */
   live?: boolean;
 }
 
@@ -549,12 +561,13 @@ export function evaluatePage(
   const warnLabel = options?.warnReason !== undefined ? WARN_REASON_LABELS[options.warnReason] : undefined;
   const representative = representativeRun(runs);
   const judged = `representative run ${representative + 1}`;
+  const live = options?.live === true;
   const lines = [
-    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, judged on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
+    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, ${live ? `server response judged on all ${runs.length} runs, every other budget` : "judged"} on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
   ];
   const failures: string[] = [];
   const warnings: string[] = [];
-  for (const check of checksFor(page, options?.live === true)) {
+  for (const check of checksFor(page, live)) {
     const values = runs.map(check.value);
     const value = values[representative] as number;
     const runsText = values.map(check.format).join(", ");
@@ -751,6 +764,15 @@ export type LighthouseArgs =
   | { ok: true; live: undefined; warnReason: "main" | "live" | undefined; baseSite: string | undefined }
   | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
   | { ok: false; error: string };
+
+/**
+ * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response.md): only
+ * `--warn-speed-budgets live` together with `--base-url`, as `deploy-public.yml`'s live check passes them. Any other
+ * call, `--base-url` alone included, keeps server response on the representative run.
+ */
+export function liveServerResponseRuleApplies(args: LighthouseArgs): boolean {
+  return args.ok && args.live !== undefined && args.warnReason === "live";
+}
 
 const WARN_USAGE =
   "usage: lighthouse.ts [--base-site <file> | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";

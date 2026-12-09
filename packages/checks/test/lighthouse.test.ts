@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -26,6 +26,7 @@ import {
   lhciEnv,
   liveBuildProblems,
   liveServerResponseProblems,
+  liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
   logTail,
@@ -547,6 +548,28 @@ describe("runsByPage", () => {
     const noUrl = { ...(first.lhr as object), requestedUrl: 1 };
     expect(() => runsByPage([{ name: "lhr-y.json", lhr: noUrl }])).toThrow("lhr-y.json has no requested URL");
   });
+
+  it("refuses a report that is a copy of another, so a copy cannot stand in for a missing load", () => {
+    const slow = report("lhr-1.json", "2026-12-03T10:00:00.000Z", 950, 1250, 138);
+    const fast = report("lhr-2.json", "2026-12-03T10:00:10.000Z", 900, 1200, 50);
+    const copy = { name: "lhr-3.json", lhr: JSON.parse(JSON.stringify(fast.lhr)) as unknown };
+    for (const reports of [
+      [slow, fast, copy],
+      [copy, slow, fast],
+    ]) {
+      expect(() => runsByPage(reports)).toThrow("lighthouse result: lhr-3.json is a copy of lhr-2.json");
+    }
+  });
+
+  it("accepts three distinct loads with equal readings", () => {
+    const runs = runsByPage([
+      report("lhr-1.json", "2026-12-03T10:00:00.000Z", 900, 1200, 50),
+      report("lhr-2.json", "2026-12-03T10:00:10.000Z", 900, 1200, 50),
+      report("lhr-3.json", "2026-12-03T10:00:20.000Z", 900, 1200, 50),
+    ]).get(`${ORIGIN}/fabrics/ultra`);
+    expect(runs?.map((run) => run.serverResponse)).toEqual([50, 50, 50]);
+    expect(evaluatePage(page("fabric note"), runs ?? [], undefined, { live: true }).ok).toBe(true);
+  });
 });
 
 describe("median", () => {
@@ -777,6 +800,13 @@ describe("liveServerResponseProblems", () => {
   ])("%s: %j", (_, values, expected) => {
     expect(liveServerResponseProblems(values)).toEqual(expected);
   });
+
+  it("fails a missing reading in a three-run array", () => {
+    const holed = new Array<number>(3);
+    holed[0] = 50;
+    holed[1] = 50;
+    expect(liveServerResponseProblems(holed)).toEqual(["a reading is not a time in ms"]);
+  });
 });
 
 describe("evaluatePage in the live check", () => {
@@ -793,6 +823,13 @@ describe("evaluatePage in the live check", () => {
     const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
     expect(result.failures).toEqual([]);
     expect(result.lines).toContain(`  pass server response: runs 138 ms, 50 ms, 60 ms (budget ${BUDGET})`);
+  });
+
+  it("says in the page heading that server response alone is judged on all three runs", () => {
+    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
+    expect(result.lines[0]).toBe(
+      "lighthouse: listing (/uhmwpe-backpacks), text-led, server response judged on all 3 runs, every other budget on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
+    );
   });
 
   it("fails two slow answers though the representative run is fast, naming the rule that failed", () => {
@@ -845,6 +882,61 @@ describe("evaluatePage in the live check", () => {
       evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: false }).failures,
     ).toEqual([
       "lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 138 ms on representative run 1, budget under 100 ms (runs 138 ms, 50 ms, 60 ms)",
+    ]);
+  });
+});
+
+// Which rule each way of calling `bun run lighthouse` gets: the live rule needs both the live flags.
+describe("liveServerResponseRuleApplies", () => {
+  const BUILT = "lighthouse-artifact/public-site";
+
+  it.each<[string, string[], boolean]>([
+    ["no argument (local; ci.yml otherwise)", [], false],
+    ["ci.yml on a push to main", ["--warn-speed-budgets", "main"], false],
+    ["ci.yml on a pull request with a base", ["--base-site", "/tmp/base.json"], false],
+    ["--warn-speed-budgets live without --base-url", ["--warn-speed-budgets", "live"], false],
+    [
+      "--base-url without --warn-speed-budgets live",
+      ["--base-url", "https://preview.example.com", "--built", BUILT],
+      false,
+    ],
+    [
+      "--warn-speed-budgets main with --base-url",
+      ["--warn-speed-budgets", "main", "--base-url", "https://carryjournal.com", "--built", BUILT],
+      false,
+    ],
+    ["refused arguments", ["--base-url", "http://carryjournal.com", "--built", BUILT], false],
+    [
+      "deploy-public's live check",
+      ["--warn-speed-budgets", "live", "--base-url", "https://carryjournal.com", "--built", BUILT],
+      true,
+    ],
+  ])("%s: %j", (_, args, expected) => {
+    expect(liveServerResponseRuleApplies(parseLighthouseArgs(args))).toBe(expected);
+  });
+
+  it("selects the live rule for deploy-public's call alone among the workflows' calls", () => {
+    const dir = new URL("../../../.github/workflows/", import.meta.url);
+    const calls = readdirSync(dir)
+      .filter((file) => /\.ya?ml$/.test(file))
+      .sort()
+      .flatMap((file) =>
+        [...readFileSync(new URL(file, dir), "utf8").matchAll(/\bbun run lighthouse\b(.*)$/gm)].map((match) => {
+          const args = (match[1] ?? "").trim().split(/\s+/).filter(Boolean).map((arg) => arg.replace(/^"(.*)"$/, "$1"));
+          const parsed = parseLighthouseArgs(args);
+          return [file, args.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
+        }),
+      );
+    expect(calls).toEqual([
+      ["ci.yml", "--warn-speed-budgets main", true, false],
+      ["ci.yml", "--base-site $base_file", true, false],
+      ["ci.yml", "", true, false],
+      [
+        "deploy-public.yml",
+        "--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+        true,
+        true,
+      ],
     ]);
   });
 });
