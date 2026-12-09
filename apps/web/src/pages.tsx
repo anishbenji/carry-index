@@ -573,17 +573,11 @@ export function ListingPage(props: {
 }) {
   const models = modelsByLightest(props.models);
   const section = props.section;
-  const kicker = (
-    <p class="kicker">
-      Updated <time datetime={section.updated}>{formatDate(section.updated)}</time>
-    </p>
-  );
   // A section that lists no builds still builds: the hero says so, and nothing below it is worked out from an empty
   // set (ranges, chart geometry), so every bag page builds as usual.
   if (models.length === 0) {
     return (
       <header class="hero">
-        {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
         <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="lede empty">No backpacks are listed in this section yet.</p>
@@ -602,7 +596,6 @@ export function ListingPage(props: {
   return (
     <>
       <header class="hero">
-        {kicker}
         <h1 class="display">UHMWPE backpacks</h1>
         <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
         <p class="hero-facts">
