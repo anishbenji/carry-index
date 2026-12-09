@@ -576,9 +576,13 @@ describe("staticSite", () => {
       expect(match, entry).not.toBeNull();
       if (match?.[2] !== undefined) dated.set(match[1] ?? "", match[2]);
     }
-    // The listing and the eleven fabric notes pages; bag, about and sources pages have no date of their own.
-    expect(shown.size).toBe(12);
-    expect(dated).toEqual(shown);
+    // The eleven fabric notes pages show their date. The listing shows none (owner, 9 Dec 2026) but keeps its data
+    // date in the sitemap. Bag, about and sources pages have no date of their own.
+    expect(shown.size).toBe(11);
+    const listingUrl = "https://carryjournal.com/uhmwpe-backpacks";
+    expect(shown.has(listingUrl)).toBe(false);
+    expect(dated.get(listingUrl)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(new Map([...dated].filter(([url]) => url !== listingUrl))).toEqual(shown);
     expect(entries.length).toBeGreaterThan(dated.size);
   }, 30_000);
 

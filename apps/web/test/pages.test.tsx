@@ -163,11 +163,6 @@ describe("ListingPage", () => {
       expect(text(root.querySelector(".thin"))).toBe(
         "My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.",
       );
-      expect(text(root.querySelector(".hero .kicker"))).toBe("Updated 18 Nov 2026");
-      expect(root.querySelector(".hero .kicker")?.textContent).not.toContain("Rev");
-      const time = root.querySelector(".hero .kicker time");
-      expect(time?.getAttribute("datetime")).toBe("2026-11-18");
-      expect(text(time)).toBe("18 Nov 2026");
       // No catalogue counts in the hero (owner, 1 Dec 2026): only the volume, weight and price ranges.
       expect(root.querySelector(".hero .lede")).toBeNull();
       expect(text(root.querySelector(".hero"))).not.toMatch(/backpacks from|\d+ (?:packs|builds|brands|makers)\b/);
