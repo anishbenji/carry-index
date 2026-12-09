@@ -50,12 +50,13 @@ what warns, so the split stays as it is.
 
 ## Consequences and what this leaves unprotected
 
-- A content page can gain up to 49 ms of simulated blocking time without failing CI. The field INP budget (under
+- A content page can gain just under 50 ms of simulated blocking time without failing CI. The field INP budget (under
   50 ms at p75) still bounds what readers feel, and every reading stays in the CI log, so a trend can be seen.
 - The budget fails only on the representative run (the run nearest the median first contentful paint and time to
-  interactive, not the middle blocking-time reading), and only in strict mode (a pull request that changes the page).
-  Runs at 50 ms or more pass when the representative run is lower (in #118's job 7 the bag page read 0, 16 and 4 ms
-  and was judged on the 0 ms run). On unchanged pages, `main` and live it only warns, as before.
+  interactive, not the middle blocking-time reading), and only in strict mode (a pull request that changes the page,
+  one whose base cannot be compared, or a run with no warn reason). Runs at 50 ms or more pass when the representative
+  run is lower (in #118's job 7 the bag page read 0, 16 and 4 ms and was judged on the 0 ms run). On unchanged pages,
+  `main` and live it only warns, as before.
 - A slow-runner job like the 65 ms one above can still fail the new budget. The standing rule then applies: one
   re-run, and a second failure goes to the owner.
 - The 28L bag page's drawings layout (one local reading of 90 ms in 39 runs with the font blocked) is not investigated
