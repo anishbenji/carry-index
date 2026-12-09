@@ -496,7 +496,7 @@ claims:
   kind: con
   text: "Floppy: it doesn't stand up on its own unless it's packed full."
   voice: reviewers
-  support: six reviewers and owners agree
+  support: three reviewers and owners say it is floppy; three reviews say it does not stand up unless packed full
   scope: design
   basis: review
   sources:
@@ -530,7 +530,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn, the main complaint: very floppy and top-heavy, sagging under ordinary EDC loads; TechNbags: not a structural bag, loose and floppy; an owner: the bag has no structure, so not for heavy loads. Another owner calls the material stiff, which the research reads as the fabric''s feel rather than the bag''s shape. Pack Hacker (video): it stands only when packed to the brim, and otherwise tips over, being top-heavy; Nomads Nation: the curved base means it does not stand; GearByWomen: it may or may not sit up by itself, depending on the load.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices and the sources' findings).
-  wording_note: 'Drafted 29 Nov 2026. The research candidate ("Floppy and top-heavy: it sags under everyday loads and won''t stand unless packed full") was split in two on 29 Nov 2026, so each line rested only on the sources that said all of it. The two lines were merged on 10 Dec 2026. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
+  wording_note: 'Drafted 29 Nov 2026. The research candidate ("Floppy and top-heavy: it sags under everyday loads and won''t stand unless packed full") was split in two on 29 Nov 2026, so each line rested only on the sources that said all of it. The two drafts were "It''s floppy, with little structure of its own." (The Mountainborn, TechNbags, an owner) and "Doesn''t stand up well on its own unless it''s packed full." (Pack Hacker, Nomads Nation, GearByWomen). On 10 Dec 2026 Anish merged them into this wording so that the card says it once; each source supports one half of the line, as the support field records, and GearByWomen says only that it may or may not sit up, depending on the load.'
   added_in: momentum-2026-11-29
 - id: mmtm-con-3
   kind: con
@@ -576,7 +576,7 @@ claims:
   kind: con
   text: No outside bottle pocket.
   voice: reviewers
-  support: five reviews agree
+  support: three reviews say so; two more describe only the inside sleeve
   scope: design
   basis: review
   sources:
@@ -604,7 +604,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Nomads Nation: no external bottle pocket, the bottle goes in the internal gusset or the rear compartment; The Mountainborn: the internal sleeve means opening the main compartment each time; Desy Cheng: no external bottle pockets, the only dislike; visionswell: no external bottle pocket, a missed opportunity, and the sleeve eats volume; TechNbags: an internal bottle pocket. Pack Hacker and GearByWomen like the internal sleeve.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026 from the research candidate "No external bottle pocket, so reaching water means opening the bag". The second half is The Mountainborn''s alone and GearByWomen found the bottle easy to grab, so the line states the fact. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
+  wording_note: 'Drafted 29 Nov 2026 from the research candidate "No external bottle pocket, so reaching water means opening the bag". The second half is The Mountainborn''s alone and GearByWomen found the bottle easy to grab, so the line states the fact. Changed from "No outside bottle pocket. The bottle sleeve is inside the bag." to this wording on 10 Dec 2026 at Anish''s instruction, since Maker says mmtm-feat-3 already gives the inside sleeve; he approved it the same day.'
   added_in: momentum-2026-11-29
 - id: mmtm-con-5
   kind: con
