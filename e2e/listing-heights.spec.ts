@@ -249,23 +249,23 @@ for (const width of [320, 390, 800, 1024]) {
 
         const reserved = measure(section);
         section.style.contentVisibility = "visible";
-        const laidOut = measure(section);
-        return { count, reserved, laidOut };
+        const shown = measure(section);
+        return { count, reserved, shown };
       });
     }, realCount + 8);
 
-    for (const [index, { count, reserved, laidOut }] of measurements.entries()) {
+    for (const [index, { count, reserved, shown }] of measurements.entries()) {
       const caseName = `${count} makers at ${width} px`;
       expect(reserved.laidOut, `#about starts skipped with ${caseName}`).toBe(false);
-      expect(laidOut.laidOut, `#about lays out with ${caseName}`).toBe(true);
-      expect(Math.abs(laidOut.below - reserved.below), `shift with ${caseName}`).toBeLessThanOrEqual(24);
+      expect(shown.laidOut, `#about lays out with ${caseName}`).toBe(true);
+      expect(Math.abs(shown.below - reserved.below), `shift with ${caseName}`).toBeLessThanOrEqual(24);
 
       const previous = measurements[index - 1];
       if (previous) {
         const reservedGrowth = reserved.height - previous.reserved.height;
-        const laidOutGrowth = laidOut.height - previous.laidOut.height;
+        const shownGrowth = shown.height - previous.shown.height;
         expect(
-          Math.abs(laidOutGrowth - reservedGrowth),
+          Math.abs(shownGrowth - reservedGrowth),
           `reserved height growth from ${previous.count} to ${caseName}`,
         ).toBeLessThanOrEqual(1);
       }
