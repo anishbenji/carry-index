@@ -537,7 +537,8 @@ jobs:
       # its own commit's. The email check below also runs the base commit's copy and rejects program changes for
       # owner review, except when the base has the exact legacy email program and the PR must bootstrap CI mode.
       # A pull_request run uses the pull request's own ci.yml, so .github/** changes still require owner review
-      # and never auto-merge. The trigger that runs the base's workflow puts its credentials beside untrusted input.
+      # and never auto-merge. The trigger that runs the base's workflow is not used: it puts the base's credentials
+      # beside untrusted input.
       - name: Choose the scan policy (the base commit's, on a pull request)
         shell: bash
         env:

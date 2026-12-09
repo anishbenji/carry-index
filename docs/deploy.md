@@ -346,7 +346,8 @@ read.
   otherwise the push is refused.
 - CI's email rule, over the content and name of every blob the new commits add, merges included, so an address one
   commit adds and a later one removes still fails. The hook and CI's "No email addresses in tracked files" step
-  both run `packages/checks/src/email-scan.sh`. Pull request CI runs the base commit's copy. A pull request
+  both run `packages/checks/src/email-scan.sh`. Pull request CI runs the base commit's copy, and a pull request
+  that changes the program fails that step for owner review. A pull request
   that updates the legacy program to add the CI mode uses its own copy for that first run and logs the bootstrap.
   The rule reads plain addresses and addresses with an encoded `@`.
   The email program requires `perl` and fails closed when it is unavailable.
