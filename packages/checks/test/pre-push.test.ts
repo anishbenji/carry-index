@@ -32,6 +32,100 @@ const PNG = Buffer.from(
   "hex",
 );
 
+describe("the shared email program reads encoded separators in Git metadata", () => {
+  const alias = at("hello", "carryjournal.com");
+
+  function scan(mode: string, input: string, cwd = REPO_ROOT) {
+    return spawnSync("bash", [EMAIL_PROGRAM, mode], { cwd, input, encoding: "utf8" });
+  }
+
+  test.each(["@", "%40", "&#64;", "&#x40;", "&#X40;"])("reads whole identities with %s", (separator) => {
+    const allowed = ["someone", "example.org"].join(separator);
+    const forbidden = alias.toUpperCase().replace("@", separator);
+    const quoted = [`"x ${alias.replace("@", separator)}"`, "example.org"].join(separator);
+    const { status, stdout } = scan("identities", [allowed, forbidden, quoted].join("\n"));
+    expect(stdout).toBe("identity 2\nidentity 3\n");
+    expect(status).toBe(1);
+    const mixed = scan("identities", at(`"x ${alias.replace("@", separator)}"`, "example.org"));
+    expect(mixed.stdout).toBe("identity 1\n");
+    expect(mixed.status).toBe(1);
+  });
+
+  test.each([
+    "%2540",
+    "%252540",
+    "&#064;",
+    "&#x040;",
+    "&#64",
+    "&commat;",
+    "\\x40",
+    "\\u0040",
+    "\\u{00040}",
+    "%26%2364%3B",
+    "&amp;#64;",
+  ])("recognizes %s as a separator while preserving the local part", (separator) => {
+    const allowed = ["someone", "example.org"].join(separator);
+    const forbidden = ["x%40hello", "carryjournal.com"].join(separator);
+    const quoted = [`"x ${alias.replace("@", separator)}"`, "example.org"].join(separator);
+    const { status, stdout } = scan("refs", [allowed, forbidden, quoted].join("\n"));
+    expect(stdout).toBe("ref 2\nref 3\n");
+    expect(status).toBe(1);
+  });
+
+  test("preserves the allowed domain on a continuation of the public alias", () => {
+    const address = `${alias}.example.org`;
+    for (const separator of ["@", "%40", "&#64;", "&#x40;", "&#X40;"]) {
+      const result = scan("refs", `refs/heads/${address.replace("@", separator)}\n`);
+      expect(result.stdout).toBe("");
+      expect(result.status).toBe(0);
+    }
+  });
+
+  test("reads a semicolonless hexadecimal reference before a non-hexadecimal domain label", () => {
+    const { status, stdout } = scan("identities", ["someone", "mail.example.org"].join("&#x40"));
+    expect(stdout).toBe("");
+    expect(status).toBe(0);
+  });
+
+  test.each(["%40", "&#64;", "&#x40;", "&#X40;"])("reads ref names and commit messages with %s", (separator) => {
+    const allowed = ["someone", "example.org"].join(separator);
+    const forbidden = alias.toUpperCase().replace("@", separator);
+    const refs = scan("refs", `refs/heads/${allowed}\nrefs/heads/${forbidden}\n`);
+    expect(refs.stdout).toBe("ref 2\n");
+    expect(refs.status).toBe(1);
+
+    const root = mkdtempSync(join(tmpdir(), "cj-email-message-"));
+    try {
+      const git = (args: readonly string[]) => {
+        const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+        expect(result.status, result.stderr).toBe(0);
+        return result.stdout.trim();
+      };
+      git(["init", "-q"]);
+      const commit = (message: string) => {
+        git([
+          "-c",
+          "user.name=Synthetic",
+          "-c",
+          `user.email=${at("someone", "example.org")}`,
+          "commit",
+          "--allow-empty",
+          "-qm",
+          message,
+        ]);
+        return git(["rev-parse", "HEAD"]);
+      };
+      const clean = commit(allowed);
+      const hit = commit(forbidden);
+      const messages = scan("messages", `${clean}\n${hit}\n`, root);
+      expect(messages.stdout).toBe(`message ${hit}\n`);
+      expect(messages.status).toBe(1);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("pre-push input and rules", () => {
   test("reads each pushed ref and refuses a malformed line", () => {
     const a = "a".repeat(40);

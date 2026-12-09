@@ -7,7 +7,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { describe, expect, test } from "vitest";
@@ -19,6 +19,8 @@ import { REPO_ROOT, tempDir } from "./helpers.ts";
 const POLICY = ".github/gitleaks.toml";
 
 const WORKFLOWS = join(REPO_ROOT, ".github", "workflows");
+const EMAIL_PROGRAM_PATH = "packages/checks/src/email-scan.sh";
+const EMAIL_PROGRAM = join(REPO_ROOT, EMAIL_PROGRAM_PATH);
 
 /** Written here, not read from the workflows: the approved actions (director, user-delegated 2026-11-26). */
 const APPROVED_ACTIONS = new Set([
@@ -242,6 +244,21 @@ function runStep(
     env: { PATH: path, HOME: cwd, GIT_CONFIG_NOSYSTEM: "1", ...env },
   });
   return { status: result.status ?? -1, output: `${result.stdout}${result.stderr}` };
+}
+
+function emailStep(): Step {
+  const found = (job("ci.yml", "secret-scan").steps ?? []).filter(
+    (step) => step.name === "No email addresses in tracked files",
+  );
+  expect(found).toHaveLength(1);
+  return found[0] ?? { run: "exit 1" };
+}
+
+function runEmailStep(root: string, event: "push" | "pull_request", base = "", path?: string) {
+  const script = join(root, EMAIL_PROGRAM_PATH);
+  mkdirSync(dirname(script), { recursive: true });
+  copyFileSync(EMAIL_PROGRAM, script);
+  return runStep(emailStep(), root, { EVENT_NAME: event, BASE_SHA: base, RUNNER_TEMP: root }, path);
 }
 
 /**
@@ -849,14 +866,6 @@ describe("T10 the secret scan reads every change, with a trusted policy (securit
 });
 
 describe("T10 no email address in a tracked file (security review, Sol round 1, P2)", () => {
-  const emailStepObject = (): Step => {
-    const found = (job("ci.yml", "secret-scan").steps ?? []).filter(
-      (step) => step.name === "No email addresses in tracked files",
-    );
-    expect(found).toHaveLength(1);
-    return found[0] ?? { run: "exit 1" };
-  };
-
   /**
    * Runs the step in a fresh repository holding `files`, with the shell GitHub itself uses for this step (Sol
    * security, C3-2: `bash -e` when the step names no shell, which has no pipefail). With `failing`, a stub `git` on
@@ -888,14 +897,15 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
         path = `${bin}:${path}`;
       }
       // A push: the tracked files only. Pull request runs are covered with real commits below (C3-3).
-      return runStep(emailStepObject(), dir.root, { EVENT_NAME: "push", BASE_SHA: "" }, path);
+      return runEmailStep(dir.root, "push", "", path);
     } finally {
       dir.cleanup();
     }
   }
 
   test("the step runs with pipefail (shell: bash), so a failing git command fails it", () => {
-    expect(emailStepObject().shell).toBe("bash");
+    expect(emailStep().shell).toBe("bash");
+    expect(readFileSync(EMAIL_PROGRAM, "utf8")).toMatch(/^set -euo pipefail$/m);
   });
 
   // The step reads every blob with git ls-files and git cat-file (C3-4), so a read error is injected into each.
@@ -905,7 +915,7 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
   });
 
   test("the step reads blobs only through the git commands those cases break", () => {
-    const run = emailStepObject().run ?? "";
+    const run = readFileSync(EMAIL_PROGRAM, "utf8").replace(/^\s*#.*$/gm, "");
     const used = new Set([...run.matchAll(/\bgit ([a-z-]+)/g)].map((m) => m[1] ?? ""));
     // diff-tree and rev-list read a pull request's commits (C3-3); their read errors are tested with that check.
     expect([...used].sort(byName)).toEqual(["cat-file", "diff-tree", "ls-files", "rev-list"]);
@@ -924,15 +934,19 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(runIn({ "readme.txt": text }).status).toBe(0);
   });
 
+  test("passes on a URL path with an encoded @ and no domain after it", () => {
+    expect(runIn({ "readme.txt": "https://example.com/v%401\n" }).status).toBe(0);
+  });
+
   // The site's one public contact alias (ADR-0033) passes, written exactly; nothing near it does.
   const alias = at("hello", "carryjournal.com");
 
   // Any byte of 0x80 or above, as the step reads bytes (LC_ALL=C).
   const HIGH_BYTE = "[^[:cntrl:][:print:]]";
 
-  // The files that write the alias out, this workflow among them, must pass the step themselves (site audit 66 r6: a
+  // The files that write the alias out, including the shared program, must pass the step themselves (site audit 66 r6: a
   // comment that showed the alias followed by an @ made every run fail).
-  test.each([".github/workflows/ci.yml", "docs/deploy.md", "packages/deploy/src/canary.ts"])(
+  test.each([".github/workflows/ci.yml", EMAIL_PROGRAM_PATH, "docs/deploy.md", "packages/deploy/src/canary.ts"])(
     "the step passes on the repository's own %s",
     (path) => {
       const { status, output } = runIn({ "file.txt": readFileSync(join(REPO_ROOT, path)) });
@@ -941,7 +955,7 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
   );
 
   test("the step's alias is the deploy gate's PUBLIC_CONTACT_ALIAS, so the two scans cannot drift", () => {
-    const run = emailStepObject().run ?? "";
+    const run = readFileSync(EMAIL_PROGRAM, "utf8");
     expect(run).toMatch(/^\s*alias="([^"]*)"$/m);
     expect(run.match(/^\s*alias="([^"]*)"$/m)?.[1]).toBe(PUBLIC_CONTACT_ALIAS);
     expect(run.match(/^\s*continued='([^']*)'$/m)?.[1]).toBe(
@@ -961,12 +975,18 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
   // deploy gate's lookbehind holds U+0080 and above (T9), and the step reads bytes (LC_ALL=C) in every command of
   // addresses(), its local part holding any byte of 0x80 or above.
   test("the step reads bytes, a non-ASCII one part of a local part, as the deploy gate reads characters", () => {
-    const run = emailStepObject().run ?? "";
-    const pattern = run.match(/^\s*pattern='(.*)'$/m)?.[1] ?? "";
-    expect(pattern.startsWith("([A-Za-z0-9.!#$%&'\\''*+/=?^_`{|}~-]|[^[:cntrl:][:print:]])*")).toBe(true);
+    const run = readFileSync(EMAIL_PROGRAM, "utf8");
+    const localPart = run.match(/^\s*local_part='(.*)'$/m)?.[1] ?? "";
+    expect(localPart.startsWith("([A-Za-z0-9.!#$%&'\\''*+/=?^_`{|}~-]|[^[:cntrl:][:print:]])*")).toBe(true);
+    expect(run).toMatch(/^pattern="\$local_part@\$domain"$/m);
     const body = run.match(/^\s*addresses\(\) \{\n([\s\S]*?)\n\s*\}$/m)?.[1] ?? "";
-    expect(body.match(/\b(?:grep|sed)\b/g)).toHaveLength(4);
-    expect(body.match(/\bLC_ALL=C (?:grep|sed)\b/g)).toHaveLength(4);
+    const filter = run.match(/^\s*unallowed\(\) \{\n([\s\S]*?)\n\s*\}$/m)?.[1] ?? "";
+    expect(body.trimEnd()).toMatch(/\|\s*unallowed$/);
+    const pipeline = body + filter;
+    expect(pipeline.match(/\b(?:grep|sed)\b/g)).toHaveLength(4);
+    expect(pipeline.match(/\bLC_ALL=C (?:grep|sed)\b/g)).toHaveLength(4);
+    expect(run).toMatch(/^with_encoded_addresses\(\) \{\n +LC_ALL=C perl /m);
+    expect(body.trimStart()).toMatch(/^with_encoded_addresses addresses \|/);
   });
 
   test.each([
@@ -1722,13 +1742,6 @@ describe("T10 every step that pipes runs with pipefail (Sol security, C3-2)", ()
 });
 
 describe("T10 the email check reads every blob a pull request's commits add (Sol security, C3-3)", () => {
-  const emailStep = (): Step => {
-    const found = (job("ci.yml", "secret-scan").steps ?? []).filter(
-      (step) => step.name === "No email addresses in tracked files",
-    );
-    expect(found).toHaveLength(1);
-    return found[0] ?? { run: "exit 1" };
-  };
   const address = at("synthetic.person", "mail-provider.test");
 
   /** A clean base commit, then the pull request's commits; returns the repository and the base SHA. */
@@ -1738,7 +1751,10 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
   ) {
     const repo = scratchRepo("cj-t10-range-");
     base?.(repo);
-    const baseSha = repo.commit({ "readme.txt": "base\n" }, "base");
+    const baseSha = repo.commit(
+      { "readme.txt": "base\n", [EMAIL_PROGRAM_PATH]: readFileSync(EMAIL_PROGRAM, "utf8") },
+      "base",
+    );
     for (const [i, files] of commits.entries()) repo.commit(files, `pull request ${i}`);
     return { repo, baseSha };
   }
@@ -1771,7 +1787,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
     const added = `write to ${address}\n`;
     const { repo, baseSha } = pullRequest([{ "notes.txt": added }, { "notes.txt": "clean\n" }]);
     try {
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).not.toBe(0);
       expect(output).toContain("the content of 1 blob(s) added by this pull request's commits");
       expect(output).toContain(blobId(added));
@@ -1788,7 +1804,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
       { [`to-${address}.txt`]: null, "to.txt": "clean\n" },
     ]);
     try {
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).not.toBe(0);
       expect(output).toContain("1 file name(s) added by this pull request's commits");
       expect(output).not.toContain(address);
@@ -1811,7 +1827,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
       repo.git("commit", "-q", "-m", "merge side");
       // Removed again, so the address is in no tree but the merge commit's.
       repo.commit({ "merged.txt": null }, "remove it");
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).not.toBe(0);
       expect(output).toContain(blobId(evil));
     } finally {
@@ -1823,7 +1839,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
     const text = `${address}\n`;
     const { repo, baseSha } = pullRequest([{ "logo.png": text }, { "logo.png": null }]);
     try {
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).not.toBe(0);
       expect(output).toContain(blobId(text));
     } finally {
@@ -1839,7 +1855,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
       repo.git("add", "photo.png");
       repo.git("commit", "-q", "-m", "add a photo");
       repo.commit({ "photo.png": null }, "remove it");
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).not.toBe(0);
       expect(output).toContain("the content of 1 blob(s) added by this pull request's commits");
       expect(output).toContain(blobId(png));
@@ -1853,7 +1869,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
   test("a clean pull request passes", () => {
     const { repo, baseSha } = pullRequest([{ "notes.txt": "one\n" }, { "notes.txt": "two\n" }]);
     try {
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).toBe(0);
     } finally {
       repo.cleanup();
@@ -1866,7 +1882,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
       r.commit({ "old.txt": null }, "old removed");
     });
     try {
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
+      const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).toBe(0);
     } finally {
       repo.cleanup();
@@ -1876,7 +1892,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
   test("a push checks the tracked files only, and says so", () => {
     const { repo } = pullRequest([{ "notes.txt": `${address}\n` }, { "notes.txt": "clean\n" }]);
     try {
-      const { status, output } = runStep(emailStep(), repo.root, { EVENT_NAME: "push", BASE_SHA: "" });
+      const { status, output } = runEmailStep(repo.root, "push");
       expect(status, output).toBe(0);
       expect(output).toContain("push: tracked files only");
     } finally {
@@ -1891,7 +1907,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
   ])("a pull request whose base is %s fails", (_what, base) => {
     const { repo } = pullRequest([{ "notes.txt": "clean\n" }]);
     try {
-      expect(runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: base }).status).not.toBe(0);
+      expect(runEmailStep(repo.root, "pull_request", base).status).not.toBe(0);
     } finally {
       repo.cleanup();
     }
@@ -1901,7 +1917,7 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
     const { repo, baseSha } = pullRequest([{ "notes.txt": "clean\n" }]);
     try {
       const path = failingGitPath(repo.root, subcommand);
-      const { status } = runStep(emailStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha }, path);
+      const { status } = runEmailStep(repo.root, "pull_request", baseSha, path);
       expect(status).not.toBe(0);
     } finally {
       repo.cleanup();
@@ -2647,41 +2663,57 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
   });
 });
 
-describe("T10 the pre-push hook's email program reads addresses by the email step's rule (pre-push review r1)", () => {
-  // The hook runs this program from origin/main's copy, never a step taken from a workflow file.
-  const PROGRAM = join(REPO_ROOT, "packages/checks/src/email-scan.sh");
-  const stepRun = (): string => {
-    const found = (job("ci.yml", "secret-scan").steps ?? []).filter(
-      (step) => step.name === "No email addresses in tracked files",
-    );
-    expect(found).toHaveLength(1);
-    return found[0]?.run ?? "";
-  };
+describe("T10 CI chooses the email program from the base commit on a pull request", () => {
+  const withCi = 'case "$1" in\n  ci) echo base-scanner; exit 1 ;;\nesac\n';
+  const legacy = "echo legacy-scanner; exit 2\n";
+  const submitted = "echo checkout-scanner\n";
 
-  /** The lines that make the rule: the five variables, then addresses() and check(), each line trimmed. */
-  function rule(text: string): string[] {
-    const out: string[] = [];
-    for (const name of ["pattern", "allowed", "alias", "continued", "quoted"]) {
-      const found = text.split("\n").filter((line) => line.trimStart().startsWith(`${name}=`));
-      expect(found, name).toHaveLength(1);
-      out.push((found[0] ?? "").trim());
+  function run(base: string, change: boolean, event: "pull_request" | "push" = "pull_request") {
+    const repo = scratchRepo("cj-t10-email-policy-");
+    try {
+      const baseSha = repo.commit({ [EMAIL_PROGRAM_PATH]: base }, "base");
+      repo.commit(change ? { [EMAIL_PROGRAM_PATH]: submitted } : { "readme.txt": "clean\n" }, "pull request");
+      return runStep(emailStep(), repo.root, { EVENT_NAME: event, BASE_SHA: baseSha, RUNNER_TEMP: repo.root });
+    } finally {
+      repo.cleanup();
     }
-    for (const fn of ["addresses", "check"]) {
-      const body = new RegExp(`^( *)${fn}\\(\\) \\{\\n[\\s\\S]*?\\n\\1\\}$`, "m").exec(text)?.[0];
-      expect(body, fn).toBeDefined();
-      out.push(...(body ?? "").split("\n").map((line) => line.trim()));
-    }
-    return out;
   }
 
-  test("its rule lines are the step's, unchanged", () => {
-    const program = rule(readFileSync(PROGRAM, "utf8"));
-    expect(program.length).toBeGreaterThan(15);
-    expect(program).toEqual(rule(stepRun()));
+  test("a pull request runs the base program even when the checkout changes it", () => {
+    const { status, output } = run(withCi, true);
+    expect(status, output).toBe(1);
+    expect(output).toContain("base-scanner");
+    expect(output).not.toContain("checkout-scanner");
   });
 
+  test("a pull request that updates the legacy program can bootstrap CI mode", () => {
+    const { status, output } = run(legacy, true);
+    expect(status, output).toBe(0);
+    expect(output).toContain("bootstrap");
+    expect(output).toContain("checkout-scanner");
+    expect(output).not.toContain("legacy-scanner");
+  });
+
+  test("a pull request that leaves the legacy program alone cannot bootstrap", () => {
+    const { status, output } = run(legacy, false);
+    expect(status, output).toBe(1);
+    expect(output).not.toContain("legacy-scanner");
+  });
+
+  test("a push runs the checked-out program", () => {
+    const { status, output } = run(withCi, true, "push");
+    expect(status, output).toBe(0);
+    expect(output).toContain("checkout-scanner");
+    expect(output).not.toContain("base-scanner");
+  });
+});
+
+describe("T10 the pre-push hook's email program reads addresses by the email step's rule (pre-push review r1)", () => {
   const alias = at("hello", "carryjournal.com");
   const address = at("synthetic.person", "mail-provider.test");
+  const encodedAts = ["%40", "&#64;", "&#x40;", "&#X40;"];
+  // A mailbox at an example domain is still refused when its quoted local part contains the public alias.
+  const quotedAlias = at(`"x ${alias}"`, "example.org");
   test.each<[string, boolean, ReadonlyArray<Readonly<Record<string, string | Buffer | null>>>]>([
     [
       "noreply and example addresses",
@@ -2698,10 +2730,52 @@ describe("T10 the pre-push hook's email program reads addresses by the email ste
     ["an address one commit adds and the next removes", true, [{ "a.txt": `${address}\n` }, { "a.txt": "clean\n" }]],
     ["an address in an image's metadata", true, [{ "photo.png": syntheticPng(address) }]],
     ["an address in bun.lock's content", false, [{ "bun.lock": `${address}\n` }]],
+    ...["@", ...encodedAts].map((separator): [string, boolean, Record<string, string | Buffer>[]] => [
+      `an encoding-shaped local part before ${separator}`,
+      true,
+      [{ "a.txt": ["x%40hello", "carryjournal.com"].join(separator) }],
+    ]),
+    ...encodedAts.flatMap((encodedAt): [string, boolean, Record<string, string | Buffer>[]][] => [
+      [
+        `a plain address with ${encodedAt} in file contents`,
+        true,
+        [{ "a.txt": alias.toUpperCase().replace("@", encodedAt) }],
+      ],
+      [
+        `a plain address with ${encodedAt} in a file name`,
+        true,
+        [{ [`to-${alias.toUpperCase().replace("@", encodedAt)}.txt`]: "clean\n" }],
+      ],
+      [
+        `an example address with ${encodedAt} in a file name`,
+        false,
+        [{ [`${["someone", "example.org"].join(encodedAt)}`]: "clean\n" }],
+      ],
+      [
+        `the alias inside a quoted mailbox with ${encodedAt}`,
+        true,
+        [{ "a.txt": quotedAlias.replaceAll("@", encodedAt) }],
+      ],
+      [
+        `example addresses and the public alias with ${encodedAt}`,
+        false,
+        [
+          {
+            "a.txt": [at("x", "example.com"), at("y", "EXAMPLE.ORG"), at("z", "mail.example.net"), alias]
+              .map((mailbox) => mailbox.replace("@", encodedAt))
+              .join("\n"),
+          },
+        ],
+      ],
+    ]),
+    ["an encoded @ in image metadata", true, [{ "a.png": syntheticPng(quotedAlias.replaceAll("@", "%40")) }]],
   ])("agrees with the step on %s (refused: %s)", (_shape, refused, commits) => {
     const repo = scratchRepo("cj-t10-program-");
     try {
-      const base = repo.commit({ "readme.txt": "base\n" }, "base");
+      const base = repo.commit(
+        { "readme.txt": "base\n", [EMAIL_PROGRAM_PATH]: readFileSync(EMAIL_PROGRAM, "utf8") },
+        "base",
+      );
       for (const [i, files] of commits.entries()) {
         for (const [name, content] of Object.entries(files)) {
           if (content === null) repo.git("rm", "-q", "--", name);
@@ -2713,15 +2787,16 @@ describe("T10 the pre-push hook's email program reads addresses by the email ste
         repo.git("commit", "-q", "-m", `pull request ${i}`);
       }
       const head = repo.git("rev-parse", "HEAD");
-      const step = runStep({ shell: "bash", run: stepRun() }, repo.root, {
-        EVENT_NAME: "pull_request",
-        BASE_SHA: base,
-      });
-      const program = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", PROGRAM, "blobs", head, base], {
-        cwd: repo.root,
-        encoding: "utf8",
-        env: { PATH: process.env.PATH ?? "", HOME: repo.root, GIT_CONFIG_NOSYSTEM: "1" },
-      });
+      const step = runEmailStep(repo.root, "pull_request", base);
+      const program = spawnSync(
+        "bash",
+        ["--noprofile", "--norc", "-eo", "pipefail", EMAIL_PROGRAM, "blobs", head, base],
+        {
+          cwd: repo.root,
+          encoding: "utf8",
+          env: { PATH: process.env.PATH ?? "", HOME: repo.root, GIT_CONFIG_NOSYSTEM: "1" },
+        },
+      );
       expect(step.status, step.output).toBe(refused ? 1 : 0);
       expect(program.status, `${program.stdout}${program.stderr}`).toBe(step.status);
       expect(`${program.stdout}${program.stderr}`).not.toContain(address);
