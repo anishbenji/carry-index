@@ -30,7 +30,7 @@
   --edge: #182739;
   /* Line drawings (sketches, the notes' figures) are light; dark inverts them. */
   --sk-filter: none;
-  font-family: Archivo, system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   line-height: 1.55;
 }
 :root[data-theme="light"] {
