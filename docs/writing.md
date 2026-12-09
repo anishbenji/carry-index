@@ -1,8 +1,8 @@
 # Writing standard
 
 The standard for reader copy on Carry Journal: every page, fabric note, glossary entry, card line and data field
-that renders. The rules come from the owner's ruling of 30 Nov 2026 (F-6) and three copy reviews of the built site.
-Copy that breaks them reads as AI-written, whatever wrote it.
+that renders. The rules come from the owner's rulings of 30 Nov 2026 (F-6) and 9 Dec 2026 and three copy reviews of
+the built site. Copy that breaks them reads as AI-written or padded, whatever wrote it.
 
 ## Voice
 
@@ -36,6 +36,15 @@ Reader copy says what was selected and what is true. It never narrates the resea
 Write the fact about the source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026"),
 or cut the sentence. Reasons and gaps belong in data notes, plans and handoffs. `AGENTS.md` (Reader copy) holds
 the full rule.
+
+## Leave out the obvious
+
+Decided by the owner on 9 Dec 2026. Cut text that tells a reader what is self-evident to them. The site's readers
+carry gear and read charts and tables. So no notes on how to scroll, tap or open things, no axis caption when the tick
+labels already carry the units, and no visible sentence that restates what a chart, table or drawing plainly shows.
+A legend stays when the reader could not read a mark or colour without it. Numbers in the text, *(my calculation)*
+rows and text alternatives (alt text, ARIA labels, the `<caption>` that names a table, text versions of charts) are
+not covered: they stay.
 
 ## Tells to avoid
 
@@ -179,6 +188,6 @@ claim and before its footnote, such as `*(maker claim)* [^8]`. No other tag is a
 
 ## Review
 
-Any change to reader text is read against this file in the cross-model review, next to the F-1 question: "Does any
-sentence read as AI-written, or fall short of the house style?" A new tell found in review goes into `copy-check` in
-the same pull request.
+Any change to reader text is read against this file in the cross-model review, next to the F-1 question ("Does any
+sentence read as AI-written, or fall short of the house style?") and the question "Does any text tell the reader
+what is self-evident to them?" A new tell found in review goes into `copy-check` in the same pull request.
