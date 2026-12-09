@@ -284,10 +284,7 @@ describe("a multi-build card", () => {
         ["radio", "b-example-pack-30l", "1", true],
         ["radio", "b-example-pack-30l", "2", false],
       ]);
-      expect(texts(c?.querySelectorAll(".bsw label") ?? [])).toEqual([
-        "Example Pack 30L Light",
-        "Example Pack 30L Heavy",
-      ]);
+      expect(texts(c?.querySelectorAll(".bsw label") ?? [])).toEqual(["Light", "Heavy"]);
       expect(
         [...(c?.querySelectorAll(".buy") ?? [])].map((b) => [
           b.getAttribute("data-bp"),
@@ -298,8 +295,8 @@ describe("a multi-build card", () => {
         ["2", "$249"],
       ]);
       expect([...(c?.querySelectorAll(".buy a") ?? [])].map((a) => a.getAttribute("aria-label"))).toEqual([
-        "View on example.com: Example Pack 30L Light",
-        "View on example.com: Example Pack 30L Heavy",
+        "View on example.com: Example Pack 30L (Light)",
+        "View on example.com: Example Pack 30L (Heavy)",
       ]);
       expect([...(c?.querySelectorAll(".bp") ?? [])].map((p) => p.getAttribute("data-bp"))).toEqual(["1", "2"]);
     });
@@ -311,9 +308,10 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
+        "Lightest bag listed",
         "Compared with the rest of its versions",
-        "422 g lighter than Example Pack 30L Heavy (812 g against 1 234 g)",
-        "About the same weight as Example Pack 30L Old (812 g, converted from the maker’s pounds)",
+        "422 g lighter than Heavy (812 g against 1 234 g)",
+        "About the same weight as the nylon version (812 g, converted from the maker’s pounds)",
       ]);
       // Units rule 2 (ADR-0052): a conversion is marked in the unit system that shows it. Metric shows the other
       // build's grams, converted from the maker's pounds; imperial shows the maker's own pounds, so it has no note.
@@ -321,9 +319,8 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
         "30 L · 1 234 g · 41.1 g/L · $249",
-        "Heaviest version listed",
         "Compared with the rest of its versions",
-        "422 g heavier than Example Pack 30L Light (1 234 g against 812 g)",
+        "422 g heavier than Light (1 234 g against 812 g)",
       ]);
     });
   });
@@ -347,10 +344,7 @@ describe("a multi-build card", () => {
     const [first] = CATALOGUE.models;
     if (!first) throw new Error("fixture has no model");
     const root = document.createElement("div");
-    const dispose = render(
-      () => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} tied={new Set()} />,
-      root,
-    );
+    const dispose = render(() => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} />, root);
     try {
       const c = root.querySelector(".spec-sheet > .card");
       expect(texts(c?.querySelectorAll(".pc.for li") ?? [])).toEqual([
@@ -386,10 +380,7 @@ describe("a multi-build card", () => {
       expect(c?.textContent).not.toMatch(/\b(?:one|two|three|four) (?:reviews?|reviewers)\b/);
     });
     const root = document.createElement("div");
-    const dispose = render(
-      () => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} tied={new Set()} />,
-      root,
-    );
+    const dispose = render(() => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} />, root);
     try {
       const c = root.querySelector(".spec-sheet > .card");
       expect(c?.querySelector(".sourcing")).toBeNull();
@@ -416,10 +407,7 @@ describe("a multi-build card", () => {
     const [first] = CATALOGUE.models;
     if (!first) throw new Error("fixture has no model");
     const root = document.createElement("div");
-    const dispose = render(
-      () => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} tied={new Set()} />,
-      root,
-    );
+    const dispose = render(() => <BagPage model={first} drawing={undefined} references={CATALOGUE.references} />, root);
     try {
       const c = root.querySelector(".spec-sheet > .card");
       expect(c?.textContent).not.toContain("other versions");
@@ -567,7 +555,7 @@ describe("a single-build card with missing fields", () => {
       expect(c?.querySelector(".specs div:nth-child(2) dd .unv")?.closest(".u-m")).toBeNull();
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
         "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
-        "Lightest version listed",
+        "2nd lightest bag listed",
       ]);
       expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
       // No drawing: no views switch.
@@ -593,13 +581,13 @@ describe("outbound links", () => {
       }
       const spec = card(root, "test-bag-20l")?.querySelector(".specs .wide a");
       expect([spec?.getAttribute("aria-label"), text(spec)]).toEqual([
-        "second.example.org: price source for the Test Bag 20L",
+        'second.example.org: price source for the Test Bag <20L> & "Co"',
         "second.example.org",
       ]);
       // The Maker cell's checked date is in the source link's accessible name, and hidden from linear reading visually.
       const madeSource = root.querySelector('#table tbody td[data-sort-value="Example Maker"] a');
       expect(madeSource?.getAttribute("aria-label")).toBe(
-        "Example Shop: where the Example Pack 30L Light is made, checked 17 Nov 2026",
+        "Example Shop: where the Example Pack 30L is made, checked 17 Nov 2026",
       );
       expect(madeSource?.nextElementSibling?.getAttribute("aria-hidden")).toBe("true");
       expect(text(madeSource?.nextElementSibling)).toBe(", 17 Nov 2026");

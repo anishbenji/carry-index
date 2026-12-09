@@ -169,6 +169,7 @@ describe("publicCatalogueSchema", () => {
         { otherBuilds: [{ ...build.otherBuilds[0], imperialWeight: undefined }] },
       ],
       ["a rank position of zero", { rank: { ...build.rank, weight: { position: 0, of: 2, line: "x" } } }],
+      ["a blank version name", { shortName: " " }],
       ["a weight difference in part grams", { otherBuilds: [{ ...build.otherBuilds[0], differenceGrams: 1.5 }] }],
       ["an empty fabric name", { fabricAsNamed: "" }],
       ["an unknown key", { pricePaid: 1 }],

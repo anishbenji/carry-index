@@ -63,7 +63,7 @@
 }
 
 .control-reset[hidden],
-[data-build][hidden],
+[data-model][hidden],
 tbody tr[hidden] {
   display: none;
 }
@@ -436,6 +436,9 @@ th[aria-sort="descending"] .sort-ind::after {
 .table-scroll table {
   min-width: 960px;
 }
+.table-scroll :is(th, td) {
+  padding-inline: 0.625rem;
+}
 .table-scroll tr:last-child > * {
   border-bottom: 0;
 }
@@ -446,6 +449,11 @@ th[aria-sort="descending"] .sort-ind::after {
 /* Figures are set right, so their headings are too. */
 .table-scroll th.num {
   text-align: right;
+}
+/* A price range breaks after its dash ("$289.99 –" over "$319.99"): on one line, the ranges leave the table too
+   little room at desktop width once a wider fallback font is in use. */
+.table-scroll td.price-cell {
+  white-space: normal;
 }
 .sticky {
   position: sticky;
@@ -458,6 +466,14 @@ th[aria-sort="descending"] .sort-ind::after {
 .sticky a {
   color: var(--signal-text);
   text-decoration: none;
+}
+.version-count,
+.priced {
+  display: block;
+}
+.version-count {
+  color: var(--ink-soft);
+  font-weight: 400;
 }
 .best {
   color: var(--good);
@@ -603,8 +619,7 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   /* A weight's note ("converted", "(520 g each)") goes under its figure and in plain letters: beside it, or in
      spaced capitals, one note pushes the Weight column off a narrow phone. */
-  .table-scroll td .u-m,
-  .table-scroll td .u-i {
+  .table-scroll td .cv {
     display: block;
     letter-spacing: 0;
     text-transform: none;
@@ -631,7 +646,8 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media screen and (max-width: 399.98px) {
   .table-scroll table {
-    min-width: 39rem;
+    min-width: 46rem;
+    table-layout: fixed;
     font-size: 0.78125rem;
   }
   .table-scroll :is(th, td) {
@@ -643,6 +659,15 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   .table-scroll th[data-sort-key="fabric"] {
     width: 3.5rem;
+  }
+  .table-scroll th[data-sort-key="capacity"] {
+    width: 3rem;
+  }
+  .table-scroll th[data-sort-key="weight"] {
+    width: 5rem;
+  }
+  .table-scroll th[data-sort-key="opening"] {
+    width: 10rem;
   }
   .table-scroll thead th {
     font-size: 0.625rem;

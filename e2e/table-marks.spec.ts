@@ -14,7 +14,7 @@ test("the comparison table marks best and weakest with a visible glyph, and weak
     ["best", "●"],
     ["worst", "○"],
   ] as const) {
-    const cells = table.locator(`td.${kind}`);
+    const cells = table.locator(`td .figure.${kind}:visible`);
     const count = await cells.count();
     expect(count, kind).toBeGreaterThan(0);
     const marks = cells.locator(".mk");
@@ -27,7 +27,7 @@ test("the comparison table marks best and weakest with a visible glyph, and weak
       .first()
       .evaluate((el) => getComputedStyle(el).color);
   // The weakest red must sit clearly apart from the link orange in hue, not merely differ (the old #b3401c was 3° away).
-  const gap = hueGap(rgb(await colourOf("td.worst")), rgb(await colourOf("th a")));
+  const gap = hueGap(rgb(await colourOf("td .figure.worst:visible")), rgb(await colourOf("th a")));
   expect(gap, "hue gap between weakest and link colour, degrees").toBeGreaterThanOrEqual(25);
 });
 

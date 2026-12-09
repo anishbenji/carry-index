@@ -28,6 +28,7 @@ const claim = {
 const build = {
   slug: "example-pack-30l",
   name: "Example Pack 30L",
+  shortName: "Standard",
   brand: "Example Maker",
   weightGrams: 812,
   capacityLitres: 30,
@@ -110,6 +111,7 @@ const build = {
     {
       slug: "example-pack-30l-nylon",
       name: "Nylon",
+      shortName: "nylon",
       weightGrams: 900,
       differenceGrams: -88,
       converted: true,

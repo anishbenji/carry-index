@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
-import { BagPage, byWeight, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { BagPage, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
+import { listingRanks } from "../src/view.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
@@ -139,30 +140,6 @@ describe("SiteLayout", () => {
   });
 });
 
-describe("byWeight", () => {
-  const build = {
-    slug: "test-bag-a",
-    name: "Test Bag",
-    brand: "Example Maker",
-    weightGrams: 900,
-    capacityLitres: 20,
-    fabric: "uhmwpe" as const,
-  };
-
-  it("is a total order: 0 on a full tie, and opposite signs either way round (N11)", () => {
-    expect(byWeight(build, { ...build })).toBe(0);
-    for (const other of [
-      { ...build, weightGrams: 901 },
-      { ...build, name: "Test Bag B" },
-      { ...build, brand: "Second Maker" },
-      { ...build, slug: "test-bag-b" },
-    ]) {
-      expect(byWeight(build, other), JSON.stringify(other)).toBeLessThan(0);
-      expect(byWeight(other, build), JSON.stringify(other)).toBeGreaterThan(0);
-    }
-  });
-});
-
 const DRAWING = {
   front: { src: "/drawings/expk/sketch/expk-sketch-front.svg", width: 300, height: 400 },
   side: { src: "/drawings/expk/sketch/expk-sketch-side.svg", width: 120, height: 400 },
@@ -217,8 +194,10 @@ describe("ListingPage", () => {
         "Full comparison table",
         "About and references",
       ]);
-      // The table's kicker is its own, not the Compare note's "Side by side".
-      expect(text(root.querySelector("#table .kicker"))).toBe("Every version");
+      expect(text(root.querySelector("#table .kicker"))).toBe("Every bag");
+      expect(text(root.querySelector("#table .range-note"))).toBe(
+        "Weights and prices cover UHMWPE versions only. The lightest version is not always the cheapest.",
+      );
       const levels = [...root.querySelectorAll("h1, h2, h3, h4")].map((h) => Number(h.tagName.slice(1)));
       for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
     } finally {
@@ -232,8 +211,7 @@ describe("ListingPage", () => {
       const list = root.querySelector("ol.cards");
       expect(list?.getAttribute("data-list")).toBe("builds");
       const cards = [...root.querySelectorAll("ol.cards > li")];
-      // A multi-build card is named for its model; a one-build card by the build's full product name.
-      expect(cards.map((li) => text(li.querySelector("h3 a")))).toEqual(["Example Pack 30L", "Test Bag 20L"]);
+      expect(cards.map((li) => text(li.querySelector("h3 a")))).toEqual(["Example Pack 30L", 'Test Bag <20L> & "Co"']);
       expect(cards.map((li) => li.querySelector("h3 a")?.getAttribute("href"))).toEqual([
         "/bags/example-pack-30l",
         "/bags/test-bag-20l",
@@ -245,11 +223,12 @@ describe("ListingPage", () => {
       const first = cards[0] as HTMLElement;
       expect({ ...first.dataset }).toEqual({
         model: "example-pack-30l",
-        build: "example-pack-30l-light",
+        weightMax: "1234",
         weightG: "812",
         capacityL: "30",
         maker: "Example Maker",
         fabric: "UHMWPE",
+        fabricSort: "ULTRA 200X / ULTRA 400X",
         price: "199",
         gpl: "27.1",
         class: "ultralight",
@@ -327,7 +306,7 @@ describe("ListingPage", () => {
     }
   });
 
-  it("tables every listed build lightest first, sortable, with the best and weakest marked in words too", () => {
+  it("tables every listed bag lightest first, sortable, with the best and weakest marked in words too", () => {
     const { root, done } = listing();
     try {
       const table = root.querySelector("#table table");
@@ -347,21 +326,19 @@ describe("ListingPage", () => {
       const rows = [...(table?.querySelectorAll("tbody tr") ?? [])];
       expect(rows.map((tr) => [...tr.children].map(text))).toEqual([
         [
-          "Example Pack 30L Light",
-          "ULTRA 200X",
+          "Example Pack 30L 2 versions",
+          "ULTRA 200X / ULTRA 400X",
           "30 L",
-          "●812 g (best)",
-          "●27.1 g/L (best)",
-          "$199",
-          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 2 of 2 in this comparison",
+          "●812 (best)–○1 234 g (weakest)●1.79 (best)–○2.7 lb (weakest)",
+          "●27.1 (best)–41.1 g/L11.0–●16.7 L/lb (best)",
+          "$199 – ○$249 (weakest)",
+          "Example Maker · made in Testland (Example Shop, 17 Nov 2026)",
           "Ultralight",
-          "15.5\u2033",
+          "15.5″ / 16″",
           "Clamshell",
         ],
-        // The fixture's Test Bag has no weight source: its weight is marked unverified. Its grams are converted from
-        // the maker's pounds: marked converted, in metric only (units rule 2).
         [
-          "Test Bag 20L",
+          'Test Bag <20L> & "Co"',
           "Example Laminate",
           "20.5 L",
           "950 g converted unverified",
@@ -372,23 +349,11 @@ describe("ListingPage", () => {
           "–",
           "–",
         ],
-        [
-          "Example Pack 30L Heavy",
-          "ULTRA 400X",
-          "30 L",
-          "○1 234 g (weakest)",
-          "41.1 g/L",
-          "○$249 (weakest)",
-          "Example Maker · made in Testland (Example Shop, 17 Nov 2026) · version 1 of 2 in this comparison",
-          "Ultralight",
-          "16\u2033",
-          "Clamshell",
-        ],
       ]);
       expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-value")))).toEqual([
         [
-          "Example Pack 30L Light",
-          "ULTRA 200X",
+          "Example Pack 30L",
+          "ULTRA 200X / ULTRA 400X",
           "30",
           "812",
           "27.1",
@@ -398,24 +363,24 @@ describe("ListingPage", () => {
           "15.5",
           "Clamshell",
         ],
-        ["Test Bag 20L", "Example Laminate", "20.5", "950", "46.3", "150.5", "Second Maker", "Structured", "", ""],
         [
-          "Example Pack 30L Heavy",
-          "ULTRA 400X",
-          "30",
-          "1234",
-          "41.1",
-          "249",
-          "Example Maker",
-          "Ultralight",
-          "16",
-          "Clamshell",
+          'Test Bag <20L> & "Co"',
+          "Example Laminate",
+          "20.5",
+          "950",
+          "46.3",
+          "150.5",
+          "Second Maker",
+          "Structured",
+          "",
+          "",
         ],
       ]);
-      expect(rows.map((tr) => tr.getAttribute("data-class"))).toEqual(["ultralight", "structured", "ultralight"]);
-      expect(rows[1]?.children[5]?.className).toBe("num best");
-      expect(rows[0]?.children[3]?.className).toBe("num best");
-      expect(rows[2]?.children[3]?.className).toBe("num worst");
+      expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-max")).filter(Boolean))).toEqual([
+        ["1234", "41.1", "249", "16"],
+        [],
+      ]);
+      expect(rows.map((tr) => tr.getAttribute("data-class"))).toEqual(["ultralight", "structured"]);
       expect(rows[0]?.querySelector("th a")?.getAttribute("href")).toBe("/bags/example-pack-30l");
     } finally {
       done();
@@ -430,8 +395,8 @@ describe("ListingPage", () => {
       expect(text(svg?.querySelector("desc"))).toBe(
         "One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below " +
           "shows (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per " +
-          "litre. Versions of one model share a mark where their volume and weight match; the comparison table below " +
-          "lists every version.",
+          "litre. Versions of one model share a mark where their volume and weight match. The comparison table " +
+          "has one row per bag. Each bag’s page lists its versions.",
       );
       // A dot per build: circles, and squares for ultralight builds (shape as well as colour per class).
       expect(svg?.querySelectorAll(".dot")).toHaveLength(3);
@@ -635,9 +600,7 @@ describe("ListingPage", () => {
         },
       ],
     };
-    const { root, done } = mount(() => (
-      <BagPage model={model} drawing={undefined} references={references} tied={new Set()} />
-    ));
+    const { root, done } = mount(() => <BagPage model={model} drawing={undefined} references={references} />);
     try {
       const onCard = new Set([...root.querySelectorAll(".spec-sheet .card a.ext")].map((a) => a.getAttribute("href")));
       const inLists = new Set([...root.querySelectorAll(".bag-refs .refs a")].map((a) => a.getAttribute("href")));
@@ -726,11 +689,18 @@ describe("BagPage", () => {
         DRAWING.side.src,
       ]);
       expect([...root.querySelectorAll("h2")].map(text)).toEqual(["Spec sheet", "Versions", "Reviews and sources"]);
-      expect([...root.querySelectorAll("thead th")].map(text)).toEqual(["Version", "Weight", "Volume", "Fabric"]);
+      expect([...root.querySelectorAll("thead th")].map(text)).toEqual([
+        "Version",
+        "Weight",
+        "Volume",
+        "Fabric",
+        "g/LL/lb",
+        "Price",
+      ]);
       // Each build's own fabric style, as the listing names it, not only "UHMWPE".
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
-        ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
-        ["Example Pack 30L Light", "812 g", "30 L", "ULTRA 200X"],
+        ["Light Sold as Example Pack 30L Light", "812 g", "30 L", "ULTRA 200X", "27.1 g/L", "$199"],
+        ["Heavy Sold as Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X", "41.1 g/L", "$249"],
       ]);
       // Each build's spec grid names its own style, in the order the switch lists the builds (the lightest first), as
       // on the listing card.
@@ -762,8 +732,8 @@ describe("BagPage", () => {
     try {
       expect(specValues(root, "Fabric")).toEqual(["UHMWPE", "ULTRA 400X"]);
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
-        ["Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X"],
-        ["Example Pack 30L Light", "812 g", "30 L", "UHMWPE"],
+        ["Light Sold as Example Pack 30L Light", "812 g", "30 L", "UHMWPE", "27.1 g/L", "$199"],
+        ["Heavy Sold as Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X", "41.1 g/L", "$249"],
       ]);
     } finally {
       done();
@@ -773,7 +743,14 @@ describe("BagPage", () => {
   it("holds the listing card's contents, without the listing's link to this page, maker and list attributes", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
-    const bag = mount(() => <BagPage model={model} drawing={DRAWING} {...FROM_CATALOGUE} />);
+    const bag = mount(() => (
+      <BagPage
+        model={model}
+        drawing={DRAWING}
+        {...FROM_CATALOGUE}
+        rank={listingRanks(CATALOGUE.models).get(model.slug)}
+      />
+    ));
     const listing = mount(() => (
       <ListingPage
         models={CATALOGUE.models}
@@ -963,9 +940,9 @@ describe("BagPage with one build", () => {
       expect(root.querySelector(".builds-sec")).toBeNull();
       expect(root.querySelector("#builds")).toBeNull();
       expect(specValues(root, "Fabric")).toEqual(["Example Laminate"]);
-      // Without the table, the card's heading keeps the build's exact name, which differs from the model's (gate r1 P2).
-      expect(text(root.querySelector(".card h3"))).toBe("Structured Test Bag 20L");
+      expect(text(root.querySelector(".card h3"))).toBe('Structured Test Bag <20L> & "Co"');
       expect(text(root.querySelector("h1"))).toBe('Test Bag <20L> & "Co"');
+      expect([...root.querySelectorAll(".sold-as")].map(text)).toEqual(["Sold as Test Bag 20L"]);
       // One build has no range across builds, no switch, no points and so no sources.
       expect(specValues(root, "Grams / litreLitres / pound")).toEqual(["46.3 g/L"]);
       expect(root.querySelector(".bsw, [data-bp], #reviews, .bag-refs")).toBeNull();

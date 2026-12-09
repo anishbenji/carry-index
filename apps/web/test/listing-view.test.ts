@@ -1,12 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { fabricGrade, fabricGrades } from "../src/format.ts";
 import {
   cardKeys,
   classRanges,
-  defaultBuild,
   externalHref,
-  fabricGrade,
-  fabricGrades,
   fabricNotePath,
   formatCm,
   formatDate,
@@ -182,17 +180,22 @@ describe("card keys", () => {
   it("takes a card's sort and filter keys from its lightest build", () => {
     const [multi, single] = CATALOGUE.models;
     if (!multi || !single) throw new Error("fixture has two models");
-    expect(defaultBuild(multi).slug).toBe("example-pack-30l-light");
     expect(cardKeys(multi)).toEqual({
-      build: "example-pack-30l-light",
-      weightGrams: 812,
-      capacityLitres: 30,
+      weight: [812, 1234],
+      capacity: [30, 30],
       maker: "Example Maker",
-      price: 199,
-      gramsPerLitre: 27.1,
+      collab: undefined,
+      fabric: "UHMWPE",
+      fabricSort: "ULTRA 200X / ULTRA 400X",
+      price: [199, 249],
+      gramsPerLitre: [27.1, 41.1],
       buildClass: "ultralight",
     });
-    expect(cardKeys(single)).toMatchObject({ price: 150.5, buildClass: "structured", gramsPerLitre: 46.3 });
+    expect(cardKeys(single)).toMatchObject({
+      price: [150.5, 150.5],
+      buildClass: "structured",
+      gramsPerLitre: [46.3, 46.3],
+    });
   });
 });
 

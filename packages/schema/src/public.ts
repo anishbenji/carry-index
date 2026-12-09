@@ -107,8 +107,10 @@ const imperialWeight = z.strictObject({
 /** A size in inches, positive and under 100 in. */
 const inches = z.number().positive().max(100);
 
-/** Where a build stands among the section's listed builds: 1 is the lightest (or lowest), ties share a position. */
+/** Kept for consumers of older catalogue exports. The site now ranks bags at render time. */
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
+
+const shortName = label.regex(/^(?=\S)(?!.*\s$)[^<>@\p{C}]+$/u).optional();
 
 /** Plain wording a card may show (maker phrase, zip term, material or device name): no markup, address or control character. */
 const words = z
@@ -176,6 +178,7 @@ const publicBuild = bagSchema.extend({
   slug,
   name: label,
   brand: label,
+  shortName,
   /** The maker's product page (for one build, the partner's page that sells it). */
   productUrl: httpsUrl.nullable(),
   /** The list price as the maker lists it, in its currency. */
@@ -213,7 +216,6 @@ const publicBuild = bagSchema.extend({
   dimensionsInches: z.strictObject({ height: inches, width: inches, depth: inches, converted: z.boolean() }).nullable(),
   /** Weight over capacity, to one decimal. */
   gramsPerLitre: z.number().positive().max(100_000),
-  /** Among the section's listed builds; null for a build the section does not list. */
   rank: z.strictObject({ weight: rank, gramsPerLitre: rank }).nullable(),
   /**
    * The model's other builds with a published weight: `differenceGrams` is this build's weight minus theirs (negative:
@@ -225,6 +227,7 @@ const publicBuild = bagSchema.extend({
       z.strictObject({
         slug,
         name: label,
+        shortName,
         weightGrams: z.int().positive().max(100_000),
         differenceGrams: z.int().min(-100_000).max(100_000),
         converted: z.boolean(),
@@ -360,3 +363,26 @@ export type PublicSection = PublicCatalogue["section"];
 export type SourceRef = PublicModel["makerSays"][number]["sources"][number];
 export type ClaimSourceRef = PublicClaim["sources"][number];
 export type ReferenceRef = PublicCatalogue["references"]["reviews"][number];
+
+/** The figures shared by a bag's rendered surfaces. Versions retain each endpoint's source and conversion flags. */
+export interface BagEndpoint<T> {
+  value: T;
+  versions: readonly [PublicBuild, ...PublicBuild[]];
+}
+
+export type BagRange = readonly [BagEndpoint<number>, BagEndpoint<number>];
+
+export interface BagSummary {
+  versions: readonly [PublicBuild, ...PublicBuild[]];
+  count: number;
+  weight: BagRange;
+  pounds: BagRange;
+  poundValues: readonly BagEndpoint<number>[];
+  capacity: BagRange;
+  gramsPerLitre: BagRange;
+  prices: readonly { currency: string; range: BagRange; values: readonly BagEndpoint<number>[] }[];
+  priced: number;
+  fabrics: readonly BagEndpoint<string>[];
+  laptops: readonly BagEndpoint<number | null>[];
+  openings: readonly BagEndpoint<string | null>[];
+}

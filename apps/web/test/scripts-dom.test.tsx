@@ -197,7 +197,7 @@ describe("controls DOM layer", () => {
         <select data-sort-select><option value="weight-asc">Lightest</option></select>
       </section>
       <ol data-list="builds">
-        <li data-build="a" data-weight-g="500" data-capacity-l="20" data-maker="Alpha" data-fabric="UHMWPE">A</li>
+        <li data-model="a" data-weight-g="500" data-capacity-l="20" data-maker="Alpha" data-fabric="UHMWPE">A</li>
       </ol>
     </body></html>`);
     let idleCallback: (() => void) | undefined;
@@ -247,9 +247,9 @@ describe("listing DOM island", () => {
       <p role="status" aria-live="polite" data-listing-status></p>
     </section>
     <ol data-list="builds">
-      <li data-build="alpha-light" data-weight-g="520" data-capacity-l="22" data-maker="Alpha" data-fabric="UHMWPE">Alpha Light</li>
-      <li data-build="beta-mid" data-weight-g="812" data-capacity-l="30" data-maker="Beta" data-fabric="X-Pac">Beta Mid</li>
-      <li data-build="alpha-heavy" data-weight-g="1234" data-capacity-l="35" data-maker="Alpha" data-fabric="UHMWPE">Alpha Heavy</li>
+      <li data-model="alpha-light" data-weight-g="520" data-capacity-l="22" data-maker="Alpha" data-fabric="UHMWPE">Alpha Light</li>
+      <li data-model="beta-mid" data-weight-g="812" data-capacity-l="30" data-maker="Beta" data-fabric="X-Pac">Beta Mid</li>
+      <li data-model="alpha-heavy" data-weight-g="1234" data-capacity-l="35" data-maker="Alpha" data-fabric="UHMWPE">Alpha Heavy</li>
     </ol>
     <table data-sortable>
       <thead>
@@ -259,9 +259,9 @@ describe("listing DOM island", () => {
         </tr>
       </thead>
       <tbody>
-        <tr data-build="alpha-heavy"><td data-sort-value="Alpha Heavy">Alpha Heavy</td><td data-sort-value="1234">1.23 kg</td></tr>
-        <tr data-build="alpha-light"><td data-sort-value="Alpha Light">Alpha Light</td><td data-sort-value="520">520 g</td></tr>
-        <tr data-build="beta-mid"><td data-sort-value="Beta Mid">Beta Mid</td><td data-sort-value="812">812 g</td></tr>
+        <tr data-model="alpha-heavy"><td data-sort-value="Alpha Heavy">Alpha Heavy</td><td data-sort-value="1234">1.23 kg</td></tr>
+        <tr data-model="alpha-light"><td data-sort-value="Alpha Light">Alpha Light</td><td data-sort-value="520">520 g</td></tr>
+        <tr data-model="beta-mid"><td data-sort-value="Beta Mid">Beta Mid</td><td data-sort-value="812">812 g</td></tr>
       </tbody>
     </table>
   </body></html>`;
@@ -285,32 +285,32 @@ describe("listing DOM island", () => {
     // Sort heaviest first.
     sort.value = "weight-desc";
     sort.dispatchEvent(new Event("change"));
-    const orderDesc = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-build]')].map(
-      (el) => el.dataset.build,
+    const orderDesc = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-model]')].map(
+      (el) => el.dataset.model,
     );
     expect(orderDesc).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
-    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
 
     // Filter by maker = Alpha.
     maker.value = "Alpha";
     maker.dispatchEvent(new Event("change"));
-    const visibleCards = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-build]')]
+    const visibleCards = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-model]')]
       .filter((el) => !el.hidden)
-      .map((el) => el.dataset.build);
+      .map((el) => el.dataset.model);
     expect(visibleCards).toEqual(["alpha-heavy", "alpha-light"]);
     expect(reset.hidden).toBe(false);
-    expect(status.textContent).toBe("Showing 2 of 3 backpacks, heaviest first.");
+    expect(status.textContent).toBe("Showing 2 of 3 packs, heaviest first.");
 
     // Matching comparison table rows are filtered in sync.
     const visibleRows = [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")]
       .filter((r) => !r.hidden)
-      .map((r) => r.dataset.build);
+      .map((r) => r.dataset.model);
     expect(visibleRows).toEqual(["alpha-heavy", "alpha-light"]);
 
     // Reset filters.
     reset.click();
     expect(reset.hidden).toBe(true);
-    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
 
     // Sort table by Weight ascending, then descending.
     const weightBtn = doc.querySelector<HTMLButtonElement>('th[data-sort-key="weight"] button');
@@ -318,18 +318,18 @@ describe("listing DOM island", () => {
     weightBtn?.click();
     expect(doc.querySelector('th[data-sort-key="weight"]')?.getAttribute("aria-sort")).toBe("ascending");
     expect(
-      [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
+      [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.model),
     ).toEqual(["alpha-light", "beta-mid", "alpha-heavy"]);
     expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, ascending.");
-    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
 
     weightBtn?.click();
     expect(doc.querySelector('th[data-sort-key="weight"]')?.getAttribute("aria-sort")).toBe("descending");
     expect(
-      [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.build),
+      [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.model),
     ).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
     expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, descending.");
-    expect(status.textContent).toBe("Showing 3 of 3 backpacks, heaviest first.");
+    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
   });
 });
 

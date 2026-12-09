@@ -108,6 +108,7 @@ model:
 variants:
 - id: ct21-plus-ultra400x
   name: CT21 Plus - ULTRA400X
+  short_name: ULTRA 400X
   page: ctactical-ct21-plus-ultra400x
   link:
     url: https://ctactical.com/products/ct21-plus-ultra400x
@@ -267,6 +268,7 @@ variants:
       quote: Breathable mesh padding back panel, luggage pass through.
 - id: ct21-plus-ultra200x
   name: CT21 Plus - ULTRA200X
+  short_name: ULTRA 200X
   page: ctactical-ct21-plus-ultra200x
   link:
     url: https://ctactical.com/products/ct21-plus-ultra200x

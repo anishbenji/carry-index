@@ -309,6 +309,7 @@ variants:
       quote: Luggage handle pass-through
 - id: travel-pack-4-28l
   name: Travel Pack 4 28L
+  short_name: nylon
   record: comparison
   page: aer-travel-pack-4-28l
   link:

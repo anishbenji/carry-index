@@ -62,7 +62,7 @@ describe("a figure with no source is marked unverified (P2)", () => {
       expect(text(card?.querySelector(".gl-line"))).toBe("20.5 L · 950 g unverified · 46.3 g/L · $150.50 unverified");
       // No Source row without a price source.
       expect(card?.querySelector(".specs .wide")).toBeNull();
-      const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
+      const row = root.querySelector('#table tr[data-model="test-bag-20l"]');
       // Its grams are converted from the maker's pounds, so the table marks them converted too (units rule 2).
       expect(text(row?.children[3])).toBe("950 g converted unverified");
       expect(text(row?.children[5])).toBe("●$150.50 unverified (best)");
@@ -116,18 +116,18 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
       const openingLink = opening?.querySelector("a.ext");
       expect(openingLink?.getAttribute("href")).toBe("https://second.example.org/opening");
       expect(openingLink?.getAttribute("aria-label")).toBe(
-        "Opening Page: opening source for the Test Bag 20L, checked 16 Nov 2026",
+        'Opening Page: opening source for the Test Bag <20L> & "Co", checked 16 Nov 2026',
       );
       const laptop = specDd(root, "#bag-test-bag-20l", "Laptop");
       expect(text(laptop)).toBe("14\u2033 per Laptop Page");
       const laptopLink = laptop?.querySelector("a.ext");
       expect(laptopLink?.getAttribute("href")).toBe("https://second.example.org/laptop");
       expect(laptopLink?.getAttribute("aria-label")).toBe(
-        "Laptop Page: laptop size source for the Test Bag 20L, checked 17 Nov 2026",
+        'Laptop Page: laptop size source for the Test Bag <20L> & "Co", checked 17 Nov 2026',
       );
       expect(opening?.querySelector(".unv")).toBeNull();
       expect(laptop?.querySelector(".unv")).toBeNull();
-      const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
+      const row = root.querySelector('#table tr[data-model="test-bag-20l"]');
       expect(text(row?.children[8])).toBe("14\u2033");
       expect(text(row?.children[9])).toBe("Top-loading");
     });
@@ -152,7 +152,7 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
       expect(text(specDd(root, "#bag-test-bag-20l", "Opening"))).toBe("Top-loading unverified");
       expect(text(specDd(root, "#bag-test-bag-20l", "Laptop"))).toBe("14\u2033 unverified");
       expect(specDd(root, "#bag-test-bag-20l", "Opening")?.querySelector("a")).toBeNull();
-      const row = root.querySelector('#table tr[data-build="test-bag-20l"]');
+      const row = root.querySelector('#table tr[data-model="test-bag-20l"]');
       expect(text(row?.children[8])).toBe("14\u2033 unverified");
       expect(text(row?.children[9])).toBe("Top-loading unverified");
     });

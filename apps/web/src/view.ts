@@ -1,120 +1,192 @@
-import type { Bag, CatalogueModel, Fabric } from "@cj/schema";
-import { NNBSP } from "./format.ts";
-
-/**
- * The figures the listing and bag pages show, worked out from the public catalogue only (a `Bag`'s weight, capacity
- * and fabric, and its model's slug, name and maker). Nothing here reads anything the public surface does not hold.
- */
+import type { BagEndpoint, BagRange, BagSummary, PublicBuild, PublicModel } from "@cj/schema";
+import { fabricGrade, formatFabric, NNBSP } from "./format.ts";
+import { formatPounds } from "./scripts/units.ts";
 
 export type Range = readonly [number, number];
+export type Mark = "best" | "worst" | "";
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-/** Lightest first, then by name, maker and slug: a total order, 0 only for builds equal in all four. */
-export const byWeight = (a: Bag, b: Bag): number =>
-  a.weightGrams - b.weightGrams ||
-  byCodeUnit(a.name, b.name) ||
-  byCodeUnit(a.brand, b.brand) ||
-  byCodeUnit(a.slug, b.slug);
+export const versionName = (build: PublicBuild): string => build.shortName ?? build.name;
 
-/** Grams per litre, rounded to the one decimal the page shows, so marks and ties match what a visitor reads. */
-export function gramsPerLitre(bag: Bag): number {
-  return Math.round((bag.weightGrams / bag.capacityLitres) * 10) / 10;
+function byVersion(a: PublicBuild, b: PublicBuild): number {
+  return (
+    a.weightGrams - b.weightGrams ||
+    Number(b.shortName === "Standard") - Number(a.shortName === "Standard") ||
+    byCodeUnit(versionName(a).toLowerCase(), versionName(b).toLowerCase()) ||
+    byCodeUnit(a.slug, b.slug)
+  );
 }
 
 export function formatGramsPerLitre(value: number): string {
   return `${value.toFixed(1)}${NNBSP}g/L`;
 }
 
-const rangeOf = (values: readonly number[]): Range => [Math.min(...values), Math.max(...values)];
-
-export interface ListingStats {
-  weight: Range;
-  capacity: Range;
+function groupFigures<T>(versions: readonly PublicBuild[], read: (build: PublicBuild) => T): BagEndpoint<T>[] {
+  const groups = new Map<T, [PublicBuild, ...PublicBuild[]]>();
+  for (const version of versions) {
+    const value = read(version);
+    const matching = groups.get(value);
+    if (matching) matching.push(version);
+    else groups.set(value, [version]);
+  }
+  return [...groups].map(([value, versions]) => ({ value, versions }));
 }
 
-/** Ranges across the listed builds, for the hero. It shows no counts (owner, 1 Dec 2026). */
-export function listingStats(models: readonly CatalogueModel[]): ListingStats {
-  const builds = models.flatMap((model) => model.builds);
-  return {
-    weight: rangeOf(builds.map((b) => b.weightGrams)),
-    capacity: rangeOf(builds.map((b) => b.capacityLitres)),
+function orderedFigures(versions: readonly PublicBuild[], read: (build: PublicBuild) => number): BagEndpoint<number>[] {
+  return groupFigures(versions, read).sort((a, b) => a.value - b.value);
+}
+
+function ends(figures: readonly BagEndpoint<number>[]): BagRange {
+  const low = figures[0];
+  const high = figures.at(-1);
+  if (!low || !high) throw new Error("a range needs at least one figure");
+  return [low, high];
+}
+
+export const valuesOf = ([low, high]: BagRange): Range => [low.value, high.value];
+
+export function poundsOf([low, high]: BagRange): readonly [string, string] {
+  const first = formatPounds(low.versions[0].imperialWeight);
+  return [first, low.value === high.value ? first : formatPounds(high.versions[0].imperialWeight)];
+}
+
+const summaries = new WeakMap<PublicModel, BagSummary>();
+
+/** Built once per catalogue model or section selection, then shared by each static surface. */
+export function modelSummary(model: PublicModel): BagSummary {
+  const cached = summaries.get(model);
+  if (cached) return cached;
+  const [first, ...other] = [...model.builds].sort(byVersion);
+  if (!first) throw new Error(`${model.slug} has no version`);
+  const versions = [first, ...other] as const;
+  const prices = groupFigures(versions, (build) => build.listPrice?.currency).flatMap((group) => {
+    if (group.value === undefined) return [];
+    const values = orderedFigures(group.versions, (build) => build.listPrice?.amount ?? 0);
+    return [{ currency: group.value, range: ends(values), values }];
+  });
+  const poundValues = orderedFigures(versions, (b) => b.imperialWeight.pounds);
+  const summary = {
+    versions,
+    count: versions.length,
+    weight: ends(orderedFigures(versions, (b) => b.weightGrams)),
+    pounds: ends(poundValues),
+    poundValues,
+    capacity: ends(orderedFigures(versions, (b) => b.capacityLitres)),
+    gramsPerLitre: ends(orderedFigures(versions, (b) => b.gramsPerLitre)),
+    prices,
+    priced: versions.filter((b) => b.listPrice !== null).length,
+    fabrics: groupFigures(versions, (b) => fabricGrade(b) || formatFabric(b.fabric)),
+    laptops: groupFigures(versions, (b) => b.laptopInches).sort(
+      (a, b) => (a.value ?? Number.POSITIVE_INFINITY) - (b.value ?? Number.POSITIVE_INFINITY),
+    ),
+    openings: groupFigures(versions, (b) => b.opening),
   };
+  summaries.set(model, summary);
+  return summary;
 }
 
-export interface ModelSummary {
-  weight: Range;
-  capacity: Range;
-  gramsPerLitre: Range;
-  /** Each fabric once, in build order. */
-  fabrics: Fabric[];
-}
-
-/** The ranges of one model's builds, for its spec sheet. */
-export function modelSummary(model: CatalogueModel): ModelSummary {
-  return {
-    weight: rangeOf(model.builds.map((b) => b.weightGrams)),
-    capacity: rangeOf(model.builds.map((b) => b.capacityLitres)),
-    gramsPerLitre: rangeOf(model.builds.map(gramsPerLitre)),
-    fabrics: [...new Set(model.builds.map((b) => b.fabric))],
-  };
-}
-
-/** A model's lightest build; undefined for a model with none. */
-export const lightest = <M extends CatalogueModel>(model: M): M["builds"][number] | undefined =>
-  [...model.builds].sort(byWeight)[0];
-
-/** Models with at least one build, by their lightest build (v29's default card order), then name and slug. */
-export function modelsByLightest<M extends CatalogueModel>(models: readonly M[]): M[] {
+export function modelsByLightest(models: readonly PublicModel[]): PublicModel[] {
   return models
-    .flatMap((model) => {
-      const first = lightest(model);
-      return first ? [{ model, first }] : [];
-    })
+    .filter((model) => model.builds.length > 0)
     .sort(
       (a, b) =>
-        a.first.weightGrams - b.first.weightGrams ||
-        byCodeUnit(a.model.name, b.model.name) ||
-        byCodeUnit(a.model.slug, b.model.slug),
-    )
-    .map(({ model }) => model);
+        modelSummary(a).weight[0].value - modelSummary(b).weight[0].value ||
+        byCodeUnit(a.name, b.name) ||
+        byCodeUnit(a.slug, b.slug),
+    );
 }
 
-export type Mark = "best" | "worst" | "";
+const rangeOf = (values: readonly number[]): Range => [Math.min(...values), Math.max(...values)];
 
-export interface TableRow<M extends CatalogueModel = CatalogueModel> {
-  model: M;
-  build: M["builds"][number];
-  gramsPerLitre: number;
-  marks: { weight: Mark; gramsPerLitre: Mark };
+export function listingStats(models: readonly PublicModel[]) {
+  const summaries = models.map(modelSummary);
+  return {
+    weight: rangeOf(summaries.flatMap((s) => valuesOf(s.weight))),
+    pounds: poundsOf(ends(summaries.flatMap((s) => s.pounds).sort((a, b) => a.value - b.value))),
+    capacity: rangeOf(summaries.flatMap((s) => valuesOf(s.capacity))),
+    gramsPerLitre: rangeOf(summaries.flatMap((s) => valuesOf(s.gramsPerLitre))),
+    price: rangeOf(summaries.flatMap((s) => s.prices.flatMap((p) => valuesOf(p.range)))),
+  };
 }
 
-/** Lowest is best; every row tied at an end is marked; a column with one value marks nothing. */
-function mark(value: number, [low, high]: Range): Mark {
+export function rangeMark(value: number, [low, high]: Range): Mark {
   if (low === high) return "";
   return value === low ? "best" : value === high ? "worst" : "";
 }
 
-/**
- * A value's mark among `values` (lowest best, highest weakest); a missing value, or a column with fewer than two
- * distinct values, marks nothing.
- */
-export function rangeMark(value: number | null, values: readonly (number | null)[]): Mark {
-  const known = values.filter((v): v is number => v !== null);
-  return value === null || known.length === 0 ? "" : mark(value, rangeOf(known));
+export interface BagRank {
+  position: number;
+  of: number;
+  line: string;
+  weightGrams: number;
+  decidingGrams?: number;
 }
 
-/** The comparison table: one row per listed build, lightest first, with the best and weakest marked per column. */
-export function tableRows<M extends CatalogueModel>(models: readonly M[]): TableRow<M>[] {
-  const rows = models
-    .flatMap((model) =>
-      model.builds.map((build: M["builds"][number]) => ({ model, build, gramsPerLitre: gramsPerLitre(build) })),
-    )
-    .sort((a, b) => byWeight(a.build, b.build));
-  const weights = rangeOf(rows.map((r) => r.build.weightGrams));
-  const rates = rangeOf(rows.map((r) => r.gramsPerLitre));
-  return rows.map((row) => ({
-    ...row,
-    marks: { weight: mark(row.build.weightGrams, weights), gramsPerLitre: mark(row.gramsPerLitre, rates) },
-  }));
+function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? "th" : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
+
+interface RankedBag {
+  slug: string;
+  low: number;
+  high: number;
+  poundsAtLow?: readonly number[];
+}
+
+/** A bag shares its position with other bags whose lightest versions match its own. */
+export function rankBags(bags: readonly RankedBag[]): Map<string, BagRank> {
+  if (!bags.every(({ low, high }) => Number.isFinite(low) && Number.isFinite(high))) {
+    throw new Error("a bag’s weight range needs finite figures");
+  }
+  const byLow = [...bags].sort((a, b) => a.low - b.low);
+  const [heaviest, next] = [...bags].sort((a, b) => b.high - a.high);
+  const ranks = new Map<string, BagRank>();
+  for (let start = 0; start < byLow.length; ) {
+    const low = byLow[start]?.low;
+    let end = start + 1;
+    while (end < byLow.length && byLow[end]?.low === low) end++;
+    const tied = byLow.slice(start, end);
+    const joint = tied.length > 1;
+    const pounds = new Set(tied.flatMap((bag) => bag.poundsAtLow ?? []));
+    const position = start + 1;
+    for (const bag of tied) {
+      const otherMax = (!joint && heaviest === bag ? next : heaviest)?.high ?? 0;
+      const order = position === 1 ? "lightest" : bag.low >= otherMax ? "heaviest" : `${ordinal(position)} lightest`;
+      const phrase = joint ? `Joint ${order}` : order.charAt(0).toUpperCase() + order.slice(1);
+      ranks.set(bag.slug, {
+        position,
+        of: bags.length,
+        weightGrams: bag.low,
+        line: bags.length === 1 ? "The only bag listed" : `${phrase} bag listed`,
+        ...(joint && pounds.size > 1 ? { decidingGrams: bag.low } : {}),
+      });
+    }
+    start = end;
+  }
+  return ranks;
+}
+
+const ranks = new WeakMap<readonly PublicModel[], Map<string, BagRank>>();
+
+export function listingRanks(models: readonly PublicModel[]): ReadonlyMap<string, BagRank> {
+  const cached = ranks.get(models);
+  if (cached) return cached;
+  const ranked = rankBags(
+    models
+      .filter((model) => model.builds.length > 0)
+      .map((model) => {
+        const [low, high] = modelSummary(model).weight;
+        return {
+          slug: model.slug,
+          low: low.value,
+          high: high.value,
+          poundsAtLow: low.versions.map((b) => b.imperialWeight.pounds),
+        };
+      }),
+  );
+  ranks.set(models, ranked);
+  return ranked;
 }

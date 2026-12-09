@@ -120,7 +120,7 @@ and CSS shows one.
 |---|---|---|---|
 | Volume | litres as published: `28 L` | the same: `28 L` | **No** (rule 5) |
 | Weight of a build | whole grams, a narrow no-break space between thousands: `812 g`, `1 150 g` | the maker's own pounds as printed (`2.57 lb`, `2.6 lb`; pounds and inches are stored as numbers, so a printed `2.60 lb` shows as `2.6 lb`); where the maker prints ounces, `27.4 oz (1.71 lb)` on the card and `1.71 lb` in tables; ours, from grams, to two decimals | Yes |
-| Weight range (hero, bag page) | whole grams | the lowest to the highest of the builds' own pounds as the tables show them, so every build's figure falls inside it (Matador's 18 oz is 1.13 lb and Db's 1.15 lb, both 520 g: the listing reads 1.13–3.28 lb); ends of the same weight (`1.8 lb` and `1.80 lb`) are one figure | Yes |
+| Weight range (hero, comparison table, bag page) | whole grams | the lowest to the highest of the builds' own pounds as the tables show them, so every build's figure falls inside it (Matador's 18 oz is 1.13 lb and Db's is 1.15 lb, both 520 g); ends of the same weight (`1.8 lb` and `1.80 lb`) are one figure | Yes |
 | Difference between builds | whole grams | ounces to one decimal under a pound (`3.6 oz`), else pounds to two decimals, from the makers' own figures when both builds have them and they agree with the grams (and differ by a tenth of an ounce or more), else from the gram difference (with "About"); a gram difference under a twentieth of an ounce stays in grams (`1 g`, never `0.0 oz`), with "About" only where either build's grams are converted, as in metric. The two builds' weights beside it read as on the card, the maker's ounces with our pounds (`3.6 oz lighter … (27.4 oz (1.71 lb) against 31 oz (1.94 lb))`), so the difference adds up on screen | Yes |
 | Weight for volume | grams per litre to 1 decimal: `27.1 g/L` | litres per pound to 1 decimal, worked out from the grams per litre: `16.7 L/lb` (the inverse, so a range lists its ends the other way round) | Yes |
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
@@ -131,18 +131,21 @@ and CSS shows one.
 
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
   beside a metric figure that is ours, in metric only, and "converted from the maker's grams" or "converted from the
-  maker's centimetres" beside an imperial one, in imperial only. The comparison table and a bag page's builds table
-  say "converted" beside a weight that is ours, in the same way: in metric only for grams, in imperial only for pounds. A difference worked out from a converted figure
+  maker's centimetres" beside an imperial one, in imperial only. The comparison table and the bag page’s Versions
+  table put "converted" beside a figure in the unit system where it was converted. A range end carries the note
+  if any version at that figure needs it. A difference worked out from a converted figure
   starts "About" in the system where it is ours, as does an imperial difference worked out from the grams because
   the makers' own pounds show none or point the other way (the export accepts printed pounds within 3% of the grams).
 - **Orders and verdicts (rule 3).** Sorting, ranks, the "lightest" and "same weight" lines and the comparison
-  table's best and weakest marks use the metric figures. A joint rank whose builds' own pounds differ (Db's 1.15 lb
+  table's best and weakest marks use the metric figures. A joint rank whose bags’ lightest versions have different pounds (Db's 1.15 lb
   and Matador's 18 oz, both 520 g) carries the deciding metric figure in imperial: "(520 g each)", and so do the
   table's tied marks and a "same weight" line between two such builds, or between two whose makers print different
   ounces for the same pounds. A "same weight" line gives the other build's weight as its card does, the maker's ounces
   with our pounds (`27.4 oz (1.71 lb)`). Switching units never moves a row: with the
   comparison table sorted by weight per volume, the rows stay and the column's arrow and announcement turn round,
-  since litres per pound runs the other way to grams per litre.
+  since litres per pound runs the other way to grams per litre. An ascending L/lb sort uses the highest g/L
+  end and sorts those figures descending. A descending L/lb sort uses the lowest g/L end and sorts those figures
+  ascending.
 - **Default (rule 7).** With no saved choice the page shows imperial when the browser's time zone is one of the
   United States' (the tz database's `US` zones, `US_TIME_ZONE` in `apps/web/src/scripts/prefs.ts`; territories with
   their own country code, such as Puerto Rico and Guam, are not included) and metric anywhere else. Either choice the

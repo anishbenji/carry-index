@@ -2,9 +2,10 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import type { DrawingSet } from "../src/drawings.ts";
-import { makerLine, tiedAcrossUnits } from "../src/listing-view.ts";
+import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
+import { listingRanks } from "../src/view.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 
 /**
@@ -62,9 +63,11 @@ export interface PageSpec {
  */
 export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
   const slugs = new Set<string>();
-  // The ranks on a bag page are among the listed builds, so its ties are too. A stub catalogue may have no listing.
-  const tied = tiedAcrossUnits((catalogue.listing ?? []).flatMap((model) => model.builds));
-  const bags = catalogue.models.map((model): PageSpec => {
+  const ranks = listingRanks(catalogue.listing ?? []);
+  const listed = new Map((catalogue.listing ?? []).map((model) => [model.slug, model]));
+  const bags = catalogue.models.map((record): PageSpec => {
+    const selection = listed.get(record.slug);
+    const model = selection?.builds.length === record.builds.length ? selection : record;
     if (slugs.has(model.slug)) throw new Error(`two models share the slug ${model.slug}`);
     slugs.add(model.slug);
     // A collaboration names both makers, as the listing's maker line does (F-8).
@@ -73,7 +76,13 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: bagFile(model.slug),
       title: `${name} · ${SITE}`,
       description: `Weight, volume and fabric of every version of the ${name}.`,
-      page: { kind: "bag", model, drawing: drawings[model.slug], references: catalogue.references, tied },
+      page: {
+        kind: "bag",
+        model,
+        drawing: drawings[model.slug],
+        references: catalogue.references,
+        rank: ranks.get(model.slug),
+      },
     };
   });
   return [

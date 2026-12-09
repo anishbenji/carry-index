@@ -534,10 +534,10 @@ test("a bag page with several builds tables them, each by its fabric style, and 
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator(".hero .lede")).toContainText("3 versions");
   await expect(page.locator("tbody tr")).toHaveCount(3);
-  await expect(page.locator("thead th")).toHaveText(["Version", "Weight", "Volume", "Fabric"]);
+  await expect(page.locator("thead th")).toHaveText(["Version", "Weight", "Volume", "Fabric", "g/LL/lb", "Price"]);
   // Each row names the build's own style, as the listing does, never only "UHMWPE". The check runs here and
   // asserts a boolean, so a failure in public CI logs never prints the rendered catalogue text.
-  const fabrics = await page.locator("tbody td:last-child").allTextContents();
+  const fabrics = await page.locator("tbody td:nth-child(4)").allTextContents();
   expect(
     fabrics.length > 0 && fabrics.every((cell) => cell.startsWith("ULTRA ")),
     "every Versions row names its ULTRA style",
@@ -555,9 +555,9 @@ test("a one-version bag page has no Versions table: the summary line and spec sh
   await expect(page.locator("table")).toHaveCount(0);
   const fabric = await page.locator(".specs dt:text-is('Fabric') + dd").textContent();
   expect(fabric?.trim() === "ULTRA 200TX", "the spec sheet's Fabric row names ULTRA 200TX").toBe(true);
-  // The build's exact name, with its Carryology collaboration, stays on the page without the table.
-  const fullName = await page.locator(".spec-sheet .card h3").textContent();
-  expect(fullName?.includes("Carryology") === true, "the spec sheet's heading names Carryology").toBe(true);
+  await expect(page.locator(".spec-sheet .card h3")).toHaveText("Packable EDX");
+  const fullName = await page.locator(".sold-as").textContent();
+  expect(fullName?.includes("Carryology") === true, "the product name credits Carryology").toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL(LISTING);
 });
@@ -1114,7 +1114,7 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
         return span;
       };
       for (const unit of ["u-i", "u-m"]) {
-        figure.after(note(`cv ${unit}`, " converted"), " ", note(unit, "(1\u202f480\u00a0g each)"));
+        figure.after(note(`cv ${unit}`, " converted"), " ", note(`cv ${unit}`, "(1\u202f480\u00a0g each)"));
       }
     });
   for (const [units, other] of [
