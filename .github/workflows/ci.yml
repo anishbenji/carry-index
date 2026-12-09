@@ -293,6 +293,8 @@ jobs:
         run: |
           set -euo pipefail
           cat /proc/loadavg
+          awk '/^cpu /{print; exit}' /proc/stat
+          cat /proc/pressure/cpu
           lscpu | awk -F: '/^Model name:|^CPU\(s\):/{print}'
           mkdir -p "$RUNNER_TEMP/diag-131-tmp"
           echo "TMPDIR=$RUNNER_TEMP/diag-131-tmp" >> "$GITHUB_ENV"
@@ -401,6 +403,8 @@ jobs:
               mv "${reports[0]}" "$RUNNER_TEMP/diag-131-$sample-reports"
             fi
             cat /proc/loadavg
+            awk '/^cpu /{print; exit}' /proc/stat
+            cat /proc/pressure/cpu
           }
           directory=apps/web/dist/client
           for variant in "$directory" "$RUNNER_TEMP/diag-131-base"; do
@@ -410,7 +414,7 @@ jobs:
           summarize candidate-first
           mv "$directory" "$RUNNER_TEMP/diag-131-candidate"
           trap 'if [ -d "$RUNNER_TEMP/diag-131-candidate" ]; then mv "$RUNNER_TEMP/diag-131-candidate" "$directory"; fi' EXIT
-          read -r -a order <<< "base candidate base"
+          read -r -a order <<< "base base candidate"
           for index in "${!order[@]}"; do
             variant=${order[$index]}
             sample=$variant-$((index + 2))
