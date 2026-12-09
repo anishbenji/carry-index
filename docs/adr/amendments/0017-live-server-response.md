@@ -4,15 +4,16 @@
   that carries it.
 - **Amends:** reading 3 of the [Lighthouse readings amendment](0017-lighthouse-readings.md) to
   [ADR-0017](../0017-budgets.md), for one budget in one place: server response (the architecture doc's "Server
-  response under 100 ms in Lighthouse") in the live check after a deploy. Every budget number, the page list, the run
-  count, every other budget and every other place the gate runs stay the same.
+  response under 100 ms in Lighthouse") in `deploy-public`'s live check (after a deploy and on the daily run). Every
+  budget number, the page list, the run count, every other budget and every other place the gate runs stay the same.
 - **Source:** the director's proposal of 8 Dec 2026 (`live-server-response-median`), approved by Codex and Opus after
   five review rounds; the owner's yes of 9 Dec 2026, 07:35 UTC
 
 ## Context
 
 After a deploy, and on the daily run, `deploy-public`'s `lighthouse` job measures carryjournal.com
-(`bun run lighthouse --base-url https://carryjournal.com`): three runs of each of three pages. Reading 3 judges every
+(`bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built
+lighthouse-artifact/public-site`): three runs of each of three pages. Reading 3 judges every
 budget of a page, server response included, on one representative run, picked by first contentful paint and time to
 interactive. That pick does not look at server response, so one slow answer turns the check red when it falls on the
 picked run, and passes when it does not.
@@ -24,9 +25,12 @@ and 135 ms on one page passed, because its picked run was the 53 ms one.
 
 ## Decision
 
-1. **In the live check only** (`--base-url`, which only `deploy-public`'s `lighthouse` job passes), a page's server
-   response is judged on all three runs: it passes when at least two runs answer in under 100 ms and all three in
-   under 500 ms. It fails otherwise, and whenever the page has fewer or more than three runs.
+1. **In the live check only**, after a deploy and on the daily run: a page's server response is judged on all three
+   runs. It passes when at least two runs answer in under 100 ms and all three in under 500 ms. It fails otherwise,
+   when the page has fewer or more than three runs, and when one run's report is a copy of another. The check applies
+   this rule only when it is called with both `--warn-speed-budgets live` and `--base-url`, as `deploy-public`'s
+   `lighthouse` job calls it; `--base-url` alone, or any other call, keeps the rule below. A test lists every call in
+   the workflows and fails when one is added that it does not name.
 2. **Everywhere else, as today.** The check on pull requests and on `main`'s sealed local build judges server
    response on the representative run, under 100 ms.
 3. **Every other budget** of the live check is still judged on the representative run, together, as reading 3 says.
