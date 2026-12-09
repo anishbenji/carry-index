@@ -1,3 +1,6 @@
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { findWaitingRun } from "../src/overtaken.ts";
 
@@ -78,5 +81,26 @@ describe("the overtaken deploy check", () => {
     deps.readTip.mockResolvedValue(tip);
     await expect(findWaitingRun("1", deps)).rejects.toThrow("main tip is not a commit id");
     expect(deps.listRuns).not.toHaveBeenCalled();
+  });
+});
+
+describe("overtaken command line", () => {
+  const script = fileURLToPath(new URL("../src/overtaken.ts", import.meta.url));
+
+  // The job runs this file with plain node; if its entry point were skipped, every stale run would end green.
+  test("rejects a re-run when run by node, before reading Git or GitHub", () => {
+    const run = spawnSync("node", [script], {
+      env: { PATH: process.env.PATH ?? "", GITHUB_RUN_ATTEMPT: "2" },
+      encoding: "utf8",
+    });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("deploy-public: a stale re-run cannot deploy");
+  });
+
+  // The overtaken job installs nothing, so the script may import Node built-ins only.
+  test("imports Node built-ins only", () => {
+    const imports = [...readFileSync(script, "utf8").matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]);
+    expect(imports.length).toBeGreaterThan(0);
+    for (const name of imports) expect(name).toMatch(/^node:/);
   });
 });
