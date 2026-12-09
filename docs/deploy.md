@@ -90,7 +90,7 @@ push CI keep their existing jobs and cancellation rules.
 
 Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays current, decision #17), and by hand
 (**Actions → deploy-public → Run workflow**, on `main`). A push or a daily run whose build already is the live site
-deploys nothing (see "When nothing changed" below). Four jobs:
+deploys nothing (see "When nothing changed" below). Five jobs:
 
 1. **`build`** has no environment and no credentials. It installs with `--ignore-scripts` and runs
    `bun run build`. The build's Vite config writes a build-graph report beside the output folder
@@ -103,10 +103,11 @@ deploys nothing (see "When nothing changed" below). Four jobs:
 2. **`deploy`** needs `build` and runs only when the ref is `main`, in the environment `public-production`. It
    checks out the same commit, installs with `--ignore-scripts`, downloads `public-site` into the run temp folder
    (the folder and its report side by side; the download fails if the artifact's digest does not match what was
-   uploaded), compares the build with the live site (`id: compare`, not on a manual run), stops unless the run's
-   commit is still the tip of `main` (`git ls-remote`, so a re-run of an older run cannot deploy an older commit),
-   then, unless the comparison said "same", runs the gate step (`id: deploy`). It never builds: no build tool runs in
-   a job that holds the token.
+   uploaded), compares the build with the live site (`id: compare`, skipped on manual runs), then reads the tip of
+   `main` with `git ls-remote`. An unreadable, empty or malformed tip, or a malformed run commit ID, fails the step.
+   A valid tip that differs from the run's commit sets `stale=true` and skips the gate and live size check. At the
+   tip, the gate step (`id: deploy`) runs unless the comparison said "same". The job uses the artifact built by
+   `build`.
 
    ```sh
    node packages/deploy/src/bin.ts deploy "$RUNNER_TEMP/public-site"
@@ -186,14 +187,22 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    was one. The confirmations (the preview-URL check, step 3, step 6, the rollback target and the check after a
    rollback) retry an API error up to 3 reads in all, waiting 2 and 4 seconds (step 6 and the check after a
    rollback also wait for convergence, as above), and an API error never triggers a change.
-3. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
+3. **`overtaken`** runs when `deploy` reports `stale=true`. The job checks out the run's commit and runs a Node
+   script with no package install or production environment. It uses the job token with `contents: read` and
+   `actions: read`. On the first attempt it reads the tip of `main` again and checks GitHub for a `deploy-public.yml`
+   push run for that commit on `main`. A run in `pending`, `requested`, `queued` or `waiting` counts. If the API has
+   yet to list one, the script checks again after 2, 4 and 8 seconds. It logs the waiting run's ID on success and
+   fails if none appears. The script rejects stale re-runs before reading Git or GitHub, including a re-run of
+   `overtaken` alone. A stale run makes no release.
+4. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
    succeeded, so the build is live and the run is a release, even when the live size check after it failed: the deploy
    job's `deployed` output is `true` only on that step's success. It also runs on a daily run whose compare step said
    "same" (the job's `same` output), because it notices missing security headers and outdated files on the live site,
-   which the comparison cannot see. The job's condition is `!cancelled() && (needs.deploy.outputs.deployed == 'true' ||
-   (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))`. A live size failure still fails the
-   deploy job and the run. It does not run after a push that deployed nothing, when the gate step failed, when the
-   deploy job was skipped (an `apply_triggers` run, a branch other than `main`), or when the run was cancelled. It has no environment and no
+   which the comparison cannot see. The job's condition is `!cancelled() && needs.deploy.outputs.stale != 'true' &&
+   (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))`.
+   A live size failure still fails the deploy job and the run. Lighthouse skips stale or cancelled runs, pushes
+   that deployed nothing, runs where the gate step failed, and runs that skipped `deploy` (`apply_triggers` or a branch
+   other than `main`). It has no environment and no
    credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
    commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
    `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
@@ -217,11 +226,12 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
    stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15.
-4. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
+5. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
    on that run it replaces `deploy` (which is skipped). It is needed once, **after** the first deploy, on the same
    commit: `wrangler versions deploy` applies none of the config's triggers, so the first deploy leaves workers.dev
-   as it was (off, per setup step 1), and this job turns it on. After the same tip-of-`main` check as `deploy`, it
-   runs `node packages/deploy/src/bin.ts triggers "$RUNNER_TEMP/public-site"`: the same check 1, seal, scan,
+   as it was (off, per setup step 1), and this job turns it on. Its tip-of-`main` check fails if the commit is stale.
+   When the commit is still at the tip, it runs `node packages/deploy/src/bin.ts triggers "$RUNNER_TEMP/public-site"`:
+   the same check 1, seal, scan,
    build-graph check and dry run. Turning workers.dev on serves whatever the Worker already runs, so the gate then
    checks the live Worker first, and changes nothing if any check fails:
    - the active deployment must be readable, and the script settings and every version it serves must show
@@ -277,9 +287,9 @@ One deploy runs at a time and a running deploy is never cancelled (`concurrency:
 every gate run against `carry-journal` shares the one group `deploy-public-refs/heads/main`. If more runs arrive
 while one is deploying, they wait in the order they arrived (`queue: max`, up to 100 waiting runs; GitHub's default
 would keep only the newest waiting run, so a re-run of an old run could evict a newer one). Each runs in turn, and
-the tip-of-`main` check stops every one whose commit is no longer `main`'s tip before the gate, so only the newest
-`main` deploys. Runs on
-other branches have their own group, so a manual run there cannot displace a waiting `main` deploy. The group
+the tip-of-`main` check keeps stale commits out of the gate. A stale deploy run passes only if `overtaken` finds a
+push run for the current tip still waiting in GitHub. Runs on other branches have their own group, so a manual run
+there cannot displace a waiting `main` deploy. The group
 serialises the gate's own runs only: a promotion from the dashboard while a run is checking makes that run stop
 with `deployment-changed` (see `packages/deploy/README.md`, "Concurrent deployments"). Do not promote by hand
 while `deploy-public` runs.
@@ -658,14 +668,15 @@ Only `_headers`, `_redirects` and the site folder itself (`.`) are printed by na
 
 **Re-running.** Where a row below says re-run: re-run only the newest `deploy-public` run; otherwise run the
 workflow again from `main` (**Actions → deploy-public → Run workflow**, on `main`). A re-run keeps its run's
-commit, so re-running an older run would put an older commit back live. The `deploy` and `triggers` jobs
-therefore stop before the gate writes anything unless the run's commit is still the tip of `main` (the row just below).
+commit. A stale re-run fails through `overtaken` or through the `triggers` guard. In either case the gate is skipped.
 If the failed run's version did go live, a re-run of a push or daily run finds the build live and skips the gate step,
 so it makes no release: run the workflow by hand with **apply_triggers** off instead ("When nothing changed", above).
 
 | Summary line | What happened | What to do |
 |---|---|---|
-| `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (the step before the gate) | This run, or a re-run of it, is for a commit that is no longer the tip of `main`. `main is now at nothing` means the repository showed no `main`; if `git ls-remote` itself failed, its own error line shows instead. At most the read-only compare step ran; nothing changed | Nothing to undo. If a newer run exists, it deploys `main`; otherwise run the workflow again from `main` |
+| `deploy-public: push run … is waiting for the tip of main` (`overtaken`) | The run's commit fell behind `main` and a push run for the current tip is waiting | Follow the waiting run by its ID |
+| `deploy-public: no waiting push run …`, `deploy-public: a stale re-run cannot deploy …` (`overtaken`), or `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (`triggers`) | The run's commit fell behind `main`. A first deploy attempt passes only when `overtaken` finds a waiting push run | Run the workflow again from `main` |
+| `deploy-public: main tip is not a commit id` or `git ls-remote` error | The tip of `main` was empty, malformed or unreadable | Check that `main` is readable on GitHub, then re-run from `main` |
 | Any rule line, then `the live site is not confirmed to be this build; the deploy step decides what happens` (compare step) | Not a failure. The live site is another build (`live-version-not-sealed`), was replaced by hand (`live-version-untagged`, `live-version-not-sole`, `deployment-changed`), has a setting out of order, or could not be read (`live-api-error`) | Nothing here: read the gate step, which runs next |
 | `check 1 failed`, `seal failed` or `bundle scan failed` | The build broke a wall rule. Nothing was uploaded | Fix the cause the problem lines name, in a pull request |
 | `copy-check` lines (as `#<n> <ref8>`), with `bundle scan failed` | Not a wall rule: a built page breaks one of `copy-check`'s three rule groups (`docs/writing.md`, "How `copy-check` reads a page"): it narrates the research or the selection (a phrase in `COPY_VOICE_PATTERNS` in `packages/deploy/src/copy-voice.ts`, such as "I couldn't find" or "my call"), uses an AI idiom (`IDIOM_RULES` in `packages/deploy/src/copy-idiom.ts`, a doubled word or an em dash in prose, in text not marked as sourced), or carries a claim tag that is not one of the hub's six; or a page could not be read whole (it ends inside a tag, a comment or declaration, a script, style or template, or a citation link, or a quotation or other sourced element never closes; the reader reads forward once and stops there), so it went unchecked. For process voice only the text of a link marked `data-cite` (a quoted citation title) is exempt; ordinary link text and attributes are read. The AI idiom group and the claim-tag check also skip quotations, `data-quoted` elements, "Maker says" lines and reference and source lists, and the AI idiom group skips words inside a pair of double quotation marks within a sentence. The gate logs only the reference. Nothing was uploaded | Run `bun run build && bun run copy-check` on that commit on your own machine: it prints each failing page as `FAIL #<n> <ref8>: copy-check/<rule id>` (`copy-check/unread` for a page it could not read), never the page's name or words, and names a `diagnostics.txt` in a fresh owner-only folder under the system temp folder that holds each reference's file, phrase and sentence, with control characters escaped. Read it there; never paste or upload it. With `CI` set it prints counts only, as Actions logs are public, and a scan that fails outright prints one fixed line and exits 1. Reword the copy to state what the source says, without the idiom, or with one of the six tags, or fix the markup, in a pull request |
