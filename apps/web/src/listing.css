@@ -814,7 +814,7 @@ th[aria-sort="descending"] .sort-ind::after {
     forced-color-adjust: none;
   }
 }
-/* The chart keeps both unit systems drawn and fades between them (v29's ticks, axis label and line labels), over
+/* The chart keeps both unit systems drawn and fades between them (v29's ticks and line labels), over
    `bag.css`'s rule that shows one: it is imported first, so these rules, of the same specificity, win. */
 :root .chart .u-m,
 :root .chart .u-i {

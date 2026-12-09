@@ -246,7 +246,7 @@ fabric family notes) is in `src/pages.tsx`.
   Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
   rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
   switch, which changes only `opacity`, does not animate the lines), fades its outgoing label over the first half and the incoming one over the second,
-  and crossfades the weight ticks and axis label over 0.45 s, as v29 does, with no script (once its fade ends, the
+  and crossfades the weight ticks over 0.45 s, as v29 does, with no script (once its fade ends, the
   unit not showing is `visibility: hidden` as well as transparent; `visibility` transitions with the same timing as
   `opacity`, so a fading element stays visible until its fade ends); under
   `prefers-reduced-motion: reduce` the switch is instant, and a page loaded in imperial draws in place (a transition
@@ -266,14 +266,12 @@ fabric family notes) is in `src/pages.tsx`.
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
-  below its stated size; it scrolls sideways inside its box, and a line above it says so (the box is labelled
-  "Weight against volume chart" and described by that line). On paper it fits the page. On a phone (under 700 px) the
+  below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
   comparison table keeps its sticky model column (name alone) narrow enough for Weight to show alongside it and hides
   the Maker column's `.sub-more`
   detail (which returns at 700 px and wider); it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
-  The box is named by its caption ("UHMWPE backpacks side by side") and described by the line above it, which says how
-  to scroll it on a narrow screen.
+  The box is named by its caption ("UHMWPE backpacks side by side").
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, and `gpl` for grams per litre) and
   `data-v` (and `mm` for dimensions), with the imperial text, worked out at build time, in `data-i`; a volume is a
   plain `.litres` span with no `data-unit`, since volume reads in litres in both unit systems
@@ -510,7 +508,7 @@ contract shared with the v29 page templates:
   which showed as a layout shift). Grams per litre become litres per pound, as in v29. Text that is not a measurement
   span is in the markup in both systems, as `.u-m` and `.u-i`, and the stylesheet shows the one for `data-units` (the
   chart keeps both drawn and fades between them): unit labels, conversion notes, the title block's units line, the
-  chart's axis label, weight ticks and rate-line labels (each unit's own round lines, as the chart section above
+  chart's weight ticks and rate-line labels (each unit's own round lines, as the chart section above
   describes). A weight or grams-per-litre range is likewise text in the markup twice, not a measurement span, low to
   high in each system (litres per pound is its inverse, so the imperial copy lists the ends the other way round); a
   volume range is in the markup once, in litres (rule 5). The build writes the controls module's hashed path into the

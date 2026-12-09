@@ -239,12 +239,6 @@ function Chart(props: { models: readonly PublicModel[] }) {
       {/* The left and bottom axes; the top and right edges are the last grid lines (v29 has no frame). */}
       <line class="ax" x1={left} y1={top} x2={left} y2={height - bottom} />
       <line class="ax" x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} />
-      <text class="axis u-m" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
-        Volume (litres)
-      </text>
-      <text class="axis u-i" x={(left + width - right) / 2} y={height - 6} text-anchor="middle">
-        Volume (litres) · weight in pounds
-      </text>
       <For each={bars}>
         {(b) => <rect class={`vbar c-${b.c}`} x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}
       </For>
@@ -705,11 +699,8 @@ export function ListingPage(props: {
           />
           <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
         </p>
-        <p class="lede" id="chartNote">
-          On a narrow screen the chart scrolls sideways.
-        </p>
         {/* Focusable so a keyboard can scroll the chart on a screen narrower than it. */}
-        <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart" aria-describedby="chartNote">
+        <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart">
           <Chart models={models} />
         </section>
         <p class="legend">
@@ -724,7 +715,7 @@ export function ListingPage(props: {
         </h2>
         <p class="lede">
           The front and side drawings share one height scale across all cards; read the dimension labels for width and
-          depth. A switch shows the back and three-quarter views.
+          depth.
         </p>
         <ListingControls
           {...distinctOptions(
@@ -756,13 +747,10 @@ export function ListingPage(props: {
           <span class="u-i">L/lb</span>
           {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest.
         </p>
-        <p class="lede" id="tableNote">
-          On narrow screens, scroll the table up and down or sideways. The header row and model column stay in view.
-        </p>
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
             controls script takes it out of the tab order while it does not scroll. The status line sits after the box
             (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
-        <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID} aria-describedby="tableNote">
+        <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>
           <ComparisonTable models={models} priced={currency !== null} />
         </section>
         <p class="sr-only" role="status" data-table-status />

@@ -293,7 +293,7 @@ const settle = async (page: Page) => {
   await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
 };
 
-/** The computed visibility of every chart text tagged with a unit (ticks, axis label, line labels), by its unit. */
+/** The computed visibility of every chart text tagged with a unit (ticks and line labels), by its unit. */
 const unitTextVisibility = (page: Page) =>
   page.locator(".chart text.u-m, .chart text.u-i").evaluateAll((texts) =>
     texts.map((t) => ({
