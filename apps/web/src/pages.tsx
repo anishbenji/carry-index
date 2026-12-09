@@ -480,14 +480,14 @@ export const FAMILIES = [
   {
     name: "ULTRA 200X / ULTRA 200TX",
     href: `${fabricPath("ultra")}#x-tx`,
-    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
     afterClaim: ". It listed the same tear and abrasion figures for both.",
     styles: ["ULTRA 200X", "ULTRA 200TX"],
   },
   {
     name: "ULTRA 400X / ULTRA 400TX",
     href: fabricPath("ultra"),
-    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer, which adds weight. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
     afterClaim: ". It listed the same tear and abrasion figures for both.",
     styles: ["ULTRA 400X", "ULTRA 400TX"],
   },
@@ -638,8 +638,10 @@ export function ListingPage(props: {
         <p class="lede">
           The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
           PET film. X and TX styles add a cross-ply. See the{" "}
-          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>. See{" "}
-          <a href={fabricPath("graflyte")}>ALUULA Graflyte</a> and <a href={FABRICS_PATH}>fabric construction</a>, and{" "}
+          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>,{" "}
+          <a href={fabricPath("graflyte")}>ALUULA Graflyte</a>,{" "}
+          <a href={`${fabricPath("uhmwpe")}#house`}>ALPAKA Axodyne</a> and{" "}
+          <a href={FABRICS_PATH}>fabric construction</a>, and{" "}
           <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
         </p>
         <div class="fabric-grid">
