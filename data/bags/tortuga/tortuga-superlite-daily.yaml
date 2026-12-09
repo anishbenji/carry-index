@@ -218,14 +218,14 @@ variants:
       quote: Luggage handle pass-through sleeve for hands-free carry with a suitcase
 features:
 - id: slited-feat-1
-  text: ULTRA 200TX shell, with YKK zips and Woojin buckles.
+  text: YKK zips and Woojin buckles.
   scope: material
   sources:
   - tortuga-superlite-daily
   applies_to:
   - superlite-daily
   status: approved
-  checked: 'Specs block and Premium Materials and Hardware list of Tortuga''s page, read 3 Dec 2026: "ULTRA™ 200TX is ultralight yet made of fibers 15x stronger than steel by weight". Same on 17 Nov 2026. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+  checked: 'Specs block and Premium Materials and Hardware list of Tortuga''s page, read 3 Dec 2026: "ULTRA™ 200TX is ultralight yet made of fibers 15x stronger than steel by weight". Same on 17 Nov 2026. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R28).'
 - id: slited-feat-2
   text: Personal-item size, made to fit under the seat on most flights.
   scope: design

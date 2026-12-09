@@ -291,7 +291,7 @@ claims:
   added_in: tp435-2026-12-07
 - id: tp435-pro-2
   kind: pro
-  text: The lay-flat clamshell makes packing easy.
+  text: The clamshell makes packing easy.
   voice: reviewers
   support: three reviewers and owners agree
   scope: design
@@ -315,7 +315,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: opens fully, and works best with packing cubes; Created By Today-Hey: full clamshell opening, easy visual packing; owners say the same.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-travel-pack-4-ultra-35l/reviews.json).
-  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''Opens flat, so it''s easy to pack.''.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''Opens flat, so it''s easy to pack.''. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R26).'
   added_in: tp435-2026-12-07
 - id: tp435-pro-3
   kind: pro
