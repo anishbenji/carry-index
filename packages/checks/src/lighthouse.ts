@@ -375,7 +375,7 @@ function sortedKeys(value: unknown): unknown {
   if (value === null || typeof value !== "object") return value;
   return Object.fromEntries(
     Object.keys(value)
-      .sort()
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
       .map((k) => [k, sortedKeys((value as Record<string, unknown>)[k])]),
   );
 }
@@ -387,7 +387,9 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     if (Number.isNaN(fetchTime)) throw new Error(`lighthouse result: ${name} has no fetchTime`);
     const href = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl)?.href : undefined;
     if (href === undefined) throw new Error(`lighthouse result: ${name} has no requested URL`);
-    const identity = createHash("sha256").update(JSON.stringify(sortedKeys(lhr))).digest("hex");
+    const identity = createHash("sha256")
+      .update(JSON.stringify(sortedKeys(lhr)))
+      .digest("hex");
     return { lhr, href, fetchTime, name, identity };
   });
   timed.sort((a, b) => a.fetchTime - b.fetchTime || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

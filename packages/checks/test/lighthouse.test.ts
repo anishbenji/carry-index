@@ -558,7 +558,11 @@ describe("runsByPage", () => {
       Array.isArray(v)
         ? v.map(reorder)
         : v !== null && typeof v === "object"
-          ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, reorder(x)]))
+          ? Object.fromEntries(
+              Object.entries(v)
+                .reverse()
+                .map(([k, x]) => [k, reorder(x)]),
+            )
           : v;
     const reordered = { name: "lhr-3.json", lhr: reorder(fast.lhr) };
     expect(JSON.stringify(reordered.lhr)).not.toBe(JSON.stringify(fast.lhr));
