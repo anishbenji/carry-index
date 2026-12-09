@@ -751,18 +751,41 @@ describe("T10 the secret scan cannot be silenced from inside a change (security 
 });
 
 describe("T10 the validator's PyPI packages are pinned (security review r1)", () => {
-  test("validation and unittest discovery use the same requirements lock", () => {
-    const runs = (job("ci.yml", "data").steps ?? []).flatMap((step) => (step.run ?? "").split("\n"));
-    const prefix = "uv run --no-project --with-requirements tools/validate-requirements.txt python ";
-    expect(runs.find((line) => line.includes("python tools/validate.py"))?.trim()).toContain(
-      `${prefix}tools/validate.py`,
-    );
-    expect(runs.find((line) => line.includes("python -m unittest discover"))?.trim()).toContain(
-      `${prefix}-m unittest discover`,
-    );
+  test("validation and unittest discovery use a shared hash-checked virtual environment", () => {
+    const runs = (job("ci.yml", "data").steps ?? []).map((step) => (step.run ?? "").trim());
+    const venv = '"$RUNNER_TEMP/validator-venv"';
+    const python = '"$RUNNER_TEMP/validator-venv/bin/python"';
+    const setup = runs.findIndex((run) => run.includes("uv venv"));
+    expect(runs[setup]?.split("\n")).toEqual([
+      "set -euo pipefail",
+      `uv venv --python 3.12 ${venv}`,
+      `uv pip install --python ${venv} --require-hashes -r tools/validate-requirements.txt`,
+    ]);
+    for (const command of [`${python} tools/validate.py`, `${python} -m unittest discover`]) {
+      const step = runs.findIndex((run) => run.split("\n").some((line) => line.startsWith(`${command} `)));
+      expect(step, command).toBeGreaterThan(setup);
+      expect(runs[step], command).toMatch(/^set -euo pipefail\n/);
+    }
     for (const { file: name, job: jobName, step } of allSteps()) {
       expect(step.run ?? "", `${name} ${jobName}`).not.toMatch(/--with(?:[=\s]|$)/);
     }
+  });
+
+  test("the validator requirements lock pins every package and supplies SHA-256 hashes", () => {
+    const requirements = readFileSync(join(REPO_ROOT, "tools/validate-requirements.txt"), "utf8")
+      .replace(/\\\r?\n[ \t]*/g, "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#"));
+    const pins = requirements.map((requirement) => {
+      const match =
+        /^([a-zA-Z0-9_.-]+==\d+(?:\.\d+)*)(?:\s*;\s*python_full_version < '[0-9.]+')?(?:\s+--hash=sha256:[a-f0-9]{64})+$/.exec(
+          requirement,
+        );
+      expect(match, requirement).not.toBeNull();
+      return match?.[1];
+    });
+    expect(pins).toEqual(expect.arrayContaining(["pyyaml==6.0.4", "jsonschema==4.26.0"]));
   });
 });
 
@@ -788,7 +811,7 @@ describe("T10 a failing check fails its job (security review, Sol round 1, P0)",
     const steps = job("ci.yml", "data").steps ?? [];
     const discover = steps.filter((step) => /\bunittest discover\b/.test(step.run ?? ""));
     expect(discover).toHaveLength(1);
-    expect(discover[0]?.run?.trim()).toMatch(/python -m unittest discover -s tools -p "test_validate_\*\.py"$/);
+    expect(discover[0]?.run?.trim()).toMatch(/bin\/python" -m unittest discover -s tools -p "test_validate_\*\.py"$/);
     const uv = steps.find((step) => step.uses?.startsWith("astral-sh/setup-uv@"));
     const [major, minor] = String(uv?.with?.["python-version"]).split(".").map(Number);
     expect((major ?? 0) * 100 + (minor ?? 0)).toBeGreaterThanOrEqual(312);
@@ -2243,23 +2266,23 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
   };
   const address = at("synthetic.person", "mail-provider.test");
 
-  /** Runs the step with a stub `uv` that prints `stdout` and `stderr` and exits with `exit`. */
+  /** Runs the step with a stub Python interpreter that prints `stdout` and `stderr` and exits with `exit`. */
   function runValidate(stdout: string, stderr: string, exit: number): { status: number; output: string; temp: string } {
     const dir = tempDir("cj-t10-validate-");
     try {
-      const bin = join(dir.root, "bin");
       const temp = join(dir.root, "runner-temp");
-      mkdirSync(bin);
-      mkdirSync(temp);
+      const bin = join(temp, "validator-venv", "bin");
+      mkdirSync(bin, { recursive: true });
       writeFileSync(join(dir.root, "out.txt"), stdout);
       writeFileSync(join(dir.root, "err.txt"), stderr);
       writeFileSync(
-        join(bin, "uv"),
+        join(bin, "python"),
         `#!/bin/sh\ncat "${join(dir.root, "out.txt")}"\ncat "${join(dir.root, "err.txt")}" >&2\nexit ${exit}\n`,
         { mode: 0o755 },
       );
-      const result = runStep(validateStep(), dir.root, { RUNNER_TEMP: temp }, `${bin}:${process.env.PATH ?? ""}`);
+      const result = runStep(validateStep(), dir.root, { RUNNER_TEMP: temp });
       const kept = readdirSync(temp)
+        .filter((name) => name !== "validator-venv")
         .map((name) => readFileSync(join(temp, name), "utf8"))
         .join("\n");
       return { ...result, temp: kept };
@@ -2272,7 +2295,7 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
     const step = validateStep();
     expect(step.shell).toBe("bash");
     expect(step.run).toContain(
-      'uv run --no-project --with-requirements tools/validate-requirements.txt python tools/validate.py --report "$RUNNER_TEMP/validation-report.md"',
+      '"$RUNNER_TEMP/validator-venv/bin/python" tools/validate.py --report "$RUNNER_TEMP/validation-report.md"',
     );
   });
 
@@ -2293,7 +2316,7 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
     expect(output).toContain("data validator: 0 error(s), exit status 0");
   });
 
-  test("a validator that fails without ERROR lines (a crash, a failed install) still fails, printing nothing of it", () => {
+  test("a validator that fails without ERROR lines (a crash) still fails, printing nothing of it", () => {
     const { status, output } = runValidate("", `Traceback: ValueError: '${address}'\n`, 2);
     expect(status).not.toBe(0);
     expect(output).toContain("data validator: 0 error(s), exit status 2");
