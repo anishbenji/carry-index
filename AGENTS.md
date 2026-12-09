@@ -47,9 +47,9 @@ The repository is public. Private records never enter it.
   bare `.example`, `.test` or `.invalid` host: CI's per-commit email scan fails a PR if any of its commits ever
   added another.
 - `.gitignore` is an allow-list: everything is ignored unless listed. The local folders `design/`,
-  `research/`, `reports/`, `handoffs/`, `_backup-*/`, `drawings/raw source images/` and
-  `drawings/gemini-inputs/` are reference only and are never committed (no `git add -f`). A new top-level
-  path needs an allow-list entry in its own reviewed PR.
+  `research/`, `reports/`, `handoffs/`, `_backup-*/`, `drawings/raw source images/`,
+  `drawings/gemini-inputs/` and `drawings/svg-inputs/` are reference only and are never committed (no
+  `git add -f`). A new top-level path needs an allow-list entry in its own reviewed PR.
 - A pre-push hook runs, on the commits being pushed, CI's secret scan, email rule and misnamed-media rule, the
   wall's Wrangler-config rule, the secret scan and email rule over commit and tag messages and names, pushed branch
   and tag names and added file names, a check of commit and tag emails and a refusal of the local-only paths above, with the checks and policy taken from origin/main, or from the

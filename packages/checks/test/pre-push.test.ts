@@ -620,6 +620,7 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
       "data/my-notes.yaml": "data/my-notes.yaml",
       "drawings/raw source images/bag.jpg": "drawings/raw source images/",
       "drawings/gemini-inputs/mmtm/a.txt": "drawings/gemini-inputs/",
+      "drawings/svg-inputs/pack/a.txt": "drawings/svg-inputs/",
       "_backup-archive-2026-12.tar.xz": "_backup-archive-2026-12.tar.xz",
       ".claude/settings.json": ".claude/",
       "data/airlines/willmybagfit-seed.psv": "data/airlines/willmybagfit-seed.psv",
