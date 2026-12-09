@@ -1605,6 +1605,111 @@ describe("T10 the dependency audit runs on its own (independent review r2, C2-3)
     expect(audit.if).toBeUndefined();
   });
 
+  function expectAuditSteps(
+    repo: ReturnType<typeof scratchRepo>,
+    context: Record<string, string>,
+    expected: boolean,
+    path?: string,
+  ): void {
+    const steps = job("ci.yml", "dependency-audit").steps ?? [];
+    const decision = steps[1];
+    const checkout = steps[0];
+    expect(checkout?.uses).toMatch(/^actions\/checkout@/);
+    expect(checkout?.if).toBeUndefined();
+    expect(checkout?.with?.["fetch-depth"]).toBe(0);
+    expect(decision?.id).toBe("audit-inputs");
+    if (!decision) throw new Error("missing audit inputs step");
+    expect(decision.if).toBeUndefined();
+    const scope = { cancelled: false, needsSucceeded: true, context };
+    const baseSha = evaluate(String(decision.env?.BASE_SHA ?? ""), scope, false);
+    const output = join(repo.root, "audit-output");
+    writeFileSync(output, "");
+    const result = runStep(decision, repo.root, { BASE_SHA: String(baseSha), GITHUB_OUTPUT: output }, path);
+    expect(result.status, result.output).toBe(0);
+    const auditNeeded = /^needed=(true|false)$/m.exec(readFileSync(output, "utf8"))?.[1];
+    expect(auditNeeded).toBe(String(expected));
+    const stepsScope = { ...scope, context: { "steps.audit-inputs.outputs.needed": auditNeeded ?? "" } };
+    expect(steps.slice(2)).toHaveLength(3);
+    for (const step of steps.slice(2)) {
+      expect(evaluate(step.if ?? "", stepsScope), step.name ?? step.uses).toBe(expected);
+    }
+  }
+
+  test.each([
+    ["pull_request", "package.json", true],
+    ["pull_request", "apps/web/package.json", true],
+    ["pull_request", ".github/workflows/ci.yml", true],
+    ["pull_request", "docs/deploy.md", false],
+    ["push", "bun.lock", true],
+    ["push", "bunfig.toml", true],
+    ["push", ".github/workflows/dependency-audit.yml", true],
+    ["push", "docs/deploy.md", false],
+  ] as const)("%s checks %s against the event base (audit needed: %s)", (event, changed, expected) => {
+    const repo = scratchRepo("cj-t10-audit-");
+    try {
+      const base = repo.commit({ "README.md": "base\n" }, "base");
+      if (event === "pull_request") repo.git("checkout", "-q", "-b", "pr");
+      repo.commit({ [changed]: "change\n" }, "change");
+      repo.commit({ "README.md": "follow-up\n" }, "follow-up");
+      if (event === "pull_request") {
+        repo.git("checkout", "-q", "main");
+        repo.git("merge", "-q", "--no-ff", "pr", "-m", "merge pr");
+      }
+      expectAuditSteps(
+        repo,
+        {
+          "github.event.pull_request.base.sha": event === "pull_request" ? base : "",
+          "github.event.before": event === "push" ? base : "",
+        },
+        expected,
+      );
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  test("runs the audit if the base commit is missing or git diff fails", () => {
+    const repo = scratchRepo("cj-t10-audit-fallback-");
+    const stub = tempDir("cj-t10-audit-git-");
+    try {
+      const base = repo.commit({ "README.md": "base\n" }, "base");
+      const context = { "github.event.pull_request.base.sha": "", "github.event.before": "1".repeat(40) };
+      expectAuditSteps(repo, context, true);
+      writeFileSync(
+        join(stub.root, "git"),
+        `#!/bin/bash
+if [ "$1" = diff ]; then exit 128; fi
+PATH=\${PATH#*:} exec git "$@"
+`,
+        { mode: 0o755 },
+      );
+      expectAuditSteps(
+        repo,
+        { ...context, "github.event.before": base },
+        true,
+        `${stub.root}:${process.env.PATH ?? ""}`,
+      );
+    } finally {
+      repo.cleanup();
+      stub.cleanup();
+    }
+  });
+
+  test("the separate workflow runs only the pinned audit daily", () => {
+    const ci = file("ci.yml").workflow;
+    expect(ci.on).toStrictEqual({ pull_request: null, push: { branches: ["main"] } });
+    const scheduled = file("dependency-audit.yml").workflow;
+    expect(scheduled.on).toStrictEqual({ schedule: [{ cron: "41 5 * * *" }] });
+    expect(Object.keys(scheduled.jobs)).toEqual(["dependency-audit"]);
+    const audit = job("dependency-audit.yml", "dependency-audit");
+    expect(audit.if).toBeUndefined();
+    expect(audit.steps?.map((step) => step.if)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(audit.steps?.map((step) => step.run).filter(Boolean)).toEqual([
+      "bun install --frozen-lockfile --ignore-scripts",
+      "bun audit",
+    ]);
+  });
+
   test("the chrome-launcher override lasts only while @lhci/cli still asks for 0.13", () => {
     // @lhci/cli 0.16.1 (the latest release) asks for chrome-launcher ^0.13.4, whose rimraf 3 locks glob 7
     // (GHSA-c6wh-w8c3-cv3g, fixed only in glob 14). Lighthouse CI's main branch moved to 1.2.3 with no code change
@@ -3029,6 +3134,7 @@ const COMMAND_LINES: Record<string, string[]> = {
   "ci.yml dependency-audit": ["bun install --frozen-lockfile --ignore-scripts", "bun audit"],
   "ci.yml data": [],
   "ci.yml secret-scan": [],
+  "dependency-audit.yml dependency-audit": ["bun install --frozen-lockfile --ignore-scripts", "bun audit"],
   "deploy-public.yml build": [
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
