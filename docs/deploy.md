@@ -196,7 +196,9 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
    as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4), with the two runner-sensitive
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time of 0 ms) warning instead of
-   failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), while every other
+   failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), and server
+   response judged on all three runs, at least two under 100 ms and all three under 500 ms
+   ([live server-response amendment](adr/amendments/0017-live-server-response.md)), while every other
    budget and build-identity check still fails. Just before and just after
    the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
    drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
@@ -392,13 +394,17 @@ runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile:
 (`/uhmwpe-backpacks`, text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note
 (`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
 Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
-reading 3, below). The other runs' values are printed beside it.
+reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on
+the daily run) judges server response alone on all three runs instead: the command applies that rule only when given
+`--warn-speed-budgets live` and `--base-url https://carryjournal.com` together
+([live server-response amendment](adr/amendments/0017-live-server-response.md)). Every call, local and pull request
+included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
-| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed) | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017 |
+| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs under 100 ms and all 3 under 500 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response amendment](adr/amendments/0017-live-server-response.md) |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
 | Total blocking time | 0 ms on content pages, under 50 ms on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing"; content-page 0 ms warns on pushes to `main`, on live deploys, and in pull requests on pages unchanged from base ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md)) |
 | LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below); text-led 100 ms warns on pushes to `main`, on live deploys, and in pull requests on pages unchanged from base ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md)) |
