@@ -446,6 +446,8 @@ test("version names, counts and ranges agree across the listing and bag page at 
   await expect(page.locator(".chart .lbl", { hasText: name })).toHaveText(name);
   await expect(row.locator("td").nth(1)).toHaveText("30 L");
   await expect(row.locator("td").nth(4)).toHaveText("$289.99 – $319.99");
+  // A price range may break only after its dash.
+  expect(await row.locator("td").nth(4).textContent()).toBe("$289.99\u00a0– $319.99");
   const weight = row.locator("td").nth(2);
   const rate = row.locator("td").nth(3);
   await expect(weight.locator(".u-m")).toBeVisible();

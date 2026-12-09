@@ -422,7 +422,7 @@ function ComparisonTable(props: {
                 <td class="num" {...sortRange(keys.gramsPerLitre)}>
                   <RateFigures range={s.gramsPerLitre} global={stats.gramsPerLitre} />
                 </td>
-                <td class="num" {...sortRange(keys.price)}>
+                <td class="num price-cell" {...sortRange(keys.price)}>
                   <PriceFigures summary={s} global={priceRange} />
                 </td>
                 <td data-sort-value={keys.maker}>

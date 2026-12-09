@@ -450,6 +450,11 @@ th[aria-sort="descending"] .sort-ind::after {
 .table-scroll th.num {
   text-align: right;
 }
+/* A price range breaks after its dash ("$289.99 –" over "$319.99"): on one line, the ranges leave the table too
+   little room at desktop width once a wider fallback font is in use. */
+.table-scroll td.price-cell {
+  white-space: normal;
+}
 .sticky {
   position: sticky;
   left: 0;

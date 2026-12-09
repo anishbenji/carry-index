@@ -198,7 +198,7 @@ export function PriceFigures(props: { summary: BagSummary; global?: Range | unde
   return (
     <>
       <Show when={figures.length > 0} fallback="–">
-        <Figures figures={figures} join={prices.length === 1 ? " – " : " / "} />
+        <Figures figures={figures} join={prices.length === 1 ? "\u00a0– " : " / "} />
       </Show>
       <Show when={count > 1 && priced < count}>
         <span class="cv priced">
