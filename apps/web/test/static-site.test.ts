@@ -75,6 +75,17 @@ const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
+function makerCountRule(html: string): string {
+  const win = new Window();
+  try {
+    const doc = new win.DOMParser().parseFromString(html, "text/html");
+    const count = doc.querySelectorAll("#about .refs > li").length;
+    return `#about{--maker-count:${count}}\n`;
+  } finally {
+    win.close();
+  }
+}
+
 /** The base alignment rules for the drawings a build emitted (those the catalogue approved). */
 function emittedDrawingRules(emitted: readonly string[]): string {
   const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
@@ -605,8 +616,7 @@ describe("staticSite", () => {
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
     // The listing sheet carries the build switch rules the build writes (src/build-switch.ts), the drawings' base
-    // alignment rules (build/drawings.ts) and, after them, one angle rule for each of the chart's line slots
-    // (src/chart.ts).
+    // alignment rules (build/drawings.ts), one angle rule for each chart line slot (src/chart.ts) and the maker count.
     const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
@@ -623,7 +633,9 @@ describe("staticSite", () => {
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--a-i:-[\\d.]+deg\\}`));
-    expect(inlined.slice(head.length).trim().split("\n")).toHaveLength(slots.length);
+    const makers = makerCountRule(listingHtml);
+    expect(inlined.endsWith(makers)).toBe(true);
+    expect(inlined.slice(head.length, -makers.length).trim().split("\n")).toHaveLength(slots.length);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
@@ -772,12 +784,15 @@ describe("staticSite", () => {
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const head = listingStylesheet(listingSheet.source, drawingRules, "", switchBuilds(listingHtml));
     expect(listingInlined.startsWith(head)).toBe(true);
-    const slotRules = listingInlined.slice(head.length).trim().split("\n");
+    const makers = makerCountRule(listingHtml);
+    expect(listingInlined.endsWith(makers)).toBe(true);
+    const slotRules = listingInlined.slice(head.length, -makers.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--a-i:-[\d.]+deg\}$/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${bagInlined}</style>`);
     expect(sources.get(bag)).not.toContain("--a-m:");
+    expect(sources.get(bag)).not.toContain("--maker-count:");
     // Not in the served folder: a build artefact for the size rows only.
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "listing.css", "notes.css", "shared.css"]);

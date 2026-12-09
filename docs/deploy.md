@@ -8,7 +8,7 @@ workflow change that breaks it fails `bun run test`.
 For review, see the [CI and workflow threat model](deploy-threat-models.md#ci-and-workflows), the
 [deploy gate threat model](deploy-threat-models.md#deploy-gate) and the [pre-push threat model](#pre-push-hook-on-the-mac).
 
-## The two workflows
+## Workflows
 
 ### `.github/workflows/ci.yml`: checks, no credentials
 
@@ -26,7 +26,7 @@ in branch protection:
 | `unit tests (<workspace>)` | One leg per workspace with a `test` script (`apps/web`, `packages/checks`, `packages/deploy`, `packages/pipeline`, `packages/schema`), each on its own runner and all at once: the frozen install, the pinned gitleaks (below; the `packages/checks` leg only, whose pre-push tests run it), then `bun run --cwd "$WORKSPACE" test --testTimeout=15000`. See "Unit tests in CI" below |
 | `data validator` | `tools/validate.py` and the `tools/test_validate_*.py` tests use a shared Python 3.12 virtual environment. CI verifies the package hashes in `tools/validate-requirements.txt` during installation. The private `data/my-notes.yaml` is never in the repository, so the validator skips the `my_note` links, as it does on any machine without that file. The log shows only `data validator: N error(s), exit status S`: the validator's messages can quote a rejected value, which may be private, so they and its report stay in the runner's temp folder, which nothing uploads. To read them, run `uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/validate.py` locally. **Needs PR #4 on `main` first:** the skip and the `tools/test_validate_*.py` tests arrive with it. Before that, the job fails on every clean checkout (two `my_note` errors, and discovery that finds no tests exits 5). That is intended: Python is pinned to 3.12 or later so "no tests" fails, and no step masks a failure (T10) |
 | `secret scan` | gitleaks 8.30.1 over the whole history, downloaded from its GitHub release and checked against the release's SHA-256. Inline `gitleaks:allow` comments are ignored (`--ignore-gitleaks-allow`), and the job fails if the checkout holds a `.gitleaksignore` or `.gitleaks.toml`, so a change cannot quiet the scan. It reads every ref, merge commits against their first parent (so a key added while resolving a merge is seen), file type changes (a symlink replaced by a file) and files Git attributes mark as binary (`--log-opts="--full-history --all --diff-filter=uxdb --text --diff-merges=first-parent"`). gitleaks' own output names each finding's file, commit, author and email, so it and its report stay in the runner's temp folder, which nothing uploads; the log shows only `secret scan: gitleaks found N finding(s), exit status S`, and you read the findings by running the same command locally. gitleaks 8.30.1 logs a Git read error and carries on, so the job refuses an incomplete read: every reachable object must list without error first (`git rev-list --all --objects`), `git log` must produce every patch with the scan's own options (`-p`) without an error, and afterwards the commits gitleaks reports scanned must equal the commits `git log` lists for the same options, or the job fails with `gitleaks scanned … commits, but the history has …`. Its rules come from `.github/gitleaks.toml`. On a pull request the job uses the base commit's copy of that file, not the pull request's, so a pull request cannot loosen the scan that checks it: a pull request that changes or deletes the policy fails with `policy changed: owner review` (merge such a change only after reading it; the next pull request is then scanned with it). Only the first pull request, whose base has no policy yet, uses its own, and the log says which policy ran. A pull request still runs its own `ci.yml`, so it could edit the job itself; every `.github/**` change is owner-reviewed and never auto-merged for that reason. The policy is gitleaks' own default config, copied unchanged except that the global allowlist no longer skips files by name: text formats (SVG, lockfiles, glTF and the like), document and binary extensions (`.pdf`, `.docx`, `.bin`, `.exe`, `.gem` and the like) and the `vendor/` and `bower_components/` folders are all scanned. Only images and fonts stay skipped (the scan reads Git history, where installed packages never appear, so skipping `node_modules` or Python library folders protected nothing); the header of that file says how to refresh it. GitHub's own secret scanning skips that one file (`.github/secret_scanning.yml`), because its allowlist holds gitleaks' 16 public sample Google keys; gitleaks still scans it. Because images and fonts are skipped by extension, the job also fails if a tracked file with an image or font extension is text (it has no NUL byte; each blob is read as Git stores it, so `.gitattributes` cannot mark it binary), printing only how many and their blob ids, never a name. On a pull request it also reads every image- or font-named blob the pull request's own commits add, so a text file under such a name that a later commit removed still fails: gitleaks skips those names, and the email check looks only for addresses. The same job then fails if any tracked file holds an email address outside the noreply and example domains, in its content or in its name; the one other address allowed is the site's public contact alias, hello@carryjournal.com (ADR-0033), and only written exactly so, in lower case, standing alone: another address at that domain, a subdomain, or a longer address containing it still fails, whether the local part goes on before it with any character the email standard allows there (o'hello, bounce=hello, x!hello, a backtick, so the alias is never written in a Markdown code span, or any non-ASCII character, as in an internationalised mailbox such as éhello) or the domain goes on after it (.com1, .com-x, .com.a.b, or any non-ASCII character straight after it or after a dot, as in .com.рф), or an at sign comes straight after it (a second domain), or the next unescaped quote after it on its line is followed by an at sign (a quoted local part that holds the alias, with more text or not), so the alias is allowed only as the complete mailbox. So copy must not glue non-ASCII punctuation to the address: a curly quote, an em dash or a no-break space straight after it fails, while ASCII punctuation (`.`, `,`, `)`) or a space is fine. The step reads bytes (`LC_ALL=C`), matches a local part with every such character (and any byte of 0x80 or above) before the character next to the @, and matches the alias with a continuing domain (a byte of 0x80 or above, an at sign, or text up to a quote followed by an at sign) as a second `-e` pattern of the same `grep -o`, which prints the longer match, more than the alias. (Joined into one `a|b` expression, macOS grep, which the T10 tests run, prints a later match for `hello@…@…`.) It prints only how many files and their blob ids, never a path or an address, because a file's name can hold the address itself; find a file from its id with `git ls-files -s | grep <blob id>`, or any blob with `git log --all --find-object=<blob id>`. On a pull request it also reads every blob the pull request's own commits add (from the base commit to the head; for a merge commit, the files that differ from every parent, so a conflict resolution is read too), so an address committed and then removed in a later commit still fails, and so does an image- or font-named text file that a later commit removed; that can only be fixed by rewriting those commits before merging. History before the base is not read. It ignores case, reads every file as text whatever `.gitattributes` says, allows package versions (`name@1.2.3`) and image density suffixes (`logo@2x.png`), and reads images and fonts too, binary or not, because their metadata (a PNG `tEXt` chunk, XMP) can hold a creator's address; only `bun.lock`'s content is skipped, and every file's name is checked. **Needs PR #4 on `main` first:** until then it reports two files, `data/brands.yaml` and `tools/migrate/migrate.py` (blob ids `84d97096…` and `baa151df…` today), whose brand addresses PR #4 removes. The binary is used rather than `gitleaks/gitleaks-action`: the action's README (github.com/gitleaks/gitleaks-action) has it read the repository token on pull requests and asks organisation accounts for a licence key, and since v2 the action is not under an open-source licence. The binary needs no token and no key |
-| `dependency audit` | `bun install --frozen-lockfile --ignore-scripts`, then `bun audit` with the pinned Bun 1.4.2: every locked package against the published advisories. **Deliberately not a required check.** An advisory published today for a package already in `bun.lock` turns it red on every pull request at once, so requiring it would block every merge, a release-day fix included, until the package is upgraded. It shows red instead; fix it in its own pull request (`bun audit` names the package and the advisory) |
+| `dependency audit` | Reports a result on every pull request and push to `main`. It runs the frozen install and `bun audit` with the pinned Bun 1.4.2 when the diff touches any `package.json`, the root `bun.lock` or `bunfig.toml`, or either workflow that runs the audit. It compares the pull request's base or the push's previous tip with the checked-out commit. An unavailable base or failed diff runs the audit too. A clean diff skips Bun setup, install and audit. The check is advisory so a newly published advisory can be fixed without blocking merges |
 
 Node comes from `.node-version`; Bun is pinned to 1.4.2.
 
@@ -80,11 +80,17 @@ computed, shorthand or spread property is refused.
 build into a temp folder, puts it through the gate's `check` and compares its pages with
 `data/published-addresses.json`. On this machine, run the suite under the heavy-job lock (`bin/heavy-run.sh` in the director's reports folder), like any other whole-app build.
 
+### `.github/workflows/dependency-audit.yml` — daily dependency audit
+
+Runs the frozen install and `bun audit` on the default branch at 05:41 UTC daily. This catches advisories
+published since the last dependency change. Its own workflow runs only the audit and lets pull request and
+push CI keep their existing jobs and cancellation rules.
+
 ### `.github/workflows/deploy-public.yml`: build, then deploy
 
 Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays current, decision #17), and by hand
 (**Actions → deploy-public → Run workflow**, on `main`). A push or a daily run whose build already is the live site
-deploys nothing (see "When nothing changed" below). Four jobs:
+deploys nothing (see "When nothing changed" below). Five jobs:
 
 1. **`build`** has no environment and no credentials. It installs with `--ignore-scripts` and runs
    `bun run build`. The build's Vite config writes a build-graph report beside the output folder
@@ -97,10 +103,11 @@ deploys nothing (see "When nothing changed" below). Four jobs:
 2. **`deploy`** needs `build` and runs only when the ref is `main`, in the environment `public-production`. It
    checks out the same commit, installs with `--ignore-scripts`, downloads `public-site` into the run temp folder
    (the folder and its report side by side; the download fails if the artifact's digest does not match what was
-   uploaded), compares the build with the live site (`id: compare`, not on a manual run), stops unless the run's
-   commit is still the tip of `main` (`git ls-remote`, so a re-run of an older run cannot deploy an older commit),
-   then, unless the comparison said "same", runs the gate step (`id: deploy`). It never builds: no build tool runs in
-   a job that holds the token.
+   uploaded), compares the build with the live site (`id: compare`, skipped on manual runs), then reads the tip of
+   `main` with `git ls-remote`. An unreadable, empty or malformed tip, or a malformed run commit ID, fails the step.
+   A valid tip that differs from the run's commit sets `stale=true` and skips the gate and live size check. At the
+   tip, the gate step (`id: deploy`) runs unless the comparison said "same". The job uses the artifact built by
+   `build`.
 
    ```sh
    node packages/deploy/src/bin.ts deploy "$RUNNER_TEMP/public-site"
@@ -180,14 +187,22 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    was one. The confirmations (the preview-URL check, step 3, step 6, the rollback target and the check after a
    rollback) retry an API error up to 3 reads in all, waiting 2 and 4 seconds (step 6 and the check after a
    rollback also wait for convergence, as above), and an API error never triggers a change.
-3. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
+3. **`overtaken`** runs when `deploy` reports `stale=true`. The job checks out the run's commit and runs a Node
+   script with no package install or production environment. It uses the job token with `contents: read` and
+   `actions: read`. On the first attempt it reads the tip of `main` again and checks GitHub for a `deploy-public.yml`
+   push run for that commit on `main`. A run in `pending`, `requested`, `queued` or `waiting` counts. If the API has
+   yet to list one, the script checks again after 2, 4 and 8 seconds. It logs the waiting run's ID on success and
+   fails if none appears. The script rejects stale re-runs before reading Git or GitHub, including a re-run of
+   `overtaken` alone. A stale run makes no release.
+4. **`lighthouse`** (Lighthouse on the live site) needs `deploy` and runs once the gate step (`id: deploy`) has
    succeeded, so the build is live and the run is a release, even when the live size check after it failed: the deploy
    job's `deployed` output is `true` only on that step's success. It also runs on a daily run whose compare step said
    "same" (the job's `same` output), because it notices missing security headers and outdated files on the live site,
-   which the comparison cannot see. The job's condition is `!cancelled() && (needs.deploy.outputs.deployed == 'true' ||
-   (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))`. A live size failure still fails the
-   deploy job and the run. It does not run after a push that deployed nothing, when the gate step failed, when the
-   deploy job was skipped (an `apply_triggers` run, a branch other than `main`), or when the run was cancelled. It has no environment and no
+   which the comparison cannot see. The job's condition is `!cancelled() && needs.deploy.outputs.stale != 'true' &&
+   (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))`.
+   A live size failure still fails the deploy job and the run. Lighthouse skips stale or cancelled runs, pushes
+   that deployed nothing, runs where the gate step failed, and runs that skipped `deploy` (`apply_triggers` or a branch
+   other than `main`). It has no environment and no
    credential, read-only `contents` permission, and runs nothing beside the gate's token: it checks out the same
    commit (`persist-credentials: false`), sets up Node from `.node-version` and Bun 1.4.2 (no cache), installs with
    `--frozen-lockfile --ignore-scripts`, downloads this run's `public-site` artifact to `lighthouse-artifact`
@@ -211,11 +226,12 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
    stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15.
-4. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
+5. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
    on that run it replaces `deploy` (which is skipped). It is needed once, **after** the first deploy, on the same
    commit: `wrangler versions deploy` applies none of the config's triggers, so the first deploy leaves workers.dev
-   as it was (off, per setup step 1), and this job turns it on. After the same tip-of-`main` check as `deploy`, it
-   runs `node packages/deploy/src/bin.ts triggers "$RUNNER_TEMP/public-site"`: the same check 1, seal, scan,
+   as it was (off, per setup step 1), and this job turns it on. Its tip-of-`main` check fails if the commit is stale.
+   When the commit is still at the tip, it runs `node packages/deploy/src/bin.ts triggers "$RUNNER_TEMP/public-site"`:
+   the same check 1, seal, scan,
    build-graph check and dry run. Turning workers.dev on serves whatever the Worker already runs, so the gate then
    checks the live Worker first, and changes nothing if any check fails:
    - the active deployment must be readable, and the script settings and every version it serves must show
@@ -271,9 +287,9 @@ One deploy runs at a time and a running deploy is never cancelled (`concurrency:
 every gate run against `carry-journal` shares the one group `deploy-public-refs/heads/main`. If more runs arrive
 while one is deploying, they wait in the order they arrived (`queue: max`, up to 100 waiting runs; GitHub's default
 would keep only the newest waiting run, so a re-run of an old run could evict a newer one). Each runs in turn, and
-the tip-of-`main` check stops every one whose commit is no longer `main`'s tip before the gate, so only the newest
-`main` deploys. Runs on
-other branches have their own group, so a manual run there cannot displace a waiting `main` deploy. The group
+the tip-of-`main` check keeps stale commits out of the gate. A stale deploy run passes only if `overtaken` finds a
+push run for the current tip still waiting in GitHub. Runs on other branches have their own group, so a manual run
+there cannot displace a waiting `main` deploy. The group
 serialises the gate's own runs only: a promotion from the dashboard while a run is checking makes that run stop
 with `deployment-changed` (see `packages/deploy/README.md`, "Concurrent deployments"). Do not promote by hand
 while `deploy-public` runs.
@@ -403,6 +419,15 @@ the daily run) judges server response alone on all three runs instead: the comma
 ([live server-response amendment](adr/amendments/0017-live-server-response.md)). Every call, local and pull request
 included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
+The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
+the unrounded `server-response-time` reading, the request start and deploy confirmation times in UTC, negotiated
+protocol, connection reuse, connect and TLS durations, and the wait from send completion to response headers.
+TLS can overlap connect. The wait covers network transit and time spent serving the request. The same line shows
+the document's cache status, Cloudflare location suffix and content encoding from a diagnostics-only allowlist.
+Missing, repeated or malformed header values and unavailable phases are marked `unavailable`, including connection
+setup on a reused connection. A scheduled check of an already-live build has no new deploy confirmation time.
+These fields have no effect on build verification or the budget verdict, and collection adds no page requests.
+
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
@@ -475,6 +500,10 @@ every check passes; when one fails, its path is printed. Lighthouse CI runs in a
 SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which
 runs in a group of its own), and kills whatever of the group still runs 10 seconds later. Run it under the heavy-job lock
 on this machine.
+
+To smoke-test diagnostic collection with Chrome against the locally sealed build, run `bun run build`, then run
+`LIGHTHOUSE_DIAGNOSTICS_SMOKE=1 CHROME_PATH=/path/to/chrome bun run --cwd packages/checks test test/lighthouse.test.ts -t "logs one diagnostic line"`
+under the heavy-job lock. The smoke test uses the Lighthouse CLI and checks three ordered navigation lines per page.
 
 ## Dependency updates
 
@@ -639,14 +668,15 @@ Only `_headers`, `_redirects` and the site folder itself (`.`) are printed by na
 
 **Re-running.** Where a row below says re-run: re-run only the newest `deploy-public` run; otherwise run the
 workflow again from `main` (**Actions → deploy-public → Run workflow**, on `main`). A re-run keeps its run's
-commit, so re-running an older run would put an older commit back live. The `deploy` and `triggers` jobs
-therefore stop before the gate writes anything unless the run's commit is still the tip of `main` (the row just below).
+commit. A stale re-run fails through `overtaken` or through the `triggers` guard. In either case the gate is skipped.
 If the failed run's version did go live, a re-run of a push or daily run finds the build live and skips the gate step,
 so it makes no release: run the workflow by hand with **apply_triggers** off instead ("When nothing changed", above).
 
 | Summary line | What happened | What to do |
 |---|---|---|
-| `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (the step before the gate) | This run, or a re-run of it, is for a commit that is no longer the tip of `main`. `main is now at nothing` means the repository showed no `main`; if `git ls-remote` itself failed, its own error line shows instead. At most the read-only compare step ran; nothing changed | Nothing to undo. If a newer run exists, it deploys `main`; otherwise run the workflow again from `main` |
+| `deploy-public: push run … is waiting for the tip of main` (`overtaken`) | The run's commit fell behind `main` and a push run for the current tip is waiting | Follow the waiting run by its ID |
+| `deploy-public: no waiting push run …`, `deploy-public: a stale re-run cannot deploy …` (`overtaken`), or `deploy-public: this run is for …, but main is now at …; run the workflow again from main` (`triggers`) | The run's commit fell behind `main`. A first deploy attempt passes only when `overtaken` finds a waiting push run | Run the workflow again from `main` |
+| `deploy-public: main tip is not a commit id` or `git ls-remote` error | The tip of `main` was empty, malformed or unreadable | Check that `main` is readable on GitHub, then re-run from `main` |
 | Any rule line, then `the live site is not confirmed to be this build; the deploy step decides what happens` (compare step) | Not a failure. The live site is another build (`live-version-not-sealed`), was replaced by hand (`live-version-untagged`, `live-version-not-sole`, `deployment-changed`), has a setting out of order, or could not be read (`live-api-error`) | Nothing here: read the gate step, which runs next |
 | `check 1 failed`, `seal failed` or `bundle scan failed` | The build broke a wall rule. Nothing was uploaded | Fix the cause the problem lines name, in a pull request |
 | `copy-check` lines (as `#<n> <ref8>`), with `bundle scan failed` | Not a wall rule: a built page breaks one of `copy-check`'s three rule groups (`docs/writing.md`, "How `copy-check` reads a page"): it narrates the research or the selection (a phrase in `COPY_VOICE_PATTERNS` in `packages/deploy/src/copy-voice.ts`, such as "I couldn't find" or "my call"), uses an AI idiom (`IDIOM_RULES` in `packages/deploy/src/copy-idiom.ts`, a doubled word or an em dash in prose, in text not marked as sourced), or carries a claim tag that is not one of the hub's six; or a page could not be read whole (it ends inside a tag, a comment or declaration, a script, style or template, or a citation link, or a quotation or other sourced element never closes; the reader reads forward once and stops there), so it went unchecked. For process voice only the text of a link marked `data-cite` (a quoted citation title) is exempt; ordinary link text and attributes are read. The AI idiom group and the claim-tag check also skip quotations, `data-quoted` elements, "Maker says" lines and reference and source lists, and the AI idiom group skips words inside a pair of double quotation marks within a sentence. The gate logs only the reference. Nothing was uploaded | Run `bun run build && bun run copy-check` on that commit on your own machine: it prints each failing page as `FAIL #<n> <ref8>: copy-check/<rule id>` (`copy-check/unread` for a page it could not read), never the page's name or words, and names a `diagnostics.txt` in a fresh owner-only folder under the system temp folder that holds each reference's file, phrase and sentence, with control characters escaped. Read it there; never paste or upload it. With `CI` set it prints counts only, as Actions logs are public, and a scan that fails outright prints one fixed line and exits 1. Reword the copy to state what the source says, without the idiom, or with one of the six tags, or fix the markup, in a pull request |

@@ -301,14 +301,18 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // The listing sheet takes the build switch rules, written for as many builds as the listing's largest model has,
       // the drawings' base alignment rules and the listing chart's line angles, all worked out from the same models the
       // listing page draws.
-      const listing = base.find((spec) => spec.page.kind === "listing")?.page;
-      // A stub catalogue (the deploy package's graph tests) may have no listing at all: then there is no chart.
-      const chartModels = listing?.kind === "listing" ? (listing.models ?? []) : [];
-      const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
-      const listingCss =
-        listingSheet?.type === "asset"
-          ? listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels))
-          : undefined;
+      let listingCss: string | undefined;
+      if (listingSheet?.type === "asset") {
+        const makers = catalogue.references?.makers;
+        if (!Array.isArray(makers)) {
+          this.error("cj-static-site: the catalogue export is missing its maker references");
+        }
+        const chartModels = catalogue.listing;
+        const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
+        listingCss =
+          listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels)) +
+          `#about{--maker-count:${makers.length}}\n`;
+      }
       if (notes)
         checkLinks(
           notes.articles,

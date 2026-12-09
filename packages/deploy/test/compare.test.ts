@@ -109,14 +109,16 @@ describe("the live site is this build", () => {
     const site = builtSite();
     const out = tempDir("cj-compare-out-");
     temps.push(site, out);
-    const output = join(out.root, "output");
+    const deployOutput = join(out.root, "deploy-output");
+    const compareOutput = join(out.root, "compare-output");
     const cf = fakeCloudflare({ previous: { bindings: [] } });
-    const fake = fakeIo({ env: { ...ENV, GITHUB_OUTPUT: output }, spawn: cf.spawn, fetch: cf.fetch });
+    const fake = fakeIo({ env: { ...ENV, GITHUB_OUTPUT: deployOutput }, spawn: cf.spawn, fetch: cf.fetch });
     fake.io.sleep = async () => {};
     expect(await main(["deploy", site.root], fake.io)).toBe(0);
     expect(cf.state.deployments[0]?.versions[0]?.version_id).toBe(UPLOADED);
-    expect(await main(["compare", site.root], fake.io)).toBe(0);
-    expect(readFileSync(output, "utf8")).toBe("same=true\n");
+    // GitHub gives each step a separate output file.
+    expect(await main(["compare", site.root], { ...fake.io, env: { ...ENV, GITHUB_OUTPUT: compareOutput } })).toBe(0);
+    expect(readFileSync(compareOutput, "utf8")).toBe("same=true\n");
   });
 
   test("without GITHUB_OUTPUT, or when it cannot be written, the step still passes and skips nothing", async () => {

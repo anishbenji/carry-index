@@ -39,6 +39,8 @@ const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner
 /** The read-only command line the deploy job gives the token to first (task 118, ADR-0049 amendment). */
 const GATE_COMPARE = `node packages/deploy/src/bin.ts compare "\${{ runner.temp }}/public-site"`;
 
+const CHECK_OVERTAKEN = "node packages/deploy/src/overtaken.ts";
+
 interface Step {
   id?: string;
   name?: string;
@@ -266,7 +268,7 @@ function runEmailStep(root: string, event: "push" | "pull_request", base = "", p
  * found it live already (task 118).
  */
 const LIGHTHOUSE_IF = expr(
-  "!cancelled() && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))",
+  "!cancelled() && needs.deploy.outputs.stale != 'true' && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))",
 );
 
 interface ExpressionScope {
@@ -401,11 +403,11 @@ describe("T10 the workflow files exist and parse", () => {
 });
 
 describe("T10 the build job never sees a credential", () => {
-  test("deploy-public.yml has exactly the jobs build, deploy, lighthouse and triggers, and deploy needs build", () => {
+  test("deploy-public.yml has exactly the jobs build, deploy, lighthouse, overtaken and triggers, and deploy needs build", () => {
     const { jobs } = file("deploy-public.yml").workflow;
     // The one-time triggers job (after 92e548c) and the live Lighthouse job (P-4) are checked in their own describes
     // below.
-    expect(Object.keys(jobs).sort(byName)).toEqual(["build", "deploy", "lighthouse", "triggers"]);
+    expect(Object.keys(jobs).sort(byName)).toEqual(["build", "deploy", "lighthouse", "overtaken", "triggers"]);
     expect([job("deploy-public.yml", "deploy").needs].flat()).toEqual(["build"]);
   });
 
@@ -475,6 +477,7 @@ describe("T10 the token is only in the gate step's env", () => {
       `${gate}.CLOUDFLARE_ACCOUNT_ID`,
       `${trig}.CLOUDFLARE_API_TOKEN`,
       `${trig}.CLOUDFLARE_ACCOUNT_ID`,
+      "jobs.overtaken.steps[2].env.GH_TOKEN",
     ]);
     // ci.yml's one: the run's own read-only token, for script contract to read this run's jobs (task 86 r2).
     const ciAllowed = new Set([`jobs.script-contract.steps[0].env.GH_TOKEN`]);
@@ -509,12 +512,15 @@ describe("T10 the token is only in the gate step's env", () => {
     }
   });
 
-  test("permissions are read-only contents for the workflow and for every job, script contract adding only actions: read; no id-token", () => {
+  test("permissions are read-only contents at both levels, script contract and overtaken adding only actions: read; no id-token", () => {
     for (const f of FILES) {
       expect(f.workflow.permissions, f.name).toStrictEqual(READ_ONLY);
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
-        // script contract reads this run's jobs to check each unit-test leg's own conclusion (task 86 r2).
-        const expected = f.name === "ci.yml" && name === "script-contract" ? CONTRACT_PERMISSIONS : READ_ONLY;
+        // These two jobs read Actions metadata: this run's jobs, or runs for the tip of main.
+        const readsActions =
+          (f.name === "ci.yml" && name === "script-contract") ||
+          (f.name === "deploy-public.yml" && name === "overtaken");
+        const expected = readsActions ? CONTRACT_PERMISSIONS : READ_ONLY;
         expect(body.permissions, `${f.name} ${name}`).toStrictEqual(expected);
       }
       expect(f.text, f.name).not.toMatch(/id-token/);
@@ -556,7 +562,7 @@ describe("T10 the token is only in the gate step's env", () => {
   });
 });
 
-describe("T10 the deploy step is skipped only when the live site is this build (task 118)", () => {
+describe("T10 the deploy step skips when the build is already live or the run is stale (tasks 118 and 135)", () => {
   const steps = (): Step[] => job("deploy-public.yml", "deploy").steps ?? [];
 
   test("the compare step runs the fixed read-only command line with only the token and the account id", () => {
@@ -587,13 +593,19 @@ describe("T10 the deploy step is skipped only when the live site is this build (
     { event: "schedule", same: "", compares: true, deploys: true },
     { event: "workflow_dispatch", same: "", compares: false, deploys: true },
   ])("$event, same=$same: compares $compares, deploys $deploys", ({ event, same, compares, deploys }) => {
-    const context = { "github.event_name": event, "steps.compare.outputs.same": same };
+    const context = { "github.event_name": event, "steps.compare.outputs.same": same, "steps.tip.outputs.stale": "" };
     const run = { cancelled: false, needsSucceeded: true, context };
     expect(evaluate(steps()[compareStepIndex()]?.if ?? "", run)).toBe(compares);
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", run)).toBe(deploys);
     // A failed step before it (the tip-of-main guard) or a cancelled run still stops the deploy.
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, needsSucceeded: false })).toBe(false);
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, cancelled: true })).toBe(false);
+    expect(
+      evaluate(steps()[gateStepIndex()]?.if ?? "", {
+        ...run,
+        context: { ...context, "steps.tip.outputs.stale": "true" },
+      }),
+    ).toBe(false);
   });
 
   // A manual run starts one of the two jobs: deploy, which then always tries to deploy, or triggers.
@@ -677,10 +689,14 @@ describe("T10 installs run no package scripts", () => {
     }
   });
 
-  test("every job that runs bun installs first", () => {
+  test("jobs running Bun or workspace Node scripts install first, with one standalone Node check", () => {
     for (const f of FILES) {
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
         const runs = (body.steps ?? []).map((step) => step.run ?? "");
+        if (f.name === "deploy-public.yml" && name === "overtaken") {
+          expect(runs.filter(Boolean)).toStrictEqual([CHECK_OVERTAKEN]);
+          continue;
+        }
         const usesBun = runs.findIndex((run) => /\bbun (?:run|x)\b|\bnode packages\//.test(run));
         if (usesBun < 0) continue;
         const install = runs.findIndex((run) => run.includes("bun install"));
@@ -1527,7 +1543,7 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
     { run, shell }: { run: string; shell?: string | undefined },
     remote: string | undefined,
     sha: string,
-  ): number {
+  ): { status: number | null; output: string } {
     const dir = tempDir("cj-t10-tip-");
     try {
       const stub =
@@ -1535,16 +1551,19 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
           ? "#!/bin/sh\necho 'fatal: unable to access' >&2\nexit 128\n"
           : `#!/bin/sh\n[ "$1" = ls-remote ] || exit 99\n[ "$2" = "https://github.com/synthetic-owner/synthetic-repo" ] || exit 98\n[ "$3" = refs/heads/main ] || exit 97\nprintf '%s' '${remote}'\n`;
       writeFileSync(join(dir.root, "git"), stub, { mode: 0o755 });
+      const output = join(dir.root, "output");
+      writeFileSync(output, "");
       const result = spawnSync("bash", githubBash({ run, shell }), {
         cwd: dir.root,
         env: {
           PATH: `${dir.root}:${process.env.PATH ?? ""}`,
           GITHUB_REPOSITORY: "synthetic-owner/synthetic-repo",
           GITHUB_SHA: sha,
+          GITHUB_OUTPUT: output,
         },
         encoding: "utf8",
       });
-      return result.status ?? -1;
+      return { status: result.status, output: readFileSync(output, "utf8") };
     } finally {
       dir.cleanup();
     }
@@ -1567,23 +1586,57 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
   });
 
   test.each(["deploy", "triggers"])("the %s guard passes when the run's commit is the tip of main", (jobName) => {
-    expect(runGuard(guard(jobName), `${SHA_A}\trefs/heads/main\n`, SHA_A)).toBe(0);
+    expect(runGuard(guard(jobName), `${SHA_A}\trefs/heads/main\n`, SHA_A)).toEqual({ status: 0, output: "" });
   });
 
-  test.each(["deploy", "triggers"])("the %s guard stops a run whose commit is no longer the tip", (jobName) => {
-    expect(runGuard(guard(jobName), `${SHA_B}\trefs/heads/main\n`, SHA_A)).not.toBe(0);
+  test("the deploy guard records stale and passes when main has moved", () => {
+    expect(runGuard(guard("deploy"), `${SHA_B}\trefs/heads/main\n`, SHA_A)).toEqual({
+      status: 0,
+      output: "stale=true\n",
+    });
+  });
+
+  test("the triggers guard still fails when main has moved", () => {
+    expect(runGuard(guard("triggers"), `${SHA_B}\trefs/heads/main\n`, SHA_A)).toEqual({ status: 1, output: "" });
   });
 
   test.each(["deploy", "triggers"])("the %s guard stops when main cannot be read", (jobName) => {
-    expect(runGuard(guard(jobName), undefined, SHA_A)).not.toBe(0);
+    expect(runGuard(guard(jobName), undefined, SHA_A).status).not.toBe(0);
   });
 
   test.each(["deploy", "triggers"])("the %s guard stops when the remote has no main", (jobName) => {
-    expect(runGuard(guard(jobName), "", SHA_A)).not.toBe(0);
+    expect(runGuard(guard(jobName), "", SHA_A)).toEqual({ status: 1, output: "" });
   });
 
   test.each(["deploy", "triggers"])("the %s guard stops when GITHUB_SHA is empty", (jobName) => {
-    expect(runGuard(guard(jobName), "\trefs/heads/main\n", "")).not.toBe(0);
+    expect(runGuard(guard(jobName), "\trefs/heads/main\n", "")).toEqual({ status: 1, output: "" });
+  });
+
+  test.each([
+    { sha: "bad-sha", tip: SHA_B },
+    { sha: SHA_A, tip: "g".repeat(40) },
+  ])("the deploy guard fails for a malformed run or tip SHA ($sha, $tip)", ({ sha, tip }) => {
+    expect(runGuard(guard("deploy"), `${tip}\trefs/heads/main\n`, sha)).toEqual({ status: 1, output: "" });
+  });
+});
+
+describe("T10 overtaken checks for a waiting successor only on a stale run (task 135)", () => {
+  test("the job has only its read-only token, and runs the checked-out script without installing packages", () => {
+    const verify = job("deploy-public.yml", "overtaken");
+    expect([verify.needs].flat()).toEqual(["deploy"]);
+    expect(verify.if).toBe("needs.deploy.outputs.stale == 'true'");
+    expect(verify.environment).toBeUndefined();
+    expect(verify.env).toBeUndefined();
+    expect(verify.permissions).toStrictEqual({ contents: "read", actions: "read" });
+    expect(paths(verify, /\bsecrets\b|\bvars\b|CLOUDFLARE_/)).toEqual([]);
+    const steps = verify.steps ?? [];
+    expect(steps.map((step) => step.uses?.split("@")[0] ?? step.run)).toEqual([
+      "actions/checkout",
+      "actions/setup-node",
+      CHECK_OVERTAKEN,
+    ]);
+    expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
+    expect(steps[2]?.env).toStrictEqual({ GH_TOKEN: expr("github.token") });
   });
 });
 
@@ -1603,6 +1656,111 @@ describe("T10 the dependency audit runs on its own (independent review r2, C2-3)
     expect(audits[0]?.run?.trim()).toBe("bun audit");
     expect(audit.needs).toBeUndefined();
     expect(audit.if).toBeUndefined();
+  });
+
+  function expectAuditSteps(
+    repo: ReturnType<typeof scratchRepo>,
+    context: Record<string, string>,
+    expected: boolean,
+    path?: string,
+  ): void {
+    const steps = job("ci.yml", "dependency-audit").steps ?? [];
+    const decision = steps[1];
+    const checkout = steps[0];
+    expect(checkout?.uses).toMatch(/^actions\/checkout@/);
+    expect(checkout?.if).toBeUndefined();
+    expect(checkout?.with?.["fetch-depth"]).toBe(0);
+    expect(decision?.id).toBe("audit-inputs");
+    if (!decision) throw new Error("missing audit inputs step");
+    expect(decision.if).toBeUndefined();
+    const scope = { cancelled: false, needsSucceeded: true, context };
+    const baseSha = evaluate(String(decision.env?.BASE_SHA ?? ""), scope, false);
+    const output = join(repo.root, "audit-output");
+    writeFileSync(output, "");
+    const result = runStep(decision, repo.root, { BASE_SHA: String(baseSha), GITHUB_OUTPUT: output }, path);
+    expect(result.status, result.output).toBe(0);
+    const auditNeeded = /^needed=(true|false)$/m.exec(readFileSync(output, "utf8"))?.[1];
+    expect(auditNeeded).toBe(String(expected));
+    const stepsScope = { ...scope, context: { "steps.audit-inputs.outputs.needed": auditNeeded ?? "" } };
+    expect(steps.slice(2)).toHaveLength(3);
+    for (const step of steps.slice(2)) {
+      expect(evaluate(step.if ?? "", stepsScope), step.name ?? step.uses).toBe(expected);
+    }
+  }
+
+  test.each([
+    ["pull_request", "package.json", true],
+    ["pull_request", "apps/web/package.json", true],
+    ["pull_request", ".github/workflows/ci.yml", true],
+    ["pull_request", "docs/deploy.md", false],
+    ["push", "bun.lock", true],
+    ["push", "bunfig.toml", true],
+    ["push", ".github/workflows/dependency-audit.yml", true],
+    ["push", "docs/deploy.md", false],
+  ] as const)("%s checks %s against the event base (audit needed: %s)", (event, changed, expected) => {
+    const repo = scratchRepo("cj-t10-audit-");
+    try {
+      const base = repo.commit({ "README.md": "base\n" }, "base");
+      if (event === "pull_request") repo.git("checkout", "-q", "-b", "pr");
+      repo.commit({ [changed]: "change\n" }, "change");
+      repo.commit({ "README.md": "follow-up\n" }, "follow-up");
+      if (event === "pull_request") {
+        repo.git("checkout", "-q", "main");
+        repo.git("merge", "-q", "--no-ff", "pr", "-m", "merge pr");
+      }
+      expectAuditSteps(
+        repo,
+        {
+          "github.event.pull_request.base.sha": event === "pull_request" ? base : "",
+          "github.event.before": event === "push" ? base : "",
+        },
+        expected,
+      );
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  test("runs the audit if the base commit is missing or git diff fails", () => {
+    const repo = scratchRepo("cj-t10-audit-fallback-");
+    const stub = tempDir("cj-t10-audit-git-");
+    try {
+      const base = repo.commit({ "README.md": "base\n" }, "base");
+      const context = { "github.event.pull_request.base.sha": "", "github.event.before": "1".repeat(40) };
+      expectAuditSteps(repo, context, true);
+      writeFileSync(
+        join(stub.root, "git"),
+        `#!/bin/bash
+if [ "$1" = diff ]; then exit 128; fi
+PATH=\${PATH#*:} exec git "$@"
+`,
+        { mode: 0o755 },
+      );
+      expectAuditSteps(
+        repo,
+        { ...context, "github.event.before": base },
+        true,
+        `${stub.root}:${process.env.PATH ?? ""}`,
+      );
+    } finally {
+      repo.cleanup();
+      stub.cleanup();
+    }
+  });
+
+  test("the separate workflow runs only the pinned audit daily", () => {
+    const ci = file("ci.yml").workflow;
+    expect(ci.on).toStrictEqual({ pull_request: null, push: { branches: ["main"] } });
+    const scheduled = file("dependency-audit.yml").workflow;
+    expect(scheduled.on).toStrictEqual({ schedule: [{ cron: "41 5 * * *" }] });
+    expect(Object.keys(scheduled.jobs)).toEqual(["dependency-audit"]);
+    const audit = job("dependency-audit.yml", "dependency-audit");
+    expect(audit.if).toBeUndefined();
+    expect(audit.steps?.map((step) => step.if)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(audit.steps?.map((step) => step.run).filter(Boolean)).toEqual([
+      "bun install --frozen-lockfile --ignore-scripts",
+      "bun audit",
+    ]);
   });
 
   test("the chrome-launcher override lasts only while @lhci/cli still asks for 0.13", () => {
@@ -2349,9 +2507,12 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     expect(liveSteps("deploy")).toHaveLength(1);
     const step = steps[gateStepIndex() + 1] as Step & { "timeout-minutes"?: number };
     expect(step.run?.trim()).toBe(LIVE);
-    // No `if`: GitHub runs a step only when no step before it failed, so the check follows a deploy that promoted and
-    // confirmed its build, or one skipped because the build was live already, and never a failed one.
-    expect(step.if).toBeUndefined();
+    expect(step.if).toBe("steps.tip.outputs.stale != 'true'");
+    for (const needsSucceeded of [true, false]) {
+      const scope = { cancelled: false, needsSucceeded, context: { "steps.tip.outputs.stale": "" } };
+      expect(evaluate(step.if ?? "", scope)).toBe(needsSucceeded);
+      expect(evaluate(step.if ?? "", { ...scope, context: { "steps.tip.outputs.stale": "true" } })).toBe(false);
+    }
     expect(step.uses).toBeUndefined();
     expect(step.env).toBeUndefined();
     expect(step.shell).toBeUndefined();
@@ -2455,7 +2616,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
   });
 
-  test("the lighthouse job runs it once on the live origin, after the gate step put the build live, with Chrome's path only", () => {
+  test("the lighthouse job runs it once on the live origin with Chrome's path and the deploy confirmation timestamp in env", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
     // Its condition is held by the scenarios below.
     expect([lighthouse.needs].flat()).toEqual(["deploy"]);
@@ -2478,7 +2639,10 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const step = steps[steps.length - 1] as Step & { "timeout-minutes"?: number };
     expect(step.if).toBeUndefined();
     expect(step.shell).toBeUndefined();
-    expect(step.env).toStrictEqual({ CHROME_PATH: "/usr/bin/google-chrome" });
+    expect(step.env).toStrictEqual({
+      CHROME_PATH: "/usr/bin/google-chrome",
+      LIGHTHOUSE_GATE_CONFIRMED_AT: expr("needs.deploy.outputs.gate_confirmed_at"),
+    });
     expect(step["timeout-minutes"]).toBe(10);
   });
 
@@ -2489,20 +2653,29 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(steps.filter((step) => step.id === "deploy")).toHaveLength(1);
     expect(deploy.outputs).toStrictEqual({
       deployed: expr("steps.deploy.outcome == 'success'"),
-      same: expr("steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true'"),
+      same: expr(
+        "steps.tip.outputs.stale != 'true' && steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true'",
+      ),
+      stale: expr("steps.tip.outputs.stale"),
+      gate_confirmed_at: expr("steps.deploy.outputs.gate_confirmed_at"),
     });
     expect(steps[gateStepIndex() - 1]?.id).toBe("tip");
   });
 
   test.each([
-    { tip: "success", same: "true", said: true },
-    { tip: "failure", same: "true", said: false },
-    { tip: "success", same: "", said: false },
-    { tip: "skipped", same: "", said: false },
+    { tip: "success", stale: "", same: "true", said: true },
+    { tip: "success", stale: "true", same: "true", said: false },
+    { tip: "failure", stale: "", same: "true", said: false },
+    { tip: "success", stale: "", same: "", said: false },
+    { tip: "skipped", stale: "", same: "", said: false },
   ])(
-    "the deploy job says the build is live already only at the tip of main ($tip, $same): $said",
-    ({ tip, same, said }) => {
-      const context = { "steps.tip.outcome": tip, "steps.compare.outputs.same": same };
+    "the deploy job says the build is live already only at the tip of main ($tip, stale=$stale, same=$same): $said",
+    ({ tip, stale, same, said }) => {
+      const context = {
+        "steps.tip.outcome": tip,
+        "steps.tip.outputs.stale": stale,
+        "steps.compare.outputs.same": same,
+      };
       const output = job("deploy-public.yml", "deploy").outputs?.same ?? "";
       expect(evaluate(output, { cancelled: false, needsSucceeded: true, context }, false)).toBe(said);
     },
@@ -2547,6 +2720,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       context: {
         "needs.deploy.outputs.deployed": deployed,
         "needs.deploy.outputs.same": "",
+        "needs.deploy.outputs.stale": "",
         "needs.deploy.result": result,
         "github.event_name": "push",
       },
@@ -2567,10 +2741,18 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       const context = {
         "needs.deploy.outputs.deployed": "false",
         "needs.deploy.outputs.same": same,
+        "needs.deploy.outputs.stale": "",
         "github.event_name": event,
       };
       const condition = job("deploy-public.yml", "lighthouse").if ?? "";
       expect(evaluate(condition, { cancelled, needsSucceeded, context })).toBe(runs);
+      expect(
+        evaluate(condition, {
+          cancelled,
+          needsSucceeded,
+          context: { ...context, "needs.deploy.outputs.stale": "true" },
+        }),
+      ).toBe(false);
     }
   });
 
@@ -2582,6 +2764,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       context: {
         "needs.deploy.outputs.deployed": "true",
         "needs.deploy.outputs.same": "",
+        "needs.deploy.outputs.stale": "",
         "needs.deploy.result": "failure",
         "github.event_name": "push",
       },
@@ -3029,6 +3212,7 @@ const COMMAND_LINES: Record<string, string[]> = {
   "ci.yml dependency-audit": ["bun install --frozen-lockfile --ignore-scripts", "bun audit"],
   "ci.yml data": [],
   "ci.yml secret-scan": [],
+  "dependency-audit.yml dependency-audit": ["bun install --frozen-lockfile --ignore-scripts", "bun audit"],
   "deploy-public.yml build": [
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
@@ -3044,6 +3228,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
   ],
+  "deploy-public.yml overtaken": [CHECK_OVERTAKEN],
   "deploy-public.yml triggers": [
     "bun install --frozen-lockfile --ignore-scripts",
     `node packages/deploy/src/bin.ts triggers "${expr("runner.temp")}/public-site"`,

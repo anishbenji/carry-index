@@ -1,4 +1,4 @@
-# Deploys the public site (ADR-0049, privacy-wall design v2 sections 3, 7 and 8). Four jobs:
+# Deploys the public site (ADR-0049, privacy-wall design v2 sections 3, 7 and 8). Five jobs:
 #   build       no credentials and no environment: builds the site, runs the gate's check on it, uploads it with the
 #               build's module-graph report beside it (the gate's deploy and triggers require that report).
 #   deploy      main only, in environment public-production: downloads the build and, except on a manual run, compares
@@ -7,7 +7,9 @@
 #               hash of the site, its serving config and Wrangler's version, checks that version, promotes it, confirms
 #               it live, and rolls back only to a verified previous version. Either way, with no token, the job then
 #               fetches every page from carryjournal.com, waits until each is this build's file, and fails if one is
-#               over its size budget (live size check).
+#               over its size budget (live size check). A stale commit skips both the gate and the live size check.
+#   overtaken   on a stale run, outside the production environment: confirms a push run for the current tip of main
+#               is waiting. The check fails on a re-run or if GitHub lists no such run.
 #   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
 #               size check then failed), with no credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
 #               the same budgets as ci.yml (server response judged on all three runs, docs/adr/amendments/
@@ -40,7 +42,8 @@ permissions:
 # One deploy at a time per ref; a running deploy is never cancelled (a newer run waits). Per ref, so a manual run on
 # another branch cannot displace a main deploy that is waiting. queue: max keeps every waiting run, up to 100, in the
 # order they started waiting, instead of replacing the one waiting run, so a re-run of an old run cannot evict a
-# newer one (Sol security re-run, C5-5); the tip-of-main guard then stops each stale run before the gate.
+# newer one (Sol security re-run, C5-5). The tip-of-main guard keeps stale runs out of the gate, and `overtaken`
+# checks for the tip's push run while this workflow still holds the queue slot.
 concurrency:
   group: deploy-public-${{ github.ref }}
   cancel-in-progress: false
@@ -106,10 +109,12 @@ jobs:
     # "true" once the gate step has succeeded: the build is live, and the run is a release (AGENTS.md, "Changelog"),
     # whatever the live size check after it finds. "same" is "true" when the compare step found the build live already
     # and the commit was still the tip of main: a stale run must not hold the queue for Lighthouse.
-    # The lighthouse job reads these, not the job's result.
+    # Lighthouse reads these outputs even after a failed live size check. `overtaken` reads `stale`.
     outputs:
       deployed: ${{ steps.deploy.outcome == 'success' }}
-      same: ${{ steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true' }}
+      same: ${{ steps.tip.outputs.stale != 'true' && steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true' }}
+      stale: ${{ steps.tip.outputs.stale }}
+      gate_confirmed_at: ${{ steps.deploy.outputs.gate_confirmed_at }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,7 +147,7 @@ jobs:
           digest-mismatch: error
       # Read-only (ADR-0049 amendment): writes same=true only when the live site is this build and in order. Any doubt
       # writes nothing and passes, so the gate step below runs. Before the tip-of-main guard, so that check stays right
-      # before the deploy. A manual run skips this and always reaches the gate step.
+      # before the deploy. A manual run skips the comparison and reaches the gate if it is still at the tip.
       - name: Compare this build with the live site (reads only)
         id: compare
         if: ${{ github.event_name != 'workflow_dispatch' }}
@@ -150,8 +155,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # A re-run keeps its run's commit (and, for failed jobs, its artifact), so re-running an older run would put an
-      # older commit back live. Stop unless this run's commit is still the tip of main (security review r2, C2-2).
+      # A re-run keeps its commit and can reuse its artifact. Only the tip can deploy (security review r2, C2-2).
+      # A valid newer tip sends this run to `overtaken` for a check of the waiting push run.
       # Environment variables only; the public repository is read without a token.
       - name: Stop unless this commit is still the tip of main
         id: tip
@@ -162,13 +167,18 @@ jobs:
             exit 1
           fi
           tip=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
-          if [ "$tip" != "$GITHUB_SHA" ]; then
-            echo "deploy-public: this run is for $GITHUB_SHA, but main is now at ${tip:-nothing}; run the workflow again from main" >&2
+          if ! [[ "$tip" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "deploy-public: main tip is not a commit id" >&2
             exit 1
+          fi
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "deploy-public: this run is for $GITHUB_SHA, but main is now at $tip. Checking for a waiting push run."
+            echo 'stale=true' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
       - name: Deploy through the gate (seal, scan, dry run, upload, verify, promote, live check)
         id: deploy
-        if: ${{ steps.compare.outputs.same != 'true' }}
+        if: ${{ steps.tip.outputs.stale != 'true' && steps.compare.outputs.same != 'true' }}
         run: node packages/deploy/src/bin.ts deploy "${{ runner.temp }}/public-site"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -181,13 +191,37 @@ jobs:
       # LIVE_CONCURRENCY (4) requests run at once, each limited to LIVE_REQUEST_TIMEOUT_MS (4 s); a test holds the
       # worst case inside this step's 4 minutes.
       - name: Live size check (every page as the edge serves it, against its size budget)
+        if: steps.tip.outputs.stale != 'true'
         timeout-minutes: 4
         run: node packages/checks/src/cli/live-size.ts live-size-artifact/public-site
+
+  overtaken:
+    needs: deploy
+    if: needs.deploy.outputs.stale == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Confirm a push run for the tip of main is waiting
+        run: node packages/deploy/src/overtaken.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   # The live site, once the gate step succeeded (it confirmed the build live; P-4), even when the live size check after
   # it failed on some page: the release is live either way, and that failure still fails the deploy job and the run.
   # Also on the daily run that found the build live already, because this notices what the comparison cannot: missing
-  # security headers and outdated files. Never on a push that deployed nothing or a cancelled run, nor when the gate
+  # security headers and outdated files. Both outputs are false on stale runs, and the condition also checks `stale`
+  # explicitly. Never on a push that deployed nothing or a cancelled run, nor when the gate
   # step failed or the deploy job was skipped (an apply_triggers run, a branch other than main). The same Lighthouse
   # budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed here). Its own job, outside
   # the deploy job's environment, so nothing it installs or runs sits beside the gate's token. A failure names the
@@ -195,7 +229,7 @@ jobs:
   # few minutes; the step stops after 10 and the job after 15, with the setup.
   lighthouse:
     needs: [deploy]
-    if: ${{ !cancelled() && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true')) }}
+    if: ${{ !cancelled() && needs.deploy.outputs.stale != 'true' && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -229,6 +263,7 @@ jobs:
         run: bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site
         env:
           CHROME_PATH: /usr/bin/google-chrome
+          LIGHTHOUSE_GATE_CONFIRMED_AT: ${{ needs.deploy.outputs.gate_confirmed_at }}
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment

@@ -593,7 +593,15 @@ async function uploadVerifyPromote(
 
   const live = await confirmed(io, convergedLive(api, version, "deployment-changed"));
   if (live.ok) {
-    io.log(`gate: version ${version} is live and shows the expected bindings`);
+    const confirmedAt = new Date().toISOString();
+    io.log(`gate: version ${version} is live and shows the expected bindings (${confirmedAt})`);
+    if (promote.exitCode === 0 && io.env.GITHUB_OUTPUT) {
+      try {
+        appendFileSync(io.env.GITHUB_OUTPUT, `gate_confirmed_at=${confirmedAt}\n`);
+      } catch {
+        io.log("gate: deploy confirmation timestamp could not be passed to Lighthouse");
+      }
+    }
     return promote.exitCode === 0 ? 0 : 1;
   }
   logProblems(io, live.problems);

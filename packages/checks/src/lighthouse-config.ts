@@ -2,8 +2,20 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ReceivedBody, ReceivedDocument, ReceivedHeaders, ReceivedRobotsTxt } from "./lighthouse-audit.ts";
-import { GATE_CATEGORIES, RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "./lighthouse-audit.ts";
+import type {
+  NavigationDiagnostics,
+  ReceivedBody,
+  ReceivedDocument,
+  ReceivedHeaders,
+  ReceivedRobotsTxt,
+} from "./lighthouse-audit.ts";
+import {
+  DIAGNOSTIC_HEADERS,
+  GATE_CATEGORIES,
+  RECORDED_HEADERS,
+  RESPONSE_BODIES_AUDIT,
+  readNavigationDiagnostics,
+} from "./lighthouse-audit.ts";
 
 /**
  * The Lighthouse config `bun run lighthouse` runs (Lighthouse CI hands it to each Lighthouse as `configPath`; Node
@@ -96,8 +108,40 @@ function requestKey(sessionId: string, requestId: string): string {
 interface ReceivedLoad {
   bodies: ReceivedBody[];
   documents: ReceivedDocument[];
+  navigationCandidates?: NavigationCandidate[];
 }
 
+interface DocumentRequest {
+  frameId?: string;
+  requestId: string;
+  type?: string;
+}
+interface DiagnosticTiming {
+  connectStart?: number;
+  connectEnd?: number;
+  sslStart?: number;
+  sslEnd?: number;
+  sendEnd?: number;
+  receiveHeadersStart?: number;
+  receiveHeadersEnd?: number;
+}
+interface ResponseEvent extends DocumentRequest {
+  response: {
+    url: string;
+    headers?: Record<string, string>;
+    timing?: DiagnosticTiming;
+    connectionReused?: boolean;
+    protocol?: string;
+  };
+}
+interface NavigationCandidate {
+  requestId: string;
+  frame: string;
+  url: string;
+  diagnostics: NavigationDiagnostics;
+}
+
+const DIAGNOSTIC = new Set<string>(DIAGNOSTIC_HEADERS);
 const RECORDED = new Set<string>(RECORDED_HEADERS);
 
 /**
@@ -112,6 +156,40 @@ function recordedHeaders(headers: Record<string, string>): ReceivedHeaders {
     if (RECORDED.has(key)) lists.set(key, [...(lists.get(key) ?? []), ...value.split("\n")]);
   }
   return Object.fromEntries(lists);
+}
+
+function diagnosticHeaders(headers: Record<string, string>): Map<string, string | null> {
+  const single = new Map<string, string | null>();
+  for (const [name, value] of Object.entries(headers)) {
+    const key = name.toLowerCase();
+    if (!DIAGNOSTIC.has(key)) continue;
+    // CDP joins repeated values with newlines. Separate case variants and comma-joined values are ambiguous too.
+    const valid = !single.has(key) && value.length <= 64 && /^[\t\x20-\x7e]+$/.test(value) && !value.includes(",");
+    single.set(key, valid ? value.trim() : null);
+  }
+  return single;
+}
+
+function duration(start: number | undefined, end: number | undefined): number | null {
+  return start !== undefined && end !== undefined && start >= 0 && end >= start ? end - start : null;
+}
+
+function documentDiagnostics(response: ResponseEvent["response"], wallTime: number): NavigationDiagnostics | undefined {
+  const headers = diagnosticHeaders(response.headers ?? {});
+  const ray = /^[\da-f]{16}-([a-z]{3})$/i.exec(headers.get("cf-ray") ?? "");
+  const timing = response.timing;
+  const start = new Date(wallTime * 1000);
+  return readNavigationDiagnostics({
+    requestStartedAt: Number.isFinite(start.getTime()) ? start.toISOString() : null,
+    protocol: typeof response.protocol === "string" ? response.protocol.toLowerCase() : null,
+    connectionReused: response.connectionReused,
+    connectMs: duration(timing?.connectStart, timing?.connectEnd),
+    tlsMs: duration(timing?.sslStart, timing?.sslEnd),
+    requestWaitMs: duration(timing?.sendEnd, timing?.receiveHeadersStart ?? timing?.receiveHeadersEnd),
+    cacheStatus: headers.get("cf-cache-status")?.toUpperCase(),
+    edgeLocation: ray?.[1]?.toUpperCase(),
+    contentEncoding: headers.get("content-encoding")?.toLowerCase(),
+  });
 }
 
 /**
@@ -169,8 +247,12 @@ class ResponseBodies {
   #uncounted: string | undefined;
   #page: Session | undefined;
   #pageSessionId: string | undefined;
+  #topFrame: string | undefined;
+  #documentStarts = new Map<string, { url: string; wallTime: number }>();
+  #navigationCandidates = new Map<string, NavigationCandidate>();
   #onEvent = ({ method, params, sessionId }: ProtocolEvent): void => {
     if (method === "Network.responseReceived") this.#onResponse(sessionId, params as never);
+    else if (method === "Network.requestWillBeSent") this.#onRequest(sessionId, params as never);
     else if (method === "Network.loadingFinished") this.#onEnd(sessionId, params as never, true);
     else if (method === "Network.loadingFailed") this.#onEnd(sessionId, params as never, false);
     else if (method === "Network.dataReceived") this.#onData(sessionId, params as never);
@@ -183,15 +265,32 @@ class ResponseBodies {
     // The artifact fails whether or not the close lands.
     this.#page?.sendCommand("Target.closeTarget", { targetId }).catch(() => {});
   }
-  #onResponse(
-    sessionId: string,
-    event: { requestId: string; type?: string; response: { url: string; headers?: Record<string, string> } },
-  ): void {
+  #isTopDocument(sessionId: string, event: DocumentRequest): boolean {
+    return (
+      this.#topFrame !== undefined &&
+      sessionId === this.#pageSessionId &&
+      event.frameId === this.#topFrame &&
+      event.type === "Document"
+    );
+  }
+  #onRequest(sessionId: string, event: DocumentRequest & { request: { url: string }; wallTime: number }): void {
+    if (!this.#isTopDocument(sessionId, event)) return;
+    // Redirects reuse a request ID. Keep the start for the final hop and discard any prior diagnostic response.
+    this.#navigationCandidates.delete(event.requestId);
+    this.#documentStarts.set(event.requestId, { url: event.request.url, wallTime: event.wallTime });
+  }
+  #onResponse(sessionId: string, event: ResponseEvent): void {
     const { requestId } = event;
     const { url } = event.response;
     const headers = recordedHeaders(event.response.headers ?? {});
     this.#responses.set(requestKey(sessionId, requestId), { url, headers, sessionId, requestId });
     if (event.type === "Document") this.#documents.push({ url, headers });
+    const frame = this.#topFrame;
+    if (frame === undefined || !this.#isTopDocument(sessionId, event)) return;
+    const start = this.#documentStarts.get(requestId);
+    if (start?.url !== url) return;
+    const diagnostics = documentDiagnostics(event.response, start.wallTime);
+    if (diagnostics !== undefined) this.#navigationCandidates.set(requestId, { requestId, frame, url, diagnostics });
   }
   #onEnd(sessionId: string, event: { requestId: string }, finished: boolean): void {
     const response = this.#responses.get(requestKey(sessionId, event.requestId));
@@ -220,6 +319,11 @@ class ResponseBodies {
     // nothing. Not caught: a page that could start a worker is not measured, so a refusal fails the artifact.
     await this.#page.sendCommand("Page.enable", {});
     await this.#page.sendCommand("Page.addScriptToEvaluateOnNewDocument", { source: WITHOUT_WORKERS });
+    // This CDP read identifies the top frame without a page request. A refusal leaves only the diagnostics absent.
+    const tree = (await this.#page.sendCommand("Page.getFrameTree", {}).catch(() => undefined)) as
+      | { frameTree?: { frame?: { id?: string } } }
+      | undefined;
+    this.#topFrame = tree?.frameTree?.frame?.id;
   }
   startSensitiveInstrumentation(): void {}
   stopSensitiveInstrumentation(): void {}
@@ -257,7 +361,13 @@ class ResponseBodies {
         bodies.push({ url, headers, error: error instanceof Error ? error.message : String(error) });
       }
     }
-    return { bodies, documents: this.#documents };
+    return {
+      bodies,
+      documents: this.#documents,
+      ...(this.#navigationCandidates.size > 0
+        ? { navigationCandidates: [...this.#navigationCandidates.values()] }
+        : {}),
+    };
   }
 }
 
@@ -363,17 +473,78 @@ const ResponseBodiesAudit = {
       "The SHA-256 and the compared headers of each response Chromium received in the measured load, and the robots.txt scored, for the Carry Index gate.",
     scoreDisplayMode: "informative",
     requiredArtifacts: [ARTIFACT, "RobotsTxt"],
+    // Lighthouse passes only declared artifacts. The trace lookup must be optional for build verification.
+    __internalOptionalArtifacts: ["Trace", "SourceMaps", "HostDPR", "URL"],
   },
-  audit(artifacts: { [ARTIFACT]: ReceivedLoad; RobotsTxt: RobotsTxtArtifact }) {
+  async audit(artifacts: ResponseBodiesArtifacts, context: AuditContext) {
     const { status, content } = artifacts.RobotsTxt;
     const robotsTxt: ReceivedRobotsTxt = {
       status,
       sha256: content === null ? null : createHash("sha256").update(content).digest("hex"),
     };
     const { bodies, documents } = artifacts[ARTIFACT];
-    return { score: null, details: { type: "debugdata", items: bodies, documents, robotsTxt } };
+    const navigationDiagnostics = await measuredDocumentDiagnostics(artifacts, context);
+    return {
+      score: null,
+      details: { type: "debugdata", items: bodies, documents, robotsTxt, navigationDiagnostics },
+    };
   },
 };
+
+interface ResponseBodiesArtifacts {
+  [ARTIFACT]: ReceivedLoad;
+  RobotsTxt: RobotsTxtArtifact;
+  Trace?: unknown;
+  SourceMaps?: unknown;
+  HostDPR?: unknown;
+  URL?: { mainDocumentUrl: string };
+}
+interface AuditContext {
+  settings: unknown;
+}
+
+async function measuredDocumentDiagnostics(
+  artifacts: ResponseBodiesArtifacts,
+  context: AuditContext,
+): Promise<NavigationDiagnostics | undefined> {
+  const candidates = artifacts[ARTIFACT].navigationCandidates;
+  const { Trace: trace, SourceMaps, HostDPR, URL: urls } = artifacts;
+  if (candidates === undefined || trace === undefined || SourceMaps === undefined || HostDPR === undefined || !urls) {
+    return undefined;
+  }
+  try {
+    // Use the same computed document as server-response-time. Lighthouse shares the computation between audits.
+    const { NavigationInsights } = (await import(
+      pathToFileURL(join(LIGHTHOUSE_DIR, "core/computed/navigation-insights.js")).href
+    )) as {
+      NavigationInsights: {
+        request(
+          dependencies: unknown,
+          context: AuditContext,
+        ): Promise<{
+          model: {
+            DocumentLatency?: {
+              data?: { documentRequest?: { args: { data: Omit<NavigationCandidate, "diagnostics"> } } };
+            };
+          };
+        }>;
+      };
+    };
+    const { model } = await NavigationInsights.request(
+      { trace, settings: context.settings, SourceMaps, HostDPR },
+      context,
+    );
+    const request = model.DocumentLatency?.data?.documentRequest?.args.data;
+    if (request === undefined || request.url !== urls.mainDocumentUrl) return undefined;
+    return candidates.find(
+      (candidate) =>
+        candidate.requestId === request.requestId && candidate.frame === request.frame && candidate.url === request.url,
+    )?.diagnostics;
+  } catch {
+    // A failed lookup leaves the existing body, header and robots.txt evidence readable.
+    return undefined;
+  }
+}
 
 export default {
   ...defaultConfig,
